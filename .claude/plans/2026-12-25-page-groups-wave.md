@@ -9,7 +9,7 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. All 12 packages of the first wave are in, on the integration checkout `A:/sgs-tmp/wt-push-1219` and not yet pushed: records, reseed and calibration for the new settings come first. Second wave after that: residual, partlook, motion, formfill, lists, skeleton.
-- **Next step:** regenerate records and reseed once (`seed17.sh`), clear the route tests that wait for it, push, send the second wave (`python A:/sgs-tmp/b25/setup.py 2`; add what F-03, F-06 and F-88 left to its briefs), one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
+- **Next step:** clear the 33 fast checks and the last route tests the joined code fails (listed under "Before the second wave"), rewrite records and reseed, push, send the second wave (`python A:/sgs-tmp/b25/setup.py 2`; add what F-03, F-06 and F-88 left to its briefs), one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## The list, and how to use it
@@ -54,8 +54,12 @@ One line per package as it is checked and brought onto the integration checkout 
 
 ### Before the second wave and the reclone
 
-- **Reseed first:** the clone rules name `loopCarousel`, so the skeleton stage stops until `fw15.db` is reseeded (five route tests fail until then and pass on a database that holds it).
-- **Brand search box:** Eye Care's is 44px against the draft's 40px because of the theme's minimum; draft sizes win, so the minimum yields to a set height.
+- **Reseeded at 18:24; five records refused to save** because each loses a placement. Four are right and carry their reason in `setting-record-removals-accepted.json`: the chosen tile's nudge prints as `translate`, the post grid's columns sit on `.sgs-post-grid__inner`, the product card's picture is named by its own class, the buy box stock switch never painted the price. The checkout's three (summary placement moved to the form element; the drop-down's column line under "label above") wait for the recorder's evidence. Also rewrite `wc-product-filter-chips`.
+- **33 of 340 fast checks fail on the joined code** (output per check in `A:/sgs-tmp/b25/gf/`). Real gaps in the new settings, mostly the form's legend and sent view, the gift box, the phone basket bar, the price-row gap, the map bar, the chip row and two scripts with no loading strategy. Fix each at its declaration or code; no baseline is raised to absorb one.
+- **Two reader rules being added:** a ticked state has one name, read from the `states` table (`:checked` is `current`), where the database and the records spell it differently; and a pure shift written as `transform` reaches a setting that prints `translate`.
+- **59 self-check entries point at moved lines:** a helper re-aims them in `A:/sgs-tmp/b25/mutlists`.
+- **Still untraced:** `tests/skeleton-pick-builder.test.mjs` (the buy box gets no product id).
+- **Brand search box:** Eye Care's is 44px against the draft's 40px because `src/blocks/filter-search/style.css` sets a 44px minimum; draft sizes win, so the `formfill` package adds a minimum-height setting that Fill writes from the draft.
 - **Trial clone, look at:** Ship / Collect cards, header label per width, pay-later line in the summary, buy box F-110, F-113, F-119, F-221, product bullets (F-133), the map's address bar, slider arrows between 1024 and 1199px, new editor panels.
 - **Merge order:** a conflict in a generated list is settled by running its generator (`generate-extension-attributes.js`, `generate-commerce-look-table.js`), never by hand.
 - **moving** (in): 12 of 12: 565 PHP, 426 route (the other five wait for the reseed) and 1,144 editor and script tests pass together with the other packages. Changed by me: the address bar no longer covers Google's credit line; it takes its room from the map's own height (measured on the clone's contact page: the frame stays 449x337 and 333x249). Settings to calibrate: `A:/sgs-tmp/b25/tmp-moving/report.md`. Finished sites: no change expected. Known gaps: the bar's own gap has no setting (draft 12px); the draft reader turns \Metal,
