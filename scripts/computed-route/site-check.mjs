@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The functional check of one client's clone (Spec 48 §3.7): does it WORK, where the walker only compares styles.
 //   node scripts/computed-route/site-check.mjs <client> --site <site> [--only pages,menu,...] [--out <dir>] [--with-cart] [--repo <root>]
-// One headless Chromium for the whole run (SGS_HEADED=1 shows it), page views only, never the editor. The nine checks
+// One headless Chromium for the whole run (SGS_HEADED=1 shows it), page views only, never the editor. The ten checks
 // (lib/site-check-report.mjs::CHECKS): every page-map page loads 200 with its main content; the header menu's links
 // reach page-map pages; each mega menu opens and closes; the drawer opens and closes at 375 and 768; every modal and
 // choice flow the pages render opens from its trigger and closes (a page-map flow or form no page renders fails); every
@@ -28,6 +28,8 @@ import { readLinksInPage, linkTargets, linkItems } from './lib/site-check-links.
 import { openersInPage, missingModalRows, deadOpeners } from './lib/site-check-openers.mjs';
 import { COMING_SOON_ROOT, comingSoonChecks, comingSoonInPage } from './lib/site-check-coming-soon.mjs';
 import { isAccountRow } from './lib/site-build-map.mjs';
+import { imageSrcsInPage, listedFixtures, missingImages } from './lib/site-check-missing.mjs';
+import { scopedRulesInPage, deadRuleItems } from './lib/site-check-css.mjs';
 import { commerceLookDrift } from './lib/site-check-commerce-look.mjs';
 import { wpCommand } from './lib/calibration-refs.mjs';
 import { formSlug } from './lib/form-submit-run.mjs';
@@ -182,6 +184,7 @@ async function main() {
 			link && Object.assign( p, { url: link, permalink: link } );
 		}
 		const loaded = [];
+		const imageStatus = new Map();
 		for ( const p of targetsOf.pages ) {
 			const errors = [];
 			const onError = ( e ) => errors.push( e.message.split( '\n' )[ 0 ] );
@@ -193,7 +196,9 @@ async function main() {
 			const draftLinks = failed ? [] : await sweep.page.evaluate( readDraftLinksInPage ).catch( () => [] );
 			const openers = failed ? null : await sweep.page.evaluate( openersInPage ).catch( () => null );
 			const links = failed ? [] : await sweep.page.evaluate( readLinksInPage ).catch( () => [] );
-			loaded.push( { ...p, finalUrl: failed ? null : sweep.page.url(), status: failed ? null : res?.status() ?? null, error: failed ? res.message.split( '\n' )[ 0 ] : null, content, parts, openers, draftLinks, links, errors: [ ...errors ], screenshot: failed ? null : await sweep.shoot( `page-${ p.slug }` ) } );
+			const missing = failed ? [] : await missingImages( await sweep.page.evaluate( imageSrcsInPage ).catch( () => [] ), sweep.page.request, imageStatus );
+			const rules = failed ? [] : await sweep.page.evaluate( scopedRulesInPage ).catch( () => [] );
+			loaded.push( { ...p, missing, rules, finalUrl: failed ? null : sweep.page.url(), status: failed ? null : res?.status() ?? null, error: failed ? res.message.split( '\n' )[ 0 ] : null, content, parts, openers, draftLinks, links, errors: [ ...errors ], screenshot: failed ? null : await sweep.shoot( `page-${ p.slug }` ) } );
 			sweep.page.off( 'pageerror', onError );
 		}
 		await sweep.context.close();
@@ -213,9 +218,14 @@ async function main() {
 			if ( ! p.content.chars && ! p.content.media ) {
 				return { status: 'fail', ...ev, selector: p.content.wrapper || 'main', error: `the content wrapper (${ p.content.wrapper || 'none' }) is empty` };
 			}
+			if ( p.missing.length ) {
+				return { status: 'fail', ...ev, error: `${ p.missing.length } picture(s) with no file: ${ p.missing.slice( 0, 3 ).join( ', ' ) }` };
+			}
 			const redirected = pathKey( p.finalUrl, base ) !== pathKey( p.url, base ) && ! /[?&](page_id|p)=/.test( p.url ) ? `; redirected from ${ p.url }` : '';
 			return { status: 'pass', ...ev, selector: p.content.wrapper, detail: `200, ${ p.content.chars } characters in ${ p.content.wrapper }${ redirected }${ consoleNote }` };
 		} ), 'the page map has no page with an id' ) );
+
+		await guard( 'css', async () => checkRecord( 'css', deadRuleItems( loaded.map( ( p ) => ( { key: p.key, url: p.finalUrl || p.url, rules: p.rules } ) ) ), 'no page carries Custom CSS' ) );
 
 		await guard( 'menu', async () => {
 			const { page, context } = await newPage();
@@ -347,12 +357,13 @@ async function main() {
 			const { page, context } = await newPage();
 			const index = await page.request.get( `${ base }/wp-json/` ).catch( () => null );
 			const namespaces = index?.ok() ? ( await index.json() ).namespaces || [] : [];
+			const listed = namespaces.includes( 'wc/store/v1' ) ? await listedFixtures( page.request, base ) : [];
 			await context.close();
 			if ( ! namespaces.includes( 'wc/store/v1' ) ) {
 				return checkRecord( 'woocommerce', [], `WooCommerce is not active on ${ args.site } (the REST index lists no wc/store/v1)` );
 			}
 			const roles = { cart: loaded.find( ( p ) => 'cart' === p.template ), checkout: loaded.find( ( p ) => 'checkout' === p.template ), account: loaded.find( ( p ) => isAccountRow( p.row ) ) };
-			const items = [];
+			const items = [ { status: listed.length ? 'fail' : 'pass', subject: 'test products', url: base, error: listed.length ? `a shopper can see ${ listed.join( ', ' ) }: run shop-fixtures.mjs --apply to hide them` : null } ];
 			for ( const [ role, p ] of Object.entries( roles ) ) {
 				if ( ! p ) {
 					items.push( { status: 'fail', subject: `${ role } page`, error: `WooCommerce is active but the page map has no ${ role } page with an id` } );

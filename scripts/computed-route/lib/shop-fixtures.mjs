@@ -24,7 +24,11 @@ const json = async ( res ) => {
 	}
 };
 
-export const skuFor = ( client, kind ) => `sgs-fixture-${ client }-${ kind }`;
+export const SKU_PREFIX = 'sgs-fixture-';
+export const skuFor = ( client, kind ) => `${ SKU_PREFIX }${ client }-${ kind }`;
+
+// Whether a media file answers: a media record can outlive its file. A record that states no address is taken as there.
+const fileThere = async ( url, fetchImpl ) => ! url || !! ( await fetchImpl( url, { method: 'HEAD' } ).catch( () => null ) )?.ok;
 
 // The variable fixture's one choice, as a global WooCommerce attribute (`pa_size`) with a term per option: SGS's product
 // preflight (no_variesby) reads `_sgs_variesby_value` from the terms of the product's variation attributes, and a
@@ -93,14 +97,15 @@ async function globalAttribute( call, attribute ) {
 // The existing fixture product for a definition (by SKU, any status), the sizes it already has, and whether its choice is
 // still a product-local attribute (no terms, so no variesBy axis) instead of the global one, and whether it is listed in the
 // shop (its catalogue visibility is not `hidden`).
-async function existingFor( call, def, attrId ) {
+async function existingFor( call, def, attrId, fetchImpl ) {
 	const [ product ] = await call( 'GET', `wc/v3/products?sku=${ encodeURIComponent( def.body.sku ) }&status=any` );
 	if ( ! product ) {
 		return null;
 	}
 	const have = def.variations.length ? ( await call( 'GET', `wc/v3/products/${ product.id }/variations?per_page=100` ) ).map( ( v ) => v.attributes?.[ 0 ]?.option ) : [];
 	const global = ! def.attribute || ( attrId && ( product.attributes || [] ).some( ( a ) => Number( a.id ) === Number( attrId ) ) );
-	return { id: product.id, haveOptions: have, convert: ! global, hide: FIXTURE_VISIBILITY !== product.catalog_visibility };
+	const blank = ! ( await fileThere( product.images?.[ 0 ]?.src, fetchImpl ) );
+	return { id: product.id, haveOptions: have, convert: ! global, hide: FIXTURE_VISIBILITY !== product.catalog_visibility, blank };
 }
 
 // What a run would do, from the site's current state: per fixture `create` (new product, all its variations) or
@@ -112,8 +117,8 @@ export async function planFixtures( { client, creds, fetchImpl = fetch } ) {
 	const plan = [];
 	for ( const def of fixtureDefs( client ) ) {
 		const attrId = def.attribute ? ( await globalAttribute( call, def.attribute ) )?.id ?? null : null;
-		const found = await existingFor( call, def, attrId );
-		plan.push( { kind: def.kind, sku: def.body.sku, action: found ? 'exists' : 'create', id: found?.id ?? null, convert: !! found?.convert, hide: !! found?.hide, missingVariations: def.variations.filter( ( v ) => ! ( found?.haveOptions || [] ).includes( v.option ) ).map( ( v ) => v.option ) } );
+		const found = await existingFor( call, def, attrId, fetchImpl );
+		plan.push( { kind: def.kind, sku: def.body.sku, action: found ? 'exists' : 'create', id: found?.id ?? null, convert: !! found?.convert, hide: !! found?.hide, blank: !! found?.blank, missingVariations: def.variations.filter( ( v ) => ! ( found?.haveOptions || [] ).includes( v.option ) ).map( ( v ) => v.option ) } );
 	}
 	return plan;
 }
@@ -138,9 +143,11 @@ export async function ensureImage( { repo, client, choice, creds, fetchImpl = fe
 		}
 	}
 	const title = `sgs-fixture-${ client }-${ path.basename( choice.asset ) }`;
-	const found = ( await call( 'GET', `wp/v2/media?search=${ encodeURIComponent( title ) }&per_page=20` ) ).find( ( m ) => m.title?.rendered === title );
-	if ( found ) {
-		return { id: found.id, uploaded: false };
+	const titled = ( await call( 'GET', `wp/v2/media?search=${ encodeURIComponent( title ) }&per_page=20` ) ).filter( ( m ) => m.title?.rendered === title );
+	for ( const found of titled ) {
+		if ( await fileThere( found.source_url, fetchImpl ) ) {
+			return { id: found.id, uploaded: false };
+		}
 	}
 	if ( ! apply ) {
 		return null;
@@ -199,6 +206,10 @@ export async function applyFixtures( { repo, client, site, creds, fetchImpl = fe
 		if ( 'create' !== step.action && step.hide ) {
 			await call( 'PUT', `wc/v3/products/${ id }`, { catalog_visibility: FIXTURE_VISIBILITY } );
 			hidden.push( def.kind );
+		}
+		// A fixture whose picture file is gone takes the ensured picture, or none.
+		if ( step.blank ) {
+			await call( 'PUT', `wc/v3/products/${ id }`, { images: image ? [ { id: image.id } ] : [] } );
 		}
 		for ( const v of def.variations.filter( ( x ) => step.missingVariations.includes( x.option ) ) ) {
 			await call( 'POST', `wc/v3/products/${ id }/variations`, { regular_price: v.regular_price, manage_stock: true, stock_quantity: v.stock_quantity, attributes: [ { id: attrId, option: v.option } ], ...( image ? { image: { id: image.id } } : {} ) } );

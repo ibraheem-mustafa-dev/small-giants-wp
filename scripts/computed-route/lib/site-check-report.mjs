@@ -12,6 +12,7 @@ export const CHECKS = [
 	{ id: 'flows', title: "The client's scripted flows pass" },
 	{ id: 'woocommerce', title: "Cart, checkout and my-account show WooCommerce's working forms" },
 	{ id: 'links', title: 'Every internal link answers 200 at its own address (a redirect fails)' },
+	{ id: 'css', title: 'Every leftover Custom CSS rule matches an element' },
 ].map( ( c, i ) => ( { ...c, n: i + 1 } ) );
 
 export const STATUSES = [ 'pass', 'fail', 'n-a' ];
