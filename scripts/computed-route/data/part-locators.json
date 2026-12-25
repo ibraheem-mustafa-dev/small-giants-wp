@@ -1075,7 +1075,17 @@
 						}
 					]
 				},
+				"coupon-field": {
+					"from": "couponRow",
+					"match": {
+						"tag": [
+							"input"
+						]
+					}
+				},
 				"coupon-apply": {
+					"_comment": "A button drawn with no shadow is a choice against the preset button's shadow.",
+					"keepInitial": ["box-shadow"],
 					"from": "couponRow",
 					"match": {
 						"tag": [

@@ -1,0 +1,68 @@
+<?php
+/**
+ * Cart and Checkout look: the code box, the folded discount code box, filled floating-label fields, the account box, the
+ * country field, phone columns, placeholder labels, the sign-in link, the terms link and the guest line.
+ *
+ * Run with: php vendor/bin/phpunit --filter CommerceLookFieldExtrasTest
+ *
+ * @package SGS\Blocks\Tests
+ */
+
+declare( strict_types=1 );
+
+use PHPUnit\Framework\TestCase;
+
+final class CommerceLookFieldExtrasTest extends TestCase {
+
+	/**
+	 * The writer's CSS for a block, run in a child process (its include files define functions the PHPUnit process must not load).
+	 *
+	 * @param array<string, mixed> $attrs Block attributes.
+	 * @param string               $block 'cart' or 'checkout'.
+	 */
+	private function css( array $attrs, string $block = 'checkout' ): string {
+		$root   = dirname( __DIR__, 2 ) . '/';
+		$script = tempnam( sys_get_temp_dir(), 'sgscl' );
+		file_put_contents(
+			$script,
+			"<?php\ndefine( 'ABSPATH', " . var_export( $root, true ) . " );\ndefine( 'SGS_BLOCKS_PATH', ABSPATH );\n"
+			. "require ABSPATH . 'scripts/qa/lib/wp-stubs.php';\nrequire ABSPATH . 'includes/render-helpers.php';\n"
+			. "require ABSPATH . 'includes/woocommerce/commerce-look/writer.php';\n"
+			. 'echo \\SGS\\Blocks\\sgs_commerce_look_css( json_decode( ' . var_export( json_encode( $attrs ), true ) . ', true ), '
+			. var_export( $block, true ) . ", 'sgs-x' );\n"
+		);
+		try {
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		} finally {
+			unlink( $script );
+		}
+	}
+
+	public function test_the_code_box_takes_a_fill_a_border_and_a_type_size_and_apply_takes_no_shadow(): void {
+		foreach ( array( 'cart', 'checkout' ) as $block ) {
+			$css   = $this->css(
+				array(
+					'sgsCouponInputBackground' => '#FFFAF0',
+					'sgsCouponInputBorder'     => array( 'desktop' => array( 'width' => 2, 'style' => 'solid', 'colour' => '#3A2A22' ) ),
+					'sgsCouponInputFontSize'   => 15,
+					'sgsCouponApplyShadow'     => 'none',
+				),
+				$block
+			);
+			$input = ".sgs-x .wp-block-woocommerce-{$block}-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input input[type],.sgs-x .sgs-gift-card-panel__field.wc-block-components-text-input input[type]";
+			$apply = ".sgs-x .wp-block-woocommerce-{$block}-order-summary-coupon-form-block .wc-block-components-totals-coupon__button.wc-block-components-button,.sgs-x .sgs-gift-card-panel__apply.wc-block-components-button";
+			$this->assertStringContainsString( "{$input}{background-color:#FFFAF0;}", $css );
+			$this->assertStringContainsString( "{$input}{border-width:2px;border-style:solid;border-color:#3A2A22;}", $css );
+			$this->assertStringContainsString( "{$input}{font-size:15px;}", $css );
+			$this->assertStringContainsString( "{$apply}{box-shadow:none;}", $css );
+		}
+	}
+
+	public function test_placeholder_words_sit_in_the_code_box_and_leave_the_gift_card_label_alone(): void {
+		$css = $this->css( array( 'sgsCheckoutStrings' => array( 'couponPlaceholder' => 'Discount code' ) ) );
+		$this->assertStringContainsString( '.wc-block-components-text-input:not(.sgs-gift-card-panel__field):has(> input:not([value=""])) > label', $css );
+		$this->assertStringContainsString( 'clip-path:inset(50%)', $css );
+		$this->assertStringNotContainsString( 'display:none', $css );
+		$this->assertStringNotContainsString( '> label', $this->css( array() ) );
+	}
+}

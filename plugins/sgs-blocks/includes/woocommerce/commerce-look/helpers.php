@@ -131,3 +131,37 @@ function sgs_commerce_look_text_css( array $attrs, string $prefix, string $selec
 	}
 	return $css;
 }
+
+/**
+ * The declarations that hide an element from view and leave it for screen readers (and, for a field, its value in the form).
+ *
+ * @return string CSS declarations.
+ */
+function sgs_commerce_look_visually_hidden_decls(): string {
+	return 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;';
+}
+
+/**
+ * A field's label drawn as its placeholder: the words sit inside the empty box, also while it has focus, and are hidden
+ * from view once it holds a value (screen readers keep them). The label and the input share one grid cell, so the words
+ * stay centred on the input whatever is printed under it. WooCommerce's fields keep their `value` attribute in step with
+ * what is typed, which is what tells an empty box from a filled one.
+ *
+ * @param string $row   Row id of the field's wrapper in the selector table.
+ * @param string $block 'cart' or 'checkout'.
+ * @param string $root  Scope selector, repeated as often as the rules need.
+ * @param string $only  Compound selector narrowing the wrapper.
+ * @return string CSS text; '' when the row does not apply to the block.
+ */
+function sgs_commerce_look_label_as_placeholder_css( string $row, string $block, string $root, string $only = '' ): string {
+	$wrap = sgs_commerce_look_selector( $row, $block, $root, $only );
+	if ( '' === $wrap ) {
+		return '';
+	}
+	return $wrap . '{display:grid;grid-template-columns:minmax(0,1fr);}'
+		. sgs_commerce_look_selector( $row, $block, $root, $only . ' > input' ) . '{grid-area:1/1;padding-top:0;padding-bottom:0;}'
+		. sgs_commerce_look_selector( $row, $block, $root, $only . ' > label' )
+		. '{grid-area:1/1;align-self:center;position:static;transform:none;margin:0;max-width:none;padding-inline:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;z-index:1;opacity:0.75;}'
+		. sgs_commerce_look_selector( $row, $block, $root, $only . ':has(> input:not([value=""])) > label' )
+		. '{' . sgs_commerce_look_visually_hidden_decls() . '}';
+}

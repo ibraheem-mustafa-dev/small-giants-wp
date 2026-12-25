@@ -120,6 +120,7 @@ function sgs_checkout_strings_supported( string $block_name = 'woocommerce/check
 			'totalLabel'      => 'Estimated total',
 			'couponTitle'     => 'Add coupons',
 			'shippingLabel'   => 'Shipping',
+			'couponPlaceholder' => 'Enter code',
 		);
 	}
 	return array(
@@ -129,6 +130,7 @@ function sgs_checkout_strings_supported( string $block_name = 'woocommerce/check
 		'summaryTitle'       => 'Order summary',
 		'newPasswordLabel'   => 'Create a password',
 		'couponTitle'        => 'Add coupons',
+		'couponPlaceholder'  => 'Enter code',
 	);
 }
 

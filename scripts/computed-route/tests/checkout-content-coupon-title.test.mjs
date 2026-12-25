@@ -32,3 +32,8 @@ test( 'MUST FAIL: the basket\'s coupon panel takes the checkout draft\'s words w
 	assert.match( own, /"couponTitle":"Promo"/ );
 	assert.doesNotMatch( own, /Discount code/ );
 } );
+
+test( 'MUST FAIL: a code box named by its placeholder alone takes those words inside the box; a checkout with no code box writes none', () => {
+	assert.equal( draftOf( 'mamas-munches-redesign' ).strings.couponPlaceholder, 'Discount code' );
+	assert.equal( 'couponPlaceholder' in draftOf( 'eye-care-ward-end' ).strings, false );
+} );

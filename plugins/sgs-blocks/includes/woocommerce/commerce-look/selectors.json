@@ -1413,6 +1413,23 @@
 				"action": "none"
 			}
 		},
+		"coupon_field": {
+			"prefix": "sgsCouponInput",
+			"cart": ".wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input input[type]",
+			"checkout": ".wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input input[type]",
+			"also": {
+				"cart": ".sgs-gift-card-panel__field.wc-block-components-text-input input[type]",
+				"checkout": ".sgs-gift-card-panel__field.wc-block-components-text-input input[type]"
+			},
+			"label": "Discount and gift card code boxes",
+			"columns": ["fill", "border", "text"],
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width; the coupon code text input (the coupon panel open)",
+			"needs": {
+				"basket": "filled",
+				"action": "none"
+			}
+		},
 		"coupon_apply": {
 			"cart": ".wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon__button.wc-block-components-button",
 			"checkout": ".wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__button.wc-block-components-button",
@@ -1421,7 +1438,7 @@
 				"checkout": ".sgs-gift-card-panel__apply.wc-block-components-button"
 			},
 			"label": "Coupon and gift card Apply buttons",
-			"columns": ["fill", "colour", "border", "radius", "padding", "text"],
+			"columns": ["fill", "colour", "border", "radius", "padding", "text", "shadow"],
 			"wc_version": "11.2.1",
 			"state": "basket filled; any user; any width; the coupon Apply button (the coupon panel open)",
 			"needs": {

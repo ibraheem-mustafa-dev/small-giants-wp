@@ -400,6 +400,9 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const couponField = summary ? below( summary ).find( ( f ) => isEntry( f ) && 'text' === ( typeOf( f ) || 'text' ) && ! tokenOf( f ) ) : null;
 	const couponTitle = couponField ? ws( ancestors( couponField ).find( ( a ) => 'label' === a.tag )?.text ) || ws( srcAttrs( couponField ).placeholder ) : '';
 	couponTitle && ( strings.couponTitle = couponTitle );
+	// A code box the draft names by its placeholder alone, with no label, takes those words inside the box.
+	const couponPlaceholder = couponField && ! ancestors( couponField ).some( ( a ) => 'label' === a.tag ) ? ws( srcAttrs( couponField ).placeholder ) : '';
+	couponPlaceholder && ( strings.couponPlaceholder = couponPlaceholder );
 
 	// A note field outside the gift step keeps WooCommerce's order note.
 	const orderNote = below( column ).some( ( n ) => 'textarea' === n.tag && ! giftSteps.some( ( g ) => inside( n, ( a ) => a === g ) ) );

@@ -71,7 +71,30 @@ function sgs_commerce_look_payment_coupon_css( array $attrs, string $block, stri
 			);
 		}
 	}
+	$css .= sgs_commerce_look_coupon_placeholder_css( $attrs, $block, $root );
 	return $css . sgs_commerce_look_text_css( $attrs, 'sgsCouponLabel', sgs_commerce_look_selector( 'coupon_label', $block, $root ) );
+}
+
+/**
+ * The code box's words as a placeholder. With `sgsCheckoutStrings.couponPlaceholder` set, the client's words name the box
+ * while it is empty, inside it (sgs_commerce_look_label_as_placeholder_css). The gift card box keeps its own label.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' when no placeholder is set.
+ */
+function sgs_commerce_look_coupon_placeholder_css( array $attrs, string $block, string $root ): string {
+	if ( '' === trim( (string) ( $attrs['sgsCheckoutStrings']['couponPlaceholder'] ?? '' ) ) ) {
+		return '';
+	}
+	// Four scope classes: above the label position setting's rules and WooCommerce's lifted-label rule.
+	$four  = str_repeat( $root, 4 );
+	$gift  = ':not(.sgs-gift-card-panel__field)';
+	$label = sgs_commerce_look_selector( 'coupon_input_box', $block, $four, $gift . ' > label' );
+	$css   = sgs_commerce_look_label_as_placeholder_css( 'coupon_input_box', $block, $four, $gift );
+	// The words take the code's own type size.
+	return '' === $css ? '' : $css . sgs_commerce_look_text_css( array_intersect_key( $attrs, array( 'sgsCouponInputFontSize' => true ) ), 'sgsCouponInput', $label );
 }
 
 /**

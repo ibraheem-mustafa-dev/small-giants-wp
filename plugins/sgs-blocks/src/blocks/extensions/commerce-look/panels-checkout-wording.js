@@ -49,6 +49,14 @@ const WORDING = [
 		'Add coupons',
 	],
 	[
+		'couponPlaceholder',
+		__(
+			'Discount code box words, shown until a code is typed (WooCommerce: Enter code)',
+			'sgs-blocks'
+		),
+		'Enter code',
+	],
+	[
 		'emailLabel',
 		__( 'Email field label (WooCommerce: Email address)', 'sgs-blocks' ),
 		'Email address',
@@ -113,6 +121,14 @@ const CART_WORDING = [
 			'sgs-blocks'
 		),
 		'Add coupons',
+	],
+	[
+		'couponPlaceholder',
+		__(
+			'Discount code box words, shown until a code is typed (WooCommerce: Enter code)',
+			'sgs-blocks'
+		),
+		'Enter code',
 	],
 ];
 
