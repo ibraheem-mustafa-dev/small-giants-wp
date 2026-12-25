@@ -58,6 +58,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
+import { controlPartSlot } from './fill-control-part.mjs';
 
 export const PASS = 'residual-css';
 // A page's residual rules stop at a fifth of the 100 KB per-page CSS budget; what is left over is listed, not written.
@@ -913,13 +914,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			const loopBody = !! ( facts && target.finder && loopKeyOf( facts, tplKey( target.finder, rootComponent ) ) );
 			// Copies the draft draws alike take one rule on the part's class: a position counts the site look's sample rows, not the site's.
 			const drawnAt = WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing );
-			const cssSlot = loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } );
+			const control = controlPartSlot( { block: rec.name, target, reads, prop } );
+			const cssSlot = control ?? ( loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } ) );
 			const staticSet = /:nth-of-type\(/.test( cssSlot ) && ! loopBody && ! state && rec.targets.some( ( t ) => t.id !== target.id && LOOSE( t.slot ) === LOOSE( target.slot ) && t.slot !== target.slot );
 			if ( /:nth-of-type\(/.test( cssSlot ) && ! staticSet ) {
 				refuse( r, `${ target.slot } names one copy of a repeated part; a rule there would style that copy alone` );
 				continue;
 			}
-			cssSlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ cssSlot })` );
+			! control && cssSlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ cssSlot })` );
 			if ( undefined === pseudo ) {
 				refuse( r, `the state ${ state } has no CSS pseudo-class` );
 				continue;
@@ -1034,7 +1036,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			} );
 			// A resting rule beside a state setting of this node for the property applies only outside that state, so the setting's own
 			// state rule is never outranked by the rule's doubled scope (Spec 48 FR-48-109: a rule never fights a setting).
-			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: target.slot, prop } ) );
+			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: control ?? target.slot, prop } ) );
 			decls.push( { r, prop, state, pseudo, guard, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.

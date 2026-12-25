@@ -219,7 +219,10 @@ export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the 
 
 // The properties the block's placed settings paint at rest on a class, and through the settings of the named parts.
 const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
-const placedBy = ( db, block, parts ) => new Set( parts.flatMap( ( part ) => db.prepare( "SELECT p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ) ).flatMap( ( r ) => JSON.parse( r.props ) ) );
+// A gradient border draws its ring on a masked pseudo-element: that layer's ground, padding and radius are the ring's, so they
+// hold nothing of the part's own box; nor does a placement on the press class, which is no resting look.
+const NOT_A_RING = "NOT EXISTS (SELECT 1 FROM setting_placements m WHERE m.block_slug = p.block_slug AND m.setting = p.setting AND m.part = p.part AND m.props LIKE '%mask-composite%')";
+export const placedBy = ( db, block, parts ) => new Set( parts.flatMap( ( part ) => db.prepare( `SELECT p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = '' AND p.part NOT LIKE 'sgs-pressed%' AND ${ NOT_A_RING }` ).all( block, part ) ).flatMap( ( r ) => JSON.parse( r.props ) ) );
 
 // Whether a border look belongs to a line the part draws. `widthHeld`: a setting holds the line's width.
 export function lineDrawn( { property, looks, part, widthHeld, own } ) {

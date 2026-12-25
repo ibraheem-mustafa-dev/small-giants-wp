@@ -48,6 +48,7 @@
 				},
 				"input": {
 					"label": "Search input",
+					"selector": ".sgs-filter-search__input",
 					"order": 2,
 					"clusters": [ "layout", "text" ],
 					"prefix": "input",
