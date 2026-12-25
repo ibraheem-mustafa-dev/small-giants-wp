@@ -24,7 +24,8 @@
 //     above the name shows the brand (`sgsItemShowBrand`);
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
-//     field's label `emailLabel`, a town field's (`address-level2`) `cityLabel`; the express divider's words `expressDivider`;
+//     field's label `emailLabel`, a town field's (`address-level2`, else one named or worded as a town or city) `cityLabel`,
+//     the new account's password box `newPasswordLabel`; the express divider's words `expressDivider`;
 //   - no note field (a textarea outside the gift step) removes WooCommerce's order-note block.
 // Parts the draft does not draw keep WooCommerce's default (Bean's D-6), except WooCommerce's stock terms sentence (the terms
 // block): it is removed whenever the draft draws no such sentence, whether it draws no terms line at all or words its own terms
@@ -81,6 +82,8 @@ const STEP_TAGS = [ 'section', 'fieldset', 'article' ];
 const NOT_TYPED = [ 'checkbox', 'radio', 'hidden', 'submit', 'button', 'reset', 'image', 'file', 'range', 'color' ];
 const AMOUNT_IN = /[£$€]\s?\d|\d\s?[£$€]/;
 const LETTER = /\p{L}/u;
+// A field that asks for the town or city, where it states no autocomplete token.
+const TOWN = /\b(town|city)\b/i;
 const live = ( s ) => /\{\{/.test( String( s ?? '' ) );
 // A tick drawn as a character.
 const TICK_MARK = /^[✓✔]$/;
@@ -172,6 +175,22 @@ function* templateBelow( t ) {
 		yield c;
 		yield* templateBelow( c );
 	}
+}
+
+// The words of the password box a template shows only while `ticked` (the account box's `{{ value }}`) holds: its label's own
+// words, else its placeholder. '' when the draft draws no such box.
+function hiddenPasswordLabel( tpl, ticked ) {
+	const branch = ticked ? tpl.find( ( t ) => 'sc-if' === t.tag && ws( t.attrs.value ) === ws( ticked ) ) : null;
+	const attr = ( t, name ) => Object.entries( t.attrs ).find( ( [ key ] ) => key.toLowerCase() === name )?.[ 1 ] ?? '';
+	const box = branch ? [ ...templateBelow( branch ) ].find( ( t ) => 'input' === t.tag && 'new-password' === attr( t, 'autocomplete' ) ) : null;
+	if ( ! box ) {
+		return '';
+	}
+	let label = box.parent;
+	while ( label && 'label' !== label.tag ) {
+		label = label.parent;
+	}
+	return ws( label ? ownText( label ) : '' ) || ws( attr( box, 'placeholder' ) );
 }
 
 // What the checkout draft draws, read from the inventory (and the draft file for what only shows in another state):
@@ -392,8 +411,14 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const fieldName = ( f ) => ws( ancestors( f ).find( ( a ) => 'label' === a.tag )?.text ) || ws( srcAttrs( f ).placeholder );
 		const email = fieldsIn( contact ).find( ( f ) => 'email' === typeOf( f ) || 'email' === tokenOf( f ) );
 		email && fieldName( email ) && ( strings.emailLabel = fieldName( email ) );
-		const city = all.find( ( f ) => isEntry( f ) && 'address-level2' === tokenOf( f ) );
+		const city = all.find( ( f ) => isEntry( f ) && 'address-level2' === tokenOf( f ) )
+			|| all.find( ( f ) => isEntry( f ) && ! tokenOf( f ) && TOWN.test( `${ srcAttrs( f ).name ?? '' } ${ fieldName( f ) }` ) );
 		city && fieldName( city ) && ( strings.cityLabel = fieldName( city ) );
+		// The new account's password box: the one the step shows, else the one its template shows once the account box is ticked.
+		const shownBox = fieldsIn( contact ).find( ( f ) => 'new-password' === tokenOf( f ) );
+		const tick = tickLabel ? below( tickLabel ).find( isTick ) : null;
+		const newPassword = shownBox ? fieldName( shownBox ) : hiddenPasswordLabel( tpl, tick ? srcAttrs( tick ).checked : null );
+		newPassword && ( strings.newPasswordLabel = newPassword );
 	}
 
 	// The discount box in the summary (an entry no step holds): the words that name its field are the coupon panel's title.
