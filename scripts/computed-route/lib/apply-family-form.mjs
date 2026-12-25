@@ -61,9 +61,9 @@ export function errorLook( { db, block, saved, d, l, snapshot } ) {
 }
 
 // The error line's size and weight, each written where the live line's differs from the draft's.
-const ERROR_TYPE = [ [ 'errorTextFontSize', 'font-size', 'size' ], [ 'errorTextFontWeight', 'font-weight', 'weight' ] ];
+const ERROR_TYPE = [ [ 'errorTextFontSize', 'font-size', 'size', 'errorTextFontSizeUnit' ], [ 'errorTextFontWeight', 'font-weight', 'weight' ] ];
 function errorType( { db, block, saved, d, l } ) {
-	return ERROR_TYPE.flatMap( ( [ attr, prop, name ] ) => {
+	return ERROR_TYPE.flatMap( ( [ attr, prop, name, unit ] ) => {
 		const want = d.error?.line?.[ prop ];
 		const have = l.error?.line?.[ prop ];
 		if ( ! want || ! have ) {
@@ -75,12 +75,12 @@ function errorType( { db, block, saved, d, l } ) {
 		if ( ! attrRow( db, block, attr ) ) {
 			return [ { status: 'no-setting', prop: attr, state: 'error', why: `${ block } holds no ${ attr } setting, and the draft's error line has ${ name } ${ want }` } ];
 		}
-		const sized = 'font-size' === prop;
+		const sized = Boolean( unit );
 		const value = sized ? { ...( saved?.[ attr ] ?? {} ), desktop: parseFloat( want ) } : String( want );
 		if ( JSON.stringify( saved?.[ attr ] ?? '' ) === JSON.stringify( value ) ) {
 			return [ { status: 'no-setting', prop: attr, state: 'error', why: `${ attr } already holds ${ want }, yet the live error line's ${ name } is ${ have }: another rule wins` } ];
 		}
-		const writes = [ { attr, value }, ...( sized && saved?.[ `${ attr }Unit` ] && 'px' !== saved[ `${ attr }Unit` ] ? [ { attr: `${ attr }Unit`, value: 'px' } ] : [] ) ];
+		const writes = [ { attr, value }, ...( saved?.[ unit ] && 'px' !== saved[ unit ] ? [ { attr: unit, value: 'px' } ] : [] ) ];
 		return [ { status: 'op', prop: attr, state: 'error', why: `the draft's error line has ${ name } ${ want }`, writes, checks: [ { width: 1440, prop, want, probe: [ 'error', 'line' ] } ] } ];
 	} );
 }
