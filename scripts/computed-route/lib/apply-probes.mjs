@@ -419,7 +419,8 @@ function ariaMatchers() {
 
 // In page: the look a form gives its wrong fields. Every real field is read at rest, the form's action button is pressed with
 // every field empty (a submit, or the step's Continue), and the first field whose border or background changed is read again:
-// { 'border-top-color'?, 'background-color'?, fields } (only the properties that changed; `fields` is how many fields changed), or
+// { 'border-top-color'?, 'background-color'?, line?, fields } (only the properties that changed, read with the focus left; `line` is
+// the error line's type, `fields` is how many fields changed), or
 // null where nothing changed (a draft that refuses nothing, or one whose form is replaced by its sent state).
 function errorProbe( [ finder, resolveSrc, selector ] ) {
 	// eslint-disable-next-line no-new-func
@@ -439,15 +440,24 @@ function errorProbe( [ finder, resolveSrc, selector ] ) {
 		return null;
 	}
 	const rest = fields.map( look );
+	// The elements drawing words of their own, with the words each draws.
+	const worded = () => new Map( [ ...root.querySelectorAll( '*' ) ].filter( shown ).map( ( el ) => [ el, [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( '' ).trim() ] ).filter( ( [ , words ] ) => words ) );
+	const before = worded();
 	action.click();
+	// A press focuses the first wrong field, and its focus look covers the error look: the focus is left and its transition waited out.
+	setTimeout( () => document.activeElement?.blur?.(), 300 );
 	return new Promise( ( done ) => setTimeout( () => {
 		const changed = fields.map( ( el, i ) => ( el.isConnected ? [ look( el ), rest[ i ] ] : null ) ).filter( ( p ) => p && ( p[ 0 ][ 'border-top-color' ] !== p[ 1 ][ 'border-top-color' ] || p[ 0 ][ 'background-color' ] !== p[ 1 ][ 'background-color' ] ) );
 		if ( ! changed.length ) {
 			return done( null );
 		}
 		const [ now, was ] = changed[ 0 ];
-		done( { ...Object.fromEntries( Object.keys( now ).filter( ( p ) => now[ p ] !== was[ p ] ).map( ( p ) => [ p, now[ p ] ] ) ), fields: changed.length } );
-	}, 600 ) );
+		// The error line: the first words the press brought that follow the first wrong field.
+		const wrong = fields.find( ( el ) => el.isConnected && ( look( el )[ 'border-top-color' ] !== rest[ fields.indexOf( el ) ][ 'border-top-color' ] || look( el )[ 'background-color' ] !== rest[ fields.indexOf( el ) ][ 'background-color' ] ) );
+		const line = [ ...worded() ].find( ( [ el, words ] ) => before.get( el ) !== words && wrong.compareDocumentPosition( el ) & Node.DOCUMENT_POSITION_FOLLOWING )?.[ 0 ];
+		const type = line ? { line: { 'font-size': getComputedStyle( line ).fontSize, 'font-weight': getComputedStyle( line ).fontWeight } } : {};
+		done( { ...Object.fromEntries( Object.keys( now ).filter( ( p ) => now[ p ] !== was[ p ] ).map( ( p ) => [ p, now[ p ] ] ) ), ...type, fields: changed.length } );
+	}, 1000 ) );
 }
 
 // The error look of each form key (`blocks[ key ]` is sgs/form): { key: look }, read last because it presses the form's button and

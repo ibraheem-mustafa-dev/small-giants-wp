@@ -50,6 +50,14 @@ test( 'a draft that changes only the border reads only the border; one that chan
 	assert.deepEqual( ( await read( ERR_BOTH, { f: 'sgs/form-field-text' } ) ).got, {} );
 } );
 
+// A draft that focuses its first wrong field, whose focus look covers the tint, and draws a line of words under it.
+const FOCUSED = form( { css: 'input.wrong{border-color:#C8412B;background:#FFF6F4;transition:background .2s}input:focus{background:#fff}small{font:600 15px/1.4 serif}', onclick: "const a=document.querySelector('input[name=a]');a.classList.add('wrong');a.insertAdjacentHTML('afterend','<small>Please add your name</small>');a.focus()" } );
+
+test( 'MUST FAIL: the wrong field is read with its focus left, and the error line with its type', async () => {
+	const { got } = await read( FOCUSED );
+	assert.deepEqual( got.f, { 'border-top-color': RED, 'background-color': TINT, line: { 'font-size': '15px', 'font-weight': '600' }, fields: 1 } );
+} );
+
 test( 'pressing the button never sends a write request out of the page', async () => {
 	const { got, sent, posts } = await read( POSTS );
 	assert.deepEqual( sent.filter( ( m ) => 'POST' === m ), [], 'the route never saw a POST' );
@@ -107,3 +115,12 @@ test( 'a setting the block does not hold yet is a named gap, and one already hol
 } );
 
 test.after( () => db.close() );
+
+test( 'MUST FAIL: the error line\'s size and weight are written where the live line differs', () => {
+	const d = { error: { line: { 'font-size': '15px', 'font-weight': '600' } } };
+	const l = { error: { line: { 'font-size': '13px', 'font-weight': '400' } } };
+	const got = errorLook( { db, block: 'sgs/form', saved: {}, d, l, snapshot: null } );
+	assert.deepEqual( got.flatMap( ( i ) => i.writes ), [ { attr: 'errorTextFontSize', value: { desktop: 15 } }, { attr: 'errorTextFontWeight', value: '600' } ] );
+	assert.deepEqual( errorLook( { db, block: 'sgs/form', saved: {}, d, l: d, snapshot: null } ).map( ( i ) => i.status ), [ 'equal', 'equal' ] );
+	assert.deepEqual( errorLook( { db, block: 'sgs/form', saved: {}, d, l: { error: {} }, snapshot: null } ), [] );
+} );
