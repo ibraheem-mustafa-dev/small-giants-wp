@@ -107,4 +107,38 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapSource' => 'business', 'mapAddressBar' => true ) );
 		$this->assertStringNotContainsString( 'sgs-business-map__bar', $out['html'] );
 	}
+
+	public function test_address_bar_look_is_set_on_its_own_parts(): void {
+		$out = $this->render_block(
+			'sgs/business-info',
+			array(
+				'displayType'            => 'map',
+				'mapAddressBar'          => true,
+				'mapBarPlacement'        => 'over',
+				'mapBarBackground'       => '#faf8f5',
+				'mapBarBorderColour'     => '#e6e1da',
+				'mapBarPadding'          => array(
+					'desktop' => array(
+						'top'  => '14px',
+						'left' => '16px',
+					),
+				),
+				'mapAddressFontSize'     => array( 'desktop' => 13.5 ),
+				'mapDirectionsFontSize'  => array( 'desktop' => 12 ),
+				'mapDirectionsTextTransform' => 'uppercase',
+			)
+		);
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{position:absolute;left:0;right:0;bottom:0;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{background-color:#faf8f5;border-top-color:#e6e1da;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{padding-top:14px;padding-left:16px;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__address\{[^}]*font-size:13\.5px/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__directions\{[^}]*text-transform:uppercase/', $out['css'] );
+	}
+
+	public function test_address_bar_look_prints_nothing_when_unset(): void {
+		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => true ) );
+		$this->assertStringNotContainsString( '.sgs-business-map__bar{', $out['css'] );
+		$this->assertStringNotContainsString( '.sgs-business-map__address{', $out['css'] );
+		$this->assertStringNotContainsString( '.sgs-business-map__directions{', $out['css'] );
+	}
 }

@@ -41,6 +41,8 @@ import {
 	openStatusColourRows,
 	OpenStatusPanel,
 	MapSourcePanel,
+	MapBarStylePanels,
+	mapBarColourRows,
 	TodayRowPanel,
 	todayRowColourRows,
 } from './OpenStatusPanels';
@@ -245,6 +247,9 @@ export default function Edit( { attributes, setAttributes } ) {
 						: [] ),
 					...( 'hours' === displayType
 						? todayRowColourRows( attributes, setAttributes )
+						: [] ),
+					...( 'map' === displayType && attributes.mapAddressBar
+						? mapBarColourRows( attributes, setAttributes )
 						: [] ),
 				] }
 			/>
@@ -906,6 +911,15 @@ export default function Edit( { attributes, setAttributes } ) {
 							showLineHeight={ false }
 						/>
 					</PanelBody>
+				</InspectorControls>
+			) }
+
+			{ 'map' === displayType && attributes.mapAddressBar && (
+				<InspectorControls group="styles">
+					<MapBarStylePanels
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 				</InspectorControls>
 			) }
 

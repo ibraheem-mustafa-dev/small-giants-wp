@@ -859,11 +859,29 @@
 			{
 				"displayType": "attribution",
 				"showIcon": false
+			},
+			{
+				"displayType": "map",
+				"mapAddressBar": true
 			}
 		],
 		"preconditions": {
 			"addressLink": {
 				"displayType": "address"
+			}
+		},
+		"familyPreconditions": {
+			"mapBar": {
+				"displayType": "map",
+				"mapAddressBar": true
+			},
+			"mapAddress": {
+				"displayType": "map",
+				"mapAddressBar": true
+			},
+			"mapDirections": {
+				"displayType": "map",
+				"mapAddressBar": true
 			}
 		},
 		"harness": {

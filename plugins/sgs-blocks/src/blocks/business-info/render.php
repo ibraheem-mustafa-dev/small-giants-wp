@@ -559,6 +559,10 @@ if ( 'map' === $display_type ) {
 	if ( '' !== $sgs_bi_map_css ) {
 		$scoped_css[] = $sgs_bi_map_css;
 	}
+	$sgs_bi_bar_css = sgs_business_info_map_bar_css( $attributes, $root_sel );
+	if ( '' !== $sgs_bi_bar_css ) {
+		$scoped_css[] = $sgs_bi_bar_css;
+	}
 }
 if ( 'open-status' === $display_type ) {
 	$sgs_bi_pulse_css = sgs_business_info_pulse_css( $attributes, $root_sel );
@@ -923,6 +927,18 @@ if ( 'open-status' === $display_type ) {
 		$scoped_css[] = $typography_css;
 	}
 	$typography_css = sgs_typography_css_rule( $attributes, 'openStatusNext', $root_sel . ' .sgs-open-status__line', '', false, false, sgs_object_attr_keys( $block ) );
+	if ( '' !== $typography_css ) {
+		$scoped_css[] = $typography_css;
+	}
+}
+
+// The map's address bar: the address and the Directions link are each their own typography group.
+if ( 'map' === $display_type ) {
+	$typography_css = sgs_typography_css_rule( $attributes, 'mapAddress', $root_sel . ' .sgs-business-map__address', '', false, false, sgs_object_attr_keys( $block ) );
+	if ( '' !== $typography_css ) {
+		$scoped_css[] = $typography_css;
+	}
+	$typography_css = sgs_typography_css_rule( $attributes, 'mapDirections', $root_sel . ' .sgs-business-map__directions', '', false, false, sgs_object_attr_keys( $block ) );
 	if ( '' !== $typography_css ) {
 		$scoped_css[] = $typography_css;
 	}

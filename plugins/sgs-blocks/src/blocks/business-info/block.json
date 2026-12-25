@@ -315,6 +315,130 @@
 			"default": "Directions",
 			"description": "Only read by displayType 'map' with mapAddressBar on. The words of the link at the right of the bar. Empty uses 'Directions'."
 		},
+		"mapBarPlacement": {
+			"type": "string",
+			"enum": [
+				"",
+				"over"
+			],
+			"default": "",
+			"description": "Only read by displayType 'map' with mapAddressBar on. Empty puts the address bar under the map; 'over' lays it across the foot of the map."
+		},
+		"mapBarBackground": {
+			"type": "string",
+			"default": "",
+			"description": "Only read by displayType 'map' with mapAddressBar on. Background colour of the address bar. Empty leaves it see-through."
+		},
+		"mapBarBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Only read by displayType 'map' with mapAddressBar on. Colour of the line above the address bar. Empty is a tint of the text colour."
+		},
+		"mapBarPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Only read by displayType 'map' with mapAddressBar on. Padding of the address bar as a per-device box {desktop,tablet,mobile}, each a {top,right,bottom,left} box. Empty keeps the stylesheet's 0.85em top and bottom, 1em sides."
+		},
+		"mapAddressFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the address in the map address bar text. Empty inherits the block's own size."
+		},
+		"mapAddressFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"mapAddressFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the address in the map address bar. Empty inherits the block's own weight."
+		},
+		"mapAddressFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font family of the address in the map address bar. Empty inherits the block's own family."
+		},
+		"mapAddressFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"mapAddressLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"mapAddressLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"mapAddressLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"mapAddressLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"mapAddressTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"mapDirectionsFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the Directions link in the map address bar text. Empty inherits the block's own size."
+		},
+		"mapDirectionsFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"mapDirectionsFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the Directions link in the map address bar. Empty inherits the block's own weight."
+		},
+		"mapDirectionsFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font family of the Directions link in the map address bar. Empty inherits the block's own family."
+		},
+		"mapDirectionsFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"mapDirectionsLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"mapDirectionsLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"mapDirectionsLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"mapDirectionsLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"mapDirectionsTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
 		"showIcon": {
 			"type": "boolean",
 			"default": true
@@ -1034,6 +1158,78 @@
 				]
 			},
 			"elements": {
+				"map-bar": {
+					"selector": ".sgs-business-map__bar",
+					"label": "Map address bar",
+					"order": 9,
+					"clusters": [
+						"fill",
+						"layout"
+					],
+					"prefix": "mapBar",
+					"attrMap": {
+						"css:position": "mapBarPlacement",
+						"css:background-color": "mapBarBackground",
+						"css:border-color": "mapBarBorderColour",
+						"css:padding": "mapBarPadding"
+					},
+					"absentIn": [
+						"phone",
+						"hours",
+						"open-status"
+					],
+					"absentWhy": "The address bar prints only under the map display type."
+				},
+				"map-address": {
+					"selector": ".sgs-business-map__address",
+					"text": true,
+					"label": "Map bar address",
+					"order": 10,
+					"clusters": [
+						"text"
+					],
+					"prefix": "mapAddress",
+					"attrMap": {
+						"css:font-size": "mapAddressFontSize",
+						"css:font-family": "mapAddressFontFamily",
+						"css:font-weight": "mapAddressFontWeight",
+						"css:font-style": "mapAddressFontStyle",
+						"css:line-height": "mapAddressLineHeight",
+						"css:letter-spacing": "mapAddressLetterSpacing",
+						"css:text-transform": "mapAddressTextTransform"
+					},
+					"absentIn": [
+						"phone",
+						"hours",
+						"open-status"
+					],
+					"absentWhy": "The address bar prints only under the map display type."
+				},
+				"map-directions": {
+					"selector": ".sgs-business-map__directions",
+					"text": true,
+					"label": "Map bar Directions link",
+					"order": 11,
+					"clusters": [
+						"text"
+					],
+					"prefix": "mapDirections",
+					"attrMap": {
+						"css:font-size": "mapDirectionsFontSize",
+						"css:font-family": "mapDirectionsFontFamily",
+						"css:font-weight": "mapDirectionsFontWeight",
+						"css:font-style": "mapDirectionsFontStyle",
+						"css:line-height": "mapDirectionsLineHeight",
+						"css:letter-spacing": "mapDirectionsLetterSpacing",
+						"css:text-transform": "mapDirectionsTextTransform"
+					},
+					"absentIn": [
+						"phone",
+						"hours",
+						"open-status"
+					],
+					"absentWhy": "The address bar prints only under the map display type."
+				},
 				"socials": {
 					"motion": false,
 					"label": "Social links row",

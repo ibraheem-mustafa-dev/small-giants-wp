@@ -42,6 +42,54 @@ if ( ! function_exists( 'sgs_business_info_map_bar_html' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
+	/**
+	 * Scoped CSS for the address bar's own look: where it sits (`mapBarPlacement` 'over' lays it on the foot of the map),
+	 * its fill, the colour of its top line and its padding per device. The address and link type are typography groups
+	 * (`mapAddress`, `mapDirections`) emitted by render.php. An unset setting prints nothing.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @param string              $root_sel   The block root selector.
+	 * @return string CSS, '' when the bar is off or nothing is set.
+	 */
+	function sgs_business_info_map_bar_css( array $attributes, string $root_sel ): string {
+		if ( empty( $attributes['mapAddressBar'] ) ) {
+			return '';
+		}
+		$bar = $root_sel . ' .sgs-business-map__bar';
+		$css = '';
+		if ( 'over' === ( $attributes['mapBarPlacement'] ?? '' ) ) {
+			$css .= $root_sel . ' .sgs-business-map{position:relative;}' . $bar . '{position:absolute;left:0;right:0;bottom:0;}';
+		}
+		$decls  = array();
+		$fill   = sgs_colour_value( isset( $attributes['mapBarBackground'] ) ? (string) $attributes['mapBarBackground'] : '' );
+		$border = sgs_colour_value( isset( $attributes['mapBarBorderColour'] ) ? (string) $attributes['mapBarBorderColour'] : '' );
+		if ( '' !== $fill ) {
+			$decls[] = 'background-color:' . $fill;
+		}
+		if ( '' !== $border ) {
+			$decls[] = 'border-top-color:' . $border;
+		}
+		if ( $decls ) {
+			$css .= $bar . '{' . implode( ';', $decls ) . ';}';
+		}
+		$tiers = sgs_responsive_normalise_object( $attributes['mapBarPadding'] ?? null, true );
+		$media = array(
+			'desktop' => '',
+			'tablet'  => SGS_Breakpoints::media( 'tablet' ),
+			'mobile'  => SGS_Breakpoints::media( 'mobile' ),
+		);
+		foreach ( $media as $tier => $query ) {
+			$sides = sgs_box_object_property_list( $tiers[ $tier ] ?? null, 'padding-' );
+			if ( $sides ) {
+				$rule = $bar . '{' . implode( ';', $sides ) . ';}';
+				$css .= '' === $query ? $rule : $query . '{' . $rule . '}';
+			}
+		}
+		return $css;
+	}
+}
+
 if ( ! function_exists( 'sgs_business_info_map_url' ) ) {
 	/**
 	 * The iframe src for the map, or '' when there is nothing to search for.

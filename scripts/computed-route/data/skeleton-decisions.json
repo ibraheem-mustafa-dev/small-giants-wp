@@ -593,6 +593,11 @@
 				"edgeTolerance": 2,
 				"minWidthShare": 0.8,
 				"maxLabelWords": 3,
+				"parts": {
+					"bar": ".sgs-business-info > .sgs-business-map__bar",
+					"address": ".sgs-business-info > .sgs-business-map__bar > .sgs-business-map__address",
+					"link": ".sgs-business-info > .sgs-business-map__bar > .sgs-business-map__directions"
+				},
 				"reason": "a child of the map link that spans the link's width, ends at its foot and holds an address (a UK postcode) is the address bar the map display prints under its map from Site Info (mapAddressBar), its short link beside the address the bar's Directions link (mapDirectionsLabel)"
 			},
 			"reason": "a link to a map service (rules.mapEmbed patterns) whose box a drawn picture fills, at least minCover of it at 1440, stands for the map: it is sgs/business-info's map display, the live map of the business's address the owner builds there; the drawing, its street names and its caption are absorbed"

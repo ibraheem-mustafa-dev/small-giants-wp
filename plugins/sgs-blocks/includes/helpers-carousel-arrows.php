@@ -45,7 +45,7 @@ if ( ! function_exists( 'sgs_carousel_arrows_header_css' ) ) {
 		if ( ! sgs_carousel_arrows_in_header( $attributes ) ) {
 			return '';
 		}
-		$row = $host_sel . '>.sgs-carousel-arrows';
+		$row     = $host_sel . '>.sgs-carousel-arrows';
 		$gap     = sgs_css_length_value( $attributes['arrowHeaderGap'] ?? '' );
 		$css     = '' === $gap ? '' : $row . '{margin-bottom:' . $gap . ';}';
 		$spacing = sgs_css_length_value( $attributes['arrowHeaderSpacing'] ?? '' );

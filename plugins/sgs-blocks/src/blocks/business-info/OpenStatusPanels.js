@@ -17,6 +17,10 @@ import {
 import {
 	ResponsiveLengthControl,
 	BOX_UNITS,
+	ResponsiveOverride,
+	SgsBoxControl,
+	TypographyControls,
+	normaliseResponsiveBox,
 	textRow,
 	fillRow,
 } from '../../components';
@@ -289,6 +293,96 @@ export function TodayRowPanel( { attributes, setAttributes } ) {
 	);
 }
 
+/**
+ * Colour rows for the map's address bar: its background and the line above it.
+ *
+ * @param {Object}   attributes    Block attributes.
+ * @param {Function} setAttributes Block attribute setter.
+ * @return {Array} SgsColourPanel rows.
+ */
+export function mapBarColourRows( attributes, setAttributes ) {
+	return [
+		fillRow( {
+			key: 'mapBarBackground',
+			label: __( 'Address bar background', 'sgs-blocks' ),
+			attrs: { base: 'mapBarBackground' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'mapBarBorderColour',
+			label: __( 'Address bar top line', 'sgs-blocks' ),
+			attrs: { base: 'mapBarBorderColour' },
+			attributes,
+			setAttributes,
+		} ),
+	];
+}
+
+/** Padding and type of the map's address bar (the Styles tab). */
+export function MapBarStylePanels( { attributes, setAttributes } ) {
+	return (
+		<>
+			<PanelBody
+				title={ __( 'Address bar spacing', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<ResponsiveOverride
+					label={ __( 'Bar padding', 'sgs-blocks' ) }
+					value={ attributes.mapBarPadding }
+					onChange={ ( obj ) =>
+						setAttributes( { mapBarPadding: obj } )
+					}
+				>
+					{ ( { ownValue, setOwnValue } ) => (
+						<SgsBoxControl
+							label={ __( 'Bar padding', 'sgs-blocks' ) }
+							values={
+								ownValue && typeof ownValue === 'object'
+									? ownValue
+									: {}
+							}
+							units={ BOX_UNITS }
+							presets
+							onChange={ ( next ) =>
+								setOwnValue( normaliseResponsiveBox( next ) )
+							}
+						/>
+					) }
+				</ResponsiveOverride>
+			</PanelBody>
+			<PanelBody
+				title={ __( 'Address bar address text', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<TypographyControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					prefix="mapAddress"
+					fontSizePresets
+					showFontFamily
+					showLetterSpacing
+					showTransform
+				/>
+			</PanelBody>
+			<PanelBody
+				title={ __( 'Address bar Directions link', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<TypographyControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					prefix="mapDirections"
+					fontSizePresets
+					showFontFamily
+					showLetterSpacing
+					showTransform
+				/>
+			</PanelBody>
+		</>
+	);
+}
+
 /** Source control for displayType `map`. */
 export function MapSourcePanel( { attributes, setAttributes } ) {
 	return (
@@ -352,6 +446,28 @@ export function MapSourcePanel( { attributes, setAttributes } ) {
 				onChange={ ( val ) => setAttributes( { mapAddressBar: val } ) }
 				__nextHasNoMarginBottom
 			/>
+			{ attributes.mapAddressBar && (
+				<SelectControl
+					label={ __( 'Address bar position', 'sgs-blocks' ) }
+					value={ attributes.mapBarPlacement || '' }
+					options={ [
+						{ label: __( 'Under the map', 'sgs-blocks' ), value: '' },
+						{
+							label: __( 'Over the foot of the map', 'sgs-blocks' ),
+							value: 'over',
+						},
+					] }
+					help={ __(
+						'Over the map covers its bottom strip, including Google’s map credit line.',
+						'sgs-blocks'
+					) }
+					onChange={ ( val ) =>
+						setAttributes( { mapBarPlacement: val } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			) }
 			{ attributes.mapAddressBar && (
 				<TextControl
 					label={ __( 'Directions link words', 'sgs-blocks' ) }

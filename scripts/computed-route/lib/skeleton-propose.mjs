@@ -448,6 +448,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const pillCfg = R[ r.rule ]?.pillPart;
 		const pillAt = pillCfg && false !== node.attributes?.[ pillCfg.hiddenBy ] ? calKeys( block ).filter( ( k ) => k.split( ' > ' ).at( -1 ) === `.${ pillCfg.class }` ).sort( ( x, y ) => x.length - y.length )[ 0 ] : null;
 		pillAt && ( slots[ pillAt ] = finder( e ), delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );
+		// Elements a rule names as parts of the block it recognised (the map's address bar, rules.mapPicture.addressBar.parts).
+		( r.partEls || [] ).forEach( ( [ slot, key ] ) => m.byKey[ key ] && ( slots[ slot ] = finder( m.byKey[ key ] ) ) );
 		drawnSvgParts( m.kids( e ), ( k ) => m.isPart( k ) ).forEach( ( k ) => {
 			const key = calKeys( block ).filter( ( c ) => new RegExp( `(^|> )svg$` ).test( c ) ).sort( ( x, y ) => x.length - y.length )[ 0 ];
 			key && ( slots[ key ] = finder( k ) );

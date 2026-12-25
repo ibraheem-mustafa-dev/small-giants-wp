@@ -1091,9 +1091,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			const block = R.mapEmbed?.block;
 			const bar = block && facts.attr?.( block, 'mapAddressBar' ) ? mapBar( e, { m, rule: R.mapPicture.addressBar, isAddress: ( text ) => !! text && specHit( facts.decisions.siteInfoPatterns?.address, text ) } ) : null;
-			const barAttributes = bar ? { mapAddressBar: true, ...( bar.label && facts.attr?.( block, 'mapDirectionsLabel' ) ? { mapDirectionsLabel: bar.label } : {} ) } : {};
+			const barAttributes = bar ? { mapAddressBar: true, ...( bar.label && facts.attr?.( block, 'mapDirectionsLabel' ) ? { mapDirectionsLabel: bar.label } : {} ), ...( bar.over && facts.attr?.( block, 'mapBarPlacement' ) ? { mapBarPlacement: 'over' } : {} ) } : {};
+			// The bar, its address and its link are parts of the block with settings of their own: each draft element at its part's slot.
+			const paths = R.mapPicture.addressBar?.parts;
+			const partEls = bar && paths && facts.attr?.( block, 'mapBarPlacement' ) ? [ [ paths.bar, bar.bar ], [ paths.address, bar.address ], [ paths.link, bar.link ] ].filter( ( [ , el ] ) => el ).map( ( [ slot, el ] ) => [ slot, el.key ] ) : [];
 			const handover = { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover };
-			return v( 'mapPicture', { block, attributes: { displayType: 'map', ...barAttributes }, reason: R.mapPicture.reason, ...( bar ? { handovers: [ handover, { owner: 'site-info', kind: 'presence', detail: 'address bar: the Site Info address and its Maps link, printed under the map' } ] } : { handover } ) } );
+			return v( 'mapPicture', { block, attributes: { displayType: 'map', ...barAttributes }, reason: R.mapPicture.reason, ...( partEls.length ? { partEls } : {} ), ...( bar ? { handovers: [ handover, { owner: 'site-info', kind: 'presence', detail: 'address bar: the Site Info address and its Maps link, printed under the map' } ] } : { handover } ) } );
 		},
 		// A live open or closed line; a second line beside the first is part of the same display. A second line the draft sets
 		// apart from the first (other words between them: the hours table) is a display of its own that prints the line alone,

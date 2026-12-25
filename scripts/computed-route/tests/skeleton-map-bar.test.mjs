@@ -12,7 +12,7 @@ import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
-const BAR = [ 'mapAddressBar', 'mapDirectionsLabel' ];
+const BAR = [ 'mapAddressBar', 'mapDirectionsLabel', 'mapBarPlacement' ];
 // Facts for a client with no decisions; `declared` says whether the block declares the two bar settings (the real database does
 // from the reseed that follows the block change), `off` removes a rule entry.
 const facts = ( { declared = true, off = false } = {} ) => {
@@ -44,9 +44,9 @@ function inventory( root ) {
 const run = ( root, f = facts() ) => proposeSkeleton( { inventory: inventory( root ), facts: f, surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', built: null, motion: new Set(), db } );
 const LINK = { x: 760, y: 150, w: 450, h: 340 };
 // The map link: a drawing filling it and, when `bar`, a span across its foot holding the address and a short link's words.
-const map = ( { bar = true, barBox = { x: 760, y: 440, w: 450, h: 50 }, address = '644 Washwood Heath Rd, B8 2HQ', label = 'Directions' } = {} ) => E( 'section', {}, [
+const map = ( { bar = true, barBox = { x: 760, y: 440, w: 450, h: 50 }, address = '644 Washwood Heath Rd, B8 2HQ', label = 'Directions', pictureHeight = 340 } = {} ) => E( 'section', {}, [
 	E( 'a', { attrs: { href: 'https://maps.google.com/?q=644+Washwood+Heath+Rd' }, box: LINK }, [
-		E( 'svg', { box: LINK }, [ E( 'text', { words: 'Washwood Heath Rd', box: { x: 780, y: 360, w: 110, h: 15 } } ) ] ),
+		E( 'svg', { box: { ...LINK, h: pictureHeight } }, [ E( 'text', { words: 'Washwood Heath Rd', box: { x: 780, y: 360, w: 110, h: 15 } } ) ] ),
 		...( bar ? [ E( 'span', { box: barBox }, [ E( 'span', { words: address, box: { x: 780, y: 455, w: 200, h: 20 } } ), E( 'span', { words: label, box: { x: 1120, y: 455, w: 80, h: 20 } } ) ] ) ] : [] ),
 	] ),
 ] );
@@ -55,7 +55,7 @@ const mapRow = ( r ) => r.proposal.rows.find( ( x ) => 'a' === x.tag );
 test( 'MUST FAIL: the address bar across the foot of the drawn map is mapAddressBar with the link words as mapDirectionsLabel', () => {
 	const a = mapRow( run( map() ) );
 	assert.deepEqual( [ a.block, a.rule ], [ 'sgs/business-info', 'mapPicture' ] );
-	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions' } );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions', mapBarPlacement: 'over' } );
 	const r = run( map( { label: 'Get here' } ) );
 	assert.equal( mapRow( r ).attributes.mapDirectionsLabel, 'Get here' );
 	assert.ok( r.proposal.rows.filter( ( x ) => 'span' === x.tag ).every( ( x ) => 'absorbed' === x.action ), 'the bar and its words are drawn by the block' );
@@ -73,5 +73,23 @@ test( 'negative controls: no bar, a bar that is not at the foot or not across th
 
 test( 'a bar with no link words sets the bar alone, the block keeping its own Directions', () => {
 	const a = mapRow( run( map( { label: '' } ) ) );
-	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true } );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapBarPlacement: 'over' } );
+} );
+
+// The bar, its address and its link are parts of the block with settings of their own (fill, padding, type): each draft element
+// is read at its part's slot, so Fill can write them.
+const nodes = ( n ) => [ n, ...( n.innerBlocks || [] ).flatMap( nodes ) ];
+const mapNode = ( r ) => [ r.skeleton.root ?? r.skeleton.tree ?? r.skeleton ].flat().flatMap( nodes ).find( ( n ) => 'sgs/business-info' === n.name );
+
+test( 'MUST FAIL: the bar, the address and the link are read at their parts of the block', () => {
+	const slots = mapNode( run( map() ) ).draftSlots;
+	const bar = '.sgs-business-info > .sgs-business-map__bar';
+	assert.deepEqual( Object.keys( slots ).sort(), [ bar, `${ bar } > .sgs-business-map__address`, `${ bar } > .sgs-business-map__directions` ] );
+	assert.equal( new Set( Object.values( slots ).map( ( f ) => f.tpl ) ).size, 3, 'three elements of the draft' );
+	assert.equal( mapNode( run( map( { bar: false } ) ) ).draftSlots, undefined, 'a map with no bar has no parts' );
+} );
+
+test( 'a picture that ends above the bar leaves it under the map', () => {
+	const a = mapRow( run( map( { pictureHeight: 290 } ) ) );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions' } );
 } );
