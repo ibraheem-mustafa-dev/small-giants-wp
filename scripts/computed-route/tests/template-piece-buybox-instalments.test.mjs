@@ -34,7 +34,7 @@ const found = ( elements = ELEMENTS ) => {
 const run = ( over = {} ) => instalmentsNote( { L: draftLogic( SOURCE( over.split ) ), found: found( over.elements ), priceFields: [ 'price' ], attrExists: () => true, ...over.args } );
 
 test( 'MUST FAIL: a buy box line whose amount is the price over three payments is the instalments note, its amount %s', () => {
-	assert.deepEqual( run().attrs, { instalmentsNote: 'Or 3 payments of %s with Klarna · Apple Pay · Google Pay', instalmentsCount: 3 } );
+	assert.deepEqual( run().attrs, { instalmentsNote: 'Or 3 payments of %s with <strong>Klarna</strong> · Apple Pay · Google Pay', instalmentsCount: 3 } );
 	assert.match( run().notes[ 0 ], /the hole cur\.klarna divides the product's price by 3/ );
 } );
 
@@ -70,6 +70,6 @@ test( 'MUST FAIL: the placed buy box carries the note where the block holds the 
 	const tree = () => [ { name: 'sgs/container', attributes: {}, innerBlocks: [ n( 'sgs/button', 2 ), n( 'sgs/button', 3 ), n( 'sgs/text', 5 ) ], draftRef: { tpl: 'Root/1#0' } } ];
 	const ctx = { key: 'single-product', inventory: { elements: ELEMENTS }, shopParts, draftFile: 'Product.dc.html', draftSource: SOURCE(), productFields: { price: [ 'price' ] } };
 	const box = ( got ) => JSON.stringify( got.tree ).match( /"name":"sgs\/buybox","attributes":(\{[^}]*\})/ )?.[ 1 ];
-	assert.match( box( place( { ...ctx, tree: tree(), attrExists: () => true }, { id: 'buy-box', block: 'sgs/buybox', find: { surface: 'buybox' } } ) ), /"instalmentsNote":"Or 3 payments of %s with Klarna · Apple Pay · Google Pay","instalmentsCount":3/ );
+	assert.match( box( place( { ...ctx, tree: tree(), attrExists: () => true }, { id: 'buy-box', block: 'sgs/buybox', find: { surface: 'buybox' } } ) ), /"instalmentsNote":"Or 3 payments of %s with <strong>Klarna<\/strong> · Apple Pay · Google Pay","instalmentsCount":3/ );
 	assert.doesNotMatch( box( place( { ...ctx, tree: tree(), attrExists: () => false }, { id: 'buy-box', block: 'sgs/buybox', find: { surface: 'buybox' } } ) ), /instalments/ );
 } );
