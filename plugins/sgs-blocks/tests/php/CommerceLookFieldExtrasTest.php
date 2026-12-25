@@ -114,6 +114,11 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		}
 	}
 
+	public function test_the_terms_links_take_their_own_colour(): void {
+		$this->assertStringNotContainsString( '.wc-block-checkout__terms a', $this->css( array() ) );
+		$this->assertStringContainsString( '.sgs-x.sgs-x .wc-block-checkout__terms a{color:#3A2A22;}', $this->css( array( 'sgsTermsLinkColour' => '#3A2A22' ) ) );
+	}
+
 	public function test_the_pay_button_keeps_the_preset_lift_until_a_distance_is_set(): void {
 		$still = '{transform:none;translate:none;}';
 		$this->assertStringNotContainsString( $still, $this->css( array() ) );

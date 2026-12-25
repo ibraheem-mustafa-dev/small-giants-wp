@@ -955,6 +955,7 @@ return array(
 	'sgsTermsLetterSpacingUnit' => array( 'type' => 'string' ),
 	'sgsTermsLineHeight' => array( 'type' => 'number' ),
 	'sgsTermsLineHeightUnit' => array( 'type' => 'string' ),
+	'sgsTermsLinkColour' => array( 'type' => 'string' ),
 	'sgsTermsMargin' => array( 'type' => 'object' ),
 	'sgsTermsPadding' => array( 'type' => 'object' ),
 	'sgsTermsTextAlign' => array( 'type' => 'string' ),

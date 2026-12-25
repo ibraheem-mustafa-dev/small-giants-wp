@@ -1518,6 +1518,14 @@
 					},
 					"rel": "wrapper"
 				},
+				"terms-link": {
+					"fromPart": "terms",
+					"match": {
+						"tag": [
+							"a"
+						]
+					}
+				},
 				"terms": {
 					"any": [
 						{

@@ -1078,6 +1078,19 @@
 				"basket": "filled"
 			}
 		},
+		"terms_link": {
+			"checkout": ".wc-block-checkout__terms a",
+			"root_repeat": 2,
+			"label": "Terms link",
+			"columns": [
+				"colour"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; any user; any width (the links inside the terms words)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
 		"total_label": {
 			"cart": ".wc-block-components-totals-footer-item .wc-block-components-totals-item__label",
 			"checkout": ".wc-block-components-totals-footer-item .wc-block-components-totals-item__label",

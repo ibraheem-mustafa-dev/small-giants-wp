@@ -106,6 +106,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsTermsPadding: { type: 'object' },
 	sgsTermsMargin: { type: 'object' },
 	sgsTermsTextDecoration: { type: 'string' },
+	sgsTermsLinkColour: { type: 'string' },
 	sgsTotalLabelTextDecoration: { type: 'string' },
 	sgsTotalValueTextDecoration: { type: 'string' },
 	sgsTotalsDescriptionFontSize: { type: 'number' },
