@@ -109,6 +109,7 @@ import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
 import { formInsetWrites, foldFormInset } from './lib/fill-form-inset.mjs';
+import { rowStateWrites } from './lib/fill-row-states.mjs';
 import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
@@ -551,6 +552,10 @@ export async function fillSurface( o ) {
 		const heldBand = heldBandWrites( { nodes, flat, refOf, inventory, bandOf: ( rec ) => bandSetting( db, rec.name, calFor( rec.name ) ), calOf: ( rec ) => calFor( rec.name ), defaultOf: ( b, a ) => blockSchema( b )?.[ a ]?.default } );
 		result.writes.push( ...heldBand.writes );
 		result.notes.push( ...heldBand.notes );
+		// What a part does at some widths only (a hidden note, a row pinned on a phone) goes to the per-device settings holding it (lib/fill-row-states.mjs).
+		const rowStates = rowStateWrites( { nodes, flat, refOf, reads, facts: gateFacts, db, slotOf: ( block, attr ) => calFor( block )?.settings?.[ attr ]?.slot ?? null, rootComponent: intakeParts.rootComponent, writes: result.writes, unmapped: result.unmapped } );
+		result.writes.push( ...rowStates.writes );
+		result.notes.push( ...rowStates.notes );
 		// FR-48-82: a block holding a list (an array setting, or one kind of child block) takes the items the draft draws,
 		// read from the surface's skeleton inventory and the draft's logic (lib/fill-list-content.mjs, `idxFor` above).
 		const listed = listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor, db, schemaOf: blockSchema, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, pages: fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null, rootComponent: intakeParts.rootComponent, snapshot, linkOf: elementAddress( draftLinksFor( { repo, client: o.client } ), intakeParts.rootComponent ), picturesOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.pictures ).find( Boolean ) ?? null, backgroundsOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.backgroundPictures ).find( Boolean ) ?? null } );

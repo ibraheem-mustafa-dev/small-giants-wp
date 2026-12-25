@@ -1081,6 +1081,13 @@
 			"reason": "a draft form on a page is the saved form post (Spec 42): the page holds the form block linked to it, with no fields of its own, and the form's fields are cloned once on the form's own surface (Bean, 2026-10-25)",
 			"droppedReason": "a second element under the form's root: the form is one linked embed, so nothing else of the form stays on the page"
 		},
+		"rowStates": {
+			"id": "rowStates",
+			"scope": "a row a block can pin to the bottom of the screen: where the draft draws it position sticky, the block's switch and its pinned-row settings are written from those devices; where it does not, only the row's ordinary space above it is, and a row pinned nowhere takes no pinned setting (lib/fill-row-states.mjs). anchor: the setting whose calibrated element is the row",
+			"sticky": [
+				{ "block": "sgs/form", "anchor": "actionsStickyPadding", "switch": "actionsSticky", "padding": "actionsStickyPadding", "restTop": "actionsTopPadding", "bleed": "actionsStickyBleed", "shadow": "actionsStickyShadow", "only": [ "actionsStickyBackground", "actionsStickyBorderColour", "actionsStickyBorderColourHover", "actionsStickyShadow", "actionsStickyShadowColour", "actionsStickyPadding", "actionsStickyBleed" ] }
+			]
+		},
 		"formMarks": {
 			"id": "formMarks",
 			"scope": "the marks a form draws beside a field's label: the required star and the optional tag. Each is read at the draft element of its own words (a leaf in a label or beside the field, never a part of the label's words), at the calibrated element the form block's anchor setting is calibrated at, so its colour, gap and type are written like any part's; where the draft draws no required star on any field the form is told to hide the block's own (lib/fill-form-behaviour.mjs::requiredMarkWrites)",
