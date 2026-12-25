@@ -7,7 +7,7 @@
  */
 
 import { resolveColourToken } from '../../components';
-import { tierValueOf } from '../../utils';
+import { sgsBorderPreview, tierValueOf } from '../../utils';
 
 export const ICON_CIRCLE_DEFAULT_DIAMETER =
 	'calc(var(--sgs-btn-icon-size, 1em) * 1.8)';
@@ -40,10 +40,12 @@ export function iconCirclePreviewStyle( attributes, palette, tier ) {
 		iconShapeBorderWidth,
 		iconShapeBorderColour,
 	} = attributes;
-	const sides = [ 'top', 'right', 'bottom', 'left' ].map(
-		( side ) => iconShapeBorderWidth?.[ side ] || '0'
+	const border = sgsBorderPreview(
+		{ widthValues: iconShapeBorderWidth, colourValue: iconShapeBorderColour },
+		tier,
+		palette
 	);
-	const hasBorder = sides.some( ( width ) => '0' !== width );
+	const hasBorder = Object.keys( border ).length > 0;
 	const hasSize = Object.values( iconShapeSize || {} ).some(
 		( v ) => parseInt( v, 10 ) > 0
 	);
@@ -65,15 +67,5 @@ export function iconCirclePreviewStyle( attributes, palette, tier ) {
 	if ( fill ) {
 		style.backgroundColor = fill;
 	}
-	if ( hasBorder ) {
-		style.borderStyle = 'solid';
-		style.borderWidth = sides.join( ' ' );
-		if ( 'string' === typeof iconShapeBorderColour && iconShapeBorderColour ) {
-			style.borderColor = resolveColourToken(
-				iconShapeBorderColour,
-				palette
-			);
-		}
-	}
-	return style;
+	return Object.assign( style, border );
 }
