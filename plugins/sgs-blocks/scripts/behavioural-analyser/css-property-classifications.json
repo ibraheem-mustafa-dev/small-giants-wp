@@ -6042,6 +6042,35 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "hoursTodayBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "hours-row",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "hoursTodayColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "hours-row",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "hoursTodayWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "hours-row",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "iconColour",
       "fields": {
         "css_property": "color",
@@ -8519,6 +8548,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickTileNumberFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "pick-tile-number"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickTileNumberWeight",
       "fields": {
         "css_property": "font-weight",
@@ -9891,6 +9928,15 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "captionAlign",
+      "fields": {
+        "css_property": "align-items",
+        "css_layer": "GRID",
+        "css_element": "caption"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "cardBackground",
       "fields": {
         "css_property": "background-color",
@@ -9997,6 +10043,14 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "glyph"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "glyphHeight",
+      "fields": {
+        "css_property": "height",
         "css_element": "glyph"
       }
     },
@@ -18134,7 +18188,8 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "step-number-completed"
+        "css_element": "step-number-completed",
+        "css_state": "completed"
       }
     },
     {
@@ -18143,7 +18198,8 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "step-number-completed"
+        "css_element": "step-number-completed",
+        "css_state": "completed"
       }
     },
     {
@@ -23934,8 +23990,8 @@
       "slug": "sgs/icon-list",
       "attr": "iconBoxSize",
       "fields": {
-        "css_property": "height",
-        "css_element": "icon"
+        "css_property": "height,width",
+        "css_element": "item-icon"
       }
     },
     {
@@ -34357,6 +34413,15 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "priceFromLabelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "priceFromLabel"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "priceFromLabelFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -43131,6 +43196,15 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "filterChipHoverLiftDistance",
+      "fields": {
+        "css_property": "transform",
+        "css_element": "chip",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "filterChipRadius",
       "fields": {
         "css_property": "border-radius",
@@ -50300,6 +50374,14 @@
       }
     },
     {
+      "slug": "sgs/filter-search",
+      "attr": "inputMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "input"
+      }
+    },
+    {
       "slug": "sgs/form",
       "attr": "actionsBorderTopColour",
       "fields": {
@@ -50818,6 +50900,15 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "nextLiftHover",
+      "fields": {
+        "css_property": "translate",
+        "css_element": "next-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "nextShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -50881,6 +50972,15 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "prev-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevLiftHover",
+      "fields": {
+        "css_property": "translate",
         "css_element": "prev-button",
         "css_state": "hover"
       }
@@ -51103,6 +51203,15 @@
       "fields": {
         "css_property": "width",
         "css_element": "submit-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitLiftHover",
+      "fields": {
+        "css_property": "translate",
+        "css_element": "submit-button",
+        "css_state": "hover"
       }
     },
     {

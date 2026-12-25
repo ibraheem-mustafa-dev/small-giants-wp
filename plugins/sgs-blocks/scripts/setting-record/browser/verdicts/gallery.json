@@ -1,7 +1,7 @@
 {
  "block": "sgs/gallery",
- "scriptHash": "b53a8c41b2d37acd",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 11b5c872e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "2a877f5100c52737",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "dotBorderColour",
@@ -35,6 +35,8 @@
    },
    "tested": [
     "dotBorderColour-hex-v0",
+    "dotBorderColour-side-box-v0",
+    "dotBorderColour-side-box-tiers-v0",
     "dotBorderColour-text-tiers-v0"
    ]
   },
@@ -62,6 +64,8 @@
    },
    "tested": [
     "dotBorderColour-hex-v0",
+    "dotBorderColour-side-box-v0",
+    "dotBorderColour-side-box-tiers-v0",
     "dotBorderColour-text-tiers-v0"
    ]
   },
@@ -103,6 +107,8 @@
    },
    "tested": [
     "dotBorderColour-hex-v0",
+    "dotBorderColour-side-box-v0",
+    "dotBorderColour-side-box-tiers-v0",
     "dotBorderColour-text-tiers-v0"
    ]
   },
@@ -138,6 +144,8 @@
    },
    "tested": [
     "dotBorderColourHover-hex-v0",
+    "dotBorderColourHover-side-box-v0",
+    "dotBorderColourHover-side-box-tiers-v0",
     "dotBorderColourHover-text-tiers-v0"
    ]
   },
@@ -165,6 +173,8 @@
    },
    "tested": [
     "dotBorderColourHover-hex-v0",
+    "dotBorderColourHover-side-box-v0",
+    "dotBorderColourHover-side-box-tiers-v0",
     "dotBorderColourHover-text-tiers-v0"
    ]
   },
@@ -206,6 +216,8 @@
    },
    "tested": [
     "dotBorderColourHover-hex-v0",
+    "dotBorderColourHover-side-box-v0",
+    "dotBorderColourHover-side-box-tiers-v0",
     "dotBorderColourHover-text-tiers-v0"
    ]
   },

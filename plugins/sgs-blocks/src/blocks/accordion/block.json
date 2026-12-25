@@ -378,7 +378,9 @@
                 "css:color": "filterChipColourHover",
                 "css:border-color": "filterChipBorderColourHover",
                 "css:transform": "filterChipHoverLiftDistance"
-              }
+              },
+              "noBaseByDesign": [ "css:transform" ],
+              "_noBaseByDesignNote": "css:transform: a chip rests unmoved, so a resting lift would be noise."
             },
             "current": {
               "attrMap": {

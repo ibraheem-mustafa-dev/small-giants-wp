@@ -47,12 +47,13 @@ CREATED_TAG = re.compile(r'''createElement(?:NS\([^,()]*,|\()\s*['"]([a-zA-Z][a-
 
 def check_hash(plugin: Path) -> str:
     """One hash of the check's own code (scripts/setting-record: its modules, scripts, runner hooks and schema, not the
-    fixtures or tests), the scanner modules it imports (scripts/block-source-scan, scripts/lib/block_source_files.py)
+    fixtures or tests), the scanner modules it imports (scripts/block-source-scan, scripts/lib/block_source_files.py,
+    scripts/dbschema/block_source.py)
     and the offline runner (scripts/qa/lib): a change to any reaches every block alike."""
     plugin = Path(plugin)
     files = [f for pat in ('*.py', '*.js', '*.php', 'record.schema.json') for f in (plugin / 'scripts' / 'setting-record').glob(pat)]
     files += list((plugin / 'scripts' / 'block-source-scan').glob('*.py'))
-    files += [plugin / 'scripts' / 'lib' / 'block_source_files.py']
+    files += [plugin / 'scripts' / 'lib' / 'block_source_files.py', plugin / 'scripts' / 'dbschema' / 'block_source.py']
     files += list((plugin / 'scripts' / 'qa' / 'lib').glob('*.php'))
     h = hashlib.md5()
     for f in sorted(set(files), key=lambda f: f.as_posix()):

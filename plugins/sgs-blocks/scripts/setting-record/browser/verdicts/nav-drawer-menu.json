@@ -1,7 +1,7 @@
 {
  "block": "sgs/nav-drawer-menu",
- "scriptHash": "3425fd3e6103f699",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of 658c4c20d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "037b5eeb3bf20f40",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "drillBackFontFamily",
@@ -982,73 +982,6 @@
    "tested": [
     "drillBackWritingMode-kw-vertical-rl-v0"
    ]
-  },
-  {
-   "setting": "itemFontSize",
-   "part": "sgs-nav-drawer-menu__submenu-root",
-   "props": [
-    "font-size"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:1023.98px)"
-   ],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [768, 375] on both pages",
-   "values": {
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "itemFontSize",
-   "part": "sgs-nav-drawer-menu__submenu-root",
-   "props": [
-    "font-size"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:767.98px)"
-   ],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [375] on both pages",
-   "values": {
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "itemFontSize",
-   "part": "sgs-nav-drawer-menu__submenu-root",
-   "props": [
-    "font-size"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
   }
  ]
 }

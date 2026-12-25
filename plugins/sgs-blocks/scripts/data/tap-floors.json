@@ -277,6 +277,12 @@
    "reason": "Settings checked: introWidth (the intro measure) only; no setting sizes this control, so 44px is SGS's own default."
   },
   {
+   "block": "filter-search",
+   "selector": ".sgs-filter-search__term-link",
+   "property": "min-height",
+   "reason": "Settings checked: inputMinHeight (the search input's height) only; no setting sizes a listed term, so 44px is SGS's own default."
+  },
+  {
    "block": "form",
    "selector": ".sgs-form-field__consent",
    "property": "min-height",

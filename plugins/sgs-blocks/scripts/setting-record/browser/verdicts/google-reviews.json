@@ -1,7 +1,7 @@
 {
  "block": "sgs/google-reviews",
- "scriptHash": "5f1e2b117016d755",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 11b5c872e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "5e4d28da1983c96b",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "accentColour",
@@ -1807,8 +1807,12 @@
    "shown_at_every_width": true,
    "tested": [
     "arrowColourBorder-hex-v0",
+    "arrowColourBorder-side-box-v0",
+    "arrowColourBorder-side-box-tiers-v0",
     "arrowColourBorder-text-tiers-v0",
     "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-side-box-v0#second",
+    "arrowColourBorder-side-box-tiers-v0#second",
     "arrowColourBorder-text-tiers-v0#second"
    ]
   },
@@ -1850,8 +1854,12 @@
    "shown_at_every_width": true,
    "tested": [
     "arrowColourBorder-hex-v0",
+    "arrowColourBorder-side-box-v0",
+    "arrowColourBorder-side-box-tiers-v0",
     "arrowColourBorder-text-tiers-v0",
     "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-side-box-v0#second",
+    "arrowColourBorder-side-box-tiers-v0#second",
     "arrowColourBorder-text-tiers-v0#second"
    ]
   },
@@ -1887,6 +1895,8 @@
    },
    "tested": [
     "arrowColourBorder-hex-v0",
+    "arrowColourBorder-side-box-v0",
+    "arrowColourBorder-side-box-tiers-v0",
     "arrowColourBorder-text-tiers-v0"
    ],
    "note": "found by the scan of every element of the block"
@@ -1915,6 +1925,8 @@
    },
    "tested": [
     "arrowColourBorder-hex-v0",
+    "arrowColourBorder-side-box-v0",
+    "arrowColourBorder-side-box-tiers-v0",
     "arrowColourBorder-text-tiers-v0"
    ],
    "note": "found by the scan of every element of the block"
@@ -1957,6 +1969,8 @@
    },
    "tested": [
     "arrowColourBorder-hex-v0",
+    "arrowColourBorder-side-box-v0",
+    "arrowColourBorder-side-box-tiers-v0",
     "arrowColourBorder-text-tiers-v0"
    ],
    "note": "found by the scan of every element of the block"
@@ -2781,6 +2795,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },
@@ -2808,6 +2824,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },
@@ -2849,6 +2867,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },
@@ -2884,6 +2904,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },
@@ -2911,6 +2933,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },
@@ -2952,6 +2976,8 @@
    },
    "tested": [
     "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-side-box-v0",
+    "arrowColourBorderHover-side-box-tiers-v0",
     "arrowColourBorderHover-text-tiers-v0"
    ]
   },

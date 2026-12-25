@@ -515,88 +515,88 @@
  ],
  "proofCache": [
   {
-   "fp": "98f5c5f104856c29",
+   "fp": "584554c81c3d0bc5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "df93fa7d9138b649",
+   "fp": "b2fea2c1998d6725",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "44de7b50cbd32414",
+   "fp": "c0d60352d1849036",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c44ab0c772749593",
+   "fp": "b2876c4a23f0de5a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3ff398ec0277b9bc",
+   "fp": "79f7c779b9dd25cb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "26eb58d121d877a4",
+   "fp": "1a97f404e90ba09a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4f7e3678ffb73b3d",
+   "fp": "be8ee050951bbff8",
    "v": "removed"
   },
   {
-   "fp": "645524a403e8b566",
+   "fp": "b826771114a2f1a9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9f8dc445401bef37",
+   "fp": "182e7f72ec428bfb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "22c08a3b3124ca1c",
+   "fp": "6c5560a16cb67542",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "668759f4046f21f2",
+   "fp": "e4c3ea598de8f29e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d0b93690c37db348",
+   "fp": "a060b2a034333b95",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "fbe4ebfb0123a826",
+   "fp": "a11f24958534b7d6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "760ab0d6641b1013",
+   "fp": "edfd9eba972d71cf",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "572cf3a6d289c00d",
+   "fp": "6f938981509e11da",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "f97de95ce18ec02b",
+   "fp": "d8dd30a573ffc33e",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "24be4e7a6530dd82",
+   "fp": "d092f6d2d42d7b86",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -615,7 +615,8 @@
    "sgsCustomCssId",
    "sgsCustomCssNote",
    "sgsFocusRests",
-   "sgsShopNarrowLayout"
+   "sgsShopNarrowLayout",
+   "sgsShowIn"
   ],
   "replacesBlock": [
    "sgsConditionDateStart",
@@ -635,7 +636,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "18ca283899db1dfc",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -925,7 +926,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

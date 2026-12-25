@@ -137,6 +137,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -157,6 +177,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -173,9 +213,35 @@
    "values": [
     "#13579b",
     {
+     "top": "#13579b",
+     "right": "#9b1357",
+     "bottom": "#579b13",
+     "left": "#7a3e9d"
+    },
+    {
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -486,6 +552,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -506,6 +592,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -522,9 +628,35 @@
    "values": [
     "#13579b",
     {
+     "top": "#13579b",
+     "right": "#9b1357",
+     "bottom": "#579b13",
+     "left": "#7a3e9d"
+    },
+    {
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -545,6 +677,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -565,6 +717,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -581,9 +753,35 @@
    "values": [
     "#13579b",
     {
+     "top": "#13579b",
+     "right": "#9b1357",
+     "bottom": "#579b13",
+     "left": "#7a3e9d"
+    },
+    {
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -605,6 +803,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -626,6 +844,26 @@
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -643,9 +881,35 @@
    "values": [
     "#13579b",
     {
+     "top": "#13579b",
+     "right": "#9b1357",
+     "bottom": "#579b13",
+     "left": "#7a3e9d"
+    },
+    {
      "desktop": "#13579b",
      "tablet": "#9b1357",
      "mobile": "#579b13"
+    },
+    {
+     "desktop": {
+      "top": "#13579b",
+      "right": "#9b1357",
+      "bottom": "#579b13",
+      "left": "#7a3e9d"
+     },
+     "tablet": {
+      "top": "#9b1357",
+      "right": "#579b13",
+      "bottom": "#7a3e9d",
+      "left": "#13579b"
+     },
+     "mobile": {
+      "top": "#579b13",
+      "right": "#7a3e9d",
+      "bottom": "#13579b",
+      "left": "#9b1357"
+     }
     }
    ]
   },
@@ -5889,994 +6153,994 @@
  ],
  "proofCache": [
   {
-   "fp": "992dabaa70a9e5a2",
+   "fp": "717e5822b13fd60c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4302ab91c9b4087c",
+   "fp": "94f60fc53b824ba4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "213cb06dbad49ca3",
+   "fp": "1358d257411f65e4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "abc42f08c503fb9a",
+   "fp": "d924f948ea5fe06b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e82787c50608cc7c",
+   "fp": "97ca77a231c84407",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "851ca36cbe092194",
+   "fp": "36db43d7e2fff930",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6901922f32933476",
+   "fp": "43bab9c70892e5c7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "134cb271d8c82e5f",
+   "fp": "13908da022f498c7",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "c00eb6c605c25eb3",
+   "fp": "69e88d65e732de06",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d702b2859b7bbb44",
+   "fp": "056bc5ecfbd3b849",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cfdd6192bb2383a6",
+   "fp": "82b52f7410e43636",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f73f10f89397da82",
+   "fp": "832929f27ae6cd3e",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "fa88913f558e58c0",
+   "fp": "fb1a5a9309ec68cd",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1507d90232afdf7d",
+   "fp": "a1faf6fe2473c08d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "13a3d40fa28fd2a9",
+   "fp": "d802e024a0605441",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ae240ec583c2d505",
+   "fp": "907ff747a1cb980f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0ca06df761909d60",
+   "fp": "656e9b5f5ce1e1a7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a6f9549995c70256",
+   "fp": "c961312d13087947",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bea9b6054e7d1bfe",
+   "fp": "a8961ab3a03f5898",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6dfd0ed9a2a1efb8",
+   "fp": "187b96653498b34f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c926b3a1d211e4fe",
+   "fp": "d06d993d72f6a461",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "54e4e5071026678b",
+   "fp": "d1427f029227bec8",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "504e229b4fc4d311",
+   "fp": "73ac33c231cc4fa1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "38e1ae09cd72c7bc",
+   "fp": "7cdb412c16967cdc",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "da3f68abc333d8a8",
+   "fp": "2f45300c6e3c3dc4",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f4cb77aec3dccb30",
+   "fp": "ea7a181a8c50bdc0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3d41ed227d32e413",
+   "fp": "a8d74d3ed19cb770",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1d983f861d483c02",
+   "fp": "eb31262a9093906e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e9ef46d30157857f",
+   "fp": "46588387eea134d2",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "49d2f9202652a342",
+   "fp": "db42ac77540c74ae",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c7f1a5a4ac83b3c6",
+   "fp": "6933d62b544ea96b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e49202b5a594792c",
+   "fp": "dc76152b2e7ab17f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3b9ea0ddb574677d",
+   "fp": "b37b5c20fd1d9d04",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "07de13ce131d9bb4",
+   "fp": "90aa47e26c4f853c",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "8753c6c906771943",
+   "fp": "7e588f3066085837",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "4d9733da15357211",
+   "fp": "df497862f8b015e6",
    "v": "removed"
   },
   {
-   "fp": "2f15a8b8411e0f54",
+   "fp": "82bfbcb732e85145",
    "v": "removed"
   },
   {
-   "fp": "346ea690dab0f5dd",
+   "fp": "a99d8c83f98019ac",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "54dd961c20e6f621",
+   "fp": "e19c2acba14ee838",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0f85f5ef77ddf9b9",
+   "fp": "86e33ae560b786de",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0a66b3bb5a3f2016",
+   "fp": "9cd853adc59fbb03",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "55c1a7e6abc91dd4",
+   "fp": "f071d52b8e87d7e6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9d4aed2bff4cae53",
+   "fp": "136be4d7d1bc7e3a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "25f66c0dd6cd3bc7",
+   "fp": "2f4d3022b3cc7c58",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "993970b9da8528ed",
+   "fp": "0423c0326053d503",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "b7d51c2dc29b04b2",
+   "fp": "2f011d220e2a4ad5",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "74fdfc75d17f0fa0",
+   "fp": "174ad5f85fe9201f",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "bfdc334cdc48dfcc",
+   "fp": "3c96a2e022b403b0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "09cdaffa4a824986",
+   "fp": "3c8c1962293d662f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0bfa253cb35b438f",
+   "fp": "2813ae4447d24987",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8f5526e632d7eaef",
+   "fp": "78d0779a8ec5fb2f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e05fb1ec646224be",
+   "fp": "9a929eb667c06025",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2698fb3af14550be",
+   "fp": "006da95361b67268",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1d780dac66b2000f",
+   "fp": "a81d6cb7032e8d3c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c4d9bed09fde4ba8",
+   "fp": "67f5b0c9039d7fcb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "093cb6a619dd07dc",
+   "fp": "157f826fa6f9a220",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d45e3a23a8d8488c",
+   "fp": "043faf76c72c4a11",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "63a93abbfbd1aa2d",
+   "fp": "5e3676e998e7ae97",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e521da06301386b3",
+   "fp": "5f456e8fa2c25ef9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5a065aaa25ea22e5",
+   "fp": "612e7049a787419c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a0ab66c3d56c28a4",
+   "fp": "5d0ffbf4f928091a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "97b1ca0b51ed290b",
+   "fp": "ceab03b544551441",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cf12304dfedf3156",
+   "fp": "5ec636fae24dd98a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d1826b395429c2f4",
+   "fp": "60b37cf4f7220f11",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "31823618e098f21a",
+   "fp": "c63e1eec82d9f87f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "7ad41f5a2a798429",
+   "fp": "b35cdecacc37e613",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "60d3996ac764569b",
+   "fp": "d7c3557c5ca85429",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "63fd96a5680b817e",
+   "fp": "5428925bf6dc3cb4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6fdecbe3b7783afe",
+   "fp": "359b186845b6284a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "adb9620a09519960",
+   "fp": "97185fd56f1951e9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "28e28f066977ba38",
+   "fp": "eb12d6d9b6b7eeee",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4f7e57bb99bb37d5",
+   "fp": "5289cdabde4436a9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e648a533add8b5e9",
+   "fp": "a1ca2b215ea9782f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8d5bcc8802492609",
+   "fp": "4584945306236f32",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "95fb0ecb529a7af2",
+   "fp": "2fd7009d7d782d89",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "726af4fdcf2dc5b2",
+   "fp": "2f5f04a0db123186",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "2fd9d5fdb11c98a5",
+   "fp": "92cbb110da7d785a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2ef700c98561c38a",
+   "fp": "ce95a8f308810ec8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bf52d6177f1f4a3b",
+   "fp": "c6f0e9e9fbee9508",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d61054128f03fa38",
+   "fp": "429eb4ce94a310e6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bdd5007f4c287d89",
+   "fp": "2a9e86dfa26b392e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8a5f78dc671d36d3",
+   "fp": "9d2e1c963d5dfe35",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "923f90f7d06491f3",
+   "fp": "f69f2a64f2b22ab7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d87d9102994e7497",
+   "fp": "7b2d6c884df5f8fb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5d1b0f05af977e00",
+   "fp": "40e4646b2a3b2ad5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d895c18ab333c25b",
+   "fp": "b1833876cba61454",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "fee43fe3307ed361",
+   "fp": "915ea1a832811713",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3599366a8ee10026",
+   "fp": "7dc39ea3b3cdee62",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "95ab209bd53919fc",
+   "fp": "493e7b95d9c42aba",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5a5896bba237f92f",
+   "fp": "b5802f9937c003f0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "77c0973cc836e767",
+   "fp": "565e7bb75cddd030",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "eda8b33225893475",
+   "fp": "34194876de0b7cbe",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "08e7b99a4549728d",
+   "fp": "3dbf57a9c477b0e4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0d58a9d35932eef8",
+   "fp": "dbd8ae8dfe70dc24",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a346801e119c6d64",
+   "fp": "22acb10259ff67d0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cb32dcb21445c355",
+   "fp": "38917be9dbc599f7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e249fd1bd3762048",
+   "fp": "26b345a7ba7ab0e8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f2162b5afb217233",
+   "fp": "810229e54f29f082",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b6b9fe93c6f4b2d5",
+   "fp": "15c0824a67b07355",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "7bfa2aedff1b93d7",
+   "fp": "ec0b4403fbbfe9c0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a094b7948512bd8e",
+   "fp": "f0685376940d0b83",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "97ffa2c584e8d39b",
+   "fp": "0c62b301236f2a5a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b639fc4255fd5e55",
+   "fp": "04a2a4816ad216f5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8c80a0dc583ef364",
+   "fp": "219a5aedcff49bf7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "26e49a5cc770ec63",
+   "fp": "1f4f840b31a172da",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "435ca436f1a502d1",
+   "fp": "a4bd8c932b972065",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "85df0f60ae4c8732",
+   "fp": "19eb51002d1d5149",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8dc4fd098cb0788d",
+   "fp": "319195aa4135155d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "141dcc5d170080c1",
+   "fp": "44ab4d0725e7a711",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b363b26c126bd17d",
+   "fp": "5a00bb76d3886ef6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ac2a01c76e20bca7",
+   "fp": "b693a274cbb76440",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "35f71dd0e2561c2f",
+   "fp": "d92ab6113d75e866",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "93862cd55cc899e2",
+   "fp": "bd407be1ee6d0e82",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f9686eef1b9dea13",
+   "fp": "229bc7cc7b401bda",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0d7def2500e1cd56",
+   "fp": "c7e44022a7b687a3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "550f0882ee9430ef",
+   "fp": "8e614f513e7884bd",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e0a7b83293962db6",
+   "fp": "fe74c96ecac9c104",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bab24e83995ad419",
+   "fp": "2b8947759bf3664f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3c8f3b43d6ea0c33",
+   "fp": "2991f3c0589ab1b1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "35ee6f0857b1d7ed",
+   "fp": "c37fa33b98cb0eca",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "16cfbd59af923f0e",
+   "fp": "6caa4ba872efe0d1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "57ecddce253c20e5",
+   "fp": "674c135facd34441",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "200088d673f3c256",
+   "fp": "77bd092c898fffbf",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "34115249df9caf67",
+   "fp": "4d1465da520bf473",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c8d3ce1f31605c37",
+   "fp": "8fd2a614d0af54b6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6edf9e8ff00f9131",
+   "fp": "7b2b11c71a899527",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4f891d2e9ced51b5",
+   "fp": "08f52b5dca51279b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9af73e94d469fb9d",
+   "fp": "7142840478b90dd8",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d8a7ded3c3d234b7",
+   "fp": "a52f45a7240c86ed",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1fe6c6a88fcc80ba",
+   "fp": "65d6c9f6806fb531",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f0e3653cff7d667c",
+   "fp": "d0b6eca6c2a11810",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "48fd9f31541e4822",
+   "fp": "d91f92b579422785",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "743b5199f162b1ff",
+   "fp": "76603d155d1a8ffb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "464b2f3e278bfec5",
+   "fp": "82b89d9ed5c32e02",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d00158d8d4aa3f84",
+   "fp": "6fd872fd170d61d7",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d7f2e04cff9808d5",
+   "fp": "283e4d637bb24473",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f505979296efddde",
+   "fp": "64840dc14a0a702c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c400daf6fe1fe024",
+   "fp": "f9449452f1fb41eb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "95531ac2fddc2274",
+   "fp": "2feff8727c6cec6f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e15744ffd2bb2dda",
+   "fp": "5e0d57ae8a0aa435",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "90f3356db6d3d052",
+   "fp": "305084fe987c14b1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "002464ff8a5430b7",
+   "fp": "3246b681d30da266",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f6300647b73b50c3",
+   "fp": "b06ec64c4541fc44",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3cf4d3fdcb4a8144",
+   "fp": "6be221f02066502a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "79ade24c9f1ec31b",
+   "fp": "94166a4ff9d01591",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7b84da3d819a53c9",
+   "fp": "40641a8a5cacdfea",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "cdb0b9f1a2c8dd0a",
+   "fp": "4826039ec1871973",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "05cdab454fd2c5d4",
+   "fp": "4185793734894335",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6f9f4ffd36b67b98",
+   "fp": "ccd783c445f82a70",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "57f37fe7ff09bd12",
+   "fp": "c4b0f2ab56af6ebf",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1a1177a0a6221592",
+   "fp": "dc2fbc369d7cf5b1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c2c3d2982b5548e4",
+   "fp": "0f874930f54efe95",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b8ce18d6b6df264a",
+   "fp": "6d3db4ef46b73de6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a9654c83324a6044",
+   "fp": "3444837d16e45ebf",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "fcdebb3e03dd7332",
+   "fp": "883cffd963195ee5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a3224e53acf96c5c",
+   "fp": "5064d54fc315286a",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "f553224c9c8c9339",
+   "fp": "695e2ee6e2839b1d",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "944e2148238974e1",
+   "fp": "e091d224a96f8de3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "588bd7c13d4d93ac",
+   "fp": "d6ada6505946e596",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e2647b73e0062f6d",
+   "fp": "83705b0e2d901912",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a67b48239a821ed1",
+   "fp": "fab27862de7bfbf2",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c79e2c9edce020bb",
+   "fp": "a0b1f829b5422b74",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "07ac082f414671ed",
+   "fp": "f9ced66641cd7b42",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2f2e815ee093e6ae",
+   "fp": "55e40435bd2c4b8b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6d5b6546702ef3d5",
+   "fp": "5def16de03445597",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "751f91d0449fc742",
+   "fp": "793ea860ed10a5c3",
    "v": "removed"
   },
   {
-   "fp": "399efb30913983a8",
+   "fp": "e22bd9c96e055a84",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c30deb2493628f81",
+   "fp": "93451b92d5580bcf",
    "v": "removed"
   },
   {
-   "fp": "97031bc2ef2dfde0",
+   "fp": "94d676f2b47713dc",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3497d781cbec41b9",
+   "fp": "7d0113f213a25043",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "67167f14b5569adb",
+   "fp": "72d8cae893986f39",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3b31838a66aef291",
+   "fp": "81b23195aa240c82",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "0b9804c80ff66dd6",
+   "fp": "26eff96b7124b269",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "dece71729537541e",
+   "fp": "5d6c1c15dfbc73bd",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3fbe840733829869",
+   "fp": "3ac521d76fe99503",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "397d32f36f440214",
+   "fp": "7c9687f0043b880b",
    "v": "removed"
   },
   {
-   "fp": "3d5d0f30fab3fe26",
+   "fp": "620584600701e8cb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0e08e0ac011a8ce6",
+   "fp": "5e7afd78322cbb16",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f7485fce8a788034",
+   "fp": "60cb510fb07fa606",
    "v": "removed"
   },
   {
-   "fp": "331b267e81175549",
+   "fp": "ee42fbffd9aaa198",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3299f85163e805d8",
+   "fp": "6c6ff44e3e04580c",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "0522e18dfaed84cd",
+   "fp": "30523eccdcf3ed74",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "a702033624557ce0",
+   "fp": "f13e0c804d96ba8e",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "c424e39c8634cf2c",
+   "fp": "f09f0454430c2a3b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "7f6d5829f28816ac",
+   "fp": "37d76c75f4b461de",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9d5e9d1fdc810e40",
+   "fp": "095402d572b9be8e",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "35e04a07c7e3f719",
+   "fp": "4c43f5eb91144f14",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e8316cfe2f4c2aae",
+   "fp": "a6266b4658686951",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5bee750dd02fbe0b",
+   "fp": "9186b3f568a2269a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "dd0bb0b6d966cb5d",
+   "fp": "67b945e799866cfa",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d0fcfd416cb8ef35",
+   "fp": "8638e622f79298ff",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4afe00fee1b5ca43",
+   "fp": "10e761dfc184928f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a539c9a96cc0466e",
+   "fp": "532acafd57c1a127",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6e2df320023c4de9",
+   "fp": "3f25d758e4a8b2d5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "60a5e4982c95d50d",
+   "fp": "999d5a1c13740807",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "ec114f65a5d361b3",
+   "fp": "28d818c1634211c0",
    "v": "proved",
    "kind": "value"
   }
@@ -6895,7 +7159,8 @@
    "sgsConditionProductReviews",
    "sgsConditionUserRole",
    "sgsCustomCssId",
-   "sgsCustomCssNote"
+   "sgsCustomCssNote",
+   "sgsShowIn"
   ],
   "replacesBlock": [
    "sgsConditionDateStart",
@@ -6915,7 +7180,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "18ca283899db1dfc",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -7181,7 +7446,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

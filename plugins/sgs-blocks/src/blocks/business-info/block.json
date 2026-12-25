@@ -1431,6 +1431,17 @@
 						"css:padding": "hoursRowPadding",
 						"css:justify-content": "hoursRowJustify"
 					},
+					"states": {
+						"current": {
+							"attrMap": {
+								"css:color": "hoursTodayColour",
+								"css:background-color": "hoursTodayBackground",
+								"css:font-weight": "hoursTodayWeight"
+							},
+							"noBaseByDesign": [ "css:color", "css:background-color", "css:font-weight" ],
+							"_noBaseByDesignNote": "The current row is today's. Any other row takes the value text's own colour and weight (the text element) and has no ground."
+						}
+					},
 					"_note": "The `<div class=\"sgs-business-hours__row\">` of the opening-hours definition list (displayType 'hours', stacked rows). hoursRowPadding reaches it as --sgs-bi-hours-row-pad-{top|right|bottom|left} on the block root; style.css reads each with the original 0.35em / 0 fallback.",
 					"absentIn": [ "phone", "open-status" ],
 					"absentWhy": "Opening-hours rows print only for the hours display type."

@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "5f0dd98407a89731",
+   "fp": "3afba3a1fd941982",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "2f6706cca0d76a07",
+   "fp": "954a60baee08bafb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d1c77a03f012b0e9",
+   "fp": "3933031d11fc787a",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -124,9 +124,13 @@
    "sgsShopDrawerBreakpoint",
    "sgsShopDrawerCaps",
    "sgsShopDrawerClearLabel",
+   "sgsShopGroupCountColour",
+   "sgsShopGroupCountSize",
+   "sgsShopGroupGap",
    "sgsShopHeaderPaddingBlock",
    "sgsShopHeaderPaddingInline",
-   "sgsShopHideDesktopHeading"
+   "sgsShopHideDesktopHeading",
+   "sgsShowIn"
   ],
   "replacesBlock": [
    "sgsConditionDateStart",
@@ -185,7 +189,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "18ca283899db1dfc",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -462,7 +466,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

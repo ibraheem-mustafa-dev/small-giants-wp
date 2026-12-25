@@ -169,7 +169,7 @@ $sgs_fs_heights = array();
 foreach ( sgs_responsive_normalise_object( $attributes['inputMinHeight'] ?? null ) as $sgs_fs_tier => $sgs_fs_raw ) {
 	$sgs_fs_height = is_numeric( $sgs_fs_raw ) ? (string) (float) $sgs_fs_raw . 'px' : sgs_css_single_length_value( (string) $sgs_fs_raw );
 	if ( '' !== $sgs_fs_height ) {
-		$sgs_fs_heights[ $sgs_fs_tier ] = array( 'min-height:' . $sgs_fs_height );
+		$sgs_fs_heights[ $sgs_fs_tier ] = array( '--sgs-filter-search-min-height:' . $sgs_fs_height );
 	}
 }
 $scoped_css[] = sgs_emit_tier_decls( "{$root_sel} .sgs-filter-search__input", $sgs_fs_heights );

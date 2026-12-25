@@ -181,37 +181,37 @@
  ],
  "proofCache": [
   {
-   "fp": "ce8878650561eba5",
+   "fp": "cf09c4f15272ebb5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6bb61f06382ef23e",
+   "fp": "b6f936c9e5a08f00",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "7a8691f30a3067ac",
+   "fp": "992f5b9a383613ff",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "96908080dfc6bf70",
+   "fp": "0a7b1ef47d6860a0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "81581f7c7b599b77",
+   "fp": "c88bbb5e2c5c48ba",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4219786fc7b5f0a1",
+   "fp": "495a204c7a0f2e47",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d17cbe3dc43728d0",
+   "fp": "18dfb7ee73aa9e5f",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -223,6 +223,7 @@
    "sgsChipCountBackground",
    "sgsChipCountColour",
    "sgsChipCountFontSize",
+   "sgsChipCountGap",
    "sgsChipCountPill",
    "sgsChipCountRadius",
    "sgsChipCountSize",
@@ -251,6 +252,7 @@
    "sgsFocusRests",
    "sgsShopCountLabel",
    "sgsShopCountLabelSingle",
+   "sgsShowIn",
    "sgsSortBackground",
    "sgsSortBorderColour",
    "sgsSortBorderRadius",
@@ -290,7 +292,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "18ca283899db1dfc",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -567,7 +569,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

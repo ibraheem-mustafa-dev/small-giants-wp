@@ -1,7 +1,7 @@
 {
  "block": "sgs/gift-order",
- "scriptHash": "2a2d8dc9c6e5bd3c",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of 658c4c20d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "a7e1300bc3e7a6a8",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "fieldBackground",
@@ -75,6 +75,8 @@
    },
    "tested": [
     "fieldBorderColour-hex-v0",
+    "fieldBorderColour-side-box-v0",
+    "fieldBorderColour-side-box-tiers-v0",
     "fieldBorderColour-text-tiers-v0"
    ]
   },
@@ -102,6 +104,8 @@
    },
    "tested": [
     "fieldBorderColour-hex-v0",
+    "fieldBorderColour-side-box-v0",
+    "fieldBorderColour-side-box-tiers-v0",
     "fieldBorderColour-text-tiers-v0"
    ]
   },
@@ -143,6 +147,8 @@
    },
    "tested": [
     "fieldBorderColour-hex-v0",
+    "fieldBorderColour-side-box-v0",
+    "fieldBorderColour-side-box-tiers-v0",
     "fieldBorderColour-text-tiers-v0"
    ]
   },
@@ -178,6 +184,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -205,6 +213,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -246,6 +256,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -281,6 +293,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -308,6 +322,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -349,6 +365,8 @@
    },
    "tested": [
     "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-side-box-v0",
+    "fieldBorderColourHover-side-box-tiers-v0",
     "fieldBorderColourHover-text-tiers-v0"
    ]
   },
@@ -913,6 +931,46 @@
    },
    "tested": [
     "fieldShadowColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "fieldTextColour",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(0, 0, 0)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(0, 0, 0)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(0, 0, 0)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldTextColour-hex-v0"
    ]
   },
   {

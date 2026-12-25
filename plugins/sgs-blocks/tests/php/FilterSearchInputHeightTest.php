@@ -56,13 +56,13 @@ final class FilterSearchInputHeightTest extends TestCase {
 				),
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-filter-search__input\{min-height:40px;\}/', $css );
-		$this->assertMatchesRegularExpression( '/@media[^{]+\{[^{}]*\.sgs-filter-search__input\{min-height:36px;\}/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-filter-search__input\{--sgs-filter-search-min-height:40px;\}/', $css );
+		$this->assertMatchesRegularExpression( '/@media[^{]+\{[^{}]*\.sgs-filter-search__input\{--sgs-filter-search-min-height:36px;\}/', $css );
 	}
 
 	public function test_unset_prints_no_height(): void {
 		$this->assertStringNotContainsString(
-			'min-height',
+			'--sgs-filter-search-min-height',
 			$this->css(
 				array(
 					'taxonomy'  => 'product_brand',

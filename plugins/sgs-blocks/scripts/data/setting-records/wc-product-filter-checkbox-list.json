@@ -304,64 +304,64 @@
  ],
  "proofCache": [
   {
-   "fp": "3c9820b70414ee4e",
+   "fp": "fc84812a05248c4d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "48a6fe737c3df95c",
+   "fp": "702d8b32f3f140ab",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "36fce975bd837134",
+   "fp": "18ac00e2e5076359",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "96338789e3c868ed",
+   "fp": "29066e3d3069d8ed",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "a834da3f45961824",
+   "fp": "c8894d7cc8bef27e",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "7aefe8165f490861",
+   "fp": "087a691053424f7c",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "b51f964cb8f033fd",
+   "fp": "16299759ac5afaa9",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "8e490f1ea4405279",
+   "fp": "c406ff61c94d9552",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "53c8357733dabbcc",
+   "fp": "3fe9832f4fcf09d0",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "e3b2c64bb1de51df",
+   "fp": "d3998940eef009ee",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "9492bf68d6bbfc63",
+   "fp": "7ec9c081acc92716",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
@@ -381,7 +381,8 @@
    "sgsCustomCssNote",
    "sgsFocusRests",
    "sgsShopListBoxBorderWidth",
-   "sgsShopListBoxSize"
+   "sgsShopListBoxSize",
+   "sgsShowIn"
   ],
   "replacesBlock": [
    "sgsConditionDateStart",
@@ -401,7 +402,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "18ca283899db1dfc",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -678,7 +679,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

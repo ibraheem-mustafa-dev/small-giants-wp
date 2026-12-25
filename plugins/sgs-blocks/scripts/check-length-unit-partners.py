@@ -158,6 +158,10 @@ ALLOW_RUNTIME = {
         ("the route reads what a saved node holds: `<setting>Unit` is there only where the block declares it (a typography unit), "
          "and a node without one compares its value as written",
          ('attributes?.[ `${ r.setting }Unit` ]',)),
+    'scripts/computed-route/lib/skeleton-item-field-slots.mjs':
+        ("the route writes `<setting>Unit` beside a font size it reads from the draft, and its `set` drops a name the block's "
+         "schema does not declare (a typography unit)",
+         ('set( `${ setting }Unit`, ',)),
     'scripts/computed-route/lib/resolve.mjs':
         ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it; "
          "for a line height it also asks the framework DB for the extension's `<attr>Unit` row, a typography unit "

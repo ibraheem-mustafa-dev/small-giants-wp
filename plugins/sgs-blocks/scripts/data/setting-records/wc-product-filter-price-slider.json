@@ -136,27 +136,27 @@
  ],
  "proofCache": [
   {
-   "fp": "edde59db80f0e1d0",
+   "fp": "4d7179eb3c516183",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e553d6ae6a8c481f",
+   "fp": "8ee3b795737a110c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5948c603c8eaf4b3",
+   "fp": "614bd55805fcb330",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "68359163d2efda10",
+   "fp": "45a968250f2b4136",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b497aa0d76a08ff5",
+   "fp": "06ab8f99438b8cf1",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -196,7 +196,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "04a4cd1d228d7193",
+  "check": "a17410226074b53e",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -473,7 +473,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "4c3674335ac0dbd2",
+   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

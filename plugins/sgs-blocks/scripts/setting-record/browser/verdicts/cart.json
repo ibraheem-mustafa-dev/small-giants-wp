@@ -1,7 +1,7 @@
 {
  "block": "sgs/cart",
- "scriptHash": "a9d8ace22cab9f9f",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 618cc48ee, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "16ba27a7c70cf317",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "freeDeliveryBandBg",
@@ -77,6 +77,10 @@
    "tested": [
     "freeDeliveryBandBorderColour-hex-v0",
     "freeDeliveryBandBorderColour-hex-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-v0",
+    "freeDeliveryBandBorderColour-side-box-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColour-text-tiers-v0",
     "freeDeliveryBandBorderColour-text-tiers-v0/complete"
    ]
@@ -106,6 +110,10 @@
    "tested": [
     "freeDeliveryBandBorderColour-hex-v0",
     "freeDeliveryBandBorderColour-hex-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-v0",
+    "freeDeliveryBandBorderColour-side-box-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColour-text-tiers-v0",
     "freeDeliveryBandBorderColour-text-tiers-v0/complete"
    ]
@@ -149,6 +157,10 @@
    "tested": [
     "freeDeliveryBandBorderColour-hex-v0",
     "freeDeliveryBandBorderColour-hex-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-v0",
+    "freeDeliveryBandBorderColour-side-box-v0/complete",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0",
+    "freeDeliveryBandBorderColour-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColour-text-tiers-v0",
     "freeDeliveryBandBorderColour-text-tiers-v0/complete"
    ]
@@ -186,6 +198,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -215,6 +231,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -258,6 +278,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -295,6 +319,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -324,6 +352,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -367,6 +399,10 @@
    "tested": [
     "freeDeliveryBandBorderColourHover-hex-v0",
     "freeDeliveryBandBorderColourHover-hex-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-v0",
+    "freeDeliveryBandBorderColourHover-side-box-v0/complete",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0",
+    "freeDeliveryBandBorderColourHover-side-box-tiers-v0/complete",
     "freeDeliveryBandBorderColourHover-text-tiers-v0",
     "freeDeliveryBandBorderColourHover-text-tiers-v0/complete"
    ]
@@ -1778,6 +1814,8 @@
    },
    "tested": [
     "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
     "itemActionBorderColour-text-tiers-v0"
    ]
   },
@@ -1805,115 +1843,14 @@
    },
    "tested": [
     "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
     "itemActionBorderColour-text-tiers-v0"
    ]
   },
   {
    "setting": "itemActionBorderColour",
    "part": "sgs-cart__item-add-options",
-   "props": [
-    "border-color"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "1440": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    },
-    "768": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    },
-    "375": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    }
-   },
-   "tested": [
-    "itemActionBorderColour-hex-v0",
-    "itemActionBorderColour-text-tiers-v0"
-   ]
-  },
-  {
-   "setting": "itemActionBorderColour",
-   "part": "sgs-cart__item-save-for-later",
-   "props": [
-    "border-color"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:1023.98px)"
-   ],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "768": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    },
-    "375": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    }
-   },
-   "tested": [
-    "itemActionBorderColour-hex-v0",
-    "itemActionBorderColour-text-tiers-v0"
-   ]
-  },
-  {
-   "setting": "itemActionBorderColour",
-   "part": "sgs-cart__item-save-for-later",
-   "props": [
-    "border-color"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:767.98px)"
-   ],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "375": {
-     "plain": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155)"
-     }
-    }
-   },
-   "tested": [
-    "itemActionBorderColour-hex-v0",
-    "itemActionBorderColour-text-tiers-v0"
-   ]
-  },
-  {
-   "setting": "itemActionBorderColour",
-   "part": "sgs-cart__item-save-for-later",
    "props": [
     "border-color"
    ],
@@ -1949,6 +1886,117 @@
    },
    "tested": [
     "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
+    "itemActionBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColour",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
+    "itemActionBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColour",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
+    "itemActionBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColour",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColour-hex-v0",
+    "itemActionBorderColour-side-box-v0",
+    "itemActionBorderColour-side-box-tiers-v0",
     "itemActionBorderColour-text-tiers-v0"
    ]
   },
@@ -1984,6 +2032,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2011,6 +2061,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2052,6 +2104,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2087,6 +2141,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2114,6 +2170,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2155,6 +2213,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2190,6 +2250,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2217,6 +2279,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2258,6 +2322,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2293,6 +2359,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2320,6 +2388,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -2361,6 +2431,8 @@
    },
    "tested": [
     "itemActionBorderColourHover-hex-v0",
+    "itemActionBorderColourHover-side-box-v0",
+    "itemActionBorderColourHover-side-box-tiers-v0",
     "itemActionBorderColourHover-text-tiers-v0"
    ]
   },
@@ -5845,6 +5917,8 @@
    },
    "tested": [
     "itemQtyBorderColour-hex-v0",
+    "itemQtyBorderColour-side-box-v0",
+    "itemQtyBorderColour-side-box-tiers-v0",
     "itemQtyBorderColour-text-tiers-v0"
    ]
   },
@@ -5872,6 +5946,8 @@
    },
    "tested": [
     "itemQtyBorderColour-hex-v0",
+    "itemQtyBorderColour-side-box-v0",
+    "itemQtyBorderColour-side-box-tiers-v0",
     "itemQtyBorderColour-text-tiers-v0"
    ]
   },
@@ -5913,6 +5989,8 @@
    },
    "tested": [
     "itemQtyBorderColour-hex-v0",
+    "itemQtyBorderColour-side-box-v0",
+    "itemQtyBorderColour-side-box-tiers-v0",
     "itemQtyBorderColour-text-tiers-v0"
    ]
   },
@@ -5948,6 +6026,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -5975,6 +6055,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -6016,6 +6098,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -6051,6 +6135,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -6078,6 +6164,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -6119,6 +6207,8 @@
    },
    "tested": [
     "itemQtyBorderColourHover-hex-v0",
+    "itemQtyBorderColourHover-side-box-v0",
+    "itemQtyBorderColourHover-side-box-tiers-v0",
     "itemQtyBorderColourHover-text-tiers-v0"
    ]
   },
@@ -7877,6 +7967,8 @@
    },
    "tested": [
     "itemRemoveBorderColour-hex-v0",
+    "itemRemoveBorderColour-side-box-v0",
+    "itemRemoveBorderColour-side-box-tiers-v0",
     "itemRemoveBorderColour-text-tiers-v0"
    ]
   },
@@ -7904,6 +7996,8 @@
    },
    "tested": [
     "itemRemoveBorderColour-hex-v0",
+    "itemRemoveBorderColour-side-box-v0",
+    "itemRemoveBorderColour-side-box-tiers-v0",
     "itemRemoveBorderColour-text-tiers-v0"
    ]
   },
@@ -7945,6 +8039,8 @@
    },
    "tested": [
     "itemRemoveBorderColour-hex-v0",
+    "itemRemoveBorderColour-side-box-v0",
+    "itemRemoveBorderColour-side-box-tiers-v0",
     "itemRemoveBorderColour-text-tiers-v0"
    ]
   },
@@ -7980,6 +8076,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -8007,6 +8105,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -8048,6 +8148,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -8083,6 +8185,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -8110,6 +8214,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -8151,6 +8257,8 @@
    },
    "tested": [
     "itemRemoveBorderColourHover-hex-v0",
+    "itemRemoveBorderColourHover-side-box-v0",
+    "itemRemoveBorderColourHover-side-box-tiers-v0",
     "itemRemoveBorderColourHover-text-tiers-v0"
    ]
   },
@@ -9266,220 +9374,6 @@
      },
      "changed": {
       "position": "relative"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "border-color",
-    "border-style",
-    "border-width"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "1440": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "37px 0px 0px"
-     }
-    },
-    "768": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "23px 0px 0px"
-     }
-    },
-    "375": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "7px 0px 0px"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "content"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    },
-    "768": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    },
-    "375": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "inset"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-26.5px 0px 143.734px"
-     }
-    },
-    "768": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-19.5px 0px 150.734px"
-     }
-    },
-    "375": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-11.5px 0px 158.734px"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "pointer-events"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    },
-    "768": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    },
-    "375": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
-     }
-    },
-    "768": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
-     }
-    },
-    "375": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
      }
     }
    },

@@ -320,10 +320,9 @@
             }
           }
         },
-        "overlay": {
-          "absentIn": [ "products" ],
-          "absentWhy": "source wc-product / cpt-collection print each result as the grid's template sgs/product-card, never the grid's own cards; every card part is a target of the template card's own Effects panel",
+        "caption": {
           "selector": ".sgs-card-grid__overlay",
+          "motion": false,
           "label": "Caption over the picture",
           "order": 9,
           "clusters": [

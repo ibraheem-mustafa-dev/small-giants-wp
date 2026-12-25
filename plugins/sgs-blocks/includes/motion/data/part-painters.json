@@ -21,6 +21,13 @@
 							"color"
 						],
 						"always": false
+					},
+					"filterChipHoverLiftDistance": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": false
 					}
 				},
 				"entries": []

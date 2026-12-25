@@ -8,7 +8,7 @@
 
 .sgs-filter-search__input {
 	width: 100%;
-	min-height: 44px; /* WCAG 2.5.5 — 44px minimum touch target. */
+	min-height: var( --sgs-filter-search-min-height, 44px ); /* WCAG 2.5.5: 44px unless the block sets a height. */
 	padding: 0.5rem 0.75rem;
 	border: 1px solid var( --sgs-filter-search-border, var( --wp--preset--color--border, #ccc ) );
 	border-radius: 6px;

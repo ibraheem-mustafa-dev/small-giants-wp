@@ -1,7 +1,7 @@
 {
  "block": "sgs/timeline",
- "scriptHash": "98a00086e1961dce",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of cb88c13e5, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "11c1eedb3836e011",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "orientation",

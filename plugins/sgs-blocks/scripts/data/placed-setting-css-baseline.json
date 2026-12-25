@@ -17,6 +17,7 @@
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColour"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColourHover"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShowWord"},
+		{"rule": "property", "block": "sgs/cart", "setting": "separators", "reason": "the setting is one object (style, width per device, colour) that draws a line between two rows; the position its row takes only holds that line, and the route writes the object from the draft's own border between rows"},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "stageNoteHoverColour"},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "stageNoteHoverColourGradient"},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "summaryPosition"},
