@@ -161,25 +161,65 @@ function sgs_commerce_look_clip_css( array $attrs, string $root ): string {
  * follow the visual order in the browsers that support it; elsewhere focus keeps WooCommerce's own order (the summary's links
  * before the button). `before` (and unset) prints only the row gap (`sgsRowGap`) below the summary; the Cart block prints nothing.
  *
+ * `after` also leaves one summary per width: the folded copy WooCommerce draws above the form is hidden, and a summary column
+ * left with nothing in it (no notice, no other block) is hidden too, so it draws no blank box. The actions element takes no
+ * box of its own, so lines written after it (a secure payment note) stay under the button, with the summary after them. The
+ * button row then takes the actions element's margin (`sgsActionsMargin`); where that sets a space above, it is the whole
+ * space above the button, so the part before the actions element gives up its bottom margin (a column does not collapse the
+ * two margins into one).
+ *
+ * `sgsSummaryOnPhone` `top` keeps the folded copy above the form on a phone and draws no summary card there.
+ *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
  * @param string               $root  Scope selector.
  * @return string CSS text.
  */
 function sgs_commerce_look_summary_placement_css( array $attrs, string $block, string $root ): string {
+	$holder = sgs_commerce_look_selector( 'summary_fill_holder', $block, $root );
+	$top    = sgs_commerce_look_selector( 'summary_top_stacked', $block, $root );
+	$phone  = 'top' === ( $attrs['sgsSummaryOnPhone'] ?? '' ) && '' !== $top && '' !== $holder;
+	$on_top = $phone ? \SGS_Breakpoints::media( 'mobile' ) . '{' . $top . '{display:block;}' . $holder . '{display:none;}}' : '';
 	if ( 'after' !== ( $attrs['sgsSummaryPlacement'] ?? '' ) ) {
 		// Before the button the summary is the form's second part all the same, so the row gap is the space below it.
 		$card = sgs_commerce_look_selector( 'summary_stacked', $block, $root . $root . $root );
-		return '' === $card ? '' : sgs_emit_responsive_css( $card, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
+		return ( '' === $card ? '' : sgs_emit_responsive_css( $card, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) ) ) . $on_top;
 	}
 	$actions = sgs_commerce_look_selector( 'actions_stacked', $block, $root );
-	$holder  = sgs_commerce_look_selector( 'summary_fill_holder', $block, $root );
-	if ( '' === $actions || '' === $holder ) {
+	$form    = sgs_commerce_look_selector( 'form_stacked', $block, $root );
+	$row     = sgs_commerce_look_selector( 'actions_row_stacked', $block, $root );
+	$emptied = sgs_commerce_look_selector( 'sidebar_emptied', $block, $root );
+	if ( '' === $actions || '' === $holder || '' === $form ) {
 		return '';
 	}
+	$hide = ( '' === $top ? '' : $top . '{display:none;}' ) . ( '' === $emptied ? '' : $emptied . '{display:none;}' );
+	if ( $phone && '' !== $hide ) {
+		$hide = \SGS_Breakpoints::media( 'tablet-up' ) . '{' . $hide . '}';
+	}
+	$margin = '' === $row ? '' : sgs_commerce_look_table_column_css( $attrs, 'sgsActionsMargin', 'box', 'margin', $row, array() );
+	$above  = array();
+	foreach ( (array) ( $attrs['sgsActionsMargin'] ?? array() ) as $device => $sides ) {
+		if ( is_array( $sides ) && '' !== (string) ( $sides['top'] ?? '' ) ) {
+			$above[ $device ] = '0';
+		}
+	}
+	$prev = sgs_commerce_look_selector( 'before_actions_stacked', $block, $root );
+	if ( '' !== $prev && array() !== $above ) {
+		$margin .= sgs_emit_responsive_css(
+			$prev,
+			array(
+				array(
+					'value'        => $above,
+					'css'          => 'margin-bottom',
+					'unit_default' => 'px',
+				),
+			)
+		);
+	}
 	// The summary then stands below the form as its second part, so the row gap is the space above it.
-	return $actions . '{display:flex;flex-direction:column;reading-flow:flex-visual;}' . $holder . '{order:1;}'
-		. sgs_emit_responsive_css( $holder, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-top', 'unit_default' => 'px' ) ) );
+	return $form . '{display:flex;flex-direction:column;reading-flow:flex-visual;}' . $actions . '{display:contents;}' . $holder . '{order:1;}' . $margin
+		. sgs_emit_responsive_css( $holder, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-top', 'unit_default' => 'px' ) ) )
+		. $hide . $on_top;
 }
 
 /**

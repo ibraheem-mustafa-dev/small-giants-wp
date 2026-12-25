@@ -2501,6 +2501,56 @@
 				"action": "optional"
 			}
 		},
+		"form_stacked": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__form:has(> .wc-block-checkout__actions)",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the checkout form, whose last parts are the actions element and whatever is written after it)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
+		"before_actions_stacked": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__form > :has(+ .wc-block-checkout__actions)",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the checkout step before the actions element)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
+		"actions_row_stacked": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__actions > .wc-block-checkout__actions_row",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the row holding the place order button on a stacked checkout)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
+		"summary_top_stacked": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block:not(.checkout-order-summary-block-fill-wrapper)",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the folded order summary WooCommerce draws above the form once the checkout stacks)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
+		"sidebar_emptied": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) > .wc-block-checkout__sidebar:not(:has(> .wc-block-components-notices > *)):not(:has(> .wc-block-components-notices__snackbar > * > *)):not(:has(> :not(.wc-block-components-notices):not(.wc-block-components-notices__snackbar):not(.wp-block-woocommerce-checkout-order-summary-block)))",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the summary column when it holds only the folded order summary: no notice showing and no other block)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
 		"actions_stacked": {
 			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__actions",
 			"wc_version": "11.2.1",

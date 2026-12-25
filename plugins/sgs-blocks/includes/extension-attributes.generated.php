@@ -915,6 +915,7 @@ return array(
 	'sgsSummaryItemNameMargin' => array( 'type' => 'object' ),
 	'sgsSummaryMargin' => array( 'type' => 'object' ),
 	'sgsSummaryMinHeight' => array( 'type' => 'object' ),
+	'sgsSummaryOnPhone' => array( 'type' => 'string' ),
 	'sgsSummaryPadding' => array( 'type' => 'object' ),
 	'sgsSummaryPlacement' => array( 'type' => 'string' ),
 	'sgsSummaryRowDivider' => array( 'type' => 'object' ),

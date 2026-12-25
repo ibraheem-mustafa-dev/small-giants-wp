@@ -93,7 +93,8 @@ final class CommerceLookCheckoutSwitchesTest extends TestCase {
 
 	public function test_summary_after_stacks_the_actions_and_orders_the_summary_holder_last(): void {
 		$css = $this->css( array( 'sgsSummaryPlacement' => 'after' ) );
-		$this->assertStringContainsString( self::ACTIONS . '{display:flex;flex-direction:column;reading-flow:flex-visual;}', $css );
+		$this->assertStringContainsString( self::ACTIONS . '{display:contents;}', $css );
+		$this->assertStringContainsString( '.wc-block-checkout__form:has(> .wc-block-checkout__actions){display:flex;flex-direction:column;reading-flow:flex-visual;}', $css );
 		$this->assertStringContainsString( self::ACTIONS . ' > :has(.checkout-order-summary-block-fill-wrapper){order:1;}', $css );
 	}
 

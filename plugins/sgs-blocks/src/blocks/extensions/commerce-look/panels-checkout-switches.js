@@ -121,15 +121,28 @@ export function OptionDotSwitch( { attributes, setAttributes } ) {
  */
 export function SummaryPlacementControl( { attributes, setAttributes } ) {
 	return (
-		<SelectControl
-			label={ __( 'Order summary on narrow screens', 'sgs-blocks' ) }
-			help={ __( 'Applies while WooCommerce stacks the checkout into one column. Only the look changes: keyboard order follows it in browsers that support CSS reading-flow, and otherwise keeps WooCommerce\'s own order.', 'sgs-blocks' ) }
-			value={ 'after' === attributes.sgsSummaryPlacement ? 'after' : '' }
-			options={ SUMMARY_PLACEMENTS }
-			onChange={ ( val ) => setAttributes( { sgsSummaryPlacement: val || undefined } ) }
-			__nextHasNoMarginBottom
-			__next40pxDefaultSize
-		/>
+		<>
+			<SelectControl
+				label={ __( 'Order summary on narrow screens', 'sgs-blocks' ) }
+				help={ __( 'Applies while WooCommerce stacks the checkout into one column. Only the look changes: keyboard order follows it in browsers that support CSS reading-flow, and otherwise keeps WooCommerce\'s own order.', 'sgs-blocks' ) }
+				value={ 'after' === attributes.sgsSummaryPlacement ? 'after' : '' }
+				options={ SUMMARY_PLACEMENTS }
+				onChange={ ( val ) => setAttributes( { sgsSummaryPlacement: val || undefined } ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			<SelectControl
+				label={ __( 'Order summary on a phone', 'sgs-blocks' ) }
+				value={ 'top' === attributes.sgsSummaryOnPhone ? 'top' : '' }
+				options={ [
+					{ label: __( 'A card with the order summary', 'sgs-blocks' ), value: '' },
+					{ label: __( 'A folded bar at the top, no card', 'sgs-blocks' ), value: 'top' },
+				] }
+				onChange={ ( val ) => setAttributes( { sgsSummaryOnPhone: val || undefined } ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+		</>
 	);
 }
 

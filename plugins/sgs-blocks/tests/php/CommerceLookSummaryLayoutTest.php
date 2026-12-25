@@ -325,4 +325,48 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		$this->assertArrayNotHasKey( 'checkout', $rows['item_remove'] );
 		$this->assertArrayNotHasKey( 'checkout', $rows['item_cell'] );
 	}
+
+	private const NARROW = '.sgs-x .wc-block-components-sidebar-layout:not(.is-large)';
+
+	public function test_the_summary_after_the_button_is_the_only_one_and_follows_the_note_under_the_button(): void {
+		$css = $this->css(
+			array(
+				'sgsSummaryPlacement' => 'after',
+				'sgsActionsMargin'    => array( 'desktop' => array( 'top' => '22px' ) ),
+			),
+			'checkout'
+		);
+		$this->assertStringContainsString( self::NARROW . ' .wc-block-checkout__form:has(> .wc-block-checkout__actions){display:flex;flex-direction:column;reading-flow:flex-visual;}', $css, 'the form is the column' );
+		$this->assertStringContainsString( self::NARROW . ' .wc-block-checkout__actions{display:contents;}', $css, 'the card can follow lines written after the actions element' );
+		$this->assertStringContainsString( self::NARROW . ' .wc-block-checkout__actions > .wc-block-checkout__actions_row{margin-top:22px;}', $css, 'the button row keeps the margin' );
+		$this->assertStringContainsString( self::NARROW . ' .wc-block-checkout__form > :has(+ .wc-block-checkout__actions){margin-bottom:0px;}', $css, 'that margin is the whole space above the button' );
+		$this->assertMatchesRegularExpression( '/summary-block:not\(\.checkout-order-summary-block-fill-wrapper\)\{display:none;\}/', $css, 'no second summary above the form' );
+		$this->assertMatchesRegularExpression( '/wc-block-checkout__sidebar:not\(:has\([^{,]*\)\)\{display:none;\}/', $css, 'no blank summary column, and one selector: the writer splits a row on commas' );
+		$this->assertStringNotContainsString( '@media(max-width', $css, 'a phone is drawn like any stacked checkout' );
+	}
+
+	public function test_a_folded_bar_on_a_phone_takes_the_place_of_the_card_there_only(): void {
+		$css = $this->css(
+			array(
+				'sgsSummaryPlacement' => 'after',
+				'sgsSummaryOnPhone'   => 'top',
+			),
+			'checkout'
+		);
+		$this->assertMatchesRegularExpression( '/@media\(min-width:768px\)\{[^{]*fill-wrapper\)\{display:none;\}/', $css, 'the top copy is hidden from a tablet up' );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:767\.98px\)\{[^{]*fill-wrapper\)\{display:block;\}[^{]*:has\(\.checkout-order-summary-block-fill-wrapper\)\{display:none;\}\}/', $css, 'on a phone the bar shows and the card does not' );
+		$before = $this->css( array( 'sgsSummaryOnPhone' => 'top' ), 'checkout' );
+		$this->assertStringContainsString( '{display:block;}', $before, 'the phone choice stands without the placement' );
+		$this->assertStringNotContainsString( 'display:contents', $before );
+	}
+
+	public function test_an_unset_summary_placement_moves_and_hides_nothing(): void {
+		foreach ( array( array(), array( 'sgsSummaryPlacement' => 'before', 'sgsActionsMargin' => array( 'desktop' => array( 'top' => '22px' ) ) ) ) as $attrs ) {
+			$css = str_replace( $this->motion( 'checkout' ), '', $this->css( $attrs, 'checkout' ) );
+			foreach ( array( 'display:contents', 'order-summary-block', '__actions_row', 'flex-visual' ) as $needle ) {
+				$this->assertStringNotContainsString( $needle, $css, "no '{$needle}'" );
+			}
+		}
+		$this->assertStringNotContainsString( 'display:contents', $this->css( array( 'sgsSummaryPlacement' => 'after' ), 'cart' ), 'the basket has no place order row' );
+	}
 }
