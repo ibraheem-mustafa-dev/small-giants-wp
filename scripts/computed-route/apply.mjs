@@ -45,6 +45,7 @@ import { loadChipRows, readChipTerms } from './lib/apply-chrome-chips.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
+import { reachableIndex } from './lib/apply-reach.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
 import { CLOSED_CLOCK, bothSides, byWidth, readSurface } from './lib/apply-read.mjs';
 import { recordIndexFor } from './lib/apply-records.mjs';
@@ -185,6 +186,8 @@ export const drawnRows = ( template, handoff, surface ) => ( {
 
 // Each target's outcome per family: the ops to write and the rows to report.
 export function decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData = {}, closed = null, skeleton = [], snapshot = null, links = null, rawSnapshot = null, template = null } ) {
+	// A hover no pointer can reach never runs in the draft, so no family reads its record.
+	const index = reachableIndex( recordsIndex, drafts );
 	const rows = [];
 	const ops = [];
 	const widths = Object.keys( drafts );
@@ -213,7 +216,7 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 		// A layer target (lib/apply-layer-targets.mjs) goes to the layers family alone, and no other target does.
 		// A target that names a `rule` (a family's partTargets) goes to that rule alone.
 		for ( const family of families.filter( ( f ) => ( target.layer ? f.layers : ! f.layers ) && ( ! target.slot || f.slots ) && ( ! target.rule || f.rules?.[ target.rule ] ) ) ) {
-			const items = ( target.rule ? family.rules[ target.rule ] : family.decide )( { target, surface, block: block?.block ?? null, saved: rule.attrs, draft, live, aux, clientData, closed, skeleton, headers, animate, records, recordsIndex, calFor, db, snapshot, links, rawSnapshot, template, all: { blocks: saved, drafts, lives } } ) || [];
+			const items = ( target.rule ? family.rules[ target.rule ] : family.decide )( { target, surface, block: block?.block ?? null, saved: rule.attrs, draft, live, aux, clientData, closed, skeleton, headers, animate, records, recordsIndex: index, calFor, db, snapshot, links, rawSnapshot, template, all: { blocks: saved, drafts, lives } } ) || [];
 			// A text block sharing its wrapper's draft element (part 'text', lib/pair-wrappers.mjs) is held to the element's text
 			// properties only: its box belongs to the wrapper's own pair.
 			for ( const item of items.filter( ( i ) => 'text' !== target.part || TEXT_PROP.test( String( i.prop ?? '' ).trim().split( /\s+/ ).pop() ) ) ) {

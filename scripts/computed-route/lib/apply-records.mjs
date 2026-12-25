@@ -61,3 +61,17 @@ export function stateLook( record ) {
 	} ) );
 	return { state: type, looks };
 }
+
+const idOf = ( tpl ) => Number( /^Root\/(\d+)#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? NaN );
+
+// The draft ids after the target's own, up to the next element that pairs with a live block. A block that draws its rows
+// (`target.drawn`, lib/apply-targets.mjs) has its rows' exact ids instead.
+export function spanAfter( { target, surface, all } ) {
+	if ( target.drawn ) {
+		return target.drawn;
+	}
+	const lo = idOf( target.tpl );
+	const later = ( surface?.pairs ?? [] ).filter( ( p ) => ! p.slot && ( ! all?.blocks || all.blocks[ p.ref ] ) ).map( ( p ) => idOf( p.tpl ) ).filter( ( id ) => id > lo );
+	const hi = later.length ? Math.min( ...later ) - 1 : lo + 12;
+	return Number.isFinite( lo ) ? Array.from( { length: Math.max( 0, Math.min( hi - lo, 12 ) ) }, ( _, i ) => lo + 1 + i ) : [];
+}

@@ -9,6 +9,7 @@ import { errorRead, probeRead } from './apply-probes.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { groupHosts, groupRead } from './apply-group-read.mjs';
 import { partReads } from './apply-part-hover.mjs';
+import { reachHosts, reachRead } from './apply-reach.mjs';
 import { SCALE_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
@@ -33,7 +34,7 @@ export function extrasOf( { surface, saved, recordsIndex, db = null } ) {
 			tpls[ target.ref ] = target.tpl;
 		}
 	}
-	return { hover, probes, blocks, tpls, groups: groupHosts( { surface, saved, recordsIndex, db } ) };
+	return { hover, probes, blocks, tpls, groups: groupHosts( { surface, saved, recordsIndex, db } ), reach: reachHosts( { surface, recordsIndex } ) };
 }
 
 async function hoverRead( page, { keys, finderOf, resolveSrc, wait = 700 } ) {
@@ -99,6 +100,8 @@ export async function settled( page, finder, resolveSrc ) {
 }
 
 export async function stateReads( page, { extras, finderOf, resolveSrc, side } ) {
+	// First: a later read leaves the page hovered or pressed.
+	const reach = 'draft' === side && extras?.reach ? await reachRead( page, { hosts: extras.reach, finderOf, resolveSrc } ) : {};
 	const hover = extras?.hover?.length ? await hoverRead( page, { keys: extras.hover, finderOf, resolveSrc } ) : {};
 	const probes = extras?.probes?.length ? await probeRead( page, { keys: extras.probes, finderOf, resolveSrc, tpls: extras.tpls ?? {}, blocks: extras.blocks ?? {}, side } ) : {};
 	const groups = extras?.groups?.length ? await groupRead( page, { keys: extras.groups, finderOf, resolveSrc, side, settled } ) : {};
@@ -107,11 +110,14 @@ export async function stateReads( page, { extras, finderOf, resolveSrc, side } )
 	for ( const [ key, look ] of Object.entries( extras?.probes?.length ? await errorRead( page, { keys: extras.probes, finderOf, resolveSrc, blocks: extras.blocks ?? {} } ) : {} ) ) {
 		probes[ key ] && ( probes[ key ].error = look );
 	}
-	return { hover, probes, groups, parts };
+	return { hover, probes, groups, parts, reach };
 }
 
 // Folds a state read into a read's facts.
-export function attachStateReads( read, { hover, probes, groups = {}, parts = {} } ) {
+export function attachStateReads( read, { hover, probes, groups = {}, parts = {}, reach = {} } ) {
+	for ( const [ key, at ] of Object.entries( reach ) ) {
+		read.facts[ key ] && ( read.facts[ key ].reach = at );
+	}
 	for ( const [ key, styles ] of Object.entries( hover ) ) {
 		read.facts[ key ] && ( read.facts[ key ].hover = styles );
 	}

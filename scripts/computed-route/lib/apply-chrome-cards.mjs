@@ -13,28 +13,16 @@ import { motionTools } from './apply-family-statemotion.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { hoverTo, settle } from './apply-chrome-records.mjs';
-import { recordsFor, stateLook, siblingTpl } from './apply-records.mjs';
+import { recordsFor, stateLook, siblingTpl, spanAfter } from './apply-records.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
 import { hoverShadowWrites } from './shadow-setting.mjs';
 import { hoverDriver, isAncestorDriven, savedChain, statedDrivers, withHoverSource } from './hover-driver.mjs';
 import { attrRow } from './db.mjs';
 
+export { spanAfter };
+
 // One shadow with one colour; a list of shadows, or a shadow with an inset or a second colour, has no single hover shadow setting.
 export const singleShadow = ( v ) => ! /,(?![^(]*\))/.test( String( v ) ) && ! /inset/i.test( String( v ) ) && ( String( v ).match( /rgba?\(|hsla?\(|#[0-9a-f]{3,8}/gi ) || [] ).length <= 1;
-const idOf = ( tpl ) => Number( /^Root\/(\d+)#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? NaN );
-
-// The draft ids after the target's own, up to the next element that pairs with a live block. A block that draws its rows
-// (`target.drawn`, lib/apply-targets.mjs) has its rows' exact ids instead.
-export function spanAfter( { target, surface, all } ) {
-	if ( target.drawn ) {
-		return target.drawn;
-	}
-	const lo = idOf( target.tpl );
-	const later = ( surface?.pairs ?? [] ).filter( ( p ) => ! p.slot && ( ! all?.blocks || all.blocks[ p.ref ] ) ).map( ( p ) => idOf( p.tpl ) ).filter( ( id ) => id > lo );
-	const hi = later.length ? Math.min( ...later ) - 1 : lo + 12;
-	return Number.isFinite( lo ) ? Array.from( { length: Math.max( 0, Math.min( hi - lo, 12 ) ) }, ( _, i ) => lo + 1 + i ) : [];
-}
-
 const hoverRecords = ( ctx, ids ) => ids.flatMap( ( id ) => recordsFor( ctx.recordsIndex, siblingTpl( ctx.target.tpl, id ) ) ).filter( ( r ) => 'hover' === r.trigger?.type && stateLook( r ) );
 const holdsMotion = ( r ) => ( r.properties || [] ).some( ( p ) => MOTION_LOOKS.includes( p.property ) && null !== p.to && undefined !== p.to );
 const OFFERS = { names: [], opens: [], openWords: new Set() };
@@ -77,7 +65,9 @@ export function itemCardHover( ctx ) {
 		return [];
 	}
 	// A record the block's own hover rule already turned into a setting (ctx.claimed) is not the item's motion as well.
-	const records = hoverRecords( ctx, spanAfter( ctx ) ).filter( holdsMotion ).filter( ( r ) => ! ctx.claimed?.has( r.id ) );
+	// A child much smaller than the card (lib/apply-reach.mjs) keeps its hover to itself.
+	const reach = ctx.draft?.[ 1440 ]?.reach ?? {};
+	const records = hoverRecords( ctx, spanAfter( ctx ).filter( ( id ) => false !== reach[ siblingTpl( ctx.target.tpl, id ) ]?.fills ) ).filter( holdsMotion ).filter( ( r ) => ! ctx.claimed?.has( r.id ) );
 	if ( ! records.length ) {
 		return [];
 	}
