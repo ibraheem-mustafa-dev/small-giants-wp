@@ -100,6 +100,8 @@
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
 // labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
+// oddPaint (at least two siblings share its tag, they all have one background and border colour, and it differs: the chosen
+// option of a draft that marks the choice by paint alone),
 // not (a matcher the element must fail, or a list of them: it must fail every one), anyOf (a list of matchers the element must pass one of), hasPercent (its text holds a number and a percent sign), struck (true or false: its words are drawn with a line through them,
 // by it or an element holding it: a recommended price beside the price), boxed (a background colour of its own or a drawn border: a badge, not a wordmark
 // on a scrim), firstSibling (the first element of its parent), overAnchor (its middle lies inside an anchor element's box and it takes at most 60% of its area: a label drawn over it, inside
@@ -251,6 +253,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		} );
 	};
 	// A pill: a fill of its own (a background colour that is not transparent) with corners rounded to at least 40% of its height.
+	const paintOf = ( el ) => {
+		const style = getComputedStyle( el );
+		return style.backgroundColor + '|' + style.borderTopColor;
+	};
+	const paintsOdd = ( el ) => {
+		const others = [ ...( el.parentElement?.children ?? [] ) ].filter( ( s ) => s !== el && s.tagName === el.tagName );
+		return others.length > 1 && others.every( ( s ) => paintOf( s ) === paintOf( others[ 0 ] ) ) && paintOf( el ) !== paintOf( others[ 0 ] );
+	};
 	const isPill = ( el ) => {
 		const s = styleOf( el );
 		const bg = s.backgroundColor;
@@ -525,6 +535,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			return false;
 		}
 		if ( undefined !== m.ariaOn && [ 'aria-pressed', 'aria-checked', 'aria-selected' ].some( ( a ) => 'true' === el.getAttribute( a ) ) !== m.ariaOn ) {
+			return false;
+		}
+		if ( undefined !== m.oddPaint && paintsOdd( el ) !== m.oddPaint ) {
 			return false;
 		}
 		if ( undefined !== m.ariaCurrent && ( el.hasAttribute( 'aria-current' ) && 'false' !== el.getAttribute( 'aria-current' ) ) !== m.ariaCurrent ) {

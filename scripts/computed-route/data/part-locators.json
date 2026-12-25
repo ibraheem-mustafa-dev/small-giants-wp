@@ -3803,12 +3803,11 @@
 					]
 				},
 				"pick-pill-look": {
-					"from": "pickButtons",
-					"self": true,
-					"match": {
-						"notInAnchor": "packTiles",
-						"inAnchor": "pickerBox"
-					},
+					"_comment": "The draft's option pills: in the box holding the pack tiles, or, where the draft draws no such box, the option buttons the shop parts record names.",
+					"any": [
+						{ "from": "pickButtons", "self": true, "match": { "notInAnchor": "packTiles", "inAnchor": "pickerBox" } },
+						{ "from": "pickButtons", "self": true, "match": { "shopPart": "buybox-option-picker", "notInAnchor": "packTiles", "lacks": { "tag": [ "span" ], "text": "none" } } }
+					],
 					"checkedFrom": "pick-pill-chosen"
 				},
 				"pick-sub-label": {
@@ -3891,13 +3890,11 @@
 					}
 				},
 				"pick-pill-chosen": {
-					"from": "pickButtons",
-					"self": true,
-					"match": {
-						"ariaOn": true,
-						"notInAnchor": "packTiles",
-						"inAnchor": "pickerBox"
-					}
+					"any": [
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": true, "notInAnchor": "packTiles", "inAnchor": "pickerBox" } },
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": true, "shopPart": "buybox-option-picker", "notInAnchor": "packTiles", "lacks": { "tag": [ "span" ], "text": "none" } } },
+						{ "from": "pickButtons", "self": true, "match": { "oddPaint": true, "shopPart": "buybox-option-picker", "notInAnchor": "packTiles", "lacks": { "tag": [ "span" ], "text": "none" } } }
+					]
 				},
 				"pick-pack-chosen": {
 					"_comment": "The number on the chosen pack.",
