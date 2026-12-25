@@ -32,6 +32,29 @@
 		"sgs": {
 			"enabledExtensions": [ "childSizing" ],
 			"colourExemptions": {
+				"field-legend": {
+					"selector": "legend.sgs-form-field__label",
+					"motion": false,
+					"label": "Group heading",
+					"order": 10.5,
+					"clusters": [
+						"text"
+					],
+					"prefix": "legend",
+					"attrMap": {
+						"css:color": "legendColour",
+						"css:-webkit-text-stroke-width": "legendTextStrokeWidth",
+						"css:-webkit-text-stroke-color": "legendTextStrokeColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:-webkit-text-stroke-color": "legendTextStrokeColourHover"
+							}
+						}
+					},
+					"_note": "The question above a group of choices (form-field-checkbox, form-field-radio, form-field-tiles print it as a <legend> with the label class). legendColour and the legend* set outrank the field label's on it; unset, it wears the field label's look."
+				},
 				"field-label": {
 					"rule": "states",
 					"reason": "A field label is not a control and has no hover look; its focus look is the floating label, which the Floated label colour row (labelFloatedColour) already sets."
@@ -1855,6 +1878,90 @@
 			"type": "number"
 		},
 		"successTextWritingMode": {
+			"type": "string",
+			"enum": [
+				"",
+				"horizontal-tb",
+				"vertical-rl",
+				"vertical-lr"
+			]
+		},
+		"legendColour": {
+			"type": "string"
+		},
+		"legendFontSize": {
+			"type": "object"
+		},
+		"legendFontSizeUnit": {
+			"type": "string"
+		},
+		"legendFontWeight": {
+			"type": "string"
+		},
+		"legendFontStyle": {
+			"type": "string"
+		},
+		"legendFontFamily": {
+			"type": "string"
+		},
+		"legendTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			]
+		},
+		"legendTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			]
+		},
+		"legendLineHeight": {
+			"type": "object"
+		},
+		"legendLineHeightUnit": {
+			"type": "string"
+		},
+		"legendLetterSpacing": {
+			"type": "object"
+		},
+		"legendLetterSpacingUnit": {
+			"type": "string"
+		},
+		"legendTextAlign": {
+			"type": "object"
+		},
+		"legendTextWrap": {
+			"type": "string",
+			"enum": [
+				"",
+				"wrap",
+				"nowrap",
+				"balance",
+				"pretty",
+				"stable"
+			]
+		},
+		"legendTextStrokeWidth": {
+			"type": "object"
+		},
+		"legendTextStrokeColour": {
+			"type": "string"
+		},
+		"legendTextStrokeColourHover": {
+			"type": "string"
+		},
+		"legendTextColumns": {
+			"type": "number"
+		},
+		"legendWritingMode": {
 			"type": "string",
 			"enum": [
 				"",

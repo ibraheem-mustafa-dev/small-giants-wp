@@ -476,6 +476,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.labelColour,
 		palette
 	);
+	const legendColourValue = resolveColourToken(
+		attributes.legendColour,
+		palette
+	);
 	const consentColourValue = resolveColourToken(
 		attributes.consentColour,
 		palette
@@ -952,6 +956,14 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__actions-note{max-width:${ actionsNoteMaxWidthValue };}`,
 		labelColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__label{color:${ labelColourValue };}`,
+		legendColourValue &&
+			`.${ formPreviewScope } legend.sgs-form-field__label{color:${ legendColourValue };}`,
+		typographyPreviewCss(
+			attributes,
+			'legend',
+			`.${ formPreviewScope } legend.sgs-form-field__label`,
+			previewTier
+		),
 		consentColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__consent-text{color:${ consentColourValue };}`,
 		requiredMarkValue &&
@@ -1514,6 +1526,13 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						key: 'field-label',
 						label: __( 'Field label colour', 'sgs-blocks' ),
 						attrs: { base: 'labelColour' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'field-legend',
+						label: __( 'Group heading colour', 'sgs-blocks' ),
+						attrs: { base: 'legendColour' },
 						attributes,
 						setAttributes,
 					} ),
@@ -2458,6 +2477,21 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								key: 'helpText',
 								label: __( 'Help text', 'sgs-blocks' ),
 								prefix: 'helpText',
+								fontSizePresets: true,
+								showFontFamily: true,
+								showDecoration: true,
+								showTransform: true,
+								showLetterSpacing: true,
+								showTextAlign: true,
+								showTextWrap: true,
+								showTextStroke: true,
+								showTextColumns: true,
+								showWritingMode: true,
+							},
+							{
+								key: 'legend',
+								label: __( 'Group heading', 'sgs-blocks' ),
+								prefix: 'legend',
 								fontSizePresets: true,
 								showFontFamily: true,
 								showDecoration: true,

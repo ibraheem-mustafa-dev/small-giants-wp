@@ -715,6 +715,12 @@ $sgs_label_text = sgs_text_decls( $attributes, array( 'base' => 'labelColour' ) 
 if ( ! empty( $sgs_label_text['normal'] ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form-field__label{' . implode( ';', $sgs_label_text['normal'] ) . ';}';
 }
+// A choice group's question is a <legend> with the label class: its own colour and type outrank the label's.
+$sgs_legend_text = sgs_text_decls( $attributes, array( 'base' => 'legendColour' ) );
+if ( ! empty( $sgs_legend_text['normal'] ) ) {
+	$sgs_field_css .= '.' . $sgs_form_uid . ' legend.sgs-form-field__label{' . implode( ';', $sgs_legend_text['normal'] ) . ';}';
+}
+$sgs_field_css .= sgs_typography_css_rule( $attributes, 'legend', '.' . $sgs_form_uid . ' legend.sgs-form-field__label', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_counter_text = sgs_text_decls( $attributes, array( 'base' => 'stepCounterColour' ) );
 if ( ! empty( $sgs_counter_text['normal'] ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__step-counter{' . implode( ';', $sgs_counter_text['normal'] ) . ';}';
