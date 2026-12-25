@@ -18,7 +18,8 @@
 	"parent": [
 		"woocommerce/cart-totals-block",
 		"woocommerce/checkout-fields-block",
-		"woocommerce/checkout-totals-block"
+		"woocommerce/checkout-totals-block",
+		"woocommerce/checkout-order-summary-block"
 	],
 	"supports": {
 		"color": false,

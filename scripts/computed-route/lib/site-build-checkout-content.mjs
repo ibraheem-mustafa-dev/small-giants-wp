@@ -19,7 +19,7 @@
 //   - a line of words after the steps: before the button it is an `sgs/commerce-note` before the actions block; after the
 //     button, with a link it is the terms block's `text`, without one a note after the actions block;
 //   - the order summary (the form column's sibling showing an amount): its first words are `sgsCheckoutStrings.summaryTitle`
-//     and a link beside them `sgsSummaryEditLinkLabel`; the lines after its last row are notes in the totals block, a line
+//     and a link beside them `sgsSummaryEditLinkLabel`; the lines after its last row are notes in the order summary block, a line
 //     carrying an amount the pay-later message (`sgs/pay-later-message`); a loop line whose first text line is set in capitals
 //     above the name shows the brand (`sgsItemShowBrand`);
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
@@ -616,8 +616,8 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	const noteInsert = ( n, at ) => ( { block: NOTE, attrs: noteAttrs( n ), decided: noteDecided( n ), draftKey: n.key, ...at } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) ) );
-	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, draftKey: draft.payLaterKey, why: 'the summary\'s line carrying an instalment amount' } );
-	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.totals, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
+	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.summary, anchor: null, before: false, draftKey: draft.payLaterKey, why: 'the summary\'s line carrying an instalment amount' } );
+	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.summary, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
 	draft.signup && options.push( { name: SIGNUP_OPTION, value: 'yes', why: 'the contact step draws a tick box to create an account' } );
 	draft.reminder && options.push( { name: REMINDER_OPTION, value: 'yes', why: 'the contact step draws a sign-in link' } );
 	if ( draft.delivery?.toggle ) {

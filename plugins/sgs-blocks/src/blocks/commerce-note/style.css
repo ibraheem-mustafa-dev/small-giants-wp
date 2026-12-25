@@ -12,3 +12,13 @@
 	align-items: center;
 	min-height: var(--sgs-commerce-note-link-min-height, 44px);
 }
+
+/* Inside the order summary the note is the card's closing line. WooCommerce draws the grand total after the block's own children, so the note is ordered past it: on the card beside the form, on the opened summary and on the copy drawn once the checkout stacks. A closed summary stays closed. */
+:is(.wc-block-checkout__sidebar.is-large .wc-block-components-checkout-order-summary__content, .wc-block-components-checkout-order-summary__content.is-open, .checkout-order-summary-block-fill):has(.sgs-commerce-note) {
+	display: flex;
+	flex-direction: column;
+}
+
+:is(.wc-block-components-checkout-order-summary__content, .checkout-order-summary-block-fill) .sgs-commerce-note {
+	order: 1;
+}

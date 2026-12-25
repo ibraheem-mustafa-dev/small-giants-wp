@@ -61,7 +61,8 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.actions ) + 1 ], NOTE, 'the secure-payment line sits below the button' );
 	assert.equal( p.tree.find( ( b ) => b.name === NOTE ).attrs.text, 'Secure payment. Prescription details are held under UK GDPR and seen only by me.' );
-	assert.deepEqual( order( p, WC.totals ), [ WC.summary, PAY_LATER ], 'the Klarna line is the pay-later message under the summary' );
+	assert.equal( order( p, WC.summary ).at( -1 ), PAY_LATER, 'the Klarna line is the pay-later message inside the summary block, so it stays on the card where the checkout stacks' );
+	assert.ok( JSON.parse( fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/pay-later-message/block.json', import.meta.url ), 'utf8' ) ).parent.includes( WC.summary ), 'the block editor and the checkout script allow it there' );
 	assert.equal( attrsOf( p, WC.terms ), undefined, 'the draft draws no terms line: WooCommerce\'s stock terms sentence is removed (Bean, 2026-12-13, R158 EC-214)' );
 	assert.ok( p.changes.some( ( c ) => c.startsWith( `${ WC.terms } removed` ) ) );
 	assert.ok( ! p.tree.some( ( b ) => b.name === GIFT ) );
@@ -89,7 +90,10 @@ test( 'MUST FAIL: Mama\'s from-blank checkout gets its four numbered titles, the
 	assert.equal( checkout.sgsCheckoutStrings.loginLink, 'Have an account? Sign in' );
 	assert.equal( checkout.sgsItemShowBrand, undefined, 'Mama\'s lines show no brand' );
 	assert.equal( checkout.sgsSummaryEditLinkLabel, undefined );
-	assert.deepEqual( order( p, WC.totals ), [ WC.summary, NOTE ], 'the summary\'s closing line is a note under it; no pay-later line' );
+	assert.deepEqual( order( p, WC.totals ), [ WC.summary ], 'no pay-later line, and nothing beside the summary card' );
+	assert.equal( order( p, WC.summary ).at( -1 ), NOTE, 'the summary\'s closing line is inside the summary block, so it stays on the card where the checkout stacks' );
+	const parents = JSON.parse( fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/commerce-note/block.json', import.meta.url ), 'utf8' ) ).parent;
+	assert.ok( parents.includes( WC.summary ), 'the block editor allows the note there' );
 	assert.equal( p.tree.filter( ( b ) => b.name === NOTE )[ 1 ].attrs.text, 'Baked fresh for you · with you in 3–5 days' );
 	assert.ok( ! p.tree.some( ( b ) => b.name === WC.orderNote ) );
 } );

@@ -5,3 +5,13 @@
 .sgs-pay-later {
 	margin: 0 0 1em;
 }
+
+/* Inside the order summary the message is one of the card's closing lines: WooCommerce draws the grand total after the block's own children, so it is ordered past it. A closed summary stays closed. */
+:is(.wc-block-checkout__sidebar.is-large .wc-block-components-checkout-order-summary__content, .wc-block-components-checkout-order-summary__content.is-open, .checkout-order-summary-block-fill):has(.sgs-pay-later, .sgs-pay-later__mount) {
+	display: flex;
+	flex-direction: column;
+}
+
+:is(.wc-block-components-checkout-order-summary__content, .checkout-order-summary-block-fill) :is(.sgs-pay-later, .sgs-pay-later__mount) {
+	order: 1;
+}

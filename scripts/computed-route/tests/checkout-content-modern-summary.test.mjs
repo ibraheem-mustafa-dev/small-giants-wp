@@ -42,7 +42,7 @@ for ( const client of [ 'mamas-munches-redesign', 'eye-care-ward-end' ] ) {
 test( 'the order inside the summary is the default\'s: cart items, coupon form, then the totals block, the rows in their own order', () => {
 	const tree = parseContent( run( 'mamas-munches-redesign' ).content );
 	const summary = blocksOf( tree ).find( ( x ) => SUMMARY === x.block.name ).block;
-	assert.deepEqual( summary.inner.filter( ( x ) => 'string' !== typeof x ).map( ( b ) => b.name ), [ ...KEEP, TOTALS ] );
+	assert.deepEqual( summary.inner.filter( ( x ) => 'string' !== typeof x ).map( ( b ) => b.name ), [ ...KEEP, TOTALS, 'sgs/commerce-note' ] );
 	const totals = summary.inner.find( ( x ) => TOTALS === x.name );
 	assert.deepEqual( totals.inner.filter( ( x ) => 'string' !== typeof x ).map( ( b ) => b.name ), ROWS );
 } );
@@ -72,11 +72,13 @@ test( 'no block the step did not mean to touch is lost: the default\'s blocks al
 	assert.ok( added.includes( TOTALS ) );
 } );
 
-test( 'a note the plan places beside the summary survives next to the modern summary (the editor keeps what is not inside the summary)', () => {
+test( 'the summary\'s closing line is saved inside the summary, which holds its totals block, so the editor keeps it', () => {
 	const tree = treeOf( run( 'mamas-munches-redesign' ).content );
-	const notes = tree.filter( ( b ) => 'sgs/commerce-note' === b.name );
-	assert.ok( notes.length > 0, 'the plan places at least one note' );
-	assert.ok( notes.every( ( b ) => ! [ SUMMARY, TOTALS ].includes( b.parent ) ), 'no note is saved inside the summary or the totals block, where the editor would drop it' );
+	const inside = tree.filter( ( b ) => 'sgs/commerce-note' === b.name && SUMMARY === b.parent );
+	assert.equal( inside.length, 1 );
+	// WooCommerce's editor migrates, and so replaces the children of, only a summary with no totals block (deprecated.tsx::isEligible).
+	assert.ok( tree.some( ( b ) => b.name === TOTALS && b.parent === SUMMARY ) );
+	assert.ok( tree.every( ( b ) => ! ( 'sgs/commerce-note' === b.name && TOTALS === b.parent ) ) );
 } );
 
 test( 'control: a page already in the modern format is left as it is (no second totals block, no rewrite of the summary)', () => {
