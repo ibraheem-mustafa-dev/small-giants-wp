@@ -39,7 +39,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
 // of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
 const PART_PROPS = [
-	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'align-self', 'position', 'right', 'bottom',
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];

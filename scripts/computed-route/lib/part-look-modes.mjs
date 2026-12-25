@@ -90,6 +90,8 @@
 //                           is a gap
 //                           `rightEnd` with `endOf` is the value where the copy, at the right of the reference, ends within 2px of the right edge
 //                           of the `endOf` copies in the same `within` box (a link pushed to the far end of the button's row)
+//   from.scrollRow          a part: the per-device 'wrap' / 'nowrap' of whether it is one flex row that scrolls sideways, each tier
+//                           written only where it differs from the tier above; nothing where it never is
 //   from.tiers              a part the draft draws at some widths and not at others (a description shown on desktop and tablet, hidden on a
 //                           phone): the per-device { desktop, tablet, mobile } of 'on' and 'off', each tier written only where it differs
 //                           from the tier above (the first always), each width read with the rule's neighbours found at that width; every
@@ -490,6 +492,27 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				}
 			}
 			evidence = `the draft's ${ part } states ${ property } ${ JSON.stringify( value ) }`;
+		} else if ( rule.from?.scrollRow ) {
+			// Per device, whether the part is one row that scrolls sideways; written only where it is at some device.
+			const part = rule.from.scrollRow;
+			const said = ( w ) => {
+				const s = ( reads[ part ]?.[ w ] || [] ).find( drawn )?.styles;
+				return s ? ( 'nowrap' === s[ 'flex-wrap' ] && /flex/.test( s.display ?? '' ) && /^(auto|scroll)$/.test( s[ 'overflow-x' ] ?? '' ) ? 'nowrap' : 'wrap' ) : null;
+			};
+			value = {};
+			let above = null;
+			for ( const [ tier, w ] of [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ] ) {
+				const v = said( w );
+				if ( null !== v && v !== above ) {
+					value[ tier ] = v;
+					above = v;
+				}
+			}
+			if ( ! Object.values( value ).includes( 'nowrap' ) ) {
+				out.settings[ rule.setting ] = { code: Object.keys( value ).length ? 'same' : 'notDrawn' };
+				continue;
+			}
+			evidence = `the draft's ${ part } is one sideways-scrolling row: ${ JSON.stringify( value ) }`;
 		} else if ( rule.from?.hoverScale ) {
 			// How far the part grows when pointed at: every copy's draft hover scales it by the same factor, written as a percent.
 			const scales = instances( reads, rule.from.hoverScale.part ).map( ( i ) => hovers?.get( `${ i.host }|${ i.tpl }` ) ?? null );

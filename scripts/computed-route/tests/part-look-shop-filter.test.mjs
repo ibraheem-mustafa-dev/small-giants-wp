@@ -259,3 +259,20 @@ test( 'MUST FAIL: a row edge is written in the word the setting\'s own list hold
 	assert.equal( set( [ 'flex-start', 'center', 'flex-end' ], 'flex-start' ).value, 'flex-start', 'the list\'s own word is kept' );
 	assert.match( set( SIDES, 'space-between' ).why, /space-between is not one of left, center, right/ );
 } );
+
+test( 'MUST FAIL: a chip row that scrolls sideways on a narrow screen writes the row setting per device', async () => {
+	const names = [ 'chip-list', 'chip', 'chip-count' ];
+	const row = ( style ) => CHIPS().replace( 'display:flex;gap:10px', `display:flex;gap:10px;${ style }` );
+	const at = async ( html ) => read( html, 'shopchips', names );
+	const wrapping = await at( row( 'flex-wrap:wrap' ) );
+	const scrolling = await at( row( 'flex-wrap:nowrap;overflow-x:auto' ) );
+	const rules = MODES[ 'woocommerce/product-filter-chips' ].rules.filter( ( r ) => 'sgsChipWrap' === r.setting );
+	const rows = rowsOf( 'woocommerce/product-filter-chips' );
+	const run = ( by ) => evaluateModes( { block: 'woocommerce/product-filter-chips', rules, rows, reads: Object.fromEntries( names.map( ( n ) => [ n, { 1440: by[ 1440 ][ n ] || [], 768: by[ 768 ][ n ] || [], 375: by[ 375 ][ n ] || [] } ] ) ) } );
+	const value = ( out, a ) => out.writes.find( ( w ) => w.attr === a )?.value;
+	const narrow = run( { 1440: wrapping, 768: scrolling, 375: scrolling } );
+	assert.deepEqual( value( narrow, 'sgsChipWrap' ), { desktop: 'wrap', tablet: 'nowrap' } );
+	assert.equal( value( run( { 1440: wrapping, 768: wrapping, 375: wrapping } ), 'sgsChipWrap' ), undefined, 'a row that wraps everywhere is left alone' );
+	const clipped = await at( row( 'flex-wrap:nowrap' ) );
+	assert.equal( value( run( { 1440: clipped, 768: clipped, 375: clipped } ), 'sgsChipWrap' ), undefined, 'one line that does not scroll is not a scrolling row' );
+} );

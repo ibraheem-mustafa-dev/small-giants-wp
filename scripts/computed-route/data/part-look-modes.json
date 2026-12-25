@@ -310,6 +310,14 @@
 					"whenFound": "chip-multiple"
 				},
 				{
+					"setting": "sgsChipWrap",
+					"from": {
+						"scrollRow": "chip-list"
+					},
+					"whenFound": "chip-list",
+					"note": "a draft chip row that stays on one line and scrolls sideways at a device"
+				},
+				{
 					"setting": "sgsChipPaintButtons",
 					"value": true,
 					"whenWritten": [ "customChipBackground", "customChipBorder", "customChipText", "customSelectedChipBackground", "customSelectedChipBorder", "customSelectedChipText" ],
