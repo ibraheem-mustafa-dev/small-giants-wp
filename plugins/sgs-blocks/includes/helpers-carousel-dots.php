@@ -117,10 +117,10 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 			// One length is every side.
 			$border_width = '' !== $length( 'BorderWidth' ) ? array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), (string) $border_width ) : null;
 		}
-		$border_style  = $read( 'BorderStyle' );
-		$border_colour = $read( 'BorderColour' );
-		$border_radius = $read( 'Radius' );
-		$border        = sgs_border_element_decls(
+		$border_style     = $read( 'BorderStyle' );
+		$border_colour    = $read( 'BorderColour' );
+		$border_radius    = $read( 'Radius' );
+		$border           = sgs_border_element_decls(
 			array(
 				'borderWidth'  => $border_width,
 				'borderStyle'  => $border_style,
@@ -316,13 +316,13 @@ if ( ! function_exists( 'sgs_carousel_controls_css' ) ) {
 				$attributes,
 				'dot',
 				array(
-					'group'        => '' !== $row ? $scope . ' ' . $row : '',
-					'button'       => '' !== $pseudo ? $scope . ' ' . $dot : '',
-					'dot'          => $scope . ' ' . $dot . $pseudo,
-					'rest'         => $scope . ' ' . $dot . ':not(' . $active . ')' . $pseudo,
-					'dot_hover'    => $scope . ' ' . $dot . ':not(' . $active . '):hover' . $pseudo,
-					'active'       => $scope . ' ' . $active . $pseudo,
-					'active_hover' => $scope . ' ' . $active . ':hover' . $pseudo,
+					'group'         => '' !== $row ? $scope . ' ' . $row : '',
+					'button'        => '' !== $pseudo ? $scope . ' ' . $dot : '',
+					'dot'           => $scope . ' ' . $dot . $pseudo,
+					'rest'          => $scope . ' ' . $dot . ':not(' . $active . ')' . $pseudo,
+					'dot_hover'     => $scope . ' ' . $dot . ':not(' . $active . '):hover' . $pseudo,
+					'active'        => $scope . ' ' . $active . $pseudo,
+					'active_hover'  => $scope . ' ' . $active . ':hover' . $pseudo,
 					'active_button' => '' !== $pseudo ? $scope . ' ' . $active : '',
 				),
 				$opts
