@@ -187,6 +187,17 @@ namespace SGS\Theme {
 	$gone = array( 'output_shop_controls_look_style', 'output_shop_filter_look_style', 'output_shop_card_dimensions_style', 'output_shop_grid_device_style', 'output_shop_filter_close_style', 'output_shop_columns_wide_style', 'get_shop_filter_boolean_config', 'shop_filters_boolean_markup' );
 	$same( array(), array_values( array_filter( $gone, static fn( $f ) => function_exists( __NAMESPACE__ . '\\' . $f ) ) ), 'the theme-mod printers and the Customizer one-switch filter are gone' );
 
+	// 6. The price slider's and the group headings' settings, painted by the plugin's own builders.
+	require_once dirname( $theme, 2 ) . '/plugins/sgs-blocks/includes/helpers-close-icon.php';
+	require_once dirname( $theme, 2 ) . '/plugins/sgs-blocks/includes/woocommerce/shop-settings/css.php';
+	$price = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array( 'sgsShopSliderTrackSize' => '8px', 'sgsShopSliderLabelColour' => '#77716a' ), 's' );
+	$check( false !== strpos( $price, '.sgs-shop-set.s.s .wc-block-product-filter-price-slider__range{--sgs-price-track:8px;}' ), 'css: the slider bar thickness is written on the range' );
+	$check( false !== strpos( $price, '__left,.sgs-shop-set.s.s .wc-block-product-filter-price-slider__right{color:#77716a;}' ), 'css: the price label colour is written on both prices' );
+	$same( '', \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array(), 's' ), 'css: an unset slider paints nothing' );
+	$group = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopGroupGap' => '10px', 'sgsShopGroupCountSize' => '12px', 'sgsShopGroupCountColour' => '#77716a' ), 's' );
+	$check( false !== strpos( $group, '--sgs-filter-group-gap:10px;--sgs-filter-group-count-size:12px;--sgs-filter-group-count-colour:#77716a;' ), 'css: the group heading settings become the properties the theme reads' );
+	$same( '', \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array(), 's' ), 'css: unset group settings paint nothing' );
+
 	echo "\n$pass passed, $fail failed\n";
 	exit( $fail ? 1 : 0 );
 }

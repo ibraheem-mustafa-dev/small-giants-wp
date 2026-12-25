@@ -61,7 +61,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filter-price-slider' ),
-		'attributes' => array( 'sgsShopSliderLook' ),
+		'attributes' => array( 'sgsShopSliderLabelColour', 'sgsShopSliderLook', 'sgsShopSliderTrackSize' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filter-removable-chips' ),
@@ -69,7 +69,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filters' ),
-		'attributes' => array( 'sgsShopCloseIconSize', 'sgsShopCloseIconStrokeWidth', 'sgsShopDrawerApplyLabel', 'sgsShopDrawerApplyShowsCount', 'sgsShopDrawerBreakpoint', 'sgsShopDrawerCaps', 'sgsShopDrawerClearLabel', 'sgsShopDrawerFrameWidth', 'sgsShopHeaderPaddingBlock', 'sgsShopHeaderPaddingInline', 'sgsShopHeadingSize', 'sgsShopHideDesktopHeading' ),
+		'attributes' => array( 'sgsShopCloseIconSize', 'sgsShopCloseIconStrokeWidth', 'sgsShopDrawerApplyLabel', 'sgsShopDrawerApplyShowsCount', 'sgsShopDrawerBreakpoint', 'sgsShopDrawerCaps', 'sgsShopDrawerClearLabel', 'sgsShopDrawerFrameWidth', 'sgsShopGroupCountColour', 'sgsShopGroupCountSize', 'sgsShopGroupGap', 'sgsShopHeaderPaddingBlock', 'sgsShopHeaderPaddingInline', 'sgsShopHeadingSize', 'sgsShopHideDesktopHeading' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-results-count' ),

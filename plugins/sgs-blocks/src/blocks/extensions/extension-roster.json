@@ -227,6 +227,9 @@
 				"sgsShopHeaderPaddingBlock": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-top,padding-bottom", "css_element": "filter-header" },
 				"sgsShopHeaderPaddingInline": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-left,padding-right", "css_element": "filter-header" },
 				"sgsShopDrawerFrameWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-width,border-right-width,border-bottom-width,border-left-width", "css_element": "filter-drawer" },
+				"sgsShopGroupGap": { "type": "string", "role": "layout", "css_property": "gap", "css_element": "group-summary" },
+				"sgsShopGroupCountSize": { "type": "string", "role": "typography", "css_property": "font-size", "css_element": "group-count" },
+				"sgsShopGroupCountColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "group-count" },
 				"sgsShopHideDesktopHeading": { "type": "boolean", "role": "behaviour" },
 				"sgsShopDrawerBreakpoint": { "type": "string", "role": "behaviour" },
 				"sgsShopDrawerApplyShowsCount": { "type": "boolean", "role": "behaviour" },
@@ -316,7 +319,9 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-price-slider" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopSliderLook": { "type": "string", "role": "visual", "css_property": "input:look", "css_element": "wrapper" }
+				"sgsShopSliderLook": { "type": "string", "role": "visual", "css_property": "input:look", "css_element": "wrapper" },
+				"sgsShopSliderTrackSize": { "type": "string", "role": "layout", "css_property": "height", "css_element": "price-track" },
+				"sgsShopSliderLabelColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "price-label" }
 			}
 		},
 		{

@@ -361,3 +361,21 @@ test( 'negative controls: rows of different sizes, no rows and no rail decide no
 	const noRail = ARTEFACTS( { proposal: { ...PROPOSAL(), filterRail: null } } );
 	assert.equal( values( decideShopOptions( noRail ) ).sgs_shop_filter_list_size, undefined );
 } );
+
+test( 'the group heading settings and the price label colour are read off the rail, and nothing where it has neither', () => {
+	const RAIL = { key: 'Root/1#0' };
+	const node = ( tpl, parent, tag, words, style = '', attrs = {}, snippet = `<${ tag }>`, resolved = {} ) => ( { key: `Root/${ tpl }#0`, parentKey: null == parent ? null : `Root/${ parent }#0`, tag, template: 'Root', tpl, words, attrs: { style, ...attrs }, snippet, resolved, visible: { 1440: true }, box: {} } );
+	const head = ( n, gap ) => [
+		node( n, 1, 'button', '', '', {}, '<button aria-expanded="{{ open }}">' ), node( n + 1, n, 'span', 'Cut' ), node( n + 2, n, 'span', '', `display: flex; gap: ${ gap };` ),
+		node( n + 3, n + 2, 'span', '7', 'color: rgb(1, 2, 3);', {}, '<span>', { 1440: { 'font-size': '11px' } } ), node( n + 4, n + 2, 'svg', '' ),
+	];
+	const decide = ( elements ) => decideShopOptions( { inventory: { elements }, proposal: { filterRail: RAIL } }, SHOP_OPTIONS.filter( ( o ) => /^sgs_shop_(filter_group|price_label)/.test( o.option ) ) );
+	const rail = [ node( 1, null, 'aside', '' ), ...head( 10, '7px' ), ...head( 20, '7px' ),
+		node( 30, 1, 'div', '' ), node( 31, 30, 'input', '', '', { type: 'range' } ), node( 32, 30, 'div', '', 'color: #abcdef;' ), node( 33, 32, 'span', '£5' ), node( 34, 32, 'span', '£90' ) ];
+	const got = Object.fromEntries( Object.entries( decide( rail ).set ).map( ( [ k, v ] ) => [ k, v.value ] ) );
+	assert.deepEqual( got, { sgs_shop_price_label_colour: '#abcdef', sgs_shop_filter_group_gap: '7px', sgs_shop_filter_group_count_size: '11px', sgs_shop_filter_group_count_colour: 'rgb(1, 2, 3)' } );
+	// Headings that disagree on the gap state no one gap; a rail with no heading and no range states nothing.
+	assert.equal( decide( [ node( 1, null, 'aside', '' ), ...head( 10, '7px' ), ...head( 20, '9px' ) ] ).set.sgs_shop_filter_group_gap, undefined );
+	assert.deepEqual( decide( [ node( 1, null, 'aside', '' ), node( 2, 1, 'span', 'Brand' ) ] ).set, {} );
+} );
+

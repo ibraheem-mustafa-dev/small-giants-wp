@@ -2202,7 +2202,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--wp--preset--spacing--20, 0.75rem);
+	gap: var(--sgs-filter-group-gap, var(--wp--preset--spacing--20, 0.75rem));
 	/* 44px keeps the tap target at the WCAG 2.2 / SGS floor even though the
 	   heading text alone is shorter. */
 	min-height: 44px;
@@ -2254,8 +2254,8 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 /* sgs-filter-count: the number of options, right-aligned before the chevron. */
 .sgs-shop-filters__group-count {
 	margin-left: auto;
-	font-size: var(--wp--preset--font-size--x-small, 0.8125rem);
-	color: var(--wp--preset--color--text-muted);
+	font-size: var(--sgs-filter-group-count-size, var(--wp--preset--font-size--x-small, 0.8125rem));
+	color: var(--sgs-filter-group-count-colour, var(--wp--preset--color--text-muted));
 }
 
 /* The sgs/filter-search block's box inside a filter group: the panel's own line
@@ -3417,7 +3417,7 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	box-sizing: content-box;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--wp--preset--spacing--20, 0.75rem);
+	gap: var(--sgs-filter-group-gap, var(--wp--preset--spacing--20, 0.75rem));
 	min-height: 44px;
 	margin: var(--wp--preset--spacing--20, 0.75rem) 0 0;
 	padding-top: var(--wp--preset--spacing--20, 0.75rem);
@@ -3452,9 +3452,9 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	content: attr( data-sgs-count );
 	order: 1;
 	margin-left: auto;
-	font-size: var(--wp--preset--font-size--x-small, 0.8125rem);
+	font-size: var(--sgs-filter-group-count-size, var(--wp--preset--font-size--x-small, 0.8125rem));
 	font-weight: 400;
-	color: var(--wp--preset--color--text-muted);
+	color: var(--sgs-filter-group-count-colour, var(--wp--preset--color--text-muted));
 }
 
 /* The "plain" panel style (body.sgs-shop-filters-plain): 52px heading rows, each group ruled below. */

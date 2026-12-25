@@ -25,6 +25,7 @@ defined( 'ABSPATH' ) || exit;
 require_once dirname( __DIR__, 2 ) . '/product-filter-look.php';
 require_once dirname( __DIR__, 2 ) . '/class-sgs-breakpoints.php';
 require_once dirname( __DIR__, 2 ) . '/helpers-responsive.php';
+require_once dirname( __DIR__, 2 ) . '/helpers-tokens.php';
 
 /** The marker class every shop-setting rule starts with (also in SGS_MINTED_SCOPE_PREFIXES). */
 const SGS_SHOP_SET_MARKER = 'sgs-shop-set';
@@ -38,6 +39,7 @@ const SGS_SHOP_SET_PAINTERS = array(
 	'woocommerce/catalog-sorting'              => 'sort',
 	'woocommerce/product-filter-checkbox-list' => 'list',
 	'woocommerce/product-filter-chips'         => 'chips',
+	'woocommerce/product-filter-price-slider'  => 'price',
 	'sgs/container'                            => 'container',
 );
 
@@ -283,7 +285,37 @@ function sgs_shop_set_filters_css( array $attrs, string $scope ): string {
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
 	$css .= sgs_close_icon_stroke_css( $root, $attrs['sgsShopCloseIconStrokeWidth'] ?? null, array( 'prop' => '--sgs-filter-close-stroke' ) );
-	return $css;
+	// The collapsible group headings: the space before the arrow and the count's look.
+	$group = array();
+	foreach ( array(
+		'--sgs-filter-group-gap'          => sgs_shop_set_length( $attrs['sgsShopGroupGap'] ?? '' ),
+		'--sgs-filter-group-count-size'   => sgs_shop_set_length( $attrs['sgsShopGroupCountSize'] ?? '' ),
+		'--sgs-filter-group-count-colour' => sgs_colour_value( (string) ( $attrs['sgsShopGroupCountColour'] ?? '' ) ),
+	) as $prop => $value ) {
+		if ( '' !== $value ) {
+			$group[] = $prop . ':' . $value;
+		}
+	}
+	return $css . sgs_shop_set_rule( $root, $group );
+}
+
+/**
+ * The price slider's rules: the bar's thickness and the two price labels' colour. The scope class is repeated so both
+ * outrank the theme's slider looks.
+ *
+ * @param array<string, mixed> $attrs Stored block attributes.
+ * @param string               $scope Scope class name, no leading dot.
+ * @return string CSS text without a <style> wrapper; '' when nothing is set.
+ */
+function sgs_shop_set_price_css( array $attrs, string $scope ): string {
+	if ( '' === $scope ) {
+		return '';
+	}
+	$root  = '.' . SGS_SHOP_SET_MARKER . '.' . $scope . '.' . $scope . ' .wc-block-product-filter-price-slider__';
+	$track = sgs_shop_set_length( $attrs['sgsShopSliderTrackSize'] ?? '' );
+	$label = sgs_colour_value( (string) ( $attrs['sgsShopSliderLabelColour'] ?? '' ) );
+	return sgs_shop_set_rule( $root . 'range', '' === $track ? array() : array( '--sgs-price-track:' . $track ) )
+		. sgs_shop_set_rule( $root . 'left,' . $root . 'right', '' === $label ? array() : array( 'color:' . $label ) );
 }
 
 /**

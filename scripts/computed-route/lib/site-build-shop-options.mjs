@@ -236,6 +236,23 @@ export const railBeside = ( ev ) => {
 	return Boolean( r && l && l.x >= r.x + r.w );
 };
 
+// A colour written as itself (a draft's own variable name means nothing on the site).
+const literalColour = ( v ) => ( /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i.test( String( v ?? '' ).trim() ) ? String( v ).trim() : null );
+// The rail's collapsible group headings (a button whose markup states aria-expanded), each with its arrow's wrapper and the count
+// beside the arrow; and the one value `read` finds across them.
+const oneOfGroupHeads = ( ev, read, what ) => {
+	if ( ! ev.rail ) {
+		return no( 'the draft has no filter rail' );
+	}
+	const inRail = ev.index.elements.filter( ( e ) => ev.index.chain( e.key ).includes( ev.rail.key ) );
+	const heads = inRail.filter( ( e ) => 'button' === e.tag && /\saria-expanded=/.test( e.snippet || '' ) ).map( ( head ) => {
+		const arrow = inRail.find( ( e ) => 'svg' === e.tag && ev.index.chain( e.key ).includes( head.key ) );
+		const wrap = arrow && arrow.parentKey !== head.key ? ev.index.byKey.get( arrow.parentKey ) : null;
+		return { wrap, count: wrap ? inRail.find( ( e ) => e.parentKey === wrap.key && 'svg' !== e.tag ) : null };
+	} ).filter( ( h ) => h.count );
+	const values = [ ...new Set( heads.map( read ) ) ];
+	return 1 === values.length && values[ 0 ] ? yes( values[ 0 ], `the rail's ${ heads.length } group headings state one ${ what }: ${ values[ 0 ] }` ) : no( heads.length ? `the group headings state no one ${ what }` : 'the rail has no group heading with a count beside its arrow' );
+};
 const no = ( why ) => ( { why } );
 const yes = ( value, evidence ) => ( { value, evidence } );
 
@@ -483,6 +500,20 @@ export const READERS = {
 			return no( 'the rail shows no list rows (a catalogue term\'s words outside a button) at the widest width' );
 		}
 		return 1 === sizes.length && null !== sizes[ 0 ] ? yes( sizes[ 0 ], `the rail's ${ rows.length } list rows read ${ sizes[ 0 ] }px at ${ WIDE }` ) : no( `the rail's list rows read different sizes (${ sizes.join( ', ' ) }) or none in px` );
+	},
+	groupGap: ( ev ) => oneOfGroupHeads( ev, ( h ) => styleOf( h.wrap, 'gap' ), 'space between a group heading\'s count and arrow' ),
+	groupCountSize: ( ev ) => oneOfGroupHeads( ev, ( h ) => h.count?.resolved?.[ WIDE ]?.[ 'font-size' ], 'group count text size' ),
+	groupCountColour: ( ev ) => oneOfGroupHeads( ev, ( h ) => literalColour( styleOf( h.count, 'color' ) ), 'group count colour' ),
+	priceLabelColour: ( ev ) => {
+		if ( ! ev.rail ) {
+			return no( 'the draft has no filter rail' );
+		}
+		// The prices beside the rail's range input, each taking the nearest colour stated on it or around it.
+		const inRail = ev.index.elements.filter( ( e ) => ev.index.chain( e.key ).includes( ev.rail.key ) );
+		const range = inRail.find( ( e ) => 'input' === e.tag && 'range' === e.attrs?.type );
+		const around = range ? inRail.filter( ( e ) => /^\s*[£$€]\s?\d/.test( e.words || '' ) && ev.index.chain( e.key ).includes( range.parentKey ) ) : [];
+		const colours = [ ...new Set( around.map( ( e ) => literalColour( [ e.key, ...ev.index.chain( e.key ) ].map( ( k ) => styleOf( ev.index.byKey.get( k ), 'color' ) ).find( Boolean ) ) ) ) ];
+		return 1 === colours.length && colours[ 0 ] ? yes( colours[ 0 ], `the ${ around.length } prices beside the rail's range input are ${ colours[ 0 ] }` ) : no( range ? 'the prices beside the range input state no one literal colour' : 'the rail shows no range input' );
 	},
 	sortSize: ( ev ) => {
 		const s = sortOf( ev );
