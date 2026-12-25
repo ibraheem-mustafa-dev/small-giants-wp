@@ -186,6 +186,6 @@ test( 'MUST FAIL: a generated brand icon whose draft glyph draws 15px of ink in 
 	const icons = tree[ 0 ].innerBlocks;
 	const sizeOf = ( slug ) => icons.find( ( b ) => slug === b.attributes.brandName )?.attributes.iconSize;
 	assert.deepEqual( sizeOf( 'whatsapp' ), { desktop: '15px' }, 'whatsapp (a mark that fills its box) is drawn at the ink' );
-	assert.deepEqual( sizeOf( 'google' ), { desktop: '15px' } );
+	assert.deepEqual( sizeOf( 'google' ), { desktop: '16.5px' }, 'google in brand colours prints its fixed-colour mark, whose ink is 92% of its box' );
 	assert.equal( tree[ 0 ].attributes.childIconSize, undefined, 'the copies disagree (instagram draws 83% of its box), so no row value is written' );
 } );
