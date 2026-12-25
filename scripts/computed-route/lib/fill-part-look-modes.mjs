@@ -403,7 +403,7 @@ const parsed = ( s ) => {
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], moveLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -426,7 +426,13 @@ export async function partLookModeWrites( o ) {
 		const s = report.surfaces[ w.surface ];
 		return [ w.surface, { node: w.node, located: s.located, sizes: Object.fromEntries( ( s.build?.noSetting || [] ).filter( ( n ) => 'font-size' === n.property && 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => [ n.part, n.draft ] ) ) } ];
 	} ) );
-	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l } ) ) );
+	// The copies of the block a read was taken for, where that is not all of them: a loop-card read, or one named node's (`only`).
+	const readFor = ( w ) => o.nodes.filter( ( n ) => n.name === w.block && ( ! w.cross || loopCard( n ) ) && ( undefined === w.node || n.index === w.node ) ).map( ( n ) => n.index );
+	const looksOf = ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l, ...( w.cross || undefined !== w.node ? { only: readFor( w ) } : {} ) } ) );
+	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( looksOf );
+	// For Fill's motion step, a loop-card read's hover moves and their timing too: its settings are written from that read, so a move no
+	// setting holds is the card's motion hover there as on the card's own page.
+	const moveLooks = [ ...cssLooks, ...ok.filter( ( w ) => w.cross ).flatMap( looksOf ).filter( ( l ) => ( 'transform' === l.property && 'hover' === l.state ) || ( 'transition' === l.property && 'rest' === l.state ) ) ];
 	// Why the shop read wrote or left each setting of a block (lib/fill-part-look.mjs `settings`), for the Custom CSS writer.
 	const statuses = {};
 	ok.filter( ( w ) => ! w.cross ).forEach( ( w ) => Object.entries( report.surfaces?.[ w.surface ]?.build?.settings || {} ).forEach( ( [ attr, s ] ) => ( ( statuses[ w.block ] ??= {} )[ attr ] ??= s.code ) ) );
@@ -436,14 +442,15 @@ export async function partLookModeWrites( o ) {
 	const holds = readData( 'part-entrances.json' );
 	const entrances = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.entranceHomes ).map( ( w ) => ( { surface: w.surface, block: w.block, holds: holds[ w.block ], homes: report.surfaces[ w.surface ].entranceHomes } ) );
 	// The paint timing each located part's draft element gives its hover and press looks, for Fill's motion step.
-	const paints = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.paint ).map( ( w ) => ( { surface: w.surface, block: w.block, parts: report.surfaces[ w.surface ].paint } ) );
+	// A loop-card read's paint timing is written only beside a motion layer (`movingOnly`), which would otherwise put the paint on another speed.
+	const paints = ok.filter( ( w ) => report.surfaces?.[ w.surface ]?.paint ).map( ( w ) => ( { surface: w.surface, block: w.block, parts: report.surfaces[ w.surface ].paint, ...( w.cross ? { only: readFor( w ), movingOnly: true } : {} ) } ) );
 	// The draft layout no setting holds, listed in the report and never written (lib/part-look-layout-gaps.mjs).
 	const gapsOfLayout = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => unownedGaps( report.surfaces?.[ w.surface ]?.layoutGaps || [], o.flat ).map( ( g ) => ( { surface: w.surface, block: w.block, ...g } ) ) );
 	const layoutNotes = ok.flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.partLayout?.notes || [] ).map( ( n ) => `part-look ${ w.surface }: ${ n }` ) );
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, statuses, layoutGaps: gapsOfLayout, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, moveLooks, statuses, layoutGaps: gapsOfLayout, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

@@ -182,9 +182,36 @@ test( 'MUST FAIL: a button whose lift distance is set keeps it alone (no second 
 	assert.ok( twice.got.taken.has( a ), 'the CSS writer does not paint the same move again' );
 } );
 
-test( 'two copies of the block, and a block with no such rows, write nothing', () => {
-	const two = [ { index: 0, name: 'sgs/buybox', targets: [] }, { index: 0, name: 'sgs/buybox', targets: [] } ];
-	assert.deepEqual( write( [ move() ], { nodes: two } ).got.writes, [], 'which copy drew the button is not known' );
+// Several copies of the block on one surface (a row of product cards): the draft draws one look for the surface, as the CSS writer reads it.
+function writeCopies( looks, attributes, more = {} ) {
+	const flat = attributes.map( ( a ) => ( { name: 'sgs/buybox', attributes: a } ) );
+	const nodes = attributes.map( ( a, index ) => ( { index, name: 'sgs/buybox', targets: [] } ) );
+	const got = partHoverMotionWrites( { looks, records: [], template: { elements: {} }, rawSnapshot: {}, nodes, flat, refOf: ( n ) => `cr-ref-${ flat.indexOf( n ) }`, mdb, schema, ...more } );
+	return { got, docs: flat.map( ( n ) => n.attributes.sgsMotion ) };
+}
+
+test( 'MUST FAIL: every copy of the block on the surface takes the part\'s hover move, and one whose lift distance is set keeps that alone', () => {
+	const [ a, t ] = [ move(), timed() ];
+	const { got, docs } = writeCopies( [ a, t ], [ {}, {}, { addToCartHoverLiftDistance: '3px' } ] );
+	assert.deepEqual( got.writes.map( ( w ) => w.node ), [ 'cr-ref-0', 'cr-ref-1' ] );
+	assert.equal( docs[ 1 ].elements[ PART ].hover.state.values.translateX, -3 );
+	assert.equal( docs[ 2 ], undefined );
+	assert.ok( got.taken.has( a ) && got.taken.has( t ) );
+} );
+
+test( 'MUST FAIL: a row read for some copies only reaches those, and a copy that does not draw the part takes nothing', () => {
+	assert.deepEqual( writeCopies( [ move( { only: [ 1 ] } ) ], [ {}, {} ] ).got.writes.map( ( w ) => w.node ), [ 'cr-ref-1' ] );
+	const drawn = writeCopies( [ move() ], [ { off: true }, {} ], { draws: ( look, attrs ) => ! attrs.off } );
+	assert.deepEqual( drawn.got.writes.map( ( w ) => w.node ), [ 'cr-ref-1' ] );
+} );
+
+test( 'the same move read twice (a surface\'s own read and the loop-card read) is one move', () => {
+	const { got, docs } = writeCopies( [ move(), move( { only: [ 0 ] } ) ], [ {} ] );
+	assert.equal( got.writes.length, 1 );
+	assert.equal( docs[ 0 ].elements[ PART ].hover.state.values.translateY, -3 );
+} );
+
+test( 'a block with no such rows writes nothing', () => {
 	assert.deepEqual( write( [ move( { block: 'sgs/other' } ) ] ).got.writes, [] );
 	assert.deepEqual( write( [] ).got.writes, [] );
 } );
@@ -206,6 +233,18 @@ test( 'the part\'s resting transition stays for the CSS writer while a hover loo
 test( 'the hover move rows carry the part\'s resting transform, and every motion target part is a part the framework database lists', () => {
 	assert.ok( mdb.targetsOf( 'sgs/buybox' ).some( ( t ) => PART === t.target ), 'the buy box lists add-to-cart as a motion target' );
 	const src = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( src, /partHoverMotionWrites\( \{ looks: partModes\.cssLooks/, 'Fill writes the motion hover from the part-look rows' );
+	assert.match( src, /partHoverMotionWrites\( \{ looks: partModes\.moveLooks, draws,/, 'Fill writes the motion hover from the part-look rows, loop-card reads included' );
 	assert.match( src, /partCssWrites\( \{ looks: partModes\.cssLooks\.filter\( \( l \) => ! partHover\.taken\.has\( l \) \)/, 'and the CSS writer leaves the rows it took' );
+} );
+
+test( 'MUST FAIL: a wrapper part whose move the root already holds is not written a second time', () => {
+	const looks = [ { block: 'sgs/product-card', part: 'box', selector: '.box', property: 'transform', draft: { 1440: 'translate(0px, -4px)' }, rest: { 1440: 'none' }, state: 'hover', beyond: true, direct: true } ];
+	const node = { index: 0, name: 'sgs/product-card', targets: [] };
+	const lifted = { sgsMotion: { v: 1, elements: { root: { hover: { state: { values: { translateY: -4 } } } } } } };
+	const run = ( attributes ) => write( looks, { attributes, nodes: [ node ] } ).got;
+	const held = run( lifted );
+	assert.equal( held.writes.length, 0 );
+	assert.equal( held.taken.size, 1 );
+	// With no move on the root, the wrapper part holds it.
+	assert.equal( run( {} ).writes.length, 1 );
 } );

@@ -198,6 +198,20 @@ test( 'MUST FAIL: partLookModeWrites hands Fill\'s pairing test to the writer', 
 	assert.deepEqual( out.writes.map( ( w ) => w.attr ), [ 'sgsChipBorderWidth', 'sgsChipCountBackground', 'sgsChipSelectedShadow', 'sgsChipSelectedShadowColour', 'sgsChipCountPill' ] );
 } );
 
+// A card's button that hovers sideways is held by its motion hover, which the loop cards read on another page need too; the CSS writer takes
+// the surface's own reads alone.
+test( 'MUST FAIL: the hover move and paint timing of a loop-card read reach the motion writers, for the loop cards only; the CSS writer is handed none', async () => {
+	const nodes = [ rec( 0, 'sgs/buybox' ), rec( 1, 'sgs/product-card' ), rec( 2, 'sgs/product-card', { loopItem: true } ) ];
+	const flat = flatOf( nodes );
+	const row = ( property, state ) => ( { block: 'sgs/product-card', part: 'cta', property, state } );
+	const surfaces = { 'product-related': { block: 'sgs/product-card', build: { writes: [], gaps: [] }, paint: { cta: {} }, cssLooks: [ row( 'transform', 'hover' ), row( 'transition', 'rest' ), row( 'color', 'hover' ), row( 'transform', 'active' ) ] } };
+	const report = { surfaces, refusals: [], failures: [], notes: [] };
+	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: { template: 'single-product' } }, nodes, flat, refOf: refOf( flat ), attrExists: () => true, out: 'O', run: async () => ( { report } ) } );
+	assert.deepEqual( out.moveLooks.map( ( l ) => [ l.property, l.state, l.only ] ), [ [ 'transform', 'hover', [ 2 ] ], [ 'transition', 'rest', [ 2 ] ] ] );
+	assert.deepEqual( out.cssLooks, [] );
+	assert.deepEqual( out.paints.map( ( p ) => [ p.block, p.only, p.movingOnly ] ), [ [ 'sgs/product-card', [ 2 ], true ] ] );
+} );
+
 // A calibrated block's part its default look leaves undrawn (a product card's brand overlay, saving badge and no-photo label) has no
 // calibration entry, so Fill's own pairing cannot read it: part-look's look value for it is written, and a setting the calibration
 // does hold stays Fill's own pairing's.

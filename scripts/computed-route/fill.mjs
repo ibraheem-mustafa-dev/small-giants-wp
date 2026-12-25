@@ -684,7 +684,7 @@ export async function fillSurface( o ) {
 		// A hover move of a located part that is a motion target (a buy box's Add to bag button moving sideways), as the part's motion hover, where no
 		// lift distance or preset holds it (lib/part-hover-motion.mjs). The rows it takes are left out of the part CSS below.
 		const draws = drawsLook( { db } );
-		const partHover = partHoverMotionWrites( { looks: partModes.cssLooks, records: intakeParts.records, template: templateOf( facts ), rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
+		const partHover = partHoverMotionWrites( { looks: partModes.moveLooks, draws, records: intakeParts.records, template: templateOf( facts ), rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...partHover.writes );
 		result.unmapped.push( ...partHover.unmapped );
 		result.notes.push( ...partHover.notes );

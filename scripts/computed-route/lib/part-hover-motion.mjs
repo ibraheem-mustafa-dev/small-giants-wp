@@ -7,8 +7,8 @@
 // motion target into that hover and returns the rows it took, so the CSS writer leaves them.
 // One owner per move: a built-in kit button's straight-up lift is its `<prefix>HoverLiftDistance` (lib/fill-builtin-button.mjs::hoverMoveOwner
 // says which of the two holds a move, and leaves the distance unwritten for the motion hover's), so no row arrives here for a move the
-// distance holds, a matched preset gives, or an element whose hover the node's motion document already holds; a part whose distance is set
-// is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
+// distance holds, a matched preset gives, or an element whose hover the node's motion document already holds (a wrapper part's on the
+// root); a part whose distance is set is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
 // resting transform.
 // Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
 import { elementMotion, paintLayer } from './fill-motion-element.mjs';
@@ -108,9 +108,10 @@ export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, 
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ) };
 	for ( const block of new Set( ( paints || [] ).map( ( p ) => p.block ) ) ) {
 		const targets = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
-		const parts = Object.assign( {}, ...paints.filter( ( p ) => p.block === block ).map( ( p ) => p.parts ) );
 		for ( const rec of nodes.filter( ( n ) => n.name === block ) ) {
 			const node = flat[ rec.index ];
+			const read = paints.filter( ( p ) => p.block === block && ( ! p.only || p.only.includes( rec.index ) ) );
+			const parts = Object.assign( {}, ...read.map( ( p ) => p.parts ) );
 			const doc = structuredClone( node.attributes?.sgsMotion ?? { v: 1, elements: {} } );
 			doc.elements ??= {};
 			const pending = [];
@@ -119,7 +120,8 @@ export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, 
 				const cal = calFor( block );
 				// Only a node whose own settings paint the part takes its timing (a header's two basket buttons draw different ones).
 				const paints = candidatesOfPart( db, block, part ).some( ( attr ) => node.attributes?.[ attr ] );
-				const slot = targets.has( part ) && paints && undefined === held?.paintDuration ? paintedSlot( { db, cal, block, part, paint } ) : null;
+				const wanted = held || read.some( ( p ) => ! p.movingOnly && part in p.parts );
+				const slot = wanted && targets.has( part ) && paints && undefined === held?.paintDuration ? paintedSlot( { db, cal, block, part, paint } ) : null;
 				if ( null === slot ) {
 					continue;
 				}
@@ -138,67 +140,76 @@ export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, 
 	return out;
 }
 
-export function partHoverMotionWrites( { looks, records, template, rawSnapshot, draftCss = [], nodes, flat, refOf, mdb, schema } ) {
+export function partHoverMotionWrites( { looks, records, template, rawSnapshot, draftCss = [], nodes, flat, refOf, mdb, schema, draws = () => true } ) {
 	const out = { writes: [], unmapped: [], notes: [], taken: new Set() };
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
 	for ( const block of new Set( ( looks || [] ).map( ( l ) => l.block ) ) ) {
-		const recs = nodes.filter( ( n ) => n.name === block );
 		const targets = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
+		const wrappers = new Set( mdb.targetsOf( block ).filter( ( t ) => t.isWrapper ).map( ( t ) => t.target ) );
 		const moving = looks.filter( ( l ) => l.block === block && 'hover' === l.state && 'transform' === l.property && ! l.still && targets.has( l.part ) );
-		if ( 1 !== recs.length || ! moving.length ) {
-			continue;
-		}
-		const node = flat[ recs[ 0 ].index ];
-		const doc = structuredClone( node.attributes?.sgsMotion ?? { v: 1, elements: {} } );
-		doc.elements ??= {};
-		const pending = [];
-		const mine = new Set();
-		for ( const target of new Set( moving.map( ( l ) => l.part ) ) ) {
-			const rows = moving.filter( ( l ) => l.part === target );
-			const where = `${ refOf( node ) } ${ block } ${ target }`;
-			const button = declaredButtons( block ).find( ( b ) => b.part === target );
-			if ( button && undefined !== node.attributes?.[ `${ button.prefix }HoverLiftDistance` ] ) {
-				out.notes.push( `${ where }: the lift distance ${ button.prefix }HoverLiftDistance holds this button's hover, so no motion hover is written` );
-				continue;
+		const taken = new Map();
+		// The draft draws one look for the surface, so every copy of the block that draws the part takes it (as lib/fill-part-css.mjs does);
+		// a read taken for some copies (`only`) reaches those.
+		for ( const rec of moving.length ? nodes.filter( ( n ) => n.name === block ) : [] ) {
+			const node = flat[ rec.index ];
+			const readHere = ( l ) => ( ! l.only || l.only.includes( rec.index ) ) && draws( l, node.attributes || {} );
+			const doc = structuredClone( node.attributes?.sgsMotion ?? { v: 1, elements: {} } );
+			doc.elements ??= {};
+			const pending = [];
+			const mine = new Map();
+			for ( const target of new Set( moving.filter( readHere ).map( ( l ) => l.part ) ) ) {
+				const rows = moving.filter( ( l ) => l.part === target && readHere( l ) );
+				const where = `${ refOf( node ) } ${ block } ${ target }`;
+				const button = declaredButtons( block ).find( ( b ) => b.part === target );
+				if ( button && undefined !== node.attributes?.[ `${ button.prefix }HoverLiftDistance` ] ) {
+					out.notes.push( `${ where }: the lift distance ${ button.prefix }HoverLiftDistance holds this button's hover, so no motion hover is written` );
+					continue;
+				}
+				// A wrapper part is the block's own box: a move the node's root already holds is that part's move.
+				const onRoot = wrappers.has( target ) && [ 'translateX', 'translateY' ].some( ( k ) => undefined !== doc.elements.root?.hover?.state?.values?.[ k ] );
+				if ( doc.elements[ target ]?.hover || onRoot ) {
+					rows.forEach( ( r ) => out.taken.add( r ) );
+					out.notes.push( `${ where }: the part's motion hover is already written, so the draft's hover move is not written again` );
+					continue;
+				}
+				const move = hoverMoves( rows[ 0 ] );
+				// The same move read twice is one move.
+				const differ = new Set( rows.map( ( r ) => JSON.stringify( [ r.draft, r.rest ] ) ) ).size > 1;
+				if ( differ || move.gap ) {
+					out.notes.push( `${ where }: ${ differ ? 'the part has more than one hover move row' : move.gap }, so its hover move is written as CSS` );
+					continue;
+				}
+				const stated = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state && readHere( l ) )?.draft?.[ WIDEST ] );
+				// A move the draft does not time takes the site's normal ease.
+				const site = siteTiming( ctx.tokens );
+				const timing = undefined === stated.duration_ms ? { duration_ms: timeToMs( site.duration ), delay_ms: 0, easing: site.easing } : stated;
+				const record = { ...recordOf( `PART-HOVER-${ block }-${ target }`, block, target, move.base, timing ), tiers: Object.fromEntries( Object.entries( move.tiers ).map( ( [ k, to ] ) => [ k, to ? recordOf( `PART-HOVER-${ block }-${ target }-${ k }`, block, target, to, timing ) : null ] ) ) };
+				const m = elementMotion( [ record ], { mdb, ctx, sampled: null, target } );
+				m.unmapped.forEach( ( u ) => out.unmapped.push( { node: refOf( node ), block, slot: target, property: 'motion', value: u.record, reason: u.reason } ) );
+				if ( ! m.element.hover ) {
+					continue;
+				}
+				doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), hover: m.element.hover };
+				pending.push( target );
+				mine.set( target, rows );
+				out.notes.push( `${ where }: the draft's hover move ${ move.base } is the part's motion hover${ Object.keys( move.tiers ).length ? ` (${ Object.keys( move.tiers ).join( ', ' ) } differ)` : '' }` );
 			}
-			if ( doc.elements[ target ]?.hover ) {
-				rows.forEach( ( r ) => out.taken.add( r ) );
-				out.notes.push( `${ where }: the part's motion hover is already written, so the draft's hover move is not written again` );
-				continue;
-			}
-			const moves = rows.map( hoverMoves );
-			if ( 1 !== rows.length || moves[ 0 ].gap ) {
-				out.notes.push( `${ where }: ${ 1 !== rows.length ? 'the part has more than one hover move row' : moves[ 0 ].gap }, so its hover move is written as CSS` );
-				continue;
-			}
-			const [ row, move ] = [ rows[ 0 ], moves[ 0 ] ];
-			const stated = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state )?.draft?.[ WIDEST ] );
-			// A move the draft does not time takes the site's normal ease.
-			const site = siteTiming( ctx.tokens );
-			const timing = undefined === stated.duration_ms ? { duration_ms: timeToMs( site.duration ), delay_ms: 0, easing: site.easing } : stated;
-			const record = { ...recordOf( `PART-HOVER-${ block }-${ target }`, block, target, move.base, timing ), tiers: Object.fromEntries( Object.entries( move.tiers ).map( ( [ k, to ] ) => [ k, to ? recordOf( `PART-HOVER-${ block }-${ target }-${ k }`, block, target, to, timing ) : null ] ) ) };
-			const m = elementMotion( [ record ], { mdb, ctx, sampled: null, target } );
-			m.unmapped.forEach( ( u ) => out.unmapped.push( { node: refOf( node ), block, slot: target, property: 'motion', value: u.record, reason: u.reason } ) );
-			if ( ! m.element.hover ) {
-				continue;
-			}
-			doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), hover: m.element.hover };
-			pending.push( target );
-			mine.add( row );
-			out.notes.push( `${ where }: the draft's hover move ${ move.base } is the part's motion hover${ Object.keys( move.tiers ).length ? ` (${ Object.keys( move.tiers ).join( ', ' ) } differ)` : '' }` );
-		}
-		if ( pending.length ) {
-			const before = out.writes.length;
-			writeNode( recs[ 0 ], doc, pending, { flat, ref: refOf( node ), schema, out, reads: null } );
-			// A document the schema refuses is no hover: its rows stay for the CSS writer.
-			if ( out.writes.length > before ) {
-				mine.forEach( ( r ) => out.taken.add( r ) );
-				// The resting transition of a part whose only hover look was the move is the hover's own timing now.
-				for ( const target of pending ) {
-					const left = looks.some( ( l ) => l.block === block && l.part === target && 'hover' === l.state && ! out.taken.has( l ) );
-					! left && looks.filter( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state ).forEach( ( l ) => out.taken.add( l ) );
+			if ( pending.length ) {
+				const before = out.writes.length;
+				writeNode( rec, doc, pending, { flat, ref: refOf( node ), schema, out, reads: null } );
+				// A document the schema refuses is no hover: its rows stay for the CSS writer.
+				if ( out.writes.length > before ) {
+					mine.forEach( ( rows, target ) => {
+						rows.forEach( ( r ) => out.taken.add( r ) );
+						taken.set( target, rows );
+					} );
 				}
 			}
+		}
+		// The resting transition of a part whose only hover look was the move is the hover's own timing now.
+		for ( const target of taken.keys() ) {
+			const left = looks.some( ( l ) => l.block === block && l.part === target && 'hover' === l.state && ! out.taken.has( l ) );
+			! left && looks.filter( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state ).forEach( ( l ) => out.taken.add( l ) );
 		}
 	}
 	return out;
