@@ -679,6 +679,13 @@ function ratioHeld( { rows, rec, node, cal, db, reads } ) {
 	return { rows: kept, answered };
 }
 
+// A block's own root class as a selector's first step (`.sgs-<slug>`, with a modifier): the class sits on the block's root itself in one
+// mode of the block and on an element inside the root where the block wraps itself, so the rule answers to both.
+export function onRootClass( selector, block ) {
+	const root = `sgs-${ String( block ).replace( /^sgs\//, '' ) }`;
+	return selector.replace( new RegExp( `^& (\\.${ root }(?:--[\\w-]+)?(?![\\w-])(?:\\.[\\w-]+|:(?!:)[\\w-]+(?:\\([^()]*\\))?|\\[[^\\]]*\\])*)` ), ':is(&$1, & $1)' );
+}
+
 // The pass. Returns { writes, unmapped (the rows left), answered, notes, ledger, rules (one per written rule: node, block,
 // part, state, range, declarations, css, bytes, reason), refused ([ { node, block, slot, property, state, value, reason } ]),
 // gaps (one per written rule, the customCssGaps shape), backlog (one per distinct block, part, property and state: the
@@ -1131,7 +1138,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		const order = ( g ) => ( 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? -1 : g.range[ 0 ] );
 		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) || ( a.guard || '' ).localeCompare( b.guard || '' ) ).map( ( g ) => {
 			const at = undefined === g.over ? `&${ g.slot ? ` ${ g.slot }` : '' }${ g.guard || '' }${ g.pseudo || '' }` : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
-			const body = `${ at } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
+			const body = `${ onRootClass( at, rec.name ) } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
 			return { ...g, css: 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? body : mediaRule( g.range, body ) };
 		} );
 		if ( ! rules.length ) {
