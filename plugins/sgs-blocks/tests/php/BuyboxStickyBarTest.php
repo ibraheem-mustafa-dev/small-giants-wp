@@ -174,6 +174,26 @@ final class BuyboxStickyBarTest extends TestCase {
 		}
 	}
 
+	public function test_the_bar_price_options_line_and_button_take_their_own_type_and_size(): void {
+		$on    = array( 'stickyBar' => array( 'mobile' => 'after-button' ) );
+		$plain = $this->buybox_html( $on );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-buybox__bar[^{}]*\{[^{}]*(font-size|min-height|padding)/', $plain, 'the defaults print nothing' );
+		$html = $this->buybox_html(
+			$on + array(
+				'stickyBarPriceFontSize'     => array( 'desktop' => 20 ),
+				'stickyBarPriceFontFamily'   => 'heading',
+				'stickyBarVariantFontSize'   => array( 'desktop' => 13 ),
+				'stickyBarButtonMinHeight'   => '52px',
+				'stickyBarButtonPadding'     => array( 'top' => '0', 'right' => '22px', 'bottom' => '0', 'left' => '22px' ),
+			)
+		);
+		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar-price\{[^{}]*font-size:20px/', $html );
+		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar-price\{[^{}]*font-family:/', $html );
+		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar-variant\{[^{}]*font-size:13px/', $html );
+		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar \.buybox__add-to-cart\{min-height:52px;[^{}]*padding-right:22px/', $html );
+		$this->assertStringNotContainsString( 'style="', $html );
+	}
+
 	public function test_colours_alone_do_not_print_a_bar(): void {
 		$html = $this->buybox_html( array( 'stickyBarBackground' => '#112233' ) );
 		$this->assertStringNotContainsString( 'sgs-buybox__bar', $html );

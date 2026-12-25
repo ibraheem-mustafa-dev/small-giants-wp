@@ -1,8 +1,8 @@
 <?php
 /**
  * Buy box spacing settings: the space around the price row, above each picker group, between a picker's label and its options,
- * between a picker's options, above and between the two cart buttons, around the line under them, and between the lines of the
- * buy box column.
+ * between a picker's options, above and between the two cart buttons, around the line under them, between the lines of the
+ * buy box column, and the add-to-basket bar button's own size.
  *
  * One model, so no two settings space the same gap: `configColGap` is the gap between every line of the column (the added blocks
  * above and below included), and each margin setting is one named line's own extra space on top of that gap.
@@ -92,6 +92,23 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 		}
 		if ( $tiers ) {
 			$rules[] = sgs_emit_tier_decls( $root_sel . ' .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__options', $tiers );
+		}
+
+		// The add-to-basket bar's button is the Add to bag button again, so its own size needs a rule scoped to the bar.
+		$bar_button = array();
+		$min_height = sgs_css_length_value( (string) ( $attributes['stickyBarButtonMinHeight'] ?? '' ) );
+		if ( '' !== $min_height ) {
+			$bar_button[] = 'min-height:' . $min_height;
+		}
+		$padding = sgs_box_object_longhands(
+			is_array( $attributes['stickyBarButtonPadding'] ?? null ) ? $attributes['stickyBarButtonPadding'] : array(),
+			'padding'
+		);
+		if ( null !== $padding ) {
+			$bar_button[] = $padding;
+		}
+		if ( array() !== $bar_button ) {
+			$rules[] = $root_sel . ' .sgs-buybox__bar .buybox__add-to-cart{' . implode( ';', $bar_button ) . ';}';
 		}
 
 		return $rules;

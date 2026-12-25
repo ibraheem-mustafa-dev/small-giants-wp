@@ -10,6 +10,7 @@ import {
 	fillRow,
 	textRow,
 	SgsLengthControl,
+	SgsBoxControl,
 	SgsBorderControl,
 	ResponsiveLengthControl,
 	ResponsiveControl,
@@ -215,6 +216,21 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 							hover: 'stickyBarBorderColourHover',
 						},
 					} ) }
+				/>
+				<SgsLengthControl
+					label={ __( 'Bar button height', 'sgs-blocks' ) }
+					value={ attributes.stickyBarButtonMinHeight }
+					onChange={ ( val ) =>
+						setAttributes( { stickyBarButtonMinHeight: val ?? '' } )
+					}
+				/>
+				<SgsBoxControl
+					label={ __( 'Bar button padding', 'sgs-blocks' ) }
+					values={ attributes.stickyBarButtonPadding ?? {} }
+					presets
+					onChange={ ( next ) =>
+						setAttributes( { stickyBarButtonPadding: next } )
+					}
 				/>
 			</PanelBody>
 

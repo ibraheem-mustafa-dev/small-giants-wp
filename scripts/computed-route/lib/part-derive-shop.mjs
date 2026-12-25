@@ -5,7 +5,8 @@
 // DB css_element: the basket line's thumbnail, the sticky bar) has a calibrated slot on the block (the exact slot, `:nth-of-type` steps kept, lib/fill-part-pairing.mjs::exactHome: each copy of a repeated part has its own);
 // the part's located element (its one locator, else the deepest element ancestor all its locators share: a bar whose
 // units are its price text and its button is the bar) becomes the measuring target of that slot on every node of the block, so the resting pass
-// writes its style values to the settings of that part like any other target. A part whose settings paint no part, or
+// writes its style values to the settings of that part like any other target. A part the block draws twice is measured on the copy
+// outside any other part's box (outsideCopy). A part whose settings paint no part, or
 // several, or whose element the fact record has no instance for, is a note naming why it is not measured.
 import { attrsFor } from './db.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
@@ -81,6 +82,22 @@ export function instanceOf( facts, key, rootComponent ) {
 	return list.length ? servedKey( list[ 0 ], rootComponent ) : null;
 }
 
+// A block can draw one part twice (the add-to-basket button in the column and again in the phone basket bar). A slot inside
+// another part's box is that box's copy of the part: the draft element is then measured on the copy outside the box, an
+// element the calibration drew with the same tag and all the slot's classes. The slot stays when there is no such copy, or
+// when `within( box part )` says the draft element lies inside that other part too.
+export function outsideCopy( db, block, cal, element, slot, within = () => false ) {
+	const others = [ ...new Set( attrsFor( db, block ).map( ( r ) => r.css_element ).filter( ( e ) => e && 'wrapper' !== e && element !== e ) ) ];
+	const holders = others.map( ( e ) => ( { element: e, box: exactHome( db, block, cal, e ) } ) ).filter( ( h ) => h.box && slot.startsWith( `${ h.box } > ` ) && ! within( h.element ) );
+	const classes = cal?.pathClasses?.[ slot ] || [];
+	if ( ! holders.length || ! classes.length ) {
+		return slot;
+	}
+	const tagOf = ( path ) => path.split( ' > ' ).pop().split( /[.:#]/ )[ 0 ];
+	const copy = Object.entries( cal.pathClasses ).find( ( [ path, own ] ) => ! holders.some( ( h ) => path === h.box || path.startsWith( `${ h.box } > ` ) ) && tagOf( path ) === tagOf( slot ) && classes.every( ( c ) => own.includes( c ) ) );
+	return copy ? copy[ 0 ] : slot;
+}
+
 // Adds the located parts' targets to the surface's nodes, in place. record: the shop parts record; nodes: skeletonNodes;
 // calFor( block ): the block's calibration. Returns { added: [ { part, node, slot, finder } ], notes }.
 export function shopPartTargets( { record, nodes, facts, rootComponent, db, calFor } ) {
@@ -113,11 +130,14 @@ export function shopPartTargets( { record, nodes, facts, rootComponent, db, calF
 				continue;
 			}
 			const cal = calFor( block );
-			const slot = exactHome( db, block, cal, named.element );
-			if ( ! slot ) {
+			const home = exactHome( db, block, cal, named.element );
+			if ( ! home ) {
 				out.notes.push( `shop part ${ part.id } (${ s.kind }): the calibration of ${ block } has no slot for its ${ named.element } part` );
 				continue;
 			}
+			const chain = [ key, ...( facts?.elements?.[ key ]?.template?.parentChain || [] ) ];
+			const within = ( element ) => ( record.surfaces || [] ).flatMap( ( x ) => x.parts || [] ).some( ( p ) => p !== part && block === p.home?.block && element === partElement( db, p ).element && ( p.locators || [] ).some( ( k ) => k !== key && chain.includes( k ) ) );
+			const slot = outsideCopy( db, block, cal, named.element, home, within );
 			for ( const n of homes ) {
 				if ( n.targets.some( ( t ) => t.slot === slot ) ) {
 					continue;

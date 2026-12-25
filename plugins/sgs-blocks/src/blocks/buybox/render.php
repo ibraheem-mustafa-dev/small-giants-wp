@@ -1034,6 +1034,8 @@ if ( '' !== $sgs_bb_ladder_typo_css ) {
 // no badge, in-stock product, standard layout).
 $sgs_bb_surface_typo_css  = sgs_typography_css_rule( $attributes, 'stock', $root_sel . ' .buybox__stock', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'savingBadge', $root_sel . ' .sgs-buybox__saving-badge', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarPrice', $root_sel . ' .sgs-buybox__bar-price', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarVariant', $root_sel . ' .sgs-buybox__bar-variant', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpPrice', $root_sel . ' .buybox__rrp-price', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_rrp_price_colour  = sgs_colour_value( (string) ( $attributes['rrpPriceColour'] ?? '' ) );
 if ( '' !== $sgs_bb_rrp_price_colour ) {

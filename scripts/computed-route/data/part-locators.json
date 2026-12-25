@@ -3800,6 +3800,37 @@
 						}
 					]
 				},
+				"sticky-bar-price": {
+					"fromPart": "sticky-bar",
+					"match": {
+						"ownText": true,
+						"hasAmount": true
+					},
+					"pick": "first"
+				},
+				"sticky-bar-variant": {
+					"fromPart": "sticky-bar",
+					"match": {
+						"tag": [
+							"div",
+							"span",
+							"p"
+						],
+						"ownText": true,
+						"hasAmount": false
+					},
+					"pick": "first"
+				},
+				"sticky-bar-button": {
+					"fromPart": "sticky-bar",
+					"match": {
+						"tag": [
+							"button",
+							"a"
+						]
+					},
+					"pick": "first"
+				},
 				"picker-label-text": {
 					"any": [
 						{

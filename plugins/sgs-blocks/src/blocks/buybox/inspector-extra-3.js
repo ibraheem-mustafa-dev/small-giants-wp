@@ -220,6 +220,22 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							showWritingMode: true,
 						},
 						{
+							key: 'stickyBarPrice',
+							label: __( 'Basket bar price', 'sgs-blocks' ),
+							prefix: 'stickyBarPrice',
+							fontSizePresets: true,
+							showFontFamily: true,
+							showStyle: false,
+						},
+						{
+							key: 'stickyBarVariant',
+							label: __( 'Basket bar options line', 'sgs-blocks' ),
+							prefix: 'stickyBarVariant',
+							fontSizePresets: true,
+							showFontFamily: true,
+							showStyle: false,
+						},
+						{
 							key: 'stock',
 							label: __( 'Stock line', 'sgs-blocks' ),
 							prefix: 'stock',

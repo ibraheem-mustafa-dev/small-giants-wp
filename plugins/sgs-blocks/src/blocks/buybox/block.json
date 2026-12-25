@@ -487,6 +487,53 @@
 					],
 					"absentWhy": "The bar prints only when a device tier switches stickyBar to after-button; it is off by default, so no default render path holds it."
 				},
+				"sticky-bar-price": {
+					"text": true,
+					"selector": ".sgs-buybox__bar-price",
+					"label": "Basket bar price",
+					"order": 21,
+					"clusters": [
+						"text"
+					],
+					"prefix": "stickyBarPrice",
+					"attrMap": {
+						"css:font-size": "stickyBarPriceFontSize",
+						"css:font-weight": "stickyBarPriceFontWeight",
+						"css:font-family": "stickyBarPriceFontFamily",
+						"css:line-height": "stickyBarPriceLineHeight"
+					},
+					"_note": "The live price in the add-to-basket bar."
+				},
+				"sticky-bar-variant": {
+					"text": true,
+					"selector": ".sgs-buybox__bar-variant",
+					"label": "Basket bar options line",
+					"order": 22,
+					"clusters": [
+						"text"
+					],
+					"prefix": "stickyBarVariant",
+					"attrMap": {
+						"css:font-size": "stickyBarVariantFontSize",
+						"css:font-weight": "stickyBarVariantFontWeight",
+						"css:font-family": "stickyBarVariantFontFamily",
+						"css:line-height": "stickyBarVariantLineHeight"
+					},
+					"_note": "The chosen options under the add-to-basket bar's price."
+				},
+				"sticky-bar-button": {
+					"selector": ".sgs-buybox__bar .buybox__add-to-cart",
+					"label": "Basket bar button",
+					"order": 23,
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:min-height": "stickyBarButtonMinHeight",
+						"css:padding": "stickyBarButtonPadding"
+					},
+					"_note": "The add-to-basket bar's button. Its colours, border and type are the Add to bag button's; these two set its own size."
+				},
 				"gallery-thumb": {
 					"selector": ".sgs-buybox__gallery-thumb",
 					"label": "Gallery thumbnails",
@@ -2034,6 +2081,66 @@
 			"type": "string",
 			"default": "",
 			"description": "Text colour of the add-to-basket bar (price and options line): a palette slug or any CSS colour. Empty = the text colour token."
+		},
+		"stickyBarPriceFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Text size of the add-to-basket bar's price, per device. Empty = inherited."
+		},
+		"stickyBarPriceFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"stickyBarPriceFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarPriceFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarPriceLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"stickyBarPriceLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarVariantFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Text size of the add-to-basket bar's chosen-options line, per device. Empty = inherited."
+		},
+		"stickyBarVariantFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"stickyBarVariantFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarVariantFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarVariantLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"stickyBarVariantLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarButtonMinHeight": {
+			"type": "string",
+			"default": "",
+			"description": "Smallest height of the add-to-basket bar's button, a CSS length. Empty = the stylesheet's 44px."
+		},
+		"stickyBarButtonPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding of the add-to-basket bar's button, a {top, right, bottom, left} box. An unset side keeps the main button's padding."
 		},
 		"stickyBarBorderColour": {
 			"type": [
