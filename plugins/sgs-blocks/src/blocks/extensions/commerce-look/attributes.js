@@ -164,6 +164,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsItemGap: { type: 'string' },
 	sgsItemHideHeader: { type: 'boolean' },
 	sgsItemHideUnitPrice: { type: 'boolean' },
+	sgsTotalsHideEmptyLine: { type: 'boolean' },
 	sgsItemThumbSize: { type: [ 'string', 'object' ] },
 	sgsItemStepperRadius: { type: [ 'string', 'object' ] },
 	sgsItemStepperBackground: { type: 'string' },

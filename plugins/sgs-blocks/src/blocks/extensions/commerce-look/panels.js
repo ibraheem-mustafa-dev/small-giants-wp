@@ -246,6 +246,13 @@ export function SummaryPanel( { attributes, setAttributes, isCart } ) {
 				values={ boxTiers( attributes.sgsTotalPadding ) }
 				onChange={ ( tier, next ) => setAttributes( { sgsTotalPadding: writeTier( attributes.sgsTotalPadding, tier, next ) } ) }
 			/>
+			<ToggleControl
+				label={ __( 'No blank gap under a totals row without a note', 'sgs-blocks' ) }
+				help={ __( 'WooCommerce leaves an empty line under each row that has no note, such as the subtotal.', 'sgs-blocks' ) }
+				checked={ !! attributes.sgsTotalsHideEmptyLine }
+				onChange={ ( val ) => setAttributes( { sgsTotalsHideEmptyLine: val || undefined } ) }
+				__nextHasNoMarginBottom
+			/>
 		</PanelBody>
 	);
 }

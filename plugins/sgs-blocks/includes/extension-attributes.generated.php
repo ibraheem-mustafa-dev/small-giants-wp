@@ -1026,6 +1026,7 @@ return array(
 	'sgsTotalsDescriptionTextTransform' => array( 'type' => 'string' ),
 	'sgsTotalsFooterItemAlignItems' => array( 'type' => 'object' ),
 	'sgsTotalsFooterItemJustifyContent' => array( 'type' => 'object' ),
+	'sgsTotalsHideEmptyLine' => array( 'type' => 'boolean' ),
 	'sgsTotalsItemFontFamily' => array( 'type' => 'string' ),
 	'sgsTotalsItemFontSize' => array( 'type' => 'number' ),
 	'sgsTotalsItemFontSizeMobile' => array( 'type' => 'number' ),

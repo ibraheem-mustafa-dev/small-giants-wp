@@ -169,6 +169,14 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertSame( 'below', $config['loginPlacement'] ?? null, $out );
 	}
 
+	public function test_the_empty_line_under_a_totals_row_goes_only_when_asked(): void {
+		foreach ( array( 'checkout', 'cart' ) as $block ) {
+			$css = $this->css( array( 'sgsTotalsHideEmptyLine' => true ), $block );
+			$this->assertStringContainsString( '.wc-block-components-totals-item__description:empty{display:none;}', $css, $block );
+			$this->assertStringNotContainsString( 'totals-item__description:empty', $this->css( array(), $block ), $block );
+		}
+	}
+
 	public function test_the_settings_are_declared_with_a_control(): void {
 		// WordPress drops an attribute the editor does not declare, so each must be in the attribute lists and the roster.
 		$js     = (string) file_get_contents( $this->root() . 'src/blocks/extensions/commerce-look/attributes.js' )

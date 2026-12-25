@@ -1510,6 +1510,12 @@
 					}
 				},
 				{
+					"setting": "sgsTotalsHideEmptyLine",
+					"value": true,
+					"whenFound": "totals-item",
+					"note": "a draft draws no empty line under a totals row"
+				},
+				{
 					"setting": "sgsLoginPromptPlacement",
 					"value": "below",
 					"whenBelow": {
@@ -1586,6 +1592,12 @@
 						"text": "line-item-remove"
 					},
 					"whenFound": "line-item-remove"
+				},
+				{
+					"setting": "sgsTotalsHideEmptyLine",
+					"value": true,
+					"whenFound": "totals-item",
+					"note": "a draft draws no empty line under a totals row"
 				}
 			]
 		}

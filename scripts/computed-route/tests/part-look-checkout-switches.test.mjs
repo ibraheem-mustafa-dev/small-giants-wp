@@ -137,3 +137,13 @@ test( 'the locators name every part the two rules read, and the Cart block never
 	const mark = parts[ 'option-mark' ].any.map( ( l ) => JSON.stringify( l.match ) );
 	assert.ok( mark.some( ( m ) => /"radio"/.test( m ) ) && mark.some( ( m ) => /"square":true/.test( m ) ), 'a radio input or a small square element is a mark' );
 } );
+
+test( 'a draft with totals rows takes the blank line away on both blocks; a draft with none writes nothing', () => {
+	const reads = { 'totals-item': everywhere( [ el( 'subtotal', { x: 20, y: 600, w: 335, h: 21 }, 'Subtotal £12.00' ) ] ) };
+	for ( const block of [ BLOCK, 'woocommerce/cart' ] ) {
+		const mine = MODES.blocks[ block ].rules.filter( ( r ) => r.setting === 'sgsTotalsHideEmptyLine' );
+		const out = evaluateModes( { block, rules: mine, rows: [ { attr_name: 'sgsTotalsHideEmptyLine' } ], reads } );
+		assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsTotalsHideEmptyLine', true ] ], block );
+		assert.equal( evaluateModes( { block, rules: mine, rows: [ { attr_name: 'sgsTotalsHideEmptyLine' } ], reads: {} } ).writes.length, 0 );
+	}
+} );

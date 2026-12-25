@@ -52,6 +52,12 @@ function sgs_commerce_look_summary_css( array $attrs, string $block, string $roo
 			$css .= sgs_emit_responsive_css( $selector, array( array( 'value' => $attrs[ $attr ] ?? null, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
 		}
 	}
+	// WooCommerce prints a description element in every totals row, empty when the row has no note; the row wraps, so the
+	// empty element still takes a line of its own and adds the row's gap under the label.
+	if ( true === ( $attrs['sgsTotalsHideEmptyLine'] ?? false ) ) {
+		$selector = sgs_commerce_look_selector( 'totals_description', $block, $root, ':empty' );
+		$css     .= '' === $selector ? '' : $selector . '{display:none;}';
+	}
 	return $css;
 }
 
