@@ -16,7 +16,7 @@ export default function GalleryCanvasItem( {
 	itemMedia = null,
 } ) {
 	const { showCaptions } = attributes;
-	const tile = isTileMode( attributes );
+	const tile = isTileMode( attributes, device );
 	const file = itemFile( item, device );
 	const isVideo = 'video' === file.kind;
 	const fit =
