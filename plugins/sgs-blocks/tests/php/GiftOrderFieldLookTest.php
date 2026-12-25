@@ -59,7 +59,11 @@ final class GiftOrderFieldLookTest extends TestCase {
 	/** Opposite case: unset prints no rule, so a block that sets neither looks as before. */
 	public function test_unset_prints_nothing(): void {
 		$this->assertSame( '', $this->css( array() ) );
-		$this->assertSame( '', $this->css( array( 'fieldTextColour' => '', 'giftLabelGap' => array() ) ) );
+		$empty = array(
+			'fieldTextColour' => '',
+			'giftLabelGap'    => array(),
+		);
+		$this->assertSame( '', $this->css( $empty ) );
 	}
 
 	/** Invented input: a value that is not a CSS length writes no rule and no markup. */

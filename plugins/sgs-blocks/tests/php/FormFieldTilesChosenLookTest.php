@@ -61,7 +61,9 @@ final class FormFieldTilesChosenLookTest extends TestCase {
 				)
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-form-tile--selected,[^{]*:has\(input:checked\)\{[^}]*border-width:2px 2px 2px 2px;[^}]*transform:translate\(-2px,-2px\);/', $out['html'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-form-tile--selected,[^{]*:has\(input:checked\)\{[^}]*border-width:2px 2px 2px 2px;(?:[^}]*;)?translate:-2px -2px;/', $out['html'] );
+		// The move is the `translate` property, which a hover's own `translate` replaces rather than adds to.
+		$this->assertStringNotContainsString( 'transform:translate', $out['html'] );
 	}
 
 	public function test_unsafe_values_print_nothing(): void {
@@ -78,12 +80,12 @@ final class FormFieldTilesChosenLookTest extends TestCase {
 			)
 		);
 		$this->assertStringNotContainsString( 'border-width:2px', $out['html'] );
-		$this->assertStringNotContainsString( 'translate(', $out['html'] );
+		$this->assertStringNotContainsString( 'translate:', $out['html'] );
 	}
 
 	public function test_unset_settings_leave_the_chosen_rule_alone(): void {
 		$out = $this->render_block( 'sgs/form-field-tiles', $this->attrs() );
-		$this->assertStringNotContainsString( 'translate(', $out['html'] );
+		$this->assertStringNotContainsString( 'translate:', $out['html'] );
 		$this->assertDoesNotMatchRegularExpression( '/sgs-form-tile--selected,[^{]*:has\(input:checked\)\{[^}]*border-width/', $out['html'] );
 	}
 }

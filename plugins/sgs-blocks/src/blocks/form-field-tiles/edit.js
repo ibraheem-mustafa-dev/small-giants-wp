@@ -281,9 +281,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			const offsetX = attributes.tileSelectedOffset?.x;
 			const offsetY = attributes.tileSelectedOffset?.y;
 			if ( offsetX || offsetY ) {
-				style.transform = `translate(${ offsetX || '0' }, ${
-					offsetY || '0'
-				})`;
+				style.translate = `${ offsetX || '0' } ${ offsetY || '0' }`;
 			}
 			const selectedText = resolveColourToken(
 				attributes.tileSelectedLabelColour,

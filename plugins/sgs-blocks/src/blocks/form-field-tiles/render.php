@@ -344,7 +344,8 @@ if ( '' !== $sgs_ft_selected_border ) {
 	$sgs_ft_selected_decls[] = 'border-color:' . $sgs_ft_selected_border;
 }
 // The chosen tile's border width (empty keeps the stylesheet's 3px of the checkmark and border styles) and its offset: the
-// tile moves by the x and y lengths, which may be negative (up and to the left), as a draft's lifted chosen chip does.
+// tile moves by the x and y lengths, which may be negative (up and to the left), as a draft's lifted chosen chip does. It
+// prints as the `translate` property, so a hover that also moves tiles sets the chosen tile's move instead of adding to it.
 // The chosen tile's text colour: the tile's own colour (the icon follows it) and, past any label or description colour
 // the tile text controls set, the label and the description themselves.
 $sgs_ft_selected_text = sgs_colour_value( (string) ( $attributes['tileSelectedLabelColour'] ?? '' ) );
@@ -375,7 +376,7 @@ $sgs_ft_selected_offset = is_array( $attributes['tileSelectedOffset'] ?? null ) 
 $sgs_ft_offset_x = sgs_css_single_length_value( $sgs_ft_selected_offset['x'] ?? '', true );
 $sgs_ft_offset_y = sgs_css_single_length_value( $sgs_ft_selected_offset['y'] ?? '', true );
 if ( '' !== $sgs_ft_offset_x || '' !== $sgs_ft_offset_y ) {
-	$sgs_ft_selected_decls[] = 'transform:translate(' . ( '' !== $sgs_ft_offset_x ? $sgs_ft_offset_x : '0' ) . ',' . ( '' !== $sgs_ft_offset_y ? $sgs_ft_offset_y : '0' ) . ')';
+	$sgs_ft_selected_decls[] = 'translate:' . ( '' !== $sgs_ft_offset_x ? $sgs_ft_offset_x : '0' ) . ' ' . ( '' !== $sgs_ft_offset_y ? $sgs_ft_offset_y : '0' );
 }
 $sgs_ft_selected_shadow = sgs_shadow_decls(
 	$attributes,
