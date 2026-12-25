@@ -42,6 +42,12 @@ The hand check of the header and basket group is complete on all three sites. Cu
 13. **"FREE" delivery in heavy capitals:** WooCommerce's `strong` inside the value. Fix: the checkout's `shipping_value` rows gain the basket's selectors, so weight and no capitals are written from the draft; no unconditional style.
 14. **Eye Care size guide's cross** 8px too far right, 4px high: `closeOffset` is "unvalued" in the modal's setting record, so the route cannot write it. Why: `setting-record/instances.py` has no value to try for a per-device {x,y}, and `calibrate-markers.mjs`'s "tiers-xy" pattern wants a space the modal's description lacks. Fix: teach the generator the shape (it also serves `nav-drawer`), and take the offset from the two boxes, within the setting's 40px limit.
 
+Bean's three questions (25 December), answered from the code:
+
+- **Are the settings missing?** Yes: 6, 7 and 11 have no setting in the table, the database or git history. They keep turning up because the WooCommerce look table gained spacing and alignment one property at a time (of 56 basket parts, 7 have a margin, 3 a padding, 1 an alignment), and because Fill reports a lost value only on a part it has a locator for: the quantity row has none, so nothing was logged. Proposed, waiting for Bean: list every spacing, alignment and wrap value the draft's basket page uses against the settings, add all that lack a home in one go, and have Fill report a draft element inside a WooCommerce block that carries layout and has no part. The same list for the checkout when its group starts.
+- **One-offs?** 2 is rare; 9 and 13 are about one element; the rest are rules any shop can hit.
+- **Minimum sizes:** the draft overrules the 44px minimum (Bean, 15 December: "the rule of 44px is overruled by draft sizes"). 9 breaks that ruling. Only a size under 24px is raised and logged (`lib/ledger.mjs` `touch-target`); nothing logs a size between 24 and 44, and no earlier ruling on logging was found. Proposed, waiting for Bean: the run lists every control under 44px (page, control, size), never changing it, and a check refuses a saved size that a stylesheet minimum beats.
+
 Left as they are: Eye Care's small drawer links (the draft's own rows are uneven by 3px).
 
 False rows of the three comparisons, checked by hand: Indus's menu button and drawer call button hover, its drifting circles, the size guide "missing", Eye Care's drawer icon hovers, sideways scroll at 320 (the draft's page is 336px wide too).
