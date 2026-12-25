@@ -435,6 +435,26 @@ export function defaultPaint( calibration, slot, prop, same = ( a, b ) => a === 
 // childAxis, columnTracks and the layout-contradiction judgement live in lib/discovered-layout.mjs (shared with the equivalence engine).
 export { childAxis, columnTracks };
 
+// Whether value `value` of choice setting `attr`, taken for one keyword it paints, draws a look the element's own read
+// contradicts more often than it agrees with (calibration.discovered; lib/discovered-layout.mjs::outvoted): a border, ground or
+// shadow the draft never draws.
+export function paintsAnotherLook( { calibration, attr, value, slot, look } ) {
+	let matched = 0;
+	let against = 0;
+	for ( const [ p, e ] of Object.entries( calibration?.discovered?.[ attr ] || {} ) ) {
+		if ( e.state || ! ( e.slots || [] ).includes( slot ) ) {
+			continue;
+		}
+		const paints = readAt( e, value, slot, String ) || {};
+		const drawn = look?.[ p ] || {};
+		const widths = [ 375, 768, 1440 ].filter( ( w ) => undefined !== paints[ w ] && undefined !== drawn[ w ] );
+		if ( widths.length ) {
+			widths.every( ( w ) => String( paints[ w ] ).replace( /\s+/g, '' ) === String( drawn[ w ] ).replace( /\s+/g, '' ) ) ? matched++ : against++;
+		}
+	}
+	return outvoted( matched, against );
+}
+
 // A setting with no css_property that calibration showed paints `prop` on `slot` (calibration.discovered): the enum
 // value whose paint equals the draft at every width the row states. Discovery records a width only where the value changed
 // the paint (lib/calibrate.mjs::discoverEffects), so at an unrecorded width the value paints the element's default, which
@@ -452,7 +472,10 @@ export { childAxis, columnTracks };
 // never prove an open or hover value. `owned` ({ attr: value }) names the settings a content writer decided from the draft
 // (an icon's source from its mark, lib/fill-icon.mjs): no other value of them is ever an answer, so a look the draft's own
 // element paints (an SVG's display) is never held by turning the icon into a source that draws no SVG.
-export function resolveDiscovered( { block = null, slot, prop, perWidth, siblings = {}, initials = {}, anyIndex = false, state = null, owned = null, vetoed = null, drawnAt = null }, calibration ) {
+export function resolveDiscovered( { block = null, slot, prop, perWidth, siblings = {}, initials = {}, anyIndex = false, state = null, owned = null, vetoed = null, drawnAt = null, look = null }, calibration ) {
+	// The element's whole read where a pass asks about one property (lib/fill-regap.mjs::reresolve): a value is judged on every
+	// property it paints, so one that adds a border, ground or shadow the draft never draws is refused.
+	const judged = look ? { ...look, ...siblings } : siblings;
 	const lp = ( p ) => ( anyIndex ? LOOSE( p ) : String( p ?? '' ) );
 	// The desktop tier is read at 1440 alone (FR-48-74): 1920 never stands in for it.
 	const at = ( pw, w ) => pw[ w ];
@@ -552,12 +575,12 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 				continue;
 			}
 			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => reshapes( attr, props, value, w ) ) ) {
-				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( readOf( props[ p2 ], value ), atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
+				const matched = Object.entries( judged ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( readOf( props[ p2 ], value ), atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
 				const own = matched.filter( ( p2 ) => ( props[ p2 ].slots || [] ).map( lp ).includes( lp( slot ) ) ).length;
 				// The draft's other properties the value itself records and paints differently at a width the draft states (a value says
 				// nothing about a property it records nothing for): a value the draft contradicts more often than it agrees with is not the
 				// draft's look (lib/discovered-layout.mjs::outvoted).
-				const against = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! props[ p2 ].state && ! matched.includes( p2 ) && ! heldBySetting( attr, p2, atRow( pw ) )
+				const against = Object.entries( judged ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! props[ p2 ].state && ! matched.includes( p2 ) && ! heldBySetting( attr, p2, atRow( pw ) )
 					&& Object.keys( atRow( pw ) ).some( ( w ) => undefined !== readOf( props[ p2 ], value )[ w ] && ! same( readOf( props[ p2 ], value )[ w ], atRow( pw )[ w ] ) ) ).length;
 				if ( outvoted( matched.length, against ) ) {
 					continue;
@@ -785,7 +808,9 @@ function noSetting( input, ctx, detail ) {
 	}
 	const eq = consult( input, ctx );
 	if ( 'write' === eq.verdict ) {
-		return { writes: eq.writes, equivalence: eq };
+		// A choice the draft's value predicts is taken with its whole look: one that draws what the element does not is refused.
+		const other = eq.writes.find( ( w ) => 'string' === typeof w.value && paintsAnotherLook( { calibration: ctx.calibration, attr: w.attr, value: w.value, slot: input.slot, look: input.look ?? input.siblings } ) );
+		return other ? { gap: 'no-setting', detail: `${ detail }; ${ other.attr }=${ other.value } paints it with a look the draft's element does not draw` } : { writes: eq.writes, equivalence: eq };
 	}
 	return { gap: 'no-setting', detail: `${ detail }; ${ 'held' === eq.verdict ? `held (${ eq.reason }): ${ eq.detail }` : eq.detail }`, equivalence: eq, ...( 'held' === eq.verdict ? { code: `held:${ eq.reason }` } : {} ) };
 }
@@ -1069,6 +1094,11 @@ function resolveUnowned( input, ctx ) {
 	const listed = pinEdges( row, schema[ attr ], prop, tiers, input.siblings ) ?? mapTiers( row, schema[ attr ], ctx.calibration.settings?.[ row.attr_name ], prop, tiers, layoutAt );
 	if ( listed.error ) {
 		return { gap: 'shape', detail: listed.error };
+	}
+	// The value standing for a keyword brings its whole look with it.
+	const other = Object.entries( listed.tiers ).find( ( [ t, v ] ) => v !== tiers[ t ] && paintsAnotherLook( { calibration: ctx.calibration, attr, value: v, slot: input.slot, look: input.look ?? input.siblings } ) );
+	if ( other ) {
+		return { gap: 'no-setting', detail: `${ attr }=${ other[ 1 ] } paints ${ prop } ${ tiers[ other[ 0 ] ] } and a look the draft's element does not draw` };
 	}
 	tiers = listed.tiers;
 	if ( 'border-radius' === short && holdsCorners( row, ctx.calibration.settings?.[ row.attr_name ], schema[ attr ], Object.values( tiers ).some( ( v ) => /\s/.test( String( v ).trim() ) ) ) ) {

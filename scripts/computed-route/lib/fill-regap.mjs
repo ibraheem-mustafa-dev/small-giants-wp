@@ -70,7 +70,18 @@ export function reresolve( { rec, node, target, fallback = null, slot, prop, dra
 	const fontOf = ( t ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, parseFloat( ctx.reads.widths?.[ w ]?.[ t.id ]?.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	const own = fontOf( target );
 	const fontPx = Object.keys( own ).length || ! fallback ? own : fontOf( fallback );
-	return resolver( { node, block: rec.name, prop, draft, baseline: () => NO_BASELINE, state, slots: [ slot ], calibration, db: ctx.db, snapshot: ctx.snapshot ?? null, log: [], fontPx, siblings: { ...clipOf( ctx, target ), ...offsetsOf( ctx, target ), ...sizesOf( ctx, target ), ...siblings }, fluid: null, declared: {} } );
+	return resolver( { node, block: rec.name, prop, draft, baseline: () => NO_BASELINE, state, slots: [ slot ], calibration, db: ctx.db, snapshot: ctx.snapshot ?? null, log: [], fontPx, siblings: { ...clipOf( ctx, target ), ...offsetsOf( ctx, target ), ...sizesOf( ctx, target ), ...siblings }, ...( state ? {} : { look: lookOf( ctx, target ) } ), fluid: null, declared: {} } );
+}
+
+// Every property the draft computes on the element, per width: { prop: { width: value } }.
+function lookOf( ctx, target ) {
+	const look = {};
+	for ( const w of WIDTHS ) {
+		for ( const [ p, v ] of Object.entries( ctx.reads?.widths?.[ w ]?.[ target.id ]?.styles || {} ) ) {
+			( look[ p ] ??= {} )[ w ] = v;
+		}
+	}
+	return look;
 }
 
 // Writes a resolver result into the node and records each write (with the row's state, when it is a state look); returns the number of settings changed.
