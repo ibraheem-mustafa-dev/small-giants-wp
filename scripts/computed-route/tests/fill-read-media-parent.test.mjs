@@ -26,6 +26,8 @@ body { margin: 0 } img { display: block }
 div.imp { height: auto }
 .row { display: grid; grid-template-rows: 180px }
 .row > div { display: block }
+.duo { display: grid; grid-template-columns: 1fr 1fr }
+.duo img { width: 100%; height: 100%; object-fit: cover }
 </style></head><body>
 <section class="grid"><div class="tall"><img class="a" alt="" src="${ IMG }"></div></section>
 <section class="grid"><div class="pct"><img class="b" alt="" src="${ IMG }"></div></section>
@@ -39,8 +41,11 @@ div.imp { height: auto }
 <section class="grid"><div class="row"><div><img class="j" alt="" src="${ IMG }"></div></div></section>
 <section class="grid"><div><img class="k" alt="" src="${ SVG_IMG }"></div></section>
 <section class="grid"><div><svg class="l" viewBox="0 0 120 40"><rect width="120" height="40" fill="red"/></svg></div></section>
+<!-- the picture is the taller cell, then the shorter one -->
+<section class="grid"><div class="duo"><div><img class="m" alt="" src="${ IMG }"></div><div style="height: 20px"></div></div></section>
+<section class="grid"><div class="duo"><div><img class="n" alt="" src="${ IMG }"></div><div style="height: 600px"></div></div></section>
 </body></html>`;
-const KEYS = 'abcdefghijkl'.split( '' );
+const KEYS = 'abcdefghijklmn'.split( '' );
 const TREE = [ { name: 'sgs/container', draftRef: 'body', attributes: {}, innerBlocks: KEYS.map( ( k, i ) => ( { name: 'sgs/container', draftRef: `section:nth-of-type(${ i + 1 })`, attributes: {}, innerBlocks: [ { name: 'sgs/media', draftRef: 'l' === k ? 'svg.l' : `img.${ k }`, attributes: {} } ] } ) ) } ];
 
 let served;
@@ -88,4 +93,9 @@ test( 'MUST FAIL: an svg with only a viewBox has no natural size (an svg image o
 	assert.equal( entry( 'k' ).natural, null, 'an svg file drawn by an img' );
 	assert.equal( entry( 'l' ).natural, null, 'an inline svg' );
 	assert.equal( entry( 'a' ).natural, null, 'the planted picture is itself a viewBox-only svg' );
+} );
+
+test( 'MUST FAIL: a parent the picture itself makes tall is no definite height; one its neighbour makes tall is', () => {
+	assert.equal( parentOf( 'm' ).definiteHeight, false );
+	assert.equal( parentOf( 'n' ).definiteHeight, true );
 } );

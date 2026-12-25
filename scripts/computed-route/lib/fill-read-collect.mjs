@@ -436,6 +436,18 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			// Whether a percentage height on the element resolves against its parent (the parent's height is definite), asked of the browser: at
 			// 100% and at 50% the element is twice as tall in the first as in the second only where the percentage resolves, whatever
 			// way the parent got its height (a length, calc(), min(), dvh, a stretched grid or flex item, a rule of any sheet).
+			// Whether the parent keeps its height with the element's own size removed: a row the picture itself makes tall (a percentage
+			// resolves in a stretched cell) is no frame the layout gives it, and filling it would let the picture shrink to its neighbour.
+			const frameHolds = ( x ) => {
+				const frame = boxParent( x );
+				const full = frame.getBoundingClientRect().height;
+				const min = [ x.style.getPropertyValue( 'min-height' ), x.style.getPropertyPriority( 'min-height' ) ];
+				x.style.setProperty( 'min-height', '0px', 'important' );
+				x.style.setProperty( 'height', '0px', 'important' );
+				const emptied = frame.getBoundingClientRect().height;
+				min[ 0 ] ? x.style.setProperty( 'min-height', min[ 0 ], min[ 1 ] ) : x.style.removeProperty( 'min-height' );
+				return Math.abs( full - emptied ) <= 1;
+			};
 			const percentResolves = ( x ) => {
 				const had = [ x.style.getPropertyValue( 'height' ), x.style.getPropertyPriority( 'height' ) ];
 				const heightAt = ( v ) => {
@@ -445,7 +457,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				try {
 					const full = heightAt( '100%' );
 					const half = heightAt( '50%' );
-					return full > 0 && Math.abs( full - 2 * half ) <= 1;
+					return full > 0 && Math.abs( full - 2 * half ) <= 1 && frameHolds( x );
 				} finally {
 					had[ 0 ] ? x.style.setProperty( 'height', had[ 0 ], had[ 1 ] ) : x.style.removeProperty( 'height' );
 				}
