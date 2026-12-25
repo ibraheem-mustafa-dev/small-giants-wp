@@ -337,8 +337,8 @@ test( 'the Add to Cart icon is the svg inside the add-to-cart button and nothing
 	assert.equal( bare[ 'add-to-cart' ].length, 1, 'the button itself is still found' );
 } );
 
-// F-53: the buy box's price row is the parent of the price the shop parts record locates; inside it the struck RRP is the first
-// other bare amount and the saving pill the words holding an amount but not the RRP; the stock line is a dot and words after that
+// F-53: the buy box's price row is the parent of the price the shop parts record locates; inside it the recommended price is the
+// line whose amount alone is struck (else the first other bare amount) and the saving pill the words holding an amount but not the RRP; the stock line is a dot and words after that
 // row; the gallery's saving badge is an absolutely placed amount inside a square, never inside a repeated card. The planted page
 // draws each value in its own span, as the draft runtime renders a hole.
 test( 'MUST FAIL: the price row, RRP, saving pill, stock line and gallery saving badge are found by structure, and none where the draft draws none', async () => {
@@ -348,7 +348,7 @@ test( 'MUST FAIL: the price row, RRP, saving pill, stock line and gallery saving
 	const extra = { shopParts: { 'buybox-price': [ { dc: 'Product', tpl: '366' } ], 'buybox-add-to-basket': [ { dc: 'Product', tpl: '396' } ] }, rootName: 'Product' };
 	const r = await locateIn( BUY( gallery( '<span style="position:absolute;top:18px;right:18px">Save <span>£32</span> off RRP</span>' ) + info + card ), 'buybox', extra );
 	assert.equal( r[ 'price-row' ].length, 1 );
-	assert.deepEqual( r[ 'rrp-price' ].map( ( i ) => i.text ), [ '£171' ] );
+	assert.deepEqual( r[ 'rrp-price' ].map( ( i ) => i.text ), [ 'RRP £171' ], 'the amount alone is struck, so the whole line is the recommended price' );
 	assert.deepEqual( r[ 'rrp-pill' ].map( ( i ) => i.text ), [ 'You save £32' ] );
 	assert.deepEqual( r.rrpChip.map( ( i ) => i.text ), [ 'You save £32' ] );
 	assert.deepEqual( r.stock.map( ( i ) => i.text ), [ 'In stock — dispatched next working day' ] );

@@ -19,7 +19,7 @@
 //   from.equalRow     { part }: how many copies each row of them holds where, at every width that draws them, the copies an element
 //                     holds stand on one row in equal widths (to a pixel): { desktop: n }; rows of different sizes are a gap, anything else
 //                     writes nothing
-//   from.fills        { part, holder }: every copy of `part` paints a ground and is as wide as the room inside the `holder` copy round
+//   from.stripAcross  { part, holder }: every copy of `part` paints a ground and is as wide as the room inside the `holder` copy round
 //                     it (to a pixel), at every width that draws them: true; anything else writes nothing
 //   from.columns      { part }: the number of columns of the grid the draft draws the part as, per device, a tier only where it differs
 //                     from the one above; a part that is no grid at the widest width writes nothing
@@ -165,7 +165,7 @@ const READERS = {
 		}
 		return count ? { value: { desktop: count }, evidence: `the draft keeps its ${ count } ${ part } copies in equal columns on one row at every width` } : { code: 'notDrawn' };
 	},
-	fills( { part, holder }, { reads } ) {
+	stripAcross( { part, holder }, { reads } ) {
 		let seen = false;
 		for ( const w of WIDTHS ) {
 			for ( const i of copies( reads, part, w ) ) {

@@ -714,7 +714,7 @@
 				},
 				{
 					"setting": "pickerOptionFullWidth",
-					"from": { "fills": { "part": "picker-option", "holder": "picker-option-tile" } },
+					"from": { "stripAcross": { "part": "picker-option", "holder": "picker-option-tile" } },
 					"whenFound": "picker-option",
 					"note": "an option tile name the draft draws as a strip across the tile, its own ground behind it"
 				},
