@@ -9,6 +9,7 @@
 //   mergeAlternates( result, jobs ) moves each alternative's read onto its node's root or part read at the widths that element is not
 //                                  drawn (isAbsent) and the alternative is, then removes the alternatives' ids from the result
 import { parseTplKey } from './fill-skeleton.mjs';
+import { ownsText } from './fill-read.mjs';
 
 export const ALT_SLOT = '>alt:';
 
@@ -26,7 +27,7 @@ export function alternateJobs( nodes ) {
 			owner: n.index,
 			root: true,
 			layoutSelf: true,
-			own: n.children.length > 0 || !! n.itemChildren,
+			own: ownsText( nodes, n, '' ),
 			alt: { of: root.id, key: a.key },
 		} ) ) : [];
 		const parts = root ? n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) ).flatMap( ( t ) => list.flatMap( ( a, i ) => ( parseTplKey( a?.slots?.[ t.slot ] ) ? [ {
@@ -36,7 +37,7 @@ export function alternateJobs( nodes ) {
 			owner: n.index,
 			root: false,
 			slot: t.slot,
-			own: false,
+			own: ownsText( nodes, n, t.slot ),
 			alt: { of: t.id, key: a.slots[ t.slot ] },
 		} ] : [] ) ) ) : [];
 		return [ ...jobs, ...parts ];

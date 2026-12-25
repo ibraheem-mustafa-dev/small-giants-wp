@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "own: ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ),",
-		"replace": "own: ! t.scoped && ( ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ) ),",
+		"find": "own: ownsText( nodes, n, t.slot ?? '' ),",
+		"replace": "own: ! t.scoped && ownsText( nodes, n, t.slot ?? '' ),",
 		"why": "a row's content band would take a child pill's text colour and font as its own"
 	}
 ]

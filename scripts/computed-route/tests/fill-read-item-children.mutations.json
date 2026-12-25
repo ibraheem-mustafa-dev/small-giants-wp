@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "own: ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren ||",
-		"replace": "own: ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) ||",
+		"find": "|| !! n.itemChildren || (",
+		"replace": "|| (",
 		"why": "the read ignores the mark"
 	},
 	{

@@ -122,6 +122,14 @@ export function hasDrawnBlock( nodes, n ) {
 	} );
 }
 
+// Whether a target reads its own text styles (`own`) instead of those of the first words beneath it. A node with child nodes does at every
+// target, its root and its slots alike (a row's content band): a text descendant there is another node's element, never this one's look. A
+// part of a node whose child blocks have no draft element reads the words it holds, as with no child: they are the node's own. A block that
+// draws its items as child blocks (`itemChildren`, lib/fill-list-content.mjs::markItemChildren) has them once Fill places the items. A root
+// that holds a part of its own (the words sit in the part) reads its own too: the first text descendant there is the part's element, whose
+// look the part's own target reads, never the root's. A width alternative's targets answer the same (lib/fill-read-alternates.mjs).
+export const ownsText = ( nodes, n, slot ) => ( n.children.length > 0 && ( '' === slot || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren || ( '' === slot && hasPartBelow( n ) );
+
 export function jobsFor( nodes ) {
 	return nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( {
 		id: t.id,
@@ -130,13 +138,7 @@ export function jobsFor( nodes ) {
 		owner: n.index,
 		root: '' === ( t.slot ?? '' ),
 		slot: t.slot ?? '',
-		// A node with child nodes reads its own text styles at every target, its root and its slots alike (a row's content
-		// band): a text descendant there is another node's element, never this one's look. A block that draws its items as child
-		// blocks (`itemChildren`, lib/fill-list-content.mjs::markItemChildren) has them once Fill places the items.
-		// A node whose root holds a part of its own (the words sit in the part) reads its root's own text styles too: the first text
-		// descendant there is the part's element, whose look the part's own target reads, never the root's.
-		// A part of a node whose child blocks have no draft element reads the words it holds, as with no child: they are the node's own.
-		own: ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ),
+		own: ownsText( nodes, n, t.slot ?? '' ),
 		// A target only a draft state shows (lib/fill-skeleton.mjs::skeletonNodes `reveal`) is read in that state (readRevealed).
 		...( t.reveal ? { reveal: t.reveal } : {} ),
 	} ) ) );
