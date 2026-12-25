@@ -28,6 +28,7 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 		pickerStyle,
 		pickerShowSelectedTick,
 		pickerShowSelectedValue,
+		pickerOptionFullWidth,
 	} = attributes;
 
 	return (
@@ -97,6 +98,17 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 						'E.g. "COLOUR" on the left, "Ivory" on the right, in the muted text colour — updates live as the shopper picks a different option.',
 						'sgs-blocks'
 					) }
+					__nextHasNoMarginBottom
+				/>
+				<ToggleControl
+					label={ __(
+						'Stretch the option name across its tile',
+						'sgs-blocks'
+					) }
+					checked={ !! pickerOptionFullWidth }
+					onChange={ ( val ) =>
+						setAttributes( { pickerOptionFullWidth: val } )
+					}
 					__nextHasNoMarginBottom
 				/>
 			</PanelBody>

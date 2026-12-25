@@ -62,4 +62,10 @@ final class BuyboxDraftLookTest extends TestCase {
 			$this->assertStringContainsString( $needle, $html );
 		}
 	}
+
+	public function test_the_option_tile_name_runs_across_its_tile_only_when_asked(): void {
+		$rule = '.sgs-option-picker--tile .sgs-option-picker__pill-text{align-self:stretch;padding-inline:0;}';
+		$this->assertStringNotContainsString( $rule, BuyboxSnapshotTest::render_fixture( 'standard', array(), null, array(), true ) );
+		$this->assertStringContainsString( $rule, BuyboxSnapshotTest::render_fixture( 'standard', array( 'pickerOptionFullWidth' => true ), null, array(), true ) );
+	}
 }

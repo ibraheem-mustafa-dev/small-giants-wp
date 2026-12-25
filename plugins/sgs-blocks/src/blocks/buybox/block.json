@@ -2356,6 +2356,11 @@
 			"default": "",
 			"description": "Text colour for each option tile's name. Empty = the option picker's own pill text colour (resting, hover and selected)."
 		},
+		"pickerOptionFullWidth": {
+			"type": "boolean",
+			"default": false,
+			"description": "Stretch each option tile's name across the whole tile, so a ground behind the name is a full strip."
+		},
 		"pickerShowSelectedValue": {
 			"type": "boolean",
 			"default": false,

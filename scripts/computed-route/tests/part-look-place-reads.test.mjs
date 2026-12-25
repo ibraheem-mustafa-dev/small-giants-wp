@@ -230,3 +230,16 @@ test( 'the buy box rule that writes stickyOffset reads the pinned column, and th
 	assert.equal( GROUP.parts[ 'gallery-pin' ].stickyBelow, true );
 	assert.deepEqual( GROUP.parts[ 'gallery-pin' ].match.position, [ 'sticky' ] );
 } );
+
+test( 'fills: a name painted across its tile is a full-width strip; a narrow name or one with no ground is not', () => {
+	const tile = { ...el( { 'border-left-width': '1px', 'border-right-width': '1px' } ), key: 'a:0>b:0', box: { x: 0, y: 0, w: 102, h: 110 } };
+	const name = ( w, ground ) => ( { ...el( { 'background-color': ground } ), key: 'a:0>b:0>s:1', box: { x: 1, y: 80, w, h: 26 } } );
+	const fills = ( label ) => read( { fills: { part: 'n', holder: 't' } }, { n: at( [ label ] ), t: at( [ tile ] ) } );
+	assert.equal( fills( name( 100, 'rgb(255, 255, 255)' ) ).value, true );
+	assert.equal( fills( name( 57, 'rgb(255, 255, 255)' ) ).code, 'notFilling' );
+	assert.equal( fills( name( 100, 'rgba(0, 0, 0, 0)' ) ).code, 'notFilling' );
+	assert.equal( read( { fills: { part: 'n', holder: 't' } }, { n: at( [ name( 100, 'red' ) ] ) } ).code, 'notHeld' );
+	assert.equal( read( { fills: { part: 'n', holder: 't' } }, {} ).code, 'notDrawn' );
+	assert.equal( placeKindOf( { fills: {} } ), 'fills' );
+	assert.equal( RULES.find( ( r ) => 'pickerOptionFullWidth' === r.setting ).from.fills.holder, 'picker-option-tile' );
+} );

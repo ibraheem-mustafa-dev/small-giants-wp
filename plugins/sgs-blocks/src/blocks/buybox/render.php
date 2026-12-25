@@ -1011,6 +1011,10 @@ $sgs_bb_option_colour = sgs_colour_value( (string) ( $attributes['pickerOptionCo
 if ( '' !== $sgs_bb_option_colour ) {
 	$scoped_css[] = $sgs_bb_option_sel . '{color:' . $sgs_bb_option_colour . ';}';
 }
+if ( ! empty( $attributes['pickerOptionFullWidth'] ) ) {
+	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__pill-text{align-self:stretch;padding-inline:0;}';
+	$scoped_css[] = $sgs_bb_option_sel . '{align-self:stretch;text-align:center;}';
+}
 
 // Value-ladder typography — the wrapper ('valueLadder') and the per-row saving
 // text ('valueLadderSaving'), which style.css sizes absolutely so the wrapper

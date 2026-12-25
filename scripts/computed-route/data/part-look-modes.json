@@ -713,6 +713,12 @@
 					"note": "the chosen option the draft draws beside a picker's label (Gold after Colour) is the block's own label and value row"
 				},
 				{
+					"setting": "pickerOptionFullWidth",
+					"from": { "fills": { "part": "picker-option", "holder": "picker-option-tile" } },
+					"whenFound": "picker-option",
+					"note": "an option tile name the draft draws as a strip across the tile, its own ground behind it"
+				},
+				{
 					"setting": "pickerSwatchStyle",
 					"from": {
 						"arranged": {

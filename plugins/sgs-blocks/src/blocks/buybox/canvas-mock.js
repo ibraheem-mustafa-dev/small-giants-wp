@@ -1660,6 +1660,9 @@ export function BuyboxCanvasMock( {
 	// The option tile names (render.php scopes the same typography and colour to a tile-style picker's .sgs-option-picker__pill-label).
 	const optionStyle = {
 		...typographyPreviewStyle( attributes, 'pickerOption', tier ),
+		...( attributes.pickerOptionFullWidth
+			? { alignSelf: 'stretch', textAlign: 'center' }
+			: {} ),
 		...( attributes.pickerOptionColour
 			? {
 					color:

@@ -3731,6 +3731,11 @@
 						"parentOfAnchor": "addToCart"
 					}
 				},
+				"picker-option-tile": {
+					"from": "pickButtons",
+					"self": true,
+					"match": { "has": { "tag": [ "span" ], "text": "none" } }
+				},
 				"picker-option": {
 					"from": "pickButtons",
 					"match": {
