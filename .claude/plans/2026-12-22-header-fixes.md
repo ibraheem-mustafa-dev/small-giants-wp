@@ -8,9 +8,8 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 23:30.** Rebuild `d3` proved the header set on all three sites (what it cured is under "Found on the check of `d3`"). Nothing is deployed.
-- **2026-12-25, 05:30.** The wave is on `main` (`7d67ccb48`) and proved on rebuild `d5`: every item of the list matches the draft on Mama's basket, drawer, menus and size guide. The proof found one more basket gap, the space under the summary ("Found on `d5`" below), being built now.
-- **Bean's go (25 December, 03:29):** items 3 to 14 and the four additions in "The wave" below, every setting through the shared helpers. **Next step:** prove that gap closed, then the full reclone of all three sites; the other groups wait for it.
+- **2026-12-25, 06:30.** The header and basket wave is finished, on `main` (`4abcfc112`) and proved on the page: every item of the list matches the draft on Mama's basket, drawer, menus and size guide, the space under the basket included (rebuild `d6`: 104, 80 and 64px at 1440, 768 and 375, as drawn). The header comparisons of Eye Care and Indus show nothing new. Not seen on a page: two gift boxes with different looks together (PHP test only). Nothing is deployed.
+- **Running:** the full timed reclone of all three sites, one after another (Mama's, Eye Care, Indus; label `c2`, logs `A:/sgs-tmp/full-runs/full-<mm|ec|in>-c2.log`). **Next step:** read the three results, then the other eight page groups in one wave, causes and fixes shown to Bean once.
 - **Needed from Bean:** nothing. Mama's phone checkout button stays pinned as the draft has it.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
@@ -27,7 +26,7 @@ Left as they are: Indus drawer logo 12px wider under 360px (one gap setting for 
 
 ## Found on `d5` (25 December)
 
-1. **40 to 48px too much space under Mama's basket.** WooCommerce puts 48px under the filled basket on a wide page, and 16px plus 24px under the summary column once stacked; no setting held it, and the finished site cancels it in Custom CSS. Fix: the shared table's row `layout` takes the column `margin_bottom` (`sgsLayoutMarginBottom`, "Space below", basket and checkout), which also clears the stacked column's own margin; the part `layout`, already located, reads it, 0 included.
+1. **40 to 48px too much space under Mama's basket.** WooCommerce puts 48px under the filled basket on a wide page, and 16px plus 24px under the summary column once stacked; no setting held it, and the finished site cancels it in Custom CSS. Fix: the shared table's row `layout` takes the column `margin_bottom` (`sgsLayoutMarginBottom`, "Space below", basket and checkout), which also clears the stacked column's own margin; the part `layout`, already located, reads it, 0 included. Built (`4abcfc112`) and proved on `d6`.
 2. **Footer group, not fixed: Mama's Instagram photos collapse to about 8px tall** (since the 24 December clone). Fill saves the gallery's `itemRatio` as `auto`, read from the picture, where the draft states `1 / 1` on the tile round it.
 3. **Footer group, not looked into:** on the plain Zookies page the footer's "Subscribe & save" link is marked current.
 
