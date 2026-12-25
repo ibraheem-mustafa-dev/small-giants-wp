@@ -54,7 +54,7 @@ const writtenFrom = ( r, covers ) => {
 };
 
 // The attributes of a generated icon that choose its glyph: the source, the brand, the Lucide name and the saved svg.
-const GLYPH_KEYS = [ 'iconSource', 'brandName', 'iconName', 'iconSvg' ];
+const GLYPH_KEYS = [ 'iconSource', 'brandName', 'iconName', 'iconSvg', 'colourMode' ];
 const glyphAttrs = ( attrs ) => Object.fromEntries( GLYPH_KEYS.filter( ( k ) => undefined !== attrs?.[ k ] ).map( ( k ) => [ k, attrs[ k ] ] ) );
 
 // One copy's reading of one element, written into a throwaway copy of the node: { values: { attr: final value },
@@ -64,7 +64,8 @@ function readCopy( st, rec, ref, cal, target, path, snaps, fillElement, glyphOf 
 	const node = ownedCopy( st.flat[ rec.index ], structuredClone( st.flat[ rec.index ] ) );
 	// The icon this copy generates names the glyph the row's size paints (lib/fill-glyph-ink.mjs reads it from the attributes), so the
 	// row's value is read against that glyph's ink; the throwaway node alone carries it, and only written settings are collected.
-	node.attributes = { ...glyphOf, ...node.attributes };
+	const ownMode = glyphOf?.colourMode && 'inherit' !== glyphOf.colourMode ? { colourMode: glyphOf.colourMode } : {};
+	node.attributes = { ...glyphOf, ...node.attributes, ...ownMode };
 	const flat = st.flat.slice();
 	flat[ rec.index ] = node;
 	const sub = { ...st, flat, out: freshOut(), shown: new Map( st.shown ) };

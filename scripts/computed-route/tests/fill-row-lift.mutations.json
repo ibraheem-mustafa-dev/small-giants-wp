@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-row-lift.mjs",
-		"find": "node.attributes = { ...glyphOf, ...node.attributes };",
-		"replace": "node.attributes = { ...node.attributes };",
+		"find": "node.attributes = { ...glyphOf, ...node.attributes, ...ownMode };",
+		"replace": "node.attributes = { ...node.attributes, ...ownMode };",
 		"why": "the row read never learns which brand glyph the copy draws, so every copy is sized at its box"
 	},
 	{
 		"file": "lib/fill-row-lift.mjs",
-		"find": "const GLYPH_KEYS = [ 'iconSource', 'brandName', 'iconName', 'iconSvg' ];",
-		"replace": "const GLYPH_KEYS = [ 'iconSource', 'iconName', 'iconSvg' ];",
+		"find": "const GLYPH_KEYS = [ 'iconSource', 'brandName', 'iconName', 'iconSvg', 'colourMode' ];",
+		"replace": "const GLYPH_KEYS = [ 'iconSource', 'iconName', 'iconSvg', 'colourMode' ];",
 		"why": "the brand is dropped from what the copy hands the row read"
 	},
 	{

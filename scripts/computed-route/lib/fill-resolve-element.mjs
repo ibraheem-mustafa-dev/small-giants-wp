@@ -39,7 +39,7 @@ import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, merg
 import { reachesChildren } from './fill-parent-preset.mjs';
 import { recordPartPaint } from './fill-part-inherit.mjs';
 import { echoFollowers, colourEcho, holdEchoedColour, echoRecord } from './fill-colour-echo.mjs';
-import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
+import { sizeByInk, insetByInk, tileIsOwnPart, drawnAttributes } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -500,14 +500,14 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		// (lib/fill-glyph-ink.mjs::sizeByInk): a 21px img of a mark spanning 2 to 22 of 24 units draws 17.5px, and the block's own glyph fills
 		// its box, so the size is 17.5px.
 		if ( ! layer && [ 'width', 'height' ].includes( prop ) ) {
-			const inked = sizeByInk( { block: rec.name, slot: target.slot, attributes: st.flat[ rec.index ]?.attributes, glyph: !! target.glyph, tiled: tileIsOwnPart( { targets: rec.targets, target, cal } ), prop, draft, snaps } );
+			const inked = sizeByInk( { block: rec.name, slot: target.slot, attributes: drawnAttributes( st.nodes, st.flat, rec.index ), glyph: !! target.glyph, tiled: tileIsOwnPart( { targets: rec.targets, target, cal } ), prop, draft, snaps } );
 			Object.keys( inked.draft ).some( ( w ) => inked.draft[ w ] !== draft[ w ] ) && ( st.inkSized ??= new Set() ).add( rec.index );
 			draft = inked.draft;
 			st.out.notes?.push( ...inked.notes.map( ( n ) => `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ n }` ) );
 		}
 		// The space that sizing took from the glyph's box goes back to the padding and the gap around it (lib/fill-glyph-ink.mjs::insetByInk).
 		if ( ! layer ) {
-			const inset = insetByInk( { block: rec.name, attributes: st.flat[ rec.index ]?.attributes, targets: rec.targets, target, prop, draft, reads: st.reads } );
+			const inset = insetByInk( { block: rec.name, attributes: drawnAttributes( st.nodes, st.flat, rec.index ), targets: rec.targets, target, prop, draft, reads: st.reads } );
 			draft = inset.draft;
 			st.out.notes?.push( ...inset.notes.map( ( n ) => `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ n }` ) );
 		}

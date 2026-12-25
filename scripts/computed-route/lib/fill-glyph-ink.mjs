@@ -20,6 +20,8 @@ import { svgInkExtent, drawsOwnGround } from './fill-icon.mjs';
 import { paintedProps } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
 
+// The setting of an icon, or of the row holding it, that says whether brand colours apply (blocks/icon/render.php).
+const COLOUR_MODE = 'colourMode';
 const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 
 // The svg a block's part paints (data/glyph-parts.json), or null where the part is not a named glyph part. `slot` is the calibrated slot
@@ -57,8 +59,10 @@ function selectedGlyphSvg( icon, attributes ) {
 	const savedSvg = icon.custom && /<svg\b/i.test( String( attributes[ icon.custom ] ?? '' ) );
 	const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : savedSvg ? 'custom' : 'lucide';
 	if ( 'brand' === source && icon.brand ) {
-		// The block draws the registry's own mark, else the Lucide icon the registry names for the brand, else its own Lucide icon.
-		const glyph = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) )?.glyph;
+		// The block draws the registry's own mark (its fixed-colour `glyphBrand` in every colour mode but `theme`, where the brand has one),
+		// else the Lucide icon the registry names for the brand, else its own Lucide icon.
+		const brand = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) );
+		const glyph = 'theme' !== attributes[ COLOUR_MODE ] && brand?.glyphBrand?.svg ? brand.glyphBrand : brand?.glyph;
 		return String( glyph?.svg ?? '' ).startsWith( '<svg ' ) ? glyph.svg : lucideSvg( glyph?.lucide || attributes[ icon.lucide ] || icon.lucideDefault );
 	}
 	if ( 'lucide' === source && icon.lucide ) {
@@ -105,6 +109,18 @@ function judge( read, box, live, tiled ) {
 // length: the size the draft draws its glyph's box at); `snaps`: width -> the draft read (its `glyphInk`). Returns { draft, notes }: the
 // draft with the widths this sizes replaced, and one note naming each (the box value it replaced, the shares). `tiled`: the draft
 // element is also read as another part of the block that has a size of its own (tileIsOwnPart).
+// The attributes a glyph is drawn from, with the parent's colour mode where the node sets none of its own (an icon on `inherit` takes
+// its row's), for a node list `nodes` (each with its `children` indexes) and their attributes `flat`.
+export function drawnAttributes( nodes, flat, index ) {
+	const own = flat?.[ index ]?.attributes;
+	if ( own?.[ COLOUR_MODE ] && 'inherit' !== own[ COLOUR_MODE ] ) {
+		return own;
+	}
+	const parent = nodes?.find( ( r ) => r.children?.includes( index ) );
+	const inherited = parent ? flat[ parent.index ]?.attributes?.[ COLOUR_MODE ] : undefined;
+	return inherited ? { ...own, [ COLOUR_MODE ]: inherited } : own;
+}
+
 export function sizeByInk( { block, slot, attributes, glyph = false, tiled = false, prop, draft, snaps } ) {
 	const out = { draft, notes: [] };
 	if ( ! [ 'width', 'height' ].includes( prop ) ) {

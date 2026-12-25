@@ -10,7 +10,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree, skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
-import { draftInkShare, liveGlyphSvg, sizeByInk, insetByInk, tileIsOwnPart } from '../lib/fill-glyph-ink.mjs';
+import { draftInkShare, liveGlyphSvg, sizeByInk, insetByInk, tileIsOwnPart, drawnAttributes } from '../lib/fill-glyph-ink.mjs';
 import { inkShare, lucideSvg } from '../lib/apply-chrome-closeicon.mjs';
 
 const db = openDb();
@@ -513,4 +513,22 @@ test( 'MUST FAIL: a tile in a solid colour with no blue in it (black, pure red) 
 		assert.deepEqual( size( ground ), size( 'rgb(37, 211, 102)' ), ground );
 	}
 	assert.equal( size( 'rgba(0, 0, 0, 0)' ), undefined );
+} );
+
+test( 'MUST FAIL BEFORE: a brand with a fixed-colour mark is sized by that mark in brand colours, and by the one-colour glyph in theme colours', () => {
+	const shareOf = ( attributes ) => inkShare( liveGlyphSvg( { block: 'sgs/icon', slot: '.sgs-icon__glyph', attributes } ) );
+	const oneColour = shareOf( { iconSource: 'brand', brandName: 'google', colourMode: 'theme' } );
+	const mark = shareOf( { iconSource: 'brand', brandName: 'google', colourMode: 'brand-glyph' } );
+	assert.ok( mark < oneColour - 0.03, `the four-colour mark fills less of its box (${ mark } against ${ oneColour })` );
+	assert.equal( shareOf( { iconSource: 'brand', brandName: 'google' } ), mark, 'brand colours are on unless the mode is theme' );
+	// The opposite: a brand with no fixed mark draws one glyph in every mode.
+	assert.equal( shareOf( { iconSource: 'brand', brandName: 'whatsapp', colourMode: 'brand' } ), shareOf( { iconSource: 'brand', brandName: 'whatsapp', colourMode: 'theme' } ) );
+} );
+
+test( 'an icon on inherit is drawn in its row\'s colour mode; its own mode wins', () => {
+	const nodes = [ { index: 0, children: [ 1 ] }, { index: 1 } ];
+	const flat = [ { attributes: { colourMode: 'theme' } }, { attributes: { iconSource: 'brand' } } ];
+	assert.equal( drawnAttributes( nodes, flat, 1 ).colourMode, 'theme' );
+	flat[ 1 ].attributes.colourMode = 'brand';
+	assert.equal( drawnAttributes( nodes, flat, 1 ).colourMode, 'brand' );
 } );
