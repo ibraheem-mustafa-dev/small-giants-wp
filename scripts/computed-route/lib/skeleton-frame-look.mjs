@@ -12,6 +12,8 @@
 //   on no fill has no disc. A background the draft's code fills is not read.
 // - The panel's own padding is the dialog's padding setting (the inner wrapper's): a panel that declares none, its header and body
 //   carrying their own, is 0 on every side, so the block's stylesheet padding is not added around them (R115, EC-146).
+// - The close control's place is the nudge from the corner the block draws it in (`look.corner`: the block's own inset and button size),
+//   middle to middle, from the boxes the inventory measured at each width; a place beyond the setting's limit is left to the corner.
 import { colourHex } from './tokens.mjs';
 import { scrimWrites } from './fill-scrim.mjs';
 import { shadowParts } from './motion-shadow.mjs';
@@ -80,9 +82,39 @@ function heightLimit( dialog, overlay ) {
 	return out.desktop ? out : null;
 }
 
+// The nudge that puts the block's close button on the draft's: { value: { desktop: { x, y }, ... } } in px from the corner the block
+// draws it in, null where neither differs by half a pixel or a box is missing, { note } where the draft's place is out of reach. measured(
+// key ): the inventory's element of a fact-record key ({ box, resolved }).
+export function closeNudge( { parts, corner, measured } ) {
+	const [ panel, close ] = [ parts.panel, parts.close ].map( ( k ) => ( k ? measured( k ) : null ) );
+	if ( ! corner || ! panel?.box || ! close?.box ) {
+		return null;
+	}
+	const middle = corner.inset + corner.size / 2;
+	const round = ( n ) => Math.round( n ) + 0;
+	const at = {};
+	for ( const width of TIER_WIDTHS ) {
+		const [ p, c ] = [ panel.box[ width ], close.box[ width ] ];
+		if ( ! p?.w || ! c?.w ) {
+			continue;
+		}
+		const line = ( side ) => parseFloat( panel.resolved?.[ width ]?.[ `border-${ side }-width` ] ) || 0;
+		at[ width ] = { x: round( middle - ( p.x + p.w - line( 'right' ) - ( c.x + c.w / 2 ) ) ), y: round( c.y + c.h / 2 - ( p.y + line( 'top' ) ) - middle ) };
+	}
+	const all = Object.values( at );
+	if ( ! all.length || all.every( ( n ) => 0 === n.x && 0 === n.y ) ) {
+		return null;
+	}
+	if ( all.some( ( n ) => Math.abs( n.x ) > corner.limit || Math.abs( n.y ) > corner.limit ) ) {
+		return { note: `the draft's close control sits ${ JSON.stringify( at ) } px from the frame's corner, further than ${ corner.setting } reaches (${ corner.limit }px), so it keeps the corner` };
+	}
+	const value = tiered( at );
+	return value.desktop ? { value } : null;
+}
+
 // o: { S (rules.surfaceOpener), parts (frameParts), look (frameLook), factRecord, full (the frame is full screen), has( block,
-// attr ), defaultOf( block, attr ) (the setting's default, parsed) }. Returns the settings ({ attr: value }).
-export function frameDecided( { S, parts, look, factRecord, full = false, has = () => true, defaultOf = () => undefined } ) {
+// attr ), defaultOf( block, attr ) (the setting's default, parsed), measured( key ) (closeNudge) }. Returns the settings ({ attr: value }).
+export function frameDecided( { S, parts, look, factRecord, full = false, has = () => true, defaultOf = () => undefined, measured = () => null } ) {
 	const F = S.frame;
 	const L = F.look || {};
 	const tpl = ( k ) => ( k ? factRecord?.elements?.[ k ]?.template : null );
@@ -126,6 +158,7 @@ export function frameDecided( { S, parts, look, factRecord, full = false, has = 
 	}
 
 	of( F.parts.close ).forEach( ( l ) => put( l.attr, colour( l.value ) ) );
+	put( L.corner?.setting, closeNudge( { parts, corner: L.corner, measured } )?.value );
 	const close = tpl( parts.close );
 	const filled = ( close?.style?.holes || [] ).some( ( h ) => /^style:background/.test( h ) ) || of( F.parts.close ).some( ( l ) => l.attr === L.disc );
 	if ( close && ! filled ) {

@@ -23,7 +23,8 @@ import { openingWrites, openingComponents, opensTarget, ownWrites, fnWrites } fr
 import { OPENABLE } from './intake-pagemap-openers.mjs';
 import { colourHex } from './tokens.mjs';
 import { rowRefusal } from './site-build-flow-scope.mjs';
-import { frameDecided } from './skeleton-frame-look.mjs';
+import { surfaceKey } from './manifest-build.mjs';
+import { closeNudge, frameDecided } from './skeleton-frame-look.mjs';
 import { tiered } from './layer-box.mjs';
 
 const { slottedContainers } = createRequire( import.meta.url )( '../../lib/surface-tree-shape.js' );
@@ -154,8 +155,9 @@ const opaque = ( value ) => /^#[0-9A-F]{6}$/.test( colourHex( value ) ?? '' );
 // when the draft's backdrop is opaque, and a flow's linked flow; the draft's look (frameLook) is the node's `decided` settings. A modal's
 // frame names its post by id (`modalRef`): the target row's post id where the page map holds one, else a handover row names
 // the post. S: rules.surfaceOpener; flowBlock: rules.choiceFlow.block; parts: frameParts' answer; has( block, attr );
-// defaultOf( block, attr ): the setting's default, parsed.
-export function frameNode( { target, S, flowBlock, parts, factRecord, settings = () => [], has = () => true, defaultOf = () => undefined } ) {
+// defaultOf( block, attr ): the setting's default, parsed; measured( key ): the target surface's inventory element (its boxes) of a
+// fact-record key, null where that surface has no inventory.
+export function frameNode( { target, S, flowBlock, parts, factRecord, settings = () => [], has = () => true, defaultOf = () => undefined, measured = () => null } ) {
 	const F = S.frame;
 	const a = { [ F.anchor ]: target.slug, ...F.attributes };
 	const look = frameLook( { S, parts, factRecord, settings } );
@@ -164,7 +166,7 @@ export function frameNode( { target, S, flowBlock, parts, factRecord, settings =
 	const full = opaque( scrim ) && Object.keys( F.fullscreen ).every( ( k ) => has( F.block, k ) );
 	full && Object.assign( a, F.fullscreen );
 	const flow = 'flow' === target.kind ? [ { name: flowBlock, attributes: { [ S.flow.linked ]: true, [ S.flow.id ]: target.slug }, innerBlocks: [] } ] : [];
-	const decided = frameDecided( { S, parts, look, factRecord, full, has, defaultOf } );
+	const decided = frameDecided( { S, parts, look, factRecord, full, has, defaultOf, measured } );
 	const node = { name: F.block, attributes: a, ...( Object.keys( decided ).length ? { decided } : {} ), innerBlocks: flow };
 	if ( 'modal' === target.kind && target.postId ) {
 		a[ F.ref ] = target.postId;
@@ -172,6 +174,8 @@ export function frameNode( { target, S, flowBlock, parts, factRecord, settings =
 		node.handover = [ { owner: 'behaviour', kind: 'link', detail: `${ F.block } ${ F.ref }: the id of the ${ target.slug } post (the frame names its post by id only)` } ];
 	}
 	const notes = node.decided ? [ `the ${ target.slug } frame takes the draft's backdrop, panel and close look (${ [ parts.backdrop, parts.panel, parts.close ].filter( Boolean ).join( ', ' ) }): ${ Object.entries( decided ).map( ( [ k, v ] ) => `${ k } ${ 'string' === typeof v ? v : JSON.stringify( v ) }` ).join( '; ' ) }` ] : [];
+	const beyond = closeNudge( { parts, corner: F.look?.corner, measured } )?.note;
+	beyond && notes.push( `${ target.slug }: ${ beyond }` );
 	return { node, look, notes };
 }
 
@@ -221,8 +225,8 @@ export function frameHome( tree ) {
 // content (the skeleton proposer's last pass). A row hosts the frame of each target frameHosts gives it, in frameHome. tree: the surface's
 // skeleton (changed in place); targets: openerTargets; row: the surface's page-map row; pageMap; R: the skeleton rules;
 // factRecord; folder; settings( part ); has( block, attr ); defaultOf( block, attr ); keyOf( node ); heightOf( node ): the
-// node's measured draft height at each read width. Returns { placed, notes }.
-export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, defaultOf = () => undefined, keyOf = () => null, heightOf = () => null } ) {
+// node's measured draft height at each read width; measuredOf( target ): frameNode's `measured` for one target. Returns { placed, notes }.
+export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, defaultOf = () => undefined, keyOf = () => null, heightOf = () => null, measuredOf = () => () => null } ) {
 	const S = R.surfaceOpener;
 	const out = { placed: [], notes: [] };
 	if ( ! S ) {
@@ -240,7 +244,7 @@ export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord
 			continue;
 		}
 		const parts = frameParts( { factRecord, surfaceId: t.recordId, folder, opening: t.writes } );
-		const made = frameNode( { target: t, S, flowBlock: R.choiceFlow?.block, parts, factRecord, settings, has, defaultOf } );
+		const made = frameNode( { target: t, S, flowBlock: R.choiceFlow?.block, parts, factRecord, settings, has, defaultOf, measured: measuredOf( t ) } );
 		frameHome( tree ).push( made.node );
 		out.placed.push( t.slug );
 		out.notes.push( ...made.notes );
@@ -273,6 +277,20 @@ function closeRowFloor( { parts, factRecord, has, heightOf } ) {
 // The frame block's resting settings on one of its parts, by framework-DB query: [{ attr, property, type }] for each setting
 // whose `css_element` is the part, with no state, painting a plain value (never a gradient, a transition or a transform).
 export const frameSettings = ( db, block ) => ( part ) => ( db ? db.prepare( "SELECT attr_name AS attr, css_property AS property, attr_type AS type FROM block_attributes WHERE block_slug = ? AND css_element = ? AND ( css_state IS NULL OR css_state = '' ) AND css_property NOT LIKE '%gradient%' AND css_property NOT LIKE 'transition%' AND css_property <> 'transform' AND css_property <> 'background-image' ORDER BY attr_name" ).all( block, part ) : [] );
+
+// A target surface's inventory elements by fact-record key (`Shop/15` for `Shop/15#0`), read from the client's saved skeletons beside the
+// handoff folder: what surfaceFrames measures a frame's close control on. An inventory keys the draft file's own elements `Root/<id>`,
+// the fact record by the file's name. A target with no saved inventory measures nothing.
+export const savedElements = ( { pageMap, folder } ) => ( target ) => {
+	const row = pageMap.find( ( r ) => r.slug === target.slug );
+	const file = row && folder ? path.join( folder, '..', 'build', 'skeleton', `${ surfaceKey( row ) }.inventory.json` ) : null;
+	const held = file && fs.existsSync( file ) ? new Map( JSON.parse( fs.readFileSync( file, 'utf8' ) ).elements.map( ( e ) => [ e.key, e ] ) ) : null;
+	const named = new Set( [ ...( held?.keys() ?? [] ) ].map( ( k ) => k.split( '/' )[ 0 ] ) );
+	return ( key ) => {
+		const [ component, id ] = key.split( '/' );
+		return held?.get( `${ named.has( component ) ? component : 'Root' }/${ id }#0` ) ?? null;
+	};
+};
 
 // The page-map row a proposed surface is: the row naming its surfaces.json record, else the row of the record's route (a
 // page surface), else the row whose slug is the surface's name; null when none is.

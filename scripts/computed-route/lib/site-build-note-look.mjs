@@ -16,8 +16,31 @@ export const LINK_MIN_HEIGHT = 'commerceNoteLinkMinHeight';
 export const LINK_COLOUR = 'commerceNoteLinkColour';
 const PX = /^(\d+(?:\.\d+)?)px$/;
 
-export function noteLinkAttrs( { rows, link, snapshot = null } ) {
+// A note that is nothing but its link (`alone`) is one element in the draft, whose padding makes the link's press height. The link's height
+// holds the top and bottom padding, so the note's own padding setting takes the sides only; Fill reads the whole padding from the same
+// element and would add it a second time. A note with words of its own beside the link keeps what Fill reads.
+export const NOTE_PADDING = 'padding';
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+
+function notePadding( link ) {
+	const out = {};
+	let above = null;
+	for ( const w of WIDTHS.filter( ( x ) => link.visible?.[ x ] && link.resolved?.[ x ] ) ) {
+		const pad = Object.fromEntries( SIDES.map( ( s ) => [ s, parseFloat( link.resolved[ w ][ `padding-${ s }` ] ) || 0 ] ) );
+		if ( pad.top + pad.bottom + pad.left + pad.right > 0 || above ) {
+			const box = { top: '0px', right: `${ pad.right }px`, bottom: '0px', left: `${ pad.left }px` };
+			JSON.stringify( box ) !== above && ( out[ TIER[ w ] ] = box );
+			above = JSON.stringify( box );
+		}
+	}
+	return Object.keys( out ).length ? out : null;
+}
+
+export function noteLinkAttrs( { rows, link, snapshot = null, alone = false } ) {
 	const out = { attrs: {}, notes: [] };
+	const padding = alone && link && ( rows || [] ).some( ( r ) => NOTE_PADDING === r.attr_name ) ? notePadding( link ) : null;
+	padding && ( out.attrs[ NOTE_PADDING ] = padding );
 	if ( link && ( rows || [] ).some( ( r ) => LINK_COLOUR === r.attr_name ) ) {
 		const at = WIDTHS.find( ( w ) => link.visible?.[ w ] && parseColour( link.resolved?.[ w ]?.color )?.a > 0 );
 		const colour = at ? snapColour( link.resolved[ at ].color, snapshot?.palette ? snapshot : { palette: [] } ) : null;

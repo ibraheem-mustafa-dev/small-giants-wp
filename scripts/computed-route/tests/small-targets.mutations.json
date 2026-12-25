@@ -1,0 +1,10 @@
+[
+	{"file": "lib/small-targets.mjs", "find": "! el.checkVisibility( { checkVisibilityCSS: true, checkOpacity: true } ) || ", "replace": "", "why": "a hidden control is listed"},
+	{"file": "lib/small-targets.mjs", "find": " || inSentence( el )", "replace": "", "why": "a link inside a sentence is listed"},
+	{"file": "lib/small-targets.mjs", "find": "reached > drawn + 1.5 ? reached : drawn", "replace": "drawn", "why": "a hit area drawn round the control does not count"},
+	{"file": "lib/small-targets.mjs", "find": " || ( !! label && label.contains( at ) )", "replace": "", "why": "a tick box's label does not count as its tap area"},
+	{"file": "lib/small-targets.mjs", "find": "\t\tif ( ! mine( cx, cy ) ) {\n\t\t\tcontinue;\n\t\t}\n", "replace": "", "why": "a covered control is listed"},
+	{"file": "lib/small-targets.mjs", "find": "url && ! urls.has( url ) && urls.set( url, key )", "replace": "urls.set( `${ url }#${ urls.size }`, key )", "why": "a page two surfaces share is read twice"},
+	{"file": "lib/small-targets.mjs", "find": "/^(sgs|wc|wp)-(?!c-)/", "replace": "/^(sgs|wc|wp)-/", "why": "a generated class names the control"},
+	{"file": "lib/small-targets.mjs", "find": "unread.add( key );", "replace": "", "why": "a page that did not load is not said"}
+]

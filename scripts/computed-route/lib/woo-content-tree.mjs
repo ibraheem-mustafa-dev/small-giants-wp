@@ -68,8 +68,9 @@ function toNode( block, m, notes, db ) {
 // skeleton inventory, its draft file and the draft link resolver); `snapshot` and `noteRows` are the palette and the note block's rows for
 // the notes' link look (null: the link look is left out); `products` the site's products for the empty basket's buttons (null: a button
 // that adds a product by script is placed without a link and named in the notes); `content` the default composition (the theme's part);
-// `wordings` every wording choice of the client's drafts (lib/draft-wordings.mjs::wordingConditions) and `file` the surface's draft file.
-export function wooContentNode( { repo = REPO, role, inventory, source = null, link = () => null, snapshot = null, noteRows = null, products = null, content = null, db = null, wordings = null, file = '' } ) {
+// `wordings` every wording choice of the client's drafts (lib/draft-wordings.mjs::wordingConditions) and `file` the surface's draft file;
+// `couponTitle` the checkout draft's words for the discount box, for the basket.
+export function wooContentNode( { repo = REPO, role, inventory, source = null, link = () => null, snapshot = null, noteRows = null, products = null, content = null, db = null, wordings = null, file = '', couponTitle = null } ) {
 	const spec = wooRoles()[ role ];
 	if ( ! spec ) {
 		return { why: `no block holds the ${ role } content` };
@@ -77,7 +78,7 @@ export function wooContentNode( { repo = REPO, role, inventory, source = null, l
 	const tree = parseContent( content ?? defaultContent( role, repo ) );
 	const checkout = 'checkout' === role;
 	const draft = checkout ? checkoutDraft( { inventory, source, link } ) : cartDraft( { inventory, source, link, products, wordings, file } );
-	const plan = checkout ? planCheckoutContent( draft, { noteRows, snapshot } ) : planCartContent( draft, { noteRows, snapshot } );
+	const plan = checkout ? planCheckoutContent( draft, { noteRows, snapshot } ) : planCartContent( draft, { noteRows, snapshot, couponTitle } );
 	const applied = checkout ? applyPlanTree( tree, plan, { root: spec.block } ) : applyCartPlanTree( tree, plan, { replaceAny: true } );
 	if ( applied.missing ) {
 		return { why: applied.notes.join( '; ' ) };

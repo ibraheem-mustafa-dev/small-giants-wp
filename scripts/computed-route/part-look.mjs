@@ -44,6 +44,7 @@ import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { recordRows, withEveryPart } from './lib/setting-record.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
+import { layoutGaps } from './lib/part-look-layout-gaps.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
@@ -322,6 +323,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		log( `${ surface }: ${ noDraft ? `no draft page (${ noDraft })` : `reading ${ mainFile }${ also.length ? ` and ${ also.join( ', ' ) }` : '' }` }` );
 		let reads = {};
 		let stackBelow = {};
+		let holders = {};
 		let signedTabs = null;
 		let signedErrors = [];
 		let signedOutWords = null;
@@ -402,7 +404,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			if ( ! got ) {
 				continue;
 			}
-			( { reads, stackBelow } = got );
+			( { reads, stackBelow, holders = {} } = got );
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			// The account's lost-password views, which a visitor reaches only from the sign-in form: each of the group's `viewParts` is read in its view.
@@ -493,7 +495,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], spaced.used ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, layoutGaps: layoutGaps( { holders, rows: blockRowsOf } ), paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], spaced.used ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

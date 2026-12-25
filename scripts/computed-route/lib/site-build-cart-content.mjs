@@ -333,11 +333,13 @@ function emptyTree( { heading, lines, buttons, read = null } ) {
 }
 
 // The plan from what the basket draft draws, in the checkout step's shape (lib/site-build-checkout-content.mjs::applyCheckoutPlan).
-export function planCartContent( draft, { noteRows = null, snapshot = null } = {} ) {
+// `couponTitle` is the checkout draft's name for the discount box (checkoutCouponTitle), the basket panel's title too.
+export function planCartContent( draft, { noteRows = null, snapshot = null, couponTitle = null } = {} ) {
 	const inserts = [];
 	const sets = [];
-	const { strings = {}, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
-	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading, delivery row and total line' } );
+	const { checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
+	const strings = { ...( couponTitle ? { couponTitle } : {} ), ...( draft.summary?.strings || {} ) };
+	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading, delivery row and total line, and the discount box\'s words' } );
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
 	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message, ...( freeDelivery.met ? { freeDeliverySuccessMessage: freeDelivery.met } : {} ) }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, draftSlots: freeDelivery.slots, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, draftKey: draft.gift.box, why: `the gift switch ${ draft.gift.key }` } );
@@ -348,7 +350,7 @@ export function planCartContent( draft, { noteRows = null, snapshot = null } = {
 	// A note's words and link are its attributes; its look is Fill's (the node carries the draft line it was read from), and the link's colour
 	// and height travel as `decided` values, as the checkout's notes do.
 	for ( const n of notes ) {
-		const decided = noteRows && n.linkLook ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {};
+		const decided = noteRows && n.linkLook ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot, alone: ! n.text } ).attrs : {};
 		inserts.push( { block: NOTE, attrs: n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : { text: n.text }, decided, draftKey: n.key, parent: CART.totals, anchor: null, before: false, why: `the line ${ n.key } under the basket's totals` } );
 	}
 	const replaces = [];

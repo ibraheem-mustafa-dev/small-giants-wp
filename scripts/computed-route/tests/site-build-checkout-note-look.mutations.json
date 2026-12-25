@@ -1,0 +1,4 @@
+[
+	{"file": "lib/site-build-note-look.mjs", "find": "const padding = alone && link", "replace": "const padding = link", "why": "a note with words of its own loses its top and bottom padding"},
+	{"file": "lib/site-build-note-look.mjs", "find": "top: '0px', right", "replace": "top: `${ pad.top }px`, right", "why": "the link's press height counts its padding twice"}
+]

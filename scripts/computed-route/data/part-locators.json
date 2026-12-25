@@ -869,7 +869,11 @@
 					"sameAs": "summary"
 				},
 				"summary-heading": {
+					"_comment": "WooCommerce pads the heading on wide layouts, so a draft that pads it by nothing is written too.",
 					"from": "summary",
+					"keepInitial": [
+						"padding"
+					],
 					"match": {
 						"ownText": true,
 						"text": "words",
@@ -1232,6 +1236,38 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"item-quantity-row": {
+					"_comment": "The row holding a line's quantity stepper and its Remove link, where the draft draws the two side by side in a box of their own; a draft that keeps them apart has none.",
+					"from": "lines",
+					"match": {
+						"childText": [
+							"any",
+							"words"
+						],
+						"hasAll": [
+							{
+								"text": "count"
+							},
+							{
+								"tag": [
+									"button",
+									"a"
+								],
+								"text": "words"
+							}
+						],
+						"hasMany": {
+							"match": {
+								"tag": [
+									"button"
+								]
+							},
+							"atLeast": 2
+						}
+					},
+					"perRoot": true,
+					"smallest": true
+				},
 				"item-qty-button": {
 					"_comment": "The minus and plus buttons of a line's quantity stepper, every line's.",
 					"fromPart": "line-item-stepper",
@@ -1407,7 +1443,10 @@
 					"stackGapBefore": true
 				},
 				"shipping-value": {
-					"_comment": "The summary's delivery amount: the value of the last row between the first (Subtotal) and the Total. A summary of two rows or fewer has none.",
+					"_comment": "The summary's delivery amount: the value of the last row between the first (Subtotal) and the Total. A summary of two rows or fewer has none. WooCommerce sets a free delivery's word in capitals.",
+					"keepInitial": [
+						"text-transform"
+					],
 					"from": "summary",
 					"match": {
 						"childText": [

@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {}",
+		"find": "noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot, alone: n.text === n.linkLabel } ).attrs : {}",
 		"replace": "{}",
 		"why": "the placed note decides no link height"
 	},

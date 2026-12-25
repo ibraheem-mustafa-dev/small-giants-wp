@@ -29,6 +29,7 @@ export const NOT_A_LENGTH = {
 	'lib/motion-loops.mjs ( loop.offsets?.[ 1 ] ?? 0.5 ) - 0.5': 'the midpoint offset of a keyframe loop (0 to 1), not a length',
 	'lib/part-look-modes.mjs dx < 0.5': 'a part centre as a share of its frame\'s width (0 to 1): left of the middle, not a length',
 	'lib/part-look-modes.mjs dy < 0.5': 'a part centre as a share of its frame\'s height (0 to 1): above the middle, not a length',
+	'lib/small-targets.mjs n + 0.5': 'the centre of a pixel when it is asked whether a press there reaches the control, not a tolerance',
 	'lib/sweep-visible.mjs y + 0.5': 'the centre of a pixel row when one picture is sampled at another\'s size, not a tolerance',
 	'lib/sweep-visible.mjs ( ( y + 0.5 ) * b.h ) / a.h - 0.5': 'the centre of a pixel row, back to its index',
 	'lib/sweep-visible.mjs x + 0.5': 'the centre of a pixel column when one picture is sampled at another\'s size',

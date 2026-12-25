@@ -1080,8 +1080,8 @@
 		},
 		"sgs/cart": {
 			"itemList": { "item": "item", "list": "panelBody", "gap": "panelBodyGap", "padding": "panelBodyPadding", "lines": "separators", "follows": { "part": "giftBox", "margin": "giftBoxMargin" } },
-			"_innerReplacesComment": "A basket block holding one of these inner blocks draws that part with the block and not with its own settings: no setting matching `settings` is written on it, and no gap is raised for `parts`. The inner gift block (lib/skeleton-panel-gift.mjs) stands in for the drawer's own gift box, read by surface header-gift.",
-			"innerReplaces": { "sgs/gift-order": { "settings": "^(panelGift|gift[A-Z])", "parts": ["giftBox", "giftLabel", "giftHelp", "giftAfterItems"] } },
+			"_innerReplacesComment": "A basket block holding one of these inner blocks draws that part with the block and not with its own settings: no setting matching `settings` is written on it, and no gap is raised for `parts`. A setting in `carries` that a rule of this block measured (the space the list already puts above the box) is taken by the inner block, on its own setting `to`, for the `sides` named. The inner gift block (lib/skeleton-panel-gift.mjs) stands in for the drawer's own gift box, read by surface header-gift.",
+			"innerReplaces": { "sgs/gift-order": { "settings": "^(panelGift|gift[A-Z])", "carries": { "giftBoxMargin": { "to": "margin", "sides": [ "top" ] } }, "parts": ["giftBox", "giftLabel", "giftHelp", "giftAfterItems"] } },
 			"_comment": "The basket drawer (surface header): what the panel shows and says, from the parts the drawer group locates in the draft, its empty state read with the basket emptied (part-look.json `empty`). A switch the draft gives no evidence for either way stays at the block default. The view link's style, the actions' layout and Remove's place come from the parts' boxes and paint (a box or a bare word; side by side or one below the other; at the right of the quantity or beneath it), each written only where the parts are drawn and agree at every width. Not decided here: the success words of the free-delivery bar (drawn only once the threshold is met).",
 			"rules": [
 				{

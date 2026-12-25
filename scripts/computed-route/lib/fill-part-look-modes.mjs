@@ -32,6 +32,7 @@ import { pathReader, settingPaths } from './fill-unread.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { expandGroups } from './part-locator-groups.mjs';
 import { LOOSE } from './resolve.mjs';
+import { unownedGaps } from './part-look-layout-gaps.mjs';
 import { PROPS, READ_WIDTHS } from './fill-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -140,6 +141,7 @@ export const nodeWidths = ( rec, reads ) => READ_WIDTHS.filter( ( w ) => ( rec.t
 // part, property, value, holds, reason: one of KEPT_REASONS }); one that ends in none is `lost`.
 export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, attrShape = () => null, pairedByFill = () => true, instanceOf = () => null, drawnAt = () => null, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [] };
+	const carries = [];
 	for ( const { surface, block, cross, node: only, unread } of wanted ) {
 		const r = results?.[ surface ];
 		if ( ! r?.build ) {
@@ -171,6 +173,8 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
 		const drawn = recs.map( ( rec ) => drawnAt( rec ) );
+		// A rule's value for a part an inner block draws in the node's place, which that block takes on a setting of its own.
+		const carried = [];
 		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: replacedBy( modes, block, flat[ recs[ 0 ].index ] ).build( r.build ), ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
 		for ( const [ i, rec ] of recs.entries() ) {
 			const node = flat[ rec.index ];
@@ -186,6 +190,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				const key = dot < 0 ? null : w.attr.slice( dot + 1 );
 				if ( replaced.setting( top ) ) {
 					keep( w, rec, 'inner-block' );
+					w.mode && carried.push( ...replaced.carry( top ).map( ( c ) => ( { ...c, w, rec } ) ) );
 					continue;
 				}
 				if ( ( plan && ! plan.takes( top, i ) ) || ( null === key && saidElsewhere( { value: w.value, drawn, i, takes: ( j ) => ! plan || plan.takes( top, j ) } ) ) ) {
@@ -232,23 +237,39 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, ...( null === key ? {} : { key } ), before, after, widths: w.mode ? [] : Object.keys( w.draft || {} ).map( Number ), how: w.mode ? 'part-look-mode' : 'part-look-look', note: `part-look ${ surface }${ cross ? ' (read on this page\'s loop cards)' : '' }: ${ what }` } );
 				ended.add( w );
 			}
+			carries.push( ...carried.splice( 0 ).map( ( c ) => ( { ...c, surface, block } ) ) );
 			for ( const g of ( r.build.gaps || [] ).filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) && ! replaced.setting( x.setting ) ) ) {
 				out.unmapped.push( { node: ref, block, slot: '', property: `(mode) ${ g.setting }`, value: json( g.evidence ?? null ), state: null, reason: `part-look ${ surface }: ${ g.what }` } );
 			}
 		}
 		out.lost.push( ...( r.build.writes || [] ).filter( ( w ) => ! ended.has( w ) ).map( ( w ) => ( { surface, block, setting: w.attr, part: w.part ?? '', value: json( w.value ) } ) ) );
 	}
+	// Last, so the inner block's own look (another surface) is there to be corrected whichever surface ran first: the rule measured the
+	// distance this block draws, the look is the draft element's own style. Only the sides the rule states are taken.
+	for ( const { surface, block, w, rec, child, to, sides } of carries ) {
+		const held = child.attributes?.[ to ] || {};
+		const value = { ...held };
+		for ( const [ tier, box ] of Object.entries( w.value || {} ) ) {
+			value[ tier ] = { ...( held[ tier ] || {} ), ...Object.fromEntries( sides.filter( ( s ) => undefined !== box?.[ s ] ).map( ( s ) => [ s, box[ s ] ] ) ) };
+		}
+		if ( json( value ) !== json( held ) ) {
+			const { before, after } = setAttr( child, { attr: to, value, merge: 'replace' } );
+			out.writes.push( { node: refOf( child ), index: flat.indexOf( child ), block: child.name, slot: '', prop: w.property || '(mode)', attr: to, before, after, widths: [], how: 'part-look-mode', note: `part-look ${ surface }: ${ block } ${ w.attr } carried to the block that draws the part (node ${ refOf( flat[ rec.index ] ) }): ${ w.evidence || 'mode rule' }` } );
+		}
+	}
 	return out;
 }
 
 // What a node's inner blocks draw in its place (data/part-look-modes.json `innerReplaces`): `setting( name )` whether the node
-// leaves the setting alone, `build( b )` the surface's gap lists without the replaced parts.
+// leaves the setting alone, `build( b )` the surface's gap lists without the replaced parts, `carry( name )` the inner blocks that take a
+// rule's value for the setting on one of their own (`carries`: { to, sides }).
 function replacedBy( modes, block, node ) {
-	const held = Object.entries( modes?.blocks?.[ block ]?.innerReplaces || {} ).filter( ( [ inner ] ) => ( node?.innerBlocks || [] ).some( ( c ) => c.name === inner ) ).map( ( [ , v ] ) => v );
+	const held = Object.entries( modes?.blocks?.[ block ]?.innerReplaces || {} ).filter( ( [ inner ] ) => ( node?.innerBlocks || [] ).some( ( c ) => c.name === inner ) ).map( ( [ inner, v ] ) => ( { ...v, inner } ) );
 	const parts = new Set( held.flatMap( ( v ) => v.parts || [] ) );
 	const without = ( list ) => ( list || [] ).filter( ( g ) => ! parts.has( g.part ) );
 	return {
 		setting: ( name ) => held.some( ( v ) => new RegExp( v.settings ).test( name ) ),
+		carry: ( name ) => held.flatMap( ( v ) => ( v.carries?.[ name ] ? ( node.innerBlocks || [] ).filter( ( c ) => c.name === v.inner ).map( ( child ) => ( { child, ...v.carries[ name ] } ) ) : [] ) ),
 		build: ( b ) => ( parts.size ? { ...b, noSetting: without( b?.noSetting ), unpaired: without( b?.unpaired ), noLocator: without( b?.noLocator ) } : b ),
 	};
 }
@@ -372,7 +393,7 @@ const parsed = ( s ) => {
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -406,11 +427,13 @@ export async function partLookModeWrites( o ) {
 	const entrances = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.entranceHomes ).map( ( w ) => ( { surface: w.surface, block: w.block, holds: holds[ w.block ], homes: report.surfaces[ w.surface ].entranceHomes } ) );
 	// The paint timing each located part's draft element gives its hover and press looks, for Fill's motion step.
 	const paints = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.paint ).map( ( w ) => ( { surface: w.surface, block: w.block, parts: report.surfaces[ w.surface ].paint } ) );
+	// The draft layout no setting holds, listed in the report and never written (lib/part-look-layout-gaps.mjs).
+	const gapsOfLayout = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => unownedGaps( report.surfaces?.[ w.surface ]?.layoutGaps || [], o.flat ).map( ( g ) => ( { surface: w.surface, block: w.block, ...g } ) ) );
 	const layoutNotes = ok.flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.partLayout?.notes || [] ).map( ( n ) => `part-look ${ w.surface }: ${ n }` ) );
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, statuses, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, statuses, layoutGaps: gapsOfLayout, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

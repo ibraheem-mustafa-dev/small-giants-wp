@@ -33,7 +33,7 @@ import { logicReader } from './fill-list-content.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
 import { megaOpenerMenus } from './skeleton-mega-opener.mjs';
 import { splitMenuOf, splitSlots } from './skeleton-split-menu.mjs';
-import { settingDefault, surfaceFrames, openerTargets, frameSettings, surfaceRow, surfaceOpenerControls, openerListItems } from './skeleton-openers.mjs';
+import { settingDefault, surfaceFrames, openerTargets, frameSettings, surfaceRow, surfaceOpenerControls, openerListItems, savedElements } from './skeleton-openers.mjs';
 import { handoffOf } from './draft-tokens.mjs';
 import { formHostNodes } from './skeleton-form-host.mjs';
 import { fieldInputSlot, fieldControlSlot, formPartSlot } from './skeleton-form-slots.mjs';
@@ -862,7 +862,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const id = surfaceId ?? scope?.id ?? null;
 		const targets = openerTargets( { pageMap, folder: handoffOf( facts ) } );
 		openerListItems( skeleton, surfaceOpenerControls( { factRecord, surfaceId: id, targets, folder: handoffOf( facts ) } ), facts.listItem );
-		const framed = surfaceFrames( { tree: skeleton, targets, row: surfaceRow( { pageMap, surfaceId: id, surface, folder: handoffOf( facts ) } ), pageMap, R, factRecord, folder: handoffOf( facts ), settings: frameSettings( db, R.surfaceOpener.frame.block ), has: ( b, a ) => !! facts.attr?.( b, a ), defaultOf: settingDefault( facts ), keyOf: ( n ) => ( keyOfNode.has( n ) && m.byKey[ keyOfNode.get( n ) ] ? view.entry( m.byKey[ keyOfNode.get( n ) ] )?.template?.key ?? null : null ), heightOf: ( n ) => {
+		const framed = surfaceFrames( { tree: skeleton, targets, row: surfaceRow( { pageMap, surfaceId: id, surface, folder: handoffOf( facts ) } ), pageMap, R, factRecord, folder: handoffOf( facts ), measuredOf: savedElements( { pageMap, folder: handoffOf( facts ) } ), settings: frameSettings( db, R.surfaceOpener.frame.block ), has: ( b, a ) => !! facts.attr?.( b, a ), defaultOf: settingDefault( facts ), keyOf: ( n ) => ( keyOfNode.has( n ) && m.byKey[ keyOfNode.get( n ) ] ? view.entry( m.byKey[ keyOfNode.get( n ) ] )?.template?.key ?? null : null ), heightOf: ( n ) => {
 			const read = m.byKey[ keyOfNode.get( n ) ]?.resolved;
 			return read ? Object.fromEntries( Object.entries( read ).map( ( [ width, v ] ) => [ width, v.height ] ) ) : null;
 		} } );

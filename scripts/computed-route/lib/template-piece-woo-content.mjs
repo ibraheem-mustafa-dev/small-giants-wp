@@ -10,7 +10,7 @@ import { catalogueProducts } from './site-build-cart-content.mjs';
 import { wordingConditions } from './draft-wordings.mjs';
 import { wooContentNode } from './woo-content-tree.mjs';
 import { regionRule } from './template-piece-woo-layout.mjs';
-import { noteRowsOf, snapshotOf } from './site-build-checkout-content.mjs';
+import { checkoutCouponTitle, noteRowsOf, snapshotOf } from './site-build-checkout-content.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
 import { readTargets, recordSites } from './site-targets.mjs';
 
@@ -48,7 +48,8 @@ export function place( ctx, piece ) {
 		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
 	};
 	const { snapshot, gap } = ctx.repo && ctx.client ? snapshotOf( { repo: ctx.repo, client: ctx.client } ) : { snapshot: null, gap: null };
-	const got = wooContentNode( { repo: ctx.repo, role, inventory: ctx.inventory, source: ctx.draftSource, link, snapshot, noteRows: ctx.noteRows !== undefined ? ctx.noteRows : noteRowsOf(), products: ctx.products ?? catalogueProducts( ctx.catalogue, ctx.site ? recordSites( ctx.site, readTargets() ) : [] ), wordings: ctx.handoffDir ? wordingConditions( ctx.handoffDir ) : null, file: path.basename( ctx.draftFile || '' ) } );
+	const couponTitle = 'cart' === role && ctx.repo && ctx.client ? checkoutCouponTitle( { repo: ctx.repo, client: ctx.client } ) : null;
+	const got = wooContentNode( { couponTitle, repo: ctx.repo, role, inventory: ctx.inventory, source: ctx.draftSource, link, snapshot, noteRows: ctx.noteRows !== undefined ? ctx.noteRows : noteRowsOf(), products: ctx.products ?? catalogueProducts( ctx.catalogue, ctx.site ? recordSites( ctx.site, readTargets() ) : [] ), wordings: ctx.handoffDir ? wordingConditions( ctx.handoffDir ) : null, file: path.basename( ctx.draftFile || '' ) } );
 	if ( got.why ) {
 		return leave( got.why );
 	}

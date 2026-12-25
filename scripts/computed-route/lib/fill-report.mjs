@@ -143,7 +143,7 @@ export function fillReport( r ) {
 	// The image placeholders the draft shows with no picture (emptyPictureRows): the client supplies these; no block gets one.
 	const emptyPictures = r.emptyPictures || [];
 	const json = {
-		client: r.client, surface: r.surface, draft: r.draft, nodes: r.nodes, targets: r.targets, missingPaint, derivedRecords, emptyPictures,
+		client: r.client, surface: r.surface, draft: r.draft, nodes: r.nodes, targets: r.targets, missingPaint, derivedRecords, emptyPictures, layoutGaps: r.layoutGaps || [],
 		counts: { writes: live, superseded: replaced.size, customCssGaps: gaps.length, unmapped: r.unmapped.length, handover: r.handover.length, notes: r.notes.length, fluid: r.fluid.length, breakpointSteps: r.steps.length, ledgerHeld: r.held.length, alreadyHeld: { total: held.length, ...heldBy }, patchKeys: ( r.snapshotPatch?.entries || [] ).length, unread: ( r.unread || [] ).length, settled: { total: settled.length, ...settledBy }, confirm: ( r.confirm || [] ).length, tokenRefs: ( r.tokenRefs || [] ).filter( ( t ) => 'ref' === t.status ).length, residualCss: { rules: residual.rules.length, bytes: residual.bytes, refused: residual.refused.length, gapRows: residual.gaps.length } },
 		writes, customCssGaps: gaps, residualCss: residual, unmapped: unmappedList( r.unmapped ), alreadyHeld: held.map( ( h ) => ( { property: h.property, value: h.value, node: h.node, block: h.block, slot: h.slot ?? '', state: h.state ?? null, reason: h.heldReason, detail: h.heldDetail } ) ), handover: r.handover, handoverByOwner: counts, spacing: r.spacing, fluid: r.fluid, breakpoints: r.steps, entrances: r.entrances, ledger: r.held, snaps: r.snaps, notes: r.notes, snapshotPatch: r.snapshotPatch || { file: null, entries: [] }, unread: r.unread || [], partLook: r.partLook || { kept: [], lost: [] }, settled, confirm: r.confirm || [], tokenRefs: r.tokenRefs || [],
 	};
@@ -158,6 +158,7 @@ export function fillReport( r ) {
 		`| Custom-CSS rules with a gaps row (the native control each could become) | ${ gaps.length } |`,
 		`| Residual Custom CSS (what no setting holds, FR-48-109) | ${ residual.rules.length } rules, ${ residual.bytes } bytes; ${ residual.refused.length } declarations refused; ${ residual.gaps.length } gap rows |`,
 		`| UNMAPPED (framework work, known before the first build) | ${ r.unmapped.length } |`,
+		`| Layout no setting holds (listed, never written) | ${ ( r.layoutGaps || [] ).length } |`,
 		`| Handover (content outside the tree) | ${ r.handover.length } (${ HANDOVER_OWNERS.map( ( o ) => `${ o } ${ counts[ o ] }` ).join( ', ' ) }) |`,
 		`| Fluid sizes found | ${ r.fluid.length } (${ r.fluid.filter( ( f ) => 'clamp' === f.written ).length } written as clamp()) |`,
 		`| Breakpoint steps logged for a human | ${ r.steps.length } |`,
@@ -170,6 +171,9 @@ export function fillReport( r ) {
 		'## UNMAPPED', '',
 		'Each row is a draft value no block setting can hold (or that the draft paints and the block cannot), with the reason the resolver gave.', '',
 		...table( [ 'Property', 'Value', 'State', 'Node', 'Block', 'Element', 'Reason' ], r.unmapped.map( ( u ) => [ u.property, u.value, u.state ?? '', u.node, u.block, u.slot ?? '', u.reason ] ) ),
+		'## Layout no setting holds', '',
+		'The draft lays these parts out this way and no setting of the block says so (lib/part-look-layout-gaps.mjs). An element with no part is one no locator names, between the parts listed. Nothing was written: the block may already draw it, so compare the page before adding a setting.', '',
+		...table( [ 'Block', 'Part', 'Between', 'Draft element', 'Words', 'Property', 'Value (1440 / 768 / 375)' ], ( r.layoutGaps || [] ).map( ( g ) => [ g.block, g.part ?? '(none)', g.part ? '' : `${ g.inside.join( ', ' ) } and ${ g.around.join( ', ' ) }`, g.element ?? g.tag, g.words, g.property, [ 1440, 768, 375 ].map( ( w ) => g.draft[ w ] ?? '-' ).join( ' / ' ) ] ) ),
 		'## Already held', '',
 		'Rows the resolver could not place by name that the element already renders at every width they state, so nothing needs writing. `covered`: a written setting (or an sgsMotion state) paints this value on this element. `inherited`: an inherited property on an element with no text of its own, equal to its parent. `default`: the value is the calibrated default paint of this element. A value that differs by one unit, or holds at some widths only, stays in UNMAPPED.', '',
 		...HELD_REASONS.flatMap( ( k ) => [ `### ${ k } (${ heldBy[ k ] })`, '', ...table( [ 'Property', 'Value', 'State', 'Node', 'Block', 'Element', 'Held because' ], held.filter( ( h ) => h.heldReason === k ).map( ( h ) => [ h.property, h.value, h.state ?? '', h.node, h.block, h.slot ?? '', h.heldDetail ] ) ) ] ),

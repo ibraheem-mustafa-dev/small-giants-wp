@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/skeleton-openers.mjs",
-		"find": "settings, has, defaultOf } );\n\t\tframeHome",
-		"replace": "settings, has } );\n\t\tframeHome",
+		"find": "settings, has, defaultOf, measured: measuredOf( t ) } );\n\t\tframeHome",
+		"replace": "settings, has, measured: measuredOf( t ) } );\n\t\tframeHome",
 		"why": "the defaults never reach the frame"
 	},
 	{
@@ -257,5 +257,8 @@
 	{"file": "lib/skeleton-frame-look.mjs", "find": "[ gaps.top, gaps.bottom ].filter(", "replace": "[ gaps.top ].filter(", "why": "only the top padding is taken off"},
 	{"file": "lib/skeleton-frame-look.mjs", "find": "OUT_OF_FLOW.test( dialog.position ?? '' ) ? [] : ", "replace": "", "why": "a positioned panel loses the overlay padding"},
 	{"file": "lib/skeleton-frame-look.mjs", "find": "copyValue( overlay.logic, hole, width, 0 )", "replace": "copyValue( { holes: overlay.logic?.holes }, hole, width, 0 )", "why": "a padding only the open state gives is missed"},
-	{"file": "lib/skeleton-openers.mjs", "find": "has( node.name, 'minHeight' )", "replace": "true", "why": "a row block with no minimum height setting is given one"}
+	{"file": "lib/skeleton-openers.mjs", "find": "has( node.name, 'minHeight' )", "replace": "true", "why": "a row block with no minimum height setting is given one"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "const line = ( side ) => parseFloat( panel.resolved?.[ width ]?.[ `border-${ side }-width` ] ) || 0;", "replace": "const line = () => 0;", "why": "the corner is measured from the border's outer edge"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "Math.abs( n.x ) > corner.limit || Math.abs( n.y ) > corner.limit", "replace": "false", "why": "a place beyond the setting's reach is written"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "all.every( ( n ) => 0 === n.x && 0 === n.y )", "replace": "false", "why": "a close control already in the corner is written"}
 ]

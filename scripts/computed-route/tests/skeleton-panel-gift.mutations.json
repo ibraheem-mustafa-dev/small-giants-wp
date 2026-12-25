@@ -3,9 +3,13 @@
 	{"file": "lib/skeleton-panel-gift.mjs", "find": "\t\treturn lines && inside.some( checkoutControl ) ? [ { ...s, panel, L } ] : [];", "replace": "\t\treturn [ { ...s, panel: panel ?? s.box, L } ];", "why": "a form's tick with a note box is taken as the basket's"},
 	{"file": "lib/skeleton-panel-gift.mjs", "find": "! ( n.innerBlocks || [] ).some( ( c ) => GIFT === c.name )", "replace": "true", "why": "a second gift block is placed"},
 	{"file": "lib/skeleton-panel-gift.mjs", "find": "PANEL_MODES.includes( n.attributes?.displayMode ?? 'drawer' ) && ", "replace": "", "why": "a basket link takes a gift block"},
-	{"file": "lib/skeleton-panel-gift.mjs", "find": "\t\tcart.attributes = { ...( cart.attributes || {} ), panelExtrasPlacement: at.placement };", "replace": "", "why": "the side the draft draws the switch on is lost"},
+	{"file": "lib/skeleton-panel-gift.mjs", "find": "panelExtrasPlacement: at.placement, ", "replace": "", "why": "the side the draft draws the switch on is lost"},
 	{"file": "lib/part-locator-groups.mjs", "find": "\treturn { ...locator, from: anchor, match: { ...match, ...( outside ? { notInAnchor: outside } : {} ) } };", "replace": "\treturn locator;", "why": "the drawer's gift parts are read from the page, which leaves the drawer out"},
 	{"file": "lib/fill-part-look-modes.mjs", "find": "export const readLocators = () => expandGroups( readData( 'part-locators.json' ) );", "replace": "export const readLocators = () => readData( 'part-locators.json' );", "why": "Fill reads a group with no anchors"},
 	{"file": "lib/part-look-address.mjs", "find": "\tif ( 'header' === ( loc.entryOf ?? surface ) ) {", "replace": "\tif ( 'header' === surface ) {", "why": "the drawer's gift is verified on a page with no panel"},
-	{"file": "lib/part-look-tick.mjs", "find": "( reached ? box.click( { timeout: ACTION_MS } ) : box.dispatchEvent( 'click', undefined, { timeout: ACTION_MS } ) )", "replace": "( reached ? box.click( { timeout: ACTION_MS } ) : null )", "why": "a tick box in a closed panel is never ticked"}
+	{"file": "lib/part-look-tick.mjs", "find": "( reached ? box.click( { timeout: ACTION_MS } ) : box.dispatchEvent( 'click', undefined, { timeout: ACTION_MS } ) )", "replace": "( reached ? box.click( { timeout: ACTION_MS } ) : null )", "why": "a tick box in a closed panel is never ticked"},
+	{"file": "lib/skeleton-panel-gift.mjs", "find": "'after-items' === at.placement && ! ( cart", "replace": "! ( cart", "why": "below the totals the area loses its own padding"},
+	{"file": "lib/skeleton-panel-gift.mjs", "find": "...( flush ? { panelExtrasPadding: { desktop: { top: '0px' } } } : {} )", "replace": "", "why": "the area adds its padding above the switch"},
+	{"file": "data/part-look-modes.json", "find": ", \"carries\": { \"giftBoxMargin\": { \"to\": \"margin\", \"sides\": [ \"top\" ] } }", "replace": "", "why": "the distance from the lines is dropped"},
+	{"file": "lib/fill-part-look-modes.mjs", "find": "sides.filter( ( s ) => undefined !== box?.[ s ] )", "replace": "Object.keys( box )", "why": "the measured box replaces every side of the margin"}
 ]

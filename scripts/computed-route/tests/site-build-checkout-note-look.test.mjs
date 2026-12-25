@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOTE, checkoutDraft, checkoutPlanFor, planCheckoutContent, readCheckoutArtefacts } from '../lib/site-build-checkout-content.mjs';
 import { blockRows } from '../lib/part-look-run.mjs';
+import { noteLinkAttrs } from '../lib/site-build-note-look.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 const MM = 'mamas-munches-redesign';
@@ -46,4 +47,16 @@ test( 'control: with no setting rows the plan still places the notes with their 
 	const none = planFor( MM, { rows: null } );
 	assert.equal( notesOf( none.plan ).length, notesOf( planFor( MM ).plan ).length );
 	assert.match( checkoutPlanFor( { repo: REPO, client: 'indus-foods' } ).why ?? '', /no surface building the checkout template/ );
+} );
+
+test( 'MUST FAIL: a note that is nothing but its link keeps the link\'s press height once: its own padding setting takes the sides alone', () => {
+	const padded = ( t, s ) => ( { 'padding-top': `${ t }px`, 'padding-bottom': `${ t }px`, 'padding-left': `${ s }px`, 'padding-right': `${ s }px` } );
+	const link = { visible: { 1440: true, 768: true, 375: true }, box: { 1440: { h: 31 }, 768: { h: 31 }, 375: { h: 31 } }, resolved: { 1440: padded( 6, 0 ), 768: padded( 6, 0 ), 375: padded( 6, 4 ) } };
+	const rows = [ { attr_name: 'padding' }, { attr_name: 'commerceNoteLinkMinHeight' } ];
+	const sides = ( n ) => ( { top: '0px', right: `${ n }px`, bottom: '0px', left: `${ n }px` } );
+	assert.deepEqual( noteLinkAttrs( { rows, link, alone: true } ).attrs, { padding: { desktop: sides( 0 ), mobile: sides( 4 ) }, commerceNoteLinkMinHeight: { desktop: '31px' } } );
+	assert.equal( 'padding' in noteLinkAttrs( { rows, link } ).attrs, false, 'a note with words beside its link keeps what Fill reads' );
+	assert.equal( 'padding' in noteLinkAttrs( { rows: rows.slice( 1 ), link, alone: true } ).attrs, false, 'no such setting, nothing written' );
+	const bare = { ...link, resolved: { 1440: padded( 0, 0 ), 768: padded( 0, 0 ), 375: padded( 0, 0 ) } };
+	assert.equal( 'padding' in noteLinkAttrs( { rows, link: bare, alone: true } ).attrs, false, 'a link with no padding needs no correction' );
 } );

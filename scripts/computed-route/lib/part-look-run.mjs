@@ -4,6 +4,7 @@
 import { serveInternet } from './draft-internet.mjs';
 import { draftUp } from './draft-boot.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
+import { readHolders } from './part-look-layout-gaps.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -18,7 +19,7 @@ import { SCRATCH_NAME, assertUnprotected, readTargets, targetOf } from './site-t
 import { wpEvalRunner } from './calibration-refs.mjs';
 import { productAddressPhp, readLiveFacts } from './template-live-address.mjs';
 import { assertSiteContact } from './site-contact.mjs';
-import { readHover } from './part-look-hover.mjs';
+import { readHover, selectorOfKey } from './part-look-hover.mjs';
 import { declaredFromCascade } from './part-look-declared.mjs';
 import { readPress } from './part-look-press.mjs';
 import { readTick } from './part-look-tick.mjs';
@@ -213,6 +214,9 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 	const reads = {};
 	const filled = {};
 	const stackBelow = {};
+	// The layout elements round and between the located parts, per width (lib/part-look-layout-gaps.mjs).
+	const holders = {};
+	const holdersOf = async ( page, found, width ) => ( ( holders[ width ] ??= [] ).push( ...await readHolders( { page, found, keyOf: tplKeyOf.toString(), selectorOf: selectorOfKey } ) ) );
 	try {
 		for ( const file of files ) {
 			const url = `${ served.url }${ encodeURIComponent( file ) }`;
@@ -232,6 +236,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 						filled[ part ] = file;
 						( reads[ part ] ??= {} )[ width ] = list;
 					}
+					await holdersOf( page, Object.fromEntries( Object.entries( found ).filter( ( [ part ] ) => filled[ part ] === file ) ), width );
 					log( `read ${ file } at ${ width }px: ${ Object.values( found ).filter( ( l ) => l.length ).length } parts located` );
 				} finally {
 					await ctx.close();
@@ -265,6 +270,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 							( reads[ part ] ??= {} )[ width ] = list;
 						}
 					}
+					await holdersOf( page, found, width );
 					log( `read ${ files[ 0 ] } emptied at ${ width }px: ${ Object.values( found ).filter( ( l ) => l.length ).length } more parts located` );
 				} finally {
 					await ctx.close();
@@ -276,7 +282,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 		await browser.close();
 		given || await served.close();
 	}
-	return { reads, filled, stackBelow };
+	return { reads, filled, stackBelow, holders };
 }
 
 const WSL_SITE = /^local-[a-z0-9-]+$/;

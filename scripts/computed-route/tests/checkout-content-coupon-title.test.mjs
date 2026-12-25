@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkoutDraft, readCheckoutArtefacts } from '../lib/site-build-checkout-content.mjs';
+import { checkoutCouponTitle, checkoutDraft, readCheckoutArtefacts } from '../lib/site-build-checkout-content.mjs';
+import { planCartContent } from '../lib/site-build-cart-content.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 const draftOf = ( client ) => {
@@ -17,4 +18,17 @@ const draftOf = ( client ) => {
 test( 'MUST FAIL: Mama\'s discount box names the coupon panel "Discount code"; Eye Care\'s draft has none, so it writes no coupon title', () => {
 	assert.equal( draftOf( 'mamas-munches-redesign' ).strings.couponTitle, 'Discount code' );
 	assert.equal( 'couponTitle' in draftOf( 'eye-care-ward-end' ).strings, false );
+} );
+
+test( 'MUST FAIL: the basket\'s coupon panel takes the checkout draft\'s words where the basket draft names none, and keeps its own where it does', () => {
+	const strings = ( draft, couponTitle ) => JSON.stringify( planCartContent( draft, { couponTitle } ) );
+	const bare = { gifts: [], notes: [], gaps: [], placed: [], summary: { strings: { total: 'Total' } } };
+	assert.equal( checkoutCouponTitle( { repo: REPO, client: 'mamas-munches-redesign' } ), 'Discount code' );
+	assert.equal( checkoutCouponTitle( { repo: REPO, client: 'eye-care-ward-end' } ), null, 'a checkout with no discount box names nothing' );
+	assert.equal( checkoutCouponTitle( { repo: REPO, client: 'indus-foods' } ), null, 'a client with no checkout draft names nothing' );
+	assert.match( strings( bare, 'Discount code' ), /"couponTitle":"Discount code"/ );
+	assert.doesNotMatch( strings( bare, null ), /couponTitle/ );
+	const own = strings( { ...bare, summary: { strings: { couponTitle: 'Promo' } } }, 'Discount code' );
+	assert.match( own, /"couponTitle":"Promo"/ );
+	assert.doesNotMatch( own, /Discount code/ );
 } );

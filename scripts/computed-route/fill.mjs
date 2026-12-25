@@ -794,6 +794,7 @@ export async function fillSurface( o ) {
 		// A value part-look read that neither reader kept stops Fill once its outputs are written.
 		const lost = [ ...partModes.lost, ...unansweredByFill( { kept: partModes.kept, writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ), ...states.ledger, ...states.held ], calOf: calFor } ) ];
 		result.partLook = { kept: partModes.kept, lost };
+		result.layoutGaps = partModes.layoutGaps;
 		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint, derivedRecords: derivedBlocks( treeBlocks( skeleton ), calFor ) } );
 		const divergences = fs.existsSync( ledgerFile ) ? path.relative( outDir, ledgerFile ).split( path.sep ).join( '/' ) : null;
 		const cfg = walkerConfigs( { surface: o.surface, nodes, tree, inventory, draftUrl: readUrl, liveUrl: o.liveUrl, open: o.open || null, opener: walkOpener, notApplicable: notOffered, divergences, state: Object.keys( entry.states || {} )[ 0 ] || 'opening', walk, prime: o.livePrime || null, writes: result.writes, settled: result.settled || [], calFor: nodeCal, linePitches: result.linePitches } );

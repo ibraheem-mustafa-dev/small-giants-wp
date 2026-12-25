@@ -90,6 +90,8 @@ import { mergeDrawerTwin } from './lib/mega-drawer-version.mjs';
 import { blocksOfRows } from './lib/skeleton-rerun.mjs';
 import { lookJobs } from './lib/setting-record.mjs';
 import { pairingWatch } from './lib/skeleton-part-census.mjs';
+import { layoutGapsLine } from './lib/part-look-layout-gaps.mjs';
+import { listSmallTargets, targetsLine } from './lib/small-targets.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
@@ -1377,6 +1379,12 @@ async function siteRun( argv, openRecord ) {
 	}
 	const builtFrom = ( key ) => ( builtTrees.has( key ) ? path.join( REPO, builtTrees.get( key ) ) : null );
 	await completeRuns( { runs: filledRuns.map( ( r ) => ( { ...r, tree: builtFrom( r.key ) } ) ), built: stages.includes( 'build' ) || stages.includes( 'apply' ), note } );
+	// What a person decides on after the run (never a failure): the layout no setting holds, and the controls drawn under 44px.
+	const gapsLine = layoutGapsLine( filledRuns );
+	gapsLine && console.log( gapsLine );
+	if ( filledRuns.length && ( stages.includes( 'build' ) || stages.includes( 'apply' ) ) ) {
+		await listSmallTargets( { pages: filledRuns, dir } ).then( ( r ) => console.log( targetsLine( r.rows, r.unread, r.file ) ), ( e ) => console.log( `controls under 44px: not listed (${ String( e.message || e ).slice( 0, 200 ) })` ) );
+	}
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
 	if ( stages.includes( 'walk' ) ) {
 		const ranking = writeRanking( { runDir: dir, parityOut: path.join( build, 'qa', 'parity', 'out' ), surfaces: keys, limit: TOP_N } );

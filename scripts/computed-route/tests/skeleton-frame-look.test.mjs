@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
+import { closeNudge } from '../lib/skeleton-frame-look.mjs';
 import { frameSettings, openerTargets, settingDefault, surfaceFrames } from '../lib/skeleton-openers.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -175,4 +176,41 @@ test( 'MUST FAIL: a header row that held the close control keeps the draft\'s he
 	assert.deepEqual( post( { heights: { 375: '93px', 768: '85px', 1440: '85px' } } )[ 0 ].decided, { minHeight: { desktop: '85px', mobile: '93px' } } );
 	assert.equal( post( { close: { position: 'absolute' } } )[ 0 ].decided, undefined, 'a control out of flow gave the row no height' );
 	assert.equal( post( { has: ( b, a ) => 'minHeight' !== a && !! attr( b, a ) } )[ 0 ].decided, undefined );
+} );
+
+// The close control's place, from the boxes the target surface's inventory holds at each width.
+const corner = R.surfaceOpener.frame.look.corner;
+const at = ( panel, close, border = 0 ) => ( key ) => ( {
+	panel: { box: { 1440: panel }, resolved: { 1440: { 'border-right-width': `${ border }px`, 'border-top-width': `${ border }px` } } },
+	close: { box: { 1440: close } },
+}[ key ] ?? null );
+const parts = { panel: 'panel', close: 'close' };
+
+test( 'MUST FAIL: the close control\'s place is the nudge from the block\'s corner, middle to middle, inside the panel\'s border', () => {
+	// The block draws a 44px button 16px in, so its middle is 38px from each edge; the draft's 40px disc sits 24px from the right and 20px down.
+	assert.deepEqual( closeNudge( { parts, corner, measured: at( { x: 100, y: 50, w: 700, h: 500 }, { x: 736, y: 70, w: 40, h: 40 } ) } ), { value: { desktop: { x: -6, y: 2 } } } );
+	assert.deepEqual( closeNudge( { parts, corner, measured: at( { x: 100, y: 50, w: 700, h: 500 }, { x: 736, y: 70, w: 40, h: 40 }, 2 ) } ), { value: { desktop: { x: -4, y: 0 } } }, 'the corner is inside the border' );
+} );
+
+test( 'negative controls: a close control in the block\'s corner, one with no measured box, and one beyond the setting\'s reach write no nudge', () => {
+	const panel = { x: 0, y: 0, w: 600, h: 400 };
+	assert.equal( closeNudge( { parts, corner, measured: at( panel, { x: 540, y: 16, w: 44, h: 44 } ) } ), null );
+	assert.equal( closeNudge( { parts, corner, measured: () => null } ), null );
+	assert.equal( closeNudge( { parts, corner: undefined, measured: at( panel, { x: 500, y: 16, w: 44, h: 44 } ) } ), null );
+	const far = closeNudge( { parts, corner, measured: at( panel, { x: 300, y: 16, w: 44, h: 44 } ) } );
+	assert.equal( far.value, undefined );
+	assert.match( far.note, /further than closeOffset reaches \(40px\)/ );
+} );
+
+test( 'MUST FAIL: the rule\'s corner is the one the modal\'s stylesheet and its close offset helper hold', () => {
+	const plugin = path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks' );
+	const css = fs.readFileSync( path.join( plugin, 'src/blocks/modal/style.css' ), 'utf8' );
+	const rule = css.match( /^\.sgs-modal__close\s*\{([^}]*)\}/m )[ 1 ];
+	const px = ( prop ) => {
+		const [ , n, unit ] = rule.match( new RegExp( `(?:^|[;\\s])${ prop }\\s*:[^;]*?([\\d.]+)(rem|px)` ) );
+		return Number( n ) * ( 'rem' === unit ? 16 : 1 );
+	};
+	assert.deepEqual( [ px( 'top' ), px( 'right' ) ], [ corner.inset, corner.inset ] );
+	assert.deepEqual( [ px( 'width' ), px( 'height' ) ], [ corner.size, corner.size ] );
+	assert.match( fs.readFileSync( path.join( plugin, 'includes/helpers-close-offset.php' ), 'utf8' ), new RegExp( `-${ corner.limit }\\b[\\s\\S]*\\b${ corner.limit }\\b` ) );
 } );

@@ -8,7 +8,9 @@
 	{
 		"file": "lib/site-build-checkout-content.mjs",
 		"find": "const couponField = summary ? below( summary ).find(",
-		"replace": "const couponField = below( tree ).find(",
+		"replace": "const couponField = summary ? below( column ).find(",
 		"why": "a field outside the summary (the contact step's first text field) is read as the discount box"
-	}
+	},
+	{"file": "lib/site-build-cart-content.mjs", "find": "{ ...( couponTitle ? { couponTitle } : {} ), ...( draft.summary?.strings || {} ) }", "replace": "{ ...( draft.summary?.strings || {} ), ...( couponTitle ? { couponTitle } : {} ) }", "why": "the checkout's words replace the basket's own"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "...( couponTitle ? { couponTitle } : {} ), ", "replace": "", "why": "the basket keeps WooCommerce's Add coupons"}
 ]
