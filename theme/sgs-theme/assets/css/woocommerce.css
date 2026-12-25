@@ -3537,6 +3537,12 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	display: none;
 }
 
+/* A place order button with a price and no separator word: WooCommerce still draws the empty separator with its own wide
+   margins, a hole between the label and the total. */
+.wc-block-components-checkout-place-order-button .wc-block-components-checkout-place-order-button__separator:empty {
+	margin: 0 0.125em;
+}
+
 /* While payment methods are still arriving, the status line replaces WooCommerce's "no payment methods" notice. */
 .sgs-payment-loading .wc-block-checkout__no-payment-methods-notice {
 	display: none;
