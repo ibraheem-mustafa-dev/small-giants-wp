@@ -139,6 +139,8 @@ export function jobsFor( nodes ) {
 		root: '' === ( t.slot ?? '' ),
 		slot: t.slot ?? '',
 		own: ownsText( nodes, n, t.slot ?? '' ),
+		// The state the draft element is drawn in at load (draftSlotStates): the target reads that state's look.
+		...( t.state ? { state: t.state } : {} ),
 		// A target only a draft state shows (lib/fill-skeleton.mjs::skeletonNodes `reveal`) is read in that state (readRevealed).
 		...( t.reveal ? { reveal: t.reveal } : {} ),
 	} ) ) );

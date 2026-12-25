@@ -23,9 +23,10 @@ ${ nav( 'd', [ GOLD, GOLD, WHITE, WHITE, WHITE ] ) }
 ${ nav( 'e', [ GOLD, WHITE, WHITE, WHITE ], ( i ) => `aria-expanded="${ 0 === i }"` ) }
 ${ nav( 'f', [ GOLD, WHITE, WHITE, WHITE ], () => '', 'color:#0a0' ) }
 ${ nav( 'g', [ GOLD, WHITE, WHITE, WHITE ] ) }
+${ nav( 'h', [ GOLD, WHITE, WHITE, WHITE ], ( i ) => `aria-expanded="${ 0 === i }"` ) }
 </main></body></html>`;
-const node = ( id ) => ( { name: 'sgs/nav-drawer-menu', draftRef: `#${ id }`, attributes: {}, draftSlots: { '.link': `#${ id } button`, '.name': `#${ id } b` } } );
-const IDS = [ 'a', 'b', 'c', 'd', 'e', 'f', 'g' ];
+const node = ( id ) => ( { name: 'sgs/nav-drawer-menu', draftRef: `#${ id }`, attributes: {}, draftSlots: { '.link': `#${ id } button`, '.name': `#${ id } b` }, ...( 'h' === id ? { draftSlotStates: { '.link': 'open' } } : {} ) } );
+const IDS = [ 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' ];
 // The menu block can hold a current colour and border colour on its link and its name; the list at `g` is a block with no current setting (a step list).
 const marksOf = ( rec, slot, state ) => ( 'current' === state && rec.index !== 1 + IDS.indexOf( 'g' ) ? [ 'color', 'border-top-color' ] : [] );
 
@@ -74,6 +75,12 @@ test( 'negative controls: two rows, rows of four colours and a look two rows sha
 test( 'an open row rests in the closed rows\' colour and has no current look', () => {
 	assert.equal( snap( 'e', '.name' ).styles.color, WHITE );
 	assert.equal( current( 'e', '.link' ).length, 0 );
+} );
+
+test( 'MUST FAIL: a target read in the open state keeps the open row\'s look; its other parts rest in the closed rows\'', () => {
+	assert.equal( snap( 'h', '.link' ).ownColour, GOLD );
+	assert.equal( read.declared[ 1440 ][ at( 'h', '.link' ) ].color, GOLD );
+	assert.equal( snap( 'h', '.name' ).styles.color, WHITE );
 } );
 
 test( 'MUST FAIL: a block with no current setting keeps its first row as drawn (a step list\'s coloured first number)', () => {

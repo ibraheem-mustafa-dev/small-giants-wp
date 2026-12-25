@@ -85,12 +85,12 @@ export function oddRowOf( [ finder, resolveSrc, props, mark, min ] ) {
 
 // Reads the marked rows at the width the page is set to, before its states are read: each part's resting snapshot (`widths`) and declared values
 // (`declared`) take the shared look. Returns { looks: { [jobId]: [look] }, rows: [ { id, base, odd, open } ], rest }: `rest` is the declared read as
-// the page draws it, the marked row's own values in it, which a state entered on that row is compared with. A block's root is never a row of its own block. held( job, state ): markedProps for the job's part.
+// the page draws it, the marked row's own values in it, which a state entered on that row is compared with. A block's root is never a row of its own block, and a target read in a state (`job.state`: an open item's content) keeps the look it shows. held( job, state ): markedProps for the job's part.
 export async function settleOddRows( { page, cdp, jobs, widths, declared, resolveSrc, held } ) {
 	const out = { looks: {}, rows: [], rest: { ...declared } };
 	for ( const job of jobs ) {
 		const snap = widths[ job.id ];
-		if ( job.root || job.reveal || ! snap || snap.missing ) {
+		if ( job.root || job.reveal || job.state || ! snap || snap.missing ) {
 			continue;
 		}
 		const props = { current: held( job, 'current' ) };

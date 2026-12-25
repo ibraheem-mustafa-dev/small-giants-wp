@@ -15,5 +15,7 @@
 	{"file": "lib/fill-odd-row.mjs", "find": "state === s.state", "replace": "s.state", "why": "a hover setting lets a row be called marked"},
 	{"file": "lib/fill-odd-row.mjs", "find": " || ( INHERITED.includes( p ) && line( t, own ) )", "replace": "", "why": "the words inside a marked link keep its colour"},
 	{"file": "lib/fill-odd-row.mjs", "find": "INHERITED.includes( p ) && line", "replace": "line", "why": "a background is held by the part above"},
-	{"file": "lib/fill-odd-row.mjs", "find": ".replace( /::[\\w-]+$/, '' )", "replace": "", "why": "a link's before layer holds no mark"}
+	{"file": "lib/fill-odd-row.mjs", "find": ".replace( /::[\\w-]+$/, '' )", "replace": "", "why": "a link's before layer holds no mark"},
+	{"file": "lib/fill-odd-row.mjs", "find": "job.reveal || job.state", "replace": "job.reveal", "why": "an open item read as its open state takes the closed look"},
+	{"file": "lib/fill-read.mjs", "find": "...( t.state ? { state: t.state } : {} ),", "replace": "", "why": "the job forgets the state its element is drawn in"}
 ]
