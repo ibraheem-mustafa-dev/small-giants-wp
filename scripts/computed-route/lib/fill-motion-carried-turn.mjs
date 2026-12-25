@@ -4,8 +4,9 @@
 // as another inside it, and only the glyph's part can turn (`turning-icon`, `.sgs-accordion-item__icon-open--rotates`). A
 // ring whose turn cannot be seen (a circle with no offset shadow, or a box that paints nothing) shows its turn only as the
 // turn of what it holds, so the record goes to the motion part that holds the ring's content:
-//   - the part: a declared motion part whose element, less its BEM modifier, is the element calibration measured settings
-//     at directly inside the slot's element (`__icons > __icon-open` for `__icon-open--rotates`); exactly one such part;
+//   - the part: a declared motion part whose element, less its BEM modifier, is the slot's own element (`__icon-open` for
+//     `__icon-open--rotates`, where the ring is also read at the glyph's slot) or the element calibration measured settings
+//     at directly inside it (`__icons > __icon-open`); exactly one such part;
 //   - the record: a state transition of `transform` alone that turns and does nothing else;
 //   - its poses: literal from and to values, else the template value the draft binds (`from: 'rotate({{ f.rot }})'`, or a
 //     formula `state-bound: rotate({{ f.rot }})`)
@@ -77,9 +78,9 @@ export function turnUnseen( element ) {
 const classesOf = ( compound ) => new Set( [ ...String( compound ?? '' ).matchAll( /\.([A-Za-z0-9_-]+)/g ) ].map( ( m ) => m[ 1 ] ) );
 const compounds = ( sel ) => String( sel ?? '' ).trim().split( /\s*>\s*|\s+/ ).filter( Boolean );
 
-// The declared motion part that holds what the slot's element holds: a part whose element, less its BEM modifier, is an
-// element calibration measured settings at directly inside the slot's element. Returns the target name or null (none, or
-// more than one).
+// The declared motion part that holds what the slot's element holds: a part whose element, less its BEM modifier, is the
+// slot's own element, or an element calibration measured settings at directly inside it. Returns the target name or null
+// (none, or more than one).
 export function carriedPart( slot, targets, cal ) {
 	const own = classesOf( compounds( slot ).pop() );
 	if ( ! own.size ) {
@@ -93,7 +94,7 @@ export function carriedPart( slot, targets, cal ) {
 	}
 	const hits = ( targets || [] ).filter( ( t ) => {
 		const m = /^\.([A-Za-z0-9_]+(?:-[A-Za-z0-9]+)*__[A-Za-z0-9-]+?)--[A-Za-z0-9-]+$/.exec( String( t.cssElement ?? '' ) );
-		return 'part' === t.kind && m && inside.has( m[ 1 ] );
+		return 'part' === t.kind && m && ( inside.has( m[ 1 ] ) || own.has( m[ 1 ] ) );
 	} );
 	return 1 === hits.length ? hits[ 0 ].target : null;
 }

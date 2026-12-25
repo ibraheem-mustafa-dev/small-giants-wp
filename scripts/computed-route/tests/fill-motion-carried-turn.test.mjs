@@ -111,3 +111,11 @@ test( 'MUST FAIL: the fact record\'s answers per hole reach the template the mot
 	assert.deepEqual( t.holeValues, { 'Draft/247': { 'style:transform#0': answers( [ '45deg', '0deg' ] ) } } );
 	assert.deepEqual( t.elements[ 'Draft/246' ], { tag: 'button' } );
 } );
+
+test( 'MUST FAIL: the ring read at the glyph\'s own slot gives its turn to the part that is that element', () => {
+	const slot = `${ RING } > .sgs-accordion-item__icon-open`;
+	const flat = [ { name: 'sgs/accordion', attributes: {}, ref: 'r0' } ];
+	const nodes = [ { index: 0, name: 'sgs/accordion', targets: [ { id: '0:ring', slot, finder: { tpl: 'Root/247#1' } } ] } ];
+	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ TURN ], mdb: motionDb( db ), db, schema, rawSnapshot: raw, rootComponent: 'Draft', template: template(), reads: reads(), calFor: () => CAL } );
+	assert.equal( flat[ 0 ].attributes.sgsMotion?.elements?.[ 'turning-icon' ]?.entrance?.base?.values?.to?.rotate, 45, JSON.stringify( out.unmapped.filter( ( u ) => 'TR-025' === u.value ) ) );
+} );
