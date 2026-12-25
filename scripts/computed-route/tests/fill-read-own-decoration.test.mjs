@@ -17,11 +17,13 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"></head><body><mai
 <div class="crumbs"><a class="home" href="#" style="text-decoration:underline">Home</a><a class="shop" href="#" style="text-decoration:underline">Shop</a></div>
 <div class="drawn" style="text-decoration:underline"><span class="inside">Underlined by its wrapper</span></div>
 <section class="under" style="text-decoration:underline"><div class="deep"><span class="word">Inside an underlined section</span></div></section>
+<a class="card" href="#" style="text-decoration:underline;position:relative;display:block"><span class="badge" style="position:absolute;top:0">New</span><span class="pill" style="display:inline-block">Sale</span><span class="plain">Read more</span></a>
 </main></body></html>`;
 const TREE = [ { name: 'sgs/container', draftRef: 'main', attributes: {}, innerBlocks: [
 	{ name: 'sgs/container', draftRef: '.crumbs', attributes: {}, innerBlocks: [ { name: 'sgs/button', draftRef: '.home', attributes: {} }, { name: 'sgs/button', draftRef: '.shop', attributes: {} } ] },
 	{ name: 'sgs/container', draftRef: '.drawn', attributes: {}, innerBlocks: [ { name: 'sgs/text', draftRef: '.inside', attributes: {} } ] },
 	{ name: 'sgs/container', draftRef: '.under', attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.deep', attributes: {}, innerBlocks: [ { name: 'sgs/text', draftRef: '.word', attributes: {} } ] } ] },
+	{ name: 'sgs/container', draftRef: '.card', attributes: {}, innerBlocks: [ { name: 'sgs/text', draftRef: '.badge', attributes: {} }, { name: 'sgs/text', draftRef: '.pill', attributes: {} }, { name: 'sgs/text', draftRef: '.plain', attributes: {} } ] },
 ] } ];
 
 let served;
@@ -41,6 +43,12 @@ const line = ( sel ) => read.widths[ 1440 ][ ids[ sel ] ].styles[ 'text-decorati
 test( 'MUST FAIL: a wrapper around underlined links is not underlined, nor is the container around that wrapper', () => {
 	assert.equal( line( '.crumbs' ), 'none', 'the breadcrumb wrapper' );
 	assert.equal( line( 'main' ), 'none', 'the main container' );
+} );
+
+test( 'MUST FAIL: a badge pinned out of flow and an inline-block inside an underlined link are not underlined', () => {
+	assert.equal( line( '.badge' ), 'none', 'the pinned badge' );
+	assert.equal( line( '.pill' ), 'none', 'the inline-block' );
+	assert.equal( line( '.plain' ), 'underline', 'an in-flow span inside the link shows its line' );
 } );
 
 test( 'negative controls: a link reads its own underline, a wrapper that draws one reads it, and a wrapper inside one inherits it', () => {
