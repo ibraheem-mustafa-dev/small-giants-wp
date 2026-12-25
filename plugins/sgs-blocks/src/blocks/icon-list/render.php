@@ -436,8 +436,8 @@ if ( $icon_colour ) {
 }
 // --- Icon background circle — a filled circle behind every item's icon
 // glyph (block-level only, matches the block-level icon colour above; no
-// per-item override exists for this setting). Empty colour = no circle,
-// no circle. In a circle an empty iconBoxSize resolves to 26px; with no circle a set iconBoxSize sizes the icon's
+// per-item override exists for this setting). Empty colour = no circle.
+// In a circle an empty iconBoxSize resolves to 26px; with no circle a set iconBoxSize sizes the icon's
 // box alone, and the glyph shrinks to fit it. ---
 // A ring (iconBoxBorder*: width, style, colour, hover colour) draws round the same circle and, set alone, draws the circle
 // without a fill. The shared border assembler paints it. An older save holds the ring width as one length: the assembler takes it as every side.
