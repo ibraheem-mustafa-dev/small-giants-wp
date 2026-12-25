@@ -584,6 +584,45 @@
 					"rel": "label",
 					"placeholder": true
 				},
+				"guest-notice": {
+					"_comment": "A line about checking out as a guest that stands apart from the sign-in link.",
+					"from": "page",
+					"match": { "tag": ["p", "div", "span", "small"], "ownText": true, "mentions": "guest", "lacks": { "tag": ["a"] } },
+					"blocks": ["woocommerce/checkout"]
+				},
+				"country-field": {
+					"_comment": "A country field, told by its autocomplete or by words naming it.",
+					"any": [
+						{ "from": "page", "match": { "autocomplete": ["country", "country-name"] } },
+						{ "from": "page", "match": { "tag": ["label", "div", "span"], "ownText": true, "mentions": "country" } }
+					],
+					"blocks": ["woocommerce/checkout"]
+				},
+				"field-first-name": {
+					"_comment": "The first name box, told by its autocomplete or its placeholder.",
+					"any": [
+						{ "from": "page", "match": { "tag": ["input"], "autocomplete": ["given-name"] } },
+						{ "from": "page", "match": { "tag": ["input"], "mentions": "first name" } }
+					],
+					"pick": "first",
+					"blocks": ["woocommerce/checkout"]
+				},
+				"field-last-name": {
+					"_comment": "The last name box, told the same way.",
+					"any": [
+						{ "from": "page", "match": { "tag": ["input"], "autocomplete": ["family-name"] } },
+						{ "from": "page", "match": { "tag": ["input"], "mentions": "last name" } }
+					],
+					"pick": "first",
+					"blocks": ["woocommerce/checkout"]
+				},
+				"create-account-box": {
+					"_comment": "The box round the create account tick box, where the draft draws one.",
+					"from": "page",
+					"match": { "tag": ["div", "label"], "boxed": true, "mentions": "account", "has": { "tag": ["input"], "inputType": ["checkbox"] }, "lacks": { "tag": ["input"], "inputType": ["", "text", "email", "tel", "password"] } },
+					"smallest": true,
+					"blocks": ["woocommerce/checkout"]
+				},
 				"field-wrap": {
 					"from": "fields",
 					"self": true,

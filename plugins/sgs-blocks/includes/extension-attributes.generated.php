@@ -9,6 +9,7 @@
 
 return array(
 	'sgsActionsMargin' => array( 'type' => 'object' ),
+	'sgsAddressColumnsMobile' => array( 'type' => 'number' ),
 	'sgsAddressFormColumnGap' => array( 'type' => 'object' ),
 	'sgsAddressWrapperMargin' => array( 'type' => 'object' ),
 	'sgsBarBackground' => array( 'type' => 'string' ),
@@ -128,6 +129,7 @@ return array(
 	'sgsConditionUserRole' => array( 'type' => 'array' ),
 	'sgsCountFontSize' => array( 'type' => 'string' ),
 	'sgsCountFontWeight' => array( 'type' => 'string' ),
+	'sgsCountryHidden' => array( 'type' => 'boolean' ),
 	'sgsCouponApplyBackground' => array( 'type' => 'string' ),
 	'sgsCouponApplyBorder' => array( 'type' => 'object' ),
 	'sgsCouponApplyColour' => array( 'type' => 'string' ),
@@ -185,6 +187,9 @@ return array(
 	'sgsCouponPadding' => array( 'type' => 'object' ),
 	'sgsCouponSectionGap' => array( 'type' => 'object' ),
 	'sgsCouponSectionMargin' => array( 'type' => 'object' ),
+	'sgsCreateAccountBoxBorder' => array( 'type' => 'object' ),
+	'sgsCreateAccountBoxPadding' => array( 'type' => 'object' ),
+	'sgsCreateAccountBoxRadius' => array( 'type' => 'object' ),
 	'sgsCreateAccountLabelFontFamily' => array( 'type' => 'string' ),
 	'sgsCreateAccountLabelFontSize' => array( 'type' => 'number' ),
 	'sgsCreateAccountLabelFontSizeMobile' => array( 'type' => 'number' ),
@@ -310,6 +315,7 @@ return array(
 	'sgsFieldTextTransform' => array( 'type' => 'string' ),
 	'sgsFieldWrapGap' => array( 'type' => 'object' ),
 	'sgsFocusRests' => array( 'type' => 'boolean' ),
+	'sgsGuestNoticeHidden' => array( 'type' => 'boolean' ),
 	'sgsHideOnDesktop' => array( 'type' => 'boolean' ),
 	'sgsHideOnMobile' => array( 'type' => 'boolean' ),
 	'sgsHideOnTablet' => array( 'type' => 'boolean' ),

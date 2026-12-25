@@ -8,7 +8,7 @@ import { PanelBody, SelectControl, TextControl, ToggleControl } from '@wordpress
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
 import { HOVER_LIFT_MAX_PX } from '../../../utils/hover-lift';
-import { OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
+import { FormSwitches, OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
 
 const HOVER_LIFT_UNITS = [ { value: 'px', label: 'px' } ];
 
@@ -22,6 +22,7 @@ const LABEL_POSITIONS = [
 	{ value: '', label: __( 'WooCommerce default (floating)', 'sgs-blocks' ) },
 	{ value: 'above', label: __( 'Above the field', 'sgs-blocks' ) },
 	{ value: 'floating', label: __( 'Floating', 'sgs-blocks' ) },
+	{ value: 'placeholder', label: __( 'As a placeholder (hidden once filled)', 'sgs-blocks' ) },
 ];
 
 /**
@@ -30,7 +31,7 @@ const LABEL_POSITIONS = [
  * @param {Object} props Block attributes and setter.
  * @return {JSX.Element} The panel.
  */
-export function FieldsPanel( { attributes, setAttributes } ) {
+export function FieldsPanel( { attributes, setAttributes, isCart } ) {
 	return (
 		<PanelBody title={ __( 'Form fields', 'sgs-blocks' ) } initialOpen={ false }>
 			<CardControls attributes={ attributes } setAttributes={ setAttributes } prefix="sgsField" />
@@ -51,6 +52,7 @@ export function FieldsPanel( { attributes, setAttributes } ) {
 				__next40pxDefaultSize
 			/>
 			<TextControls attributes={ attributes } setAttributes={ setAttributes } prefix="sgsField" />
+			{ ! isCart && <FormSwitches attributes={ attributes } setAttributes={ setAttributes } /> }
 			<PanelBody title={ __( 'Field labels', 'sgs-blocks' ) } initialOpen={ false }>
 				<TextControls attributes={ attributes } setAttributes={ setAttributes } prefix="sgsFieldLabel" />
 			</PanelBody>

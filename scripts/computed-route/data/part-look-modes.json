@@ -1417,11 +1417,41 @@
 					]
 				},
 				{
+					"setting": "sgsGuestNoticeHidden",
+					"value": true,
+					"whenFound": "login-prompt",
+					"whenAbsent": "guest-notice"
+				},
+				{
+					"setting": "sgsCountryHidden",
+					"value": true,
+					"whenFound": "address-form",
+					"whenAbsent": "country-field"
+				},
+				{
+					"setting": "sgsAddressColumnsMobile",
+					"value": 2,
+					"whenBeside": {
+						"part": "field-last-name",
+						"of": "field-first-name",
+						"width": "375"
+					}
+				},
+				{
 					"setting": "sgsFieldLabelPosition",
 					"value": "above",
 					"whenStyle": {
 						"part": "field-label",
 						"style": "label:above",
+						"equals": "true"
+					}
+				},
+				{
+					"setting": "sgsFieldLabelPosition",
+					"value": "placeholder",
+					"whenStyle": {
+						"part": "field-label",
+						"style": "label:placeholder",
 						"equals": "true"
 					}
 				},
@@ -1492,6 +1522,15 @@
 					"whenStyle": {
 						"part": "field-label",
 						"style": "label:above",
+						"equals": "true"
+					}
+				},
+				{
+					"setting": "sgsFieldLabelPosition",
+					"value": "placeholder",
+					"whenStyle": {
+						"part": "field-label",
+						"style": "label:placeholder",
 						"equals": "true"
 					}
 				},

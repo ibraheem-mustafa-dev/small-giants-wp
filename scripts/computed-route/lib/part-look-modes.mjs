@@ -317,10 +317,27 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: 'notWritten' };
 			continue;
 		}
+		// Two parts the draft draws side by side at one width (the first and last name boxes on a phone).
+		let besideEvidence = '';
+		if ( rule.whenBeside ) {
+			const { part, of, width } = rule.whenBeside;
+			const mine = ( reads[ part ]?.[ width ] || [] ).find( drawn );
+			const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );
+			if ( ! mine || ! ref ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( 'right' !== placeOf( ref.box, mine.box ) ) {
+				out.settings[ rule.setting ] = { code: 'notBeside' };
+				continue;
+			}
+			besideEvidence = `at ${ width }px the draft's ${ part } sits beside its ${ of }`;
+		}
 		if ( rule.whenStyle ) {
 			const vals = WIDTHS.flatMap( ( w ) => ( reads[ rule.whenStyle.part ]?.[ w ] || [] ).map( ( i ) => String( i.styles?.[ rule.whenStyle.style ] ?? '' ) ) );
 			if ( ! vals.length || vals.some( ( v ) => v !== rule.whenStyle.equals ) ) {
-				out.settings[ rule.setting ] = { code: vals.length ? 'styleDiffers' : 'notDrawn' };
+				// Two rules may offer one setting two values: the one that does not hold leaves the other's answer standing.
+				'written' !== out.settings[ rule.setting ]?.code && ( out.settings[ rule.setting ] = { code: vals.length ? 'styleDiffers' : 'notDrawn' } );
 				continue;
 			}
 		}
@@ -336,7 +353,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;

@@ -41,6 +41,48 @@ function sgs_commerce_look_field_controls( string $block, string $root, string $
 }
 
 /**
+ * The form switches, which need no field look. The guest checkout line is hidden from view only (the email field describes
+ * itself by it). The Country drop-down hides only while it offers one country, as in a shop that sells to one; its value still
+ * submits. Two address columns on phones lay the fields as WooCommerce does on wider screens: names, town, county, postcode
+ * and phone in pairs, everything else full width.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' when no switch is set.
+ */
+function sgs_commerce_look_field_switches_css( array $attrs, string $block, string $root ): string {
+	$css    = '';
+	$notice = sgs_commerce_look_selector( 'guest_notice', $block, $root );
+	if ( ! empty( $attrs['sgsGuestNoticeHidden'] ) && '' !== $notice ) {
+		$css .= $notice . '{' . sgs_commerce_look_visually_hidden_decls() . '}';
+	}
+	$country = sgs_commerce_look_selector( 'country_field', $block, $root, ':not(:has(option:not([disabled]) ~ option:not([disabled])))' );
+	if ( ! empty( $attrs['sgsCountryHidden'] ) && '' !== $country ) {
+		$css .= $country . '{display:none;}';
+	}
+	if ( 2 !== (int) ( $attrs['sgsAddressColumnsMobile'] ?? 0 ) || '' === sgs_commerce_look_selector( 'address_split', $block, $root ) ) {
+		return $css;
+	}
+	$rules = array(
+		''     => array_merge( array( 'display:flex', 'flex-wrap:wrap', 'justify-content:space-between' ), empty( $attrs['sgsAddressFormColumnGap'] ) ? array( 'column-gap:12px' ) : array() ),
+		' > *' => array( 'box-sizing:border-box', 'flex:0 0 100%', 'min-width:0' ),
+		' > :is(.wc-block-components-text-input,.wc-block-components-state-input):not([class*="__address_"],[class*="__company"])' => array( 'flex:1 0 calc(50% - 12px)' ),
+	);
+	foreach ( $rules as $tail => $decls ) {
+		$css .= sgs_emit_tier_decls(
+			sgs_commerce_look_selector( 'address_split', $block, $root, $tail ),
+			array(
+				'desktop' => array(),
+				'tablet'  => array(),
+				'mobile'  => $decls,
+			)
+		);
+	}
+	return $css;
+}
+
+/**
  * The field rules for one block.
  *
  * @param array<string, mixed> $attrs Set attributes.
@@ -49,12 +91,13 @@ function sgs_commerce_look_field_controls( string $block, string $root, string $
  * @return string CSS text; '' when no field setting is set.
  */
 function sgs_commerce_look_fields_css( array $attrs, string $block, string $root ): string {
+	$switches = sgs_commerce_look_field_switches_css( $attrs, $block, $root );
 	if ( ! sgs_commerce_look_has_any( $attrs, array( 'sgsField' ) ) ) {
-		return '';
+		return $switches;
 	}
 	$controls = sgs_commerce_look_field_controls( $block, $root );
 	if ( '' === $controls ) {
-		return '';
+		return $switches;
 	}
 
 	// Fill and shadow come from the form's own helper, under the form's `field*` names (the roster's `sgsField*` without the
@@ -120,7 +163,7 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	$css .= sgs_hover_state_rules( $controls, implode( ';', $border['hover'] ), ':focus-visible' );
 
 	$css .= sgs_commerce_look_label_position_css( $attrs, $block, $root );
-	return $css . sgs_commerce_look_select_space_css( $attrs, $block, $root );
+	return $switches . $css . sgs_commerce_look_select_space_css( $attrs, $block, $root );
 }
 
 /**
@@ -141,15 +184,19 @@ function sgs_commerce_look_select_space_css( array $attrs, string $block, string
 }
 
 /**
- * The label-above layout. WooCommerce floats the label inside the field; `above` lays it out as a block over the
- * field. `floating` (and unset) prints nothing, so WooCommerce's own behaviour stays.
+ * The label layouts. WooCommerce floats the label inside the field; `above` lays it out as a block over the field, and
+ * `placeholder` shows a text field's label inside the empty box only (screen readers keep it once the box is filled; a
+ * drop-down's label stays as it floats). `floating` (and unset) prints nothing, so WooCommerce's own behaviour stays.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
  * @param string               $root  Scope selector.
- * @return string CSS text; '' unless the position is `above`.
+ * @return string CSS text; '' unless the position is `above` or `placeholder`.
  */
 function sgs_commerce_look_label_position_css( array $attrs, string $block, string $root ): string {
+	if ( 'placeholder' === ( $attrs['sgsFieldLabelPosition'] ?? '' ) ) {
+		return sgs_commerce_look_label_as_placeholder_css( 'field_box', $block, $root );
+	}
 	if ( 'above' !== ( $attrs['sgsFieldLabelPosition'] ?? '' ) ) {
 		return '';
 	}

@@ -125,4 +125,56 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringContainsString( $still, $this->css( array( 'sgsButtonHoverLiftDistance' => '0px' ) ) );
 		$this->assertStringContainsString( '-2px', $this->css( array( 'sgsButtonHoverLiftDistance' => '2px' ) ) );
 	}
+
+	public function test_the_guest_line_is_hidden_from_view_and_kept_for_screen_readers(): void {
+		$this->assertStringNotContainsString( 'guest-checkout-notice', $this->css( array() ) );
+		$css = $this->css( array( 'sgsGuestNoticeHidden' => true ) );
+		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__guest-checkout-notice{position:absolute;', $css );
+		$this->assertStringNotContainsString( 'display:none', $css );
+		// The switch paints beside the field look, not instead of it.
+		$both = $this->css( array( 'sgsGuestNoticeHidden' => true, 'sgsFieldColour' => '#111111' ) );
+		$this->assertStringContainsString( 'guest-checkout-notice{', $both );
+		$this->assertStringContainsString( 'color:#111111', $both );
+		$this->assertStringNotContainsString( 'guest-checkout-notice', $this->css( array( 'sgsGuestNoticeHidden' => true ), 'cart' ) );
+	}
+
+	public function test_the_country_drop_down_hides_only_while_it_offers_one_country(): void {
+		$field = '.wc-block-components-address-form__country';
+		$this->assertStringNotContainsString( $field, $this->css( array() ) );
+		$this->assertStringContainsString( $field . ':not(:has(option:not([disabled]) ~ option:not([disabled]))){display:none;}', $this->css( array( 'sgsCountryHidden' => true ) ) );
+	}
+
+	public function test_two_address_columns_on_phones_are_off_until_set(): void {
+		$half = ':not([class*="__address_"],[class*="__company"]){flex:1 0 calc(50% - 12px);}';
+		$this->assertStringNotContainsString( $half, $this->css( array() ) );
+		$css = $this->css( array( 'sgsAddressColumnsMobile' => 2 ) );
+		$this->assertStringContainsString( $half, $css );
+		$this->assertStringContainsString( 'column-gap:12px', $css );
+		$this->assertMatchesRegularExpression( '/@media[^{]*max-width[^{]*\{[^@]*flex-wrap:wrap/', $css );
+		// A column gap the site set stays.
+		$gap = $this->css( array( 'sgsAddressColumnsMobile' => 2, 'sgsAddressFormColumnGap' => array( 'mobile' => '8px' ) ) );
+		$this->assertStringNotContainsString( 'column-gap:12px', $gap );
+	}
+
+	public function test_a_placeholder_label_shows_inside_the_empty_box_only(): void {
+		$label = '.wc-block-components-text-input:has(> input:not([value=""])) > label{position:absolute;';
+		$this->assertStringNotContainsString( $label, $this->css( array( 'sgsFieldLabelPosition' => 'floating' ) ) );
+		$css = $this->css( array( 'sgsFieldLabelPosition' => 'placeholder' ) );
+		$this->assertStringContainsString( $label, $css );
+		$this->assertStringNotContainsString( 'flex-direction:column', $css );
+	}
+
+	public function test_the_create_account_row_takes_a_box(): void {
+		$css = $this->css(
+			array(
+				'sgsCreateAccountBoxBorder'  => array( 'desktop' => array( 'width' => 2, 'style' => 'dashed', 'colour' => '#3A2A22' ) ),
+				'sgsCreateAccountBoxRadius'  => array( 'desktop' => '18px' ),
+				'sgsCreateAccountBoxPadding' => array( 'desktop' => array( 'top' => '10px', 'right' => '16px', 'bottom' => '10px', 'left' => '16px' ) ),
+			)
+		);
+		$this->assertStringContainsString( 'border-style:dashed', $css );
+		$this->assertStringContainsString( '.sgs-x.sgs-x .wc-block-checkout__create-account{', $css );
+		$this->assertStringContainsString( 'border-top-left-radius:18px', $css );
+		$this->assertStringContainsString( 'padding', $css );
+	}
 }

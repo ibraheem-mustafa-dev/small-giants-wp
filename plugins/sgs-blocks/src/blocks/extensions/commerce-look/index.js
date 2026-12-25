@@ -70,7 +70,7 @@ if ( ! window.__sgsCommerceLookRegistered ) {
 				{ css && <style>{ css }</style> }
 				<BlockEdit { ...props } />
 				<InspectorControls group="styles">
-					<FieldsPanel { ...shared } />
+					<FieldsPanel { ...shared } isCart={ isCart } />
 					<LineItemsPanel { ...shared } isCart={ isCart } />
 					<SummaryPanel { ...shared } isCart={ isCart } />
 					<NoticePanel { ...shared } />

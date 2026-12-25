@@ -3,6 +3,9 @@
  * One literal line per attribute so scripts/generate-extension-attributes.js and check-extension-roster.js read it.
  */
 export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
+	sgsCreateAccountBoxBorder: { type: 'object' },
+	sgsCreateAccountBoxRadius: { type: 'object' },
+	sgsCreateAccountBoxPadding: { type: 'object' },
 	sgsErrorFontSize: { type: 'number' },
 	sgsErrorFontSizeUnit: { type: 'string' },
 	sgsErrorFontSizeTablet: { type: 'number' },

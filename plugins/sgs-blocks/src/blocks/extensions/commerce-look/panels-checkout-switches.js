@@ -2,7 +2,8 @@
  * Controls of the commerce look's Checkout marks that no table row draws: whether the option cards draw WooCommerce's
  * selector dot, whether the order summary sits before or after the Place order button once WooCommerce stacks the checkout
  * into one column, the line WooCommerce draws down the left of numbered steps (shown or hidden, and its colour), where each
- * step number sits and whether it ends in a dot, and the chosen fill of the option radio circle. All are unset by default
+ * step number sits and whether it ends in a dot, the chosen fill of the option radio circle, and the form switches (the guest checkout line hidden, the
+ * Country drop-down hidden for a single-country shop, two address columns on phones). All are unset by default
  * (WooCommerce's own look). The circle's size and border, the step title's fill and padding and the step number's colour
  * are table settings, drawn by table-panels.js.
  *
@@ -20,6 +21,11 @@ const SUMMARY_PLACEMENTS = [
 const NUMBER_PLACEMENTS = [
 	{ value: '', label: __( 'Beside the step on wide screens (WooCommerce default)', 'sgs-blocks' ) },
 	{ value: 'inline', label: __( 'Before the step title at every width', 'sgs-blocks' ) },
+];
+
+const ADDRESS_COLUMNS = [
+	{ value: '', label: __( 'WooCommerce default', 'sgs-blocks' ) },
+	{ value: '2', label: __( 'Two columns', 'sgs-blocks' ) },
 ];
 
 const CONNECTOR_STATES = [
@@ -124,5 +130,41 @@ export function SummaryPlacementControl( { attributes, setAttributes } ) {
 			__nextHasNoMarginBottom
 			__next40pxDefaultSize
 		/>
+	);
+}
+
+/**
+ * The checkout form's switches: the guest checkout line, the Country drop-down of a one-country shop and the address
+ * columns on phones.
+ *
+ * @param {Object} props Block attributes and setter.
+ * @return {JSX.Element} The controls.
+ */
+export function FormSwitches( { attributes, setAttributes } ) {
+	return (
+		<>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Hide the guest checkout line', 'sgs-blocks' ) }
+				help={ __( 'The line under the email box saying you are checking out as a guest. Screen readers still hear it with the email box.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsGuestNoticeHidden }
+				onChange={ ( on ) => setAttributes( { sgsGuestNoticeHidden: on ? true : undefined } ) }
+			/>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Hide the Country drop-down', 'sgs-blocks' ) }
+				help={ __( 'For a shop that sells to one country. The drop-down stays while the shop sells to more than one.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsCountryHidden }
+				onChange={ ( on ) => setAttributes( { sgsCountryHidden: on ? true : undefined } ) }
+			/>
+			<SelectControl
+				label={ __( 'Address fields on phones', 'sgs-blocks' ) }
+				value={ 2 === attributes.sgsAddressColumnsMobile ? '2' : '' }
+				options={ ADDRESS_COLUMNS }
+				onChange={ ( val ) => setAttributes( { sgsAddressColumnsMobile: val ? Number( val ) : undefined } ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+		</>
 	);
 }

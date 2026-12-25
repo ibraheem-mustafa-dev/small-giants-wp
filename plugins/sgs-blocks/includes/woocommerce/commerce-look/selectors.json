@@ -555,6 +555,41 @@
 		}
 	},
 	"rows": {
+		"field_box": {
+			"cart": ".wc-block-components-text-input",
+			"checkout": ".wc-block-components-text-input",
+			"root_repeat": 3,
+			"label": "Text field with its label",
+			"wc_version": "11.2.1",
+			"state": "checkout page; a text field of the form"
+		},
+		"guest_notice": {
+			"checkout": ".wc-block-checkout__guest-checkout-notice",
+			"label": "Guest checkout line",
+			"wc_version": "11.2.1",
+			"state": "checkout page; signed out"
+		},
+		"country_field": {
+			"checkout": ".wc-block-components-address-form__country",
+			"label": "Country drop-down",
+			"wc_version": "11.2.1",
+			"state": "checkout page; the address open"
+		},
+		"address_split": {
+			"checkout": ".wc-block-checkout__billing-fields .wc-block-components-address-form, .wc-block-checkout__shipping-fields .wc-block-components-address-form",
+			"root_repeat": 2,
+			"label": "Address form",
+			"wc_version": "11.2.1",
+			"state": "checkout page; the address open"
+		},
+		"create_account_box": {
+			"checkout": ".wc-block-checkout__create-account",
+			"root_repeat": 2,
+			"label": "Create account box",
+			"columns": ["border", "radius", "padding"],
+			"wc_version": "11.2.1",
+			"state": "checkout page; signed out, accounts offered"
+		},
 		"field_text": {
 			"cart": ".wc-block-components-text-input input[type]",
 			"checkout": ".wc-block-components-text-input input[type]",

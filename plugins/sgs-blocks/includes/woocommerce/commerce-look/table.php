@@ -175,6 +175,9 @@ function sgs_commerce_look_table_radius_css( array $attrs, string $name, string 
 		case 'sgsCouponApply':
 			$border = sgs_border_element_decls( $attrs, 'sgsCouponApply', $selector, array( 'radius' => 'sgsCouponApplyRadius' ) );
 			break;
+		case 'sgsCreateAccountBox':
+			$border = sgs_border_element_decls( $attrs, 'sgsCreateAccountBox', $selector, array( 'radius' => 'sgsCreateAccountBoxRadius' ) );
+			break;
 		default:
 			return '';
 	}
