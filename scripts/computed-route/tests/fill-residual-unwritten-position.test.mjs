@@ -2,7 +2,7 @@
 // wrong box (labels floating off their drawing and widening the page). Contacts no site (tools/run-tests.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { residualCssWrites } from '../lib/fill-residual-css.mjs';
+import { classifyRow, residualCssWrites } from '../lib/fill-residual-css.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
@@ -39,4 +39,11 @@ test( 'MUST FAIL: a position keyword a setting\'s choices cannot hold is judged 
 test( 'negative control: a part the block already places keeps its offsets', () => {
 	const out = css( 'reach-only: a setting is named for it', 'absolute' );
 	assert.match( out, /top: 10px/ );
+} );
+
+test( 'MUST FAIL: a setting whose choices lack the position keyword is no home for it, so it is written as CSS', () => {
+	const cal = { settings: { pin: { slot: TAG, property: 'position' } }, elements: {} };
+	const row = { node: 'n0', block: 'sgs/box', slot: TAG, state: null, property: 'position', value: 'absolute', reason: 'shape: absolute is not one of none, top, bottom' };
+	assert.equal( classifyRow( row, { calFor: () => cal, db } ).cls, 'residual' );
+	assert.equal( classifyRow( { ...row, reason: 'no-setting: no position setting' }, { calFor: () => cal, db } ).cls, 'route' );
 } );

@@ -369,7 +369,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 		return { cls: 'outside', cause: 'default-state: the block paints a state look the draft lacks (the gap is a setting that turns it off)' };
 	}
 	// A position keyword the setting's list of choices cannot hold has no setting: written as CSS with the offsets it places.
-	if ( ! /^no-setting:/.test( reason ) && ! ( 'position' === canonicalName( prop ) && / is not one of /.test( reason ) ) ) {
+	const unlisted = 'position' === canonicalName( prop ) && / is not one of /.test( reason );
+	if ( ! /^no-setting:/.test( reason ) && ! unlisted ) {
 		const word = ( /^([a-z-]+):/.exec( reason )?.[ 1 ] ) ?? ( / is not one of /.test( reason ) ? 'enum' : 'other' );
 		return { cls: 'route', cause: `${ word }: a setting of the block is named for it (${ reason.slice( 0, 120 ) })` };
 	}
@@ -390,12 +391,13 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	// A setting not in force at the row's widths (`notInForce`: the block draws another mode there, lib/fill-device-mode.mjs)
 	// paints nothing there, so it is no home for them.
 	const off = new Set( row.notInForce || [] );
-	const homes = measuredHomes( cal, { slot, prop: canon, state } ).filter( ( h ) => ( 'property' === h.via || 'reaches' === h.via ) && ! toggle( h.attr ) && ! off.has( h.attr ) );
+	// A setting whose choices lack the keyword is no home for it, however it paints the property.
+	const homes = unlisted ? [] : measuredHomes( cal, { slot, prop: canon, state } ).filter( ( h ) => ( 'property' === h.via || 'reaches' === h.via ) && ! toggle( h.attr ) && ! off.has( h.attr ) );
 	if ( homes.length ) {
 		return { cls: 'route', cause: `equal-judging: ${ homes.map( ( h ) => h.attr ).join( ', ' ) } ${ 1 === homes.length ? 'paints' : 'paint' } ${ canon } on this part (calibration), so the value is a setting's to hold` };
 	}
 	// A setting of the block for the property that paints a part calibration measured as the same box as this one.
-	const same = candidates( db, row.block, canon, state ).find( ( r ) => {
+	const same = ! unlisted && candidates( db, row.block, canon, state ).find( ( r ) => {
 		const c = off.has( r.attr_name.replace( /(Tablet|Mobile)$/, '' ) ) ? null : cal.settings?.[ r.attr_name.replace( /(Tablet|Mobile)$/, '' ) ];
 		return c && [ ...( c.slots || [ c.slot ] ), ...( c.reaches || [] ) ].some( ( p ) => undefined !== p && LOOSE( p ) !== LOOSE( slot ) && ! String( p ).startsWith( '@' ) && calSameBox( cal, slot, p ) );
 	} );
