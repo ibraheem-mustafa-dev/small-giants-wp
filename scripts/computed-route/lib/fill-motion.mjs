@@ -360,6 +360,10 @@ export function sameTriggerResolved( records ) {
 	return ( records || [] ).map( ( r ) => ( refOf( r ) ? { ...r, trigger: triggerOf( r ) } : r ) );
 }
 
+// True when the record plays once as its element is inserted: a `mount` record, or a CSS animation that runs while its declaration
+// applies and ends.
+const onInsert = ( r ) => 'mount' === r.trigger?.type || ( 'css-animation' === r.mechanism && 'load' === r.trigger?.type && 'infinite' !== r.iterations && Infinity !== r.iterations );
+
 // Writes every node's sgsMotion. nodes: skeletonNodes() records; flat: tree nodes by index; refOf: tree node to ref;
 // records: the inventory's animation records; sampled: { '<target id>': { 375, 768, 1440: shapeEntrance() result } };
 // mdb: lib/motion-db.mjs::motionDb; schema: the motion schema; rawSnapshot: the client's theme snapshot; rootComponent:
@@ -495,7 +499,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				own = own.filter( ( x ) => x !== r );
 			}
 			// A closed disclosure's answer is mounted by opening its panel (`reveal.panel`, lib/skeleton-widgets.mjs): what the draft plays on
-			// mount there is the panel's opening, which the disclosure block plays itself.
+			// mount there (a mount record or a one-shot CSS animation, which starts as its element is inserted) is the panel's opening,
+			// which the disclosure block plays itself.
 			for ( const r of t.reveal?.panel ? own.filter( ( x ) => 'mount' === x.trigger?.type ) : [] ) {
 				out.notes.push( { ...where, text: `${ r.id }: plays when the answer's panel opens, which the disclosure does itself` } );
 				used.push( r.id );
