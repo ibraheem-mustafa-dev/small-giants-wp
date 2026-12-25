@@ -113,6 +113,23 @@ test( 'MUST FAIL: only the item, or what fills its width on that edge, is the li
 	assert.equal( held( ARROW ), null );
 } );
 
+// A row's slot is spelled from the item down where the reads are spelled from the list root down: the same element.
+test( 'MUST FAIL: a border row on the item or its text, spelled without the list root, is the line the setting draws', () => {
+	const reads = {};
+	const TEXT = `${ ITEM( 1 ) } > .sgs-icon-list__text`;
+	for ( let k = 1; k <= 3; k++ ) {
+		reads[ ITEM( k ) ] = item( { y: ( k - 1 ) * 49 } );
+		reads[ `${ ITEM( k ) } > .sgs-icon-list__text` ] = item( { top: LINE, y: ( k - 1 ) * 49 } );
+	}
+	const node = {};
+	LINES.set( node, run( widths( reads ) ).line );
+	const held = ( slot ) => lineHeld( { node, slot, property: 'border-top-width', stated: { 1440: '1px' } } );
+	const short = ( slot ) => slot.slice( slot.indexOf( '.sgs-icon-list__item' ) );
+	assert.deepEqual( held( short( TEXT ) ), { attr: 'separators' } );
+	assert.deepEqual( held( short( ITEM( 1 ) ) ), { attr: 'separators' } );
+	assert.equal( held( `${ short( TEXT ) } > .sgs-icon-list__badge` ), null, 'an element the line was not read on keeps its border' );
+} );
+
 test( 'negative control: uneven, mixed or unmapped lines write nothing', () => {
 	const uneven = run( widths( list( [ { bottom: LINE }, { bottom: 'rgba(255, 0, 0, 0.5)' }, { bottom: LINE } ] ) ) );
 	assert.equal( val( uneven ), undefined );

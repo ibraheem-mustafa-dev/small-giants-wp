@@ -315,6 +315,13 @@ export function linePitch( { line, attributes = {}, written = false } ) {
 	return Object.keys( widths ).length ? { attr: line.gap, value, widths } : null;
 }
 
+/** A slot from its item step down (the part's class, numbered or not), or whole where it names no item of the part. */
+function fromItem( slot, part ) {
+	const steps = slot.split( ' > ' );
+	const at = steps.findIndex( ( step ) => step === `.${ part }` || step.startsWith( `.${ part }:nth-of-type(` ) );
+	return at < 0 ? slot : steps.slice( at ).join( ' > ' );
+}
+
 // Whether a resting border row (`border-bottom-width`, `-style` or `-color` on an item, or on what stands for it on that edge) is what
 // the node's line setting draws: the row's side is the side the line was read on (either side for `between`, which is one line a side apart) and
 // every stated value is the line's at that width. `stated`: { <width>: value }.
@@ -328,7 +335,10 @@ export function lineHeld( { node, slot, property, stated } ) {
 	if ( side !== held.side ) {
 		return null;
 	}
-	if ( ! held.slots.includes( slot ) ) {
+	// A row's slot and a read's slot name one element with or without the steps above the item (the list root), so both are
+	// compared from the item's own step down.
+	const own = fromItem( slot, held.part );
+	if ( ! held.slots.some( ( s ) => fromItem( s, held.part ) === own ) ) {
 		return null;
 	}
 	const ok = Object.entries( stated ).every( ( [ w, v ] ) => {
