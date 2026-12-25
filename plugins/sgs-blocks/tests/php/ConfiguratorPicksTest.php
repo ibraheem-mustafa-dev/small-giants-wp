@@ -127,6 +127,16 @@ namespace SGS\Blocks\Tests {
 			$this->assertSame( array( 'flavour' => array( 'strawberry' => 7, 'mango' => 7, 'vanilla' => 6 ) ), $data['sgs_picks'] );
 		}
 
+		public function test_a_single_pick_drops_the_number_only_when_the_pack_size_is_a_chosen_option(): void {
+			$data = $this->item( self::pick( 'strawberry' ) );
+			$this->assertSame( 'Strawberry', $data['sgs_flow_fields'][0]['value'] );
+			$this->assertSame( array( 'flavour' => array( 'strawberry' => 20 ) ), $data['sgs_picks'] );
+			$this->assertSame( '10 Strawberry · 10 Mango', $this->item( self::pick( 'strawberry', 'mango' ) )['sgs_flow_fields'][0]['value'] );
+			$this->fixed_box( 12 );
+			$box = Configurator_Picks::add_cart_item_data( array( Configurator_Picks::RAW_KEY => self::pick( 'strawberry' ) ), 8, 80 );
+			$this->assertSame( '12 Strawberry', $box['sgs_flow_fields'][0]['value'] );
+		}
+
 		public function test_a_fourth_pick_is_refused(): void {
 			$this->expectException( \Exception::class );
 			$this->item( self::pick( 'strawberry', 'mango', 'vanilla', 'mint' ) );
@@ -189,7 +199,7 @@ namespace SGS\Blocks\Tests {
 
 		public function test_a_tampered_client_row_for_a_pick_group_is_replaced(): void {
 			$data = $this->item( self::pick( 'mango' ), 'pack-of-20', array( 'sgs_flow_fields' => array( array( 'label' => 'flavour', 'value' => 'FREE' ), array( 'label' => 'Gift note', 'value' => 'hi' ) ) ) );
-			$this->assertSame( array( array( 'label' => 'Gift note', 'value' => 'hi' ), array( 'label' => 'Flavour', 'value' => '20 Mango' ) ), $data['sgs_flow_fields'] );
+			$this->assertSame( array( array( 'label' => 'Gift note', 'value' => 'hi' ), array( 'label' => 'Flavour', 'value' => 'Mango' ) ), $data['sgs_flow_fields'] );
 		}
 
 		public function test_an_error_never_echoes_a_hostile_slug(): void {

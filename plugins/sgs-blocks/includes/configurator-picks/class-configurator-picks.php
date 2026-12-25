@@ -110,7 +110,8 @@ final class Configurator_Picks {
 			return $cart_item_data;
 		}
 		$variations = isset( $cart_item_data['variation'] ) && \is_array( $cart_item_data['variation'] ) ? $cart_item_data['variation'] : array();
-		$result     = sgs_picks_check( $groups, $raw, self::pack_for( $product_id, $variation_id, $variations, $groups ) );
+		$pack_is_option = '' !== Configurator_Groups::pack( $product_id, $groups )['key'];
+		$result         = sgs_picks_check( $groups, $raw, self::pack_for( $product_id, $variation_id, $variations, $groups ), $pack_is_option );
 		if ( '' !== $result['error'] ) {
 			throw new \Exception( esc_html( $result['error'] ) );
 		}

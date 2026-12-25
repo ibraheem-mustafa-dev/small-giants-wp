@@ -210,14 +210,16 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_check' ) ) {
 	 * Check a submitted pick set against the product's groups.
 	 *
 	 * Refusals name the group by its own label and never echo a submitted slug. Under a share group, picks with no counts
-	 * are split equally; picks with counts must total the pack.
+	 * are split equally; picks with counts must total the pack. A single pick under a pack size the shopper chose as an
+	 * option is stored as its name alone: the line already shows that size. A fixed box keeps the number.
 	 *
 	 * @param array<int,array<string,mixed>> $groups    Resolver output (all groups).
 	 * @param mixed                          $submitted `{attrKey: [{slug, count}]}`.
 	 * @param int|null                       $pack      The chosen pack size, null when none or unparseable.
+	 * @param bool                           $pack_is_option Whether that size is a chosen option, not the product's fixed count.
 	 * @return array{error:string,picks:array<string,array<string,int>>,rows:array<int,array{label:string,value:string}>}
 	 */
-	function sgs_picks_check( array $groups, $submitted, ?int $pack ): array {
+	function sgs_picks_check( array $groups, $submitted, ?int $pack, bool $pack_is_option = false ): array {
 		$fail   = static function ( string $message ): array {
 			return array(
 				'error' => $message,
@@ -303,10 +305,11 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_check' ) ) {
 			} elseif ( $any ) {
 				return $fail( sprintf( /* translators: %s: option group name. */ __( 'Numbers are not used for %s here.', 'sgs-blocks' ), $label ) );
 			}
+			$numbered = $shares && ! ( $pack_is_option && 1 === $chosen );
 			foreach ( $counts as $slug => $count ) {
 				$parts[] = array(
 					'label' => $known[ $slug ],
-					'count' => $shares ? $count : 0,
+					'count' => $numbered ? $count : 0,
 				);
 			}
 			$picks[ $key ] = $counts;
