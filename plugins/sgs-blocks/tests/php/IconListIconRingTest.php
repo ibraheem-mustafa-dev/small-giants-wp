@@ -51,6 +51,13 @@ final class IconListIconRingTest extends TestCase {
 		$this->assertStringNotContainsString( 'border:', $css );
 	}
 
+	public function test_a_box_size_alone_sizes_the_icon_without_a_circle(): void {
+		$css = $this->css( array( 'iconBoxSize' => '15px' ) );
+		$this->assertStringContainsString( '.sgs-icon-list__icon{width:15px;height:15px;}', $css );
+		$this->assertStringContainsString( '.sgs-icon-list__icon svg{max-width:100%;max-height:100%;}', $css );
+		$this->assertStringNotContainsString( 'border-radius:50%', $css );
+	}
+
 	public function test_no_setting_prints_no_circle(): void {
 		$this->assertStringNotContainsString( 'border-radius:50%', $this->css( array( 'iconBoxBorderColour' => '#3a2a22' ) ) );
 	}

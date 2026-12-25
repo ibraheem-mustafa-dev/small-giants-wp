@@ -688,7 +688,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					width: iconBoxSize || '26px',
 					height: iconBoxSize || '26px',
 			  }
-			: {} ),
+			: {
+					width: iconBoxSize || undefined,
+					height: iconBoxSize || undefined,
+			  } ),
 		...( borderWidthIsSet( iconRingWidthBox )
 			? {
 					boxSizing: 'border-box',
@@ -1545,22 +1548,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							styleOptions={ ALL_BORDER_STYLES }
 						/>
 					) }
-					{ showIconColourRow &&
-						( !! iconBackgroundColour ||
-							borderWidthIsSet( iconRingWidthBox ) ) && (
-							<SgsLengthControl
-								label={ __( 'Icon circle size', 'sgs-blocks' ) }
-								help={ __(
-									'Diameter of the icon background circle. Empty uses 26px.',
-									'sgs-blocks'
-								) }
-								value={ iconBoxSize || '' }
-								onChange={ ( val ) =>
-									setAttributes( { iconBoxSize: val || '' } )
-								}
-								presets={ false }
-							/>
-						) }
+					{ showIconColourRow && (
+						<SgsLengthControl
+							label={ __( 'Icon box size', 'sgs-blocks' ) }
+							help={ __(
+								'Width and height of the box round the icon, or of its circle when it has a background or ring. Empty uses the icon size preset (26px for a circle).',
+								'sgs-blocks'
+							) }
+							value={ iconBoxSize || '' }
+							onChange={ ( val ) =>
+								setAttributes( { iconBoxSize: val || '' } )
+							}
+							presets={ false }
+						/>
+					) }
 					<ResponsiveOverride
 						label={ __( 'Spacing', 'sgs-blocks' ) }
 						value={ gap }

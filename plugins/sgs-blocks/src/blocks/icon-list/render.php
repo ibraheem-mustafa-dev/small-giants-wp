@@ -437,8 +437,8 @@ if ( $icon_colour ) {
 // --- Icon background circle — a filled circle behind every item's icon
 // glyph (block-level only, matches the block-level icon colour above; no
 // per-item override exists for this setting). Empty colour = no circle,
-// today's output unchanged. iconBoxSize empty resolves to 26px, but only
-// once a background colour is actually set — it has no effect on its own. ---
+// no circle. In a circle an empty iconBoxSize resolves to 26px; with no circle a set iconBoxSize sizes the icon's
+// box alone, and the glyph shrinks to fit it. ---
 // A ring (iconBoxBorder*: width, style, colour, hover colour) draws round the same circle and, set alone, draws the circle
 // without a fill. The shared border assembler paints it. An older save holds the ring width as one length: the assembler takes it as every side.
 // A ring with no width draws nothing, whatever colour is set; no colour takes the icon's own (currentColor).
@@ -473,6 +473,9 @@ if ( '' !== $icon_bg_colour || $icon_box_has_ring ) {
 			$scoped_css[] = sgs_hover_state_rules( $icon_sel, implode( ';', $icon_box_ring['hover'] ), ':focus-visible' );
 		}
 	}
+} elseif ( '' !== $icon_box_size ) {
+	$scoped_css[] = "{$icon_sel}{width:{$icon_box_size};height:{$icon_box_size};}";
+	$scoped_css[] = "{$icon_sel} svg{max-width:100%;max-height:100%;}";
 }
 // --- Item horizontal padding (left and right): a scoped rule (0,3,0), so it wins over the :where() preset padding a
 // container (the mega panel's columns preset) prints on its list items. Unset prints nothing. ---
