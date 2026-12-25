@@ -313,3 +313,31 @@ function sgs_commerce_look_active_padding_css( array $attrs, string $block, stri
 	}
 	return $css;
 }
+
+/**
+ * The helper line under the Checkout's create-account tick box (`sgsCheckoutStrings.createAccountNote`): drawn inside the
+ * box's label, on a line of its own, smaller and muted until the `account_note` row's settings say otherwise.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' without the setting or on the cart.
+ */
+function sgs_commerce_look_account_note_css( array $attrs, string $block, string $root ): string {
+	$strings  = $attrs['sgsCheckoutStrings'] ?? null;
+	$selector = sgs_commerce_look_selector( 'account_note', $block, $root );
+	if ( '' === $selector || ! is_array( $strings ) ) {
+		return '';
+	}
+	$text = trim( str_replace( array( "\r", "\n", "\t" ), ' ', wp_specialchars_decode( wp_strip_all_tags( (string) ( $strings['createAccountNote'] ?? '' ) ), ENT_QUOTES ) ) );
+	if ( '' === $text ) {
+		return '';
+	}
+	// Anything that could end the CSS string, the rule or the style element is written as a CSS code point.
+	$text = (string) preg_replace_callback(
+		'/[^\p{L}\p{M}\p{N} .,:!?\x{2019}\x{2013}\x{2014}\'()&%£€+-]/u',
+		static fn( array $found ): string => '\\' . dechex( (int) mb_ord( $found[0] ) ) . ' ',
+		mb_substr( $text, 0, 200 )
+	);
+	return $selector . '{content:"' . $text . '";display:block;margin-top:2px;font-size:0.875em;font-weight:400;line-height:1.4;color:var(--wp--preset--color--text-muted,currentColor);}';
+}

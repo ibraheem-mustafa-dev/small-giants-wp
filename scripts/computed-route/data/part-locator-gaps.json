@@ -275,6 +275,12 @@
 		]
 	},
 	"added": {
+		"wc woocommerce/cart": {
+			"account-note": "the create-account helper line is drawn by CSS inside WooCommerce's tick box label, and the label beside it (create-account-label) has no locator either: its words come from the site build, its look from the label's defaults until both locators are written"
+		},
+		"wc woocommerce/checkout": {
+			"account-note": "the create-account helper line is drawn by CSS inside WooCommerce's tick box label, and the label beside it (create-account-label) has no locator either: its words come from the site build, its look from the label's defaults until both locators are written"
+		},
 		"drawer sgs/cart": {
 			"panelExtras": "the area that holds blocks inside the basket drawer: the route places sgs/gift-order there where the draft's panel draws a note tick box, and that block's own settings hold the box's look, so no draft element stands for the area's padding"
 		},

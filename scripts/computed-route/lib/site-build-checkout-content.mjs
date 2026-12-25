@@ -22,7 +22,8 @@
 //     and a link beside them `sgsSummaryEditLinkLabel`; the lines after its last row are notes in the totals block, a line
 //     carrying an amount the pay-later message (`sgs/pay-later-message`); a loop line whose first text line is set in capitals
 //     above the name shows the brand (`sgsItemShowBrand`);
-//   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, its
+//   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
+//     line under it `createAccountNote`, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
 //     field's label `emailLabel`, a town field's (`address-level2`, else one named or worded as a town or city) `cityLabel`,
 //     the new account's password box `newPasswordLabel`; the express divider's words `expressDivider`;
@@ -430,10 +431,13 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	let reminder = false;
 	if ( contact ) {
 		const tickLabel = below( contact ).find( ( n ) => 'label' === n.tag && below( n ).some( isTick ) );
-		const tickWords = tickLabel ? below( tickLabel ).find( ( d ) => hasWords( d ) && ! isEntry( d ) ) : null;
+		const [ tickWords, ...underTick ] = tickLabel ? below( tickLabel ).filter( ( d ) => hasWords( d ) && ! isEntry( d ) ) : [];
 		if ( tickWords ) {
 			strings.createAccountLabel = words( tickWords );
 			signup = true;
+			// The line under the title sits on a line of its own; a link or bracketed word within the title's line does not.
+			const note = underTick.find( ( d ) => ! /^inline/.test( els.find( ( e ) => e.key === d.key )?.display ?? '' ) );
+			note && ( strings.createAccountNote = words( note ) );
 		}
 		const login = below( contact ).find( ( n ) => isControl( n ) && n !== pay && hasWords( n ) && ! inside( n, ( a ) => 'label' === a.tag ) );
 		if ( login ) {

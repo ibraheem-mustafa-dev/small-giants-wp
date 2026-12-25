@@ -1957,6 +1957,20 @@
 				"action": "optional"
 			}
 		},
+		"account_note": {
+			"checkout": ".wc-block-checkout__create-account .wc-block-components-checkbox__label::after",
+			"label": "Create account helper line",
+			"columns": [
+				"text",
+				"colour"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"checkbox_wrap_label": {
 			"checkout": ".wc-block-components-checkbox label",
 			"label": "Checkbox row",

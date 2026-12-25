@@ -8,6 +8,21 @@
  */
 
 return array(
+	'sgsAccountNoteColour' => array( 'type' => 'string' ),
+	'sgsAccountNoteFontFamily' => array( 'type' => 'string' ),
+	'sgsAccountNoteFontSize' => array( 'type' => 'number' ),
+	'sgsAccountNoteFontSizeMobile' => array( 'type' => 'number' ),
+	'sgsAccountNoteFontSizeTablet' => array( 'type' => 'number' ),
+	'sgsAccountNoteFontSizeUnit' => array( 'type' => 'string' ),
+	'sgsAccountNoteFontStyle' => array( 'type' => 'string' ),
+	'sgsAccountNoteFontWeight' => array( 'type' => 'string' ),
+	'sgsAccountNoteLetterSpacing' => array( 'type' => 'number' ),
+	'sgsAccountNoteLetterSpacingUnit' => array( 'type' => 'string' ),
+	'sgsAccountNoteLineHeight' => array( 'type' => 'number' ),
+	'sgsAccountNoteLineHeightUnit' => array( 'type' => 'string' ),
+	'sgsAccountNoteTextAlign' => array( 'type' => 'string' ),
+	'sgsAccountNoteTextDecoration' => array( 'type' => 'string' ),
+	'sgsAccountNoteTextTransform' => array( 'type' => 'string' ),
 	'sgsActionsMargin' => array( 'type' => 'object' ),
 	'sgsAddressColumnsMobile' => array( 'type' => 'number' ),
 	'sgsAddressFormColumnGap' => array( 'type' => 'object' ),

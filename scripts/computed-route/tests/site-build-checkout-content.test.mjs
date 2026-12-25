@@ -56,7 +56,7 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	assert.equal( checkout.sgsCheckoutStrings.summaryTitle, 'Your bag' );
 	assert.equal( checkout.sgsSummaryEditLinkLabel, 'Edit' );
 	assert.equal( checkout.sgsItemShowBrand, true, 'the bag line\'s first text line is set in capitals above the name' );
-	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email', cityLabel: 'Town or city', newPasswordLabel: 'Choose a password (8 characters or more)', collectionLabel: 'Collection', deliveryLabel: 'Delivery' } );
+	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', createAccountNote: 'Optional. Follow this order and keep your addresses and saved frames for next time.', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email', cityLabel: 'Town or city', newPasswordLabel: 'Choose a password (8 characters or more)', collectionLabel: 'Collection', deliveryLabel: 'Delivery' } );
 	assert.ok( ! p.tree.some( ( b ) => b.name === WC.orderNote ), 'the draft draws no note field' );
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.actions ) + 1 ], NOTE, 'the secure-payment line sits below the button' );

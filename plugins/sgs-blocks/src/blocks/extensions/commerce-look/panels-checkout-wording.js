@@ -25,6 +25,14 @@ const WORDING = [
 		'Create an account with %s',
 	],
 	[
+		'createAccountNote',
+		__(
+			'Line under the create-account checkbox (empty for none)',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
 		'expressDivider',
 		__(
 			'Express checkout divider (WooCommerce: Or continue below)',
