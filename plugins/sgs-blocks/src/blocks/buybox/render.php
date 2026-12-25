@@ -1039,8 +1039,7 @@ $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarVari
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpPrice', $root_sel . ' .buybox__rrp-price', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_rrp_price_colour  = sgs_colour_value( (string) ( $attributes['rrpPriceColour'] ?? '' ) );
 if ( '' !== $sgs_bb_rrp_price_colour ) {
-	// A chosen colour is drawn as chosen: the stylesheet's fade of the line goes with it.
-	$sgs_bb_surface_typo_css .= $root_sel . ' .buybox__rrp-price{color:' . $sgs_bb_rrp_price_colour . ';opacity:1;}';
+	$sgs_bb_surface_typo_css .= $root_sel . ' .buybox__rrp-price{color:' . $sgs_bb_rrp_price_colour . ';}';
 }
 $sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ), 'galleryTag' );

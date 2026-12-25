@@ -13,9 +13,9 @@ import { blockRows } from '../lib/part-look-run.mjs';
 const WC = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.wc;
 const CHECKED = [ 'sgsOptionChosenBackground', 'sgsOptionChosenBorderColour', 'sgsOptionChosenPadding', 'sgsOptionChosenShadow', 'sgsOptionChosenShadowColour', 'sgsRadioIndicatorCheckedFill' ];
 
-// Parts the locators are known not to find yet (data/part-locator-gaps.json) are left out.
-const GAPS = JSON.parse( fs.readFileSync( new URL( '../data/part-locator-gaps.json', import.meta.url ), 'utf8' ) );
-const known = ( part ) => JSON.stringify( GAPS ).includes( `"${ part }"` );
+// The flat option list's chosen row has no locator: no locator finds it, chosen or at rest (its resting part, `radio-option-flat`, is
+// listed in data/part-locator-gaps.json, which counts resting settings only).
+const known = ( part ) => 'radio-option-checked-flat' === part && ! WC.parts[ part ];
 
 for ( const block of [ 'woocommerce/checkout', 'woocommerce/cart' ] ) {
 	test( `${ block }: the checked-state rows are among the rows the look reader pairs`, () => {

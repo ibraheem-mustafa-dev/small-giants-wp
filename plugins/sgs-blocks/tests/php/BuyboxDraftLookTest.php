@@ -37,7 +37,7 @@ final class BuyboxDraftLookTest extends TestCase {
 	}
 
 	public function test_the_recommended_price_takes_its_own_colour_without_the_fade(): void {
-		$this->assertMatchesRegularExpression( '/\.BB\.wp-block-sgs-buybox \.buybox__rrp-price\{color:[^;]+;opacity:1;\}/', self::html( array( 'rrpPriceColour' => '#77716a' ) ) );
+		$this->assertMatchesRegularExpression( '/\.BB\.wp-block-sgs-buybox \.buybox__rrp-price\{color:[^;]+;\}/', self::html( array( 'rrpPriceColour' => '#77716a' ) ) );
 	}
 
 	public function test_the_selected_thumbnail_shifts(): void {

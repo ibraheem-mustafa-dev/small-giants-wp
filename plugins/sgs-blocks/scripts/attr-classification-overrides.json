@@ -1538,6 +1538,14 @@
 			}
 		},
 		{
+			"slug": "sgs/testimonial-slider",
+			"attr": "loopCarousel",
+			"fields": {
+				"role": "behaviour",
+				"_reason": "2026-12-25. Same shape and fix as sgs/buybox.loopCarousel — see that entry's reason."
+			}
+		},
+		{
 			"slug": "sgs/gallery",
 			"attr": "loopCarousel",
 			"fields": {

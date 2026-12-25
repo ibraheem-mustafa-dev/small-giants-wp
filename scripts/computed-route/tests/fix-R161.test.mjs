@@ -35,6 +35,8 @@ const LAYOUT = {
 	768: { W: 664, w: 206.7, gap: 22, per: 3 },
 	375: { W: 335, w: 160.5, gap: 14, per: 2 },
 };
+// The rendered draft shows two of its three cards on a phone.
+const TWO_ON_A_PHONE = { 1440: 3, 768: 3, 375: 2 };
 const X0 = { 1440: 52, 768: 52, 375: 20 };
 const cardBox = ( i, layout ) => Object.fromEntries( Object.entries( layout ).map( ( [ width, l ] ) => {
 	const row = Math.floor( i / l.per );
@@ -42,14 +44,14 @@ const cardBox = ( i, layout ) => Object.fromEntries( Object.entries( layout ).ma
 } ) );
 const holderBox = ( layout ) => Object.fromEntries( Object.entries( layout ).map( ( [ width, l ] ) => [ width, { x: X0[ width ], y: 900, w: l.W, h: 400 } ] ) );
 
-// section > [ heading, grid > N copies of a card ].
-const elements = ( { style, cards, layout = LAYOUT } ) => [
+// section > [ heading, grid > N copies of a card ]. `drawn`: how many copies the rendered draft shows at each width (every one unless given).
+const elements = ( { style, cards, layout = LAYOUT, drawn = null } ) => [
 	el( 1, null, 'section' ), el( 2, 1, 'h2', { own: 'Similar shapes' } ), el( 3, 1, 'div', { style, box: holderBox( layout ) } ),
-	...Array.from( { length: cards }, ( _, c ) => el( 4, 3, 'div', { copy: c, membership: LOOP, box: cardBox( c, layout ) } ) ),
+	...Array.from( { length: cards }, ( _, c ) => ( { ...el( 4, 3, 'div', { copy: c, membership: LOOP, box: cardBox( c, layout ) } ), ...( drawn ? { visible: Object.fromEntries( Object.entries( drawn ).map( ( [ w, k ] ) => [ w, c < k ] ) ) } : {} ) } ) ),
 ];
 const n = ( name, key, innerBlocks = [] ) => ( { name, attributes: {}, innerBlocks, draftRef: { tpl: key } } );
 const tree = ( cards ) => [ n( 'sgs/container', 'Root/1#0', [ n( 'sgs/heading', 'Root/2#0' ), n( 'sgs/container', 'Root/3#0', Array.from( { length: cards }, ( _, c ) => n( 'sgs/container', `Root/4#${ c }` ) ) ) ] ) ];
-const run = ( { style = FILL, cards = 4, layout = LAYOUT, source = SOURCE } = {} ) => place( { key: 'single-product', tree: tree( cards ), inventory: { elements: elements( { style, cards, layout } ) }, draftSource: source, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
+const run = ( { style = FILL, cards = 4, layout = LAYOUT, source = SOURCE, drawn = null } = {} ) => place( { key: 'single-product', tree: tree( cards ), inventory: { elements: elements( { style, cards, layout, drawn } ) }, draftSource: source, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
 // The collection's settings: what it carries and what the builder decided (the painting ones travel as `decided`).
 const collection = ( got ) => ( { ...got.tree[ 0 ].innerBlocks[ 1 ].attributes, ...got.tree[ 0 ].innerBlocks[ 1 ].decided } );
 const text = ( got ) => JSON.stringify( [ collection( got ), got.placed?.[ 0 ] ] );
@@ -63,7 +65,7 @@ test( 'MUST FAIL: the largest count is the collection\'s page size, and each wid
 } );
 
 test( 'MUST FAIL: the third card is hidden at 375 where the draft draws two (a width-scoped rule or a per-device count)', () => {
-	const s = text( run( { style: FIXED( 3 ), cards: 3 } ) );
+	const s = text( run( { style: FIXED( 3 ), cards: 3, drawn: TWO_ON_A_PHONE } ) );
 	assert.ok( /nth-child\(\s*n\s*\+\s*3\s*\)|mobile[^}]{0,60}[^\d.]2(?![\d.])/i.test( s ), `nothing limits the row to 2 cards at 375: ${ s.slice( 0, 500 ) }` );
 } );
 
@@ -72,7 +74,7 @@ const EVENLY = ( gap ) => Object.fromEntries( Object.entries( LAYOUT ).map( ( [ 
 const EVEN = EVENLY( 18 );
 
 test( 'the settings carry the draft\'s gap per device, the count its code gives per device, and the card width that gives each width\'s row', () => {
-	const c = collection( run( { style: FIXED( 3 ), cards: 3 } ) );
+	const c = collection( run( { style: FIXED( 3 ), cards: 3, drawn: TWO_ON_A_PHONE } ) );
 	assert.deepEqual( c.sgsCardGap, { desktop: '28px', tablet: '22px', mobile: '14px' } );
 	assert.deepEqual( c.sgsVisibleCards, { mobile: 2 }, 'two cards at 375 (m ? 2 : 3 with m = window.innerWidth < 768), the page size elsewhere' );
 	assert.equal( c.query.perPage, 3 );
@@ -84,9 +86,10 @@ test( 'the settings carry the draft\'s gap per device, the count its code gives 
 	}
 } );
 
+// The shown product has two others, fewer than the three its list is cut to, so the rendered page tells no cut and the code is read.
 test( 'a condition written the other way round, or kept inline, gives the same counts', () => {
 	for ( const source of [ SRC( 'const m = 768 > window.innerWidth;' ), SRC( 'const d = window.innerWidth >= 768;', '0, d ? 3 : 2' ), SRC( '', '0, window.innerWidth < 768 ? 2 : 3' ), SRC( 'const m = window.innerWidth < 768;', '0, !m ? 3 : 2' ) ] ) {
-		assert.deepEqual( collection( run( { style: FIXED( 3 ), cards: 3, source } ) ).sgsVisibleCards, { mobile: 2 }, source.split( '\n' )[ 5 ] );
+		assert.deepEqual( collection( run( { style: FIXED( 3 ), cards: 2, source } ) ).sgsVisibleCards, { mobile: 2 }, source.split( '\n' )[ 5 ] );
 	}
 } );
 
@@ -99,7 +102,7 @@ test( 'negative control: the same count at every width writes no per-device coun
 } );
 
 test( 'negative control: a count that depends on something other than the window\'s width is not read per device', () => {
-	const got = run( { style: FIXED( 3 ), cards: 3, source: SRC( 'const m = this.state.compact;' ) } );
+	const got = run( { style: FIXED( 3 ), cards: 2, source: SRC( 'const m = this.state.compact;' ) } );
 	assert.equal( collection( got ).sgsVisibleCards, undefined, 'no count is invented where the code does not say' );
 	assert.equal( collection( got ).query.perPage, 3 );
 	assert.ok( got.notes.some( ( x ) => /not decided at each width/.test( x ) ), 'and the note says so' );

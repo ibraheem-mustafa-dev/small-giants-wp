@@ -232,7 +232,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		css += `${ root } .buybox__rrp-price{color:${
 			resolveColourToken( attributes.rrpPriceColour, palette ) ||
 			attributes.rrpPriceColour
-		};opacity:1;}`;
+		};}`;
 	}
 	css += typographyPreviewCss(
 		attributes,

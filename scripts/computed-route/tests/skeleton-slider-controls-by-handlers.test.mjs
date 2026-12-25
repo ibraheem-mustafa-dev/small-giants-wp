@@ -105,7 +105,8 @@ test( 'an arrow the named setting does not place is read at the slot another set
 } );
 
 test( 'MUST FAIL: a track its controls scroll stops at its ends, so the block\'s endless loop is written off; a track a state key moves keeps it', () => {
-	assert.equal( run( page() ).slider.attributes.loopCarousel, false );
+	// The switch is filed under an effect (`fx:loop`), so the skeleton carries it among the settings it decided.
+	assert.equal( run( page() ).slider.decided?.loopCarousel, false );
 	const moved = LOGIC.replace( /step\( dir \) \{[^\n]*\n\tgo\( i \) \{[^\n]*\n/, 'step( dir ) { this.setState( { rev: ( this.state.rev + dir + 3 ) % 3 } ); }\n\tgo( i ) { this.setState( { rev: i } ); }\n' )
 		.replace( 'trackRef: this.trackRef,', 'trackRef: this.trackRef,\n\t\t\tshift: `translateX(${ this.state.rev * -100 }%)`,' );
 	assert.notEqual( moved, LOGIC );
@@ -115,5 +116,5 @@ test( 'MUST FAIL: a track its controls scroll stops at its ends, so the block\'s
 	track.o.holes = [ { id: 1, where: 'style:transform', expr: 'shift', path: 'shift' } ];
 	const still = find( runWidgets( root, moved, { calSettings: CAL_SETTINGS } ).skeleton, ( n ) => SLIDER === n.name )[ 0 ];
 	assert.ok( still, 'the state-moved track is still the slider' );
-	assert.equal( still.attributes.loopCarousel, undefined );
+	assert.equal( { ...still.attributes, ...still.decided }.loopCarousel, undefined );
 } );

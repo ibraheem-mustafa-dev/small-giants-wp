@@ -63,10 +63,8 @@
 
 :where(.sgs-buybox .buybox__rrp-price) {
 	font-size: 0.95rem;
-}
-
-.sgs-buybox .buybox__rrp-price {
-	opacity: 0.7;
+	/* The surrounding text colour, softened; a chosen colour (rrpPriceColour) is drawn as chosen. */
+	color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 .sgs-buybox .buybox__rrp-price s {
