@@ -2,7 +2,7 @@
  * The sent view in the editor canvas: the twin of includes/forms/sent-view.php::sgs_form_sent_view(), shown under
  * the form while "After a successful send" puts it in the form's place. Its looks come from the canvas's scoped rules.
  *
- * @package SGS\Blocks
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';

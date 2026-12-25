@@ -79,7 +79,7 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 				'radius' => false,
 			)
 		);
-		$decls = array_merge( $decls, $border['base'] );
+		$decls  = array_merge( $decls, $border['base'] );
 		if ( $decls ) {
 			$css .= $bar . '{' . implode( ';', $decls ) . ';}';
 		}
