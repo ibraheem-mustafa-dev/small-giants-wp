@@ -78,6 +78,42 @@ test( 'the card\'s own radius, fill and shadow are read at the loop\'s first cop
 	assert.ok( notes( page() ).some( ( t ) => /entry box's look is not read/.test( t ) ), 'the missing card calibration is noted' );
 } );
 
+// The settings the draft's entries state (lib/skeleton-item-field-slots.mjs::statedSettings), on a card that draws a border and no
+// shadow, prints its category pill beside a short date and ends in its link words.
+const PILL = 'font-size:10.5px;font-weight:700;letter-spacing:0.525px;text-transform:uppercase;border-top-left-radius:3px;padding-top:4px;padding-right:9px;padding-bottom:4px;padding-left:9px';
+const card = ( { style = 'border-top-width:1px;border-top-style:solid', link = true, copies = 3 } = {} ) => N( 'section', {}, [ N( 'div', { style: 'display:grid' }, [ N( 'div', { loop: { list: 'ps', as: 'p', copies }, row: true, box: [ 150, 100 ], style }, [
+	N( 'div', { style: 'display:flex' }, [ N( 'span', { words: WORDS( 'cat' ), text: 'p.cat', row: true, style: PILL } ), N( 'span', { words: WORDS( 'date' ), text: 'p.date', row: true } ) ] ),
+	N( 'span', { words: WORDS( 'title' ), text: 'p.title' } ), N( 'span', { words: WORDS( 'excerpt' ), text: 'p.excerpt' } ), ...( link ? [ N( 'span', { words: 'Read article' } ) ] : [] ),
+] ) ] ) ] );
+const settings = ( n ) => ( { ...n.attributes, ...n.decided } );
+
+test( 'the link words, date format, bordered card style, inline meta row and category label look are the ones the draft states', () => {
+	const got = settings( grid( card() ) );
+	assert.equal( got.showReadMore, true );
+	assert.equal( got.readMoreText, 'Read article' );
+	assert.equal( got.dateFormat, 'M Y' );
+	assert.equal( got.cardStyle, 'flat' );
+	assert.equal( got.metaLayout, 'inline' );
+	assert.deepEqual( got.categoryFontSize, { desktop: 10.5 } );
+	assert.equal( got.categoryFontSizeUnit, 'px' );
+	assert.equal( got.categoryFontWeight, '700' );
+	assert.equal( got.categoryRadius, '3px' );
+	assert.deepEqual( got.categoryPadding, { desktop: { top: '4px', right: '9px', bottom: '4px', left: '9px' } } );
+	assert.equal( got.postsPerPage, undefined, 'a list page keeps its own count' );
+	assert.equal( grid( card() ).attributes.categoryFontWeight, undefined, 'a paint value is decided, never a skeleton attribute' );
+} );
+
+test( 'negative controls: a shadowed or borderless card keeps the card style, an entry with no link words shows none, and one post page takes the count', () => {
+	for ( const style of [ 'border-top-width:1px;border-top-style:solid;box-shadow:0 2px 8px rgba(0,0,0,.1)', 'border-top-width:0px' ] ) {
+		const got = settings( grid( card( { style } ) ) );
+		assert.equal( got.cardStyle, undefined, style );
+		assert.equal( got.metaLayout, undefined, style );
+		assert.equal( got.categoryFontWeight, undefined, style );
+	}
+	assert.equal( settings( grid( card( { link: false } ) ) ).showReadMore, false );
+	assert.equal( settings( grid( card( { copies: 3 } ), { singlePost: true } ) ).postsPerPage, 3 );
+} );
+
 test( 'the category role is the category words only: no existing role changes, and a timeline\'s year is still its date', () => {
 	assert.deepEqual( fieldRoles( 'cat' ), [ 'category' ] );
 	assert.deepEqual( fieldRoles( 'categories' ), [ 'category' ] );

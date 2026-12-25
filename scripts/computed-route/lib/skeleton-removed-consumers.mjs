@@ -10,8 +10,10 @@
 //   marks: [ { block, slot, text } ]  a childless glyph (no letter or digit) inside the block is its mark; its characters become
 //                                the text setting, and it is read at the slot of the `slot` setting (one the record calibrates on
 //                                the mark, as rules.slider.cardMark names it), so the mark's colour, size, weight and font are read
-//   chips: [ { block, settings } ]  two or more words-only buttons in one removed row, just before the block under the same
-//                                parent, are its filter chips; the settings turn them on
+//   chips: [ { block, settings, look } ]  two or more words-only buttons in one removed row, just before the block under the
+//                                same parent, are its filter chips; the settings turn them on. `look` names the settings the
+//                                chips' own paint goes to: `rest` ({ setting: css property }) from the chip most of the row
+//                                looks like, `active` from the one that differs, `padding` the resting chip's box
 import { glyphy } from './skeleton-part-pairing.mjs';
 
 const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;
@@ -29,6 +31,28 @@ function absorb( { e, rowOf, kids, into, why } ) {
 	};
 	visit( e, e.key );
 	return done;
+}
+
+// An element's resting value of a css property at 1440: the computed value the inventory recorded, else its inline style's.
+export const resting = ( e, property ) => e.resolved?.[ '1440' ]?.[ property ] ?? new RegExp( `(?:^|;)\\s*${ property }\\s*:\\s*([^;]+)`, 'i' ).exec( e.attrs?.style ?? '' )?.[ 1 ]?.trim() ?? null;
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+
+// The settings the row's chips state through `look`. A value the chips do not record is left out.
+function chipLook( look, buttons, has ) {
+	const out = {};
+	if ( ! look ) {
+		return out;
+	}
+	const set = ( setting, value ) => null != value && '' !== value && has( setting ) && ( out[ setting ] = value );
+	const signature = ( b ) => [ ...new Set( Object.values( look.rest || {} ) ) ].map( ( p ) => resting( b, p ) ).join( '|' );
+	const count = ( b ) => buttons.filter( ( x ) => signature( x ) === signature( b ) ).length;
+	const rest = buttons.reduce( ( best, b ) => ( count( b ) >= count( best ) ? b : best ) );
+	const others = buttons.filter( ( b ) => signature( b ) !== signature( rest ) );
+	Object.entries( look.rest || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( rest, property ) ) );
+	1 === others.length && Object.entries( look.active || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( others[ 0 ], property ) ) );
+	const sides = SIDES.map( ( side ) => [ side, resting( rest, `padding-${ side }` ) ] );
+	look.padding && sides.every( ( [ , v ] ) => null != v ) && set( look.padding, { desktop: Object.fromEntries( sides ) } );
+	return out;
 }
 
 // nodes: Map( element key -> skeleton node ); m: the element model (byKey, kids, isPart, words); rowOf: proposal rows by key;
@@ -87,6 +111,9 @@ export function removedConsumers( { cfg, nodes, m, rowOf, has = () => true, sett
 				continue;
 			}
 			write( key, node, chip.settings );
+			// The chips' own paint travels in the node's decided, which Fill writes (lint.mjs::lintSkeleton refuses it as an attribute).
+			const look = chipLook( chip.look, kids( row ), ( s ) => has( chip.block, s ) );
+			Object.keys( look ).length && ( node.decided = { ...node.decided, ...look } );
 			out.absorbed.push( ...absorb( { e: row, rowOf, kids, into: key, why: ( x ) => `drawn by ${ chip.block }: its filter bar is these buttons (${ x.key === row.key ? 'the client decision removed the row as absorbed into its parent block' : 'inside the removed row' })` } ) );
 		}
 	}

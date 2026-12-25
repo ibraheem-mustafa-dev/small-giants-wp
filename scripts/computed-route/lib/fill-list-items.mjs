@@ -220,6 +220,13 @@ export function loopCopy( o ) {
 	return loopOf( o )?.copies[ 0 ] ?? null;
 }
 
+// The loop inside `rootKey` as { copies, within( copy ), holes( element ) } (the item fields an element's own text prints);
+// null when the element holds no loop.
+export function loopEntries( o ) {
+	const l = loopOf( o );
+	return l ? { copies: l.copies, within: l.within, holes: l.holes } : null;
+}
+
 // The draft element that frames the picture of the loop's first copy: the element printing the item's image field, or its parent
 // when that parent (inside the copy) holds nothing else (the box a picture fills, which carries its height, ratio and corners).
 // null when the element holds no loop or its first copy prints no image field. A block's draftSlots at its picture part (a

@@ -45,6 +45,12 @@ test( 'a list of dates gives one PHP format, its lead words and what follows; mi
 	assert.equal( literal( 'Placed on' ), '\\P\\l\\a\\c\\e\\d \\o\\n' );
 } );
 
+test( 'MUST FAIL: a date with no day is a month and a year', () => {
+	assert.equal( dateFormatOf( [ 'Feb 2026', 'Jan 2026' ] ).format, 'M Y' );
+	assert.equal( dateFormatOf( [ 'February 2026' ] ).format, 'F Y' );
+	assert.equal( dateFormatOf( [ 'Winter 2026' ] ), null );
+} );
+
 test( 'MUST FAIL: the header\'s words carry the customer\'s own details as tokens', () => {
 	const v = values( run( { 'header-title': el( 'Hello, Aisha' ), 'header-meta': el( 'Signed in as a@example.com' ), detailsEmail: el( '', { value: 'a@example.com' } ), detailsGiven: el( '', { value: 'Aisha' } ), headerRule: el( '', { styles: { 'border-bottom-width': '1px' } } ) } ) );
 	assert.equal( v.headerAccountTitle, 'Hello, {first_name}' );

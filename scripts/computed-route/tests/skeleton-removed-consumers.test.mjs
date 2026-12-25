@@ -101,3 +101,17 @@ test( 'G42 mark: the glyph is read at the mark setting\'s slot, so its colour, s
 	assert.equal( unread.node.attributes.quoteMarkGlyph, '\u201C', 'the glyph is still written' );
 	assert.match( unread.out.notes[ 0 ].note, /no element slot for quoteMarkSize/ );
 } );
+
+const CHIP_LOOK = { rest: { filterBackground: 'background-color', filterBorderWidth: 'border-top-width' }, active: { filterActiveBackground: 'background-color' }, padding: 'filterPadding' };
+const PAD = 'border-top-width:1px;padding-top:10px;padding-right:16px;padding-bottom:10px;padding-left:16px';
+const chipEl = ( key, words, bg ) => ( { ...el( key, 'button', 'bar', words ), attrs: { style: `background-color:${ bg };${ PAD }` } } );
+test( 'the filter chips take the draft row\'s resting look, the odd one out its pressed look (MUST FAIL when the look is not read)', () => {
+	const node = { name: 'sgs/post-grid', attributes: {} };
+	const m = model( [ el( 'wrap', 'div', 'root' ), el( 'bar', 'div', 'wrap' ), chipEl( 'b0', 'All', 'blue' ), chipEl( 'b1', 'Products', 'white' ), chipEl( 'b2', 'Industry', 'white' ), el( 'grid', 'div', 'wrap' ) ] );
+	removedConsumers( { cfg: { chips: [ { block: 'sgs/post-grid', settings: { showFilters: true }, look: CHIP_LOOK } ] }, nodes: new Map( [ [ 'grid', node ] ] ), m, rowOf: blogRows() } );
+	assert.equal( node.decided.filterBackground, 'white' );
+	assert.equal( node.decided.filterActiveBackground, 'blue' );
+	assert.equal( node.decided.filterBorderWidth, '1px' );
+	assert.deepEqual( node.decided.filterPadding, { desktop: { top: '10px', right: '16px', bottom: '10px', left: '16px' } } );
+	assert.deepEqual( node.attributes, { showFilters: true }, 'paint values are decided, never skeleton attributes' );
+} );

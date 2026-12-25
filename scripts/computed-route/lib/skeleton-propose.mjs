@@ -154,8 +154,8 @@ export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-
 // part, lib/skeleton-surface-role.mjs), surfaceId (the surface's surfaces.json id; the record's matching surface when omitted),
 // surfaceRoute (its surfaces.json route: the page whose page-map row may hold it as a part) and saleOf (component ->
 // lib/flow-product.mjs::flowSale's answer for the choice flow it draws) and animations (the intake motion inventory,
-// `inventory.animations`, whose records name a pinned track's pieces: lib/skeleton-pinned-track.mjs) }.
-export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT, animations = null } ) {
+// `inventory.animations`, whose records name a pinned track's pieces: lib/skeleton-pinned-track.mjs) and singlePost (the surface is one post's page: its post list is the related list) }.
+export function proposeSkeleton( { inventory, facts, surface, singlePost = false, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT, animations = null } ) {
 	const m = inventoryModel( inventory );
 	const { composition } = facts;
 	const overrides = ( e, words ) => overrideFor( e, { clientDecisions, picks, facts, surface, words } );
@@ -523,8 +523,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		iconRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...iconRead.notes ] );
 		// A block that styles one part of each entry (a timeline's year ring) reads that part at the draft element printing the
 		// entry's field in the loop's first copy (`rules.itemFieldSlots`, lib/skeleton-item-field-slots.mjs).
-		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block, node ), finder, byKey: m.byKey } );
+		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block, node ), finder, byKey: m.byKey, singlePost } );
 		Object.assign( slots, fieldRead.slots );
+		// A setting that paints travels in the node's decided, which Fill writes (lint.mjs::lintSkeleton).
+		for ( const [ k, v ] of Object.entries( fieldRead.attributes ) ) {
+			paintsCss( facts.attr( block, k ) ) ? ( r.decided = { ...r.decided, [ k ]: v } ) : ( a[ k ] = v );
+		}
 		fieldRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...fieldRead.notes ] );
 		// A picture-tile grid in the overlay style draws its caption (the glyph above the title) in one layer of its own: the draft's
 		// element holding the title is read at the settings `rules.pictureTileGrid.captionSettings` name, at the slots calibration

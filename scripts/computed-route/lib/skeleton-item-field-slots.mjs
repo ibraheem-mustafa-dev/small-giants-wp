@@ -6,13 +6,17 @@
 // pass does (lib/fill-list-content.mjs::matchFields).
 import { attrsFor } from './db.mjs';
 import { matchFields } from './fill-list-content.mjs';
-import { loopFieldElements, loopContainer, loopCopy, loopImageFrame } from './fill-list-items.mjs';
+import { loopFieldElements, loopContainer, loopCopy, loopImageFrame, loopEntries } from './fill-list-items.mjs';
+import { dateFormatOf } from './part-look-account-pages.mjs';
+import { resting } from './skeleton-removed-consumers.mjs';
 
 // rule: `rules.itemFieldSlots` ({ blocks: [ { block, parts: [ { key, elements: [ css_element ] } ], copy?: { elements: [ css_element ] }, image?: { elements: [ css_element ] }, list?: { elements: [ css_element ] } } ] }); the node's draft element
 // key `rootKey`; inventory and factRecord as the writer holds them; calibrated: the block's calibrated settings; finder( element ):
-// the walker finder of a model element; byKey: the model's elements by key. Returns { slots: { <path>: finder }, notes }.
-export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecord, rootComponent = null, calibrated = {}, finder, byKey } ) {
-	const out = { slots: {}, notes: [] };
+// the walker finder of a model element; byKey: the model's elements by key; singlePost: the surface is one post's page, so a
+// post list on it is that post's related list. Returns { slots: { <path>: finder }, attributes, notes }: `attributes` are the
+// settings the entries themselves state (statedSettings below).
+export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecord, rootComponent = null, calibrated = {}, finder, byKey, singlePost = false } ) {
+	const out = { slots: {}, attributes: {}, notes: [] };
 	const entry = ( rule?.blocks || [] ).find( ( b ) => b.block === block );
 	if ( ! entry || ! db || ! factRecord ) {
 		return out;
@@ -37,6 +41,14 @@ export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecor
 			'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) && ( out.slots[ slot ] = finder( at ), read++ );
 		}
 		! read && out.notes.push( `the calibration has no element slot for the ${ part.key } part's settings, so the part's look is not read` );
+	}
+	const words = statedSettings( { entry, db, block, inventory, factRecord, rootKey, rootComponent, printed, map, singlePost } );
+	Object.assign( out.attributes, words.attributes );
+	if ( words.wordsAt ) {
+		for ( const r of rows.filter( ( x ) => entry.words.elements.includes( x.css_element ) ) ) {
+			const slot = calibrated[ r.attr_name ]?.slot;
+			'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) && ( out.slots[ slot ] = finder( byKey[ words.wordsAt.key ] ) );
+		}
 	}
 	// The block's entry box (a post grid's card) is the loop's first copy in the draft, so its radius, fill and shadow settings are read
 	// there, never at the first field element inside it.
@@ -77,5 +89,76 @@ export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecor
 		}
 		! read && out.notes.push( 'the draft element that lays out the entries, or a calibrated slot for the list part\'s settings, was not found, so the list part\'s look is not read' );
 	}
+	return out;
+}
+
+// A label element's resting look, written to the settings `label` names. A per-device length (an object setting) takes the desktop
+// number with its `<setting>Unit` in px; a string setting takes the value as it is. `normal` states no length.
+function setLabelLook( label, element, has, set ) {
+	if ( ! label || ! element ) {
+		return;
+	}
+	for ( const [ setting, property ] of Object.entries( label.look || {} ) ) {
+		const value = resting( element, property );
+		if ( 'object' !== has.get( setting ) ) {
+			value && set( setting, value );
+		} else if ( Number.isFinite( parseFloat( value ) ) ) {
+			set( setting, { desktop: parseFloat( value ) } );
+			set( `${ setting }Unit`, 'px' );
+		}
+	}
+	const sides = [ 'top', 'right', 'bottom', 'left' ].map( ( side ) => [ side, resting( element, `padding-${ side }` ) ] );
+	sides.every( ( [ , v ] ) => v ) && set( label.padding, { desktop: Object.fromEntries( sides ) } );
+}
+
+// The settings the draft's own entries state, each named by the block's entry in the rule:
+//   words  the entry's link words: the last element after the title that prints words of its own and no field of the item.
+//          They go to `setting`, with `show` on; an entry that prints none turns `show` off.
+//   date   the format every entry's `part` element prints its date in (the element showing the date alone).
+//   border an entry box with a resting border and no resting shadow is the style `value`.
+//   row    the two `parts` printed side by side under one parent take `value` (read only with the bordered style, the one
+//          that draws the label beside the date).
+//   label  with the bordered style, the `part` element's own look goes to the label settings that style draws it with: `look`
+//          (setting: css property), `padding` the box setting.
+//   count  a related list on one post's page shows as many entries as the draft's does.
+function statedSettings( { entry, db, block, inventory, factRecord, rootKey, rootComponent, printed, map, singlePost } ) {
+	const out = { attributes: {}, wordsAt: null };
+	const loop = loopEntries( { inventory, facts: factRecord, rootKey, rootComponent } );
+	const first = loop?.copies[ 0 ];
+	if ( ! first ) {
+		return out;
+	}
+	const has = new Map( db.prepare( 'SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ?' ).all( block ).map( ( r ) => [ r.attr_name, r.attr_type ] ) );
+	const set = ( name, value ) => name && has.has( name ) && ( out.attributes[ name ] = value );
+	const fieldOf = ( part ) => Object.keys( map ).find( ( f ) => map[ f ] === part );
+	const elementOf = ( part ) => printed[ fieldOf( part ) ] ?? null;
+	const inCopy = loop.within( first );
+	const title = elementOf( 'title' );
+	if ( entry.words && title ) {
+		const literal = inCopy.slice( inCopy.findIndex( ( e ) => e.key === title.key ) + 1 )
+			.filter( ( e ) => /\p{L}/u.test( String( e.words ?? '' ) ) && loop.within( e ).every( ( x ) => ! loop.holes( x ).length ) )
+			.pop() ?? null;
+		set( entry.words.show, !! literal );
+		if ( literal ) {
+			set( entry.words.setting, String( literal.words ).replace( /\s+/g, ' ' ).trim() );
+			out.wordsAt = literal;
+		}
+	}
+	const dateField = fieldOf( entry.date?.part );
+	if ( dateField ) {
+		const lines = loop.copies.map( ( c ) => loop.within( c ).find( ( e ) => loop.holes( e ).some( ( f ) => f.text && f.name === dateField ) ) )
+			.filter( Boolean ).map( ( e ) => String( e.words ?? '' ).replace( /\s+/g, ' ' ).trim() );
+		const read = dateFormatOf( lines );
+		read && ! read.lead && ! read.rest && set( entry.date.setting, read.format );
+	}
+	const bordered = parseFloat( resting( first, 'border-top-width' ) ) > 0 && 'none' !== resting( first, 'border-top-style' ) && ! /(^|;)\s*box-shadow\s*:(?!\s*none)/i.test( first.attrs?.style ?? '' );
+	if ( entry.border && bordered ) {
+		set( entry.border.setting, entry.border.value );
+		setLabelLook( entry.label, elementOf( entry.label?.part ), has, set );
+		const [ a, b ] = ( entry.row?.parts || [] ).map( elementOf );
+		const boxes = [ a, b ].map( ( e ) => e?.box?.[ '1440' ] );
+		a && b && a.parentKey === b.parentKey && boxes.every( Boolean ) && boxes[ 0 ].y < boxes[ 1 ].y + boxes[ 1 ].h && boxes[ 1 ].y < boxes[ 0 ].y + boxes[ 0 ].h && set( entry.row.setting, entry.row.value );
+	}
+	singlePost && entry.count && set( entry.count.setting, loop.copies.length );
 	return out;
 }

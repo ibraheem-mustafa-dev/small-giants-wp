@@ -18,6 +18,8 @@ const SHORT_DAYS = 'Mon|Tue|Wed|Thu|Fri|Sat|Sun';
 // A written date, longest names first: an optional weekday, the day, the month and an optional year ("Sat 5 Dec", "2 October 2026").
 const DATE = new RegExp( `(?:\\b(${ DAYS }|${ SHORT_DAYS })(,?) )?\\b(\\d{1,2})(st|nd|rd|th)? (${ MONTHS }|${ SHORT })\\b(?:(,?) (\\d{4}))?` );
 
+const MONTH_YEAR = new RegExp( `\\b(${ MONTHS }|${ SHORT })\\b(,?) \\d{4}\\b` );
+
 const text = ( i ) => String( i?.text ?? '' ).replace( /\s+/g, ' ' ).trim();
 const num = ( v ) => {
 	const n = parseFloat( v );
@@ -31,7 +33,7 @@ const inside = ( outer, el ) => String( el.key ).startsWith( `${ outer.key }>` )
 export function dateFormatOf( lines ) {
 	const hits = ( lines || [] ).map( ( l ) => ( { l, m: DATE.exec( l ) } ) );
 	if ( ! hits.length || hits.some( ( h ) => ! h.m ) ) {
-		return null;
+		return monthYearFormatOf( lines );
 	}
 	const day = hits.some( ( h ) => /^0/.test( h.m[ 3 ] ) ) ? 'd' : 'j';
 	const all = hits.map( ( { l, m } ) => {
@@ -39,9 +41,20 @@ export function dateFormatOf( lines ) {
 		const format = `${ weekday ? `${ weekday.length > 3 ? 'l' : 'D' }${ dayComma || '' } ` : '' }${ day }${ suffix ? 'S' : '' } ${ month.length > 3 ? 'F' : 'M' }${ year ? `${ yearComma || '' } Y` : '' }`;
 		return { format, date, month, lead: l.slice( 0, m.index ).trim(), rest: l.slice( m.index + date.length ).trim() };
 	} );
+	return oneFormatOf( all );
+}
+
+// The one format a list of read dates shares, or null.
+function oneFormatOf( all ) {
 	// "May" reads as a short and a full name alike, so the format is the one another month of the same list states.
 	const main = all.find( ( a ) => 'May' !== a.month ) || all[ 0 ];
 	return all.every( ( a ) => a.lead === main.lead && ( a.format === main.format || 'May' === a.month ) ) ? { ...main, all } : null;
+}
+
+// The same for lines that date by month and year alone ("Feb 2026").
+function monthYearFormatOf( lines ) {
+	const all = ( lines || [] ).map( ( l ) => ( { l, m: MONTH_YEAR.exec( l ) } ) ).map( ( { l, m } ) => m && ( { format: `${ m[ 1 ].length > 3 ? 'F' : 'M' }${ m[ 2 ] } Y`, date: m[ 0 ], month: m[ 1 ], lead: l.slice( 0, m.index ).trim(), rest: l.slice( m.index + m[ 0 ].length ).trim() } ) );
+	return all.length && all.every( Boolean ) ? oneFormatOf( all ) : null;
 }
 
 // Words kept as they are inside a PHP date format: each letter behind a backslash.
