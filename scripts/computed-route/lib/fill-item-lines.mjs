@@ -325,7 +325,7 @@ function fromItem( slot, part ) {
 // Whether a resting border row (`border-bottom-width`, `-style` or `-color` on an item, or on what stands for it on that edge) is what
 // the node's line setting draws: the row's side is the side the line was read on (either side for `between`, which is one line a side apart) and
 // every stated value is the line's at that width. `stated`: { <width>: value }.
-export function lineHeld( { node, slot, property, stated } ) {
+export function lineHeld( { node, slot, property, stated, draft = null } ) {
 	const held = LINES.get( node );
 	const m = /^border-(top|bottom)-(width|style|color)$/.exec( property ?? '' );
 	if ( ! held || ! m || ! slot ) {
@@ -338,7 +338,8 @@ export function lineHeld( { node, slot, property, stated } ) {
 	// A row's slot and a read's slot name one element with or without the steps above the item (the list root), so both are
 	// compared from the item's own step down.
 	const own = fromItem( slot, held.part );
-	if ( ! held.slots.some( ( s ) => fromItem( s, held.part ) === own ) ) {
+	// One draft element can be read under two part names (a row with loose text is the item and its text), and it draws one line.
+	if ( ! held.slots.some( ( s ) => fromItem( s, held.part ) === own ) && ! ( draft && held.drafts?.includes( draft ) ) ) {
 		return null;
 	}
 	const ok = Object.entries( stated ).every( ( [ w, v ] ) => {

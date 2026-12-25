@@ -381,7 +381,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		}
 		// A border on a repeated item's edge that the node's Separators setting draws as the draft's line is settled as written there
 		// (lib/fill-item-lines.mjs), so the item's own border setting never draws a second one.
-		const lineDrawn = ! layer ? lineHeld( { node: st.flat[ rec.index ], slot: target.slot, property: prop, stated: draft } ) : null;
+		const lineDrawn = ! layer ? lineHeld( { node: st.flat[ rec.index ], slot: target.slot, draft: target.finder?.tpl, property: prop, stated: draft } ) : null;
 		if ( lineDrawn ) {
 			settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ lineDrawn.attr } draws the draft's item line (the Separators setting)` } );
 			continue;

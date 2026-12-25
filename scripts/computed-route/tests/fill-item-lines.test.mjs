@@ -312,3 +312,13 @@ test( 'MUST FAIL: rows standing in two columns keep their column gap beside the 
 	assert.equal( linePitch( { line: r.line } ).value.mobile, '1px 24px' );
 	assert.equal( linePitch( { line: r.line, attributes: { gap: { mobile: '0px' } }, written: true } ).value.mobile, '1px 0px' );
 } );
+
+// A row with loose text is one draft element read as two parts (the item and its text): its line is one line.
+test( 'MUST FAIL: a part that reads the item\'s own draft element is held, and a part that reads another is not', () => {
+	const node = {};
+	LINES.set( node, { ...run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ) ).line, drafts: [ 'Root/9#0' ] } );
+	const held = ( draft ) => lineHeld( { node, slot: '.sgs-icon-list__item > .sgs-icon-list__text', draft, property: 'border-bottom-width', stated: { 1440: '1px' } } );
+	assert.deepEqual( held( 'Root/9#0' ), { attr: 'separators' } );
+	assert.equal( held( 'Root/10#0' ), null, 'another element keeps its own line' );
+	assert.equal( held( undefined ), null );
+} );

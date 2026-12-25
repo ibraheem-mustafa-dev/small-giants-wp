@@ -290,7 +290,7 @@ function fillContent( st, rec, ref, cal ) {
 	if ( st.db ) {
 		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), lifted: liftedSlots( rec ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] && { ...st.reads.widths[ w ][ t.id ], declared: st.reads.declared?.[ w ]?.[ t.id ] } ] ) ) ] ) ) } );
 		take( lines );
-		lines.line && LINES.set( node, lines.line );
+		lines.line && LINES.set( node, { ...lines.line, drafts: rec.targets.filter( ( t ) => t.finder?.tpl && lines.line.slots.includes( t.slot ) ).map( ( t ) => t.finder.tpl ) } );
 	}
 	if ( 'map' === node.attributes?.displayType ) {
 		const embeds = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, st.reads.widths[ w ]?.[ rec.targets.find( ( t ) => '' === t.slot )?.id ]?.embed ] ).filter( ( [ , e ] ) => e ) );

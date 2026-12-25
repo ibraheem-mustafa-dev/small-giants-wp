@@ -879,7 +879,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			// A border row on a repeated item (or an element in it) that the node's Separators setting draws as the draft's line: settled
 			// as written there, never a second line drawn by a rule (lib/fill-item-lines.mjs).
-			const drawn = r.row.state ? null : lineHeld( { node, slot: r.target.slot, property: canonicalName( r.row.property ), stated: statedValues( r.row ) } );
+			const drawn = r.row.state ? null : lineHeld( { node, slot: r.target.slot, draft: r.target.finder?.tpl, property: canonicalName( r.row.property ), stated: statedValues( r.row ) } );
 			if ( drawn ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ drawn.attr } draws the draft's item line (the Separators setting), so no rule for ${ r.row.property }` } );
 				continue;
