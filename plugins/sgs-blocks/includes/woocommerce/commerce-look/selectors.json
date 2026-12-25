@@ -558,6 +558,7 @@
 		"field_text": {
 			"cart": ".wc-block-components-text-input input[type]",
 			"checkout": ".wc-block-components-text-input input[type]",
+			"label_room": ".wc-block-components-text-input",
 			"wc_version": "11.2.1",
 			"state": "basket filled; guest; any width; on the cart the coupon panel must be open",
 			"needs": {
@@ -2357,6 +2358,7 @@
 				"height"
 			],
 			"root_repeat": 3,
+			"label_room": ".wc-block-components-text-input",
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
 			"needs": {

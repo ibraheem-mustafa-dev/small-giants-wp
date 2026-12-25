@@ -106,7 +106,10 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 		$prefix = sgs_commerce_look_table_prefix( (string) $row_id, $row );
 		foreach ( $list as $column ) {
 			$def  = $columns[ $column ] ?? array();
-			$one  = sgs_commerce_look_table_column_css( $attrs, $prefix . (string) ( $def['attrs'][0][0] ?? '' ), (string) ( $def['kind'] ?? '' ), (string) ( $def['css'] ?? '' ), $selector, (array) ( $def['options'] ?? array() ) );
+			// A field row's padding keeps the room its floating label needs (helpers.php::sgs_commerce_look_field_padding_css).
+			$one  = 'padding' === ( $def['css'] ?? '' ) && ! empty( $row['label_room'] )
+				? sgs_commerce_look_field_padding_css( $attrs, $attrs[ $prefix . (string) ( $def['attrs'][0][0] ?? '' ) ] ?? null, $selector, (string) $row['label_room'] )
+				: sgs_commerce_look_table_column_css( $attrs, $prefix . (string) ( $def['attrs'][0][0] ?? '' ), (string) ( $def['kind'] ?? '' ), (string) ( $def['css'] ?? '' ), $selector, (array) ( $def['options'] ?? array() ) );
 			$css .= $one;
 			// A row's `stack` names what WooCommerce puts in the column that would add to the gap or to the space below it: `flush`, a
 			// part with a bottom margin of its own, and `hide`, a part it draws empty.

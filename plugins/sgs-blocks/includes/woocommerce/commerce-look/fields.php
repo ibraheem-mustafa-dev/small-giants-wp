@@ -86,17 +86,8 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	// padding's sides (sgs_commerce_look_active_padding_css) and keeps WooCommerce's room above its value for the label.
 	$floating = 'above' !== ( $attrs['sgsFieldLabelPosition'] ?? '' );
 	$padded   = $floating ? sgs_commerce_look_field_controls( $block, $root, '', array( 'field_select' ) ) : $controls;
-	$css     .= sgs_emit_responsive_css(
-		$padded,
-		array(
-			array(
-				'value'        => $attrs['sgsFieldPadding'] ?? null,
-				'css'          => 'padding',
-				'box'          => true,
-				'unit_default' => 'px',
-			),
-		)
-	);
+	$wrapper  = (string) ( sgs_commerce_look_selector_table()['field_text']['label_room'] ?? '' );
+	$css     .= sgs_commerce_look_field_padding_css( $attrs, $attrs['sgsFieldPadding'] ?? null, $padded, $wrapper );
 	$css .= (string) sgs_typography_css_rule( $attrs, 'sgsField', $controls );
 	$css .= sgs_commerce_look_active_padding_css( $attrs, $block, $root );
 

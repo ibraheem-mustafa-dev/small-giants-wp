@@ -165,3 +165,59 @@ function sgs_commerce_look_label_as_placeholder_css( string $row, string $block,
 		. sgs_commerce_look_selector( $row, $block, $root, $only . ':has(> input:not([value=""])) > label' )
 		. '{' . sgs_commerce_look_visually_hidden_decls() . '}';
 }
+
+/**
+ * A field's padding, split round its floating label: WooCommerce pads a filled or focused field so the label can sit above the
+ * value, and a zero top or bottom would take that room. Such a side prints on resting fields only; everything else prints as set.
+ *
+ * @param array<string, mixed> $attrs    Block attributes.
+ * @param mixed                $value    The padding tier object.
+ * @param string               $selector The field selector list.
+ * @param string               $wrapper  The wrapper WooCommerce marks `is-active`, as the selectors write it (the row's `label_room`); '' for none.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_field_padding_css( array $attrs, $value, string $selector, string $wrapper ): string {
+	$held = array();
+	if ( '' !== $wrapper && is_array( $value ) && ! in_array( $attrs['sgsFieldLabelPosition'] ?? '', array( 'above', 'placeholder' ), true ) ) {
+		foreach ( array( 'top', 'bottom' ) as $side ) {
+			foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+				if ( preg_match( '/^0*\.?0+[a-z%]*$/i', (string) ( $value[ $tier ][ $side ] ?? '' ) ) ) {
+					$held[] = $side;
+					break;
+				}
+			}
+		}
+	}
+	$resting = array();
+	foreach ( $held as $side ) {
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			if ( isset( $value[ $tier ][ $side ] ) ) {
+				$resting[ $tier ][ $side ] = $value[ $tier ][ $side ];
+				unset( $value[ $tier ][ $side ] );
+			}
+		}
+	}
+	$print = static function ( $box, string $on ): string {
+		return sgs_emit_responsive_css(
+			$on,
+			array(
+				array(
+					'value'        => $box,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
+	};
+	if ( array() === $resting ) {
+		return $print( $value, $selector );
+	}
+	// `:where()` adds no specificity, so the two halves rank as one rule.
+	$inactive = array();
+	foreach ( explode( ',', $selector ) as $one ) {
+		$marked     = str_replace( $wrapper . ' ', $wrapper . ':where(:not(.is-active)) ', $one );
+		$inactive[] = $marked === $one ? $one : $marked . ':where(:not(:-webkit-autofill))';
+	}
+	return $print( $value, $selector ) . $print( $resting, implode( ',', $inactive ) );
+}

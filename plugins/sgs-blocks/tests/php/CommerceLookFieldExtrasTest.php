@@ -93,4 +93,24 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringNotContainsString( 'login-prompt', $this->css( array() ) );
 		$this->assertStringNotContainsString( 'login-prefix', $this->css( array( 'sgsLoginLinkColour' => '#141414' ) ) );
 	}
+
+	public function test_a_zero_field_padding_leaves_the_floating_label_its_room(): void {
+		$zero  = array( 'desktop' => array( 'top' => '0px', 'right' => '14px', 'bottom' => '0px', 'left' => '14px' ) );
+		$css   = $this->css( array( 'sgsFieldPadding' => $zero, 'sgsFieldInputPadding' => $zero ) );
+		$input = '.wc-block-components-text-input input[type]';
+		$rest  = '.wc-block-components-text-input:where(:not(.is-active)) input[type]:where(:not(:-webkit-autofill))';
+		foreach ( array( '.sgs-x ', '.sgs-x.sgs-x.sgs-x ' ) as $scope ) {
+			$this->assertStringContainsString( $scope . $rest, $css );
+			$this->assertDoesNotMatchRegularExpression( '/' . preg_quote( $scope . $input, '/' ) . '[^{}]*\{[^}]*padding-top/', $css );
+		}
+		$this->assertStringContainsString( $rest . '{padding-top:0px;padding-bottom:0px;}', $css );
+
+		// A padding that leaves room prints on every field, and a label that is not floating takes a zero one.
+		$roomy = $this->css( array( 'sgsFieldInputPadding' => array( 'desktop' => array( 'top' => '18px', 'bottom' => '6px' ) ) ) );
+		$this->assertStringContainsString( "{$input}{padding-top:18px;padding-bottom:6px;}", $roomy );
+		$this->assertStringNotContainsString( 'is-active', $roomy );
+		foreach ( array( 'above', 'placeholder' ) as $position ) {
+			$this->assertStringNotContainsString( ':where(:not(.is-active))', $this->css( array( 'sgsFieldPadding' => $zero, 'sgsFieldLabelPosition' => $position ) ) );
+		}
+	}
 }
