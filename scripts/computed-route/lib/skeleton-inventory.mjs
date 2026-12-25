@@ -239,7 +239,8 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 		let own = '';
 		for ( const c of e.childNodes ) {
 			if ( 3 === c.nodeType ) {
-				own += `${ c.nodeValue } `;
+				// Text the code puts in as pieces side by side (`{{ material }}, {{ colour }}`) is drawn as one run, with no space of its own.
+				own += 3 === c.nextSibling?.nodeType ? c.nodeValue : `${ c.nodeValue } `;
 			} else if ( 1 === c.nodeType && ! c.hasAttribute( 'data-dc-tpl' ) ) {
 				own += `${ c.textContent } `;
 			}
