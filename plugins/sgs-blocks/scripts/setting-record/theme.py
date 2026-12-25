@@ -186,6 +186,11 @@ def _palette_classes(st: dict) -> list:
     return out
 
 
+# The font sizes WordPress itself always declares (wp-includes/theme.json and the block library's common.css). A theme's own
+# preset of the same slug is declared after them and wins; `medium` is printed by no SGS theme and still paints live.
+CORE_FONT_SIZES = {'normal': '16px', 'huge': '42px', 'small': '13px', 'medium': '20px', 'large': '36px', 'x-large': '42px'}
+
+
 def global_css(theme: dict) -> str:
     st, sty = theme.get('settings', {}), theme.get('styles', {})
     v = []
@@ -193,6 +198,7 @@ def global_css(theme: dict) -> str:
         v.append(f'--wp--preset--color--{c["slug"]}:{c["color"]}')
     for g in st.get('color', {}).get('gradients', []):
         v.append(f'--wp--preset--gradient--{g["slug"]}:{g["gradient"]}')
+    v += [f'--wp--preset--font-size--{slug}:{size}' for slug, size in CORE_FONT_SIZES.items()]
     for f in st.get('typography', {}).get('fontSizes', []):
         v.append(f'--wp--preset--font-size--{f["slug"]}:{f["size"]}')
     for f in st.get('typography', {}).get('fontFamilies', []):

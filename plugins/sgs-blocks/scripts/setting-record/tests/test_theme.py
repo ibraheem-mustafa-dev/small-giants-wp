@@ -110,3 +110,10 @@ def test_colour_roles_and_fluid_ranges_are_ported():
 def test_a_length_that_cannot_be_worked_out_is_a_value_error(length):
     with pytest.raises(ValueError, match='unreadable length'):
         T.to_px(length, 1440)
+
+
+def test_core_font_presets_are_declared_and_the_theme_wins():
+    css = T.global_css({'settings': {'typography': {'fontSizes': [{'slug': 'large', 'size': '17px'}]}}})
+    root = css.split('}', 1)[0]
+    assert '--wp--preset--font-size--medium:20px' in root
+    assert root.rindex('--wp--preset--font-size--large:17px') > root.index('--wp--preset--font-size--large:36px')
