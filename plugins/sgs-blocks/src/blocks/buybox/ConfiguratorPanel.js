@@ -272,6 +272,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							previewLayerAxis: '',
 							pickHideGallery: false,
 							pickHidePreview: false,
+							pickHidePerUnit: false,
 							pickSideAxis: '',
 							pickGroupOrder: [],
 							pickSideButton: false,
@@ -440,6 +441,29 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							}
 							help={ __(
 								'The summary line then sits under the pick groups at full width.',
+								'sgs-blocks'
+							) }
+							__nextHasNoMarginBottom
+						/>
+					</Item>
+					<Item
+						label={ __( 'Hide the price-per-item line', 'sgs-blocks' ) }
+						name="pickHidePerUnit"
+						fallback={ false }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<ToggleControl
+							label={ __(
+								'Hide the price-per-item line',
+								'sgs-blocks'
+							) }
+							checked={ true === attributes.pickHidePerUnit }
+							onChange={ ( val ) =>
+								setAttributes( { pickHidePerUnit: val } )
+							}
+							help={ __(
+								'For pack tiles that already say the price of each item.',
 								'sgs-blocks'
 							) }
 							__nextHasNoMarginBottom

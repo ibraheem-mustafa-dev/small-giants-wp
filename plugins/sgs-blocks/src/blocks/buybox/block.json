@@ -4165,6 +4165,11 @@
 			"default": false,
 			"description": "Pick a set only: hide the preview picture (image and flavour dots). The summary line and per-unit line then sit under the pick groups at full width. Off by default."
 		},
+		"pickHidePerUnit": {
+			"type": "boolean",
+			"default": false,
+			"description": "Pick a set only: leave out the line that says the chosen pack's price per item under the pickers (pack tiles can carry it themselves). Off by default."
+		},
 		"pickGroupOrder": {
 			"type": "array",
 			"items": {

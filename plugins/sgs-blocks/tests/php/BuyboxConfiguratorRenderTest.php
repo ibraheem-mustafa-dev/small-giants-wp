@@ -156,6 +156,14 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-per-unit', $hidden );
 	}
 
+	public function test_pick_hide_per_unit_leaves_out_the_price_per_item_line_only(): void {
+		$this->assertStringContainsString( 'data-sgs-per-unit', self::html() );
+		$hidden = self::html( array( 'pickHidePerUnit' => true ) );
+		$this->assertStringNotContainsString( 'data-sgs-per-unit', $hidden );
+		$this->assertStringContainsString( 'data-sgs-caption', $hidden );
+		$this->assertStringContainsString( 'data-sgs-preview', $hidden );
+	}
+
 	public function test_the_preview_box_settings_print_scoped_per_device(): void {
 		$html = self::html(
 			array(

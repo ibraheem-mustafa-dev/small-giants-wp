@@ -361,6 +361,12 @@
 					"note": "a Pick a set prints a preview picture beside its pick groups; a draft that draws no picture beside them keeps no preview (the summary and per-unit lines then sit under the groups at full width). The setting only acts on a Pick a set, so it is harmless on a buy box that has none."
 				},
 				{
+					"setting": "pickHidePerUnit",
+					"value": true,
+					"whenFound": "pick-tile-each",
+					"note": "a draft whose pack tiles carry the price of each item says it there; the block's own line of it under the pickers is left out"
+				},
+				{
 					"setting": "showPriceRow",
 					"value": false,
 					"whenAbsent": [

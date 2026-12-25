@@ -484,7 +484,9 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 		}
 		$out     .= '<figcaption class="sgs-buybox-pick__caption sgs-buybox__pick-summary" data-sgs-caption></figcaption>';
 		$out     .= '</figure>';
-		$out     .= '<p class="sgs-buybox-pick__per-unit" data-sgs-per-unit hidden></p>';
+		if ( empty( $attributes['pickHidePerUnit'] ) ) {
+			$out .= '<p class="sgs-buybox-pick__per-unit" data-sgs-per-unit hidden></p>';
+		}
 		if ( '' !== $side_picker ) {
 			$out .= '<div class="sgs-buybox-pick__side-picker sgs-buybox__pick-box">' . $side_picker . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by render_block().
 		}
