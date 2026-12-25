@@ -46,8 +46,9 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 	 *                                       read by the block's stylesheet through `--sgs-carousel-dot-box`, 44px or its own
 	 *                                       default when unset), `dot` (every painted dot: size, border, radius), `rest` (the
 	 *                                       painted dots that are not current: the resting colour; `dot` when omitted),
-	 *                                       `dot_hover` (a not-current dot under the pointer), `active` (the current dot) and
-	 *                                       `active_hover` (the current dot under the pointer). A missing key prints nothing
+	 *                                       `dot_hover` (a not-current dot under the pointer), `active` (the current dot),
+	 *                                       `active_hover` (the current dot under the pointer) and `active_button` (the tap button
+	 *                                       round a pseudo-element current dot, which widens with it). A missing key prints nothing
 	 *                                       for its settings.
 	 * @param array<string,mixed>  $opts     `container` true when the tiers answer the block's own width.
 	 * @return string CSS text; never an inline style attribute.
@@ -190,6 +191,13 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 					'transform' => 'sgs_length_transform',
 				);
 				$css        .= sgs_emit_responsive_css( $active, array( $active_spec( 'width' ), $active_spec( 'min-width' ) ), $responsive );
+				// A pseudo-element dot: the tap button round the current one is at least as wide as its pill (min-width over the
+				// button's own box, so the larger of the two wins), and the pill is painted at the width set, not scaled past it.
+				$active_button = $sel( 'active_button' );
+				if ( '' !== $active_button ) {
+					$css .= sgs_emit_responsive_css( $active_button, array( $active_spec( 'min-width' ) ), $responsive );
+					$css .= $active . '{transform:none;}';
+				}
 			}
 		}
 
@@ -315,6 +323,7 @@ if ( ! function_exists( 'sgs_carousel_controls_css' ) ) {
 					'dot_hover'    => $scope . ' ' . $dot . ':not(' . $active . '):hover' . $pseudo,
 					'active'       => $scope . ' ' . $active . $pseudo,
 					'active_hover' => $scope . ' ' . $active . ':hover' . $pseudo,
+					'active_button' => '' !== $pseudo ? $scope . ' ' . $active : '',
 				),
 				$opts
 			);

@@ -117,6 +117,16 @@ final class CarouselDotsCssTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media[^{]*767\.98px[^{]*\{\.u \.dots\{gap:6px;\}\}/', $css );
 	}
 
+	public function test_a_wider_current_dot_widens_its_tap_button_and_is_not_scaled(): void {
+		$selectors = array_merge( $this->selectors(), array( 'active_button' => '.u .dot--active' ) );
+		$css       = $this->dots( array( 'dotActiveWidth' => array( 'desktop' => 28, 'mobile' => 24 ) ), $selectors );
+		$this->assertStringContainsString( '.u .dot--active{min-width:28px;}', $css, 'MUST FAIL: the current button is at least as wide as its pill' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*767\.98px[^{]*\{\.u \.dot--active\{min-width:24px;\}\}/', $css );
+		$this->assertStringContainsString( '.u .dot--active::before{transform:none;}', $css, 'MUST FAIL: the pill is painted at the width set' );
+		$this->assertSame( '', $this->dots( array(), $selectors ), 'no active width: nothing' );
+		$this->assertStringNotContainsString( 'transform', $this->dots( array( 'dotActiveWidth' => array( 'desktop' => 28 ) ) ), 'a block that paints the button as the dot keeps its own transform' );
+	}
+
 	public function test_a_button_dot_takes_the_same_settings_on_its_own_selectors(): void {
 		$css = $this->dots(
 			array( 'dotColour' => '#aaa', 'dotSize' => array( 'desktop' => 12 ) ),
