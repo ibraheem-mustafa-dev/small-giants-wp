@@ -371,7 +371,7 @@ export function outsideChosen( { db, block, cls, sel, property, attributes = {} 
 		return sel;
 	}
 	const marks = new Set();
-	for ( const r of db.prepare( "SELECT setting, state, selector, props FROM setting_placements WHERE block_slug = ? AND part = ? AND state <> ''" ).all( block, cls ) ) {
+	for ( const r of db.prepare( "SELECT * FROM setting_placements WHERE block_slug = ? AND part = ? AND state <> ''" ).all( block, cls ) ) {
 		const saved = attributes[ r.setting ];
 		if ( ! CHOSEN_STATE.test( r.state ) || undefined === saved || '' === saved || null === saved || ! JSON.parse( r.props ).includes( property ) ) {
 			continue;
