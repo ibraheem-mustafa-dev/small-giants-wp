@@ -51,6 +51,7 @@ export const HOST_MEDIA_SLOT = '>host-media';
 // The slot name of the padded body wrapper a multi-step form's steps came out of, when nothing of it stands any more (`draftFormInset`): read
 // as a target of its own, its padding folded into the form's inset before anything is resolved (lib/fill-form-inset.mjs::foldFormInset).
 export const FORM_INSET_SLOT = '>form-inset';
+export const FORM_HEADER_SLOT = '>form-header';
 // The slot name of the held stage a pinned timeline unwrapped (`draftStage`): read as a target of its own, its side margins (the full-bleed
 // width the draft's stage holds) folded into the timeline's root read before anything is resolved (lib/fill-pin-stage.mjs::foldPinStage).
 export const PIN_STAGE_SLOT = '>pin-stage';
@@ -207,6 +208,8 @@ export function skeletonNodes( tree ) {
 			node.draftStage && rec.targets.push( { id: `${ index }:${ PIN_STAGE_SLOT }`, index, slot: PIN_STAGE_SLOT, finder: node.draftStage, scoped: true, state: null } );
 			// The form's dissolved body wrapper (`draftFormInset`): read only for the padding it gave the steps (lib/fill-form-inset.mjs).
 			node.draftFormInset && rec.targets.push( { id: `${ index }:${ FORM_INSET_SLOT }`, index, slot: FORM_INSET_SLOT, finder: node.draftFormInset, scoped: true, state: null } );
+			// The form's dissolved header band (`draftFormHeader`): read only for the inset it gave the form's own chrome.
+			node.draftFormHeader && rec.targets.push( { id: `${ index }:${ FORM_HEADER_SLOT }`, index, slot: FORM_HEADER_SLOT, finder: node.draftFormHeader, scoped: true, state: null } );
 		}
 		go( node.innerBlocks || [], index );
 	} );
@@ -361,6 +364,10 @@ export function skeletonProblems( tree ) {
 		// `draftFormInset`: the dissolved body wrapper a form's steps came out of (lib/fill-form-inset.mjs), one finder.
 		if ( undefined !== node.draftFormInset && ( undefined === node.draftRef || finderProblem( node.draftFormInset ) ) ) {
 			problems.push( `${ label } draftFormInset must be one finder on a node with a draftRef` );
+		}
+		// `draftFormHeader`: the dissolved header band that held a form's own chrome (lib/fill-form-inset.mjs), one finder.
+		if ( undefined !== node.draftFormHeader && ( undefined === node.draftRef || finderProblem( node.draftFormHeader ) ) ) {
+			problems.push( `${ label } draftFormHeader must be one finder on a node with a draftRef` );
 		}
 		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
 		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {

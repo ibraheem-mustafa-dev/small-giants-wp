@@ -3,6 +3,7 @@
 // (lib/fill-form-inset.mjs::formInsetWrites), the setting the finished site pads its form with.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { formInsetWrites, foldFormInset, sideAt } from '../lib/fill-form-inset.mjs';
 import { formStepNodes } from '../lib/skeleton-form-steps.mjs';
 
@@ -133,4 +134,24 @@ test( 'MUST FAIL: a form whose body wrapper stands no more takes that wrapper\'s
 	const bare = [ flush, ...nodes.slice( 1 ) ];
 	const none = formInsetWrites( { nodes: bare, flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'form2' }, header, step ], refOf: ( n ) => n.ref, has: () => true } );
 	assert.deepEqual( none.writes, [], 'NEGATIVE: no marked body and no read wrapper is no inset' );
+} );
+
+test( 'MUST FAIL: a header band holding only the form\'s own chrome is named on the form, and its top inset stays the form\'s', () => {
+	const row = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'r' }, innerBlocks: [ { name: 'sgs/text', attributes: { text: 'Step 1 of 2' }, innerBlocks: [] }, { name: 'sgs/label', attributes: { text: 'Saves as you go', dot: true }, innerBlocks: [] } ] };
+	const header = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'h' }, innerBlocks: [ row ] };
+	const body = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'b' }, innerBlocks: [ field2( 'Name' ), field2( 'City' ) ] };
+	const form = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ header, body ] };
+	const factRecord = { logic: { statics: { F: { entries: [ { name: 'schema', kind: 'array', value: SCHEMA2 } ] } } } };
+	const rules = JSON.parse( fs.readFileSync( new URL( '../data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).rules;
+	formStepNodes( [ form ], { factRecord, surfaceKind: 'form', rules } );
+	assert.ok( ! form.innerBlocks.includes( header ), 'the form draws the band\'s content itself' );
+	assert.deepEqual( form.draftFormHeader, { tpl: 'h' } );
+	const step = { name: 'sgs/form-step', attributes: { label: 'One' }, innerBlocks: [], ref: 'step' };
+	const flat = [ { name: 'sgs/form', attributes: {}, innerBlocks: [ step ], ref: 'form' }, step ];
+	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, node: n, parent: 0 === i ? null : 0 } ) );
+	nodes[ 0 ].formInset = { desktop: { top: '28px', right: '40px', bottom: '40px', left: '40px' } };
+	nodes[ 0 ].formHeader = { desktop: { top: '40px', right: '40px', bottom: '0px', left: '40px' } };
+	formInsetWrites( { nodes, flat, refOf: ( n ) => n.ref, has: () => true } );
+	assert.deepEqual( flat[ 0 ].attributes.padding.desktop, { top: '40px', right: '40px', bottom: '40px', left: '40px' } );
+	assert.deepEqual( step.attributes.padding.desktop, { top: '28px', right: '0px', bottom: '0px', left: '0px' } );
 } );

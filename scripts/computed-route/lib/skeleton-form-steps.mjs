@@ -254,8 +254,13 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// The child the step content sat in: once the content is out, a wrapper still standing is the card's body (beside its header
 	// strip); a field or step content standing in the form itself moves into the steps.
 	const body = found >= 0 ? before[ found ] : null;
+	const bands = before.slice( 0, at ).filter( ( n ) => n.innerBlocks?.length && n.draftRef );
 	// The draft's own step navigation is the form's: absorbed, with every node inside it.
 	absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } );
+	// A header band that held only that chrome stands no more: the form names its draft element (`draftFormHeader`) so Fill reads the
+	// inset it gave the chrome (lib/fill-form-inset.mjs).
+	const band = bands.find( ( n ) => ! host.innerBlocks.includes( n ) );
+	band && ( host.draftFormHeader = band.draftRef );
 	// The order the content and the fields sat in: content before the first field leads each step, the rest follows it.
 	const order = [];
 	const walk = ( list ) => list.forEach( ( n ) => {

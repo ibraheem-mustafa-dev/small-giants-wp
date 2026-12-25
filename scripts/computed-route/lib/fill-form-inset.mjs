@@ -12,7 +12,7 @@
 // step's heading), and the body keeps only what the form did not take. A child whose side padding is less than the form's
 // (one drawn edge to edge) would move inward, so nothing moves and a note says why; so does a value that is not in px.
 import { setAttr } from './tree.mjs';
-import { FORM_INSET_SLOT } from './fill-skeleton.mjs';
+import { FORM_INSET_SLOT, FORM_HEADER_SLOT } from './fill-skeleton.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 const DISSOLVED = Symbol( 'the dissolved body wrapper' );
@@ -54,29 +54,33 @@ export function tierObject( sidesByTier ) {
 // The padding of a form's dissolved body wrapper (`draftFormInset`, read as the target FORM_INSET_SLOT): taken off the reads before
 // anything is resolved, into `rec.formInset` ({ tier: { top, right, bottom, left } }, px strings of the draft's computed padding at
 // the widths read), and the wrapper's reads and target removed, as lib/fill-space-after.mjs::foldSpaceAfter does. A width the
-// wrapper is not drawn at is a tier with no entry (the larger tier's holds). Returns one line per form.
+// wrapper is not drawn at is a tier with no entry (the larger tier's holds). A dissolved header band (`draftFormHeader`, read as
+// FORM_HEADER_SLOT) is taken off the same way, into `rec.formHeader`. Returns one line per element read.
 const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+const FOLDED = [ [ FORM_INSET_SLOT, 'formInset', 'body wrapper' ], [ FORM_HEADER_SLOT, 'formHeader', 'header band' ] ];
 export function foldFormInset( reads, nodes ) {
 	const lines = [];
 	for ( const rec of nodes ) {
-		const id = `${ rec.index }:${ FORM_INSET_SLOT }`;
-		if ( ! rec.targets.some( ( t ) => FORM_INSET_SLOT === t.slot ) ) {
-			continue;
-		}
-		const inset = {};
-		for ( const w of Object.keys( reads?.widths || {} ) ) {
-			const s = reads.widths[ w ]?.[ id ];
-			if ( TIER_OF[ w ] && s && ! s.missing && s.styles ) {
-				inset[ TIER_OF[ w ] ] = Object.fromEntries( SIDES.map( ( k ) => [ k, s.styles[ `padding-${ k }` ] ?? '0px' ] ) );
+		for ( const [ slot, key, called ] of FOLDED ) {
+			const id = `${ rec.index }:${ slot }`;
+			if ( ! rec.targets.some( ( t ) => slot === t.slot ) ) {
+				continue;
 			}
-			reads.widths[ w ] && delete reads.widths[ w ][ id ];
-			reads.declared?.[ w ] && delete reads.declared[ w ][ id ];
-		}
-		reads.sweep && delete reads.sweep[ id ];
-		rec.targets = rec.targets.filter( ( t ) => FORM_INSET_SLOT !== t.slot );
-		if ( Object.keys( inset ).length ) {
-			rec.formInset = inset;
-			lines.push( `node ${ rec.index }: the form's dissolved body wrapper is padded ${ Object.entries( inset ).map( ( [ t, p ] ) => `${ t } ${ SIDES.map( ( k ) => p[ k ] ).join( ' ' ) }` ).join( ', ' ) }` );
+			const inset = {};
+			for ( const w of Object.keys( reads?.widths || {} ) ) {
+				const s = reads.widths[ w ]?.[ id ];
+				if ( TIER_OF[ w ] && s && ! s.missing && s.styles ) {
+					inset[ TIER_OF[ w ] ] = Object.fromEntries( SIDES.map( ( k ) => [ k, s.styles[ `padding-${ k }` ] ?? '0px' ] ) );
+				}
+				reads.widths[ w ] && delete reads.widths[ w ][ id ];
+				reads.declared?.[ w ] && delete reads.declared[ w ][ id ];
+			}
+			reads.sweep && delete reads.sweep[ id ];
+			rec.targets = rec.targets.filter( ( t ) => slot !== t.slot );
+			if ( Object.keys( inset ).length ) {
+				rec[ key ] = inset;
+				lines.push( `node ${ rec.index }: the form's dissolved ${ called } is padded ${ Object.entries( inset ).map( ( [ t, p ] ) => `${ t } ${ SIDES.map( ( k ) => p[ k ] ).join( ' ' ) }` ).join( ', ' ) }` );
+			}
 		}
 	}
 	return lines;
@@ -104,14 +108,16 @@ export function formInsetWrites( { nodes, flat, refOf, has } ) {
 		const first = kids[ 0 ];
 		const header = first !== body && 'sgs/form-step' !== first.name && Object.keys( pad.get( first ) ).length ? first : null;
 		const last = ! body || kids[ kids.length - 1 ] === body;
-		const tiers = TIERS.filter( ( t ) => 'desktop' === t || [ ...pad.values() ].some( ( p ) => p[ t ] ) );
+		// A header band that stands no more (`form.formHeader`) gave the form's own chrome its top inset; the steps keep the body's.
+		const gone = ! header && sideAt( form.formHeader || {}, 'desktop', 'top' ) > 0 ? form.formHeader : null;
+		const tiers = TIERS.filter( ( t ) => 'desktop' === t || [ ...pad.values(), gone || {} ].some( ( p ) => p[ t ] ) );
 		const formSides = {};
 		const left = new Map( others.map( ( r ) => [ r, {} ] ) );
 		const stepTop = {};
 		let why = null;
 		for ( const t of tiers ) {
 			const at = ( r, side ) => sideAt( pad.get( r ), t, side );
-			const f = { left: at( from, 'left' ), right: at( from, 'right' ), top: header ? at( header, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };
+			const f = { left: at( from, 'left' ), right: at( from, 'right' ), top: header ? at( header, 'top' ) : gone ? sideAt( gone, t, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };
 			if ( [ ...others.flatMap( ( r ) => SIDES.map( ( s ) => at( r, s ) ) ), ...Object.values( f ) ].includes( null ) ) {
 				why = `a padding of the form's children at ${ t } is not in px`;
 				break;
@@ -122,7 +128,7 @@ export function formInsetWrites( { nodes, flat, refOf, has } ) {
 				break;
 			}
 			formSides[ t ] = f;
-			stepTop[ t ] = header ? at( from, 'top' ) : 0;
+			stepTop[ t ] = header || gone ? at( from, 'top' ) : 0;
 			for ( const r of others ) {
 				const own = Object.fromEntries( SIDES.map( ( s ) => [ s, at( r, s ) ] ) );
 				own.left -= f.left;
