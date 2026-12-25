@@ -1653,9 +1653,11 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							targets={ [
 								{
 									key: 'separator',
-									label: __( 'Separator size', 'sgs-blocks' ),
+									label: __( 'Separator text', 'sgs-blocks' ),
 									prefix: 'textBadgeSeparator',
-									showWeight: false,
+									showFontFamily: true,
+									showLetterSpacing: true,
+									showTransform: true,
 									showStyle: false,
 								},
 							] }

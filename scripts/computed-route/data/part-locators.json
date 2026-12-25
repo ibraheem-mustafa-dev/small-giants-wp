@@ -3965,7 +3965,8 @@
 					"match": {
 						"lacks": { "tag": [ "span" ], "text": "none" },
 						"notInAnchor": "packTiles"
-					}
+					},
+					"checkedFrom": "pick-pill-chosen"
 				},
 				"pick-tile-number": {
 					"from": "packTiles",

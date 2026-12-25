@@ -225,6 +225,8 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							prefix: 'stickyBarPrice',
 							fontSizePresets: true,
 							showFontFamily: true,
+							showLetterSpacing: true,
+							showTransform: true,
 							showStyle: false,
 						},
 						{
@@ -233,6 +235,8 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							prefix: 'stickyBarVariant',
 							fontSizePresets: true,
 							showFontFamily: true,
+							showLetterSpacing: true,
+							showTransform: true,
 							showStyle: false,
 						},
 						{

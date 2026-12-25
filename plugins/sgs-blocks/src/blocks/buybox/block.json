@@ -177,6 +177,7 @@
 					"attrMap": {
 						"css:font-family": "pickerPillFontFamily",
 						"css:text-transform": "pickerPillTextTransform",
+						"css:font-weight": "pickerPillFontWeight",
 						"css:line-height": "pickerPillLineHeight",
 						"css:letter-spacing": "pickerPillLetterSpacing",
 						"css:font-size": "pickerPillFontSize",
@@ -500,7 +501,9 @@
 						"css:font-size": "stickyBarPriceFontSize",
 						"css:font-weight": "stickyBarPriceFontWeight",
 						"css:font-family": "stickyBarPriceFontFamily",
-						"css:line-height": "stickyBarPriceLineHeight"
+						"css:line-height": "stickyBarPriceLineHeight",
+						"css:letter-spacing": "stickyBarPriceLetterSpacing",
+						"css:text-transform": "stickyBarPriceTextTransform"
 					},
 					"_note": "The live price in the add-to-basket bar."
 				},
@@ -517,7 +520,9 @@
 						"css:font-size": "stickyBarVariantFontSize",
 						"css:font-weight": "stickyBarVariantFontWeight",
 						"css:font-family": "stickyBarVariantFontFamily",
-						"css:line-height": "stickyBarVariantLineHeight"
+						"css:line-height": "stickyBarVariantLineHeight",
+						"css:letter-spacing": "stickyBarVariantLetterSpacing",
+						"css:text-transform": "stickyBarVariantTextTransform"
 					},
 					"_note": "The chosen options under the add-to-basket bar's price."
 				},
@@ -1226,7 +1231,6 @@
 					"attrMap": {
 						"css:background-color": "pickerPillBackgroundColour",
 						"css:border-color": "pickerPillBorderColour",
-						"css:font-weight": "pickerPillFontWeight",
 						"css:color": "pickerPillTextColour"
 					},
 					"states": {
@@ -2107,6 +2111,20 @@
 			"type": "string",
 			"default": "em"
 		},
+		"stickyBarPriceLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "Letter spacing of the add-to-basket bar's price, per device. Empty = inherited."
+		},
+		"stickyBarPriceLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarPriceTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"default": ""
+		},
 		"stickyBarVariantFontSize": {
 			"type": "object",
 			"default": {},
@@ -2131,6 +2149,20 @@
 		"stickyBarVariantLineHeightUnit": {
 			"type": "string",
 			"default": "em"
+		},
+		"stickyBarVariantLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "Letter spacing of the chosen options in the add-to-basket bar, per device. Empty = inherited."
+		},
+		"stickyBarVariantLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarVariantTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"default": ""
 		},
 		"stickyBarButtonMinHeight": {
 			"type": "string",

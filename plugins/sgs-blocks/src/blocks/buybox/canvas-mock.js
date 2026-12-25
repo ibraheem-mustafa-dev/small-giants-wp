@@ -20,6 +20,7 @@ import {
 	textPaintPreview,
 	wrapperBorderPreview,
 	tierBoxLonghands,
+	boxLonghands,
 	sgsBorderPreview,
 	typographyPreviewStyle,
 	typographyPreviewCss,
@@ -1593,11 +1594,34 @@ function SampleStickyBar( { attributes, palette, cartVariant, tier } ) {
 			style={ style }
 		>
 			<div>
-				<span className="sgs-buybox__bar-price">{ SAMPLE.price }</span>
-				<span className="sgs-buybox__bar-variant">{ `${ SAMPLE.colours[ 0 ] } / ${ SAMPLE.sizes[ 1 ] }` }</span>
+				<span
+					className="sgs-buybox__bar-price"
+					style={ typographyPreviewStyle(
+						attributes,
+						'stickyBarPrice',
+						tier
+					) }
+				>
+					{ SAMPLE.price }
+				</span>
+				<span
+					className="sgs-buybox__bar-variant"
+					style={ typographyPreviewStyle(
+						attributes,
+						'stickyBarVariant',
+						tier
+					) }
+				>{ `${ SAMPLE.colours[ 0 ] } / ${ SAMPLE.sizes[ 1 ] }` }</span>
 			</div>
 			<span
 				className={ `wp-element-button buybox__add-to-cart${ cartVariant }` }
+				style={ {
+					...boxLonghands(
+						attributes.stickyBarButtonPadding,
+						'padding'
+					),
+					minHeight: attributes.stickyBarButtonMinHeight || undefined,
+				} }
 			>
 				<AuthoredText
 					value={

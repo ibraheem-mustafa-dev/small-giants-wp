@@ -344,7 +344,7 @@ if ( ! function_exists( 'sgs_trust_bar_separator_css' ) ) {
 		$css    = '' === $colour ? '' : $sel . '{color:' . $colour . ';}';
 
 		// Font size and line height per device; unset ones print nothing, so the glyph keeps the bar's size.
-		return $css . sgs_typography_css_rule( $attributes, 'textBadgeSeparator', $sel, '', false, false, array( 'textBadgeSeparatorFontSize', 'textBadgeSeparatorLineHeight' ) );
+		return $css . sgs_typography_css_rule( $attributes, 'textBadgeSeparator', $sel, '', false, false, array( 'textBadgeSeparatorFontSize', 'textBadgeSeparatorLineHeight', 'textBadgeSeparatorLetterSpacing' ) );
 	}
 }
 
