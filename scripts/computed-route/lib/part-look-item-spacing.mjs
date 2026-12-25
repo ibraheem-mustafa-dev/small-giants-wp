@@ -116,7 +116,20 @@ const nothingLeft = ( draft ) => Object.values( draft ).every( ( v ) => ! v || S
 // The part looks (lib/fill-part-look.mjs::cssLooksOf) less what a setting already took (`used`, from itemSpacing): a taken side is
 // zero in the look, a look with no side left is marked `usedAll` (written only where the block's own stylesheet paints that side), and
 // the colour and style of a line wholly taken are marked `used` (no line is left for them to paint).
-export function unusedLooks( looks, used ) {
+//
+// `taken` ([ { part, property: 'padding-bottom' } ]) lists the sides a box mode wrote into a setting of its own (lib/part-look-modes.mjs
+// `from.sides`): each is zero in that box look of the part, and of any part read from the same draft elements (`reads`).
+export function unusedLooks( looks, used, taken = [], reads = {} ) {
+	const elements = ( part ) => json( ( reads[ part ]?.[ 1440 ] ?? [] ).map( ( i ) => i.key ) );
+	const sameElement = ( a, b ) => a === b || ( !! reads[ a ]?.[ 1440 ]?.length && elements( a ) === elements( b ) );
+	looks = taken.length ? looks.map( ( l ) => {
+		const sides = 'rest' === ( l.state ?? 'rest' ) ? taken.filter( ( t ) => t.property.startsWith( `${ l.property }-` ) && sameElement( l.part, t.part ) ).map( ( t ) => t.property.slice( l.property.length + 1 ) ).filter( ( n ) => SIDES.includes( n ) ) : [];
+		if ( ! sides.length ) {
+			return l;
+		}
+		const draft = without( l.draft, sides );
+		return { ...l, draft, ...( nothingLeft( draft ) ? { usedAll: true } : {} ) };
+	} ) : looks;
 	if ( ! used ) {
 		return looks;
 	}

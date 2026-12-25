@@ -862,6 +862,8 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				value = { desktop: value };
 			}
 			evidence = `the draft's ${ held.map( ( [ side, from, vals ] ) => `${ side } is ${ from.part } ${ from.property } ${ vals[ 0 ] }px` ).join( ', ' ) }`;
+			// These sides are the setting's now: no later writer states them again (lib/part-look-item-spacing.mjs::unusedLooks).
+			( out.taken ??= [] ).push( ...held.map( ( [ , from ] ) => ( { part: from.part, property: from.property } ) ) );
 		} else if ( rule.from?.axisOf ) {
 			// The label words of the row the part sits in name one product attribute of the catalogue: its taxonomy.
 			const { part, row, label } = rule.from.axisOf;
