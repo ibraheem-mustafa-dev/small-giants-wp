@@ -268,6 +268,23 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 	// A part an absorbed element stands for, once: the drawer's close is named by its top row and again by its own rule.
 	const pendPart = ( p ) => partPending.some( ( q ) => q.e === p.e && q.into === p.into && q.part === p.part ) || partPending.push( p );
 
+	// A display block (its `displayType` names Site Info kinds) shows the kind its settings name, so typed words with no kind would be
+	// replaced by the block's default kind. It takes the kind the element's own words or link match, and with none the plain text
+	// block draws the words, listed for Site Info.
+	function shownKind( r, e ) {
+		const top = r.candidates?.[ 0 ];
+		const kinds = top ? ( facts.enumOf( top.block, 'displayType' ) || [] ).filter( ( k ) => facts.displayTypes.includes( k ) ) : [];
+		if ( ! kinds.length || top.siteInfoKind || top.attributes?.displayType || m.blockKids( e ).length || ! m.words( e ) || [ 'remove', 'unwrap', 'absorbed' ].includes( r.action ) ) {
+			return r;
+		}
+		const kind = [ ...cls.siteInfoKinds( e ).keys() ].find( ( k ) => kinds.includes( k ) );
+		if ( kind ) {
+			return { ...r, candidates: [ { ...top, siteInfoKind: kind }, ...r.candidates.slice( 1 ) ] };
+		}
+		const handovers = [ ...( r.handovers || ( r.handover ? [ r.handover ] : [] ) ), { owner: 'site-info', kind: 'text', detail: `"${ m.words( e ) }" matches no Site Info kind, so it is typed into a plain text block in place of ${ top.block }` } ];
+		return { ...r, candidates: [ { ...top, block: facts.tagMap.p.core_block_slug }, ...r.candidates.slice( 1 ) ], handovers };
+	}
+
 	function buildNode( e, parentBlock ) {
 		// The header row of a pinned track (its counter, bar and hint) is drawn by the track's block (rules.pinnedPanelRow).
 		const panel = panelRows.get( e.key );
@@ -304,7 +321,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		}
 		// A bare wrapper whose children are exactly one list: the list block is that wrapper (unless the client decided it, or
 		// a rule makes the wrapper one block that takes its children in, such as a drawer's navigation).
-		const r = cls.classify( e, parentBlock );
+		const r = shownKind( cls.classify( e, parentBlock ), e );
 		const units = m.words( e ) || 'client decision' === overrides( e, '' )?.source || ( r.rule && r.absorb ) ? [] : unitsOf( e );
 		if ( R.listWrapper && 1 === units.length && 'list' === units[ 0 ].type && units[ 0 ].els.length + ( units[ 0 ].heading ? 1 : 0 ) === m.blockKids( e ).length ) {
 			record( e, { action: 'unwrap', rule: 'listWrapper', source: 'rule listWrapper', reason: R.listWrapper.reason, confidence: 1, candidates: [] } );
