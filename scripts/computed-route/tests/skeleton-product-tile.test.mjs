@@ -225,3 +225,26 @@ test( 'MUST FAIL: carriedIds.product reads the product id the catalogue step rec
 	assert.match( carriedIds( { repo, client: 'acme', site: 'other' } ).product( '1' ).reason, /records no products for other/ );
 	assert.equal( carriedIds( { repo, client: 'acme', site: null } ).product( '1' ), null );
 } );
+
+test( 'MUST FAIL: a drawn card reads its picture part at the picture it draws, or at the first copy that draws one', () => {
+	const PICTURE = '.sgs-product-card__image';
+	const C = { template: 'Card', imported: true, depth: 4 };
+	const styled = ( e, style ) => Object.assign( e, { attrs: { style } } );
+	const pictured = ( picture ) => [ el( 'Root/1#0', null, 'div', '', { depth: 0 } ), el( 'Root/3#0', 'Root/1#0', 'div', '', { depth: 1 } ),
+		...TILES.flatMap( ( [ brand, name, price ], i ) => [
+			el( `Root/4#${ i }`, 'Root/3#0', 'div', '', { depth: 2, loop: 5, box: place( i * 320, 200, 300, 440 ) } ),
+			styled( el( `Root>Card@4#${ i }/0#0`, `Root/4#${ i }`, 'div', '', { ...C, depth: 3, box: place( i * 320, 200, 300, 440 ) } ), 'border:2px solid #000' ),
+			...( picture( i ) ? [ picture( i ) ] : [] ),
+			el( `Root>Card@4#${ i }/2#0`, `Root>Card@4#${ i }/0#0`, 'span', brand, C ),
+			el( `Root>Card@4#${ i }/3#0`, `Root>Card@4#${ i }/0#0`, 'a', name, C ),
+			el( `Root>Card@4#${ i }/4#0`, `Root>Card@4#${ i }/0#0`, 'span', price, C ),
+		] ) ];
+	const slots = ( picture ) => all( run( pictured( picture ) ).skeleton, 'sgs/product-card' ).map( ( n ) => n.draftSlots?.[ PICTURE ]?.tpl );
+	const painted = ( i ) => styled( el( `Root>Card@4#${ i }/1#0`, `Root>Card@4#${ i }/0#0`, 'div', '', C ), 'background-image: url("a.jpg"); background-size: cover' );
+	// The first card has no photo: it reads the next copy's; the others read their own.
+	assert.deepEqual( slots( ( i ) => ( i ? painted( i ) : null ) ), [ 'Root>Card@4#1/1#0', 'Root>Card@4#1/1#0', 'Root>Card@4#2/1#0' ] );
+	assert.deepEqual( slots( ( i ) => el( `Root>Card@4#${ i }/1#0`, `Root>Card@4#${ i }/0#0`, 'img', '', C ) ), [ 'Root>Card@4#0/1#0', 'Root>Card@4#1/1#0', 'Root>Card@4#2/1#0' ] );
+	// A card that draws no picture anywhere gets no picture slot; a gradient is no picture.
+	assert.deepEqual( slots( () => null ), [ undefined, undefined, undefined ] );
+	assert.deepEqual( slots( ( i ) => styled( el( `Root>Card@4#${ i }/1#0`, `Root>Card@4#${ i }/0#0`, 'div', '', C ), 'background: linear-gradient(#000, #fff)' ) ), [ undefined, undefined, undefined ] );
+} );

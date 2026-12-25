@@ -677,6 +677,8 @@ export async function fillSurface( o ) {
 		// motion parts (lib/part-look-entrance.mjs).
 		const partEntrance = partEntranceWrites( { entrances: partModes.entrances, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...partEntrance.writes );
+		// A record a part's entrance took is no longer unplaced on that node.
+		result.unmapped = result.unmapped.filter( ( u ) => ! partEntrance.used.some( ( x ) => 'motion' === u.property && x.node === u.node && x.record === u.value ) );
 		result.unmapped.push( ...partEntrance.unmapped );
 		result.notes.push( ...partEntrance.notes );
 		// A hover move of a located part that is a motion target (a buy box's Add to bag button moving sideways), as the part's motion hover, where no

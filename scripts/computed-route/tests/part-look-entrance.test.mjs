@@ -68,6 +68,27 @@ test( 'every motion part and located part the data names exists', () => {
 	for ( const [ block, holds ] of Object.entries( data ).filter( ( [ k ] ) => '_comment' !== k ) ) {
 		const targets = motionDb( db ).targetsOf( block ).map( ( t ) => t.target );
 		assert.deepEqual( Object.keys( holds ).filter( ( t ) => ! targets.includes( t ) ), [] );
-		assert.deepEqual( Object.values( holds ).flat().filter( ( p ) => ! known.has( p ) ), [] );
+		assert.deepEqual( Object.values( holds ).flat().map( ( p ) => p.replace( '>picture', '' ) ).filter( ( p ) => ! known.has( p ) ), [] );
 	}
+} );
+
+// A frame at Page/10 holds its picture behind an `sc-if` (11), so the content read need not draw it; Page/20 is a column that rises.
+const FRAME = { 'Page/10': { tag: 'div' }, 'Page/11': { tag: 'sc-if', parent: 'Page/10' }, 'Page/12': { tag: 'div', attrs: { role: 'img' }, parent: 'Page/11' }, 'Page/13': { tag: 'img', parent: 'Page/10' }, 'Page/20': { tag: 'div' } };
+const zoom = ( id, tpl ) => rise( id, tpl, { element: { dc: 'Page', template_tpl_id: tpl } } );
+const picture = ( records, holds = { photo: [ 'frame>picture' ] } ) => partEntrances( { homes: [ { frame: [ 'Page/10' ], column: [ 'Page/20' ] } ], holds, records, elements: FRAME } );
+
+test( "MUST FAIL: a frame's picture brings its entrance to the picture part, where every picture the frame holds comes in the same way", () => {
+	assert.deepEqual( ids( picture( [ zoom( 'K-12', 12 ), zoom( 'K-14', 13 ) ] ) ), { photo: 'K-12' } );
+	assert.deepEqual( ids( picture( [ zoom( 'K-12', 12 ) ] ) ), {}, 'one picture moves and the other does not: the part is not moved' );
+	assert.deepEqual( ids( picture( [ zoom( 'K-13', 20 ) ], { photo: [ 'frame>picture' ], column: [ 'column' ] } ) ), { column: 'K-13' }, 'a still picture takes none from the column beside it' );
+} );
+
+test( 'MUST FAIL: the records the parts took are named, so they are not listed as unplaced', () => {
+	assert.deepEqual( write().out.used, [ { node: 'cr-ref-0', record: 'K-1' } ] );
+} );
+
+test( 'MUST FAIL: the buy box column and its photo are motion parts that can enter', () => {
+	const data = JSON.parse( fs.readFileSync( new URL( '../data/part-entrances.json', import.meta.url ), 'utf8' ) );
+	assert.deepEqual( data[ 'sgs/buybox' ], { 'config-col': [ 'config-col' ], 'main-photo': [ 'main-photo-frame>picture' ] } );
+	assert.ok( motionDb( db ).targetsOf( 'sgs/buybox' ).some( ( t ) => 'config-col' === t.target ) );
 } );

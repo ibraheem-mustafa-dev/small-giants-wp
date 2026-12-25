@@ -20,7 +20,7 @@
 	{
 		"name": "a setting the record places in a state is a resting candidate too",
 		"file": "lib/resolve.mjs",
-		"find": " && sameState( ctx.db, c.state, input.paintState ?? state ) && canGive( r, c )",
+		"find": " && stateHeld( c, r ) && canGive( r, c )",
 		"replace": " && canGive( r, c )"
 	}
 ]

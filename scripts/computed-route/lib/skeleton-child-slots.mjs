@@ -2,6 +2,8 @@
 // recorded child slots are read on, and the width its navigation collapses at. Both are read from the draft's code
 // (the handoff record's states and the inventory's sc-if membership), never from a name.
 
+import { copylessKey } from './fact-key.mjs';
+
 const wordsOf = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean );
 const scIfIds = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-if' === x.kind ).map( ( x ) => String( x.tpl ) );
 
@@ -354,4 +356,20 @@ export function slideSlots( { cfg, fields = [], slide, m, entry, finder, setting
 		el ? out.slots[ slot ] = finder( el ) : out.notes.push( `the slide holds no element printing ${ f.key }, so its look is not read` );
 	}
 	return out;
+}
+
+// The draft element a drawn card draws its picture on: the first `img`, or element painting a `url()` background, in the
+// card itself, else in the first copy of the card's loop that draws one (a card with no photo draws a placeholder). Returns
+// null when no copy draws a picture.
+const isPicture = ( e ) => 'img' === e.tag || /background(-image)?\s*:[^;]*url\(/.test( String( e.attrs?.style || '' ) );
+
+export function cardPicture( { card, m } ) {
+	const same = copylessKey( card.key );
+	for ( const copy of [ card, ...m.els.filter( ( x ) => x !== card && same && copylessKey( x.key ) === same ) ] ) {
+		const picture = withinTree( m, copy ).find( isPicture );
+		if ( picture ) {
+			return picture;
+		}
+	}
+	return null;
 }

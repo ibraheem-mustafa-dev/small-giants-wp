@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "otherSizeAgrees( c, prop, perWidth, input.siblings ) && sameState( ctx.db, c.state, input.paintState ?? state )",
-		"replace": "sameState( ctx.db, c.state, input.paintState ?? state )",
+		"find": "otherSizeAgrees( c, prop, perWidth, input.siblings ) && stateHeld( c, r )",
+		"replace": "stateHeld( c, r )",
 		"why": "a width row ties to a height,width setting whatever the draft's height is"
 	},
 	{

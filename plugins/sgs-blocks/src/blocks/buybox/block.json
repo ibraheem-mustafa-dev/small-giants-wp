@@ -295,9 +295,9 @@
 					"_note": "The row of a picker's options (pills or tiles): pickerPillGap is the space between them."
 				},
 				"config-col": {
-					"selector": ".sgs-buybox .sgs-buybox__config-col",
-					"motion": false,
+					"selector": ".sgs-buybox__config-col",
 					"label": "Buy box column",
+					"order": 18,
 					"clusters": [
 						"layout"
 					],

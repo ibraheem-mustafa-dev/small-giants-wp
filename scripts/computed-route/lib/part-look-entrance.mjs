@@ -1,7 +1,8 @@
 // The entrances a draft gives the parts a block draws inside itself (a page header, a pair of forms, the content of an open tab), as the entrance
 // of the block's own motion parts (block.json supports.sgs.elements, read as the framework database's motion targets). The parts of such a block are
 // located by the part-look reader, not paired with nodes, so lib/fill-motion.mjs finds no node for the draft element that moves.
-// data/part-entrances.json names, per block, the motion parts that can enter and the located parts each holds. A located part's entrance is the
+// data/part-entrances.json names, per block, the motion parts that can enter and the located parts each holds (`<part>>picture`: the pictures
+// the located part holds, for a motion part that is a frame's picture). A located part's entrance is the
 // nearest entrance record on its own draft element or on one round it; every located part of a motion part has to come in the same way.
 import { elementMotion } from './fill-motion-element.mjs';
 import { classify } from './motion-layers.mjs';
@@ -36,10 +37,30 @@ export function entranceRound( key, { index, elements } ) {
 	return null;
 }
 
+const PICTURE = '>picture';
+const isPicture = ( e ) => [ 'img', 'video', 'picture' ].includes( e?.tag ) || 'img' === e?.attrs?.role;
+
+// The template elements a held name stands for at its located part's element: the element itself, or for `<part>>picture`
+// the pictures inside it (through any `sc-if` round them), whether or not the content read drew one.
+function heldElements( key, name, elements ) {
+	if ( ! name.endsWith( PICTURE ) ) {
+		return [ key ];
+	}
+	const inside = ( at ) => {
+		for ( let up = elements?.[ at ]?.parent ?? null, guard = 0; up && guard < 100; guard++, up = elements?.[ up ]?.parent ?? null ) {
+			if ( up === key ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	return Object.keys( elements || {} ).filter( ( k ) => isPicture( elements[ k ] ) && inside( k ) );
+}
+
 // The draft template elements the located parts a block's motion parts hold were read from: { part: [ '<component>/<template number>' ] }, one entry
 // per copy read at any width, for the parts data/part-entrances.json names. `reads`: { part: { width: [ instance ] } }.
 export function entranceHomes( { reads, holds } ) {
-	const parts = [ ...new Set( Object.values( holds || {} ).flat() ) ];
+	const parts = [ ...new Set( Object.values( holds || {} ).flat().map( ( p ) => p.replace( PICTURE, '' ) ) ) ];
 	return Object.fromEntries( parts.map( ( part ) => [ part, [ ...new Set( Object.values( reads?.[ part ] || {} ).flat().filter( ( i ) => i.host && i.tpl ).map( ( i ) => templateKey( { dc: i.host, tpl: i.tpl } ) ) ) ] ] ).filter( ( [ , l ] ) => l.length ) );
 }
 
@@ -52,7 +73,7 @@ export function partEntrances( { homes, holds, records, elements, elsewhere = ne
 	const found = {};
 	const notes = [];
 	for ( const [ target, parts ] of Object.entries( holds || {} ) ) {
-		const ways = homes.flatMap( ( h ) => parts.flatMap( ( part ) => h?.[ part ] || [] ) ).map( ( key ) => entranceRound( named( key ), { index, elements } ) );
+		const ways = homes.flatMap( ( h ) => parts.flatMap( ( name ) => ( h?.[ name.replace( PICTURE, '' ) ] || [] ).flatMap( ( key ) => heldElements( named( key ), name, elements ) ) ) ).map( ( key ) => entranceRound( key, { index, elements } ) );
 		const own = ways.filter( ( w ) => w && ! elsewhere.has( w.key ) ).map( ( w ) => w.record );
 		const looks = new Set( own.map( look ) );
 		if ( 1 === looks.size && own.length === ways.length ) {
@@ -65,9 +86,9 @@ export function partEntrances( { homes, holds, records, elements, elsewhere = ne
 }
 
 // Every block's part entrances (`entrances`: lib/fill-part-look-modes.mjs, [ { block, holds, homes } ], one per surface read), each found entrance on
-// the one node of its block, beside what the node's motion document holds. Returns { writes, unmapped, notes }.
+// the one node of its block, beside what the node's motion document holds. Returns { writes, unmapped, notes, used: [ { node, record } ] }.
 export function partEntranceWrites( { entrances, records, template, rootComponent, rawSnapshot, draftCss = [], nodes, schema, ...w } ) {
-	const out = { writes: [], unmapped: [], notes: [] };
+	const out = { writes: [], unmapped: [], notes: [], used: [] };
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
 	for ( const block of new Set( ( entrances || [] ).map( ( e ) => e.block ) ) ) {
 		const of = entrances.filter( ( e ) => e.block === block );
@@ -98,6 +119,7 @@ function writeOn( { block, found, nodes, out, flat, refOf, mdb, schema, ctx } ) 
 		if ( m.element.entrance ) {
 			doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), entrance: m.element.entrance };
 			pending.push( target );
+			out.used.push( { node: refOf( node ), record: r.id } );
 			out.notes.push( `${ refOf( node ) } ${ block } ${ target }: ${ r.id }, the entrance of the draft element that holds this part` );
 		}
 	}

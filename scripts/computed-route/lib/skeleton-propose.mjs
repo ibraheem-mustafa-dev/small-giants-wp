@@ -17,7 +17,7 @@ import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
-import { collapsePoint, childSlots, unitSlots, trailSlots } from './skeleton-child-slots.mjs';
+import { collapsePoint, childSlots, unitSlots, trailSlots, cardPicture } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
@@ -424,8 +424,9 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			// The inner block the rule marks `readsItem` (the card) stands for every product the loop lists (`itemTemplate`), each drawn with the card's one set of settings
 			// (`eachRecord`): Fill never takes one product's variant for it. The inner block the rule marks `readsRegion` (the
 			// product list) is the grid of those cards, so it is read at the region's own element: its columns and gaps are the
-			// draft's (the collection above it stays bare, lib/skeleton-commerce-region.mjs::regionRun).
-			const read = ( { readsRegion, readsItem, ...n } ) => ( readsRegion ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } : readsItem && item ? { ...n, draftRef: finder( item ), draftFingerprint: m.fingerprint( item ), ...( r.item ? { itemTemplate: true, eachRecord: true } : {} ) } : n );
+			// draft's (the collection above it stays bare, lib/skeleton-commerce-region.mjs::regionRun). A mounted card's node also
+			// names the cell holding it (`loopCell`), as a product tile's does.
+			const read = ( { readsRegion, readsItem, ...n } ) => ( readsRegion ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } : readsItem && item ? { ...n, draftRef: finder( item ), draftFingerprint: m.fingerprint( item ), ...( r.item ? { itemTemplate: true, eachRecord: true } : {} ), ...( r.card && r.item && r.item !== r.card ? { loopCell: finder( m.byKey[ r.item ] ) } : {} ) } : n );
 			const mark = ( n ) => read( { ...n, innerBlocks: n.innerBlocks.map( mark ) } );
 			node.innerBlocks = r.inner.map( copy ).map( mark );
 		}
@@ -1021,6 +1022,17 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		if ( node?.draftRef && picture && ! node.draftSlots?.[ REVEAL_IMAGE_SLOT ] ) {
 			node.draftSlots = { ...node.draftSlots, [ REVEAL_IMAGE_SLOT ]: finder( picture ) };
 			rowOf[ card.key ] && ( rowOf[ card.key ].slots = { ...rowOf[ card.key ].slots, [ REVEAL_IMAGE_SLOT ]: finder( picture ) } );
+		}
+	}
+	// The picture a drawn product card draws is read at its image part (rules.productTile.pictureSlot), so what the draft does to
+	// the photo (its hover zoom) reaches that part.
+	const picture = R.productTile?.pictureSlot;
+	for ( const [ key, node ] of picture ? refNodes : [] ) {
+		const card = R.productTile.block === node.name && ! node.draftSlots?.[ picture ] ? m.byKey[ rowOf[ key ]?.cardAt ?? key ] : null;
+		const drawn = card ? cardPicture( { card, m } ) : null;
+		if ( drawn ) {
+			node.draftSlots = { ...node.draftSlots, [ picture ]: finder( drawn ) };
+			rowOf[ key ] && ( rowOf[ key ].slots = { ...rowOf[ key ].slots, [ picture ]: finder( drawn ) } );
 		}
 	}
 	// The field each draft element prints, which tells a block's words parts apart (lib/skeleton-part-content.mjs).

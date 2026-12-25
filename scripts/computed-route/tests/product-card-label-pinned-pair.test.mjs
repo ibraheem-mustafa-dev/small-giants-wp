@@ -68,9 +68,9 @@ test( 'MUST FAIL: every product card reads its own corner pill (the span pinned 
 test( 'the label\'s reading leaves what the card already read as it was: body, title, price group, description and price at the same draft elements', () => {
 	const c = cardsOf( propose() )[ 0 ];
 	assert.deepEqual( Object.fromEntries( Object.entries( c.draftSlots ).filter( ( [ k ] ) => k !== LABEL ).map( ( [ k, v ] ) => [ k.split( ' > ' ).pop(), v.tpl.split( '/' ).pop() ] ) ), {
-		'.sgs-product-card__body': '4#0', '.sgs-product-card__title': '5#0', '.sgs-product-card__price-group': '8#0', '.sgs-product-card__description': '7#0', '.sgs-product-card__price': '9#0',
+		'.sgs-product-card__image': '1#0', '.sgs-product-card__body': '4#0', '.sgs-product-card__title': '5#0', '.sgs-product-card__price-group': '8#0', '.sgs-product-card__description': '7#0', '.sgs-product-card__price': '9#0',
 	} );
-	assert.equal( Object.keys( c.draftSlots ).length, 6 );
+	assert.equal( Object.keys( c.draftSlots ).length, 7 );
 } );
 
 test( 'control: the same pill drawn in flow (not pinned) is read at the label part as before', () => {

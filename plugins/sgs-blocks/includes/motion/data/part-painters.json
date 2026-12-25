@@ -1393,6 +1393,13 @@
 						],
 						"always": false
 					},
+					"nextLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
+					},
 					"nextShadowHover": {
 						"properties": [
 							"box-shadow"
@@ -1417,6 +1424,13 @@
 						],
 						"always": false
 					},
+					"prevLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
+					},
 					"prevShadowHover": {
 						"properties": [
 							"box-shadow"
@@ -1434,6 +1448,13 @@
 							"border-color"
 						],
 						"always": false
+					},
+					"submitLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
 					},
 					"submitShadowHover": {
 						"properties": [
@@ -1479,6 +1500,13 @@
 						],
 						"always": false
 					},
+					"submitLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
+					},
 					"submitShadowHover": {
 						"properties": [
 							"box-shadow"
@@ -1515,6 +1543,13 @@
 						],
 						"always": false
 					},
+					"prevLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
+					},
 					"prevShadowHover": {
 						"properties": [
 							"box-shadow"
@@ -1550,6 +1585,13 @@
 							"color"
 						],
 						"always": false
+					},
+					"nextLiftHover": {
+						"properties": [
+							"transform",
+							"translate"
+						],
+						"always": true
 					},
 					"nextShadowHover": {
 						"properties": [

@@ -5,5 +5,9 @@
 		"authGrid": [ "authForm" ],
 		"lostForm": [ "resetForm" ],
 		"tabContent": [ "ordersRows", "addressCard", "detailsFormBox", "orderDetailTitle", "ordersEmptyTitle" ]
+	},
+	"sgs/buybox": {
+		"config-col": [ "config-col" ],
+		"main-photo": [ "main-photo-frame>picture" ]
 	}
 }
