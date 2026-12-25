@@ -85,13 +85,13 @@
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );",
-		"replace": "line && ( attributes[ s.count ] = line );",
+		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line?.text ?? '' );",
+		"replace": "line && ( attributes[ s.count ] = line.text );",
 		"why": "a note shown with no words keeps a count line the draft never draws"
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );",
+		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line?.text ?? '' );",
 		"replace": "( attributes[ s.count ] = '' );",
 		"why": "a counter line under the note is dropped all the same"
 	},

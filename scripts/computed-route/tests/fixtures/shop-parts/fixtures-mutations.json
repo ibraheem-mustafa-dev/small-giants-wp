@@ -30,8 +30,8 @@
     "file": "lib/shop-fixtures.mjs"
   },
   {
-    "find": "const found = ( await call( 'GET', `wp/v2/media?search=${ encodeURIComponent( title ) }&per_page=20` ) ).find( ( m ) => m.title?.rendered === title );",
-    "replace": "const found = null;",
+    "find": "const titled = ( await call( 'GET', `wp/v2/media?search=${ encodeURIComponent( title ) }&per_page=20` ) ).filter( ( m ) => m.title?.rendered === title );",
+    "replace": "const titled = [];",
     "why": "the image is uploaded again on every rerun",
     "file": "lib/shop-fixtures.mjs"
   },

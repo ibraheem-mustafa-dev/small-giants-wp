@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
-		"find": "\t\t\t\t\"panelHint\": {\n\t\t\t\t\t\"desktop\": \"Scroll to explore\"\n\t\t\t\t}\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"contentLayout\": \"same-side\",",
-		"replace": "\t\t\t\t\"panelHint\": {\n\t\t\t\t\t\"desktop\": \"Scroll to explore\"\n\t\t\t\t},\n\t\t\t\t\"scrollEffect\": \"none\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"contentLayout\": \"same-side\",",
+		"find": "\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"scrollEffect\": \"pinned-horizontal\",",
+		"replace": "\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"scrollEffect\": \"none\",",
 		"why": "the pinned variant draws no header row"
 	},
 	{

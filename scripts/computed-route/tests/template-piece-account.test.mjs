@@ -33,10 +33,10 @@ const attrText = ( a ) => Object.entries( a ).map( ( [ k, v ] ) => ` ${ k }="${ 
 const el = ( tpl, parent, tag, own = '', attrs = {}, cond = null ) => ( { key: `Root/${ tpl }#0`, parentKey: `Root/${ parent }#0`, depth: 1 === tpl ? 0 : 1, tag, template: 'Root', tpl, srcOwnText: own, words: own, attrs, snippet: `<${ tag }${ attrText( attrs ) }>${ own }`, visible: W, position: ST, membership: null == cond ? [] : [ { kind: 'sc-if', tpl: String( cond ) } ] } );
 // The signed-out account page: the prompt card (Root/7, under condition 6) with a heading, a line, the two buttons to the sign-in
 // page and a shop link; outside every condition, a decoy card of the same shape.
-const promptInventory = ( signInHref = 'SignIn.dc.html' ) => ( { elements: [
+const promptInventory = ( signInHref = 'SignIn.dc.html', registerHref = 'SignIn.dc.html?mode=register' ) => ( { elements: [
 	el( 1, 0, 'main' ), el( 2, 1, 'section' ), el( 3, 2, 'h1', 'My account' ), el( 4, 1, 'section' ), el( 5, 4, 'div' ),
 	el( 7, 5, 'div', '', {}, 6 ), el( 8, 7, 'h2', 'Sign in to see your bakes', {}, 6 ), el( 9, 7, 'p', 'Your bakes live here.', {}, 6 ), el( 10, 7, 'div', '', {}, 6 ),
-	el( 11, 10, 'a', 'Go on in', { href: signInHref }, 6 ), el( 12, 10, 'a', 'Start an account', { href: 'SignIn.dc.html?mode=register' }, 6 ), el( 13, 10, 'a', 'Browse the shop', { href: 'Shop.dc.html' }, 6 ),
+	el( 11, 10, 'a', 'Go on in', { href: signInHref }, 6 ), el( 12, 10, 'a', 'Start an account', { href: registerHref }, 6 ), el( 13, 10, 'a', 'Browse the shop', { href: 'Shop.dc.html' }, 6 ),
 	el( 20, 5, 'div' ), el( 21, 20, 'h2', 'Decoy heading' ), el( 22, 20, 'p', 'Decoy line.' ), el( 23, 20, 'a', 'Decoy sign in', { href: 'SignIn.dc.html' } ),
 ] } );
 // A sign-in form and a create-account form drawn on the account page itself (Root/2).
@@ -73,6 +73,11 @@ test( 'MUST FAIL: the signed-out prompt becomes the card view with the card\'s h
 test( 'MUST FAIL: a sign-in page of its own gives the buttons its address, the register button with the block\'s register query', () => {
 	const got = place( ctx( { draftLinks: OWN_PAGE } ), PIECE );
 	assert.deepEqual( pick( accountOf( got.tree ).attributes, [ 'signedOutSignInUrl', 'signedOutRegisterUrl' ] ), { signedOutSignInUrl: '/sign-in/', signedOutRegisterUrl: '/sign-in/?mode=register' } );
+} );
+
+test( 'MUST FAIL: the block\'s register query is set on the register button over the value the draft\'s own link gives it', () => {
+	const got = place( ctx( { draftLinks: OWN_PAGE, inventory: promptInventory( 'SignIn.dc.html', 'SignIn.dc.html?mode=join' ) } ), PIECE );
+	assert.equal( accountOf( got.tree ).attributes.signedOutRegisterUrl, '/sign-in/?mode=register' );
 } );
 
 test( 'MUST FAIL: an unresolved sign-in link writes no address and says why', () => {
@@ -275,6 +280,9 @@ test( 'MUST FAIL: Mama\'s sign-in draft made a page of its own (Bean\'s D-1): th
 	const inventory = json( 'skeleton/my-account.inventory.json' );
 	const tree = json( 'skeleton/my-account.skeleton.json' );
 	const base = pieceContext( { repo: REPO, client, entry, inventory, pieces: [ PIECE ] } );
+	// The builder names the page the block is on, which tells a link to that page (a folded sign-in page) from a link elsewhere.
+	assert.ok( entry.target.postId );
+	assert.equal( base.pageRowId, entry.target.postId );
 	const got = place( { ...base, key: 'account', tree, commerce: commerceOf( entry, own ), draftLinks: linkContext( { rows: own } ), db }, PIECE );
 	const all = ( t ) => t.flatMap( ( n ) => ( 'sgs/account' === n.name ? [ n ] : all( n.innerBlocks || [] ) ) );
 	const node = ( t ) => all( t )[ 0 ];

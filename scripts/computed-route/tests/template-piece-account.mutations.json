@@ -1,6 +1,6 @@
 [
 	{"file": "lib/template-piece-account.mjs", "find": "if ( 'address' === r.kind && ctx.draftLinks?.routeRow.get( r.route )?.id === ctx.pageRowId && null != ctx.pageRowId ) {", "replace": "if ( false ) {", "why": "a sign-in link to the account page itself writes that page's address, which would redirect every signed-out visitor"},
-	{"file": "lib/template-piece-account.mjs", "find": "return { value: query ? `${ r.value }${ r.value.includes( '?' ) ? '&' : '?' }${ query }` : r.value, note: null };", "replace": "return { value: r.value, note: null };", "why": "the register button on another page loses the block's register query"},
+	{"file": "lib/template-piece-account.mjs", "find": "return { value: query ? withQuery( r.value, query ) : r.value, note: null };", "replace": "return { value: r.value, note: null };", "why": "the register button on another page loses the block's register query"},
 	{"file": "lib/template-piece-account.mjs", "find": "return { value: 'unresolved' === r.kind ? null : w.value,", "replace": "return { value: href,", "why": "an unresolved draft link is written as an address"},
 	{"file": "lib/template-piece-account.mjs", "find": "const mode = hasPassword( scope ) ? 'form' : 'prompt';", "replace": "const mode = 'prompt';", "why": "a sign-in form on the page is read as a prompt card"},
 	{"file": "lib/template-piece-account.mjs", "find": "found.push( { group: 'prompt', part: 'view', value: parts.prompt.view.value, at: region } );", "replace": "", "why": "the card view is never switched on"},

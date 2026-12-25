@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "solve.mjs",
-		"find": "...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ]",
-		"replace": "...otherCarrierWidths( report, g, draftKeys ) ]",
+		"find": "...outerTextWidths( report, g, draftKeys ), ",
+		"replace": "",
 		"why": "Solve never asks which text carrier a row was read from"
 	}
 ]

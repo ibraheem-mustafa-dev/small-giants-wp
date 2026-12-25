@@ -253,8 +253,8 @@
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "const unset = plan.options.filter( ( o ) => site.options[ o.name ] !== o.value );",
-		"replace": "const unset = plan.options;",
+		"find": "if ( 'done' === state ) {",
+		"replace": "if ( false ) {",
 		"why": "an option the site already holds is planned again"
 	},
 	{
@@ -343,32 +343,32 @@
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "\tconst options = firstRun ? unset : [];",
-		"replace": "\tconst options = unset;",
+		"find": "if ( recorded.includes( o.name ) || 'held' === state ) {",
+		"replace": "if ( 'held' === state ) {",
 		"why": "a rerun turns an option the client turned off back on"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "\tconst firstRun = ! site.marker;",
-		"replace": "\tconst firstRun = true;",
+		"find": "const recorded = /^[0-9a-f]{64}$/.test( site.marker ) ? [ SIGNUP_OPTION, REMINDER_OPTION ] : site.marker.split( ',' ).filter( Boolean );",
+		"replace": "const recorded = [];",
 		"why": "every run counts as the first"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "\tconst firstRun = ! site.marker;",
-		"replace": "\tconst firstRun = false;",
+		"find": "{ firstRun = true, root = WC.checkout }",
+		"replace": "{ firstRun = false, root = WC.checkout }",
 		"why": "no run counts as the first, so the order note is never removed"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ crypto.createHash( 'sha256' ).update( JSON.stringify( options ) ).digest( 'hex' ) }' ); ",
+		"find": "update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ handled.filter( ( n ) => /^[a-z0-9_]+$/.test( n ) ).join( ',' ) }' );",
 		"replace": "",
 		"why": "the page is never marked as written"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "\tif ( ! options.length && ! firstRun ) {",
-		"replace": "\tif ( ! options.length ) {",
+		"find": "if ( ! options.length && ! unmarked ) {",
+		"replace": "if ( ! options.length ) {",
 		"why": "a first run with nothing to change leaves the page unmarked"
 	},
 	{
