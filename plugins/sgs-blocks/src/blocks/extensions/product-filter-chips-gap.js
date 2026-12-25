@@ -111,6 +111,7 @@ if ( ! window.__sgsChipGapRegistered ) {
 							>
 								{ ( { ownValue, setOwnValue } ) => (
 									<SelectControl
+										__next40pxDefaultSize
 										label={ __( 'Chip row', 'sgs-blocks' ) }
 										hideLabelFromVision
 										value={ ownValue || '' }
