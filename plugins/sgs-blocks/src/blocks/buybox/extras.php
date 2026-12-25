@@ -359,6 +359,10 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		if ( '' !== $thumb_offset ) {
 			$thumbs_decls .= '--sgs-buybox-thumb-offset:' . $thumb_offset . ';';
 		}
+		$thumb_end = sgs_css_length_value( $attributes['thumbStripEndSpace'] ?? '' );
+		if ( '' !== $thumb_end ) {
+			$thumbs_decls .= '--sgs-buybox-thumb-end:' . $thumb_end . ';';
+		}
 		if ( '' !== $thumb_gap ) {
 			$thumbs_decls .= 'gap:' . $thumb_gap . ';';
 		}
@@ -385,7 +389,7 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 			}
 			if ( $inherited > 0 ) {
 				$grid_rules = $thumbs_sel . '{display:grid;grid-template-columns:repeat(' . $inherited . ',minmax(48px,1fr));--sgs-buybox-thumb-gutter:calc(4px + 10% / ' . $inherited . ');}'
-					. '@supports(overflow-clip-margin:1px){' . $thumbs_sel . '{overflow:clip;overflow-clip-margin:24px;padding:0;margin:var(--sgs-buybox-thumb-offset,0.75rem) 0 0;}}'
+					. '@supports(overflow-clip-margin:1px){' . $thumbs_sel . '{overflow:clip;overflow-clip-margin:24px;padding:0;margin:var(--sgs-buybox-thumb-offset,0.75rem) 0 0;' . ( '' !== $thumb_end ? 'margin-bottom:var(--sgs-buybox-thumb-end);' : '' ) . '}}'
 					. $root_sel . ' .product-card__thumb{width:100%;height:auto;aspect-ratio:1;}';
 				$css[]      = sgs_tier_exact_media_css( array( $tier_name ), $grid_rules );
 			}
@@ -460,6 +464,12 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		)['normal'];
 		if ( $thumb_cur_shadow ) {
 			$thumb_cur_decls .= implode( ';', $thumb_cur_shadow ) . ';';
+		}
+		// The selected thumbnail's own shift (thumbSelectedOffsetX / Y).
+		$thumb_offset_x = sgs_css_length_value( (string) ( $attributes['thumbSelectedOffsetX'] ?? '' ) );
+		$thumb_offset_y = sgs_css_length_value( (string) ( $attributes['thumbSelectedOffsetY'] ?? '' ) );
+		if ( '' !== $thumb_offset_x || '' !== $thumb_offset_y ) {
+			$thumb_cur_decls .= 'translate:' . ( '' !== $thumb_offset_x ? $thumb_offset_x : '0' ) . ' ' . ( '' !== $thumb_offset_y ? $thumb_offset_y : '0' ) . ';';
 		}
 		if ( '' !== $thumb_cur_decls ) {
 			$css[] = $thumb_cur_sel . '{' . $thumb_cur_decls . '}';

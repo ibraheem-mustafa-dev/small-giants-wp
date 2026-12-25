@@ -37,7 +37,10 @@ const GALLERY_THUMB_DEFAULTS = {
 	thumbGap: '',
 	galleryThumbSize: {},
 	thumbStripOffset: '',
+	thumbStripEndSpace: '',
 	thumbSelectedScale: 105,
+	thumbSelectedOffsetX: '',
+	thumbSelectedOffsetY: '',
 	galleryThumbBorderColourCurrent: '',
 	galleryThumbSelectedShadow: '',
 	galleryThumbSelectedShadowColour: '',
@@ -119,7 +122,10 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 		thumbGap,
 		galleryThumbSize,
 		thumbStripOffset,
+		thumbStripEndSpace,
 		thumbSelectedScale,
+		thumbSelectedOffsetX,
+		thumbSelectedOffsetY,
 		extrasBeforeCartCount,
 	} = attributes;
 
@@ -378,6 +384,30 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 						/>
 					</ThumbItem>
 					<ThumbItem
+						label={ __( 'Space under thumbnails', 'sgs-blocks' ) }
+						names={ [ 'thumbStripEndSpace' ] }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<SgsLengthControl
+							label={ __(
+								'Space under thumbnails',
+								'sgs-blocks'
+							) }
+							value={ thumbStripEndSpace }
+							units={ THUMB_BORDER_UNITS }
+							onChange={ ( val ) =>
+								setAttributes( {
+									thumbStripEndSpace: val ?? '',
+								} )
+							}
+							help={ __(
+								'Extra space between the thumbnail strip and whatever follows the photos. Empty adds none.',
+								'sgs-blocks'
+							) }
+						/>
+					</ThumbItem>
+					<ThumbItem
 						label={ __( 'Selected thumbnail shadow', 'sgs-blocks' ) }
 						names={ [
 							'galleryThumbSelectedShadow',
@@ -424,6 +454,52 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 							}
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
+						/>
+					</ThumbItem>
+					<ThumbItem
+						label={ __( 'Selected thumbnail nudge', 'sgs-blocks' ) }
+						names={ [
+							'thumbSelectedOffsetX',
+							'thumbSelectedOffsetY',
+						] }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<SgsLengthControl
+							label={ __(
+								'Selected thumbnail nudge, across',
+								'sgs-blocks'
+							) }
+							value={ thumbSelectedOffsetX }
+							units={ THUMB_BORDER_UNITS }
+							negative
+							onChange={ ( val ) =>
+								setAttributes( {
+									thumbSelectedOffsetX: val ?? '',
+								} )
+							}
+							help={ __(
+								'Moves the selected thumbnail right, or left with a minus value.',
+								'sgs-blocks'
+							) }
+						/>
+						<SgsLengthControl
+							label={ __(
+								'Selected thumbnail nudge, down',
+								'sgs-blocks'
+							) }
+							value={ thumbSelectedOffsetY }
+							units={ THUMB_BORDER_UNITS }
+							negative
+							onChange={ ( val ) =>
+								setAttributes( {
+									thumbSelectedOffsetY: val ?? '',
+								} )
+							}
+							help={ __(
+								'Moves the selected thumbnail down, or up with a minus value.',
+								'sgs-blocks'
+							) }
 						/>
 					</ThumbItem>
 				</SgsResetPanel>
@@ -576,6 +652,23 @@ export function getBuyboxExtraColourRows( { attributes, setAttributes } ) {
 			attrs: {
 				base: 'pickerLabelLinkUnderlineColour',
 				hover: 'pickerLabelLinkUnderlineColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'rrp-price-text',
+			label: __( 'RRP text', 'sgs-blocks' ),
+			attrs: { base: 'rrpPriceColour' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'picker-pill-text',
+			label: __( 'Option text colour', 'sgs-blocks' ),
+			attrs: {
+				base: 'pickerPillTextColour',
+				hover: 'pickerPillTextColourHover',
 			},
 			attributes,
 			setAttributes,

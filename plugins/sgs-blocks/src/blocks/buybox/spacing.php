@@ -1,7 +1,11 @@
 <?php
 /**
- * Buy box spacing settings: the space around the price row, between picker groups, between a picker's label and its options,
- * between a picker's options, between the two cart buttons, and between the lines of the buy box column.
+ * Buy box spacing settings: the space around the price row, above each picker group, between a picker's label and its options,
+ * between a picker's options, above and between the two cart buttons, around the line under them, and between the lines of the
+ * buy box column.
+ *
+ * One model, so no two settings space the same gap: `configColGap` is the gap between every line of the column (the added blocks
+ * above and below included), and each margin setting is one named line's own extra space on top of that gap.
  *
  * Each is an off-by-default setting: an empty value prints nothing, so the stylesheet's own spacing governs. Split out of
  * render.php so that file does not grow (its size cap).
@@ -40,13 +44,35 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 			$rules[] = $root_sel . ' .buybox__price-row{' . $row_margin . ';}';
 		}
 
+		// Cart buttons: the flow's row, or the bare add-to-cart form where no flow is kept. Space above only.
+		$actions_margin = sgs_box_object_longhands(
+			array_intersect_key( is_array( $attributes['cartActionsMargin'] ?? null ) ? $attributes['cartActionsMargin'] : array(), array( 'top' => true ) ),
+			'margin'
+		);
+		if ( null !== $actions_margin ) {
+			$rules[] = $root_sel . ' .sgs-buybox__cart-actions,' . $root_sel . ' .sgs-buybox__config-col > .buybox__cart-form{' . $actions_margin . ';}';
+		}
+
+		$instalments_margin = sgs_box_object_longhands(
+			is_array( $attributes['instalmentsLineMargin'] ?? null ) ? $attributes['instalmentsLineMargin'] : array(),
+			'margin'
+		);
+		if ( null !== $instalments_margin ) {
+			$rules[] = $root_sel . ' .sgs-buybox__instalments{' . $instalments_margin . ';}';
+		}
+
+		// A picker group starts at its label row where it prints one (the picker's own style element may sit between the two),
+		// else at the picker itself.
+		$group_start = $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker:not(.sgs-buybox__picker-label-row + .sgs-option-picker,.sgs-buybox__picker-label-row + style + .sgs-option-picker)';
+
 		$by_length = array(
-			'pickerGroupGap' => array( $root_sel . ' .sgs-option-picker', 'margin-top' ),
+			'pickerGroupGap' => array( $group_start, 'margin-top' ),
 			'pickerLabelGap' => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
 			'pickerPillGap'  => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
 			'cartActionsGap' => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
-			// The blocks added under the buttons stand in their own box inside the column: its lines are lines of the column too.
-			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col,' . $root_sel . ' .sgs-buybox__extras:not(.sgs-buybox__extras--before,.sgs-buybox__extras--before-cart)', 'gap' ),
+			// The blocks added above the pickers, above the buttons and under them each stand in a box inside the column: their
+			// lines are lines of the column too.
+			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col,' . $root_sel . ' .sgs-buybox__extras', 'gap' ),
 		);
 		foreach ( $by_length as $attr => $target ) {
 			$length = sgs_css_length_value( (string) ( $attributes[ $attr ] ?? '' ) );

@@ -32,7 +32,10 @@ final class BuyboxSpacingTest extends TestCase {
 	public function test_nothing_set_prints_none_of_the_spacing_rules(): void {
 		$css = self::css();
 		$this->assertStringNotContainsString( '.buybox__price-row{margin', $css );
-		$this->assertStringNotContainsString( 'wp-block-sgs-buybox .sgs-option-picker{margin-top', $css );
+		$this->assertStringNotContainsString( 'sgs-buybox__picker-label-row + style', $css );
+		$this->assertStringNotContainsString( '.sgs-buybox__instalments{margin', $css );
+		$this->assertStringNotContainsString( '.buybox__cart-form{margin', $css );
+		$this->assertStringNotContainsString( '--sgs-buybox-thumb-end', $css );
 		$this->assertStringNotContainsString( 'sgs-buybox__picker-label-row,.BB', $css );
 		$this->assertStringNotContainsString( '.sgs-option-picker__options{gap', $css );
 		$this->assertStringNotContainsString( '.sgs-buybox__cart-actions{gap', $css );
@@ -46,8 +49,33 @@ final class BuyboxSpacingTest extends TestCase {
 		$this->assertStringContainsString( '.buybox__price-row{margin-top:20px;margin-bottom:1rem;}', $css );
 	}
 
-	public function test_the_picker_group_gap_is_the_top_margin_of_each_option_picker(): void {
-		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-option-picker{margin-top:26px;}', self::css( array( 'pickerGroupGap' => '26px' ) ) );
+	public function test_the_picker_group_gap_sits_above_the_first_line_of_each_option_group(): void {
+		// A group opens with its label row where it has one; the picker that follows a label row (with its own style tag
+		// between them) is not the start of a group, so it takes no second helping of the space.
+		$this->assertStringContainsString(
+			'.BB.wp-block-sgs-buybox .sgs-buybox__picker-label-row,.BB.wp-block-sgs-buybox .sgs-option-picker:not(.sgs-buybox__picker-label-row + .sgs-option-picker,.sgs-buybox__picker-label-row + style + .sgs-option-picker){margin-top:26px;}',
+			self::css( array( 'pickerGroupGap' => '26px' ) )
+		);
+	}
+
+	public function test_the_space_above_the_cart_buttons_is_their_top_margin_only(): void {
+		$css = self::css( array( 'cartActionsMargin' => array( 'top' => '6px', 'bottom' => '9px' ) ) );
+		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__cart-actions,.BB.wp-block-sgs-buybox .sgs-buybox__config-col > .buybox__cart-form{margin-top:6px;}', $css );
+		$this->assertStringNotContainsString( '9px', $css );
+	}
+
+	public function test_the_line_under_the_buttons_takes_space_above_and_below(): void {
+		$this->assertStringContainsString(
+			'.BB.wp-block-sgs-buybox .sgs-buybox__instalments{margin-top:4px;margin-bottom:2px;}',
+			self::css( array( 'instalmentsLineMargin' => array( 'top' => '4px', 'bottom' => '2px' ) ) )
+		);
+	}
+
+	public function test_the_space_under_the_thumbnails_follows_the_strip(): void {
+		$css = self::css( array( 'thumbStripEndSpace' => '6px' ) );
+		$this->assertStringContainsString( '--sgs-buybox-thumb-end:6px', $css );
+		$this->assertStringContainsString( 'margin-bottom:var(--sgs-buybox-thumb-end);', self::css( array( 'thumbStripEndSpace' => '6px', 'thumbsPerRow' => array( 'desktop' => 4 ) ) ), 'the grid rail sets its own margin, so it repeats the space' );
+		$this->assertStringContainsString( 'var(--sgs-buybox-thumb-end, 0px)', (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/buybox/style.css' ), 'the scrolling rail takes it from the stylesheet' );
 	}
 
 	public function test_the_picker_label_gap_is_the_bottom_margin_of_the_label_row_and_the_pickers_own_legend(): void {
@@ -68,7 +96,7 @@ final class BuyboxSpacingTest extends TestCase {
 	public function test_the_column_gap_is_the_gap_between_the_lines_of_the_buy_box_column(): void {
 		$css = self::css( array( 'configColGap' => '22px' ) );
 		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__config-col,', $css );
-		$this->assertStringContainsString( ',.BB.wp-block-sgs-buybox .sgs-buybox__extras:not(.sgs-buybox__extras--before,.sgs-buybox__extras--before-cart){gap:22px;}', $css, 'the blocks under the buttons are lines of the column too' );
+		$this->assertStringContainsString( ',.BB.wp-block-sgs-buybox .sgs-buybox__extras{gap:22px;}', $css, 'the added blocks above and below the buttons are lines of the column too' );
 		$this->assertStringNotContainsString( 'config-col', self::css( array() ), 'empty leaves the stylesheet to it' );
 	}
 

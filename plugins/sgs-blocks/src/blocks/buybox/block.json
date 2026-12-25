@@ -162,9 +162,10 @@
 						"css:flex-wrap": "thumbsFlexWrap",
 						"css:grid-template-columns": "thumbsPerRow",
 						"css:gap": "thumbGap",
-						"css:margin-top": "thumbStripOffset"
+						"css:margin-top": "thumbStripOffset",
+						"css:margin-bottom": "thumbStripEndSpace"
 					},
-					"_note": "The gallery thumbnail strip: a flex row (thumbsFlexWrap chooses between one line and wrapping onto further rows), or thumbsPerRow equal columns per device (0 = the fixed-size scrolling rail); thumbGap is the space between the thumbnails and thumbStripOffset the space under the main photo."
+					"_note": "The gallery thumbnail strip: a flex row (thumbsFlexWrap chooses between one line and wrapping onto further rows), or thumbsPerRow equal columns per device (0 = the fixed-size scrolling rail); thumbGap is the space between the thumbnails and thumbStripOffset the space under the main photo and thumbStripEndSpace the extra space under the strip."
 				},
 				"picker-pill": {
 					"motion": false,
@@ -272,9 +273,10 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:margin-bottom": "pickerLabelGap"
+						"css:margin-bottom": "pickerLabelGap",
+						"css:margin-top": "pickerGroupGap"
 					},
-					"_note": "The row holding a picker's label (and its chosen value or link): pickerLabelGap is the space between it and the options, on this row and on a picker's own legend."
+					"_note": "The row holding a picker's label (and its chosen value or link): pickerLabelGap is the space between it and the options, on this row and on a picker's own legend. pickerGroupGap is the space above the row, where the group starts."
 				},
 				"picker-options": {
 					"selector": ".sgs-buybox .sgs-option-picker .sgs-option-picker__options",
@@ -309,9 +311,10 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:gap": "cartActionsGap"
+						"css:gap": "cartActionsGap",
+						"css:margin": "cartActionsMargin"
 					},
-					"_note": "The kept Add to Cart and the flow's opener: cartActionsGap is the space between the two buttons, side by side or stacked."
+					"_note": "The kept Add to Cart and the flow's opener: cartActionsGap is the space between the two buttons, side by side or stacked; cartActionsMargin is the space above them."
 				},
 				"meter": {
 					"selector": ".sgs-buybox-guided__meter",
@@ -515,8 +518,15 @@
 								"css:border-color": "galleryThumbBorderColourCurrent",
 								"css:box-shadow": "galleryThumbSelectedShadow",
 								"css:box-shadow-color": "galleryThumbSelectedShadowColour",
-								"css:transform": "thumbSelectedScale"
-							}
+								"css:transform": "thumbSelectedScale",
+								"css:translate": "thumbSelectedOffsetX",
+								"css:translate-y": "thumbSelectedOffsetY"
+							},
+							"noBaseByDesign": [
+								"css:translate",
+								"css:translate-y"
+							],
+							"_noBaseByDesignNote": "A thumbnail's resting shift is none by definition; the shift is part of the selected look."
 						}
 					},
 					"_note": "The thumbnail rail buttons (.product-card__thumb). The strip they sit in (its columns, gap and the space above it) is the thumbs part. The shared border pair on SgsBorderControl: galleryThumbBorderWidth (box), galleryThumbBorderStyle, galleryThumbBorderColour / Hover / Current (Current is the selected [aria-current=true] thumbnail) and galleryThumbBorderRadius (a flat corner object, single tier), and the selected thumbnail's scale. Emitted per instance by extras.php::sgs_buybox_extras_scoped_css through sgs_border_states_css(). Empty width, colours and radius, and scale 105, keep the stylesheet defaults (2px transparent border, primary-token selected border, the main image's radius, scale 1.05); scale 100 turns the selected scale off."
@@ -757,6 +767,7 @@
 						"css:letter-spacing": "instalmentsLineLetterSpacing",
 						"css:text-align": "instalmentsLineTextAlign",
 						"css:text-wrap": "instalmentsLineTextWrap",
+						"css:margin": "instalmentsLineMargin",
 						"css:-webkit-text-stroke-width": "instalmentsLineTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "instalmentsLineTextStrokeColour",
 						"css:column-count": "instalmentsLineTextColumns",
@@ -1155,28 +1166,25 @@
 					}
 				},
 				"pick-pill-look": {
-					"selector": ".sgs-buybox__pick-box .sgs-option-picker__pill, .sgs-buybox__pick-option",
+					"selector": ".sgs-buybox .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__pill, .sgs-buybox__pick-box .sgs-option-picker__pill, .sgs-buybox__pick-option",
 					"motion": false,
-					"label": "Pick a set option look",
+					"label": "Option pill look",
 					"order": 28,
 					"clusters": [
 						"fill",
 						"text"
 					],
-					"absentIn": [
-						"main",
-						"guided"
-					],
-					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
 						"css:background-color": "pickerPillBackgroundColour",
 						"css:border-color": "pickerPillBorderColour",
-						"css:font-weight": "pickerPillFontWeight"
+						"css:font-weight": "pickerPillFontWeight",
+						"css:color": "pickerPillTextColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "pickerPillBorderColourHover",
+								"css:color": "pickerPillTextColourHover",
 								"css:translate": "pickerPillHoverOffsetX",
 								"css:translate-y": "pickerPillHoverOffsetY"
 							},
@@ -1202,7 +1210,7 @@
 							"_noBaseByDesignNote": "The selected option's offset shadow is the selected look itself: an option's resting shadow is none by definition here, as is its resting shift (pickerPillSelectedOffsetX/Y have no resting twin either). The selected option's text colour (pickerPillSelectedTextColour) has no resting twin here either: the resting text is the option picker's own colour. Not a suppression hatch: the option picker's own resting pillShadow stays reachable through the picker."
 						}
 					},
-					"_note": "The resting fill, border and weight and the selected shadow and shift of every option in the pick area: forwarded to each sgs/option-picker, printed as custom properties and a checked-option rule for the flavour pills."
+					"_note": "The resting fill, border, word colour and weight, the hover look and the selected shadow and shift of every non-tile option pill, in every buy box type (in Pick a set, of the tiles and the flavour pills too): forwarded to each sgs/option-picker, and printed as custom properties and a checked-option rule for the flavour pills."
 				},
 				"pick-dot": {
 					"selector": ".sgs-buybox__pick-box .sgs-option-picker__swatch--colour, .sgs-buybox-pick__swatch",
@@ -1426,9 +1434,10 @@
 						"css:-webkit-text-stroke-color": "rrpPriceTextStrokeColour",
 						"css:column-count": "rrpPriceTextColumns",
 						"css:writing-mode": "rrpPriceWritingMode",
+						"css:color": "rrpPriceColour",
 						"input:show": "rrpShowPrice"
 					},
-					"_note": "The struck RRP price (.buybox__rrp-price). Its colour stays the price row's; render.php scopes the rrpPrice* rule to it.",
+					"_note": "The struck RRP price (.buybox__rrp-price). Its colour is the price row's unless rrpPriceColour is set; render.php scopes the rrpPrice* rules to it.",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -2123,6 +2132,11 @@
 			"default": "",
 			"description": "CSS length of the space between the main product image and the thumbnail strip (e.g. \"2px\"). Empty keeps the stylesheet's 0.75rem."
 		},
+		"thumbStripEndSpace": {
+			"type": "string",
+			"default": "",
+			"description": "CSS length of extra space under the thumbnail strip. Empty keeps none."
+		},
 		"galleryThumbBorderColourCurrent": {
 			"type": "string",
 			"default": "",
@@ -2142,6 +2156,16 @@
 			"type": "number",
 			"default": 105,
 			"description": "Scale of the selected gallery thumbnail, in percent. 105 is the stylesheet's 1.05 lift; 100 turns the scale off."
+		},
+		"thumbSelectedOffsetX": {
+			"type": "string",
+			"default": "",
+			"description": "How far the selected gallery thumbnail moves across (CSS length; a minus value moves it left). Empty = it does not move."
+		},
+		"thumbSelectedOffsetY": {
+			"type": "string",
+			"default": "",
+			"description": "How far the selected gallery thumbnail moves down (CSS length; a minus value moves it up). Empty = it does not move."
 		},
 		"extrasBeforeCount": {
 			"type": "number",
@@ -3810,6 +3834,16 @@
 			"default": "",
 			"description": "Text colour of a selected option pill or tile in the pickers, forwarded to sgs/option-picker's pillSelectedTextColour. Empty = the option picker default."
 		},
+		"pickerPillTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Word colour of an option pill that is not selected, forwarded to sgs/option-picker's pillTextColour. Tile pickers keep their own. Empty = the option picker default."
+		},
+		"pickerPillTextColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Word colour of a pointed-at option pill, forwarded to sgs/option-picker's pillTextColourHover. Empty = the option picker default."
+		},
 		"groupStyles": {
 			"type": "object",
 			"default": {},
@@ -4298,7 +4332,7 @@
 		"pickerGroupGap": {
 			"type": "string",
 			"default": "",
-			"description": "Space above each option picker (one axis's label and options), as a CSS length. Empty keeps the stylesheet's own spacing."
+			"description": "Space above each option picker group (its label row where it has one, else the picker), as a CSS length. Empty keeps the stylesheet's own spacing."
 		},
 		"pickerLabelGap": {
 			"type": "string",
@@ -4313,7 +4347,17 @@
 		"configColGap": {
 			"type": "string",
 			"default": "",
-			"description": "Space between the lines of the buy box column (price row, stock line, pickers, buttons, and the blocks added under the buttons), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
+			"description": "Space between every line of the buy box column (price row, stock line, pickers, buttons, and the added blocks above and below them), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
+		},
+		"cartActionsMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Space above the cart buttons, a {top} box (a CSS length), on top of the column's gap. Unset keeps the stylesheet's own spacing."
+		},
+		"instalmentsLineMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Space above and below the line under the buttons, a {top, bottom} box (each side a CSS length), on top of the column's gap. Unset keeps none."
 		},
 		"cartActionsGap": {
 			"type": "string",
@@ -4324,6 +4368,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Padding of the add-to-cart button per device: {desktop, tablet, mobile}, each a {top, right, bottom, left} box. An unset side keeps the stylesheet's 12px 24px."
+		},
+		"rrpPriceColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the struck recommended retail price line. Empty = the price row's colour, faded."
 		},
 		"rrpPriceFontSize": {
 			"type": "object",

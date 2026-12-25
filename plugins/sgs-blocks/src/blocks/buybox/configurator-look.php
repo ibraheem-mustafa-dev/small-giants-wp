@@ -169,6 +169,56 @@ if ( ! function_exists( 'sgs_buybox_configurator_price_lines' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_buybox_pill_look_attrs' ) ) {
+	/**
+	 * Add the buy box's option pill look to one picker's attributes, in every buy box type: fill, border, words, weight and the
+	 * hover and selected looks. A setting left empty forwards nothing, so the picker's own default stands.
+	 *
+	 * @param array<string,mixed> $picker_attrs The attributes built so far.
+	 * @param array<string,mixed> $attributes   Buy box attributes.
+	 * @param string              $style        The picker's style (a tile keeps its own words and weight).
+	 * @return array<string,mixed> The picker attributes.
+	 */
+	function sgs_buybox_pill_look_attrs( array $picker_attrs, array $attributes, string $style ): array {
+		$map = array(
+			'pickerPillBackgroundColour'     => 'pillBgColour',
+			'pickerPillBorderColour'         => 'pillBorderColour',
+			'pickerPillBorderColourHover'    => 'pillBorderColourHover',
+			'pickerPillSelectedShadow'       => 'pillSelectedShadow',
+			'pickerPillSelectedShadowColour' => 'pillSelectedShadowColour',
+			'pickerPillSelectedOffsetX'      => 'pillSelectedOffsetX',
+			'pickerPillSelectedOffsetY'      => 'pillSelectedOffsetY',
+			'pickerPillHoverOffsetX'         => 'pillHoverOffsetX',
+			'pickerPillHoverOffsetY'         => 'pillHoverOffsetY',
+		);
+		// A tile's name, number, price and each-line carry their own colours and weights.
+		if ( 'tile' !== $style ) {
+			$map['pickerPillFontWeight']      = 'pillFontWeight';
+			$map['pickerPillTextColour']      = 'pillTextColour';
+			$map['pickerPillTextColourHover'] = 'pillTextColourHover';
+		}
+		foreach ( $map as $from => $to ) {
+			$raw = $attributes[ $from ] ?? '';
+			// A border colour may hold a value per device or per side (string-or-object in block.json); the picker reads
+			// that shape itself through sgs_border_colour_values, so it is forwarded whole.
+			if ( is_array( $raw ) ) {
+				if ( array() !== array_filter( $raw, static fn( $v ) => '' !== $v && null !== $v && array() !== $v ) ) {
+					$picker_attrs[ $to ] = $raw;
+				}
+				continue;
+			}
+			$value = trim( (string) $raw );
+			if ( '' !== $value ) {
+				$picker_attrs[ $to ] = $value;
+			}
+		}
+		if ( ! empty( $attributes['pickerPillHoverStill'] ) ) {
+			$picker_attrs['pillHoverStill'] = true;
+		}
+		return $picker_attrs;
+	}
+}
+
 if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 	/**
 	 * The look settings the box forwards to one option picker, merged into the attributes render.php built. A setting
@@ -183,46 +233,21 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 	 * @return array<string,mixed> The picker attributes.
 	 */
 	function sgs_buybox_configurator_picker_attrs( array $picker_attrs, array $attributes, string $style, array $axis, array $manifest, array $price ): array {
-		$map = array(
-			'pickerPillBackgroundColour'     => 'pillBgColour',
-			'pickerPillBorderColour'         => 'pillBorderColour',
-			'pickerPillBorderColourHover'    => 'pillBorderColourHover',
-			'pickerPillFontWeight'           => 'pillFontWeight',
-			'pickerPillSelectedShadow'       => 'pillSelectedShadow',
-			'pickerPillSelectedShadowColour' => 'pillSelectedShadowColour',
-			'pickerPillSelectedOffsetX'      => 'pillSelectedOffsetX',
-			'pickerPillSelectedOffsetY'      => 'pillSelectedOffsetY',
-			'pickerPillHoverOffsetX'         => 'pillHoverOffsetX',
-			'pickerPillHoverOffsetY'         => 'pillHoverOffsetY',
-			'pickerDotShape'                 => 'swatchShape',
-			'pickerDotRingThickness'             => 'swatchRingWidth',
-			'pickerDotRingColour'            => 'swatchRingColour',
-			'pickerDotTickColour'            => 'swatchTickColour',
+		$picker_attrs = sgs_buybox_pill_look_attrs( $picker_attrs, $attributes, $style );
+		$map          = array(
+			'pickerDotShape'         => 'swatchShape',
+			'pickerDotRingThickness' => 'swatchRingWidth',
+			'pickerDotRingColour'    => 'swatchRingColour',
+			'pickerDotTickColour'    => 'swatchTickColour',
 		);
 		foreach ( $map as $from => $to ) {
-			$raw = $attributes[ $from ] ?? '';
-			// A border colour may hold a value per device or per side (string-or-object in block.json); the picker reads
-			// that shape itself through sgs_border_colour_values, so it is forwarded whole.
-			if ( is_array( $raw ) ) {
-				if ( array() !== array_filter( $raw, static fn( $v ) => '' !== $v && null !== $v && array() !== $v ) ) {
-					$picker_attrs[ $to ] = $raw;
-				}
-				continue;
-			}
-			$value = trim( (string) $raw );
-			// A tile's number, price and each-line carry their own weights, so the option text weight stays off tiles.
-			if ( 'pillFontWeight' === $to && 'tile' === $style ) {
-				continue;
-			}
+			$value = trim( (string) ( $attributes[ $from ] ?? '' ) );
 			if ( '' !== $value ) {
 				$picker_attrs[ $to ] = $value;
 			}
 		}
 		if ( ! empty( $attributes['pickerDotTickInside'] ) ) {
 			$picker_attrs['swatchTickInside'] = true;
-		}
-		if ( ! empty( $attributes['pickerPillHoverStill'] ) ) {
-			$picker_attrs['pillHoverStill'] = true;
 		}
 		// The legend's weight travels with the other label settings render.php forwards (only while the legend is visible).
 		$label_weight = trim( (string) ( $attributes['pickerLabelFontWeight'] ?? '' ) );

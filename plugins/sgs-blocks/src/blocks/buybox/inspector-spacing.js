@@ -3,10 +3,11 @@ import { PanelBody } from '@wordpress/components';
 import { SgsLengthControl, SgsBoxControl } from '../../components';
 
 const ROW_SIDES = [ 'top', 'bottom' ];
+const ABOVE_SIDES = [ 'top' ];
 
 /**
  * Settings-tab panel for sgs/buybox's spacing: the space around the price row, above each option picker, between a picker's
- * label and its options, between its options, and between the kept Add to Cart and the flow's opener. Every field empty keeps the
+ * label and its options, between its options, above and between the cart buttons, and around the line under them. Every field empty keeps the
  * stylesheet's own spacing (spacing.php prints a rule only for a value that is set).
  *
  * @param {Object}   o
@@ -15,7 +16,8 @@ const ROW_SIDES = [ 'top', 'bottom' ];
  * @return {JSX.Element} A PanelBody for the default InspectorControls group.
  */
 export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
-	const { priceRowMargin } = attributes;
+	const { priceRowMargin, cartActionsMargin, instalmentsLineMargin } =
+		attributes;
 	const length = ( attr, label, help ) => (
 		<SgsLengthControl
 			label={ label }
@@ -67,10 +69,31 @@ export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
 				'configColGap',
 				__( 'Space between the column’s lines', 'sgs-blocks' ),
 				__(
-					'Between the price row, stock line, pickers and buttons. 0 lets each line’s own margin set its space. Empty = the default 12px.',
+					'Between every line of the column: price row, stock line, pickers, buttons and the added blocks. 0 lets each line’s own margin set its space. Empty = the default 12px.',
 					'sgs-blocks'
 				)
 			) }
+			<SgsBoxControl
+				label={ __( 'Space above the cart buttons', 'sgs-blocks' ) }
+				values={ cartActionsMargin ?? {} }
+				sides={ ABOVE_SIDES }
+				presets
+				onChange={ ( next ) =>
+					setAttributes( { cartActionsMargin: next } )
+				}
+			/>
+			<SgsBoxControl
+				label={ __(
+					'Space around the line under the buttons',
+					'sgs-blocks'
+				) }
+				values={ instalmentsLineMargin ?? {} }
+				sides={ ROW_SIDES }
+				presets
+				onChange={ ( next ) =>
+					setAttributes( { instalmentsLineMargin: next } )
+				}
+			/>
 			{ length(
 				'cartActionsGap',
 				__( 'Space between the two buttons', 'sgs-blocks' ),

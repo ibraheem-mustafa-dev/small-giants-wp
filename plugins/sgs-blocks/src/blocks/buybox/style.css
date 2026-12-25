@@ -953,7 +953,7 @@
 	--sgs-buybox-thumb-gutter: calc(4px + var(--sgs-buybox-thumb-size, 64px) * 0.1);
 	display: flex;
 	gap: 0.5rem;
-	margin: calc(var(--sgs-buybox-thumb-offset, 0.75rem) - var(--sgs-buybox-thumb-gutter)) calc(-1 * var(--sgs-buybox-thumb-gutter)) calc(-1 * var(--sgs-buybox-thumb-gutter));
+	margin: calc(var(--sgs-buybox-thumb-offset, 0.75rem) - var(--sgs-buybox-thumb-gutter)) calc(-1 * var(--sgs-buybox-thumb-gutter)) calc(var(--sgs-buybox-thumb-end, 0px) - var(--sgs-buybox-thumb-gutter));
 	padding: var(--sgs-buybox-thumb-gutter);
 	overflow-x: auto;
 	scroll-padding-inline: var(--sgs-buybox-thumb-gutter);

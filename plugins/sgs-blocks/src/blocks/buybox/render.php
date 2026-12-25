@@ -50,6 +50,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/buybox-guided.php';
 require_once dirname( __DIR__, 3 ) . '/includes/buybox-pinned-product.php';
 require_once dirname( __DIR__, 3 ) . '/includes/buybox-linked-flow.php';
 require_once dirname( __DIR__, 3 ) . '/includes/buybox-note.php';
+require_once __DIR__ . '/configurator-look.php';
 require_once __DIR__ . '/extras.php';
 require_once __DIR__ . '/picker-label-map.php';
 require_once dirname( __DIR__, 3 ) . '/includes/buybox-picker-band.php';
@@ -1030,6 +1031,11 @@ if ( '' !== $sgs_bb_ladder_typo_css ) {
 $sgs_bb_surface_typo_css  = sgs_typography_css_rule( $attributes, 'stock', $root_sel . ' .buybox__stock', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'savingBadge', $root_sel . ' .sgs-buybox__saving-badge', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpPrice', $root_sel . ' .buybox__rrp-price', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_bb_rrp_price_colour  = sgs_colour_value( (string) ( $attributes['rrpPriceColour'] ?? '' ) );
+if ( '' !== $sgs_bb_rrp_price_colour ) {
+	// A chosen colour is drawn as chosen: the stylesheet's fade of the line goes with it.
+	$sgs_bb_surface_typo_css .= $root_sel . ' .buybox__rrp-price{color:' . $sgs_bb_rrp_price_colour . ';opacity:1;}';
+}
 $sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ), 'galleryTag' );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpChip', $root_sel . ' .buybox__rrp-pill', '', false, false, sgs_object_attr_keys( $block ) );
@@ -1607,6 +1613,8 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 						'pack_axis' => (string) ( $buybox_cfg_state['pack']['key'] ?? '' ),
 					)
 				);
+			} elseif ( 'tile' !== $buybox_axis_style ) {
+				$buybox_picker_attrs = sgs_buybox_pill_look_attrs( $buybox_picker_attrs, $attributes, $buybox_axis_style );
 			}
 
 			$buybox_picker_html = render_block(

@@ -227,6 +227,12 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		`${ root } .buybox__rrp-price`,
 		tier
 	);
+	if ( attributes.rrpPriceColour ) {
+		css += `${ root } .buybox__rrp-price{color:${
+			resolveColourToken( attributes.rrpPriceColour, palette ) ||
+			attributes.rrpPriceColour
+		};opacity:1;}`;
+	}
 	css += typographyPreviewCss(
 		attributes,
 		'rrpChip',
@@ -461,8 +467,31 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( rowMarginDecls.length ) {
 		css += `${ root } .buybox__price-row{${ rowMarginDecls.join( ';' ) };}`;
 	}
+	const actionsTop = safeLength( attributes.cartActionsMargin?.top );
+	if ( actionsTop ) {
+		css += `${ root } .sgs-buybox__cart-actions,${ root } .sgs-buybox__config-col > .buybox__cart-form{margin-top:${ actionsTop };}`;
+	}
+	const noteMargin = [ 'top', 'bottom' ]
+		.filter( ( side ) =>
+			safeLength( attributes.instalmentsLineMargin?.[ side ] )
+		)
+		.map(
+			( side ) =>
+				`margin-${ side }:${ safeLength(
+					attributes.instalmentsLineMargin[ side ]
+				) }`
+		);
+	if ( noteMargin.length ) {
+		css += `${ root } .sgs-buybox__instalments{${ noteMargin.join( ';' ) };}`;
+	}
 	[
-		[ attributes.pickerGroupGap, '.sgs-option-picker', 'margin-top' ],
+		[
+			attributes.pickerGroupGap,
+			'.sgs-buybox__picker-label-row,' +
+				root +
+				' .sgs-option-picker:not(.sgs-buybox__picker-label-row + .sgs-option-picker,.sgs-buybox__picker-label-row + style + .sgs-option-picker)',
+			'margin-top',
+		],
 		[
 			attributes.pickerLabelGap,
 			'.sgs-buybox__picker-label-row,' +
@@ -474,7 +503,11 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		[ attributes.cartActionsGap, '.sgs-buybox__cart-actions', 'gap' ],
 		[
 			attributes.configColGap,
-			'.sgs-buybox__config-col,' + root + ' .sgs-buybox__extras-editor',
+			'.sgs-buybox__config-col,' +
+				root +
+				' .sgs-buybox__extras,' +
+				root +
+				' .sgs-buybox__extras-editor',
 			'gap',
 		],
 	].forEach( ( [ value, selector, property ] ) => {
@@ -536,11 +569,19 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( thumbGap && ! /[;{}<>]/.test( thumbGap ) ) {
 		railDecls.push( `gap:${ thumbGap }` );
 	}
+	const rawEnd = String( attributes.thumbStripEndSpace || '' ).trim();
+	const thumbEnd = /^\d+(\.\d+)?$/.test( rawEnd ) ? `${ rawEnd }px` : rawEnd;
+	const hasThumbEnd = thumbEnd && ! /[;{}<>]/.test( thumbEnd );
+	if ( hasThumbEnd ) {
+		railDecls.push( `--sgs-buybox-thumb-end:${ thumbEnd }` );
+	}
 	if ( railDecls.length ) {
 		css += `${ root } .product-card__thumbs{${ railDecls.join( ';' ) };}`;
 	}
 	if ( perRow > 0 ) {
-		css += `@supports(overflow-clip-margin:1px){${ root } .product-card__thumbs{overflow:clip;overflow-clip-margin:24px;padding:0;margin:var(--sgs-buybox-thumb-offset,0.75rem) 0 0;}}`;
+		css += `@supports(overflow-clip-margin:1px){${ root } .product-card__thumbs{overflow:clip;overflow-clip-margin:24px;padding:0;margin:var(--sgs-buybox-thumb-offset,0.75rem) 0 0;${
+			hasThumbEnd ? 'margin-bottom:var(--sgs-buybox-thumb-end);' : ''
+		}}}`;
 		css += `${ root } .product-card__thumb{width:100%;height:auto;aspect-ratio:1;}`;
 	}
 	// The thumbnails' border is the shared border panel's twin: width, style, normal colour
@@ -616,10 +657,55 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( thumbSelectedShadow && ! /[;{}<>]/.test( thumbSelectedShadow ) ) {
 		selectedDecls.push( `box-shadow:${ thumbSelectedShadow }` );
 	}
+	if (
+		attributes.thumbSelectedOffsetX ||
+		attributes.thumbSelectedOffsetY
+	) {
+		selectedDecls.push(
+			`translate:${
+				safeLength( attributes.thumbSelectedOffsetX ) || '0'
+			} ${ safeLength( attributes.thumbSelectedOffsetY ) || '0' }`
+		);
+	}
 	if ( selectedDecls.length ) {
 		css += `${ root } .product-card__thumb[aria-current="true"]{${ selectedDecls.join(
 			';'
 		) };}`;
+	}
+	// The option pill look (render.php forwards it to every non-tile picker in every buy box type).
+	{
+		const lookVars = [];
+		[
+			[ attributes.pickerPillBackgroundColour, '--sgs-op-bg' ],
+			[ attributes.pickerPillBorderColour, '--sgs-op-border' ],
+			[ attributes.pickerPillBorderColourHover, '--sgs-op-border-hover' ],
+		].forEach( ( [ value, name ] ) => {
+			const paint = borderPropertyList( value, tier, ( colour ) =>
+				colour ? resolveColourToken( colour, palette ) || colour : ''
+			);
+			if ( paint ) {
+				lookVars.push( `${ name }:${ paint }` );
+			}
+		} );
+		[
+			[ attributes.pickerPillTextColour, '--sgs-op-text' ],
+			[ attributes.pickerPillTextColourHover, '--sgs-op-text-hover' ],
+		].forEach( ( [ value, name ] ) => {
+			if ( value ) {
+				lookVars.push(
+					`${ name }:${
+						resolveColourToken( value, palette ) || value
+					}`
+				);
+			}
+		} );
+		const pills = `${ root } .sgs-option-picker:not(.sgs-option-picker--tile)`;
+		if ( lookVars.length ) {
+			css += `${ pills }{${ lookVars.join( ';' ) };}`;
+		}
+		if ( /^[1-9]00$/.test( attributes.pickerPillFontWeight || '' ) ) {
+			css += `${ pills } .sgs-option-picker__pill{font-weight:${ attributes.pickerPillFontWeight };}`;
+		}
 	}
 	// Pick a set: the preview box, the summary and the option pills (render.php prints the same settings scoped).
 	if ( 'configurator' === attributes.buyboxLayout ) {
