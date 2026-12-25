@@ -8,7 +8,7 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25.** Bean approved the corrected list at 15:40 ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:55: checks, readcore, readstate, buybox, forms, fields, summary, moving, cards, shop, records, options. Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
+- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:47: checks, readcore, readstate, buybox, forms, fields, summary, moving, cards, shop, records, options. Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
 - **Next step:** check each package, bring its commits onto `main`, regenerate records and reseed once, send the second wave, one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
