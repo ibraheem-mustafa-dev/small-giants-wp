@@ -86,8 +86,10 @@ export function panelGiftPass( { tree, records = [], draftDir, mainFile, setting
 	out.notes.push( ...words.notes, ...( at.note ? [ at.note ] : [] ) );
 	for ( const cart of carts ) {
 		// Under the lines the switch keeps its own distance from the last one (its margin), so the area holding it adds none above it.
-		const flush = 'after-items' === at.placement && ! ( cart.innerBlocks || [] ).length && ! cart.attributes?.panelExtrasPadding;
-		cart.attributes = { ...( cart.attributes || {} ), panelExtrasPlacement: at.placement, ...( flush ? { panelExtrasPadding: { desktop: { top: '0px' } } } : {} ) };
+		// The padding is a look, so it travels in the node's `decided`, which Fill writes (lint.mjs::lintSkeleton refuses it as an attribute).
+		const flush = 'after-items' === at.placement && ! ( cart.innerBlocks || [] ).length && ! cart.decided?.panelExtrasPadding;
+		cart.attributes = { ...( cart.attributes || {} ), panelExtrasPlacement: at.placement };
+		flush && ( cart.decided = { ...cart.decided, panelExtrasPadding: { desktop: { top: '0px' } } } );
 		cart.innerBlocks = [ ...( cart.innerBlocks || [] ), { name: GIFT, attributes: { ...words.attributes }, innerBlocks: [] } ];
 	}
 	out.placed.push( { block: GIFT, at: `inside ${ CART } (${ carts.length }), ${ at.placement }, read in ${ one.file }`, settings: Object.keys( words.attributes ) } );

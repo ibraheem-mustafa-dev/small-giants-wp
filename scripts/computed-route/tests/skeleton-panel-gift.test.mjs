@@ -16,6 +16,8 @@ import { READ_PROPS, findPartsInPage } from '../lib/fill-part-look.mjs';
 import { readTick } from '../lib/part-look-tick.mjs';
 import { livePathOf } from '../lib/part-look-address.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { lintSkeleton } from '../lint.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const line = '<sc-for list="{{ items }}" as="it"><div style="display:grid;grid-template-columns:72px 1fr auto"><span>{{ it.name }}</span><span>{{ it.variant }}</span><button onClick="{{ it.dec }}">−</button><button onClick="{{ it.inc }}">+</button><span>{{ it.total }}</span></div></sc-for>';
 const script = ( vals ) => `<script type="text/x-dc" data-dc-script>
@@ -78,8 +80,10 @@ test( 'MUST FAIL: a drawer\'s tick with a note box places sgs/gift-order in the 
 	assert.deepEqual( giftsOf( got.tree ), [ [ want ], [ want ] ], 'each basket block of the tree takes it' );
 	assert.deepEqual( got.tree[ 0 ].innerBlocks.map( ( c ) => c.attributes.panelExtrasPlacement ), [ 'after-items', 'after-items' ] );
 	// The switch keeps its own distance from the last line, so the area round it adds none above.
-	assert.deepEqual( got.tree[ 0 ].innerBlocks.map( ( c ) => c.attributes.panelExtrasPadding ), [ { desktop: { top: '0px' } }, { desktop: { top: '0px' } } ] );
+	assert.deepEqual( got.tree[ 0 ].innerBlocks.map( ( c ) => c.decided.panelExtrasPadding ), [ { desktop: { top: '0px' } }, { desktop: { top: '0px' } } ] );
 	assert.match( got.placed[ 0 ].at, /read in SiteHeader\.dc\.html/ );
+	// Fill takes the tree: no node carries a look among its plain attributes.
+	assert.deepEqual( lintSkeleton( got.tree, openDb() ), [] );
 	// A second run places no second block.
 	assert.deepEqual( giftsOf( run( got.tree ).tree ), [ [ want ], [ want ] ] );
 } );
@@ -89,7 +93,7 @@ test( 'MUST FAIL: a flyout with a name field keeps both fields, takes its own wo
 	const got = run( tree( cart( 'flyout', 'TopBar' ) ) );
 	assert.deepEqual( giftsOf( got.tree )[ 0 ][ 0 ].attributes, { basketLabel: 'Wrap it up', messagePlaceholder: 'A few words', messageLimit: 90, characterCountText: 'Room for %3$d more' } );
 	assert.equal( got.tree[ 0 ].innerBlocks[ 0 ].attributes.panelExtrasPlacement, 'below-totals' );
-	assert.equal( 'panelExtrasPadding' in got.tree[ 0 ].innerBlocks[ 0 ].attributes, false, 'below the totals the area keeps its own padding' );
+	assert.equal( 'panelExtrasPadding' in ( got.tree[ 0 ].innerBlocks[ 0 ].decided || {} ), false, 'below the totals the area keeps its own padding' );
 } );
 
 test( 'MUST FAIL: the panel is read from a surface record every page draws, where the basket block names no component', () => {

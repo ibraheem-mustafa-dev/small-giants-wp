@@ -8,10 +8,10 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 23:30.** Rebuild `d3` is done and proved: Indus's About arrow is white, plus and minus are weight 400, close and WhatsApp icons match on all three, Mama's Shop pill shows on shop and product pages, the 16px and 12px basket gaps, the price at the top, the full bar for a lone Taster Trio, the plus at full strength and no flash on the gift tick. Nothing is deployed.
-- **2026-12-25, 04:30.** The wave below is written, tested and built, not yet joined or seen on a page.
-- **Bean's go (25 December, 03:29):** items 3 to 14, plus the full basket settings comparison, a report of draft parts Fill does not know, a list of every control under 44px after each clone, and a check that no stylesheet minimum beats a saved size; every setting through the shared helpers. **Next step:** finish that wave (state in "The wave" below), rebuild `header,drawer-menu,template-cart` and Eye Care's footer, prove, then the full reclone of all three sites; the other groups wait for it.
-- **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
+- **2026-12-24, 23:30.** Rebuild `d3` proved the header set on all three sites (what it cured is under "Found on the check of `d3`"). Nothing is deployed.
+- **2026-12-25, 05:00.** The wave below is on `main` (`cb9da4511`) and seen on rebuild `d4`: items 5 and 6 aside, all of the list's basket, menu and size guide items match the draft. Two faults showed: Mama's header was refused (the gift area's padding sat among the attributes) and the quantity row did not wrap on a phone (the part reader did not read `flex-wrap`). Both fixed; rebuild `d5` of Mama's header, drawer and basket proves them.
+- **Bean's go (25 December, 03:29):** items 3 to 14 and the four additions in "The wave" below, every setting through the shared helpers. **Next step:** prove `d5`, then the full reclone of all three sites; the other groups wait for it.
+- **Needed from Bean:** nothing. Mama's phone checkout button stays pinned as the draft has it.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
 

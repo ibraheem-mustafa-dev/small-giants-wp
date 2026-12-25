@@ -4,5 +4,8 @@
 	{"file": "lib/part-look-layout-gaps.mjs", "find": "filter( ( x ) => x.css_element && ! x.css_state )", "replace": "filter( ( x ) => x.css_element )", "why": "a hover setting counts as holding the resting layout"},
 	{"file": "lib/part-look-layout-gaps.mjs", "find": "HOLDS[ property ] || [ property ]", "replace": "[ property ]", "why": "a column gap setting does not hold the gap"},
 	{"file": "lib/part-look-layout-gaps.mjs", "find": "h.named?.replace( /#\\d+$/, '' )", "replace": "h.named", "why": "each copy of a repeated element is a row"},
-	{"file": "lib/part-look-layout-gaps.mjs", "find": "g.part || ! owned.has( g.element )", "replace": "true", "why": "an element another node lays out is listed"}
+	{"file": "lib/part-look-layout-gaps.mjs", "find": "g.part || ! owned.has( g.element )", "replace": "true", "why": "an element another node lays out is listed"},
+	{"file": "lib/fill-part-look.mjs", "find": "'flex-wrap': 'keyword', ", "replace": "", "why": "the wrap setting exists and is never filled"},
+	{"file": "lib/fill-part-look.mjs", "find": "'flex-direction', 'flex-wrap', 'align-self'", "replace": "'flex-direction', 'align-self'", "why": "the draft's wrap is never read"},
+	{"file": "lib/fill-part-look.mjs", "find": "'flex-wrap' === property && ! /flex/.test( s( 'display' ) )", "replace": "false", "why": "a grid's meaningless nowrap is written"}
 ]

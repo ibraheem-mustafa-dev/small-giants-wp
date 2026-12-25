@@ -6,9 +6,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { layoutGaps, layoutGapsLine, layoutInPage, unownedGaps } from '../lib/part-look-layout-gaps.mjs';
+import { LAYOUT_PROPS, layoutGaps, layoutGapsLine, layoutInPage, unownedGaps } from '../lib/part-look-layout-gaps.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { FAMILY, READ_PROPS, primitive } from '../lib/fill-part-look.mjs';
+import { RAW_PROPS } from '../lib/part-look-resolve.mjs';
+import { REPO } from '../lib/capabilities.mjs';
 
 const ROW = `<!doctype html><style>*{margin:0} .row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:16px} .qty{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .step{display:flex} .one{display:flex;gap:9px;justify-content:center}</style>
 <div class="sc-host" data-sc-name="Basket"><div class="row" data-dc-tpl="5"><i>x</i><div class="text" data-dc-tpl="6"><b>Zookies</b><div class="qty" data-dc-tpl="7"><span class="step" data-dc-tpl="8"><u>1</u></span><a class="remove" data-dc-tpl="9">Remove</a></div><p class="one"><em class="only">x</em></p></div></div>`;
@@ -68,4 +71,21 @@ test( 'the run\'s line counts each surface\'s rows and says nothing where there 
 	} finally {
 		fs.rmSync( dir, { recursive: true, force: true } );
 	}
+} );
+
+// A setting for a property the reader cannot read is never filled, and the list above calls that property held, so nothing would say it.
+test( 'MUST FAIL: every property a layout row or a commerce look column names is one the part reader reads and converts', () => {
+	// `typography` stands for the text properties; `display` (show or hide a part) is chosen by data/part-look-modes.json, never read as a look.
+	const elsewhere = new Set( [ 'typography', 'display' ] );
+	const { columns } = JSON.parse( fs.readFileSync( path.join( REPO, 'plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json' ), 'utf8' ) );
+	const named = [ ...new Set( [ ...LAYOUT_PROPS, ...Object.values( columns ).map( ( c ) => c.css ) ] ) ].filter( ( p ) => ! elsewhere.has( p ) );
+	assert.ok( named.length > 15 );
+	assert.deepEqual( named.filter( ( p ) => ! ( p in FAMILY ) && ! RAW_PROPS.has( p ) ), [] );
+	assert.ok( READ_PROPS.includes( 'flex-wrap' ) );
+} );
+
+test( 'MUST FAIL: a wrapping row reads as wrap, a row that does not as nowrap, and a box that is no flex row as nothing', () => {
+	assert.equal( primitive( 'flex-wrap', { display: 'flex', 'flex-wrap': 'wrap' } ), 'wrap' );
+	assert.equal( primitive( 'flex-wrap', { display: 'flex', 'flex-wrap': 'nowrap' } ), 'nowrap' );
+	assert.equal( primitive( 'flex-wrap', { display: 'grid', 'flex-wrap': 'nowrap' } ), null );
 } );
