@@ -46,7 +46,16 @@ function sgs_checkout_payment_loading_inject( $block_content, $block ) {
 	wp_enqueue_script( 'sgs-checkout-payment-loading' );
 	$press = SGS_BLOCKS_PATH . 'assets/js/checkout-lost-press.js';
 	if ( ! wp_script_is( 'sgs-checkout-lost-press', 'registered' ) && file_exists( $press ) ) {
-		wp_register_script( 'sgs-checkout-lost-press', SGS_BLOCKS_URL . 'assets/js/checkout-lost-press.js', array(), (string) filemtime( $press ), true );
+		wp_register_script(
+			'sgs-checkout-lost-press',
+			SGS_BLOCKS_URL . 'assets/js/checkout-lost-press.js',
+			array(),
+			(string) filemtime( $press ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		wp_add_inline_script(
 			'sgs-checkout-lost-press',
 			'window.sgsLostPress = ' . wp_json_encode( array( 'text' => __( 'The total was still updating, so nothing was sent. Please press the pay button again.', 'sgs-blocks' ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . ';',

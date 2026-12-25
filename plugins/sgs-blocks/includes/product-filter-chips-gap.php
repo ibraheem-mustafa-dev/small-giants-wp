@@ -134,7 +134,16 @@ function sgs_inject_chip_gap( $block_content, $block ) {
 		return $block_content;
 	}
 	if ( is_array( $wrap ) && in_array( 'nowrap', $wrap, true ) && function_exists( 'wp_enqueue_script' ) ) {
-		wp_enqueue_script( 'sgs-chip-row-focus', SGS_BLOCKS_URL . 'assets/js/chip-row-focus.js', array(), (string) filemtime( SGS_BLOCKS_PATH . 'assets/js/chip-row-focus.js' ), array( 'in_footer' => true ) );
+		wp_enqueue_script(
+			'sgs-chip-row-focus',
+			SGS_BLOCKS_URL . 'assets/js/chip-row-focus.js',
+			array(),
+			(string) filemtime( SGS_BLOCKS_PATH . 'assets/js/chip-row-focus.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 
 	return sgs_inject_scoped_block_css(
