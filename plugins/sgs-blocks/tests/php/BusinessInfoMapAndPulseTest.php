@@ -128,7 +128,7 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 				'mapDirectionsTextTransform' => 'uppercase',
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{position:absolute;left:0;right:0;bottom:0;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{position:absolute;left:0;right:0;bottom:0;flex-wrap:nowrap;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{background-color:#faf8f5;border-top-color:#e6e1da;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{padding-top:14px;padding-left:16px;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__address\{[^}]*font-size:13\.5px/', $out['css'] );
