@@ -111,6 +111,13 @@ test( 'a folded bar above the first step, with no card, puts the summary at the 
 	assert.equal( go( { 'summary-bar': [] } ).settings.sgsSummaryOnPhone.code, 'notDrawn' );
 } );
 
+test( 'sign-in words the draft draws under the contact field get their own line; on the heading row they do not', () => {
+	const field = at( 1440, [ el( 'email', { x: 172, y: 420, w: 663, h: 48 } ) ] );
+	const go = ( box ) => run( 'sgsLoginPromptPlacement', { 'field-input': field, 'login-prompt': at( 1440, [ el( 'p', box ) ] ) } );
+	assert.deepEqual( go( { x: 172, y: 606, w: 300, h: 20 } ).writes.map( ( w ) => w.value ), [ 'below' ] );
+	assert.equal( go( { x: 636, y: 370, w: 199, h: 20 } ).settings.sgsLoginPromptPlacement.code, 'notBelow' );
+} );
+
 test( 'a setting the framework database does not hold for the block is a gap row, not a write', () => {
 	for ( const setting of [ 'sgsOptionHideDot', 'sgsSummaryPlacement' ] ) {
 		const out = evaluateModes( { block: BLOCK, rules: rules( setting ), rows: [], reads: {} } );

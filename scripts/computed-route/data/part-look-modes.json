@@ -1510,6 +1510,15 @@
 					}
 				},
 				{
+					"setting": "sgsLoginPromptPlacement",
+					"value": "below",
+					"whenBelow": {
+						"part": "login-prompt",
+						"of": "field-input",
+						"width": 1440
+					}
+				},
+				{
 					"setting": "sgsSummaryOnPhone",
 					"value": "top",
 					"whenAbove": {

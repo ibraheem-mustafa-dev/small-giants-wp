@@ -286,3 +286,25 @@ describe( 'checkout signed-in line', () => {
 		window.requestAnimationFrame = originalFrame;
 	} );
 } );
+
+describe( 'checkout sign-in words below the contact step', () => {
+	const below = { editLabel: '', editUrl: '', brand: false, loginPrefix: 'Already have an account?', loginPlacement: 'below' };
+
+	test( 'makes one line at the end of the Contact step with the words and a copy of the link, and leaves the heading alone', () => {
+		run( below );
+		// eslint-disable-next-line no-new-func
+		new Function( SCRIPT )();
+		const lines = document.querySelectorAll( '.sgs-checkout-login-line' );
+		expect( lines ).toHaveLength( 1 );
+		expect( lines[ 0 ].textContent ).toBe( 'Already have an account? Sign in' );
+		expect( lines[ 0 ].querySelector( 'a' ).getAttribute( 'href' ) ).toBe( '/my-account/' );
+		expect( document.querySelector( '.wp-block-woocommerce-checkout-contact-information-block' ).lastElementChild ).toBe( lines[ 0 ] );
+		expect( document.querySelector( '.sgs-checkout-login-prefix' ) ).toBeNull();
+		expect( document.querySelector( '.wc-block-checkout__login-prompt' ).hasAttribute( 'aria-label' ) ).toBe( false );
+	} );
+
+	test( 'with no words set the line holds the link alone', () => {
+		run( { ...below, loginPrefix: '' } );
+		expect( document.querySelector( '.sgs-checkout-login-line' ).textContent ).toBe( 'Sign in' );
+	} );
+} );

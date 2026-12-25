@@ -3,9 +3,12 @@
  * name. WooCommerce draws the summary in React, so the page runs this once, with the block's settings, and it
  * (re)applies both whenever the summary redraws. The brand comes from the Store API cart line's `extensions.sgs.brand`.
  *
- * It also puts `loginPrefix` in a span beside the Log in link (outside it), so only the link is clickable.
+ * It also puts `loginPrefix` in a span beside the Log in link (outside it), so only the link is clickable. With
+ * `loginPlacement` 'below' the words and a copy of the link make a line of their own at the end of the Contact step, and
+ * the heading's link is hidden while that line is drawn (line-items.php::sgs_commerce_look_login_prefix_css).
  *
- * `config`: { editLabel: string, editUrl: string, brand: boolean, loginPrefix: string, signedInLine: string, couponOpen?: true }.
+ * `config`: { editLabel: string, editUrl: string, brand: boolean, loginPrefix: string, signedInLine: string, couponOpen?: true,
+ * loginPlacement?: 'below' }.
  *
  * `signedInLine` is a paragraph at the end of the Contact step (set only for a signed-in customer).
  *
@@ -50,6 +53,41 @@
 		return '';
 	}
 
+	// The sign-in words and link as the Contact step's last line. React adds its own fields (a password) at the end of the
+	// step, so the line moves back under them.
+	function placeLogin( doc ) {
+		var prompt = doc.querySelector( LOGIN );
+		var contact = doc.querySelector( CONTACT );
+		var line = doc.querySelector( '.sgs-checkout-login-line' );
+		if ( ! prompt || ! contact ) {
+			if ( line ) {
+				line.parentNode.removeChild( line );
+			}
+			return;
+		}
+		var host = contact.querySelector( '.wc-block-components-checkout-step__content' ) || contact;
+		if ( ! line ) {
+			line = doc.createElement( 'p' );
+			line.className = 'sgs-checkout-login-line';
+			line.appendChild( doc.createTextNode( config.loginPrefix ? config.loginPrefix.replace( /\s*$/, ' ' ) : '' ) );
+			var copy = doc.createElement( 'a' );
+			copy.className = 'sgs-checkout-login-link';
+			line.appendChild( copy );
+		}
+		var link = line.querySelector( '.sgs-checkout-login-link' );
+		var href = prompt.getAttribute( 'href' ) || '';
+		var words = ( prompt.textContent || '' ).trim();
+		if ( link.getAttribute( 'href' ) !== href ) {
+			link.setAttribute( 'href', href );
+		}
+		if ( link.textContent !== words ) {
+			link.textContent = words;
+		}
+		if ( host.lastElementChild !== line ) {
+			host.appendChild( line );
+		}
+	}
+
 	function apply() {
 		var doc = root.document;
 		if ( ! doc ) {
@@ -67,7 +105,9 @@
 				}
 			} );
 		}
-		if ( config.loginPrefix ) {
+		if ( 'below' === config.loginPlacement ) {
+			placeLogin( doc );
+		} else if ( config.loginPrefix ) {
 			var prompt = doc.querySelector( LOGIN );
 			if ( prompt && prompt.parentNode ) {
 				if ( ! doc.querySelector( '.sgs-checkout-login-prefix' ) ) {

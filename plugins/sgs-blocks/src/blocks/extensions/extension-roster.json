@@ -663,6 +663,7 @@
 				"sgsOptionHideDot": { "type": "boolean", "role": "boolean-visibility", "css_property": "input:hide-dot", "css_element": "option-mark" },
 				"sgsSummaryPlacement": { "type": "string", "enum": [ "before", "after" ], "role": "layout", "css_property": "input:summary-placement", "css_element": "actions" },
 				"sgsSummaryOnPhone": { "type": "string", "enum": [ "top" ], "role": "layout", "css_property": "input:summary-on-phone", "css_element": "actions" },
+				"sgsLoginPromptPlacement": { "type": "string", "enum": [ "below" ], "role": "layout", "css_property": "input:placement", "css_element": "login-prompt" },
 				"sgsStepConnector": { "type": "string", "enum": [ "shown", "hidden" ], "role": "layout", "css_property": "input:connector", "css_element": "step-connector" },
 				"sgsStepConnectorColour": { "type": "string", "role": "visual", "css_property": "border-left-color", "css_element": "step-connector" },
 				"sgsStepNumberPlacement": { "type": "string", "enum": [ "beside", "inline" ], "role": "layout", "css_property": "input:placement", "css_element": "step-number" },

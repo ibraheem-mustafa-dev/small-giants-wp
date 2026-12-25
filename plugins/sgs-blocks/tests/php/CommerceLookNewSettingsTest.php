@@ -151,6 +151,24 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertSame( array(), json_decode( $lines[2], true ) );
 	}
 
+	public function test_sign_in_words_below_the_contact_step(): void {
+		$set = array(
+			'sgsLoginPromptPlacement'       => 'below',
+			'sgsCheckoutStrings'            => array( 'loginPrefix' => 'Already have an account? ' ),
+			'sgsStepHeadingContainerMargin' => array( 'desktop' => array( 'top' => '-10px' ) ),
+		);
+		$css = $this->css( $set, 'checkout' );
+		$this->assertStringContainsString( ':has(.sgs-checkout-login-line) .wc-block-checkout__login-prompt{display:none;}', $css );
+		$this->assertStringNotContainsString( 'float:right', $css );
+		$this->assertStringNotContainsString( 'wrap-reverse', $css, 'the lifted title rule is for words on the heading row' );
+		unset( $set['sgsLoginPromptPlacement'] );
+		$this->assertStringNotContainsString( 'sgs-checkout-login-line{', $this->css( $set, 'checkout' ) );
+
+		$out    = $this->run_php( "echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( array( 'sgsLoginPromptPlacement' => 'below' ), '/bag/' ) );\n" );
+		$config = json_decode( $out, true );
+		$this->assertSame( 'below', $config['loginPlacement'] ?? null, $out );
+	}
+
 	public function test_the_settings_are_declared_with_a_control(): void {
 		// WordPress drops an attribute the editor does not declare, so each must be in the attribute lists and the roster.
 		$js     = (string) file_get_contents( $this->root() . 'src/blocks/extensions/commerce-look/attributes.js' )

@@ -182,14 +182,25 @@ function sgs_commerce_look_item_card_layout_css( array $attrs, string $block, st
  * edge, so its bottom margin (25px less its line) leaves that box 1px tall: an obstacle the span floats beside rather than under,
  * which adds no visible space under the heading.
  *
+ * `sgsLoginPromptPlacement` 'below' replaces all of that with a line of its own at the end of the Contact step (the script
+ * draws it): the line's look, and the heading's link hidden only while the line is drawn.
+ *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
  * @param string               $root  Scope selector.
- * @return string CSS text; '' without the setting or on the cart.
+ * @return string CSS text; '' without either setting or on the cart.
  */
 function sgs_commerce_look_login_prefix_css( array $attrs, string $block, string $root ): string {
+	if ( 'checkout' !== $block ) {
+		return '';
+	}
+	if ( 'below' === ( $attrs['sgsLoginPromptPlacement'] ?? '' ) ) {
+		return $root . ':has(.sgs-checkout-login-line) .wc-block-checkout__login-prompt{display:none;}'
+			. $root . ' .sgs-checkout-login-line{margin:12px 0 0;overflow-wrap:anywhere;color:var(--wp--preset--color--text-muted,currentColor);}'
+			. $root . ' .sgs-checkout-login-link{color:var(--wp--preset--color--text,currentColor);text-decoration:underline;}';
+	}
 	$strings = $attrs['sgsCheckoutStrings'] ?? null;
-	if ( 'checkout' !== $block || ! is_array( $strings ) || '' === trim( (string) ( $strings['loginPrefix'] ?? '' ) ) ) {
+	if ( ! is_array( $strings ) || '' === trim( (string) ( $strings['loginPrefix'] ?? '' ) ) ) {
 		return '';
 	}
 	return $root . ' .wc-block-checkout__login-prompt{margin-bottom:calc(25px - 1lh);}'
@@ -229,6 +240,7 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	$label  = trim( sanitize_text_field( (string) ( $attrs['sgsSummaryEditLinkLabel'] ?? '' ) ) );
 	$brand  = true === ( $attrs['sgsItemShowBrand'] ?? false );
 	$coupon = true === ( $attrs['sgsCouponOpen'] ?? false );
+	$below  = 'below' === ( $attrs['sgsLoginPromptPlacement'] ?? '' );
 	$raw    = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? (string) ( $attrs['sgsCheckoutStrings']['loginPrefix'] ?? '' ) : '';
 	$prefix = '' === trim( $raw ) ? '' : mb_substr( str_replace( array( "\r", "\n", "\t" ), ' ', wp_specialchars_decode( wp_strip_all_tags( $raw ) ) ), 0, 120 );
 	$signed = '';
@@ -239,7 +251,7 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		// marks its own checkout page uncacheable, but a Checkout block can sit on any page, so say it here as well.
 		sgs_commerce_look_mark_uncacheable();
 	}
-	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon ) {
+	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon && ! $below ) {
 		return array();
 	}
 	$config = array(
@@ -249,9 +261,12 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		'loginPrefix'  => $prefix,
 		'signedInLine' => $signed,
 	);
-	// The key is present only when the switch is on, so the config of a block without it is unchanged.
+	// Each key is present only when its switch is on, so the config of a block without it is unchanged.
 	if ( $coupon ) {
 		$config['couponOpen'] = true;
+	}
+	if ( $below ) {
+		$config['loginPlacement'] = 'below';
 	}
 	return $config;
 }

@@ -6,7 +6,12 @@
  * @package SGS\Blocks
  */
 import { __ } from '@wordpress/i18n';
-import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
+import {
+	PanelBody,
+	SelectControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { useEntityProp } from '@wordpress/core-data';
 
 const WORDING = [
@@ -250,6 +255,30 @@ export function CheckoutWordingPanel( { attributes, setAttributes } ) {
 				) }
 				value={ strings.loginPrefix || '' }
 				onChange={ ( value ) => setString( 'loginPrefix', value ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			<SelectControl
+				label={ __( 'Sign in words and link', 'sgs-blocks' ) }
+				value={ attributes.sgsLoginPromptPlacement || '' }
+				options={ [
+					{
+						label: __( 'Beside the Contact heading', 'sgs-blocks' ),
+						value: '',
+					},
+					{
+						label: __(
+							'A line under the contact fields',
+							'sgs-blocks'
+						),
+						value: 'below',
+					},
+				] }
+				onChange={ ( value ) =>
+					setAttributes( {
+						sgsLoginPromptPlacement: value || undefined,
+					} )
+				}
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>

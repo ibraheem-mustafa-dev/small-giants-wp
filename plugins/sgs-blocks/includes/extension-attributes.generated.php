@@ -550,6 +550,7 @@ return array(
 	'sgsLoginPromptLetterSpacingUnit' => array( 'type' => 'string' ),
 	'sgsLoginPromptLineHeight' => array( 'type' => 'number' ),
 	'sgsLoginPromptLineHeightUnit' => array( 'type' => 'string' ),
+	'sgsLoginPromptPlacement' => array( 'type' => 'string' ),
 	'sgsLoginPromptTextAlign' => array( 'type' => 'string' ),
 	'sgsLoginPromptTextDecoration' => array( 'type' => 'string' ),
 	'sgsLoginPromptTextTransform' => array( 'type' => 'string' ),

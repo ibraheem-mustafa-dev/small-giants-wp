@@ -203,7 +203,7 @@ final class CommerceLookPageRowsTest extends TestCase {
 		$lift = array( 'desktop' => array( 'top' => '-16px', 'bottom' => '14px' ) );
 		$css  = $this->css( array( 'sgsStepHeadingContainerMargin' => $lift ), 'checkout' );
 		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__contact-fields .wc-block-components-checkout-step__heading-content{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:flex-end;', $css );
-		$this->assertMatchesRegularExpression( '/\.sgs-x\.sgs-x \.wc-block-checkout__login-prompt[^{}]*\.sgs-checkout-login-prefix\{margin:0;/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-x\.sgs-x \.wc-block-checkout__login-prompt[^{}]*\.sgs-checkout-login-prefix[^{}]*\{margin:0;/', $css );
 		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__contact-fields .wc-block-components-checkout-step__title{margin-bottom:14px;}', $css );
 		$this->assertStringNotContainsString( 'row-reverse', $this->css( array( 'sgsStepHeadingContainerMargin' => $this->box( '7px' ) ), 'checkout' ), 'a title inside the box keeps the row WooCommerce gives it' );
 	}

@@ -362,7 +362,8 @@ function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, stri
  * The sign-in words of a step whose title sits on the step's top line (a negative top value of `sgsStepHeadingContainerMargin`).
  * WooCommerce floats them at the end of the title's own row, so the line would run through them: they take a row of their own
  * under the title, the heading box's bottom space below it. The words before the link come after it in the DOM
- * (summary-extras.js), so the row runs in reverse from its start. Prints nothing while no device lifts the title.
+ * (summary-extras.js), so the row runs in reverse from its start. Prints nothing while no device lifts the title, or where the
+ * words have a line of their own below the step (`sgsLoginPromptPlacement` 'below').
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -375,7 +376,7 @@ function sgs_commerce_look_lifted_login_css( array $attrs, string $block, string
 	$title  = sgs_commerce_look_selector( 'contact_step_title', $block, $root );
 	$words  = sgs_commerce_look_selector( 'contact_step_words', $block, $root );
 	$lifted = array_filter( $margin, static fn( $box ): bool => is_array( $box ) && (float) ( $box['top'] ?? 0 ) < 0 );
-	if ( '' === $prompt || '' === $title || '' === $words || array() === $lifted ) {
+	if ( 'below' === ( $attrs['sgsLoginPromptPlacement'] ?? '' ) || '' === $prompt || '' === $title || '' === $words || array() === $lifted ) {
 		return '';
 	}
 	$below = array_filter( array_map( static fn( $box ) => is_array( $box ) ? ( $box['bottom'] ?? null ) : null, $margin ), static fn( $value ): bool => null !== $value && '' !== $value );

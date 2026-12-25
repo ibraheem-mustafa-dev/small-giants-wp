@@ -1889,7 +1889,7 @@
 			}
 		},
 		"login_prompt": {
-			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-prefix",
+			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-prefix,.sgs-checkout-login-line,.sgs-checkout-login-link",
 			"label": "Sign in prompt",
 			"columns": [
 				"text"
