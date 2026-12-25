@@ -544,7 +544,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			}
 			// An element a part's timing reaches without being the part (a nav item's link): the part's hover state holds its
 			// movement and paint timings where the draft gives two.
-			const reached = ! target ? painterPart( n.name, t.slot, targets ) : null;
+			const reached = ! target ? painterPart( n.name, t.slot, targets, undefined, home ) : null;
 			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx, bare: defaultTiming( cal, t.slot ) } ) : null;
 			if ( apart ) {
 				doc.elements[ reached ] = { ...( doc.elements[ reached ] || {} ), hover: { state: { values: apart } } };

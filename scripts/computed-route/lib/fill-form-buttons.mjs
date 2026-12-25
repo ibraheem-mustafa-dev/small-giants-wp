@@ -92,10 +92,9 @@ export function buttonWords( t, holes = {}, idx = null ) {
 	return idx ? holeWords( idx, said[ 0 ].path ) : { reason: 'the draft\'s logic is not read (no draft folder)' };
 }
 
-// The form's button labels from the draft: { labels: { nextLabel?, submitLabel?, prevLabel? }, notes }. facts: the fact
-// record; component: the form's component (its schema's); idx: that component's parsed logic; rules: rules.formSteps.
-export function stepButtonLabels( { facts, component, idx = null, rules = stepRules() } ) {
-	const out = { labels: {}, notes: [] };
+// The draft's Next and Back buttons of one component, as the fact record's elements: { next: [], back: [] }. facts: the fact
+// record; component: the form's component (its schema's); rules: rules.formSteps.
+export function navButtons( { facts, component, rules = stepRules() } ) {
 	const found = { next: [], back: [] };
 	for ( const e of Object.values( facts?.elements || {} ) ) {
 		const t = e.template;
@@ -104,8 +103,17 @@ export function stepButtonLabels( { facts, component, idx = null, rules = stepRu
 		}
 		const handlers = Object.entries( t.attrs || {} ).filter( ( [ a ] ) => /^on[A-Z]/.test( a ) ).map( ( [ , v ] ) => String( v ).replace( /^\s*\{\{\s*|\s*\}\}\s*$/g, '' ) );
 		const role = navRole( squash( String( t.words ?? '' ).replace( HOLE, ' ' ) ), handlers, rules );
-		role && found[ role ].push( { key: t.key, words: buttonWords( t, e.logic?.holes, idx ) } );
+		role && found[ role ].push( e );
 	}
+	return found;
+}
+
+// The form's button labels from the draft: { labels: { nextLabel?, submitLabel?, prevLabel? }, notes }. facts: the fact
+// record; component: the form's component (its schema's); idx: that component's parsed logic; rules: rules.formSteps.
+export function stepButtonLabels( { facts, component, idx = null, rules = stepRules() } ) {
+	const out = { labels: {}, notes: [] };
+	const nav = navButtons( { facts, component, rules } );
+	const found = Object.fromEntries( Object.entries( nav ).map( ( [ role, list ] ) => [ role, list.map( ( e ) => ( { key: e.template.key, words: buttonWords( e.template, e.logic?.holes, idx ) } ) ) ] ) );
 	const one = ( role ) => {
 		const read = found[ role ].filter( ( b ) => b.words );
 		read.filter( ( b ) => b.words.reason ).forEach( ( b ) => out.notes.push( `the draft's ${ role } button ${ b.key }: ${ b.words.reason }, so the form keeps its own words` ) );

@@ -161,7 +161,7 @@ const REVEAL_SLOT = 'revealed-read';
 // state's targets are read as the rest read reads every target (`props`, `pseudo`: the collectMany lists for this width) and,
 // with `cdp`, their declared values, then the state is put back. Returns { widths: { id: snapshot }, declared: { id: values },
 // unreached: [ { ids, reason } ] }; a state that cannot be set leaves its targets missing, with the reason.
-export async function readRevealed( { page, cdp = null, jobs, props, pseudo = null, log = () => {} } ) {
+export async function readRevealed( { page, cdp = null, jobs, props, pseudo = null, states = [], log = () => {} } ) {
 	const out = { widths: {}, declared: {}, unreached: [] };
 	const groups = new Map();
 	for ( const j of jobs.filter( ( x ) => x.reveal ) ) {
@@ -189,6 +189,14 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 			const extras = Object.fromEntries( shown.map( ( j ) => [ j.id, unreadDeclared( out.declared[ j.id ], out.widths[ j.id ].styles, props ) ] ) );
 			for ( const [ id, styles ] of Object.entries( await readExtras( page, shown, extras, RESOLVE ) ) ) {
 				out.widths[ id ].styles = { ...out.widths[ id ].styles, ...styles };
+			}
+			// Their state looks (FR-48-81) are read here too: once the state is put back the element is gone, and a look left unread
+			// would be held as one the draft does not change.
+			if ( states.length && shown.length ) {
+				const looks = await readStates( { page, cdp, jobs: shown, rows: states, rest: out.declared, resolveSrc: RESOLVE, log, draftTokens: true } );
+				out.states ??= { looks: {}, unreached: [] };
+				Object.assign( out.states.looks, looks.looks );
+				out.states.unreached.push( ...looks.unreached );
 			}
 		} finally {
 			g.reveal.render && await setDraftState( page, { ...g.reveal, keys: null } ).catch( () => 0 );
@@ -406,7 +414,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			result.widths[ width ] = await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, full ? PROPS : LENGTH_PROPS, full ? PSEUDO_PROPS : null, SCOPE_ATTR ] );
 			// A target only a draft state shows is read in that state, its declared values with it at the full widths.
 			const cdpRevealed = full && jobs.some( ( j ) => j.reveal ) ? await openDevtools( page ) : null;
-			const revealed = await readRevealed( { page, cdp: cdpRevealed, jobs, props: full ? PROPS : LENGTH_PROPS, pseudo: full ? PSEUDO_PROPS : null, log } );
+			const revealed = await readRevealed( { page, cdp: cdpRevealed, jobs, props: full ? PROPS : LENGTH_PROPS, pseudo: full ? PSEUDO_PROPS : null, states: full ? states : [], log } );
 			Object.assign( result.widths[ width ], revealed.widths );
 			revealed.unreached.forEach( ( u ) => {
 				trouble.push( `read ${ width }px: ${ u.ids.join( ', ' ) } not read` );
@@ -470,6 +478,10 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					for ( const [ id, looks ] of Object.entries( odd.looks ) ) {
 						( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
 					}
+					for ( const [ id, looks ] of Object.entries( revealed.states?.looks || {} ) ) {
+						( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
+					}
+					result.states[ width ].unreached.push( ...( revealed.states?.unreached || [] ) );
 					if ( logicRows.length ) {
 						const logic = await readLogicStates( { page, cdp, jobs, rest: odd.rest, logicRows, vocab: states, resolveSrc: RESOLVE, log } );
 						for ( const [ id, looks ] of Object.entries( logic.looks ) ) {

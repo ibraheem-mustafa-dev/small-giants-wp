@@ -35,6 +35,20 @@ export function partHome( db, block, cal, element, except, key = LOOSE ) {
 
 export const exactHome = ( db, block, cal, element ) => partHome( db, block, cal, element, null, String );
 
+// Whether the read slot is another part's own place: it is the setting's calibrated place only once positions are dropped,
+// no setting of the setting's part is calibrated at it, and another part's resting setting is (the form's Previous and
+// Next buttons are one class at two positions).
+function anotherPartsPlace( db, block, cal, element, readSlot ) {
+	if ( ! String( readSlot ).includes( ':nth-of-type(' ) ) {
+		return false;
+	}
+	const rows = attrsFor( db, block ).filter( ( r ) => r.css_element && 'wrapper' !== r.css_element && ! r.css_state );
+	const at = ( r ) => [ cal?.settings?.[ r.attr_name ]?.slot, ...( cal?.settings?.[ r.attr_name ]?.slots ?? [] ) ];
+	return ! rows.some( ( r ) => r.css_element === element && at( r ).includes( readSlot ) ) &&
+		rows.some( ( r ) => r.css_element !== element && cal?.settings?.[ r.attr_name ]?.slot === readSlot ) &&
+		rows.some( ( r ) => r.css_element === element && at( r ).some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) ) );
+}
+
 // The properties that place an element's children: they belong to the element laying out the children, wherever the
 // draft and the block draw it.
 const CHILD_LAYOUT = [ 'align-items', 'align-content', 'justify-content', 'justify-items', 'flex-direction', 'flex-wrap', 'gap', 'row-gap', 'column-gap' ];
@@ -258,6 +272,11 @@ export function reaskWithoutRefused( { res, slots, cal, refuses, ask } ) {
 		now = next;
 		asked = left;
 	}
+	// Every other slot's setting refused: the read's own slot, asked alone, may hold the value already.
+	if ( 'written' === now.status && now.writes.every( ( w ) => refuses( w ) ) ) {
+		const own = ask( slots.slice( 0, 1 ) );
+		return 'equal' === own.status ? own : now;
+	}
 	return now;
 }
 
@@ -274,6 +293,9 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 		return LAYOUT_MODE.includes( prop ) && '' !== LOOSE( readSlot ) && '' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )
 			? `unpaired-part: ${ attr } paints the root of ${ block }, but ${ prop } ${ value } was read from "${ readSlot }", an element below the root: its layout mode is that element's own and never the block's (calibration did not measure ${ attr } painting it); a value from another box is never written`
 			: null;
+	}
+	if ( anotherPartsPlace( db, block, cal, element, readSlot ) ) {
+		return `unpaired-part: ${ attr } paints the ${ element } part, but ${ prop } ${ value } was read from "${ readSlot }", another part's own place; a value from another box is never written`;
 	}
 	const home = partHome( db, block, cal, element, attr );
 	if ( null === home || LOOSE( readSlot ) === home ) {

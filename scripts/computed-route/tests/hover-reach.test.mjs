@@ -41,6 +41,14 @@ test( 'MUST FAIL: a nav item link is timed by the item part; an element no part 
 	assert.equal( painterPart( 'sgs/nav-drawer-menu', '', targets ), null );
 } );
 
+test( 'MUST FAIL: two buttons of one class at two positions are each timed by their own part', () => {
+	const targets = mdb.targetsOf( 'sgs/form' );
+	const at = ( n ) => `.sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(${ n })`;
+	const home = ( part ) => ( { 'prev-button': at( 1 ), 'next-button': at( 2 ) } )[ part ] ?? null;
+	assert.equal( painterPart( 'sgs/form', at( 1 ), targets, undefined, home ), 'prev-button' );
+	assert.equal( painterPart( 'sgs/form', at( 2 ), targets, undefined, home ), 'next-button' );
+} );
+
 test( 'MUST FAIL: movement and paint timed apart give the part both; timed alike, nothing', () => {
 	const split = splitTimingLayer( { reads: linkReads( '0.25s, 0.2s', `${ SPRING }, ease` ), id: 't', ctx } );
 	assert.deepEqual( [ split.duration, split.easing, split.paintDuration, split.paintEasing ], [ 250, SPRING, 200, 'ease' ] );

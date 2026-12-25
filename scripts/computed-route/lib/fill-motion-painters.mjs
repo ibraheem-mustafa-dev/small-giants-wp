@@ -17,14 +17,17 @@ let table = null;
 const classesOf = ( selector ) => [ ...( String( selector ).replace( /^&.*/, '' ).trim().split( /\s*[>+~]\s*|\s+/ ).pop() || '' ).replace( /::?[\w-]+$/, '' ).matchAll( /\.([\w-]+)/g ) ].map( ( m ) => m[ 1 ] );
 
 // The part (never `root`) that times the element at `slot`, or null. targets: the block's motion targets. A menu link's paint
-// sits on its item's box, so the box's painters time the link too.
-export function painterPart( block, slot, targets, painters = ( table ??= JSON.parse( fs.readFileSync( TABLE, 'utf8' ) ) ) ) {
+// sits on its item's box, so the box's painters time the link too. Where the parts' painters name one class they all
+// share (a form's Previous and Next buttons are one class at two positions), the part whose settings calibration measured
+// at exactly this slot answers: home( part ) is that slot (lib/fill-part-pairing.mjs::exactHome).
+export function painterPart( block, slot, targets, painters = ( table ??= JSON.parse( fs.readFileSync( TABLE, 'utf8' ) ) ), home = null ) {
 	if ( ! slot ) {
 		return null;
 	}
 	const own = new Set( [ ...classesOf( slot ), ...classesOf( menuBoxSlot( slot ) ) ] );
-	const hit = targets.find( ( t ) => 'part' === t.kind && ( painters[ block ]?.[ t.target ] ?? [] ).some( ( row ) => classesOf( row.selector ).some( ( c ) => own.has( c ) ) ) );
-	return hit?.target ?? null;
+	const hits = targets.filter( ( t ) => 'part' === t.kind && ( painters[ block ]?.[ t.target ] ?? [] ).some( ( row ) => classesOf( row.selector ).some( ( c ) => own.has( c ) ) ) );
+	const homed = home && hits.length > 1 ? hits.find( ( t ) => home( t.target ) === slot ) : null;
+	return ( homed ?? hits[ 0 ] )?.target ?? null;
 }
 
 // The element's movement timing at its widest drawn width: the resting list's entry for the first property its hover or

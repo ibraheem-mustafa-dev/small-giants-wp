@@ -55,7 +55,7 @@ host['__reactFiber$x'] = { stateNode: { logic, __name: 'Root' }, return: null };
 function draw() {
 	host.innerHTML = logic.state.step === 0
 		? '<label data-dc-tpl="53" for="a">Name</label><input data-dc-tpl="39" id="a"><label data-dc-tpl="53">Kind</label><div data-dc-tpl="47"><button data-dc-tpl="48">x</button></div>'
-		: '<label data-dc-tpl="53" for="b">Town<span data-dc-tpl="54">Optional</span></label><input data-dc-tpl="39" id="b"><button role="checkbox" aria-checked="true" data-dc-tpl="60">Same address</button><button role="checkbox" aria-checked="false" data-dc-tpl="61">I agree</button><label data-dc-tpl="53">Days</label><div data-dc-tpl="47"><button data-dc-tpl="48">Mon</button><button data-dc-tpl="48">Tue</button></div>';
+		: '<label data-dc-tpl="53" for="b">Town<span data-dc-tpl="54">Optional</span></label><input data-dc-tpl="39" id="b"><button data-dc-tpl="81">Back</button><button role="checkbox" aria-checked="true" data-dc-tpl="60">Same address</button><button role="checkbox" aria-checked="false" data-dc-tpl="61">I agree</button><label data-dc-tpl="53">Days</label><div data-dc-tpl="47"><button data-dc-tpl="48">Mon</button><button data-dc-tpl="48">Tue</button></div>';
 }
 draw();
 </script></body>`;
@@ -71,8 +71,9 @@ test( 'MUST FAIL WITHOUT THE READER: a later step\'s fields get targets read on 
 		rec.targets.forEach( ( t ) => ( t.finder = { tpl: t.finder.tpl.replace( /.*\//, 'Root/' ) } ) );
 	}
 	nodes[ 3 ].targets.push( { id: '3:.tile', index: 3, slot: '.tile', finder: { tpl: 'Root/48#0' }, scoped: true, state: null } );
-	const calFor = () => ( { settings: { optionalColour: { slot: '.optional' } } } );
-	const out = await discoverFormSteps( { nodes, calFor, records: RECORDS, rootComponent: 'Apply', read: { url, headless: true } } );
+	const calFor = () => ( { settings: { optionalColour: { slot: '.optional' }, prevColourText: { slot: '.prev' } } } );
+	const facts = { elements: { back: { template: { key: 'Apply/81', tag: 'button', words: 'Back', attrs: { onClick: '{{ back }}' } } } } };
+	const out = await discoverFormSteps( { nodes, calFor, records: RECORDS, facts, rootComponent: 'Apply', read: { url, headless: true } } );
 	const [ form, , name, , company, , town, days, missing, ticked, unticked ] = nodes;
 	const shape = ( rec ) => rec.targets.map( ( t ) => [ t.slot, t.finder.tpl, t.reveal?.keys?.step ?? null, !! t.lookOnly ] );
 	assert.deepEqual( shape( town ), [ [ '', 'Root/39#0', 1, true ], [ '.sgs-form-field__input', 'Root/39#0', 1, true ] ], out.notes.join( '; ' ) );
@@ -82,6 +83,7 @@ test( 'MUST FAIL WITHOUT THE READER: a later step\'s fields get targets read on 
 	assert.deepEqual( shape( unticked ), [ [ '', 'Root/61#0', 1, true ] ] );
 	assert.deepEqual( shape( ticked ), [ [ '', 'Root/61#0', 1, true ] ], 'a ticked box paints its ticked look, so it takes the look of an unticked one' );
 	assert.deepEqual( shape( name ), [ [ '', 'Root/39#0', null, false ] ], 'a read field keeps its own targets' );
+	assert.deepEqual( form.targets.filter( ( t ) => '.prev' === t.slot ).map( ( t ) => [ t.finder.tpl, t.reveal.keys.step, t.lookOnly ] ), [ [ 'Root/81#0', 1, true ] ], 'the Previous button is read from the draft\'s Back button, on the step that shows it' );
 	assert.deepEqual( form.targets.filter( ( t ) => '.optional' === t.slot ).map( ( t ) => [ t.finder.tpl, t.reveal.keys.step ] ), [ [ 'Root/54#0', 1 ] ] );
 } );
 

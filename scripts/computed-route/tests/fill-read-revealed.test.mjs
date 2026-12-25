@@ -15,6 +15,7 @@ import { recordExport } from '../lib/intake-record.mjs';
 import { preparePage, gotoDraft, settleRest } from '../lib/intake-harness.mjs';
 import { openDevtools } from '../../parity/lib/devtools.mjs';
 import { readRevealed } from '../lib/fill-read.mjs';
+import { openDb, statesVocabulary } from '../lib/db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const FOLDER = path.join( HERE, 'fixtures', 'intake-defects' );
@@ -56,6 +57,15 @@ test( 'MUST FAIL WITHOUT THE REVEALED READ: a target only a state shows is read 
 		assert.equal( out.widths.secret.styles.right, '9px', 'what its code declares beyond the list is read rendered in the state too' );
 		assert.equal( out.widths.title, undefined, 'a target with no state is the rest read\'s, never read here' );
 		assert.deepEqual( out.unreached, [] );
+		assert.equal( await page.locator( 'p.secret' ).count(), 0, 'the state is put back' );
+	} );
+} );
+
+test( 'MUST FAIL: a revealed target\'s hover look is read while its state is open', async () => {
+	await withPage( async ( page, cdp ) => {
+		const out = await readRevealed( { page, cdp, jobs: [ { id: 'secret', finder: 'p.secret', reveal: SECRET } ], props: PROPS, states: statesVocabulary( openDb() ).rows } );
+		const hover = ( out.states?.looks.secret || [] ).find( ( l ) => l.states.includes( 'hover' ) );
+		assert.equal( hover?.declared.color, 'rgb(0, 170, 0)', 'the fixture\'s own hover rule' );
 		assert.equal( await page.locator( 'p.secret' ).count(), 0, 'the state is put back' );
 	} );
 } );

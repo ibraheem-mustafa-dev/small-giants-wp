@@ -7,7 +7,11 @@
 // read field of its own block, which the draft's one template draws the same. The targets are for the look alone (`lookOnly`):
 // what a field asks, requires and offers stays the schema's (lib/fill-form.mjs).
 //
-// The draft page is opened only when the skeleton holds such a field on a later step and the handoff records that step's state.
+// The draft's Back button shows from the second step on, so the form's Previous button is read there too: from the element the
+// fact record says is Back (lib/fill-form-buttons.mjs::navButtons), never from the Next button beside it.
+//
+// The draft page is opened only when the skeleton holds such a field on a later step, or the draft has a Back button the opening
+// step does not show, and the handoff records that step's state.
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { setDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
@@ -16,8 +20,11 @@ import { markRules } from './fill-form-behaviour.mjs';
 import { longhandsOf } from './css-families.mjs';
 import { pageInputs } from './fill-read-cache.mjs';
 import { LOOSE } from './slot-key.mjs';
+import { navButtons } from './fill-form-buttons.mjs';
 
 const SLOT = 'form-step-read';
+// The setting whose calibrated place is the form's Previous button.
+const BACK_ANCHOR = 'prevColourText';
 const INPUT_SLOT = '.sgs-form-field__input';
 const INPUT_TAGS = [ 'input', 'select', 'textarea' ];
 const isField = ( name ) => /^sgs\/form-field-/.test( name || '' );
@@ -59,8 +66,9 @@ export function fieldWords( node ) {
 }
 
 // In-page: for each wanted field, its control in the step now shown, with the first element of each template inside it and the
-// marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }.
-export function stepControls( [ paintSrc, wanted, marks ] ) {
+// marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }. `back` names the
+// templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }.
+export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
 	// eslint-disable-next-line no-new-func
 	const { tplKeyOf } = new Function( `${ paintSrc }; return { tplKeyOf };` )();
 	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
@@ -101,6 +109,10 @@ export function stepControls( [ paintSrc, wanted, marks ] ) {
 		}
 		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found };
 	} );
+	// `Root>Apply@9#0/81#0` is the fact record's `Apply/81`.
+	const factKey = ( key ) => `${ key.split( '/' )[ 0 ].split( '>' ).pop().split( /[@#]/ )[ 0 ] }/${ key.split( '/' ).pop().replace( /#\d+$/, '' ) }`;
+	const button = back.length && [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => stamped( el ) && shown( el ) && back.includes( factKey( tplKeyOf( el ) ) ) );
+	button && ( out.back = { key: tplKeyOf( button ), marks: [] } );
 	return out;
 }
 
@@ -162,14 +174,16 @@ export function addStepMarks( form, seen, cal, rules = markRules() ) {
 }
 
 // The whole step for Fill. Returns { notes }.
-export async function discoverFormSteps( { nodes, calFor, records, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
+export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
 	const notes = [];
 	for ( const { form, steps } of opener ? [] : steppedForms( nodes ) ) {
 		const name = componentOfKey( form.node.draftRef.tpl );
 		const keys = stepKeys( records, name );
 		const fields = steps.flat();
 		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? list.filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
-		if ( ! later.length ) {
+		const backSlot = calFor( form.name, form )?.settings?.[ BACK_ANCHOR ]?.slot;
+		const back = backSlot && keys[ 1 ] && ! form.targets.some( ( t ) => t.slot === backSlot ) ? navButtons( { facts, component: name } ).back.map( ( e ) => ( name === rootComponent ? e.template.key.replace( /^[^/]+/, ROOT_HOST ) : e.template.key ) ) : [];
+		if ( ! later.length && ! back.length ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
@@ -177,6 +191,8 @@ export async function discoverFormSteps( { nodes, calFor, records, rootComponent
 		const wantedOf = ( list ) => list.map( ( r ) => fieldWords( r.node ) );
 		// The first step is asked only which marks it draws: a mark it draws is read there by the ordinary read.
 		const asked = [ { keys: null, wanted: wantedOf( steps[ 0 ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
+		// The Back button is read on a later step already asked, else on the second step.
+		back.length && ! later.length && asked.push( { keys: keys[ 1 ], wanted: [] } );
 		const readSteps = async ( page ) => {
 			const out = [];
 			for ( const step of asked ) {
@@ -185,7 +201,7 @@ export async function discoverFormSteps( { nodes, calFor, records, rootComponent
 					// No keys: the step the draft opens on, read as it stands.
 					const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
 					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
-					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, step.wanted, marks ] ) : null );
+					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, step.wanted, marks, back ] ) : null );
 				} finally {
 					await restoreDraftState( page, SLOT );
 					await settleAnimations( page, { floor: 60, cap: 3000 } );
@@ -195,7 +211,7 @@ export async function discoverFormSteps( { nodes, calFor, records, rootComponent
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = seen;
@@ -214,6 +230,9 @@ export async function discoverFormSteps( { nodes, calFor, records, rootComponent
 				}
 			} );
 		} );
+		// A Back button the opening step draws is the ordinary read's.
+		const shownAt = first?.back ? -1 : rest.findIndex( ( r ) => r?.back );
+		shownAt >= 0 && form.targets.push( { id: `${ form.index }:${ backSlot }`, index: form.index, slot: backSlot, finder: { tpl: rest[ shownAt ].back.key }, scoped: true, state: null, lookOnly: true, reveal: { component, keys: asked[ shownAt + 1 ].keys } } );
 		addStepTargets( fields, hits );
 		addStepMarks( form, seenMarks.filter( ( m ) => ! drawnFirst.has( m.name ) ), calFor( form.name, form ) );
 		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read on later steps; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
