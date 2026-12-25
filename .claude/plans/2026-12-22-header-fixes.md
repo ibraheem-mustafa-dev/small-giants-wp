@@ -10,7 +10,7 @@ created: 2026-12-22
 
 - **The header and basket wave is finished**, on `main` (`4abcfc112`) and proved on the page (rebuild `d6`): every item of the list matches the draft. Not seen on a page: two gift boxes with different looks together (PHP test only). Nothing is deployed.
 - **2026-12-25, 09:42. The full reclone is done** (label `c2`): Mama's 52 minutes, Eye Care 49, Indus 86 (94, 70 and 93 the day before), on saved draft readings. Every page built; the few Indus and Mama's steps that timed out on the busy local site were run again and passed.
-- **Running:** the hand check of the register's 170 open points on the fresh clones (brief `A:/sgs-tmp/reg24/BRIEF.md`, lists in `lists/`, one report per checker beside them). **Next step:** sort what is left by root cause across the eight groups, have a `verifier` try to break each, then show Bean one list of causes and fixes; the build waits for that yes.
+- **Next:** the other eight page groups have their own plan, `2026-12-25-page-groups-wave.md`.
 - **Needed from Bean:** nothing. Mama's phone checkout button stays pinned as the draft has it.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
