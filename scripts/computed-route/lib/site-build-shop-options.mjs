@@ -459,6 +459,18 @@ export const READERS = {
 		const orders = groups.map( ( g ) => ev.index.order( g.key ) );
 		return at > Math.max( ...orders ) ? yes( 'bottom', `the on-off row ${ rows[ 0 ].key } follows every placed group` ) : at < Math.min( ...orders ) ? yes( 'top', `the on-off row ${ rows[ 0 ].key } comes before every placed group` ) : no( 'the on-off row sits between the rail\'s groups' );
 	},
+	// The theme's two price slider looks: its own (two ringed handles) and thin (solid round handles on a slim track, small plain
+	// prices). A range input the draft leaves to the browser draws a solid handle, so it is thin; a draft that styles its own
+	// handles is not decided here.
+	priceLook: ( ev ) => {
+		const range = ev.rail ? ev.index.elements.find( ( e ) => 'input' === e.tag && 'range' === e.attrs?.type && ev.index.chain( e.key ).includes( ev.rail.key ) ) : null;
+		if ( ! range ) {
+			return no( ev.rail ? 'the filter rail draws no price range' : 'the draft has no filter rail' );
+		}
+		return /::(-webkit-slider|-moz-range)-thumb/.test( ev.source || '' )
+			? no( `the draft styles its own range handles, which neither of the theme's two slider looks is read against` )
+			: yes( 'thin', `the draft's price range ${ range.key } is the browser's own control, with a solid handle` );
+	},
 	listSize: ( ev ) => {
 		if ( ! ev.rail ) {
 			return no( 'the draft has no filter rail' );
