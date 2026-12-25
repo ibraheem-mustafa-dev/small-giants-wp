@@ -343,7 +343,8 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 	// never rendered, a later step's built from the schema by lib/skeleton-form-steps.mjs) the schema field its `fieldName` names,
 	// read as a control (schemaControl).
 	const fieldOf = ( rec, node, schema ) => {
-		const target = rec.targets.find( ( t ) => '' === t.slot );
+		// A target given for the look alone (lib/fill-form-steps-read.mjs) is no control: the field stays the schema's.
+		const target = rec.targets.find( ( t ) => '' === t.slot && ! t.lookOnly );
 		// A file field's root is a wrapper round its label and its one input: the control is read at that input's own part. Only a
 		// file input stands for its wrapper: a radio or checkbox group has several controls, and one of them is not the group.
 		const own = ( t ) => widestRead( reads, t.id, 'form' );

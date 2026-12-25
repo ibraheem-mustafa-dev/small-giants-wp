@@ -1,0 +1,223 @@
+// The look of the fields on a multi-step form's later steps (Spec 48 FR-48-57). A draft renders one step at a time, so the
+// skeleton builds every other field from the form's schema and Fill has no element to read its look from: square boxes and
+// stacked tiles where the draft draws rounded filled boxes and pills. The handoff records each step as a `form-step` state with
+// the state key that shows it. This reader sets that key, finds each field's control by the words of its label (the control the
+// label names, else the element after it; a tick box by its own words) and gives the field node targets read in that state
+// (lib/fill-read.mjs::readRevealed). A field no step shows (one that waits on another's value) reads the control of the first
+// read field of its own block, which the draft's one template draws the same. The targets are for the look alone (`lookOnly`):
+// what a field asks, requires and offers stays the schema's (lib/fill-form.mjs).
+//
+// The draft page is opened only when the skeleton holds such a field on a later step and the handoff records that step's state.
+import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { PAINT_SRC } from '../../parity/lib/paint.mjs';
+import { setDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
+import { ROOT_HOST } from './state-route.mjs';
+import { markRules } from './fill-form-behaviour.mjs';
+import { longhandsOf } from './css-families.mjs';
+import { pageInputs } from './fill-read-cache.mjs';
+import { LOOSE } from './slot-key.mjs';
+
+const SLOT = 'form-step-read';
+const INPUT_SLOT = '.sgs-form-field__input';
+const INPUT_TAGS = [ 'input', 'select', 'textarea' ];
+const isField = ( name ) => /^sgs\/form-field-/.test( name || '' );
+const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
+const templateOf = ( key ) => String( key ).replace( /#\d+$/, '' );
+const rootTarget = ( rec ) => rec.targets.find( ( t ) => '' === t.slot );
+
+// The draft component a form's draft key sits in (`Root>Apply@466#0/6#0` is `Apply`).
+const componentOfKey = ( key ) => String( key ).split( '/' )[ 0 ].split( '>' ).pop().split( '@' )[ 0 ];
+
+// The state keys that show each step of a component's form, in step order: the first state of each `form-step` record whose keys
+// are one number.
+export function stepKeys( records, component ) {
+	const keys = [];
+	for ( const r of records || [] ) {
+		if ( 'form-step' !== r.kind || r.dc !== component ) {
+			continue;
+		}
+		const found = ( r.states || [] ).map( ( s ) => Object.entries( s.state_keys || {} ) ).find( ( e ) => 1 === e.length && Number.isInteger( e[ 0 ][ 1 ] ) );
+		found && keys.push( { key: found[ 0 ][ 0 ], value: found[ 0 ][ 1 ] } );
+	}
+	return keys.sort( ( a, b ) => a.value - b.value ).map( ( k ) => ( { [ k.key ]: k.value } ) );
+}
+
+// The multi-step forms of a skeleton: [{ form (its record), steps: [ [ field records of step 1 ], [ of step 2 ], ... ] }].
+export function steppedForms( nodes ) {
+	const under = ( rec ) => rec.children.flatMap( ( i ) => [ nodes[ i ], ...under( nodes[ i ] ) ] );
+	return nodes.filter( ( r ) => 'sgs/form' === r.name && r.node.draftRef?.tpl ).map( ( form ) => ( {
+		form,
+		steps: form.children.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).map( ( s ) => under( s ).filter( ( r ) => isField( r.name ) ) ),
+	} ) ).filter( ( f ) => f.steps.length > 1 );
+}
+
+// What a field node is found by: the words of its label, else (a tick box, which has none) its one option's words.
+export function fieldWords( node ) {
+	const a = node.attributes || {};
+	const own = squash( a.label );
+	return own ? { id: own, label: own } : { id: squash( a.options?.[ 0 ]?.label ), tick: squash( a.options?.[ 0 ]?.label ) };
+}
+
+// In-page: for each wanted field, its control in the step now shown, with the first element of each template inside it and the
+// marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }.
+export function stepControls( [ paintSrc, wanted, marks ] ) {
+	// eslint-disable-next-line no-new-func
+	const { tplKeyOf } = new Function( `${ paintSrc }; return { tplKeyOf };` )();
+	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+	const stamped = ( el ) => el?.hasAttribute?.( 'data-dc-tpl' ) && !! el.closest( '.sc-host' );
+	const shown = ( el ) => el.getBoundingClientRect().width > 1;
+	const markOf = ( text ) => marks.find( ( m ) => new RegExp( m.words, 'i' ).test( text ) );
+	const out = {};
+	wanted.forEach( ( w, n ) => {
+		let control = null;
+		const found = [];
+		if ( w.tick ) {
+			control = [ ...document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ]
+				.find( ( el ) => words( el.matches( 'input' ) ? el.closest( 'label' ) || el : el ) === w.tick ) || null;
+		} else {
+			for ( const label of document.querySelectorAll( 'label' ) ) {
+				const text = words( label );
+				const rest = text.slice( w.label.length ).trim();
+				if ( ! text.startsWith( w.label ) || ( rest && ! rest.split( ' ' ).every( markOf ) && ! markOf( rest ) ) ) {
+					continue;
+				}
+				for ( const el of label.querySelectorAll( '*' ) ) {
+					const mark = ! el.children.length && markOf( words( el ) );
+					mark && stamped( el ) && found.push( { name: mark.name, key: tplKeyOf( el ) } );
+				}
+				control = label.control || label.nextElementSibling;
+				break;
+			}
+		}
+		// A tick box the draft shows ticked paints its ticked look, which is not the look the field rests in.
+		const ticked = w.tick && ( true === control?.checked || 'true' === control?.getAttribute( 'aria-checked' ) );
+		if ( ! control || ticked || ! stamped( control ) || ! shown( control ) || 'file' === control.type ) {
+			return;
+		}
+		const inside = {};
+		for ( const el of control.querySelectorAll( '[data-dc-tpl]' ) ) {
+			const key = tplKeyOf( el );
+			inside[ key.replace( /#\d+$/, '' ) ] ??= key;
+		}
+		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found };
+	} );
+	return out;
+}
+
+// A donor's target given to another field: the same slot and read flags, at `finder`, read in `reveal`.
+const lookTarget = ( rec, t, finder, reveal ) => {
+	const { reveal: _r, ...rest } = t;
+	return { ...rest, id: `${ rec.index }:${ t.slot }`, index: rec.index, finder, lookOnly: true, ...( reveal ? { reveal } : {} ) };
+};
+
+// The targets of a field whose control was found in a step: its control, the input part where the control is one, and the parts
+// a rendered field drawn by the same template reads (`donor`), at the same templates inside this control.
+export function controlTargets( rec, hit, donor, reveal ) {
+	const finder = { tpl: hit.key };
+	const base = { index: rec.index, scoped: false, state: null };
+	const made = [ lookTarget( rec, { ...base, slot: '' }, finder, reveal ) ];
+	INPUT_TAGS.includes( hit.tag ) && made.push( lookTarget( rec, { ...base, slot: INPUT_SLOT, scoped: true }, finder, reveal ) );
+	const own = donor && rootTarget( donor )?.finder?.tpl;
+	for ( const t of donor?.targets || [] ) {
+		if ( ! t.finder?.tpl || made.some( ( m ) => LOOSE( m.slot ) === LOOSE( t.slot ) ) ) {
+			continue;
+		}
+		const key = t.finder.tpl === own ? hit.key : hit.inside[ templateOf( t.finder.tpl ) ];
+		key && made.push( lookTarget( rec, t, { tpl: key }, reveal ) );
+	}
+	return made;
+}
+
+// Gives the found controls to their field nodes, then every field still without an element the targets of the first read field
+// of its own block. fields: every field record of the form; hits: Map record -> { hit, reveal }.
+export function addStepTargets( fields, hits ) {
+	const donors = fields.filter( ( r ) => rootTarget( r )?.finder?.tpl );
+	const given = [];
+	for ( const [ rec, { hit, reveal } ] of hits ) {
+		const donor = donors.find( ( d ) => templateOf( rootTarget( d ).finder.tpl ) === templateOf( hit.key ) );
+		rec.targets.push( ...controlTargets( rec, hit, donor, reveal ) );
+		given.push( rec );
+	}
+	const read = [ ...donors, ...given ];
+	for ( const rec of fields.filter( ( r ) => ! r.targets.length ) ) {
+		const like = read.find( ( d ) => d.name === rec.name );
+		like && rec.targets.push( ...like.targets.filter( ( t ) => t.finder?.tpl ).map( ( t ) => lookTarget( rec, t, t.finder, t.reveal ) ) );
+	}
+}
+
+// Gives the form node each mark (the optional tag, the required star) that only a later step draws, at the part its anchor
+// setting is calibrated at.
+export function addStepMarks( form, seen, cal, rules = markRules() ) {
+	for ( const mark of rules.marks || [] ) {
+		const slot = cal?.settings?.[ mark.anchor ]?.slot;
+		const hit = seen.find( ( s ) => s.name === mark.name );
+		if ( slot && hit ) {
+			// The target that looks the mark up by its words reads the step the draft opens on, which does not draw this one.
+			for ( let i = form.targets.length - 1; i >= 0; i-- ) {
+				LOOSE( form.targets[ i ].slot ) === LOOSE( slot ) && form.targets.splice( i, 1 );
+			}
+			form.targets.push( { id: `${ form.index }:${ slot }`, index: form.index, slot, finder: { tpl: hit.key }, scoped: true, state: null, derived: 'marker', drop: longhandsOf( 'margin' ), lookOnly: true, reveal: hit.reveal } );
+		}
+	}
+}
+
+// The whole step for Fill. Returns { notes }.
+export async function discoverFormSteps( { nodes, calFor, records, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
+	const notes = [];
+	for ( const { form, steps } of opener ? [] : steppedForms( nodes ) ) {
+		const name = componentOfKey( form.node.draftRef.tpl );
+		const keys = stepKeys( records, name );
+		const fields = steps.flat();
+		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? list.filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
+		if ( ! later.length ) {
+			continue;
+		}
+		const component = name === rootComponent ? ROOT_HOST : name;
+		const marks = markRules().marks || [];
+		const wantedOf = ( list ) => list.map( ( r ) => fieldWords( r.node ) );
+		// The first step is asked only which marks it draws: a mark it draws is read there by the ordinary read.
+		const asked = [ { keys: null, wanted: wantedOf( steps[ 0 ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
+		const readSteps = async ( page ) => {
+			const out = [];
+			for ( const step of asked ) {
+				await snapshotDraftState( page, SLOT );
+				try {
+					// No keys: the step the draft opens on, read as it stands.
+					const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
+					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
+					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, step.wanted, marks ] ) : null );
+				} finally {
+					await restoreDraftState( page, SLOT );
+					await settleAnimations( page, { floor: 60, cap: 3000 } );
+				}
+			}
+			return out;
+		};
+		const { withDraftPage } = await import( './fill-read.mjs' );
+		const readIt = () => withDraftPage( read, readSteps );
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks }, read: readIt } ) : await readIt();
+		const hits = new Map();
+		const seenMarks = [];
+		const [ first, ...rest ] = seen;
+		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks.map( ( m ) => m.name ) ) );
+		later.forEach( ( s, n ) => {
+			const reveal = { component, keys: asked[ n + 1 ].keys };
+			if ( ! rest[ n ] ) {
+				notes.push( `form steps: step ${ s.i + 1 } of ${ name } cannot be shown (${ JSON.stringify( reveal.keys ) } refused), so its fields are not read there` );
+				return;
+			}
+			s.list.forEach( ( rec, f ) => {
+				const hit = rest[ n ][ f ];
+				if ( hit ) {
+					hits.set( rec, { hit, reveal } );
+					seenMarks.push( ...hit.marks.map( ( m ) => ( { ...m, reveal } ) ) );
+				}
+			} );
+		} );
+		addStepTargets( fields, hits );
+		addStepMarks( form, seenMarks.filter( ( m ) => ! drawnFirst.has( m.name ) ), calFor( form.name, form ) );
+		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read on later steps; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
+		log( notes[ notes.length - 1 ] );
+	}
+	return { notes };
+}

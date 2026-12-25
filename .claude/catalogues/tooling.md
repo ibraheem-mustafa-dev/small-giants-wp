@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2946 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2958 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1065,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1227 scripts
+#### `scripts/` — 1228 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1342,6 +1342,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-form-inset.mjs` | manifest+script-call | The inner padding of a form card whose steps came out of a padded body wrapper (Spec 48 FR-48-57; the finished site pads the form itself: `sgs/form`… |
 | `computed-route/lib/fill-form-prompt.mjs` | manifest+script-call | The prompt option of a draft select (Spec 48 FR-48-57): the first option that asks the visitor to choose instead of being a choice. |
 | `computed-route/lib/fill-form-schema.mjs` | manifest+script-call | What the draft's logic says about a form (Spec 48 FR-48-57; the logic half of the form writer in lib/fill-form.mjs). |
+| `computed-route/lib/fill-form-steps-read.mjs` | script-call | The look of the fields on a multi-step form's later steps (Spec 48 FR-48-57). A draft renders one step at a time, so the skeleton builds every other… |
 | `computed-route/lib/fill-form-tile-look.mjs` | manifest+script-call | The label look every tile field of a form shares is the form's own setting (`sgs/form` `tileLabel*`, painted on every `.sgs-form-tile__label` inside… |
 | `computed-route/lib/fill-form.mjs` | manifest+script-call | The form writer (Spec 48 FR-48-57, FR-48-48; the route half of Spec 04 FR-4-3 to FR-4-11). A draft form control that the skeleton proposed as an… |
 | `computed-route/lib/fill-gap-axes.mjs` | manifest+script-call | One gap setting holds a grid's row gap and its column gap (lib/fill-resolve-state.mjs::gapAgreement), so writing one axis moves the other: an axis… |
@@ -1475,7 +1476,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-state-defect.mjs` | manifest+script-call | A state rule the draft declares and never paints, built from the code (Spec 48 FR-48-69, FR-48-34 test 1, FR-48-73): intake lists a `style-hover`… |
 | `computed-route/lib/fill-state-focus.mjs` | manifest+script-call | Keyboard focus beside a written hover look (Spec 48 FR-48-81, plan decisions 1 and 6 of 2026-10-24). Every SGS hover setting also paints… |
 | `computed-route/lib/fill-state-host.mjs` | manifest+script-call | A drawn state look the element's own settings cannot hold, held by the setting that can (Spec 48 FR-48-81). Two places hold it: |
-| `computed-route/lib/fill-state-inherited.mjs` | manifest+script-call | A movement an ancestor's hover gives a child through an inherited custom property: the child declares `transform: var(--x, none)` and only the… |
+| `computed-route/lib/fill-state-inherited.mjs` | manifest+script-call | A look an ancestor's hover gives a child through an inherited custom property: the child declares `color: var(--x)` or `transform: var(--x, none)`… |
 | `computed-route/lib/fill-state-line-detail.mjs` | manifest+script-call | A line detail set only in the state that draws the line (Spec 48 FR-48-81, Fill's state pass): an underline's thickness, offset or style paints… |
 | `computed-route/lib/fill-state-motion.mjs` | manifest+script-call | A hover (or state) transform read from the draft's state looks, as the hover record the motion writer takes |
 | `computed-route/lib/fill-state-parts.mjs` | manifest+script-call | A state look on another instance of a repeated part (Spec 48 FR-48-81, register row C3): calibration measures a state setting on one instance of a… |
