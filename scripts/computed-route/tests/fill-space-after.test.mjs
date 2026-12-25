@@ -68,3 +68,13 @@ test( 'the key is a draft key: stripped from the block tree, checked, paired wit
 	assert.ok( ledgerTargets( tree(), 'about' ).every( ( t ) => SPACE_AFTER_SLOT !== t.slot ), 'the ledger pairs no live element with it' );
 	assert.equal( namedReads( tree() ).has( 'Root/5#0' ), false, 'paint conservation counts the wrapper as unread paint' );
 } );
+
+test( 'MUST FAIL: an unwrapped element that is another block\'s own draft element keeps its margin, so the block before it takes none', () => {
+	const list = tree();
+	list[ 0 ].innerBlocks[ 1 ].draftRef = { tpl: 'Root/5#0' };
+	const nodes = skeletonNodes( list );
+	const r = reads();
+	assert.deepEqual( foldSpaceAfter( r, nodes ), [] );
+	assert.equal( r.widths[ 1440 ][ '1:' ].styles[ 'margin-bottom' ], '0px' );
+	assert.equal( r.widths[ 1440 ][ `1:${ SPACE_AFTER_SLOT }` ], undefined, 'the wrapper\'s reads still go' );
+} );

@@ -109,7 +109,7 @@ import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mj
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
-import { formInsetWrites, foldFormInset, formGridWrites, foldFormGrid } from './lib/fill-form-inset.mjs';
+import { formInsetWrites, foldFormInset, formGridWrites, foldFormGrid, foldSubmitSpace, submitSpaceWrites } from './lib/fill-form-inset.mjs';
 import { rowStateWrites } from './lib/fill-row-states.mjs';
 import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
@@ -363,7 +363,7 @@ export async function fillSurface( o ) {
 		// A list's items are read for their own text colours at rest and on hover, compared once the list's hover colour is settled (lib/fill-item-hover.mjs).
 		foldItemTexts( reads, nodes ).forEach( ( line ) => log( `item text: ${ line }` ) );
 		// A multi-step form's dissolved body wrapper is the padding its steps sit in: the form's inset (lib/fill-form-inset.mjs).
-		[ ...foldFormInset( reads, nodes ), ...foldFormGrid( reads, nodes ) ].forEach( ( line ) => log( `form inset: ${ line }` ) );
+		[ ...foldFormInset( reads, nodes ), ...foldFormGrid( reads, nodes ), ...foldSubmitSpace( reads, nodes ) ].forEach( ( line ) => log( `form inset: ${ line }` ) );
 		// A split hero's dissolved grid and media wrappers are the hero's own columns, gaps and media box: read as the hero's reads.
 		foldHostWrappers( reads, nodes ).forEach( ( line ) => log( `host wrappers: ${ line }` ) );
 		// The picture a card's cursor-field reveal draws is read off its element and held for the card's effect.
@@ -548,6 +548,10 @@ export async function fillSurface( o ) {
 		const inset = formInsetWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
 		result.writes.push( ...inset.writes );
 		result.notes.push( ...inset.notes );
+		// The space above a Submit button the draft stands in its form is the actions row's (lib/fill-form-inset.mjs).
+		const submitSpace = submitSpaceWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
+		result.writes.push( ...submitSpace.writes );
+		result.notes.push( ...submitSpace.notes );
 		// A flattened field grid's row and column gap is the form's gap (lib/fill-form-inset.mjs).
 		const fieldGrid = formGridWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
 		result.writes.push( ...fieldGrid.writes );

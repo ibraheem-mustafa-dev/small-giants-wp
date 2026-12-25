@@ -3,6 +3,8 @@
 // `sgs/form`, so lib/skeleton-form-steps.mjs takes the fields and step content out of the draft's body wrapper (the card's
 // padded body beside its header strip) and marks the body (`draftFormBody`) when it still holds something (the Next / Back
 // row), standing after the steps. The body's inset no longer frames the steps, so the fields sat at the card's edge.
+// The same file holds the two other spaces a form draws that no part read reaches: the space above a Submit button the draft
+// stands directly in its form, and the consent row's own height.
 // Once Fill has resolved every node's padding, the form takes the inset its children share and each child gives up what the
 // form took, per device tier (a side a tier leaves unset is the larger tier's, a desktop side unset is 0):
 //   left, right   the body's;
@@ -13,6 +15,7 @@
 // (one drawn edge to edge) would move inward, so nothing moves and a note says why; so does a value that is not in px.
 import { setAttr } from './tree.mjs';
 import { FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT } from './fill-skeleton.mjs';
+import { MIN_TARGET } from './fill-dimensions.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 const DISSOLVED = Symbol( 'the dissolved body wrapper' );
@@ -252,5 +255,86 @@ export function formGridWrites( { nodes, flat, refOf, has } ) {
 		}
 		out.notes.push( `${ refOf( flat[ form.index ] ) } sgs/form: the draft's field grid was flattened, so its gap is the form's gap (lib/fill-form-inset.mjs)` );
 	}
+	return out;
+}
+
+const CONSENT_INPUT_SLOT = '.sgs-form-field__consent > input';
+const TOP_MARGINS = [ 'margin', 'margin-top', 'margin-block', 'margin-block-start' ];
+
+// The space above a Submit button the draft stands directly in its form (`draftChrome.submitPlace`: there is no actions row in the
+// draft). The form block draws that button in an actions row of its own, so the button's top margin is the row's margin: taken off
+// the reads here, into `rec.submitTop` ({ tier: px number }), before the resolver can find no setting of the button for it.
+export function foldSubmitSpace( reads, nodes ) {
+	const lines = [];
+	for ( const rec of nodes ) {
+		const chrome = rec.node?.draftChrome;
+		const target = chrome?.submitPlace && rec.targets.find( ( t ) => t.slot === chrome.submitSlot );
+		if ( ! target ) {
+			continue;
+		}
+		const top = {};
+		for ( const w of Object.keys( reads?.widths || {} ) ) {
+			const s = reads.widths[ w ]?.[ target.id ];
+			if ( TIER_OF[ w ] && s && ! s.missing && s.styles ) {
+				top[ TIER_OF[ w ] ] = parseFloat( s.styles[ 'margin-top' ] ) || 0;
+				delete s.styles[ 'margin-top' ];
+			}
+			const declared = reads.declared?.[ w ]?.[ target.id ];
+			declared && TOP_MARGINS.forEach( ( p ) => delete declared[ p ] );
+		}
+		reads.sweep?.[ target.id ] && delete reads.sweep[ target.id ][ 'margin-top' ];
+		if ( undefined !== top.desktop ) {
+			rec.submitTop = top;
+			lines.push( `node ${ rec.index }: the draft's Submit button stands in its form ${ Object.entries( top ).map( ( [ t, v ] ) => `${ t } ${ v }px` ).join( ', ' ) } below what is before it` );
+		}
+	}
+	return lines;
+}
+
+// Writes that space as the actions row's top margin, with the row's own top padding (the stylesheet's 1rem) at 0. Runs before
+// formGridWrites, which takes a flattened grid's row gap back out of this margin.
+export function submitSpaceWrites( { nodes, flat, refOf, has } ) {
+	const out = { writes: [], notes: [] };
+	for ( const form of nodes.filter( ( r ) => 'sgs/form' === r.name && r.submitTop ) ) {
+		if ( ! has( 'sgs/form', 'actionsTopMargin' ) || ! has( 'sgs/form', 'actionsTopPadding' ) ) {
+			continue;
+		}
+		const node = flat[ form.index ];
+		const margin = {};
+		let above = null;
+		for ( const t of TIERS.filter( ( x ) => undefined !== form.submitTop[ x ] ) ) {
+			const v = `${ form.submitTop[ t ] }px`;
+			v !== above && ( margin[ t ] = v );
+			above = v;
+		}
+		for ( const [ attr, value ] of [ [ 'actionsTopMargin', margin ], [ 'actionsTopPadding', { desktop: '0px' } ] ] ) {
+			if ( JSON.stringify( value ) !== JSON.stringify( node.attributes?.[ attr ] ) ) {
+				const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
+				out.writes.push( { node: refOf( node ), index: form.index, block: form.name, slot: '', prop: attr, attr, before, after, widths: [], how: 'form-submit-space' } );
+			}
+		}
+		out.notes.push( `${ refOf( node ) } sgs/form: the draft's Submit button has no row of its own, so its top margin is the actions row's (lib/fill-form-inset.mjs)` );
+	}
+	return out;
+}
+
+// The consent row's minimum height, from the row the draft draws (a label round its tick box): its smallest drawn height, never
+// under the touch floor, in place of the stylesheet's 44px.
+export function consentRowWrites( { block, node, target, reads, has } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const box = node.draftSlots?.[ CONSENT_INPUT_SLOT ]?.tpl;
+	if ( 'sgs/form-field-consent' !== block || ! target || ! box || box === node.draftRef?.tpl || ! has( block, 'optionRowMinHeight' ) ) {
+		return out;
+	}
+	const heights = Object.keys( reads?.widths || {} ).map( ( w ) => {
+		const s = reads.widths[ w ]?.[ target.id ];
+		return s && ! s.missing ? ( s.layoutRect || s.rect )?.h : 0;
+	} ).filter( ( h ) => h > 0 );
+	if ( ! heights.length ) {
+		return out;
+	}
+	const drawn = Math.round( Math.min( ...heights ) );
+	drawn < MIN_TARGET && out.notes.push( `the draft's ${ drawn }px consent row is raised to ${ MIN_TARGET }px (touch target)` );
+	out.writes.push( { attr: 'optionRowMinHeight', value: `${ Math.max( MIN_TARGET, drawn ) }px`, merge: 'replace' } );
 	return out;
 }

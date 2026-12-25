@@ -10,7 +10,8 @@
 // setting, tiered like any other read, and the spacing plan (lib/fill-resolve-state.mjs::planSpacing) moves it into the parent's
 // gap where the parent owns the gaps. The rendered distance is the margin as the draft lays it out, whether the two margins
 // collapse (block flow) or add (flex or grid). A width the wrapper adds no top margin at keeps the block's own read. The
-// wrapper's reads and target are then removed: it paints nothing the block draws.
+// wrapper's reads and target are then removed: it paints nothing the block draws. An unwrapped element that is another block's own
+// draft element (a consent field's label) is no lost wrapper: that block keeps its margin, so nothing is folded.
 // Mutates `reads` and the records' targets; returns one line per node folded.
 import { SPACE_AFTER_SLOT } from './fill-skeleton.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -48,9 +49,10 @@ export function foldSpaceAfter( reads, nodes ) {
 		const after = rec.node?.draftSpaceAfter?.tpl;
 		const trail = !! rec.node?.siteTrail;
 		const kept = trail && nodes.some( ( n ) => after && n.node?.draftRef?.tpl === after );
+		const owned = ! trail && nodes.some( ( n ) => n !== rec && after && n.node?.draftRef?.tpl === after );
 		for ( const w of Object.keys( reads?.widths || {} ) ) {
 			const own = reads.widths[ w ]?.[ rootId ];
-			const gap = spaceAt( own, reads.widths[ w ]?.[ id ], { trail, kept } );
+			const gap = owned ? null : spaceAt( own, reads.widths[ w ]?.[ id ], { trail, kept } );
 			if ( null !== gap ) {
 				own.styles[ 'margin-bottom' ] = `${ gap }px`;
 				const declared = reads.declared?.[ w ]?.[ rootId ];
