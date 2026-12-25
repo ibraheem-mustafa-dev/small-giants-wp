@@ -42,6 +42,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-own-submit.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-icon-circle.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/field-edge-colour.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/file-zone-native-border.php';
+require_once dirname( __DIR__, 3 ) . '/includes/forms/sent-view.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 
@@ -279,6 +280,10 @@ if ( 'inline' === $sgs_validation_display ) {
 if ( 'none' === (string) ( $attributes['validFieldLook'] ?? 'tick' ) ) {
 	$sgs_form_supports_classes[] = 'sgs-form--valid-plain';
 }
+
+// successDisplay `replace`: a successful send hides the form and shows the sent view in its place.
+$sgs_form_sent_replaces = 'replace' === ( $attributes['successDisplay'] ?? '' );
+
 $sgs_error_colour = sgs_colour_value( (string) ( $attributes['errorColour'] ?? '' ) );
 $sgs_error_tint   = sgs_colour_value( (string) ( $attributes['errorFieldBackground'] ?? '' ) );
 if ( '' !== $sgs_error_colour ) {
@@ -723,6 +728,7 @@ if ( ! empty( $sgs_note_text['normal'] ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__actions-note{' . implode( ';', $sgs_note_text['normal'] ) . ';}';
 }
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'actionsNote', '.' . $sgs_form_uid . ' .sgs-form__actions-note', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_field_css .= sgs_form_sent_css( $attributes, '.' . $sgs_form_uid, sgs_object_attr_keys( $block ) );
 
 // Progress track (colour and per-device height), stepper colours, per-device hiding of the counter's step name and
 // of the buttons-row note, and the counter row's wrap and gap. Each is opt-in: unset prints nothing.
@@ -1545,12 +1551,19 @@ $sgs_form_label_attr = '' !== $sgs_form_label
 
 </form>
 
+<?php
+$sgs_sent_message = sgs_form_sent_tokens( sgs_rich_text_kses( (string) $success_message ) );
+if ( $sgs_form_sent_replaces ) :
+	echo sgs_form_sent_view( $attributes, $sgs_sent_message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from kses'd and escaped parts.
+else :
+	?>
 <div
 	class="sgs-form__message sgs-form__message--success"
 	role="alert"
 	aria-live="polite"
 	data-wp-bind--hidden="!context.submitted"
-><?php echo sgs_rich_text_kses( (string) $success_message ); ?></div>
+><?php echo $sgs_sent_message; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses'd above. ?></div>
+<?php endif; ?>
 
 <div
 	class="sgs-form__message sgs-form__message--error"

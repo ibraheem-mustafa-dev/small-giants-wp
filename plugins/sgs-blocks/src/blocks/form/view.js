@@ -21,6 +21,7 @@ import {
 	preloadMotionState,
 } from '../../shared/motion-state-publish.js';
 import { validateField } from './custom-messages.js';
+import { showSentView, restoreForm } from './sent-view.js';
 
 /**
  * Whether the form shows only the browser's own popup for a failed submit or Continue. The form's Validation display setting
@@ -445,6 +446,9 @@ const { state } = store( 'sgs/form', {
 						el.textContent = '';
 					} );
 
+				// The sent words quote what was entered, read while the form still holds it.
+				showSentView( formRoot, formEl );
+
 				ctx.submitted = true;
 				ctx.submitting = false;
 				setState( formRoot, 'invalid', false );
@@ -464,6 +468,28 @@ const { state } = store( 'sgs/form', {
 				ctx.submitting = false;
 			}
 		} ),
+
+		/**
+		 * The sent view's button: a fresh form, back at its first step.
+		 */
+		resetForm() {
+			const ctx = getContext();
+			const { ref } = getElement();
+			const formRoot = ref.closest( '[data-wp-interactive="sgs/form"]' );
+
+			restoreForm( formRoot );
+			ctx.submitted = false;
+			ctx.errorMessage = '';
+			ctx.currentStep = 0;
+			updateStepVisibility( formRoot, 0 );
+			setState( formRoot, 'success', false );
+			clearProgress( formRoot );
+			formRoot
+				.querySelector(
+					'.sgs-form-field input:not([type="hidden"]), .sgs-form-field select, .sgs-form-field textarea'
+				)
+				?.focus();
+		},
 
 		/**
 		 * Toggle a tile checkbox/radio (for tile-based selection fields).

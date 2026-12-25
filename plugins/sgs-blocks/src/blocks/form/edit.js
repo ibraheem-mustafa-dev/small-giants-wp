@@ -28,6 +28,7 @@ import {
 	normaliseResponsiveBox,
 	SgsBoxControl,
 	FlexWrapControl,
+	IconPicker,
 	ResponsiveBoxControls,
 } from '../../components';
 import { NumberControl } from '../../components/primitives';
@@ -206,6 +207,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		fileLabelBackgroundColourGradient,
 		fileLabelBackgroundColourHoverGradient,
 	} = attributes;
+	const sentView = 'replace' === attributes.successDisplay;
 
 	// A form holding its own submit button (an sgs/button set as a submit button) shows no built-in one, as render.php.
 	const ownSubmit = useSelect(
@@ -1268,6 +1270,47 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						  ]
 						: [] ),
 					textRow( {
+						key: 'success-text',
+						label: __( 'Success message colour', 'sgs-blocks' ),
+						attrs: { base: 'successTextColour' },
+						attributes,
+						setAttributes,
+					} ),
+					...( sentView
+						? [
+								textRow( {
+									key: 'success-heading',
+									label: __(
+										'Sent view heading colour',
+										'sgs-blocks'
+									),
+									attrs: { base: 'successHeadingColour' },
+									attributes,
+									setAttributes,
+								} ),
+								textRow( {
+									key: 'success-icon',
+									label: __(
+										'Sent view icon colour',
+										'sgs-blocks'
+									),
+									attrs: { base: 'successIconColour' },
+									attributes,
+									setAttributes,
+								} ),
+								fillRow( {
+									key: 'success-icon-background',
+									label: __(
+										'Sent view icon circle colour',
+										'sgs-blocks'
+									),
+									attrs: { base: 'successIconBackground' },
+									attributes,
+									setAttributes,
+								} ),
+						  ]
+						: [] ),
+					textRow( {
 						key: 'next-text',
 						label: __( 'Next button text colour', 'sgs-blocks' ),
 						attrs: {
@@ -1707,7 +1750,134 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						onChange={ ( value ) =>
 							setAttributes( { successMessage: value } )
 						}
+						help={ __(
+							'Can show what the visitor entered: {field:name} (the field’s name), {field:name|there} (a fallback when it was left empty), {field:name:lower} (in lower case).',
+							'sgs-blocks'
+						) }
 					/>
+					<SelectControl
+						label={ __( 'After a successful send', 'sgs-blocks' ) }
+						value={ attributes.successDisplay || '' }
+						options={ [
+							{
+								label: __(
+									'Message under the form',
+									'sgs-blocks'
+								),
+								value: '',
+							},
+							{
+								label: __(
+									'Sent view in place of the form',
+									'sgs-blocks'
+								),
+								value: 'replace',
+							},
+						] }
+						onChange={ ( value ) =>
+							setAttributes( { successDisplay: value } )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					{ sentView && (
+						<>
+							<SgsFreeTextField
+								type="rich"
+								label={ __(
+									'Sent view heading',
+									'sgs-blocks'
+								) }
+								value={ attributes.successHeading ?? '' }
+								onChange={ ( value ) =>
+									setAttributes( { successHeading: value } )
+								}
+							/>
+							<SgsFreeTextField
+								type="rich"
+								label={ __(
+									'“Send another” button label',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'Brings the empty form back. It wears the Previous button’s look. Empty draws no button.',
+									'sgs-blocks'
+								) }
+								value={ attributes.successResetLabel ?? '' }
+								onChange={ ( value ) =>
+									setAttributes( {
+										successResetLabel: value,
+									} )
+								}
+							/>
+							<IconPicker
+								label={ __( 'Sent view icon', 'sgs-blocks' ) }
+								sources={ [ 'lucide', 'custom' ] }
+								value={
+									attributes.successIconSvg
+										? {
+												source: 'custom',
+												svg: attributes.successIconSvg,
+										  }
+										: attributes.successIcon
+										? {
+												source: 'lucide',
+												name: attributes.successIcon,
+										  }
+										: null
+								}
+								onChange={ ( val ) =>
+									setAttributes(
+										val && 'custom' === val.source
+											? {
+													successIcon: '',
+													successIconSvg:
+														val.svg || '',
+											  }
+											: {
+													successIcon: val
+														? val.name
+														: '',
+													successIconSvg: '',
+											  }
+									)
+								}
+							/>
+							<ResponsiveOverride
+								label={ __(
+									'Sent view icon circle size',
+									'sgs-blocks'
+								) }
+								value={ attributes.successIconSize }
+								onChange={ ( obj ) =>
+									setAttributes( { successIconSize: obj } )
+								}
+							>
+								{ ( {
+									ownValue,
+									effectiveValue,
+									inherited,
+									setOwnValue,
+								} ) => (
+									<SgsLengthControl
+										presets={ false }
+										label={ __(
+											'Sent view icon circle size',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										value={ ownValue ?? '' }
+										placeholder={
+											inherited ? effectiveValue : '64px'
+										}
+										onChange={ ( val ) =>
+											setOwnValue( val || undefined )
+										}
+									/>
+								) }
+							</ResponsiveOverride>
+						</>
+					) }
 					{ /* Spec 35 §2 LINK standard — replaces the superseded inline
 					   `SgsLinkControl` mount. `successRedirect` is a plain
 					   URL string with no target/rel concept, so `searchOnly`
@@ -2314,6 +2484,40 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								showTextColumns: true,
 								showWritingMode: true,
 							},
+							{
+								key: 'successText',
+								label: __( 'Success message', 'sgs-blocks' ),
+								prefix: 'successText',
+								fontSizePresets: true,
+								showFontFamily: true,
+								showDecoration: true,
+								showTransform: true,
+								showLetterSpacing: true,
+								showTextAlign: true,
+								showTextWrap: true,
+								showTextStroke: true,
+								showTextColumns: true,
+								showWritingMode: true,
+							},
+							...( sentView
+								? [
+										{
+											key: 'successHeading',
+											label: __( 'Sent view heading', 'sgs-blocks' ),
+											prefix: 'successHeading',
+											fontSizePresets: true,
+											showFontFamily: true,
+											showDecoration: true,
+											showTransform: true,
+											showLetterSpacing: true,
+											showTextAlign: true,
+											showTextWrap: true,
+											showTextStroke: true,
+											showTextColumns: true,
+											showWritingMode: true,
+										},
+									]
+								: [] ),
 							{
 								key: 'fileStatus',
 								label: __( 'File upload status', 'sgs-blocks' ),

@@ -1067,9 +1067,84 @@
 					"selector": ".sgs-form__message--success",
 					"label": "Sent message",
 					"order": 31.5,
+					"clusters": [
+						"text"
+					],
+					"prefix": "successText",
+					"_note": "The success message, under the form or in the sent view (successText* family and successTextColour, includes/forms/sent-view.php). A motion part: the motion panel gives it an entrance.",
+					"attrMap": {
+						"css:color": "successTextColour",
+						"css:font-size": "successTextFontSize",
+						"css:font-weight": "successTextFontWeight",
+						"css:font-style": "successTextFontStyle",
+						"css:font-family": "successTextFontFamily",
+						"css:text-transform": "successTextTextTransform",
+						"css:text-decoration": "successTextTextDecoration",
+						"css:line-height": "successTextLineHeight",
+						"css:letter-spacing": "successTextLetterSpacing",
+						"css:text-align": "successTextTextAlign",
+						"css:text-wrap": "successTextTextWrap",
+						"css:-webkit-text-stroke-width": "successTextTextStrokeWidth",
+						"css:-webkit-text-stroke-color": "successTextTextStrokeColour",
+						"css:column-count": "successTextTextColumns",
+						"css:writing-mode": "successTextWritingMode"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:-webkit-text-stroke-color": "successTextTextStrokeColourHover"
+							}
+						}
+					}
+				},
+				"success-heading": {
+					"selector": ".sgs-form__sent-heading",
+					"motion": false,
+					"label": "Sent view heading",
+					"order": 31.6,
+					"clusters": [
+						"text"
+					],
+					"prefix": "successHeading",
+					"attrMap": {
+						"css:color": "successHeadingColour",
+						"css:font-size": "successHeadingFontSize",
+						"css:font-weight": "successHeadingFontWeight",
+						"css:font-style": "successHeadingFontStyle",
+						"css:font-family": "successHeadingFontFamily",
+						"css:text-transform": "successHeadingTextTransform",
+						"css:text-decoration": "successHeadingTextDecoration",
+						"css:line-height": "successHeadingLineHeight",
+						"css:letter-spacing": "successHeadingLetterSpacing",
+						"css:text-align": "successHeadingTextAlign",
+						"css:text-wrap": "successHeadingTextWrap",
+						"css:-webkit-text-stroke-width": "successHeadingTextStrokeWidth",
+						"css:-webkit-text-stroke-color": "successHeadingTextStrokeColour",
+						"css:column-count": "successHeadingTextColumns",
+						"css:writing-mode": "successHeadingWritingMode"
+					},
+					"_note": "Printed by includes/forms/sent-view.php when successDisplay is replace and successHeading has words.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:-webkit-text-stroke-color": "successHeadingTextStrokeColourHover"
+							}
+						}
+					}
+				},
+				"success-icon": {
+					"selector": ".sgs-form__sent-icon",
+					"motion": false,
+					"label": "Sent view icon",
+					"order": 31.7,
 					"clusters": [],
-					"prefix": "",
-					"_note": "The message that replaces the form after a successful send (the Success message field). A motion part: the motion panel gives it an entrance."
+					"prefix": "successIcon",
+					"attrMap": {
+						"css:color": "successIconColour",
+						"css:background-color": "successIconBackground",
+						"css:width": "successIconSize"
+					},
+					"_note": "The circle and icon above the sent view's heading; the size sets width and height together."
 				},
 				"saved-notice": {
 					"text": true,
@@ -1580,6 +1655,214 @@
 			"default": "Thank you! Your submission has been received.",
 			"role": "content"
 		},
+		"successDisplay": {
+			"type": "string",
+			"enum": [
+				"",
+				"replace"
+			],
+			"description": "What a successful send shows. Empty = the message under the form. replace = the form goes and the sent view takes its place."
+		},
+		"successHeading": {
+			"type": "string",
+			"role": "content",
+			"description": "Heading of the sent view. Takes the same {field:name} tokens as the success message."
+		},
+		"successResetLabel": {
+			"type": "string",
+			"role": "content",
+			"description": "Words of the sent view's button that gives back an empty form. Empty = no button. It wears the Previous button's look."
+		},
+		"successIcon": {
+			"type": "string",
+			"description": "Lucide icon slug drawn above the sent view's heading. successIconSvg, when set, is drawn instead."
+		},
+		"successIconSvg": {
+			"type": "string",
+			"description": "A custom SVG drawing for the sent view's icon, re-sanitised on output."
+		},
+		"successIconSize": {
+			"type": "object",
+			"description": "Width and height of the sent view's icon circle, per device: {desktop,tablet,mobile}, each a CSS length or bare px. Unset keeps 4rem."
+		},
+		"successIconColour": {
+			"type": "string",
+			"description": "Colour of the sent view's icon. Empty = the text colour."
+		},
+		"successIconBackground": {
+			"type": "string",
+			"description": "Fill of the circle behind the sent view's icon. Empty = no fill."
+		},
+		"successHeadingColour": {
+			"type": "string",
+			"description": "Colour of the sent view's heading. Empty = the theme's heading colour."
+		},
+		"successTextColour": {
+			"type": "string",
+			"description": "Colour of the success message. Empty = the stylesheet's."
+		},
+		"successHeadingFontSize": {
+			"type": "object"
+		},
+		"successHeadingFontSizeUnit": {
+			"type": "string"
+		},
+		"successHeadingFontWeight": {
+			"type": "string"
+		},
+		"successHeadingFontStyle": {
+			"type": "string"
+		},
+		"successHeadingFontFamily": {
+			"type": "string"
+		},
+		"successHeadingTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			]
+		},
+		"successHeadingTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			]
+		},
+		"successHeadingLineHeight": {
+			"type": "object"
+		},
+		"successHeadingLineHeightUnit": {
+			"type": "string"
+		},
+		"successHeadingLetterSpacing": {
+			"type": "object"
+		},
+		"successHeadingLetterSpacingUnit": {
+			"type": "string"
+		},
+		"successHeadingTextAlign": {
+			"type": "object"
+		},
+		"successHeadingTextWrap": {
+			"type": "string",
+			"enum": [
+				"",
+				"wrap",
+				"nowrap",
+				"balance",
+				"pretty",
+				"stable"
+			]
+		},
+		"successHeadingTextStrokeWidth": {
+			"type": "object"
+		},
+		"successHeadingTextStrokeColour": {
+			"type": "string"
+		},
+		"successHeadingTextStrokeColourHover": {
+			"type": "string"
+		},
+		"successHeadingTextColumns": {
+			"type": "number"
+		},
+		"successHeadingWritingMode": {
+			"type": "string",
+			"enum": [
+				"",
+				"horizontal-tb",
+				"vertical-rl",
+				"vertical-lr"
+			]
+		},
+		"successTextFontSize": {
+			"type": "object"
+		},
+		"successTextFontSizeUnit": {
+			"type": "string"
+		},
+		"successTextFontWeight": {
+			"type": "string"
+		},
+		"successTextFontStyle": {
+			"type": "string"
+		},
+		"successTextFontFamily": {
+			"type": "string"
+		},
+		"successTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			]
+		},
+		"successTextTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			]
+		},
+		"successTextLineHeight": {
+			"type": "object"
+		},
+		"successTextLineHeightUnit": {
+			"type": "string"
+		},
+		"successTextLetterSpacing": {
+			"type": "object"
+		},
+		"successTextLetterSpacingUnit": {
+			"type": "string"
+		},
+		"successTextTextAlign": {
+			"type": "object"
+		},
+		"successTextTextWrap": {
+			"type": "string",
+			"enum": [
+				"",
+				"wrap",
+				"nowrap",
+				"balance",
+				"pretty",
+				"stable"
+			]
+		},
+		"successTextTextStrokeWidth": {
+			"type": "object"
+		},
+		"successTextTextStrokeColour": {
+			"type": "string"
+		},
+		"successTextTextStrokeColourHover": {
+			"type": "string"
+		},
+		"successTextTextColumns": {
+			"type": "number"
+		},
+		"successTextWritingMode": {
+			"type": "string",
+			"enum": [
+				"",
+				"horizontal-tb",
+				"vertical-rl",
+				"vertical-lr"
+			]
+		},
 		"savedProgress": {
 			"type": "boolean",
 			"default": false
@@ -1782,7 +2065,6 @@
 				"tick",
 				"none"
 			],
-			"default": "tick",
 			"description": "How a correctly filled field looks once the visitor leaves it. tick = a green border and a tick (the default). none = it keeps its resting look."
 		},
 		"errorColour": {

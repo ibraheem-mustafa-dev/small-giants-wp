@@ -605,6 +605,53 @@
 	font-weight: 500;
 }
 
+/* The sent view (successDisplay "replace"): a plain centred panel in the form's place. Its parts are defaults the
+   block's success* settings override. */
+.sgs-form--sent .sgs-form__inner,
+.sgs-form--sent .sgs-form__progress-wrapper,
+.sgs-form--sent .sgs-form__status-row,
+.sgs-form--sent .sgs-form__saved-notice {
+	display: none;
+}
+
+:where(.sgs-form__sent) {
+	padding: 1.875rem 0;
+	text-align: center;
+}
+
+:where(.sgs-form__sent-icon) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 4rem;
+	height: 4rem;
+	margin: 0 auto;
+	border-radius: 50%;
+}
+
+:where(.sgs-form__sent-icon) svg {
+	width: 48%;
+	height: 48%;
+}
+
+:where(.sgs-form__sent) .sgs-form__sent-heading {
+	margin: 1.25rem 0 0;
+}
+
+:where(.sgs-form__sent) .sgs-form__message--success {
+	max-width: 460px;
+	margin: 0.625rem auto 0;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-weight: 400;
+}
+
+:where(.sgs-form__sent) .sgs-form__button--reset {
+	width: auto;
+	margin-top: 1.5rem;
+}
+
 .sgs-form__message--error {
 	padding: 1rem;
 	background-color: var(--sgs-error-bg, #fee2e2);

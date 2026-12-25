@@ -97,7 +97,11 @@ The wrapper block that handles the entire form lifecycle.
 | `submitLiftHover` / `submitShadow` (+ colour, hover shape and colour) / `submitShadowLiftOnHover` / `submitSgsHoverShadow` | number / string | The submit button's hover lift and resting and hover shadows, through the shared hover-lift and shadow-hover helpers (`includes/helpers-form-submit-motion.php`) |
 | `successMessage` | string | Message shown after successful submission |
 | `successRedirect` | string | URL to redirect to after submission (optional, overrides message) |
-| `validFieldLook` | `tick` (default) or `none` | A correctly filled field takes a green border and tick (`src/blocks/form/field-sheet/style.css`, `:user-valid`); `none` keeps the resting look (the root carries `sgs-form--valid-plain`) |
+| `validFieldLook` | `tick` or `none` (unset = `tick`) | A correctly filled field takes a green border and tick (`src/blocks/form/field-sheet/style.css`, `:user-valid`); `none` keeps the resting look (the root carries `sgs-form--valid-plain`) |
+| `successDisplay` | unset or `replace` | Unset shows the success message under the form. `replace` hides the form after a successful send and puts a sent view in its place (`includes/forms/sent-view.php`, `src/blocks/form/sent-view.js`), which takes focus |
+| `successHeading` / `successResetLabel` / `successIcon`, `successIconSvg` / `successIconSize` | string / string / string / per-device length | The sent view's heading, the button that brings the empty form back (it wears the Previous button's look), its icon and the icon circle's size; each draws only when set |
+| `successHeadingColour`, `successTextColour`, `successIconColour`, `successIconBackground`, `successHeading*`, `successText*` typography | colour / typography family | The sent view's colours and type; unset prints nothing. `successTextColour` and `successText*` also style the message under the form |
+| Typed-value tokens in `successMessage` and `successHeading` | `{field:name}`, `{field:name:lower}`, `{field:name\|fallback}` | Filled in the browser with what the visitor entered (choices by their labels, several joined with a comma); the fallback shows when the field was left empty |
 | `notifyEmail` | string | Who receives each submission; blank uses the Site Info email, then `admin_email` |
 | `confirmationEmail` | boolean | Also email the submitter a confirmation (only when the form has a valid email field; default false) |
 | `confirmationSubject` | string | Confirmation subject; blank sends "Thanks for your submission" |
