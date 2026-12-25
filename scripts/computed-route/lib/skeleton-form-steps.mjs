@@ -144,6 +144,7 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		const role = roles.get( n );
 		all( n, R.reasons?.[ role ] ?? null, role );
 		const d = draftOf( n );
+		'indicator' === role && recordStepLook( host, d?.stepLook, slotOf, R.parts );
 		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : 'next' === role ? nextWords( R.parts, slotOf ) : {} );
 	} );
 	// Fill never writes `isSubmit` on a button block, so a draft button that submits its form and stands in the skeleton still is a plain
@@ -154,6 +155,41 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		const why = ( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) ) ? 'it is a copy repeated by a loop the form is not in' : submitSeen ? 'the form already has its Submit' : 'the draft could not be read for it';
 		n.draftProblems = [ ...( n.draftProblems || [] ), `the draft's type="submit" button "${ squash( n.attributes?.label ?? n.attributes?.text ) }" is not absorbed as the form's Submit (${ why }), so it stays a button that submits nothing` ];
 	} );
+}
+
+// The elements of the draft's step list and its progress line that the form block draws itself. A step is read on the list's second item
+// (the first is the current step at load), its number and its name apart. The progress line is a wordless box beside the list holding one
+// wordless box, the bar; `empty` when the bar has no width at load, so only finished steps count. Returns { item, number, name, track, bar, empty }.
+export function stepLook( m, e ) {
+	const kids = ( x ) => m.els.filter( ( k ) => k.parentKey === x.key );
+	const said = ( k ) => String( k.allText ?? '' ).trim();
+	const quiet = ( k ) => ! m.words( k ) && ! said( k );
+	const item = kids( e )[ 1 ] ?? null;
+	const inner = item ? kids( item ) : [];
+	const number = inner.find( ( k ) => /^\d+$/.test( said( k ) ) ) ?? null;
+	const name = inner.find( ( k ) => k !== number && said( k ) ) ?? null;
+	const track = m.els.find( ( k ) => k !== e && k.parentKey === e.parentKey && quiet( k ) && 1 === kids( k ).length && quiet( kids( k )[ 0 ] ) ) ?? null;
+	const bar = track ? kids( track )[ 0 ] : null;
+	const boxes = Object.values( bar?.box || {} ).filter( Boolean );
+	return { item, number, name, track, bar, empty: boxes.length > 0 && boxes.every( ( b ) => ! b.w ) };
+}
+
+// Records stepLook's elements as the form's draftSlots at their parts' calibrated slots, so Fill reads the progress line's and a step's
+// look through the normal part pairing. The step itself (its layout) is the slot holding the step number's slot. An empty bar at load is
+// kept as the form's `progressFill`.
+function recordStepLook( host, look, slotOf, parts ) {
+	if ( ! look ) {
+		return;
+	}
+	const at = ( role ) => ( parts?.[ role ] ? slotOf( parts[ role ] ) : null );
+	const put = ( slot, el ) => slot && el && ( host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: el.key } } );
+	const number = at( 'stepNumber' );
+	put( number, look.number );
+	put( number?.split( ' > ' ).slice( 0, -1 ).join( ' > ' ), look.number ? look.item : null );
+	put( at( 'stepName' ), look.name );
+	put( at( 'track' ), look.track );
+	put( at( 'bar' ), look.bar );
+	look.empty && ( host.draftChrome = { ...host.draftChrome, progressFill: 'completed' } );
 }
 
 // What Fill needs of a recorded Submit button beyond its slot: the slot it is recorded at (`submitSlot`, so Fill reads that element's
@@ -310,7 +346,9 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		// Where the Submit button's box sits in its draft parent at each width read (lib/form-submit-align.mjs): the form's `submitAlign` when the button is a direct child of the form.
 		const places = submit ? submitPlaces( e, m.byKey[ e.parentKey ] ) : null;
 		const place = places && Object.keys( places ).length ? places : null;
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ) };
+		// The step list's own parts (stepLook), for the element that lists the form's steps.
+		const look = stepLook( m, e );
+		return { ...( look.number || look.track ? { stepLook: look } : {} ), chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );

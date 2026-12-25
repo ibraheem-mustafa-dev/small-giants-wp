@@ -157,7 +157,7 @@
 	},
 	{
 		"file": "lib/skeleton-form-step-parts.mjs",
-		"find": "n.innerBlocks.every( ( k ) => R.textBlock === k.name && ! ( k.innerBlocks || [] ).length )",
+		"find": "n.innerBlocks.every( ( k ) => textLike( k ) && ! ( k.innerBlocks || [] ).length )",
 		"replace": "true",
 		"why": "a container holding more than text is taken for the notice"
 	},

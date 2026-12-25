@@ -263,6 +263,7 @@
 				},
 				"step-number-completed": {
 					"selector": ".sgs-form__progress-step--completed .sgs-form__progress-step-number",
+					"state": "completed",
 					"motion": false,
 					"label": "Completed step number",
 					"order": 39,

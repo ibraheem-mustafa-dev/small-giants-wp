@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "data/skeleton-decisions.json",
-		"find": "\"submit\": \"submit-button\", \"actions\": \"submit-actions\" }",
-		"replace": "\"x\": \"y\" }",
+		"find": "\"submit\": \"submit-button\", \"actions\": \"submit-actions\",",
+		"replace": "\"x\": \"y\",",
 		"why": "the rules name no submit or actions part"
 	},
 	{

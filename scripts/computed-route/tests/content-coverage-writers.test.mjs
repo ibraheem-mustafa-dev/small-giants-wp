@@ -80,7 +80,7 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	assert.equal( labels.submitLabel, 'Send', 'the Next button that reads Send on the last step gives the form its submitLabel' );
 	stepButtonWrites( { labels, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's own chrome comes from the words the skeleton kept of the draft's absorbed parts (lib/fill-form-buttons.mjs::chromeWrites).
-	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes', submit: 'Send', sending: 'Sending…' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	chromeWrites( { chrome: { progressFill: 'completed', count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes', submit: 'Send', sending: 'Sending…' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// A Submit button that is a direct child of the form gives its `submitAlign` from where the draft draws it (lib/form-submit-align.mjs::submitAlignOf).
 	chromeWrites( { chrome: { submitPlace: { 375: 'centre', 768: 'centre', 1440: 'centre' } }, total: 1, def: () => ( { default: '', enum: [ '', 'start', 'center', 'end', 'space-between' ] } ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's button icon comes from the draft's Submit button (lib/fill-form-buttons.mjs::submitIconWrites): a Lucide icon, or a drawing of the client's own.

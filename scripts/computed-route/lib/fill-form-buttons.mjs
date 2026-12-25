@@ -301,6 +301,7 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 	}
 	// The saved notice is the form's own part: `savedProgress` turns it on, and it swaps between `savedProgressLabel` (resting) and
 	// `savedProgressSavedLabel` (after saving) by itself, so the draft's two wordings are written as those two settings.
+	chrome.progressFill && want.push( [ 'progressFill', chrome.progressFill ] );
 	chrome.saved && want.push( [ 'savedProgress', true ], [ 'savedProgressLabel', chrome.saved ] );
 	chrome.savedOther && want.push( [ 'savedProgressSavedLabel', chrome.savedOther ] );
 	chrome.note && want.push( [ 'actionsNote', chrome.note ] );

@@ -287,7 +287,7 @@ test( 'the form claims hold everything formFieldWrites writes', () => {
 	assert.ok( out.writes.length > 3 );
 	out.writes.forEach( ( w ) => assert.ok( formSettings( 'sgs/form-field-text' ).includes( w.attr ), w.attr ) );
 	assert.deepEqual( formSettings( 'sgs/hero' ), [] );
-	assert.deepEqual( formSettings( 'sgs/form' ), [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ] );
+	assert.deepEqual( formSettings( 'sgs/form' ), [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ] );
 } );
 
 test( 'the list claims are the array setting, or the one child block\'s item settings a draft field can reach', () => {
