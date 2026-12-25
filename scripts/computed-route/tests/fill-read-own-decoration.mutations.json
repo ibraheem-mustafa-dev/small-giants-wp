@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "const from = decoratedElement( el );",
+		"find": "const from = decorated( el );",
 		"replace": "const from = el;",
 		"why": "an ancestor's decoration never reaches the wrapper it paints"
 	},
