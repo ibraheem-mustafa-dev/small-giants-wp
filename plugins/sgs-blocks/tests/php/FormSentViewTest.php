@@ -76,6 +76,16 @@ final class FormSentViewTest extends TestCase {
 		}
 	}
 
+	public function test_the_icon_and_message_follow_the_headings_alignment(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/forms/sent-view.php';
+		$this->sent();
+		$left = str_replace( ' ', '', sgs_form_sent_css( array( 'successHeadingTextAlign' => array( 'desktop' => 'left' ) ), '.f', array() ) );
+		$this->assertStringContainsString( '.f.sgs-form__sent{text-align:left', $left );
+		$this->assertStringContainsString( '.f.sgs-form__sent-icon,.f.sgs-form__message--success{margin-left:0;margin-right:auto', $left );
+		// Negative control: no alignment leaves the centred view.
+		$this->assertStringNotContainsString( 'margin-left', sgs_form_sent_css( array(), '.f', array() ) );
+	}
+
 	public function test_a_token_inside_a_tag_is_left_alone(): void {
 		require_once dirname( __DIR__, 2 ) . '/includes/forms/sent-view.php';
 		$out = sgs_form_sent_tokens( '<a href="/x/{field:name}">Hello {field:name}</a>' );

@@ -17,6 +17,7 @@ import { mediaDecisions } from '../lib/fill-media.mjs';
 import { blockMediaSlots, mediaSettings } from '../lib/media/slots.mjs';
 import { iconDecisions, iconSettings, ICON_SETTINGS } from '../lib/fill-icon.mjs';
 import { formFieldWrites, formSettings, FORM_FIELD_SETTINGS } from '../lib/fill-form.mjs';
+import { SENT_SETTINGS } from '../lib/fill-form-sent.mjs';
 import { listClaims, matchFields } from '../lib/fill-list-content.mjs';
 
 const roles = [
@@ -286,7 +287,7 @@ test( 'the form claims hold everything formFieldWrites writes', () => {
 	assert.ok( out.writes.length > 3 );
 	out.writes.forEach( ( w ) => assert.ok( formSettings( 'sgs/form-field-text' ).includes( w.attr ), w.attr ) );
 	assert.deepEqual( formSettings( 'sgs/hero' ), [] );
-	assert.deepEqual( formSettings( 'sgs/form' ), [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ] );
+	assert.deepEqual( formSettings( 'sgs/form' ), [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ] );
 } );
 
 test( 'the list claims are the array setting, or the one child block\'s item settings a draft field can reach', () => {

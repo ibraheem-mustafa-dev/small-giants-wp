@@ -27,6 +27,8 @@ export const READ_ROOTS = Object.freeze( {
 	'draft read': [ [ 'lib/fill-read.mjs', [ 'readDraft' ] ] ],
 	'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotion' ] ] ],
 	'appearing parts': [ [ 'lib/fill-appearing.mjs', [ 'readAppearing' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
+	'form steps': [ [ 'lib/fill-form-steps-read.mjs', [ 'discoverFormSteps' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
+	'form sent view': [ [ 'lib/fill-form-sent.mjs', [ 'discoverFormSent' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'menu backdrop': [ [ 'lib/fill-scrim-menu.mjs', [ 'menuShowsBackdrop' ] ] ],
 	'part-look read': [ [ 'lib/part-look-run.mjs', [ 'readParts' ] ] ],
 } );

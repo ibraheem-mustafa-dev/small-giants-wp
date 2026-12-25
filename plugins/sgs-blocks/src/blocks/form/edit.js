@@ -845,6 +845,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	const sentPadding = typographyDecls(
 		tierBoxLonghands( attributes.successPadding, previewTier, 'padding' )
 	);
+	const sentAlign = tierValueOf(
+		attributes.successHeadingTextAlign,
+		previewTier
+	);
 	const typographyPreviewRules = [
 		labelTypographyDecls &&
 			`.${ formPreviewScope } .sgs-form-field__label{${ labelTypographyDecls }}`,
@@ -1014,6 +1018,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__sent{${ sentPadding }}`,
 		sentIconSize &&
 			`.${ formPreviewScope } .sgs-form__sent-icon{width:${ sentIconSize };height:${ sentIconSize };}`,
+		sentAlign &&
+			`.${ formPreviewScope } .sgs-form__sent{text-align:${ sentAlign };}.${ formPreviewScope } .sgs-form__sent-icon,.${ formPreviewScope } .sgs-form__message--success{margin-left:${
+				'left' === sentAlign ? 0 : 'auto'
+			};margin-right:${ 'right' === sentAlign ? 0 : 'auto' };}`,
 		typographyPreviewCss(
 			attributes,
 			'successHeading',

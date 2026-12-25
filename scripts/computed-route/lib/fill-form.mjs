@@ -32,7 +32,8 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
-import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf } from './fill-form-behaviour.mjs';
+import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf } from './fill-form-behaviour.mjs';
+import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 
@@ -70,7 +71,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // The attribute definition of a block by framework-DB query: { default, enum } (enum only for a setting with listed values) or null when the block holds no such attribute.
@@ -287,7 +288,7 @@ export function draftComponentOf( target, facts, fallback = null ) {
 // idxFor( component ): the parsed logic of a draft component (lib/fill-list-content.mjs::logicReader); buttonRules: rules.formSteps.
 // Returns { writes, unmapped, notes, settled }: `settled` is one row (reason `row-held`) for each node on or inside a linked
 // reference block that the draft read, naming the linked form that holds its settings, so no read there ends silent.
-export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null } ) {
+export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null } ) {
 	const has = ( block, attr ) => !! attrDef( db, block, attr );
 	const out = { writes: [], unmapped: [], notes: [], settled: [] };
 	// The nodes of every linked reference block and the blocks inside it, each with the form its reference names.
@@ -327,6 +328,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				src,
 				conditions: schema ? conditionsFromSource( src[ schema.component ], schema ) : {},
 				standsFor: new Map(),
+				picks: new Map(),
 				owner,
 				marks: [],
 				gaps: [],
@@ -382,14 +384,23 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			out.notes.push( ...r.notes.map( ( n ) => `${ ref } ${ rec.name }: ${ n }` ) );
 		};
 		// The form's sent message and a field's required flag from the draft's validation (lib/fill-form-behaviour.mjs).
-		'sgs/form' === rec.name && folder && take( successWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
+		// No draft marks a field that passes, so the form keeps its resting look there.
+		'sgs/form' === rec.name && has( rec.name, 'validFieldLook' ) && undefined === node.attributes?.validFieldLook && apply( out, node, ref, rec, { attr: 'validFieldLook', value: 'none', merge: 'replace' } );
+		'sgs/form' === rec.name && folder && ! sentViews?.has( rec.index ) && take( successWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
 		'sgs/form' === rec.name && folder && take( validationDisplayWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
+		// A group of chips the draft gives no checked state is no read control: the state its chips set still names it.
+		const chipState = 'sgs/form-field-tiles' === rec.name && folder && target ? chipStateOf( { factRecord: facts, key: templateKeyOf( { draftRef: { tpl: target.finder?.tpl } }, component ), folder } ) : null;
+		chipState && ! form.picks.has( chipState ) && form.picks.set( chipState, node );
 		if ( isFormFieldBlock( rec.name ) && control ) {
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );
 			watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply( out, node, ref, rec, { attr: 'fieldName', value: hit.field.name, merge: 'replace' } );
 			// A chip group carries no name: the state it picks from is the name the draft's required check gives it.
 			const pick = control.chips && folder && target ? chipPickOf( { factRecord: facts, key: templateKeyOf( { draftRef: { tpl: target.finder?.tpl } }, component ), folder } ) : null;
+			pick && form.picks.set( pick.key, node );
+			// The other state names the draft's own words can know this field by (lib/fill-form-sent.mjs): its control's name, id or
+			// last id part.
+			[ control.name, control.id, control.id?.split( /[-_]/ ).pop() ].forEach( ( n ) => n && ! form.picks.has( n ) && form.picks.set( n, node ) );
 			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name, pick?.key ], hit?.field || null );
 			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy, pick } );
 			take( made );
@@ -439,6 +450,20 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 	// The required star: the form block's one setting hides it, so it follows what the draft draws on the form's required fields. Fields
 	// with no form block above them in the skeleton belong to the surface's one form block, when it has only one.
 	const formRecs = nodes.filter( ( r ) => 'sgs/form' === r.name );
+	// The sent view (lib/fill-form-sent.mjs), after the fields: a value the visitor typed is named by the field that holds it.
+	for ( const rec of nodes ) {
+		const view = sentViews?.get( rec.index );
+		const node = flat[ rec.index ];
+		if ( ! view || linked.has( node ) ) {
+			continue;
+		}
+		const form = formOf( rec );
+		const tokenOf = ( name ) => fieldToken( { form, idx: idxFor?.( view.component ), name, has, write: ( field, value ) => apply( out, field, refOf( field ), nodes[ flat.indexOf( field ) ], { attr: 'fieldName', value, merge: 'replace' } ) } );
+		const sent = sentViewWrites( { block: rec.name, attributes: node.attributes || {}, view, tokenOf, hasBack: ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ), snapshot, has } );
+		sent.writes.forEach( ( w ) => apply( out, node, refOf( node ), rec, w ) );
+		out.unmapped.push( ...sent.unmapped.map( ( u ) => ( { node: refOf( node ), block: rec.name, ...u } ) ) );
+		out.notes.push( ...sent.notes.map( ( n ) => `${ refOf( node ) } ${ rec.name }: ${ n }` ) );
+	}
 	for ( const form of forms.values() ) {
 		const owner = form.owner ?? ( form.marks.length && 1 === formRecs.length ? formRecs[ 0 ] : null );
 		const node = owner ? flat[ owner.index ] : null;
@@ -451,6 +476,20 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		out.notes.push( ...r.notes.map( ( n ) => `${ refOf( node ) } ${ owner.name }: ${ n }` ) );
 	}
 	return out;
+}
+
+// The `{field:name}` token of a value the draft's sent view shows from a field of the form (the field's state name is one the
+// hole's expression reads), giving the field that submission name when it has none; null when no field is that value.
+function fieldToken( { form, idx, name, has, write } ) {
+	const { names, lower, fallback } = holeValue( idx, name );
+	const held = names.find( ( n ) => form.standsFor.has( n ) || form.picks.has( n ) );
+	const field = held ? form.standsFor.get( held ) || form.picks.get( held ) : null;
+	const fieldName = field?.attributes?.fieldName || held;
+	if ( ! field || ( ! field.attributes?.fieldName && ! has( field.name, 'fieldName' ) ) ) {
+		return null;
+	}
+	field.attributes?.fieldName || write( field, fieldName );
+	return `{field:${ submissionName( fieldName ) }${ lower ? ':lower' : '' }${ fallback ? `|${ fallback }` : '' }}`;
 }
 
 const TEXT_ATTRS = [ 'text', 'content', 'label' ];

@@ -3100,6 +3100,7 @@ Status: in build.
 ### FR-48-100 -- Forms carry their behaviour
 
 - `successMessage` comes from the draft's `result` record or the form's own sent state (either source, Bean 2026-10-28) (`scripts/computed-route/lib/fill-form-behaviour.mjs::successMessageOf`).
+- Where the draft can be shown its sent state, Fill reads that view (`scripts/computed-route/lib/fill-form-sent.mjs`) and writes `successDisplay: replace`, the heading, message, reset button, icon, panel padding and their type settings; a value the visitor typed or picked is written as its `{field:name}` token. A state is shown by setting it in the draft, or by raising the draft form's submit event in the browser; nothing is sent.
 - Fill finds the draft's form sources when a site run names the draft by `--draft-url`, not only by `--draft-dir`, so the validation copy (`requiredCopyOf`) reaches it; without it a blank submission is accepted.
 - A field under an `sc-if` tied to another field's value is a conditional field (`scripts/computed-route/lib/form-scif-fields.mjs`).
 - The site build sets a flow's `flowProductId` from the catalogue product (`scripts/computed-route/lib/site-build-flow-product.mjs`).

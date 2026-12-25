@@ -117,6 +117,17 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 		);
 		$css .= sgs_typography_css_rule( $attributes, 'successHeading', $scope . ' .sgs-form__sent-heading', '', false, false, $keys );
 		$css .= sgs_typography_css_rule( $attributes, 'successText', $scope . ' .sgs-form__message--success', '', false, false, $keys );
+		// The icon, the message's box and the button follow the heading's alignment.
+		$panel = array();
+		$boxes = array();
+		foreach ( sgs_responsive_normalise_object( $attributes['successHeadingTextAlign'] ?? null ) as $tier => $value ) {
+			if ( in_array( $value, array( 'left', 'center', 'right' ), true ) ) {
+				$panel[ $tier ] = array( 'text-align:' . $value );
+				$boxes[ $tier ] = array( 'margin-left:' . ( 'left' === $value ? '0' : 'auto' ), 'margin-right:' . ( 'right' === $value ? '0' : 'auto' ) );
+			}
+		}
+		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent', $panel );
+		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon,' . $scope . ' .sgs-form__message--success', $boxes );
 		return $css;
 	}
 }

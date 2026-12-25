@@ -1,9 +1,9 @@
 // A cloned form keeps its behaviour (Spec 48 FR-48-100, FR-48-57), the parts Fill's form pass (lib/fill-form.mjs::formWrites)
 // writes beside each field's own settings:
 // - the success message: `successMessage` on the form is the words the draft shows once the form is sent, read from the fact
-//   record: the form's submit handler (the `<form>`'s onSubmit) makes literal setState writes (`sent = true`); the state of the
-//   form's record or of a `result` record of the same component whose every key holds one of those writes is the sent state,
-//   and the words of the text elements under the sc-if that state shows (never a button or link, never a glyph alone such as
+//   record: the sent state (sentStateOf) is the state of the form's record or of a `result` record of the same component that
+//   holds the submit handler's literal setState writes (`sent = true`), else the `result` state that turns a resting key true;
+//   the words of the text elements under the sc-if that state shows (never a button or link, never a glyph alone such as
 //   a tick) are the message, one line each, joined by a line break. A text with a hole the visitor fills (`{{ name }}`) is
 //   left out and named in a note;
 // - a field the draft's own validation refuses empty (a copy lib/fill-form-schema.mjs::requiredCopyOf reads for it) is
@@ -45,32 +45,48 @@ export function formRecordOf( factRecord, key ) {
 	return Object.values( factRecord?.surfaces || {} ).find( ( s ) => 'form' === s.kind && ( s.roots || [] ).some( ( r ) => chain.includes( r ) ) ) || null;
 }
 
-// { message, lines, notes } for a form record: the words its sent state shows, or message null with a note saying why.
-export function successMessageOf( { factRecord, record, folder } ) {
-	const els = factRecord?.elements || {};
-	const notes = [];
-	const under = ( root ) => Object.values( els ).map( ( e ) => e.template ).filter( ( t ) => t && ( t.key === root || ( t.parentChain || [] ).includes( root ) ) );
-	const form = ( record?.roots || [] ).flatMap( under ).find( ( t ) => 'form' === t.tag && t.attrs?.onSubmit );
-	if ( ! form ) {
-		return { message: null, lines: [], notes: [ `the form ${ record?.id || '?' } has no <form> with a submit handler, so its sent state is unread` ] };
+// The fact-record template entries under the element `root`, itself included.
+const templatesUnder = ( factRecord, root ) => Object.values( factRecord?.elements || {} ).map( ( e ) => e.template ).filter( ( t ) => t && ( t.key === root || ( t.parentChain || [] ).includes( root ) ) );
+
+// The state a form record's draft shows once the form is sent: { sent: { s, st }, form } (form: its <form> template, or null), or
+// { sent: null, note }. A <form> needs a submit handler. The handler's literal setState writes name the state where they can be
+// read; a handler that writes a computed key or writes later, and a form drawn with no <form> element, are read from the record
+// instead: a `result` state of the same component that sets to true a key the form's own state holds false.
+export function sentStateOf( { factRecord, record, folder } ) {
+	const forms = ( record?.roots || [] ).flatMap( ( r ) => templatesUnder( factRecord, r ) ).filter( ( t ) => 'form' === t.tag );
+	const form = forms.find( ( t ) => t.attrs?.onSubmit ) || null;
+	if ( forms.length && ! form ) {
+		return { sent: null, form: null, note: `the form ${ record?.id || '?' } has no <form> with a submit handler, so its sent state is unread` };
 	}
 	const idx = fs.existsSync( path.join( folder, `${ record.dc }.dc.html` ) ) ? loadDraft( folder, `${ record.dc }.dc.html` ).idx : null;
 	let expr = null;
 	try {
-		expr = readBinding( form.attrs.onSubmit )?.expr;
+		expr = form ? readBinding( form.attrs.onSubmit )?.expr : null;
 	} catch {
 		expr = null;
 	}
 	const name = expr && ( propName( expr ) || ( 'Identifier' === expr.type ? expr.name : null ) );
 	// The handler's writes on the form's own component (a write through dcLogic('<dc>') included, one on another component not).
-	const writes = ownWrites( idx && name ? [ 'member', 'local', 'key' ].flatMap( ( how ) => fnsNamed( { nodes: idx.all }, name, how ) ).flatMap( ( fn ) => [ ...fnWrites( idx, fn ) ] ) : [], record.dc );
+	const made = idx && name ? [ 'member', 'local', 'key' ].flatMap( ( how ) => fnsNamed( { nodes: idx.all }, name, how ) ).flatMap( ( fn ) => [ ...fnWrites( idx, fn ) ] ) : [];
+	const writes = ownWrites( made, record.dc );
+	// A handler whose writes are all on another component changes no state of this form.
+	const elsewhere = made.length > 0 && 0 === writes.size;
 	const records = Object.values( factRecord?.surfaces || {} ).filter( ( s ) => s.dc === record.dc && ( s === record || 'result' === s.kind ) );
-	const sent = records.flatMap( ( s ) => ( s.states || [] ).map( ( st ) => ( { s, st } ) ) ).find( ( { st } ) => {
-		const keys = Object.entries( st.state_keys || {} );
-		return keys.length && ( st.sc_if_tpl_ids || [] ).length && keys.every( ( [ k, v ] ) => writes.has( `${ k }=${ lit( v ) }` ) );
-	} );
+	const shows = records.flatMap( ( s ) => ( s.states || [] ).map( ( st ) => ( { s, st } ) ) ).filter( ( { st } ) => Object.keys( st.state_keys || {} ).length && ( st.sc_if_tpl_ids || [] ).length );
+	const resting = new Set( ( record.states || [] ).flatMap( ( st ) => Object.entries( st.state_keys || {} ) ).filter( ( [ , v ] ) => false === v ).map( ( [ k ] ) => k ) );
+	const sent = shows.find( ( { st } ) => Object.entries( st.state_keys ).every( ( [ k, v ] ) => writes.has( `${ k }=${ lit( v ) }` ) ) )
+		|| shows.find( ( { s, st } ) => ! elsewhere && 'result' === s.kind && Object.entries( st.state_keys ).some( ( [ k, v ] ) => true === v && resting.has( k ) ) )
+		|| null;
+	return sent ? { sent, form } : { sent: null, form, note: `the form ${ record.id }'s submit handler ${ name || '?' } shows no state of it or of a result record (writes: ${ [ ...writes ].join( ', ' ) || 'none' })` };
+}
+
+// { message, lines, notes } for a form record: the words its sent state shows, or message null with a note saying why.
+export function successMessageOf( { factRecord, record, folder } ) {
+	const notes = [];
+	const under = ( root ) => templatesUnder( factRecord, root );
+	const { sent, note } = sentStateOf( { factRecord, record, folder } );
 	if ( ! sent ) {
-		return { message: null, lines: [], notes: [ `the form ${ record.id }'s submit handler ${ name || '?' } shows no state of it or of a result record (writes: ${ [ ...writes ].join( ', ' ) || 'none' })` ] };
+		return { message: null, lines: [], notes: [ note ] };
 	}
 	const lines = [];
 	for ( const id of sent.st.sc_if_tpl_ids ) {
@@ -147,6 +163,41 @@ export function chipPickOf( { factRecord, key, folder } ) {
 		const pick = pickOf( test, items );
 		if ( pick ) {
 			return pick;
+		}
+	}
+	return null;
+}
+
+// The state a group of chips sets when one is clicked, for a group its draft gives no checked state: the key each chip's handler
+// hands setState the looped item under (`onClick: () => this.setState( { pref: p } )`), or null. key: the group's template.
+export function chipStateOf( { factRecord, key, folder } ) {
+	const els = factRecord?.elements || {};
+	const bound = ( value ) => {
+		try {
+			return 'string' === typeof value ? readBinding( value )?.expr ?? null : null;
+		} catch {
+			return null;
+		}
+	};
+	const templates = Object.values( els ).map( ( e ) => e.template ).filter( Boolean );
+	const button = templates.find( ( t ) => ( t.parentChain || [] ).includes( key ) && 'MemberExpression' === bound( t.attrs?.onClick )?.type );
+	if ( ! button ) {
+		return null;
+	}
+	const { object, property } = bound( button.attrs.onClick );
+	const loop = button.parentChain.map( ( k ) => els[ k ]?.template ).find( ( t ) => 'sc-for' === t?.tag && t.attrs.as === object.name );
+	const list = bindingKey( bound( loop?.attrs.list ) );
+	const file = `${ button.component }.dc.html`;
+	const idx = list && folder && fs.existsSync( path.join( folder, file ) ) ? loadDraft( folder, file ).idx : null;
+	for ( const n of idx?.all || [] ) {
+		const call = 'ObjectProperty' === n.type && keyName( n ) === list ? n.value : 'VariableDeclarator' === n.type && n.id.name === list ? n.init : null;
+		const fn = 'CallExpression' === call?.type && 'map' === propName( call.callee ) ? call.arguments[ 0 ] : null;
+		const item = fn?.params?.[ 0 ]?.name;
+		const handler = item && subtree( idx, fn ).find( ( x ) => 'ObjectProperty' === x.type && keyName( x ) === property.name );
+		const sets = handler ? subtree( idx, handler.value ).find( ( x ) => 'CallExpression' === x.type && 'setState' === propName( x.callee ) && 'ObjectExpression' === x.arguments[ 0 ]?.type ) : null;
+		const held = sets?.arguments[ 0 ].properties.find( ( x ) => 'ObjectProperty' === x.type && 'Identifier' === x.value.type && x.value.name === item );
+		if ( held ) {
+			return keyName( held );
 		}
 	}
 	return null;

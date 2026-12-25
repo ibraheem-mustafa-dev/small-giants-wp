@@ -35,6 +35,7 @@ import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './l
 import { innerOpens } from './lib/fill-open-inner.mjs';
 import { discoverAppearing } from './lib/fill-appearing.mjs';
 import { discoverFormSteps } from './lib/fill-form-steps-read.mjs';
+import { discoverFormSent } from './lib/fill-form-sent.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
 import { widthsNotOffered } from './lib/opener-offered.mjs';
@@ -333,6 +334,8 @@ export async function fillSurface( o ) {
 		appearing.notes.forEach( ( n ) => log( n ) );
 		// The fields of a multi-step form's later steps are read on the step that shows them (lib/fill-form-steps-read.mjs).
 		const formSteps = await laps.lap( 'form steps', () => discoverFormSteps( { cache: readCache, nodes, calFor, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
+		const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );
+		const formSent = await laps.lap( 'form sent view', () => discoverFormSent( { cache: readCache, nodes, facts, rootComponent: intakeParts.rootComponent, opener, folder: draftFolder, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
 		// A finder that resolves to another kind of element than the one the skeleton was written on reads the wrong element (lib/fill-finder-tag.mjs).
 		const misread = finderTagProblems( { nodes, reads } );
@@ -534,9 +537,9 @@ export async function fillSurface( o ) {
 		// FR-48-57: each form field's settings from the draft's control and logic (lib/fill-form.mjs).
 		// The draft's logic, read from the draft folder (--draft-dir, else the surface's `draftDir`, else the client's handoff folder),
 		// also when the draft is served by URL: the form's button words and the list items read it.
-		const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );
 		const idxFor = logicReader( draftFolder );
-		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
+		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, sentViews: formSent.views, snapshot, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
+		result.unmapped.push( ...formSent.notes.map( ( reason ) => ( { node: '', block: 'sgs/form', property: 'sent view', value: '', slot: '', reason } ) ) );
 		result.writes.push( ...forms.writes );
 		result.unmapped.push( ...forms.unmapped );
 		result.settled.push( ...forms.settled );
