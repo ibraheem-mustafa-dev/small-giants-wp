@@ -11,7 +11,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { openDb } from '../lib/db.mjs';
-import { listMarkerDecisions, markerSlots, ordinal, glyph, drawnByCss, itemSlotAt, markerSettingsFrom } from '../lib/fill-list-marker.mjs';
+import { listMarkerDecisions, dotSettings, markerSlots, ordinal, glyph, drawnByCss, itemSlotAt, markerSettingsFrom } from '../lib/fill-list-marker.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { readDraft } from '../lib/fill-read.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
@@ -190,4 +190,8 @@ test( 'MUST FAIL: the collector reads a list item\'s CSS marker, and a non-list 
 	assert.equal( at( '4:' ).marker?.type, 'none' );
 	assert.equal( at( '5:' ).marker, null, 'a block element is not a list item' );
 	assert.deepEqual( [ 1, 2, 3, 4 ].map( ( n ) => drawnByCss( at( `${ n }:` ) )?.kind ?? null ), [ 'numbered', 'bullet', 'emoji', null ] );
+} );
+
+test( 'MUST FAIL: the dot offset is the margin placement of the dot, whatever kind the record gives it', () => {
+	assert.deepEqual( dotSettings( db, 'sgs/icon-list' ), { size: 'markerSize', colour: 'iconColour', offset: 'markerOffset' } );
 } );

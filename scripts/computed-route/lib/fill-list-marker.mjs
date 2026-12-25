@@ -312,11 +312,13 @@ function round( radius, size ) {
 // height (the dot's size), the other that sets the background colour of that same part (the dot's fill), and the one that sets only
 // its margin (how far the text starts from the row's edge; null where the block has none): { size, colour, offset } or null. A `::before` of another part (the block root's gradient border) never counts.
 export function dotSettings( db, block ) {
-	const own = recordRows( db, block ).rows.filter( ( r ) => ! r.state && ! r.tiers.length && 'value' === r.kind && ! r.unproved && /::before$/.test( r.part ) );
+	const placed = recordRows( db, block ).rows.filter( ( r ) => ! r.state && ! r.tiers.length && ! r.unproved && /::before$/.test( r.part ) );
+	const own = placed.filter( ( r ) => 'value' === r.kind );
 	const sets = ( setting, part, prop ) => own.some( ( r ) => r.setting === setting && r.part === part && r.props.includes( prop ) );
 	const sized = own.find( ( r ) => sets( r.setting, r.part, 'width' ) && sets( r.setting, r.part, 'height' ) );
 	const colour = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'background-color' ) )?.setting : null;
-	const offset = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'margin' ) )?.setting ?? null : null;
+	// The margin is taken whatever kind the record gives it: one that paints only while the dot is drawn is filed `switched-on`.
+	const offset = sized ? placed.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'margin' ) )?.setting ?? null : null;
 	return sized && colour ? { size: sized.setting, colour, offset } : null;
 }
 
