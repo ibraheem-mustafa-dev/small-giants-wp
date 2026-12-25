@@ -6218,15 +6218,6 @@
     },
     {
       "slug": "sgs/business-info",
-      "attr": "mapBarBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "map-bar"
-      }
-    },
-    {
-      "slug": "sgs/business-info",
       "attr": "mapDirectionsFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -6285,7 +6276,8 @@
       "slug": "sgs/business-info",
       "attr": "mapHeight",
       "fields": {
-        "css_property": "height"
+        "css_property": "height",
+        "css_element": "map-frame"
       }
     },
     {
@@ -9237,9 +9229,25 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "stickyBarPriceLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "sticky-bar-price"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stickyBarPriceLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "sticky-bar-price"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarPriceTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "sticky-bar-price"
       }
     },
@@ -9269,9 +9277,25 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "stickyBarVariantLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "sticky-bar-variant"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stickyBarVariantLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "sticky-bar-variant"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarVariantTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "sticky-bar-variant"
       }
     },
@@ -16739,70 +16763,81 @@
       "slug": "sgs/form",
       "attr": "legendFontFamily",
       "fields": {
-        "css_property": "font-family"
+        "css_property": "font-family",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendFontSize",
       "fields": {
-        "css_property": "font-size"
+        "css_property": "font-size",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendFontStyle",
       "fields": {
-        "css_property": "font-style"
+        "css_property": "font-style",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendFontWeight",
       "fields": {
-        "css_property": "font-weight"
+        "css_property": "font-weight",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendLetterSpacing",
       "fields": {
-        "css_property": "letter-spacing"
+        "css_property": "letter-spacing",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendLineHeight",
       "fields": {
-        "css_property": "line-height"
+        "css_property": "line-height",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextAlign",
       "fields": {
-        "css_property": "text-align"
+        "css_property": "text-align",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextColumns",
       "fields": {
-        "css_property": "column-count"
+        "css_property": "column-count",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextDecoration",
       "fields": {
-        "css_property": "text-decoration"
+        "css_property": "text-decoration",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextStrokeColour",
       "fields": {
-        "css_property": "-webkit-text-stroke-color"
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "field-legend"
       }
     },
     {
@@ -16810,6 +16845,8 @@
       "attr": "legendTextStrokeColourHover",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "field-legend",
         "css_state": "hover"
       }
     },
@@ -16817,28 +16854,32 @@
       "slug": "sgs/form",
       "attr": "legendTextStrokeWidth",
       "fields": {
-        "css_property": "-webkit-text-stroke-width"
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextTransform",
       "fields": {
-        "css_property": "text-transform"
+        "css_property": "text-transform",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendTextWrap",
       "fields": {
-        "css_property": "text-wrap"
+        "css_property": "text-wrap",
+        "css_element": "field-legend"
       }
     },
     {
       "slug": "sgs/form",
       "attr": "legendWritingMode",
       "fields": {
-        "css_property": "writing-mode"
+        "css_property": "writing-mode",
+        "css_element": "field-legend"
       }
     },
     {
@@ -18567,7 +18608,7 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "success-icon"
+        "css_element": "sent-icon"
       }
     },
     {
@@ -18576,7 +18617,15 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "success-icon"
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "sent"
       }
     },
     {
@@ -19486,15 +19535,6 @@
       "attr": "fieldBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "field"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
-      "attr": "fieldTextColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
         "css_element": "field"
       }
     },
@@ -20461,7 +20501,8 @@
       "attr": "arrowHeaderSpacing",
       "fields": {
         "css_property": "column-gap",
-        "css_layer": "GRID"
+        "css_layer": "OUTER",
+        "css_element": "arrows-row"
       }
     },
     {
@@ -39859,6 +39900,7 @@
       "attr": "arrowHeaderGap",
       "fields": {
         "css_property": "margin-bottom",
+        "css_layer": "OUTER",
         "css_element": "arrows-row"
       }
     },
@@ -39867,7 +39909,8 @@
       "attr": "arrowHeaderSpacing",
       "fields": {
         "css_property": "column-gap",
-        "css_layer": "GRID"
+        "css_layer": "OUTER",
+        "css_element": "arrows-row"
       }
     },
     {
@@ -41905,6 +41948,14 @@
     },
     {
       "slug": "sgs/trust-bar",
+      "attr": "textBadgeSeparatorFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "separator"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
       "attr": "textBadgeSeparatorFontSize",
       "fields": {
         "css_property": "font-size",
@@ -41913,9 +41964,33 @@
     },
     {
       "slug": "sgs/trust-bar",
+      "attr": "textBadgeSeparatorFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "separator"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeSeparatorLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "separator"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
       "attr": "textBadgeSeparatorLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "separator"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeSeparatorTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "separator"
       }
     },
@@ -46277,6 +46352,25 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "mapBarBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "map-bar"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "mapBarBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "map-bar",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "mapBarPadding",
       "fields": {
         "css_property": "padding",
@@ -46289,6 +46383,14 @@
       "fields": {
         "css_property": "position",
         "css_element": "map-bar"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "mapFilterPreset",
+      "fields": {
+        "css_property": "filter",
+        "css_element": "map-frame"
       }
     },
     {
@@ -47258,6 +47360,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerOptionFullWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "picker-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerPillBackgroundColour",
       "fields": {
         "css_property": "background-color",
@@ -47322,7 +47432,7 @@
       "attr": "pickerPillFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "pick-pill-look"
+        "css_element": "picker-pill"
       }
     },
     {
@@ -48010,6 +48120,14 @@
       "attr": "imageRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageWidth",
+      "fields": {
+        "css_property": "width",
         "css_element": "image"
       }
     },
@@ -50648,6 +50766,15 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "legendColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "field-legend"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "nextBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -51000,7 +51127,7 @@
       "attr": "successIconSize",
       "fields": {
         "css_property": "width",
-        "css_element": "success-icon"
+        "css_element": "sent-icon"
       }
     },
     {
@@ -52852,6 +52979,15 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "fieldTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "field"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftCountColour",
       "fields": {
         "css_property": "color",
@@ -53135,6 +53271,15 @@
         "css_layer": "OUTER",
         "css_element": "arrow",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "arrowHeaderAlign",
+      "fields": {
+        "css_property": "input:enum-select",
+        "css_layer": "OUTER",
+        "css_element": "arrows-row"
       }
     },
     {
@@ -59553,6 +59698,14 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "ctaBehaviour",
+      "fields": {
+        "css_property": "input:behaviour",
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "ctaColourBorder",
       "fields": {
         "css_property": "border-color",
@@ -59821,6 +59974,14 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "logoSource",
+      "fields": {
+        "css_property": "input:source",
+        "css_element": "brandLogo"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "priceGroupLayout",
       "fields": {
         "css_property": "flex-direction",
@@ -59859,6 +60020,14 @@
       "attr": "savingBadgePadding",
       "fields": {
         "css_property": "padding",
+        "css_element": "savingBadge"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "savingBadgePosition",
+      "fields": {
+        "css_property": "input:position",
         "css_element": "savingBadge"
       }
     },
@@ -61181,6 +61350,15 @@
       "attr": "borderWidth",
       "fields": {
         "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "sectionInk",
+      "fields": {
+        "css_property": "input:ink",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -62739,6 +62917,15 @@
         "role": "color",
         "css_element": "arrow",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
+      "attr": "arrowHeaderAlign",
+      "fields": {
+        "css_property": "input:enum-select",
+        "css_layer": "OUTER",
+        "css_element": "arrows-row"
       }
     },
     {

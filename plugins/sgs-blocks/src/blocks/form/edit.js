@@ -1824,7 +1824,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				</PanelBody>
 
 				<PanelBody
-					title={ __( 'Submission', 'sgs-blocks' ) }
+					title={ __( 'After sending', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
 					<SgsFreeTextField
@@ -1865,131 +1865,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
-					{ sentView && (
-						<>
-							<SgsFreeTextField
-								type="rich"
-								label={ __(
-									'Sent view heading',
-									'sgs-blocks'
-								) }
-								value={ attributes.successHeading ?? '' }
-								onChange={ ( value ) =>
-									setAttributes( { successHeading: value } )
-								}
-							/>
-							<SgsFreeTextField
-								type="rich"
-								label={ __(
-									'“Send another” button label',
-									'sgs-blocks'
-								) }
-								help={ __(
-									'Brings the empty form back. It wears the Previous button’s look. Empty draws no button.',
-									'sgs-blocks'
-								) }
-								value={ attributes.successResetLabel ?? '' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										successResetLabel: value,
-									} )
-								}
-							/>
-							<ResponsiveBoxControl
-								label={ __(
-									'Sent view padding',
-									'sgs-blocks'
-								) }
-								presets
-								values={ {
-									base:
-										attributes.successPadding?.desktop ??
-										{},
-									tablet:
-										attributes.successPadding?.tablet ?? {},
-									mobile:
-										attributes.successPadding?.mobile ?? {},
-								} }
-								onChange={ ( tier, next ) =>
-									setAttributes( {
-										successPadding: {
-											...( attributes.successPadding ??
-												{} ),
-											[ 'base' === tier
-												? 'desktop'
-												: tier ]: next,
-										},
-									} )
-								}
-							/>
-							<IconPicker
-								label={ __( 'Sent view icon', 'sgs-blocks' ) }
-								sources={ [ 'lucide', 'custom' ] }
-								value={
-									attributes.successIconSvg
-										? {
-												source: 'custom',
-												svg: attributes.successIconSvg,
-										  }
-										: attributes.successIcon
-										? {
-												source: 'lucide',
-												name: attributes.successIcon,
-										  }
-										: null
-								}
-								onChange={ ( val ) =>
-									setAttributes(
-										val && 'custom' === val.source
-											? {
-													successIcon: '',
-													successIconSvg:
-														val.svg || '',
-											  }
-											: {
-													successIcon: val
-														? val.name
-														: '',
-													successIconSvg: '',
-											  }
-									)
-								}
-							/>
-							<ResponsiveOverride
-								label={ __(
-									'Sent view icon circle size',
-									'sgs-blocks'
-								) }
-								value={ attributes.successIconSize }
-								onChange={ ( obj ) =>
-									setAttributes( { successIconSize: obj } )
-								}
-							>
-								{ ( {
-									ownValue,
-									effectiveValue,
-									inherited,
-									setOwnValue,
-								} ) => (
-									<SgsLengthControl
-										presets={ false }
-										label={ __(
-											'Sent view icon circle size',
-											'sgs-blocks'
-										) }
-										hideLabelFromVision
-										value={ ownValue ?? '' }
-										placeholder={
-											inherited ? effectiveValue : '64px'
-										}
-										onChange={ ( val ) =>
-											setOwnValue( val || undefined )
-										}
-									/>
-								) }
-							</ResponsiveOverride>
-						</>
-					) }
 					{ /* Spec 35 §2 LINK standard — replaces the superseded inline
 					   `SgsLinkControl` mount. `successRedirect` is a plain
 					   URL string with no target/rel concept, so `searchOnly`
@@ -2016,6 +1891,140 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							} )
 						}
 					/>
+				</PanelBody>
+				{ sentView && (
+					<PanelBody
+						title={ __( 'Sent view', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<SgsFreeTextField
+							type="rich"
+							label={ __(
+								'Sent view heading',
+								'sgs-blocks'
+							) }
+							value={ attributes.successHeading ?? '' }
+							onChange={ ( value ) =>
+								setAttributes( { successHeading: value } )
+							}
+						/>
+						<SgsFreeTextField
+							type="rich"
+							label={ __(
+								'“Send another” button label',
+								'sgs-blocks'
+							) }
+							help={ __(
+								'Brings the empty form back. It wears the Previous button’s look. Empty draws no button.',
+								'sgs-blocks'
+							) }
+							value={ attributes.successResetLabel ?? '' }
+							onChange={ ( value ) =>
+								setAttributes( {
+									successResetLabel: value,
+								} )
+							}
+						/>
+						<ResponsiveBoxControl
+							label={ __(
+								'Sent view padding',
+								'sgs-blocks'
+							) }
+							presets
+							values={ {
+								base:
+									attributes.successPadding?.desktop ??
+									{},
+								tablet:
+									attributes.successPadding?.tablet ?? {},
+								mobile:
+									attributes.successPadding?.mobile ?? {},
+							} }
+							onChange={ ( tier, next ) =>
+								setAttributes( {
+									successPadding: {
+										...( attributes.successPadding ??
+											{} ),
+										[ 'base' === tier
+											? 'desktop'
+											: tier ]: next,
+									},
+								} )
+							}
+						/>
+						<IconPicker
+							label={ __( 'Sent view icon', 'sgs-blocks' ) }
+							sources={ [ 'lucide', 'custom' ] }
+							value={
+								attributes.successIconSvg
+									? {
+											source: 'custom',
+											svg: attributes.successIconSvg,
+									  }
+									: attributes.successIcon
+									? {
+											source: 'lucide',
+											name: attributes.successIcon,
+									  }
+									: null
+							}
+							onChange={ ( val ) =>
+								setAttributes(
+									val && 'custom' === val.source
+										? {
+												successIcon: '',
+												successIconSvg:
+													val.svg || '',
+										  }
+										: {
+												successIcon: val
+													? val.name
+													: '',
+												successIconSvg: '',
+										  }
+								)
+							}
+						/>
+						<ResponsiveOverride
+							label={ __(
+								'Sent view icon circle size',
+								'sgs-blocks'
+							) }
+							value={ attributes.successIconSize }
+							onChange={ ( obj ) =>
+								setAttributes( { successIconSize: obj } )
+							}
+						>
+							{ ( {
+								ownValue,
+								effectiveValue,
+								inherited,
+								setOwnValue,
+							} ) => (
+								<SgsLengthControl
+									presets={ false }
+									label={ __(
+										'Sent view icon circle size',
+										'sgs-blocks'
+									) }
+									hideLabelFromVision
+									value={ ownValue ?? '' }
+									placeholder={
+										inherited ? effectiveValue : '64px'
+									}
+									onChange={ ( val ) =>
+										setOwnValue( val || undefined )
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+					</PanelBody>
+				) }
+
+				<PanelBody
+					title={ __( 'Submission', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
 					<p className="components-base-control__help">
 						{ __(
 							'Webhook URL is configured in Settings → SGS Forms for security.',

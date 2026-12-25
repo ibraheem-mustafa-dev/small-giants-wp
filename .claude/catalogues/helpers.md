@@ -1308,6 +1308,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `BorderStyleControl.js` | `BorderStyleControl (default)`, `ICON_BORDER_STYLES`, `ALL_BORDER_STYLES` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
 | `CarouselArrowPlacement.js` | `CarouselArrowPlacementItems (default)` | Where a carousel's previous and next arrows sit: the inspector items for `arrowPlacement`, `arrowHeaderGap`, `arrowHeaderSpacing`… |
+| `CarouselArrowsRowPreview.js` | `CarouselArrowsRowPreview (default)` | The carousel package's header arrows row (`arrowPlacement: header`) on the editor canvas: the two arrows, inert, in one row above… |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
 | `CloseIconControls.js` | `CloseIconControls (default)`, `CloseIconSizeControl`, `CloseIconStrokeControl`… | CloseIconControls: the inspector controls for the shared close-button set (includes/helpers-close-icon.php). |
@@ -1386,7 +1387,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**83 files.**
+**84 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

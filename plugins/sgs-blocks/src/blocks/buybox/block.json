@@ -447,7 +447,6 @@
 						"layout"
 					],
 					"attrMap": {
-						"input:separator": "addToCartPriceSeparator",
 						"css:background-color": "addToCartColourBackground",
 						"css:border-color": "addToCartColourBorder",
 						"css:font-size": "addToCartFontSize",

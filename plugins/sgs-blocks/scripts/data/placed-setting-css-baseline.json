@@ -175,6 +175,8 @@
 		{"rule": "property", "block": "sgs/whatsapp-cta", "setting": "boxShadowColour"},
 		{"rule": "property", "block": "sgs/whatsapp-cta", "setting": "boxShadowColourHover"},
 		{"rule": "property", "block": "sgs/whatsapp-cta", "setting": "showOn"},
+		{"rule": "state", "block": "sgs/notice-message", "setting": "backgroundColour", "reason": "The banner always shows one message, so the showing message's ground is the banner's look at rest; the setting stays findable at rest."},
+		{"rule": "state", "block": "sgs/notice-message", "setting": "backgroundColourGradient", "reason": "The banner always shows one message, so the showing message's ground is the banner's look at rest; the setting stays findable at rest."},
 		{"rule": "state", "block": "sgs/accordion", "setting": "iconRotation"},
 		{"rule": "state", "block": "sgs/accordion-item", "setting": "backgroundColourHover"},
 		{"rule": "state", "block": "sgs/accordion-item", "setting": "backgroundColourHoverGradient"},

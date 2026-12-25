@@ -315,7 +315,7 @@
     },
     "unmapped": {
       "_comment": "Every look-role attribute the database cannot place (sgs/<block>::<attribute>) and every visitor-visible word no attribute shares a stem with (file::symbol::word).",
-      "ceiling": 513,
+      "ceiling": 508,
       "entries": {
         "plugins/sgs-blocks/includes/choice-flow-footer.php::sgs_choice_flow_footer_html::Back": 1,
         "plugins/sgs-blocks/includes/choice-flow-summary.php::sgs_choice_flow_summary_panel_html::Total": 1,
@@ -443,7 +443,6 @@
         "sgs/form-field-address::width": 1,
         "sgs/form-field-checkbox::optionRowMinHeight": 1,
         "sgs/form-field-checkbox::width": 1,
-        "sgs/form-field-consent::boxMargin": 1,
         "sgs/form-field-consent::optionRowMinHeight": 1,
         "sgs/form-field-consent::width": 1,
         "sgs/form-field-date::width": 1,
@@ -474,10 +473,6 @@
         "sgs/form-field-tiles::width": 1,
         "sgs/form-step::backgroundColourHover": 1,
         "sgs/form-step::backgroundColourHoverGradient": 1,
-        "sgs/form::fileLabelBackgroundColour": 1,
-        "sgs/form::fileLabelBackgroundColourGradient": 1,
-        "sgs/form::fileLabelBackgroundColourHover": 1,
-        "sgs/form::fileLabelBackgroundColourHoverGradient": 1,
         "sgs/form::fontFamily": 1,
         "sgs/form::letterSpacing": 1,
         "sgs/form::letterSpacingUnit": 1,

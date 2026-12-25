@@ -139,29 +139,29 @@
  ],
  "proofCache": [
   {
-   "fp": "5028a897d409ef04",
+   "fp": "eecebca6e3649ebb",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "2aadb795f05af3b4",
+   "fp": "f18b3b2f7bb7d3b3",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "3679f0013a21829f",
+   "fp": "ce2301c7dccb612d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "bd168bfe7a57c23f",
+   "fp": "78eb3a013a3abf36",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "97e942af277e6c11",
+   "fp": "7a4758d7d1afc2dc",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -200,7 +200,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "04a4cd1d228d7193",
+  "check": "18ca283899db1dfc",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -253,7 +253,7 @@
    "includes/fx-token-match.php": "4448ca38d1d804ce",
    "includes/fx-wave-gradient.php": "10edc73f6a0cc766",
    "includes/heading-anchors.php": "6f0e41dc40ba22f5",
-   "includes/helpers-border-style.php": "a0261b9e356c4035",
+   "includes/helpers-border-style.php": "0a0f25d2a54f6be6",
    "includes/helpers-border-values.php": "03c1870e96f1ef0c",
    "includes/helpers-box.php": "8432e7ce4bf42863",
    "includes/helpers-brand-glyphs.php": "e9f728a3a2d126f1",
@@ -468,7 +468,7 @@
    "reach:assets/css/view-transitions.css": "931df1d47b6bd10e",
    "reach:assets/css/wc-blocktheme-kept.css": "6146ae8aa29fbb09",
    "reach:assets/css/wc-classic-kept.css": "14ba09a44479dff2",
-   "reach:src/shared/carousel/arrows-row.css": "6146ae8aa29fbb09",
+   "reach:src/shared/carousel/arrows-row.css": "b2a4fd421a2714ed",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:pay-later-message-wc.php": "c4c016cdc2f8dc0a",
    "fixture-entry": "3b2a698dcde6614a",

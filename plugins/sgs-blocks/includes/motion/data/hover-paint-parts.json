@@ -280,6 +280,18 @@
 			"entries": []
 		}
 	},
+	"sgs/business-info": {
+		"map-bar": {
+			"selector": ".sgs-business-map__bar",
+			"attrs": {
+				"mapBarBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
 	"sgs/buybox": {
 		"sticky-bar": {
 			"selector": ".sgs-buybox__bar",

@@ -118,6 +118,60 @@
       ],
       "state": null,
       "why": "The entry came from the pick panel's price line, which the changed render drew when stock was off (never proved: part-not-rendered). The stock switch prints nothing on the price; the record holds it on buybox__stock."
+    },
+    {
+      "setting": "priceFontFamily",
+      "part": "buybox__price",
+      "props": [
+        "font-family"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "priceFontSize",
+      "part": "buybox__price",
+      "props": [
+        "font-size"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "priceFontWeight",
+      "part": "buybox__price",
+      "props": [
+        "font-weight"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "priceLetterSpacing",
+      "part": "buybox__price",
+      "props": [
+        "letter-spacing"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "priceLineHeight",
+      "part": "buybox__price",
+      "props": [
+        "line-height"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "priceTextTransform",
+      "part": "buybox__price",
+      "props": [
+        "text-transform"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
     }
   ],
   "sgs/timeline": [
@@ -5250,6 +5304,51 @@
       ],
       "state": null,
       "why": "The entry named the root for a rule whose subject is the picture (never proved: rule-needs-absent-markup). An entry is now named by the element its selector paints, and the same rule is held under sgs-product-card__image."
+    },
+    {
+      "setting": "sourceMode",
+      "part": "ROOT",
+      "props": [
+        "color"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "sourceMode",
+      "part": "ROOT",
+      "props": [
+        "font-family"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "sourceMode",
+      "part": "ROOT",
+      "props": [
+        "font-size"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "sourceMode",
+      "part": "ROOT",
+      "props": [
+        "font-weight"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
+    },
+    {
+      "setting": "sourceMode",
+      "part": "ROOT",
+      "props": [
+        "line-height"
+      ],
+      "state": "current",
+      "why": "Refiled at rest: `price--current` is the amount now asked beside the old price, never a chosen state."
     }
   ],
   "woocommerce/checkout": [
