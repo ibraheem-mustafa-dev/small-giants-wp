@@ -68,6 +68,12 @@
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* A strip that is moving fills its row: the columns x tile-cap width above is for a strip that stands still, where a wider box
+   would only add empty tile room. `:where` keeps the root's own weight, so a width setting still overrides it. */
+.sgs-brand-strip:where([data-sgs-marquee="on"]) {
+	max-width: none;
+}
+
 /* ===== Optional title — a full-width block above the strip, outside the marquee lane =====
  * It sits in the root before the track, so the root width (the query container `100cqw` reads) is unchanged. The root's
  * CLS reserve (min-height above) moves onto the track while a title is present, so the reserve covers the logos only. */

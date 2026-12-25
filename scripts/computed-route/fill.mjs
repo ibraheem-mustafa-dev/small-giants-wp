@@ -57,6 +57,7 @@ import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
 import { itemToneWrites } from './lib/fill-item-tones.mjs';
 import { equalCopyConflicts } from './lib/fill-equal-copies.mjs';
 import { twinReaim } from './lib/fill-twin-reaim.mjs';
+import { marqueeFrame } from './lib/fill-marquee-frame.mjs';
 import { panelGapSettled } from './lib/fill-panel-gap.mjs';
 import { headerOpens } from './lib/header-opens.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
@@ -748,6 +749,12 @@ export async function fillSurface( o ) {
 		// rule, and each distinct block, part and property is a gap row for the framework (lib/fill-residual-css.mjs).
 		// A root row refused for a setting on another part, whose draft element a part of the block shares and no setting of that part paints, is the part's (lib/fill-twin-reaim.mjs).
 		result.unmapped = twinReaim( { unmapped: result.unmapped, nodes, flat, refOf, calFor: nodeCal } ).unmapped;
+		// A marquee's frame clip and end fade are the running marquee's to hold, never Custom CSS (lib/fill-marquee-frame.mjs).
+		const marquee = marqueeFrame( { nodes, flat, refOf, unmapped: result.unmapped } );
+		( result.settled ??= [] ).push( ...passSettled( result.unmapped, marquee.unmapped, 'marquee-frame', marquee.answered ) );
+		result.writes.push( ...marquee.writes );
+		result.notes.push( ...marquee.notes );
+		result.unmapped = marquee.unmapped;
 		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
 		divergenceLedger.add( residual.ledger );
 		const dropped = divergenceLedger.finish();
