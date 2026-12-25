@@ -4,7 +4,9 @@
 // from the draft's render instead: at each read width, the children's cards that sit on the first card's row and lie inside
 // the track's box (a swipe track's cards that run past its edge, or peek in at it, are not visible). A setting that holds a
 // per-device object (`{ desktop, tablet, mobile }`) takes each width's count; a setting that holds one number takes it when
-// every width agrees, and counts that differ are a reported `shape` gap.
+// every width agrees, and counts that differ are a reported `shape` gap. Where a width shows one card narrower than the track
+// with the next card's edge beside it, the block's peek setting (the per-device setting named `…Peek`) takes the rest of the
+// track's width as a share of it, so the card keeps its share on a track of any width.
 import { blockSchema } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 
@@ -68,6 +70,41 @@ export function visibleCount( track, cards ) {
 	return counted.length || ( row.some( ( c ) => partly( c ) && spans( c ).some( ( s ) => boxOf( c ).w > s[ 1 ] - s[ 0 ] + TOL ) ) ? 1 : 0 );
 }
 
+// The share of the track left beside one card, as a percentage, when the next card's edge shows there; null when the card
+// fills the track, or no next card peeks in (none drawn, a stacked fade slider's card, or one that starts past the edge).
+export function peekShare( track, cards ) {
+	const [ first, next ] = cards.filter( ( c ) => c?.rect && c.rect.w > 0 && false !== c.inFlow && ! unseen( c ) );
+	const px = ( p ) => parseFloat( track?.styles?.[ p ] ) || 0;
+	const content = ( track?.rect?.w || 0 ) - [ 'padding-left', 'padding-right', 'border-left-width', 'border-right-width' ].reduce( ( sum, p ) => sum + px( p ), 0 );
+	if ( ! next || ! ( content > 0 ) ) {
+		return null;
+	}
+	const [ a, b ] = [ boxOf( first ), boxOf( next ) ];
+	const peeks = b.x >= a.x + a.w - TOL && b.x < track.rect.x + track.rect.w - TOL;
+	return peeks && a.w < content - TOL ? `${ Math.round( ( 1 - a.w / content ) * 1000 ) / 10 }%` : null;
+}
+
+// Writes the peek setting at the tiers where one card shows with the next one's edge beside it: a tier with none, below one
+// that has it, takes 0px. Returns the setting written, or null.
+function writePeek( st, rec, ref, { tiers, read, root, kids, slot } ) {
+	const attr = st.db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%Peek' AND tier_shape = 'tier_object'" ).all( rec.name )[ 0 ]?.attr_name;
+	const at = TIERS.filter( ( [ t ] ) => 1 === tiers[ t ] ).map( ( [ t, w ] ) => [ t, w, peekShare( read( w )( root ), kids.map( read( w ) ) ) ] ).filter( ( [ , , v ] ) => v );
+	if ( ! attr || ! at.length ) {
+		return null;
+	}
+	const by = Object.fromEntries( at.map( ( [ t, , v ] ) => [ t, v ] ) );
+	const value = {};
+	let prev;
+	for ( const [ tier ] of TIERS ) {
+		const v = by[ tier ] ?? ( prev ? '0px' : undefined );
+		v !== prev && ( value[ tier ] = v );
+		prev = v;
+	}
+	const { before, after } = setAttr( st.flat[ rec.index ], { attr, value, merge: 'replace' } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop: 'flex', attr, before, after, widths: at.map( ( [ , w ] ) => w ).sort( ( x, y ) => x - y ), how: 'visible-count', note: `the next card peeks beside one card at ${ at.map( ( [ , w, v ] ) => `${ w }: ${ v }` ).join( ', ' ) }` } );
+	return attr;
+}
+
 // Fill's pass for one node: decides and writes the node's count setting from the draft's render. Returns { attr } when a
 // setting was judged (written or reported), else null: a node with no child cards, no such setting, or no card drawn at
 // 1440 is left as it is. st: Fill's state (lib/fill-resolve-state.mjs::makeState).
@@ -83,9 +120,9 @@ export function fillVisibleCount( st, rec, ref, cal ) {
 	}
 	const kids = rec.children.map( ( i ) => st.nodes[ i ]?.targets.find( ( t ) => '' === t.slot ) ).filter( Boolean );
 	const tiers = {};
+	const read = ( w ) => ( t ) => st.reads.widths?.[ w ]?.[ t.id ];
 	for ( const [ tier, w ] of TIERS ) {
-		const read = ( t ) => st.reads.widths?.[ w ]?.[ t.id ];
-		const n = visibleCount( read( root ), kids.map( read ) );
+		const n = visibleCount( read( w )( root ), kids.map( read( w ) ) );
 		n > 0 && ( tiers[ tier ] = n );
 	}
 	if ( undefined === tiers.desktop ) {
@@ -101,5 +138,6 @@ export function fillVisibleCount( st, rec, ref, cal ) {
 	}
 	const { before, after } = setAttr( node, { attr: setting.attr, value: perDevice ? tiers : counts[ 0 ], merge: 'replace' } );
 	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: setting.slot, prop: 'flex', attr: setting.attr, before, after, widths, how: 'visible-count', note: `cards side by side at ${ shown }` } );
-	return { attr: setting.attr };
+	const peek = writePeek( st, rec, ref, { tiers, read, root, kids, slot: setting.slot } );
+	return { attr: setting.attr, ...( peek ? { peek } : {} ) };
 }

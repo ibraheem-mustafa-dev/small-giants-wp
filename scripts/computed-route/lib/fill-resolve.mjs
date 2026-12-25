@@ -496,7 +496,7 @@ export function fillTree( opts ) {
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.
 		const read = rec.targets.filter( ( t ) => Object.keys( snapsOf( st, t.id ) ).length ).map( ( t ) => t.slot );
 		st.out.readSlots[ rec.index ] = read;
-		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );
+		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr, counted.peek ].filter( Boolean ) : [] ), ...scrolled, ...placed ] );
 		st.out.unread.push( ...unreadOf( { db: st.db, block: rec.name, cal, attributes: st.nodes[ rec.index ].node.attributes || {}, slots: read, written: judged, owned: ownedSwitches( st.db, rec.name ) } ).map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
 	}
 	// A flex column stretching a child the draft keeps at its own width starts its items (lib/fill-cross-start.mjs).
