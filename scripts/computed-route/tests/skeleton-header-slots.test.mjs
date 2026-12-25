@@ -566,13 +566,19 @@ test( 'MUST FAIL: a lone label with its glyph before its words in a template\'s 
 	assert.equal( nodeFor( proposeSkeleton( { inventory: inv( pageHeader( lone() ) ), facts: noLone(), surface: 'checkout', surfaceKind: 'page', surfaceName: 'Checkout', db } ), 'Root/30#0' )?.name, 'sgs/text' );
 } );
 
-test( 'MUST FAIL: the same label on a header surface is a trust bar too, and a label whose words differ by width is noted for the content page', () => {
-	const r = run( inv( pageHeader( lone( { wordsAt: { 375: 'Secure', 768: 'Secure checkout', 1440: 'Secure checkout' } } ) ) ) );
+test( 'MUST FAIL: the same label on a header surface is a trust bar too, and a label whose words differ by width is one item per wording', () => {
+	// The first item's calibrated slots, without which no item is named for the width gate.
+	const calSettings = () => ( { itemGap: { slot: '.sgs-trust-bar__badge:nth-of-type(1)' } } );
+	const r = proposeSkeleton( { inventory: inv( pageHeader( lone( { wordsAt: { 375: 'Secure', 768: 'Secure checkout', 1440: 'Secure checkout' } } ) ) ), facts: facts(), surface: 'header', surfaceKind: 'header', surfaceName: 'Header', db, calSettings } );
 	const bar = nodeFor( r, 'Root/30#0' );
 	assert.equal( bar?.name, 'sgs/trust-bar' );
-	assert.match( JSON.stringify( bar.handover ), /Secure\\" at 375px/ );
-	assert.deepEqual( bar.attributes.items.map( ( x ) => x.label ), [ 'Secure checkout' ], 'the item holds the widest words' );
-	assert.equal( nodeFor( run( inv( pageHeader( lone() ) ) ), 'Root/30#0' ).handover, undefined, 'words alike at every width need no note' );
+	assert.deepEqual( bar.attributes.items.map( ( x ) => x.label ), [ 'Secure checkout', 'Secure' ] );
+	assert.ok( bar.attributes.items.every( ( x ) => /<rect x="5"/.test( x.iconSvg ) ), 'each wording draws the glyph' );
+	assert.deepEqual( bar.draftItems.shown, { 1: [ 768, 1440 ], 2: [ 375 ] } );
+	assert.equal( bar.handover, undefined );
+	const same = nodeFor( run( inv( pageHeader( lone() ) ) ), 'Root/30#0' );
+	assert.deepEqual( same.attributes.items.map( ( x ) => x.label ), [ 'Secure checkout' ] );
+	assert.equal( same.draftItems, undefined, 'words alike at every width are one item with no wording list' );
 } );
 
 test( 'negative control: the glyph after the words, no glyph, a link or button around the label, a heading, outside any header and a label of a page body are not this rule', () => {

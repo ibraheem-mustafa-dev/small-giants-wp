@@ -28,9 +28,14 @@ export function everyChildSame( kids, prop, draft, styleOf ) {
 }
 
 // sole-child: the block holds exactly one child, so its own setting aligns that child and nothing else: one child node, or
-// no child node and a single entry in the block's `items` list (a trust bar's one badge). A bar of several entries aligns by
-// its own row, so one item's self-alignment says nothing about it.
-export const soleChild = ( childCount, attributes ) => 1 === childCount || ( 0 === childCount && Array.isArray( attributes?.items ) && 1 === attributes.items.length );
+// no child node and a single entry in the block's `items` list (a trust bar's one badge), or entries that are the wordings of
+// one label (`shown`, the skeleton's `draftItems.shown`: every entry has its widths and no two share one). A bar of several
+// entries aligns by its own row, so one item's self-alignment says nothing about it.
+const oneAtATime = ( count, shown ) => {
+	const widths = Array.from( { length: count }, ( _, i ) => shown?.[ i + 1 ] );
+	return widths.every( Array.isArray ) && new Set( widths.flat() ).size === widths.flat().length;
+};
+export const soleChild = ( childCount, attributes, shown ) => 1 === childCount || ( 0 === childCount && Array.isArray( attributes?.items ) && ( 1 === attributes.items.length || ( attributes.items.length > 1 && oneAtATime( attributes.items.length, shown ) ) ) );
 
 // render-matches: the element renders at the declared length at every width and its content fits inside it, so a minimum
 // of that length paints the same box. A fixed height renders at its length even when the content overflows it, where a
@@ -79,7 +84,7 @@ export function fillEquivalent( st, rec, target, prop, draft, h ) {
 				return { status: 'held' };
 			}
 		} else if ( 'sole-child' === row.condition ) {
-			if ( ! soleChild( at.children.length, st.flat[ at.index ]?.attributes ) ) {
+			if ( ! soleChild( at.children.length, st.flat[ at.index ]?.attributes, at.node?.draftItems?.shown ) ) {
 				continue;
 			}
 		} else if ( 'render-matches' === row.condition ) {

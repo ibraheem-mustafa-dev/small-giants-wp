@@ -2122,13 +2122,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( ! svg || ! after.startsWith( '<svg' ) || ! iconOf( e ) ) {
 				return null;
 			}
-			// The words at each width: the widest width's words are the item's label, the shorter ones the note.
-			const wide = e.wordsAt?.[ 1440 ] || e.wordsAt?.[ 768 ] || e.wordsAt?.[ 375 ] || '';
-			const shorter = Object.entries( e.wordsAt || {} ).filter( ( [ , x ] ) => x && x !== wide );
+			// A label the draft words differently by width is one item per wording, as in a run of labels (above): each shown at
+			// the read widths its wording is drawn at (`itemShown`).
+			const versions = wordVersions( e, e.wordsAt?.[ 1440 ] || e.wordsAt?.[ 768 ] || e.wordsAt?.[ 375 ] || m.words( e ) );
 			const style = S.style && S.style.icons;
 			const size = S.style?.iconSize ? statedSvgSize( markupOf( e ) ) : null;
 			const decided = style ? { [ S.style.setting ]: style, ...( null !== size ? { [ S.style.iconSize ]: size } : {} ) } : null;
-			return v( 'headerStripBar', { block: S.block, absorb: true, drawsWords: true, attributes: { [ S.items.setting ]: [ { [ S.items.text ]: wide || m.words( e ), [ S.items.svg ]: iconOf( e ) } ], ...( style ? { [ S.style.setting ]: style } : {} ) }, ...( decided ? { decided } : {} ), firstItem: e.key, reason: `${ S.reason }; ${ L.reason }`, ...( shorter.length ? { handover: { owner: 'content-page', kind: 'text', detail: `the label reads differently by width (${ shorter.map( ( [ w, x ] ) => `"${ x }" at ${ w }px` ).join( ', ' ) }, "${ wide }" elsewhere): the trust bar's item holds one label, so type the shorter words as a second bar shown only at those widths` } } : {} ) } );
+			return v( 'headerStripBar', { block: S.block, absorb: true, drawsWords: true, attributes: { [ S.items.setting ]: versions.map( ( x ) => ( { [ S.items.text ]: x.words, [ S.items.svg ]: iconOf( e ) } ) ), ...( style ? { [ S.style.setting ]: style } : {} ) }, ...( versions.length > 1 ? { itemKeys: versions.map( () => e.key ), itemShown: versions.map( ( x ) => x.widths ) } : {} ), ...( decided ? { decided } : {} ), firstItem: e.key, reason: `${ S.reason }; ${ L.reason }` } );
 		},
 		// A link to a messaging app holding the app's mark and words is the app's button block, floating where fixed to the
 		// viewport, its card style for a title over a line; words alone are a text link reading the app's Site Info address
