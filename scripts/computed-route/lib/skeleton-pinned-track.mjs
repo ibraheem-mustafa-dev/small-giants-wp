@@ -141,9 +141,11 @@ export function hintWords( { hint, prompts = [], m } ) {
 // Each piece is read at the calibrated slot of every resting setting the framework DB places on its part (`rules.pinnedPanelRow.parts`);
 // the hint's words per device are the block's hint setting (hintWords). A touch strip drawn only where the track is not is a width alternative, and each part
 // the pinned form reads at one of its elements (the year, the title, the card, the photo's frame, the row of cards) is read at the
-// strip's own element for that part where the strip is drawn: the alternative's `slots` ({ path: the strip element's key }).
+// strip's own element for that part where the strip is drawn: the alternative's `slots` ({ path: the strip element's key }). The
+// prompt printed beside a strip is the alternative's `beside` (its key).
 export function trackReads( { rule, db, block, e, panel = null, strips = [], m, finder, calibrated = {}, own: pinned = {}, partsOf = () => ( {} ) } ) {
 	const out = { slots: {}, notes: [], attributes: {}, widthAlternatives: [] };
+	let prompts = [];
 	if ( panel && db ) {
 		const rows = attrsFor( db, block ).filter( ( r ) => ! r.css_state );
 		for ( const [ piece, part ] of Object.entries( rule.parts || {} ) ) {
@@ -155,7 +157,8 @@ export function trackReads( { rule, db, block, e, panel = null, strips = [], m, 
 			paths.forEach( ( p ) => ( out.slots[ p ] = finder( el ) ) );
 			! paths.length && out.notes.push( `${ el.key } is the ${ part } part of ${ block }, but the setting record has no drawn slot for its settings, so its look is not read` );
 		}
-		const read = hintWords( { hint: panel.pieces.hint, prompts: stripHints( { panel, strips, own: m.shownAt( e ), m } ), m } );
+		prompts = stripHints( { panel, strips, own: m.shownAt( e ), m } );
+		const read = hintWords( { hint: panel.pieces.hint, prompts, m } );
 		Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words );
 		out.notes.push( ...read.notes );
 	}
@@ -167,7 +170,9 @@ export function trackReads( { rule, db, block, e, panel = null, strips = [], m, 
 		}
 		const parts = partsOf( s );
 		const slots = Object.fromEntries( Object.entries( parts ).filter( ( [ path, f ] ) => pinned[ path ] && f?.tpl ).map( ( [ path, f ] ) => [ path, f.tpl ] ) );
-		out.widthAlternatives.push( { key: finder( s ).tpl, shown, ...( Object.keys( slots ).length ? { slots } : {} ) } );
+		const prompt = prompts.find( ( x ) => shown.every( ( w ) => m.shownAt( x ).includes( w ) ) && finder( x )?.tpl );
+		// The prompt is drawn by the block too, beside its strip (`beside`): the space round the block is measured to it.
+		out.widthAlternatives.push( { key: finder( s ).tpl, shown, ...( Object.keys( slots ).length ? { slots } : {} ), ...( prompt ? { beside: finder( prompt ).tpl } : {} ) } );
 	}
 	return out;
 }

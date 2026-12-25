@@ -54,6 +54,8 @@ export const FORM_INSET_SLOT = '>form-inset';
 // The slot name of the held stage a pinned timeline unwrapped (`draftStage`): read as a target of its own, its side margins (the full-bleed
 // width the draft's stage holds) folded into the timeline's root read before anything is resolved (lib/fill-pin-stage.mjs::foldPinStage).
 export const PIN_STAGE_SLOT = '>pin-stage';
+// An element the block draws beside a width alternative (`widthAlternatives[].beside`), read only for its box.
+export const BESIDE_SLOT = '>beside:';
 // The slot name of the picture a card's cursor-field image reveal draws (lib/skeleton-peek-layer.mjs): read as a target of its own, its
 // picture handed to the card's cursor-field effect as its Image setting (lib/fill-reveal-image.mjs). No setting is calibrated at it.
 export const REVEAL_IMAGE_SLOT = '>reveal-image';
@@ -181,6 +183,7 @@ export function skeletonNodes( tree ) {
 			Object.entries( node.draftItemTexts || {} ).forEach( ( [ n, finder ] ) => rec.targets.push( { id: `${ index }:${ ITEM_TEXT_SLOT }${ n }`, index, slot: `${ ITEM_TEXT_SLOT }${ n }`, finder, scoped: true, state: null, ...( node.draftReveal ? { reveal: node.draftReveal } : {} ) } ) );
 			// The wrappers the block dissolved (`draftBandWrappers`): read only as evidence of the content band's width
 			// (lib/fill-band.mjs), at a slot name no setting is calibrated at.
+			( Array.isArray( node.widthAlternatives ) ? node.widthAlternatives : [] ).forEach( ( a, i ) => a?.beside && rec.targets.push( { id: `${ index }:${ BESIDE_SLOT }${ i }`, index, slot: `${ BESIDE_SLOT }${ i }`, finder: { tpl: a.beside }, scoped: true, boxOnly: true, state: null } ) );
 			( Array.isArray( node.draftBandWrappers ) ? node.draftBandWrappers : [] ).forEach( ( finder, i ) => rec.targets.push( { id: `${ index }:${ BAND_WRAPPER_SLOT }${ i }`, index, slot: `${ BAND_WRAPPER_SLOT }${ i }`, finder, scoped: true, state: null } ) );
 			// The lower layers of the block's overlay stack (`draftOverlay.layers` but the last, which is the overlay slot's own
 			// draft element; every layer when the stack sits in the host's own gradient, `draftOverlay.base`): read at a slot

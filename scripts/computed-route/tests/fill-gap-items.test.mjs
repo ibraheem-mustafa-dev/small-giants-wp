@@ -15,7 +15,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
-import { carriedSpaces, gapItems } from '../lib/fill-gap-items.mjs';
+import { carriedSpaces, drawnReach, gapItems } from '../lib/fill-gap-items.mjs';
 
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 body, h1, p { margin: 0 } h1, p { font: 16px/20px sans-serif }
@@ -106,4 +106,19 @@ test( 'control: a read that names no items (an older one) decides from the child
 	const items = gapItems( [ 1, 2 ], rects, {} );
 	assert.deepEqual( [ items.shared, items.boxes ], [ false, rects ] );
 	assert.deepEqual( carriedSpaces( { ...items, rects, own }, false ), [ { at: 0, bottom: 20 } ] );
+} );
+
+test( 'MUST FAIL: a child reaches as far as the parts its block draws, and its own margin on that side is inside the box', () => {
+	const rects = [ { x: 0, y: 0, w: 1440, h: 100 }, { x: 0, y: 367, w: 1440, h: 500 } ];
+	const own = [ { top: 0, bottom: 48 }, { top: 30, bottom: 8 } ];
+	const out = drawnReach( rects, own, [ [], [ { x: 0, y: 196, w: 1440, h: 800 } ] ] );
+	assert.deepEqual( out.rects[ 1 ], { x: 0, y: 196, w: 1440, h: 800 } );
+	assert.deepEqual( out.own, [ { top: 0, bottom: 48 }, { top: 0, bottom: 0 } ] );
+} );
+
+test( 'a part that overlaps a neighbour\'s box belongs to more than this child and leaves its box as it was', () => {
+	const rects = [ { x: 0, y: 0, w: 1440, h: 100 }, { x: 0, y: 148, w: 1440, h: 500 } ];
+	const own = [ null, { top: 30, bottom: 8 } ];
+	const out = drawnReach( rects, own, [ [], [ { x: 0, y: 60, w: 1440, h: 700 } ] ] );
+	assert.deepEqual( out, { rects, own } );
 } );

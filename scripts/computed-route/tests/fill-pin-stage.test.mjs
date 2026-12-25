@@ -179,3 +179,15 @@ test( 'a width the code states no margin at is judged by the formula alone', () 
 	fold( off );
 	assert.equal( off.nodes[ 0 ].pinStage, undefined, 'a width the formula does not give' );
 } );
+
+test( 'MUST FAIL: the stage\'s box, and a prompt drawn beside a strip, stay on the root\'s reads so the space to a neighbour is measured to them', () => {
+	const s = setup();
+	const beside = { id: '0:>beside:0', slot: '>beside:0', finder: { tpl: 'Root/9#0' } };
+	s.nodes[ 0 ].targets.push( beside );
+	s.reads.widths[ 768 ][ beside.id ] = drawn( {}, { rect: { x: 0, y: 1313, w: 100, h: 23 } } );
+	fold( s );
+	assert.deepEqual( s.reads.widths[ 1440 ][ '0:' ].insideBoxes, [ { x: 0, y: 0, w: 1440, h: 800 } ] );
+	assert.deepEqual( s.reads.widths[ 768 ][ '0:' ].insideBoxes, [ { x: 0, y: 1313, w: 100, h: 23 } ] );
+	assert.ok( ! ( beside.id in s.reads.widths[ 768 ] ), 'read for its box only' );
+	assert.deepEqual( s.nodes[ 0 ].targets.map( ( t ) => t.id ), [ '0:' ] );
+} );

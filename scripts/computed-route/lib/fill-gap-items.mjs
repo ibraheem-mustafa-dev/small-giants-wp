@@ -22,6 +22,25 @@ export function gapItems( children, rects, held ) {
 	return { shared: false, stands, boxes: rects.map( ( r, i ) => ( stands[ i ] && ! stands[ i ].self ? { ...stands[ i ].box, inFlow: r.inFlow } : r ) ) };
 }
 
+// Each child's box and own margins as far as the parts its block draws reach. A draft wrapper the skeleton unwrapped (a pinned
+// track's held stage) and a part drawn beside the child's own element (the prompt above a swipe strip) are inside the block, so
+// the space to a neighbour is measured to them, and the own element's margin on that side is inside the box. A part that
+// overlaps another child's box belongs to more than this one and is left out. parts: each child's part boxes. Returns { rects, own }.
+export function drawnReach( rects, own, parts ) {
+	const clear = ( p, i ) => rects.every( ( o, j ) => j === i || ! o || p.y >= o.y + o.h - 0.5 || p.y + p.h <= o.y + 0.5 );
+	const reach = rects.map( ( r, i ) => {
+		if ( ! r ) {
+			return { rect: r, own: own[ i ] };
+		}
+		const mine = ( parts[ i ] || [] ).filter( ( p ) => p && p.h > 0 && clear( p, i ) );
+		const y = Math.min( r.y, ...mine.map( ( p ) => p.y ) );
+		const end = Math.max( r.y + r.h, ...mine.map( ( p ) => p.y + p.h ) );
+		const margins = own[ i ] && { top: y < r.y - 0.5 ? 0 : own[ i ].top, bottom: end > r.y + r.h + 0.5 ? 0 : own[ i ].bottom };
+		return { rect: { ...r, y, h: end - y }, own: margins };
+	} );
+	return { rects: reach.map( ( c ) => c.rect ), own: reach.map( ( c ) => c.own ) };
+}
+
 // The space each child must carry as its bottom margin (lib/fill-spacing.mjs::carriedGaps), judged where that space is: between the
 // children of one item, item by item, when items are shared (the space to the next item is the gap's); between the items' boxes
 // when each child stands alone inside its own, whose margins sit inside the item, so the child keeps its own on top.

@@ -8,7 +8,7 @@
 // removes the stage's target and reads. The generic resolver then writes the root's margin, in the form the draft declares it. Solve and
 // the walker compare the root with the track, whose margins are 0, so the values Fill writes are named in the divergence ledger.
 // Mutates `reads` and the node's targets; returns { lines, ledger }.
-import { PIN_STAGE_SLOT } from './fill-skeleton.mjs';
+import { BESIDE_SLOT, PIN_STAGE_SLOT } from './fill-skeleton.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
 
@@ -55,9 +55,28 @@ export function viewportFormula( declared, stages ) {
 }
 
 // flat, refOf: the tree's nodes and their refs; scope: the surface; entries: the divergence ledger's; date.
+// An element read only for its box (`widthAlternatives[].beside`) is inside the block, as the stage is: its box goes onto the
+// root's reads and its target and reads go, so no setting is read from it.
+function foldBeside( reads, rec ) {
+	const root = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
+	const beside = rec.targets.filter( ( t ) => String( t.slot ?? '' ).startsWith( BESIDE_SLOT ) );
+	for ( const t of beside ) {
+		for ( const w of Object.keys( reads?.widths || {} ) ) {
+			const s = reads.widths[ w ]?.[ t.id ];
+			const r = reads.widths[ w ]?.[ root?.id ];
+			s && ! s.missing && false !== s.inFlow && r && ! r.missing && ( r.insideBoxes ??= [] ).push( s.layoutRect || s.rect );
+			reads.widths[ w ] && delete reads.widths[ w ][ t.id ];
+			reads.declared?.[ w ] && delete reads.declared[ w ][ t.id ];
+		}
+		reads.sweep && delete reads.sweep[ t.id ];
+	}
+	beside.length && ( rec.targets = rec.targets.filter( ( t ) => ! beside.includes( t ) ) );
+}
+
 export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { lines: [], ledger: [] };
 	for ( const rec of nodes ) {
+		foldBeside( reads, rec );
 		const stage = rec.targets.find( ( t ) => PIN_STAGE_SLOT === t.slot );
 		const root = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 		if ( ! stage || ! root ) {
@@ -70,6 +89,8 @@ export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope =
 			if ( ! s || s.missing || false === s.inFlow || ! s.styles || ! r || r.missing ) {
 				continue;
 			}
+			// The stage is inside the block: the space to a neighbour is measured to it (lib/fill-gap-items.mjs::drawnReach).
+			( r.insideBoxes ??= [] ).push( s.layoutRect || s.rect );
 			// A stage with no side margin leaves the root as it is.
 			if ( ! SIDES.some( ( p ) => Math.abs( px( s.styles[ p ] ) ) > PX_TOL ) ) {
 				continue;

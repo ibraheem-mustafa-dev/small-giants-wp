@@ -158,3 +158,8 @@ test( 'negative controls: a prompt with no pinned hint, one with words of its ow
 	assert.deepEqual( hintOf( decided768 ), { desktop: 'Scroll to explore', tablet: SWIPE }, 'the words are still the hint\'s; the client\'s decision keeps the element' );
 	assert.notEqual( row( decided768, 'Root/13#0' )?.action, 'absorbed', 'the client decided the element itself' );
 } );
+
+test( 'MUST FAIL: the strip\'s prompt is named beside the strip, so the space round the block is measured to it', () => {
+	const [ alternative ] = timelineOf( propose( { ...IN, prompts: [ prompt() ] } ) ).widthAlternatives;
+	assert.equal( alternative.beside, 'Root/13#0' );
+} );

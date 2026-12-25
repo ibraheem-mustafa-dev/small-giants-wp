@@ -40,7 +40,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		el && j.layoutSelf && el.setAttribute( 'data-fill-layout-self', '1' );
 		el && rooted.add( el );
 	}
-	for ( const j of jobs.filter( ( x ) => ! roots.has( x ) ) ) {
+	for ( const j of jobs.filter( ( x ) => ! roots.has( x ) && ! x.boxOnly ) ) {
 		const el = resolve( j.finder );
 		el && ! rooted.has( el ) && el.setAttribute( 'data-fill-owner', String( j.owner ) );
 		// A part of a node (a slot target) is marked, so a width alternative's own layout never descends into it (parity/lib/collect.mjs).

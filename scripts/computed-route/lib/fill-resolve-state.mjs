@@ -12,7 +12,7 @@ import { calSameBox } from './fill-same-box.mjs';
 import { contentPartHomes, filledPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
 import { spacingOwnership } from './fill-spacing.mjs';
-import { carriedSpaces, gapItems, innerGap } from './fill-gap-items.mjs';
+import { carriedSpaces, drawnReach, gapItems, innerGap } from './fill-gap-items.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext, settingPaints } from './equal-context.mjs';
@@ -612,7 +612,10 @@ export function planSpacing( st, rec ) {
 				const bottom = styles ? px( styles[ 'margin-bottom' ] ) : null;
 				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: null === bottom ? null : bottom + ( shared ? innerGap( { st, rec, child: c, held, holderId: holder?.id, width: w } ) : 0 ) } : null;
 			} );
-			carriedSpaces( { ...items, rects, own }, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
+			// Each child's parts drawn at this width: every other element its block reads, and the boxes folded onto its root (lib/fill-pin-stage.mjs).
+			const parts = measured.map( ( c ) => Object.entries( st.reads.widths[ w ] || {} ).filter( ( [ id ] ) => id !== `${ c }:` && id.startsWith( `${ c }:` ) ).map( ( [ , s ] ) => drawnBox( s ) ).concat( st.reads.widths[ w ]?.[ `${ c }:` ]?.insideBoxes ?? [] ) );
+			const reach = drawnReach( shared ? rects : boxes, own, parts );
+			carriedSpaces( { ...items, rects: reach.rects, boxes: reach.rects, own: reach.own }, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
 				const per = st.carried.get( measured[ at ] ) || {};
 				per[ w ] = bottom;
 				st.carried.set( measured[ at ], per );
