@@ -43,8 +43,8 @@ import {
 	typographyPreviewStyle,
 	usePreviewTier,
 	BandWrap,
-	sgsLengthPreview,
 } from '../../utils';
+import CarouselArrowsRowPreview from '../../components/CarouselArrowsRowPreview';
 import BuiltinButtonPanel, {
 	builtinButtonColourRows,
 } from '../../components/BuiltinButtonPanel';
@@ -98,9 +98,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		loopCarousel,
 		showArrows,
 		arrowPlacement,
-		arrowHeaderGap,
-		arrowHeaderAlign,
-		arrowHeaderSpacing,
 		arrowIconPrev,
 		arrowIconNext,
 		slidesVisible,
@@ -161,21 +158,8 @@ export default function Edit( { attributes, setAttributes } ) {
 				? `${ transitionDuration }ms`
 				: undefined,
 			'--sgs-transition-easing': transitionEasing || undefined,
-			'--sgs-arrows-header-gap': arrowsInHeader
-				? sgsLengthPreview( arrowHeaderGap )
-				: undefined,
 		},
 	} );
-
-	// The header row's position along the track at the previewed device, as render.php's scoped rule places the live row.
-	const arrowRowPlace = {
-		start: { insetInlineStart: 0, insetInlineEnd: 'auto' },
-		center: {
-			insetInlineStart: '50%',
-			insetInlineEnd: 'auto',
-			translate: '-50% 0',
-		},
-	}[ resolveResponsiveTier( arrowHeaderAlign, previewTier )?.value ];
 
 	// The visible-card count and peek at the previewed device (tablet inherits desktop; mobile is one slide unless set).
 	const slidesDesktop =
@@ -967,36 +951,30 @@ export default function Edit( { attributes, setAttributes } ) {
 				 * wraps each inner block in .sgs-testimonial-slider__slide so view.js
 				 * querySelectorAll finds them correctly.
 				 */ }
-				{ arrowsInHeader && (
-					<div
-						className="sgs-carousel-arrows sgs-testimonial-slider__arrows"
-						style={ {
-							...arrowRowPlace,
-							columnGap: arrowHeaderSpacing
-								? sgsLengthPreview( arrowHeaderSpacing )
-								: undefined,
-						} }
-						aria-hidden="true"
-					>
-						{ [
-							[ 'prev', arrowIconPrev || 'chevron-left' ],
-							[ 'next', arrowIconNext || 'chevron-right' ],
-						].map( ( [ dir, icon ] ) => (
-							<span
-								key={ dir }
-								className={ `sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--${ dir }` }
-							>
-								<span className="sgs-testimonial-slider__arrow-icon">
-									<IconPreview
-										source="lucide"
-										name={ icon }
-										size={ 20 }
-									/>
-								</span>
+				<CarouselArrowsRowPreview
+					attributes={ attributes }
+					tier={ previewTier }
+					show={ false !== showArrows }
+					className="sgs-testimonial-slider__arrows"
+				>
+					{ [
+						[ 'prev', arrowIconPrev || 'chevron-left' ],
+						[ 'next', arrowIconNext || 'chevron-right' ],
+					].map( ( [ dir, icon ] ) => (
+						<span
+							key={ dir }
+							className={ `sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--${ dir }` }
+						>
+							<span className="sgs-testimonial-slider__arrow-icon">
+								<IconPreview
+									source="lucide"
+									name={ icon }
+									size={ 20 }
+								/>
 							</span>
-						) ) }
-					</div>
-				) }
+						</span>
+					) ) }
+				</CarouselArrowsRowPreview>
 				<BandWrap
 					hasBandProps={ wrapperPreview.hasBandProps }
 					bandStyle={ wrapperPreview.bandStyle }

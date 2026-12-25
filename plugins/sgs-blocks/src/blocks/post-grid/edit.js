@@ -53,6 +53,7 @@ import CardStylePanel from './components/CardStylePanel';
 import PaginationFiltersPanel from './components/PaginationFiltersPanel';
 import CarouselPanel from './components/CarouselPanel';
 import CarouselControls from '../../components/CarouselControls';
+import CarouselArrowsRowPreview from '../../components/CarouselArrowsRowPreview';
 import PostGridTypographyPanel from './components/PostGridTypographyPanel';
 import BorderPanel from './components/BorderPanel';
 import MotionPausePreview from '../../components/MotionPausePreview';
@@ -763,6 +764,29 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ postGridHoverPreviewCss && (
 					<style>{ postGridHoverPreviewCss }</style>
 				) }
+				<CarouselArrowsRowPreview
+					attributes={ attributes }
+					tier={ previewTier }
+					show={
+						'carousel' === layout &&
+						false !== attributes.carouselShowArrows
+					}
+				>
+					<button
+						type="button"
+						tabIndex={ -1 }
+						className="sgs-post-grid__carousel-prev"
+					>
+						&#8249;
+					</button>
+					<button
+						type="button"
+						tabIndex={ -1 }
+						className="sgs-post-grid__carousel-next"
+					>
+						&#8250;
+					</button>
+				</CarouselArrowsRowPreview>
 				{ scrollbarPreviewCss && (
 					<style>{ scrollbarPreviewCss }</style>
 				) }

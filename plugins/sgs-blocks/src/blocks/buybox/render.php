@@ -1528,8 +1528,12 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				$buybox_picker_attrs['pillFontSize']     = $buybox_picker_pill_font_size;
 				$buybox_picker_attrs['pillFontSizeUnit'] = $buybox_picker_pill_font_size_unit;
 			}
-			// The pill's other text members, forwarded to the option picker's own `pill` group when set.
+			// The pill's other text members, forwarded to the option picker's own `pill` group when set. A tile's name, number,
+			// price and each-line carry their own.
 			foreach ( array(
+				'pickerPillFontWeight'        => 'pillFontWeight',
+				'pickerPillTextColour'        => 'pillTextColour',
+				'pickerPillTextColourHover'   => 'pillTextColourHover',
 				'pickerPillFontFamily'        => 'pillFontFamily',
 				'pickerPillLineHeight'        => 'pillLineHeight',
 				'pickerPillLineHeightUnit'    => 'pillLineHeightUnit',
@@ -1623,7 +1627,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 					)
 				);
 			} elseif ( 'tile' !== $buybox_axis_style ) {
-				$buybox_picker_attrs = sgs_buybox_pill_look_attrs( $buybox_picker_attrs, $attributes, $buybox_axis_style );
+				$buybox_picker_attrs = sgs_buybox_pill_look_attrs( $buybox_picker_attrs, $attributes );
 			}
 
 			$buybox_picker_html = render_block(

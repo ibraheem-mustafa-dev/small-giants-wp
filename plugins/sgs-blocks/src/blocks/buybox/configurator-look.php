@@ -171,15 +171,15 @@ if ( ! function_exists( 'sgs_buybox_configurator_price_lines' ) ) {
 
 if ( ! function_exists( 'sgs_buybox_pill_look_attrs' ) ) {
 	/**
-	 * Add the buy box's option pill look to one picker's attributes, in every buy box type: fill, border, words, weight and the
-	 * hover and selected looks. A setting left empty forwards nothing, so the picker's own default stands.
+	 * Add the buy box's option pill look to one picker's attributes, in every buy box type: fill, border and the hover and
+	 * selected looks (render.php forwards the pill's words). A setting left empty forwards nothing, so the picker's own default
+	 * stands.
 	 *
 	 * @param array<string,mixed> $picker_attrs The attributes built so far.
 	 * @param array<string,mixed> $attributes   Buy box attributes.
-	 * @param string              $style        The picker's style (a tile keeps its own words and weight).
 	 * @return array<string,mixed> The picker attributes.
 	 */
-	function sgs_buybox_pill_look_attrs( array $picker_attrs, array $attributes, string $style ): array {
+	function sgs_buybox_pill_look_attrs( array $picker_attrs, array $attributes ): array {
 		$map = array(
 			'pickerPillBackgroundColour'     => 'pillBgColour',
 			'pickerPillBorderColour'         => 'pillBorderColour',
@@ -191,12 +191,6 @@ if ( ! function_exists( 'sgs_buybox_pill_look_attrs' ) ) {
 			'pickerPillHoverOffsetX'         => 'pillHoverOffsetX',
 			'pickerPillHoverOffsetY'         => 'pillHoverOffsetY',
 		);
-		// A tile's name, number, price and each-line carry their own colours and weights.
-		if ( 'tile' !== $style ) {
-			$map['pickerPillFontWeight']      = 'pillFontWeight';
-			$map['pickerPillTextColour']      = 'pillTextColour';
-			$map['pickerPillTextColourHover'] = 'pillTextColourHover';
-		}
 		foreach ( $map as $from => $to ) {
 			$raw = $attributes[ $from ] ?? '';
 			// A border colour may hold a value per device or per side (string-or-object in block.json); the picker reads
@@ -233,7 +227,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 	 * @return array<string,mixed> The picker attributes.
 	 */
 	function sgs_buybox_configurator_picker_attrs( array $picker_attrs, array $attributes, string $style, array $axis, array $manifest, array $price ): array {
-		$picker_attrs = sgs_buybox_pill_look_attrs( $picker_attrs, $attributes, $style );
+		$picker_attrs = sgs_buybox_pill_look_attrs( $picker_attrs, $attributes );
 		$map          = array(
 			'pickerDotShape'         => 'swatchShape',
 			'pickerDotRingThickness' => 'swatchRingWidth',
