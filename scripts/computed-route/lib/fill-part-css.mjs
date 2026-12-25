@@ -360,6 +360,35 @@ export function layoutProps( { sel, css } ) {
 	return out.every( ( d ) => LAYOUT_WRITES.has( d.property ) && safeCss( d.property, sel, Object.values( d.values ) ) ) ? out : [];
 }
 
+// The states a placement records for the chosen item of a set.
+const CHOSEN_STATE = /^(checked|current|selected|\[aria-[a-z]+(="true")?\])$/;
+
+// A rest rule on `sel` stands above the block's own chosen look, so where a saved setting paints `property` on the chosen item of the class
+// `cls`, the rule leaves that item out: `sel:not(<what marks it chosen>)`, as the setting's recorded selector marks it (a modifier class or
+// attribute on the item, or a checked input before it). `sel` unchanged where no saved setting does.
+export function outsideChosen( { db, block, cls, sel, property, attributes = {} } ) {
+	if ( ! cls ) {
+		return sel;
+	}
+	const marks = new Set();
+	for ( const r of db.prepare( "SELECT setting, state, selector, props FROM setting_placements WHERE block_slug = ? AND part = ? AND state <> ''" ).all( block, cls ) ) {
+		const saved = attributes[ r.setting ];
+		if ( ! CHOSEN_STATE.test( r.state ) || undefined === saved || '' === saved || null === saved || ! JSON.parse( r.props ).includes( property ) ) {
+			continue;
+		}
+		// A modifier written alone (`.tile--selected`) marks the item as `.tile.tile--selected` does.
+		const recorded = String( r.selector ?? '' ).replace( new RegExp( `(^|[\\s>+~])\\.${ cls }--([\\w-]+)$` ), `$1.${ cls }.${ cls }--$2` );
+		const own = new RegExp( `^(.*?)\\.${ cls }((?:\\.[\\w-]+|\\[[^\\]]+\\])*)$` ).exec( recorded );
+		if ( ! own ) {
+			continue;
+		}
+		const mark = own[ 2 ].replaceAll( `.${ cls }.`, '.' );
+		const before = /((?:input\S*)?:checked)\s*~\s*$/.exec( own[ 1 ] )?.[ 1 ];
+		mark ? marks.add( mark ) : before && marks.add( `${ before } ~ *` );
+	}
+	return [ ...marks ].reduce( ( out, mark ) => `${ out }:not(${ mark })`, sel );
+}
+
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
@@ -498,8 +527,9 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				continue;
 			}
 			const into = 'hover' === look.state ? hovers : 'active' === look.state ? presses : look.beyond ? narrower : decls;
-			const key = look.still ? `${ sel } still` : sel;
-			const at = into.get( key ) ?? { sel, props: [], still: !! look.still };
+			const ruled = POINTED.has( look.state ) ? sel : outsideChosen( { db, block, cls, sel, property: look.property, attributes: node.attributes } );
+			const key = look.still ? `${ ruled } still` : ruled;
+			const at = into.get( key ) ?? { sel: ruled, props: [], still: !! look.still };
 			at.props.push( { property: look.property, values: written } );
 			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
 			// ground of its own, is one already.
