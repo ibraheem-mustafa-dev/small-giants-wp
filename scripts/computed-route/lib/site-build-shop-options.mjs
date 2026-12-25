@@ -50,6 +50,7 @@ import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeS
 import { shopFacts } from './draft-shop-query.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 import { loadAddPress } from './draft-add-press.mjs';
+import { draftTokenLookup, resolvedOrRaw } from './draft-tokens.mjs';
 import { GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead } from './grid-track.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -59,7 +60,8 @@ const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const shownAt = ( e, w ) => Boolean( e?.visible?.[ w ] );
 const shown = ( e ) => Object.values( e?.visible || {} ).some( Boolean );
-const styleOf = ( e, prop ) => new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*([^;]+)`, 'i' ).exec( e?.attrs?.style || '' )?.[ 1 ]?.trim() ?? null;
+const declOf = ( text, prop ) => new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*([^;]+)`, 'i' ).exec( text || '' )?.[ 1 ]?.trim() ?? null;
+const styleOf = ( e, prop ) => declOf( e?.attrs?.style, prop );
 const px = ( v ) => ( /^-?\d+(?:\.\d+)?px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 const AMOUNT = /[£$€]\s?(\d[\d,]*)(\.\d{1,2})?/g;
 
@@ -94,6 +96,7 @@ export function readShopArtefacts( { repo, client } ) {
 		source: draft && fs.existsSync( draft ) ? fs.readFileSync( draft, 'utf8' ) : null,
 		productFields: productFieldsOf( folder ),
 		catalogue,
+		handoff: folder,
 		heading: fs.existsSync( folder ) ? shopFacts( { folder, catalogue } ).heading : null,
 		addPress: loadAddPress( build ),
 		address: shopAddress( build ),
@@ -221,6 +224,27 @@ function drawerButtons( ev ) {
 	return { apply, clear: 1 === others.length ? others[ 0 ] : null };
 }
 const caps = ( n ) => /text-transform\s*:\s*uppercase/i.test( n?.attrs?.style || '' );
+
+// Every template element inside the draft's filter rail, a filter group drawn only when its data asks included.
+const railElements = ( ev ) => {
+	const node = templateNode( ev, ev.rail );
+	return node ? allEls( node ) : [];
+};
+
+// The one value `read` gives the hover look (`style-hover`) of every rail element `is` picks: { value, count }, or { why }.
+function railHover( ev, what, is, read ) {
+	const found = railElements( ev ).filter( is );
+	const values = [ ...new Set( found.map( ( n ) => read( n.attrs?.[ 'style-hover' ] ) ) ) ];
+	if ( ! found.length || ( 1 === values.length && null === values[ 0 ] ) ) {
+		return { why: ev.rail ? `the draft's filter rail shows no ${ what } with a hover look` : 'the draft has no filter rail' };
+	}
+	return 1 === values.length ? { value: values[ 0 ], count: found.length } : { why: `the rail's ${ what } elements answer a hover differently (${ values.join( ', ' ) })` };
+}
+
+// A colour swatch: a button with no words or children whose fill the data gives.
+const isSwatch = ( n ) => 'button' === n.tag && ! textOf( n ) && ! allEls( n ).length && holesOf( declOf( n.attrs?.style, 'background(?:-color)?' ) || '' ).length > 0;
+// A tickable list row: a label holding a checkbox.
+const isListRow = ( n ) => 'label' === n.tag && allEls( n ).some( ( c ) => 'input' === c.tag && 'checkbox' === c.attrs?.type );
 
 // The sort select outside the listing and its options mapped to the orders the theme offers.
 function sortOf( ev ) {
@@ -487,6 +511,25 @@ export const READERS = {
 		return /::(-webkit-slider|-moz-range)-thumb/.test( ev.source || '' )
 			? no( `the draft styles its own range handles, which neither of the theme's two slider looks is read against` )
 			: yes( 'thin', `the draft's price range ${ range.key } is the browser's own control, with a solid handle` );
+	},
+	swatchHover: ( ev ) => {
+		const r = railHover( ev, 'colour swatch', isSwatch, ( hover ) => {
+			const scale = /^scale\(\s*([\d.]+)\s*\)$/.exec( declOf( hover, 'transform' ) || '' )?.[ 1 ];
+			return scale ? Math.round( Number( scale ) * 100 ) : null;
+		} );
+		if ( r.why ) {
+			return r;
+		}
+		return r.value > 100 && r.value <= 130 ? yes( r.value, `the rail's colour swatch grows to ${ r.value }% on hover` ) : no( `the rail's colour swatch scales to ${ r.value }% on hover, outside the setting's 100 to 130` );
+	},
+	listHover: ( ev ) => {
+		const tokens = draftTokenLookup( ev.handoff );
+		const r = railHover( ev, 'tickable list row', isListRow, ( hover ) => {
+			const colour = declOf( hover, 'color' );
+			const resolved = colour ? resolvedOrRaw( colour, tokens ) : null;
+			return resolved && ! /var\(|\{\{/.test( resolved ) ? resolved : null;
+		} );
+		return r.why ? r : yes( r.value, `the rail's tickable list rows turn ${ r.value } on hover` );
 	},
 	listSize: ( ev ) => {
 		if ( ! ev.rail ) {
