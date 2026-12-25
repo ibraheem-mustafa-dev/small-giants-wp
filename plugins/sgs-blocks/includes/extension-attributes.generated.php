@@ -39,6 +39,7 @@ return array(
 	'sgsButtonFontSizeUnit' => array( 'type' => 'string' ),
 	'sgsButtonFontStyle' => array( 'type' => 'string' ),
 	'sgsButtonFontWeight' => array( 'type' => 'string' ),
+	'sgsButtonHoverLiftDistance' => array( 'type' => 'string' ),
 	'sgsButtonLetterSpacing' => array( 'type' => 'number' ),
 	'sgsButtonLetterSpacingUnit' => array( 'type' => 'string' ),
 	'sgsButtonLineHeight' => array( 'type' => 'number' ),

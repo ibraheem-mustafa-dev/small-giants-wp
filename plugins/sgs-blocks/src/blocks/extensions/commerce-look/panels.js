@@ -7,7 +7,10 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, TextControl, ToggleControl } from '@wordpress/components';
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
+import { HOVER_LIFT_MAX_PX } from '../../../utils/hover-lift';
 import { OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
+
+const HOVER_LIFT_UNITS = [ { value: 'px', label: 'px' } ];
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px' },
@@ -415,6 +418,15 @@ export function ButtonPanel( { attributes, setAttributes } ) {
 				label={ __( 'Padding', 'sgs-blocks' ) }
 				values={ boxTiers( attributes.sgsButtonPadding ) }
 				onChange={ ( tier, next ) => setAttributes( { sgsButtonPadding: writeTier( attributes.sgsButtonPadding, tier, next ) } ) }
+			/>
+			<SgsLengthControl
+				label={ __( 'Hover lift', 'sgs-blocks' ) }
+				help={ __( 'How far the button moves up on hover. 0 keeps it still. Empty keeps the button preset.', 'sgs-blocks' ) }
+				presets={ false }
+				units={ HOVER_LIFT_UNITS }
+				max={ HOVER_LIFT_MAX_PX }
+				value={ attributes.sgsButtonHoverLiftDistance ?? '' }
+				onChange={ ( next ) => setAttributes( { sgsButtonHoverLiftDistance: next } ) }
 			/>
 		</PanelBody>
 	);

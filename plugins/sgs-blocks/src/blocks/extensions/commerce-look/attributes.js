@@ -290,6 +290,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsButtonTextTransform: { type: 'string' },
 	sgsButtonMinHeight: { type: 'object' },
 	sgsButtonPadding: { type: 'object' },
+	sgsButtonHoverLiftDistance: { type: 'string' },
 	sgsButtonBorderWidth: { type: 'object' },
 	sgsButtonBorderStyle: { type: [ 'string', 'object' ] },
 	sgsButtonBorderColour: { type: [ 'string', 'object' ] },

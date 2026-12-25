@@ -17,6 +17,7 @@ require_once __DIR__ . '/selectors.php';
 require_once __DIR__ . '/cards.php';
 require_once dirname( __DIR__, 2 ) . '/helpers-button-preset.php';
 require_once dirname( __DIR__, 2 ) . '/helpers-global-settings.php';
+require_once dirname( __DIR__, 2 ) . '/helpers-hover-lift.php';
 
 /**
  * The button rules for one block.
@@ -40,7 +41,9 @@ function sgs_commerce_look_button_css( array $attrs, string $block, string $root
 	} else {
 		$preset_css = sgs_button_preset_css( $button, 'primary', false, false );
 	}
-	return $preset_css . sgs_commerce_look_button_edge_css( $attrs, $button ) . sgs_emit_responsive_css(
+	// An unset lift distance prints nothing, so the preset's lift stays; 0 holds the button still.
+	$lift = sgs_hover_lift_distance_rule( $button, $attrs['sgsButtonHoverLiftDistance'] ?? null );
+	return $preset_css . $lift . sgs_commerce_look_button_edge_css( $attrs, $button ) . sgs_emit_responsive_css(
 		$button,
 		array(
 			array(

@@ -627,6 +627,7 @@
 				"sgsButtonTextTransform": { "type": "string", "role": "typography", "css_property": "text-transform", "css_element": "primary-button" },
 				"sgsButtonMinHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "min-height", "css_element": "primary-button" },
 				"sgsButtonPadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "primary-button" },
+				"sgsButtonHoverLiftDistance": { "type": "string", "role": "styling", "css_property": "transform", "css_element": "primary-button", "css_state": "hover" },
 				"sgsItemCellPadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "line-item-cell" },
 				"sgsItemImageBackground": { "type": "string", "role": "colour-background", "css_property": "background-color", "css_element": "line-item-image" },
 				"sgsItemImageBorderWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-width", "css_element": "line-item-image" },

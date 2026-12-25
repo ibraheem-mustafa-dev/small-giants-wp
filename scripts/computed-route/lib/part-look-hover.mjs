@@ -12,7 +12,7 @@
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { declaredValues, openDevtools } from '../../parity/lib/devtools.mjs';
 import { HOVER_PROPS } from './fill-builtin-button.mjs';
-import { hoverRowsOf } from './fill-part-look.mjs';
+import { hoverRowsOf, liftRowsOf } from './fill-part-look.mjs';
 import { readStates } from './fill-state-read.mjs';
 import { LIST_PROPS } from './fill-timing.mjs';
 import { instancePaint } from './fill-motion-painters.mjs';
@@ -144,4 +144,4 @@ export async function readHover( { page, found, parts = [], rows, log = () => {}
 
 // The parts the page read gives a whole hovered look: each declared built-in button's, and every other part a hover-state setting of the block
 // paints (hoverRowsOf), whose hovered values buildLook writes.
-export const hoverPartsOf = ( rows, builtin = [] ) => [ ...new Set( [ ...builtin.map( ( b ) => b.part ), ...hoverRowsOf( rows ).map( ( r ) => r.css_element ) ] ) ];
+export const hoverPartsOf = ( rows, builtin = [] ) => [ ...new Set( [ ...builtin.map( ( b ) => b.part ), ...[ ...hoverRowsOf( rows ), ...liftRowsOf( rows, builtin ) ].map( ( r ) => r.css_element ) ] ) ];

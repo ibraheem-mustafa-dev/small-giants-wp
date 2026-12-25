@@ -27,7 +27,7 @@ import path from 'node:path';
 import { BLOCKS_DIR } from './resolve.mjs';
 import { PRESET_KEYS, matchPreset, presetChoices, presetMisses } from './fill-preset.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
-import { WIDTHS, primitive, toSetting } from './fill-part-look.mjs';
+import { WIDTHS, liftRowsOf, primitive, toSetting } from './fill-part-look.mjs';
 
 // The computed properties read from the hovered element: every one a preset's hover keys read (hover-background, hover-text,
 // hover-border, hover-transform) and what `primitive` needs to name a border colour. Hovering waits for the element's transition.
@@ -331,6 +331,17 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 		if ( own.write ) {
 			build.writes.push( own.write );
 			build.settings[ attr ] = { status: 'written', reason: `it follows ${ follows }, whose ContentAlign is written`, part, code: 'contentAlign' };
+		}
+	}
+	// A lift setting outside the declared buttons is written from the draft's own hovered look, 0px when the button stays still.
+	for ( const row of liftRowsOf( rows, buttons ) ) {
+		const part = row.css_element;
+		const made = hoverLiftWrite( { attr: row.attr_name, part, instance: ( reads[ part ]?.[ 1440 ] || [] )[ 0 ] } );
+		if ( made.write ) {
+			build.writes = [ ...build.writes.filter( ( w ) => w.attr !== row.attr_name ), made.write ];
+			build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'hoverLift' };
+		} else {
+			build.settings[ row.attr_name ] = { status: 'not-written', reason: made.skip, part, code: made.motion ? 'hoverMotion' : 'noDifference' };
 		}
 	}
 	return out;

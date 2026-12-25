@@ -720,6 +720,8 @@ export const isChosenRow = ( r, locators ) => [ 'checked', 'current' ].includes(
 // read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.
 export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'box-shadow' ];
 export const hoverRowsOf = ( rows ) => rows.filter( ( r ) => r.css_element && 'hover' === r.css_state && HOVER_LOOK_PROPS.includes( r.css_property ) && 'boolean' !== r.attr_type );
+// The hover-state lift settings of a part no built-in button declares (a commerce button): lib/fill-builtin-button.mjs writes them.
+export const liftRowsOf = ( rows, buttons = [] ) => rows.filter( ( r ) => r.css_element && 'hover' === r.css_state && 'transform' === r.css_property && /HoverLiftDistance$/.test( r.attr_name ) && ! buttons.some( ( b ) => `${ b.prefix }HoverLiftDistance` === r.attr_name ) );
 
 // An instance as the pointer on it shows it: its resting styles with the hovered values over them, and `read` false for an instance no
 // hover was read from. A border-top-color the hover changes stands for the colour of every side; one it leaves as at rest says nothing
