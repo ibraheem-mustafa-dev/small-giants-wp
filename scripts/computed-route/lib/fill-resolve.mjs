@@ -360,7 +360,10 @@ function withFamilies( cal ) {
 // ({ nodes, reads }) leaves out the look-switching values the node's draft rules out (lib/fill-look-values.mjs::lookValues).
 export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
 	const looks = draft ? lookValues( draft ) : ( cal ) => cal;
-	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( withNamedParts( raw( block ), Object.keys( rec?.node?.draftSlots || {} ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
+	// A band the default look draws no element for (`undrawnBand`) is named by no draftSlots finder: lib/part-derive.mjs reads it at
+	// the node's draft item holder, so the target names the part.
+	const named = ( cal, rec ) => [ ...Object.keys( rec?.node?.draftSlots || {} ), ...( cal?.undrawnBand && rec?.targets?.some( ( t ) => t.slot === cal.undrawnBand ) ? [ cal.undrawnBand ] : [] ) ];
+	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( withNamedParts( raw( block ), named( raw( block ), rec ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
 }
 
 // Fills the tree in place. tree: the cleaned skeleton (refs added, draft keys removed), nodes: skeletonNodes of the

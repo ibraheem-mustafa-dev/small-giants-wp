@@ -542,7 +542,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		// The draft elements this one's parts are judged by (lib/fill-part-pairing.mjs): the node's targets, their reads and the draft's parents.
 		const readOf = ( id, x ) => st.reads.widths?.[ x ]?.[ id ];
 		const pairing = { targets: rec.targets, sizers: statesSize( rec.targets, prop, declaredAll, readOf ), readAt: readOf, parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null };
-		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot, pairing.sizers ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
+		// An undrawn band (`cal.undrawnBand`) is drawn by the read of the element holding the block's items alone: no other
+		// part's read is offered its settings.
+		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot, pairing.sizers ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) ).filter( ( s ) => ! cal?.undrawnBand || s !== cal.undrawnBand );
 		const alternates = childHoldersFirst( asked, { ...pairing, readSlot: target.slot, prop } );
 		// The draft's value of a property on another of the node's elements, read at its calibrated slot (a per-device mode is
 		// checked against all of them, lib/resolve.mjs::resolveDiscovered `drawnAt`); a painted layer is judged alone.

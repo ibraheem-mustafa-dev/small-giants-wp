@@ -53,6 +53,7 @@ import { partName } from './skeleton-part-content.mjs';
 import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
 import { shopPartTargets } from './part-derive-shop.mjs';
 import { calibrationForNode } from './paint-state.mjs';
+import { withEveryPart } from './setting-record.mjs';
 import { ITEM_LAYOUT } from './fill-shared-element.mjs';
 
 export * from './part-derive-finders.mjs';
@@ -221,9 +222,9 @@ export function holderSlots( cal, targets ) {
 export function dropSharedReads( reads, nodes ) {
 	const lines = [];
 	for ( const t of nodes.flatMap( ( n ) => n.targets ) ) {
-		// A holder read at the element another part is read at (`sharedWith`) keeps the properties it names (`only`) and the ones that
+		// A holder read at the element another part is read at (`sharedWith`), or an undrawn band, keeps the properties it names (`only`) and the ones that
 		// say how that element lays its parts out (its display, flex direction and wrap, its tracks); the rest is the part's.
-		const narrow = t.sharedWith && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;
+		const narrow = ( t.sharedWith || 'band' === t.derived ) && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;
 		if ( ! narrow && ! t.drop?.length ) {
 			continue;
 		}
@@ -360,8 +361,12 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			const leaf = group ? below( group ).find( ( k ) => k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test( String( k.words ?? '' ).replace( /\s+/g, ' ' ).trim() ) ) : null;
 			leaf && add( counterSlot, { tpl: leaf.key }, 'counter' );
 		}
-		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
-		const band = cal.contentBand || host;
+		// A block that holds its items in a setting draws its band only once a width or band padding is written: the element the
+		// draft holds the items in is that band (`cal.undrawnBand`), read for what the band's settings paint alone (its margins
+		// are the automatic ones that centre it, which the block's own stylesheet prints).
+		const unset = n.node?.draftItemHolder && ! n.children.length ? cal.undrawnBand ?? null : null;
+		const host = cal.contentBand || unset ? null : childHost( cal, n.name, isBlock );
+		const band = cal.contentBand || unset || host;
 		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {
 			const kind = host ? 'host' : 'band';
 			// A child the block draws in another part of its own (the drawer's icon group, lifted into the top row) is not in the host.
@@ -371,7 +376,7 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			if ( own && held && ! n.children.length ) {
 				// A block that holds its items in a setting has no child node to anchor its band on: the skeleton names the draft element
 				// holding the items (`draftItemHolder`), and that element is the band when it lies inside the block's own element.
-				( 'tpl' !== finderKind( held ) || ( held.tpl !== own && holderOf( m, [ held.tpl, own ] ) === own ) ) && add( band, held, kind );
+				( 'tpl' !== finderKind( held ) || ( held.tpl !== own && holderOf( m, [ held.tpl, own ] ) === own ) ) && add( band, held, kind, null, unset ? valueProps( withEveryPart( cal ), band, n.name ) : null );
 			} else if ( ! own || ! kids.length || kids.length !== inBand.length ) {
 				kids.length !== inBand.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
 			} else {

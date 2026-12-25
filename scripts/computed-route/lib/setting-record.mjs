@@ -820,6 +820,17 @@ function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals,
 	return e ? { ...e, bandless: true, band: `.${ rows[ 0 ].part }` } : null;
 }
 
+// The content band the default look draws no element for (a block renders one only once a content width or band padding is
+// set): the look with the band's element added at its class, so the band's width has a part and a draft element that holds the
+// block's content can be read at it. Null when the look draws the band or the block has none.
+export function withUndrawnBand( look, bandParts ) {
+	if ( ! look || ! bandParts.size || [ ...bandParts ].some( ( p ) => partPaths( p, look ).length ) ) {
+		return null;
+	}
+	const added = Object.fromEntries( [ ...bandParts ].map( ( p ) => [ `.${ p }`, { tag: 'div', classes: [ p ] } ] ) );
+	return withConditionalParts( { ...look, conditionalParts: added } );
+}
+
 function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements, withoutReplacing = false } = {} ) {
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
@@ -854,14 +865,22 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const bandParts = bandPartsOf( handle, block, rec.rows );
 	const gates = look?.undrawnParts || {};
 	const withParts = withConditionalParts( look );
+	const bandLook = withUndrawnBand( look, bandParts );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
 		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
+			// Placed on the root in the default look, painted on the band once one is drawn: a node whose draft holds its content
+			// in an element of its own (the band) reads it there first.
+			if ( e.bandless && bandLook ) {
+				const slot = e.band;
+				conditionalSettings[ name ] = { ...e, slot, slots: [ slot, ...( e.slots || [ e.slot ] ) ], bandless: false };
+			}
 		} else {
 			unplaced[ name ] = `its rule picks no element of the default look (${ [ ...new Set( rows.map( ( r ) => r.part ) ) ].join( ', ' ) })`;
-			const at = withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates ) : null;
+			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates ) : null )
+				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates ) : null );
 			at && ( conditionalSettings[ name ] = at );
 		}
 	}
@@ -890,12 +909,16 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	// the draft folds into the block's root, which lib/fill-same-box.mjs::calSameBox reads as one box with the root where the
 	// look holds sizes as declared rather than laid out.
 	const band = bandSetting( handle, block, { settings } );
+	// A band the default look draws no element for is named apart (`undrawnBand`): only a node whose draft holds its items in an
+	// element of its own reads it (lib/part-derive.mjs); a block with child blocks keeps its child host.
+	const undrawn = bandLook ? bandSetting( handle, block, { settings: conditionalSettings } ) : null;
 	return {
 		block,
 		client,
 		source: 'setting-record',
 		settings,
 		...( band ? { contentBand: band.slot } : {} ),
+		...( undrawn ? { undrawnBand: undrawn.slot } : {} ),
 		discovered: look?.discovered || {},
 		...( look?.text ? { text: look.text } : {} ),
 		...( look?.link ? { link: look.link } : {} ),
