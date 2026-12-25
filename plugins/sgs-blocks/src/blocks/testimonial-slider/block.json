@@ -302,6 +302,21 @@
 			"type": "boolean",
 			"default": true
 		},
+		"loopCarousel": {
+			"type": "boolean",
+			"default": true,
+			"sgs": {
+				"meaning": {
+					"what": "Runs the slider as an endless loop. Off, the row stops at the last testimonial with one dot for each position, and Next then returns to the first.",
+					"trigger": "a slide change from an arrow, a dot, a key, a drag, or autoplay",
+					"parameters": {
+						"value": {
+							"unit": "boolean"
+						}
+					}
+				}
+			}
+		},
 		"arrowIconPrev": {
 			"type": "string",
 			"default": "chevron-left",

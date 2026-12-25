@@ -56,6 +56,7 @@ $slides_tiers   = sgs_responsive_normalise_object( $attributes['slidesVisible'] 
 $slides_visible = max( 1, absint( $slides_tiers['desktop'] ?? 1 ) );
 $slides_tablet  = absint( $slides_tiers['tablet'] ?? 0 );
 $slides_mobile  = absint( $slides_tiers['mobile'] ?? 0 );
+$loops          = (bool) ( $attributes['loopCarousel'] ?? true );
 // NOTE: cardStyle is not read here — the slide wrapper is positioning-only
 // (no card-in-a-card). It flows to child sgs/testimonial blocks
 // as `sgs/testimonialVariant` via block.json `providesContext`, resolved in
@@ -280,6 +281,9 @@ if ( 'fade-up' === ( $attributes['changeTransition'] ?? 'slide' ) ) {
 	$slider_extra_attrs['data-change-duration'] = (string) absint( $attributes['changeDuration'] ?? 520 );
 	$slider_extra_attrs['data-change-easing']   = sgs_motion_easing_css( (string) ( $attributes['changeEasing'] ?? 'drafts' ), '', 'ease' );
 }
+if ( ! $loops ) {
+	$slider_extra_attrs['data-loop'] = 'false';
+}
 // view.js sizes its loop padding to the largest visible count of any device.
 if ( $slides_tablet > 0 ) {
 	$slider_extra_attrs['data-slides-tablet'] = (string) $slides_tablet;
@@ -456,11 +460,15 @@ if ( $show_arrows && $total_testimonials > 0 ) {
 	$arrow_next_html = '<button class="sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--next" aria-label="' . esc_attr__( 'Next testimonial', 'sgs-blocks' ) . '" type="button"><span class="sgs-testimonial-slider__arrow-icon" aria-hidden="true">' . $arrow_next_icon . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted static SVG from sgs_get_lucide_icon().
 }
 
-// ── Dots — always rendered when showDots is enabled, regardless of count.
+// ── Dots — always rendered when showDots is enabled, regardless of count. A looping slider has one per testimonial; one
+// that stops at the end has one per position the narrowest view can rest at, and view.js hides those a wider view cannot.
+$dot_total = $loops
+	? $total_testimonials
+	: max( 1, $total_testimonials - min( $slides_visible, $slides_tablet ? $slides_tablet : $slides_visible, max( 1, $slides_mobile ) ) + 1 );
 $dots_html = '';
 if ( $show_dots && $total_testimonials > 0 ) {
 	$dots_html = '<div class="sgs-testimonial-slider__dots" role="group" aria-label="' . esc_attr__( 'Testimonial navigation', 'sgs-blocks' ) . '">';
-	for ( $d = 1; $d <= $total_testimonials; $d++ ) {
+	for ( $d = 1; $d <= $dot_total; $d++ ) {
 		$is_first    = ( 1 === $d );
 		$this_dot_id = esc_attr( $slider_prefix ) . '-dot-' . $d;
 		$controls_id = esc_attr( $slider_prefix ) . '-slide-' . $d;

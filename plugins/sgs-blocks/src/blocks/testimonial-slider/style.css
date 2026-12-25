@@ -296,6 +296,11 @@
  * (theme.json default text-muted #606D80 on surface #FAF9F6/#FFFFFF ≈ 7:1+);
  * the fallback below matches text-muted's real theme.json value.
  */
+/* A position a wider view cannot rest at (a slider that stops at the end). */
+.sgs-testimonial-slider__dot[hidden] {
+	display: none;
+}
+
 .sgs-testimonial-slider__dot::before {
 	content: '';
 	width: 10px;

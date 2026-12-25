@@ -199,7 +199,7 @@ test( 'slider: a ref\'d track of loop copies that controls scroll is sgs/testimo
 	const r = run( sliderPage(), SLIDER_LOGIC() );
 	const track = row( r, 'Root/7#0' );
 	assert.deepEqual( [ track.block, track.rule ], [ 'sgs/testimonial-slider', 'slider' ] );
-	assert.deepEqual( track.attributes, { showArrows: true, showDots: true, autoplay: true, autoplaySpeed: 6000 }, 'arrows, dots and the timer\'s delay read from the code' );
+	assert.deepEqual( track.attributes, { showArrows: true, showDots: true, autoplay: true, autoplaySpeed: 6000, loopCarousel: false }, 'arrows, dots and the timer\'s delay read from the code' );
 	assert.equal( row( r, 'Root/4#0' ).action, 'absorbed', 'the arrows\' wrapper holds only controls' );
 	assert.equal( row( r, 'Root/4#0' ).into, 'Root/7#0' );
 	assert.equal( row( r, 'Root/3#0' ).action, null, 'the heading beside the arrows stays' );

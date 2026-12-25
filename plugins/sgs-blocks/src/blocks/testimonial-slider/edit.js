@@ -95,6 +95,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		autoplaySpeed,
 		pauseButton,
 		showDots,
+		loopCarousel,
 		showArrows,
 		arrowPlacement,
 		arrowHeaderGap,
@@ -687,6 +688,26 @@ export default function Edit( { attributes, setAttributes } ) {
 							checked={ showDots }
 							onChange={ ( val ) =>
 								setAttributes( { showDots: val } )
+							}
+							__nextHasNoMarginBottom
+						/>
+					</ToolsPanelItem>
+					<ToolsPanelItem
+						label={ __( 'Endless loop', 'sgs-blocks' ) }
+						hasValue={ () => loopCarousel === false }
+						onDeselect={ () =>
+							setAttributes( { loopCarousel: true } )
+						}
+					>
+						<ToggleControl
+							label={ __( 'Endless loop', 'sgs-blocks' ) }
+							help={ __(
+								'Off, the row stops at the last testimonial with one dot for each position, and Next then returns to the first.',
+								'sgs-blocks'
+							) }
+							checked={ loopCarousel !== false }
+							onChange={ ( val ) =>
+								setAttributes( { loopCarousel: val } )
 							}
 							__nextHasNoMarginBottom
 						/>

@@ -29,7 +29,7 @@ test( 'MUST FAIL: a still grid of named reviews is the testimonial slider, movin
 	const r = propose();
 	const host = row( r, 'Root/3#0' );
 	assert.deepEqual( [ host.block, host.rule ], [ 'sgs/testimonial-slider', 'slider' ] );
-	assert.deepEqual( host.attributes, { showArrows: false, showDots: false, autoplay: false }, 'the draft draws no control and no timer' );
+	assert.deepEqual( host.attributes, { showArrows: false, showDots: false, autoplay: false, loopCarousel: false }, 'the draft draws no control and no timer' );
 	assert.deepEqual( sliders( r )[ 0 ].innerBlocks.map( ( k ) => [ k.name, k.draftRef ] ), [ 0, 1, 2 ].map( ( c ) => [ 'sgs/testimonial', { tpl: `Root/4#${ c }` } ] ), 'each card is read at its own element' );
 	assert.equal( sliders( propose( {}, { off: [ 'slider.still' ] } ) ).length, 0, 'without the entry the grid stays a container of texts' );
 } );

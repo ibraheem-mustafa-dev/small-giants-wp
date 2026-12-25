@@ -1379,7 +1379,7 @@
 			"blocks": [ { "block": "sgs/testimonial-slider", "roles": [ "quote", "author" ] } ],
 			"otherCapabilities": [ "carousel", "slider" ],
 			"classTrack": "a track the controls find by its class with a document query (document.querySelector('.rev-rail').scrollBy) is the slider track as a ref-bound one is",
-			"settings": { "arrows": "showArrows", "dots": "showDots", "autoplay": "autoplay", "speed": "autoplaySpeed", "visible": "slidesVisible" },
+			"settings": { "arrows": "showArrows", "dots": "showDots", "autoplay": "autoplay", "speed": "autoplaySpeed", "visible": "slidesVisible", "loop": "loopCarousel" },
 			"still": {
 				"rating": "(?:[★☆⭐✩✭] ?){3,}|\\d(?:\\.\\d)?\\s*(?:out of|/)\\s*(?:5|10)(?!\\d)|\\b[1-5](?:\\.\\d)?[ -]stars?\\b",
 				"quotation": "^\\s*[“\"«][^”\"»]+[”\"»]\\s*$",

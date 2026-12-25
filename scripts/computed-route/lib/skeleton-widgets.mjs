@@ -560,11 +560,13 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				return top;
 			} ) );
 			const S = R.slider.settings || {};
+			// A track its controls scroll is a native scroll row: it stops at its ends, where the slider block loops unless told not to.
+			const scrolls = controls.some( ( c ) => ( null !== own && L.scrolledRefs( handlerOf( L, c ), refs ).has( own ) ) || queried( handlerOf( L, c ) ) );
 			const model = { kind: 'slider', track, slides, slideFields, slideRatings: ratingsOf( fit, slides ), controls, parts: [ ...parts ], arrows: arrows.length, dots: dots.length, timer, drag, fields: fields.map( ( f ) => f.name ), block: fit?.block ?? null };
 			if ( fit ) {
 				const has = ( a ) => a && facts.attr( fit.block, a );
 				const speed = timer && Number.isFinite( timer.delay ) ? timer.delay : undefined;
-				model.attributes = Object.fromEntries( [ [ S.arrows, arrows.length > 0 ], [ S.dots, dots.length > 0 ], [ S.autoplay, !! timer ], [ S.speed, speed ] ].filter( ( [ a, val ] ) => has( a ) && undefined !== val ) );
+				model.attributes = Object.fromEntries( [ [ S.arrows, arrows.length > 0 ], [ S.dots, dots.length > 0 ], [ S.autoplay, !! timer ], [ S.speed, speed ], [ S.loop, scrolls ? false : undefined ] ].filter( ( [ a, val ] ) => has( a ) && undefined !== val ) );
 				at.set( track.key, { rule: 'slider', model } );
 				model.parts.forEach( ( x ) => at.set( x.key, { rule: 'sliderControl', model, into: track.key } ) );
 			} else {
@@ -596,7 +598,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				continue;
 			}
 			const S = R.slider.settings || {};
-			const model = { kind: 'slider', still: true, track: holder, slides, slideFields, slideRatings: ratingsOf( fit, slides ), controls: [], parts: [], arrows: 0, dots: 0, timer: null, drag: false, fields: fields.map( ( f ) => f.name ), block: fit.block, attributes: Object.fromEntries( [ S.arrows, S.dots, S.autoplay ].filter( ( a ) => a && facts.attr( fit.block, a ) ).map( ( a ) => [ a, false ] ) ) };
+			const model = { kind: 'slider', still: true, track: holder, slides, slideFields, slideRatings: ratingsOf( fit, slides ), controls: [], parts: [], arrows: 0, dots: 0, timer: null, drag: false, fields: fields.map( ( f ) => f.name ), block: fit.block, attributes: Object.fromEntries( [ S.arrows, S.dots, S.autoplay, S.loop ].filter( ( a ) => a && facts.attr( fit.block, a ) ).map( ( a ) => [ a, false ] ) ) };
 			at.set( holder.key, { rule: 'slider', model } );
 			out.sliders.push( model );
 		}

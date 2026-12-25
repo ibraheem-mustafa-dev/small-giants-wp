@@ -158,17 +158,21 @@ sliders.forEach( ( slider ) => {
 	);
 
 	const total = originalSlides.length;
+	// Off, the row stops at the last slide: no clones, one dot per resting position, Next returns to the first.
+	const loops = slider.dataset.loop !== 'false';
 	// Loop padding covers the largest visible count of any device, so it holds at every width.
 	const visibleMax = Math.max(
 		visibleRaw,
 		Number.parseInt( slider.dataset.slidesTablet || '0', 10 ) || 0,
 		Number.parseInt( slider.dataset.slidesMobile || '0', 10 ) || 0
 	);
-	const cloneCount = total > 1 ? Math.min( visibleMax, total ) : 0;
+	const cloneCount = loops && total > 1 ? Math.min( visibleMax, total ) : 0;
 
 	let currentIndex = 0;
 	let visualIndex = cloneCount; // position inside the padded list
 	let slideStep = 0; // px — one slide's width + gap
+	let lastIndex = total - 1; // the furthest position the row can rest at
+	let maxOffset = 0; // px — how far a row that does not loop can travel
 	let autoplayTimer = null;
 	// Autoplay runs only when the block asks for it, there is more than one slide to move
 	// to, and the visitor has not asked for reduced motion.
@@ -248,6 +252,39 @@ sliders.forEach( ( slider ) => {
 		}
 		const gapPx = Number.parseFloat( getComputedStyle( list ).gap ) || 0;
 		slideStep = layoutBox( sample ).width + gapPx;
+		if ( ! loops && slideStep > 0 ) {
+			measureEnd( gapPx );
+		}
+	}
+
+	/**
+	 * Where a row that does not loop ends at this width: the last resting position, its offset, and the dots it needs.
+	 *
+	 * @param {number} gapPx The gap between slides.
+	 */
+	function measureEnd( gapPx ) {
+		const style = getComputedStyle( track );
+		const view =
+			track.clientWidth -
+			( Number.parseFloat( style.paddingLeft ) || 0 ) -
+			( Number.parseFloat( style.paddingRight ) || 0 );
+		const shown = Math.max(
+			1,
+			Math.floor( ( view + gapPx ) / slideStep + 0.05 )
+		);
+		lastIndex = Math.max( 0, total - shown );
+		maxOffset = Math.max( 0, total * slideStep - gapPx - view );
+		currentIndex = Math.min( currentIndex, lastIndex );
+		visualIndex = currentIndex;
+		dots.forEach( ( dot, i ) => {
+			dot.hidden = i > lastIndex;
+		} );
+	}
+
+	/** The track's translation at the current position, in px. */
+	function offset() {
+		const distance = visualIndex * slideStep;
+		return loops ? distance : Math.min( distance, maxOffset );
 	}
 
 	/**
@@ -266,15 +303,12 @@ sliders.forEach( ( slider ) => {
 	 * back to the equivalent real position so the loop reads as continuous.
 	 */
 	function resetIfInCloneZone() {
-		if ( ! isInCloneZone( visualIndex ) ) {
+		if ( ! loops || ! isInCloneZone( visualIndex ) ) {
 			return;
 		}
 		visualIndex = cloneCount + wrapIndex( visualIndex - cloneCount );
 		list.classList.add( 'no-transition' );
-		list.style.setProperty(
-			'--sgs-slider-offset',
-			`${ -( visualIndex * slideStep ) }px`
-		);
+		list.style.setProperty( '--sgs-slider-offset', `${ -offset() }px` );
 		void list.offsetWidth; // force reflow before re-enabling the transition
 		list.classList.remove( 'no-transition' );
 	}
@@ -287,10 +321,7 @@ sliders.forEach( ( slider ) => {
 	function render( animate ) {
 		const useTransition = animate && ! prefersReducedMotion;
 		list.classList.toggle( 'no-transition', ! useTransition );
-		list.style.setProperty(
-			'--sgs-slider-offset',
-			`${ -( visualIndex * slideStep ) }px`
-		);
+		list.style.setProperty( '--sgs-slider-offset', `${ -offset() }px` );
 		updateDots();
 		if ( ! useTransition ) {
 			resetIfInCloneZone();
@@ -306,11 +337,18 @@ sliders.forEach( ( slider ) => {
 	/**
 	 * Move to a target real slide index, picking whichever equivalent
 	 * padded-list position is nearest the current one (shortest visual hop).
+	 * A row that does not loop returns to the first slide past its end and
+	 * stays on it before the start.
 	 *
-	 * @param {number} targetIndex Target slide index (may be out of range — wraps).
+	 * @param {number} targetIndex Target slide index (may be out of range).
 	 */
 	function goToSlide( targetIndex ) {
-		currentIndex = wrapIndex( targetIndex );
+		if ( loops ) {
+			currentIndex = wrapIndex( targetIndex );
+		} else {
+			currentIndex =
+				targetIndex > lastIndex ? 0 : Math.max( 0, targetIndex );
+		}
 
 		if ( cloneCount > 0 ) {
 			const base = cloneCount + currentIndex;
@@ -412,9 +450,10 @@ sliders.forEach( ( slider ) => {
 		dot.addEventListener( 'keydown', ( e ) => {
 			if ( e.key === 'ArrowLeft' || e.key === 'ArrowRight' ) {
 				e.preventDefault();
-				const next = wrapIndex(
-					e.key === 'ArrowRight' ? i + 1 : i - 1
-				);
+				const positions = lastIndex + 1;
+				const next =
+					( i + ( e.key === 'ArrowRight' ? 1 : -1 ) + positions ) %
+					positions;
 				dots[ next ].focus();
 				goToSlide( next );
 				restartCountdown();
@@ -438,8 +477,8 @@ sliders.forEach( ( slider ) => {
 		if ( position >= visualIndex && position < visualIndex + shown ) {
 			return;
 		}
-		currentIndex = index;
-		visualIndex = position;
+		currentIndex = Math.min( index, lastIndex );
+		visualIndex = loops ? position : currentIndex;
 		if ( fadeUp ) {
 			renderFadeUp();
 			return;
@@ -558,7 +597,12 @@ sliders.forEach( ( slider ) => {
 		if ( dragDelta > threshold ) {
 			goToSlide( currentIndex - 1 );
 		} else if ( dragDelta < -threshold ) {
-			goToSlide( currentIndex + 1 );
+			// A swipe past the end of a row that does not loop rests there.
+			goToSlide(
+				loops
+					? currentIndex + 1
+					: Math.min( currentIndex + 1, lastIndex )
+			);
 		} else {
 			render( true );
 		}
@@ -583,7 +627,7 @@ sliders.forEach( ( slider ) => {
 			dragDelta = e.clientX - dragStartX;
 			list.style.setProperty(
 				'--sgs-slider-offset',
-				`${ -( visualIndex * slideStep ) + dragDelta }px`
+				`${ dragDelta - offset() }px`
 			);
 			// Feeds InertiaPlugin.track() above — a no-op object write when
 			// the draggable opt-in is off (inertiaPlugin stays null, nothing

@@ -103,3 +103,17 @@ test( 'an arrow the named setting does not place is read at the slot another set
 	assert.deepEqual( Object.keys( read( () => [ 'arrowSize' ] ) ).sort(), [ '.s__stage > .s__arrow:nth-of-type(1)', '.s__stage > .s__arrow:nth-of-type(2)' ] );
 	assert.deepEqual( Object.keys( read( null ) ), [ '.s__stage > .s__arrow:nth-of-type(1)' ], 'control: the named setting alone places one arrow' );
 } );
+
+test( 'MUST FAIL: a track its controls scroll stops at its ends, so the block\'s endless loop is written off; a track a state key moves keeps it', () => {
+	assert.equal( run( page() ).slider.attributes.loopCarousel, false );
+	const moved = LOGIC.replace( /step\( dir \) \{[^\n]*\n\tgo\( i \) \{[^\n]*\n/, 'step( dir ) { this.setState( { rev: ( this.state.rev + dir + 3 ) % 3 } ); }\n\tgo( i ) { this.setState( { rev: i } ); }\n' )
+		.replace( 'trackRef: this.trackRef,', 'trackRef: this.trackRef,\n\t\t\tshift: `translateX(${ this.state.rev * -100 }%)`,' );
+	assert.notEqual( moved, LOGIC );
+	const root = page();
+	const track = root.kids.find( ( k ) => 'trackRef' === k.o.ref );
+	track.o.style = 'transform:{{ shift }}';
+	track.o.holes = [ { id: 1, where: 'style:transform', expr: 'shift', path: 'shift' } ];
+	const still = find( runWidgets( root, moved, { calSettings: CAL_SETTINGS } ).skeleton, ( n ) => SLIDER === n.name )[ 0 ];
+	assert.ok( still, 'the state-moved track is still the slider' );
+	assert.equal( still.attributes.loopCarousel, undefined );
+} );
