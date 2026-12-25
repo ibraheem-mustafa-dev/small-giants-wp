@@ -91,9 +91,10 @@ const keywordOf = ( effect ) => KEYWORD[ effect ] ?? effect;
 // Values that can stand for an effect, tried in this order.
 const STANDS_FOR = { start: [ 'flex-start', 'start', '' ], end: [ 'flex-end', 'end' ], stretch: [ 'stretch', '' ] };
 
-// The visible in-flow children of a skeleton node at a width, from the children's own reads; null when it has none.
-export function visibleChildren( { nodes, reads }, rec, w ) {
-	if ( ! rec.children.length ) {
+// The visible in-flow children of a skeleton node at a width, from the children's own reads; null when it has none, and null for a
+// part of the block (`slot`): the node's child blocks are not that element's children.
+export function visibleChildren( { nodes, reads }, rec, w, slot = '' ) {
+	if ( slot || ! rec.children.length ) {
 		return null;
 	}
 	return rec.children.filter( ( i ) => {
@@ -301,7 +302,7 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	if ( ! widths.length ) {
 		return false;
 	}
-	const env = ( w ) => ( { display: reads.widths?.[ w ]?.[ home.id ]?.layoutDisplay || reads.widths?.[ w ]?.[ home.id ]?.styles?.display || '', children: visibleChildren( { nodes, reads }, rec, w ) } );
+	const env = ( w ) => ( { display: reads.widths?.[ w ]?.[ home.id ]?.layoutDisplay || reads.widths?.[ w ]?.[ home.id ]?.styles?.display || '', children: visibleChildren( { nodes, reads }, rec, w, slot ) } );
 	const effs = Object.fromEntries( widths.map( ( w ) => [ w, effectOf( prop, raw[ w ], env( w ) ) ] ) );
 	const varies = new Set( Object.values( effs ) ).size > 1;
 	const ask = ( draft, p = prop ) => reresolve( { rec, node, target: home, fallback: target, slot, prop: p, draft, ctx, state, resolver } );
