@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/part-look-hover.mjs",
-		"find": "...hoverRowsOf( rows ).map( ( r ) => r.css_element )",
-		"replace": "",
+		"find": "...hoverRowsOf( rows ), ...liftRowsOf( rows, builtin )",
+		"replace": "...liftRowsOf( rows, builtin )",
 		"why": "the pointer is put on every part a hover setting paints"
 	}
 ]

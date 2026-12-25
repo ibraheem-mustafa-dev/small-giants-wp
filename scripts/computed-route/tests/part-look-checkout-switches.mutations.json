@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "data/part-look-modes.json",
-		"find": "\"width\": 375",
-		"replace": "\"width\": 1440",
+		"find": "\"of\": \"place-order\",\n\t\t\t\t\t\t\"width\": 375",
+		"replace": "\"of\": \"place-order\",\n\t\t\t\t\t\t\"width\": 1440",
 		"why": "the placement rule reads the wide screen, not the phone"
 	},
 	{
@@ -55,38 +55,38 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "placeOf( ref.box, mine.box )",
-		"replace": "placeOf( mine.box, ref.box )",
+		"find": "if ( 'below' !== placeOf( ref.box, mine.box ) ) {",
+		"replace": "if ( 'below' !== placeOf( mine.box, ref.box ) ) {",
 		"why": "the two boxes are compared the wrong way round"
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "const mine = ( reads[ part ]?.[ width ] || [] ).find( drawn );",
-		"replace": "const mine = ( reads[ part ]?.[ width ] || [] )[ 0 ];",
+		"find": "const mine = at && first( part, at );",
+		"replace": "const mine = at && ( reads[ part ]?.[ at ] || [] )[ 0 ];",
 		"why": "an undrawn first copy of the summary counts"
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );",
-		"replace": "const ref = ( reads[ of ]?.[ width ] || [] )[ 0 ];",
+		"find": "const ref = at && first( of, at );",
+		"replace": "const ref = at && ( reads[ of ]?.[ at ] || [] )[ 0 ];",
 		"why": "an undrawn first copy of the button counts"
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "( reads[ part ]?.[ width ] ||",
-		"replace": "( reads[ part ]?.[ 1440 ] ||",
+		"find": ".filter( ( w ) => w < under ) : [ width ];",
+		"replace": ".filter( ( w ) => w < under ) : [ 1440 ];",
 		"why": "the width the rule names is ignored for the part"
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "if ( ! mine || ! ref ) {",
-		"replace": "if ( ! mine && ! ref ) {",
+		"find": "first( part, w ) && first( of, w ) );\n\t\t\tconst mine = at && first( part, at );\n\t\t\tconst ref = at && first( of, at );\n\t\t\tif ( ! mine || ! ref ) {",
+		"replace": "first( part, w ) || first( of, w ) );\n\t\t\tconst mine = at && first( part, at );\n\t\t\tconst ref = at && first( of, at );\n\t\t\tif ( ! mine && ! ref ) {",
 		"why": "one missing part is enough evidence"
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenStyle",
-		"replace": "let evidence = rule.whenPence ? penceEvidence : rule.whenStyle",
+		"find": "rule.whenBelow ? belowEvidence : ",
+		"replace": "",
 		"why": "the placement write carries no evidence"
 	},
 	{

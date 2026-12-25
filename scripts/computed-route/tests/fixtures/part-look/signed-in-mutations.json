@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"hasAmount\": false\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"",
-		"replace": "\"control\": false\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"",
+		"find": "\"followsAnchor\": \"menu\",\n\t\t\t\t\t\t\"lacksAnchor\": \"menu\",\n\t\t\t\t\t\t\"hasAmount\": false",
+		"replace": "\"followsAnchor\": \"menu\",\n\t\t\t\t\t\t\"lacksAnchor\": \"menu\",\n\t\t\t\t\t\t\"control\": false",
 		"why": "address cards are read in a view that lists amounts (a plan card's frequency buttons)"
 	},
 	{

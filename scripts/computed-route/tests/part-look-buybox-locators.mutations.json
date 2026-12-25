@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"text\": \"currency\",\n\t\t\t\t\t\t\"notInAnchor\": \"price\"",
-		"replace": "\"text\": \"currency\"",
+		"find": "\"match\": { \"text\": \"currency\", \"notInAnchor\": \"price\" }",
+		"replace": "\"match\": { \"text\": \"currency\" }",
 		"why": "the price's own amount is taken as the RRP"
 	},
 	{
@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"picker-group\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"pickGroups\"",
-		"replace": "\"picker-group\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"addToCart\"",
+		"find": "\"parentOfAnchor\": \"pickGroups\"",
+		"replace": "\"parentOfAnchor\": \"addToCart\"",
 		"why": "a picker group is the add button's parent"
 	},
 	{
@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"picker-label-row\": {\n\t\t\t\t\t\"sameAs\": \"pickerLabelRow\"",
-		"replace": "\"picker-label-row\": {\n\t\t\t\t\t\"sameAs\": \"pickGroups\"",
+		"find": "\"sameAs\": \"pickerLabelRow\"",
+		"replace": "\"sameAs\": \"pickGroups\"",
 		"why": "the label row is the options row"
 	},
 	{
@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
-		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"words\" }",
+		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" },",
+		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"words\" },",
 		"why": "a tile with a swatch is a pill"
 	},
 	{
@@ -103,14 +103,14 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"has\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
-		"replace": "\"has\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" }",
+		"find": "\"tag\": [ \"button\" ],\n\t\t\t\t\t\t\t\"has\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
+		"replace": "\"tag\": [ \"button\" ],\n\t\t\t\t\t\t\t\"has\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" }",
 		"why": "a tile whose swatch is a 4:3 block, not a square, is still a tile (the draft's colour tiles)"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
-		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" }",
+		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" },",
+		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" },",
 		"why": "a tile whose swatch is a 4:3 block is not a size pill"
 	},
 	{

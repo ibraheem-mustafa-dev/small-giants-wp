@@ -85,8 +85,10 @@ test( 'the rule kind is general: any block and parts, the first drawn copy of ea
 	const go = ( reads ) => evaluateModes( { block: 'any/block', rules: [ rule ], rows: [ { attr_name: 'order' } ], reads } );
 	const a = el( 'a', { x: 0, y: 0, w: 100, h: 50 } );
 	const b = el( 'b', { x: 0, y: 60, w: 100, h: 50 } );
-	const undrawn = el( 'u', { x: 0, y: 500, w: 0, h: 0 } );
-	assert.equal( go( { a: at( 768, [ undrawn, a ] ), b: at( 768, [ undrawn, b ] ) } ).writes[ 0 ].value, 'last' );
+	// An undrawn copy comes first in each list, placed so that reading it would put b anywhere but beneath a.
+	const hiddenA = el( 'u', { x: 0, y: 500, w: 0, h: 0 } );
+	const hiddenB = el( 'v', { x: 0, y: 0, w: 0, h: 0 } );
+	assert.equal( go( { a: at( 768, [ hiddenA, a ] ), b: at( 768, [ hiddenB, b ] ) } ).writes[ 0 ].value, 'last' );
 	assert.equal( go( { a: at( 375, [ a ] ), b: at( 375, [ b ] ) } ).writes.length, 0, 'a width the rule does not name is no evidence' );
 } );
 
