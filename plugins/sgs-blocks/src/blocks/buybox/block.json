@@ -1144,6 +1144,7 @@
 					"attrMap": {
 						"css:border-radius": "pickOptionRadius",
 						"css:padding": "pickOptionPadding",
+						"css:margin": "pickOptionMargin",
 						"css:background-color": "pickSelectedBackgroundColour",
 						"css:border-color": "pickSelectedBorderColour",
 						"css:color": "pickSelectedTextColour"
@@ -4233,6 +4234,11 @@
 			],
 			"default": "",
 			"description": "Pick a set only: corner radius of the pick-several option pills (CSS length, for example 999px)."
+		},
+		"pickOptionMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Pick a set only: space outside each pick-several option pill, per device. Empty = the site's own space under a form label."
 		},
 		"pickOptionPadding": {
 			"type": "object",

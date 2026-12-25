@@ -215,6 +215,12 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-option-picker__options{gap:10px;}', $html );
 	}
 
+	public function test_the_space_around_each_option_pill_prints_only_when_set(): void {
+		$rule = '.sgs-buybox__pick-option{margin-bottom:0px;}';
+		$this->assertStringNotContainsString( $rule, self::html( array() ) );
+		$this->assertStringContainsString( $rule, self::html( array( 'pickOptionMargin' => array( 'desktop' => array( 'bottom' => '0px' ) ) ) ) );
+	}
+
 	public function test_the_pack_tiles_do_not_ask_for_a_second_sub_line(): void {
 		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/buybox/render.php' );
 		$this->assertStringNotContainsString( "'_sgs_term_description'", $source, 'the option picker already prints the term description; a sub-label key would print it twice' );

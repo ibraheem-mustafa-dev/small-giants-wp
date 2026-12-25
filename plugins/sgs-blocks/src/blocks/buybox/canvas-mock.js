@@ -826,6 +826,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				';'
 			) };}`;
 		}
+		const optionMargin = Object.entries(
+			tierBoxLonghands( attributes.pickOptionMargin, tier, 'margin' )
+		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
+		if ( optionMargin.length ) {
+			css += `${ root } .sgs-buybox__pick-option{${ optionMargin.join(
+				';'
+			) };}`;
+		}
 		const tilePad = Object.entries(
 			tierBoxLonghands( attributes.pickTilePadding, tier, 'padding' )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );

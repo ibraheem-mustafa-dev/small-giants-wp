@@ -204,6 +204,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 
 		$css    = array_merge( $css, sgs_buybox_pick_option_border_css( $attributes, $root_sel . ' .sgs-buybox__pick-option' ) );
 		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionPadding'] ?? null, $root_sel . ' .sgs-buybox__pick-option' ) );
+		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionMargin'] ?? null, $root_sel . ' .sgs-buybox__pick-option', 'margin' ) );
 		$o_gap  = sgs_css_length_value( (string) ( $attributes['pickOptionGap'] ?? '' ) );
 		if ( '' !== $o_gap ) {
 			$css[] = $root_sel . ' .sgs-buybox-pick__options{gap:' . $o_gap . ';}';

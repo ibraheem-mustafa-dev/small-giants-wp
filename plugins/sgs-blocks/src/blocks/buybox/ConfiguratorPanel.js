@@ -637,6 +637,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						setAttributes( {
 							pickOptionRadius: '',
 							pickOptionPadding: {},
+							pickOptionMargin: {},
 							pickOptionGap: '',
 							pickTilePadding: {},
 							pickTileGap: '',
@@ -696,6 +697,26 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 								'sgs-blocks'
 							) }
 							name="pickOptionPadding"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+					</Item>
+					<Item
+						label={ __(
+							'Space around each option pill',
+							'sgs-blocks'
+						) }
+						name="pickOptionMargin"
+						fallback={ {} }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<TierBox
+							label={ __(
+								'Space around each option pill',
+								'sgs-blocks'
+							) }
+							name="pickOptionMargin"
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 						/>
