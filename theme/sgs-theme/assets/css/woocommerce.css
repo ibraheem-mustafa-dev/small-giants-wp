@@ -395,10 +395,18 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 	}
 }
 
-/* The coupon button sits beside its code field: its own width, not the place-order button's full row, and the field's height. */
+/* The coupon button sits beside its code field: its own width, not the place-order button's full row, and the field's height.
+   It keeps that width (WooCommerce lets it grow) and the code field takes the rest of the row. */
 .wc-block-components-totals-coupon__button.wc-block-components-button {
 	width: auto;
 	min-height: 48px;
+}
+.wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button.wc-block-components-button {
+	flex: 0 0 auto;
+}
+.wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__input.wc-block-components-text-input {
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 /* The signed-in line the checkout wording setting adds at the end of the Contact step. */
