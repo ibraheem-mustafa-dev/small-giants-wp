@@ -3580,6 +3580,12 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	--sgs-focus-halo: inset 0 0 0 calc(var(--sgs-focus-width) * 2 * var(--sgs-focus-keep, 1)) var(--sgs-focus-hairline);
 }
 
+/* A mouse press on a delivery card draws no line; keyboard focus keeps it. */
+.wc-block-components-shipping-rates-control .wc-block-components-radio-control__input:focus:not(:focus-visible),
+.wc-block-checkout__shipping-method-option input:focus:not(:focus-visible) {
+	--sgs-focus-width: 0px;
+}
+
 .wc-block-checkout__shipping-method-option .wc-block-checkout__shipping-method-option-icon {
 	display: none;
 }

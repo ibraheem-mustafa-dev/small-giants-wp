@@ -660,6 +660,7 @@
 				"sgsCouponPadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "coupon-panel" },
 				"sgsCouponControlHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "height", "css_element": "coupon-apply" },
 				"sgsCouponOpen": { "type": "boolean", "role": "behaviour" },
+				"sgsCouponHideToggle": { "type": "boolean", "role": "behaviour" },
 				"sgsCouponLabelFontSize": { "type": "number", "role": "typography", "css_property": "font-size", "css_element": "coupon-label" },
 				"sgsCouponLabelFontSizeUnit": { "type": "string", "role": "typography" },
 				"sgsCouponLabelFontSizeTablet": { "type": "number", "role": "typography", "css_property": "font-size", "css_element": "coupon-label", "css_tier": "tablet" },

@@ -1408,6 +1408,15 @@
 					"whenFound": "coupon-apply"
 				},
 				{
+					"setting": "sgsCouponHideToggle",
+					"value": true,
+					"whenFound": "coupon-apply",
+					"whenAbsent": "coupon-heading",
+					"neighbours": [
+						"coupon-field"
+					]
+				},
+				{
 					"setting": "sgsFieldLabelPosition",
 					"value": "above",
 					"whenStyle": {

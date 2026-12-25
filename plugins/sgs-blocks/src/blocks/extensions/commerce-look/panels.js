@@ -452,6 +452,14 @@ export function CouponPanel( { attributes, setAttributes, isCart } ) {
 					onChange={ ( next ) => setAttributes( { sgsCouponOpen: next || undefined } ) }
 				/>
 			) }
+			{ ! isCart && !! attributes.sgsCouponOpen && (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'Hide the discount code heading while the box is open', 'sgs-blocks' ) }
+					checked={ !! attributes.sgsCouponHideToggle }
+					onChange={ ( next ) => setAttributes( { sgsCouponHideToggle: next || undefined } ) }
+				/>
+			) }
 		</PanelBody>
 	);
 }

@@ -1075,6 +1075,27 @@
 						}
 					]
 				},
+				"coupon-heading": {
+					"_comment": "A heading of the code box's own, drawn as the button that opens it or as the label around its field.",
+					"from": "summary",
+					"match": {
+						"anyOf": [
+							{
+								"ariaExpanded": true
+							},
+							{
+								"tag": [
+									"label"
+								],
+								"has": {
+									"tag": [
+										"input"
+									]
+								}
+							}
+						]
+					}
+				},
 				"coupon-field": {
 					"from": "couponRow",
 					"match": {

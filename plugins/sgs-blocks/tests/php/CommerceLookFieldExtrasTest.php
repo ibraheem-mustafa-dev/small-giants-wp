@@ -65,4 +65,12 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringNotContainsString( 'display:none', $css );
 		$this->assertStringNotContainsString( '> label', $this->css( array() ) );
 	}
+
+	public function test_an_open_code_box_can_drop_its_toggle_only_while_open(): void {
+		$rule = '.wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon .wc-block-components-panel__button[aria-expanded="true"]{display:none;}';
+		$this->assertStringContainsString( '.sgs-x ' . $rule, $this->css( array( 'sgsCouponOpen' => true, 'sgsCouponHideToggle' => true ) ) );
+		foreach ( array( array( 'sgsCouponOpen' => true ), array( 'sgsCouponHideToggle' => true ), array() ) as $attrs ) {
+			$this->assertStringNotContainsString( 'panel__button', $this->css( $attrs ) );
+		}
+	}
 }

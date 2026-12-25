@@ -310,6 +310,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsCouponPadding: { type: 'object' },
 	sgsCouponControlHeight: { type: 'object' },
 	sgsCouponOpen: { type: 'boolean' },
+	sgsCouponHideToggle: { type: 'boolean' },
 	sgsCouponLabelFontSize: { type: 'number' },
 	sgsCouponLabelFontSizeUnit: { type: 'string' },
 	sgsCouponLabelFontSizeTablet: { type: 'number' },

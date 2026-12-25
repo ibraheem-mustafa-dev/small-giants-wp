@@ -149,6 +149,7 @@ return array(
 	'sgsCouponApplyTextDecoration' => array( 'type' => 'string' ),
 	'sgsCouponApplyTextTransform' => array( 'type' => 'string' ),
 	'sgsCouponControlHeight' => array( 'type' => 'object' ),
+	'sgsCouponHideToggle' => array( 'type' => 'boolean' ),
 	'sgsCouponInputBackground' => array( 'type' => 'string' ),
 	'sgsCouponInputBorder' => array( 'type' => 'object' ),
 	'sgsCouponInputFontFamily' => array( 'type' => 'string' ),
