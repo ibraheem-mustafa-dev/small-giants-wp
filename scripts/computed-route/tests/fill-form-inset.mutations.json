@@ -7,14 +7,14 @@
 	},
 	{
 		"file": "lib/fill-form-inset.mjs",
-		"find": "const f = { left: at( from, 'left' ), right: at( from, 'right' ), top: header ? at( header, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };",
-		"replace": "const f = { left: 0, right: 0, top: header ? at( header, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };",
+		"find": "const f = { left: at( from, 'left' ), right: at( from, 'right' ), top: header ? at( header, 'top' ) : gone ? sideAt( gone, t, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };",
+		"replace": "const f = { left: 0, right: 0, top: header ? at( header, 'top' ) : gone ? sideAt( gone, t, 'top' ) : at( from, 'top' ), bottom: last ? at( from, 'bottom' ) : 0 };",
 		"why": "the fields would sit at the card's edge again"
 	},
 	{
 		"file": "lib/fill-form-inset.mjs",
-		"find": "top: header ? at( header, 'top' ) : at( from, 'top' ),",
-		"replace": "top: at( from, 'top' ),",
+		"find": "top: header ? at( header, 'top' ) : gone ?",
+		"replace": "top: gone ?",
 		"why": "the card's top inset would be the body's gap, not the header strip's"
 	},
 	{
@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/fill-form-inset.mjs",
-		"find": "stepTop[ t ] = header ? at( from, 'top' ) : 0;",
+		"find": "stepTop[ t ] = header || gone ? at( from, 'top' ) : 0;",
 		"replace": "stepTop[ t ] = 0;",
 		"why": "the step's heading would sit against the header strip"
 	},
@@ -84,6 +84,6 @@
 		"why": "a form whose children hold no step content would have its first child marked as the body"
 	},
 	{"file": "lib/fill-form-inset.mjs", "find": "const apart = ! body && form.formInset ? form.formInset : null;", "replace": "const apart = null;", "why": "a dissolved body wrapper's padding is never the form's"},
-	{"file": "lib/fill-form-inset.mjs", "find": "rec.formInset = inset;", "replace": "", "why": "the wrapper's padding is read and thrown away"},
-	{"file": "lib/fill-form-inset.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => FORM_INSET_SLOT !== t.slot );", "replace": "", "why": "the wrapper stays a target the resolver would write a look for"}
+	{"file": "lib/fill-form-inset.mjs", "find": "rec[ key ] = inset;", "replace": "", "why": "the wrapper's padding is read and thrown away"},
+	{"file": "lib/fill-form-inset.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => slot !== t.slot );", "replace": "", "why": "the wrapper stays a target the resolver would write a look for"}
 ]

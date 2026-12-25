@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "! n.attributes?.formIsLinked && absorbChrome( n, [], ctx );",
-		"replace": "absorbChrome( n, [], ctx );",
+		"find": "if ( ! n.attributes?.formIsLinked ) {",
+		"replace": "if ( true ) {",
 		"why": "a linked form reference has its buttons absorbed"
 	},
 	{
@@ -79,7 +79,7 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "return singleStepForms( skeleton, { rules, draftOf, absorb, note, slotOf } );",
+		"find": "return singleStepForms( skeleton, { rules, draftOf, fieldGrid, absorb, note, slotOf } );",
 		"replace": "return skeleton;",
 		"why": "a single-step form keeps its submit button as a button block"
 	},
