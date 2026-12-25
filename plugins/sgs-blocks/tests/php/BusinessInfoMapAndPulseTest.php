@@ -115,6 +115,7 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 				'displayType'            => 'map',
 				'mapAddressBar'          => true,
 				'mapBarPlacement'        => 'over',
+				'mapHeight'              => array( 'desktop' => 300 ),
 				'mapBarBackground'       => '#faf8f5',
 				'mapBarBorderColour'     => '#e6e1da',
 				'mapBarPadding'          => array(
@@ -128,7 +129,11 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 				'mapDirectionsTextTransform' => 'uppercase',
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{position:absolute;left:0;right:0;bottom:0;flex-wrap:nowrap;\}/', $out['css'] );
+		// The bar stands inside the map's height: the frame holds the height and the iframe ends where the bar starts.
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{flex:none;flex-wrap:nowrap;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map iframe\{flex:1 1 0;height:0;min-height:0;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map\{height:300px;?\}/', $out['css'] );
+		$this->assertDoesNotMatchRegularExpression( '/iframe\{height:300px/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{background-color:#faf8f5;border-top-color:#e6e1da;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__bar\{padding-top:14px;padding-left:16px;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-business-map__address\{[^}]*font-size:13\.5px/', $out['css'] );

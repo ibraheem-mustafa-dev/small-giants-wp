@@ -453,12 +453,12 @@ export function MapSourcePanel( { attributes, setAttributes } ) {
 					options={ [
 						{ label: __( 'Under the map', 'sgs-blocks' ), value: '' },
 						{
-							label: __( 'Over the foot of the map', 'sgs-blocks' ),
+							label: __( 'Inside the map’s height', 'sgs-blocks' ),
 							value: 'over',
 						},
 					] }
 					help={ __(
-						'Over the map covers its bottom strip, including Google’s map credit line.',
+						'Inside, the bar takes its room from the foot of the map, so the block keeps its height and Google’s credit line stays in view.',
 						'sgs-blocks'
 					) }
 					onChange={ ( val ) =>

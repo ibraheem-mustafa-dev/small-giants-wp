@@ -44,7 +44,7 @@ if ( ! function_exists( 'sgs_business_info_map_bar_html' ) ) {
 
 if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 	/**
-	 * Scoped CSS for the address bar's own look: where it sits (`mapBarPlacement` 'over' lays it on the foot of the map in one row, so a long address wraps beside the link),
+	 * Scoped CSS for the address bar's own look: where it sits (`mapBarPlacement` 'over' stands it inside the map's height, at the foot, in one row, so a long address wraps beside the link; the map ends where the bar starts, which keeps the map provider's credit line in view),
 	 * its fill, the colour of its top line and its padding per device. The address and link type are typography groups
 	 * (`mapAddress`, `mapDirections`) emitted by render.php. An unset setting prints nothing.
 	 *
@@ -59,7 +59,7 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 		$bar = $root_sel . ' .sgs-business-map__bar';
 		$css = '';
 		if ( 'over' === ( $attributes['mapBarPlacement'] ?? '' ) ) {
-			$css .= $root_sel . ' .sgs-business-map{position:relative;}' . $bar . '{position:absolute;left:0;right:0;bottom:0;flex-wrap:nowrap;}';
+			$css .= ':where(' . $root_sel . ' .sgs-business-map){height:400px;}' . $root_sel . ' .sgs-business-map iframe{flex:1 1 0;height:0;min-height:0;}' . $bar . '{flex:none;flex-wrap:nowrap;}';
 		}
 		$decls  = array();
 		$fill   = sgs_colour_value( isset( $attributes['mapBarBackground'] ) ? (string) $attributes['mapBarBackground'] : '' );

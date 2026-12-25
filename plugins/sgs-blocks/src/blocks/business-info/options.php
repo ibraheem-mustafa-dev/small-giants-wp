@@ -99,7 +99,8 @@ if ( ! function_exists( 'sgs_business_info_map_url_with_zoom' ) ) {
 
 if ( ! function_exists( 'sgs_business_info_map_css' ) ) {
 	/**
-	 * Scoped height (per device) and filter for the map iframe.
+	 * Scoped height (per device) and filter for the map iframe. With the address bar inside the map's height
+	 * (`mapBarPlacement` 'over') the height is the frame's: the bar takes its room at the foot and the iframe fills the rest.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
 	 * @param string              $root_sel   The block root selector.
@@ -109,9 +110,10 @@ if ( ! function_exists( 'sgs_business_info_map_css' ) ) {
 		$sel = $root_sel . ' .sgs-business-map iframe';
 		$css = '';
 		$h   = $attributes['mapHeight'] ?? null;
+		$box = ! empty( $attributes['mapAddressBar'] ) && 'over' === ( $attributes['mapBarPlacement'] ?? '' ) ? $root_sel . ' .sgs-business-map' : $sel;
 		if ( is_array( $h ) && array() !== $h ) {
 			$css .= sgs_emit_responsive_css(
-				$sel,
+				$box,
 				array(
 					array(
 						'value'        => $h,
