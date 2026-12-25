@@ -78,3 +78,19 @@ test( 'ancestorPartHolds: the padding sides a grandparent wrote on its part at t
 	const otherNode = state( [ { ...w( 'padding-left' ), node: 'cr-ref-ap-2' } ] );
 	assert.equal( ancestorPartHolds( otherNode, otherNode.nodes[ 2 ], otherNode.nodes[ 2 ].targets[ 0 ] ).size, 0, 'a write of another node' );
 } );
+
+test( 'MUST FAIL: a part every child draws, read at one copy of a repeated element, holds the other copies\' padding too', () => {
+	const part = '.sgs-accordion-item__content';
+	const st = ( slot ) => ( {
+		nodes: [ { name: 'sgs/accordion', parent: null, targets: [ { id: '0:p', slot, finder: { tpl: 'Root/5#0' } } ] }, { name: 'sgs/accordion-item', parent: 0, targets: [] }, { name: 'sgs/text', parent: 1, targets: [ { id: '2:', slot: '', finder: { tpl: 'Root/5#2' } } ] } ],
+		flat: [ 0, 1, 2 ].map( ( i ) => ( { attributes: { className: `cr-ref-ap-${ i }` } } ) ),
+		out: { writes: [ { node: 'cr-ref-ap-0', slot, prop: 'padding-bottom', attr: 'contentPadding' } ] },
+	} );
+	const every = st( part );
+	assert.deepEqual( [ ...ancestorPartHolds( every, every.nodes[ 2 ], every.nodes[ 2 ].targets[ 0 ] ).keys() ], [ 'padding-bottom' ] );
+	const own = st( '.sgs-accordion__panel' );
+	assert.equal( ancestorPartHolds( own, own.nodes[ 2 ], own.nodes[ 2 ].targets[ 0 ] ).size, 0, 'a part drawn once holds only the copy it is read at' );
+	const other = st( part );
+	other.nodes[ 2 ].targets[ 0 ].finder = { tpl: 'Root/6#2' };
+	assert.equal( ancestorPartHolds( other, other.nodes[ 2 ], other.nodes[ 2 ].targets[ 0 ] ).size, 0, 'another template element' );
+} );

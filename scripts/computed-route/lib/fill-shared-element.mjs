@@ -67,15 +67,21 @@ const SUMS = /^padding(?:-(?:top|right|bottom|left))?$/;
 // finder): the part is a box round the node, so the node writing the same padding on its root would put the text twice as
 // far in. Ancestors are filled before the blocks inside them, so their writes are there to ask. Returns Map( property ->
 // { block, ref, slot, attr } ), empty for a part of the node or where no block above holds the element's padding.
+// A part a child block draws (`.sgs-<child>__...`) is drawn once in every child (an accordion's content part in each item),
+// so the part read at one copy of a repeated draft element holds every other copy's padding too.
+const oneCopy = ( finder ) => json( finder?.tpl ? { ...finder, tpl: finder.tpl.replace( /#\d+$/, '' ) } : finder );
+const inEveryChild = ( slot, child ) => String( slot ).split( /\s*>\s*|\s+/ ).pop().startsWith( `.sgs-${ String( child.name ).replace( /^sgs\//, '' ) }__` );
+const readsSame = ( part, root, child ) => json( part.finder ) === json( root.finder ) || ( inEveryChild( part.slot, child ) && oneCopy( part.finder ) === oneCopy( root.finder ) );
+
 export function ancestorPartHolds( st, rec, target ) {
 	const out = new Map();
 	if ( '' !== target?.slot || ! target.finder ) {
 		return out;
 	}
-	for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {
+	for ( let child = rec, i = rec.parent; null !== i && undefined !== i; child = st.nodes[ i ], i = st.nodes[ i ].parent ) {
 		const up = st.nodes[ i ];
 		const ref = refOf( st.flat[ i ] );
-		for ( const t of up.targets.filter( ( x ) => '' !== x.slot && json( x.finder ) === json( target.finder ) ) ) {
+		for ( const t of up.targets.filter( ( x ) => '' !== x.slot && readsSame( x, target, child ) ) ) {
 			for ( const w of st.out.writes.filter( ( x ) => x.node === ref && ( x.readSlot ?? x.slot ) === t.slot && SUMS.test( String( x.prop ?? '' ) ) ) ) {
 				out.has( w.prop ) || out.set( w.prop, { block: up.name, ref, slot: t.slot, attr: w.attr } );
 			}

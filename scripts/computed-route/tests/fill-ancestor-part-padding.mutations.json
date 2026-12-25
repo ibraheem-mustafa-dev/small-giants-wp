@@ -19,13 +19,13 @@
 	},
 	{
 		"file": "lib/fill-shared-element.mjs",
-		"find": "for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
-		"replace": "for ( let i = rec.parent; null !== i && undefined !== i; i = null ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
+		"find": "for ( let child = rec, i = rec.parent; null !== i && undefined !== i; child = st.nodes[ i ], i = st.nodes[ i ].parent ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
+		"replace": "for ( let child = rec, i = rec.parent; null !== i && undefined !== i; child = st.nodes[ i ], i = null ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
 		"why": "only the direct parent is asked, so a grandparent's part (the accordion's answer padding round an item's text) is missed"
 	},
 	{
 		"file": "lib/fill-shared-element.mjs",
-		"find": "'' !== x.slot && json( x.finder ) === json( target.finder )",
+		"find": "'' !== x.slot && readsSame( x, target, child )",
 		"replace": "'' !== x.slot",
 		"why": "any part of an ancestor holds the node's padding, wherever it reads"
 	},
@@ -46,5 +46,6 @@
 		"find": "const SUMS = /^padding(?:-(?:top|right|bottom|left))?$/;",
 		"replace": "const SUMS = /^(?:padding|background)/;",
 		"why": "the background (drawn once whatever the nesting) is taken from the inner block too"
-	}
+	},
+	{"file": "lib/fill-shared-element.mjs", "find": "( inEveryChild( part.slot, child ) && oneCopy( part.finder ) === oneCopy( root.finder ) )", "replace": "false", "why": "the other copies of a repeated answer write the padding the part holds"}
 ]
