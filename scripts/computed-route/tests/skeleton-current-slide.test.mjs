@@ -250,3 +250,16 @@ test( 'G15: the one visible card is read at the slider\'s card setting slot, so 
 	assert.equal( row( r, 'Root/2#0' ).slots?.[ CARD_SLOT ]?.tpl, 'Root/5#0', 'the slider\'s row holds it too' );
 	assert.equal( slider( go( page() ) ).draftSlots?.[ CARD_SLOT ], undefined, 'control: a calibration with no card slot reads none' );
 } );
+
+test( 'a mark closing the flex line the stars are on is placed on the rating row; one above the stars is not', () => {
+	const cfg = { slot: 'quoteMarkSize', text: 'quoteMarkGlyph', starsRow: { setting: 'quoteMarkPlacement', value: 'rating-row' } };
+	const read = ( style ) => {
+		const row = { key: 'row', parentKey: 'c', attrs: { style } };
+		const kids = { c: [ row, { key: 'q', words: 'Lovely' } ], row: [ { key: 's', words: '★★★★★' }, { key: 'g', parentKey: 'row', words: '“' } ], q: [], s: [], g: [] };
+		const m = { byKey: { row }, kids: ( x ) => kids[ x.key ] || [], isPart: () => false, words: ( x ) => x.words ?? '' };
+		return cardMark( { cfg, card: { key: 'c' }, m, finder: ( x ) => ( { tpl: x.key } ), settings: { quoteMarkSize: { slot: '.mark' } }, fieldKeys: [ 'q' ], entry: ( x ) => ( { template: { key: x.key } } ), skip: [ 's' ], stars: { key: 's' } } ).attributes;
+	};
+	assert.deepEqual( read( 'display: flex; justify-content: space-between;' ), { quoteMarkGlyph: '“', quoteMarkPlacement: 'rating-row' } );
+	assert.deepEqual( read( 'display: flex; flex-direction: column;' ), { quoteMarkGlyph: '“' } );
+	assert.deepEqual( read( '' ), { quoteMarkGlyph: '“' } );
+} );

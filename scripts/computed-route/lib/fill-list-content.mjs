@@ -61,8 +61,10 @@ export const wordsOf = ( name ) => String( name ).split( '.' ).pop().replace( /(
 // Every role a name's words name, in priority order: a field may take each; a key's first is its primary role.
 export const fieldRoles = ( name ) => ITEM_ROLES.filter( ( [ , words ] ) => wordsOf( name ).some( ( w ) => words.has( w ) ) ).map( ( [ r ] ) => r );
 export const keyRole = ( name ) => fieldRoles( name )[ 0 ] ?? null;
-// The roles an item key plays: a key the block declares as a picture (role `image-object`, a slot's `source`) is the image key whatever its name; any other takes the roles its words name.
-export const keyRoles = ( k ) => ( 'image-object' === k.role ? [ 'image' ] : fieldRoles( k.key ) );
+// The roles an item key plays, by the block's declared role before its name: a picture key (`image-object`, a slot's `source`) is
+// the image key, and a colour key holds a colour whatever its words name (`avatarColour` is no picture), so it plays no name role
+// and takes a style field by its own role (STYLE_FIELD_KEY_ROLE). Any other key takes the roles its words name.
+export const keyRoles = ( k ) => ( 'image-object' === k.role ? [ 'image' ] : COLOUR_KEY_ROLES.has( k.role ) ? [] : fieldRoles( k.key ) );
 // Whether an item key plays `role` as a later role through the words that give it its primary one: a team member's `name` is an
 // author and, by the same word, a title; an `orgName` is an organisation, and its `name` only says which of the organisation's
 // words it holds, so it never takes a title.
@@ -88,8 +90,9 @@ const COLOUR_KEY_ROLES = new Set( Object.values( STYLE_FIELD_KEY_ROLE ) );
 // open string key whose primary role is the unmatched role (a card's `subtitle`, data/item-roles.json `takesUnmatched`): a count, a
 // price, a tag. A field matched above is never moved; when several leftovers compete for one key the first in draft order wins.
 // primaryOnly stops after the primary roles (lib/skeleton-part-content.mjs: a part is paired only where the field is that setting's
-// own content).
-export function matchFields( fields, keys, { primaryOnly = false } = {} ) {
+// own content). `used` names the fields whose words a setting of the block already holds (heldFields): the unmatched role's key does
+// not print them a second time.
+export function matchFields( fields, keys, { primaryOnly = false, used: taken = null } = {} ) {
 	const map = {};
 	const used = new Set();
 	const take = ( f, k ) => {
@@ -118,8 +121,20 @@ export function matchFields( fields, keys, { primaryOnly = false } = {} ) {
 	};
 	tier( ( k, role ) => keyRoles( k )[ 0 ] === role );
 	primaryOnly || tier( laterRole );
-	primaryOnly || Object.assign( map, takeUnmatched( fields.filter( ( x ) => ! ( x.name in map ) ), keys.filter( ( k ) => ! used.has( k.key ) ) ) );
+	primaryOnly || Object.assign( map, takeUnmatched( fields.filter( ( x ) => ! ( x.name in map ) && ! taken?.has( x.name ) ), keys.filter( ( k ) => ! used.has( k.key ) ) ) );
 	return { map, unmatched: fields.filter( ( f ) => ! ( f.name in map ) ).map( ( f ) => f.name ) };
+}
+
+// The draft fields a setting of the block already holds: every item that has the field shows the same words, and those words are the
+// value of one of the block's own settings (a picture tile's "no photo" note, written to its placeholder label). Map( field: setting ).
+export function heldFields( fields, items, attributes = {} ) {
+	const held = new Map();
+	for ( const f of fields ) {
+		const values = [ ...new Set( items.map( ( it ) => String( it[ f.name ] ?? '' ).trim() ).filter( Boolean ) ) ];
+		const attr = 1 === values.length && Object.keys( attributes ).find( ( k ) => attributes[ k ] === values[ 0 ] );
+		attr && held.set( f.name, attr );
+	}
+	return held;
 }
 
 // The draft fields no key matched by name or role that the unmatched role's key takes (a card's `subtitle`: a count, a price, a
@@ -217,7 +232,7 @@ export function itemAttrs( item, { map, keys, media, pages = null, label, snapsh
 	for ( const [ field, key ] of Object.entries( map ) ) {
 		const k = keys.find( ( x ) => x.key === key );
 		const v = item[ field ];
-		if ( 'image' === keyRoles( k )[ 0 ] || 'image' === keyRole( field ) ) {
+		if ( 'image' === keyRoles( k )[ 0 ] || ( ! COLOUR_KEY_ROLES.has( k.role ) && 'image' === keyRole( field ) ) ) {
 			// A copy the draft draws without that picture (its condition hides the element) has no value at all: nothing to hand over.
 			if ( undefined === v ) {
 				continue;
@@ -298,7 +313,7 @@ export function withIdentity( built, keys ) {
 // picture per item (lib/fill-read-collect.mjs `pictures`, in document order), an item whose own value names no uploaded
 // picture (an image placeholder the draft fills at run time) takes the picture drawn in its place.
 export function withPictures( list, pictures, media = {}, backgrounds = null ) {
-	const image = list.fields.filter( ( f ) => f.image || 'image' === keyRole( f.name ) );
+	const image = list.fields.filter( ( f ) => ! f.style && ( f.image || 'image' === keyRole( f.name ) ) );
 	if ( 1 === image.length && image[ 0 ].background ) {
 		return withBackgrounds( list, image[ 0 ], backgrounds, media );
 	}
@@ -340,12 +355,36 @@ export function withTileGlyphs( { items, tileGlyphs, keys } ) {
 	return out;
 }
 
+// The standing rule for the link a block draws under one of its items (data/skeleton-decisions.json `rules.itemLink`):
+// { [block]: { key, show, label } }: the item key holding the address, the switch that draws the link and its words' setting.
+export function itemLinkRules( decisions = JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.itemLink ) {
+	return decisions?.blocks ?? {};
+}
+
+// What a copy shows that no field of the item prints (lib/fill-list-items.mjs `literal`), placed by the block's keys: a star run in
+// the key of role `rating`, an item's own link in the key the block's link rule names (with the rule's switch and words). Returns
+// { map: { field: key }, writes: [ { attr, value } ] }; a block with no such key takes nothing.
+function literalFields( fields, keys, { rule, attributes = {}, taken } ) {
+	const out = { map: {}, writes: [] };
+	for ( const f of fields.filter( ( x ) => x.literal ) ) {
+		const key = 'rating' === f.literal ? keys.find( ( k ) => 'rating' === k.role )?.key : keys.find( ( k ) => k.key === rule?.key )?.key;
+		if ( ! key || taken.has( key ) ) {
+			continue;
+		}
+		out.map[ f.name ] = key;
+		if ( 'link' === f.literal ) {
+			out.writes.push( ...[ { attr: rule.show, value: true }, { attr: rule.label, value: f.words } ].filter( ( w ) => w.value && undefined === attributes[ w.attr ] ) );
+		}
+	}
+	return out;
+}
+
 // The decisions for one list block. node: the tree node; list: lib/fill-list-items.mjs::listItems. Returns { writes:
 // [{ attr, value }], children: [node] | null, childWrites: [{ position, attr, value }], rows: [{ field, value, reason }], notes }.
 // A host whose skeleton children are all its item block, one per item, is the list already: each child takes only the
 // item values it does not hold (its own draft element is read for the rest), and nothing is a row but a count that differs.
 // A host holding any other child is not drawing this list.
-export function listDecisions( { block, target, node, list, media = {}, pages = null, template = false, snapshot = null } ) {
+export function listDecisions( { block, target, node, list, media = {}, pages = null, template = false, snapshot = null, linkRules = itemLinkRules() } ) {
 	const out = { writes: [], children: null, childWrites: [], rows: [], notes: [] };
 	// A skeleton child that stands for every item (`itemTemplate`) is no item: each item becomes a copy of it (expandTemplate).
 	const kids = 'children' === target.kind && ! template ? node.innerBlocks || [] : [];
@@ -356,7 +395,12 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	// where the child block has a setting for the name: it goes to that setting (lib/fill-link-attrs.mjs), not to the label key.
 	const ariaNames = target.named ? list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name ) : [];
 	ariaNames.length && out.notes.push( `the draft's ${ ariaNames.join( ', ' ) } name${ 1 === ariaNames.length ? 's' : '' } wordless ${ target.child } items by aria-label only: it is their accessible name, not visible words` );
-	const { map, unmatched } = matchFields( list.fields.filter( ( f ) => ! ariaNames.includes( f.name ) ), target.keys );
+	const held = heldFields( list.fields, list.items, node.attributes );
+	const { map, unmatched: all } = matchFields( list.fields.filter( ( f ) => ! f.literal && ! ariaNames.includes( f.name ) ), target.keys, { used: held } );
+	const literal = literalFields( list.fields, target.keys, { rule: linkRules[ block ], attributes: node.attributes, taken: new Set( Object.values( map ) ) } );
+	Object.assign( map, literal.map );
+	const unmatched = all.filter( ( name ) => ! held.has( name ) );
+	all.filter( ( name ) => held.has( name ) ).forEach( ( name ) => out.notes.push( `the draft's item field "${ name }" is the words ${ block }'s ${ held.get( name ) } holds, so no item prints them again` ) );
 	const built = withIdentity( list.items.map( ( item, i ) => itemAttrs( item, { map, keys: target.keys, media, pages, label: `draft item ${ i + 1 }`, snapshot } ) ), target.keys );
 	const fields = Object.entries( map ).map( ( [ f, k ] ) => `${ f } -> ${ k }` ).join( ', ' ) || 'none matched';
 	if ( kids.length ) {
@@ -391,7 +435,7 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 		out.rows.push( { field: '(items)', value: String( built.length ), reason: `the draft's ${ built.length } items carry no words, link or uploaded picture ${ block } can show, so its ${ where } are not written` } );
 		return out;
 	}
-	for ( const f of list.fields.filter( ( x ) => unmatched.includes( x.name ) && ( x.image || 'image' === keyRole( x.name ) ) && ! out.rows.some( ( r ) => r.field === x.name ) ) ) {
+	for ( const f of list.fields.filter( ( x ) => unmatched.includes( x.name ) && ! x.style && ( x.image || 'image' === keyRole( x.name ) ) && ! out.rows.some( ( r ) => r.field === x.name ) ) ) {
 		out.rows.push( { field: f.name, value: '', reason: `the draft draws a picture in each of its ${ built.length } items (${ f.name }: an image the draft fills at run time, or a placeholder) and ${ block }'s ${ where } hold no picture setting Fill can write: choose each picture in the editor` } );
 	}
 	built.forEach( ( b ) => out.rows.push( ...b.rows ) );
@@ -399,6 +443,7 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	// as a blank item; a link of it that goes to no page keeps its row (above).
 	const kept = built.filter( ( b ) => Object.keys( b.attrs ).some( ( k ) => ! b.madeUp?.includes( k ) ) || b.rows.some( ( r ) => r.picture ) );
 	out.notes.push( `${ list.items.length } items from the draft's ${ list.source }, fields ${ fields }${ kept.length < built.length ? `; ${ built.length - kept.length } item(s) holding nothing to show and no picture to choose left out` : '' }` );
+	out.writes.push( ...literal.writes );
 	if ( 'attr' === target.kind ) {
 		out.writes.push( { attr: target.attr, value: kept.map( ( b ) => b.attrs ) } );
 	} else {

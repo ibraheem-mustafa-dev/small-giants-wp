@@ -13,6 +13,7 @@
 // a list binding is no field, except a whole-value hole in `background`, `background-color` or `color` (`background:{{ st.bg }}`):
 // that is an item's own colour (a style field, `style` naming the property), its value the colour the copy's element paints. Returns { items: [{ field: value }], fields: [{ name, image, text }] (text: the draft prints the field as visible words, not only in an attribute), source, reason, current }, `current` true
 // for a current-item display (the draft shows one item at a time).
+import fs from 'node:fs';
 import { templateKeyOf } from './fact-key.mjs';
 import { classMethod, isFn } from './intake-ast.mjs';
 import { ref, resolveRefs, propRefs, returnsOf, oneString } from './intake-ast-eval.mjs';
@@ -103,6 +104,14 @@ function subtreeOf( inventory, rootKey ) {
 }
 
 const loopsOf = ( e ) => ( e?.membership || [] ).filter( ( m ) => 'sc-for' === m.kind );
+
+// The draft's printed star rating (data/skeleton-decisions.json `rules.slider.rating`: the run and the filled star).
+const STARS = JSON.parse( fs.readFileSync( new URL( '../data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).rules.slider.rating;
+const STAR_RUN = new RegExp( STARS.run );
+const FILLED_STAR = new RegExp( STARS.filled, 'g' );
+
+// Whether the draft draws the element only for the items a field of their own names (an `sc-if` on the loop variable).
+const itemConditional = ( e, as ) => ( e.membership || [] ).some( ( m ) => 'sc-if' === m.kind && new RegExp( `^\\{\\{\\s*!?\\s*${ as }\\.` ).test( String( m.value ) ) );
 
 // A loop the draft's code repeats so a scrolling strip has no gap draws its list twice: when the second half of the copies repeats
 // the first half and every item holds something (a word, an address), the list is the first half. Items holding nothing (pictures
@@ -265,6 +274,19 @@ export function loopItems( o ) {
 				} else {
 					item[ f.name ] = e.attrs?.[ f.attr ] ?? null;
 				}
+			}
+			// What a copy shows that no field of the item prints: a literal star run is the item's rating, and a link only the items
+			// its condition names draw is that item's own link. The list pass places each by the block's keys (`literal`).
+			if ( ! own.length ) {
+				const run = String( e.words ?? '' ).replace( /\s+/g, '' );
+				if ( STAR_RUN.test( run ) && ! item[ '(stars)' ] ) {
+					fields.set( '(stars)', { name: '(stars)', image: false, text: false, literal: 'rating' } );
+					item[ '(stars)' ] = ( run.match( FILLED_STAR ) || [] ).length;
+				}
+			}
+			if ( 'a' === e.tag && e.attrs?.href && itemConditional( e, loop.as ) && ! l.holes( e ).some( ( f ) => 'href' === f.attr ) ) {
+				fields.set( '(link)', { name: '(link)', image: false, text: false, literal: 'link', words: String( e.words ?? '' ).replace( /\s+/g, ' ' ).trim() } );
+				item[ '(link)' ] = e.attrs.href;
 			}
 			// An item's own colour: the colour the copy's element paints, read from the style the rendered copy carries.
 			for ( const f of l.styleHoles( e ) ) {

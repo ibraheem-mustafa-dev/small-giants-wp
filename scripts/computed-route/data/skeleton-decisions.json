@@ -1379,6 +1379,11 @@
 			"clients": [ "mamas-munches-redesign" ],
 			"reason": "a run of disclosure units, each a control that opens its own panel, is the accordion (2026-11-18 clone audit G-1: an accordion is never a static container)"
 		},
+		"itemLink": {
+			"id": "itemLink",
+			"blocks": { "sgs/google-reviews": { "key": "url", "show": "showReviewLink", "label": "reviewLinkLabel" } },
+			"reason": "a link the draft draws under only some items of a list (a condition on the item) is that item's own link: the item takes its address and the block's switch and words draw it (lib/fill-list-content.mjs::literalFields)"
+		},
 		"slider": {
 			"id": "slider",
 			"blocks": [ { "block": "sgs/testimonial-slider", "roles": [ "quote", "author" ] } ],
@@ -1394,7 +1399,7 @@
 			"rating": { "show": "showRating", "stars": "ratingStars", "run": "^[★☆⭐✩✭]{3,}$", "filled": "[★⭐✭]", "slot": "ratingColour", "reason": "the stars a slide prints are its own block's rating, which that block leaves off until it is set; the run is read at the setting's slot for the stars' colour (lib/skeleton-current-slide.mjs::ratingSlot)" },
 			"cardSlot": { "setting": "cardStyle", "reason": "the slider's card style is calibrated at the slide's card (the slide block's own box inside the slider's slide wrapper), so the draft's slide card is read there: without a finder naming that slot the setting's draft element was never read and the card kept the framework look (lib/skeleton-current-slide.mjs::cardSlot)" },
 			"slideSlots": { "quote": "quoteFontSize", "reviewerName": "nameFontWeight", "reviewerRole": "roleColour", "orgName": "orgColour", "summaryPhrase": "summaryFontSize", "reviewDate": "reviewDateFontSize" },
-			"cardMark": { "slot": "quoteMarkSize", "text": "quoteMarkGlyph", "reason": "a current-item slider's card that sets a glyph of its own over its fields (a quote mark) draws it as the slide's mark: read at the mark's slot, its characters the slide's mark text (lib/skeleton-current-slide.mjs::cardMark)" },
+			"cardMark": { "slot": "quoteMarkSize", "text": "quoteMarkGlyph", "starsRow": { "setting": "quoteMarkPlacement", "value": "rating-row" }, "reason": "a current-item slider's card that sets a glyph of its own over its fields (a quote mark) draws it as the slide's mark: read at the mark's slot, its characters the slide's mark text (lib/skeleton-current-slide.mjs::cardMark)" },
 			"avatarBadge": { "image": "avatarSource", "on": "imageFallback", "slot": "imageFallbackSize", "reason": "a review card whose draft draws the reviewer's photo as an empty image slot (an image-slot with no src, the picture the client adds later) draws an empty round badge beside the name: the slide's imageFallback setting, read at the badge's slot for its size, fill and border (lib/skeleton-current-slide.mjs::avatarBadge). A picture the item does have is drawn in its place" },
 			"controlSlots": { "arrow": "arrowColourBorder", "dot": "dotColour", "dotRow": "dotGap", "arrowRow": true, "dotLayer": "current", "reason": "a current-item slider (one visible card, a client decision with no slides) reads its own arrows and dots at the settings' calibrated slots: the draft's buttons inside the slider and outside the card, a loop's copies the dots and the others the arrows in order (lib/skeleton-current-slide.mjs::controlSlots); the slider rule's own path absorbs them the same way" },
 			"currentItem": { "visible": 1, "reason": "a draft that shows one item at a time, picked by an index its controls and timer move (a current-item display, lib/fill-list-items.mjs::currentItems), is a slider showing one slide; Fill writes the slider's visible-slides setting (settings.visible) as 1, where the block's default shows several side by side" },

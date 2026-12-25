@@ -186,7 +186,7 @@ export function controlSlots( { cfg, e, card, m, finder, settings = {}, controls
 // of stars or alone). It is read at the setting's slot and its characters are the slide's text setting. The record places the
 // mark's settings at the part a page setting the text draws (lib/setting-record.mjs::conditionalPaths). `skip`: element keys that are
 // not the mark (the card's run of stars is a run of glyphs too). Returns { slots, attributes, notes }.
-export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [], entry, skip = [] } ) {
+export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [], entry, skip = [], stars = null } ) {
 	const out = { slots: {}, attributes: {}, notes: [] };
 	if ( ! cfg?.slot || ! cfg?.text ) {
 		return out;
@@ -206,6 +206,13 @@ export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [],
 	}
 	out.slots[ slot ] = finder( mark );
 	out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();
+	// A mark closing the line the stars are on (one flex row, the stars first) is placed there by the block's own setting.
+	const line = m.byKey?.[ mark.parentKey ];
+	const style = String( line?.attrs?.style ?? '' );
+	const along = line && line !== card ? m.kids( line ).map( ( k ) => k.key ) : [];
+	if ( cfg.starsRow && stars && /(?:^|;)\s*display:\s*(?:inline-)?flex\b/.test( style ) && ! /flex-direction:\s*column/.test( style ) && along.indexOf( stars.key ) >= 0 && along.indexOf( stars.key ) < along.indexOf( mark.key ) ) {
+		out.attributes[ cfg.starsRow.setting ] = cfg.starsRow.value;
+	}
 	return out;
 }
 
@@ -258,7 +265,7 @@ export function ratingSlot( { cfg, card, m, finder, settings = {} } ) {
 export function slideParts( { rules, fields = [], card, m, entry, finder, settings = {} } ) {
 	const parts = slideSlots( { cfg: rules?.slideSlots, fields, slide: card, m, entry, finder, settings } );
 	const stars = ratingSlot( { cfg: rules?.rating, card, m, finder, settings } );
-	const mark = cardMark( { cfg: rules?.cardMark, card, m, finder, settings, fieldKeys: fields.map( ( f ) => f.element ), entry, skip: [ stars.el?.key ] } );
+	const mark = cardMark( { cfg: rules?.cardMark, card, m, finder, settings, fieldKeys: fields.map( ( f ) => f.element ), entry, skip: [ stars.el?.key ], stars: stars.el } );
 	return { slots: { ...parts.slots, ...mark.slots, ...stars.slots }, attributes: { ...mark.attributes }, notes: [ ...parts.notes, ...mark.notes, ...stars.notes ] };
 }
 

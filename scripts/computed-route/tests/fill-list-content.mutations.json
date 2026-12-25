@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/fill-list-content.mjs",
-		"find": "unmatched.includes( x.name ) && ( x.image",
-		"replace": "( x.image",
+		"find": "unmatched.includes( x.name ) && ! x.style && ( x.image",
+		"replace": "! x.style && ( x.image",
 		"why": "a picture field a key already takes is named as unplaceable too"
 	},
 	{

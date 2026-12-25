@@ -43,8 +43,8 @@
  },
  {
   "file": "lib/skeleton-current-slide.mjs",
-  "find": "entry, skip: [ stars.el?.key ] } );",
-  "replace": "entry } );",
+  "find": "entry, skip: [ stars.el?.key ], stars: stars.el } );",
+  "replace": "entry, stars: stars.el } );",
   "why": "the stars are offered to the glyph search"
  },
  {

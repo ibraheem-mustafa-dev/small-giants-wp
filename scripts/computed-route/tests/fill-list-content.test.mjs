@@ -12,8 +12,9 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { listItems, loopItems, currentItems, holeField } from '../lib/fill-list-items.mjs';
-import { listContentWrites, listTarget, matchFields, laterRole, listDecisions, withPictures, applyChildren, keyRole, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
+import { listContentWrites, listTarget, matchFields, laterRole, listDecisions, withPictures, applyChildren, keyRole, keyRoles, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
 import { pictureSettles } from '../lib/fill-media.mjs';
+import { templateKeyOf } from '../lib/fact-key.mjs';
 import { blockMediaSlots } from '../lib/media/slots.mjs';
 
 const C = 'Demo';
@@ -448,3 +449,40 @@ test( 'the page editor\'s picture row on the node is settled once the node holds
 	assert.equal( pictureSettles( { ...row, kind: 'text' }, [ { id: 7 } ] ), false );
 	assert.equal( pictureSettles( { ...row, slot: '.x' }, [ { id: 7 } ] ), false );
 } );
+
+test( 'a colour key holds a colour whatever its name words say', () => {
+	const keys = [ { key: 'avatarColour', type: 'string', role: 'colour-background' } ];
+	assert.deepEqual( keyRoles( keys[ 0 ] ), [] );
+	const got = itemAttrs( { colour: 'rgb(20, 40, 60)' }, { map: { colour: 'avatarColour' }, keys, media: {}, label: 'item' } );
+	assert.deepEqual( got, { attrs: { avatarColour: '#14283C' }, rows: [] } );
+} );
+
+const reviewKeys = [ { key: 'author', type: 'string', role: 'text-content' }, { key: 'subtitle', type: 'string', role: 'text-content' }, { key: 'rating', type: 'number', role: 'rating' }, { key: 'url', type: 'string', role: 'url-href' } ];
+
+test( 'a field whose words a setting of the block holds is not printed again by the items', () => {
+	const list = { source: 'loop', items: [ { author: 'Pilot', note: 'Photo to come' }, { author: 'Aviator', note: '' } ], fields: [ { name: 'author', text: true }, { name: 'note', text: true } ] };
+	const got = listDecisions( { block: 'sgs/x', target: { kind: 'attr', attr: 'items', keys: reviewKeys }, node: { attributes: { noImageLabel: 'Photo to come' } }, list, linkRules: {} } );
+	assert.deepEqual( got.writes, [ { attr: 'items', value: [ { author: 'Pilot' }, { author: 'Aviator' } ] } ] );
+	assert.deepEqual( got.rows, [] );
+} );
+
+test( 'a printed star run is the item rating, and a link only some items draw is their own link', () => {
+	const elements = [ { key: 'Root/1#0', tag: 'div', membership: [] } ];
+	const loop = { kind: 'sc-for', as: 'r', tpl: '1' };
+	[ true, false ].forEach( ( long, i ) => {
+		const card = `Root/2#${ i }`;
+		elements.push( { key: card, parentKey: 'Root/1#0', tag: 'figure', membership: [ loop ] } );
+		elements.push( { key: `Root/3#${ i }`, parentKey: card, tag: 'span', words: `Name ${ i }`, membership: [ loop ] } );
+		elements.push( { key: `Root/4#${ i }`, parentKey: card, tag: 'span', words: '★★★★☆', membership: [ loop ] } );
+		long && elements.push( { key: `Root/5#${ i }`, parentKey: card, tag: 'a', words: 'Read the full review', attrs: { href: 'https://example.com/r' }, membership: [ loop, { kind: 'sc-if', value: '{{ r.long }}', tpl: '2' } ] } );
+	} );
+	const facts = { elements: Object.fromEntries( elements.map( ( e ) => [ templateKeyOf( e.key, null ), { template: { tag: e.tag, holes: e.key.startsWith( 'Root/3' ) ? [ { where: 'text', path: 'r.author', expr: 'r.author', whole: true } ] : [] } } ] ) ) };
+	const list = loopItems( { inventory: { elements }, facts, rootKey: 'Root/1#0' } );
+	const got = listDecisions( { block: 'sgs/x', target: { kind: 'attr', attr: 'items', keys: reviewKeys }, node: { attributes: {} }, list, linkRules: { 'sgs/x': { key: 'url', show: 'showReviewLink', label: 'reviewLinkLabel' } } } );
+	assert.deepEqual( got.writes, [
+		{ attr: 'showReviewLink', value: true },
+		{ attr: 'reviewLinkLabel', value: 'Read the full review' },
+		{ attr: 'items', value: [ { author: 'Name 0', rating: 4, url: 'https://example.com/r' }, { author: 'Name 1', rating: 4 } ] },
+	] );
+} );
+
