@@ -7,6 +7,7 @@
 //   shared   two shown children stand in one item: the spaces between them are not the gap, so the draft's own gap stands and the
 //            children keep those spaces themselves.
 // A read with no item for a child (an older read, a child drawn elsewhere in the draft) decides as `own`.
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { carriedGaps } from './fill-spacing.mjs';
 
@@ -27,7 +28,7 @@ export function gapItems( children, rects, held ) {
 // the space to a neighbour is measured to them, and the own element's margin on that side is inside the box. A part that
 // overlaps another child's box belongs to more than this one and is left out. parts: each child's part boxes. Returns { rects, own }.
 export function drawnReach( rects, own, parts ) {
-	const clear = ( p, i ) => rects.every( ( o, j ) => j === i || ! o || p.y >= o.y + o.h - 0.5 || p.y + p.h <= o.y + 0.5 );
+	const clear = ( p, i ) => rects.every( ( o, j ) => j === i || ! o || p.y >= o.y + o.h - PX_TOL || p.y + p.h <= o.y + PX_TOL );
 	const reach = rects.map( ( r, i ) => {
 		if ( ! r ) {
 			return { rect: r, own: own[ i ] };
@@ -35,7 +36,7 @@ export function drawnReach( rects, own, parts ) {
 		const mine = ( parts[ i ] || [] ).filter( ( p ) => p && p.h > 0 && clear( p, i ) );
 		const y = Math.min( r.y, ...mine.map( ( p ) => p.y ) );
 		const end = Math.max( r.y + r.h, ...mine.map( ( p ) => p.y + p.h ) );
-		const margins = own[ i ] && { top: y < r.y - 0.5 ? 0 : own[ i ].top, bottom: end > r.y + r.h + 0.5 ? 0 : own[ i ].bottom };
+		const margins = own[ i ] && { top: y < r.y - PX_TOL ? 0 : own[ i ].top, bottom: end > r.y + r.h + PX_TOL ? 0 : own[ i ].bottom };
 		return { rect: { ...r, y, h: end - y }, own: margins };
 	} );
 	return { rects: reach.map( ( c ) => c.rect ), own: reach.map( ( c ) => c.own ) };

@@ -368,7 +368,7 @@ export function lineHeld( { node, slot, property, stated, draft = null } ) {
 	}
 	// A row's slot and a read's slot name one element with or without the steps above the item (the list root), so both are
 	// compared from the item's own step down.
-	const own = fromItem( slot, held.part );
+	const own = fromItem( slot ?? '', held.part );
 	// One draft element can be read under two part names (a row with loose text is the item and its text), and it draws one line.
 	if ( ! held.slots.some( ( s ) => fromItem( s, held.part ) === own ) && ! ( draft && held.drafts?.includes( draft ) ) ) {
 		return null;
