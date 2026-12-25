@@ -501,7 +501,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// A closed disclosure's answer is mounted by opening its panel (`reveal.panel`, lib/skeleton-widgets.mjs): what the draft plays on
 			// mount there (a mount record or a one-shot CSS animation, which starts as its element is inserted) is the panel's opening,
 			// which the disclosure block plays itself.
-			for ( const r of t.reveal?.panel ? own.filter( ( x ) => 'mount' === x.trigger?.type ) : [] ) {
+			for ( const r of t.reveal?.panel ? own.filter( onInsert ) : [] ) {
 				out.notes.push( { ...where, text: `${ r.id }: plays when the answer's panel opens, which the disclosure does itself` } );
 				used.push( r.id );
 				own = own.filter( ( x ) => x !== r );

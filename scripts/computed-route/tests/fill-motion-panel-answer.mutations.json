@@ -1,3 +1,4 @@
 [
-	{"file": "lib/fill-motion.mjs", "find": "t.reveal?.panel ? own.filter", "replace": "t.reveal ? own.filter", "why": "every revealed element loses its mount entrance, a drawer's links among them"}
+	{"file": "lib/fill-motion.mjs", "find": "t.reveal?.panel ? own.filter", "replace": "t.reveal ? own.filter", "why": "every revealed element loses its mount entrance, a drawer's links among them"},
+	{"file": "lib/fill-motion.mjs", "find": "'css-animation' === r.mechanism && 'load' === r.trigger?.type", "replace": "false", "why": "a one-shot CSS animation on an answer is written as the answer's load entrance"}
 ]
