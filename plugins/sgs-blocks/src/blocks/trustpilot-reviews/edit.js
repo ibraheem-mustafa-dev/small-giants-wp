@@ -708,6 +708,8 @@ export default function Edit( { attributes, setAttributes } ) {
 								showArrows: true,
 								arrowPlacement: undefined,
 								arrowHeaderGap: undefined,
+								arrowHeaderSpacing: undefined,
+								arrowHeaderAlign: undefined,
 								showDots: false,
 								autoplay: false,
 								autoplaySpeed: 5000,

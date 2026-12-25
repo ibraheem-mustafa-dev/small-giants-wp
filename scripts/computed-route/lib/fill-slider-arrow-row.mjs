@@ -1,7 +1,10 @@
-// A slider's arrows in the section's header row (Spec 48 FR-48-8; the carousel package's `arrowPlacement` and `arrowHeaderGap`, Spec 02
-// "Carousel arrow placement"). A draft that draws the two arrows in the row above the track (beside the section's title, at the end
-// edge) leaves them entirely above the track's box. The block draws them beside the track by default, so a draft's header-row arrows
-// are written as `arrowPlacement: header`, and the space between the arrows' bottom edge and the track's top edge as `arrowHeaderGap`.
+// A slider's arrows in the section's header row (Spec 48 FR-48-8; the carousel package's `arrowPlacement`, `arrowHeaderGap`,
+// `arrowHeaderSpacing` and `arrowHeaderAlign`, Spec 02 "Carousel arrow placement"). A draft that draws the two arrows together above the track (beside the
+// section's title, or on their own line once that row wraps) leaves them entirely above the track's box. The block draws them
+// beside the track by default, so a draft's header-row arrows are written as `arrowPlacement: header`, and the space between the
+// arrows' bottom edge and the track's top edge as `arrowHeaderGap`. Where the row sits along the track is judged at each width:
+// the edge the arrows are nearer (or the centre) is `arrowHeaderAlign` for that device, and their distance in from it is the arrow
+// button kit's per-device `arrowPosition: relative` with `arrowInsetLeft` or `arrowInsetRight`, on a block that declares them.
 //
 // What a block's arrows and row are comes from its kit declaration (block.json `supports.sgs.builtinButtons`, the `arrow` entry with the
 // `placement` group), never from a class pattern or a per-block list here: the arrows are the entry's `part` and `elements` (less the
@@ -10,18 +13,24 @@
 // aggregate header). The arrows are the node's targets at those parts' slots (the draft buttons that call the slider's step handlers,
 // lib/skeleton-current-slide.mjs::controlSlots); the host is the node's target at the host part's slot, or the node's own element
 // (slot ''). The arrows are in the header row at a width when every drawn arrow's bottom edge is at or above the host's top edge and
-// its centre lies in the host's end half (the block puts the row flush with the end edge). Placement is one value for every width, so
-// it is written only when every width the arrows are drawn at agrees; the gap is read at the widest width. A slider whose arrows sit
-// beside, inside or below the host, one that already holds a placement, one whose arrows are switched off, one whose host part the
+// they stand together (the space between them no wider than one arrow: the block draws them as one row). Placement is one value for
+// every width, so it is written only when every width the arrows are drawn at agrees; the gap is read at the widest width. A slider
+// whose arrows sit beside, inside or below the host or apart from each other, one that already holds a placement, one whose arrows are switched off, one whose host part the
 // draft read no element for, or a block that prints its row above a part while the draft's arrows sit above the whole block, writes
 // nothing (the last two are reported).
 import fs from 'node:fs';
 import path from 'node:path';
 import { setAttr } from './tree.mjs';
+import { TIER_OF } from './fill-held.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ARROW_PLACEMENT = 'arrowPlacement';
 export const ARROW_GAP = 'arrowHeaderGap';
+export const ARROW_ALIGN = 'arrowHeaderAlign';
+export const ARROW_SPACING = 'arrowHeaderSpacing';
+const TIERS = [ 'desktop', 'tablet', 'mobile' ];
+// Start and end distances this close are a centred row.
+const CENTRE_TOL = 4;
 const TOL = 0.5;
 const BLOCKS_DIR = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../../plugins/sgs-blocks/src/blocks' );
 // The kit's sibling pause control is declared among the arrow entry's `elements` and is not an arrow.
@@ -59,17 +68,64 @@ const atPart = ( slot, block, part ) => String( slot ?? '' ).split( ' > ' ).pop(
 
 const drawn = ( s ) => !! s && ! s.missing && Number( s.rect?.w ) > 0 && Number( s.rect?.h ) > 0;
 
-// The verdict at one width: { above, gap } where above says the arrows are in the header row and gap is the track top minus the
-// lowest arrow bottom in px; null when the arrows or the track are not drawn at this width.
+// The verdict at one width: { above, gap, align, offset } where above says the arrows are in the header row, gap is the track top
+// minus the lowest arrow bottom, align is the track edge the row is nearer ('start', 'end' or 'center') and offset its distance in
+// from that edge (0 when centred), all px; null when the arrows or the track are not drawn at this width.
 export function rowAt( { arrows, track } ) {
 	const seen = arrows.filter( drawn );
 	if ( ! seen.length || ! drawn( track ) ) {
 		return null;
 	}
 	const bottom = Math.max( ...seen.map( ( s ) => s.rect.y + s.rect.h ) );
-	const middle = track.rect.x + track.rect.w / 2;
-	const above = bottom <= track.rect.y + TOL && seen.every( ( s ) => s.rect.x + s.rect.w / 2 > middle );
-	return { above, gap: Math.max( 0, Math.round( ( track.rect.y - bottom ) * 100 ) / 100 ) };
+	const left = Math.min( ...seen.map( ( s ) => s.rect.x ) );
+	const right = Math.max( ...seen.map( ( s ) => s.rect.x + s.rect.w ) );
+	const widths = seen.map( ( s ) => s.rect.w );
+	const together = right - left <= widths.reduce( ( a, b ) => a + b, 0 ) + Math.max( ...widths ) + TOL;
+	const above = bottom <= track.rect.y + TOL && together;
+	const fromStart = left - track.rect.x;
+	const fromEnd = track.rect.x + track.rect.w - right;
+	const align = Math.abs( fromStart - fromEnd ) <= CENTRE_TOL ? 'center' : fromStart < fromEnd ? 'start' : 'end';
+	const offset = 'center' === align ? 0 : Math.round( 'start' === align ? fromStart : fromEnd );
+	const out = { above, gap: Math.max( 0, Math.round( ( track.rect.y - bottom ) * 100 ) / 100 ), align, offset };
+	const [ first, second ] = [ ...seen ].sort( ( a, b ) => a.rect.x - b.rect.x );
+	if ( second ) {
+		out.spacing = Math.max( 0, Math.round( second.rect.x - first.rect.x - first.rect.w ) );
+	}
+	return out;
+}
+
+// The per-device values that place the header row along the track, from the verdicts at the three device widths: { align, position,
+// left, right }, each a tier object holding only what differs from what that device would otherwise get. A wider device's inset is
+// inherited, so a device aligned to another edge hands the start inset back as `auto` (a set start inset outranks an end one).
+export function rowPlace( verdicts ) {
+	const by = Object.fromEntries( verdicts.filter( ( [ w ] ) => TIER_OF[ w ] ).map( ( [ w, v ] ) => [ TIER_OF[ w ], v ] ) );
+	const seen = TIERS.filter( ( tier ) => by[ tier ] );
+	const out = { align: {}, position: {}, left: {}, right: {} };
+	let current = 'end';
+	for ( const tier of seen ) {
+		if ( by[ tier ].align !== current ) {
+			current = out.align[ tier ] = by[ tier ].align;
+		}
+	}
+	if ( ! seen.some( ( tier ) => by[ tier ].offset > 1 ) ) {
+		return out;
+	}
+	out.position.desktop = 'relative';
+	for ( const tier of seen ) {
+		const { align, offset } = by[ tier ];
+		const leftHeld = Object.keys( out.left ).length > 0;
+		const rightHeld = Object.keys( out.right ).length > 0;
+		if ( 'start' === align ) {
+			out.left[ tier ] = `${ offset }px`;
+		} else if ( 'end' === align ) {
+			out.right[ tier ] = `${ offset }px`;
+			leftHeld && ( out.left[ tier ] = 'auto' );
+		} else {
+			leftHeld && ( out.left[ tier ] = 'auto' );
+			rightHeld && ( out.right[ tier ] = 'auto' );
+		}
+	}
+	return out;
 }
 
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; reads: Fill's draft reads;
@@ -117,6 +173,22 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 		if ( declares( rec.name, ARROW_GAP ) && undefined === node.attributes?.[ ARROW_GAP ] && value !== defaultOf( rec.name, ARROW_GAP ) && gap > 0 ) {
 			const set = setAttr( node, { attr: ARROW_GAP, value, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'margin-bottom', attr: ARROW_GAP, before: set.before, after: set.after, widths: [ verdicts[ 0 ][ 0 ] ], how: 'slider-arrow-row' } );
+		}
+		const spacing = verdicts[ 0 ][ 1 ].spacing;
+		if ( spacing > 0 && declares( rec.name, ARROW_SPACING ) && undefined === node.attributes?.[ ARROW_SPACING ] ) {
+			const set = setAttr( node, { attr: ARROW_SPACING, value: `${ spacing }px`, merge: 'replace' } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'column-gap', attr: ARROW_SPACING, before: set.before, after: set.after, widths: [ verdicts[ 0 ][ 0 ] ], how: 'slider-arrow-row' } );
+		}
+		const place = rowPlace( verdicts );
+		// The kit's arrow position also moves a pause button that wears the arrows' look, so a slider that draws one takes no offset.
+		const held = node.attributes?.pauseButton || [ 'arrowPosition', 'arrowInsetLeft', 'arrowInsetRight' ].some( ( attr ) => undefined !== node.attributes?.[ attr ] );
+		const offsets = held ? [] : [ [ 'arrowPosition', 'position', place.position ], [ 'arrowInsetLeft', 'left', place.left ], [ 'arrowInsetRight', 'right', place.right ] ];
+		for ( const [ attr, prop, tiers ] of [ [ ARROW_ALIGN, 'inset-inline-start', place.align ], ...offsets ] ) {
+			if ( ! Object.keys( tiers ).length || ! declares( rec.name, attr ) || undefined !== node.attributes?.[ attr ] ) {
+				continue;
+			}
+			const set = setAttr( node, { attr, value: tiers, merge: 'replace' } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before: set.before, after: set.after, widths: verdicts.map( ( [ w ] ) => w ), how: 'slider-arrow-row' } );
 		}
 		out.notes.push( `${ ref } ${ rec.name }: the draft draws its arrows in the header row, ${ verdicts[ 0 ][ 1 ].gap }px above ${ where } at ${ verdicts[ 0 ][ 0 ] }, so ${ ARROW_PLACEMENT } is header and ${ ARROW_GAP } is ${ value }` );
 	}

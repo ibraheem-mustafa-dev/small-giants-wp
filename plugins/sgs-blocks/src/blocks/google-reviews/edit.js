@@ -418,6 +418,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								showArrows: true,
 								arrowPlacement: undefined,
 								arrowHeaderGap: undefined,
+								arrowHeaderSpacing: undefined,
+								arrowHeaderAlign: undefined,
 								dragToScroll: false,
 								dragMomentum: true,
 								loopCarousel: false,

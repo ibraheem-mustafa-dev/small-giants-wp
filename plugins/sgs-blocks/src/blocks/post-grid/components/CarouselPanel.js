@@ -29,6 +29,8 @@ export default function CarouselPanel( { attributes, setAttributes, set } ) {
 					carouselShowArrows: true,
 					arrowPlacement: undefined,
 					arrowHeaderGap: undefined,
+					arrowHeaderSpacing: undefined,
+					arrowHeaderAlign: undefined,
 					carouselShowDots: true,
 					carouselAutoplay: false,
 					carouselPauseButton: false,

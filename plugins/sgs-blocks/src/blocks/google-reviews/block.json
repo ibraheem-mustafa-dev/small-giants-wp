@@ -3014,7 +3014,9 @@
 			"default": ""
 		},
 		"arrowPlacement": {"type":"string","_generated":"button-kit"},
-		"arrowHeaderGap": {"type":"string","_generated":"button-kit"}
+		"arrowHeaderGap": {"type":"string","_generated":"button-kit"},
+		"arrowHeaderSpacing": {"type":"string","_generated":"button-kit"},
+		"arrowHeaderAlign": {"type":"object","_generated":"button-kit"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

@@ -51,7 +51,9 @@
 		],
 		"placement": [
 			{ "base": "Placement", "type": "string", "role": "enum-mode", "css_property": null, "css_state": null, "tier_shape": null, "part": "arrows-row", "values": [ "beside", "header" ] },
-			{ "base": "HeaderGap", "type": "string", "role": "layout", "css_property": "margin-bottom", "css_state": null, "tier_shape": null, "part": "arrows-row" }
+			{ "base": "HeaderGap", "type": "string", "role": "layout", "css_property": "margin-bottom", "css_state": null, "tier_shape": null, "part": "arrows-row" },
+			{ "base": "HeaderSpacing", "type": "string", "role": "layout", "css_property": "column-gap", "css_state": null, "tier_shape": null, "part": "arrows-row" },
+			{ "base": "HeaderAlign", "type": "object", "role": "layout", "css_property": "inset-inline-start", "css_state": null, "tier_shape": "tier_object", "values": [ "start", "center", "end" ], "part": "arrows-row" }
 		],
 		"shadow": [
 			{ "base": "Shadow", "type": "string", "role": "visual", "css_property": "box-shadow", "css_state": null, "tier_shape": null },

@@ -720,6 +720,8 @@
 		"arrowShadowColourHover": {"type":"string","_generated":"button-kit"},
 		"arrowPlacement": {"type":"string","_generated":"button-kit"},
 		"arrowHeaderGap": {"type":"string","_generated":"button-kit"},
+		"arrowHeaderSpacing": {"type":"string","_generated":"button-kit"},
+		"arrowHeaderAlign": {"type":"object","_generated":"button-kit"},
 		"dotSize": {"type":"object","_generated":"carousel-dots"},
 		"dotButtonSize": {"type":"object","_generated":"carousel-dots"},
 		"dotActiveWidth": {"type":"object","_generated":"carousel-dots"},

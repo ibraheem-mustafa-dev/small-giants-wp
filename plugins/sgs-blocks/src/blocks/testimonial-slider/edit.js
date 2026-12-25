@@ -99,6 +99,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		showArrows,
 		arrowPlacement,
 		arrowHeaderGap,
+		arrowHeaderAlign,
+		arrowHeaderSpacing,
 		arrowIconPrev,
 		arrowIconNext,
 		slidesVisible,
@@ -162,6 +164,16 @@ export default function Edit( { attributes, setAttributes } ) {
 				: undefined,
 		},
 	} );
+
+	// The header row's position along the track at the previewed device, as render.php's scoped rule places the live row.
+	const arrowRowPlace = {
+		start: { insetInlineStart: 0, insetInlineEnd: 'auto' },
+		center: {
+			insetInlineStart: '50%',
+			insetInlineEnd: 'auto',
+			translate: '-50% 0',
+		},
+	}[ resolveResponsiveTier( arrowHeaderAlign, previewTier )?.value ];
 
 	// The visible-card count and peek at the previewed device (tablet inherits desktop; mobile is one slide unless set).
 	const slidesDesktop =
@@ -956,6 +968,12 @@ export default function Edit( { attributes, setAttributes } ) {
 				{ arrowsInHeader && (
 					<div
 						className="sgs-carousel-arrows sgs-testimonial-slider__arrows"
+						style={ {
+							...arrowRowPlace,
+							columnGap: arrowHeaderSpacing
+								? sgsLengthPreview( arrowHeaderSpacing )
+								: undefined,
+						} }
 						aria-hidden="true"
 					>
 						{ [

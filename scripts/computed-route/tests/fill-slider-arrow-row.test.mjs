@@ -49,7 +49,7 @@ test( 'the gap is read from the lowest arrow bottom at the widest width, and the
 test( 'negative controls: arrows beside, inside or at the start edge, a set placement, a block without the setting, no arrows and a default gap write nothing or less', () => {
 	assert.deepEqual( run( { widths: { 1440: beside } } ).out, { writes: [], notes: [] } );
 	assert.equal( run( { widths: { 1440: { ...header, a1: R( 1180, 450, 52, 52 ), a2: R( 1248, 450, 52, 52 ) } } } ).attrs.arrowPlacement, undefined, 'arrows over the track are not in the header row' );
-	assert.equal( run( { widths: { 1440: { ...header, a1: R( 100, 310, 52, 52 ), a2: R( 168, 310, 52, 52 ) } } } ).attrs.arrowPlacement, undefined, 'arrows at the start edge: the block puts the row at the end edge' );
+	assert.equal( run( { widths: { 1440: { ...header, a1: R( 100, 310, 52, 52 ), a2: R( 1248, 310, 52, 52 ) } } } ).attrs.arrowPlacement, undefined, 'arrows at opposite ends are not one row' );
 	assert.equal( run( { widths: { 1440: header }, set: { arrowPlacement: 'beside' } } ).attrs.arrowHeaderGap, undefined );
 	assert.deepEqual( run( { widths: { 1440: header }, declared: [] } ).out, { writes: [], notes: [] } );
 	assert.deepEqual( run( { widths: { 1440: { track: header.track } } } ).out, { writes: [], notes: [] }, 'arrows not read' );
@@ -60,7 +60,7 @@ test( 'negative controls: arrows beside, inside or at the start edge, a set plac
 } );
 
 test( 'rowAt: an arrow whose bottom edge touches the track top is in the header row with a zero gap, and a missing read says nothing', () => {
-	assert.deepEqual( rowAt( { arrows: [ R( 1200, 348, 52, 52 ) ], track: header.track } ), { above: true, gap: 0 } );
+	assert.deepEqual( rowAt( { arrows: [ R( 1200, 348, 52, 52 ) ], track: header.track } ), { above: true, gap: 0, align: 'end', offset: 48 } );
 	assert.equal( rowAt( { arrows: [ { missing: true } ], track: header.track } ), null );
 } );
 
@@ -145,4 +145,39 @@ test( 'with no declaration passed, each block\'s own block.json is read: post-gr
 	assert.equal( run1( 'sgs/post-grid', pg ).attrs.arrowPlacement, 'header' );
 	assert.equal( run1( 'sgs/post-grid', pg, { carouselShowArrows: false } ).attrs.arrowPlacement, undefined );
 	assert.deepEqual( run1( 'sgs/heading', pg ).out, { writes: [], notes: [] } );
+} );
+
+const PLACED = [ 'arrowPlacement', 'arrowHeaderGap', 'arrowHeaderAlign', 'arrowPosition', 'arrowInsetLeft', 'arrowInsetRight', 'arrowHeaderSpacing' ];
+// A draft whose title row wraps: the arrows end 20px in from the track's end edge at 1440, sit 205px in from its start on their own
+// line at 768, and 56px in from its end at 375.
+const wrapping = {
+	1440: { track: R( 80, 400, 1280, 350 ), a1: R( 1226, 320, 52, 52 ), a2: R( 1288, 320, 52, 52 ) },
+	768: { track: R( 12, 400, 744, 370 ), a1: R( 217, 320, 52, 52 ), a2: R( 279, 320, 52, 52 ) },
+	375: { track: R( 0, 400, 375, 420 ), a1: R( 205, 320, 52, 52 ), a2: R( 267, 320, 52, 52 ) },
+};
+
+test( 'MUST FAIL: a row the draft moves between widths is judged at each width: the header row, its alignment and its inset per device', () => {
+	const { out, attrs } = run( { widths: wrapping, declared: PLACED } );
+	assert.equal( attrs.arrowPlacement, 'header' );
+	assert.deepEqual( attrs.arrowHeaderAlign, { tablet: 'start', mobile: 'end' } );
+	assert.deepEqual( attrs.arrowPosition, { desktop: 'relative' } );
+	assert.deepEqual( attrs.arrowInsetRight, { desktop: '20px', mobile: '56px' } );
+	assert.deepEqual( attrs.arrowInsetLeft, { tablet: '205px', mobile: 'auto' } );
+	assert.equal( attrs.arrowHeaderSpacing, '10px' );
+	assert.equal( out.writes.length, 7 );
+} );
+
+test( 'a flush end row writes no alignment or inset; a centred row writes its alignment alone; a set inset and a block without the float settings keep theirs', () => {
+	const flush = run( { widths: { 1440: header }, declared: PLACED } ).attrs;
+	assert.equal( flush.arrowPlacement, 'header' );
+	assert.deepEqual( [ flush.arrowHeaderAlign, flush.arrowPosition, flush.arrowInsetRight ], [ undefined, undefined, undefined ] );
+	const centred = run( { widths: { 1440: { track: R( 100, 400, 1200, 500 ), a1: R( 644, 320, 52, 52 ), a2: R( 704, 320, 52, 52 ) } }, declared: PLACED } ).attrs;
+	assert.deepEqual( centred.arrowHeaderAlign, { desktop: 'center' } );
+	assert.equal( centred.arrowPosition, undefined );
+	const set = run( { widths: wrapping, declared: PLACED, set: { arrowInsetRight: { desktop: '4px' } } } ).attrs;
+	assert.deepEqual( [ set.arrowPosition, set.arrowInsetRight, set.arrowInsetLeft ], [ undefined, { desktop: '4px' }, undefined ] );
+	const paused = run( { widths: wrapping, declared: PLACED, set: { pauseButton: true } } ).attrs;
+	assert.deepEqual( [ paused.arrowHeaderAlign, paused.arrowPosition ], [ { tablet: 'start', mobile: 'end' }, undefined ], 'the arrow position would move the pause button too' );
+	const noFloat = run( { widths: wrapping, declared: PLACED.slice( 0, 3 ) } ).attrs;
+	assert.deepEqual( [ noFloat.arrowHeaderAlign, noFloat.arrowPosition ], [ { tablet: 'start', mobile: 'end' }, undefined ] );
 } );

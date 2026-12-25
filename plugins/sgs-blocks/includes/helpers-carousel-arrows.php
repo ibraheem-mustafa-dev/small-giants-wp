@@ -3,8 +3,9 @@
  * Where a carousel's previous and next arrows sit: beside the track (the default) or in one row above it, at the slider's end
  * edge, so the cards run the full width as a draft with its arrows in the section header row draws them.
  *
- * The two settings are `arrowPlacement` (`beside` or `header`) and `arrowHeaderGap` (the row's distance above the track). The
- * button kit generates both for a block whose arrow button declares the `placement` group
+ * The settings are `arrowPlacement` (`beside` or `header`), `arrowHeaderGap` (the row's distance above the track) and
+ * `arrowHeaderAlign` (per device, where the row sits along the track: `start`, `center` or `end`, the default). The
+ * button kit generates them for a block whose arrow button declares the `placement` group
  * (`src/components/button-kit/registry.json`), so no block writes either into its own `block.json`. A carousel block reads them
  * and prints the row through these functions, beside the arrow and dot kits' `sgs_carousel_controls_css()`
  * (`helpers-carousel-dots.php`); the row is `.sgs-carousel-arrows` and its stylesheet is the carousel package's
@@ -33,16 +34,54 @@ if ( ! function_exists( 'sgs_carousel_arrows_in_header' ) ) {
 
 if ( ! function_exists( 'sgs_carousel_arrows_header_css' ) ) {
 	/**
-	 * The arrows row's distance above the track (header placement only): one scoped rule on the row, '' for a carousel that keeps
-	 * its arrows beside the track or sets no gap.
+	 * The arrows row's scoped rules (header placement only): its distance above the track and, per device, where it sits along
+	 * the track. '' for a carousel that keeps its arrows beside the track or sets neither.
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @param string               $host_sel   The scoped selector of the element the row is printed in (the block root, or the slider element).
-	 * @return string CSS rule or ''.
+	 * @return string CSS rules or ''.
 	 */
 	function sgs_carousel_arrows_header_css( array $attributes, string $host_sel ): string {
-		$gap = sgs_carousel_arrows_in_header( $attributes ) ? sgs_css_length_value( $attributes['arrowHeaderGap'] ?? '' ) : '';
-		return '' === $gap ? '' : $host_sel . '>.sgs-carousel-arrows{margin-bottom:' . $gap . ';}';
+		if ( ! sgs_carousel_arrows_in_header( $attributes ) ) {
+			return '';
+		}
+		$row = $host_sel . '>.sgs-carousel-arrows';
+		$gap     = sgs_css_length_value( $attributes['arrowHeaderGap'] ?? '' );
+		$css     = '' === $gap ? '' : $row . '{margin-bottom:' . $gap . ';}';
+		$spacing = sgs_css_length_value( $attributes['arrowHeaderSpacing'] ?? '' );
+		$css    .= '' === $spacing ? '' : $row . '{column-gap:' . $spacing . ';}';
+
+		$align = $attributes['arrowHeaderAlign'] ?? array();
+		if ( ! is_array( $align ) || array() === $align ) {
+			return $css;
+		}
+		// Every alignment states all three properties, so a narrower device's choice fully replaces a wider one's.
+		$places = array(
+			'inset-inline-start' => array(
+				'start'  => '0',
+				'center' => '50%',
+				'end'    => 'auto',
+			),
+			'inset-inline-end'   => array(
+				'start'  => 'auto',
+				'center' => 'auto',
+				'end'    => '0',
+			),
+			'translate'          => array(
+				'start'  => 'none',
+				'center' => '-50% 0',
+				'end'    => 'none',
+			),
+		);
+		$specs  = array();
+		foreach ( $places as $property => $values ) {
+			$specs[] = array(
+				'value'     => $align,
+				'css'       => $property,
+				'transform' => static fn( $raw ) => $values[ $raw ] ?? '',
+			);
+		}
+		return $css . sgs_emit_responsive_css( $row, $specs );
 	}
 }
 
