@@ -363,6 +363,18 @@
 				]
 			]
 		},
+		"margin_bottom": {
+			"kind": "length",
+			"css": "margin-bottom",
+			"role": "layout",
+			"attrs": [
+				[
+					"MarginBottom",
+					"object"
+				]
+			],
+			"label": "Space below"
+		},
 		"flex_wrap": {
 			"kind": "keyword",
 			"css": "flex-wrap",
@@ -1218,7 +1230,14 @@
 			"state": "basket filled; any user; any width",
 			"needs": {
 				"basket": "filled"
-			}
+			},
+			"columns": [
+				"margin_bottom"
+			],
+			"stack": {
+				"flush": ".wc-block-components-sidebar"
+			},
+			"label": "Whole basket or checkout"
 		},
 		"sidebar_wide": {
 			"cart": ".wc-block-components-sidebar-layout.is-large > .wc-block-components-sidebar",

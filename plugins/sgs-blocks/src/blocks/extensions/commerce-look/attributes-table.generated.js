@@ -143,6 +143,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsItemVariantTextDecoration: { type: 'string' },
 	sgsItemRemovePadding: { type: 'object' },
 	sgsItemRemoveTextDecoration: { type: 'string' },
+	sgsLayoutMarginBottom: { type: 'object' },
 	sgsItemQuantityMinWidth: { type: 'object' },
 	sgsItemQuantityMinHeight: { type: 'object' },
 	sgsItemQuantityTop: { type: 'object' },

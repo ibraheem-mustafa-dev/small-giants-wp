@@ -475,6 +475,7 @@ return array(
 	'sgsItemVariantTextDecoration' => array( 'type' => 'string' ),
 	'sgsItemVariantTextTransform' => array( 'type' => 'string' ),
 	'sgsItemWidth' => array( 'type' => 'object' ),
+	'sgsLayoutMarginBottom' => array( 'type' => 'object' ),
 	'sgsListFontSize' => array( 'type' => 'object' ),
 	'sgsListGap' => array( 'type' => 'object' ),
 	'sgsListTextColour' => array( 'type' => 'string' ),

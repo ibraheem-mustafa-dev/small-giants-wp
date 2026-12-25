@@ -1064,7 +1064,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1220 scripts
+#### `scripts/` — 1222 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1752,6 +1752,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-look-instances.mjs` | manifest+script-call | Which block of a post takes each shop look setting when the post holds more than one block of the surface's type (a header that draws one basket… |
 | `computed-route/lib/part-look-item-page.mjs` | manifest+script-call | What an item's own page (an order) draws only for some items, for the signed-in read (lib/part-look-signed-in.mjs). The draft's sample items seldom… |
 | `computed-route/lib/part-look-item-spacing.mjs` | manifest+script-call | A list whose rows the draft spaces by their own padding and draws a line on, where the block spaces its rows by one gap and draws its lines through… |
+| `computed-route/lib/part-look-layout-gaps.mjs` | manifest+script-call | The layout a draft states inside a surface's parts that no setting holds (Spec 48 FR-48-135), listed for a person and never written: a row of buttons… |
 | `computed-route/lib/part-look-modes.mjs` | manifest+script-call | The content and mode settings of a block that choose what a part shows (template-rework Task 4, product page and shop listing): whether a card draws… |
 | `computed-route/lib/part-look-opening.mjs` | manifest+script-call | How part-look opens a surface no client file describes (Fill's read, lib/fill-part-look-modes.mjs: a new clone has no… |
 | `computed-route/lib/part-look-place-reads.mjs` | manifest+script-call | Where a part sits, how it is turned and how it moves, as the values of a block's settings: the `from` kinds of a mode rule |
@@ -1987,6 +1988,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/skeleton-write-slots.mjs` | manifest+script-call | The header's three rows, the footer's three rows and the host slot of an unwrapped element (Spec 48 §3.4, split out of… |
 | `computed-route/lib/skeleton-write-units.mjs` | manifest+script-call | The units of siblings that are ONE block and the nodes built from them (Spec 48 §3.4, split out of lib/skeleton-propose.mjs::proposeSkeleton): a… |
 | `computed-route/lib/slot-key.mjs` | manifest+script-call | Finding one element of a block in a record keyed by element path (a look's `elements`, a discovered value's reads). A block that draws several… |
+| `computed-route/lib/small-targets.mjs` | manifest+script-call | The controls a finished clone draws with a tap area under 44px (Spec 48 FR-48-136). A draft's size overrules the 44px house target |
 | `computed-route/lib/snapshot-freshness.mjs` | script-call+skill | The route's freshness gate (FR-33-12). A client's theme-snapshot.json records, under `_sgsExtractor.manifest_sha256`, the MANIFEST.json hashes of the… |
 | `computed-route/lib/snapshot-tokens.mjs` | manifest+script-call | Theme-token writers' pure mappers (Spec 48 FR-48-81, Spec 32 FR-32-19): a draft's keyboard-focus look and a button's pressed look become the theme… |
 | `computed-route/lib/solve-carrier.mjs` | manifest+script-call | Solve's layout rows compare the live element that lays a part's children out with the draft element that does the same on the pair's side. Each side… |

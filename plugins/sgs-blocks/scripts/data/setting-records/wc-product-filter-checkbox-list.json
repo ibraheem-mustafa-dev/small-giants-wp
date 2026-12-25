@@ -331,37 +331,37 @@
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "7af4c6fe986352e1",
+   "fp": "25dfb83ae76d56c4",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "f926a207e245880b",
+   "fp": "cf1d0cf39c05a4ef",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "cadd995819126e61",
+   "fp": "ea9eea4d9934246a",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "f2ad3ece03d2e3b8",
+   "fp": "dc71572a0c6dac3a",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "bcd77431e7834f17",
+   "fp": "d8827453a13111e4",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "a44c27e888341019",
+   "fp": "8c80925c9839fc79",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
@@ -639,7 +639,7 @@
    "includes/woocommerce/commerce-look/payment-coupon.php": "7c429a9be645b1d6",
    "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
    "includes/woocommerce/commerce-look/summary.php": "21be8bff7e9e5c2f",
-   "includes/woocommerce/commerce-look/table.php": "961f1b4bbc498e2a",
+   "includes/woocommerce/commerce-look/table.php": "cc7cbf3883267333",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "dd291f7f38eefe8f",
    "includes/woocommerce/shop-settings/css.php": "6c146c8d6d110756",

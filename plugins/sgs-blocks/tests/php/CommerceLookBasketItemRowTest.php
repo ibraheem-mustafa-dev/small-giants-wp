@@ -162,6 +162,13 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		$this->assertStringNotContainsString( 'flex-wrap', $this->css( array( 'sgsItemQuantityRowFlexWrap' => array( 'desktop' => 'sideways' ) ) ), 'a word off the list prints nothing' );
 	}
 
+	public function test_the_space_below_the_basket_is_the_whole_space(): void {
+		$css = $this->css( array( 'sgsLayoutMarginBottom' => array( 'desktop' => '0px' ) ) );
+		$this->assertMatchesRegularExpression( '/\.wc-block-components-sidebar-layout\{margin-bottom:0(px)?;?\}/', $css );
+		$this->assertStringContainsString( '.wc-block-components-sidebar-layout > .wc-block-components-sidebar{margin-bottom:0;}', $css, 'the stacked summary adds none of its own' );
+		$this->assertStringNotContainsString( 'sidebar-layout > .wc-block-components-sidebar{', $this->css( array() ), 'unset, WooCommerce keeps its own' );
+	}
+
 	public function test_lines_drawn_as_cards_lose_the_tables_own_spacing_and_the_word_its_icon_box(): void {
 		$cards = $this->css( array( 'sgsItemBorderWidth' => array( 'desktop' => '2px' ), 'sgsItemBorderStyle' => array( 'desktop' => 'solid' ) ) );
 		$this->assertStringContainsString( '{border-spacing:0;}', $cards );

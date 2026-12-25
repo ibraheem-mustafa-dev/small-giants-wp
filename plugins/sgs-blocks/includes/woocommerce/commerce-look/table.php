@@ -4,7 +4,7 @@
  *
  * The table in selectors.json names every WooCommerce part (a row) and the property kinds (columns) the part takes. A row's
  * `columns` list adds one setting per column: margin, padding, gap, column gap, width, height, minimum width and
- * height, offsets from the top and right, corner radius (painted by the shared border assembler), border (all sides, top, bottom), shadow, text, text colour, fill
+ * height, space below, offsets from the top and right, corner radius (painted by the shared border assembler), border (all sides, top, bottom), shadow, text, text colour, fill
  * colour, underline, and the keyword columns (align items, align this part, justify content, fill spare space, show or
  * hide, picture fit). The attribute name is the row's
  * prefix (`sgs` plus the row id in PascalCase, or the row's own `prefix`) plus the column's suffix, so the settings
@@ -108,9 +108,9 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 			$def  = $columns[ $column ] ?? array();
 			$one  = sgs_commerce_look_table_column_css( $attrs, $prefix . (string) ( $def['attrs'][0][0] ?? '' ), (string) ( $def['kind'] ?? '' ), (string) ( $def['css'] ?? '' ), $selector, (array) ( $def['options'] ?? array() ) );
 			$css .= $one;
-			// A row's `stack` names what WooCommerce puts in the column that would add to the gap: `flush`, a part with a bottom
-			// margin of its own, and `hide`, a part it draws empty.
-			if ( '' !== $one && 'stack' === ( $def['kind'] ?? '' ) ) {
+			// A row's `stack` names what WooCommerce puts in the column that would add to the gap or to the space below it: `flush`, a
+			// part with a bottom margin of its own, and `hide`, a part it draws empty.
+			if ( '' !== $one && ( 'stack' === ( $def['kind'] ?? '' ) || 'margin-bottom' === ( $def['css'] ?? '' ) ) ) {
 				$css .= empty( $row['stack']['flush'] ) ? '' : $selector . ' > ' . $row['stack']['flush'] . '{margin-bottom:0;}';
 				$css .= empty( $row['stack']['hide'] ) ? '' : $selector . ' > ' . $row['stack']['hide'] . '{display:none;}';
 			}
