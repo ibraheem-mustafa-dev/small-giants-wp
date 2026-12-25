@@ -168,8 +168,10 @@ export function chipPickOf( { factRecord, key, folder } ) {
 	return null;
 }
 
-// The state a group of chips sets when one is clicked, for a group its draft gives no checked state: the key each chip's handler
-// hands setState the looped item under (`onClick: () => this.setState( { pref: p } )`), or null. key: the group's template.
+// The state a group of chips sets when one is clicked, for a group its draft gives no checked state: { state, initial }, the key
+// each chip's handler hands setState the looped item under (`onClick: () => this.setState( { pref: p } )`) and the text the
+// component starts it with (`state = { pref: 'Email' }`, else null); null for a group whose chips set none. key: the group's
+// template.
 export function chipStateOf( { factRecord, key, folder } ) {
 	const els = factRecord?.elements || {};
 	const bound = ( value ) => {
@@ -197,7 +199,10 @@ export function chipStateOf( { factRecord, key, folder } ) {
 		const sets = handler ? subtree( idx, handler.value ).find( ( x ) => 'CallExpression' === x.type && 'setState' === propName( x.callee ) && 'ObjectExpression' === x.arguments[ 0 ]?.type ) : null;
 		const held = sets?.arguments[ 0 ].properties.find( ( x ) => 'ObjectProperty' === x.type && 'Identifier' === x.value.type && x.value.name === item );
 		if ( held ) {
-			return keyName( held );
+			const state = keyName( held );
+			const first = ( idx.all || [] ).filter( ( x ) => [ 'ClassProperty', 'PropertyDefinition' ].includes( x.type ) && 'state' === keyName( x ) && 'ObjectExpression' === x.value?.type )
+				.flatMap( ( x ) => x.value.properties ).find( ( x ) => 'ObjectProperty' === x.type && keyName( x ) === state );
+			return { state, initial: 'string' === typeof first?.value.value ? first.value.value : null };
 		}
 	}
 	return null;

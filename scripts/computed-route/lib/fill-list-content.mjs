@@ -492,7 +492,7 @@ export function markItemChildren( { nodes, db, schemaOf } ) {
 // Fill's list pass over every node with a draft element. inventory: the surface's skeleton inventory (null when absent);
 // idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element; backgroundsOf( targetId ): the pictures its elements draw as CSS backgrounds. Writes into the tree and returns { writes, children: [{ index, nodes }],
 // unmapped, handover, notes }; the caller places `children` (applyChildren) once nothing else walks the tree.
-export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
+export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, chipsOf = () => null, startOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
 	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [] };
 	for ( const rec of nodes ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot && t.finder?.tpl );
@@ -534,6 +534,18 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 			const { before, after } = setAttr( kid, { attr: w.attr, value: w.value, merge: 'replace' } );
 			out.writes.push( { node: refOf( kid ) ?? ref, index: rec.index, block: kid.name, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'content' } );
 		}
+		const start = startingChoice( { items: d.writes.find( ( w ) => w.attr === target.attr )?.value, keys: target.keys, chips: chipsOf( root.id ) } );
+		if ( start && Object.hasOwn( schemaOf( rec.name ) || {}, 'defaultSelected' ) && ! node.attributes?.defaultSelected ) {
+			const { before, after } = setAttr( node, { attr: 'defaultSelected', value: start, merge: 'replace' } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: '(the choice drawn chosen at load)', attr: 'defaultSelected', before, after, widths: [], how: 'content' } );
+		}
+		// A form choice block no drawn chip marks starts on the value its component gives the state the chips set.
+		const first = startOf( rec.index );
+		const tile = first && Object.hasOwn( schemaOf( rec.name ) || {}, 'defaultValue' ) && ! node.attributes?.defaultValue ? startingTile( node.attributes?.tiles, first ) : null;
+		if ( tile ) {
+			const { before, after } = setAttr( node, { attr: 'defaultValue', value: tile, merge: 'replace' } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: '(the choice the draft starts on)', attr: 'defaultValue', before, after, widths: [], how: 'content' } );
+		}
 		// The variant of the item block that prints every setting the items write (the headline and the date only some variants print),
 		// whether the items are built here or are the skeleton's own children.
 		const items = d.children ?? ( 'children' === target.kind && ! template ? ( node.innerBlocks || [] ).filter( ( k ) => k.name === target.child ) : [] );
@@ -568,6 +580,21 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 		out.notes.push( ...d.notes.map( ( n ) => `${ ref } ${ rec.name }: ${ n }` ) );
 	}
 	return out;
+}
+
+// The identity key of the one item the draft draws chosen at load: `chips` are the element's choice buttons ([{ label, on }],
+// lib/fill-read-collect.mjs), and the item is the one holding the pressed button's words. null where none or several are on.
+export function startingChoice( { items, keys, chips } ) {
+	const on = ( chips || [] ).filter( ( c ) => c.on );
+	const id = identityKeys( keys || [] )[ 0 ]?.key;
+	const words = ( v ) => String( v ).replace( /\s+/g, ' ' ).trim();
+	const item = 1 === on.length && id && Array.isArray( items ) ? items.find( ( it ) => Object.entries( it ).some( ( [ k, v ] ) => k !== id && 'string' === typeof v && words( v ) === words( on[ 0 ].label ) ) ) : null;
+	return item?.[ id ] || null;
+}
+
+// The value of the choice the draft's component starts on: `first` is that state's text, which names a tile's value or label.
+export function startingTile( tiles, first ) {
+	return ( tiles || [] ).find( ( t ) => [ t.value, t.label ].includes( first ) )?.value ?? null;
 }
 
 // Places the children listContentWrites decided: each list host's inner blocks become its items.

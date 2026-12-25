@@ -193,6 +193,9 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 		if ( true === f.multi || pick?.multi ) {
 			optional( 'multiSelect', true );
 		}
+		// The chips the draft shows chosen at load are the form's starting choice.
+		const chosen = el.chips.filter( ( c ) => c.on ).map( ( c ) => c.label );
+		chosen.length && put( 'defaultValue', chosen.join( ',' ), 'chosen chip', 'its starting choice' );
 	}
 	if ( null !== el.labelInside && undefined !== el.labelInside && attrDef( db, block, 'floatingLabel' ) ) {
 		el.labelInside ? optional( 'floatingLabelPosition', 'inside' ) : put( 'floatingLabel', false, 'label' );
@@ -290,7 +293,7 @@ export function draftComponentOf( target, facts, fallback = null ) {
 // reference block that the draft read, naming the linked form that holds its settings, so no read there ends silent.
 export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null } ) {
 	const has = ( block, attr ) => !! attrDef( db, block, attr );
-	const out = { writes: [], unmapped: [], notes: [], settled: [] };
+	const out = { writes: [], unmapped: [], notes: [], settled: [], starts: new Map() };
 	// The nodes of every linked reference block and the blocks inside it, each with the form its reference names.
 	const linked = new Map();
 	flat.forEach( ( node ) => {
@@ -390,7 +393,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		'sgs/form' === rec.name && folder && take( validationDisplayWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
 		// A group of chips the draft gives no checked state is no read control: the state its chips set still names it.
 		const chipState = 'sgs/form-field-tiles' === rec.name && folder && target ? chipStateOf( { factRecord: facts, key: templateKeyOf( { draftRef: { tpl: target.finder?.tpl } }, component ), folder } ) : null;
-		chipState && ! form.picks.has( chipState ) && form.picks.set( chipState, node );
+		if ( chipState ) {
+			form.picks.has( chipState.state ) || form.picks.set( chipState.state, node );
+			// The state's first value is the chip chosen at load; the list writer sets it once the chips are written.
+			chipState.initial && out.starts.set( rec.index, chipState.initial );
+		}
 		if ( isFormFieldBlock( rec.name ) && control ) {
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );

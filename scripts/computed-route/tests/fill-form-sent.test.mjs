@@ -73,7 +73,7 @@ test( 'MUST FAIL: chips the draft gives no checked state are named by the state 
 	const fixture = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'form-behaviour', 'indus' );
 	const factRecord = JSON.parse( fs.readFileSync( path.join( fixture, 'facts.json' ), 'utf8' ) );
 	const groupOf = ( tpl ) => chipStateOf( { factRecord, folder: fixture, key: templateKeyOf( { draftRef: { tpl } }, 'EnquiryForm' ) } );
-	assert.equal( groupOf( 'Root>EnquiryForm@468#0/36#0' ), 'pref' );
+	assert.deepEqual( groupOf( 'Root>EnquiryForm@468#0/36#0' ), { state: 'pref', initial: 'Email' } );
 	// The opposite: a text field sets nothing on a click.
 	assert.equal( groupOf( 'Root>EnquiryForm@468#0/31#0' ), null );
 } );
