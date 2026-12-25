@@ -114,10 +114,8 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 function sgs_commerce_look_form_column_css( array $attrs, string $block, string $root ): string {
 	$main  = sgs_commerce_look_selector( 'main_wide', $block, $root );
 	$tiers = static function ( $value ): array {
-		if ( is_array( $value ) ) {
-			return $value;
-		}
-		return empty( $value ) ? array() : array( 'desktop' => $value );
+		$value = is_array( $value ) ? $value : array( 'desktop' => $value );
+		return array_filter( $value, static fn( $one ): bool => null !== $one && '' !== $one && false !== $one );
 	};
 	$gap   = $tiers( $attrs['sgsColumnGap'] ?? null );
 	$width = $tiers( $attrs['sgsSidebarWidth'] ?? null );
