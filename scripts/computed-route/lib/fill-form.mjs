@@ -32,6 +32,7 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
+import { colourValue } from './apply-probe-items.mjs';
 import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites } from './fill-form-behaviour.mjs';
 import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
@@ -70,7 +71,7 @@ export const COVERAGE_WRITES = [
 // (formFieldWrites), the form its button words and saved-progress flag, a step its label, the review its intro and edit
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
-export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
+export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
 export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
@@ -101,7 +102,7 @@ const num = ( v ) => ( set( v ) && Number.isFinite( Number( v ) ) ? Number( v ) 
 // The writes, UNMAPPED rows and notes for one field block. block: its slug; attributes: what the node holds; el: the draft
 // control's `snap.form`; field: the schema field it is ({ field, step }) or null; param: the link parameter names of the
 // draft; condition: { field, op, value } | { reason } | null; copy: { required?, tooLong? } the draft's validation shows for it.
-export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {}, pick = null, inFormGrid = false } ) {
+export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {}, pick = null, inFormGrid = false, snapshot = null } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	if ( ! el ) {
 		return out;
@@ -151,6 +152,15 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 		} else if ( attrDef( db, block, 'showCounter' ) ) {
 			// A capped field whose draft draws no counter: the block's own counter would be one more line the draft does not have.
 			put( 'showCounter', false, 'counter', 'the draft draws no character counter' );
+		}
+		// Where the draft draws its counter, and its type: the block's own inside placement rests at the box's bottom right, and
+		// keeps room under the typed text unless the draft lets the counter lie over the box's padding.
+		const look = null !== num( el.counterMax ) ? el.counterLook : null;
+		if ( look && attrDef( db, block, 'counterPlacement' ) ) {
+			look.inside && put( 'counterPlacement', 'inside', 'counter place' );
+			look.inside && look.overlaps && optional( 'counterReserve', false );
+			optional( 'counterFontSize', { desktop: look.size } );
+			optional( 'counterColour', colourValue( look.colour, snapshot ) );
 		}
 	}
 	if ( el.options?.length ) {
@@ -411,7 +421,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			// last id part.
 			[ control.name, control.id, control.id?.split( /[-_]/ ).pop() ].forEach( ( n ) => n && ! form.picks.has( n ) && form.picks.set( n, node ) );
 			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name, pick?.key ], hit?.field || null );
-			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy, pick } );
+			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy, pick, snapshot } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.

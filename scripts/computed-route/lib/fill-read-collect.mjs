@@ -346,6 +346,13 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				}
 				const m = holder ? /(?:^|[^\d.])\d+\s*\/\s*(\d+)(?!\d)/.exec( text( holder ) ) : null;
 				f.counterMax = m ? Number( m[ 1 ] ) : null;
+				// The counter's own look and place: whether it is drawn inside the box, and there over the box's own bottom padding.
+				const count = m && [ ...holder.querySelectorAll( '*' ) ].find( ( n ) => ! n.children.length && /^\d+\s*\/\s*\d+$/.test( text( n ) ) && n.getClientRects().length > 0 );
+				if ( count ) {
+					const at = count.getBoundingClientRect();
+					const type = getComputedStyle( count );
+					f.counterLook = { size: Math.round( parseFloat( type.fontSize ) * 100 ) / 100, colour: type.color, inside: at.top >= box.top - 1 && at.bottom <= box.bottom + 1, overlaps: box.bottom - at.top > parseFloat( getComputedStyle( el ).paddingBottom ) };
+				}
 				// The required star the draft draws on this control's label: a leaf element holding only "*" in the label or beside
 				// the control (a part of the label's own words is not one), else a "*" ending the label's words; null where it draws none
 				// (rules.formMarks `required`: the same "*").

@@ -25,7 +25,7 @@ test( 'every FORM_FIELD_SETTINGS name is written by formFieldWrites for some dra
 	const run = ( o ) => formFieldWrites( { db, block: 'sgs/form-field-text', ...o } ).writes.forEach( ( w ) => written.add( w.attr ) );
 	const copy = { required: 'Needed', tooLong: 'Too long' };
 	run( { el: { tag: 'input', type: 'number', name: 'team', placeholder: 'Your name', autocomplete: 'name', inputmode: 'numeric', min: '1', max: '9', step: '2', maxlength: '20', counterMax: '20', value: 'x', checked: true, accept: 'image/png, image/jpeg', labelInside: false }, field: { field: { name: 'team', rxMsg: 'Bad' } }, params: new Set( [ 'team' ] ), condition: { field: 'kind', op: 'eq', value: 'other' }, copy } );
-	run( { el: { tag: 'textarea', rows: '6', labelInside: true } } );
+	run( { el: { tag: 'textarea', rows: '6', labelInside: true, counterMax: '100', counterLook: { size: 14, colour: 'rgb(1, 2, 3)', inside: true, overlaps: true } } } );
 	run( { el: { tag: 'input', type: 'file', nativeFile: true, optionalMark: true } } );
 	run( { inFormGrid: true, el: { tag: 'input', type: 'text', rowShare: 0.484, rowMates: 1 } } );
 	run( { el: { tag: 'select', options: [ { value: '', label: 'Pick one' }, { value: 'a', label: 'A', selected: true } ], value: 'a' } } );
