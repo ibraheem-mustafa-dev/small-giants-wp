@@ -55,6 +55,11 @@
 		row.setAttribute( GENERATED, '' );
 		row.setAttribute( 'role', 'group' );
 		row.setAttribute( 'aria-label', heading.textContent.trim() );
+		// The row stands on the same ground as the chips it replaces, when their block chose one.
+		const ground = group.querySelector( '[data-custom-chip-background]' );
+		if ( ground ) {
+			row.style.setProperty( '--sgs-segment-ground', ground.getAttribute( 'data-custom-chip-background' ) );
+		}
 		const options = [ { value: '', label: SETTINGS.segmentedAllLabel || 'All' } ].concat(
 			chips.map( function ( chip ) {
 				return { value: chip.value, label: chip.getAttribute( 'aria-label' ) || chip.textContent.trim() };

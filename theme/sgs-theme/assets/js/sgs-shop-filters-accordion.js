@@ -3,7 +3,8 @@
  * WooCommerce's re-renders.
  *
  * build( root ): wraps each `.sgs-shop-filters__group-heading` and the blocks
- * that follow it (up to the next heading) in <details class="sgs-shop-filters__group">,
+ * that follow it (up to the next heading) in <details class="sgs-shop-filters__group">
+ * (a switch block stands alone, so it stays outside and is never hidden),
  * the heading moved inside the <summary> so it keeps its styling and stays a real
  * heading in the outline. A heading with the class `sgs-filter-open` (the block's
  * Additional CSS class) starts its group expanded; with none marked, the first
@@ -32,6 +33,8 @@
 	const HEADING = '.sgs-shop-filters__group-heading';
 	const GROUP = 'sgs-shop-filters__group';
 	const GENERATED = 'data-sgs-generated';
+	// A control with its own label (the filter switch block) belongs to no group.
+	const STANDALONE = '.sgs-filter-switch';
 
 	// A heading block's generated class (sgs-hdg-xxxxxxxx) is stable across renders.
 	function keyOf( heading ) {
@@ -53,7 +56,9 @@
 			const contents = [];
 			let node = heading.nextElementSibling;
 			while ( node && ! node.matches( HEADING ) ) {
-				contents.push( node );
+				if ( ! node.matches( STANDALONE ) ) {
+					contents.push( node );
+				}
 				node = node.nextElementSibling;
 			}
 			// A lone heading with no controls would become an empty expander.

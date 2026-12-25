@@ -2285,6 +2285,8 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	display: flex;
 	margin: 0 0 var(--wp--preset--spacing--10, 0.5rem);
 	border: 1px solid var(--sgs-filter-line, var(--wp--preset--color--border));
+	/* The chips block's chosen chip background (sgs-shop-filters-groups.js). */
+	background: var(--sgs-segment-ground, transparent);
 }
 
 .sgs-shop-filters__segment {
@@ -3486,6 +3488,11 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 
 .sgs-shop-filters-plain .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute .wc-block-product-filter-chips__items {
 	margin-bottom: 0;
+}
+
+/* The same ground the script-built row takes: the chips block's chosen chip background. */
+.sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute [data-custom-chip-background] .wc-block-product-filter-chips__items {
+	background: var(--wc-product-filter-chips-background, transparent);
 }
 
 .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute .wc-block-product-filter-chips__items::before {
