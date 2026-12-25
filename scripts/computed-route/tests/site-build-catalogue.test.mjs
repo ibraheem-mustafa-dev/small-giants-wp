@@ -136,15 +136,16 @@ test( 'recordSite writes the site\'s product ids into catalogue.json, skipping f
 	assert.deepEqual( after.products, catalogue.products );
 } );
 
-test( 'a draft product link resolves to its catalogue product; a choice query becomes the WooCommerce preselection; other queries drop; a dropped or unknown id stays a product-data handover', () => {
+test( 'a draft product link resolves to its catalogue product; a choice query becomes the WooCommerce preselection; only platform query names drop; a dropped or unknown id stays a product-data handover', () => {
 	const { catalogue } = setup();
 	const ctx = linkContext( { rows: ROWS, catalogue } );
 	assert.deepEqual( resolveDraftLink( 'Item.dc.html?id=box', ctx, { file: 'Shop.dc.html' } ), { kind: 'address', value: '/product/tea-box/', route: 'Item.dc.html' } );
 	assert.equal( resolveDraftLink( 'Item.dc.html?id=jar&pack=12', ctx, { file: 'Shop.dc.html' } ).value, '/product/honey-jar/?attribute_pa_pack-size=12' );
-	const gift = resolveDraftLink( 'Item.dc.html?id=jar&gift=1', ctx, { file: 'Shop.dc.html' } );
-	assert.deepEqual( [ gift.value, gift.dropped ], [ '/product/honey-jar/', '?gift=1' ] );
-	assert.equal( linkWrite( gift, 'Item.dc.html?id=jar&gift=1' ).handover.owner, 'behaviour' );
-	assert.equal( resolveDraftLink( 'Item.dc.html?id=jar&pack=99', ctx, { file: 'Shop.dc.html' } ).dropped, '?pack=99' );
+	assert.equal( resolveDraftLink( 'Item.dc.html?id=jar&gift=1', ctx, { file: 'Shop.dc.html' } ).value, '/product/honey-jar/?gift=1' );
+	const paged = resolveDraftLink( 'Item.dc.html?id=jar&page=2', ctx, { file: 'Shop.dc.html' } );
+	assert.deepEqual( [ paged.value, paged.dropped ], [ '/product/honey-jar/', '?page=2' ] );
+	assert.equal( linkWrite( paged, 'Item.dc.html?id=jar&page=2' ).handover.owner, 'behaviour' );
+	assert.equal( resolveDraftLink( 'Item.dc.html?id=jar&pack=99', ctx, { file: 'Shop.dc.html' } ).value, '/product/honey-jar/?pack=99' );
 	for ( const [ href, c ] of [ [ 'Item.dc.html?id=gone', ctx ], [ 'Item.dc.html?id=box', linkContext( { rows: ROWS, catalogue: { ...catalogue, dropped: [ 'box' ] } } ) ], [ 'Item.dc.html?id=box', linkContext( { rows: ROWS } ) ] ] ) {
 		const r = resolveDraftLink( href, c, { file: 'Shop.dc.html' } );
 		assert.deepEqual( [ r.kind, r.owner ], [ 'unresolved', 'product-data' ] );

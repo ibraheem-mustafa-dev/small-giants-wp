@@ -3,14 +3,16 @@
 // file (`Contact.dc.html?x=1#part`) or a click handler that calls the page setter (`go('contact')`). None of those exists on
 // the built site, so every writer of a link setting asks `resolveDraftLink` and writes what it answers:
 //   - `address`: the row's root-relative address (`/`, `/about/our-story/`, `/shop/`, a post's `/<slug>/`), the draft's
-//     `#fragment` kept (`Home.dc.html#build` gives `/#build`) and its query dropped (`dropped` names it);
+//     `#fragment` kept (`Home.dc.html#build` gives `/#build`); its query's own names stay on the address and the ones WordPress or
+//     WooCommerce read themselves are dropped (`dropped` names them);
 //   - `external` (a scheme or `//` link), `site` (already root-relative) and `anchor` (an in-page `#part`): the href as it is;
 //   - `none`: a bare `#` or empty href whose click handler reaches no single page (url left empty, as before); `routes` names
 //     the pages it reaches and `navigates` marks a handler the routing read as a click that moves, not a control;
 //   - a product link (the page map's `product` row) whose `?id=` is a product of the client's draft catalogue
 //     (sites/<client>/build/catalogue.json, FR-48-92, not dropped in the review): that product's address
 //     (`/<product base>/<slug>/`, the slug the site build gives it); a query key that names one of its choices with one
-//     of that choice's values becomes WooCommerce's own `attribute_pa_<slug>=<term>` preselection, any other is dropped;
+//     of that choice's values becomes WooCommerce's own `attribute_pa_<slug>=<term>` preselection, any other is kept or
+//     dropped as on any address;
 //   - `unresolved`: a draft route no row holds, a product the catalogue does not hold, or a row that makes no page (the
 //     order confirmation): never written; `owner` and `why` make the handover row;
 //   - `other`: a relative link that is no draft route (an asset path), as it is.
@@ -160,6 +162,12 @@ function rowAddress( row, rows, query, catalogue = null ) {
 	return { owner: 'content-page', why: `the ${ row.postType }:${ row.slug } row makes no page to link to` };
 }
 
+// Query names WordPress (WP::$public_query_vars) and WooCommerce (shop, cart and order parameters) read themselves, and `id`, the
+// draft's own item selector: a draft query under one of them would change what the site serves, so it is dropped. Every other name
+// is the page's own (`?sub=1`, `?mode=register`) and stays on the address.
+const PLATFORM_QUERY = new Set( 'id m p posts w cat withcomments withoutcomments s search exact sentence calendar page paged more tb pb author order orderby year monthnum day hour minute second name category_name tag feed author_name pagename page_id error attachment attachment_id subpost subpost_id preview robots favicon taxonomy term cpage post_type embed product product_cat product_tag add-to-cart remove_item undo_item min_price max_price rating_filter key'.split( ' ' ) );
+const platformOwn = ( name ) => PLATFORM_QUERY.has( name ) || /^(filter_|query_type_|attribute_)/.test( name );
+
 function toRow( route, ctx, { query = new URLSearchParams(), fragment = '' } = {} ) {
 	const row = ctx?.routeRow.get( route );
 	if ( ! row ) {
@@ -169,9 +177,11 @@ function toRow( route, ctx, { query = new URLSearchParams(), fragment = '' } = {
 	if ( ! at.address ) {
 		return { kind: 'unresolved', route, owner: at.owner, why: at.why };
 	}
-	const left = at.query || query;
-	const dropped = [ ...left.keys() ].length ? `?${ left.toString() }` : null;
-	return { kind: 'address', value: `${ at.address }${ fragment ? `#${ fragment }` : '' }`, route, ...( dropped ? { dropped } : {} ) };
+	const left = [ ...( at.query || query ) ];
+	const part = ( keep ) => new URLSearchParams( left.filter( ( [ name ] ) => keep !== platformOwn( name ) ) ).toString();
+	const [ kept, dropped ] = [ part( true ), part( false ) ];
+	const address = kept ? `${ at.address }${ at.address.includes( '?' ) ? '&' : '?' }${ kept }` : at.address;
+	return { kind: 'address', value: `${ address }${ fragment ? `#${ fragment }` : '' }`, route, ...( dropped ? { dropped: `?${ dropped }` } : {} ) };
 }
 
 // WordPress's link to a brand's own page as the catalogue step recorded it (catalogue.json `sites.<site>.brands`), matched

@@ -112,6 +112,14 @@ export function loadAccountParts( { file = ACCOUNT_PARTS_FILE, db = null, repo =
 // A page link without its query string and fragment; a hash link as it is.
 const pagePath = ( href ) => ( String( href ?? '' ).trim().startsWith( '#' ) ? String( href ).trim() : String( href ?? '' ).split( /[?#]/ )[ 0 ] );
 
+// An address with each of `query`'s names set on it, over any value the draft's link already gave it, before its fragment.
+function withQuery( address, query ) {
+	const [ , path, search = '', hash = '' ] = /^([^?#]*)(?:\?([^#]*))?(#.*)?$/.exec( address );
+	const all = new URLSearchParams( search );
+	new URLSearchParams( query ).forEach( ( value, name ) => all.set( name, value ) );
+	return `${ path }?${ all.toString() }${ hash }`;
+}
+
 // One button's address: { value (null: write nothing), note }. `ctx.draftLinks` is the resolver context, `ctx.pageRowId` the
 // page-map row the block's page is.
 function buttonAddress( ctx, href, query ) {
@@ -120,7 +128,7 @@ function buttonAddress( ctx, href, query ) {
 		return { value: null, note: `"${ href }" reaches this page, whose block draws the sign-in form itself: the block's own address is kept` };
 	}
 	if ( 'address' === r.kind ) {
-		return { value: query ? `${ r.value }${ r.value.includes( '?' ) ? '&' : '?' }${ query }` : r.value, note: null };
+		return { value: query ? withQuery( r.value, query ) : r.value, note: null };
 	}
 	const w = linkWrite( r, href );
 	return { value: 'unresolved' === r.kind ? null : w.value, note: w.handover?.detail || ( null === w.value ? `"${ href }" reaches no page` : null ) };

@@ -66,7 +66,7 @@ const VARIANTS = [
 	[ 'files', 'checkout page', 'Checkout.dc.html', FILES, {}, [ 'address', '/checkout/' ] ],
 	[ 'files', 'account page', 'Account.dc.html?order=', FILES, {}, [ 'address', '/my-account/' ] ],
 	[ 'files', 'sign-in page folded into the account row', 'SignIn.dc.html', FILES, {}, [ 'address', '/my-account/' ] ],
-	[ 'files', 'sign-in mode query', 'SignIn.dc.html?mode=register', FILES, {}, [ 'address', '/my-account/' ] ],
+	[ 'files', 'sign-in mode query', 'SignIn.dc.html?mode=register', FILES, {}, [ 'address', '/my-account/?mode=register' ] ],
 	[ 'files', 'product id', 'Product.dc.html?id=box', FILES, {}, [ 'unresolved', 'product-data' ] ],
 	[ 'files', 'product id with an option', 'Product.dc.html?id=box&sub=1', FILES, {}, [ 'unresolved', 'product-data' ] ],
 	[ 'files', 'order confirmation (no page)', 'Confirmation.dc.html', FILES, {}, [ 'unresolved', 'content-page' ] ],
@@ -93,7 +93,8 @@ test( `the variant table: ${ VARIANTS.length } adapter x shape rows resolve to t
 } );
 
 test( 'a dropped query and an ambiguous handler say so; a loop handler names its pages', () => {
-	assert.equal( resolveDraftLink( 'SignIn.dc.html?mode=register', FILES ).dropped, '?mode=register' );
+	assert.equal( resolveDraftLink( 'Contact.dc.html?p=4&s=x', FILES ).dropped, '?p=4&s=x' );
+	assert.equal( resolveDraftLink( 'SignIn.dc.html?mode=register', FILES ).dropped, undefined );
 	assert.equal( resolveDraftLink( 'Contact.dc.html', FILES ).dropped, undefined );
 	assert.deepEqual( resolveDraftLink( '#', STATE, { file: 'Root.dc.html', handler: '{{ item.go }}' } ).routes, [ 'shop', 'lenses' ] );
 	assert.equal( resolveDraftLink( '#', STATE, { file: 'Root.dc.html', handler: '{{ goGone }}' } ).routes, undefined );
@@ -113,8 +114,8 @@ test( 'MUST FAIL: with no page map every draft route resolves to nothing, never 
 
 test( 'linkWrite: an address is written, a dropped query and an unresolved route each make one valid handover row', () => {
 	assert.deepEqual( linkWrite( resolveDraftLink( '#/contact', HASH ), '#/contact' ), { value: '/contact/', handover: null } );
-	const q = linkWrite( resolveDraftLink( 'SignIn.dc.html?mode=register', FILES ), 'SignIn.dc.html?mode=register' );
-	assert.equal( q.value, '/my-account/' );
+	const q = linkWrite( resolveDraftLink( 'Contact.dc.html?p=4', FILES ), 'Contact.dc.html?p=4' );
+	assert.equal( q.value, '/contact/' );
 	assert.equal( q.handover.owner, 'behaviour' );
 	const p = linkWrite( resolveDraftLink( 'Product.dc.html?id=box', FILES ), 'Product.dc.html?id=box' );
 	assert.equal( p.value, null );
