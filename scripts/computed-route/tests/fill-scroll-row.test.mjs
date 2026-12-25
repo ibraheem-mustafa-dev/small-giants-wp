@@ -25,6 +25,10 @@ test( 'scrollSettings: the two per-device settings the database ties to overflow
 	assert.equal( scrollSettings( db, 'sgs/text' ), null, 'a block with no scroll row setting' );
 } );
 
+test( 'scrollSettings: a block whose per-device layout choice offers `scroll` switches the row on through it, with its edge setting', () => {
+	assert.deepEqual( scrollSettings( db, 'sgs/gallery' ), { on: 'layout', width: 'scrollItemWidth', onValue: 'scroll', offValue: 'grid', inset: 'scrollInset' } );
+} );
+
 test( 'rowWidth: a column-flowing grid or a non-wrapping flex row that scrolls and snaps along x; its items\' share', () => {
 	assert.equal( rowWidth( GRID_ROW, [] ), '76%' );
 	assert.equal( rowWidth( FLEX_ROW, [ { styles: { 'flex-basis': '80%' } }, { styles: { 'flex-basis': '80%' } } ] ), '80%' );
@@ -112,4 +116,16 @@ test( 'MUST FAIL THROUGH FILL: a snap type the draft keeps at a width where the 
 	assert.equal( r.settled.filter( ( s ) => 'scroll-snap-type' === s.property && 'held-by-setting' === s.reason ).length, 1 );
 	const live = run( ( w ) => ( 375 === w ? GRID_ROW : 768 === w ? { 'overflow-x': 'auto', 'scroll-snap-type': 'x mandatory' } : {} ) );
 	assert.equal( rows( live, 'scroll-snap-type' ).length, 1, 'negative control: a snap on a box that does scroll at 768 (a plain grid, no row) is not inert' );
+} );
+
+test( 'MUST FAIL THROUGH FILL: a gallery swipe row at 375 is layout { mobile: scroll } with its item width and edge padding, and no side padding of its own', () => {
+	const skel = [ { name: 'sgs/gallery', draftRef: '.row', attributes: {} } ];
+	const strip = ( w ) => ( 375 === w ? { ...GRID_ROW, 'grid-auto-columns': '44%', 'padding-left': '20px', 'padding-right': '20px' } : {} );
+	cal[ 'sgs/gallery' ] = { block: 'sgs/gallery', elements: { '': tiers( { ...DEFAULT, 'padding-left': '0px', 'padding-right': '0px' } ) }, settings: {}, discovered: {} };
+	const r = run( strip, { skel } );
+	const at = r.tree[ 0 ].attributes;
+	assert.deepEqual( at.layout, { mobile: 'scroll' } );
+	assert.deepEqual( at.scrollItemWidth, { mobile: '44%' } );
+	assert.deepEqual( at.scrollInset, { mobile: '20px' } );
+	assert.equal( at.padding?.mobile?.left ?? null, null, 'the row\'s edge setting holds the side padding' );
 } );

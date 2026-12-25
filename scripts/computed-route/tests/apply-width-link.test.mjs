@@ -233,3 +233,12 @@ test( 'width: a gallery tile the draft gives a shape takes no fixed height', () 
 	assert.equal( decide( 'auto' ).length, 1 );
 	assert.equal( decide( 'auto 4 / 3' ).length, 1 );
 } );
+
+test( 'width: a gallery\'s swipe row is no column count; a grid that flows by row still writes its columns', () => {
+	const row = f( { styles: { 'grid-template-columns': '152px 152px 152px 152px 152px 152px', 'grid-auto-flow': 'column' } } );
+	const three = f( { styles: { 'grid-template-columns': '200px 200px 200px', 'grid-auto-flow': 'row' } } );
+	const live = at( f( { styles: { 'grid-template-columns': '49px 49px' } } ) );
+	const cols = ( draft ) => width.decide( { target, draft, live, saved: {}, block: 'sgs/gallery', db } ).filter( ( i ) => 'columns' === i.prop );
+	assert.deepEqual( cols( { 1440: three, 768: three, 375: row } )[ 0 ].writes[ 0 ].value, { desktop: 3 }, 'the row width writes no 6-column mobile tier' );
+	assert.deepEqual( cols( at( row ) ), [], 'a row at every width has no column count to write' );
+} );

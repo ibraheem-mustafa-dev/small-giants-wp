@@ -17,6 +17,7 @@
 import { defaultPaint } from './fill-prop.mjs';
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
+import { rootDefersTo } from './fill-shared-element.mjs';
 
 // The device tiers, widest first (the cascade order), with the width each is read at.
 const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
@@ -25,13 +26,26 @@ const LENGTH = /^-?\d*\.?\d+(?:%|px|rem|em|vw)$/;
 const FLEX = /^(?:inline-)?flex$/;
 const GRID = /^(?:inline-)?grid$/;
 
-// The row's two settings of a block: { on, width }, or null. The switch is the setting the framework DB ties to overflow-x as
-// a per-device object, the width the one it ties to flex as a per-device object, both on the block's own element.
+// The row's settings of a block, or null. The width is the setting the framework DB ties to flex as a per-device object. The
+// switch is the one it ties to overflow-x as a per-device object ({ on, width }); a block with none may choose the row as one
+// option of its per-device layout choice instead ({ on, width, onValue: 'scroll', offValue: 'grid' }), with the row's edge
+// padding in the setting named beside the width (`<prefix>Inset`, `inset`) where it has one.
 export function scrollSettings( db, block ) {
-	const rows = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL AND tier_shape = 'tier_object' AND css_property IN ('overflow-x', 'flex')" ).all( block );
-	const on = rows.find( ( r ) => 'overflow-x' === r.css_property )?.attr_name;
+	const rows = db.prepare( "SELECT attr_name, css_property, enum_values FROM block_attributes WHERE block_slug = ? AND css_state IS NULL AND tier_shape = 'tier_object'" ).all( block );
 	const width = rows.find( ( r ) => 'flex' === r.css_property )?.attr_name;
-	return on && width ? { on, width } : null;
+	if ( ! width ) {
+		return null;
+	}
+	const on = rows.find( ( r ) => 'overflow-x' === r.css_property )?.attr_name;
+	if ( on ) {
+		return { on, width };
+	}
+	const layout = rows.find( ( r ) => ( JSON.parse( r.enum_values || '[]' ) ).includes( 'scroll' ) )?.attr_name;
+	if ( ! layout ) {
+		return null;
+	}
+	const inset = width.replace( /ItemWidth$/, 'Inset' );
+	return { on: layout, width, onValue: 'scroll', offValue: 'grid', ...( rows.some( ( r ) => r.attr_name === inset ) ? { inset } : {} ) };
 }
 
 // The share of the row each item takes, as the draft declares it, or null when the draft's root is not a scroll row at this
@@ -64,6 +78,18 @@ const cascade = ( by, fill ) => {
 	return out;
 };
 
+// The block's own left and right padding comes off at the tiers where the row's edge setting holds it: both together would
+// inset the row twice.
+function dropSidePadding( st, rec, ref, node, tiers, widths ) {
+	const padding = node.attributes?.padding;
+	if ( ! padding || ! tiers.some( ( t ) => padding[ t ]?.left || padding[ t ]?.right ) ) {
+		return;
+	}
+	const value = Object.fromEntries( Object.entries( padding ).map( ( [ t, box ] ) => [ t, tiers.includes( t ) ? Object.fromEntries( Object.entries( box ).filter( ( [ side ] ) => 'left' !== side && 'right' !== side ) ) : box ] ).filter( ( [ , box ] ) => 'object' !== typeof box || Object.keys( box ).length ) );
+	const { before, after } = setAttr( node, { attr: 'padding', value, merge: 'replace' } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-left', attr: 'padding', before, after, widths, how: 'scroll-row', note: `the row's edge setting holds the side padding at ${ tiers.join( ', ' ) } (lib/fill-scroll-row.mjs)` } );
+}
+
 export function scrollRow( st, rec, ref, cal ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
 	const attrs = root && st.db ? scrollSettings( st.db, rec.name ) : null;
@@ -86,27 +112,40 @@ export function scrollRow( st, rec, ref, cal ) {
 		return [];
 	}
 	const node = st.flat[ rec.index ];
-	const onBy = Object.fromEntries( at.map( ( [ tier ] ) => [ tier, null !== rows[ tier ] ? 'on' : 'off' ] ) );
+	const { onValue: yes = 'on', offValue: no = 'off' } = attrs;
+	const onBy = Object.fromEntries( at.map( ( [ tier ] ) => [ tier, null !== rows[ tier ] ? yes : no ] ) );
 	const widthBy = Object.fromEntries( scrolling.map( ( [ tier ] ) => [ tier, rows[ tier ] ] ) );
-	const onValue = cascade( onBy, 'off' );
+	// A layout choice already saved keeps its own value at the tiers that are no row; an on/off switch is written whole.
+	const saved = attrs.inset || 'on' !== yes ? node.attributes?.[ attrs.on ] : undefined;
+	const onValue = 'on' === yes ? cascade( onBy, no ) : { ...saved, ...cascade( onBy, saved?.desktop || no ) };
 	const widthValue = cascade( widthBy, undefined );
+	// The draft's row carries its own edge padding, so its items run to the edge as they scroll: the row's edge setting holds it,
+	// and the block's own side padding gives it up at those tiers.
+	const insetBy = attrs.inset ? Object.fromEntries( scrolling.map( ( [ tier, w ] ) => [ tier, read( w ).styles[ 'padding-left' ] ] ).filter( ( [ , v ] ) => LENGTH.test( v ?? '' ) && parseFloat( v ) > 0 ) ) : {};
+	const writes = [ [ attrs.on, onValue, 'overflow-x', 'scroll row on' ], [ attrs.width, widthValue, 'flex', 'item width' ] ];
+	Object.keys( insetBy ).length && writes.push( [ attrs.inset, cascade( insetBy, undefined ), 'padding-left', 'edge padding' ] );
 	const written = [];
-	for ( const [ attr, value, prop, note ] of [ [ attrs.on, onValue, 'overflow-x', 'scroll row on' ], [ attrs.width, widthValue, 'flex', 'item width' ] ] ) {
+	for ( const [ attr, value, prop, note ] of writes ) {
 		const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
 		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'scroll-row', note: `${ note }: ${ scrolling.map( ( [ tier, w ] ) => `${ w } ${ rows[ tier ] }` ).join( ', ' ) } (lib/fill-scroll-row.mjs)` } );
 		written.push( attr );
 	}
+	Object.keys( insetBy ).length && dropSidePadding( st, rec, ref, node, Object.keys( insetBy ), widths );
 	// The rows the two settings paint are held by them: at a width where the draft scrolls, the value the setting prints; at a
 	// width where it does not, the block's own default paint.
 	const detail = `the draft's row of items scrolling sideways at ${ scrolling.map( ( [ , w ] ) => w ).join( ', ' ) } is ${ attrs.on } and ${ attrs.width } (lib/fill-scroll-row.mjs)`;
 	// The snap type of a box that does not scroll at a width does nothing there, whatever it holds.
 	const inert = ( prop, w ) => 'scroll-snap-type' === prop && ! SCROLLS.test( read( w ).styles[ 'overflow-x' ] ?? '' );
 	const heldAt = ( prop, ok ) => at.every( ( [ tier, w ] ) => ( null !== rows[ tier ] ? ok( read( w ).styles[ prop ] ) : inert( prop, w ) || String( read( w ).styles[ prop ] ) === String( defaultPaint( cal, '', w, prop ) ) ) );
+	// A part that is the same draft element as the root (the block's row inside its wrapper) is read for these too.
+	const slots = [ '', rootDefersTo( cal, rec, root )?.slot ].filter( ( slot ) => undefined !== slot );
 	for ( const [ prop, ok ] of [ [ 'grid-auto-flow', ( v ) => /^column\b/.test( v ?? '' ) ], [ 'grid-auto-columns', () => true ], [ 'overflow-x', ( v ) => SCROLLS.test( v ?? '' ) ], [ 'scroll-snap-type', ( v ) => 'x mandatory' === v ] ] ) {
-		const k = st.out.unmapped.findIndex( ( u ) => u.node === ref && '' === ( u.slot ?? '' ) && prop === u.property && ! u.state );
-		if ( k >= 0 && heldAt( prop, ok ) ) {
-			const [ row ] = st.out.unmapped.splice( k, 1 );
-			settled( st, rec, ref, { slot: '', property: prop, value: row.value, widths, reason: 'held-by-setting', detail } );
+		for ( const slot of slots ) {
+			const k = st.out.unmapped.findIndex( ( u ) => u.node === ref && slot === ( u.slot ?? '' ) && prop === u.property && ! u.state );
+			if ( k >= 0 && heldAt( prop, ok ) ) {
+				const [ row ] = st.out.unmapped.splice( k, 1 );
+				settled( st, rec, ref, { slot, property: prop, value: row.value, widths, reason: 'held-by-setting', detail } );
+			}
 		}
 	}
 	return written;

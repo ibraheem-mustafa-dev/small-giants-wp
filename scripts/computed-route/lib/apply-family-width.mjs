@@ -183,7 +183,8 @@ function columns( { target, draft, live, saved, block, db, widths, surface, clie
 	if ( 'sgs/gallery' !== block ) {
 		return tracks( { target, draft, live, saved, block, db, widths, surface, clientData, all } );
 	}
-	const apart = widths.filter( ( w ) => tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) !== tracksOf( live[ w ].styles[ 'grid-template-columns' ] ) );
+	// A draft that flows by column there is a swipe row: its tracks are its items, not a column count.
+	const apart = widths.filter( ( w ) => ! /^column\b/.test( draft[ w ].styles[ 'grid-auto-flow' ] ?? '' ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) !== tracksOf( live[ w ].styles[ 'grid-template-columns' ] ) );
 	if ( ! apart.length ) {
 		return [];
 	}
@@ -252,7 +253,7 @@ function panelRow( { target, draft, live, saved, block, widths } ) {
 
 export const width = {
 	name: 'width',
-	props: [ 'max-width', 'grid-template-columns', 'padding-left' ],
+	props: [ 'max-width', 'grid-template-columns', 'padding-left', 'grid-auto-flow' ],
 	decide( ctx ) {
 		const widths = Object.keys( ctx.draft ).filter( ( w ) => ctx.draft[ w ] && ctx.live[ w ] && TIER_OF[ w ] );
 		if ( ! widths.length ) {
