@@ -20,7 +20,6 @@
 			"validation-error"
 		],
 		"wc woocommerce/checkout": [
-			"create-account-label",
 			"delivery-description",
 			"delivery-title",
 			"express-content",
@@ -272,15 +271,17 @@
 		]
 	},
 	"added": {
+		"shopprice woocommerce/product-filter-price-slider": {
+			"wrapper": "the slider's look (sgsShopSliderLook) is chosen by the site build's shop options from the draft's slider, and the block's show-or-hide switches are visitor-facing switches: no part reading writes them"
+		},
 		"wc woocommerce/cart": {
-			"account-note": "the create-account helper line is drawn by CSS inside WooCommerce's tick box label, and the label beside it (create-account-label) has no locator either: its words come from the site build, its look from the label's defaults until both locators are written",
+			"account-note": "WooCommerce's basket has no such field: the setting is declared once for the basket and the checkout, and the checkout reads it",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width",
 			"country-field": "WooCommerce's basket has no such field: the setting is declared once for the basket and the checkout, and the checkout reads it",
 			"create-account-box": "WooCommerce's basket has no such field: the setting is declared once for the basket and the checkout, and the checkout reads it",
 			"guest-notice": "WooCommerce's basket has no such field: the setting is declared once for the basket and the checkout, and the checkout reads it"
 		},
 		"wc woocommerce/checkout": {
-			"account-note": "the create-account helper line is drawn by CSS inside WooCommerce's tick box label, and the label beside it (create-account-label) has no locator either: its words come from the site build, its look from the label's defaults until both locators are written",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"drawer sgs/cart": {

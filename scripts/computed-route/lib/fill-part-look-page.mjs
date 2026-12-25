@@ -408,6 +408,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( m.inputMode && ! m.inputMode.includes( norm( el.getAttribute( 'inputmode' ) ) ) ) {
 			return false;
 		}
+		// A control the page paints itself (`appearance: none`), whose box is what it draws; a browser's own control is not one.
+		if ( undefined !== m.restyled && ( 'none' === styleOf( el ).appearance ) !== m.restyled ) {
+			return false;
+		}
 		if ( m.position && ! m.position.includes( styleOf( el ).position ) ) {
 			return false;
 		}

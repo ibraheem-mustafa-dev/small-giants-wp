@@ -134,6 +134,15 @@
 			"basket": false,
 			"entryOf": "shop"
 		},
+		"shop-price-slider": {
+			"_comment": "The shop filter's price slider: WooCommerce's price slider block, its sgsShopSlider* settings read from the draft's range input and the price labels under it.",
+			"group": "shopprice",
+			"block": "woocommerce/product-filter-price-slider",
+			"pageRole": "shop",
+			"template": "archive-product",
+			"basket": false,
+			"entryOf": "shop"
+		},
 		"shop-filter-search": {
 			"_comment": "The shop filter's brand search box (R118, EC-085): sgs/filter-search, its input's text size, weight and family read from the draft's search input in the filter panel (the block's own border and colour settings on that part take the draft's too). A filter panel that is a drawer shows only where the draft opens it (a client's part-look.json `init`); a draft whose filters are always a rail is read through the client's shop parts record (filter-search) alone.",
 			"group": "filtersearch",
@@ -570,6 +579,42 @@
 				}
 			},
 			"parts": {
+				"create-account-label": {
+					"_comment": "The create account tick box's own words: the first words in its box's label.",
+					"fromPart": "create-account-box",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"inside": {
+							"tag": [
+								"label"
+							]
+						}
+					},
+					"pick": "first",
+					"blocks": [
+						"woocommerce/checkout"
+					]
+				},
+				"account-note": {
+					"_comment": "The helper line under the create account words, inside the same label.",
+					"fromPart": "create-account-box",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"inside": {
+							"tag": [
+								"label"
+							]
+						}
+					},
+					"pick": {
+						"index": 1
+					},
+					"blocks": [
+						"woocommerce/checkout"
+					]
+				},
 				"field-input": {
 					"sameAs": "fields"
 				},
@@ -4239,6 +4284,34 @@
 				}
 			},
 			"parts": {
+				"brandLogo": {
+					"_comment": "The brand drawn as a picture over the photo: a small picture that is not square, taken out of flow itself or with what holds it. The words form is the brand part.",
+					"from": "cards",
+					"match": {
+						"tag": [
+							"img",
+							"svg"
+						],
+						"square": false,
+						"overAnchor": "photo",
+						"anyOf": [
+							{
+								"position": [
+									"absolute"
+								]
+							},
+							{
+								"inside": {
+									"position": [
+										"absolute"
+									]
+								}
+							}
+						]
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
 				"wrapper": {
 					"sameAs": "cards"
 				},
@@ -6725,6 +6798,64 @@
 				}
 			}
 		},
+		"shopprice": {
+			"anchors": {
+				"priceRange": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"inputType": [
+							"range"
+						]
+					},
+					"pick": "first"
+				}
+			},
+			"parts": {
+				"price-track": {
+					"_comment": "The bar of a range the draft paints itself: the input's own box is the bar, so its height is the bar's thickness. A browser's own range states no thickness, so nothing is read from it.",
+					"from": "page",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"inputType": [
+							"range"
+						],
+						"restyled": true
+					},
+					"pick": "first"
+				},
+				"price-label": {
+					"_comment": "The lowest and highest price under the bar: the row after the range.",
+					"any": [
+						{
+							"from": "priceRange",
+							"self": true,
+							"match": {},
+							"rel": [
+								{
+									"sibling": 1
+								},
+								{
+									"childIndex": 0
+								}
+							]
+						},
+						{
+							"from": "priceRange",
+							"self": true,
+							"match": {},
+							"rel": {
+								"sibling": 1
+							}
+						}
+					]
+				}
+			}
+		},
 		"shopfilter": {
 			"_comment": "The shop's filter panel (a drawer: a fixed panel or dialog holding disclosure buttons, option buttons or a price range, and no links): its heading is the first words in it, and its close is the control after the heading that holds no words, drawn as an svg (the part is the svg) or as a text glyph (the part is the button, its glyph measured: the live glyph is the x of a 24-unit drawing, 12 units across). The frame is the outermost filled or bordered box holding the heading and the disclosure buttons (the panel itself where none inside it does), and the header is the bar across that box holding the heading and the close.",
 			"anchors": {
@@ -6802,6 +6933,62 @@
 				}
 			},
 			"parts": {
+				"group-summary": {
+					"_comment": "What holds a filter group's count and arrow, whose gap is the space beside the arrow: the smallest element in a group's disclosure button holding both; the button itself where nothing wraps them.",
+					"any": [
+						{
+							"from": "filterSheet",
+							"match": {
+								"inside": {
+									"tag": [
+										"button"
+									],
+									"ariaExpanded": true
+								},
+								"hasAll": [
+									{
+										"tag": [
+											"svg"
+										]
+									},
+									{
+										"ownText": true,
+										"text": "count"
+									}
+								]
+							},
+							"smallest": true
+						},
+						{
+							"from": "filterSheet",
+							"match": {
+								"tag": [
+									"button"
+								],
+								"ariaExpanded": true,
+								"has": {
+									"tag": [
+										"svg"
+									]
+								}
+							}
+						}
+					]
+				},
+				"group-count": {
+					"_comment": "The number beside a filter group's name, inside its disclosure button.",
+					"from": "filterSheet",
+					"match": {
+						"ownText": true,
+						"text": "count",
+						"inside": {
+							"tag": [
+								"button"
+							],
+							"ariaExpanded": true
+						}
+					}
+				},
 				"filter-drawer": { "sameAs": "filterSheet", "keepInitial": [ "border-top-width", "border-right-width", "border-bottom-width", "border-left-width" ] },
 				"filter-header": {
 					"from": "filterPanel",

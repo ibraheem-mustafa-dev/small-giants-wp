@@ -3,7 +3,7 @@
 // holds (template-rework Task 4, Spec 48 FR-48-87). Fill is its writer: lib/fill-part-look-modes.mjs::partLookModeWrites calls runPartLook's
 // draft read and writes the settings onto the nodes of the surface's tree; this command reads, compares and checks, and writes no site.
 //
-//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
+//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-price-slider|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
 //                                             [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--out <dir>] [--headed]
 //
 // It serves the client's draft itself, opens each surface at 1440, 768 and 375, locates each part of the block by the structure
@@ -86,7 +86,7 @@ const wordingsOf = ( folder ) => {
 };
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'header-gift', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
+const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'header-gift', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-price-slider', 'shop-filter-search', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const PART_ENTRANCES = readJson( path.join( HERE, 'data', 'part-entrances.json' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
@@ -601,7 +601,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-price-slider|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {
