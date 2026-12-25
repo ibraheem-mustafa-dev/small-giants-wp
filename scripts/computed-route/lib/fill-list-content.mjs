@@ -489,18 +489,21 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 			const { before, after } = setAttr( kid, { attr: w.attr, value: w.value, merge: 'replace' } );
 			out.writes.push( { node: refOf( kid ) ?? ref, index: rec.index, block: kid.name, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'content' } );
 		}
-		// The variant of the item block that prints every setting the items write (the headline and the date only some variants print).
-		const spec = d.children && 'children' === target.kind && target.child ? variantSpec( db, target.child ) : null;
+		// The variant of the item block that prints every setting the items write (the headline and the date only some variants print),
+		// whether the items are built here or are the skeleton's own children.
+		const items = d.children ?? ( 'children' === target.kind && ! template ? ( node.innerBlocks || [] ).filter( ( k ) => k.name === target.child ) : [] );
+		const spec = items.length && target.child ? variantSpec( db, target.child ) : null;
 		if ( spec ) {
 			const slide = template ? flat[ nodes[ rec.children[ 0 ] ].index ] : null;
 			const written = {};
-			for ( const attrs of [ slide?.attributes, ...d.children.map( ( c ) => c.attributes ) ] ) {
+			for ( const attrs of [ slide?.attributes, ...items.map( ( c ) => c.attributes ) ] ) {
 				Object.entries( attrs || {} ).forEach( ( [ k, v ] ) => ! written[ k ] && ( written[ k ] = v ) );
 			}
-			const pick = coveringVariant( { spec, written, held: slide?.attributes?.[ spec.attr ] || node.attributes?.[ spec.attr ] || '' } );
+			const held = slide?.attributes?.[ spec.attr ] || node.attributes?.[ spec.attr ] || ( d.children ? '' : items[ 0 ].attributes?.[ spec.attr ] ) || '';
+			const pick = coveringVariant( { spec, written, held } );
 			if ( pick?.value ) {
-				d.children.forEach( ( c ) => ( c.attributes[ spec.attr ] = pick.value ) );
-				out.writes.push( { node: ref, index: rec.index, block: target.child, slot: '', prop: '(variant the drawn items need)', attr: spec.attr, before: slide?.attributes?.[ spec.attr ] ?? '', after: pick.value, widths: [], how: 'content' } );
+				items.forEach( ( c ) => ( c.attributes = { ...c.attributes, [ spec.attr ]: pick.value } ) );
+				out.writes.push( ...( d.children ? [ null ] : items ).map( ( c ) => ( { node: c ? refOf( c ) ?? ref : ref, index: rec.index, block: target.child, slot: '', prop: '(variant the drawn items need)', attr: spec.attr, before: held, after: pick.value, widths: [], how: 'content' } ) ) );
 			}
 			pick && out.notes.push( `${ ref } ${ rec.name }: ${ pick.note }` );
 		}

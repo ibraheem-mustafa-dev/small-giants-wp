@@ -27,5 +27,5 @@
 	{"file": "lib/fill-residual-css.mjs", "find": "|| LINE_WIDTH.test( canon )", "replace": "", "why": "a border that is not there is written as a 0px rule"},
 	{"file": "lib/fill-residual-css.mjs", "find": "sameCanonical( canon, value, initial, { position } )", "replace": "sameCanonical( canon, value, initial )", "why": "an auto minimum of a box out of flow is written as 0px"},
 	{"file": "lib/fill-residual-css.mjs", "find": "( ZERO_LENGTH.test( initial ) || LINE_WIDTH.test( canon ) )", "replace": "true", "why": "a stated zero is taken for an unset value"},
-	{"file": "lib/fill-residual-css.mjs", "find": "undefined === paintAt( cal, measuredPath( cal, slot ), canon", "replace": "undefined === paintAt( cal, slot, canon", "why": "a part measured under its full path counts as unmeasured"}
+	{"file": "lib/fill-residual-css.mjs", "find": "paintAt( cal, measuredPath( cal, slot ), canon", "replace": "paintAt( cal, slot, canon", "why": "a part measured under its full path counts as unmeasured"}
 ]

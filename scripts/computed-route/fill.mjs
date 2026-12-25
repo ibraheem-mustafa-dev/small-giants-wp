@@ -114,6 +114,7 @@ import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
+import { linePartWrites } from './lib/fill-line-part.mjs';
 import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
@@ -557,6 +558,11 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );
 		result.notes.push( ...listed.notes );
+		// A draft element holding two of a block's parts gives its box to the block's line element (lib/fill-line-part.mjs).
+		const lines = linePartWrites( { db, nodes, flat, refOf, inventory, unmapped: result.unmapped, snapshot } );
+		result.writes.push( ...lines.writes );
+		result.unmapped = lines.unmapped;
+		result.notes.push( ...lines.notes );
 		// The tone colours of a menu's row chips: the settings of each tone propose set on items (lib/fill-item-tones.mjs).
 		const tones = itemToneWrites( { nodes, flat, refOf, inventory, reads, snapshot } );
 		result.writes.push( ...tones.writes );
