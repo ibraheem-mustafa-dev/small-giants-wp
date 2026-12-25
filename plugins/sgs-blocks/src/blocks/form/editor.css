@@ -24,3 +24,10 @@
 	gap: 0.75rem;
 	width: 100%;
 }
+
+/* The sent view's canvas caption: editor only, naming what the block under the form is. */
+.sgs-form__sent-caption {
+	margin: 0 0 0.75rem;
+	font-size: 0.75rem;
+	opacity: 0.7;
+}

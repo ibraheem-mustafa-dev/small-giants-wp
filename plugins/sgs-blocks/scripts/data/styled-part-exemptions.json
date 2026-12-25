@@ -118,9 +118,10 @@
       "id": "has-setting-form",
       "files": [
         "plugins/sgs-blocks/src/blocks/form/render.php",
-        "plugins/sgs-blocks/src/blocks/form/style.css"
+        "plugins/sgs-blocks/src/blocks/form/style.css",
+        "plugins/sgs-blocks/includes/forms/sent-view.php"
       ],
-      "reason": "Submit, next, previous and step-progress buttons have look settings (framework DB: sgs/form css_element submit-button, next-button, prev-button, nav-button, step-number; submitStyle is an attribute)."
+      "reason": "Submit, next, previous and step-progress buttons have look settings (framework DB: sgs/form css_element submit-button, next-button, prev-button, nav-button, step-number; submitStyle is an attribute). The sent view's reset button wears the Previous button's classes, so the prev* settings style it."
     },
     {
       "id": "has-setting-tabs",

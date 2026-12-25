@@ -33,27 +33,8 @@
 			"enabledExtensions": [ "childSizing" ],
 			"colourExemptions": {
 				"field-legend": {
-					"selector": "legend.sgs-form-field__label",
-					"motion": false,
-					"label": "Group heading",
-					"order": 10.5,
-					"clusters": [
-						"text"
-					],
-					"prefix": "legend",
-					"attrMap": {
-						"css:color": "legendColour",
-						"css:-webkit-text-stroke-width": "legendTextStrokeWidth",
-						"css:-webkit-text-stroke-color": "legendTextStrokeColour"
-					},
-					"states": {
-						"hover": {
-							"attrMap": {
-								"css:-webkit-text-stroke-color": "legendTextStrokeColourHover"
-							}
-						}
-					},
-					"_note": "The question above a group of choices (form-field-checkbox, form-field-radio, form-field-tiles print it as a <legend> with the label class). legendColour and the legend* set outrank the field label's on it; unset, it wears the field label's look."
+					"rule": "states",
+					"reason": "A choice group's question is not a control and has no hover look."
 				},
 				"field-label": {
 					"rule": "states",
@@ -132,6 +113,9 @@
 				],
 				"actionsStickyPadding": [
 					"actionsStickyPadding"
+				],
+				"successPadding": [
+					"successPadding"
 				]
 			},
 			"spacingDefaults": {
@@ -640,6 +624,41 @@
 							"noBaseByDesign": [
 								"css:top"
 							]
+						}
+					}
+				},
+				"field-legend": {
+					"selector": "legend.sgs-form-field__label",
+					"motion": false,
+					"label": "Group heading",
+					"order": 10.5,
+					"clusters": [
+						"text"
+					],
+					"prefix": "legend",
+					"_note": "The question above a group of choices (form-field-checkbox, form-field-radio, form-field-tiles print it as a <legend> with the label class). legendColour and the legend* set outrank the field label's on it; unset, it wears the field label's look.",
+					"attrMap": {
+						"css:color": "legendColour",
+						"css:font-size": "legendFontSize",
+						"css:font-weight": "legendFontWeight",
+						"css:font-style": "legendFontStyle",
+						"css:font-family": "legendFontFamily",
+						"css:text-transform": "legendTextTransform",
+						"css:text-decoration": "legendTextDecoration",
+						"css:line-height": "legendLineHeight",
+						"css:letter-spacing": "legendLetterSpacing",
+						"css:text-align": "legendTextAlign",
+						"css:text-wrap": "legendTextWrap",
+						"css:-webkit-text-stroke-width": "legendTextStrokeWidth",
+						"css:-webkit-text-stroke-color": "legendTextStrokeColour",
+						"css:column-count": "legendTextColumns",
+						"css:writing-mode": "legendWritingMode"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:-webkit-text-stroke-color": "legendTextStrokeColourHover"
+							}
 						}
 					}
 				},
@@ -1155,12 +1174,23 @@
 						}
 					}
 				},
-				"success-icon": {
+				"sent": {
+					"selector": ".sgs-form__sent",
+					"motion": false,
+					"label": "Sent view",
+					"order": 31.55,
+					"clusters": ["layout"],
+					"attrMap": {
+						"css:padding": "successPadding"
+					},
+					"_note": "The view that takes the form's place after a successful send (includes/forms/sent-view.php)."
+				},
+				"sent-icon": {
 					"selector": ".sgs-form__sent-icon",
 					"motion": false,
 					"label": "Sent view icon",
 					"order": 31.7,
-					"clusters": [],
+					"clusters": ["text", "fill", "layout"],
 					"prefix": "successIcon",
 					"attrMap": {
 						"css:color": "successIconColour",
@@ -1711,6 +1741,10 @@
 		"successIconSize": {
 			"type": "object",
 			"description": "Width and height of the sent view's icon circle, per device: {desktop,tablet,mobile}, each a CSS length or bare px. Unset keeps 4rem."
+		},
+		"successPadding": {
+			"type": "object",
+			"description": "Padding of the sent view, per device: {desktop,tablet,mobile}, each a box {top,right,bottom,left}. Empty = the stylesheet's 1.875rem top and bottom."
 		},
 		"successIconColour": {
 			"type": "string",

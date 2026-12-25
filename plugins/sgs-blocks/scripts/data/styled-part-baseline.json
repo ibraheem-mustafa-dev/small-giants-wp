@@ -61,7 +61,7 @@
     },
     "parts": {
       "_comment": "Every BEM part with a literal look and no setting, keyed file::symbol::part.",
-      "ceiling": 250,
+      "ceiling": 248,
       "entries": {
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::chevron": 1,
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::icon-close": 1,
@@ -187,7 +187,6 @@
         "plugins/sgs-blocks/src/blocks/form/file-sheet/style.css::(file)::file-label": 1,
         "plugins/sgs-blocks/src/blocks/form/file-sheet/style.css::(file)::preview": 1,
         "plugins/sgs-blocks/src/blocks/form/style.css::(file)::intro": 1,
-        "plugins/sgs-blocks/src/blocks/form/style.css::(file)::message": 1,
         "plugins/sgs-blocks/src/blocks/form/style.css::(file)::progress-step": 1,
         "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css::(file)::check": 1,
         "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css::(file)::description": 1,
@@ -200,7 +199,6 @@
         "plugins/sgs-blocks/src/blocks/gallery/style.css::(file)::lightbox-next": 1,
         "plugins/sgs-blocks/src/blocks/gallery/style.css::(file)::lightbox-prev": 1,
         "plugins/sgs-blocks/src/blocks/gift-order/style.css::(file)::error": 1,
-        "plugins/sgs-blocks/src/blocks/gift-order/style.css::(file)::gift-only": 1,
         "plugins/sgs-blocks/src/blocks/gift-order/style.css::(file)::input": 1,
         "plugins/sgs-blocks/src/blocks/gift-order/style.css::(file)::textarea": 1,
         "plugins/sgs-blocks/src/blocks/google-rating-badge/style.css::(file)::link": 1,

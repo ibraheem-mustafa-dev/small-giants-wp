@@ -39,6 +39,7 @@ import {
 	resolveTextColourPreviewStyle,
 	backgroundPaintPreview,
 	borderBoxPreview,
+	borderWidthBoxForTier,
 	sgsBorderPreview,
 	typographyPreviewStyle,
 	typographyPreviewCss,
@@ -75,6 +76,7 @@ import FormButtonIconPreview, { formNavIcon } from './button-icon-preview';
 import { cssLengthValue } from '../../utils/css-length';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import FormSentPreview from './canvas-sent-view';
 import AuthoredText from '../../components/AuthoredText';
 import { QUERY_MOBILE, QUERY_TABLET } from '../../utils/breakpoints';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -208,6 +210,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		fileLabelBackgroundColourHoverGradient,
 	} = attributes;
 	const sentView = 'replace' === attributes.successDisplay;
+	// render.php: validFieldLook "none" keeps a correctly filled field's resting look.
+	const validPlain = 'none' === attributes.validFieldLook;
 
 	// A form holding its own submit button (an sgs/button set as a submit button) shows no built-in one, as render.php.
 	const ownSubmit = useSelect(
@@ -607,6 +611,20 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		.filter( Boolean )
 		.join( '' );
 	const fieldSel = `.${ formPreviewScope } .sgs-form-field__input`;
+	// A floating label starts at the field's left padding plus its left border, as render.php prints it.
+	const labelPadLeft = fieldPx(
+		{
+			desktop: [ 'desktop' ],
+			tablet: [ 'tablet', 'desktop' ],
+			mobile: [ 'mobile', 'tablet', 'desktop' ],
+		}[ previewTier ]
+			?.map( ( tier ) => fieldPadding?.[ tier ]?.left )
+			.find( hasValue )
+	);
+	const labelEdgeBox = borderWidthBoxForTier( fieldBorderWidth, previewTier );
+	const labelEdgeLeft = labelEdgeBox
+		? fieldPx( labelEdgeBox.left ) || '0px'
+		: '1px';
 	const fieldTierDecls = ( tier ) =>
 		[
 			fieldBox( fieldTier( fieldPadding, tier ) ) &&
@@ -645,6 +663,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	}[ submitAlign ];
 	const fieldPreviewCss = [
 		fieldVars && `.${ formPreviewScope }{${ fieldVars }}`,
+		labelPadLeft &&
+			`.${ formPreviewScope }{--sgs-form-label-rest-left:calc(${ labelPadLeft } + ${ labelEdgeLeft });}`,
 		fieldBaseDecls && `${ fieldSel }{${ fieldBaseDecls }}`,
 		fieldHeightRule( 'desktop', fieldSingleSel, fieldMinHeight ),
 		fieldHeightRule( 'desktop', fieldTextareaSel, fieldTextareaMinHeight ),
@@ -818,6 +838,13 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	// file status, review heading and step label are emitted by child blocks,
 	// field-render-helpers.php or by view.js, and the submit button is the canvas-only preview
 	// below, so each gets a scoped rule through typographyPreviewCss().
+	const sentIconRaw = tierValueOf( attributes.successIconSize, previewTier );
+	const sentIconSize = Number.isFinite( Number( sentIconRaw ?? '' ) )
+		? sentIconRaw && `${ Number( sentIconRaw ) }px`
+		: cssLengthValue( sentIconRaw );
+	const sentPadding = typographyDecls(
+		tierBoxLonghands( attributes.successPadding, previewTier, 'padding' )
+	);
 	const typographyPreviewRules = [
 		labelTypographyDecls &&
 			`.${ formPreviewScope } .sgs-form-field__label{${ labelTypographyDecls }}`,
@@ -966,6 +993,39 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		),
 		consentColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__consent-text{color:${ consentColourValue };}`,
+		// The sent view, as includes/forms/sent-view.php::sgs_form_sent_css() prints it.
+		...[
+			[ 'sent-heading', 'color', attributes.successHeadingColour ],
+			[ 'message--success', 'color', attributes.successTextColour ],
+			[ 'sent-icon', 'color', attributes.successIconColour ],
+			[
+				'sent-icon',
+				'background-color',
+				attributes.successIconBackground,
+			],
+		].map( ( [ part, property, token ] ) => {
+			const colour = resolveColourToken( token, palette );
+			return (
+				colour &&
+				`.${ formPreviewScope } .sgs-form__${ part }{${ property }:${ colour };}`
+			);
+		} ),
+		sentPadding &&
+			`.${ formPreviewScope } .sgs-form__sent{${ sentPadding }}`,
+		sentIconSize &&
+			`.${ formPreviewScope } .sgs-form__sent-icon{width:${ sentIconSize };height:${ sentIconSize };}`,
+		typographyPreviewCss(
+			attributes,
+			'successHeading',
+			`.${ formPreviewScope } .sgs-form__sent-heading`,
+			previewTier
+		),
+		typographyPreviewCss(
+			attributes,
+			'successText',
+			`.${ formPreviewScope } .sgs-form__message--success`,
+			previewTier
+		),
 		requiredMarkValue &&
 			`.${ formPreviewScope } .sgs-form-field__required{color:${ requiredMarkValue };}`,
 		optionalColourValue &&
@@ -1084,7 +1144,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			'inline' === attributes.stepLayout
 				? ' sgs-form--stepper-inline'
 				: ''
-		}${
+		}${ validPlain ? ' sgs-form--valid-plain' : '' }${
 			attributes.gap &&
 			Object.values( attributes.gap ).some(
 				( v ) => '' !== String( v ?? '' ).trim()
@@ -1301,7 +1361,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 									setAttributes,
 								} ),
 								textRow( {
-									key: 'success-icon',
+									key: 'sent-icon',
 									label: __(
 										'Sent view icon colour',
 										'sgs-blocks'
@@ -1311,7 +1371,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 									setAttributes,
 								} ),
 								fillRow( {
-									key: 'success-icon-background',
+									key: 'sent-icon-background',
 									label: __(
 										'Sent view icon circle colour',
 										'sgs-blocks'
@@ -1826,6 +1886,33 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								onChange={ ( value ) =>
 									setAttributes( {
 										successResetLabel: value,
+									} )
+								}
+							/>
+							<ResponsiveBoxControl
+								label={ __(
+									'Sent view padding',
+									'sgs-blocks'
+								) }
+								presets
+								values={ {
+									base:
+										attributes.successPadding?.desktop ??
+										{},
+									tablet:
+										attributes.successPadding?.tablet ?? {},
+									mobile:
+										attributes.successPadding?.mobile ?? {},
+								} }
+								onChange={ ( tier, next ) =>
+									setAttributes( {
+										successPadding: {
+											...( attributes.successPadding ??
+												{} ),
+											[ 'base' === tier
+												? 'desktop'
+												: tier ]: next,
+										},
 									} )
 								}
 							/>
@@ -3008,6 +3095,9 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								/>
 							</div>
 						</div>
+					) }
+					{ sentView && (
+						<FormSentPreview attributes={ attributes } />
 					) }
 				</BandWrap>
 			</div>

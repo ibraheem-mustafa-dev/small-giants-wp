@@ -75,7 +75,7 @@ if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 
 if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 	/**
-	 * The scoped rules of the sent view's colours, icon size and type. Each is opt-in: unset prints nothing.
+	 * The scoped rules of the sent view's colours, icon size, padding and type. Each is opt-in: unset prints nothing.
 	 *
 	 * @param array  $attributes Form block attributes.
 	 * @param string $scope      The form's scope selector, `.uid`.
@@ -104,6 +104,17 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 			}
 		}
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon', $tiers );
+		$css .= sgs_emit_responsive_css(
+			$scope . ' .sgs-form__sent',
+			array(
+				array(
+					'value'        => $attributes['successPadding'] ?? null,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
 		$css .= sgs_typography_css_rule( $attributes, 'successHeading', $scope . ' .sgs-form__sent-heading', '', false, false, $keys );
 		$css .= sgs_typography_css_rule( $attributes, 'successText', $scope . ' .sgs-form__message--success', '', false, false, $keys );
 		return $css;
