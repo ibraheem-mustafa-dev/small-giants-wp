@@ -108,3 +108,14 @@ test( 'a template is looked up by its slug on a local copy only', () => {
 	assert.throws( () => templateIdOf( 'mamas-test', 'single-product' ), /local mirror or scratch copy/ );
 	assert.throws( () => templateIdOf( 'local-mediatest-x', 'bad slug; rm' ), /by its slug/ );
 } );
+
+test( 'MUST FAIL: the mark a button draws before its amount is written to the separator, and a button with none writes nothing', () => {
+	const separator = ( text ) => run( [ 'addToCartPriceSeparator' ], { 'add-to-cart': at( [ el( text ) ] ) }, 'sgs/buybox' );
+	assert.deepEqual( separator( 'Add to basket · £21.50' ).writes.map( ( w ) => w.value ), [ '·' ] );
+	assert.deepEqual( separator( 'Add to bag — 12 €' ).writes.map( ( w ) => w.value ), [ '—' ] );
+	assert.equal( labelOf( 'Add to bag — 12 €' ), 'Add to bag' );
+	for ( const text of [ 'Add to basket', 'Pay £30.45', 'Sign-in' ] ) {
+		const none = separator( text );
+		assert.deepEqual( [ none.writes.length, none.gaps.length ], [ 0, 0 ], text );
+	}
+} );

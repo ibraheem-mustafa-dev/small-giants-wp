@@ -336,6 +336,14 @@
 					"whenFound": "add-to-cart"
 				},
 				{
+					"setting": "addToCartPriceSeparator",
+					"from": {
+						"text": "add-to-cart",
+						"separator": true
+					},
+					"whenFound": "add-to-cart"
+				},
+				{
 					"setting": "addToCartShowPrice",
 					"from": {
 						"hasAmount": "add-to-cart"

@@ -36,6 +36,8 @@
 //                           none (or a viewport cap) at the widest width writes nothing
 //   from.hoverScale         { part }: every copy of the part has a draft hover that scales it (`hovers`: hoverScalesOf( intake records )),
 //                           all by the same factor: the factor as a percent (1.25 is 125); a copy with no such hover writes nothing
+//   from.separator          with from.text: the mark between the words and the amount after them ("·" in "Add to basket · £21.50");
+//                           words with none write nothing
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
 //   from.differs            parts whose words differ from one copy to the next (a per-product badge, note or button), or that
 //                           some cards draw and others do not (`from.cards`: the part every card has once): `value` is written
@@ -190,7 +192,9 @@ export function placeOf( a, b ) {
 }
 
 // The label of a button without the amount it carries ("Add to basket · £21.50" is "Add to basket").
-export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace( /[\s·•|–-]+$/, '' ).trim();
+export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace( /[\s·•|—–-]+$/, '' ).trim();
+// The mark a button draws between its words and the amount after them, or ''.
+export const separatorOf = ( text ) => /\S\s*([·•|—–/-])\s*(?:[£$€]\s?\d|\d[\d.,]*\s?[£$€])/.exec( String( text ) )?.[ 1 ] ?? '';
 
 // The terms of a catalogue's attribute facets as WooCommerce holds them (lib/site-build-catalogue-php.mjs makes the taxonomy `pa_` + the
 // facet's slug and the term's slug from its name): [ { taxonomy, slug, name } ]. evaluateModes' `terms`.
@@ -403,7 +407,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;
 				return tail ? String( t ).slice( 0, -tail.length ).trim() : t;
 			};
-			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.label ? labelOf( i.text ) : i.text ) ).map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) ) ) ];
+			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.separator ? separatorOf( i.text ) : rule.from.label ? labelOf( i.text ) : i.text ) ).map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) ) ) ];
 			rule.from.priceToken && ( texts = texts.map( ( t ) => t.replace( AMOUNT_IN, rule.from.priceToken ) ) );
 			let unshown = false;
 			if ( undefined !== rule.from.amount ) {
@@ -419,6 +423,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 					out.settings[ rule.setting ] = { code: rule.from.amount ? 'noAmount' : 'amount' };
 					continue;
 				}
+			}
+			// A button that draws no mark before its amount prints none, which is the setting's default.
+			if ( rule.from.separator && texts.every( ( t ) => '' === t ) ) {
+				continue;
 			}
 			if ( 1 !== texts.length ) {
 				gap( 'the instances of the part say different things and the block holds one value for all of them', `${ rule.from.text }: ${ JSON.stringify( texts ) }` );
