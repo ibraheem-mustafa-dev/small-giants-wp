@@ -62,6 +62,20 @@ function recordTree( els, rootKey ) {
 	return { kids: ( k ) => kids.get( k ) || [], desc, parent: ( k ) => els[ k ]?.template.parent ?? null, num };
 }
 
+// The words of a file control's bordered drop area that also draws its own button: { uploadText, hintText, buttonLabel }, or null
+// for a label that is not one (no border of its own, no button-look line, or no words beside the button's). style: the label's
+// declared style as its record holds it ({ static: [ [ property, value ] ] }); lines: its worded descendants as { text, style }.
+export function dropZoneWords( { style, lines } ) {
+	const styled = ( css, re ) => ( css?.static ?? [] ).some( ( [ prop, value ] ) => re.test( prop ) && 'none' !== value && ! /^0(px)?$/.test( value ) );
+	const BORDER = /^border-top-style$/;
+	const button = lines.find( ( l ) => styled( l.style, BORDER ) && styled( l.style, /^padding-(top|left)$/ ) );
+	const rest = lines.filter( ( l ) => l !== button ).map( ( l ) => l.text );
+	if ( ! styled( style, BORDER ) || ! button || ! rest.length ) {
+		return null;
+	}
+	return { uploadText: rest[ 0 ], ...( rest.length > 1 ? { hintText: rest.slice( 1 ).join( ' ' ) } : {} ), buttonLabel: button.text };
+}
+
 // o: { view (lib/skeleton-record.mjs::recordView), rootKey (the flow root's record key), R (rules.choiceFlow), formControl
 // (rules.formControl), brands (lib/brand-registry.mjs), surfaceKind, parts (the surface's surfaces.json parts, from
 // surfaceContext), folder (the handoff folder, for the logic of the flow's and a mounted component), sale (lib/flow-product.mjs::flowSale's answer for the flow's component),
@@ -392,6 +406,11 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 			'label' === rec( p ).realTag && ( wrap = p );
 		}
 		const label = ( aria && ! BOUND.test( aria ) ? aria : '' ) || ( wrap ? t.desc( wrap ).map( literal ).find( Boolean ) : '' ) || t.desc( panel ).map( literal ).find( Boolean ) || '';
+		const drop = 'sgs/form-field-file' === block && wrap ? dropZoneWords( { style: rec( wrap ).style, lines: t.desc( wrap ).filter( literal ).map( ( d ) => ( { text: literal( d ), style: rec( d ).style } ) ) } ) : null;
+		if ( drop && [ 'zoneStyle', 'uploadText', 'hintText', 'buttonLabel', 'labelStyle' ].every( ( a ) => has( block, a ) ) ) {
+			// The drop area is the field's own zone: its words are the zone's, and its first line names the field to screen readers.
+			return { block, label: drop.uploadText, key: k, attributes: { labelStyle: 'hidden', zoneStyle: 'panel', ...drop } };
+		}
 		// A label only the control's aria-label gives is read by screen readers: the draft shows no label for the field.
 		const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;
 		return { block, label, key: k, ...( unseen && has( block, 'labelStyle' ) ? { attributes: { labelStyle: 'hidden' } } : {} ) };
