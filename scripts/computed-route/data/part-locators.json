@@ -7016,7 +7016,7 @@
 					"_comment": "The element holding the lines. Where the draft puts the lines straight in the card, that element is the card, whose look the card container draws: only its row gap is the list's.",
 					"any": [
 						{ "from": "page", "match": { "parentOfAnchor": "lines", "notAnchor": "card" }, "smallest": true },
-						{ "from": "page", "match": { "parentOfAnchor": "lines" }, "smallest": true, "only": [ "gap", "row-gap", "column-gap" ] }
+						{ "from": "page", "match": { "parentOfAnchor": "lines" }, "smallest": true, "only": [ "gap", "row-gap", "column-gap", "rows:gap", "display", "flex-direction" ] }
 					]
 				},
 				"itemName": {

@@ -32,6 +32,7 @@ const list = async ( html ) => {
 test( 'MUST FAIL: lines sitting straight in the card give the list the row gap only, never the card\'s ground, padding or shadow', async () => {
 	const [ read ] = await list( `<div style="${ CARD }">${ LINE( 'Oat bar' ) }${ LINE( 'Fig bar' ) }${ TOTAL }</div>` );
 	assert.equal( read.styles[ 'row-gap' ], '14px' );
+	assert.ok( read.styles[ 'rows:gap' ], 'the drawn row gap, which the row gap setting is written from, is read' );
 	assert.equal( read.styles[ 'background-color' ], undefined );
 	assert.equal( read.styles[ 'box-shadow' ], undefined );
 	assert.equal( read.styles[ 'padding-top' ], undefined );
