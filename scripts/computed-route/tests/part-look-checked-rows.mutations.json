@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "[ 'checked', 'current' ].includes( r.css_state ) && !! checkedFromOf( locators, r.css_element )",
-		"replace": "[ 'checked', 'current' ].includes( r.css_state )",
+		"find": "CHOSEN_STATES.includes( r.css_state ) && !! checkedFromOf( locators, r.css_element )",
+		"replace": "CHOSEN_STATES.includes( r.css_state )",
 		"why": "a checked row of a part whose locator names no checkedFrom is not a look row"
 	},
 	{

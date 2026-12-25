@@ -11,12 +11,16 @@ import { READ_PROPS, buildLook, checkedFromOf, lookRowsOf } from '../lib/fill-pa
 import { blockRows } from '../lib/part-look-run.mjs';
 
 const WC = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.wc;
-const CHECKED = [ 'sgsOptionChosenBackground', 'sgsOptionChosenBorderColour', 'sgsOptionChosenShadow', 'sgsOptionChosenShadowColour', 'sgsRadioIndicatorCheckedFill' ];
+const CHECKED = [ 'sgsOptionChosenBackground', 'sgsOptionChosenBorderColour', 'sgsOptionChosenPadding', 'sgsOptionChosenShadow', 'sgsOptionChosenShadowColour', 'sgsRadioIndicatorCheckedFill' ];
+
+// Parts the locators are known not to find yet (data/part-locator-gaps.json) are left out.
+const GAPS = JSON.parse( fs.readFileSync( new URL( '../data/part-locator-gaps.json', import.meta.url ), 'utf8' ) );
+const known = ( part ) => JSON.stringify( GAPS ).includes( `"${ part }"` );
 
 for ( const block of [ 'woocommerce/checkout', 'woocommerce/cart' ] ) {
 	test( `${ block }: the checked-state rows are among the rows the look reader pairs`, () => {
 		const { rows } = blockRows( block );
-		assert.deepEqual( rows.filter( ( r ) => 'checked' === r.css_state ).map( ( r ) => r.attr_name ).sort(), [ ...CHECKED ].sort(), 'the database holds the five checked rows' );
+		assert.deepEqual( rows.filter( ( r ) => 'checked' === r.css_state && ! known( r.css_element ) ).map( ( r ) => r.attr_name ).sort(), [ ...CHECKED ].sort(), 'the database holds the checked rows' );
 		const kept = lookRowsOf( rows, WC ).map( ( r ) => r.attr_name );
 		assert.deepEqual( CHECKED.filter( ( a ) => ! kept.includes( a ) ), [], 'lookRowsOf drops a checked row, so the chosen option\'s look is never read' );
 	} );

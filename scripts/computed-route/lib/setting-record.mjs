@@ -32,7 +32,7 @@ import path from 'path';
 import { spawn, spawnSync } from 'child_process';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
-import { openDb, attrRow } from './db.mjs';
+import { openDb, attrRow, sameState } from './db.mjs';
 import { longhands } from './calibrate.mjs';
 import { LOOSE, splitProperty, blockElements, blockWrapperElements, elementContext } from './resolve.mjs';
 import { INHERITED } from './calibrate-props.mjs';
@@ -595,7 +595,7 @@ export function pointLeavesOf( rows, prop ) {
 
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
-function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {} ) {
+function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {}, same = ( a, b ) => a === b ) {
 	const long = ( props ) => [ ...new Set( props.flatMap( ( p ) => [ physicalSize( p ), ...longhands( physicalSize( p ) ) ] ) ) ];
 	const own = longhands( row?.css_property || '' );
 	const primaryProps = own.length ? long( own ) : long( rows[ 0 ].props );
@@ -603,7 +603,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 	// The state the setting's own row names (rest when it names none); a setting that also paints in another state (the
 	// same colour on focus) keeps those rows as effects.
 	const wantState = row?.css_state || null;
-	const inState = onProp.filter( ( r ) => ( r.state || null ) === wantState );
+	const inState = onProp.filter( ( r ) => same( r.state || null, wantState ) );
 	const main = inState.length ? inState : onProp.length ? onProp : rows;
 	const pathsOf = ( r ) => rowPaths( r, look, block );
 	let slots = [ ...new Set( main.flatMap( pathsOf ) ) ].sort( byDepth );
@@ -811,12 +811,12 @@ function bandPartsOf( db, block, rows ) {
 // width (a cap on an element the root is not) stays unplaced. Null for any other setting; a look that draws the band places
 // these settings there first.
 const BAND_SPACING = /^padding(-|$)/;
-function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts, gates = {} ) {
+function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts, gates, same ) {
 	const own = ! row?.css_element || 'wrapper' === row.css_element || BAND_SPACING.test( row?.css_property ?? '' );
 	if ( ! bandParts.size || ! row?.css_property || ! own || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
 		return null;
 	}
-	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates );
+	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates, same );
 	return e ? { ...e, bandless: true, band: `.${ rows[ 0 ].part }` } : null;
 }
 
@@ -866,9 +866,10 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const gates = look?.undrawnParts || {};
 	const withParts = withConditionalParts( look );
 	const bandLook = withUndrawnBand( look, bandParts );
+	const same = ( a, b ) => sameState( handle, a, b );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates, same ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates, same ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 			// Placed on the root in the default look, painted on the band once one is drawn: a node whose draft holds its content
@@ -879,8 +880,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 			}
 		} else {
 			unplaced[ name ] = `its rule picks no element of the default look (${ [ ...new Set( rows.map( ( r ) => r.part ) ) ].join( ', ' ) })`;
-			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates ) : null )
-				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates ) : null );
+			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates, same ) : null )
+				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates, same ) : null );
 			at && ( conditionalSettings[ name ] = at );
 		}
 	}

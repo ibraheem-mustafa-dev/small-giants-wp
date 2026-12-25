@@ -1,6 +1,6 @@
 // Items from a probe (lib/apply-probes.mjs): one differing computed value of a part becomes a setting write through the
 // resolver, found by the DB's css_element, never by a name table of this file's own.
-import { attrRow, candidates } from './db.mjs';
+import { attrRow, partCandidates } from './db.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { differs, stateItem } from './apply-state-resolve.mjs';
@@ -13,7 +13,7 @@ const distinct = ( values ) => [ ...new Set( values.filter( ( v ) => undefined !
 // state it paints in there (`paints`: a part that stands for a state, the tile-selected part a tile setting paints in its
 // `checked` state, is one element of the record in that state), or null for the record's resting state.
 export function settingAt( { db, block, calFor, element, prop, state = null } ) {
-	const row = candidates( db, block, prop, state ).find( ( r ) => r.css_element === element );
+	const row = partCandidates( db, block, prop, element, state )[ 0 ];
 	if ( ! row ) {
 		return null;
 	}
@@ -87,7 +87,7 @@ export function partItems( { ctx, element, prop, state = null, drafts, lives, la
 		return [ { status: 'no-setting', prop: label ?? prefix, state: state ?? undefined, why: `${ ctx.block } has no ${ state ?? 'resting' } setting for ${ prop } on ${ element }${ why }` } ];
 	}
 	if ( ! at.slot ) {
-		const row = candidates( ctx.db, ctx.block, prop, state ).find( ( r ) => r.css_element === element );
+		const row = partCandidates( ctx.db, ctx.block, prop, element, state )[ 0 ];
 		const direct = directItem( { ctx, at, row, element, prop, state, want: want[ 0 ], label, check } );
 		if ( direct ) {
 			return [ direct ];
@@ -96,7 +96,7 @@ export function partItems( { ctx, element, prop, state = null, drafts, lives, la
 	// A part that stands for a state its record paints in is resolved among the settings placed in that state.
 	const item = stateItem( { ctx, prop, value: wantAs, state, paintState: state ? null : at.paints, slot: at.slot, label: label ?? at.attr, extra: check, fontPx } );
 	// The resolver may paint a prop through a setting of another part (the wrapper's); only a setting of this part counts.
-	const own = candidates( ctx.db, ctx.block, prop, state ).filter( ( r ) => r.css_element === element ).map( ( r ) => r.attr_name );
+	const own = partCandidates( ctx.db, ctx.block, prop, element, state ).map( ( r ) => r.attr_name );
 	const stray = 'op' === item.status ? item.writes.filter( ( w ) => ! own.includes( w.attr ) ) : [];
 	if ( stray.length ) {
 		return [ { status: 'no-setting', prop: item.prop, state: item.state, why: `the resolver reached ${ stray.map( ( w ) => w.attr ).join( ', ' ) }, not a setting of ${ element } (${ own.join( ', ' ) }); ${ at.slot ? `calibrated slot ${ at.slot }` : 'no calibrated slot' }${ why }` } ];

@@ -13,8 +13,8 @@ import { offsetShape } from '../lib/resolve-declared.mjs';
 const db = openDb();
 const snapshot = { palette: [], spacing: [], fontSizes: [] };
 const OFFSET = { type: 'object', default: {}, description: 'How far the chosen tile moves, as {x,y} lengths that may be negative (-2px up and to the left). Empty = it stays put.' };
-const run = ( value ) => resolve( { block: 'sgs/form-field-tiles', slot: '.sgs-form-field-tiles .sgs-form-tile--selected', prop: 'transform', perWidth: { 375: value, 768: value, 1440: value } },
-	{ db, snapshot, calibration: { settings: { tileSelectedOffset: { slot: '.sgs-form-field-tiles .sgs-form-tile--selected', property: 'transform' } } } } );
+const run = ( value ) => resolve( { block: 'sgs/form-field-tiles', slot: '.sgs-form-field-tiles .sgs-form-tile--selected', prop: 'transform', state: 'current', perWidth: { 375: value, 768: value, 1440: value } },
+	{ db, snapshot, calibration: { settings: { tileSelectedOffset: { slot: '.sgs-form-field-tiles .sgs-form-tile--selected', property: 'translate', state: 'checked' } } } } );
 
 test( 'MUST FAIL: a pure translation as the browser reports it is the {x,y} pair in px', () => {
 	assert.deepEqual( offsetShape( { prop: 'transform', raw: 'matrix(1, 0, 0, 1, 2, 2)', def: OFFSET } ), { value: { x: '2px', y: '2px' } } );
@@ -33,6 +33,8 @@ const SEEDED = !! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug =
 test( 'MUST FAIL: the setting is written the pair, through the resolver', { skip: SEEDED ? false : 'the framework DB has no placement row for tileSelectedOffset yet (run /sgs-update after the R195 record merge)' }, () => {
 	const r = run( 'matrix(1, 0, 0, 1, 2, 2)' );
 	assert.deepEqual( r.writes, [ { attr: 'tileSelectedOffset', value: { mobile: { x: '2px', y: '2px' }, tablet: { x: '2px', y: '2px' }, desktop: { x: '2px', y: '2px' } }, merge: 'deep' } ], JSON.stringify( r ) );
+	// A chosen tile that also grows is no shift, so the setting that prints `translate` does not hold it.
+	assert.equal( run( 'matrix(1.05, 0, 0, 1.05, 2, 2)' ).writes, undefined );
 } );
 
 test( 'negative controls: no transform is no shift, a scale or rotation is no offset, and a setting that names no {x,y} pair is left alone', () => {

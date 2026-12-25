@@ -709,14 +709,16 @@ export function unreadWhy( property, styles ) {
 	return `the draft's ${ property } at 1440${ s( property ) ? ` (${ s( property ) })` : '' } is not a value the route reads for this setting`;
 }
 
-// Whether a part's own locator finds only the current element (a menu's item marked aria-current): its rest read IS the current look.
+// Whether a part's own locator finds only the current element (a menu's item marked aria-current) or only the chosen one (a pressed
+// chip, a ticked tile, in every alternative the locator gives): its rest read IS the current look.
 // A locator that names another (sameAs) is followed to the one it names.
 export function readsCurrent( locators, part ) {
 	let loc = locators?.parts?.[ part ];
 	for ( let guard = 0; loc?.sameAs && guard < 8; guard++ ) {
 		loc = locators.parts?.[ loc.sameAs ] ?? locators.anchors?.[ loc.sameAs ];
 	}
-	return true === loc?.match?.ariaCurrent;
+	const only = ( match ) => true === match?.ariaCurrent || true === match?.ariaOn;
+	return only( loc?.match ) || ( loc?.any?.length > 0 && loc.any.every( ( one ) => only( one.match ) ) );
 }
 
 // The part whose located elements show a part's chosen state: a locator's `checkedFrom` (the chosen delivery card for the delivery
@@ -730,13 +732,16 @@ export function checkedFromOf( locators, part ) {
 	return loc?.checkedFrom ?? null;
 }
 
-// The look rows the reader pairs: every rest-state row with a part and a property, every current-state row whose part's locator
-// finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one, and every
+// The two names a stored setting's chosen state goes by.
+const CHOSEN_STATES = [ 'checked', 'current' ];
+
+// The look rows the reader pairs: every rest-state row with a part and a property, every current-state or checked-state row whose part's
+// locator finds the current or chosen element itself (readsCurrent), read from that element as the hover reader reads a hovered one, and every
 // checked-state row whose part's locator names where the chosen element is found (checkedFromOf), read from that element.
-export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) || isChosenRow( r, locators ) ) );
+export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( CHOSEN_STATES.includes( r.css_state ) && readsCurrent( locators, r.css_element ) ) || isChosenRow( r, locators ) ) );
 // Whether a row holds a part's look while it is chosen, read from the part's `checkedFrom` elements: a checked-state row, or a
-// current-state one (a pressed chip's) of a part whose own locator does not already find only the current element.
-export const isChosenRow = ( r, locators ) => [ 'checked', 'current' ].includes( r.css_state ) && !! checkedFromOf( locators, r.css_element ) && ! ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) );
+// current-state one (a pressed chip's), of a part whose own locator does not already find only the chosen element.
+export const isChosenRow = ( r, locators ) => CHOSEN_STATES.includes( r.css_state ) && !! checkedFromOf( locators, r.css_element ) && ! readsCurrent( locators, r.css_element );
 
 // The hover-state rows of a located part the reader pairs: a hover setting for a colour the part's hovered instance shows (the page
 // read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.

@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "[ 'checked', 'current' ].includes( r.css_state )",
-		"replace": "'checked' === r.css_state",
+		"find": "const CHOSEN_STATES = [ 'checked', 'current' ];",
+		"replace": "const CHOSEN_STATES = [ 'checked' ];",
 		"why": "a current-state row of a part with a chosen finder is dropped"
 	},
 	{

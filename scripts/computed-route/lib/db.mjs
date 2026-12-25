@@ -121,7 +121,37 @@ export function enumSettings( db, block ) {
 export function candidates( db, block, prop, state = null ) {
 	const wanted = [ ...reachedBy( prop ), axisOf( prop ) ].filter( Boolean );
 	return attrsFor( db, block ).filter( ( r ) => listedProperties( r.css_property ).some( ( stored ) => storedKeys( stored ).some( ( k ) => wanted.includes( k ) ) ) &&
-		( r.css_state || null ) === ( state || null ) );
+		sameState( db, r.css_state, state ) );
+}
+
+// One name per state. The setting records keep the pseudo-class a rule waits on (`checked`), block_attributes the state it
+// belongs to (`current`); the `states` table joins them (`:checked` is a mechanism of `current`). A word that is no
+// pseudo-class of the vocabulary is its own name.
+const PSEUDO_STATES = new WeakMap();
+export function sameState( db, a, b ) {
+	if ( ( a || null ) === ( b || null ) ) {
+		return true;
+	}
+	if ( ! a || ! b ) {
+		return false;
+	}
+	if ( ! PSEUDO_STATES.has( db ) ) {
+		PSEUDO_STATES.set( db, new Map( statesVocabulary( db ).rows.filter( ( r ) => 'pseudo-class' === r.kind ).map( ( r ) => [ r.token.slice( 1 ), r.state ] ) ) );
+	}
+	const named = ( s ) => PSEUDO_STATES.get( db ).get( s ) ?? s;
+	return named( a ) === named( b );
+}
+
+// The settings that paint `prop` on the part `element`. Asked at rest, a part that stands for a state (form-field-tiles'
+// tile-selected: every setting of it is filed under one state, none at rest) answers with the settings of that state.
+export function partCandidates( db, block, prop, element, state = null ) {
+	const at = ( s ) => candidates( db, block, prop, s ).filter( ( r ) => r.css_element === element );
+	const found = at( state );
+	if ( found.length || state ) {
+		return found;
+	}
+	const states = new Set( attrsFor( db, block ).filter( ( r ) => r.css_element === element && paintsCss( r ) ).map( ( r ) => r.css_state || null ) );
+	return 1 === states.size && ! states.has( null ) ? at( [ ...states ][ 0 ] ) : [];
 }
 
 // The setting states the framework holds (block_attributes.css_state), or one block holds when `block` is given: a

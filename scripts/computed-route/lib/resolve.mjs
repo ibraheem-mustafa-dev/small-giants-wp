@@ -9,7 +9,7 @@ import { shorthandTie } from './resolve-shorthand.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { candidates, siblings, isPseudoProperty, listedProperties } from './db.mjs';
+import { candidates, sameState, siblings, isPseudoProperty, listedProperties } from './db.mjs';
 import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, tracksSetting, trackCount, declaredTracks, equalFlexTracks, round } from './normalise.mjs';
 import { applyClamp } from './fill-values.mjs';
 import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
@@ -864,7 +864,9 @@ function resolveUnowned( input, ctx ) {
 	const tagAt = ( p ) => Object.values( ctx.calibration?.elements?.[ p ] || {} ).find( ( v ) => v?._tag )?._tag;
 	const sameKind = ( p ) => ! input.anyIndex || ! input.tag || ! tagAt( p ) || tagAt( p ) === input.tag;
 	const { short, side } = splitProperty( prop );
-	let rows = [ ...candidates( ctx.db, block, short, state ), ...( short !== prop ? candidates( ctx.db, block, prop, state ) : [] ), ...modifierCandidates( ctx.db, ctx.calibration, block, short, state ) ]
+	// A part that stands for a state (`input.paintState`) keeps its settings at rest or under that state's name.
+	const asked = input.paintState && ! state ? [ state, input.paintState ] : [ state ];
+	let rows = [ ...asked.flatMap( ( s ) => [ ...candidates( ctx.db, block, short, s ), ...( short !== prop ? candidates( ctx.db, block, prop, s ) : [] ) ] ), ...modifierCandidates( ctx.db, ctx.calibration, block, short, state ) ]
 		.filter( ( r, i, all ) => all.findIndex( ( x ) => x.attr_name === r.attr_name ) === i )
 		.filter( ( r ) => ! ( 'background-image' === short && borderGradientOnly( r ) ) );
 	// A host block record's track minimum and track count are told apart by the form the draft declares (lib/resolve-track-min.mjs).
@@ -916,6 +918,9 @@ function resolveUnowned( input, ctx ) {
 		const paint = defaultPaint( ctx.calibration, input.slot, prop, ( a, b ) => loose( a ) === loose( b ) );
 		return off.every( ( w ) => undefined !== paint[ w ] && sameMeasured( prop, paint[ w ], perWidth[ w ] ) );
 	};
+	// A shift setting may print the `translate` property while the draft moves the element with `transform`: the two draw the same
+	// where the draft's transform only shifts (lib/resolve-declared.mjs::offsetShape reads it as the setting's {x,y} pair).
+	const isShift = ( r ) => 'transform' === prop && Object.values( perWidth ).every( ( raw ) => offsetShape( { prop, raw, def: schemaOf[ r.attr_name ] } )?.value );
 	// A setting painting the slot itself wins; otherwise one whose inherited value calibration saw reach the slot. A setting
 	// its record places in a state (a tile's selected ground, painted while it is checked) is no candidate for another state,
 	// even where its block_attributes row names none. `input.paintState` names that state where the caller reads a part
@@ -927,7 +932,7 @@ function resolveUnowned( input, ctx ) {
 			return false;
 		}
 		const c = ctx.calibration.settings?.[ r.attr_name ];
-		return c && variantHeld( c, input.variants ) && paths( c ).some( ( p ) => ( loose( p ) === slot || ( layer && coversSlot( c, p, slot, short ) ) ) && sameKind( p ) ) && ( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && ( c.state ?? null ) === ( input.paintState ?? state ?? null ) && canGive( r, c ) && holdsDisplay( r ) && inForce( c );
+		return c && variantHeld( c, input.variants ) && paths( c ).some( ( p ) => ( loose( p ) === slot || ( layer && coversSlot( c, p, slot, short ) ) ) && sameKind( p ) ) && ( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) || ( 'translate' === q && isShift( r ) ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && sameState( ctx.db, c.state, input.paintState ?? state ) && canGive( r, c ) && holdsDisplay( r ) && inForce( c );
 	} );
 	const painting = ( c ) => c.slots || [ c.slot ];
 	// A setting on the element itself, else one on a cover layer over it (lib/resolve-layer.mjs), else one whose inherited value reaches it.
@@ -1235,7 +1240,7 @@ export function resolveViaAncestor( input, ctx ) {
 		const painted = rows.find( ( r ) => {
 			const c = a.calibration?.settings?.[ r.attr_name ];
 			return c && [ ...( c.slots || ( c.slot ? [ c.slot ] : [] ) ), ...( c.reaches || [] ) ].some( ( p ) => LOOSE( p ) === LOOSE( a.path ) ) &&
-				( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) ) ) && otherSizeAgrees( c, prop, input.perWidth, input.siblings ) && ( ( c.state || null ) === ( state || null ) );
+				( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) ) ) && otherSizeAgrees( c, prop, input.perWidth, input.siblings ) && sameState( ctx.db, c.state, state );
 		} );
 		// Write-prover 2: the block-context channel. The row's block `usesContext` a key this ancestor
 		// `providesContext`, and the attribute behind that key is one of the candidates.

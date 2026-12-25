@@ -1,19 +1,19 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) )",
+		"find": "( ! r.css_state || ( CHOSEN_STATES.includes( r.css_state ) && readsCurrent( locators, r.css_element ) )",
 		"replace": "( ! r.css_state",
 		"why": "a current-state row is never read from the current element"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) )",
+		"find": "( ! r.css_state || ( CHOSEN_STATES.includes( r.css_state ) && readsCurrent( locators, r.css_element ) )",
 		"replace": "( ! r.css_state || readsCurrent( locators, r.css_element )",
 		"why": "a hover row of a current-item part is read from the resting element"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "\treturn true === loc?.match?.ariaCurrent;",
+		"find": "\treturn only( loc?.match ) || ( loc?.any?.length > 0 && loc.any.every( ( one ) => only( one.match ) ) );",
 		"replace": "\treturn !! loc;",
 		"why": "a locator that finds every item is taken for the current one"
 	},
@@ -28,5 +28,17 @@
 		"find": "\t\tpartRows.some( ( r ) => ! r.css_state ) && out.noSetting.push(",
 		"replace": "\t\tout.noSetting.push(",
 		"why": "the current item's menu looks become Custom CSS rows"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " || true === match?.ariaOn;",
+		"replace": ";",
+		"why": "a part found by its pressed mark no longer reads its chosen look"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "loc.any.every( ( one ) => only( one.match ) )",
+		"replace": "loc.any.some( ( one ) => only( one.match ) )",
+		"why": "a part one alternative finds at rest is taken for a chosen one"
 	}
 ]

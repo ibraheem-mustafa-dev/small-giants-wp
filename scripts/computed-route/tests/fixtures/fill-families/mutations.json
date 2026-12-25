@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "reachedBy( prop ).includes( q ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && ( c.state ?? null )",
-		"replace": "false ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && ( c.state ?? null )",
+		"find": "reachedBy( prop ).includes( q ) || ( 'translate' === q && isShift( r ) )",
+		"replace": "( 'translate' === q && isShift( r ) )",
 		"why": "overflow-x would not find the calibrated overflow setting"
 	},
 	{

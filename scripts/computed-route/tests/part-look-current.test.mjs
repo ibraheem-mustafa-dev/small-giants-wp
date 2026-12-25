@@ -47,6 +47,22 @@ test( 'negative control: a hover row, and a current row whose locator finds ever
 	assert.equal( readsCurrent( named, 'item' ), true, 'a locator naming an anchor that finds the current element reads it' );
 } );
 
+test( 'MUST FAIL: a part found only by its pressed or ticked mark reads its current and checked rows from that element', () => {
+	const locators = { anchors: {}, parts: {
+		tileSelected: { from: 'tiles', self: true, match: { ariaOn: true } },
+		pick: { any: [ { from: 'a', match: { ariaOn: true } }, { from: 'b', match: { ariaOn: true } } ] },
+		mixed: { any: [ { from: 'a', match: { ariaOn: true } }, { from: 'b', match: { tag: [ 'button' ] } } ] },
+		chip: { from: 'row', match: { ariaOn: false }, checkedFrom: 'tileSelected' },
+	} };
+	assert.deepEqual( [ 'tileSelected', 'pick', 'mixed', 'chip' ].map( ( p ) => readsCurrent( locators, p ) ), [ true, true, false, false ] );
+	const rows = [ row( 'tileOn', 'background-color', 'tileSelected', 'current' ), row( 'tileTicked', 'color', 'tileSelected', 'checked' ), row( 'pickOn', 'color', 'pick', 'current' ), row( 'mixedOn', 'color', 'mixed', 'current' ), row( 'tileHover', 'color', 'tileSelected', 'hover' ) ];
+	assert.deepEqual( lookRowsOf( rows, locators ).map( ( r ) => r.attr_name ), [ 'tileOn', 'tileTicked', 'pickOn' ] );
+	const el = { key: 'k', tag: 'button', text: 'x', styles: { color: 'rgb(1, 2, 3)', 'background-color': 'rgb(4, 5, 6)' } };
+	const out = buildLook( { block: 'sgs/gift-order', rows, names: rows.map( ( r ) => r.attr_name ), locators, reads: { tileSelected: { 1440: [ el ], 768: [ el ], 375: [ el ] } } } );
+	assert.equal( writeOf( out, 'tileOn' ).value, '#040506' );
+	assert.equal( writeOf( out, 'tileTicked' ).value, '#010203' );
+} );
+
 let browser;
 let page;
 before( async () => {

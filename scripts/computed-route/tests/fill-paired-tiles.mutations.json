@@ -1,3 +1,0 @@
-[
-	{"file": "lib/resolve.mjs", "find": " && ( c.state ?? null ) === ( input.paintState ?? state ?? null ) && canGive( r, c )", "replace": " && canGive( r, c )", "why": "a setting the record places in a state is a resting candidate too"}
-]

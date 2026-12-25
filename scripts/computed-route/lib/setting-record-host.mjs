@@ -15,7 +15,7 @@
 //     rows, not proved against a render (lib/paint-gate.mjs::derivedLine, lib/fill-report.mjs).
 // A row that names a part of its own (a cart's summary bar, a filter's close button) has no element to be placed on and is left out,
 // so a block whose rows all name a part has no derived record and stays as it was (null). Never a block or setting name.
-import { modifierOf, listedProperties, attrRow } from './db.mjs';
+import { modifierOf, listedProperties, attrRow, sameState } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 
 export const DERIVED_SOURCE = 'derived-from-attributes';
@@ -92,7 +92,7 @@ export function modifierCandidates( db, calibration, block, prop, state = null )
 	}
 	const derived = DERIVED_SOURCE === calibration?.source;
 	return Object.entries( calibration?.settings || {} )
-		.filter( ( [ , e ] ) => ( derived ? e.derived : true ) && paintedProps( e ).includes( prop ) && ( e.state || null ) === ( state || null ) )
+		.filter( ( [ , e ] ) => ( derived ? e.derived : true ) && paintedProps( e ).includes( prop ) && sameState( db, e.state, state ) )
 		.map( ( [ name ] ) => attrRow( db, block, name ) )
 		.filter( ( row ) => row && ( derived || String( row.css_property || '' ).split( ',' ).some( ( p ) => modifierOf( p.trim() ) ) ) );
 }

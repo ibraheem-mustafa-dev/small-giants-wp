@@ -1,0 +1,26 @@
+[
+	{
+		"name": "checked and current are two states again",
+		"file": "lib/db.mjs",
+		"find": "\treturn named( a ) === named( b );",
+		"replace": "\treturn a === b;"
+	},
+	{
+		"name": "a part that stands for a state answers nothing at rest",
+		"file": "lib/db.mjs",
+		"find": "\treturn 1 === states.size && ! states.has( null ) ? at( [ ...states ][ 0 ] ) : [];",
+		"replace": "\treturn [];"
+	},
+	{
+		"name": "another state is answered too",
+		"file": "lib/db.mjs",
+		"find": "\tif ( found.length || state ) {",
+		"replace": "\tif ( found.length ) {"
+	},
+	{
+		"name": "a setting the record places in a state is a resting candidate too",
+		"file": "lib/resolve.mjs",
+		"find": " && sameState( ctx.db, c.state, input.paintState ?? state ) && canGive( r, c )",
+		"replace": " && canGive( r, c )"
+	}
+]
