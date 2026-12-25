@@ -1494,6 +1494,7 @@ export default function Edit( {
 						initialOpen={ false }
 					>
 						<SelectControl
+							__next40pxDefaultSize
 							label={ __(
 								'Where the quote mark sits',
 								'sgs-blocks'

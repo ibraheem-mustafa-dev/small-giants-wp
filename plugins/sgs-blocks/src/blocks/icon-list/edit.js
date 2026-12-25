@@ -1424,6 +1424,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							) }
 							{ !! markerSize && (
 								<SelectControl
+									__next40pxDefaultSize
 									label={ __(
 										'Dot position in the row',
 										'sgs-blocks'
