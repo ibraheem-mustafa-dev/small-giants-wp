@@ -6,7 +6,11 @@
 
 import { __ } from '@wordpress/i18n';
 import { SgsBorderControl } from '../../components';
-import { ToggleGroupControl, ToggleGroupControlOption, ToolsPanelItem } from '../../components/primitives';
+import {
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+	ToolsPanelItem,
+} from '../../components/primitives';
 
 export function IconShapeBorderItems( { attributes, setAttributes } ) {
 	const {
