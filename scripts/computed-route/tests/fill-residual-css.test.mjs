@@ -307,6 +307,18 @@ test( 'MUST FAIL WITHOUT THE LEAK RULE: an inherited property is refused where a
 	assert.equal( css( same ), '& { line-height: normal; }' );
 } );
 
+test( 'MUST FAIL: a rule on a part beside the blocks inside reaches none of them, so their own values never refuse it', () => {
+	// The look draws its child block in `.f__panel`; the input sits beside it.
+	const withChild = { ...cal, elements: { ...paint, '.f__panel > .f__kid': {} }, pathClasses: { '.f__panel > .f__kid': [ 'wp-block-sgs-text' ] } };
+	const w = world();
+	w.flat.push( { name: 'sgs/text', attributes: {}, ref: 'n1' } );
+	w.nodes[ 0 ].children = [ 1 ];
+	w.nodes.push( { index: 1, name: 'sgs/text', parent: 0, node: w.flat[ 1 ], children: [], targets: [ { id: '1:', index: 1, slot: '', finder: 'k' } ] } );
+	W.forEach( ( x ) => ( w.reads.widths[ x ][ '1:' ] = { rect: { x: 0, y: 200, w: 300, h: 40 }, styles: { 'line-height': '26px' } } ) );
+	run( w, [ row( { property: 'line-height', value: '24px', slot: '.f__input' } ) ], { calFor: () => withChild } );
+	assert.equal( css( w ), '& .f__input { line-height: 24px; }' );
+} );
+
 test( 'MUST FAIL WITHOUT THE MOTION AND EFFECT RULES: a resting transform or origin on a block with motion targets is a pose the motion layer holds; an alignment equal in effect to the paint needs nothing', () => {
 	const card = ( o ) => ( { ...row( o ), block: 'sgs/card', slot: '' } );
 	assert.match( classifyRow( card( { property: 'transform', value: 'matrix(0.999, -0.035, 0.035, 0.999, 0, 0)' } ), { calFor, db } ).cause, /^motion-rest/ );

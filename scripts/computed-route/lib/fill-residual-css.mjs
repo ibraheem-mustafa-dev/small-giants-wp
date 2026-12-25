@@ -59,6 +59,7 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
+import { reachesChildren } from './fill-parent-preset.mjs';
 
 export const PASS = 'residual-css';
 // A page's residual rules stop at a fifth of the 100 KB per-page CSS budget; what is left over is listed, not written.
@@ -958,7 +959,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			// An inherited property written on a block passes to the blocks inside it: written only where each child block's
 			// own draft element renders the same value at every width (a child read without it proves nothing).
-			if ( isInherited( prop ) ) {
+			// A rule on a part beside the blocks inside (a disclosure's header) reaches none of them (lib/fill-parent-preset.mjs::reachesChildren).
+			if ( isInherited( prop ) && ( '' === target.slot || reachesChildren( { cal, block: rec.name, slots: [ cssSlot ] } ) ) ) {
 				const leaks = ( rec.children || [] ).flatMap( ( i ) => {
 					const kid = nodes.find( ( n ) => n.index === i );
 					const t = kid?.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
