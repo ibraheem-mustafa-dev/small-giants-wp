@@ -1423,10 +1423,10 @@
 		},
 		"removedConsumers": {
 			"id": "removedConsumers",
-			"marks": [ { "block": "sgs/quote", "text": "quoteMarkGlyph" } ],
+			"marks": [ { "block": "sgs/quote", "slot": "quoteMarkSize", "text": "quoteMarkGlyph" } ],
 			"chips": [ { "block": "sgs/post-grid", "settings": { "showFilters": true } } ],
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/634 (the pull quote's mark) and Indus Foods Website v2/601 (the blog's filter chips)", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
-			"scope": "an element the intake review removed as absorbed into its parent block (a client decision) that the block it sits in or beside draws as a setting of its own: a childless glyph inside a quote block is the quote mark (its characters become the mark text setting), and a row of two or more words-only buttons just before a post grid under the same parent is the grid's filter chips (the settings that turn the chips on)",
+			"scope": "an element the intake review removed as absorbed into its parent block (a client decision) that the block it sits in or beside draws as a setting of its own: a childless glyph inside a quote block is the quote mark (its characters become the mark text setting, and it is read at the mark setting's slot, so its colour, size, weight and font are read), and a row of two or more words-only buttons just before a post grid under the same parent is the grid's filter chips (the settings that turn the chips on)",
 			"reason": "a removed element that a block draws as a setting of its own has to reach that setting: the block draws the mark or the chips only once the setting says so. The elements are re-recorded as absorbed, so paint conservation and the part pairing read their looks at the block's parts where its record holds them (lib/skeleton-removed-consumers.mjs)"
 		},
 		"tabs": {

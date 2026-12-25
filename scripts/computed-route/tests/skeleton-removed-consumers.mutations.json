@@ -10,5 +10,6 @@
 	{"file": "lib/skeleton-removed-consumers.mjs", "find": "'button' === b.tag && ! m.kids( b ).length", "replace": "! m.kids( b ).length", "why": "a row of links is a filter bar"},
 	{"file": "lib/skeleton-removed-consumers.mjs", "find": "return decided( rowOf[ s.key ] ) && buttons.length", "replace": "return buttons.length", "why": "a row the review kept is the filter bar"},
 	{"file": "lib/skeleton-removed-consumers.mjs", "find": "write( key, node, chip.settings );", "replace": "void 0;", "why": "the filter bar is never turned on"},
-	{"file": "lib/skeleton-facts.mjs", "find": "x.block && ! facts.attr( x.block, x.text ) && problems.push(", "replace": "false && problems.push(", "why": "a mark text setting the block lacks passes the decisions check"}
+	{"file": "lib/skeleton-facts.mjs", "find": "x.block && ! facts.attr( x.block, x.text ) && problems.push(", "replace": "false && problems.push(", "why": "a mark text setting the block lacks passes the decisions check"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "node.draftSlots = { ...node.draftSlots, ...slots };", "replace": "void 0;", "why": "the mark's colour, size, weight and font are never read"}
 ]

@@ -7,8 +7,9 @@
 // re-recorded as absorbed (the same re-record lib/skeleton-current-slide.mjs::absorbDecidedRemovals makes for a slider's
 // controls), so paint conservation reads it as a part of its host and the part pairing reads its looks at the block's parts
 // where the block's record holds them. A look the record has no part for stays a named gap on the host's row.
-//   marks: [ { block, text } ]   a childless glyph (no letter or digit) inside the block is its mark; its characters become the
-//                                text setting
+//   marks: [ { block, slot, text } ]  a childless glyph (no letter or digit) inside the block is its mark; its characters become
+//                                the text setting, and it is read at the slot of the `slot` setting (one the record calibrates on
+//                                the mark, as rules.slider.cardMark names it), so the mark's colour, size, weight and font are read
 //   chips: [ { block, settings } ]  two or more words-only buttons in one removed row, just before the block under the same
 //                                parent, are its filter chips; the settings turn them on
 import { glyphy } from './skeleton-part-pairing.mjs';
@@ -31,9 +32,10 @@ function absorb( { e, rowOf, kids, into, why } ) {
 }
 
 // nodes: Map( element key -> skeleton node ); m: the element model (byKey, kids, isPart, words); rowOf: proposal rows by key;
-// has( block, setting ): whether the block has the setting. Returns { absorbed: [ key ], notes: [ { key, note } ] } and writes
-// the settings on the nodes and their rows.
-export function removedConsumers( { cfg, nodes, m, rowOf, has = () => true } ) {
+// has( block, setting ): whether the block has the setting; settings( block, node ): the block record's settings, each with the
+// slot it paints; finder( element ): the element's draft reference. Returns { absorbed: [ key ], notes: [ { key, note } ] } and
+// writes the settings and draft slots on the nodes and their rows.
+export function removedConsumers( { cfg, nodes, m, rowOf, has = () => true, settings = () => ( {} ), finder = null } ) {
 	const out = { absorbed: [], notes: [] };
 	if ( ! cfg ) {
 		return out;
@@ -56,6 +58,14 @@ export function removedConsumers( { cfg, nodes, m, rowOf, has = () => true } ) {
 				continue;
 			}
 			write( key, node, { [ mark.text ]: String( m.words( glyph ) ).trim() } );
+			const slot = mark.slot ? settings( mark.block, node )[ mark.slot ]?.slot : null;
+			if ( mark.slot && ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) ) {
+				out.notes.push( { key, note: `the calibration has no element slot for ${ mark.slot }, so the look of the glyph ${ glyph.key } is not read` } );
+			} else if ( slot && finder ) {
+				const slots = { [ slot ]: finder( glyph ) };
+				node.draftSlots = { ...node.draftSlots, ...slots };
+				rowOf[ key ] && ( rowOf[ key ].slots = { ...rowOf[ key ].slots, ...slots } );
+			}
 			out.absorbed.push( ...absorb( { e: glyph, rowOf, kids: () => [], into: key, why: () => `drawn by ${ mark.block }: its ${ mark.text } setting prints this glyph (the client decision removed it as absorbed into its parent block)` } ) );
 		}
 	}

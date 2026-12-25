@@ -128,7 +128,7 @@ export function decisionsProblems( facts ) {
 	r.optionSet?.chipSlots && ! r.optionSet.chipSlots.part && problems.push( 'rules.optionSet.chipSlots must name the chip part' );
 	( r.slider?.blocks || [] ).forEach( ( b, i ) => widget( `rules.slider.blocks[${ i }]`, b.block, r.slider.settings ) );
 	// The removed elements a block draws as a setting of its own (lib/skeleton-removed-consumers.mjs): each block is known and has each setting it is written.
-	( r.removedConsumers?.marks || [] ).forEach( ( x, i ) => { known( x.block, `rules.removedConsumers.marks[${ i }]` ); x.block && ! facts.attr( x.block, x.text ) && problems.push( `rules.removedConsumers.marks[${ i }] names ${ x.text }, which ${ x.block } does not have` ); } );
+	( r.removedConsumers?.marks || [] ).forEach( ( x, i ) => { known( x.block, `rules.removedConsumers.marks[${ i }]` ); x.block && ! facts.attr( x.block, x.text ) && problems.push( `rules.removedConsumers.marks[${ i }] names ${ x.text }, which ${ x.block } does not have` ); x.block && x.slot && ! facts.attr( x.block, x.slot ) && problems.push( `rules.removedConsumers.marks[${ i }] names ${ x.slot }, which ${ x.block } does not have` ); } );
 	( r.removedConsumers?.chips || [] ).forEach( ( x, i ) => { known( x.block, `rules.removedConsumers.chips[${ i }]` ); Object.keys( x.settings || {} ).filter( ( a ) => x.block && ! facts.attr( x.block, a ) ).forEach( ( a ) => problems.push( `rules.removedConsumers.chips[${ i }] names ${ a }, which ${ x.block } does not have` ) ); } );
 	// A linked panel card's link setting (lib/skeleton-panel-rules.mjs `linked`).
 	for ( const k of [ 'megaGroup', 'megaAside', 'megaContainer' ].filter( ( x ) => r[ x ]?.linkAttr && ! facts.attr( r[ x ].block, r[ x ].linkAttr ) ) ) {

@@ -83,3 +83,21 @@ test( 'G42: a rule naming a block or setting the framework lacks is a decisions 
 	const bad2 = decisionsProblems( { ...facts, attr: () => true, decisions: { rules: { removedConsumers: { chips: [ { block: 'sgs/post-grid', settings: { noSuch: 1 } } ] } } } } );
 	assert.deepEqual( bad2.filter( ( p ) => /removedConsumers/.test( p ) ), [] , 'every setting known is no problem' );
 } );
+
+test( 'G42 mark: the glyph is read at the mark setting\'s slot, so its colour, size, weight and font are read (MUST FAIL when no draft slot is recorded)', () => {
+	const cfg = { marks: [ { block: 'sgs/quote', slot: 'quoteMarkSize', text: 'quoteMarkGlyph' } ] };
+	const run = ( settings ) => {
+		const node = { name: 'sgs/quote', attributes: {} };
+		const rowOf = { q: { key: 'q', action: null }, 'q-mark': decidedRow( 'q-mark' ) };
+		const out = removedConsumers( { cfg, nodes: new Map( [ [ 'q', node ] ] ), m: model( quoteEls ), rowOf, settings: () => settings, finder: ( e ) => `ref-${ e.key }` } );
+		return { node, rowOf, out };
+	};
+	const read = run( { quoteMarkSize: { slot: 'span' } } );
+	assert.deepEqual( read.node.draftSlots, { span: 'ref-q-mark' } );
+	assert.deepEqual( read.rowOf.q.slots, { span: 'ref-q-mark' } );
+	assert.deepEqual( read.out.notes, [] );
+	const unread = run( {} );
+	assert.equal( unread.node.draftSlots, undefined, 'a record with no slot for the mark names none' );
+	assert.equal( unread.node.attributes.quoteMarkGlyph, '\u201C', 'the glyph is still written' );
+	assert.match( unread.out.notes[ 0 ].note, /no element slot for quoteMarkSize/ );
+} );

@@ -989,7 +989,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const refNodes = nodesByRef( skeleton );
 	// A removed element a block draws as a setting of its own (a quote's mark glyph, a post grid's filter buttons) reaches that setting
 	// and is read as the block's part (lib/skeleton-removed-consumers.mjs).
-	const removedRead = removedConsumers( { cfg: R.removedConsumers, nodes: refNodes, m, rowOf, has: ( block, setting ) => !! facts.attr( block, setting ) } );
+	const removedRead = removedConsumers( { cfg: R.removedConsumers, nodes: refNodes, m, rowOf, has: ( block, setting ) => !! facts.attr( block, setting ), settings: calSettings, finder } );
 	removedRead.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
 	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( absorbedIntoHost );
 	// The picture a card's reveal layer draws is read from the draft element (the card's REVEAL_IMAGE_SLOT), so Fill writes its attachment to the cursor field's Image setting.
