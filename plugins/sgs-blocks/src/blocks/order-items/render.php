@@ -204,9 +204,10 @@ ob_start();
 			);
 			$thumb_html = (string) $out['html'];
 			if ( $thumb_first && '' !== $thumb_html ) {
-				// The renderer scopes its rules to the thumbnail's own single class (0,1,0), which loses to a shop theme's
-				// `.woocommerce img { height: auto }` (0,1,1). Naming the block's scope class first lifts every rule to 0,2,0.
-				$thumb_css   = str_replace( '.' . $uid . '-thumb', '.' . $uid . ' .' . $uid . '-thumb', (string) $out['css'] );
+				// The renderer scopes its rules to the thumbnail's own class, which it may repeat in one selector. Naming the
+				// block's scope class once, where each selector starts, puts every rule above a shop theme's
+				// `.woocommerce img { height: auto }` (0,1,1).
+				$thumb_css   = preg_replace( '/(^|[{},])\s*(?=\.' . preg_quote( $uid . '-thumb', '/' ) . ')/', '$1.' . $uid . ' ', (string) $out['css'] );
 				$thumb_first = false;
 			}
 		}
