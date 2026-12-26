@@ -30,6 +30,7 @@ import { markupOf, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 import { settingHolding } from './setting-holds.mjs';
+import { shadowColourAttr } from './shadow-setting.mjs';
 
 export const PASS = 'part-css';
 export { sheetOf };
@@ -173,9 +174,12 @@ const holders = ( db, block, cls, parts, props ) => {
 
 // Whether a setting's saved value shows the draft's text `css` of `property` at the widest width: a colour by the palette, a font by its
 // family slug, a box by its desktop sides, a divider line by the field the property names, a number with or without its unit.
-export function settingShows( { property, saved, css, snapshot = null, fontPx = null } ) {
+export function settingShows( { property, saved, css, snapshot = null, fontPx = null, colour = null } ) {
 	if ( undefined === saved || null === saved || '' === saved || undefined === css ) {
 		return false;
+	}
+	if ( 'box-shadow' === property && colour ) {
+		return shadowShows( { saved, colour, css, snapshot } );
 	}
 	if ( 'object' === typeof saved ) {
 		const at = saved.desktop ?? saved;
@@ -198,6 +202,15 @@ export function settingShows( { property, saved, css, snapshot = null, fontPx = 
 	}
 	return sameLength( saved, css );
 }
+// A shadow saved as its lengths, its colour in the setting beside it (lib/shadow-setting.mjs), is one value: both must show the
+// draft's `x y blur spread colour`.
+function shadowShows( { saved, colour, css, snapshot } ) {
+	const drawn = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i.exec( String( css ) );
+	const lengths = ( v ) => String( v ).trim().split( /\s+/ ).map( ( n ) => parseFloat( n ) ).join( ' ' );
+	const shade = ( snapshot ? slugColourOf( snapshot, colour ) : null ) ?? colour;
+	return !! drawn && lengths( saved ) === lengths( drawn[ 1 ] ) && sameText( 'object' === typeof shade ? toHex( shade ) : shade, drawn[ 2 ] );
+}
+
 // A divider line's saved value ({ width, style, colour }) is one edge's line, so it shows a width or style stated on exactly one edge.
 const LINE_FIELD = { 'border-width': 'width', 'border-style': 'style', 'border-color': 'colour' };
 const LINE_KEYS = Object.values( LINE_FIELD );
@@ -230,7 +243,8 @@ function sharerHolding( { db, block, attributes, parts, property, values, snapsh
 	const props = COVERS[ property ] || [ property ];
 	const css = values[ 1440 ] ?? Object.values( values ).at( -1 );
 	const of = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_element = ? AND COALESCE( css_state, '' ) = ''" );
-	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && settingShows( { property, saved: attributes?.[ r.attr_name ], css, snapshot } ) )?.attr_name ?? null;
+	const names = new Set( Object.keys( attributes || {} ) );
+	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && settingShows( { property, saved: attributes?.[ r.attr_name ], css, snapshot, colour: attributes?.[ shadowColourAttr( r.attr_name, names ) ] } ) )?.attr_name ?? null;
 }
 
 // Whether a border look belongs to a line the part draws. `widthHeld`: a setting holds the line's width.

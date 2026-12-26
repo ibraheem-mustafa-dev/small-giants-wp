@@ -438,3 +438,21 @@ test( 'a saved setting of a part read from the same draft element holds its prop
 	assert.notEqual( under( '', [ 'card' ] ), 0 );
 	assert.notEqual( under( '24px', [] ), 0 );
 } );
+
+// A shadow is saved as its lengths, its colour in the setting beside it, on a setting no calibration has placed: the wrapper the
+// draft draws with the same element (a checkout's side column and its summary card) takes no second shadow.
+test( 'a shadow another part of the element saved with its colour beside it is not written again', () => {
+	const db = dbOf();
+	db.prepare( "INSERT INTO block_attributes (block_slug, attr_name, css_element, css_property) VALUES ('sgs/account', 'cardShadow', 'card', 'box-shadow')" ).run();
+	const snapshot = { palette: [ { slug: 'ink', colour: { r: 58, g: 42, b: 34, a: 1 } } ] };
+	const shadow = { x: 8, y: 8, blur: 0, spread: 0, colour: '#3A2A22' };
+	const column = look( 'column', 'box-shadow', shadow, { at: [ 'E1' ], shares: [ 'card' ] } );
+	const write = ( attributes ) => {
+		const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes } ];
+		const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] } ];
+		return partCssWrites( { looks: [ column ], nodes, flat, refOf: ( n ) => n.name, reads: { widths: {} }, db, snapshot, unmapped: [], sheet: () => SHEET } ).writes.length;
+	};
+	assert.equal( write( { cardShadow: '8px 8px 0 0', cardShadowColour: 'ink' } ), 0, 'the card holds it' );
+	assert.notEqual( write( { cardShadow: '4px 4px 0 0', cardShadowColour: 'ink' } ), 0, 'another shape is another shadow' );
+	assert.notEqual( write( { cardShadow: '8px 8px 0 0', cardShadowColour: '#ff0000' } ), 0, 'another colour is another shadow' );
+} );
