@@ -158,6 +158,21 @@ function holderOf( m, keys ) {
 	return chains[ 0 ].find( ( k ) => chains.every( ( c ) => c.includes( k ) ) ) ?? null;
 }
 
+// The one in-flow part among a holder's parts, where the node's own element holds more in flow than those parts (a card's body
+// under its photo): the holder's box is then that part's box and the others (a badge, a button) lie over it. null otherwise.
+function overlaidBox( m, own, kids ) {
+	const overlay = ( k ) => {
+		const places = Object.values( m.byKey[ k ]?.position || {} );
+		return places.length > 0 && places.every( ( v ) => [ 'absolute', 'fixed' ].includes( v ) );
+	};
+	const flow = kids.filter( ( k ) => ! overlay( k ) );
+	if ( 1 !== flow.length || flow.length === kids.length || m.byKey[ flow[ 0 ] ]?.parentKey !== own ) {
+		return null;
+	}
+	const holdsPart = ( k ) => kids.some( ( kid ) => holderOf( m, [ kid, k ] ) === k );
+	return m.els.some( ( e ) => e.parentKey === own && ! overlay( e.key ) && ! holdsPart( e.key ) ) ? flow[ 0 ] : null;
+}
+
 // The draft elements a node reads at its own parts (the tpl finders of its slot targets).
 export const partKeys = ( n ) => new Set( n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) ).map( ( t ) => t.finder.tpl ) );
 
@@ -443,6 +458,18 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			}
 			if ( holder !== own ) {
 				holderOf( m, [ holder, own ] ) === own && add( slot, { tpl: holder }, 'holder' );
+				continue;
+			}
+			// The holder is not the block's whole box: it reads the box of the one part its others lie over, for what it paints.
+			const box = overlaidBox( m, own, kids );
+			if ( box ) {
+				const under = n.targets.find( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === box );
+				const paints = slotProps( cal, slot );
+				add( slot, { tpl: box }, 'holder', null, paints );
+				if ( under ) {
+					n.targets.at( -1 ).sharedWith = under.slot;
+					under.drop = [ ...new Set( [ ...( under.drop || [] ), ...paints ] ) ];
+				}
 				continue;
 			}
 			const rootOwn = rootProps( cal );
