@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "rivals, gates, same, rivalRows ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates, same ) : bareEntry( rows, row );",
+		"find": "rivals, gates, same, rivalRows ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates, same, rivalRows ) : bareEntry( rows, row );",
 		"replace": "rivals, gates, same, rivalRows ) : bareEntry( rows, row );",
 		"why": "a layout setting measured on a band the look does not draw would stay unplaced, so Fill finds no justify or align setting on the root"
 	},
