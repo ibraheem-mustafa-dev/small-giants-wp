@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/fill-behaviour.mjs",
-		"find": "const e = picture?.id && 'cursor-field' === e0.effect ? { ...e0, values: { ...e0.values, image: picture.id } } : e0;",
-		"replace": "const e = e0;",
+		"find": "const e = picture?.id && 'cursor-field' === e0.effect ? { ...given, values: { ...given.values, image: picture.id } } : given;",
+		"replace": "const e = given;",
 		"why": "the attachment is never written to the effect"
 	},
 	{

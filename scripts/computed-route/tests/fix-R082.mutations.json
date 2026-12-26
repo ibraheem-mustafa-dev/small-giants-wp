@@ -7,14 +7,14 @@
 	},
 	{
 		"file": "lib/skeleton-inventory.mjs",
-		"find": "\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName",
-		"replace": "\t\t\t\tif ( 1 !== c.nodeType || 'svg' !== c.localName ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName",
+		"find": "\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName && ! c.",
+		"replace": "\t\t\t\tif ( 1 !== c.nodeType || 'svg' !== c.localName ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName && ! c.",
 		"why": "a trailing svg after the words counts as the leading glyph"
 	},
 	{
 		"file": "lib/skeleton-inventory.mjs",
-		"find": "if ( 3 === c.nodeType && ! c.nodeValue.trim() ) {",
-		"replace": "if ( 3 === c.nodeType ) {",
+		"find": "if ( 3 === c.nodeType && ! c.nodeValue.trim() ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName && ! c.",
+		"replace": "if ( 3 === c.nodeType ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName && ! c.",
 		"why": "the words before the svg are skipped like blank text, so a trailing svg leads"
 	},
 	{

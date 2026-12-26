@@ -85,15 +85,15 @@
 	},
 	{
 		"file": "lib/motion-tilt.mjs",
-		"find": "if ( 1 === seen.length ) {",
-		"replace": "if ( seen.length >= 1 ) {",
+		"find": "found.every( ( h ) => h.values[ field ] === v )",
+		"replace": "true",
 		"why": "glare layers that differ would write the first one's value"
 	},
 	{
 		"file": "lib/motion-tilt.mjs",
-		"find": "} else if ( seen.length > 1 ) {",
-		"replace": "} else if ( false ) {",
-		"why": "glare layers that differ would raise no row"
+		"find": "found.map( ( h ) => [ h.key, h.values ] )",
+		"replace": "found.map( ( h ) => [ h.key, found[ 0 ].values ] )",
+		"why": "each element would take the first one's own values"
 	},
 	{
 		"file": "lib/motion-tilt.mjs",
@@ -103,14 +103,14 @@
 	},
 	{
 		"file": "lib/motion-tilt.mjs",
-		"find": " || ! names.some( ( n ) => args[ 0 ].includes( `var(${ n }` ) ) ) {",
-		"replace": " ) {",
+		"find": "? names.some( ( n ) => args[ 0 ]?.includes( `var(${ n }` ) ) : name && fills",
+		"replace": "? true : name && fills",
 		"why": "a highlight not placed at the pointer position would be read as the glare"
 	},
 	{
 		"file": "lib/motion-tilt.mjs",
-		"find": " && 0 === fade.alpha ?",
-		"replace": " ?",
+		"find": " || 0 !== fade.alpha",
+		"replace": "",
 		"why": "a highlight that does not fade to nothing would be read as the glare"
 	},
 	{
