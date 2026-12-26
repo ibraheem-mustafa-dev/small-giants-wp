@@ -539,20 +539,38 @@ test( 'MUST FAIL: a rule placing the part inside another element paints only the
 		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__bar': at( { _tag: 'div' } ), [ BAR ]: at( { _tag: 'button' } ), [ `${ BAR } > svg` ]: at( { _tag: 'svg' } ), '.sgs-demo__col': at( { _tag: 'div' } ), '.sgs-demo__col > form': at( { _tag: 'form' } ), [ FORM ]: at( { _tag: 'button' } ), [ `${ FORM } > svg` ]: at( { _tag: 'svg' } ) },
 		pathClasses: { '': [ 'sgs-demo', 'wp-block-sgs-demo' ], '.sgs-demo__bar': [ 'sgs-demo__bar' ], [ BAR ]: [ 'demo__add' ], '.sgs-demo__col': [ 'sgs-demo__col' ], '.sgs-demo__col > form': [ 'cart' ], [ FORM ]: [ 'demo__add' ] },
 	};
-	const of = ( selector ) => rowPaths( { part: 'demo__add', selector }, two, BLOCK );
+	const row = ( selector ) => ( { part: 'demo__add', selector } );
+	const of = ( selector, rivals = [ '.sgs-demo .demo__add' ] ) => rowPaths( row( selector ), two, BLOCK, rivals.map( row ) );
 	assert.deepEqual( of( '.sgs-demo.wp-block-sgs-demo .sgs-demo__bar .demo__add' ), [ BAR ] );
 	assert.deepEqual( of( '.sgs-demo .sgs-demo__col .cart > .demo__add' ), [ FORM ], 'every compound, in order' );
-	assert.deepEqual( of( '.sgs-demo__bar .demo__add > svg' ), [ `${ BAR } > svg` ], 'an element below the placed part' );
+	assert.deepEqual( of( '.sgs-demo__bar .demo__add > svg', [ '.demo__add > svg' ] ), [ `${ BAR } > svg` ], 'an element below the placed part' );
+	assert.deepEqual( of( '.sgs-demo__bar .demo__add', [] ), [ BAR, FORM ], 'negative control: no other setting paints the part, so the row may stand for a rule the record left out' );
+	assert.deepEqual( of( '.sgs-demo__bar .demo__add', [ '.sgs-demo__bar .demo__add' ] ), [ BAR, FORM ], 'negative control: the other setting is placed in the same spot' );
 	assert.deepEqual( of( '.sgs-demo.wp-block-sgs-demo .demo__add' ), [ BAR, FORM ], 'negative control: only the block\'s own root above it' );
 	assert.deepEqual( of( '.sgs-demo--dark .demo__add' ), [ BAR, FORM ], 'negative control: a mode the look is not in' );
 	assert.deepEqual( of( '.sgs-demo__bar .sgs-demo__col .demo__add' ), [ BAR, FORM ], 'negative control: a place the look does not draw' );
 } );
 
-// Real case: an icon's shape is drawn in the root, or in the link when it has one, and its hover ground names the link.
-test( 'MUST FAIL: a part drawn with and without a wrapper keeps both paths when a rule names the wrapper', () => {
+// Real case: a drawer link's hover colour is recorded with the accordion row's rule alone, though a second rule paints the plain links.
+test( 'MUST FAIL: the record places a setting by its own rule only against a setting of another named part with the same class, property and state', () => {
+	const PLAIN = '.sgs-demo__shape';
+	const LINKED = '.sgs-demo__link > .sgs-demo__shape';
 	const look = {
-		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__shape': at( { _tag: 'span' } ), '.sgs-demo__link': at( { _tag: 'a' } ), '.sgs-demo__link > .sgs-demo__shape': at( { _tag: 'span' } ) },
-		pathClasses: { '': [ 'sgs-demo' ], '.sgs-demo__shape': [ 'sgs-demo__shape' ], '.sgs-demo__link': [ 'sgs-demo__link' ], '.sgs-demo__link > .sgs-demo__shape': [ 'sgs-demo__shape' ] },
+		elements: { '': at( { _tag: 'div' } ), [ PLAIN ]: at( { _tag: 'span' } ), '.sgs-demo__link': at( { _tag: 'a' } ), [ LINKED ]: at( { _tag: 'span' } ) },
+		pathClasses: { '': [ 'sgs-demo' ], [ PLAIN ]: [ 'sgs-demo__shape' ], '.sgs-demo__link': [ 'sgs-demo__link' ], [ LINKED ]: [ 'sgs-demo__shape' ] },
 	};
-	assert.deepEqual( rowPaths( { part: 'sgs-demo__shape', selector: '.sgs-demo .sgs-demo__link .sgs-demo__shape' }, look, BLOCK ), [ '.sgs-demo__shape', '.sgs-demo__link > .sgs-demo__shape' ] );
+	const slotsOf = ( { element = 'shape', selector = '.sgs-demo .sgs-demo__shape', ...other } ) => {
+		const attrs = [ { attr: 'linkedColour', property: 'color', element: 'linked-shape' }, { attr: 'shapeLook', property: 'color', element } ];
+		const db = fixtureDb( [ { setting: 'linkedColour', part: 'sgs-demo__shape', props: [ 'color' ] }, { setting: 'shapeLook', part: 'sgs-demo__shape', ...other } ], { attrs } );
+		db.prepare( 'UPDATE setting_placements SET selector = ? WHERE setting = ?' ).run( '.sgs-demo .sgs-demo__link .sgs-demo__shape', 'linkedColour' );
+		db.prepare( 'UPDATE setting_placements SET selector = ? WHERE setting = ?' ).run( selector, 'shapeLook' );
+		return loadRecord( BLOCK, CLIENT, { db, dir: lookDir( look ), build: false } ).settings.linkedColour.slots;
+	};
+	assert.deepEqual( slotsOf( { props: [ 'color' ] } ), [ LINKED ], 'the other setting paints the plain one' );
+	assert.deepEqual( slotsOf( { props: [ 'color' ], element: 'linked-shape' } ), [ PLAIN, LINKED ], 'negative control: a second setting of the same named part (a choice of how far a hover reaches)' );
+	assert.deepEqual( slotsOf( { props: [ 'color' ], element: null } ), [ PLAIN, LINKED ], 'negative control: a setting filed under no part' );
+	assert.deepEqual( slotsOf( { props: [ 'opacity' ] } ), [ PLAIN, LINKED ], 'negative control: another property' );
+	assert.deepEqual( slotsOf( { props: [ 'color' ], selector: '.sgs-demo .sgs-demo__item--featured .sgs-demo__shape' } ), [ PLAIN, LINKED ], 'negative control: the other setting paints only a featured item, which the look does not draw' );
+	assert.deepEqual( slotsOf( { props: [ 'color' ], state: 'hover' } ), [ PLAIN, LINKED ], 'negative control: another state' );
 } );
+

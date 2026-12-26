@@ -9,8 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Now:** the full reclones (label `d1`): Eye Care and Indus done and measured by helpers (`A:/sgs-tmp/m26/<group>.json`, 250 points): Eye Care 84 cured, 37 still, 21 changed; Indus 79 cured, 10 still, 19 changed. Mama's (147 points) is recloned once this stretch's code is pushed (`fw17.db`).
-- **Next step:** the clean-up round: seven packages in `A:/sgs-tmp/r3/briefs/<name>.json` (timeline, marks, forms, checkout, product, shopflow, pages; 126 points with cause and proposed fix), one helper each in `A:/sgs-tmp/r3/<name>`. Then join, reseed, full suites, one reclone of all three sites, measure, report. Nothing is deployed.
+- **Now (06:35):** reclones labelled `d1`: Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19 (`A:/sgs-tmp/m26/<group>.json`). Mama's (147 points) starts once the corrected `rowPaths` rule is pushed. The seven clean-up helpers run in `A:/sgs-tmp/r3/<name>` (timeline, marks, forms, checkout, product, shopflow, pages; briefs in `r3/briefs`), based on `8897b60a1`.
+- **Next step:** measure Mama's (`mm-checkout`, `mm-product-shop`, `mm-rest`), check and join the seven packages, reseed, full suites, one reclone of all three sites, measure, report. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## The list, and how to use it
@@ -366,12 +366,12 @@ One line per package as it is checked and brought onto the integration checkout 
 
 ## Clean-up round, found by the reclone (Eye Care)
 
-Trial Fill: `node A:/sgs-tmp/m26/ft.mjs run-ec eye-care-ward-end <surface> 5393 local-mediatest-ec-base <label>` with `SGS_FRAMEWORK_DB` and `SGS_NODE_PATH` set, compared by `A:/sgs-tmp/m26/fdiff.py <surface> <label>`.
+Trial Fill: `node A:/sgs-tmp/m26/ft.mjs run-ec eye-care-ward-end <surface> 5393 local-mediatest-ec-base <label>` with `SGS_FRAMEWORK_DB` and `SGS_NODE_PATH` set (a skeleton copied elsewhere needs its `.inventory.json` beside it, or the Fill loses settings), compared by `A:/sgs-tmp/m26/fdiff.py <surface> <label>`.
 
-**Built, being tested (uncommitted in `A:/sgs-tmp/wt-push-1219`, DB `fw17.db`, a reseeded copy of `fw15.db`):**
+**Built and pushed (`8897b60a1` and the commit after it; DB `fw17.db`), not yet seen on a re-cloned page:**
 
 - **Black "Save" pill, black "In stock" line, tag without its colour.** A setting alone on its part had no place to be checked against, so the block root's text colour landed on it. Two halves: every setting of one part is filed under one name (`extract-signatures.py::_one_name_per_part`; 48 parts had two; gate `check-typography-family-has-part.py` pass 4), and a lone setting is checked against its own slot (`fill-part-pairing.mjs::loneHome`, inherited properties only). Trial: pill cream, stock green, checkout unchanged.
-- **"Add to bag" 48px, draft 56px.** The basket bar's button settings were calibrated on every button of that class, so the two sets were ambiguous. `setting-record.mjs::placedPaths` keeps a rule's part to the elements inside the place its selector names.
+- **"Add to bag" 48px, draft 56px.** The basket bar's button settings were calibrated on every button of that class, so the two sets were ambiguous. `setting-record.mjs::rowPaths` leaves out an element outside the place a rule names only where a setting filed under another part paints it: the record keeps one selector per part and state, so a menu link's hover colour, recorded with the accordion row's rule alone, still belongs to every link. Check of every setting on all three sites: `A:/sgs-tmp/m26/sd3.mjs` (18 settings change, all in the basket bar and the mega menu's drawer links).
 - **Brand label and Save badge hidden behind card photos** (from `cf1fa0a0f`): `product-card/style.css` keeps the labels over a raised photo link.
 - **Shop and checkout options never written by a reclone** (10 checkout points on Eye Care, Mama's "Arrives" lines and mobile field): `site-run-shop-settings.mjs`, called by `site-run.mjs::settingsStage`. Already applied to Mama's practice copy; and to Eye Care's, with the address lines on Eye Care's and Indus's.
 

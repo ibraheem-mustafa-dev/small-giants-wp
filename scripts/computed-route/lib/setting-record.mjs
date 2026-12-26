@@ -350,12 +350,10 @@ function modifierPaths( own, part, subject, look ) {
 	return carry.length ? carry : own;
 }
 
-// A rule whose selector places the part inside another element (`.sgs-buybox__bar .buybox__add-to-cart`, the button of the basket
-// bar) paints only the part's elements that sit there: of the part's paths, those with an element above them for every compound
-// before the part, nearest last. A compound the look draws on no element below the root (the block's own class, a mode the default
-// look is not in) and a sibling step say nothing here. The same
-// element drawn without that wrapper (an icon's shape with and without its link) stays one of its paths. No path left is a place the
-// look does not draw: the part's paths, as before.
+// The part's elements that sit where a rule's selector places it (`.sgs-buybox__bar .buybox__add-to-cart`, the button of the basket
+// bar): of the part's paths, those with an element above them for every compound before the part, nearest last. A compound the look
+// draws on no element below the root (the block's own class, a mode the default look is not in) and a sibling step say nothing
+// here. No path left is a place the look does not draw: the part's paths, as before.
 function placedPaths( own, before, look ) {
 	const classes = look?.pathClasses ?? {};
 	const drawn = new Set( Object.entries( classes ).flatMap( ( [ p, list ] ) => ( '' === p ? [] : list ) ) );
@@ -369,8 +367,7 @@ function placedPaths( own, before, look ) {
 		}, above.length ) >= 0;
 	};
 	const kept = places.length ? own.filter( inPlace ) : own;
-	const bare = ( path ) => kept.some( ( k ) => k.endsWith( ` > ${ path }` ) );
-	return kept.length ? own.filter( ( p ) => kept.includes( p ) || bare( p ) ) : own;
+	return kept.length ? kept : own;
 }
 
 // The look's paths a record row paints. The record names the nearest part the rule reaches; its selector says whether the
@@ -380,7 +377,25 @@ function placedPaths( own, before, look ) {
 // below it, which are in document order: a descendant, a child (`>`), the next sibling (`+`) or a later one (`~`). A part
 // with a tag or a pseudo-element, a selector that does not name the part, and a list of selectors keep the part as the
 // subject (partPaths).
-export function rowPaths( row, look, block ) {
+//
+// The record keeps one selector for a part and state, so a rule that places the part in one spot may stand for others that do not
+// (a menu link's hover colour, recorded with the accordion row's rule, paints every link). An element outside the row's place is
+// left out only when a rival row paints it: the same class, property and state, for a setting block_attributes files under another
+// part (the buy box's own button beside the basket bar's). A rival whose rule names a class the look draws nowhere (a featured
+// item's hover) paints none of these elements.
+export function rowPaths( row, look, block, rivals = [] ) {
+	const all = subjectPaths( row, look, block, false );
+	const here = rivals.length ? subjectPaths( row, look, block, true ) : all;
+	if ( here.length === all.length ) {
+		return all;
+	}
+	const drawn = new Set( Object.values( look?.pathClasses ?? {} ).flat() );
+	const isDrawn = ( r ) => ( compounds( r.selector ?? '' ) ?? [] ).every( ( c ) => ownClasses( c.text ).every( ( k ) => drawn.has( k ) ) );
+	const claimed = new Set( rivals.filter( isDrawn ).flatMap( ( r ) => subjectPaths( r, look, block, true ) ) );
+	return all.filter( ( p ) => here.includes( p ) || ! claimed.has( p ) );
+}
+
+function subjectPaths( row, look, block, inPlace ) {
 	const own = partPaths( row.part, look );
 	const part = String( row.part ?? '' );
 	const comps = /[\s:]/.test( part ) || ! row.selector ? null : compounds( row.selector );
@@ -394,7 +409,7 @@ export function rowPaths( row, look, block ) {
 	if ( at < 0 ) {
 		return modifierPaths( own, part, comps.at( -1 ).text, look );
 	}
-	const placed = placedPaths( own, comps.slice( 0, at ), look );
+	const placed = inPlace ? placedPaths( own, comps.slice( 0, at ), look ) : own;
 	if ( at === comps.length - 1 ) {
 		return placed;
 	}
@@ -619,7 +634,7 @@ export function pointLeavesOf( rows, prop ) {
 
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
-function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {}, same = ( a, b ) => a === b ) {
+function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {}, same = ( a, b ) => a === b, rivalRows = () => [] ) {
 	const long = ( props ) => [ ...new Set( props.flatMap( ( p ) => [ physicalSize( p ), ...longhands( physicalSize( p ) ) ] ) ) ];
 	const own = longhands( row?.css_property || '' );
 	const primaryProps = own.length ? long( own ) : long( rows[ 0 ].props );
@@ -629,7 +644,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 	const wantState = row?.css_state || null;
 	const inState = onProp.filter( ( r ) => same( r.state || null, wantState ) );
 	const main = inState.length ? inState : onProp.length ? onProp : rows;
-	const pathsOf = ( r ) => rowPaths( r, look, block );
+	const pathsOf = ( r ) => rowPaths( r, look, block, rivalRows( r ) );
 	let slots = [ ...new Set( main.flatMap( pathsOf ) ) ].sort( byDepth );
 	// A size setting is placed on the element its block_attributes row names (an icon's size on its glyph, its shape size on its
 	// shape), not on every element the size also reaches: the glyph size sizes the shape too while the shape has no size of its own.
@@ -835,12 +850,12 @@ function bandPartsOf( db, block, rows ) {
 // width (a cap on an element the root is not) stays unplaced. Null for any other setting; a look that draws the band places
 // these settings there first.
 const BAND_SPACING = /^padding(-|$)/;
-function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts, gates, same ) {
+function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts, gates, same, rivalRows ) {
 	const own = ! row?.css_element || 'wrapper' === row.css_element || BAND_SPACING.test( row?.css_property ?? '' );
 	if ( ! bandParts.size || ! row?.css_property || ! own || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
 		return null;
 	}
-	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates, same );
+	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates, same, rivalRows );
 	return e ? { ...e, bandless: true, band: `.${ rows[ 0 ].part }` } : null;
 }
 
@@ -898,9 +913,14 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const coverParts = new Set( rec.rows.map( ( r ) => r.part ).filter( ( p ) => coverSlots().includes( `.${ p }` ) ) );
 	const coverLook = withUndrawnBand( look, coverParts );
 	const same = ( a, b ) => sameState( handle, a, b );
+	const rowLonghands = ( r ) => ( r.longhands ||= r.props.flatMap( ( p ) => [ p, ...longhands( p ) ] ) );
+	const partOf = new Map( [ ...usable.keys() ].map( ( name ) => [ name, attrRow( handle, block, name )?.css_element ] ) );
+	const otherPart = ( x, r ) => !! partOf.get( x.setting ) && !! partOf.get( r.setting ) && partOf.get( x.setting ) !== partOf.get( r.setting );
+	const byPart = Map.groupBy( [ ...usable.values() ].flat(), ( r ) => r.part );
+	const rivalRows = ( r ) => ( byPart.get( r.part ) ?? [] ).filter( ( x ) => otherPart( x, r ) && same( x.state, r.state ) && rowLonghands( x ).some( ( p ) => rowLonghands( r ).includes( p ) ) );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates, same ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates, same ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates, same, rivalRows ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates, same, rivalRows ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 			// Placed on the root in the default look, painted on the band once one is drawn: a node whose draft holds its content
@@ -911,9 +931,9 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 			}
 		} else {
 			unplaced[ name ] = `its rule picks no element of the default look (${ [ ...new Set( rows.map( ( r ) => r.part ) ) ].join( ', ' ) })`;
-			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates, same ) : null )
-				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates, same ) : null )
-				?? ( coverLook && rows.every( ( r ) => coverParts.has( r.part ) ) ? settingEntry( block, name, rows, row, coverLook, facts[ name ], elementsOf, rivals, gates, same ) : null );
+			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates, same, rivalRows ) : null )
+				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates, same, rivalRows ) : null )
+				?? ( coverLook && rows.every( ( r ) => coverParts.has( r.part ) ) ? settingEntry( block, name, rows, row, coverLook, facts[ name ], elementsOf, rivals, gates, same, rivalRows ) : null );
 			at && ( conditionalSettings[ name ] = at );
 		}
 	}

@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "\tconst pathsOf = ( r ) => rowPaths( r, look, block );",
+		"find": "\tconst pathsOf = ( r ) => rowPaths( r, look, block, rivalRows( r ) );",
 		"replace": "\tconst pathsOf = ( r ) => partPaths( r.part, look );",
 		"why": "a rule's subject below its part is read as the part"
 	},
@@ -307,21 +307,45 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "const placed = placedPaths( own, comps.slice( 0, at ), look );",
+		"find": "const placed = inPlace ? placedPaths( own, comps.slice( 0, at ), look ) : own;",
 		"replace": "const placed = own;",
 		"why": "a rule for the basket bar's button is placed on every button of that class"
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "return kept.length ? own.filter( ( p ) => kept.includes( p ) || bare( p ) ) : own;",
-		"replace": "return own.filter( ( p ) => kept.includes( p ) || bare( p ) );",
+		"find": "return kept.length ? kept : own;",
+		"replace": "return kept;",
 		"why": "a rule for a place the default look does not draw loses its part"
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "kept.includes( p ) || bare( p )",
-		"replace": "kept.includes( p )",
-		"why": "the hover ground of an icon with a link has no place on the icon"
+		"find": "here.includes( p ) || ! claimed.has( p )",
+		"replace": "here.includes( p )",
+		"why": "a drawer link recorded with the accordion row's rule alone loses its hover colour"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "rivals.filter( isDrawn ).flatMap(",
+		"replace": "rivals.flatMap(",
+		"why": "a featured item's hover colour, on an item the look does not draw, takes the plain links from the hover colour"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "otherPart( x, r ) && same(",
+		"replace": "x.setting !== r.setting && same(",
+		"why": "a drawer's hover scope choice takes the plain links from the hover colour"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "same( x.state, r.state ) && rowLonghands( x )",
+		"replace": "rowLonghands( x )",
+		"why": "a setting of another state takes an element from this one"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "&& rowLonghands( x ).some( ( p ) => rowLonghands( r ).includes( p ) )",
+		"replace": "",
+		"why": "a setting of another property takes an element from this one"
 	},
 	{
 		"file": "lib/setting-record.mjs",
