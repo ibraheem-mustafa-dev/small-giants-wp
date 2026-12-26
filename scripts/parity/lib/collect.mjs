@@ -381,6 +381,10 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 			styles[ p ] = /color$/.test( p ) ? srgb( v ) : ( /gap$/.test( p ) && ( 'normal' === v || ! /(^|-)(flex|grid)$/.test( lcs.display ) ) ? '0px' : v );
 		}
 	}
+	// How a picture fills its box is a picture's look alone: every element computes an `object-fit`, and on any other it paints nothing.
+	if ( 'object-fit' in styles && ! /^(img|video|canvas|iframe|object|embed)$/.test( ( parts[ 'object-fit' ] || el ).localName ) ) {
+		delete styles[ 'object-fit' ];
+	}
 	// An offset means something only on a box taken out of flow; in flow, the flow-position rows cover where it sits.
 	if ( ! [ 'absolute', 'fixed' ].includes( cs.position ) ) {
 		delete styles.left;
