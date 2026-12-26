@@ -426,10 +426,11 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			continue;
 		}
 		// The wrapper a block draws round each child, where the draft draws none: every child element the skeleton found sits
-		// directly in the block's own element, and that element has no padding, so the wrapper has none either.
+		// directly in the block's own element, and that element has no padding, so the wrapper has none either. A child the
+		// reading does not hold (a tab shown only once pressed) says nothing either way.
 		const wrapper = childWrapper( cal, n.name, isBlock );
 		if ( wrapper && ! taken.has( LOOSE( wrapper ) ) ) {
-			const found = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) );
+			const found = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) && m.byKey[ f.tpl ] );
 			const bare = Object.values( m.byKey[ own ]?.resolved || {} ).every( ( r ) => longhandsOf( 'padding' ).every( ( p ) => ! parseFloat( r[ p ] || 0 ) ) );
 			found.length && bare && found.every( ( f ) => m.byKey[ f.tpl ]?.parentKey === own ) && add( wrapper, { tpl: own }, 'child-wrap', null, longhandsOf( 'padding' ) );
 		}

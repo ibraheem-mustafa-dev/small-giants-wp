@@ -41,3 +41,9 @@ test( 'a wrapper is one path drawn once per child; one host, or two different ho
 	assert.equal( childWrapper( { elements: { '.a > .sgs-container': {} } }, 'sgs/tabs', isBlock ), null );
 	assert.equal( childWrapper( { elements: { '.a:nth-of-type(1) > .sgs-container': {}, '.b:nth-of-type(2) > .sgs-container': {} } }, 'sgs/tabs', isBlock ), null );
 } );
+
+test( 'MUST FAIL: a child shown only once pressed, which the reading does not hold, leaves the others\' evidence standing', () => {
+	const nodes = [ node( 0, 'sgs/tabs', { tpl: 'Root/1#0' }, [ 1, 2 ] ), node( 1, 'sgs/tab', { tpl: 'Root/3#0' } ), node( 2, 'sgs/tab', { tpl: 'Root/9#0' } ) ];
+	const { derived } = deriveSlotTargets( { nodes, calFor: ( b ) => ( 'sgs/tabs' === b ? TABS : null ), m: inv( FLAT ), isBlock } );
+	assert.deepEqual( derived.map( ( d ) => d.kind ).filter( ( k ) => 'child-wrap' === k ), [ 'child-wrap' ] );
+} );
