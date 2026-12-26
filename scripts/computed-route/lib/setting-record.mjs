@@ -370,6 +370,15 @@ function placedPaths( own, before, look ) {
 	return kept.length ? kept : own;
 }
 
+// A rule whose subject names a tag (`legend.sgs-form-field__label`, the question above a group of choices) paints only the part's
+// elements of that tag, so a sibling rule on every element of the part (the field label's) is not tied with it elsewhere. A tag the
+// look draws on none of them says nothing: the part's paths, as before.
+function taggedPaths( own, subject, look ) {
+	const tag = String( subject ).replace( FUNCTIONAL, '' ).match( /^[a-zA-Z][a-zA-Z0-9]*/ )?.[ 0 ].toLowerCase();
+	const kept = tag ? own.filter( ( p ) => Object.values( look?.elements?.[ p ] || {} ).some( ( v ) => v?._tag === tag ) ) : [];
+	return kept.length ? kept : own;
+}
+
 // The look's paths a record row paints. The record names the nearest part the rule reaches; its selector says whether the
 // rule's subject is that part or an element below it (a container's grid item padding: `.sgs-container--grid >
 // .sgs-container__inner > :not(…)`, the inner's children; a text indent: `.sgs-x :is(p, .wp-block-sgs-text) + :is(…)`,
@@ -409,7 +418,7 @@ function subjectPaths( row, look, block, inPlace ) {
 	if ( at < 0 ) {
 		return modifierPaths( own, part, comps.at( -1 ).text, look );
 	}
-	const placed = inPlace ? placedPaths( own, comps.slice( 0, at ), look ) : own;
+	const placed = taggedPaths( inPlace ? placedPaths( own, comps.slice( 0, at ), look ) : own, comps[ at ].text, look );
 	if ( at === comps.length - 1 ) {
 		return placed;
 	}

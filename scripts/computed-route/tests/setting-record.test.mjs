@@ -574,3 +574,16 @@ test( 'MUST FAIL: the record places a setting by its own rule only against a set
 	assert.deepEqual( slotsOf( { props: [ 'color' ], state: 'hover' } ), [ PLAIN, LINKED ], 'negative control: another state' );
 } );
 
+// Real case: the group question's settings (`legend.sgs-form-field__label`) tied with the field label's on every <label>.
+test( 'MUST FAIL: a rule naming the part\'s tag paints only the part\'s elements of that tag', () => {
+	const LABEL = '.sgs-demo__text > label';
+	const LEGEND = '.sgs-demo__group > legend';
+	const look = {
+		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__text': at( { _tag: 'div' } ), [ LABEL ]: at( { _tag: 'label' } ), '.sgs-demo__group': at( { _tag: 'fieldset' } ), [ LEGEND ]: at( { _tag: 'legend' } ) },
+		pathClasses: { '': [ 'sgs-demo' ], [ LABEL ]: [ 'demo__label' ], [ LEGEND ]: [ 'demo__label' ] },
+	};
+	const of = ( selector ) => rowPaths( { part: 'demo__label', selector }, look, BLOCK );
+	assert.deepEqual( of( '.sgs-demo legend.demo__label' ), [ LEGEND ] );
+	assert.deepEqual( of( '.sgs-demo .demo__label' ), [ LEGEND, LABEL ], 'negative control: no tag named' );
+	assert.deepEqual( of( '.sgs-demo caption.demo__label' ), [ LEGEND, LABEL ], 'negative control: a tag the look draws nowhere' );
+} );
