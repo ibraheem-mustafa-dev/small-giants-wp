@@ -91,6 +91,14 @@ const WORDING = [
 		'Email address',
 	],
 	[
+		'emailPlaceholder',
+		__(
+			'Example address shown inside the empty email box, where field labels sit above the box',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
 		'cityLabel',
 		__( 'City field label (WooCommerce: City)', 'sgs-blocks' ),
 		'City',

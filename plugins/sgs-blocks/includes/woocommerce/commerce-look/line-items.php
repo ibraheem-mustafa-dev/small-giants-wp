@@ -138,6 +138,7 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 
 	$css .= sgs_commerce_look_login_prefix_css( $attrs, $block, $root );
 	$css .= sgs_commerce_look_bar_words_css( $attrs, $block, $root );
+	$css .= sgs_commerce_look_email_placeholder_css( $attrs, $block, $root );
 
 	return $css . sgs_commerce_look_item_card_layout_css( $attrs, $block, $root );
 }
@@ -234,6 +235,23 @@ function sgs_commerce_look_bar_words_css( array $attrs, string $block, string $r
 }
 
 /**
+ * The email box's example address (`sgsCheckoutStrings.emailPlaceholder`) is held back from view while WooCommerce's
+ * floating label rests inside the empty box, where the two would sit on top of each other.
+ *
+ * @param array<string, mixed> $attrs Block attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' without the words, on the cart, or where labels sit above their boxes.
+ */
+function sgs_commerce_look_email_placeholder_css( array $attrs, string $block, string $root ): string {
+	$strings = $attrs['sgsCheckoutStrings'] ?? null;
+	if ( 'checkout' !== $block || ! is_array( $strings ) || '' === trim( (string) ( $strings['emailPlaceholder'] ?? '' ) ) || 'above' === ( $attrs['sgsFieldLabelPosition'] ?? '' ) ) {
+		return '';
+	}
+	return $root . ' .wc-block-checkout__contact-fields .wc-block-components-text-input:not(.is-active) input#email::placeholder{color:transparent;}';
+}
+
+/**
  * Marks the response uncacheable: no page cache may keep a page that carries the viewer's email.
  *
  * @return void
@@ -260,7 +278,7 @@ function sgs_commerce_look_mark_uncacheable(): void {
  *
  * @param array<string, mixed> $attrs Stored block attributes.
  * @param string               $bag   Address of the bag page.
- * @return array{editLabel:string,editUrl:string,brand:bool,loginPrefix:string,signedInLine:string,couponOpen?:bool,loginPlacement?:string,barShow?:string,barHide?:string}|array{} Empty when none is set.
+ * @return array{editLabel:string,editUrl:string,brand:bool,loginPrefix:string,signedInLine:string,couponOpen?:bool,loginPlacement?:string,barShow?:string,barHide?:string,emailPlaceholder?:string}|array{} Empty when none is set.
  */
 function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	$label  = trim( sanitize_text_field( (string) ( $attrs['sgsSummaryEditLinkLabel'] ?? '' ) ) );
@@ -277,8 +295,9 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		// marks its own checkout page uncacheable, but a Checkout block can sit on any page, so say it here as well.
 		sgs_commerce_look_mark_uncacheable();
 	}
-	$show = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['summaryShowLabel'] ?? '' ) ) ) : '';
-	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon && ! $below && '' === $show ) {
+	$show  = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['summaryShowLabel'] ?? '' ) ) ) : '';
+	$email = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['emailPlaceholder'] ?? '' ) ) ) : '';
+	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon && ! $below && '' === $show && '' === $email ) {
 		return array();
 	}
 	$config = array(
@@ -299,6 +318,9 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		$hide              = trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['summaryHideLabel'] ?? '' ) ) );
 		$config['barShow'] = $show;
 		$config['barHide'] = '' === $hide ? $show : $hide;
+	}
+	if ( '' !== $email ) {
+		$config['emailPlaceholder'] = $email;
 	}
 	return $config;
 }

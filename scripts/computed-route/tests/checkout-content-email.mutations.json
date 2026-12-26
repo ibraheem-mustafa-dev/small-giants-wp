@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "strings.emailPlaceholder = example",
+		"replace": "example",
+		"why": "the example address is never written"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "example && example !== fieldName( email )",
+		"replace": "example",
+		"why": "a box named by its placeholder shows the same words twice"
+	}
+]

@@ -378,3 +378,26 @@ describe( 'checkout folded summary bar words', () => {
 		expect( text.textContent ).toBe( 'Your order' );
 	} );
 } );
+
+describe( 'checkout email example address', () => {
+	const FORM = `
+<div class="wp-block-woocommerce-checkout">
+<div class="wc-block-checkout__contact-fields"><div class="wc-block-components-text-input"><input type="email" id="email" /><label for="email">Email address</label></div></div>
+</div>`;
+
+	function load( config ) {
+		document.body.innerHTML = FORM;
+		window.sgsCheckoutSummaryExtrasConfig = config;
+		// eslint-disable-next-line no-new-func
+		new Function( SCRIPT )();
+		return document.querySelector( '#email' );
+	}
+
+	test( 'the email box takes the words', () => {
+		expect( load( { editLabel: '', editUrl: '', brand: false, emailPlaceholder: 'you@example.com' } ).getAttribute( 'placeholder' ) ).toBe( 'you@example.com' );
+	} );
+
+	test( 'a config without them leaves the box as it is', () => {
+		expect( load( { editLabel: '', editUrl: '', brand: true } ).hasAttribute( 'placeholder' ) ).toBe( false );
+	} );
+} );

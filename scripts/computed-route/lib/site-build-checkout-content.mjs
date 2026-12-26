@@ -27,7 +27,7 @@
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
 //     line under it `createAccountNote`, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
-//     field's label `emailLabel`, a town field's (`address-level2`, else one named or worded as a town or city) `cityLabel`,
+//     field's label `emailLabel` (with its example address `emailPlaceholder`), a town field's (`address-level2`, else one named or worded as a town or city) `cityLabel`,
 //     the new account's password box `newPasswordLabel`; the express divider's words `expressDivider`;
 //   - no note field (a textarea outside the gift step) removes WooCommerce's order-note block;
 //   - delivery drawn as two cards, one of them worded as collecting, is WooCommerce's Ship / Collect toggle
@@ -462,6 +462,9 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const fieldName = ( f ) => ws( ancestors( f ).find( ( a ) => 'label' === a.tag )?.text ) || ws( srcAttrs( f ).placeholder );
 		const email = fieldsIn( contact ).find( ( f ) => 'email' === typeOf( f ) || 'email' === tokenOf( f ) );
 		email && fieldName( email ) && ( strings.emailLabel = fieldName( email ) );
+		// An example address the draft shows inside the box under a label of its own.
+		const example = email ? ws( srcAttrs( email ).placeholder ) : '';
+		example && example !== fieldName( email ) && ( strings.emailPlaceholder = example );
 		const city = all.find( ( f ) => isEntry( f ) && 'address-level2' === tokenOf( f ) )
 			|| all.find( ( f ) => isEntry( f ) && ! tokenOf( f ) && TOWN.test( `${ srcAttrs( f ).name ?? '' } ${ fieldName( f ) }` ) );
 		city && fieldName( city ) && ( strings.cityLabel = fieldName( city ) );

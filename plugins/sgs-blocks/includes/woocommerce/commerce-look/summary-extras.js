@@ -8,7 +8,9 @@
  * the heading's link is hidden while that line is drawn (line-items.php::sgs_commerce_look_login_prefix_css).
  *
  * `config`: { editLabel: string, editUrl: string, brand: boolean, loginPrefix: string, signedInLine: string, couponOpen?: true,
- * loginPlacement?: 'below', barShow?: string, barHide?: string }.
+ * loginPlacement?: 'below', barShow?: string, barHide?: string, emailPlaceholder?: string }.
+ *
+ * `emailPlaceholder` is the example address set as the contact step's email box placeholder.
  *
  * `barShow` and `barHide` are the words of the summary's folding bar, closed and open. WooCommerce gives the title row
  * `role="button"` only where the summary folds, so the wide summary's title keeps its own words.
@@ -168,6 +170,12 @@
 		}
 		if ( config.barShow ) {
 			barWords( doc );
+		}
+		if ( config.emailPlaceholder ) {
+			var email = doc.querySelector( '.wc-block-checkout__contact-fields input#email' );
+			if ( email && email.getAttribute( 'placeholder' ) !== config.emailPlaceholder ) {
+				email.setAttribute( 'placeholder', config.emailPlaceholder );
+			}
 		}
 		if ( config.couponOpen && ! couponOpened ) {
 			var toggle = doc.querySelector( COUPON_TOGGLE );
