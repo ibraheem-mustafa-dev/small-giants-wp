@@ -136,3 +136,16 @@ test( 'the rule names css_elements the post grid has, and a copy rule is checked
 	assert.equal( bad( ( b ) => { b.copy = { elements: [ 'noSuchPart' ] }; } ).length, 1 );
 	assert.equal( bad( ( b ) => { b.copy = { elements: [] }; } ).length, 1 );
 } );
+
+// The mark after the link words (rules.itemFieldSlots words.icon). MUST FAIL: without it the block draws its typed arrow beside a
+// drawn one's place, and after words that carry no mark.
+test( 'the drawing after the link words names the read more icon, and words with no mark take none', () => {
+	const ARROW = '<svg width="15" height="15" viewBox="0 0 16 16"><line x1="3" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.8" fill="none"></line><polyline points="8.5,4.5 12,8 8.5,11.5" stroke="currentColor" stroke-width="1.8" fill="none"></polyline></svg>';
+	const page = card();
+	const link = ( function words( n ) {
+		return 'Read article' === n.o.words ? n : n.kids.map( words ).find( Boolean );
+	}( page ) );
+	link.o.drawnTail = ARROW;
+	assert.equal( settings( grid( page ) ).readMoreIcon, 'arrow-right' );
+	assert.equal( settings( grid( card() ) ).readMoreIcon, 'none' );
+} );

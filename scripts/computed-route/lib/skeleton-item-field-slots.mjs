@@ -5,6 +5,7 @@
 // item (lib/fill-list-items.mjs::loopFieldElements), the draft field taking the block's item key of that role the way the list
 // pass does (lib/fill-list-content.mjs::matchFields).
 import { attrsFor } from './db.mjs';
+import { navIconOf, lucideNearest } from './fill-icon.mjs';
 import { matchFields } from './fill-list-content.mjs';
 import { loopFieldElements, loopContainer, loopCopy, loopImageFrame, loopEntries } from './fill-list-items.mjs';
 import { dateFormatOf } from './part-look-account-pages.mjs';
@@ -140,8 +141,18 @@ function statedSettings( { entry, db, block, inventory, factRecord, rootKey, roo
 			.pop() ?? null;
 		set( entry.words.show, !! literal );
 		if ( literal ) {
-			set( entry.words.setting, String( literal.words ).replace( /\s+/g, ' ' ).trim() );
+			const text = String( literal.words ).replace( /\s+/g, ' ' ).trim();
+			set( entry.words.setting, text );
 			out.wordsAt = literal;
+			// The mark after the words: the draft's own drawing as the Lucide icon it is, or none, so the block adds no arrow of its own.
+			const icon = entry.words.icon;
+			const drawn = literal.drawnTail?.svg ?? loop.within( literal ).filter( ( e ) => 'svg' === e.tag ).at( -1 )?.svg;
+			if ( icon && drawn ) {
+				const slug = navIconOf( drawn ).slug ?? lucideNearest( drawn, icon.tolerance, undefined, icon.outlineTolerance );
+				slug && set( icon.setting, slug );
+			} else if ( icon && ! /\}\}\s*$/.test( literal.srcOwnText ?? '' ) ) {
+				set( icon.setting, 'none' );
+			}
 		}
 	}
 	const dateField = fieldOf( entry.date?.part );

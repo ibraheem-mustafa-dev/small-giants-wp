@@ -847,7 +847,7 @@
 		"itemFieldSlots": {
 			"blocks": [
 				{ "block": "sgs/timeline", "parts": [ { "key": "date", "elements": [ "date", "dateRing" ] }, { "key": "title", "elements": [ "title" ] }, { "key": "description", "elements": [ "description-text" ] } ], "copy": { "elements": [ "card" ] }, "image": { "elements": [ "image" ] }, "list": { "elements": [ "strip" ] } },
-				{ "block": "sgs/post-grid", "parts": [ { "key": "title", "elements": [ "title" ] }, { "key": "date", "elements": [ "meta" ] }, { "key": "excerpt", "elements": [ "excerpt" ] }, { "key": "category", "elements": [ "category", "category-badge", "badge" ] } ], "words": { "elements": ["readmore", "read-more"], "setting": "readMoreText", "show": "showReadMore" },
+				{ "block": "sgs/post-grid", "parts": [ { "key": "title", "elements": [ "title" ] }, { "key": "date", "elements": [ "meta" ] }, { "key": "excerpt", "elements": [ "excerpt" ] }, { "key": "category", "elements": [ "category", "category-badge", "badge" ] } ], "words": { "elements": ["readmore", "read-more"], "setting": "readMoreText", "show": "showReadMore", "icon": { "setting": "readMoreIcon", "tolerance": 1, "outlineTolerance": 2 } },
 					"date": { "part": "date", "setting": "dateFormat" },
 					"border": { "setting": "cardStyle", "value": "flat" },
 					"row": { "parts": ["category", "date"], "setting": "metaLayout", "value": "inline" }, "label": { "part": "category", "look": { "categoryFontSize": "font-size", "categoryFontWeight": "font-weight", "categoryLetterSpacing": "letter-spacing", "categoryTextTransform": "text-transform", "categoryRadius": "border-top-left-radius" }, "padding": "categoryPadding" },
