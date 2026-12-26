@@ -1652,6 +1652,15 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				$buybox_picker_attrs = sgs_buybox_pill_look_attrs( $buybox_picker_attrs, $attributes );
 			}
 
+			// Pick a set: the no-dot and no-tick lists name variation pickers as they name pick groups.
+			if ( $buybox_is_configurator && in_array( $buybox_axis_taxonomy, (array) ( $attributes['pickNoSwatchGroups'] ?? array() ), true ) ) {
+				$buybox_picker_attrs['showSwatch'] = false;
+			}
+			if ( $buybox_is_configurator && in_array( $buybox_axis_taxonomy, (array) ( $attributes['pickNoTickGroups'] ?? array() ), true ) ) {
+				$buybox_picker_attrs['showSelectedTick'] = false;
+				unset( $buybox_picker_attrs['swatchTickInside'] );
+			}
+
 			$buybox_picker_html = render_block(
 				array(
 					'blockName' => 'sgs/option-picker',

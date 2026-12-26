@@ -278,6 +278,10 @@
 	color: var(--sgs-pick-dot-tick, #fff);
 }
 
+.sgs-buybox-pick--dot-tick .sgs-buybox-pick__group[data-tick="none"] .sgs-buybox-pick__swatch::after {
+	content: none;
+}
+
 /* ── Shopper-set counts stepper ────────────────────────────────────── */
 
 .sgs-buybox-pick__stepper {

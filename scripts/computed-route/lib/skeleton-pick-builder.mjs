@@ -171,6 +171,12 @@ export function pickBuilders( { m, products, rule, add } ) {
 		const marked = ( x ) => x.items.some( ( it ) => below( it ).some( ( d ) => ! /[\p{L}\p{N}]/u.test( d.words ?? '' ) && ! kids( d ).length ) );
 		const plain = pieces.filter( ( x ) => x.group && ! tiled( x ) && ! marked( x ) ).map( ( x ) => `${ rule.taxonomyPrefix }${ x.group.slug }` );
 		rule.noSwatch && plain.length && ( attributes[ rule.noSwatch ] = plain );
+		// Where one group's options draw a tick, a group of dots holding none (no tick glyph, no drawing) draws no tick.
+		const holds = ( x, test ) => x.items.some( ( it ) => [ it, ...below( it ) ].some( test ) );
+		const glyph = ( d ) => /[\u2713\u2714\u2705]/u.test( d.words ?? '' );
+		const dotted = pieces.filter( ( x ) => x.group && ! tiled( x ) && marked( x ) );
+		const unticked = dotted.filter( ( x ) => ! holds( x, ( d ) => glyph( d ) || 'svg' === d.tag ) ).map( ( x ) => `${ rule.taxonomyPrefix }${ x.group.slug }` );
+		rule.noTick && unticked.length && dotted.some( ( x ) => holds( x, glyph ) ) && ( attributes[ rule.noTick ] = unticked );
 		// The groups in the draft's order, written only where the box's own order (the product's attributes, then its pick
 		// groups) differs.
 		const key = ( g ) => `${ rule.taxonomyPrefix }${ g.slug }`;

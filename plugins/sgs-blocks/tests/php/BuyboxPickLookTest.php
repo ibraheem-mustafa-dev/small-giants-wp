@@ -219,4 +219,14 @@ final class BuyboxPickLookTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-pick-bg-hover:var(--sgs-pick-bg', $html );
 		$this->assertLessThan( strpos( $html, '.sgs-buybox-pick__option:has(' ), strpos( $html, '.sgs-buybox-pick__option:hover{translate' ), 'hover rule first' );
 	}
+
+	public function test_a_variation_picker_or_pick_group_listed_as_unticked_draws_no_tick(): void {
+		$look    = array( 'pickerStyle' => 'outlined', 'pickerDotTickInside' => true );
+		$ticked  = self::html( $look );
+		$without = self::html( array_merge( $look, array( 'pickNoTickGroups' => array( 'pa_colour', 'flavour' ) ) ) );
+		$this->assertSame( 2, substr_count( $ticked, 'sgs-option-picker--swatch-tick' ), 'both variation pickers tick inside the dot by default' );
+		$this->assertSame( 1, substr_count( $without, 'sgs-option-picker--swatch-tick' ), 'the listed picker draws none, the other keeps its own' );
+		$this->assertStringNotContainsString( 'data-tick="none"', $ticked );
+		$this->assertStringContainsString( 'data-sgs-pick-group="flavour" data-tick="none"', $without );
+	}
 }

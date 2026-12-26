@@ -180,6 +180,9 @@ export default function ConfiguratorLookPanel( {
 	const plain = Array.isArray( attributes.pickNoSwatchGroups )
 		? attributes.pickNoSwatchGroups
 		: [];
+	const noTick = Array.isArray( attributes.pickNoTickGroups )
+		? attributes.pickNoTickGroups
+		: [];
 	const columns =
 		attributes.pickTileColumns &&
 		'object' === typeof attributes.pickTileColumns
@@ -303,6 +306,7 @@ export default function ConfiguratorLookPanel( {
 							pickGroupHeadings: {},
 							pickGroupNumbers: false,
 							pickNoSwatchGroups: [],
+							pickNoTickGroups: [],
 							pickerLabelFontWeight: '',
 							pickTilePriceLine: false,
 							pickTileNumberWeight: '',
@@ -414,6 +418,36 @@ export default function ConfiguratorLookPanel( {
 													( key ) => key !== group.key
 											  )
 											: [ ...plain, group.key ],
+									} )
+								}
+								__nextHasNoMarginBottom
+							/>
+						) ) }
+					</Item>
+					<Item
+						label={ __( 'Ticks per group', 'sgs-blocks' ) }
+						names={ [ 'pickNoTickGroups' ] }
+						fallback={ [] }
+						{ ...common }
+					>
+						{ groups.map( ( group ) => (
+							<ToggleControl
+								key={ group.key }
+								label={ sprintf(
+									/* translators: %s: option group name. */ __(
+										'%s: tick the chosen option',
+										'sgs-blocks'
+									),
+									group.label
+								) }
+								checked={ ! noTick.includes( group.key ) }
+								onChange={ ( val ) =>
+									setAttributes( {
+										pickNoTickGroups: val
+											? noTick.filter(
+													( key ) => key !== group.key
+											  )
+											: [ ...noTick, group.key ],
 									} )
 								}
 								__nextHasNoMarginBottom

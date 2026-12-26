@@ -75,4 +75,18 @@ final class OptionPickerSwatchDotTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-op-text-hover:#112233', $own['css'], 'an explicit hover colour is kept' );
 		$this->assertStringNotContainsString( '--sgs-op-text-hover:currentcolor', $own['css'] );
 	}
+
+	public function test_show_swatch_off_draws_words_only(): void {
+		$tax   = array( 'pa_base' => array( 'object_types' => array( 'product' ), 'terms' => array( array( 'term_id' => 11, 'slug' => 'a', 'name' => 'A', 'meta' => array( '_sgs_swatch_color' => '#d9a86c' ) ) ) ) );
+		$files = array( 'wc-attributes' => true, 'taxonomies-file' => $tax );
+		$attrs = array( 'optionItems' => self::ITEMS, 'typeKey' => 'pa_base' );
+		$on    = $this->render_block( 'sgs/option-picker', $attrs, array(), array(), '', false, $files );
+		$off   = $this->render_block( 'sgs/option-picker', $attrs + array( 'showSwatch' => false ), array(), array(), '', false, $files );
+		$this->assertStringContainsString( 'sgs-option-picker__swatch--colour', $on['html'], 'the dot renders by default, so the check is not vacuous' );
+		$this->assertStringNotContainsString( 'sgs-option-picker__swatch', $off['html'] );
+		$this->assertStringNotContainsString( 'sgs-option-picker__pill--has-colour', $off['html'] );
+		$this->assertStringContainsString( 'pill-label">A<', $off['html'] );
+		$explicit = $this->render_block( 'sgs/option-picker', $attrs + array( 'showSwatch' => true ), array(), array(), '', false, $files );
+		$this->assertSame( $on['html'], $explicit['html'] );
+	}
 }

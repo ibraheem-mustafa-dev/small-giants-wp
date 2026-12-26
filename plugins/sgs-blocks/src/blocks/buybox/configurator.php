@@ -301,9 +301,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 	 * @param int                  $pack_max Largest pack, for the counts steppers (0 when none).
 	 * @param array<string,string> $heading  Heading text and hint from sgs_buybox_configurator_heading_parts(); empty keeps the default heading.
 	 * @param bool                 $swatches Whether the options draw their colour dot or image (`pickNoSwatchGroups` names the groups that do not).
+	 * @param bool                 $ticks    Whether a chosen option's dot carries the tick (`pickNoTickGroups` names the groups that do not).
 	 * @return string Escaped markup.
 	 */
-	function sgs_buybox_configurator_group_html( array $group, string $style, string $form_id, string $uid, int $pack_max, array $heading = array(), bool $swatches = true ): string {
+	function sgs_buybox_configurator_group_html( array $group, string $style, string $form_id, string $uid, int $pack_max, array $heading = array(), bool $swatches = true, bool $ticks = true ): string {
 		$flags   = $group['flags'];
 		$key     = (string) $group['key'];
 		$label   = (string) $group['label'];
@@ -320,6 +321,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 
 		$out  = '<div class="sgs-buybox-pick__group" role="group" aria-labelledby="' . esc_attr( $head_id ) . '"';
 		$out .= ' data-sgs-pick-group="' . esc_attr( $key ) . '"';
+		$out .= $ticks ? '' : ' data-tick="none"';
 		$out .= ' data-least="' . esc_attr( (string) $least ) . '" data-most="' . esc_attr( (string) $most ) . '"';
 		$out .= ' data-overflow="' . esc_attr( (string) $flags['overflow'] ) . '" data-share="' . esc_attr( $mode ) . '"';
 		$out .= ' data-label="' . esc_attr( $label ) . '"';
@@ -464,7 +466,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 			$place          = array() !== $order && in_array( (string) $key, $order, true ) ? (int) array_search( (string) $key, $order, true ) + 1 : $position;
 			$style          = sanitize_key( (string) ( $by_key[ $key ] ?? '' ) );
 			$style          = in_array( $style, $styles, true ) ? $style : ( in_array( $fallback, $styles, true ) ? $fallback : 'outlined' );
-			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ), ! in_array( (string) $key, (array) ( $attributes['pickNoSwatchGroups'] ?? array() ), true ) );
+			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ), ! in_array( (string) $key, (array) ( $attributes['pickNoSwatchGroups'] ?? array() ), true ), ! in_array( (string) $key, (array) ( $attributes['pickNoTickGroups'] ?? array() ), true ) );
 		}
 		// The choice summary stands under the preview, or at the foot of the picker box (pickCaptionPosition 'box'): inside the last
 		// pick group where one is drawn last, else after the last picker.

@@ -431,6 +431,11 @@
 			"type": "boolean",
 			"default": false
 		},
+		"showSwatch": {
+			"type": "boolean",
+			"default": true,
+			"description": "Draw each option's colour dot or picture. Off = the options are words only."
+		},
 		"pillHoverOffsetX": {
 			"type": "string",
 			"default": "",

@@ -309,6 +309,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		flexWrap,
 		colourPreset,
 		showSelectedTick,
+		showSwatch,
 		showTermDetails,
 		requireChoice,
 		pillBgColour,
@@ -490,9 +491,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		return optionItems.map( ( item, index ) => {
 			const isSelected = item.key === effectiveDefault;
 			// The option's own picture (render.php draws it ahead of the label, through the shared item renderer).
-			const itemHasPicture = [ 'desktop', 'tablet', 'mobile' ].some(
-				( device ) => hasFile( item.source?.[ device ] )
-			);
+			const itemHasPicture =
+				false !== showSwatch &&
+				[ 'desktop', 'tablet', 'mobile' ].some( ( device ) =>
+					hasFile( item.source?.[ device ] )
+				);
 			const pillClass = [
 				'sgs-option-picker__option',
 				isSelected ? 'sgs-option-picker__option--selected' : '',
@@ -538,7 +541,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								uid={ `sgs-op-${ clientId.slice( 0, 8 ) }` }
 							/>
 						) }
-						{ ! itemHasPicture && swatchDotStyle && (
+						{ false !== showSwatch && ! itemHasPicture && swatchDotStyle && (
 							<span
 								className="sgs-option-picker__swatch sgs-option-picker__swatch--colour"
 								style={ swatchDotStyle }
@@ -732,6 +735,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						checked={ showLabel }
 						onChange={ ( val ) =>
 							setAttributes( { showLabel: val } )
+						}
+						__nextHasNoMarginBottom
+					/>
+					<ToggleControl
+						label={ __( 'Show colour dot or picture', 'sgs-blocks' ) }
+						checked={ false !== showSwatch }
+						onChange={ ( val ) =>
+							setAttributes( { showSwatch: val } )
 						}
 						__nextHasNoMarginBottom
 					/>

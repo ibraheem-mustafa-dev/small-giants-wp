@@ -4500,7 +4500,15 @@
 				"type": "string"
 			},
 			"default": [],
-			"description": "Pick a set only: the pick groups whose options draw no colour dot or image, by attribute key (for example pa_topping). Empty = every option that has a colour or image draws it."
+			"description": "Pick a set only: the variation pickers and pick groups whose options draw no colour dot or image, by attribute key (for example pa_topping). Empty = every option that has a colour or image draws it."
+		},
+		"pickNoTickGroups": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": [],
+			"description": "Pick a set only: the variation pickers and pick groups whose chosen option draws no tick, by attribute key (for example pa_base). Empty = the tick follows the picker's own tick settings."
 		},
 		"pickSideAxis": {
 			"type": "string",

@@ -47,6 +47,8 @@ const builder = ( x = {} ) => {
 		el( 'Root/8#0', 'Root/6#0', 'div', '', { depth: 3 } ),
 		...( x.picture ? [ el( 'Root/25#0', 'Root/6#0', 'img', '', { depth: 3 } ) ] : [] ),
 		...[ 'Oat', 'Spelt' ].map( ( w, i ) => el( `Root/10#${ i }`, 'Root/8#0', 'button', w, { depth: 4, loop: 9, click: 'o.pick', box: place( i * 120, 200, 110, 48 ) } ) ),
+		// A colour dot with nothing in it beside each base.
+		...( x.baseDots ? [ 0, 1 ].map( ( i ) => el( `Root/27#${ i }`, `Root/10#${ i }`, 'span', '', { depth: 5, loop: 9 } ) ) : [] ),
 		el( 'Root/11#0', 'Root/2#0', 'div', '', { depth: 2 } ),
 		el( 'Root/12#0', 'Root/11#0', 'span', '2 · Flavours', { depth: 3 } ),
 		el( 'Root/13#0', 'Root/11#0', 'span', 'Pick up to 2', { depth: 3 } ),
@@ -186,4 +188,10 @@ test( 'MUST FAIL: a group drawn as words only draws no colour dot; one whose opt
 	const off = ( els ) => all( run( els ).skeleton, 'sgs/buybox' )[ 0 ].attributes.pickNoSwatchGroups;
 	assert.deepEqual( off( builder( { dots: true } ) ), [ 'pa_pack-size', 'pa_base' ] );
 	assert.deepEqual( off( builder() ), [ 'pa_pack-size', 'pa_base', 'pa_flavour' ] );
+} );
+
+test( 'MUST FAIL: where one group ticks its dots, a group of dots with no tick is listed as drawing none', () => {
+	assert.deepEqual( boxOf( builder( { dots: true, baseDots: true } ) ).pickNoTickGroups, [ 'pa_base' ] );
+	assert.equal( boxOf( builder( { dots: true } ) ).pickNoTickGroups, undefined, 'a group of words draws no dot to tick' );
+	assert.equal( boxOf( builder( { baseDots: true } ) ).pickNoTickGroups, undefined, 'no group draws a tick, so the box\'s own tick setting stands' );
 } );

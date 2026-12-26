@@ -234,6 +234,7 @@
 			"showPrice": "addToCartShowPrice",
 			"headings": "pickGroupHeadings",
 			"noSwatch": "pickNoSwatchGroups",
+			"noTick": "pickNoTickGroups",
 			"styles": "groupStyles",
 			"order": "pickGroupOrder",
 			"noPriceRow": {

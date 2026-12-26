@@ -120,6 +120,7 @@ $tile_gap_raw         = isset( $attributes['tileGap'] ) ? (string) $attributes['
 $pill_size            = $attributes['pillSize'] ?? 'medium';
 $colour_preset        = $attributes['colourPreset'] ?? '';
 $show_selected_tick   = array_key_exists( 'showSelectedTick', $attributes ) ? (bool) $attributes['showSelectedTick'] : false;
+$show_swatch          = ! array_key_exists( 'showSwatch', $attributes ) || (bool) $attributes['showSwatch'];
 $pill_bg_colour       = $attributes['pillBgColour'] ?? '';
 $pill_bg_colour_gradient = $attributes['pillBgColourGradient'] ?? '';
 $pill_text_colour     = $attributes['pillTextColour'] ?? '';
@@ -846,7 +847,8 @@ foreach ( $valid_items as $item_index => $item ) {
 	$input_id    = $uid . '-' . $item['key'];
 	$checked_str = $is_checked ? ' checked' : '';
 
-	$swatch            = isset( $swatch_map[ $item['key'] ] ) ? $swatch_map[ $item['key'] ] : null;
+	// `showSwatch` off draws words only: no colour dot, term image or per-item picture.
+	$swatch            = $show_swatch && isset( $swatch_map[ $item['key'] ] ) ? $swatch_map[ $item['key'] ] : null;
 	$swatch_image_html = '';
 	$swatch_chip_html  = '';
 	$pill_extra_class  = 'tile' === $pill_style_safe ? ' sgs-option-picker__pill--tile' : '';
@@ -855,7 +857,7 @@ foreach ( $valid_items as $item_index => $item ) {
 	// below — a per-PRODUCT variation photo, which the term's shared meta cannot carry. Every other caller leaves
 	// the item's `source` unset, so this branch is dormant everywhere else.
 	$swatch_item = null;
-	if ( sgs_media_item_has_source( $item ) ) {
+	if ( $show_swatch && sgs_media_item_has_source( $item ) ) {
 		$swatch_item = $item;
 	} elseif ( null !== $swatch && $swatch['image_id'] > 0 ) {
 		// The term's own swatch image: decorative, the label beside it names the option.
