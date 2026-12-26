@@ -329,11 +329,14 @@ def edits_guarded(tool, tool_input):
         path = path.strip('"\'')
         return bool(GUARDED.search(path) or (folder and not ABSOLUTE.match(path) and GUARDED.search(f'{folder}/{path}')))
 
-    for part in re.split(r'\n|&&|\|\||;|(?<!>)\|(?!\|)', re.sub(r"'[^'\n]*[|;][^'\n]*'", "''", cmd)):
+    # A heredoc's text is what the command writes or feeds, not commands of its own; a script in it is judged below.
+    lines = re.sub(r"""(<<-?\s*["']?(\w+)["']?[^\n]*\n).*?\n\2(?=\n|$)""", r'\1', cmd, flags=re.S)
+    for part in re.split(r'\n|&&|\|\||;|(?<!>)\|(?!\|)', re.sub(r"'[^'\n]*[|;][^'\n]*'", "''", lines)):
         moved = CD.search(part)
         if moved:
             folder = moved.group(1).rstrip('/\\') if ABSOLUTE.match(moved.group(1)) or not folder else f'{folder}/{moved.group(1)}'
-        words = part.split()
+        # A quoted text with a space or a sign no path holds is a pattern or a message, never the file written.
+        words = [w.strip('"\'') for w in re.findall(r"""'[^']*'|"[^"]*"|\S+""", part) if re.fullmatch(r"""["']?[\w:./\\@$~*{}+-]+["']?""", w)] or ['']
         if any(guarded(t) for t in REDIRECT.findall(part)) or (WRITERS.search(part) and any(guarded(w) for w in words)) or (COPIES.search(part) and guarded(words[-1])):
             return True
     for m in SCRIPT_WRITE.finditer(cmd):
@@ -541,6 +544,7 @@ def self_test():
             ('reading route code into a file elsewhere', 'Bash', {'command': 'grep -n x scripts/computed-route/lib/x.mjs > /a/tmp/out.txt'}, False),
             ('running a route tool with errors dropped', 'Bash', {'command': 'node scripts/computed-route/site-run.mjs 2>/dev/null'}, False),
             ('a write after moving into the folder', 'Bash', {'command': "cd scripts/computed-route/lib && sed -i 's|a|b|' fill.mjs"}, True),
+            ('sed on a scratch file with a route path in its pattern', 'Bash', {'command': """sed -i "s#a#import('scripts/computed-route/lib/x.mjs'); b#" /a/tmp/f.mjs"""}, False),
             ('perl in place', 'Bash', {'command': 'perl -pi -e s/a/b/ scripts/computed-route/lib/x.mjs'}, True),
             ('one file from another branch', 'Bash', {'command': 'git checkout br -- scripts/computed-route/lib/x.mjs'}, True),
             ('prettier over block code', 'Bash', {'command': 'npx prettier --write plugins/sgs-blocks/src/a.js'}, True),
@@ -551,6 +555,8 @@ def self_test():
             ('a plan that mentions route code', 'Bash', {'command': "python - <<'E'\np='.claude/plans/a.md'\ns='see `scripts/computed-route/lib/x.mjs` for it'\nopen(p,'w').write(s)\nE"}, False),
             ('a helper that writes the file it is given', 'Bash', {'command': "python - <<'E'\ndef ed(f,a):\n open(f,'w').write(a)\ned('scripts/computed-route/lib/x.mjs','a')\nE"}, True),
             ('a relative path inside the folder', 'Bash', {'command': "cd scripts/computed-route; python - <<'E'\np='lib/x.mjs'\nopen(p,'w').write('a')\nE"}, True),
+            ('a note whose text shows a command', 'Bash', {'command': "cat > /a/tmp/n.md <<'E'\nsed -i s/a/b/ scripts/computed-route/lib/x.mjs\nE"}, False),
+            ('a heredoc written into route code', 'Bash', {'command': "cat > scripts/computed-route/lib/x.mjs <<'E'\na\nE"}, True),
             ('a sed print', 'Bash', {'command': "cd scripts/computed-route && sed -n 1,20p fill.mjs | grep -i x"}, False),
             ('the route tests', 'Bash', {'command': 'cd scripts/computed-route && node --test tests/*.test.mjs > /a/tmp/t.log 2>&1'}, False),
             ('another site\'s plugin', 'Edit', {'file_path': 'C:/x/wp-content/plugins/foo/includes/a.php'}, False),
