@@ -25,13 +25,51 @@ export function readNavCurrentFile( repo, client ) {
 	return { pages: raw.pages || {}, products: raw.products || {} };
 }
 
-// The header's links with what the reader needs, read inside the draft's page (sent to the page as source: no closure).
-export const headerLinksIn = ( doc ) => [ ...doc.querySelectorAll( 'header a, [role="banner"] a, nav a' ) ].map( ( a ) => ( {
-	text: a.textContent,
-	href: a.getAttribute( 'href' ),
-	current: 'page' === a.getAttribute( 'aria-current' ) || 'true' === a.getAttribute( 'aria-current' ),
-	visible: a.getClientRects().length > 0,
-} ) );
+// The header's links and buttons with what the reader needs, read inside the draft's page (sent to the page as source: no closure).
+// `look` is what a draft changes to show an item is current without saying so: its colours, weight, lines and how many parts it draws.
+export const headerLinksIn = ( doc ) => [ ...doc.querySelectorAll( 'header a, [role="banner"] a, nav a, header button, nav button' ) ].map( ( a ) => {
+	const style = doc.defaultView?.getComputedStyle( a );
+	return {
+		text: a.textContent,
+		tag: a.tagName,
+		href: a.getAttribute( 'href' ),
+		current: 'BUTTON' !== a.tagName && ( 'page' === a.getAttribute( 'aria-current' ) || 'true' === a.getAttribute( 'aria-current' ) ),
+		visible: a.getClientRects().length > 0,
+		look: style ? [ style.color, style.fontWeight, style.textDecorationLine, style.borderBottomStyle, style.borderBottomWidth, style.backgroundColor, [ ...a.querySelectorAll( '*' ) ].filter( ( c ) => c.getClientRects().length ).length ].join( '|' ) : null,
+	};
+} );
+
+// For a draft that marks no item with `aria-current`: each page's item that looks different from how it looks on most pages. `pages` is
+// one link list per page read; the result has one entry per page, { text, href } or null. An item is told apart from a second one of the
+// same words by its order. Null where no item, or more than one, differs (a header restyled as a whole says nothing about one item),
+// and for an item seen on under three pages or with no look shared by more than half of them.
+export function markedByLook( pages ) {
+	const keyed = pages.map( ( links ) => {
+		const seen = new Map();
+		const out = new Map();
+		for ( const l of links || [] ) {
+			if ( ! norm( l.text ) || false === l.visible || ! l.look ) {
+				continue;
+			}
+			const name = `${ l.tag }:${ norm( l.text ) }`;
+			const nth = seen.get( name ) || 0;
+			seen.set( name, nth + 1 );
+			out.set( `${ name }:${ nth }`, l );
+		}
+		return out;
+	} );
+	const usual = new Map();
+	for ( const key of new Set( keyed.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {
+		const looks = keyed.filter( ( m ) => m.has( key ) ).map( ( m ) => m.get( key ).look );
+		const counts = looks.reduce( ( c, look ) => c.set( look, ( c.get( look ) || 0 ) + 1 ), new Map() );
+		const [ look, n ] = [ ...counts ].sort( ( a, b ) => b[ 1 ] - a[ 1 ] )[ 0 ];
+		looks.length >= 3 && n * 2 > looks.length && usual.set( key, look );
+	}
+	return keyed.map( ( m ) => {
+		const odd = [ ...m ].filter( ( [ key, l ] ) => usual.has( key ) && usual.get( key ) !== l.look ).map( ( [ , l ] ) => l );
+		return 1 === odd.length ? { text: clean( odd[ 0 ].text ), href: odd[ 0 ].href ?? null } : null;
+	} );
+}
 
 // The marked link of a page's header: the one item the draft marks current. A header draws each item more than once (the bar's link
 // and the drawer's row, whose words carry an arrow or a description), so the marked links that point at one address are one item, named
@@ -64,10 +102,11 @@ export function navCurrentTargets( { rows, catalogue, rowKey } ) {
 }
 
 // Reads the draft: opens each target (`open( address )` gives a page with `evaluate`, and `close` when it has one) and takes the
-// header's marked label. A page whose marked link is the page's own address needs no setting (the menu block matches that link by its
+// header's marked label: the `aria-current` one, or, in a draft that uses `aria-current` on no page, the one marked by its look. A page whose marked link is the page's own address needs no setting (the menu block matches that link by its
 // address), so only a label whose link points elsewhere is kept. Returns the file's content, with `gaps`: [ { kind, address, error } ] for each address that could not be read.
 export async function readNavCurrent( { targets, open } ) {
 	const out = { pages: {}, products: {}, gaps: [] };
+	const reads = [];
 	for ( const t of targets ) {
 		let links;
 		let page;
@@ -80,9 +119,14 @@ export async function readNavCurrent( { targets, open } ) {
 		} finally {
 			await page?.close?.();
 		}
-		const hit = currentLink( links );
-		hit && ! sameAddress( hit.href, t.address ) && ( out[ t.kind ][ t.key ] = hit.text );
+		reads.push( { t, links } );
 	}
+	const said = reads.some( ( r ) => ( r.links || [] ).some( ( l ) => l.current ) );
+	const looked = said ? [] : markedByLook( reads.map( ( r ) => r.links ) );
+	reads.forEach( ( { t, links }, i ) => {
+		const hit = said ? currentLink( links ) : looked[ i ];
+		hit && ! sameAddress( hit.href, t.address ) && ( out[ t.kind ][ t.key ] = hit.text );
+	} );
 	return out;
 }
 

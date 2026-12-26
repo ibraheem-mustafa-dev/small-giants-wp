@@ -29,6 +29,18 @@ export function routeAddresses( intakeFile, entry ) {
 // The address `open` is given for a target: its route's sandbox address, or the address itself (a product address, a file route).
 export const visitAddress = ( addresses, address ) => addresses.get( address ) ?? address;
 
+// A hash draft also serves routes its routing lists no entry for, one per data row (a blog post's `post-post-1`): such a row's name is
+// opened as a hash on the entry. A file or a product address keeps its own.
+export const withDataRows = ( addresses, address, { adapter, entry } ) => ( 'hash' === adapter && ! addresses.has( address ) && /^[\w-]+$/.test( address ) ? `${ entry }?#/${ address }` : visitAddress( addresses, address ) );
+
+function routingAdapter( intakeFile ) {
+	try {
+		return JSON.parse( fs.readFileSync( intakeFile, 'utf8' ) ).routing?.adapter ?? null;
+	} catch {
+		return null;
+	}
+}
+
 // Why the draft can never serve a page at `address`, or null: the draft server answers 404 for a file the folder does not hold
 // (lib/draft.mjs::serveDraft), so the page runtime never mounts there and a visit would only wait out the sandbox's timeout. A page map's
 // data rows (a blog post's `post-post-1`) name no file.
@@ -68,10 +80,11 @@ export async function runNavCurrentRead( o, { log = ( l ) => process.stderr.writ
 	}
 	const entry = JSON.parse( fs.readFileSync( path.join( folder, 'MANIFEST.json' ), 'utf8' ) ).entry_drafts?.[ 0 ];
 	const addresses = routeAddresses( path.join( build, 'intake', 'intake.json' ), entry );
+	const adapter = routingAdapter( path.join( build, 'intake', 'intake.json' ) );
 	const sb = await sandbox( { folder, index: entry, harPath, mode: 'replay', widths: [ 1440 ] } );
 	try {
 		const record = await navCurrentRecord( { rows: JSON.parse( fs.readFileSync( mapFile, 'utf8' ) ), catalogue: loadCatalogue( o.repo, o.client ), open: ( address ) => {
-			const visit = visitAddress( addresses, address );
+			const visit = withDataRows( addresses, address, { adapter, entry } );
 			const missing = missingDraftFile( folder, visit );
 			if ( missing ) {
 				throw new Error( missing );
