@@ -79,3 +79,17 @@ test( 'negative control: the slide itself is never the line, even where its copy
 	const r = slideSlots( { wraps: { reviewFooterBorder: [ 'reviewerName', 'reviewDate' ] }, fields: [ { key: 'reviewerName', element: 'n' }, { key: 'reviewDate', element: 'd' } ], slide, m, entry: ( e ) => ( { template: { key: e.key } } ), finder: ( e ) => e.key, settings: WRAPPED } );
 	assert.deepEqual( r.slots, {} );
 } );
+
+// A draft may type its date as loose text in the line itself (`<div><b>{{ name }}</b> · {{ date }}</div>`): the element printing
+// that field is then the line.
+test( 'the line is the field\'s own element where that element holds the other field', () => {
+	const slide = { key: 's' };
+	const line = { key: 'd', parentKey: 's' };
+	const name = { key: 'n', parentKey: 'd' };
+	const kids = { s: [ line ], d: [ name ] };
+	const m = { byKey: { s: slide, d: line }, kids: ( e ) => kids[ e.key ] ?? [] };
+	for ( const keys of [ [ 'reviewerName', 'reviewDate' ], [ 'reviewDate', 'reviewerName' ] ] ) {
+		const r = slideSlots( { wraps: { reviewFooterBorder: keys }, fields: [ { key: 'reviewerName', element: 'n' }, { key: 'reviewDate', element: 'd' } ], slide, m, entry: ( e ) => ( { template: { key: e.key } } ), finder: ( e ) => e.key, settings: WRAPPED } );
+		assert.deepEqual( r.slots, { '.f': 'd' }, keys[ 0 ] );
+	}
+} );

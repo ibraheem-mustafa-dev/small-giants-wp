@@ -365,7 +365,7 @@ export function slideSlots( { cfg, wraps = {}, fields = [], slide, m, entry, fin
 		if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) || ! held.every( Boolean ) ) {
 			continue;
 		}
-		let box = m.byKey[ held[ 0 ].parentKey ];
+		let box = held[ 0 ];
 		while ( box && ! held.every( ( e ) => withinTree( m, box ).includes( e ) ) ) {
 			box = m.byKey[ box.parentKey ];
 		}
