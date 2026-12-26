@@ -33,7 +33,7 @@ Each package is a detached checkout `A:/sgs-tmp/m28/<name>` from `61d1480f0`, co
 
 **Decided while building (told to Bean, no objection yet):** cards whose product needs a choice take the draft's cream button, which includes the three hampers, because "Pick flavours" stays. The live shop's flavour ticks stay as they are; the clone copies the draft's white ones.
 
-**Waiting for Bean's yes (F61):** the record says every setting it needs exists; five or so do not: the border of Eye Care's upload box inside the lens flow, and the text colours of the upload prompt and hint, the review heading and card titles, and the help lines. Proposed: add them, empty by default, filled from the draft. Not built until then.
+**Waiting for Bean's yes (F61), measured 26 December:** Bean asked what the settings are and how the test sites style them. The upload prompt, review heading and card title colours need none: clone, test site and draft already match (#2C3E50, #141414). Three are missing, all empty by default: (1) the resting border colour of an upload box outside a form (Eye Care's lens steps: draft #C9C2B8, clone and test site #D8D2C8); (2) one colour for help lines and the upload hint (Indus: draft #5E6873, clone and test site #68727C); (3) the review step's intro colour (Indus: draft #4A5563, clone and test site #68727C). Not built until the yes.
 
 **To check on the reclone:** the star row's height (20/17 for 27/25.5px); Eye Care's `template-page-my-account`, whose trial Fill stops on `draftIndex` with old and new code; the one-handle price slider; F24, F26, F71 and the tabs line, which only a calibrated run can write.
 
