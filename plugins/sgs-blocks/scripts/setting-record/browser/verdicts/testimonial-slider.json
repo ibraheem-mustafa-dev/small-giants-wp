@@ -1,7 +1,7 @@
 {
  "block": "sgs/testimonial-slider",
- "scriptHash": "32d8ae642a862378",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "a4af2a4387a7c598",
+ "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "slideGap",

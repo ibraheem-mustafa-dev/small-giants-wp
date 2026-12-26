@@ -10172,7 +10172,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "Georgia, serif"
    ]
@@ -10189,7 +10188,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10210,7 +10208,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10229,7 +10226,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10251,7 +10247,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "italic"
    ]
@@ -10266,7 +10261,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "700"
    ]
@@ -10283,7 +10277,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10304,7 +10297,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10323,7 +10315,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10347,7 +10338,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10368,7 +10358,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10387,7 +10376,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -10409,7 +10397,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     3
    ]
@@ -10424,7 +10411,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "line-through",
     "none",
@@ -10441,7 +10427,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -10456,7 +10441,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn:focus-visible",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -10471,7 +10455,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -10503,7 +10486,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -10524,7 +10506,6 @@
    ],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -10543,7 +10524,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -10565,7 +10545,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "capitalize",
     "lowercase",
@@ -10583,7 +10562,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "balance",
     "nowrap",
@@ -10602,7 +10580,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid.wp-block-sgs-post-grid .sgs-post-grid__page-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "horizontal-tb",
     "vertical-lr",
@@ -13067,22 +13044,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid__page-btn:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "kind": "switched-on",
-   "unproved": "script-built-part",
-   "values": [
-    true
-   ]
-  },
-  {
-   "setting": "sgsFocusRests",
-   "part": "sgs-post-grid__page-btn",
-   "props": [
-    "color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-post-grid__page-btn:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
-   "kind": "switched-on",
-   "unproved": "script-built-part",
    "values": [
     true
    ]
@@ -13519,7 +13480,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid-media.sgs-post-grid-media",
    "kind": "switched-on",
-   "unproved": "script-built-part",
    "values": [
     false
    ]
@@ -13534,7 +13494,6 @@
    "tiers": [],
    "selector": ".sgs-post-grid-media.sgs-post-grid-media",
    "kind": "switched-on",
-   "unproved": "script-built-part",
    "values": [
     false
    ]
@@ -26302,7 +26261,7 @@
    "includes/float-position.php": "1892bf13b37d222b",
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
-   "includes/forms/field-render-helpers.php": "d475372501ce6c78",
+   "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
    "includes/fx-generative-background.php": "0eed6d8e16bfdb2b",

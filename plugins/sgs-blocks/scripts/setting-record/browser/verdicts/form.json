@@ -1,7 +1,7 @@
 {
  "block": "sgs/form",
- "scriptHash": "b9748e4e74e86386",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of d65462a1f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "86a9e204f17c12ba",
+ "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "reviewDetailFontFamily",
@@ -1904,6 +1904,56 @@
     "reviewTermWritingMode-enum-vertical-rl-v0",
     "reviewTermWritingMode-enum-vertical-lr-v0"
    ]
+  },
+  {
+   "setting": "validationDisplay",
+   "part": "sgs-form-field__option input",
+   "props": [
+    "outline"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "validationDisplay",
+   "part": "sgs-form-field__option input",
+   "props": [
+    "outline-offset"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
   }
  ]
 }

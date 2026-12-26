@@ -1,7 +1,7 @@
 {
  "block": "sgs/timeline",
- "scriptHash": "11c1eedb3836e011",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "492cda77d6d641a9",
+ "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "orientation",
@@ -151,8 +151,14 @@
    },
    "tested": [
     "scrollEffect-enum-scrub-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-scrub-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-scrub-datePosition-own-column-v0@sgs-grid-dots__canvas",
     "scrollEffect-enum-pinned-journey-v0@sgs-grid-dots__canvas",
-    "scrollEffect-enum-pinned-horizontal-v0@sgs-grid-dots__canvas"
+    "scrollEffect-enum-pinned-journey-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-journey-datePosition-own-column-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-datePosition-own-column-v0@sgs-grid-dots__canvas"
    ]
   },
   {
@@ -215,8 +221,14 @@
    },
    "tested": [
     "scrollEffect-enum-scrub-v0@sgs-particles__canvas",
+    "scrollEffect-enum-scrub-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-scrub-datePosition-own-column-v0@sgs-particles__canvas",
     "scrollEffect-enum-pinned-journey-v0@sgs-particles__canvas",
-    "scrollEffect-enum-pinned-horizontal-v0@sgs-particles__canvas"
+    "scrollEffect-enum-pinned-journey-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-journey-datePosition-own-column-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-datePosition-own-column-v0@sgs-particles__canvas"
    ]
   },
   {

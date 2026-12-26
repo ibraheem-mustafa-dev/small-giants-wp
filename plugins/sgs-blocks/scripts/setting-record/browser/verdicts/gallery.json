@@ -1,7 +1,7 @@
 {
  "block": "sgs/gallery",
- "scriptHash": "2a877f5100c52737",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "21891ed31e9b1ea4",
+ "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "dotBorderColour",
