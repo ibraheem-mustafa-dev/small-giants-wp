@@ -165,7 +165,7 @@ $preset_bg_slug        = isset( $attributes['backgroundColor'] ) ? sanitize_html
 // so a block that sets none has the same scope class as one saved without them.
 $sgs_ps_hash_attrs = $attributes;
 foreach ( array_keys( $sgs_ps_hash_attrs ) as $sgs_ps_hash_key ) {
-	if ( ( 0 === strpos( (string) $sgs_ps_hash_key, 'numberBorder' ) || 0 === strpos( (string) $sgs_ps_hash_key, 'numberShadow' ) ) && ( empty( $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) || 'solid' === $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) ) {
+	if ( ( 0 === strpos( (string) $sgs_ps_hash_key, 'numberBorder' ) || 0 === strpos( (string) $sgs_ps_hash_key, 'numberShadow' ) || 0 === strpos( (string) $sgs_ps_hash_key, 'stepConnector' ) ) && ( empty( $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) || 'solid' === $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) ) {
 		unset( $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] );
 	}
 }
@@ -447,6 +447,23 @@ if ( $connector_line ) {
 } elseif ( 'line' === $connector_style && 'solid' !== $connector_line_style ) {
 	$scoped_css[] = $root_sel . ' .sgs-process-steps__step:not(:last-child)::after{'
 		. implode( ';', sgs_connector_line_decls( $connector_line_style, 'horizontal', '', '', '' ) ) . ';}';
+}
+
+// Per-step connector colour (segments, arrows or dots), painted in whichever property the connector style draws with.
+// Hover follows the step. The continuous line has its own connectorColour.
+if ( ! $connector_line && 'list' !== $layout ) {
+	$sgs_ps_step_prop = 'color';
+	if ( 'line' === $connector_style ) {
+		$sgs_ps_step_prop = 'solid' === $connector_line_style ? 'background-color' : 'border-color';
+	}
+	$sgs_ps_step_colour = sgs_colour_value( (string) ( $attributes['stepConnectorColour'] ?? '' ) );
+	if ( '' !== $sgs_ps_step_colour ) {
+		$scoped_css[] = $root_sel . ' .sgs-process-steps__step:not(:last-child)::after{' . $sgs_ps_step_prop . ':' . $sgs_ps_step_colour . ';}';
+	}
+	$sgs_ps_step_colour_hover = sgs_colour_value( (string) ( $attributes['stepConnectorColourHover'] ?? '' ) );
+	if ( '' !== $sgs_ps_step_colour_hover ) {
+		$scoped_css[] = sgs_hover_state_rules( $root_sel . ' .sgs-process-steps__step', $sgs_ps_step_prop . ':' . $sgs_ps_step_colour_hover, ':focus-visible', ':not(:last-child)::after' );
+	}
 }
 
 // Connector hidden per device (connectorHidden): the continuous line when it is on, else the per-step segments.

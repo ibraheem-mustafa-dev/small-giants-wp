@@ -1117,6 +1117,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								connectorLine: false,
 								connectorColour: '',
 								connectorColourGradient: '',
+								stepConnectorColour: '',
+								stepConnectorColourHover: '',
 								connectorThickness: '',
 								connectorOffset: '',
 								connectorWidth: '',
@@ -1496,6 +1498,45 @@ export default function Edit( { attributes, setAttributes, name } ) {
 										/>
 									) }
 								</ResponsiveOverride>
+							</ToolsPanelItem>
+						) }
+						{ 'list' !== layout && ! connectorLine && (
+							<ToolsPanelItem
+								label={ __( 'Step connector colour', 'sgs-blocks' ) }
+								hasValue={ () =>
+									!! attributes.stepConnectorColour ||
+									!! attributes.stepConnectorColourHover
+								}
+								onDeselect={ () =>
+									setAttributes( {
+										stepConnectorColour: '',
+										stepConnectorColourHover: '',
+									} )
+								}
+							>
+								<DesignTokenPicker
+									label={ __( 'Step connector colour', 'sgs-blocks' ) }
+									states={ [
+										{
+											key: 'normal',
+											label: __( 'Normal', 'sgs-blocks' ),
+											value: attributes.stepConnectorColour,
+											onChange: ( val ) =>
+												setAttributes( { stepConnectorColour: val ?? '' } ),
+											linked: true,
+										},
+										{
+											key: 'hover',
+											label: __( 'Hover', 'sgs-blocks' ),
+											value: attributes.stepConnectorColourHover,
+											onChange: ( val ) =>
+												setAttributes( {
+													stepConnectorColourHover: val ?? '',
+												} ),
+											linked: true,
+										},
+									] }
+								/>
 							</ToolsPanelItem>
 						) }
 						{ 'list' !== layout && connectorLine && (
