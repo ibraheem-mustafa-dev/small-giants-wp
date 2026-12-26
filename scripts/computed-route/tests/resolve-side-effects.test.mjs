@@ -31,6 +31,14 @@ test( 'MUST FAIL: a background gradient on a draft that keeps background-clip at
 	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'backgroundColourGradient', GRADIENT ] ] );
 } );
 
+test( 'MUST FAIL: two background layers read one default clip per layer, which is still the default paint', () => {
+	const r = run( { 'background-clip': at( 'border-box, border-box' ) } );
+	assert.equal( r.gap, undefined, r.detail );
+	assert.deepEqual( r.writes.map( ( w ) => w.attr ), [ 'backgroundColourGradient' ] );
+	assert.equal( run( { 'background-clip': at( 'text, text' ) } ).gap, 'ambiguous' );
+	assert.equal( run( { 'background-clip': at( 'border-box, text' ) } ).gap, 'ambiguous', 'one layer off the default paint convicts nothing' );
+} );
+
 test( 'negative control: a draft that clips to the text, or whose background-clip was not read, stays ambiguous', () => {
 	assert.equal( run( { 'background-clip': at( 'text' ) } ).gap, 'ambiguous' );
 	assert.equal( run( {} ).gap, 'ambiguous' );

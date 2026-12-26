@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/resolve-side-effects.mjs",
+		"find": "return parts.every( ( p ) => p === parts[ 0 ] ) ? parts[ 0 ].trim() : String( value ).trim();",
+		"replace": "return String( value ).trim();",
+		"why": "a two-layer background reads as off the default clip"
+	}
+]

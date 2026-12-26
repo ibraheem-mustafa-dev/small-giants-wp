@@ -8,6 +8,13 @@
 // effect can be a layout consequence of the marker's own value (a wider box wraps to another height), which another value
 // would not make. Never a block, setting or property name: the effects, the paint and the draft's reads decide.
 
+// A per-layer property of a box with several background layers reads once per layer ("border-box, border-box"); layers that
+// all say one value say that value.
+const oneLayer = ( value ) => {
+	const parts = String( value ).split( /\s*,\s*/ );
+	return parts.every( ( p ) => p === parts[ 0 ] ) ? parts[ 0 ].trim() : String( value ).trim();
+};
+
 // The tied rows a side effect does not rule out, or `rows` unchanged when none would remain (so one row stays one row).
 // rows: the tied rows (attr_name); effectsOf: row -> calibration's effects list; slot: the read element's path;
 // same( path, slot ): whether an effect's path is the read element; siblings: the element's draft reads,
@@ -18,7 +25,7 @@ export function sideEffectFree( rows, { effectsOf, slot, same, siblings = {}, pa
 		const draft = siblings[ prop ] || {};
 		const paint = paintOf( prop );
 		const widths = Object.keys( draft ).filter( ( w ) => undefined !== paint[ w ] );
-		return widths.length > 0 && widths.every( ( w ) => ! isLength( draft[ w ] ) && ! isLength( paint[ w ] ) && equal( prop, draft[ w ], paint[ w ] ) );
+		return widths.length > 0 && widths.every( ( w ) => ! isLength( draft[ w ] ) && ! isLength( paint[ w ] ) && equal( prop, oneLayer( draft[ w ] ), oneLayer( paint[ w ] ) ) );
 	};
 	const ownEffects = ( r ) => ( effectsOf( r ) || [] ).map( String ).filter( ( e ) => e.includes( '|' ) && same( e.slice( 0, e.lastIndexOf( '|' ) ), slot ) ).map( ( e ) => e.slice( e.lastIndexOf( '|' ) + 1 ) );
 	const free = rows.filter( ( r ) => ! ownEffects( r ).some( atDefault ) );
@@ -34,7 +41,7 @@ export function sideEffectFree( rows, { effectsOf, slot, same, siblings = {}, pa
 // { rows, dropped }: `rows` are the rows that remain (empty when every row clips to text), `dropped` the rows removed.
 // rows: the tied rows (attr_name); effectsOf, slot, same, siblings: as sideEffectFree.
 export function backgroundBehindBox( rows, { effectsOf, slot, same, siblings = {} } ) {
-	const clips = Object.values( siblings[ 'background-clip' ] || {} ).map( ( v ) => String( v ).trim() ).filter( Boolean );
+	const clips = Object.values( siblings[ 'background-clip' ] || {} ).map( oneLayer ).filter( Boolean );
 	if ( ! clips.length || clips.includes( 'text' ) ) {
 		return { rows, dropped: [] };
 	}
