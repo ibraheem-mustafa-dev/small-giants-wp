@@ -58,6 +58,27 @@ test( 'MUST FAIL: the wrong field is read with its focus left, and the error lin
 	assert.deepEqual( got.f, { 'border-top-color': RED, 'background-color': TINT, line: { 'font-size': '15px', 'font-weight': '600' }, fields: 1 } );
 } );
 
+// The read before this one leaves the first field focused, then blurs it: the field is still on its way back to rest.
+test( 'MUST FAIL: a field still leaving focus is not its resting look, so a form with no error look reads none', async () => {
+	const PLAIN = form( { css: 'input{transition:border-color .3s}input:focus{border-color:#0A7EA8}', onclick: '', noValidate: false } ).replace( 'name="b"', 'name="b" required' );
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( PLAIN );
+		await page.evaluate( () => new Promise( ( done ) => {
+			const field = document.querySelector( 'input[name=a]' );
+			field.focus();
+			setTimeout( () => {
+				field.blur();
+				done();
+			}, 500 );
+		} ) );
+		assert.deepEqual( await errorRead( page, { keys: [ 'f' ], finderOf: () => '#f', resolveSrc: resolveFinder.toString(), blocks: { f: 'sgs/form' } } ), {} );
+	} finally {
+		await browser.close();
+	}
+} );
+
 test( 'pressing the button never sends a write request out of the page', async () => {
 	const { got, sent, posts } = await read( POSTS );
 	assert.deepEqual( sent.filter( ( m ) => 'POST' === m ), [], 'the route never saw a POST' );

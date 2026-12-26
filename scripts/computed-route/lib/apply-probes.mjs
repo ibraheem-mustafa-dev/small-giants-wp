@@ -423,7 +423,7 @@ function ariaMatchers() {
 // { 'border-top-color'?, 'background-color'?, line?, fields } (only the properties that changed, read with the focus left; `line` is
 // the error line's type, `fields` is how many fields changed), or
 // null where nothing changed (a draft that refuses nothing, or one whose form is replaced by its sent state).
-function errorProbe( [ finder, resolveSrc, selector ] ) {
+async function errorProbe( [ finder, resolveSrc, selector ] ) {
 	// eslint-disable-next-line no-new-func
 	const root = new Function( `return (${ resolveSrc });` )()( finder );
 	if ( ! root ) {
@@ -440,6 +440,10 @@ function errorProbe( [ finder, resolveSrc, selector ] ) {
 	if ( ! fields.length || ! action ) {
 		return null;
 	}
+	// The rest look is read with no field focused and every transition over: a field read on its way out of focus gives its
+	// resting look back as an error look after the press.
+	document.activeElement?.blur?.();
+	await new Promise( ( done ) => setTimeout( done, 600 ) );
 	const rest = fields.map( look );
 	// The elements drawing words of their own, with the words each draws.
 	const worded = () => new Map( [ ...root.querySelectorAll( '*' ) ].filter( shown ).map( ( el ) => [ el, [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( '' ).trim() ] ).filter( ( [ , words ] ) => words ) );
