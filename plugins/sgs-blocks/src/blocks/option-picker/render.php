@@ -120,10 +120,11 @@ $tile_gap_raw         = isset( $attributes['tileGap'] ) ? (string) $attributes['
 $pill_size            = $attributes['pillSize'] ?? 'medium';
 $colour_preset        = $attributes['colourPreset'] ?? '';
 $show_selected_tick   = array_key_exists( 'showSelectedTick', $attributes ) ? (bool) $attributes['showSelectedTick'] : false;
-$show_swatch          = ! array_key_exists( 'showSwatch', $attributes ) || (bool) $attributes['showSwatch'];
 $pill_bg_colour       = $attributes['pillBgColour'] ?? '';
 $pill_bg_colour_gradient = $attributes['pillBgColourGradient'] ?? '';
 $pill_text_colour     = $attributes['pillTextColour'] ?? '';
+
+$show_swatch = ! array_key_exists( 'showSwatch', $attributes ) || (bool) $attributes['showSwatch'];
 
 // Pill HOVER colours — real attributes. Empty = fall through to the
 // static preset-variant hover look via the CSS var() fallback chain in
