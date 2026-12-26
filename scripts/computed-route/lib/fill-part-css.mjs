@@ -167,6 +167,29 @@ export function needed( { property, values, own, roots, apart = false } ) {
 	return said.length > 0 || ! all.every( ( [ , v ] ) => /^(none|0|transparent|normal)$/.test( v ) );
 }
 
+// Whether the block already paints the draft's border colour on the part. A border colour is read off the box with or without a
+// line, so a matching width says nothing about it: only the painted colour does. It is the colour calibration measured on the
+// part's own box where calibration drew it, else the one the block's stylesheet states for the class.
+export function borderColourShown( { calibration = null, sel = '', cls, own, values, snapshot = null } ) {
+	const wanted = Object.entries( values );
+	const around = sel.split( /[\s>]+/ ).slice( 0, -1 ).filter( Boolean );
+	const drawn = Object.keys( calibration?.elements || {} ).filter( ( path ) => ( calibration.pathClasses?.[ path ]?.includes( cls ) || new RegExp( `\\.${ cls }$` ).test( path ) ) && around.every( ( a ) => path.includes( a ) || calibration.pathClasses?.[ path ]?.includes( a.slice( 1 ) ) ) );
+	if ( drawn.length ) {
+		const side = [ 'border-color', ...SIDES.map( ( s ) => `border-${ s }-color` ) ];
+		return wanted.length > 0 && drawn.every( ( path ) => wanted.every( ( [ w, v ] ) => {
+			const at = calibration.elements[ path ][ String( 1920 === Number( w ) ? 1440 : w ) ] || {};
+			const painted = side.filter( ( p ) => undefined !== at[ p ] );
+			return painted.length > 0 && painted.every( ( p ) => sameText( at[ p ], v ) );
+		} ) );
+	}
+	const said = Object.entries( own ).filter( ( [ p ] ) => /^border(-(top|right|bottom|left))?(-color)?$/.test( p ) ).map( ( [ , v ] ) => v );
+	return wanted.length > 0 && said.length > 0 && wanted.every( ( [ , v ] ) => said.every( ( text ) => {
+		const token = /var\(\s*(--wp--preset--color--[\w-]+)/.exec( text )?.[ 1 ];
+		const paint = token ? `var(${ token })` : text.split( /\s+(?![^(]*\))/ ).at( -1 );
+		return sameText( tokenised( 'border-color', v, snapshot ).value, paint ) || ! token && sameText( paint, v );
+	} ) );
+}
+
 // The live selector of a part on one block: the named one, else the one own class the framework database places the part's settings on.
 export function partSelector( { db, block, part, named = null } ) {
 	const root = `.sgs-${ block.split( '/' ).pop() }`;
@@ -449,7 +472,7 @@ export function outsideChosen( { db, block, cls, sel, property, attributes = {} 
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
+export function partCssWrites( { calOf = null, looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -545,7 +568,11 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				// Left empty, the setting shows the draft where the shop read found its own element drawing the block's default (`atDefault`), or
 				// where the look is no more than what the block already paints.
 				const own = painted;
-				const atDefault = () => names.split( ', ' ).some( ( n ) => 'atDefault' === statuses[ block ]?.[ n ] ) || ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: false, own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } );
+				// A border colour is shown only where the block paints that colour (borderColourShown): a line whose width is already right
+				// still counts as a line.
+				const atDefault = () => names.split( ', ' ).some( ( n ) => 'atDefault' === statuses[ block ]?.[ n ] ) || ( 'border-color' === look.property
+					? borderColourShown( { calibration: calOf?.( block ), sel, cls, own, values, snapshot } )
+					: ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: false, own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } ) );
 				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : atDefault() ? 'the-setting-default-shows-it' : 'setting-left-empty', names );
 				continue;
 			}
