@@ -137,6 +137,7 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 	}
 
 	$css .= sgs_commerce_look_login_prefix_css( $attrs, $block, $root );
+	$css .= sgs_commerce_look_bar_words_css( $attrs, $block, $root );
 
 	return $css . sgs_commerce_look_item_card_layout_css( $attrs, $block, $root );
 }
@@ -216,6 +217,23 @@ function sgs_commerce_look_login_prefix_css( array $attrs, string $block, string
 add_filter( 'render_block', __NAMESPACE__ . '\sgs_commerce_look_summary_extras_inject', 13, 2 );
 
 /**
+ * Hides WooCommerce's chevron on the folding summary bar when the bar's own words (`sgsCheckoutStrings.summaryShowLabel`)
+ * end in an arrow, so the bar shows one arrow.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' without such words or on the cart.
+ */
+function sgs_commerce_look_bar_words_css( array $attrs, string $block, string $root ): string {
+	$strings = $attrs['sgsCheckoutStrings'] ?? null;
+	if ( 'checkout' !== $block || ! is_array( $strings ) || ! preg_match( '/[\x{25B2}-\x{25BF}\x{2303}\x{2304}\x{2191}\x{2193}]\s*$/u', (string) ( $strings['summaryShowLabel'] ?? '' ) ) ) {
+		return '';
+	}
+	return $root . ' .wc-block-components-checkout-order-summary__title[role="button"] .wc-block-components-checkout-order-summary__title-icon{display:none;}';
+}
+
+/**
  * Marks the response uncacheable: no page cache may keep a page that carries the viewer's email.
  *
  * @return void
@@ -236,11 +254,13 @@ function sgs_commerce_look_mark_uncacheable(): void {
  *
  * The signed-in line (`sgsCheckoutStrings.signedInLine`, `%s` standing for the customer's email) is resolved here for
  * the signed-in customer and shown at the end of the Contact step; guests get none. `sgsCouponOpen` opens the coupon
- * panel once when the summary first draws it (`couponOpen`).
+ * panel once when the summary first draws it (`couponOpen`). `sgsCheckoutStrings.summaryShowLabel` and
+ * `summaryHideLabel` are the words of the folding summary bar, closed (`barShow`) and open (`barHide`, the closed
+ * words when unset).
  *
  * @param array<string, mixed> $attrs Stored block attributes.
  * @param string               $bag   Address of the bag page.
- * @return array{editLabel:string,editUrl:string,brand:bool,loginPrefix:string,signedInLine:string,couponOpen?:bool}|array{} Empty when none is set.
+ * @return array{editLabel:string,editUrl:string,brand:bool,loginPrefix:string,signedInLine:string,couponOpen?:bool,loginPlacement?:string,barShow?:string,barHide?:string}|array{} Empty when none is set.
  */
 function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	$label  = trim( sanitize_text_field( (string) ( $attrs['sgsSummaryEditLinkLabel'] ?? '' ) ) );
@@ -257,7 +277,8 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		// marks its own checkout page uncacheable, but a Checkout block can sit on any page, so say it here as well.
 		sgs_commerce_look_mark_uncacheable();
 	}
-	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon && ! $below ) {
+	$show = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['summaryShowLabel'] ?? '' ) ) ) : '';
+	if ( '' === $label && ! $brand && '' === $prefix && '' === $signed && ! $coupon && ! $below && '' === $show ) {
 		return array();
 	}
 	$config = array(
@@ -273,6 +294,11 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	}
 	if ( $below ) {
 		$config['loginPlacement'] = 'below';
+	}
+	if ( '' !== $show ) {
+		$hide              = trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['summaryHideLabel'] ?? '' ) ) );
+		$config['barShow'] = $show;
+		$config['barHide'] = '' === $hide ? $show : $hide;
 	}
 	return $config;
 }

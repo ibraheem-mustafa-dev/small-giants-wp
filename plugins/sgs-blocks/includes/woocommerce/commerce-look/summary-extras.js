@@ -8,7 +8,10 @@
  * the heading's link is hidden while that line is drawn (line-items.php::sgs_commerce_look_login_prefix_css).
  *
  * `config`: { editLabel: string, editUrl: string, brand: boolean, loginPrefix: string, signedInLine: string, couponOpen?: true,
- * loginPlacement?: 'below' }.
+ * loginPlacement?: 'below', barShow?: string, barHide?: string }.
+ *
+ * `barShow` and `barHide` are the words of the summary's folding bar, closed and open. WooCommerce gives the title row
+ * `role="button"` only where the summary folds, so the wide summary's title keeps its own words.
  *
  * `signedInLine` is a paragraph at the end of the Contact step (set only for a signed-in customer).
  *
@@ -26,6 +29,7 @@
 	var CONTACT = '.wp-block-woocommerce-checkout-contact-information-block';
 	var COUPON_TOGGLE = '.wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-panel__button[aria-expanded="false"]';
 	var couponOpened = false;
+	var BAR_TEXT = WRAPPER + ' .wc-block-components-checkout-order-summary__title-text';
 	var ITEM = '.wc-block-components-order-summary-item';
 	var NAME = '.wc-block-components-product-name';
 
@@ -88,6 +92,32 @@
 		}
 	}
 
+	// The words go into the text node React drew, so React keeps its hold on it; the title's own words come back when
+	// the row stops being a button.
+	function barWords( doc ) {
+		doc.querySelectorAll( BAR_TEXT ).forEach( function ( text ) {
+			var bar = text.parentNode;
+			var node = text.firstChild;
+			if ( ! node || 3 !== node.nodeType ) {
+				return;
+			}
+			var now = node.nodeValue;
+			var ours = now === config.barShow || now === config.barHide;
+			var want = text.sgsOwnWords;
+			if ( 'button' === bar.getAttribute( 'role' ) ) {
+				if ( ! ours ) {
+					text.sgsOwnWords = now;
+				}
+				want = 'true' === bar.getAttribute( 'aria-expanded' ) ? config.barHide : config.barShow;
+			} else if ( ! ours ) {
+				return;
+			}
+			if ( want && want !== now ) {
+				node.nodeValue = want;
+			}
+		} );
+	}
+
 	function apply() {
 		var doc = root.document;
 		if ( ! doc ) {
@@ -135,6 +165,9 @@
 				note.textContent = config.signedInLine;
 				contact.appendChild( note );
 			}
+		}
+		if ( config.barShow ) {
+			barWords( doc );
 		}
 		if ( config.couponOpen && ! couponOpened ) {
 			var toggle = doc.querySelector( COUPON_TOGGLE );
@@ -209,7 +242,14 @@
 				}
 				schedule();
 			} );
-			observer.observe( wrapper, { childList: true, subtree: true } );
+			var what = { childList: true, subtree: true };
+			if ( config.barShow ) {
+				// Opening the bar changes only an attribute, and a redraw may rewrite only the words.
+				what.attributes = true;
+				what.attributeFilter = [ 'aria-expanded', 'role' ];
+				what.characterData = true;
+			}
+			observer.observe( wrapper, what );
 			return true;
 		}
 

@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "\t\tstrings.summaryShowLabel = rendered( bar.children[ 0 ] );",
+		"replace": "",
+		"why": "the folding bar's words are never read"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "\t\topen && ( strings.summaryHideLabel = open );",
+		"replace": "\t\tstrings.summaryHideLabel = open;",
+		"why": "a bar with one word only is given an empty open word"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "const at = halves.indexOf( shown );",
+		"replace": "const at = 0;",
+		"why": "any choice between two words names the open bar"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "shownAt( el( n ), '375' ) && ! shownAt( el( n ), '1440' )",
+		"replace": "shownAt( el( n ), '375' )",
+		"why": "a button drawn on every screen is taken for the folding bar"
+	}
+]

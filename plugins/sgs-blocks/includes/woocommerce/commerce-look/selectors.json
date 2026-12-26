@@ -1092,6 +1092,38 @@
 			"label": "Order summary bar",
 			"prefix": "sgsBar"
 		},
+		"summary_bar_words": {
+			"checkout": ".wc-block-components-checkout-order-summary__title[role=\"button\"] .wc-block-components-checkout-order-summary__title-text",
+			"label": "Order summary bar words",
+			"columns": [
+				"text",
+				"colour"
+			],
+			"prefix": "sgsBarWords",
+			"root_repeat": 3,
+			"wc_version": "11.2.1",
+			"state": "basket filled; narrow viewport (375 to 700px): the words on the folding order summary bar",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow"
+			}
+		},
+		"summary_bar_price": {
+			"checkout": ".wc-block-components-checkout-order-summary__title[role=\"button\"] .wc-block-components-checkout-order-summary__title-price",
+			"label": "Order summary bar price",
+			"columns": [
+				"text",
+				"colour"
+			],
+			"prefix": "sgsBarPrice",
+			"root_repeat": 3,
+			"wc_version": "11.2.1",
+			"state": "basket filled; narrow viewport (375 to 700px): the price on the folding order summary bar",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow"
+			}
+		},
 		"terms": {
 			"checkout": ".wc-block-checkout__terms",
 			"wc_version": "11.2.1",

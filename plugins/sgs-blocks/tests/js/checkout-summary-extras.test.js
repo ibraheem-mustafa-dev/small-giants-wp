@@ -308,3 +308,73 @@ describe( 'checkout sign-in words below the contact step', () => {
 		expect( document.querySelector( '.sgs-checkout-login-line' ).textContent ).toBe( 'Sign in' );
 	} );
 } );
+
+describe( 'checkout folded summary bar words', () => {
+	const NARROW = `
+<div class="wp-block-woocommerce-checkout">
+<div class="wp-block-woocommerce-checkout-order-summary-block">
+	<div class="wc-block-components-checkout-order-summary__title" role="button" aria-expanded="false" tabindex="0"><p class="wc-block-components-checkout-order-summary__title-text">Your order</p><span class="wc-block-components-checkout-order-summary__title-price">£5.00</span></div>
+</div>
+</div>`;
+	const words = { editLabel: '', editUrl: '', brand: false, barShow: 'Show order summary', barHide: 'Hide order summary' };
+	const originalFrame = window.requestAnimationFrame;
+
+	beforeEach( () => {
+		window.requestAnimationFrame = ( cb ) => {
+			cb();
+			return 1;
+		};
+	} );
+	afterEach( () => {
+		window.requestAnimationFrame = originalFrame;
+	} );
+
+	function load( html, config ) {
+		document.body.innerHTML = html;
+		window.sgsCheckoutSummaryExtrasConfig = config;
+		// eslint-disable-next-line no-new-func
+		new Function( SCRIPT )();
+		return {
+			bar: document.querySelector( '.wc-block-components-checkout-order-summary__title' ),
+			text: document.querySelector( '.wc-block-components-checkout-order-summary__title-text' ),
+		};
+	}
+
+	const tick = () => new Promise( ( resolve ) => setTimeout( resolve, 40 ) );
+
+	test( 'the bar reads the closed words, the open words once opened, and the closed words again', async () => {
+		const { bar, text } = load( NARROW, words );
+		expect( text.textContent ).toBe( 'Show order summary' );
+		bar.setAttribute( 'aria-expanded', 'true' );
+		await tick();
+		expect( text.textContent ).toBe( 'Hide order summary' );
+		bar.setAttribute( 'aria-expanded', 'false' );
+		await tick();
+		expect( text.textContent ).toBe( 'Show order summary' );
+	} );
+
+	test( 'writes into the text node React drew, so it keeps the node', () => {
+		document.body.innerHTML = NARROW;
+		const node = document.querySelector( '.wc-block-components-checkout-order-summary__title-text' ).firstChild;
+		window.sgsCheckoutSummaryExtrasConfig = words;
+		// eslint-disable-next-line no-new-func
+		new Function( SCRIPT )();
+		expect( node.isConnected ).toBe( true );
+		expect( node.nodeValue ).toBe( 'Show order summary' );
+	} );
+
+	test( 'the wide summary title, which is no button, keeps its own words, and gets them back when the page widens', async () => {
+		const { bar, text } = load( NARROW, words );
+		bar.removeAttribute( 'role' );
+		bar.removeAttribute( 'aria-expanded' );
+		await tick();
+		expect( text.textContent ).toBe( 'Your order' );
+		const wide = load( NARROW.replace( ' role="button" aria-expanded="false" tabindex="0"', '' ), words );
+		expect( wide.text.textContent ).toBe( 'Your order' );
+	} );
+
+	test( 'with no words set the bar is left alone', () => {
+		const { text } = load( NARROW, { editLabel: '', editUrl: '', brand: false, signedInLine: 'x' } );
+		expect( text.textContent ).toBe( 'Your order' );
+	} );
+} );

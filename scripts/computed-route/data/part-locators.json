@@ -1345,6 +1345,24 @@
 						"scope": "page"
 					}
 				},
+				"summary-bar-words": {
+					"_comment": "The folding summary bar's own words.",
+					"fromPart": "summary-bar",
+					"match": {
+						"ownText": true,
+						"text": "words"
+					},
+					"pick": "first"
+				},
+				"summary-bar-price": {
+					"_comment": "The folding summary bar's price.",
+					"fromPart": "summary-bar",
+					"match": {
+						"ownText": true,
+						"text": "currency"
+					},
+					"pick": "first"
+				},
 				"line-item-name": {
 					"from": "lines",
 					"match": {

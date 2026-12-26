@@ -151,6 +151,25 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertSame( array(), json_decode( $lines[2], true ) );
 	}
 
+	public function test_folded_bar_words_reach_the_summary_script_and_drop_the_chevron(): void {
+		$words = array( 'sgsCheckoutStrings' => array( 'summaryShowLabel' => "Show order summary \u{25BE}" ) );
+		$out   = $this->run_php(
+			"echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( array( 'sgsCheckoutStrings' => array( 'summaryShowLabel' => 'Show order', 'summaryHideLabel' => 'Hide order' ) ), '/bag/' ) ), \"\\n\";\n"
+			. "echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( array( 'sgsCheckoutStrings' => array( 'summaryShowLabel' => 'Show order' ) ), '/bag/' ) ), \"\\n\";\n"
+			. "echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( array( 'sgsCheckoutStrings' => array( 'summaryHideLabel' => 'Hide order' ) ), '/bag/' ) );\n"
+		);
+		$lines = explode( "\n", trim( $out ) );
+		$this->assertSame( 'Show order', json_decode( $lines[0], true )['barShow'] ?? null, $out );
+		$this->assertSame( 'Hide order', json_decode( $lines[0], true )['barHide'] ?? null, $out );
+		$this->assertSame( 'Show order', json_decode( $lines[1], true )['barHide'] ?? null, 'the open bar keeps the closed words when it has none of its own' );
+		$this->assertSame( array(), json_decode( $lines[2], true ), 'open words alone set nothing' );
+
+		$icon = '.wc-block-components-checkout-order-summary__title-icon{display:none;}';
+		$this->assertStringContainsString( $icon, $this->css( $words, 'checkout' ) );
+		$this->assertStringNotContainsString( $icon, $this->css( array( 'sgsCheckoutStrings' => array( 'summaryShowLabel' => 'Show order summary' ) ), 'checkout' ), 'words without an arrow keep the chevron' );
+		$this->assertStringNotContainsString( $icon, $this->css( $words, 'cart' ) );
+	}
+
 	public function test_sign_in_words_below_the_contact_step(): void {
 		$set = array(
 			'sgsLoginPromptPlacement'       => 'below',

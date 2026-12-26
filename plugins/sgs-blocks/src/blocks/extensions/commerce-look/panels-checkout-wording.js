@@ -54,6 +54,22 @@ const WORDING = [
 		'Order summary',
 	],
 	[
+		'summaryShowLabel',
+		__(
+			'Folded order summary bar words, closed (WooCommerce: the summary heading). Words ending in an arrow replace its chevron',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
+		'summaryHideLabel',
+		__(
+			'Folded order summary bar words, open (empty: the closed words)',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
 		'couponTitle',
 		__(
 			'Discount code panel title (WooCommerce: Add coupons)',

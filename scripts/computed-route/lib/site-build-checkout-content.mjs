@@ -22,6 +22,8 @@
 //     and a link beside them `sgsSummaryEditLinkLabel`; the lines after its last row are notes in the order summary block, a line
 //     carrying an amount the pay-later message (`sgs/pay-later-message`); a loop line whose first text line is set in capitals
 //     above the name shows the brand (`sgsItemShowBrand`);
+//   - the bar a phone folds the summary behind (a button drawn at 375 and not at 1440, holding words and then an amount):
+//     its words are `summaryShowLabel`, and the other half of the script's choice naming them `summaryHideLabel`;
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
 //     line under it `createAccountNote`, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
@@ -430,6 +432,13 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	// The contact step's words, and the express divider's.
 	const strings = {};
 	summaryTitle && ( strings.summaryTitle = summaryTitle );
+	const bar = all.find( ( n ) => 'button' === n.tag && 2 === n.children.length && shownAt( el( n ), '375' ) && ! shownAt( el( n ), '1440' )
+		&& LETTER.test( rendered( n.children[ 0 ] ) ) && ! AMOUNT_IN.test( rendered( n.children[ 0 ] ) ) && AMOUNT_IN.test( rendered( n.children[ 1 ] ) ) );
+	if ( bar ) {
+		strings.summaryShowLabel = rendered( bar.children[ 0 ] );
+		const open = otherHalf( logicOf( source || '' ), strings.summaryShowLabel );
+		open && ( strings.summaryHideLabel = open );
+	}
 	const divider = all.find( ( n ) => rank.get( n ) < rank.get( steps[ 0 ] ) && hasWords( n ) && n.children.length >= 2 && n.children.every( ( c ) => ! rendered( c ) && ! c.children.length ) );
 	divider && ( strings.expressDivider = words( divider ) );
 	let signup = false;
@@ -570,6 +579,18 @@ function collectWords( L, name ) {
 		if ( compared && /^[=!]==?$/.test( test.operator ) && 'StringLiteral' === consequent.type && 'StringLiteral' === alternate.type ) {
 			const [ yes, no ] = test.operator.startsWith( '!' ) ? [ alternate, consequent ] : [ consequent, alternate ];
 			return { collectionLabel: yes.value, deliveryLabel: no.value };
+		}
+	}
+	return null;
+}
+
+// The other half of the script's choice between two literals, one of them `shown`; null when it makes no such choice.
+function otherHalf( L, shown ) {
+	for ( const n of L?.all || [] ) {
+		const halves = 'ConditionalExpression' === n.type ? [ n.consequent, n.alternate ].map( ( h ) => ( 'StringLiteral' === h?.type ? ws( h.value ) : null ) ) : [];
+		const at = halves.indexOf( shown );
+		if ( at >= 0 && halves[ 1 - at ] ) {
+			return halves[ 1 - at ];
 		}
 	}
 	return null;
