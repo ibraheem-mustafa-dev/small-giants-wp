@@ -67,7 +67,7 @@ if ( 'same-side' === $content_layout && ! empty( $attributes['cardLayout'] ) && 
 			"grid-template-areas:'media' 'date' 'content'",
 			// the date's own margins space the rows; the list layout's entry gap is for its date-beside-text row
 			'row-gap:0',
-			// cards in a row share one height: the spare space stays under the text, never spread between the rows
+			// cards in a row share one height: the spare space stays under the text, never spread between the rows.
 			'align-content:start',
 			'--sgs-tl-card-display:grid',
 			'--sgs-tl-card-cols:minmax(0,1fr)',
