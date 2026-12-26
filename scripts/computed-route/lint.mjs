@@ -312,6 +312,19 @@ export function lintTree( tree, db, label = 'tree' ) {
 // R-47-10 on a Fill skeleton: no attribute that paints a CSS property. Also, a brand icon (sgs/icon, iconSource
 // "brand") that types its own brand's address in linkUrl must bind linkUrl to Site Info, so the address stays editable
 // in one place; ordinary icons and every other block are not checked (lib/brand-registry.mjs derives ownership).
+// Moves every attribute that paints a CSS property into its node's `decided`, which Fill writes, so no builder has to move its
+// own: the skeleton writer's last step (lib/skeleton-propose.mjs). lintSkeleton refuses what is left.
+export function decidePaintingSettings( tree, db ) {
+	walk( tree, ( n ) => {
+		for ( const k of Object.keys( n.attributes || {} ) ) {
+			if ( paintsCss( attrRow( db, n.name, k ) ) ) {
+				n.decided = { ...n.decided, [ k ]: n.attributes[ k ] };
+				delete n.attributes[ k ];
+			}
+		}
+	} );
+}
+
 export function lintSkeleton( tree, db, label = 'skeleton' ) {
 	const problems = [];
 	walk( tree, ( n, i ) => {

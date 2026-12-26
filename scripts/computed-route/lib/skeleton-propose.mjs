@@ -9,7 +9,7 @@
 // tree from them and assembles the proposal.
 import { drawerSlot } from './skeleton-drawer-slot.mjs';
 import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT, ITEM_SLOT } from './fill-skeleton.mjs';
-import { lintSkeleton } from '../lint.mjs';
+import { lintSkeleton, decidePaintingSettings } from '../lint.mjs';
 import { decideHostSettings } from './skeleton-panel-rules.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement, keptLayout } from './skeleton-arrangement.mjs';
@@ -1115,6 +1115,8 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 	stateCopies.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
 	const unclaimedLines = listUnclaimed( { unclaimed: widgets?.unclaimed ?? [], rows, byKey: m.byKey, drawsDisclosure: ( key ) => { const node = refNodes.get( key ); return !! node && drawsSummaryPart( calParts( node.name ) ); } } );
 	const refusedLayers = dropRefusedLayers( skeleton );
+	// Whatever painting setting a builder chose goes to its node's decided before the skeleton is checked.
+	db && decidePaintingSettings( skeleton, db );
 	// A problem both checks find (skeletonProblems and lintSkeleton each check a node's handover) is listed once.
 	const problems = [ ...new Set( [ ...( staleInventoryProblem( view.disagreements ) ? [ staleInventoryProblem( view.disagreements ) ] : [] ), ...refusedLayers, ...skeletonProblems( skeleton ), ...unclaimedLines, ...doubleClaims( skeleton, { sanctioned: ( host, child ) => true === host.draftSharedBox || ( !! R.wrappedWords?.block && child.name === R.wrappedWords.block && !! composition[ host.name ]?.wraps_block ) } ), ...carryProblems, ...slotProblems, ...wordProblems, ...( widgets?.problems ?? [] ), ...pairProblems, ...( db ? lintSkeleton( skeleton, db ) : [] ), ...[ noRegionProblem( { surface, commerce, region: cls.commerceRegion } ) ].filter( Boolean ), ...paintProblems( { inventory, proposal: { rows }, skeleton, view, calibration, strict: strictPaint } ), ...readingOrderProblems( { skeleton, m, rows: R.headerSlots?.rowBlock ? [ R.headerSlots.rowBlock ] : [] } ) ] ) ];
 	// Each block's parts read from the draft, and each one that is not with its reason (lib/skeleton-part-census.mjs).
