@@ -45,6 +45,7 @@ import { attrRow } from './db.mjs';
 import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
 import { inlineBox, declaredInlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
+import { footPins } from './fill-foot-pin.mjs';
 import { isLengthExpression, safeLengthExpression, evaluateLength, viewportAt } from './length-expression.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
@@ -240,6 +241,7 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			contentSizedFloor( { row: { node: refOf( flat[ rec.index ] ), slot: target.slot, property: 'width', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );
 		}
 	}
+	footPins( { nodes, flat, refOf, reads, out } );
 	out.notes = [ ...new Set( out.notes ) ];
 	out.unmapped = regroup( out.unmapped );
 	return out;

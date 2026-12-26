@@ -14,5 +14,8 @@
 				"setWhenDrawn": true
 			}
 		}
-	}
+	},
+	"foot": [
+		{ "block": "sgs/post-grid", "setting": "readMorePin", "value": "pinned", "off": "inline", "link": ".sgs-post-grid__readmore", "above": [ ".sgs-post-grid__excerpt", ".sgs-post-grid__content" ] }
+	]
 }
