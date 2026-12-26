@@ -271,6 +271,23 @@ export function ownPaint( cal, slot, w, prop, fs ) {
 	return 'line-height' === prop && fs && base && ! Number.isNaN( px ) ? `${ Math.round( ( px / base ) * fs * 100 ) / 100 }px` : v;
 }
 
+// What a setting the node holds off its default paints of an inherited property on a slot, where calibration read that value
+// painting something else than the unset block does (`discovered`): a variant's stylesheet rule (an address's line height).
+// A line height is carried as ownPaint carries it.
+export function variantPaint( { cal, schema, attributes, slot, w, prop, fs } ) {
+	const at = String( 1920 === w ? 1440 : w );
+	for ( const [ attr, found ] of Object.entries( cal?.discovered || {} ) ) {
+		const held = attributes?.[ attr ];
+		const read = 'string' === typeof held && held !== schema?.[ attr ]?.default ? found?.[ prop ]?.values?.[ held ]?.[ slot ]?.[ at ] : undefined;
+		if ( undefined !== read && read !== defaultPaint( cal, slot, w, prop ) ) {
+			const base = parseFloat( defaultPaint( cal, slot, w, '_fs' ) );
+			const px = parseFloat( read );
+			return 'line-height' === prop && fs && base && ! Number.isNaN( px ) ? `${ Math.round( ( px / base ) * fs * 100 ) / 100 }px` : read;
+		}
+	}
+	return undefined;
+}
+
 // The block's own paint of an inherited property on the nearest part that holds the slot's element and sets one (a glyph inside
 // an icon's shape inherits the shape's colour, not the colour the block's root shows), as { value, depth } where depth is the number
 // of steps of that part's path. The root is not a part here: what the root shows is the node's shown value. Undefined where no part
@@ -441,6 +458,10 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 			const preset = '' === slot && st.calFor ? parentPresetPaint( { nodes: st.nodes, rec, calFor: ( b ) => aloneLook( st, b ), ownPaint, prop, width: w, fontPx: fs } ) : undefined;
 			if ( undefined !== preset ) {
 				return { value: preset, source: 'parent-preset' };
+			}
+			const variant = variantPaint( { cal, schema: blockSchema( rec.name ), attributes: st.flat[ rec.index ]?.attributes, slot, w, prop, fs } );
+			if ( undefined !== variant ) {
+				return { value: variant, source: 'held-setting' };
 			}
 			const ownHere = ownPaint( cal, slot, w, prop, fs );
 			if ( undefined !== ownHere ) {

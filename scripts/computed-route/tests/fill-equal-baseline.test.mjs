@@ -115,3 +115,16 @@ test( 'every equal row carries a baseline from the named sources', () => {
 		assert.ok( names.length && names.every( ( n ) => [ ...BASELINE_SOURCES, 'equivalent', 'none' ].includes( n ) ), `${ r.property }: ${ JSON.stringify( r.baseline ) }` );
 	}
 } );
+
+test( 'MUST FAIL: a setting the node holds that paints an inherited property is what the node shows, ahead of its parent', () => {
+	const cal = { ...calFor( { ...PAINT, 'line-height': '24px', _fs: '16px' } ), discovered: { flexWrap: { 'line-height': { values: { nowrap: { '': { 1440: '32px' } } } } } } };
+	const st = { ...stub(), flat: [ { attributes: { flexWrap: 'nowrap' } } ] };
+	const rec = st.nodes[ 0 ];
+	assert.deepEqual( variantSource( st, rec, cal ), { value: '40px', source: 'held-setting' } );
+	// A node that holds nothing keeps the answer it had.
+	const unset = stub();
+	assert.notEqual( variantSource( unset, unset.nodes[ 0 ], cal ).source, 'held-setting' );
+} );
+function variantSource( st, rec, cal ) {
+	return baselineSourceFn( st, rec, cal, 'line-height', () => 20 )( '', 1440 );
+}
