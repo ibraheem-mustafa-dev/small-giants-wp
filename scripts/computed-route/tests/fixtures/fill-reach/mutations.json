@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-resolve-state.mjs",
-		"find": "return rest.every( same ) ? { ...first } : null;",
+		"find": "return rest.every( same ) ? { ...drafts[ 'border-radius' ], ...first } : null;",
 		"replace": "return { ...first };",
 		"why": "unequal corners would merge into one radius"
 	},
