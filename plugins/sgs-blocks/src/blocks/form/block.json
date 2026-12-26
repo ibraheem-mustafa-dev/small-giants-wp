@@ -116,7 +116,8 @@
 				],
 				"successPadding": [
 					"successPadding"
-				]
+				],
+				"fileLabelPadding": [ "fileLabelPadding" ]
 			},
 			"spacingDefaults": {
 				"actionsStickyPadding": {

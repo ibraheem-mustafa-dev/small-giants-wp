@@ -22,6 +22,9 @@
         "html": false,
         "anchor": false,
         "sgs": {
+            "boxFamilies": {
+                "editButtonPadding": [ "editButtonPadding" ]
+            },
             "enabledExtensions": [ "childSizing" ],
             "elements": {
                 "heading": {

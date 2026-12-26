@@ -17,6 +17,9 @@
 	"icon": "welcome-view-site",
 	"supports": {
 		"sgs": {
+			"boxFamilies": {
+				"dialogPadding": [ "dialogPadding" ]
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"motion": {
 				"opens": [

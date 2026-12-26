@@ -442,7 +442,8 @@
         ],
         "borderWidth": [
           "borderWidth"
-        ]
+        ],
+        "categoryPadding": [ "categoryPadding" ]
       }
     }
   },

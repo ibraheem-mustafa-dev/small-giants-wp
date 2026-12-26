@@ -22,6 +22,10 @@
 	"supports": {
 		"html": false,
 		"sgs": {
+			"boxFamilies": {
+				"optionCardPadding": [ "optionCardPadding" ],
+				"optionBadgePadding": [ "optionBadgePadding" ]
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"mediaElements": [
 				{

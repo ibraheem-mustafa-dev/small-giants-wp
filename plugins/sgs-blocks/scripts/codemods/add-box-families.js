@@ -13,7 +13,9 @@
  * a declared object attribute of that block.
  *
  * Usage: node scripts/codemods/add-box-families.js [--check]
- *   --check  list the declarations still missing and exit 1 (no writes).
+ *   --check  list the declarations still missing and exit 1 (no writes). Also lists
+ *            any object setting a renderer paints as a box that declares no family,
+ *            whether or not DECLARATIONS names it.
  */
 const fs = require( 'fs' );
 const path = require( 'path' );
@@ -39,6 +41,15 @@ const DECLARATIONS = {
 	},
 	'site-footer-row': { rowShrinkPadding: 'rowShrinkPadding' },
 	'site-header-row': { rowShrinkPadding: 'rowShrinkPadding' },
+	'business-info': { hoursRowPadding: 'hoursRowPadding', openStatusPillPadding: 'openStatusPillPadding', mapBarPadding: 'mapBarPadding' },
+	buybox: { pickOptionMargin: 'pickOptionMargin' },
+	'choice-flow-question': { optionCardPadding: 'optionCardPadding', optionBadgePadding: 'optionBadgePadding' },
+	form: { fileLabelPadding: 'fileLabelPadding' },
+	'form-review': { editButtonPadding: 'editButtonPadding' },
+	gallery: { tilePadding: 'tilePadding' },
+	modal: { dialogPadding: 'dialogPadding' },
+	'order-items': { rowPadding: 'rowPadding', totalsPadding: 'totalsPadding' },
+	'post-grid': { categoryPadding: 'categoryPadding' },
 };
 
 function missing( json, wanted ) {
@@ -46,6 +57,59 @@ function missing( json, wanted ) {
 	return Object.entries( wanted ).filter(
 		( [ family, attr ] ) => ! ( declared[ family ] || [] ).includes( attr )
 	);
+}
+
+// Attributes a renderer paints as a box, read from the PHP itself: a `'box' => true` spec over `$attributes['name']`, that value
+// normalised as a box, or the buy box's configurator box helper (its fourth argument `false` marks a scalar). Keyed by the block
+// folder that paints it; `''` for a shared include, which paints every block holding the attribute.
+const BOX_PAINT = [
+	/'value'\s*=>\s*\$attributes\['(\w+)'\](?:(?!'value'|\bsgs_).){0,200}?'box'\s*=>\s*true/gs,
+	/sgs_responsive_normalise_object\(\s*\$attributes\['(\w+)'\][^;]{0,40}?,\s*true/g,
+	/sgs_buybox_configurator_tier_css\(\s*\$attributes\['(\w+)'\](?![^;]*\bfalse\b)/g,
+];
+
+// A named side or corner box. The block's own outer `margin` and `padding` are the shared wrapper's and are not listed.
+const SIDE_BOX = /(Padding|Margin|BorderWidth|Radius)$/;
+
+function phpFiles( dir ) {
+	return fs.readdirSync( dir, { withFileTypes: true } ).flatMap( ( e ) => {
+		const at = path.join( dir, e.name );
+		return e.isDirectory() ? phpFiles( at ) : at.endsWith( '.php' ) ? [ at ] : [];
+	} );
+}
+
+function painted() {
+	const read = ( files ) => new Set( files.flatMap( ( f ) => {
+		const php = fs.readFileSync( f, 'utf8' );
+		return BOX_PAINT.flatMap( ( re ) => [ ...php.matchAll( re ) ].map( ( m ) => m[ 1 ] ) );
+	} ) );
+	const out = new Map( [ [ '', read( phpFiles( path.join( BLOCKS_DIR, '..', '..', 'includes' ) ) ) ] ] );
+	for ( const e of fs.readdirSync( BLOCKS_DIR, { withFileTypes: true } ) ) {
+		e.isDirectory() && out.set( e.name, read( phpFiles( path.join( BLOCKS_DIR, e.name ) ) ) );
+	}
+	return out;
+}
+
+// Object attributes painted as a box that no family names, per block folder.
+function undeclared() {
+	const boxes = painted();
+	const shared = boxes.get( '' );
+	boxes.delete( '' );
+	const out = [];
+	for ( const [ folder, own ] of boxes ) {
+		const file = path.join( BLOCKS_DIR, folder, 'block.json' );
+		if ( ! fs.existsSync( file ) ) {
+			continue;
+		}
+		const json = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+		const declared = new Set( Object.values( json.supports?.sgs?.boxFamilies || {} ).flat() );
+		for ( const attr of new Set( [ ...own, ...shared ] ) ) {
+			if ( SIDE_BOX.test( attr ) && 'object' === json.attributes?.[ attr ]?.type && ! declared.has( attr ) && ! DECLARATIONS[ folder ]?.[ attr ] ) {
+				out.push( `${ folder }: ${ attr } is painted as a box and declared in no boxFamilies` );
+			}
+		}
+	}
+	return out;
 }
 
 function indentOf( line ) {
@@ -122,6 +186,9 @@ for ( const [ folder, wanted ] of Object.entries( DECLARATIONS ) ) {
 	fs.writeFileSync( file, next );
 	console.log( `${ folder }: declared ${ rows.map( ( [ f ] ) => f ).join( ', ' ) }` );
 }
+const loose = undeclared();
+loose.forEach( ( l ) => console.log( l ) );
+pending += loose.length;
 if ( check && pending ) {
 	process.exit( 1 );
 }

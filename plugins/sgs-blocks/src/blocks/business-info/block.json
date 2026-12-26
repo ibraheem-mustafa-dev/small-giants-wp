@@ -1170,7 +1170,10 @@
 				],
 				"borderRadius": [
 					"borderRadius"
-				]
+				],
+				"hoursRowPadding": [ "hoursRowPadding" ],
+				"openStatusPillPadding": [ "openStatusPillPadding" ],
+				"mapBarPadding": [ "mapBarPadding" ]
 			},
 			"elements": {
 				"map-frame": {

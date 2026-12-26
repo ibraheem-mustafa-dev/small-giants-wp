@@ -52,7 +52,9 @@
 				],
 				"rowBorderWidth": [
 					"rowBorderWidth"
-				]
+				],
+				"rowPadding": [ "rowPadding" ],
+				"totalsPadding": [ "totalsPadding" ]
 			},
 			"elements": {
 				"card": {

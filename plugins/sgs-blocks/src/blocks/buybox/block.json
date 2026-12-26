@@ -146,7 +146,8 @@
 				],
 				"pickPricedPadding": [
 					"pickPricedPadding"
-				]
+				],
+				"pickOptionMargin": [ "pickOptionMargin" ]
 			},
 			"elements": {
 				"thumbs": {
@@ -4374,6 +4375,14 @@
 			},
 			"default": [],
 			"description": "Pick a set only: the order the groups are drawn in, by attribute key (for example pa_base, pa_flavour, pa_pack-size). Groups not named follow in the default order. Empty = the product's variation attributes, then its pick groups."
+		},
+		"pickNoSwatchGroups": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": [],
+			"description": "Pick a set only: the pick groups whose options draw no colour dot or image, by attribute key (for example pa_topping). Empty = every option that has a colour or image draws it."
 		},
 		"pickSideAxis": {
 			"type": "string",
