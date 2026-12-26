@@ -305,6 +305,21 @@ if ( ! function_exists( 'sgs_carousel_controls_css' ) ) {
 					$opts
 				);
 			}
+			// A drawing with a size of its own takes the place of the half.
+			$icon = $attributes['arrowIconSize'] ?? array();
+			if ( is_array( $icon ) && array() !== $icon ) {
+				$css .= sgs_emit_responsive_css(
+					implode( ', ', $arrows ),
+					array(
+						array(
+							'value'     => $icon,
+							'css'       => '--sgs-carousel-arrow-icon',
+							'transform' => 'sgs_length_transform',
+						),
+					),
+					$opts
+				);
+			}
 		}
 
 		$dot    = isset( $parts['dot'] ) && is_string( $parts['dot'] ) ? trim( $parts['dot'] ) : '';

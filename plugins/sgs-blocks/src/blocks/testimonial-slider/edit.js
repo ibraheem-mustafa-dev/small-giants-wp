@@ -104,6 +104,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		slidePeek,
 		slideGap,
 		arrowGap,
+		arrowIconSize,
 		slideBleed,
 		cardStyle,
 		backgroundColour,
@@ -272,6 +273,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							slidePeek: {},
 							slideGap: {},
 							arrowGap: {},
+							arrowIconSize: {},
 							slideBleed: {},
 							slidesVisible: { desktop: 3 },
 						} )
@@ -657,6 +659,31 @@ export default function Edit( { attributes, setAttributes } ) {
 								value={ arrowGap }
 								onChange={ ( obj ) =>
 									setAttributes( { arrowGap: obj } )
+								}
+							/>
+						</ToolsPanelItem>
+					) }
+					{ false !== showArrows && (
+						<ToolsPanelItem
+							label={ __( 'Arrow icon size', 'sgs-blocks' ) }
+							hasValue={ () =>
+								!! arrowIconSize &&
+								Object.keys( arrowIconSize ).length > 0
+							}
+							onDeselect={ () =>
+								setAttributes( { arrowIconSize: {} } )
+							}
+						>
+							<ResponsiveLengthControl
+								label={ __( 'Arrow icon size', 'sgs-blocks' ) }
+								scale="spacing"
+								help={ __(
+									'The size of the drawing inside each arrow, e.g. 15px. Empty draws it at half the arrow size.',
+									'sgs-blocks'
+								) }
+								value={ arrowIconSize }
+								onChange={ ( obj ) =>
+									setAttributes( { arrowIconSize: obj } )
 								}
 							/>
 						</ToolsPanelItem>

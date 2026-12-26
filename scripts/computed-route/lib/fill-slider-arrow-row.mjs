@@ -200,7 +200,8 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 // draft arrow is drawn after (lib/fill-icon.mjs::lucideNearest, by outline where the draft drew it from other commands), read from the
 // arrows at the widest width both are drawn. A draft that draws both arrows from one icon and turns one by CSS gives the same name
 // twice: a name that points left or right is then written pointing left for the previous arrow and right for the next one. An
-// arrow that already holds an icon, or whose drawing is after no Lucide icon (reported), is left as it is.
+// arrow that already holds an icon, or whose drawing is after no Lucide icon (reported), is left as it is. A block that sizes the drawing
+// by itself (`arrowIconSize`) takes the width the draft draws it at, per device where it changes.
 const ICONS = [ 'arrowIconPrev', 'arrowIconNext' ];
 const SIDEWAYS = /(?<=^|-)(?:left|right)(?=-|$)/g;
 const pointing = ( name, side ) => name.replace( SIDEWAYS, side );
@@ -227,6 +228,15 @@ export function arrowIconWrites( { nodes, flat, refOf, reads, declares, defaultO
 		const turned = read[ 0 ] && read[ 0 ] === read[ 1 ] && SIDEWAYS.test( read[ 0 ] );
 		SIDEWAYS.lastIndex = 0;
 		const names = turned ? [ pointing( read[ 0 ], 'left' ), pointing( read[ 0 ], 'right' ) ] : read;
+		const size = {};
+		for ( const [ w, tier ] of [ [ 1440, 'desktop' ], [ 768, 'tablet' ], [ 375, 'mobile' ] ] ) {
+			const px = reads.widths[ w ]?.[ arrows[ 0 ].id ]?.svg?.size?.w;
+			px > 0 && `${ px }px` !== Object.values( size ).at( -1 ) && ( size[ tier ] = `${ px }px` );
+		}
+		if ( declares( rec.name, 'arrowIconSize' ) && Object.keys( size ).length && undefined === node.attributes?.arrowIconSize ) {
+			const set = setAttr( node, { attr: 'arrowIconSize', value: size, merge: 'replace' } );
+			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'width', attr: 'arrowIconSize', before: set.before, after: set.after, widths, how: 'slider-arrow-row' } );
+		}
 		ICONS.forEach( ( attr, i ) => {
 			if ( ! names[ i ] ) {
 				out.notes.push( `${ refOf( node ) } ${ rec.name }: the draft's ${ i ? 'next' : 'previous' } arrow is drawn after no Lucide icon, so ${ attr } is not written` );

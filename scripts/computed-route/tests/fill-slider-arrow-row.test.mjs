@@ -208,3 +208,15 @@ test( 'a drawing after no Lucide icon is reported, not written', () => {
 	assert.deepEqual( attrs, {} );
 	assert.match( out.notes.join( ' ' ), /no Lucide icon/ );
 } );
+
+test( 'MUST FAIL: the drawing inside each arrow is written at the width the draft draws it, per device where it changes; a block with no setting for it takes none', () => {
+	const run = ( declares ) => {
+		const nodes = [ { index: 0, name: 'sgs/testimonial-slider', targets: [ { id: 'a1', slot: '.sgs-testimonial-slider__arrow:nth-of-type(1)' }, { id: 'a2', slot: '.sgs-testimonial-slider__arrow:nth-of-type(2)' } ] } ];
+		const flat = [ { attributes: {} } ];
+		const drawn = ( w ) => ( { svg: { markup: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', size: { w, h: w } } } );
+		const at = ( w ) => ( { a1: drawn( w ), a2: drawn( w ) } );
+		return arrowIconWrites( { nodes, flat, refOf: () => 'r', reads: { widths: { 1440: at( 15 ), 768: at( 15 ), 375: at( 12 ) } }, declares, nameOf: () => null } ).writes;
+	};
+	assert.deepEqual( run( () => true ).map( ( w ) => [ w.attr, w.after ] ), [ [ 'arrowIconSize', { desktop: '15px', mobile: '12px' } ] ] );
+	assert.deepEqual( run( ( block, attr ) => 'arrowIconSize' !== attr ), [] );
+} );

@@ -340,6 +340,11 @@
 			"default": "chevron-right",
 			"description": "Lucide icon slug for the next arrow button."
 		},
+		"arrowIconSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the drawing inside each arrow per device: {desktop,tablet,mobile}. Unset draws it at half the arrow's size."
+		},
 		"showArrows": {
 			"type": "boolean",
 			"default": true,
