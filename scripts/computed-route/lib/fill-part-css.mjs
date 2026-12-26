@@ -472,7 +472,7 @@ export function outsideChosen( { db, block, cls, sel, property, attributes = {} 
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { calOf = null, looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
+export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -493,7 +493,8 @@ export function partCssWrites( { calOf = null, looks, layouts = [], statuses = {
 		// pill button beside its icon button) goes to those.
 		for ( const rec of recs ) {
 		const node = flat[ rec.index ];
-		const drawnHere = list.filter( ( l ) => draws( l, node.attributes || {} ) );
+		// A node the tree draws as another thing than its block's other nodes (`apart`: a swatch filter's chips) takes none of their looks.
+		const drawnHere = apart.has( node ) ? [] : list.filter( ( l ) => draws( l, node.attributes || {} ) );
 		const roots = textRound( { rec, nodes, reads } );
 		const taken = new Map();
 		const decls = new Map();

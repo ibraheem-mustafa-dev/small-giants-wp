@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf, sharedParts } from '../lib/fill-part-look.mjs';
 import { settingShows } from '../lib/fill-part-css.mjs';
+import { swatchChipsOf } from '../lib/site-build-shop-options.mjs';
 
 const W = [ 1440, 768, 375 ];
 const at = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, v ] ) );
@@ -535,4 +536,22 @@ test( 'opacity is written only over a fade: not where nothing fades the part, an
 	assert.equal( run( [ sub( 'opacity', '1' ) ], { sheets: sheets( [] ) } ).css, '' );
 	assert.equal( run( [ sub( 'opacity', '1' ) ], { sheets: sheets( [ { selectors: [ '.sgs-picker__sub' ], body: 'opacity: 0' } ] ) } ).css, '' );
 	assert.equal( run( [ sub( 'opacity', '0.72' ) ], { sheets: sheets( PICKER ) } ).css, '', 'the draft fades it as much' );
+} );
+
+test( 'MUST FAIL: a node drawn as another thing than its block\'s other nodes takes none of their looks', () => {
+	const flat = [ { name: 'sgs/account', attributes: {} }, { name: 'sgs/account', attributes: {} } ];
+	const nodes = [ 0, 1 ].map( ( index ) => ( { index, name: 'sgs/account', parent: null, targets: [] } ) );
+	const r = partCssWrites( { apart: new Set( [ flat[ 1 ] ] ), looks: [ look( 'pill', 'color', '#6F6152', { state: 'hover' } ) ], nodes, flat, refOf: ( n ) => n.name, reads: { widths: {} }, db: dbOf(), unmapped: [], sheet: () => SHEET } );
+	assert.match( flat[ 0 ].attributes.sgsCustomCss, /sgs-account__pill:hover/ );
+	assert.equal( flat[ 1 ].attributes.sgsCustomCss, undefined );
+	assert.equal( r.writes.length, r.writes.filter( ( w ) => 0 === w.index ).length );
+} );
+
+test( 'the swatch filter\'s chips are told apart from the word chips by the tree', () => {
+	const chips = () => ( { name: 'woocommerce/product-filter-chips', attributes: {} } );
+	const group = ( heading ) => [ { name: 'sgs/heading', attributes: { className: heading } }, { name: 'woocommerce/product-filter-attribute', innerBlocks: [ chips() ] } ];
+	const tree = [ { name: 'woocommerce/product-filters', innerBlocks: [ ...group( 'sgs-shop-filters__group-heading' ), ...group( 'sgs-shop-filters__group-heading sgs-filter-swatches' ) ] } ];
+	const found = swatchChipsOf( tree );
+	assert.equal( found.length, 1 );
+	assert.equal( found[ 0 ], tree[ 0 ].innerBlocks[ 3 ].innerBlocks[ 0 ] );
 } );

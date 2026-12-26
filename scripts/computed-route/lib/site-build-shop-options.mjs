@@ -326,22 +326,18 @@ function swatchGapOf( ev ) {
 	return 1 === values.length && null !== px( values[ 0 ] ) ? yes( values[ 0 ], `the rail's colour swatches sit ${ values[ 0 ] } apart` ) : no( rows.length ? 'the rail\'s swatch rows state no one gap' : 'the rail draws no colour swatch' );
 }
 
-// The chips block of a swatch filter (the attribute filter right after a heading with the swatch class, which the theme draws as
-// swatches) takes the swatch rows' own gap, whatever gap the draft's word chips have. Returns how many blocks took it.
-export function placeSwatchGap( tree, gap ) {
-	let placed = 0;
+// The chips blocks of a tree's swatch filters: those of the attribute filter right after a heading with the swatch class, which
+// the theme draws as round swatches of each term's colour, never as word chips.
+export function swatchChipsOf( tree ) {
 	const chipsIn = ( n ) => ( 'woocommerce/product-filter-chips' === n.name ? [ n ] : ( n.innerBlocks || [] ).flatMap( chipsIn ) );
-	const walk = ( list ) => list.forEach( ( n, i ) => {
-		if ( /(^|\s)sgs-filter-swatches(\s|$)/.test( n.attributes?.className || '' ) && 'woocommerce/product-filter-attribute' === list[ i + 1 ]?.name ) {
-			chipsIn( list[ i + 1 ] ).forEach( ( c ) => {
-				c.attributes = { ...c.attributes, sgsChipGap: { desktop: gap } };
-				placed++;
-			} );
-		}
-		walk( n.innerBlocks || [] );
-	} );
-	walk( tree );
-	return placed;
+	return tree.flatMap( ( n, i ) => [ ...( /(^|\s)sgs-filter-swatches(\s|$)/.test( n.attributes?.className || '' ) && 'woocommerce/product-filter-attribute' === tree[ i + 1 ]?.name ? chipsIn( tree[ i + 1 ] ) : [] ), ...swatchChipsOf( n.innerBlocks || [] ) ] );
+}
+
+// A swatch filter's chips take the swatch rows' own gap, whatever gap the draft's word chips have. Returns how many blocks took it.
+export function placeSwatchGap( tree, gap ) {
+	const swatches = swatchChipsOf( tree );
+	swatches.forEach( ( c ) => ( c.attributes = { ...c.attributes, sgsChipGap: { desktop: gap } } ) );
+	return swatches.length;
 }
 
 // The sort select outside the listing and its options mapped to the orders the theme offers.

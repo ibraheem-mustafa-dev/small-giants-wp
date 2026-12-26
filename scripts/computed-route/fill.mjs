@@ -164,6 +164,7 @@ import { resolveDraftLink, draftLinksFor, elementAddress } from './lib/draft-lin
 import { branchesShown } from './lib/fill-data-branches.mjs';
 import { surfaceRefusal } from './lib/skeleton-commerce-refusal.mjs';
 import { dropUnrendered } from './lib/fill-unrendered-tiers.mjs';
+import { swatchChipsOf } from './lib/site-build-shop-options.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../..' );
@@ -875,7 +876,7 @@ export async function fillSurface( o ) {
 		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
 		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
-		const partCss = partCssWrites( { calOf: calFor, looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
+		const partCss = partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), apart: new Set( swatchChipsOf( tree ) ), calOf: calFor, layouts: partModes.layouts, statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;
