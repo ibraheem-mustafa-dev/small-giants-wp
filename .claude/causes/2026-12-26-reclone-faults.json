@@ -3,7 +3,8 @@
  "bean": [
   "No, don't start fixing. Figure out the root cause /root-cause-fix and what the solution to every other possible instantiation of this the issue we're fixing aka a universal fix. And propose it to me - I will let you know if I'm happy with it or not. Have you even read the process/method that is supposed to be followed or the data sources/references for everything that need to be checked before you state a root problem or universal fix?\nThen when the later clones come in we can do the same and potentially group some issues with others that have the same root cause and universal solution.\nBut we should also remember to look at what solution was supposed to be the fix for that item in our previous wave and why it was decided and then why it failed and what was the gap so we can learn from it (potentially improve our logic, tools or investigative process or thinking pattern) and gain some more certainty",
   "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it. And, we need to know the symmetry breakers to truly find root causes and universal solutions. Like in one example i previously had issues with some accordions getting the wrong symbols and motion but others on the same site cloned that fine so we needed to work our what specifically was causing the issue because the root issue before that point could explain the problem but not the reason there was a problem in one place and not a problem in the other. And this can be applied to all of them even if they are regressions like the giant gaps which never existed before, maybe just rolling it back would unfit some other items so we need to see what the effects of these mechanisms and logic are universally",
-  "Btw, how many items are remaining across the 3 sites and why haven't you done the same level of investigation for the older faults or small faults? You even mentioned that one of them hadn't even been traced yet"
+  "Btw, how many items are remaining across the 3 sites and why haven't you done the same level of investigation for the older faults or small faults? You even mentioned that one of them hadn't even been traced yet",
+  "1. Check it via /second-opinion and then go ahead\n2. Yes"
  ],
  "points": {
   "P1": "A gap of about 800px under the product's short line on Mama's product pages, 108px under the gift switch",
@@ -69,7 +70,7 @@
     "rollback": "About 176 bottom margins that are rightly excused would open again"
    },
    "fix": {
-    "rule": "Carry a space only where the draft draws no element between the two neighbours; excuse a margin only when the next item is itself in place",
+    "rule": "A carried space is written only where the draft draws no element between the two neighbours; the comparison's excused margins stay as they are",
     "reuses": "extrasBeforeCount and extrasBeforeCartCount already state which parts the buy box draws"
    },
    "tried": {
@@ -119,8 +120,8 @@
     "rollback": "About 1,420 older writes that are right would go"
    },
    "fix": {
-    "rule": "A reading taken from the block's own element belongs to a setting of that element, never to a part's; a label's look comes from the element holding its words, and a field saves one only where it differs from its form",
-    "reuses": "the rel \"label\" locators fieldLabel and field-label in data/part-locators.json"
+    "rule": "A reading from a field's own element is never given to its label part, which is read through the label finder; every other reading carried from a block to its parts stays",
+    "reuses": "the field-label locator"
    },
    "tried": {
     "reported": "labels right with the field settings off",
@@ -169,8 +170,8 @@
     "rollback": "The 153 shared looks caught today would each draw twice"
    },
    "fix": {
-    "rule": "One draft box goes to one part, the one whose settings hold it; a second part read from the same element gets no ground, border, corners, shadow or padding. Every box look carries the address it was read from, borrowed ones included",
-    "reuses": "the guard in fill-part-css.mjs and its shares list"
+    "rule": "One draft box has one owner, across blocks too: in the custom CSS writer, the settings writer and the part-look writer, a part read from a box another part or block already draws gets no ground, border, corners, shadow or padding, and no border style without a width",
+    "reuses": "the shares list in lib/fill-part-css.mjs, applied in the two setting writers"
    },
    "tried": {
     "reported": "pick box: outer line off, one frame",
@@ -269,8 +270,8 @@
     "rollback": "Four good writes whose trial errored would be dropped unrun"
    },
    "fix": {
-    "rule": "Compare a card body with the draft element it was read from; a trial that errors runs again, and if it cannot run the write is dropped and reported",
-    "reuses": "the trial's own retry of a page load"
+    "rule": "A value written for a part never moves the comparison of the whole block to that part, and Solve leaves that part's value alone",
+    "reuses": "lib/ledger-paint.mjs::paintSlots and lib/fill-config.mjs::liveReads"
    },
    "tried": {
     "reported": "padding 16px in the page: as the draft",
@@ -319,8 +320,8 @@
     "rollback": "None: no written \"fill\" is right"
    },
    "fix": {
-    "rule": "A value is copied only where its property does something on the draft's element; a background picture's fit comes from its background size",
-    "reuses": "part-look-resolve.mjs::paintsOwn already asks this for one writer; fitOfBackgroundSize"
+    "rule": "The draft reading that Fill and Solve share gives no picture fit for an element that is not a picture; a background picture's fit comes from its background size",
+    "reuses": "the shared draft reading, before both stages"
    },
    "tried": {
     "reported": "fit off in the page: photo right",
@@ -369,8 +370,8 @@
     "rollback": "The bar's words could not be aligned at all"
    },
    "fix": {
-    "rule": "The same question as F6, asked by every writer",
-    "reuses": "part-look-resolve.mjs::paintsOwn"
+    "rule": "A centring that moves nothing in the draft, because the words fill their box, is not written; this covers text alignment only",
+    "reuses": "the page read, which records the width of the words"
    },
    "tried": {
     "reported": "centring off in the page: words start at 36.0px as in the draft (66.1px before)",
@@ -519,8 +520,8 @@
     "rollback": "The timeline's padding would go to the wrong setting again"
    },
    "fix": {
-    "rule": "A setting measured only while a switch is on is no rival when that switch is off; and a line's colour is recorded with a line drawn, so it counts as measured",
-    "reuses": "the switch conditions the setting record already keeps"
+    "rule": "The switch test runs first and the preference for measured settings second, so a setting whose switch is off is no rival",
+    "reuses": "inSwitchedMode in lib/resolve-switch-gate.mjs and the gatedBy entries, which already exist"
    },
    "tried": {
     "reported": "rule off: the call returns actionsBorderTopColour; colour right in the page",
@@ -569,8 +570,8 @@
     "rollback": "Nothing on these three sites"
    },
    "fix": {
-    "rule": "A part a block draws in more than one place is measured in each and compared in the place this instance draws it; a reader stands down only where the other has compared that same place; the badge gains a shadow setting",
-    "reuses": "the instance checks part-switches.json already holds; the shared shadow control"
+    "rule": "A part drawn in more than one place is measured in each and compared in the place this block draws it; the badge shadow gets a setting that is empty by default and can say none",
+    "reuses": "lib/calibrate-instances.mjs and a photo badge test card"
    },
    "tried": {
     "reported": "padding and shadow set in the page on gifts: 109.2 x 27.9, as the draft",
@@ -619,8 +620,8 @@
     "rollback": "Values the block really paints would be written again as custom CSS"
    },
    "fix": {
-    "rule": "The check reads the stylesheet of every block that draws the part, known from the classes on the printed element; a resting opacity other than the draft's counts as a look to write",
-    "reuses": "block-sheet.mjs::sheetOf, called once per block class on the part"
+    "rule": "What a block paints on a part is read from the sheet of every block on that element, from resting rules only, never a picked or pointed-at rule",
+    "reuses": "lib/part-own-paint.mjs::blocksOn and lib/block-sheet.mjs::reaches"
    },
    "tried": {
     "reported": "both off in the page: letter spacing normal and opacity 1 on the price, as the draft",
@@ -819,8 +820,8 @@
     "rollback": "Nothing: neither value it wrote shows"
    },
    "fix": {
-    "rule": "The space after a part is measured to the next thing the clone draws after it, not read from the margin of the box round it; and a setting for one step is printed after the setting for all steps",
-    "reuses": "the distance reader used for carried margins; commerce-look/payment-coupon.php"
+    "rule": "The delivery step takes the space drawn between the option cards and what follows, and its rule is printed after the rule for all steps",
+    "reuses": "the stackGapBelow and next:space readings; includes/woocommerce/commerce-look/writer.php"
    },
    "tried": {
     "reported": "12px in the page: address starts 12px below the cards",
@@ -869,8 +870,8 @@
     "rollback": "Nothing: it draws nothing today"
    },
    "fix": {
-    "rule": "A gap setting paints the element whose own children are the rows it spaces; the selector table is checked for that, setting by setting, against the page WooCommerce prints",
-    "reuses": "sgsSummaryGap and the selector table"
+    "rule": "The summary's gap setting paints the inner box that holds the rows, as a row of its own; margin, width and least height stay on the outer one, and the saved name does not change",
+    "reuses": "the stack_gap column of commerce-look/selectors.json"
    },
    "tried": {
     "reported": "14px on the inner box in the page: discount field at 328 and totals at 390, both as in the draft",
@@ -919,8 +920,8 @@
     "rollback": "Not a rule taken out: nothing is read today"
    },
    "fix": {
-    "rule": "Each part that has a setting has a finder that names its draft element (a field hint, an option pill, a \"more colours\" pill, a summary line). A setting whose part is drawn but found by nothing is listed as open at the end of the run",
-    "reuses": "the account form's hint finder"
+    "rule": "Finders are added for the parts that have a setting and no finder (field hint, option pill, more-colours pill, summary line), and the list of unread parts the run already keeps is shown at its end",
+    "reuses": "part-locators and the unread rows of the fill report"
    },
    "tried": {
     "reported": "15px set in the page: both visible hints at 15px, as the draft",
@@ -969,8 +970,8 @@
     "rollback": "Nothing draws differently today: the value is never read on an axis"
    },
    "fix": {
-    "rule": "A per-group dot setting (dot or no dot, tick or no tick) is honoured by every option group the buy box draws, axes and pick groups alike",
-    "reuses": "extends pickNoSwatchGroups and the option-picker swatch switch; no new block"
+    "rule": "The option picker gets a show-dot switch, on by default, which the buy box turns off for the groups it lists; a second list names the groups with no tick. Axes and pick groups obey both alike",
+    "reuses": "pickNoSwatchGroups and its reader in skeleton-pick-builder.mjs"
    },
    "tried": {
     "reported": "Product chips: hiding the dot and using 16px left padding gives exactly 105 / 115.9 / 107.4",
@@ -1019,8 +1020,8 @@
     "rollback": "The flavour dot would fall back to the block default size"
    },
    "fix": {
-    "rule": "Each kind of dot has its own element entry, so each is read from its own dot; and the tick takes the light or the dark text colour, whichever the draft shows on that dot colour",
-    "reuses": "pickerDotSize and pickerGroupDotSize exist and already paint apart; pickerDotTickColour exists but holds one colour, so it gains a dark partner"
+    "rule": "Each kind of dot has its own element entry, so each is read from its own dot; the tick can hold a second colour, used only where the first can hardly be seen on that dot (contrast under 1.5 to 1) and only when it is saved",
+    "reuses": "the option picker tick setting and the contrast helper"
    },
    "tried": {
     "reported": "Flavour dot at 22px gives a 105.4px Vanilla chip, the draft number",
@@ -1069,8 +1070,8 @@
     "rollback": "The phone gap of 20px on product would be lost again"
    },
    "fix": {
-    "rule": "A slider block takes its slide gap from the draft list's gap at every width, whether the draft lays that list out as a grid or a scrolling row",
-    "reuses": "extends carouselTrack; the slideGap setting already paints gap and card width"
+    "rule": "Where the draft lays the slides out as a sideways row at one width or more, the slide gap is also read at the widths that lay the same items out as a grid; other sliders are left alone",
+    "reuses": "lib/fill-carousel-track.mjs::carouselTrack"
    },
    "tried": {
     "reported": "Gap set to 20px in the page: cards take the draft width",
@@ -1119,8 +1120,8 @@
     "rollback": "Nothing: no rule writes these stars"
    },
    "fix": {
-    "rule": "When an icon stands in for a character, its size is the character's drawn width and its gap the letter spacing; the star row gets a gap setting",
-    "reuses": "ratingSize on sgs/testimonial; only the gap is new"
+    "rule": "The star size is taken from the width of the typed stars themselves, never of the box round them, decimals included; the existing star writer also fills number settings",
+    "reuses": "lib/fill-star-runs.mjs::starRunWrites"
    },
    "tried": {
     "reported": "Stars at 13.8px with a 2px gap give a 77px row, the draft width",
@@ -1169,8 +1170,8 @@
     "rollback": "The dot would touch the words if its spaces were simply dropped"
    },
    "fix": {
-    "rule": "A dot between two words on one line is spaced by ordinary spaces, not by the row's gap",
-    "reuses": "the review line the block already prints; no new setting"
+    "rule": "The line of name and date gets a gap setting, empty by default, filled from the space the draft draws",
+    "reuses": "the testimonial block's review line; Mama's live shop is not changed"
    },
    "tried": {
     "reported": "Ordinary spaces instead of the gap: 10.2px, within 1.3px of the draft, which is the dot itself",
@@ -1219,8 +1220,8 @@
     "rollback": "Icons in a taller row would stop being centred where a draft centres them"
    },
    "fix": {
-    "rule": "Where a draft item in a stretching row has a fixed height, the row's placement is saved as top",
-    "reuses": "alignItems on sgs/container, which already does it"
+    "rule": "The row is saved as top only when a fixed-height item stands in it and every other item looks the same whether stretched or not",
+    "reuses": "the paintsNoBox test in lib/fill-cross-start.mjs"
    },
    "tried": {
     "reported": "Row set to top in the page: ticks move from 30, 30, 19, 30 to 8, 8, 8, 8, the draft",
@@ -1319,8 +1320,8 @@
     "rollback": "Sent views would lose the values written today"
    },
    "fix": {
-    "rule": "The sent view is read like any other part of the page: every element in it is either saved to a setting, built as a block, or reported; the draft's button size overrules the 44px default",
-    "reuses": "the button weight and size settings that already paint this button, successMessage and the sent settings; new: icon corners, a reference number, blocks inside the view, and hiding a neighbour"
+    "rule": "The sent view is read like any other part of the page: every element in it is saved to a setting, built as a block, or reported; a reference number is printed from the message's own id, and the button's size is a setting",
+    "reuses": "includes/forms/sent-view.php and its field tokens"
    },
    "tried": {
     "reported": "Injected draft values: border, shadow, tilt, 16px underlined button all match; height 342 to 322 (draft 296; the rest is heading and message margins and the SVG tick)",
@@ -1469,8 +1470,8 @@
     "rollback": "Eye Care's shop would fall back to 20px"
    },
    "fix": {
-    "rule": "A saved grid setting is read on the list that carries it, whatever wraps it",
-    "reuses": "the existing --sgs-shop-col-gap-setting variables"
+    "rule": "A product list that carries a saved grid setting gets the whole grid rule (columns, gaps, phone gap, item width), whatever wraps it",
+    "reuses": "the grid rule in woocommerce.css and sgs_shop_set_grid_css"
    },
    "tried": {
     "reported": "Adding the wrapper class in the page: gap 28 / 14 and columns 394.656 / 160.5, exactly the draft",
@@ -1519,8 +1520,8 @@
     "rollback": "All buttons would fall back to the preset"
    },
    "fix": {
-    "rule": "A card pattern can hold a second button look for products that need a choice first, filled from the draft cards of that kind; and the button's own outer space is read with its look",
-    "reuses": "the card already knows which products need a choice, and changes the words by it"
+    "rule": "A product card can hold a second button look for products that need a choice first, empty by default, filled from the draft cards of that kind; the button's outer space is written by the part reader",
+    "reuses": "sgs_button_kit_css and the needs_choices fact the card already knows"
    },
    "tried": {
     "reported": "Choose amount set to #FFFAF0 (transition off) reads rgb(255,250,240), the draft value",
@@ -1569,8 +1570,8 @@
     "rollback": "Desktop spacing under the summary title would be lost"
    },
    "fix": {
-    "rule": "Every state the draft can show by its own controls is put on screen before its parts are read, as menus and questions are; a width or state with no reading is reported, never filled from another",
-    "reuses": "the opening step the reading already has; the settings all exist"
+    "rule": "The states each surface can show by its own controls are listed and put on screen before the parts are read: the filter drawer, the folded summary, the last step, a revealed heading. Only what is still unread after that is reported",
+    "reuses": "the opening step of the reader, given to all four readers"
    },
    "tried": {
     "reported": "Mama's heading moves from 226 to 200 (draft 198); Eye Care's drawer title takes 22px",
@@ -1669,8 +1670,8 @@
     "rollback": "Nothing is written today"
    },
    "fix": {
-    "rule": "A delivery option's price can sit at the top or the middle of its option, top by default, filled from the draft",
-    "reuses": "the option-layout rules already in woocommerce.css"
+    "rule": "A delivery option's price can sit at the top or in the middle of its option, unset by default; middle lays the option out as a grid so the price spans both lines",
+    "reuses": "the radio_option_layout row of commerce-look/selectors.json"
    },
    "tried": {
     "reported": "grid on option-layout with the price spanning both rows: 33 = 33; same at 375 with a 12px column gap",
@@ -1719,8 +1720,8 @@
     "rollback": "No saved value or look would change"
    },
    "fix": {
-    "rule": "Every text row of the table can take a colour",
-    "reuses": "selectors.json and its generator of attributes"
+    "rule": "Every text row of the table can take a colour, and the row for one kind of option wins over the row for all options",
+    "reuses": "commerce-look/selectors.json and its generator"
    },
    "tried": {
     "reported": "colour #5e4a3d on the description gives the draft value",
@@ -1769,8 +1770,8 @@
     "rollback": "The discount field would load closed"
    },
    "fix": {
-    "rule": "Anything opened on load leaves focus where it was",
-    "reuses": "summary-extras.js, the script that opens the field"
+    "rule": "Anything opened on load leaves the focus where it was, also when the panel draws itself late",
+    "reuses": "the coupon opener script"
    },
    "tried": {
     "reported": "Removing focus: the active element returns to BODY and the ring goes",
@@ -1869,8 +1870,8 @@
     "rollback": "Heroes rely on overflow hidden to clip backgrounds"
    },
    "fix": {
-    "rule": "When one draft section is split across two blocks, the gap at the split goes to the bottom of the first",
-    "reuses": "the skeleton split that already moves padding"
+    "rule": "The space where one draft section is split over two blocks is kept at the bottom of the first and is nothing at the top of the second; one writer owns it",
+    "reuses": "lib/fill-filter-band.mjs::filterBandWrites"
    },
    "tried": {
     "reported": "Moving the 20px into the hero bottom padding shows whole letters with the search box in the same place",
@@ -1969,8 +1970,8 @@
     "rollback": "No saved value or look would change"
    },
    "fix": {
-    "rule": "A search box icon takes its inset from the draft",
-    "reuses": "the accordion filterSearch settings"
+    "rule": "The search icon's distance from the start edge of its box is read from the draft and saved in the setting that exists; no new setting",
+    "reuses": "filterSearchIconOffset and the accordion-filter-icon locator"
    },
    "tried": {
     "reported": "left 20px and 2px up matches the draft x",
@@ -2069,8 +2070,8 @@
     "rollback": "Nothing: the label is only shortened by its symbol"
    },
    "fix": {
-    "rule": "When a link or button starts or ends with a symbol in its own element, that symbol goes to the icon place and the words to the label",
-    "reuses": "the icon place, its size, colour and gap settings on sgs/button"
+    "rule": "When a link or button starts or ends with a typed symbol in its own element, that symbol goes to the icon place as a typed character, sized by its letter size, and the words to the label",
+    "reuses": "the typed-character icon of F73, built first"
    },
    "tried": {
     "reported": "Stars in their own element with the draft spacing: 247.7px, exactly the draft",
@@ -2119,8 +2120,8 @@
     "rollback": "Without the residual writer 5566 other declarations lose their draft value; only the script-driven one must be refused."
    },
    "fix": {
-    "rule": "The residual writer refuses a property that the block stylesheet computes from a custom property its script sets, and reports it; the flow builder sets progressCounts from the filled fraction the draft shows on step 1.",
-    "reuses": "flow-progress.js and style.css already name the variable; progressCounts setting exists (38206aa0f)."
+    "rule": "The residual writer refuses a property that the block's sheet works out from a custom property a script sets, wherever it stands in the value and whichever imported script sets it; the flow builder saves how steps are counted from the draft",
+    "reuses": "lib/block-sheet.mjs::liveValue and progressCounts"
    },
    "tried": {
     "reported": "Removed the 25% rule and set data-progress-counts=current in the clone: step 2 = 720px, step 3 = 1080px, as the draft.",
@@ -2219,8 +2220,8 @@
     "rollback": "Steps whose content draws no box would lose theirs"
    },
    "fix": {
-    "rule": "When a wrapper's only content is a block that draws its own box, the draft's box is saved on that block, not on the wrapper",
-    "reuses": "the box settings of the result block; the one-box-one-part rule of F3"
+    "rule": "The result card drops its own box only inside a step that saves a box of its own",
+    "reuses": "the switch-off rule already in choice-flow/style.css"
    },
    "tried": {
     "reported": "Injected padding:0;border:0 on the inner note: step box 165.3 became 98.3px, the draft height.",
@@ -2319,8 +2320,8 @@
     "rollback": "Without the hold, hovers built into the blocks come back wherever the draft has none"
    },
    "fix": {
-    "rule": "A part is found by its own name, not by the whole path to it; a part that is not found is reported and never takes another part's colour",
-    "reuses": "the part names the setting record already keeps"
+    "rule": "A held pointed-at look is not carried to a part whose colour another setting owns, and a part is matched by its class, never by a bare tag",
+    "reuses": "lib/fill-state.mjs::holdSlots and ownerOf"
    },
    "tried": {
     "reported": "Injected the resting colour on hover in the clone: #141414 became #77716a.",
@@ -2569,8 +2570,8 @@
     "rollback": "The literals are the defaults other sites render; changing them instead of adding settings would move Mama's and Indus."
    },
    "fix": {
-    "rule": "A look a draft states differently from the stylesheet gets a setting that is empty by default, so no other site changes; and the run lists apart the unmapped looks that a visitor can see",
-    "reuses": "Existing part typography and spacing controls, part-locators and setting_placements."
+    "rule": "Looks a draft states differently from the stylesheet get a setting that is empty by default: the totals line's space, the line under the tabs, the filter switch. Where a setting exists it is used. The run lists apart the looks that a visitor sees and nothing holds",
+    "reuses": "commerce-look/selectors.json, the tabs and shop filter blocks"
    },
    "tried": {
     "reported": "Draft values set in the page for the switch, buttons, side space and tabs line: as the draft (the switch knob must then travel 18px)",
@@ -2719,8 +2720,8 @@
     "rollback": "Removing the margin from the shared class would tighten the change-password form."
    },
    "fix": {
-    "rule": "The register hint takes no bottom margin from the change-password helper.",
-    "reuses": "The hint own class register-hint."
+    "rule": "The register hint gets a bottom space setting beside its top one, empty by default, filled from the draft",
+    "reuses": "registerHintMarginTop in helpers-account-cells-css.php; finished Eye Care is not changed"
    },
    "tried": {
     "reported": "Injected margin-bottom:0 on the hint: the button moved up 12px (731.2 to 719.2).",
@@ -2819,8 +2820,8 @@
     "rollback": "The built-in hovers stay the default for sites that want them"
    },
    "fix": {
-    "rule": "A hover a block draws by itself has a setting, and the hold saves the resting look there when the draft has no hover; the hover check compares both ways",
-    "reuses": "the hold step and the hover settings of the button block"
+    "rule": "A hover a block draws by itself is held at the resting look when the draft has none, through the setting that exists (the review link's underline) or a new one that is empty by default (the blog filter buttons); the hover check compares both ways",
+    "reuses": "reviewLinkTextDecoration and the hold in lib/fill-state.mjs"
    },
    "tried": {
     "reported": "Hover fill and colour held at rest on Indus's filter: stays white with dark words, as the draft",
@@ -2869,8 +2870,8 @@
     "rollback": "The text chips would lose their hover"
    },
    "fix": {
-    "rule": "A look read from one kind of chip is written to groups of that kind only (words, or colours)",
-    "reuses": "the group's own kind, which the filter block already prints as a class"
+    "rule": "The writer decides from the page tree which chips are colour chips; the look of word chips is written only to the others",
+    "reuses": "the colour-group class in the tree"
    },
    "tried": {
     "reported": "Rule taken off the colour group: the border stays #d8d2c8",
@@ -3119,8 +3120,8 @@
     "rollback": "Without the writer the fields lose their row and column gaps."
    },
    "fix": {
-    "rule": "When a field grid is flattened into the form gap, its own top margin less the row gap goes to the first item of the grid.",
-    "reuses": "formGridWrites and the field margin settings it already edits"
+    "rule": "When a field grid is flattened into the form's gap, its own top margin less the row gap goes to every item of its first row",
+    "reuses": "lib/fill-form-inset.mjs::foldFormGrid, which must keep that margin before it drops the reading"
    },
    "tried": {
     "reported": "Added 8px above the first fields: first label moves from y1008 to y1016 (draft y1022, the rest is label and intro height, F2).",
@@ -3319,8 +3320,8 @@
     "rollback": "Dot and short markers rely on the same box; a flex row keeps them."
    },
    "fix": {
-    "rule": "A label with a leading marker lays marker and words out as a flex row, so words wrap beside the marker.",
-    "reuses": "the label block's marker CSS"
+    "rule": "A label with a leading marker holds its words in one element beside the marker, so they wrap beside it; alignment follows the text alignment and a one-line label looks the same as today",
+    "reuses": "the marker of the label block"
    },
    "tried": {
     "reported": "Injected display:flex: second line starts at x65.1 on wholesale.",
@@ -3369,8 +3370,8 @@
     "rollback": "Dropping such rules would lose values the draft holds at all widths."
    },
    "fix": {
-    "rule": "A look read at some widths only is saved for those widths; a blank at a width where the item is present means the browser's normal value",
-    "reuses": "rowWidthValues and widths in fill-residual-css.mjs"
+    "rule": "A look read at some widths only is written for those widths alone, and nothing is written for the others",
+    "reuses": "the residual writer's width blocks"
    },
    "tried": {
     "reported": "Removed the unconditional declaration: line widths match the draft allowing for the .96 reveal scale.",
@@ -3419,8 +3420,8 @@
     "rollback": "Forcing inline everywhere would break labels the draft writes as blocks."
    },
    "fix": {
-    "rule": "A short inline piece that stands alone on its line in a taller parent is given that line's height, and the spaces round it are adjusted; no other inline piece changes",
-    "reuses": "the line height setting on labels and text, and the space reading between neighbours"
+    "rule": "A short inline piece alone on its line is read with the height of its whole line, before any space is worked out, so each space is moved once",
+    "reuses": "the way foldRowSpacing corrects a reading first"
    },
    "tried": {
     "reported": "The two home headings land exactly with the line restored",
@@ -3469,8 +3470,8 @@
     "rollback": "Without the writes the strip loses its side bleed and padding."
    },
    "fix": {
-    "rule": "Scroller padding is written to the part that scrolls (the list), replacing its own padding, and the hint's bottom margin is written at every width.",
-    "reuses": "the pin-stage pass and the timeline list and panelRowSpacing settings"
+    "rule": "The timeline gets a list padding setting for each width, empty by default, filled where the draft scrolls sideways; the pinned wide view is left alone, and the hint's bottom space is written at every width",
+    "reuses": "panelContentGutter, its sideways twin"
    },
    "tried": {
     "reported": "Root padding-top 0 and list padding 6px 0 0: timeline plus hint margin 586px against draft 585px.",
@@ -3619,8 +3620,8 @@
     "rollback": "Undoing the rule would put the arrow back as a separate piece of text and lose the links of three cards"
    },
    "fix": {
-    "rule": "A button whose draft types a character as its arrow prints that character, in the draft's own font. The button gets a new icon choice, 'typed character', with a box to enter it; its picker offers only the icon library and custom artwork today",
-    "reuses": "sgs_nav_shared_icon_markup, which already prints a typed character for the menu rows, and the reading that recognises one"
+    "rule": "A button whose draft types a character as its arrow prints that character in the draft's own font, through a typed-character choice beside the icon library and custom artwork; the icon size writer leaves typed characters alone",
+    "reuses": "sgs_nav_shared_icon_markup (source emoji) and typedArrows in data/skeleton-decisions.json"
    },
    "tried": {
     "reported": "The typed arrow put in the footer button on the page: 207.5 becomes 205.1px, the draft",
@@ -3670,7 +3671,7 @@
    },
    "fix": {
     "rule": "The reader compares the position at rest with the position when pointed at, however each is spelled, and takes the movement between them. Anything that also turns or grows between the two is left out",
-    "reuses": "transformMatrix in lib/css-matrix.mjs, which the button reader already uses for this"
+    "reuses": "lib/part-hover-motion.mjs::moveOf, used inside hoverShiftsOf"
    },
    "tried": {
     "reported": "2px once the shift is set on the page; the record gives 0 across, 2 up",
@@ -3769,8 +3770,8 @@
     "rollback": "Taking our change out would give 800px and lean them more"
    },
    "fix": {
-    "rule": "When the draft puts the viewpoint on the parent of the leaning cards, it is saved as shared; when on the card, as the card's own. The largest angle is saved so that our script's slope equals the draft's (8 becomes 7.2)",
-    "reuses": "perspectiveOn 'parent' and maxAngle, both existing settings; no block changes, so finished pages stay as they are"
+    "rule": "The viewpoint is saved as shared only when the draft has it on the parent and the clone's cards sit directly inside that parent; else each card keeps its own. The largest angle is saved so that our script lands on the draft's angle",
+    "reuses": "lib/fill-tilt-perspective.mjs and lib/motion-tilt.mjs"
    },
    "tried": {
     "reported": "Shared viewpoint and the right angles on the page: 254.4 and 275.8px, against 254 and 276.1",
@@ -4876,5 +4877,10 @@
    "proof": "every movement, size and colour compared by script; what differs is on this list, the rest differ only in which inner element carries the paint, checked in 19 pairs of pictures"
   }
  ],
- "proposed": "2026-12-26T20:08:57.000Z"
+ "proposed": "2026-12-26T20:08:57.000Z",
+ "approval": {
+  "quote": "1. Check it via /second-opinion and then go ahead\n2. Yes",
+  "at": "2026-12-26T20:24:27.949Z",
+  "covers": "0a484397c6aa02eb"
+ }
 }
