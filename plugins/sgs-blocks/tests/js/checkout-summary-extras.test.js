@@ -287,6 +287,56 @@ describe( 'checkout signed-in line', () => {
 	} );
 } );
 
+describe( 'a coupon panel opened on load leaves the focus where it was', () => {
+	const config = { editLabel: '', editUrl: '', brand: false, couponOpen: true };
+	const coupon = '<div class="wp-block-woocommerce-checkout-order-summary-coupon-form-block"><button class="wc-block-components-panel__button" aria-expanded="false">Add coupons</button></div>';
+	// The panel draws its field as the button is clicked, or a moment later, and focuses it either way.
+	const open = ( late ) => {
+		document.body.innerHTML = SUMMARY.replace( '<div class="wp-block-woocommerce-checkout">', '<div class="wp-block-woocommerce-checkout"><a href="#main" id="skip">Skip</a>' + coupon );
+		document.querySelector( '.wc-block-components-panel__button' ).addEventListener( 'click', ( event ) => {
+			const draw = () => {
+				const input = document.createElement( 'input' );
+				input.id = 'code';
+				event.target.parentNode.appendChild( input );
+				input.focus();
+			};
+			if ( late ) {
+				setTimeout( draw, 20 );
+			} else {
+				draw();
+			}
+		} );
+		window.sgsCheckoutSummaryExtrasConfig = config;
+		// eslint-disable-next-line no-new-func
+		new Function( SCRIPT )();
+	};
+	const wait = () => new Promise( ( resolve ) => setTimeout( resolve, 60 ) );
+
+	test( 'drawn at once or late, the field does not keep the focus', async () => {
+		for ( const late of [ false, true ] ) {
+			open( late );
+			await wait();
+			expect( document.getElementById( 'code' ) ).not.toBeNull();
+			expect( document.activeElement ).toBe( document.body );
+		}
+	} );
+
+	test( 'an element focused before the panel drew keeps it', async () => {
+		open( true );
+		// Focused after the click and before the field draws, by the page itself: no press of the shopper's.
+		document.getElementById( 'skip' ).focus();
+		await wait();
+		expect( document.activeElement.id ).not.toBe( 'code' );
+	} );
+
+	test( 'once the shopper has taken hold of the page, a focus in the panel stays', async () => {
+		open( true );
+		document.dispatchEvent( new Event( 'pointerdown' ) );
+		await wait();
+		expect( document.activeElement.id ).toBe( 'code' );
+	} );
+} );
+
 describe( 'checkout sign-in words on the heading row', () => {
 	const config = { editLabel: '', editUrl: '', brand: false, loginPrefix: 'Already have an account?' };
 	const order = () => Array.from( document.querySelector( '.wc-block-checkout__login-wrap' ).children ).map( ( el ) => el.className );

@@ -18,7 +18,8 @@
  * `signedInLine` is a paragraph at the end of the Contact step (set only for a signed-in customer).
  *
  * `couponOpen` opens the summary's coupon panel once, the first time it is drawn closed, through its own button (so
- * WooCommerce's panel state and `aria-expanded` follow); a shopper who closes it again keeps it closed.
+ * WooCommerce's panel state and `aria-expanded` follow); a shopper who closes it again keeps it closed. Opening it
+ * leaves the focus where it was.
  */
 ( function ( config, root ) {
 	var WRAPPER = '.wp-block-woocommerce-checkout';
@@ -29,7 +30,10 @@
 		'.checkout-order-summary-block-fill-wrapper .wc-block-components-checkout-step__heading',
 	];
 	var CONTACT = '.wp-block-woocommerce-checkout-contact-information-block';
-	var COUPON_TOGGLE = '.wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-panel__button[aria-expanded="false"]';
+	var COUPON = '.wp-block-woocommerce-checkout-order-summary-coupon-form-block';
+	var COUPON_TOGGLE = COUPON + ' .wc-block-components-panel__button[aria-expanded="false"]';
+	// The events that show the shopper has taken hold of the page.
+	var TOUCHED = [ 'pointerdown', 'keydown', 'wheel', 'touchstart' ];
 	var couponOpened = false;
 	var BAR_TEXT = WRAPPER + ' .wc-block-components-checkout-order-summary__title-text';
 	var ITEM = '.wc-block-components-order-summary-item';
@@ -120,6 +124,40 @@
 		} );
 	}
 
+	// Opens a panel on load without taking the focus: WooCommerce focuses the field it draws inside, sometimes a moment
+	// after the click. Focus that lands in the panel before the shopper has touched the page goes back where it was.
+	function openQuietly( doc, toggle, panel ) {
+		var before = doc.activeElement;
+		var x = root.scrollX;
+		var y = root.scrollY;
+		function done() {
+			doc.removeEventListener( 'focusin', back, true );
+			TOUCHED.forEach( function ( type ) {
+				doc.removeEventListener( type, done, true );
+			} );
+		}
+		function back( event ) {
+			if ( ! panel.contains( event.target ) ) {
+				return;
+			}
+			done();
+			if ( before && before !== doc.body && before.isConnected ) {
+				before.focus( { preventScroll: true } );
+			} else {
+				event.target.blur();
+			}
+			if ( root.scrollX !== x || root.scrollY !== y ) {
+				root.scrollTo( x, y );
+			}
+		}
+		doc.addEventListener( 'focusin', back, true );
+		TOUCHED.forEach( function ( type ) {
+			doc.addEventListener( type, done, true );
+		} );
+		root.setTimeout( done, 10000 );
+		toggle.click();
+	}
+
 	function apply() {
 		var doc = root.document;
 		if ( ! doc ) {
@@ -182,7 +220,7 @@
 			var toggle = doc.querySelector( COUPON_TOGGLE );
 			if ( toggle ) {
 				couponOpened = true;
-				toggle.click();
+				openQuietly( doc, toggle, toggle.closest( COUPON ) );
 			}
 		}
 		if ( config.brand ) {
