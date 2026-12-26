@@ -57,7 +57,22 @@ export function errorLook( { db, block, saved, d, l, snapshot } ) {
 			items.push( { status: 'op', prop: attr, state: 'error', why: `the draft's wrong field has ${ name } ${ want }`, writes: [ { attr, value } ], checks: [ { width: 1440, prop, want, probe: [ 'error' ] } ] } );
 		}
 	}
-	return [ ...items, ...errorType( { db, block, saved, d, l } ) ];
+	return [ ...items, ...errorRing( { db, block, saved, d, l } ), ...errorType( { db, block, saved, d, l } ) ];
+}
+
+// The ring around a wrong field (`errorRing`, on by default): turned off where the draft marks the field by its border or tint
+// alone and the live wrong field also takes a shadow.
+function errorRing( { db, block, saved, d, l } ) {
+	const marked = ERROR_SETTINGS.some( ( [ , prop ] ) => d.error?.[ prop ] );
+	const ring = l.error?.[ 'box-shadow' ];
+	if ( ! marked || d.error[ 'box-shadow' ] || ! ring || 'none' === ring ) {
+		return [];
+	}
+	const item = { prop: 'errorRing', state: 'error' };
+	if ( ! attrRow( db, block, 'errorRing' ) || false === saved?.errorRing ) {
+		return [ { ...item, status: 'no-setting', why: `the live wrong field takes the shadow ${ ring }, which the draft's does not` } ];
+	}
+	return [ { ...item, status: 'op', why: 'the draft\'s wrong field takes no ring', writes: [ { attr: 'errorRing', value: false } ], checks: [ { width: 1440, prop: 'box-shadow', want: 'none', probe: [ 'error' ] } ] } ];
 }
 
 // The error line's size and weight, each written where the live line's differs from the draft's.

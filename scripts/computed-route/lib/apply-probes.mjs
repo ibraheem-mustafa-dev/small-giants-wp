@@ -433,7 +433,7 @@ async function errorProbe( [ finder, resolveSrc, selector ] ) {
 		const r = el.getBoundingClientRect();
 		return r.width > 0 && r.height > 0 && 'hidden' !== getComputedStyle( el ).visibility;
 	};
-	const look = ( el ) => ( { 'border-top-color': getComputedStyle( el ).borderTopColor, 'background-color': getComputedStyle( el ).backgroundColor } );
+	const look = ( el ) => ( { 'border-top-color': getComputedStyle( el ).borderTopColor, 'background-color': getComputedStyle( el ).backgroundColor, 'box-shadow': getComputedStyle( el ).boxShadow } );
 	const fields = [ ...root.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '.sgs-form__honeypot' ) && shown( el ) );
 	const buttons = [ ...root.querySelectorAll( 'button, input[type=submit]' ) ].filter( ( b ) => shown( b ) && ! b.disabled );
 	const action = buttons.find( ( b ) => 'submit' === b.type ) || buttons[ buttons.length - 1 ];

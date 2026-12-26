@@ -1154,6 +1154,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				? ' sgs-form--stepper-inline'
 				: ''
 		}${ validPlain ? ' sgs-form--valid-plain' : '' }${
+			false === attributes.errorRing ? ' sgs-form--no-error-ring' : ''
+		}${
 			attributes.gap &&
 			Object.values( attributes.gap ).some(
 				( v ) => '' !== String( v ?? '' ).trim()
@@ -1815,6 +1817,14 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						) }
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
+					/>
+					<ToggleControl
+						label={ __( 'Ring around a wrong field', 'sgs-blocks' ) }
+						checked={ false !== attributes.errorRing }
+						onChange={ ( value ) =>
+							setAttributes( { errorRing: value } )
+						}
+						__nextHasNoMarginBottom
 					/>
 					<SelectControl
 						label={ __( 'Correctly filled fields', 'sgs-blocks' ) }

@@ -276,6 +276,11 @@ if ( 'inline' === $sgs_validation_display ) {
 	$sgs_form_supports_classes[] = 'sgs-form--validation-inline';
 	$sgs_form_supports_classes[] = 'sgs-form--validation-browser';
 }
+// errorRing off leaves a wrong field its error border alone.
+if ( isset( $attributes['errorRing'] ) && ! $attributes['errorRing'] ) {
+	$sgs_form_supports_classes[] = 'sgs-form--no-error-ring';
+}
+
 // validFieldLook "none" keeps a correctly filled field's resting look; the field sheet's green border and tick is the default.
 if ( 'none' === (string) ( $attributes['validFieldLook'] ?? 'tick' ) ) {
 	$sgs_form_supports_classes[] = 'sgs-form--valid-plain';
