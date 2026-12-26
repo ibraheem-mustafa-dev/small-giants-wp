@@ -82,6 +82,13 @@ if ( ! empty( $attributes['dateRingPadding'] ) && is_array( $attributes['dateRin
 				'box'          => true,
 				'unit_default' => 'px',
 			),
+			// The swipeable layout zeroes the date's side padding (_switch-groups.scss group 10) and reads these back.
+			array(
+				'value'        => $attributes['dateRingPadding'],
+				'css'          => '--sgs-tl-date-pad',
+				'box'          => true,
+				'unit_default' => 'px',
+			),
 		)
 	);
 }

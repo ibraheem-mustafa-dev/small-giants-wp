@@ -1400,4 +1400,13 @@
 	display: none;
 }
 
+// The swipe hint's drawing (`panelHintIconSvg`) shows on the swipe layout alone.
+.sgs-timeline__panel-hint-icon {
+	display: none;
+
+	svg {
+		display: block;
+	}
+}
+
 @include sw.group-12;

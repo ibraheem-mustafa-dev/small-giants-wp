@@ -327,6 +327,41 @@ class TimelineTest extends TestCase {
 		$this->assertStringNotContainsString( 'sgs-timeline--diagonal', $html );
 	}
 
+	public function test_date_side_padding_is_also_printed_for_the_swipeable_layout(): void {
+		$html = $this->render(
+			array(
+				'orientation'     => 'horizontal',
+				'dateRingPadding' => array( 'mobile' => array( 'left' => '22px' ) ),
+			)
+		);
+		$this->assertStringContainsString( '--sgs-tl-date-pad-left:22px', $html );
+		$this->assertStringContainsString( 'padding-left:22px', $html );
+	}
+
+	/**
+	 * The screen-high stage class is printed only for a pinned timeline that asks for it.
+	 */
+	public function test_screen_stage_class_needs_the_setting_and_the_pin(): void {
+		$entries = array( $this->make_entry( '2020-01-01', 'A' ), $this->make_entry( '2021-01-01', 'B' ) );
+		$pinned  = array(
+			'orientation'  => 'horizontal',
+			'scrollEffect' => 'pinned-horizontal',
+			'entries'      => $entries,
+		);
+		$this->assertStringContainsString( 'sgs-timeline--screen-stage', $this->render( $pinned + array( 'panelScreenStage' => true ) ) );
+		$this->assertStringNotContainsString( 'sgs-timeline--screen-stage', $this->render( $pinned ) );
+		$this->assertStringNotContainsString(
+			'sgs-timeline--screen-stage',
+			$this->render(
+				array(
+					'orientation'      => 'horizontal',
+					'entries'          => $entries,
+					'panelScreenStage' => true,
+				)
+			)
+		);
+	}
+
 	/** A track list is never a media width: it would make the card's own grid template invalid. */
 	public function test_media_width_refuses_a_track_list(): void {
 		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-css-safety.php';
@@ -335,5 +370,29 @@ class TimelineTest extends TestCase {
 		$this->assertSame( '0.818fr', sgs_timeline_media_width( '0.818fr' ) );
 		$this->assertSame( '40%', sgs_timeline_media_width( '40%' ) );
 		$this->assertSame( 'none', sgs_timeline_media_width( 'none' ) );
+	}
+
+	/** The swipe hint's drawing prints only where words are written for tablet or mobile. */
+	public function test_swipe_hint_icon_needs_words_for_the_swipe_layout(): void {
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-svg-kses.php';
+		if ( ! function_exists( 'wp_kses' ) ) {
+			/**
+			 * Stub: wp_kses.
+			 *
+			 * @param string $content Markup.
+			 * @return string
+			 */
+			function wp_kses( $content ) {
+				return $content;
+			}
+		}
+		$pinned = array(
+			'orientation'      => 'horizontal',
+			'scrollEffect'     => 'pinned-horizontal',
+			'entries'          => array( $this->make_entry( '2020-01-01', 'A' ), $this->make_entry( '2021-01-01', 'B' ) ),
+			'panelHintIconSvg' => '<svg viewBox="0 0 16 16"></svg>',
+		);
+		$this->assertStringContainsString( 'sgs-timeline__panel-hint-icon', $this->render( $pinned + array( 'panelHint' => array( 'tablet' => 'Swipe' ) ) ) );
+		$this->assertStringNotContainsString( 'sgs-timeline__panel-hint-icon', $this->render( $pinned + array( 'panelHint' => array( 'desktop' => 'Scroll' ) ) ) );
 	}
 }

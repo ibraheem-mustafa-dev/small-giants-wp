@@ -1392,6 +1392,22 @@
 				}
 			}
 		},
+		"panelScreenStage": {
+			"type": "boolean",
+			"default": false,
+			"description": "Pinned-horizontal only: while the pin runs, the timeline fills the screen below the header and centres its header row and cards in it.",
+			"sgs": {
+				"meaning": {
+					"what": "Holds the pinned timeline on a screen-high stage with the cards centred in it.",
+					"trigger": "scrolling while the horizontal timeline is pinned",
+					"parameters": {
+						"value": {
+							"unit": "boolean"
+						}
+					}
+				}
+			}
+		},
 		"dateMargin": {
 			"type": "object",
 			"default": {},
@@ -1530,6 +1546,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Pinned-horizontal only: a short hint shown at the end of the header row (for example a scroll prompt), as { desktop, tablet, mobile } words. A blank tablet takes the desktop words and a blank mobile the tablet's. Words written for tablet or mobile also show above the swipe row below the switch width. Empty prints none."
+		},
+		"panelHintIconSvg": {
+			"type": "string",
+			"default": "",
+			"description": "Pinned-horizontal only: an SVG drawing shown before the hint on the swipe layout (below the switch width, when tablet or mobile words are written). Empty prints none."
 		},
 		"panelBarHeight": {
 			"type": "number",

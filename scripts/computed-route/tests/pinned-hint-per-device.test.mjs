@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
-import { hintWords, stripElements, stripHints } from '../lib/skeleton-pinned-track.mjs';
+import { hintIcon, hintWords, stripElements, stripHints } from '../lib/skeleton-pinned-track.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const m = inventoryModel( JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures', 'fix-R067', 'indus-story-heritage.inventory.json' ), 'utf8' ) ) );
@@ -40,4 +40,15 @@ test( 'negative controls: no prompt leaves the pinned hint alone; no hint reads 
 	assert.deepEqual( hintWords( { hint: at( 443 ), prompts: [ phone ], m: model } ).words, { desktop: 'Scroll to explore', mobile: 'Swipe through our story' } );
 	const same = { ...at( 454 ), words: 'Scroll to explore' };
 	assert.deepEqual( hintWords( { hint: at( 443 ), prompts: [ same ], m: { ...m, words: ( x ) => x.words } } ).words, { desktop: 'Scroll to explore' }, 'the same words for a device are not written again' );
+} );
+
+test( 'MUST FAIL: the drawing the swipe prompt opens with is its icon; a prompt with no drawing, or one after its words, has none', () => {
+	const prompts = stripHints( { panel, strips, own: m.shownAt( at( 437 ) ), m } );
+	// The draft's arrow as the inventory records it: a wordless span inside the prompt, its drawing at the start.
+	const arrow = { words: '', drawnLead: { svg: '<svg viewBox="0 0 16 16"></svg>', at: 0 } };
+	const withKids = ( kids ) => ( { ...m, kids: () => kids } );
+	assert.equal( hintIcon( { prompts, m: withKids( [ arrow ] ) } ), '<svg viewBox="0 0 16 16"></svg>' );
+	assert.equal( hintIcon( { prompts, m: withKids( [] ) } ), '' );
+	assert.equal( hintIcon( { prompts, m: withKids( [ { ...arrow, drawnLead: { ...arrow.drawnLead, at: 4 } } ] ) } ), '' );
+	assert.equal( hintIcon( { prompts: [], m } ), '' );
 } );

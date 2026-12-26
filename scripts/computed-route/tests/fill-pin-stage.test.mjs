@@ -241,3 +241,17 @@ test( 'negative controls: a stage that is not held, sides that differ and a padd
 	assert.equal( columnOf( { 'padding-left': col, 'padding-right': col }, 40, 1440 ), null );
 	assert.equal( columnOf( { 'padding-left': '40px', 'padding-right': '40px' }, 40, 1440 ), null );
 } );
+
+test( 'MUST FAIL: a held stage that centres what it holds turns on the block\'s screen-high stage; one that does not leaves it', () => {
+	const rule = { settings: { pinLength: 'panelPinLength', screenStage: 'panelScreenStage' } };
+	const run = ( look ) => {
+		const s = heldTrack();
+		Object.assign( s.reads.widths[ 1440 ][ STAGE_ID ].styles, look );
+		foldPinStage( { ...s, scope: 'story', entries: [], date: '2026-12-26' } );
+		const writes = pinLengthWrites( { nodes: s.nodes, flat: s.flat, refOf: s.refOf, rule } );
+		return [ s.flat[ 0 ].attributes.panelScreenStage, writes.filter( ( w ) => 'panelScreenStage' === w.attr ).length ];
+	};
+	assert.deepEqual( run( { 'flex-direction': 'column', 'justify-content': 'center' } ), [ true, 1 ] );
+	assert.deepEqual( run( { 'flex-direction': 'column', 'justify-content': 'flex-start' } ), [ undefined, 0 ], 'content at the top' );
+	assert.deepEqual( run( { 'flex-direction': 'row', 'justify-content': 'center' } ), [ undefined, 0 ], 'a row centred across, not down' );
+} );

@@ -36,6 +36,25 @@ $static-max: 767.98px;
 				padding-block-end: var(--sgs-timeline-shadow-room, 5rem);
 			}
 		}
+
+		// `panelScreenStage`: the pinned stage fills the screen below the header and centres its header row and cards in it.
+		// The stage's own height holds the layout, so the root pulls nothing up and the list gives the shadow room back to the
+		// centring instead. Only where the pin runs: with motion reduced or without scripts the timeline keeps its own height.
+		@media (prefers-reduced-motion: no-preference) {
+			.sgs-timeline--horizontal#{$g}.sgs-timeline--screen-stage[data-sgs-fx~='horizontal-panel']:where(.sgs-js *) {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				box-sizing: border-box;
+				min-height: calc(100vh - var(--sgs-header-height-live, var(--sgs-header-height, 0px)));
+				margin-block-end: 0;
+
+				> .sgs-timeline__list {
+					flex: 0 0 auto;
+					margin-block-end: calc(-1 * var(--sgs-timeline-shadow-room, 5rem));
+				}
+			}
+		}
 	}
 }
 
@@ -582,8 +601,13 @@ $static-max: 767.98px;
 				padding-right: 0;
 			}
 
-			// The text area's side padding is zero unless the block sets it: render.php prints the contentPadding sides as
-			// these custom properties beside the real padding declarations.
+			// The year's and the text area's side padding is zero unless the block sets it: the server prints the
+			// dateRingPadding and contentPadding sides as these custom properties beside the real padding declarations.
+			.sgs-timeline__date {
+				padding-left: var(--sgs-tl-date-pad-left, 0);
+				padding-right: var(--sgs-tl-date-pad-right, 0);
+			}
+
 			.sgs-timeline__content {
 				padding-left: var(--sgs-tl-content-pad-left, 0);
 				padding-right: var(--sgs-tl-content-pad-right, 0);
@@ -597,8 +621,16 @@ $static-max: 767.98px;
 		// The hint on the swipe layout: a timeline with words written for tablet or mobile (`.sgs-timeline--hint-narrow`,
 		// horizontal-panel.php) shows its header row here with only the hint in it. The hint's spans hide on the devices
 		// their words are not for; the counter and bar stay pin-only.
+		// A flex row, so the line is as tall as the hint's own words and not the section's text.
 		.sgs-timeline--hint-narrow#{$g}[data-sgs-fx~='horizontal-panel'] > .sgs-timeline__panel-row {
-			display: block;
+			display: flex;
+			align-items: center;
+		}
+
+		.sgs-timeline--hint-narrow#{$g} .sgs-timeline__panel-hint-icon {
+			display: inline-block;
+			vertical-align: middle;
+			margin-inline-end: 0.65em;
 		}
 
 		.sgs-timeline--hint-narrow#{$g} .sgs-timeline__panel-row > :not(.sgs-timeline__panel-hint) {

@@ -13,6 +13,8 @@
 // settings, so this pass reads them too: the header row's own side padding that the column now holds is read as 0, the space under
 // the row is read as the row's bottom margin, `pinStageWrites` writes the column as the draft states it and `pinLengthWrites`
 // writes the pin length once the block's cards are written.
+// A draft stage that is screen-high and centres what it holds (a flex column, `justify-content: center`) is the block's own
+// screen-high stage: `pinLengthWrites` turns on the setting `rule.settings.screenStage` names.
 // Mutates `reads` and the node's targets; returns { lines, ledger }.
 import { BESIDE_SLOT, PIN_STAGE_SLOT } from './fill-skeleton.mjs';
 import { straightBefore } from './fill-row-spacing.mjs';
@@ -86,6 +88,10 @@ function screenHeight( declared, stageHeight ) {
 	const m = LESS.exec( value );
 	return m ? stageHeight + Number( m[ 1 ] ?? m[ 2 ] ) : ( '100vh' === value ? stageHeight : null );
 }
+
+// Whether a held stage centres what it holds down the screen: a flex column with its content in the middle. Asked only of a
+// stage pinTravel accepted, so its height is the screen's.
+export const centresDown = ( styles ) => 'column' === styles?.[ 'flex-direction' ] && 'center' === styles?.[ 'justify-content' ];
 
 // The scroll a sticky stage is held for, in vh: its tall wrapper's height less its own, of the screen's height.
 export function pinTravel( stage, declared ) {
@@ -170,7 +176,7 @@ export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope =
 			continue;
 		}
 		const copied = [];
-		const taken = { column: null, gap: null, travel: null, zeroed: [] };
+		const taken = { column: null, gap: null, travel: null, centred: false, zeroed: [] };
 		// The widest read that draws the stage, the desktop one first.
 		for ( const w of Object.keys( reads?.widths || {} ) ) {
 			const s = reads.widths[ w ]?.[ stage.id ];
@@ -183,6 +189,7 @@ export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope =
 			const travel = pinTravel( s, reads.declared?.[ w ]?.[ stage.id ] );
 			if ( null !== travel ) {
 				taken.travel = travel;
+				taken.centred ||= centresDown( s.styles );
 				const track = takeTrack( { reads, rec, root, w } );
 				taken.column = track.column ? { ...track.column, width: Number( w ) } : taken.column;
 				taken.gap = null !== track.gap ? { ...track.gap, width: Number( w ) } : taken.gap;
@@ -210,7 +217,7 @@ export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope =
 		reads.sweep && delete reads.sweep[ stage.id ];
 		rec.targets = rec.targets.filter( ( t ) => PIN_STAGE_SLOT !== t.slot );
 		if ( null !== taken.travel ) {
-			rec.pinTrack = { travel: taken.travel, column: taken.column, gap: taken.gap };
+			rec.pinTrack = { travel: taken.travel, column: taken.column, gap: taken.gap, centred: taken.centred };
 			if ( refOf && flat?.[ rec.index ] ) {
 				const node = refOf( flat[ rec.index ] );
 				taken.gap && out.ledger.push( ...ledgerRows( { node, path: taken.gap.slot, property: 'margin-bottom', value: `${ taken.gap.value }px`, widths: [ taken.gap.width ], read: [ taken.gap.width ], scope, entries: [ ...entries, ...out.ledger ], date, reason: 'the draft track\'s top margin and padding are both the space under the pinned timeline\'s header row' } ) );
@@ -245,12 +252,18 @@ export function foldPinStage( { reads, nodes, flat = null, refOf = null, scope =
 // expression. `rec.pinStage` is set by foldPinStage. Returns the writes.
 const TIER_AT = ( w ) => ( w >= 1024 ? 'desktop' : w >= 768 ? 'tablet' : 'mobile' );
 // The pin length of each block whose held stage was read (`rec.pinTrack`): the draft's scroll over the block's cards, one length
-// per card, in the setting `rule.settings.pinLength` names. Made after the list content writes, which give the block its cards.
+// per card, in the setting `rule.settings.pinLength` names; and the screen-high stage (`rule.settings.screenStage`) where the
+// draft's stage centres what it holds. Made after the list content writes, which give the block its cards.
 export function pinLengthWrites( { nodes, flat, refOf, rule = null } ) {
 	const writes = [];
 	const attr = rule?.settings?.pinLength;
+	const stage = rule?.settings?.screenStage;
 	for ( const rec of nodes ) {
 		const node = rec.pinTrack && flat[ rec.index ];
+		if ( node && stage && rec.pinTrack.centred && true !== node.attributes?.[ stage ] ) {
+			writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'height', attr: stage, before: node.attributes?.[ stage ] ?? null, after: true, widths: [ 1440 ], how: HOW } );
+			( node.attributes ??= {} )[ stage ] = true;
+		}
 		const cards = node ? node.attributes?.entries?.length || node.innerBlocks?.length || 0 : 0;
 		if ( ! attr || ! cards ) {
 			continue;

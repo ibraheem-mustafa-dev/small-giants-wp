@@ -3,6 +3,7 @@ import {
 	PanelBody,
 	SelectControl,
 	ToggleControl,
+	TextareaControl,
 } from '@wordpress/components';
 import {
 	NumberControl,
@@ -269,6 +270,7 @@ export default function HorizontalPanelControls( {
 		panelCounterBasis,
 		panelProgressBar,
 		panelHint,
+		panelHintIconSvg,
 		panelBarHeight,
 		panelRowGap,
 		panelRowSpacing,
@@ -276,6 +278,7 @@ export default function HorizontalPanelControls( {
 		panelPinLength,
 		panelPinTail,
 		panelTravelEnd,
+		panelScreenStage,
 		panelContentMaxWidth,
 		panelContentGutter,
 	} = attributes;
@@ -331,6 +334,21 @@ export default function HorizontalPanelControls( {
 					}
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
+				/>
+				<ToggleControl
+					label={ __(
+						'Screen-high pinned stage',
+						'sgs-blocks'
+					) }
+					help={ __(
+						'While pinned, the timeline fills the screen below the header and centres the cards in it.',
+						'sgs-blocks'
+					) }
+					checked={ !! panelScreenStage }
+					onChange={ ( next ) =>
+						setAttributes( { panelScreenStage: next } )
+					}
+					__nextHasNoMarginBottom
 				/>
 				<WholeNumberControl
 					label={ __( 'Card change transition (ms)', 'sgs-blocks' ) }
@@ -549,6 +567,18 @@ export default function HorizontalPanelControls( {
 				<PanelHintControl
 					value={ panelHint }
 					onChange={ ( obj ) => setAttributes( { panelHint: obj } ) }
+				/>
+				<TextareaControl
+					label={ __( 'Swipe hint icon (SVG)', 'sgs-blocks' ) }
+					help={ __(
+						'Drawn before the hint on the swipe layout, when tablet or mobile words are written.',
+						'sgs-blocks'
+					) }
+					value={ panelHintIconSvg || '' }
+					onChange={ ( next ) =>
+						setAttributes( { panelHintIconSvg: next } )
+					}
+					__nextHasNoMarginBottom
 				/>
 				{ panelProgressBar && (
 					<WholeNumberControl

@@ -21,6 +21,7 @@
 	{ "block": "sgs/timeline", "attr": "scrollEffect", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "mobileLayout", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelTravelEnd", "effect": "horizontal-panel" },
+	{ "block": "sgs/timeline", "attr": "panelScreenStage", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelCounter", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelCounterFormat", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelCounterBasis", "effect": "horizontal-panel" },

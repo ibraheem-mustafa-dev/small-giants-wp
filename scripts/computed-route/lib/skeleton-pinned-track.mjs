@@ -134,6 +134,18 @@ export function hintWords( { hint, prompts = [], m } ) {
 	return out;
 }
 
+// The drawing a swipe prompt opens with (an arrow before its words): the SVG the inventory records at the start of the prompt, or of
+// a wordless element inside it; '' when it opens with none. prompts: stripHints' answer.
+export function hintIcon( { prompts = [], m } ) {
+	for ( const p of prompts ) {
+		const lead = [ p, ...m.kids( p ).filter( ( k ) => ! m.words( k ) ) ].map( ( x ) => x.drawnLead ).find( ( d ) => d?.svg && 0 === d.at );
+		if ( lead ) {
+			return lead.svg;
+		}
+	}
+	return '';
+}
+
 // What the block built at a pinned track reads beyond its own element: { slots, notes, attributes, widthAlternatives }.
 // panel: panelRowFor's answer for the row absorbed into it (null when none was); strips: the touch strips' inventory elements.
 // own: the slots the block already reads at the pinned form's elements ({ path: finder }); partsOf( strip ): the slots the same
@@ -160,6 +172,8 @@ export function trackReads( { rule, db, block, e, panel = null, strips = [], m, 
 		prompts = stripHints( { panel, strips, own: m.shownAt( e ), m } );
 		const read = hintWords( { hint: panel.pieces.hint, prompts, m } );
 		Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words );
+		const icon = hintIcon( { prompts, m } );
+		icon && rule.hintIcon && ( out.attributes[ rule.hintIcon ] = icon );
 		out.notes.push( ...read.notes );
 	}
 	const own = new Set( m.shownAt( e ) );

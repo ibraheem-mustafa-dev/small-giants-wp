@@ -50,6 +50,11 @@ if ( 'track-end' === ( $attributes['panelTravelEnd'] ?? '' ) ) {
 	$hp_wrapper_args['data-sgs-fx-horizontal-panel-travel-end'] = 'track-end';
 }
 
+// Screen-high stage (_switch-groups.scss, group 1): the class the stylesheet reads.
+if ( ! empty( $attributes['panelScreenStage'] ) ) {
+	$wrapper_args['class'] .= ' sgs-timeline--screen-stage';
+}
+
 // Progress counter: a scroll-progress element reading the pin's progress (fx-scroll-progress.js, source `pin`).
 $hp_counter_only = '';
 if ( ! empty( $attributes['panelCounter'] ) && count( $entries ) > 0 ) {
@@ -97,6 +102,18 @@ foreach ( $hp_hint_words as $hp_tier => $hp_words ) {
 	}
 	$hp_hint_runs[] = array( 'words' => $hp_words, 'tiers' => array( $hp_tier ) );
 }
+// `panelHintIconSvg`: a drawing before the words on the swipe layout (words written for tablet or mobile; _switch-groups.scss shows
+// it there alone). It keeps the sanitiser's SVG tags without any style attribute.
+$hp_hint_icon = '';
+if ( ! empty( $attributes['panelHintIconSvg'] ) && ( '' !== $hp_hint_own['tablet'] || '' !== $hp_hint_own['mobile'] ) ) {
+	$hp_icon_tags = sgs_svg_kses_allowed_tags();
+	foreach ( $hp_icon_tags as $hp_tag => $hp_tag_attrs ) {
+		unset( $hp_icon_tags[ $hp_tag ]['style'] );
+	}
+	unset( $hp_icon_tags['style'] );
+	$hp_icon_svg  = trim( wp_kses( (string) $attributes['panelHintIconSvg'], $hp_icon_tags ) );
+	$hp_hint_icon = str_starts_with( $hp_icon_svg, '<svg' ) ? '<span class="sgs-timeline__panel-hint-icon" aria-hidden="true">' . $hp_icon_svg . '</span>' : '';
+}
 $hp_hint_html = '';
 foreach ( $hp_hint_runs as $hp_run ) {
 	if ( '' === $hp_run['words'] ) {
@@ -106,7 +123,7 @@ foreach ( $hp_hint_runs as $hp_run ) {
 	foreach ( array_diff( array( 'desktop', 'tablet', 'mobile' ), $hp_run['tiers'] ) as $hp_off ) {
 		$hp_hide_classes[] = 'sgs-hide-' . $hp_off;
 	}
-	$hp_hint_html .= '<span class="' . esc_attr( implode( ' ', array_merge( array( 'sgs-timeline__panel-hint' ), $hp_hide_classes ) ) ) . '">' . esc_html( $hp_run['words'] ) . '</span>';
+	$hp_hint_html .= '<span class="' . esc_attr( implode( ' ', array_merge( array( 'sgs-timeline__panel-hint' ), $hp_hide_classes ) ) ) . '">' . $hp_hint_icon . esc_html( $hp_run['words'] ) . '</span>';
 }
 
 // Header row: the counter, a progress bar and a hint on one line above the cards. Built only when the bar is on or a
