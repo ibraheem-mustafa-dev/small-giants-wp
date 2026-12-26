@@ -485,9 +485,10 @@
 					"clusters": ["layout"],
 					"attrMap": {
 						"css:column-gap": "cardGap",
-						"css:row-gap": "cardRowGap"
+						"css:row-gap": "cardRowGap",
+						"css:padding": "stripPadding"
 					},
-					"_note": "The row of cards of a horizontal timeline. cardGap is the space between neighbouring cards per device; the swipeable layout reads it through --sgs-tl-card-gap. cardRowGap is the space between rows, which shows wherever the cards stack (767px and below).",
+					"_note": "The row of cards of a horizontal timeline. stripPadding is the space inside the row on the swipeable layout, read through --sgs-tl-strip-space-<side>. cardGap is the space between neighbouring cards per device; the swipeable layout reads it through --sgs-tl-card-gap. cardRowGap is the space between rows, which shows wherever the cards stack (767px and below).",
 					"absentIn": ["vertical"],
 					"absentWhy": "Only the horizontal orientation lays its entries out as a row of cards."
 				},
@@ -591,6 +592,7 @@
 					"prefix": "hint",
 					"attrMap": {
 						"css:color": "hintColour",
+						"css:margin-bottom": "panelHintSpacing",
 						"css:font-size": "hintFontSize",
 						"css:line-height": "hintLineHeight",
 						"css:letter-spacing": "hintLetterSpacing",
@@ -1561,6 +1563,22 @@
 			"default": {},
 			"description": "Pinned-horizontal only: a short hint shown at the end of the header row (for example a scroll prompt), as { desktop, tablet, mobile } words. A blank tablet takes the desktop words and a blank mobile the tablet's. Words written for tablet or mobile also show above the swipe row below the switch width. Empty prints none."
 		},
+		"panelHintSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "Pinned-horizontal only: space below the swipe hint on the swipe layout (below the switch width), in px per device tier {desktop,tablet,mobile}. Empty keeps none.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the space between the swipe hint and the swipeable cards.",
+					"trigger": "below the switch width, when the hint shows above the swipe row",
+					"parameters": {
+						"value": {
+							"unit": "tier object {desktop,tablet,mobile} of px"
+						}
+					}
+				}
+			}
+		},
 		"panelHintIconSvg": {
 			"type": "string",
 			"default": "",
@@ -1626,6 +1644,11 @@
 		"cardBackgroundColourGradient": {
 			"type": "string",
 			"default": ""
+		},
+		"stripPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Horizontal timeline, swipeable cards layout: space inside the card row, per device ({desktop,tablet,mobile} tier object of {top,right,bottom,left}). Empty keeps the theme spacing."
 		},
 		"cardPadding": {
 			"type": "object",

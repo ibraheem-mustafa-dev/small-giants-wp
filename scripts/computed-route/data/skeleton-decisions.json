@@ -828,6 +828,9 @@
 				"contentPadding": "contentPadding",
 				"dateMargin": "dateMargin",
 				"gutter": "panelContentGutter",
+				"rootPadding": "padding",
+				"padding": "stripPadding",
+				"hintSpacing": "panelHintSpacing",
 				"scope": "at the narrow read widths the pinned timeline draws its swipe cards; where the draft stacks a card (the picture over the year and the words, in one column) the card takes the stacked layout, the year and the text area the padding the draft shows, and the strip no gutter of its own when the root already takes the track's padding (lib/fill-strip-card.mjs)"
 			},
 			"unwrapStage": {

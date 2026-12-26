@@ -132,7 +132,7 @@ import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
-import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
+import { stripCardWrites, stripListWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
@@ -707,6 +707,11 @@ export async function fillSurface( o ) {
 		const motion = motionWrites( { facts, draftFolder: path.join( repo, 'sites', o.client, 'handoff' ), nodes, flat, refOf, records: intakeParts.records, unreached, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), opened: opener?.opened ?? null, revealImages: revealPictures.images, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, inventory } );
 		result.writes.push( ...motion.writes );
 		result.unmapped.push( ...motion.unmapped );
+		// A swipe row's own top and bottom padding and the space above it, after the motion writes that set the swipe layout (lib/fill-strip-card.mjs).
+		const stripLists = stripListWrites( { nodes, flat, refOf, reads, rule: stripRule(), scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( stripLists.ledger );
+		result.writes.push( ...stripLists.writes );
+		result.notes.push( ...stripLists.notes );
 		// The entrances of the draft elements a block's own inner parts stand for (the account page's header, forms and tab content), on the block's
 		// motion parts (lib/part-look-entrance.mjs).
 		const partEntrance = partEntranceWrites( { entrances: partModes.entrances, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );

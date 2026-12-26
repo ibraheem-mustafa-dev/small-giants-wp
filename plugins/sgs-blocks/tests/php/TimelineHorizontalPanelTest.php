@@ -120,6 +120,24 @@ final class TimelineHorizontalPanelTest extends TestCase {
 		$this->assertStringNotContainsString( 'sgs-timeline__panel-row', $basic['html'] );
 	}
 
+	public function test_swipe_row_padding_and_hint_spacing_print_only_when_set(): void {
+		$off = $this->block( array( 'mobileLayout' => 'carousel' ) );
+		$this->assertStringNotContainsString( '--sgs-tl-strip-space', $off['css'] );
+		$this->assertDoesNotMatchRegularExpression( '/panel-hint\{margin-bottom/', $off['css'] );
+
+		$on = $this->block(
+			array(
+				'mobileLayout'     => 'carousel',
+				'panelHint'        => array( 'mobile' => 'Swipe' ),
+				'stripPadding'     => array( 'mobile' => array( 'top' => '6px', 'bottom' => '20px' ) ),
+				'panelHintSpacing' => array( 'mobile' => 14 ),
+			)
+		);
+		$this->assertMatchesRegularExpression( '/@media[^{]+\{[^@}]*\.sgs-timeline__list\{--sgs-tl-strip-space-top:6px;--sgs-tl-strip-space-bottom:20px;?\}/', $on['css'] );
+		$this->assertStringNotContainsString( '--sgs-tl-strip-space-left', $on['css'] );
+		$this->assertMatchesRegularExpression( '/@media[^{]+\{[^}]*\.sgs-timeline__panel-hint\{margin-bottom:14px;?\}/', $on['css'] );
+	}
+
 	public function test_counter_basis_defaults_to_progress(): void {
 		$out = $this->block( array( 'panelCounter' => true, 'panelCounterBasis' => 'progress' ) );
 		$this->assertStringNotContainsString( 'counter-basis', $out['html'] );

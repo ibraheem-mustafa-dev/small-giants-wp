@@ -151,8 +151,23 @@ if ( $hp_has_row ) {
 	if ( $hp_row_decls ) {
 		$scoped_css[] = $root_sel . ' .sgs-timeline__panel-row{' . implode( ';', $hp_row_decls ) . ';}';
 	}
-	// The space below the row separates it from the pinned cards: it applies from the switch width up. Below it the row shows
-	// the hint alone above the swipe row, which has no header row spacing of its own to keep.
+	// Below the switch width the row shows the hint alone above the swipe row: `panelHintSpacing` is the space under it.
+	if ( ! empty( $attributes['panelHintSpacing'] ) && is_array( $attributes['panelHintSpacing'] ) ) {
+		$hp_hint_space = sgs_emit_responsive_css(
+			$root_sel . ' .sgs-timeline__panel-hint',
+			array(
+				array(
+					'value'        => $attributes['panelHintSpacing'],
+					'css'          => 'margin-bottom',
+					'unit_default' => 'px',
+				),
+			)
+		);
+		if ( '' !== $hp_hint_space ) {
+			$scoped_css[] = $hp_narrow_media . '{' . $hp_hint_space . '}';
+		}
+	}
+	// The space below the row separates it from the pinned cards: it applies from the switch width up.
 	if ( isset( $attributes['panelRowSpacing'] ) && is_numeric( $attributes['panelRowSpacing'] ) ) {
 		$scoped_css[] = $hp_wide_media . '{' . $root_sel . ' .sgs-timeline__panel-row{margin-bottom:' . max( 0.0, min( 400.0, (float) $attributes['panelRowSpacing'] ) ) . 'px;}}';
 	}

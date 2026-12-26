@@ -896,6 +896,21 @@ if ( 'horizontal' === $orientation ) {
 	}
 }
 
+// The swipeable card row's own padding: custom properties only, which the layout's padding rule reads side by side.
+if ( ! empty( $attributes['stripPadding'] ) && is_array( $attributes['stripPadding'] ) ) {
+	$scoped_css[] = sgs_emit_responsive_css(
+		$root_sel . ' .sgs-timeline__list',
+		array(
+			array(
+				'value'        => $attributes['stripPadding'],
+				'css'          => '--sgs-tl-strip-space',
+				'box'          => true,
+				'unit_default' => 'px',
+			),
+		)
+	);
+}
+
 // Entry image slot: a per-device aspect ratio (the picture fills and crops to it). Its corner radius, border and mask
 // belong to the media itself, which the shared renderer prints.
 $media_sel   = $root_sel . ' .sgs-timeline__media-slot';

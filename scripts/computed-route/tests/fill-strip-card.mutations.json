@@ -106,5 +106,17 @@
   "find": ": ${ path || 'the root' } ${ property } is ${ value } at ${ widths.join( ', ' ) }`",
   "replace": "`",
   "why": "the list's padding would be dropped from the ledger file as a repeat of the year's"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) { continue; }",
+  "replace": "if ( ! l ) { continue; }",
+  "why": "a row that wraps or stacks would take a swipe row's padding"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "if ( shared ) {",
+  "replace": "if ( true ) {",
+  "why": "a root read at its own element would lose its padding"
  }
 ]

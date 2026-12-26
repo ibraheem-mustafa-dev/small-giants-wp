@@ -517,9 +517,14 @@ $static-max: 767.98px;
 				overflow-x: auto;
 				overflow-y: hidden;
 				scroll-snap-type: x mandatory;
-				// `cardGap` prints --sgs-tl-card-gap and the mobile `panelContentGutter` prints --sgs-tl-strip-pad.
+				// `cardGap` prints --sgs-tl-card-gap, the mobile `panelContentGutter` prints --sgs-tl-strip-pad and
+				// `stripPadding` prints --sgs-tl-strip-space-<side>, which wins on its side.
 				gap: var(--sgs-tl-card-gap, var(--wp--preset--spacing--20, 1rem));
-				padding: var(--wp--preset--spacing--30, 1.5rem) var(--sgs-tl-strip-pad, var(--wp--preset--spacing--20, 1rem));
+				padding:
+					var(--sgs-tl-strip-space-top, var(--wp--preset--spacing--30, 1.5rem))
+					var(--sgs-tl-strip-space-right, var(--sgs-tl-strip-pad, var(--wp--preset--spacing--20, 1rem)))
+					var(--sgs-tl-strip-space-bottom, var(--wp--preset--spacing--30, 1.5rem))
+					var(--sgs-tl-strip-space-left, var(--sgs-tl-strip-pad, var(--wp--preset--spacing--20, 1rem)));
 			}
 
 			// No continuous rail — the rail pseudo-element is drawn on the ROOT

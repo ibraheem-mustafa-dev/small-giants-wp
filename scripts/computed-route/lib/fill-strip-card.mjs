@@ -1,4 +1,4 @@
-// A pinned timeline's swipe cards (Spec 48 FR-48-8; `rules.pinnedPanelRow.strip` in data/skeleton-decisions.json).
+// A pinned timeline's swipe cards and swipe row (Spec 48 FR-48-8; `rules.pinnedPanelRow.strip` in data/skeleton-decisions.json).
 // The draft draws its narrow strip as cards of a picture over a padded text block (the year, title and words), and the strip's own
 // track pads the cards from the screen's edge. The timeline paired with that track gave the cards no way to stack: its entry laid the
 // year above the picture, the year and words sat against the card's edge, and the list added a gutter of its own beside the padding
@@ -14,6 +14,9 @@
 // border, and a card read at a narrow width carries no border or padding of its own in the reads.
 // Solve and the walker compare the card with the draft's, which is a block, the year with the draft's unpadded year and the list
 // with the draft's track, so the values Fill writes (the live ones) are named in the divergence ledger at the strip's widths.
+// `stripListWrites` reads the swipe row itself: where the draft's track scrolls sideways at a narrow width, its top and bottom
+// padding are the list's (stripPadding) and not the root's, which also holds the hint above the row, and the space the draft
+// leaves between the hint and the track is the hint's (panelHintSpacing).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,14 +76,16 @@ function insets( b ) {
 }
 
 const WALKED = { 375: [ 375 ], 768: [ 768 ] };
+const CARD_WHY = "the draft's swipe card is a block holding the picture over a padded text block, and its track pads the strip; the timeline's card is a one-column grid whose year and text areas take the padding, and its root takes the track's";
+const ROW_WHY = "the draft's swipe track pads its own cards at the top and bottom; the timeline's list takes that padding (stripPadding), so the root, which also holds the hint above the list, takes none";
 
-function ledgerRows( { node, rows, scope, entries, date } ) {
+function ledgerRows( { node, rows, scope, entries, date, why = CARD_WHY } ) {
 	const out = [];
 	for ( const { path, property, byWidth } of rows ) {
 		for ( const value of [ ...new Set( Object.values( byWidth ) ) ] ) {
 			const widths = Object.keys( byWidth ).filter( ( w ) => byWidth[ w ] === value ).flatMap( ( w ) => WALKED[ w ] ).sort( ( a, b ) => a - b );
 			const same = ( e ) => e.scope === scope && e.node === node && ( e.path ?? '' ) === path && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( widths );
-			[ ...entries, ...out ].some( same ) || out.push( { id: nextId( [ ...entries, ...out ] ), scope, node, path, state: '*', property, widths, expected: { value }, reason: `the draft's swipe card is a block holding the picture over a padded text block, and its track pads the strip; the timeline's card is a one-column grid whose year and text areas take the padding, and its root takes the track's: ${ path || 'the root' } ${ property } is ${ value } at ${ widths.join( ', ' ) }`, decided: `${ date } FR-48-8` } );
+			[ ...entries, ...out ].some( same ) || out.push( { id: nextId( [ ...entries, ...out ] ), scope, node, path, state: '*', property, widths, expected: { value }, reason: `${ why }: ${ path || 'the root' } ${ property } is ${ value } at ${ widths.join( ', ' ) }`, decided: `${ date } FR-48-8` } );
 		}
 	}
 	return out;
@@ -138,6 +143,70 @@ export function stripCardWrites( { nodes, flat, refOf, reads, rule, scope = '', 
 		];
 		out.ledger.push( ...ledgerRows( { node: ref, rows, scope, entries: [ ...entries, ...out.ledger ], date } ) );
 		out.notes.push( `${ ref } ${ rec.name }: at ${ at.join( ', ' ) } the draft's card stacks its picture over a padded text block, so the card is stacked, the year and the text area take that padding${ shared ? ' and the strip takes no gutter of its own' : '' }` );
+	}
+	return out;
+}
+
+// A target's box and styles where it is drawn at a width, else null.
+const drawnAt = ( reads, w, t ) => {
+	const s = reads.widths?.[ w ]?.[ t.id ];
+	return s && ! s.missing && false !== s.inFlow ? { ...( s.layoutRect || s.rect ), content: s.content, styles: s.styles || {} } : null;
+};
+
+// rule and the rest as `stripCardWrites`; the block's swipe row (`mobileLayout` carousel). Returns { writes, notes, ledger }.
+export function stripListWrites( { nodes, flat, refOf, reads, rule, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+	const out = { writes: [], notes: [], ledger: [] };
+	const strip = rule?.strip;
+	if ( ! strip?.padding ) {
+		return out;
+	}
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		const root = rec.name === rule.block && 'carousel' === node.attributes?.mobileLayout ? rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) ) : null;
+		const list = root && rec.targets.find( ( t ) => ( t.slot ?? '' ).endsWith( strip.parts.list ) );
+		if ( ! list ) {
+			continue;
+		}
+		const shared = JSON.stringify( root.finder ) === JSON.stringify( list.finder );
+		const pad = {};
+		const gap = {};
+		for ( const w of WIDTHS ) {
+			const l = drawnAt( reads, w, list );
+			if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) {
+				continue;
+			}
+			pad[ w ] = { top: `${ px( l.styles[ 'padding-top' ] ) }px`, bottom: `${ px( l.styles[ 'padding-bottom' ] ) }px` };
+			// The boxes drawn in the block beside its track (the swipe hint), as `foldPinStage` puts them on the root's reading.
+			const above = ( reads.widths?.[ w ]?.[ root.id ]?.insideBoxes || [] ).filter( ( b ) => b.h > 0 && b.y + b.h <= l.y + PX_TOL );
+			above.length && ( gap[ w ] = round( l.y - Math.max( ...above.map( ( b ) => b.y + b.h ) ) ) );
+		}
+		const at = Object.keys( pad ).map( Number );
+		if ( ! at.length ) {
+			continue;
+		}
+		const ref = refOf( node );
+		const set = ( attr, prop, slot, values ) => {
+			const widths = Object.keys( values ).map( Number );
+			if ( ! widths.length ) {
+				return;
+			}
+			const next = { ...tiersOf( node.attributes?.[ attr ] ) };
+			for ( const w of widths ) {
+				const v = values[ w ];
+				next[ TIER[ w ] ] = isObj( v ) ? { ...( next[ TIER[ w ] ] || {} ), ...v } : v;
+			}
+			const before = JSON.stringify( node.attributes?.[ attr ] );
+			const res = setAttr( node, { attr, value: next } );
+			JSON.stringify( res.after ) !== before && out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, attr, before: res.before, after: res.after, widths, how: HOW } );
+		};
+		set( strip.padding, 'padding', list.slot, pad );
+		set( strip.hintSpacing, 'margin-bottom', '', gap );
+		if ( shared ) {
+			set( strip.rootPadding, 'padding', '', Object.fromEntries( at.map( ( w ) => [ w, { top: '0px', bottom: '0px' } ] ) ) );
+			const rows = [ 'top', 'bottom' ].map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: Object.fromEntries( at.map( ( w ) => [ w, '0px' ] ) ) } ) );
+			out.ledger.push( ...ledgerRows( { node: ref, rows, scope, entries: [ ...entries, ...out.ledger ], date, why: ROW_WHY } ) );
+		}
+		out.notes.push( `${ ref } ${ rec.name }: at ${ at.join( ', ' ) } the draft's track scrolls sideways, so the list takes its top and bottom padding` );
 	}
 	return out;
 }

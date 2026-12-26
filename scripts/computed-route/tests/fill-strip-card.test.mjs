@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripCardWrites, stripRule, tiersOf } from '../lib/fill-strip-card.mjs';
+import { stripCardWrites, stripListWrites, stripRule, tiersOf } from '../lib/fill-strip-card.mjs';
 import os from 'node:os';
 import { validate, addEntries, load } from '../lib/ledger.mjs';
 import { judgeDivergence } from '../../parity/lib/divergences.mjs';
@@ -136,11 +136,48 @@ test( 'tiersOf reads a bare box as the desktop box and keeps a tier object as it
 	assert.deepEqual( tiersOf( { tablet: { top: '1px' } } ), { tablet: { top: '1px' } } );
 	assert.deepEqual( tiersOf( {} ), {} );
 	assert.deepEqual( tiersOf( undefined ), {} );
-	assert.deepEqual( Object.keys( RULE.strip ).filter( ( k ) => 'parts' !== k && 'scope' !== k ).sort(), [ 'cardLayout', 'contentPadding', 'dateMargin', 'datePadding', 'gutter' ] );
+	assert.deepEqual( Object.keys( RULE.strip ).filter( ( k ) => 'parts' !== k && 'scope' !== k ).sort(), [ 'cardLayout', 'contentPadding', 'dateMargin', 'datePadding', 'gutter', 'hintSpacing', 'padding', 'rootPadding' ] );
 	const fill = fs.readFileSync( path.join( HERE, '../fill.mjs' ), 'utf8' );
 	assert.match( fill, /stripCardWrites\( \{ nodes, flat, refOf, reads, rule: stripRule\(\), scope: o\.surface, entries: divergenceLedger\.entries\(\) \} \)/ );
 	assert.ok( fill.indexOf( 'stripCardWrites( {' ) > fill.indexOf( 'listGapWrites( {' ), 'after the generic passes' );
 	assert.match( fill, /PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE \]\.includes\( w\.how \)/, 'the card\'s writes are no read-confirmed values' );
+} );
+
+// The draft's swipe track (Indus Our Story at 375 and 768): it pads 6px above and 20px below its cards, scrolls sideways, and
+// the hint above it keeps 14px of space. The root is read at the same draft element as the list.
+function swipeRow( { scrolls = true, share = true, attrs = {} } = {} ) {
+	const list = { id: '0:.sgs-timeline__list', slot: SLOT.list, finder: { tpl: share ? 'Root/444#0' : 'Root/9#0' } };
+	const widths = {};
+	for ( const w of [ 375, 768, 1440 ] ) {
+		widths[ w ] = {
+			[ list.id ]: { rect: { x: 0, y: 1129.703, w, h: 548 }, content: { w: scrolls && w < 1440 ? 1511 : w, h: 548 }, inFlow: true, styles: { 'padding-top': '6px', 'padding-bottom': '20px' } },
+			'0:': { rect: { x: 0, y: 1129.703, w, h: 548 }, insideBoxes: [ { x: 20, y: 1092.453, w: 335, h: 23.25 } ], inFlow: true, styles: {} },
+		};
+	}
+	const root = { id: '0:', slot: '', finder: { tpl: 'Root/444#0' } };
+	return { nodes: [ { index: 0, name: 'sgs/timeline', parent: null, targets: [ root, list ] } ], flat: [ { name: 'sgs/timeline', attributes: { mobileLayout: 'carousel', ...attrs }, ref: 'cr-ref-about-14' } ], reads: { widths } };
+}
+const runRow = ( s ) => stripListWrites( { ...s, refOf: ( n ) => n.ref, rule: RULE, scope: 'about', entries: [], date: '2026-12-26' } );
+
+test( 'MUST FAIL: a swipe row takes the draft track\'s top and bottom padding and the space under the hint, and the root takes none at those widths', () => {
+	const s = swipeRow( { attrs: { padding: { desktop: { top: '0px', bottom: '10px' }, tablet: { top: '6px', right: '32px', bottom: '20px', left: '32px' } } } } );
+	const r = runRow( s );
+	const a = s.flat[ 0 ].attributes;
+	assert.deepEqual( a.stripPadding, { tablet: { top: '6px', bottom: '20px' }, mobile: { top: '6px', bottom: '20px' } } );
+	assert.deepEqual( a.panelHintSpacing, { tablet: 14, mobile: 14 } );
+	assert.deepEqual( a.padding, { desktop: { top: '0px', bottom: '10px' }, tablet: { top: '0px', right: '32px', bottom: '0px', left: '32px' }, mobile: { top: '0px', bottom: '0px' } } );
+	assert.deepEqual( r.ledger.map( ( e ) => [ e.path, e.property, e.widths, e.expected.value ] ), [ [ '', 'padding-top', [ 375, 768 ], '0px' ], [ '', 'padding-bottom', [ 375, 768 ], '0px' ] ] );
+	assert.equal( validate( r.ledger ), true );
+} );
+
+test( 'a row that does not scroll sideways, or a block without the swipe layout, is left alone; a root read at another element keeps its padding', () => {
+	assert.deepEqual( runRow( swipeRow( { scrolls: false } ) ), { writes: [], notes: [], ledger: [] } );
+	assert.deepEqual( runRow( swipeRow( { attrs: { mobileLayout: 'vertical' } } ) ), { writes: [], notes: [], ledger: [] } );
+	const s = swipeRow( { share: false } );
+	const r = runRow( s );
+	assert.equal( s.flat[ 0 ].attributes.padding, undefined );
+	assert.ok( s.flat[ 0 ].attributes.stripPadding );
+	assert.deepEqual( r.ledger, [] );
 } );
 
 test( 'the shipped strip rule names settings the framework database has, and a wrong one is refused', () => {

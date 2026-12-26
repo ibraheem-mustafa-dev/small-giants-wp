@@ -30,6 +30,7 @@ const CARD_ATTRS = {
 	cardShadowColour: '',
 	cardMaxWidth: {},
 	cardColumnGap: {},
+	stripPadding: {},
 	...CARD_DEVICE_ATTRS,
 };
 
@@ -135,6 +136,22 @@ export function EntryCardControls( { attributes, setAttributes } ) {
 					value={ attributes.cardPadding }
 					onChange={ ( obj ) =>
 						setAttributes( { cardPadding: obj } )
+					}
+				/>
+			</ToolsPanelItem>
+			<ToolsPanelItem
+				label={ __( 'Card row padding (swipeable cards)', 'sgs-blocks' ) }
+				hasValue={ () => hasKeys( attributes.stripPadding ) }
+				onDeselect={ () => setAttributes( { stripPadding: {} } ) }
+			>
+				<TierBox
+					label={ __(
+						'Card row padding (swipeable cards)',
+						'sgs-blocks'
+					) }
+					value={ attributes.stripPadding }
+					onChange={ ( obj ) =>
+						setAttributes( { stripPadding: obj } )
 					}
 				/>
 			</ToolsPanelItem>

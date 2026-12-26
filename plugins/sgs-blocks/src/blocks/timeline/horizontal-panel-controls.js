@@ -275,6 +275,7 @@ export default function HorizontalPanelControls( {
 		panelBarHeight,
 		panelRowGap,
 		panelRowSpacing,
+		panelHintSpacing,
 		panelTransitionMs,
 		panelPinLength,
 		panelPinTail,
@@ -622,6 +623,20 @@ export default function HorizontalPanelControls( {
 					max={ 400 }
 					onChange={ ( next ) =>
 						setAttributes( { panelRowSpacing: next } )
+					}
+				/>
+				<ScrollLengthControl
+					label={ __(
+						'Space below the swipe hint (px)',
+						'sgs-blocks'
+					) }
+					help={ __(
+						'Below the switch width, the space between the hint and the swipeable cards.',
+						'sgs-blocks'
+					) }
+					value={ panelHintSpacing }
+					onChange={ ( obj ) =>
+						setAttributes( { panelHintSpacing: obj } )
 					}
 				/>
 			</PanelBody>
