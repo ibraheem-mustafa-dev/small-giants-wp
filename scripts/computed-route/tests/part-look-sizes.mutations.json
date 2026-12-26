@@ -121,13 +121,13 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', ",
+		"find": "'stack:gap': 'group' === loc.stackGap ? groupStackGap( el ) : 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', ",
 		"replace": "",
 		"why": "the read carries no stack gap"
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '',",
+		"find": "'stack:gap': 'group' === loc.stackGap ? groupStackGap( el ) : 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '',",
 		"replace": "'stack:gap': stackGap( el, els ),",
 		"why": "every part reads the stack gap (FP-9)"
 	},
