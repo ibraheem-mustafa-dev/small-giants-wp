@@ -1,0 +1,519 @@
+{
+ "title": "The three reclones of 26 December (e1): faults a visitor sees",
+ "bean": [
+  "No, don't start fixing. Figure out the root cause /root-cause-fix and what the solution to every other possible instantiation of this the issue we're fixing aka a universal fix. And propose it to me - I will let you know if I'm happy with it or not. Have you even read the process/method that is supposed to be followed or the data sources/references for everything that need to be checked before you state a root problem or universal fix?\nThen when the later clones come in we can do the same and potentially group some issues with others that have the same root cause and universal solution.\nBut we should also remember to look at what solution was supposed to be the fix for that item in our previous wave and why it was decided and then why it failed and what was the gap so we can learn from it (potentially improve our logic, tools or investigative process or thinking pattern) and gain some more certainty",
+  "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it. And, we need to know the symmetry breakers to truly find root causes and universal solutions. Like in one example i previously had issues with some accordions getting the wrong symbols and motion but others on the same site cloned that fine so we needed to work our what specifically was causing the issue because the root issue before that point could explain the problem but not the reason there was a problem in one place and not a problem in the other. And this can be applied to all of them even if they are regressions like the giant gaps which never existed before, maybe just rolling it back would unfit some other items so we need to see what the effects of these mechanisms and logic are universally"
+ ],
+ "points": {
+  "P1": "A gap of about 800px under the product's short line on Mama's product pages, 108px under the gift switch",
+  "P2": "Form labels in the wrong size and weight on all three sites, and message boxes too tall (Eye Care 143px, Indus 174px)",
+  "P3": "A second frame round the pick box on Mama's product, and gift fields in a second card at checkout, basket and bag drawer",
+  "P4": "Question rows on Mama's home and product are 88px and 100px tall",
+  "P5": "Related cards on Mama's product have no padding",
+  "P6": "Product photos stretched on Mama's shop, product and gifts and Eye Care's home",
+  "P7": "The words in the phone order summary bar are centred on Mama's checkout",
+  "P8": "The order confirmation tick turns to -16 degrees and jumps back to -8",
+  "P9": "Mama's help page was refused and not rebuilt",
+  "P10": "The line above the button on Indus's contact and trade forms is dark"
+ },
+ "notFaults": [],
+ "faults": [
+  {
+   "id": "F1",
+   "points": [
+    "P1"
+   ],
+   "seen": "A gap of about 800px under the product's short line on Mama's product pages, 108px under the gift switch",
+   "measured": {
+    "draft": "10px",
+    "clone": "804px (768: 1,013; 375: 1,005)",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "59d07f3c8",
+    "how": "The margin was written on every run since 24 December and Solve set it back to 0; from e1 the line itself sits right, so its row is excused and nothing resets the margin"
+   },
+   "lastFix": "The last wave placed the line correctly; that fix worked. Nobody listed what a closed row stops correcting",
+   "layer": "filling",
+   "faultPoint": "fill report: margin bottom 804px on the short line, from carriedGaps; compare.mjs::BOX_HELD then closes its row",
+   "cause": "carriedGaps takes any space between two saved neighbours for the margin of a wrapper that was dropped, because that is the usual reason for one; here the draft draws the choices in that space, which the buy box draws itself. BOX_HELD lets it do harm, since it judges the pair alone and not whether the next item is in place",
+   "twin": {
+    "where": "Carried margins elsewhere on the three sites, such as the timeline spacing",
+    "difference": "There the draft draws nothing between the two neighbours; here it draws the choices"
+   },
+   "reach": {
+    "how": "held.py and carried.py over the newest run of all three sites",
+    "places": 462,
+    "right": 429,
+    "wrong": 33,
+    "rollback": "About 176 bottom margins that are rightly excused would open again"
+   },
+   "fix": {
+    "rule": "Carry a space only where the draft draws no element between the two neighbours; excuse a margin only when the next item is itself in place",
+    "reuses": "extrasBeforeCount and extrasBeforeCartCount already state which parts the buy box draws"
+   },
+   "tried": {
+    "reported": "margin off in the page: gap 10px as in the draft",
+    "second": "gift switch: margin off, gap as in the draft",
+    "opposite": "not tried: needs the rule in code, run on saved records before the build",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "held.py: carried margins whose next item is out of place",
+    "today": "33 rows in 21 places"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F2",
+   "points": [
+    "P2"
+   ],
+   "seen": "Form labels in the wrong size and weight on all three sites, and message boxes too tall (Eye Care 143px, Indus 174px)",
+   "measured": {
+    "draft": "15px/700; box 120px (Eye Care), 166px (Indus)",
+    "clone": "16px/400; box 143px, 174px",
+    "finished": "Indus finished site: as the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9b1ab1429",
+    "how": "Right on d1, wrong on e1, the first run with the per-field label settings"
+   },
+   "lastFix": "F-82 set the label once for the whole form and worked; the per-field settings were added after it and checked on the settings, not on a page",
+   "layer": "filling",
+   "faultPoint": "fill report: labelFontSize 16px read from the <input>; inputLineHeight refused as unpaired-part: labelLineHeight",
+   "cause": "A part with no address in the draft falls back to the field's own element, so that settings of the block itself can be read. The new label settings name such a part, so they are read from the input, and they then win that reading from the box's own line height",
+   "twin": {
+    "where": "Mama's gifts page, the same fields outside a form",
+    "difference": "There fill-form.mjs corrects the label afterwards from the <label>; inside a form the field's own wrong value overrides the form's right one"
+   },
+   "reach": {
+    "how": "fall.py: every write read by the fall-back, three sites",
+    "places": 1690,
+    "right": 1427,
+    "wrong": 263,
+    "rollback": "About 1,420 older writes that are right would go"
+   },
+   "fix": {
+    "rule": "A reading taken from the block's own element belongs to a setting of that element, never to a part's; a label's look comes from the element holding its words, and a field saves one only where it differs from its form",
+    "reuses": "the rel \"label\" locators fieldLabel and field-label in data/part-locators.json"
+   },
+   "tried": {
+    "reported": "labels right with the field settings off",
+    "second": "Indus contact: labels right; message box 160px for 166 with a flat 1.2, so the rule uses the font's own line",
+    "opposite": "Mama's gifts page (outside a form) stays right: its value comes from the label",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "fall.py: label settings read from an <input>",
+    "today": "263 on the three sites"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F3",
+   "points": [
+    "P3"
+   ],
+   "seen": "A second frame round the pick box on Mama's product, and gift fields in a second card at checkout, basket and bag drawer",
+   "measured": {
+    "draft": "one frame",
+    "clone": "two frames; gift fields 531px wide for 587",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "668801daf",
+    "how": "Absent on d1; the outer part and the gift fields got looks of their own on 26 December (668801daf, 173af4bb1)"
+   },
+   "lastFix": "New settings for the outer part and the space between gift fields, asked for by two other faults; checked for the setting painting, not for who else holds the box",
+   "layer": "filling",
+   "faultPoint": "fill report: border style and colour on configurator-area from Product/32#0, already saved on picker-box",
+   "cause": "Fill asks each part for its look on its own, because a part normally has an element of its own. When two parts are read from one draft box, both get it; the guard that catches this looks the settings up by their resting row, and these have none, and the gift readings carry no draft address at all",
+   "twin": {
+    "where": "Every other picker part (tiles, chips, options); the gift fields on the product page",
+    "difference": "Each of those has a box of its own in the draft; these two share one with a part that is already saved"
+   },
+   "reach": {
+    "how": "share.py: every box look with its draft address, three sites",
+    "places": 225,
+    "right": 218,
+    "wrong": 7,
+    "rollback": "The 153 shared looks caught today would each draw twice"
+   },
+   "fix": {
+    "rule": "One draft box goes to one part, the one whose settings hold it; a second part read from the same element gets no ground, border, corners, shadow or padding. Every box look carries the address it was read from, borrowed ones included",
+    "reuses": "the guard in fill-part-css.mjs and its shares list"
+   },
+   "tried": {
+    "reported": "pick box: outer line off, one frame",
+    "second": "gift fields at checkout: box off, 587px as in the draft",
+    "opposite": "product page gift fields keep their box: they have their own in the draft",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "share.py: box looks with no address or a second holder",
+    "today": "7"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F4",
+   "points": [
+    "P4"
+   ],
+   "seen": "Question rows on Mama's home and product are 88px and 100px tall",
+   "measured": {
+    "draft": "60px and 68px",
+    "clone": "88px and 100px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "af695bc99",
+    "how": "The rule \"title 60px\" was written on every run and matched nothing until e1"
+   },
+   "lastFix": "af695bc99 made part rules match with or without a heading wrapper; it was checked for matching, not for what then changes on the page",
+   "layer": "reading",
+   "faultPoint": "fill report: custom CSS min-height on the title, read from the question button",
+   "cause": "Words with no element of their own are read from the element they sit in, because that is where their font is stated; the reader takes that element's height and padding too, which belong to the button and are already saved on the row",
+   "twin": {
+    "where": "Mama's help and contact, Eye Care and Indus questions",
+    "difference": "Their drafts wrap the words in a <span>, so the title is read from the span; here the words sit bare in the button"
+   },
+   "reach": {
+    "how": "uni2.py: the rules that commit woke, three sites",
+    "places": 15,
+    "right": 13,
+    "wrong": 2,
+    "rollback": "13 rules that now rightly match would be dead again"
+   },
+   "fix": {
+    "rule": "Words with no element of their own take only what words carry (font, colour, letter spacing), never the height, padding, border or ground of the element they sit in",
+    "reuses": "the list of text properties the typography settings already use"
+   },
+   "tried": {
+    "reported": "rule off: 60px",
+    "second": "product page: 68px",
+    "opposite": "help page (words in a span) unchanged",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "uni2.py: box properties on a words-only part",
+    "today": "2"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F5",
+   "points": [
+    "P5"
+   ],
+   "seen": "Related cards on Mama's product have no padding",
+   "measured": {
+    "draft": "16px",
+    "clone": "0px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "6c5212c8b",
+    "how": "The wrong 0 is proposed on every run; it stayed on 24 December and e1, the runs where its trial timed out"
+   },
+   "lastFix": "none: never listed as a fault before (checked in the 232 fixes)",
+   "layer": "solving",
+   "faultPoint": "solve report: padding 0 on the related card, trial verdict error, write kept",
+   "cause": "liveReads moves the clone's side of the comparison to the card body, where the setting paints, but leaves the draft's on the card, whose own padding is 0. The trial exists to catch that, and it leaves an errored write in place so that one bad page does not lose good writes",
+   "twin": {
+    "where": "The same card on Mama's shop page",
+    "difference": "Its trial ran and rejected the 0; the related card's trial timed out"
+   },
+   "reach": {
+    "how": "trialerr.py: errored trials over five days, three sites",
+    "places": 7,
+    "right": 4,
+    "wrong": 3,
+    "rollback": "Four good writes whose trial errored would be dropped unrun"
+   },
+   "fix": {
+    "rule": "Compare a card body with the draft element it was read from; a trial that errors runs again, and if it cannot run the write is dropped and reported",
+    "reuses": "the trial's own retry of a page load"
+   },
+   "tried": {
+    "reported": "padding 16px in the page: as the draft",
+    "second": "shop card: already right",
+    "opposite": "the four errored trials that were right: not tried again yet",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "trialerr.py: writes kept after an error",
+    "today": "7"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F6",
+   "points": [
+    "P6"
+   ],
+   "seen": "Product photos stretched on Mama's shop, product and gifts and Eye Care's home",
+   "measured": {
+    "draft": "photo fills its box undistorted",
+    "clone": "object-fit: fill",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "f09bba155",
+    "how": "Eye Care had it on d1 already, from Fill; Mama's from e1, when Solve gained reach to the photo"
+   },
+   "lastFix": "f09bba155 gave Solve the photo's fit; checked that the setting paints",
+   "layer": "solving",
+   "faultPoint": "solve report: object-fit fill, read off the draft's <div>",
+   "cause": "Every element has a computed object-fit, and \"fill\" is its starting value, so on a div with a background picture the reading says \"fill\" though it does nothing there. inert.mjs drops values that do nothing for other properties but was never taught this one",
+   "twin": {
+    "where": "Cards whose draft photo is a real <img>",
+    "difference": "On an <img> the value is the draft's own choice; on a div it is only the browser's starting value"
+   },
+   "reach": {
+    "how": "vocab.py: object-fit fill written on e1, three sites",
+    "places": 14,
+    "right": 0,
+    "wrong": 11,
+    "rollback": "None: no written \"fill\" is right"
+   },
+   "fix": {
+    "rule": "A value is copied only where its property does something on the draft's element; a background picture's fit comes from its background size",
+    "reuses": "part-look-resolve.mjs::paintsOwn already asks this for one writer; fitOfBackgroundSize"
+   },
+   "tried": {
+    "reported": "fit off in the page: photo right",
+    "second": "Eye Care home: right",
+    "opposite": "a real <img> keeps its stated fit",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "object-fit written from an element that is no picture",
+    "today": "14"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F7",
+   "points": [
+    "P7"
+   ],
+   "seen": "The words in the phone order summary bar are centred on Mama's checkout",
+   "measured": {
+    "draft": "left",
+    "clone": "centred",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "bdd8f5355",
+    "how": "Absent before e1: the bar had no alignment setting"
+   },
+   "lastFix": "The setting was added so the bar's words could be aligned; read from the button as written",
+   "layer": "filling",
+   "faultPoint": "fill report: sgsBarWordsTextAlign center, read from the <button>",
+   "cause": "A button's words are centred by the browser, which shows only when the words are narrower than the button. Here they hug it, so the centring does nothing in the draft but does on our wider bar. The bar's reader copies the value without asking",
+   "twin": {
+    "where": "The other 12 kinds of centred setting on the three sites",
+    "difference": "They go through part-look-resolve.mjs::paintsOwn, which asks whether the value does anything; the bar's two do not"
+   },
+   "reach": {
+    "how": "vocab.py: centred settings by kind, three sites",
+    "places": 14,
+    "right": 12,
+    "wrong": 2,
+    "rollback": "The bar's words could not be aligned at all"
+   },
+   "fix": {
+    "rule": "The same question as F6, asked by every writer",
+    "reuses": "part-look-resolve.mjs::paintsOwn"
+   },
+   "tried": {
+    "reported": "not tried: seen in the records only",
+    "second": "not tried: same bar, second setting",
+    "opposite": "not tried: a button wider than its words",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "centred settings read from a button that hugs its words",
+    "today": "2"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F8",
+   "points": [
+    "P8"
+   ],
+   "seen": "The order confirmation tick turns to -16 degrees and jumps back to -8",
+   "measured": {
+    "draft": "-40, -5.9, -8",
+    "clone": "ends at -16, then -8",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "33ff1eaff",
+    "how": "No movement was saved on 25 December; the first run holding it ran on 33ff1eaff, 26 December 06:37. Which commit of that night began to copy the turn was not singled out"
+   },
+   "lastFix": "f917fd500 built the right fix (angles counted from the resting turn) and was in the e1 run, but it never acted: no note and no write in the record",
+   "layer": "filling",
+   "faultPoint": "fill report writes 811 and 817 of cr-ref-template-order-confirmation-5: keyframes -40, 4, -8 beside restRotate -8; no write from fill-rest-rotate.mjs::entranceOverRest",
+   "cause": "The pass finds the element by calling refOf on Fill's own record, but refOf reads a class name and those records carry none (0 of 67), so it finds nothing on any page. Its test hands it a stand-in lookup that always answers, so the test could not see it",
+   "twin": {
+    "where": "restRotateWrites in the same file, which does write the resting turn",
+    "difference": "It looks up the tree's own node, flat[ index ], which holds the class name; the new pass looks up the record"
+   },
+   "reach": {
+    "how": "refslip.mjs: every pass that calls refOf on a record; every entrance on an item with a resting turn",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Nothing: the pass has never acted"
+   },
+   "fix": {
+    "rule": "A pass looks an element up through the tree's node, and every pass's test runs on records and a tree made by Fill's own functions with the real lookup",
+    "reuses": "tree.mjs::refOf on flat[ index ], as every other pass does; the function itself is right"
+   },
+   "tried": {
+    "reported": "steps with the rest taken out: -40, -5.9, -8 as the draft; the pass run on the saved page with a working lookup gives -32, 12, 0",
+    "second": "not tried: no second item on the three sites turns and rests at an angle",
+    "opposite": "an entrance that ends elsewhere is left as written (its test passes)",
+    "invented": "a rest of 5 degrees with steps 0, 9, 5 gives -5, 4, 0 (its test passes)"
+   },
+   "check": {
+    "run": "rest.mjs: the pass run on the saved page with the real records",
+    "today": "0 writes"
+   },
+   "verifier": {}
+  },
+  {
+   "id": "F9",
+   "points": [
+    "P9"
+   ],
+   "seen": "Mama's help page was refused and not rebuilt",
+   "measured": {
+    "draft": "page built",
+    "clone": "refused",
+    "finished": "as the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "f535c5430",
+    "how": "Built on d1, refused on e1"
+   },
+   "lastFix": "f535c5430 gave answers that open at once their own time; its test asserted the wrong place for the value",
+   "layer": "reading",
+   "faultPoint": "skeleton lint: a painting setting outside decided (skeleton-write-units.mjs::buildAccordion)",
+   "cause": "Settings a skeleton chooses itself must sit in decided so that Fill knows not to overwrite them. Each builder moves its own there, and this builder writes the opening time after its move",
+   "twin": {
+    "where": "Eye Care's and Indus's questions",
+    "difference": "Their answers slide open, which writes no such value; only an instant opening gives the 1ms"
+   },
+   "reach": {
+    "how": "skeletons with question lists, three sites",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "Mama's answers would slide where the draft opens at once"
+   },
+   "fix": {
+    "rule": "One last step over every finished skeleton moves the painting settings it chose into decided, for every builder",
+    "reuses": "the move buildAccordion already makes; the skeleton lint"
+   },
+   "tried": {
+    "reported": "not tried: needs the step in code, then the lint on the saved skeleton",
+    "second": "not tried: no second skeleton is refused",
+    "opposite": "Eye Care's skeleton has nothing to move",
+    "invented": "not tried: needs the step in code first"
+   },
+   "check": {
+    "run": "skeleton lint over every client's joined skeletons",
+    "today": "1 refused"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F10",
+   "points": [
+    "P10"
+   ],
+   "seen": "The line above the button on Indus's contact and trade forms is dark",
+   "measured": {
+    "draft": "#EEF2F5",
+    "clone": "#2C3E50",
+    "finished": "as the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "dd70f6f90",
+    "how": "Right on d1, wrong on e1"
+   },
+   "lastFix": "dd70f6f90 fixed the timeline's padding, where a setting known only from its database row had won over a measured one; checked on that case",
+   "layer": "filling",
+   "faultPoint": "resolver: the colour goes to actionsStickyBorderColour (measured), not actionsBorderTopColour (row only)",
+   "cause": "The rule trusts a setting the record has seen paint over one it has only read about. The line's own colour was tested with no line drawn, so it was never seen to paint, while the stuck bar's was",
+   "twin": {
+    "where": "The timeline's padding, the case the rule was built for",
+    "difference": "There the unmeasured setting truly paints nothing; here it paints once a line is drawn, and the measured one paints only on a stuck bar"
+   },
+   "reach": {
+    "how": "onoff.py: the rule on and off over every write, three sites",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "The timeline's padding would go to the wrong setting again"
+   },
+   "fix": {
+    "rule": "A setting measured only while a switch is on is no rival when that switch is off; and a line's colour is recorded with a line drawn, so it counts as measured",
+    "reuses": "the switch conditions the setting record already keeps"
+   },
+   "tried": {
+    "reported": "rule off: the call returns actionsBorderTopColour; colour right in the page",
+    "second": "trade form: same",
+    "opposite": "timeline: keeps its right setting with the rule on",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "onoff.py: writes won by a setting whose switch is off",
+    "today": "1"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  }
+ ]
+}

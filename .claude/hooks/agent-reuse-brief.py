@@ -11,6 +11,7 @@ Passes:
 - a prompt, or a brief file the prompt names (any `*.md` path in it that exists), holding a heading "Reuse first" and
   both catalogue names;
 - a prompt carrying `[reuse-n/a: <reason>]` (work with nothing to reuse, such as docs only), reason required.
+A `cloning-builder` also needs the session's work open (scripts/causes.py).
 Refuses anything else with exit code 2 and says what to add.
 
     python .claude/hooks/agent-reuse-brief.py --self-test
@@ -63,6 +64,16 @@ def verdict(tool_input, cwd):
     return REASON
 
 
+def no_open_work(session):
+    """A builder starts only once the session's work is open (scripts/causes.py): an approved cause record, or no fault fix."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts'))
+    try:
+        import causes
+        return causes.refusal(session)
+    except Exception:  # noqa: BLE001 - the check's own fault never stops an agent
+        return None
+
+
 def self_test():
     import tempfile
     fails = []
@@ -102,6 +113,8 @@ def main():
     if event.get('tool_name') != 'Agent':
         return 0
     refusal = verdict(event.get('tool_input') or {}, event.get('cwd') or os.getcwd())
+    if not refusal and 'cloning-builder' == str((event.get('tool_input') or {}).get('subagent_type')).lower():
+        refusal = no_open_work(event.get('session_id'))
     if refusal:
         print(refusal, file=sys.stderr)
         return 2

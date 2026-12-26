@@ -66,6 +66,14 @@ def run(raw):
     kill = _run_gate(_load("process-kill-guard.py"), raw)
     if '"deny"' in kill:
         return kill
+    # A shell command that writes route, block or theme code needs the session's work open, as an Edit does (scripts/causes.py).
+    try:
+        causes = _load("../../scripts/causes.py")
+        why = causes.edits_guarded(data.get("tool_name"), data.get("tool_input") or {}) and causes.refusal(data.get("session_id"))
+    except Exception:
+        why = None
+    if why:
+        return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}})
     if data.get("tool_name") != "Bash":
         return ""
     scope = _load("git-path-scope-guard.py")

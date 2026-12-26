@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3059 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3060 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -51,7 +51,7 @@ python plugins/sgs-blocks/scripts/generate-tooling-catalogue.py
 
 ### I/O inventory — what each prebuild + commit-gate script reads/writes
 
-Scope: every script actually executed by the **prebuild chain** (10 resolved scripts) and the **commit-gate chain** (`.githooks/sgs-gates.sh`, 1 resolved scripts) — 11 unique scripts after de-duplication (2 run in both chains). This is the set that runs automatically, so it is the set documented with inputs/outputs first; the other ~450 scripts in the full library below are NOT covered here.
+Scope: every script actually executed by the **prebuild chain** (10 resolved scripts) and the **commit-gate chain** (`.githooks/sgs-gates.sh`, 2 resolved scripts) — 12 unique scripts after de-duplication (2 run in both chains). This is the set that runs automatically, so it is the set documented with inputs/outputs first; the other ~450 scripts in the full library below are NOT covered here.
 
 Every field below is extracted from the script's own executable code (regex over `open()`/`.read_text()`/`.write_text()`/`fs.readFileSync`/`fs.writeFileSync`/`sqlite3.connect()`/SQL keywords/argparse/`sys.exit()`/`process.exitCode`) — **never from a docstring or comment**, per this generator's own stale-header finding above. A script with no recognised call shape (e.g. I/O built dynamically, or delegated to a helper module) shows **UNVERIFIED** rather than an invented mechanism. `Read-only` is stated explicitly whenever no write call site was found at all.
 
@@ -107,6 +107,14 @@ Every field below is extracted from the script's own executable code (regex over
 - Writes: `composition`, `composition_file`
 - DB tables (sgs-framework.db): plugins
 - CLI flags read: `--check`, `--self-test`, `--write`
+- Non-zero exit sites: UNVERIFIED (none found by regex — may exit via an uncaught exception, or always exit 0)
+
+**`scripts/causes.py`** (commit)
+- Path constants: `HERE` = os.path.dirname(os.path.abspath(__file__))
+- Reads: `'scripts/computed-route/lib/x.mjs'`, `os.path.join(os.path.dirname(work_file('x'`, `os.path.join(transcripts(`
+- Writes: `'A:/tmp/out.txt'`, `json.dump->fh`, `path + '.tmp'`
+- CLI flags read: `--other`, `--quote`, `--trial`, `do`, `record`
+- Env vars read: `CLAUDE_CODE_SESSION_ID`
 - Non-zero exit sites: UNVERIFIED (none found by regex — may exit via an uncaught exception, or always exit 0)
 
 **`scripts/check-route-test-deletions.py`** (commit)
@@ -1065,10 +1073,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1246 scripts
+#### `scripts/` — 1247 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
+| `causes.py` | commit-gate+hook+manifest+script-call+settings | The cause record: the questions every fault is asked, the check that each has an answer, and the gate that lets fix work start. |
 | `check-draft-loads.py` | manifest | A draft is loaded through the check that it came up: refuses a new page load in draft-reading code that skips it. |
 | `check-first-paint.mjs` | manifest+script-call | First-paint gate against a LIVE site (F-lite). |
 | `check-image-sizes.mjs` | manifest+script-call | Image-sizes gate: does every photo the framework draws ask the browser for a file the right width? node scripts/check-image-sizes.mjs --site <name>… |
@@ -2132,7 +2141,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/compare-intake.mjs` | — | Compares two intake runs of one export (Spec 48 FR-48-28: identical input gives identical output), for proving a speed change byte-identical against… |
 | `computed-route/tools/draft-viewer.mjs` | script-call | Opens a client's Claude Design draft as one working site for a person to review, beside the live site. |
 | `computed-route/tools/equal-context.mjs` | manifest+script-call | Lists every settled `equal` row of saved Fill reports whose baseline is the block's default look and whose node sits in a context other than the one… |
-| `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet for a surface the owner built by hand (root CLAUDE.md, "Finding a cause", step 4): the hand-built blocks against the clone's Fill… |
+| `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet for a surface the owner built by hand (root CLAUDE.md, "Finding a cause", question 2): the hand-built blocks against the clone's… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
 | `computed-route/tools/ledger-run-all.mjs` | manifest+script-call | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
 | `computed-route/tools/leftovers.mjs` | manifest+script-call | The completeness check of Fill runs (Spec 48 FR-48-122): every leftover of each run is accepted by data/accepted-leftovers.json or named. |

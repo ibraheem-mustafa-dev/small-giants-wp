@@ -28,7 +28,7 @@ created: 2026-11-25
 **Method (Bean, 19 December, for the wave as a whole).** The work is finished when every entry is cleared on every site that has it: passed by a live test or accepted by Bean.
 
 1. Full inventory before any fix, on desktop, tablet and phone, four ways: the difference checker's rows; the register's items; settings the finished site holds and the clone never wrote; a read by hand of what no script opens (hover, focus, open, filled, empty and error states, motion, and states the draft's `handoff/surfaces.json` describes only in words). Each entry has site, state, width, evidence; a later find says which read missed it, and that read is repaired.
-2. Group by cause; fix at the most general level: pipeline rule, then setting or part, then block, then one surface (with the reason recorded).
+2. Find causes and propose by root `CLAUDE.md`, "Finding a cause": one cause record for the wave, built after Bean's yes, at the most general level (pipeline rule, then setting or part, then block, then one surface with the reason recorded).
 3. Block sweep: a cause in one block means reading every instance on all three clones, fixing its causes together and comparing a trial fill of every surface holding it before and after. Sweep near-universal blocks by setting.
 4. Rebuild the group on each site from one pinned commit. 5. Compare again with all four reads, and other pages against a baseline. 6. Show Bean draft and clone side by side.
 

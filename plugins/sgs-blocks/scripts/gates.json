@@ -1285,6 +1285,14 @@
     "order": 195
   },
   {
+    "id": "check-causes-selftest",
+    "cmd": "python ../../scripts/causes.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 354
+  },
+  {
     "id": "check-rule-labels-selftest",
     "cmd": "python ../../scripts/check-rule-labels.py --self-test",
     "tier": "fast",

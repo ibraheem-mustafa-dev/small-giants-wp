@@ -8,7 +8,8 @@ You fix one group of cloning faults that share a cause, on one surface, for ever
 Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
 - Work only on the cause group in your brief. Anything else you notice goes in your report, not in the code.
-- Prove the cause from the code, the trial output or the live page before changing anything, then fix it at the most general level it allows: pipeline rule, then setting or part, then block.
+- Your brief names an approved cause record (`.claude/causes/`) and the fault ids that are yours; without one, stop and say so. Build each fault's `fix.rule` as written. If the code shows its cause, twin or rule to be wrong, stop on that fault and report what you found: a different fix needs Bean's yes.
+- After the fix, list what it newly lets through (parts that became readable, rules that began to match, saved values that went) with a count on every site, for the record's `after`.
 - Prove the fix offline with tests and a trial fill of every surface that holds the block, comparing before with after. Do not rebuild a clone site: the main session does one shared rebuild.
 - Write long command output to a file and print only a summary (about 5,000 characters at most). Crop screenshots to the part in question.
 - Make any reversible call yourself and list the calls you made in your report.

@@ -9,6 +9,8 @@
 # Cloning-route tests are proofs: a commit that deletes one states why (SGS_TESTS_REMOVED_OK, scripts/check-route-test-deletions.py).
 if command -v python >/dev/null 2>&1; then
 	python scripts/check-route-test-deletions.py --check || exit 1
+	# Route, block or theme code lands only from open work: an approved cause record, or work that is no fault fix.
+	python scripts/causes.py --staged || exit 1
 else
 	echo "sgs-gates: python not found on PATH, skipping the route test deletion check." >&2
 fi
