@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-line-part.mjs",
+		"find": "same && mine.forEach( ( r ) => gone.add( r ) );",
+		"replace": "",
+		"why": "the rows a written line setting already holds are written a second time"
+	},
+	{
+		"file": "lib/fill-line-part.mjs",
+		"find": "same && mine.forEach",
+		"replace": "mine.forEach",
+		"why": "rows that say another look than the setting holds are dropped unanswered"
+	},
+	{
+		"file": "lib/fill-line-part.mjs",
+		"find": "toHex( parseColour( v ) ), snapshot ).value : v )",
+		"replace": "v, snapshot ).form : v )",
+		"why": "a literal colour and its palette token no longer compare as the same colour"
+	}
+]

@@ -74,6 +74,9 @@ function linePairs( rec, parents ) {
 	return out;
 }
 
+// A colour as its palette token where the palette has one, so a literal and its token compare equal; any other value as it is.
+const snapped = ( v, snapshot ) => ( snapshot?.palette && parseColour( v ) ? snapColour( toHex( parseColour( v ) ), snapshot ).value : v );
+
 // { writes, unmapped, notes }: unmapped replaces the caller's list (moved rows name the line's selector, rows a setting took are gone).
 export function linePartWrites( { db, nodes, flat, refOf, inventory, unmapped, snapshot = null } ) {
 	const out = { writes: [], unmapped, notes: [] };
@@ -118,12 +121,17 @@ export function linePartWrites( { db, nodes, flat, refOf, inventory, unmapped, s
 			}
 			const gone = new Set();
 			for ( const [ attr, value ] of Object.entries( taken ) ) {
-				if ( undefined !== node.attributes?.[ attr ] && Object.keys( node.attributes[ attr ] ).length ) {
+				const mine = rows.filter( ( r ) => line.attrMap?.[ `css:${ r.property }` ] === attr );
+				const held = node.attributes?.[ attr ];
+				// A setting already written holds the rows that say what it says (one draft element read under two slots).
+				if ( undefined !== held && Object.keys( held ).length ) {
+					const same = Object.entries( value ).every( ( [ tier, members ] ) => Object.entries( members ).every( ( [ key, v ] ) => snapped( held[ tier ]?.[ key ], snapshot ) === snapped( v, snapshot ) ) );
+					same && mine.forEach( ( r ) => gone.add( r ) );
 					continue;
 				}
 				const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
 				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: line.selector, prop: '(the line that holds two parts)', attr, before, after, widths: WIDTHS, how: 'line-part' } );
-				rows.filter( ( r ) => line.attrMap?.[ `css:${ r.property }` ] === attr ).forEach( ( r ) => gone.add( r ) );
+				mine.forEach( ( r ) => gone.add( r ) );
 			}
 			if ( moved.length && ! rec.targets.some( ( t ) => t.slot === line.selector ) ) {
 				rec.targets.push( { ...outer, id: outer.id, slot: line.selector } );
