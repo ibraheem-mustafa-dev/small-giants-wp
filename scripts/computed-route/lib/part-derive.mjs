@@ -27,6 +27,9 @@
 //            holding them all when it lies inside the node's own (one read part says nothing of what lays it out). Where that is the node's own
 //            element (the draft draws root and holder as one box), the holder's read drops what a root setting paints and the
 //            root's read drops what only the holder's settings paint, so each property is written once, by its own part.
+//   child-wrap  the element a block draws round each child block (a tab's panel), where the draft draws none: the child elements
+//            sit directly in the block's own element and it has no padding, so the wrapper is read there for its padding alone
+//            (`only`), and the block's default padding round each child is not left in place.
 //   marker   a part of a form block's own markup that draws a mark beside a field's label (the required star, the optional tag:
 //            rules.formMarks in data/skeleton-decisions.json): the draft's shown leaf element, in a label or beside a control, whose
 //            words are the mark's own (the rule's pattern), found by what it says and where it sits, never by a class. Its margins
@@ -176,6 +179,20 @@ export function liftedChild( { m, finder, parts } ) {
 // block's root (`.sgs-<name>` for a block `sgs/<name>` isBlock knows). null when the children render in the root, in more than
 // one place, or the look draws none.
 export function childHost( cal, block, isBlock ) {
+	const hosts = hostsOf( cal, block, isBlock );
+	return 1 === hosts.length ? hosts[ 0 ] || null : null;
+}
+
+// The element a block draws round each child block: the look holds two or more child hosts that are one path but for the last
+// step's number (a tab's panel). Returns the first copy's path, else null.
+export function childWrapper( cal, block, isBlock ) {
+	const hosts = hostsOf( cal, block, isBlock );
+	const forms = new Set( hosts.map( ( h ) => h.replace( /:nth-of-type\(\d+\)$/, '' ) ) );
+	return hosts.length > 1 && 1 === forms.size && hosts.every( ( h ) => /:nth-of-type\(\d+\)$/.test( h ) ) ? hosts[ 0 ] : null;
+}
+
+// Every own path in the look that a step naming another block's root sits directly under.
+function hostsOf( cal, block, isBlock ) {
 	const other = ( step ) => {
 		const name = /^\.sgs-([a-z0-9-]+)(?=[.:[]|$)/.exec( step ?? '' )?.[ 1 ];
 		return !! name && `sgs/${ name }` !== block && !! isBlock( `sgs/${ name }` );
@@ -186,7 +203,7 @@ export function childHost( cal, block, isBlock ) {
 		const at = k.includes( '::' ) || k.startsWith( '@' ) ? -1 : s.findIndex( other );
 		at >= 0 && hosts.add( s.slice( 0, at ).join( STEP ) );
 	}
-	return 1 === hosts.size ? [ ...hosts ][ 0 ] || null : null;
+	return [ ...hosts ];
 }
 
 // The longhands a block's settings paint at a slot (the root by default).
@@ -392,6 +409,14 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		}
 		if ( ! own || ! m ) {
 			continue;
+		}
+		// The wrapper a block draws round each child, where the draft draws none: every child element the skeleton found sits
+		// directly in the block's own element, and that element has no padding, so the wrapper has none either.
+		const wrapper = childWrapper( cal, n.name, isBlock );
+		if ( wrapper && ! taken.has( LOOSE( wrapper ) ) ) {
+			const found = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) );
+			const bare = Object.values( m.byKey[ own ]?.resolved || {} ).every( ( r ) => longhandsOf( 'padding' ).every( ( p ) => ! parseFloat( r[ p ] || 0 ) ) );
+			found.length && bare && found.every( ( f ) => m.byKey[ f.tpl ]?.parentKey === own ) && add( wrapper, { tpl: own }, 'child-wrap', null, longhandsOf( 'padding' ) );
 		}
 		for ( const { slot, kids } of holderSlots( cal, n.targets ) ) {
 			if ( taken.has( LOOSE( slot ) ) || calSameBox( cal, '', slot ) ) {
