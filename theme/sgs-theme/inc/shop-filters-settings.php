@@ -65,6 +65,9 @@ function localise_shop_filter_settings(): void {
 			'label'         => (string) shop_block_setting( 'sgs_shop_result_count_label', $default_label ),
 			// The Store API takes prices in the currency's smallest unit.
 			'priceDecimals' => function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2,
+			// The count covers the products this page lists: the shop's, or on a search page the search's.
+			'visibility'    => is_search() ? 'search' : 'catalog',
+			'search'        => is_search() ? (string) get_search_query( false ) : '',
 		);
 	}
 

@@ -76,6 +76,10 @@
 				const url = new URL( config.endpoint );
 				url.search = storeQuery( new URLSearchParams( window.location.search ), config.priceDecimals );
 				url.searchParams.set( 'per_page', '1' );
+				url.searchParams.set( 'catalog_visibility', config.visibility || 'catalog' );
+				if ( config.search ) {
+					url.searchParams.set( 'search', config.search );
+				}
 
 				fetch( url.toString(), { credentials: 'same-origin' } )
 					.then( function ( response ) {
