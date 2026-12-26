@@ -59,6 +59,7 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
+import { scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
 import { stateDrafts } from './fill-state-reach.mjs';
 import { idOfTpl } from './apply-owned.mjs';
@@ -782,7 +783,7 @@ function ratioHeld( { rows, rec, node, cal, db, reads } ) {
 // mode of the block and on an element inside the root where the block wraps itself, so the rule answers to both.
 export function onRootClass( selector, block ) {
 	const root = `sgs-${ String( block ).replace( /^sgs\//, '' ) }`;
-	return selector.replace( new RegExp( `^& (\\.${ root }(?:--[\\w-]+)?(?![\\w-])(?:\\.[\\w-]+|:(?!:)[\\w-]+(?:\\([^()]*\\))?|\\[[^\\]]*\\])*)` ), ':is(&$1, & $1)' );
+	return selector.replace( new RegExp( `(^|:is\\(|, )& (\\.${ root }(?:--[\\w-]+)?(?![\\w-])(?:\\.[\\w-]+|:(?!:)[\\w-]+(?:\\([^()]*\\))?|\\[[^\\]]*\\])*)`, 'g' ), '$1:is(&$2, & $2)' );
 }
 
 // The pass. Returns { writes, unmapped (the rows left), answered, notes, ledger, rules (one per written rule: node, block,
@@ -1109,6 +1110,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				continue;
 			}
 			! control && copySlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ copySlot })` );
+			const unprinted = partNotPrinted( { block: rec.name, attributes: node.attributes, slot: cssSlot, db } );
+			if ( unprinted ) {
+				refuse( r, unprinted );
+				continue;
+			}
 			if ( undefined === pseudo ) {
 				refuse( r, `the state ${ state } has no CSS pseudo-class` );
 				continue;
@@ -1278,7 +1284,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// Rules at every width first, then the @media rules from the narrowest range up; resting before a state.
 		const order = ( g ) => ( 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? -1 : g.range[ 0 ] );
 		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) || ( a.guard || '' ).localeCompare( b.guard || '' ) ).map( ( g ) => {
-			const at = undefined === g.over ? `&${ g.slot ? ` ${ g.slot }` : '' }${ g.guard || '' }${ g.pseudo || '' }` : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
+			const at = undefined === g.over ? scopedSelector( g.slot, `${ g.guard || '' }${ g.pseudo || '' }` ) : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
 			const body = `${ onRootClass( at, rec.name ) } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
 			return { ...g, css: 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? body : mediaRule( g.range, body ) };
 		} );

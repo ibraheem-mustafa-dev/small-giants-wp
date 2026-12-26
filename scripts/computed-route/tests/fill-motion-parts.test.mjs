@@ -13,7 +13,7 @@ import { partsOfRecord } from '../lib/fill-motion-parts.mjs';
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const schema = loadMotionSchema();
-const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [] } ) ) );
+const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [], 'sgs/info-box': [], 'sgs/container': [] } ) ) );
 const E = 'cubic-bezier(.16,.84,.32,1)';
 const el = ( selector ) => ( { dc: 'Site', template_tpl_id: [ '43', '684' ], selector, selection_rule: `the part of the content the code puts into <brand-mark>`, description: `animated element: ${ selector }` } );
 const rec = ( id, selector, over ) => ( { id, name: id, mechanism: 'waapi', status: 'active', element: el( selector ), source: { file: 'mark.js', function: 'BrandMark.play', line: 1, code: '' }, delay_ms: 0, stagger: null, direction: 'normal', fill: 'auto', iterations: 1, ...over } );
@@ -24,15 +24,15 @@ const BOUNCE = rec( 'L-02', '#sunrays_expand', { trigger: { type: 'hover', detai
 const OWN = { ...rec( 'A-90', 'ref setLogo', { trigger: { type: 'mount', detail: '' }, properties: [ { property: 'opacity', from: 0, to: 1 } ], duration_ms: 400, easing: E } ), element: { dc: 'Site', template_tpl_id: '43', selector: 'ref setLogo', description: '' } };
 const TEMPLATE = { elements: { 'Site/43': { tag: 'brand-mark', attrs: { variant: 'horizontal' } }, 'Site/684': { tag: 'brand-mark', attrs: { variant: 'square' } } } };
 
-const run = ( records, template = TEMPLATE ) => {
-	const nodes = [ { index: 0, name: 'sgs/responsive-logo', targets: [ { id: '0:', slot: '', finder: { tpl: 'Site/43#0' } } ] } ];
-	const flat = [ { name: 'sgs/responsive-logo', attributes: {}, ref: 'r0' } ];
+const run = ( records, template = TEMPLATE, block = 'sgs/responsive-logo' ) => {
+	const nodes = [ { index: 0, name: block, targets: [ { id: '0:', slot: '', finder: { tpl: 'Site/43#0' } } ] } ];
+	const flat = [ { name: block, attributes: {}, ref: 'r0' } ];
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template, hasAttr: () => true } );
 	return { out, attrs: flat[ 0 ].attributes };
 };
 
 test( 'MUST FAIL: a custom element\'s part motion is written on parts, never on the holder: the entrance on a custom target, the endless spin in the box scoped to its part, the hover replay a named gap', () => {
-	const { out, attrs } = run( [ SPIN, GROW, BOUNCE ] );
+	const { out, attrs } = run( [ SPIN, GROW, BOUNCE ], TEMPLATE, 'sgs/info-box' );
 	const doc = attrs.sgsMotion;
 	assert.ok( doc, out.unmapped.map( ( u ) => u.reason ).join( '\n' ) );
 	assert.equal( doc.elements.root, undefined, 'nothing is written on the holder itself' );
@@ -47,6 +47,16 @@ test( 'MUST FAIL: a custom element\'s part motion is written on parts, never on 
 	const gaps = out.unmapped.filter( ( u ) => 'L-02' === u.value );
 	assert.equal( gaps.length, 1 );
 	assert.match( gaps[ 0 ].reason, /^framework gap: a hover that replays a there-and-back keyframe animation .* on the part #sunrays_expand/ );
+} );
+
+test( 'MUST FAIL: an endless loop of an inlined SVG\'s part is never written as a rule: the render renames each id, so the block\'s own SVG part setting animates it', () => {
+	const logo = run( [ SPIN ] );
+	assert.equal( logo.attrs.sgsCustomCss, undefined );
+	assert.deepEqual( logo.out.unmapped, [] );
+	assert.match( logo.out.notes.map( ( x ) => x.text ).join( '\n' ), /L-01: .*SVG part setting animates it/ );
+	const box = run( [ SPIN ], TEMPLATE, 'sgs/container' );
+	assert.equal( box.attrs.sgsCustomCss, undefined );
+	assert.match( box.out.unmapped[ 0 ].reason, /^framework gap: an endless animation no Custom CSS rule can hold/ );
 } );
 
 test( 'negative control: the holder\'s own motion stays on the holder, and an id the holder carries itself is not a part', () => {

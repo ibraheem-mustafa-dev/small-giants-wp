@@ -11,6 +11,8 @@ import { templateKey } from './fact-key.mjs';
 import { elementMotion } from './fill-motion-element.mjs';
 import { classify } from './motion-layers.mjs';
 import { loopKeyframesCss, loopName } from './motion-loop-css.mjs';
+import { LOGO_INLINE } from './apply-chrome-logo.mjs';
+import { partNotPrinted } from './fill-scoped-selector.mjs';
 
 // The parts a record's selector names inside its holder: [ { id, children } ] when every comma piece is an id query
 // (`#x`, `[id="x"]`, either with ` > *` for each child) and no holder template element carries that id itself; else null.
@@ -86,7 +88,18 @@ export function writePartMotion( { n, list, doc, pending, out, where, holder, md
 	for ( const [ selector, group ] of bySelector ) {
 		const gap = ( r, what ) => out.unmapped.push( { ...where, property: 'motion', value: r.id, reason: `framework gap: ${ what } on the part ${ selector } of the content the draft's code puts into this element` } );
 		const loops = group.filter( ( r ) => 'effect' === classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } ).kind );
+		const unprinted = partNotPrinted( { block: n.name, slot: selector } );
 		for ( const r of loops ) {
+			// A hero's and a logo's SVG parts are animated by their own setting, which the apply stage writes from the same records.
+			if ( unprinted && ( 'sgs/hero' === n.name || LOGO_INLINE[ n.name ] ) ) {
+				used.push( r.id );
+				out.notes.push( { ...where, text: `${ r.id }: ${ unprinted }; the block's SVG part setting animates it (apply stage)` } );
+				continue;
+			}
+			if ( unprinted ) {
+				gap( r, `an endless animation no Custom CSS rule can hold (${ unprinted })` );
+				continue;
+			}
 			const box = loopKeyframesCss( asLoop( r ), loopName( r ) );
 			if ( box.css ) {
 				css.push( { record: r, css: box.css.replace( '& {', `& ${ selector } {` ) } );

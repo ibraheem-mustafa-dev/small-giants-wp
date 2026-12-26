@@ -13,6 +13,7 @@ import { setAttr } from './tree.mjs';
 import { breakpointSteps } from './fill-values.mjs';
 import { mediaRule, scopedCssPuts, snapThreshold, snapEntry, TIER_RANGES } from './fill-width-gate.mjs';
 import { rowTarget } from './fill-regap.mjs';
+import { scopedSelector } from './fill-scoped-selector.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
@@ -154,7 +155,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 		const rec = list[ 0 ].rec;
 		const node = flat[ rec.index ];
 		const ruleCss = ( r ) => {
-			const body = `&${ r.slot ? ` ${ r.slot }` : '' } { ${ r.decls.join( ' ' ) } }`;
+			const body = `${ scopedSelector( r.slot ) } { ${ r.decls.join( ' ' ) } }`;
 			return 0 === r.range[ 0 ] && Infinity === r.range[ 1 ] ? body : mediaRule( r.range, body );
 		};
 		const css = list.map( ruleCss ).join( ' ' );

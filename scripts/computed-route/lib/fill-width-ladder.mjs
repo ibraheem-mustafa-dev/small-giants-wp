@@ -38,6 +38,7 @@ import { sameCanonical } from './css-equivalence/values.mjs';
 import { copyClassSlot, paintsPart } from './fill-loop-copy.mjs';
 import { tracksSetting } from './normalise.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
+import { scopedSelector } from './fill-scoped-selector.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
 // tier-shaped setting's object shape cannot take ("shape: row cannot be held" on a per-device setting), and a property no
@@ -178,7 +179,7 @@ function cssRules( { prop, slot, state, widths, values, series, skip = null, com
 	const { ranges: all, snaps } = widthSpans( { widths, values, series } );
 	// The range whose value a setting already holds is not repeated as a rule (`skip`, lib/fill-width-ladder.mjs::restingHeld).
 	const merged = null === skip ? all : all.filter( ( s ) => s.value !== skip );
-	const sel = `&${ slot ? ` ${ slot }` : '' }${ pseudo || '' }`;
+	const sel = scopedSelector( slot, pseudo || '' );
 	return { ranges: merged, css: merged.map( ( s ) => mediaRule( s.range, `${ sel } { ${ prop }: ${ s.value };${ companion ? ` ${ companion }` : '' } }` ) ).join( ' ' ), snaps };
 }
 
