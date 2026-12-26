@@ -146,3 +146,31 @@ test( 'negative controls: a draft drawing all three bars, or naming no third pos
 	assert.equal( value( run( { '.sgs-card__date': false, '.sgs-card__badge': false } ), 'layout' ), 'compact' );
 	assert.equal( value( run( { '.sgs-card__badge:nth-of-type(1)': true } ), 'showBadge' ), true, 'a path the evidence names at a position is still read where the entry names none' );
 } );
+
+// A block that prints two buttons names the second by its position; a draft card with one button names it unnumbered.
+const BUTTONS = {
+	text: { cta2Text: { path: '.sgs-card__body > .sgs-button:nth-of-type(2)' }, firstText: { path: '.sgs-card__body > .sgs-button:nth-of-type(1)' } },
+	link: { cta2Url: { path: '.sgs-card__body > .sgs-button:nth-of-type(2)', attr: 'href' } },
+};
+const wrote = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
+
+test( 'MUST FAIL: the one button a draft draws never fills the setting of the second button', () => {
+	const slots = { '.sgs-card__body > .sgs-button': 'Add to basket' };
+	assert.deepEqual( wrote( textDecisions( { calibration: BUTTONS, slots } ) ), { firstText: 'Add to basket' } );
+	const only = { text: { cta2Text: BUTTONS.text.cta2Text } };
+	const r = textDecisions( { calibration: only, slots } );
+	assert.deepEqual( r.writes, [] );
+	assert.equal( r.unmapped.length, 1, 'the words no setting prints are reported' );
+	assert.deepEqual( wrote( linkDecisions( { calibration: BUTTONS, slots: { '.sgs-card__body > .sgs-button': '/shop/' } } ) ), {} );
+} );
+
+test( 'a draft that draws both buttons fills each from its own, and the third button fills neither', () => {
+	const slots = { '.sgs-card__body > .sgs-button:nth-of-type(1)': 'Buy', '.sgs-card__body > .sgs-button:nth-of-type(2)': 'Learn more' };
+	assert.deepEqual( wrote( textDecisions( { calibration: BUTTONS, slots } ) ), { firstText: 'Buy', cta2Text: 'Learn more' } );
+	assert.deepEqual( textDecisions( { calibration: BUTTONS, slots: { '.sgs-card__body > .sgs-button:nth-of-type(3)': 'Send' } } ).writes, [] );
+} );
+
+test( 'a path with no position still takes a numbered copy', () => {
+	const cal = { text: { title: { path: '.sgs-card__title' } } };
+	assert.deepEqual( wrote( textDecisions( { calibration: cal, slots: { '.sgs-card__title:nth-of-type(2)': 'Hello' } } ) ), { title: 'Hello' } );
+} );

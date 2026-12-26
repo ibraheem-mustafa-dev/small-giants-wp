@@ -7,6 +7,7 @@
 // A path is a selector path from the block root, BEM classes joined by ' > ' (the format of `elements` keys). Each
 // function returns { writes: [{ attr, value, merge }], unmapped: [{ property, value, slot, reason }], notes }.
 import { LOOSE } from './resolve.mjs';
+import { printsAt } from './slot-key.mjs';
 import { hashRoutePermalink } from './fill-route.mjs';
 import { linkShape } from './link-shape.mjs';
 
@@ -169,7 +170,7 @@ export function textDecisions( { calibration, attributes = {}, slots = {}, leaf 
 	const claimed = new Set();
 	for ( const attr of textSettings( calibration ) ) {
 		const def = text[ attr ];
-		const hit = draft.find( ( [ p ] ) => same( p, def.path ) );
+		const hit = draft.find( ( [ p ] ) => printsAt( p, def.path ) );
 		if ( ! hit ) {
 			continue;
 		}
@@ -280,7 +281,7 @@ export function linkDecisions( { calibration, attributes = {}, slots = {}, origi
 	const onlyOnePath = new Set( Object.values( link ).filter( ( d ) => 'target' !== d.attr ).map( ( d ) => d.path ) ).size === 1;
 	for ( const attr of linkSettings( calibration ) ) {
 		const def = link[ attr ];
-		const hit = draft.find( ( [ p ] ) => same( p, def.path ) ) || ( onlyOnePath ? draft.find( ( [ p ] ) => '' === p ) : undefined );
+		const hit = draft.find( ( [ p ] ) => printsAt( p, def.path ) ) || ( onlyOnePath ? draft.find( ( [ p ] ) => '' === p ) : undefined );
 		if ( ! hit ) {
 			continue;
 		}
