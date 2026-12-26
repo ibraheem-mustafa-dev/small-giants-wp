@@ -1011,6 +1011,10 @@ function resolveUnowned( input, ctx ) {
 	// A tie between settings on the element and on its ancestors goes to the nearest (lib/resolve-nearest.mjs).
 	const near = nearestHome( reached, ( r ) => ( 'string' === typeof ctx.calibration.settings[ r.attr_name ]?.slot ? loose( ctx.calibration.settings[ r.attr_name ].slot ) : undefined ), slot );
 	let tied = withoutStandIns( near ?? reached, blockSchema( block ) );
+	// A setting placed from its database row alone (`fromAttributes`: the record tried it and it painted nothing) is no
+	// candidate beside one the record measured painting.
+	const measured = tied.filter( ( r ) => ! ctx.calibration.settings[ r.attr_name ].fromAttributes );
+	tied = measured.length ? measured : tied;
 	// A state setting calibration never measured (no trigger for that state yet) is unproven, not missing.
 	if ( ! tied.length && state && ! rows.some( ( r ) => ctx.calibration.settings?.[ r.attr_name ] ) ) {
 		return { gap: 'uncalibrated', detail: `${ block } ${ rows.map( ( r ) => r.attr_name ).join( ', ' ) } (${ state }) not calibrated` };
