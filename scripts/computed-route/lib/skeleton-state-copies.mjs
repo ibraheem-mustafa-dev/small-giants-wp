@@ -93,6 +93,17 @@ export function oddCopies( m ) {
 	return keys;
 }
 
+// Where every copy of the part is already read at its own slot (a row of two tabs: both slots hold a read), the slot a state
+// setting was measured at (its `slot`, the copy the block draws in the state) takes the state read, so long as another slot of
+// the same setting still reads the loop at rest. Null where no slot can be spared.
+function sharedStateSlot( { node, m, settings, loop } ) {
+	const readsLoop = ( p ) => {
+		const tpl = node.draftSlots[ p ]?.tpl;
+		return !! ( tpl && m.byKey[ tpl ] && copylessKey( m.byKey[ tpl ].key ) === loop && ! node.draftSlotStates?.[ p ] );
+	};
+	return settings.find( ( s ) => readsLoop( s.slot ) && ( s.slots || [] ).some( ( q ) => q !== s.slot && readsLoop( q ) ) )?.slot ?? null;
+}
+
 // Rewrites node.draftSlots and node.draftSlotStates in place for every node of `nodes` ([ { key, node } ], key: the node's
 // draft element). m: the inventory model;
 // finder: element -> draft finder; settings: block -> its record settings ({ attr: { slot, slots, state } }); matchers:
@@ -117,6 +128,9 @@ export function stateCopySlots( { nodes, m, finder, settings, matchers, currentK
 		}
 		const recorded = settings( node.name ) || {};
 		for ( const [ slot, f ] of Object.entries( { ...node.draftSlots } ) ) {
+			if ( node.draftSlotStates?.[ slot ] ) {
+				continue;
+			}
 			const e = f?.tpl ? m.byKey[ f.tpl ] : null;
 			const copies = e ? copiesOf.get( copylessKey( e.key ) ) || [] : [];
 			if ( copies.length < 2 ) {
@@ -142,13 +156,21 @@ export function stateCopySlots( { nodes, m, finder, settings, matchers, currentK
 			}
 			const [ state ] = words;
 			node.draftSlots[ slot ] = finder( rest );
-			// The same part measured in the state at another slot: the first such slot that no read of the node takes yet.
-			const at = Object.values( recorded ).filter( ( s ) => s?.state === state && ( s.slots || [ s.slot ] ).includes( slot ) ).flatMap( ( s ) => s.slots || [ s.slot ] ).find( ( p ) => 'string' === typeof p && p !== slot && ! Object.hasOwn( node.draftSlots, p ) );
+			// The same part measured in the state at another slot: the first such slot that no read of the node takes yet. A pseudo
+			// layer is no such slot: Fill reads none from a draft element of its own.
+			const settingsInState = Object.values( recorded ).filter( ( s ) => s?.state === state && ( s.slots || [ s.slot ] ).includes( slot ) );
+			const at = settingsInState.flatMap( ( s ) => s.slots || [ s.slot ] ).find( ( p ) => 'string' === typeof p && p !== slot && ! p.includes( '::' ) && ! Object.hasOwn( node.draftSlots, p ) )
+				?? sharedStateSlot( { node, m, settings: settingsInState, loop: copylessKey( e.key ) } );
+			// A slot of the setting an earlier read of this node already holds in the state covers this part's current look.
+			if ( ! at && settingsInState.some( ( st ) => ( st.slots || [ st.slot ] ).some( ( p ) => node.draftSlotStates?.[ p ] === state ) ) ) {
+				continue;
+			}
 			if ( ! at ) {
 				out.notes.push( { key, note: `${ node.name }: ${ inState[ 0 ].key } is drawn ${ state } and the record measures no ${ state } setting at another slot of the part ${ slot }, so its ${ state } look is not read` } );
 				out.changed.push( { key, block: node.name, slot, rest: rest.key, state, at: null, copy: inState[ 0 ].key } );
 				continue;
 			}
+			delete node.draftSlots[ at ];
 			node.draftSlots[ at ] = finder( inState[ 0 ] );
 			node.draftSlotStates = { ...node.draftSlotStates, [ at ]: state };
 			out.changed.push( { key, block: node.name, slot, rest: rest.key, state, at, copy: inState[ 0 ].key } );

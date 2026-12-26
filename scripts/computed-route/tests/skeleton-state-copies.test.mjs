@@ -183,3 +183,24 @@ test( 'MUST FAIL: a nav item the draft marks current by an item.current sc-if (t
 	assert.deepEqual( node.draftSlotStates, { [ P2 ]: 'current' } );
 	assert.equal( currentCopies( { m, groups: [ { itemKey: 'Home/3', markKey: null } ], templateOf: ( x ) => ( 'Root/5#0' === x.key ? null : tpl[ x.key ] ?? null ) } ).size, 0, 'a condition revealing no element marks no copy' );
 } );
+
+test( 'MUST FAIL: where both copies are already read, the slot the state setting was measured at takes the state read and the other stays at rest', () => {
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' }, [ P2 ]: { tpl: 'Root/3#0' } } };
+	const r = run( model( [ true, false ] ), node );
+	assert.deepEqual( node.draftSlots, { [ P2 ]: { tpl: 'Root/3#1' }, [ P1 ]: { tpl: 'Root/3#0' } } );
+	assert.deepEqual( node.draftSlotStates, { [ P1 ]: 'current' } );
+	assert.deepEqual( Object.keys( node.draftSlots ), [ P2, P1 ], 'the resting read is listed first' );
+	assert.deepEqual( r.notes, [] );
+} );
+
+test( 'a row whose other slot is read from another element keeps both reads at rest', () => {
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' }, [ P2 ]: { tpl: 'Root/2#0' } } };
+	run( model( [ true, false ] ), node );
+	assert.equal( node.draftSlotStates, undefined );
+} );
+
+test( 'MUST FAIL: a state setting measured on a pseudo layer takes no read of its own; the state is read at the copy\'s slot', () => {
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' }, [ P2 ]: { tpl: 'Root/3#0' } } };
+	run( model( [ true, false ] ), node, { lineSelected: { slot: '.x__options::after', slots: [ '.x__options::after', P1, P2 ], state: 'current' }, ...SETTINGS } );
+	assert.deepEqual( node.draftSlotStates, { [ P1 ]: 'current' } );
+} );
