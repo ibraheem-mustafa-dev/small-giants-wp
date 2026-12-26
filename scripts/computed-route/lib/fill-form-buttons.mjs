@@ -308,6 +308,12 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 	// The Submit button is the form's own: its words and the words it shows while sending (`sendingLabel`, empty = no swap).
 	chrome.submit && want.push( [ 'submitLabel', chrome.submit ] );
 	chrome.sending && want.push( [ 'sendingLabel', chrome.sending ] );
+	// The block stacks its buttons full width on a narrow form. A draft whose button keeps its own width on a phone, or whose Back and
+	// Next share a row there (`navRow`, read on a later step), turns that off; a Next button that grows in that row fills the rest.
+	const narrow = [ chrome.submitNarrow, chrome.nextNarrow ].filter( Boolean );
+	const row = !! chrome.navRow?.sideBySide;
+	( row || ( narrow.length && ! narrow.includes( 'full' ) ) ) && want.push( [ 'stretchButtonsNarrow', false ] );
+	row && chrome.navRow.nextFills && want.push( [ 'nextButtonFill', { ...attributes.nextButtonFill, mobile: true } ] );
 	for ( const [ attr, value ] of want ) {
 		const d = def( attr );
 		if ( ! d ) {

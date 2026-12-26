@@ -145,7 +145,7 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		all( n, R.reasons?.[ role ] ?? null, role );
 		const d = draftOf( n );
 		'indicator' === role && recordStepLook( host, d?.stepLook, slotOf, R.parts );
-		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : 'next' === role ? nextWords( R.parts, slotOf ) : {} );
+		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : 'next' === role ? nextWords( d, R.parts, slotOf ) : {} );
 	} );
 	// Fill never writes `isSubmit` on a button block, so a draft button that submits its form and stands in the skeleton still is a plain
 	// button that submits nothing: each is named as a skeleton problem (lib/fill-skeleton.mjs::skeletonProblems), never left silent.
@@ -198,15 +198,15 @@ function recordStepLook( host, look, slotOf, parts ) {
 // Fill writes the form's `submitAlign` from it).
 function submitWords( d, parts, slotOf, direct = false ) {
 	const slot = parts?.submit ? slotOf( parts.submit ) : null;
-	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ), ...( direct && d?.place ? { submitPlace: d.place } : {} ) };
+	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ), ...( direct && d?.place ? { submitPlace: d.place } : {} ), ...( d?.narrow ? { submitNarrow: d.narrow } : {} ) };
 }
 
 // What Fill needs of a recorded Next button beyond its words: the slot it is recorded at (`nextSlot`). A multi-step form's Next button is
 // also its Submit on the last step and the form block prints one button icon on both, so Fill reads the icon at this element when the
 // draft has no separate Submit button (lib/fill-form.mjs::formWrites).
-function nextWords( parts, slotOf ) {
+function nextWords( d, parts, slotOf ) {
 	const slot = parts?.next ? slotOf( parts.next ) : null;
-	return slot ? { nextSlot: slot } : {};
+	return { ...( slot ? { nextSlot: slot } : {} ), ...( d?.narrow ? { nextNarrow: d.narrow } : {} ) };
 }
 
 // The draft's field grid, when the proposal flattened it: the form names its element (`draftFieldGrid`) so Fill reads the row and column
@@ -364,9 +364,11 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		// Where the Submit button's box sits in its draft parent at each width read (lib/form-submit-align.mjs): the form's `submitAlign` when the button is a direct child of the form.
 		const places = submit ? submitPlaces( e, m.byKey[ e.parentKey ] ) : null;
 		const place = places && Object.keys( places ).length ? places : null;
+		// Where any button sits in its parent on a phone: `full`, or a side it keeps at its own width.
+		const narrow = 'button' === ( t ? t.realTag || t.tag : e.tag ) ? submitPlaces( e, m.byKey[ e.parentKey ] )?.[ 375 ] ?? null : null;
 		// The step list's own parts (stepLook), for the element that lists the form's steps.
 		const look = stepLook( m, e );
-		return { ...( look.number || look.track ? { stepLook: look } : {} ), chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ) };
+		return { ...( look.number || look.track ? { stepLook: look } : {} ), chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ), ...( narrow ? { narrow } : {} ) };
 	};
 	// The grid or flex element laying the fields out: the nearest one above each field that holds another field in another child; the one
 	// most fields sit in.

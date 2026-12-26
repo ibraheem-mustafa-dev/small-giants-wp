@@ -70,8 +70,9 @@ export function fieldWords( node ) {
 // In-page: for each wanted field, its control in the step now shown, with the first element of each template inside it and the
 // marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }. A tick box's key is its
 // row's, with `tick` and the key of the `box` drawn in it; one shown ticked is listed in out.ticked instead. `back` names the
-// templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }.
-export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
+// templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }. Given the Next
+// button's templates too, out.navRow says whether the two share a row and whether Next grows in it: { sideBySide, nextFills }.
+export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] ) {
 	// eslint-disable-next-line no-new-func
 	const { tplKeyOf } = new Function( `${ paintSrc }; return { tplKeyOf };` )();
 	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
@@ -124,8 +125,14 @@ export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
 	} );
 	// `Root>Apply@9#0/81#0` is the fact record's `Apply/81`.
 	const factKey = ( key ) => `${ key.split( '/' )[ 0 ].split( '>' ).pop().split( /[@#]/ )[ 0 ] }/${ key.split( '/' ).pop().replace( /#\d+$/, '' ) }`;
-	const button = back.length && [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => stamped( el ) && shown( el ) && back.includes( factKey( tplKeyOf( el ) ) ) );
+	const drawn = ( templates ) => templates.length && [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => stamped( el ) && shown( el ) && templates.includes( factKey( tplKeyOf( el ) ) ) );
+	const button = drawn( back );
 	button && ( out.back = { key: tplKeyOf( button ), marks: [] } );
+	const onward = button && drawn( next );
+	if ( onward ) {
+		const [ a, b ] = [ button, onward ].map( ( el ) => el.getBoundingClientRect() );
+		out.navRow = { sideBySide: Math.abs( a.top + a.height / 2 - b.top - b.height / 2 ) < a.height / 2, nextFills: Number( window.getComputedStyle( onward ).flexGrow ) > 0 };
+	}
 	return out;
 }
 
@@ -231,8 +238,12 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const fields = steps.flat();
 		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? list.filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
 		const backSlot = calFor( form.name, form )?.settings?.[ BACK_ANCHOR ]?.slot;
-		const back = backSlot && keys[ 1 ] && ! form.targets.some( ( t ) => t.slot === backSlot ) ? navButtons( { facts, component: name } ).back.map( ( e ) => ( name === rootComponent ? e.template.key.replace( /^[^/]+/, ROOT_HOST ) : e.template.key ) ) : [];
-		if ( ! later.length && ! back.length ) {
+		const nav = keys[ 1 ] ? navButtons( { facts, component: name } ) : { back: [], next: [] };
+		const templates = ( list ) => list.map( ( e ) => ( name === rootComponent ? e.template.key.replace( /^[^/]+/, ROOT_HOST ) : e.template.key ) );
+		const back = backSlot && ! form.targets.some( ( t ) => t.slot === backSlot ) ? templates( nav.back ) : [];
+		// How Back and Next sit on a phone, read on the second step.
+		const row = nav.back.length && nav.next.length ? [ templates( nav.back ), templates( nav.next ) ] : null;
+		if ( ! later.length && ! back.length && ! row ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
@@ -260,14 +271,30 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					await settleAnimations( page, { floor: 60, cap: 3000 } );
 				}
 			}
+			if ( row ) {
+				await snapshotDraftState( page, SLOT );
+				const size = page.viewportSize();
+				try {
+					await page.setViewportSize( { width: 375, height: size.height } );
+					const set = await setDraftState( page, { component, keys: keys[ 1 ] } ).catch( () => 0 );
+					set && await settleAnimations( page, { floor: 300, cap: 3000 } );
+					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, [], [], ...row ] ) : null );
+				} finally {
+					await page.setViewportSize( size );
+					await restoreDraftState( page, SLOT );
+					await settleAnimations( page, { floor: 60, cap: 3000 } );
+				}
+			}
 			return out;
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, ticks: 'card' }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card' }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
-		const [ first, ...rest ] = seen;
+		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
+		const navRow = row ? seen[ seen.length - 1 ]?.navRow : null;
+		navRow && ( form.node.draftChrome = { ...form.node.draftChrome, navRow } );
 		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks.map( ( m ) => m.name ) ) );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };

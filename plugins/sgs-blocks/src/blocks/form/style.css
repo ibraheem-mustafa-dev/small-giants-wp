@@ -488,6 +488,10 @@
 	:where(.sgs-form:not(.sgs-form--no-narrow-stretch)) .sgs-form__actions {
 		flex-direction: column-reverse;  /* primary action stays on top visually */
 	}
+	/* The note leads the row in the markup, so the reversed stack keeps it above the buttons. */
+	:where(.sgs-form:not(.sgs-form--no-narrow-stretch)) .sgs-form__actions-note {
+		order: 1;
+	}
 
 	:where(.sgs-form:not(.sgs-form--no-narrow-stretch)) .sgs-form__button {
 		width: 100%;
