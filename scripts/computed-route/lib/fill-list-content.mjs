@@ -21,6 +21,8 @@ import { itemSource } from './media/write.mjs';
 import { stockKey } from './media-stock.mjs';
 import { normaliseHref } from './fill-presence.mjs';
 import { templateKeyOf, parseTemplateKey } from './fact-key.mjs';
+import { cssBlocks, cssDecls } from './intake-inventory-css.mjs';
+import { hoverDeclarations } from './apply-hover-span.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { listItems } from './fill-list-items.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
@@ -361,10 +363,33 @@ export function itemLinkRules( decisions = JSON.parse( fs.readFileSync( DECISION
 	return decisions?.blocks ?? {};
 }
 
+// The draft file's own text (its stylesheets are read from it); null without one.
+export const draftSheet = ( folder, index ) => ( index && fs.existsSync( path.join( folder, index ) ) ? fs.readFileSync( path.join( folder, index ), 'utf8' ) : null );
+
+// The text decoration a draft link states at rest and when pointed at: its own style and style-hover, then the draft file's plain
+// `a` and `a:hover` rules (`sheet` is the file's text), then the browser's underline. Null where that cannot be told: no draft file,
+// a link with a class (a rule of its own may paint it) or a start tag the inventory cut short.
+export function linkDecoration( link, sheet ) {
+	if ( ! sheet || ! link || link.classed || ! /^\s*<(?:"[^"]*"|[^">])*>/.test( link.snippet ) ) {
+		return null;
+	}
+	const css = [ ...String( sheet ).matchAll( /<style[^>]*>([\s\S]*?)<\/style>/g ) ].map( ( m ) => m[ 1 ] ).join( '\n' );
+	const rules = cssBlocks( css ).filter( ( r ) => ! r.media );
+	const of = ( decls ) => {
+		const d = Object.fromEntries( decls );
+		return /none|underline|line-through/.exec( d[ 'text-decoration' ] ?? d[ 'text-decoration-line' ] ?? '' )?.[ 0 ] ?? null;
+	};
+	const rule = ( selector ) => of( rules.filter( ( r ) => r.selector.split( ',' ).some( ( s ) => selector === s.trim() ) ).flatMap( ( r ) => r.decls ) );
+	const own = of( cssDecls( link.style ) );
+	const rest = own ?? rule( 'a' ) ?? 'underline';
+	return { rest, hover: of( Object.entries( hoverDeclarations( { source: { code: link.snippet } } ) ) ) ?? own ?? rule( 'a:hover' ) ?? rest };
+}
+
 // What a copy shows that no field of the item prints (lib/fill-list-items.mjs `literal`), placed by the block's keys: a star run in
-// the key of role `rating`, an item's own link in the key the block's link rule names (with the rule's switch and words). Returns
+// the key of role `rating`, an item's own link in the key the block's link rule names (with the rule's switch and words, and, in the
+// setting the rule's `hold` names, the decoration of a link that does not change it when pointed at). Returns
 // { map: { field: key }, writes: [ { attr, value } ] }; a block with no such key takes nothing.
-function literalFields( fields, keys, { rule, attributes = {}, taken } ) {
+function literalFields( fields, keys, { rule, attributes = {}, taken, sheet = null } ) {
 	const out = { map: {}, writes: [] };
 	for ( const f of fields.filter( ( x ) => x.literal ) ) {
 		const key = 'rating' === f.literal ? keys.find( ( k ) => 'rating' === k.role )?.key : keys.find( ( k ) => k.key === rule?.key )?.key;
@@ -373,7 +398,9 @@ function literalFields( fields, keys, { rule, attributes = {}, taken } ) {
 		}
 		out.map[ f.name ] = key;
 		if ( 'link' === f.literal ) {
-			out.writes.push( ...[ { attr: rule.show, value: true }, { attr: rule.label, value: f.words } ].filter( ( w ) => w.value && undefined === attributes[ w.attr ] ) );
+			const deco = rule.hold ? linkDecoration( f.draft, sheet ) : null;
+			const held = deco && deco.rest === deco.hover ? deco.rest : null;
+			out.writes.push( ...[ { attr: rule.show, value: true }, { attr: rule.label, value: f.words }, { attr: rule.hold, value: held } ].filter( ( w ) => w.value && undefined === attributes[ w.attr ] ) );
 		}
 	}
 	return out;
@@ -384,7 +411,7 @@ function literalFields( fields, keys, { rule, attributes = {}, taken } ) {
 // A host whose skeleton children are all its item block, one per item, is the list already: each child takes only the
 // item values it does not hold (its own draft element is read for the rest), and nothing is a row but a count that differs.
 // A host holding any other child is not drawing this list.
-export function listDecisions( { block, target, node, list, media = {}, pages = null, template = false, snapshot = null, linkRules = itemLinkRules() } ) {
+export function listDecisions( { block, target, node, list, media = {}, pages = null, template = false, snapshot = null, linkRules = itemLinkRules(), sheet = null } ) {
 	const out = { writes: [], children: null, childWrites: [], rows: [], notes: [] };
 	// A skeleton child that stands for every item (`itemTemplate`) is no item: each item becomes a copy of it (expandTemplate).
 	const kids = 'children' === target.kind && ! template ? node.innerBlocks || [] : [];
@@ -397,7 +424,7 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	ariaNames.length && out.notes.push( `the draft's ${ ariaNames.join( ', ' ) } name${ 1 === ariaNames.length ? 's' : '' } wordless ${ target.child } items by aria-label only: it is their accessible name, not visible words` );
 	const held = heldFields( list.fields, list.items, node.attributes );
 	const { map, unmatched: all } = matchFields( list.fields.filter( ( f ) => ! f.literal && ! ariaNames.includes( f.name ) ), target.keys, { used: held } );
-	const literal = literalFields( list.fields, target.keys, { rule: linkRules[ block ], attributes: node.attributes, taken: new Set( Object.values( map ) ) } );
+	const literal = literalFields( list.fields, target.keys, { rule: linkRules[ block ], attributes: node.attributes, taken: new Set( Object.values( map ) ), sheet } );
 	Object.assign( map, literal.map );
 	const unmatched = all.filter( ( name ) => ! held.has( name ) );
 	all.filter( ( name ) => held.has( name ) ).forEach( ( name ) => out.notes.push( `the draft's item field "${ name }" is the words ${ block }'s ${ held.get( name ) } holds, so no item prints them again` ) );
@@ -492,7 +519,7 @@ export function markItemChildren( { nodes, db, schemaOf } ) {
 // Fill's list pass over every node with a draft element. inventory: the surface's skeleton inventory (null when absent);
 // idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element; backgroundsOf( targetId ): the pictures its elements draw as CSS backgrounds. Writes into the tree and returns { writes, children: [{ index, nodes }],
 // unmapped, handover, notes, variantPicks }; the caller places `children` (applyChildren) once nothing else walks the tree.
-export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, chipsOf = () => null, startOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
+export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, chipsOf = () => null, startOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null, sheet = null } ) {
 	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [], variantPicks: [] };
 	for ( const rec of nodes ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot && t.finder?.tpl );
@@ -519,7 +546,7 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 		}
 		// A slider's one slide node that stands for every item of a current-item display (lib/skeleton-current-slide.mjs).
 		const template = 1 === rec.children?.length && !! nodes[ rec.children[ 0 ] ]?.node.itemTemplate;
-		const d = listDecisions( { block: rec.name, target, node, list: withPictures( list, picturesOf( root.id ), media, backgroundsOf( root.id ) ), media, pages, template, snapshot } );
+		const d = listDecisions( { block: rec.name, target, node, list: withPictures( list, picturesOf( root.id ), media, backgroundsOf( root.id ) ), media, pages, template, snapshot, sheet } );
 		for ( const w of d.writes ) {
 			if ( w.attr === target.attr && node.tileGlyphs ) {
 				const g = withTileGlyphs( { items: w.value, tileGlyphs: node.tileGlyphs, keys: target.keys } );

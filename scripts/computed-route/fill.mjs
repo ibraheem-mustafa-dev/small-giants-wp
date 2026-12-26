@@ -124,7 +124,7 @@ import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
-import { listContentWrites, logicReader, applyChildren, markItemChildren, itemVariantsFirst } from './lib/fill-list-content.mjs';
+import { listContentWrites, logicReader, applyChildren, markItemChildren, itemVariantsFirst, draftSheet } from './lib/fill-list-content.mjs';
 import { linePartWrites } from './lib/fill-line-part.mjs';
 import { itemOwnColourWrites, itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
@@ -601,7 +601,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...rowStates.notes );
 		// FR-48-82: a block holding a list (an array setting, or one kind of child block) takes the items the draft draws,
 		// read from the surface's skeleton inventory and the draft's logic (lib/fill-list-content.mjs, `idxFor` above).
-		const listed = listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor, db, schemaOf: blockSchema, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, pages: fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null, rootComponent: intakeParts.rootComponent, snapshot, linkOf: elementAddress( draftLinksFor( { repo, client: o.client } ), intakeParts.rootComponent ), picturesOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.pictures ).find( Boolean ) ?? null, backgroundsOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.backgroundPictures ).find( Boolean ) ?? null, chipsOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.form?.chips ).find( Boolean ) ?? null, startOf: ( index ) => forms.starts.get( index ) ?? null } );
+		const listed = listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor, db, schemaOf: blockSchema, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, pages: fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null, rootComponent: intakeParts.rootComponent, snapshot, sheet: draftSheet( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ), o.draftIndex || entry.draftIndex ), linkOf: elementAddress( draftLinksFor( { repo, client: o.client } ), intakeParts.rootComponent ), picturesOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.pictures ).find( Boolean ) ?? null, backgroundsOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.backgroundPictures ).find( Boolean ) ?? null, chipsOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.form?.chips ).find( Boolean ) ?? null, startOf: ( index ) => forms.starts.get( index ) ?? null } );
 		result.writes.push( ...listed.writes );
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );

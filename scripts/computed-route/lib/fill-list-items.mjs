@@ -292,7 +292,7 @@ export function loopItems( o ) {
 				}
 			}
 			if ( 'a' === e.tag && e.attrs?.href && itemConditional( e, loop.as ) && ! l.holes( e ).some( ( f ) => 'href' === f.attr ) ) {
-				fields.set( '(link)', { name: '(link)', image: false, text: false, literal: 'link', words: String( e.words ?? '' ).replace( /\s+/g, ' ' ).trim() } );
+				fields.set( '(link)', { name: '(link)', image: false, text: false, literal: 'link', words: String( e.words ?? '' ).replace( /\s+/g, ' ' ).trim(), draft: { style: e.attrs.style ?? '', snippet: e.snippet ?? '', classed: !! e.attrs.class } } );
 				item[ '(link)' ] = e.attrs.href;
 			}
 			// An item's own colour: the colour the copy's element paints, read from the style the rendered copy carries.

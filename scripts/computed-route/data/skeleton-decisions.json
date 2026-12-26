@@ -1428,7 +1428,7 @@
 		},
 		"itemLink": {
 			"id": "itemLink",
-			"blocks": { "sgs/google-reviews": { "key": "url", "show": "showReviewLink", "label": "reviewLinkLabel" } },
+			"blocks": { "sgs/google-reviews": { "key": "url", "show": "showReviewLink", "label": "reviewLinkLabel", "hold": "reviewLinkTextDecoration" } },
 			"reason": "a link the draft draws under only some items of a list (a condition on the item) is that item's own link: the item takes its address and the block's switch and words draw it (lib/fill-list-content.mjs::literalFields)"
 		},
 		"slider": {
