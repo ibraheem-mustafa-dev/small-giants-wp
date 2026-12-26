@@ -122,7 +122,7 @@ import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
-import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
+import { listContentWrites, logicReader, applyChildren, markItemChildren, itemVariantsFirst } from './lib/fill-list-content.mjs';
 import { linePartWrites } from './lib/fill-line-part.mjs';
 import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
@@ -403,6 +403,8 @@ export async function fillSurface( o ) {
 		const host = hostPaintFor( { key: o.surface, hostKey, saved: hostKey ? savedHostPaint( { buildDir, surface: hostKey } ) : null, pages: pageMap } );
 		host?.note && log( `host paint: ${ host.note }` );
 		host?.from && log( `host paint: ${ o.surface } is judged against what ${ host.from } passes to a panel mounted in it` );
+		// A list's items hold the variant they are drawn in before their looks are judged (lib/fill-list-content.mjs::itemVariantsFirst).
+		const variants = itemVariantsFirst( { nodes, flat, refOf, facts, inventory, idxFor: logicReader( draftFolder ), db, schemaOf: blockSchema, rootComponent: intakeParts.rootComponent } );
 		const result = fillTree( {
 			tree, nodes, reads, db, calFor, origin: reads.origin, host: host?.menu ? host : null,
 			// The skeleton inventory: each draft element's parent, for a part a draft element lays out (lib/fill-part-pairing.mjs::draftParents).
@@ -562,6 +564,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...forms.notes );
 		// A form card's inset its body wrapper gave the steps is the form's own padding (lib/fill-form-inset.mjs).
 		const inset = formInsetWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
+		result.writes.unshift( ...variants );
 		result.writes.push( ...inset.writes );
 		result.notes.push( ...inset.notes );
 		// The space above a Submit button the draft stands in its form is the actions row's (lib/fill-form-inset.mjs).

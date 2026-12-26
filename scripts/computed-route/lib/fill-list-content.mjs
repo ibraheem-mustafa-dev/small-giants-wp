@@ -491,9 +491,9 @@ export function markItemChildren( { nodes, db, schemaOf } ) {
 
 // Fill's list pass over every node with a draft element. inventory: the surface's skeleton inventory (null when absent);
 // idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element; backgroundsOf( targetId ): the pictures its elements draw as CSS backgrounds. Writes into the tree and returns { writes, children: [{ index, nodes }],
-// unmapped, handover, notes }; the caller places `children` (applyChildren) once nothing else walks the tree.
+// unmapped, handover, notes, variantPicks }; the caller places `children` (applyChildren) once nothing else walks the tree.
 export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, chipsOf = () => null, startOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
-	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [] };
+	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [], variantPicks: [] };
 	for ( const rec of nodes ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot && t.finder?.tpl );
 		const target = root && listTarget( db, rec.name, schemaOf );
@@ -560,7 +560,9 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 			const pick = coveringVariant( { spec, written, held } );
 			if ( pick?.value ) {
 				items.forEach( ( c ) => ( c.attributes = { ...c.attributes, [ spec.attr ]: pick.value } ) );
-				out.writes.push( ...( d.children ? [ null ] : items ).map( ( c ) => ( { node: c ? refOf( c ) ?? ref : ref, index: rec.index, block: target.child, slot: '', prop: '(variant the drawn items need)', attr: spec.attr, before: held, after: pick.value, widths: [], how: 'content' } ) ) );
+				const rows = ( d.children ? [ null ] : items ).map( ( c ) => ( { node: c ? refOf( c ) ?? ref : ref, index: rec.index, block: target.child, slot: '', prop: '(variant the drawn items need)', attr: spec.attr, before: held, after: pick.value, widths: [], how: 'content' } ) );
+				out.writes.push( ...rows );
+				out.variantPicks.push( { holder: rec.index, slide: template ? nodes[ rec.children[ 0 ] ].index : null, child: target.child, attr: spec.attr, value: pick.value, writes: rows } );
 			}
 			pick && out.notes.push( `${ ref } ${ rec.name }: ${ pick.note }` );
 		}
@@ -595,6 +597,20 @@ export function startingChoice( { items, keys, chips } ) {
 // The value of the choice the draft's component starts on: `first` is that state's text, which names a tile's value or label.
 export function startingTile( tiles, first ) {
 	return ( tiles || [] ).find( ( t ) => [ t.value, t.label ].includes( first ) )?.value ?? null;
+}
+
+// The variant each list's items are drawn in, set on the tree before any look is judged: the style pass compares a node with the
+// paint of the variant it holds (lib/paint-state.mjs), so a card only a later variant prints is never judged against the default
+// card's paint. The list pass runs on a copy and only its variant picks land here. args: listContentWrites's. Returns their rows.
+export function itemVariantsFirst( args ) {
+	const copy = structuredClone( { nodes: args.nodes, flat: args.flat } );
+	return listContentWrites( { ...args, ...copy } ).variantPicks.flatMap( ( p ) => {
+		const items = ( args.flat[ p.holder ].innerBlocks || [] ).filter( ( k ) => k.name === p.child );
+		for ( const node of new Set( [ ...( null === p.slide ? [] : [ args.flat[ p.slide ] ] ), ...items ] ) ) {
+			node.attributes = { ...node.attributes, [ p.attr ]: p.value };
+		}
+		return p.writes;
+	} );
 }
 
 // Places the children listContentWrites decided: each list host's inner blocks become its items.

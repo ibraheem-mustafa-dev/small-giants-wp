@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listContentWrites, expandTemplate, applyChildren } from '../lib/fill-list-content.mjs';
+import { listContentWrites, expandTemplate, applyChildren, itemVariantsFirst } from '../lib/fill-list-content.mjs';
 import { variantSpec, coveringVariant } from '../lib/fill-item-variant.mjs';
 import { openDb } from '../lib/db.mjs';
 import { blockSchema } from '../lib/resolve.mjs';
@@ -97,4 +97,19 @@ test( 'coveringVariant: the block\'s own declaration decides (real sgs/testimoni
 	assert.equal( coveringVariant( { spec, written: { quote: 'x', reviewerName: 'y' }, held: 'minimal-quote' } ), null );
 	assert.equal( coveringVariant( { spec, written: { ratingStars: 5, quote: 'x' }, held: '' } ), null, 'stars are printed by the block\'s default (its first listed variant), so an empty variant needs none written' );
 	assert.equal( variantSpec( db, 'sgs/container' ), null, 'a block with no variant setting has no spec' );
+} );
+
+test( 'MUST FAIL: the variant is on the tree before any look is judged, and nothing else is written by that pass', () => {
+	// The style pass compares a node with the paint of the variant it is drawn in, so a card a later variant prints must hold it first.
+	const slide = { name: 'sgs/testimonial', attributes: { className: 'cr-ref-t-1' }, innerBlocks: [] };
+	const flat = [ { name: 'sgs/testimonial-slider', attributes: { className: 'cr-ref-t-0' }, innerBlocks: [ slide ] }, slide ];
+	const nodes = [ { index: 0, name: 'sgs/testimonial-slider', children: [ 1 ], node: {}, targets: [ { id: '0:', slot: '', finder: { tpl: 'Root/270#0' } } ] }, { index: 1, name: 'sgs/testimonial', children: [], node: { itemTemplate: true }, targets: [] } ];
+	const facts = { elements: Object.fromEntries( [ fact( 270, 'div' ), fact( 11, 'sc-for', [ [ 'attr:list', 'reviews' ] ], [ 270 ] ), fact( 12, 'article', [], [ 11, 270 ] ), fact( 13, 'h3', [ [ 'text', 'r.title' ] ], [ 12, 11, 270 ] ), fact( 16, 'span', [ [ 'text', 'r.date' ] ], [ 12, 11, 270 ] ) ] ) };
+	facts.elements[ `${ C }/12` ].template.membership = { scFor: [ { as: 'r', key: `${ C }/11` } ] };
+	const inventory = { elements: [ inv( 'Root/270#0', null, 'div', '', false ), ...REVIEWS.flatMap( ( r, i ) => [ inv( `Root/12#${ i }`, 'Root/270#0', 'article' ), inv( `Root/13#${ i }`, `Root/12#${ i }`, 'h3', r.title ), inv( `Root/16#${ i }`, `Root/12#${ i }`, 'span', r.date ) ] ) ] };
+	const rows = itemVariantsFirst( { nodes, flat, refOf: ( n ) => n.attributes.className, facts, inventory, idxFor: () => null, db, schemaOf: blockSchema, rootComponent: C } );
+	assert.equal( slide.attributes.variant, 'review-card' );
+	assert.equal( slide.attributes.summaryPhrase, undefined, 'the content is left to the list pass' );
+	assert.deepEqual( flat[ 0 ].innerBlocks, [ slide ], 'the items are left to the list pass' );
+	assert.ok( rows.length && rows.every( ( w ) => 'variant' === w.attr && 'review-card' === w.after ) );
 } );
