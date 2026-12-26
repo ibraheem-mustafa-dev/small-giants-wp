@@ -50,3 +50,29 @@ test( 'a wrapper over three tilting cards writes the perspective on every card, 
 	const at = ( i ) => flat[ i ].attributes.sgsMotion.elements.root.hover.state.values.perspective;
 	assert.deepEqual( [ 1, 2, 4, 5 ].map( at ), [ 1100, 1100, 900, undefined ], 'the card outside the wrapper is not written' );
 } );
+
+const drawn = ( name, parentTags ) => ( { name, node: { draftFingerprint: { parentTags } } } );
+// row (0, sgs/container) > cards 1 and 2: card 1 directly inside it in the draft, card 2 behind a draft wrapper the tree dropped.
+const rowWorld = ( cardAttrs = tiltAttrs(), rowName = 'sgs/container' ) => {
+	const flat = [ { attributes: {} }, { attributes: cardAttrs }, { attributes: tiltAttrs() } ];
+	const nodes = [ { index: 0, children: [ 1, 2 ], ...drawn( rowName, [ 'main' ] ) }, { index: 1, children: [], ...drawn( 'sgs/container', [ 'main', 'div' ] ) }, { index: 2, children: [], ...drawn( 'sgs/container', [ 'main', 'div', 'div' ] ) } ];
+	return { flat, nodes, rec: nodes[ 0 ] };
+};
+const values = ( w, i ) => w.flat[ i ].attributes.sgsMotion.elements.root.hover.state.values;
+
+test( 'MUST FAIL: a card directly inside the draft\'s perspective element, in the draft and in the tree, shares it on the parent', () => {
+	const w = rowWorld();
+	const r = tiltPerspective( { row: row(), ...w } );
+	assert.deepEqual( r.tilts, [ { index: 1, kept: null, shared: true }, { index: 2, kept: null } ] );
+	assert.deepEqual( [ values( w, 1 ).perspective, values( w, 1 ).perspectiveOn ], [ 1100, 'parent' ] );
+	assert.deepEqual( [ values( w, 2 ).perspective, values( w, 2 ).perspectiveOn ], [ 1100, undefined ] );
+} );
+
+test( 'a card holding another perspective, or a parent that prints no SGS block, keeps its own viewpoint', () => {
+	const own = rowWorld( tiltAttrs( { followPointer: true, perspective: 900 } ) );
+	tiltPerspective( { row: row(), ...own } );
+	assert.deepEqual( [ values( own, 1 ).perspective, values( own, 1 ).perspectiveOn ], [ 900, undefined ] );
+	const core = rowWorld( tiltAttrs(), 'core/group' );
+	tiltPerspective( { row: row(), ...core } );
+	assert.equal( values( core, 1 ).perspectiveOn, undefined );
+} );

@@ -834,7 +834,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// The draft's perspective on an ancestor of a card it tilts with the pointer is that tilt's own perspective, never a rule on the ancestor.
 		const tilt = tiltPerspective( { row, rec: hit.rec, nodes, flat } );
 		if ( tilt ) {
-			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `${ tilt.value }px is the perspective of the pointer tilt on ${ tilt.tilts.map( ( t ) => `${ refOf( flat[ t.index ] ) }${ null === t.kept ? '' : ` (kept ${ t.kept }px)` }` ).join( ', ' ) } (each its own perspective field), so no rule is written on ${ row.node }` } );
+			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `${ tilt.value }px is the perspective of the pointer tilt on ${ tilt.tilts.map( ( t ) => `${ refOf( flat[ t.index ] ) }${ null === t.kept ? '' : ` (kept ${ t.kept }px)` }` ).join( ', ' ) } (${ tilt.tilts.every( ( t ) => t.shared ) ? 'shared on their parent, as the draft has it' : 'each its own perspective field' }), so no rule is written on ${ row.node }` } );
 			continue;
 		}
 		const words = textHome( { db, rec: hit.rec, node: flat[ hit.rec.index ], reads, target: hit.target, cal: calFor( hit.rec.name, hit.rec ), prop: canonicalName( row.property ), state: row.state ?? null } );

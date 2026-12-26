@@ -4,7 +4,9 @@
 // pointer entry, ...) and asserts the stored values of the layer written through lib/motion-effects.mjs::writeEffect
 // into a document the motion schema accepts. The records are shaped like the animation inventory's (animations.json).
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { FOLLOW_EDGE } from '../lib/motion-tilt.mjs';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
@@ -103,7 +105,7 @@ test( 'MUST FAIL: a pointer handler writing rotate from the pointer is a tilt (f
 	const { out, doc } = run( [ node( 0, 'sgs/container', '10' ) ], [ TILT, TILT_RESET ], hosted( '10', 'data-lean' ) );
 	// The planted template draws no glare layer, so the glare's colour, strength and size are a named row, never a default.
 	assert.deepEqual( reasons( out ).map( ( r ) => r.replace( /^.*?glare: /, 'glare: ' ).slice( 0, 7 ) ), [ 'glare: ' ] );
-	assert.deepEqual( doc.elements.root.hover.state.values, { followPointer: true, maxAngle: 8, resetDuration: 600, resetEasing: 'cubic-bezier(.34,1.56,.64,1)' } );
+	assert.deepEqual( doc.elements.root.hover.state.values, { followPointer: true, maxAngle: 7.2, resetDuration: 600, resetEasing: 'cubic-bezier(.34,1.56,.64,1)' } );
 	assert.equal( layerOf( doc, 'hover.effects', 'glare' ).effect, 'glare' );
 } );
 
@@ -258,4 +260,9 @@ test( 'the effect review rows: one per recognised effect and one per script effe
 	assert.deepEqual( rows.map( ( r ) => [ r.rowId, r.kind ] ), [ [ 'effect:P-1', 'effect' ], [ 'effect:P-2', 'effect' ], [ 'effect:P-16', 'unmapped' ], [ 'effect:P-11', 'site' ] ] );
 	assert.equal( rows[ 0 ].effect, 'magnet' );
 	assert.ok( rows[ 2 ].unmapped );
+} );
+
+test( 'the share of the box the saved tilt angle allows for is the one fx-follow-pointer.js reaches in from each edge', () => {
+	const src = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/shared/effects/fx-follow-pointer.js', import.meta.url ), 'utf8' );
+	assert.equal( Number( /const EDGE = ([\d.]+);/.exec( src )[ 1 ] ), FOLLOW_EDGE );
 } );

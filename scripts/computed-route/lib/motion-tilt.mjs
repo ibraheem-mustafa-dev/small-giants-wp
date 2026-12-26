@@ -25,6 +25,11 @@ function angleOf( f ) {
 	return null === k ? stated : Math.round( k * 0.5 * 10 ) / 10;
 }
 
+// fx-follow-pointer.js reaches the largest angle FOLLOW_EDGE in from each side of the box, where a draft's formula reaches
+// it at the side itself: the angle saved is the draft's less that share, so the two turn alike across the card.
+export const FOLLOW_EDGE = 0.05;
+const followAngle = ( deg ) => null === deg ? null : Math.round( deg * ( 1 - 2 * FOLLOW_EDGE ) * 10 ) / 10;
+
 // A script-written rotation from the pointer's position: a tilt (the hover state's followPointer), with a glare layer
 // when the same handler writes the pointer position into custom properties for a highlight. `glareValues` are read from
 // the draft's glare layers (glareValuesOf); `rows` name what could not be read ({ field, reason }).
@@ -35,7 +40,7 @@ export function tiltOf( r, ctx = {} ) {
 		return null;
 	}
 	const f = words( rot.formula );
-	const angle = angleOf( f );
+	const angle = followAngle( angleOf( f ) );
 	const own = list.filter( ( q ) => /^--/.test( nameOf( q ) ) && fromPointer( q ) );
 	const companions = ( ctx.records || [] ).filter( ( o ) => o !== r && pointerVarsOf( o ) && sameElement( o, r ) );
 	const glare = own.length > 0 || companions.length > 0;

@@ -96,7 +96,7 @@ const hostsWith = ( ...layers ) => ( { elements: Object.fromEntries( layers.flat
 ] ) ) } );
 
 test( 'MUST FAIL: the tilt\'s largest angle is read from the pointer distance times a factor, the corner angle (16 x √0.5)', () => {
-	assert.equal( recogniseBehaviour( TILT, { records: ALL } ).hoverState.maxAngle, 8, 'the per-axis edge angle SGS holds: half the factor' );
+	assert.equal( recogniseBehaviour( TILT, { records: ALL } ).hoverState.maxAngle, 7.2, 'the per-axis angle of half the factor, less the share Follow pointer reaches in from the edge' );
 } );
 
 test( 'MUST FAIL: a tilt whose formula states no angle raises a named row instead of the default angle standing silently', () => {
