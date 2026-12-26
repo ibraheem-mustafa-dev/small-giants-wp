@@ -9,8 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Now:** reclones labelled `d1` measured (`A:/sgs-tmp/m26/<group>.json`): Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19; Mama's checkout 50, 2, 4, product and shop 37, 4, 4, other pages 40, 3, 3. All seven clean-up packages are joined on `A:/sgs-tmp/wt-push-1219` (local, not pushed), the working database (`fw17.db`) reseeded and the changed records re-measured.
-- **Next step:** the joined clean-up work builds with every gate green; run the full suites, commit, then seven packages build Mama's findings (`A:/sgs-tmp/r4/BRIEF.md`, `briefs/`), then join, reseed, suites, browser verdicts, push, one reclone of all three sites, measure, report. Nothing is deployed.
+- **Now:** reclones labelled `d1` measured (`A:/sgs-tmp/m26/<group>.json`): Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19; Mama's checkout 50, 2, 4, product and shop 37, 4, 4, other pages 40, 3, 3. The clean-up round is joined, tested and pushed (`daa3603d2`).
+- **Next step:** seven packages build Mama's findings (`A:/sgs-tmp/r4/BRIEF.md`, `briefs/`; which are in is listed under "Mama's findings"), then reseed, suites, browser verdicts, push, one reclone of all three sites, measure, report. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## Clean-up round, joined packages (26 December)
@@ -30,6 +30,8 @@ Full rows, records and causes: `A:/sgs-tmp/m26/mm-checkout.json`, `mm-product-sh
 - **Indus home:** the hero's animated sunrays drawing is not on the clone; Fill now lists it as a gap.
 - **Mama's other pages:** 40 of 46 right, 3 still wrong, 3 changed, 17 new differences (`mm-rest.json`). Worst: the sent contact form keeps the form on screen, review arrows sit over the rating, 48px above the footer strip on every page, home's recipe card lost its ruled lines.
 - **Packages:** `summary` (9 points), `checkoutfields` (10), `buybox` (16), `cards` (7), `slider` (8), `pages` (10, with Indus home's sunrays), `forms` (7).
+- **Joined on `A:/sgs-tmp/wt-push-1219` (local):** `cards` whole; `buybox` first half (its builder is on the second: gallery ratio per device, the gap above the price, the pick box's margin, hint gap and colour, caption place, breadcrumb slash, and tracing the phone gallery and buy bar).
+- **At Mama's live deploy, tell Bean:** the shop saves round dots, so the 3px square chip swatches become circles, as saved and as the draft draws.
 - **Decided while clearing the gates:** a hover rate on a logo's inlined SVG is left to the apply stage and noted, or listed as a gap; the shop filter's arrow size is read from the draft's drawing (`glyphDrawn`, `data/part-locators.json`); an icon list's typed mark offers the whole font set; the product card's three row spaces have a panel of their own; the space beside a slider's side arrows and the timeline's pinned stage have no canvas preview, accepted with a reason.
 - **Say to Bean before a live site uses it:** the clone hides WooCommerce's privacy paragraph on the create-account form where the draft has none (`sgs/account` `registerHidePrivacy`); a live shop should keep that notice.
 

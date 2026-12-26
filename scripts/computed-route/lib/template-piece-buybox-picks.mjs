@@ -6,7 +6,7 @@
 // The finder is the one the inline pick builder of a page that is not a WooCommerce page uses (lib/skeleton-pick-builder.mjs::
 // pickBuilders, rules.pickBuilder of data/skeleton-decisions.json): the loops are found by structure and by the catalogue's
 // terms, never by a draft's words. Only what the template's own buy box needs is taken from its verdict: the layout value
-// (`rule.attributes`), the group headings (`rule.headings`), the groups' draft order (`rule.order`) the groups drawn as tiles
+// (`rule.attributes`), the group headings (`rule.headings`), the groups' draft order (`rule.order`), the groups drawn as tiles
 // (`rule.styles`) and the groups that draw no colour dot (`rule.noSwatch`). What a builder placed
 // loose on a page also decides (a hidden gallery, the button's label and price, a hidden price row or ladder) is the template
 // buy box's own parts, read from the shop parts record by Fill, so it is not written here.
