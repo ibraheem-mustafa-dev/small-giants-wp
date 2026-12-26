@@ -9,6 +9,7 @@
 //   apart( e )    it is either, or leaves the line at some width;
 //   inLine( e )   it flows in the line at every width it shows at;
 //   leadsInOwnType( e )  it flows in the line, is the first worded child of its parent, its words come before the parent's own, and it declares a font size, weight or colour (ownTypeProps) the parent's rich text cannot carry (a heading's coloured section number);
+//   trailsInOwnType( e )  it stands on a line of its own at the end of its parent's words (a line break before it) and declares a font size, weight or colour of its own (a delivery price's smaller note);
 //   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is a piece only when it is a mark (it leaves the line and paints a box or holds an svg), under the default `apart` test;
 // }
 import { handlerOf, ownHandler } from './draft-link.mjs';
@@ -34,16 +35,25 @@ export function makeInlineFlow( { m, view, siteLink, flowDisplays = [], ownTypeP
 	// A bold weight on a child of lighter words is a format the rich text carries; any other weight, a size or a colour of its own is not.
 	const BOLD = 600;
 	const own = ( v ) => null != v && ! /^(?:inherit|unset|currentcolor)$/i.test( String( v ) );
-	const leadsInOwnType = ( e ) => {
-		const parent = m.byKey[ e.parentKey ];
-		const lead = parent && m.kids( parent ).find( worded );
-		const words = ( x ) => String( x.allText ?? m.words( x ) ).replace( /\s+/g, ' ' ).trim();
-		if ( ! parent || lead !== e || ! inLine( e ) || ! m.words( parent ) || ! words( parent ).startsWith( words( e ) ) || words( parent ) === words( e ) ) {
-			return false;
-		}
+	const wordsOf = ( x ) => String( x.allText ?? m.words( x ) ).replace( /\s+/g, ' ' ).trim();
+	const typesItself = ( e, parent ) => {
 		const was = { ...declared( parent ), ...styleAttr( parent ) };
 		const now = { ...declared( e ), ...styleAttr( e ) };
 		return ownTypeProps.some( ( p ) => own( now[ p ] ) && now[ p ] !== was[ p ] && ! ( 'font-weight' === p && Number.parseInt( now[ p ], 10 ) >= BOLD && ! ( Number.parseInt( was[ p ], 10 ) >= BOLD ) ) );
+	};
+	// `e` flows in the line and its parent holds words of its own besides it.
+	const besideWords = ( e, parent ) => !! parent && inLine( e ) && !! m.words( parent ) && wordsOf( parent ) !== wordsOf( e );
+	const leadsInOwnType = ( e ) => {
+		const parent = m.byKey[ e.parentKey ];
+		return besideWords( e, parent ) && m.kids( parent ).find( worded ) === e && wordsOf( parent ).startsWith( wordsOf( e ) ) && typesItself( e, parent );
+	};
+	const trailsInOwnType = ( e ) => {
+		const parent = m.byKey[ e.parentKey ];
+		if ( ! besideWords( e, parent ) || ! worded( e ) ) {
+			return false;
+		}
+		const kids = m.kids( parent );
+		return 'br' === kids[ kids.indexOf( e ) - 1 ]?.tag && wordsOf( parent ).endsWith( wordsOf( e ) ) && typesItself( e, parent );
 	};
 	// A wordless element is a mark of its own beside words when it leaves the line (a flex or grid item, a block) and paints a box (a
 	// fill, a shadow, or a border on two or more sides: a tick circle) or holds an svg. A wordless element that flows in the line (an
@@ -56,7 +66,7 @@ export function makeInlineFlow( { m, view, siteLink, flowDisplays = [], ownTypeP
 	};
 	const mark = ( e ) => ! worded( e ) && ! inLine( e ) && ( paints( e ) || ( 'svg' !== e.tag && under( e ).some( ( k ) => 'svg' === k.tag ) ) );
 	const piece = ( e, test = apart ) => ( worded( e ) ? test( e ) || m.kids( e ).some( ( k ) => piece( k, test ) ) : test === apart && mark( e ) );
-	return { worded, inLine, pill, control, apart, leadsInOwnType, piece };
+	return { worded, inLine, pill, control, apart, leadsInOwnType, trailsInOwnType, piece };
 }
 
 // Words as a text setting holds them elsewhere in the skeleton: only the angle brackets escaped.
@@ -85,8 +95,9 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 	}
 	const declared = ( x ) => view?.declared?.( x ) ?? {};
 	const pieces = runs.filter( ( x ) => x.key && x.key !== cite ).map( ( x ) => m.byKey[ x.key ] );
-	// An item of a flex or grid element computes to a box, so a draft's own row is never replaced.
-	const inRow = pieces.length > 0 && pieces.every( ( k ) => cls.inLine( k ) );
+	// An item of a flex or grid element computes to a box, so a draft's own row is never replaced. A last line set in its own
+	// type starts below the words, so it makes no row.
+	const inRow = pieces.length > 0 && pieces.every( ( k ) => cls.inLine( k ) && ! cls.trailsInOwnType( k ) );
 	if ( heading ) {
 		delete node.draftRef;
 		delete node.draftFingerprint;

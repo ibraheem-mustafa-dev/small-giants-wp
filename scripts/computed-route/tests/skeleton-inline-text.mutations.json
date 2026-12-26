@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "'br' === kids[ kids.indexOf( e ) - 1 ]?.tag && ",
+		"replace": "",
+		"why": "a note on the words' own line becomes a block"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " && wordsOf( parent ).endsWith( wordsOf( e ) )",
+		"replace": "",
+		"why": "words after the child do not count"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " && typesItself( e, parent );\n\t};\n\t// A wordless",
+		"replace": ";\n\t};\n\t// A wordless",
+		"why": "a last line in the words' own type splits off"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
+		"replace": "flow.piece( k ) ) ) {",
+		"why": "the element stays one text"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": " || flow.trailsInOwnType( k ) || ! [",
+		"replace": " || ! [",
+		"why": "the last line is no boundary of the words"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " && ! cls.trailsInOwnType( k ) );",
+		"replace": " );",
+		"why": "the last line sits in a row beside the words"
+	}
+]

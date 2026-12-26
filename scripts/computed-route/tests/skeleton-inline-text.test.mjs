@@ -2,7 +2,8 @@
 // FR-48-97, decisions structural.inlineText, lib/skeleton-classify.mjs and lib/skeleton-write-content.mjs::makeContent):
 // `<p><b>Vegan base:</b> no eggs or dairy.</p>` was a wrapper holding only the bold lead-in, and
 // `<b>£3.95<br><span style="font-size:13px">Free over £35</span></b>` a wrapper holding only the note, so the element's own
-// words never reached the page. A bold or italic child keeps its format, a link its address, a child in its own type is a
+// words never reached the page. A bold or italic child keeps its format, a link its address, a last line set in its own type
+// is a text block of its own under the words, and any other child in its own type is a
 // handover row. MUST FAIL with the entry removed. Must NOT fire on: an element with no words of its own (its children carry
 // every word), a link or button (a control other rules build), an element holding a block child, a tag the tag map gives a
 // block of its own (a list item, a quote). Pure functions only. Mutation list: tests/fixtures/skeleton-inline-text/mutations.json.
@@ -31,17 +32,33 @@ test( 'MUST FAIL: a paragraph with a bold lead-in keeps its own words after it, 
 	assert.equal( row( run( page( p ), LOGIC, { off: [ 'structural.inlineText' ] } ), EL ).block, 'sgs/container', 'without the entry the paragraph is a wrapper again' );
 } );
 
-test( 'MUST FAIL: a price above a smaller note keeps the price, the line break and the note; the note\'s own type is a handover row', () => {
-	const b = N( 'b', { style: 'text-align:right', words: '£3.95', parts: [ '£3.95', 0, 1 ] }, [ N( 'br' ), N( 'span', { style: 'font-size:13px;font-weight:600', words: 'Free over £35' } ) ] );
-	const r = run( page( b ), LOGIC );
-	const x = row( r, EL );
-	assert.equal( x.block, 'sgs/text' );
-	assert.equal( x.attributes.text, '£3.95<br>Free over £35', 'MUST FAIL: the price is kept' );
-	const node = find( r.skeleton, ( n ) => 'sgs/text' === n.name )[ 0 ];
-	const rows = ( node.handover || [] ).filter( ( h ) => /as a piece of its own/.test( h.detail ) );
+// The price with its smaller line under it, as a grid cell holds it.
+const price = ( noteStyle, { br = true, after = '' } = {} ) => N( 'b', { style: 'text-align:right', words: `£3.95${ after }`, parts: [ '£3.95', ...( br ? [ 0, 1 ] : [ ' ', 0 ] ), ...( after ? [ after ] : [] ) ] }, [ ...( br ? [ N( 'br' ) ] : [] ), N( 'span', { style: noteStyle, words: 'Free over £35' } ) ] );
+const texts = ( r ) => find( r.skeleton, ( n ) => 'sgs/text' === n.name );
+
+test( 'MUST FAIL: a last line set in its own type under a price is a text block of its own, read at its element, below the price', () => {
+	const r = run( page( price( 'font-size:13px;font-weight:600' ) ), LOGIC );
+	const [ first, note ] = texts( r );
+	assert.equal( row( r, EL ).block, 'sgs/container', 'MUST FAIL: the element wraps its two lines' );
+	assert.equal( first?.attributes.text, '£3.95', 'the price is kept, without the line break' );
+	assert.equal( note?.attributes.text, 'Free over £35' );
+	assert.equal( note.draftRef?.tpl, 'Root/5#0', 'MUST FAIL: the note reads its own element, so it prints in its own type' );
+	const wrap = find( r.skeleton, ( n ) => n.innerBlocks?.includes( note ) )[ 0 ];
+	assert.notEqual( wrap.decided?.layout ?? wrap.attributes.layout, 'flex', 'MUST FAIL: the note starts below the price, never beside it' );
+	assert.deepEqual( texts( r ).flatMap( ( n ) => n.handover || [] ), [], 'nothing is lost, so nothing is handed over' );
+} );
+
+test( 'negative control: a note on the price\'s own line, one in the price\'s type and one with words after it stay in one text', () => {
+	const inLine = run( page( price( 'font-size:13px', { br: false } ) ), LOGIC );
+	assert.equal( row( inLine, EL ).block, 'sgs/text', 'the same line: one text' );
+	const rows = ( texts( inLine )[ 0 ].handover || [] ).filter( ( h ) => /as a piece of its own/.test( h.detail ) );
 	assert.equal( rows.length, 1 );
-	assert.match( rows[ 0 ].detail, /the text "£3\.95 Free over £35" holds "Free over £35" as a piece of its own \(font-size 13px, font-weight 600\)/ );
-	assert.deepEqual( handoverProblems( node.handover, 'text' ), [] );
+	assert.match( rows[ 0 ].detail, /the text "£3\.95 Free over £35" holds "Free over £35" as a piece of its own \(font-size 13px\)/ );
+	assert.deepEqual( handoverProblems( rows, 'text' ), [] );
+	const same = run( page( price( '' ) ), LOGIC );
+	assert.equal( row( same, EL ).block, 'sgs/text', 'the price\'s own type: one text' );
+	assert.equal( row( same, EL ).attributes.text, '£3.95<br>Free over £35' );
+	assert.equal( row( run( page( price( 'font-size:13px', { after: ' each' } ) ), LOGIC ), EL ).block, 'sgs/text', 'words after it: no last line' );
 } );
 
 test( 'MUST FAIL: a link inside a sentence keeps its words and its address; an italic keeps its format', () => {

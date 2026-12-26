@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "lib/skeleton-inline-flow.mjs",
-		"find": " && pieces.every( ( k ) => cls.inLine( k ) )",
+		"find": " && pieces.every( ( k ) => cls.inLine( k ) && ! cls.trailsInOwnType( k ) )",
 		"replace": "",
 		"why": "a line under the words joins their row"
 	},
@@ -193,7 +193,7 @@
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": " && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"find": " && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
 		"replace": " ) {",
 		"why": "a text never splits"
 	},

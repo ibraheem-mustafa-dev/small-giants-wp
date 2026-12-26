@@ -221,8 +221,8 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	// take inside the row the rule builds; it settles nothing else, so the rule still builds the row and the piece.
 	const restatesHeadingWords = ( e, block ) => /^h[1-6]$/.test( e.tag ) && block === ( facts.replacedBy?.[ tagMap[ e.tag ]?.core_block_slug ] ?? tagMap[ e.tag ]?.core_block_slug ) && headingSplits( e );
 	// Where an element's words stop and a block of its own begins: a heading's pill or control, and beside any other words also
-	// a wordless child, a child that is no phrasing content and one that leaves the line.
-	const wordBoundary = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? headingPiece : ( k ) => ! flow.worded( k ) || flow.piece( k ) || ! [ k, ...descOf( k ) ].every( ( x ) => ( decisions.structural?.inlineHeading?.phrasingTags || [] ).includes( x.tag ) ) );
+	// a wordless child, a child that is no phrasing content, one that leaves the line and a last line set in its own type.
+	const wordBoundary = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? headingPiece : ( k ) => ! flow.worded( k ) || flow.piece( k ) || flow.trailsInOwnType( k ) || ! [ k, ...descOf( k ) ].every( ( x ) => ( decisions.structural?.inlineHeading?.phrasingTags || [] ).includes( x.tag ) ) );
 
 	// Whether words with no tag-map block are running text (decisions structural.bodyText): inside the generic wrapper, no font
 	// family declared on them or on any element between them and the surface root (the inherited face), a weight under
@@ -347,7 +347,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		// never one whose children carry all the words (a wrapper of phrasing children with no words of its own stays a wrapper).
 		const IT = decisions.structural?.inlineText;
 		const tagOwn = tagMap[ e.tag ]?.core_block_slug;
-		if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {
+		if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {
 			add( C, textBlock, 'db', W.tag, `html_tag_to_core_block: p -> ${ textBlock }: the element's own words and its inline children are one text`, { inline: true } );
 			add( C, textBlock, 'structure', W.structure, `own words beside inline phrasing content (${ [ ...new Set( descOf( e ).map( ( k ) => k.tag ) ) ].join( ', ' ) }): ${ IT.reason }` );
 			return { ...finish( C ), stale };
@@ -428,5 +428,5 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return { ...finish( C ), stale, ...( top ? { heldBy: { line: item.line, text: item.text } } : {} ) };
 	}
 
-	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, pill: flow.pill, timedPopup: rules.timedPopup, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, inTopRow: rules.inTopRow, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, pickBuilders: rules.pickBuilders, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
+	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, trailsInOwnType: flow.trailsInOwnType, pill: flow.pill, timedPopup: rules.timedPopup, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, inTopRow: rules.inTopRow, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, pickBuilders: rules.pickBuilders, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
 }
