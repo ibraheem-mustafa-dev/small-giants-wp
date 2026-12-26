@@ -146,6 +146,7 @@ namespace SGS\Theme {
 		'the filter button, chosen filters, price slider, list hover and phone trigger classes come from the blocks'
 	);
 	$same( array(), $classes( array(), array( 'sgs_shop_filter_list_hover' => '' ) ), 'an empty hover colour classes nothing' );
+	$same( array( 'sgs-shop-price-thin', 'sgs-shop-price-max' ), $classes( array(), array( 'sgs_shop_price_look' => 'thin-max' ) ), 'the highest-price-only slider is the thin one with its lowest handle hidden' );
 
 	// 3. The sort menu's lines and the result count's words come from the blocks.
 	$same( 'Hello %d', $read( array(), array( 'sgs_shop_count_label' => 'Hello %d' ), static fn() => trim( (string) shop_block_setting( 'sgs_shop_count_label', '' ) ) ), 'the count words come from the block' );
@@ -199,12 +200,20 @@ namespace SGS\Theme {
 	$same( '', \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array(), 's' ), 'css: unset group settings paint nothing' );
 
 	// 7. The bar's spacing, the group arrow and the tickable row height.
+	$under = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array( 'sgsShopSliderSpaceUnder' => '0px' ), 's' );
+	$check( false !== strpos( $under, 'padding-bottom:0px' ), 'css: a zero space under the prices is printed' );
+	$check( false === strpos( \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array(), 's' ), 'padding-bottom' ), 'css: no space under the prices is printed when unset' );
 	$spaced = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array( 'sgsShopSliderBarSpaceAbove' => '6px', 'sgsShopSliderBarSpaceBelow' => '10px' ), 's' );
 	$check( false !== strpos( $spaced, '__range{margin-top:6px;margin-bottom:10px;}' ), 'css: the space above and below the bar is written on the range' );
 	$check( false !== strpos( $spaced, '.sgs-shop-set.s.s{padding-top:0;}' ), 'css: a stated space above drops the block\'s own top padding' );
 	$check( false === strpos( $price, 'padding-top' ), 'css: a slider with no stated space keeps its padding' );
 	$arrow = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopGroupArrowSize' => '7.6px' ), 's' );
 	$check( false !== strpos( $arrow, '--sgs-filter-group-arrow-side:calc(7.6px * 0.7071);' ), 'css: the arrow width becomes the side of the turned box' );
+	$drawer = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopDrawerPaddingInline' => array( 'desktop' => '24px' ), 'sgsShopSegmentHeight' => '42px' ), 's' );
+	$check( false !== strpos( $drawer, '--sgs-filter-sheet-pad-x:24px' ), 'css: the drawer side space is printed' );
+	$check( false !== strpos( $drawer, '--sgs-filter-segment-height:42px' ), 'css: the one-choice buttons\' least height is printed' );
+	$plain = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array(), 's' );
+	$check( false === strpos( $plain, 'sheet-pad-x' ) && false === strpos( $plain, 'segment-height' ), 'css: empty settings print neither' );
 	$rows = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-checkbox-list', array( 'sgsShopListRowHeight' => '38px' ), 's' );
 	$check( false !== strpos( $rows, '--sgs-filter-list-min:38px' ), 'css: the smallest row height is the property the theme reads' );
 

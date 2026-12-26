@@ -97,7 +97,7 @@
 		border-radius: 0;
 		/* The sheet's side inset, as a property so the scroll region can bleed
 		   through it (below) and the plain variant can change it in one place. */
-		--sgs-sheet-pad-x: var(--wp--preset--spacing--40, 1.5rem);
+		--sgs-sheet-pad-x: var(--sgs-filter-sheet-pad-x, var(--wp--preset--spacing--40, 1.5rem));
 		padding: var(--wp--preset--spacing--40, 1.5rem) var(--sgs-sheet-pad-x) 0;
 	}
 

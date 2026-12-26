@@ -29,7 +29,7 @@ function shop_controls_look_choices(): array {
 		'sgs_shop_toggle_place' => array( array( 'row', 'toolbar' ), 'row' ),
 		'sgs_shop_active_look'  => array( array( 'theme', 'pills' ), 'theme' ),
 		'sgs_shop_active_place' => array( array( 'panel', 'bar' ), 'panel' ),
-		'sgs_shop_price_look'   => array( array( 'theme', 'thin' ), 'theme' ),
+		'sgs_shop_price_look'   => array( array( 'theme', 'thin', 'thin-max' ), 'theme' ),
 	);
 }
 
@@ -64,6 +64,10 @@ function add_shop_controls_look_body_class( array $classes ): array {
 		if ( $value === $on[0] ) {
 			$classes[] = $on[1];
 		}
+	}
+	// The one-handle price slider is the thin slider with its lowest-price handle hidden.
+	if ( 'thin-max' === shop_controls_look_value( 'sgs_shop_price_look' ) ) {
+		array_push( $classes, 'sgs-shop-price-thin', 'sgs-shop-price-max' );
 	}
 	// The filter list's hover colour applies only when the filter list block sets it (woocommerce.css reads the class).
 	if ( '' !== trim( (string) shop_block_setting( 'sgs_shop_filter_list_hover', '' ) ) ) {

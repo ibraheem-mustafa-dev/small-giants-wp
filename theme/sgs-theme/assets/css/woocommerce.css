@@ -2300,7 +2300,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 
 .sgs-shop-filters__segment {
 	flex: 1 1 0;
-	min-height: 44px;
+	min-height: var(--sgs-filter-segment-height, 44px);
 	padding: 0 8px;
 	border: 0;
 	background: transparent;
@@ -2496,7 +2496,7 @@ body:not(.sgs-shop-filters-plain) .sgs-shop-filters .wc-block-product-filters__o
    are the site's own buttons: Apply the primary preset, Clear the outline
    preset (theme.json settings.custom.buttonPresets). */
 body.sgs-shop-filters-plain .sgs-shop-filters:modal .sgs-shop-filters__header {
-	margin: 0 -20px;
+	margin: 0 calc(-1 * var(--sgs-sheet-pad-x, 20px));
 	padding: var(--sgs-filter-header-pad-y, 16px) var(--sgs-filter-header-pad-x, 20px);
 	border-bottom: 1px solid var(--sgs-filter-line, var(--wp--preset--color--border));
 }
@@ -2540,7 +2540,7 @@ body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__cle
 /* The drawer's side margin matches the rows' own 20px inset. */
 body.sgs-shop-filters-plain #sgs-shop-filters:modal,
 body.sgs-shop-filters-plain .sgs-shop-filters:modal {
-	--sgs-sheet-pad-x: 20px;
+	--sgs-sheet-pad-x: var(--sgs-filter-sheet-pad-x, 20px);
 	padding-inline: var(--sgs-sheet-pad-x);
 	padding-top: 0;
 
@@ -3303,6 +3303,12 @@ dialog.sgs-shop-filters:modal .sgs-shop-filters__group {
 .sgs-shop-price-thin .sgs-shop-filters .wc-block-product-filter-price-slider__right {
 	font-size: 12px;
 	color: var(--wp--preset--color--text);
+}
+
+/* Highest price only: the lowest-price handle is not offered (its input keeps the
+   lowest price). */
+.sgs-shop-price-max .sgs-shop-filters .wc-block-product-filter-price-slider__range input[type="range"].min {
+	display: none;
 }
 
 /* A checkbox-list option's name follows the list's text size (WooCommerce's inline

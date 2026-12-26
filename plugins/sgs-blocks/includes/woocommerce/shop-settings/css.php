@@ -295,12 +295,14 @@ function sgs_shop_set_filters_css( array $attrs, string $scope ): string {
 	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-y', $attrs['sgsShopHeaderPaddingBlock'] ?? null );
 	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
 	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
+	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-pad-x', $attrs['sgsShopDrawerPaddingInline'] ?? null );
 	$css       .= sgs_close_icon_stroke_css( $root, $attrs['sgsShopCloseIconStrokeWidth'] ?? null, array( 'prop' => '--sgs-filter-close-stroke' ) );
 	// The collapsible group headings: the space before the arrow and the count's look.
 	$group = array();
 	foreach ( array(
 		'--sgs-filter-group-gap'          => sgs_shop_set_length( $attrs['sgsShopGroupGap'] ?? '' ),
 		'--sgs-filter-group-arrow-side'   => sgs_shop_set_arrow_side( $attrs['sgsShopGroupArrowSize'] ?? '' ),
+		'--sgs-filter-segment-height'     => sgs_shop_set_length( $attrs['sgsShopSegmentHeight'] ?? '' ),
 		'--sgs-filter-group-count-size'   => sgs_shop_set_length( $attrs['sgsShopGroupCountSize'] ?? '' ),
 		'--sgs-filter-group-count-colour' => sgs_colour_value( (string) ( $attrs['sgsShopGroupCountColour'] ?? '' ) ),
 	) as $prop => $value ) {
@@ -329,6 +331,7 @@ function sgs_shop_set_price_css( array $attrs, string $scope ): string {
 	$label = sgs_colour_value( (string) ( $attrs['sgsShopSliderLabelColour'] ?? '' ) );
 	$above = sgs_shop_set_length( $attrs['sgsShopSliderBarSpaceAbove'] ?? '' );
 	$below = sgs_shop_set_length( $attrs['sgsShopSliderBarSpaceBelow'] ?? '' );
+	$under = sgs_shop_set_length( $attrs['sgsShopSliderSpaceUnder'] ?? '' );
 	$range = array_merge(
 		'' === $track ? array() : array( '--sgs-price-track:' . $track ),
 		'' === $above ? array() : array( 'margin-top:' . $above ),
@@ -337,6 +340,7 @@ function sgs_shop_set_price_css( array $attrs, string $scope ): string {
 	// The space above the bar is the whole space, so the block's own top padding goes with it.
 	return sgs_shop_set_rule( $root . 'range', $range )
 		. sgs_shop_set_rule( $block, '' === $above ? array() : array( 'padding-top:0' ) )
+		. sgs_shop_set_rule( $block, '' === $under ? array() : array( 'padding-bottom:' . $under ) )
 		. sgs_shop_set_rule( $root . 'left,' . $root . 'right', '' === $label ? array() : array( 'color:' . $label ) );
 }
 

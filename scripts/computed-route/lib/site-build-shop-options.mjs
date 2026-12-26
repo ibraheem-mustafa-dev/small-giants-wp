@@ -394,6 +394,11 @@ function nativeRange( ev ) {
 	}
 	return /::(-webkit-slider|-moz-range)-thumb/.test( ev.source || '' ) ? no( `the draft styles its own range handles, which neither of the theme's two slider looks is read against` ) : { range };
 }
+// The first row drawn under the range's bar, beside it, or undefined.
+const rowUnder = ( ev, range ) => {
+	const box = range.box?.[ WIDE ];
+	return box ? ev.index.elements.find( ( e ) => e !== range && e.parentKey === range.parentKey && e.box?.[ WIDE ] && e.box[ WIDE ].y >= box.y + ( box.h + NATIVE_TRACK ) / 2 ) : undefined;
+};
 // The group the range sits in, by its heading (the button stating aria-expanded), or null.
 const rangeHead = ( ev, range ) => {
 	const chain = ev.index.chain( range.key );
@@ -463,6 +468,16 @@ const wholeList = ( option ) => ( ev ) => {
 	}
 	return yes( SHOP_SETTINGS.find( ( r ) => r.ids?.[ option ] ).max, `the draft draws every product of ${ ev.listed } at once, with no pager or load-more button` );
 };
+
+// The space a padding shorthand states at both sides ('' when the two differ or are nothing).
+const sidePadding = ( value ) => {
+	const parts = String( value ).trim().split( /\s+/ );
+	const right = parts[ 1 ] ?? parts[ 0 ];
+	const left = parts[ 3 ] ?? right;
+	return right === left && px( right ) > 0 ? right : '';
+};
+// Whether a row's buttons sit edge to edge, left to right, on one line.
+const edgeToEdge = ( row ) => row.map( ( e ) => e.box[ WIDE ] ).sort( ( a, b ) => a.x - b.x ).every( ( box, i, all ) => ! i || ( Math.abs( box.y - all[ i - 1 ].y ) < 1 && box.x - ( all[ i - 1 ].x + all[ i - 1 ].w ) < 1 ) );
 
 export const READERS = {
 	...GRID_READERS,
@@ -643,7 +658,11 @@ export const READERS = {
 	// handles is not decided here.
 	priceLook: ( ev ) => {
 		const r = nativeRange( ev );
-		return r.why ? r : yes( 'thin', `the draft's price range ${ r.range.key } is the browser's own control, with a solid handle` );
+		if ( r.why ) {
+			return r;
+		}
+		const ranges = ev.index.elements.filter( ( e ) => 'input' === e.tag && 'range' === e.attrs?.type && ev.index.chain( e.key ).includes( ev.rail.key ) );
+		return yes( 1 === ranges.length ? 'thin-max' : 'thin', `the draft's price range ${ r.range.key } is the browser's own control, with a solid handle, one of ${ ranges.length } in the rail` );
 	},
 	priceTrack: ( ev ) => {
 		const r = nativeRange( ev );
@@ -665,9 +684,22 @@ export const READERS = {
 			return no( why );
 		}
 		const box = range.box?.[ WIDE ];
-		const next = box ? ev.index.elements.find( ( e ) => e !== range && e.parentKey === range.parentKey && e.box?.[ WIDE ] && e.box[ WIDE ].y >= box.y + ( box.h + NATIVE_TRACK ) / 2 ) : null;
+		const next = rowUnder( ev, range );
 		const value = next ? spaceOf( box.y + ( box.h + NATIVE_TRACK ) / 2, next.box[ WIDE ].y ) : null;
 		return value ? yes( value, `the row under the bar starts ${ value } below it at ${ WIDE }` ) : no( 'the range input has no measured row under it' );
+	},
+	priceSpaceUnder: ( ev ) => {
+		const { range, why } = nativeRange( ev );
+		if ( ! range ) {
+			return no( why );
+		}
+		const row = rowUnder( ev, range )?.box?.[ WIDE ];
+		const body = ev.index.byKey.get( range.parentKey );
+		const box = body?.box?.[ WIDE ];
+		const pad = px( body?.resolved?.[ WIDE ]?.[ 'padding-bottom' ] );
+		const last = row && ! ev.index.elements.some( ( e ) => e.parentKey === range.parentKey && e.box?.[ WIDE ] && e.box[ WIDE ].y >= row.y + row.h );
+		const value = last && box && null !== pad ? spaceOf( row.y + row.h, box.y + box.h - pad ) : null;
+		return value ? yes( value, `the price group keeps ${ value } under the row below its bar, inside its own padding, at ${ WIDE }` ) : no( 'the price group has no measured last row under its range' );
 	},
 	priceHeadingValue: ( ev ) => {
 		const { range, why } = nativeRange( ev );
@@ -682,6 +714,27 @@ export const READERS = {
 		}
 		const words = squash( found[ 0 ].words ).replace( AMOUNT, '%s' );
 		return yes( words, `the price group's heading reads "${ squash( found[ 0 ].words ) }" beside its name` );
+	},
+	drawerSideSpace: ( ev ) => {
+		const rail = templateNode( ev, ev.rail );
+		if ( ! rail || ! ev.L ) {
+			return no( 'the draft has no filter rail' );
+		}
+		const holes = allEls( rail ).map( ( e ) => /(?:^|;)\s*padding\s*:\s*\{\{\s*([\w.]+)\s*\}\}/.exec( e.attrs.style || '' )?.[ 1 ] ).filter( Boolean );
+		const branches = holes.flatMap( ( h ) => valuesOf( ev.L, h ) ).flatMap( ( v ) => ( 'ConditionalExpression' === v.type ? [ v.consequent, v.alternate ] : [ v ] ) );
+		const sides = [ ...new Set( branches.map( ( n ) => ( 'StringLiteral' === n.type ? sidePadding( n.value ) : '' ) ).filter( Boolean ) ) ];
+		return 1 === sides.length ? yes( sides[ 0 ], `the rail's padding ${ holes.join( ', ' ) } states ${ sides[ 0 ] } at its sides` ) : no( 'the rail binds no one side padding to its drawer' );
+	},
+	segmentHeight: ( ev ) => {
+		if ( ! ev.rail ) {
+			return no( 'the draft has no filter rail' );
+		}
+		const rows = new Map();
+		ev.index.elements.filter( ( e ) => 'button' === e.tag && e.box?.[ WIDE ] && shownAt( e, WIDE ) && ev.index.chain( e.key ).includes( ev.rail.key ) )
+			.forEach( ( e ) => rows.set( e.parentKey, [ ...( rows.get( e.parentKey ) || [] ), e ] ) );
+		const strips = [ ...rows.values() ].filter( ( row ) => row.length >= 3 && edgeToEdge( row ) );
+		const values = [ ...new Set( strips.flat().map( ( e ) => e.resolved?.[ WIDE ]?.[ 'min-height' ] ).filter( ( v ) => px( v ) > 0 ) ) ];
+		return 1 === values.length ? yes( values[ 0 ], `the rail's one-choice rows state a min-height of ${ values[ 0 ] }` ) : no( strips.length ? 'the rail\'s one-choice rows state no one min-height' : 'the rail has no row of buttons drawn edge to edge' );
 	},
 	groupArrowSize: ( ev ) => oneOfGroupHeads( ev, ( h ) => arrowWidth( ev, h.arrow ), 'group arrow width' ),
 	listRow: ( ev ) => oneOfRows( ev, ( e ) => {
