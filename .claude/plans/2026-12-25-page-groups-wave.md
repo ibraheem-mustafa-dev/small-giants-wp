@@ -9,7 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Next step:** all test suites and both gate tiers pass (`1ed5ab6f2`, pushed), the block editor opens every page of two copies, and the three run copies hold that code. The drafts are being read afresh (`intake2.sh`, logs `A:/sgs-tmp/verdicts/intake-run-*.d1.log`); then a trial clone of one surface per group with the changed values compared, then one reclone of the three sites (label `d1`) and its comparison. Nothing is deployed, and no fix has been seen on a rebuilt page yet.
+- **Now:** both gate tiers and every test suite pass (`1ed5ab6f2`), and all three drafts are read afresh and their reviews applied in `run-mm`, `run-ec`, `run-in`. The first trial clone (Mama's `d1t`: product, contact, shop, gifts, checkout; log `A:/sgs-tmp/full-runs/hdr-mm-d1t.log`) shows product and shop closer (3,314 to 3,212 and 2,105 to 1,987 open rows), but three things to fix first: gifts' product cards lost their part pairing (the draft pill went to the saving badge, so it prints twice; title and price unpaired), gifts' Instagram pictures are not square, and checkout went from 456 to 1,066 open rows (cause not traced yet).
+- **Next step:** fix those three, trial Eye Care and Indus the same way (`hdr-run.sh <ec|in> d1t inventory,propose,fill,build,toast,solve,apply,walk <surfaces>`), then one reclone of the three sites (`full.sh`, label `d1`), each list point measured by its own `check` text. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## The list, and how to use it
