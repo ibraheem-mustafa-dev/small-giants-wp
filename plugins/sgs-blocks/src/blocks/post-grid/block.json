@@ -153,9 +153,6 @@
             "css:-webkit-text-stroke-color": "loadMoreTextStrokeColour"
           },
           "states": {
-            "current": {
-              "attrMap": {}
-            },
             "hover": {
               "attrMap": {
                 "css:color": "loadMoreColourHover",
