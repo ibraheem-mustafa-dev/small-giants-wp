@@ -97,6 +97,8 @@ export function restPose( db ) {
 	}
 	return rests.get( db );
 }
+// A display as the inner layout it gives the element's children.
+const innerDisplay = ( display ) => String( display ).replace( /^inline-(?=(?:flex|grid)$)/, '' );
 // Properties that lay out the element's children.
 const CONTAINER = /^(justify-content|justify-items|align-items|align-content|place-(content|items)|gap|row-gap|column-gap|flex-direction|flex-wrap|flex-flow|grid-template(-.+)?|grid-auto(-.+)?)$/;
 // The properties a flex container's item takes from its own parent: the grow, shrink and basis (and the shorthand) of the item.
@@ -1136,13 +1138,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				}
 			}
 			// A property that lays out the element's children acts only where the block's part lays them out as the draft's
-			// element does: the same display (and flex direction) at every width, by calibration's default paint.
+			// element does: the same display (and flex direction) at every width, by calibration's default paint. An `inline-flex`
+			// or `inline-grid` box lays its children out as a `flex` or `grid` one does.
 			if ( CONTAINER.test( prop ) ) {
 				const differs = widths.map( ( w ) => {
 					const at = reads.widths?.[ w ]?.[ target.id ] || {};
 					const draft = { ...( at.styles || {} ), ...( at.layoutDisplay ? { display: at.layoutDisplay } : {} ) };
 					const keys = [ 'display', ...( /flex/.test( draft.display ?? '' ) && 'flex-direction' !== prop ? [ 'flex-direction' ] : [] ) ];
-					const off = keys.filter( ( k ) => undefined === draft[ k ] || String( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== String( draft[ k ] ) );
+					const off = keys.filter( ( k ) => undefined === draft[ k ] || innerDisplay( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== innerDisplay( draft[ k ] ) );
 					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
 				} ).filter( Boolean );
 				if ( differs.length ) {

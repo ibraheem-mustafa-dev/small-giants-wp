@@ -109,3 +109,13 @@ test( 'MUST FAIL: a rule for a property no setting paints on the part is written
 	assert.match( css( w ), /@media \(max-width: 767px\) \{ & \.x__item \{ margin-left: 20px; \} \}/ );
 	assert.doesNotMatch( css( w ), /nth-of-type/ );
 } );
+
+test( 'MUST FAIL: a block that draws its entries from a loop writes a part rule over every entry, though its site look holds one entry', () => {
+	const card = '.x__card';
+	const oneCard = { settings: { cardPad: { slot: `${ card }:nth-of-type(1)`, slots: [ `${ card }:nth-of-type(1)` ] } } };
+	const over = { slot: `${ card }:nth-of-type(1)`, target: { ...target, slot: `${ card }:nth-of-type(1)` }, prop: 'padding-right', cal: oneCard, paint: 'part' };
+	assert.equal( ask( { ...over, rec: { name: 'sgs/post-grid' } } ), card );
+	// A block whose entries are not drawn from a loop keeps the position: its look shows every copy it has.
+	assert.equal( ask( { ...over, rec: { name: 'sgs/ticker' } } ), over.slot );
+	assert.equal( ask( { ...over, rec: { name: 'sgs/post-grid' }, facts: facts( { same: false } ) } ), over.slot, 'the draft\'s copies differ' );
+} );

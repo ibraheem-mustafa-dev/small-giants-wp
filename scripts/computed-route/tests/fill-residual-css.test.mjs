@@ -413,3 +413,9 @@ test( 'a centring shift is written as the draft declares it, one rule for every 
 	run( w, [ row( { property: 'transform', value: '{"375":"matrix(1, 0, 0, 1, -91, 0)","768":"matrix(1, 0, 0, 1, -109, 0)","1440":"matrix(1, 0, 0, 1, -131, 0)"}' } ) ] );
 	assert.equal( css( w ), '& .f__input { transform: translateX(-50%); }' );
 } );
+
+test( 'MUST FAIL: a flex draft element and an inline-flex block part lay their children out alike, so a gap between them is written', () => {
+	const w = world( { styles: { display: 'inline-flex' } } );
+	run( w, [ row( { property: 'column-gap', value: '8px' } ) ] );
+	assert.equal( css( w ), '& .f__input { column-gap: 8px; }' );
+} );

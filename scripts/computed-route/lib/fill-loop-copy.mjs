@@ -17,6 +17,7 @@
 //
 // `alikeSlot` is the second way to the class, for copies the draft writes out one by one (a menu's rows, a list's items): a position in
 // a path counts the sample content the site look draws the block with, which is not the site's own rows, so a rule on it can miss.
+import fs from 'node:fs';
 import { LOOSE } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { loopKeyOf, staticAtEachWidth } from './loop-body.mjs';
@@ -24,6 +25,9 @@ import { tplKey } from './fill-width-gate.mjs';
 import { knownPaths } from './fill-prop.mjs';
 
 const STEP = /:nth-of-type\(\d+\)/g;
+// Blocks that draw their entries from a loop themselves (`rules.itemFieldSlots`: a post grid's cards, a timeline's entries): every
+// entry carries the same classes, though the site look may hold one sample entry only.
+const DRAWS_ENTRIES = new Set( JSON.parse( fs.readFileSync( new URL( '../data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).rules.itemFieldSlots.blocks.map( ( b ) => b.block ) );
 // The positional steps of a path: a path with one is a part of one loop level; nested positions are left to their own paths.
 const stepsIn = ( slot ) => String( slot ?? '' ).match( STEP )?.length ?? 0;
 
@@ -71,7 +75,7 @@ export function copyClassSlot( { slot, target, prop, state = null, rec, cal, db,
 		return slot;
 	}
 	const key = target?.finder ? tplKey( target.finder, rootComponent ) : null;
-	if ( ! key || ! loopKeyOf( facts, key ) || ! staticAtEachWidth( facts, key, prop, state ) || ! ( 'part' === paint ? drawsEveryCopy( cal, slot ) : paintsEveryCopy( cal, db, rec.name, prop, state, slot ) ) ) {
+	if ( ! key || ! loopKeyOf( facts, key ) || ! staticAtEachWidth( facts, key, prop, state ) || ! ( 'part' === paint ? DRAWS_ENTRIES.has( rec.name ) || drawsEveryCopy( cal, slot ) : paintsEveryCopy( cal, db, rec.name, prop, state, slot ) ) ) {
 		return slot;
 	}
 	return slot.replace( STEP, '' );
