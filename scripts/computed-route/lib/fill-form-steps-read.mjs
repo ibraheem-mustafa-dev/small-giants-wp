@@ -51,13 +51,14 @@ export function stepKeys( records, component ) {
 	return keys.sort( ( a, b ) => a.value - b.value ).map( ( k ) => ( { [ k.key ]: k.value } ) );
 }
 
-// The multi-step forms of a skeleton: [{ form (its record), steps: [ [ field records of step 1 ], [ of step 2 ], ... ] }].
+// The multi-step forms of a skeleton: [{ form (its record), steps: [ [ field records of step 1 ], [ of step 2 ], ... ], heads }],
+// `heads` the sgs/heading records of each step (a step's own sub-headings).
 export function steppedForms( nodes ) {
 	const under = ( rec ) => rec.children.flatMap( ( i ) => [ nodes[ i ], ...under( nodes[ i ] ) ] );
-	return nodes.filter( ( r ) => 'sgs/form' === r.name && r.node.draftRef?.tpl ).map( ( form ) => ( {
-		form,
-		steps: form.children.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).map( ( s ) => under( s ).filter( ( r ) => isField( r.name ) ) ),
-	} ) ).filter( ( f ) => f.steps.length > 1 );
+	return nodes.filter( ( r ) => 'sgs/form' === r.name && r.node.draftRef?.tpl ).map( ( form ) => {
+		const inSteps = form.children.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).map( under );
+		return { form, steps: inSteps.map( ( list ) => list.filter( ( r ) => isField( r.name ) ) ), heads: inSteps.map( ( list ) => list.filter( ( r ) => 'sgs/heading' === r.name ) ) };
+	} ).filter( ( f ) => f.steps.length > 1 );
 }
 
 // What a field node is found by: the words of its label, else (a tick box, which has none) its one option's words.
@@ -83,7 +84,10 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] 
 	wanted.forEach( ( w, n ) => {
 		let control = null;
 		const found = [];
-		if ( w.tick ) {
+		if ( w.head ) {
+			// A sub-heading is the element holding its words, never a label or a button that says the same.
+			control = [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => ! el.closest( 'label, button, select' ) && stamped( el ) && shown( el ) && words( el ) === w.head && ! [ ...el.querySelectorAll( '[data-dc-tpl]' ) ].some( ( c ) => words( c ) === w.head ) ) || null;
+		} else if ( w.tick ) {
 			control = [ ...document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ]
 				.find( ( el ) => words( el.matches( 'input' ) ? el.closest( 'label' ) || el : el ) === w.tick ) || null;
 		} else {
@@ -183,7 +187,8 @@ export function controlTargets( rec, hit, donor, reveal ) {
 		const part = ( slot, key ) => lookTarget( rec, { ...base, slot, scoped: true }, { tpl: key }, reveal );
 		return [ part( OPTION_ROW_SLOT, hit.key ), ...( hit.box ? [ part( OPTION_BOX_SLOT, hit.box ) ] : [] ) ];
 	}
-	const made = [ lookTarget( rec, { ...base, slot: '' }, finder, reveal ) ];
+	// `ownControl`: the element is this field's own control, not one whose look it borrows.
+	const made = [ { ...lookTarget( rec, { ...base, slot: '' }, finder, reveal ), ownControl: true } ];
 	INPUT_TAGS.includes( hit.tag ) && made.push( lookTarget( rec, { ...base, slot: INPUT_SLOT, scoped: true }, finder, reveal ) );
 	const own = donor && rootTarget( donor )?.finder?.tpl;
 	for ( const t of donor?.targets || [] ) {
@@ -232,11 +237,11 @@ export function addStepMarks( form, seen, cal, rules = markRules() ) {
 // The whole step for Fill. Returns { notes }.
 export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
 	const notes = [];
-	for ( const { form, steps } of opener ? [] : steppedForms( nodes ) ) {
+	for ( const { form, steps, heads } of opener ? [] : steppedForms( nodes ) ) {
 		const name = componentOfKey( form.node.draftRef.tpl );
 		const keys = stepKeys( records, name );
 		const fields = steps.flat();
-		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? list.filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
+		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? [ ...list, ...heads[ i ] ].filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
 		const backSlot = calFor( form.name, form )?.settings?.[ BACK_ANCHOR ]?.slot;
 		const nav = keys[ 1 ] ? navButtons( { facts, component: name } ) : { back: [], next: [] };
 		const templates = ( list ) => list.map( ( e ) => ( name === rootComponent ? e.template.key.replace( /^[^/]+/, ROOT_HOST ) : e.template.key ) );
@@ -248,7 +253,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
 		const marks = markRules().marks || [];
-		const wantedOf = ( list ) => list.map( ( r ) => fieldWords( r.node ) );
+		const wantedOf = ( list ) => list.map( ( r ) => ( isField( r.name ) ? fieldWords( r.node ) : { head: squash( r.node.attributes?.content ) } ) );
 		// The first step is asked only which marks it draws: a mark it draws is read there by the ordinary read.
 		const asked = [ { keys: null, wanted: wantedOf( steps[ 0 ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
 		// The Back button is read on a later step already asked, else on the second step.
@@ -289,12 +294,12 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card' }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1 }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
 		const navRow = row ? seen[ seen.length - 1 ]?.navRow : null;
-		navRow && ( form.node.draftChrome = { ...form.node.draftChrome, navRow } );
+		navRow && ( form.navRow = navRow );
 		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks.map( ( m ) => m.name ) ) );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };
@@ -304,7 +309,9 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			}
 			s.list.forEach( ( rec, f ) => {
 				const hit = rest[ n ][ f ];
-				if ( hit ) {
+				if ( hit && ! isField( rec.name ) ) {
+					rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal } );
+				} else if ( hit ) {
 					// An unticked tick box is shown by the keys its press set.
 					hits.set( rec, { hit, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
 					seenMarks.push( ...hit.marks.map( ( m ) => ( { ...m, reveal } ) ) );

@@ -73,8 +73,19 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
+
+// What a field built from the schema takes from its drawn control (`seen`, the control's form read).
+export function drawnOnStep( seen ) {
+	const got = {};
+	if ( ! seen ) {
+		return got;
+	}
+	[ 'labelInside', 'placeholder' ].forEach( ( k ) => null !== seen[ k ] && undefined !== seen[ k ] && ( got[ k ] = seen[ k ] ) );
+	'select' === seen.tag && seen.options?.length && ( got.options = seen.options );
+	return got;
+}
 
 // The attribute definition of a block by framework-DB query: { default, enum } (enum only for a setting with listed values) or null when the block holds no such attribute.
 export function attrDef( db, block, attr ) {
@@ -370,7 +381,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const inner = 1 === controls.length && 'file' === own( controls[ 0 ] ).type ? controls[ 0 ] : null;
 		const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;
 		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
-		const control = el || ( built ? schemaControl( db, rec.name, built.field ) : null );
+		// A later step's own control, read with its step shown: how it draws its label, its placeholder and a select's prompt.
+		const later = built ? rec.targets.find( ( t ) => t.ownControl ) : null;
+		const control = el || ( built ? { ...schemaControl( db, rec.name, built.field ), ...drawnOnStep( later && own( later ) ) } : null );
 		const hit = isFormFieldBlock( rec.name ) && control ? built || ( el.chips ? schemaChipsOf( schema, el.chips ) : schemaFieldOf( schema, el ) ) : null;
 		return { target, el, built, control, hit };
 	};
@@ -446,7 +459,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				const read = stepButtonLabels( { facts, component: schema.component, idx: idxFor( schema.component ), rules: buttonRules || stepRules() } );
 				take( stepButtonWrites( { ...read, attributes: node.attributes || {}, def: defOf } ) );
 			}
-			node.draftChrome && take( chromeWrites( { chrome: node.draftChrome, total: steps.length, attributes: node.attributes || {}, def: defOf } ) );
+			( node.draftChrome || rec.navRow ) && take( chromeWrites( { chrome: { ...node.draftChrome, ...( rec.navRow ? { navRow: rec.navRow } : {} ) }, total: steps.length, attributes: node.attributes || {}, def: defOf } ) );
 			// The button icon the draft's Submit button holds, read at the element recorded at the form's submit-button part.
 			// A multi-step form's Next button, which the form block also prints as its Submit, holds it when the draft has no separate Submit.
 			const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;
