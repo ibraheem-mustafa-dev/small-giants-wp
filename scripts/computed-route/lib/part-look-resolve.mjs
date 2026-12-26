@@ -170,6 +170,9 @@ export function longhandDrafts( { family, property, plain, styles } ) {
 			return { [ `border-${ side }-width` ]: px( plain.width ), [ `border-${ side }-style` ]: plain.style, [ `border-${ side }-color` ]: rgbText( plain.colour ) };
 		}
 		case 'shadow':
+			if ( 'none' === plain ) {
+				return { 'box-shadow': plain };
+			}
 			return { 'box-shadow': `${ [ plain.x, plain.y, plain.blur, plain.spread ].map( px ).join( ' ' ) } ${ rgbText( plain.colour ) }` };
 		default:
 			return null;

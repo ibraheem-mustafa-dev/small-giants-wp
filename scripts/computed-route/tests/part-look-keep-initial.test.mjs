@@ -10,7 +10,7 @@ import test, { after, before } from 'node:test';
 import { READ_PROPS, buildLook, findPartsInPage, primitive } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
-const GROUP = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.drawer;
+const { drawer: GROUP, wc: GROUP_WC } = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups;
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );
 const styles = ( extra = {} ) => ( { ...BASE, 'text-decoration-line': 'none', 'border-top-style': 'none', 'border-bottom-style': 'solid', 'border-bottom-width': '1px', 'border-bottom-color': 'rgb(20, 20, 20)', ...extra } );
 const row = ( attr, property, part, extra = {} ) => ( { attr_name: attr, attr_type: 'object', css_property: property, css_element: part, css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: '{}', ...extra } );
@@ -87,4 +87,15 @@ test( 'the buy box lists line-height on its sticker, and the page reader reads n
 	assert.ok( Number( found.other[ 0 ].styles[ 'normal:ratio' ] ) > 0, 'another font has a line of its own' );
 	assert.equal( found.holder[ 0 ].styles[ 'normal:ratio' ], '', 'an element with no words of its own draws no line' );
 	assert.equal( primitive( 'line-height', found.listed[ 0 ].styles ), Math.round( ratio * 1000 ) / 1000 );
+} );
+
+test( 'MUST FAIL: a listed box shadow the draft draws none of is saved as none, so the live block\'s own shadow goes', () => {
+	assert.deepEqual( GROUP_WC.parts[ 'coupon-apply' ].keepInitial, [ 'box-shadow' ] );
+	const rows = [ row( 'applyShadow', 'box-shadow', 'go', { attr_type: 'string', tier_shape: null, is_responsive: 0 } ) ];
+	const out = buildLook( { block: 'sgs/cart', rows, names: [ 'applyShadow', 'applyShadowColour' ], locators: { anchors: {}, parts: { go: { from: 'page', match: {} } } }, reads: { go: all( styles( { 'box-shadow': 'none', 'keep:initial': 'box-shadow' } ) ) } } );
+	assert.equal( writeOf( out, 'applyShadow' )?.value, 'none' );
+	assert.equal( writeOf( out, 'applyShadowColour' ), undefined, 'no shadow has no colour' );
+	// Negative controls: unlisted, `none` stays unwritten; listed, a drawn shadow keeps its lengths.
+	assert.equal( primitive( 'box-shadow', styles( { 'box-shadow': 'none' } ) ), null );
+	assert.equal( primitive( 'box-shadow', styles( { 'box-shadow': 'rgb(20, 20, 20) 4px 4px 0px 0px', 'keep:initial': 'box-shadow' } ) ).x, 4 );
 } );

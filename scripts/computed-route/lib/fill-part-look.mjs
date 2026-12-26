@@ -470,7 +470,8 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 		case 'shadow': {
 			const v = s( 'box-shadow' );
 			if ( ! v || 'none' === v ) {
-				return null;
+				// A listed part (keepInitial) says "no shadow" in the block's own word, which takes the live block's shadow away.
+				return keep && 'none' === v ? 'none' : null;
 			}
 			if ( /\),\s*\S/.test( v ) ) {
 				return undefined;
@@ -665,6 +666,9 @@ export function toSetting( row, value, ctx ) {
 		case 'border':
 			return { value: { width: pxText( value.width ), style: value.style, colour: slug( value.colour, row.attr_name ) } };
 		case 'shadow': {
+			if ( 'none' === value ) {
+				return { value };
+			}
 			const colourAttr = shadowColourAttr( row.attr_name, names );
 			const text = [ value.x, value.y, value.blur, value.spread ].map( ( n ) => ( isZero( n ) ? '0' : pxText( n ) ) ).join( ' ' );
 			return colourAttr ? { value: text, extra: { [ colourAttr ]: slug( value.colour, colourAttr ) } } : { value: `${ text } ${ value.colour }` };

@@ -64,5 +64,23 @@
 		"find": "'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '',",
 		"replace": "'normal:ratio': normalRatio( el ),",
 		"why": "every part reads the normal ratio, not only those that list line-height"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return keep && 'none' === v ? 'none' : null;",
+		"replace": "return null;",
+		"why": "a listed shadow of none is never written: the live block's own shadow stays"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return keep && 'none' === v ? 'none' : null;",
+		"replace": "return 'none' === v ? 'none' : null;",
+		"why": "an unlisted part's missing shadow is written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'none' === value ) {\n\t\t\t\treturn { value };\n\t\t\t}",
+		"replace": "if ( false ) {\n\t\t\t\treturn { value };\n\t\t\t}",
+		"why": "no shadow is turned into lengths and a colour it has none of"
 	}
 ]
