@@ -20,6 +20,7 @@ import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks, genericFamily } from './normalise.mjs';
 import { oneTrackWrite } from './fill-one-track.mjs';
+import { autoBasisRead } from './fill-auto-basis.mjs';
 import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
@@ -219,6 +220,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 	for ( const w of Object.keys( snaps ).filter( ( k ) => ! ( k in drawn ) ) ) {
 		const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );
 		declaredAll[ w ] = { ...declaredAll[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };
+	}
+	// A flex item's `auto` basis beside a declared width is that width, where a setting paints the basis (lib/fill-auto-basis.mjs).
+	const basis = layer ? null : autoBasisRead( { reads: st.reads, cal, rec, target, snaps, declared: declaredAll } );
+	if ( basis ) {
+		snaps = basis.snaps;
+		Object.assign( declaredAll, basis.declared );
 	}
 	const slot = `${ target.slot }${ layer || '' }`;
 	// Fill's list without the context reads (direction, column-count, column-width: read so canon() and the equivalence
