@@ -29,6 +29,7 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { stateDrafts } from './fill-state-reach.mjs';
 import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { presetVariants, plain, equal, presetDefault } from './fill-preset.mjs';
+import { paintedProps } from './css-families.mjs';
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 // The preset's hover keys, with the resting properties each one paints.
@@ -103,6 +104,73 @@ export function linkHoverLook( { db, block, node, target, rawSnapshot, snapshot,
 // Whether the draft's hover read ran on a target and moves and resizes nothing there.
 export function holdsStillOnHover( reads, id ) {
 	return hoverRead( reads, id ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => hoverChanges( reads, id ).has( p ) );
+}
+
+// The three kinds of movement, each as it stands on a still element.
+const STILL = { move: '0,0', grow: '1,1', turn: '0' };
+const MOVEMENT = [ 'transform', 'translate', 'scale', 'rotate' ];
+const PAINTS = /^(color|background(-color|-image)?|(border(-(top|right|bottom|left))?|outline|text-decoration)-color|box-shadow|fill|stroke)$/;
+const hundredth = ( n ) => String( Math.round( n * 100 ) / 100 + 0 );
+
+// What one value of a movement property does to each kind, however it is spelled (`translate: 0 -2px` is `transform:
+// translateY(-2px)`). A value no matrix reads (a calc()) stands as itself for each kind its functions name.
+function movementOf( prop, value ) {
+	const v = String( value ?? '' ).trim();
+	if ( '' === v || 'none' === v ) {
+		return STILL;
+	}
+	const text = 'transform' === prop ? v : `${ prop }(${ v.split( /\s+/ ).join( ', ' ) })`;
+	const m = transformMatrix( text );
+	if ( ! m ) {
+		return { move: /translate|matrix/.test( text ) ? text : STILL.move, grow: /scale|matrix/.test( text ) ? text : STILL.grow, turn: /rotate|skew|matrix/.test( text ) ? text : STILL.turn };
+	}
+	return {
+		move: `${ hundredth( m[ 12 ] ) },${ hundredth( m[ 13 ] ) }`,
+		grow: `${ hundredth( Math.hypot( m[ 0 ], m[ 1 ] ) ) },${ hundredth( Math.hypot( m[ 4 ], m[ 5 ] ) ) }`,
+		turn: hundredth( ( Math.atan2( m[ 1 ], m[ 0 ] ) * 180 ) / Math.PI ),
+	};
+}
+
+// The movement a block gives the element at `slot` on hover by itself, per kind, as the value calibration read: { grow:
+// 'scale(1.05)' }. It is read while a paint setting holds a hover value; a setting that moves something is the site's ask.
+export function ownHoverMovement( cal, slot ) {
+	const out = {};
+	for ( const s of Object.values( cal?.settings || {} ) ) {
+		const painted = paintedProps( s );
+		if ( 'hover' !== s.state || painted.some( ( p ) => MOVEMENT.includes( p ) ) || ! painted.some( ( p ) => PAINTS.test( p ) ) ) {
+			continue;
+		}
+		for ( const [ , props ] of Object.entries( s.look || {} ).filter( ( [ path ] ) => LOOSE( path ) === LOOSE( slot ) ) ) {
+			for ( const prop of MOVEMENT ) {
+				for ( const value of Object.values( props[ prop ] || {} ) ) {
+					const does = movementOf( prop, value );
+					Object.keys( STILL ).forEach( ( kind ) => does[ kind ] !== STILL[ kind ] && ( out[ kind ] ??= value ) );
+				}
+			}
+		}
+	}
+	return out;
+}
+
+// The kinds of movement the draft's hover makes on a target, an ancestor's hover included; null where its hover was not read.
+export function hoverMovement( reads, id ) {
+	if ( ! hoverRead( reads, id ) ) {
+		return null;
+	}
+	const out = new Set();
+	for ( const w of READ_WIDTHS ) {
+		const rest = reads.widths?.[ w ]?.[ id ]?.styles || {};
+		for ( const look of ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => [ ...l.states ].includes( 'hover' ) && ! l.pseudo ) ) {
+			for ( const prop of MOVEMENT ) {
+				const value = look.rendered?.[ prop ] ?? look.declared?.[ prop ];
+				if ( value ) {
+					const [ hovered, resting ] = [ movementOf( prop, value ), movementOf( prop, rest[ prop ] ) ];
+					Object.keys( STILL ).forEach( ( kind ) => hovered[ kind ] !== resting[ kind ] && out.add( kind ) );
+				}
+			}
+		}
+	}
+	return out;
 }
 
 // Whether the site's `default` button preset lifts on hover: its `hover-transform` is a transform that is not the identity

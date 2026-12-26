@@ -37,7 +37,7 @@ import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
-import { holdsStillOnHover, hoverLiftMove, siteLifts } from './fill-hover-cover.mjs';
+import { holdsStillOnHover, hoverLiftMove, hoverMovement, ownHoverMovement, siteLifts } from './fill-hover-cover.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
@@ -430,6 +430,32 @@ function holdStill( doc, stills, pending ) {
 	}
 }
 
+// The motion value that holds one kind of movement still, and the values that already decide that kind.
+const HOLDS = {
+	grow: { key: 'scale', value: 1, decides: [ 'scale' ], property: 'scale' },
+	move: { key: 'translateY', value: 0, decides: [ 'translateX', 'translateY' ], property: 'translate' },
+	turn: { key: 'rotate', value: 0, decides: [ 'rotate' ], property: 'rotate' },
+};
+
+// Holds what a block moves by itself and the draft does not (`own`: { part, slot, kind, value }): the kind's zero value on the
+// motion part, which switches the block's own effect off. A part some element of which the draft does move that way (`moved`)
+// keeps it, and an element with no motion part is reported.
+function holdOwnMovement( doc, own, moved, pending, warn ) {
+	for ( const { part, slot, kind, value } of own ) {
+		const hold = HOLDS[ kind ];
+		if ( ! part ) {
+			warn( { slot, property: hold.property, state: 'hover', value, warnsOnly: true, reason: `the block ${ kind }s this element by itself on hover, the draft does not, and it has no motion part to hold it still` } );
+			continue;
+		}
+		const hover = doc.elements[ part ]?.hover;
+		if ( moved.has( `${ part }|${ kind }` ) || hold.decides.some( ( k ) => undefined !== hover?.state?.values?.[ k ] ) ) {
+			continue;
+		}
+		doc.elements[ part ] = { ...doc.elements[ part ], hover: { ...hover, state: { ...hover?.state, values: { ...hover?.state?.values, [ hold.key ]: hold.value } } } };
+		pending.push( part );
+	}
+}
+
 // Writes every node's sgsMotion. nodes: skeletonNodes() records; flat: tree nodes by index; refOf: tree node to ref;
 // records: the inventory's animation records; sampled: { '<target id>': { 375, 768, 1440: shapeEntrance() result } };
 // mdb: lib/motion-db.mjs::motionDb; schema: the motion schema; rawSnapshot: the client's theme snapshot; rootComponent:
@@ -498,6 +524,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 		const doc = { v: 1, elements: {} };
 		const pending = [];
 		const stills = new Set();
+		const ownMovement = [];
+		const draftMoves = new Set();
 		const boxes = [];
 		const svgLoops = [];
 		let at = null;
@@ -568,6 +596,12 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			if ( reads && STILL_BY_MOVE[ n.name ] && siteLifts( rawSnapshot ) && holdsStillOnHover( reads, t.id ) ) {
 				const part = targetName( n, t, targets, home, flat[ n.index ].attributes );
 				STILL_BY_MOVE[ n.name ].includes( part ) && stills.add( part );
+			}
+			const moves = reads && cal ? hoverMovement( reads, t.id ) : null;
+			if ( moves ) {
+				const part = targetName( n, t, targets, home, flat[ n.index ].attributes );
+				part && moves.forEach( ( kind ) => draftMoves.add( `${ part }|${ kind }` ) );
+				ownMovement.push( ...Object.entries( ownHoverMovement( cal, t.slot ) ).filter( ( [ kind ] ) => ! moves.has( kind ) ).map( ( [ kind, value ] ) => ( { part, slot: t.slot, kind, value } ) ) );
 			}
 			// The box of a panel the header opens plays once: where the header menu's `panel` part plays it, this surface does not.
 			for ( const r of opened?.menuPlays ? own.filter( ( x ) => animatesBox( x, opened ) ) : [] ) {
@@ -765,6 +799,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			writeLoopCss( n, boxes, { flat, ref, out } );
 		}
 		holdStill( doc, stills, pending );
+		holdOwnMovement( doc, ownMovement, draftMoves, pending, ( row ) => out.unmapped.push( { node: ref, block: n.name, ...row } ) );
 		if ( pending.length ) {
 			opened && statedCloses( doc, mdb );
 			deferred.push( () => writeNode( n, doc, [ ...new Set( pending ) ], { flat, ref, schema, out, reads } ) );
