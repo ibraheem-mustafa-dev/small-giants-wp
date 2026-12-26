@@ -24,6 +24,20 @@
 	margin: 0;
 }
 
+/* A marked label's words sit in their own box beside the marker, so a wrapped line
+   starts level with the first. The box follows the label's text alignment. */
+/* No break between the marker and the box, so the box never drops below it. */
+.wp-block-sgs-label:has(> .sgs-label__words) {
+	white-space: nowrap;
+}
+
+.wp-block-sgs-label > .sgs-label__words {
+	white-space: normal;
+	display: inline-block;
+	vertical-align: top;
+	text-decoration: inherit;
+}
+
 /* ----- Variant: plain (eyebrow — no background, no padding) ----- */
 .wp-block-sgs-label.is-style-plain {
 	/* The snapshot's eyebrow type role (settings.custom.typeRoles.eyebrow); unset keeps the base size and spacing. */

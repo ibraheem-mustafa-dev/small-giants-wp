@@ -71,18 +71,20 @@ function dotPaint( colour, gradient ) {
 }
 
 /**
- * The leading dot's `::before` rule for the editor canvas.
+ * The leading marker's rules for the editor canvas: its `::before`, and the width its words' box may take.
  *
  * @param {string} selector   The canvas element's own selector, e.g. `.sgs-lbl-ed-{clientId}`.
  * @param {Object} attributes Block attributes.
  * @param {string} iconSvg    The Lucide SVG for `markerIcon`, once loaded (markerShape icon).
- * @return {string} The CSS rule, or '' when the dot is off.
+ * @return {string} The CSS rules, or '' when the dot is off.
  */
 export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 	if ( ! attributes.dot ) {
 		return '';
 	}
 	const gap = safeLength( gapVar( attributes.dotGap ) ) || '8px';
+	const words = ( width ) =>
+		`${ selector }>.sgs-label__words{max-width:calc(100% - ${ width } - ${ gap } + 0.5px);}`;
 	const paint = dotPaint(
 		attributes.dotColour,
 		attributes.dotColourGradient
@@ -92,7 +94,9 @@ export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 		const thickness =
 			safeLength( gapVar( attributes.lineThickness ) ) || '2px';
 		const radius = lineRadiusDecls( attributes.lineRadius );
-		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };${ radius };vertical-align:top;margin-block-start:calc((1lh - ${ thickness }) / 2);margin-inline-end:${ gap };${ paint };}`;
+		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };${ radius };vertical-align:top;margin-block-start:calc((1lh - ${ thickness }) / 2);margin-inline-end:${ gap };${ paint };}${ words(
+			length
+		) }`;
 	}
 	if (
 		'icon' === attributes.markerShape &&
@@ -109,8 +113,12 @@ export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 		const mask = `url("data:image/svg+xml,${ encodeURIComponent(
 			svg
 		) }") center/contain no-repeat`;
-		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };-webkit-mask:${ mask };mask:${ mask };}`;
+		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };-webkit-mask:${ mask };mask:${ mask };}${ words(
+			size
+		) }`;
 	}
 	const size = safeLength( sgsLengthPreview( attributes.dotSize ) ) || '7px';
-	return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };}`;
+	return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };}${ words(
+		size
+	) }`;
 }

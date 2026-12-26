@@ -70,7 +70,10 @@ $background_colour    = $attributes['backgroundColour'] ?? '';
 // library (includes/helpers-end-shape.php). A shape outside the allowed list is Straight.
 $end_depth = sgs_end_shape_depth( $attributes['endDepth'] ?? 45 );
 $end_ends  = array();
-foreach ( array( 'left' => 'endShapeLeft', 'right' => 'endShapeRight' ) as $end_side => $end_attr ) {
+foreach ( array(
+	'left'  => 'endShapeLeft',
+	'right' => 'endShapeRight',
+) as $end_side => $end_attr ) {
 	$end_shape = sgs_end_shape_normalise( $attributes[ $end_attr ] ?? '' );
 	if ( '' !== $end_shape ) {
 		$end_ends[ $end_side ] = array( $end_shape, $end_depth );
@@ -369,13 +372,14 @@ if ( ! empty( $attributes['dot'] ) ) {
 		$line_thickness = '' !== $line_thickness ? $line_thickness : '2px';
 		// The line's corners go through the shared border assembler (a radius only: the line has no border). Unset prints a
 		// square line, as before; a tier object rounds it per corner and per device.
-		$line_corners = sgs_border_element_decls(
+		$line_corners     = sgs_border_element_decls(
 			$attributes,
 			'line',
 			$root_sel . '::before',
 			array( 'radius' => 'lineRadius' )
 		);
 		$line_radius_base = array() !== $line_corners['base'] ? $line_corners['base'] : array( 'border-radius:0' );
+		$marker_width     = $line_length;
 		$scoped_css[]     = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$line_length};height:{$line_thickness};" . implode( ';', $line_radius_base ) . ";vertical-align:top;margin-block-start:calc((1lh - {$line_thickness}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};}";
 		$scoped_css[]     = sgs_emit_tier_decls(
 			$root_sel . '::before',
@@ -400,12 +404,17 @@ if ( ! empty( $attributes['dot'] ) ) {
 			$marker_icon_svg = (string) preg_replace( '/>\s+</', '><', trim( $marker_icon_svg ) );
 			$marker_mask     = 'url("data:image/svg+xml,' . rawurlencode( $marker_icon_svg ) . '") center/contain no-repeat';
 			$dot_size        = '' !== $dot_size ? $dot_size : '16px';
+			$marker_width    = $dot_size;
 			$scoped_css[]    = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};vertical-align:top;margin-block-start:calc((1lh - {$dot_size}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};-webkit-mask:{$marker_mask};mask:{$marker_mask};}";
 		} else {
 			$dot_size     = '' !== $dot_size ? $dot_size : '7px';
+			$marker_width = $dot_size;
 			$scoped_css[] = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - {$dot_size}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};}";
 		}
 	}
+	// The words' box takes what the marker and its gap leave, so wrapped lines start level with the first. The half
+	// pixel keeps sub-pixel rounding from wrapping words that fit on one line.
+	$scoped_css[] = "{$root_sel}>.sgs-label__words{max-width:calc(100% - {$marker_width} - {$dot_gap} + 0.5px);}";
 }
 
 $border_base = $border_parts['base'];
@@ -438,7 +447,7 @@ if ( $border_parts['hover'] ) {
 // The shaped layer: the root's border (width and style from the assembler, colour from its
 // resolved paint) and the cut. The tablet and mobile widths move the layer with the root.
 if ( $has_end_shape ) {
-	$scoped_css[]  = "{$root_sel}::after{" . sgs_end_shape_layer_decls( $end_ends, $border_parts['base'], $border_parts['facts']['paint'] ) . '}';
+	$scoped_css[] = "{$root_sel}::after{" . sgs_end_shape_layer_decls( $end_ends, $border_parts['base'], $border_parts['facts']['paint'] ) . '}';
 	foreach ( array( 'tablet', 'mobile' ) as $layer_tier ) {
 		if ( array() !== $border_parts[ $layer_tier ] ) {
 			$scoped_css[] = SGS_Breakpoints::media( $layer_tier ) . "{{$root_sel}::after{" . sgs_end_shape_border_box_decls( $end_ends, $border_parts[ $layer_tier ], '' ) . '}}';
@@ -520,6 +529,12 @@ if ( ! empty( $attributes['sgsShopLineFilters'] ) ) {
 
 $wrapper_attrs = get_block_wrapper_attributes( $wrapper_args );
 
+// A marked label holds its words in one element beside the marker.
+$words = sgs_rich_text_kses( $text );
+if ( ! empty( $attributes['dot'] ) && '' !== $words ) {
+	$words = '<span class="sgs-label__words">' . $words . '</span>';
+}
+
 if ( $scoped_css ) :
 	// wp_strip_all_tags (NOT esc_html) blocks a </style> breakout while leaving
 	// CSS combinators like `>` intact (contract §D). Every value reaching
@@ -534,5 +549,5 @@ printf(
 	'<%1$s %2$s>%3$s</%1$s>',
 	tag_escape( $tag_name ),
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	sgs_rich_text_kses( $text )
+	$words // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses'd rich text in a fixed span.
 );

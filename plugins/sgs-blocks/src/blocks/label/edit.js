@@ -294,6 +294,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		attributes
 	);
 
+	const wordsProps = {
+		tagName: 'span',
+		value: text,
+		onChange: ( val ) => setAttributes( { text: val } ),
+		placeholder: __( 'Label text…', 'sgs-blocks' ),
+		allowedFormats: RICH_TEXT_LINK_ONLY,
+	};
+
 	return (
 		<>
 			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST.
@@ -620,14 +628,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ linkUnderlineCss && <style>{ linkUnderlineCss }</style> }
 			{ dotCss && <style>{ dotCss }</style> }
 			{ endShapeCss && <style>{ endShapeCss }</style> }
-			<RichText
-				{ ...blockProps }
-				tagName="span"
-				value={ text }
-				onChange={ ( val ) => setAttributes( { text: val } ) }
-				placeholder={ __( 'Label text…', 'sgs-blocks' ) }
-				allowedFormats={ RICH_TEXT_LINK_ONLY }
-			/>
+			{ /* With a marker the words sit in their own box beside it, as on the page. */ }
+			{ attributes.dot ? (
+				<span { ...blockProps }>
+					<RichText
+						{ ...wordsProps }
+						className="sgs-label__words"
+					/>
+				</span>
+			) : (
+				<RichText { ...blockProps } { ...wordsProps } />
+			) }
 		</>
 	);
 }

@@ -53,6 +53,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:line_radius_percent": {
@@ -70,6 +73,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:line_radius_px": {
@@ -87,6 +93,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:line_radius_rem": {
@@ -104,6 +113,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:line_radius_unitless": {
@@ -121,6 +133,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:line_radius_zero": {
@@ -138,6 +153,9 @@
             "margin-inline-end:8px",
             "vertical-align:top",
             "width:28px"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label>.sgs-label__words": [
+            "max-width:calc(100% - 28px - 8px + 0.5px)"
         ]
     },
     "label:radius_and_background": {
