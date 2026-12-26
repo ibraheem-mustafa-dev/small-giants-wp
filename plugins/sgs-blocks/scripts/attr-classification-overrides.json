@@ -530,6 +530,14 @@
 			"_reason": "2026-11-05: the chosen tile's {x,y} shift, printed as one `transform: translate()` declaration in the chosen-tile rule. Without a role the manifest gate counts it UNCLASSIFIED."
 		},
 		{
+			"slug": "sgs/choice-flow",
+			"attr": "stepperActiveColour",
+			"fields": {
+				"css_state": "current"
+			},
+			"_reason": "2026-12-26: it colours the current step's circle, ring and label (includes/choice-flow-colour.php) and nothing at rest; the browser pass proved it. Finished steps take the same colour."
+		},
+		{
 			"slug": "sgs/option-picker",
 			"attr": "pillSelectedOffsetX",
 			"fields": {
