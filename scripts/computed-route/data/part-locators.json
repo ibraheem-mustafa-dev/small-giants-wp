@@ -3991,12 +3991,13 @@
 					"sameAs": "pickerBox"
 				},
 				"pick-option": {
-					"_comment": "An option at rest is one not pressed; its chosen look is the pressed one's (`checkedFrom`).",
+					"_comment": "An option at rest is one not pressed; its chosen look is the pressed one's (`checkedFrom`). The block gives a chosen one a text colour of its own, so the draft's is written even where it equals the resting one (`keepChosen`).",
 					"any": [
 						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "inAnchor": "pickMulti" } },
 						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "notInAnchor": "packTiles", "inAnchor": "pickerBox" } }
 					],
-					"checkedFrom": "pick-option-chosen"
+					"checkedFrom": "pick-option-chosen",
+					"keepChosen": [ "color" ]
 				},
 				"pick-option-chosen": {
 					"any": [
@@ -4005,12 +4006,13 @@
 					]
 				},
 				"pick-pill-look": {
-					"_comment": "The draft's option pills: in the box holding the pack tiles, or, where the draft draws no such box, the option buttons the shop parts record names.",
+					"_comment": "The draft's option pills: in the box holding the pack tiles, or, where the draft draws no such box, the option buttons the shop parts record names. The block gives a chosen one a text colour of its own, so the draft's is written even where it equals the resting one (`keepChosen`).",
 					"any": [
 						{ "from": "pickButtons", "self": true, "match": { "notInAnchor": "packTiles", "inAnchor": "pickerBox" } },
 						{ "from": "pickButtons", "self": true, "match": { "shopPart": "buybox-option-picker", "notInAnchor": "packTiles", "lacks": { "tag": [ "span" ], "text": "none" } } }
 					],
-					"checkedFrom": "pick-pill-chosen"
+					"checkedFrom": "pick-pill-chosen",
+					"keepChosen": [ "color" ]
 				},
 				"pick-sub-label": {
 					"from": "pickButtons",
