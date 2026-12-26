@@ -134,6 +134,49 @@ final class Grid_Pagination {
 	}
 
 	/**
+	 * Colour rules for a grid's paging buttons, from the block's own settings. Each is opt-in: unset prints nothing.
+	 *
+	 * Reads `{prefix}Colour`, `{prefix}BackgroundColour` and `{prefix}BorderColour`, each with a `Hover` form. A button that
+	 * marks the current page (`$has_current`) also reads the `Current` form, and its resting and hover rules leave the
+	 * current page alone.
+	 *
+	 * @param string $selector    The block's scoped button selector.
+	 * @param array  $attributes  Block attributes.
+	 * @param string $prefix      Setting prefix, e.g. 'pageButton'.
+	 * @param bool   $has_current Whether one button carries aria-current="page".
+	 * @return string CSS, or ''.
+	 */
+	public static function colour_css( string $selector, array $attributes, string $prefix, bool $has_current = false ): string {
+		$decls = array();
+		foreach ( array( '', 'Hover', 'Current' ) as $state ) {
+			$decls[ $state ] = array();
+			foreach (
+				array(
+					'color'            => 'Colour',
+					'background-color' => 'BackgroundColour',
+					'border-color'     => 'BorderColour',
+				) as $property => $name
+			) {
+				$value = \sgs_colour_value( (string) ( $attributes[ $prefix . $name . $state ] ?? '' ) );
+				if ( '' !== $value ) {
+					$decls[ $state ][] = $property . ':' . $value;
+				}
+			}
+		}
+
+		$resting = $has_current ? $selector . ':not([aria-current="page"])' : $selector;
+		$css     = '';
+		if ( $decls[''] || $decls['Hover'] ) {
+			$css .= \sgs_emit_state_colour_css( $resting, $decls[''], $decls['Hover'] );
+		}
+		if ( $has_current && $decls['Current'] ) {
+			$css .= $selector . '[aria-current="page"]{' . \implode( ';', $decls['Current'] ) . ';}';
+		}
+
+		return $css;
+	}
+
+	/**
 	 * Read the current page for a MODE_LINK grid instance from the request.
 	 *
 	 * Each instance uses its own query arg, so two grids on one page paginate

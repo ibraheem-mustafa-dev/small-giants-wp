@@ -22,7 +22,7 @@ import { useEntityRecords } from '@wordpress/core-data';
 import { Spinner } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import SgsColourPanel from '../../components/SgsColourPanel';
-import { fillRow } from '../../components';
+import { fillRow, textRow } from '../../components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import {
 	resolveResponsiveTier,
@@ -316,6 +316,29 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			: '',
 	]
 		.filter( Boolean )
+		.join( '' );
+
+	// Paging button colours in the canvas, as Grid_Pagination::colour_css prints them on the page.
+	const pagingColourCss = [
+		[ '__page-btn:not(.sgs-post-grid__page-btn--current)', 'pageButton', '' ],
+		[ '__page-btn--current', 'pageButton', 'Current' ],
+		[ '__load-more', 'loadMore', '' ],
+	]
+		.flatMap( ( [ part, prefix, state ] ) =>
+			[
+				[ 'color', 'Colour' ],
+				[ 'background-color', 'BackgroundColour' ],
+				[ 'border-color', 'BorderColour' ],
+			].map( ( [ property, name ] ) => {
+				const value = resolveColourToken(
+					attributes[ prefix + name + state ],
+					colourPalette
+				);
+				return value
+					? `.${ postGridPreviewScope } .sgs-post-grid${ part }{${ property }:${ value };}`
+					: '';
+			} )
+		)
 		.join( '' );
 
 	const previewTier = usePreviewTier();
@@ -646,6 +669,77 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
+					...( 'standard' === pagination
+						? [
+							textRow( {
+								key: 'page-button-text',
+								label: __( 'Page number text colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'pageButtonColour',
+									hover: 'pageButtonColourHover',
+									current: 'pageButtonColourCurrent',
+								},
+								attributes,
+								setAttributes,
+							} ),
+							fillRow( {
+								key: 'page-button-fill',
+								label: __( 'Page number background colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'pageButtonBackgroundColour',
+									hover: 'pageButtonBackgroundColourHover',
+									current: 'pageButtonBackgroundColourCurrent',
+								},
+								attributes,
+								setAttributes,
+							} ),
+							textRow( {
+								key: 'page-button-border',
+								label: __( 'Page number border colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'pageButtonBorderColour',
+									hover: 'pageButtonBorderColourHover',
+									current: 'pageButtonBorderColourCurrent',
+								},
+								attributes,
+								setAttributes,
+							} ),
+						  ]
+						: [] ),
+					...( 'load-more' === pagination
+						? [
+							textRow( {
+								key: 'load-more-text',
+								label: __( 'Load more text colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'loadMoreColour',
+									hover: 'loadMoreColourHover',
+								},
+								attributes,
+								setAttributes,
+							} ),
+							fillRow( {
+								key: 'load-more-fill',
+								label: __( 'Load more background colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'loadMoreBackgroundColour',
+									hover: 'loadMoreBackgroundColourHover',
+								},
+								attributes,
+								setAttributes,
+							} ),
+							textRow( {
+								key: 'load-more-border',
+								label: __( 'Load more border colour', 'sgs-blocks' ),
+								attrs: {
+									base: 'loadMoreBorderColour',
+									hover: 'loadMoreBorderColourHover',
+								},
+								attributes,
+								setAttributes,
+							} ),
+						  ]
+						: [] ),
 					{
 						key: 'card-bg',
 						label: __( 'Card background colour', 'sgs-blocks' ),
@@ -804,6 +898,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			     Live preview canvas
 			     ============================================================ */ }
 			<div { ...blockProps }>
+				{ pagingColourCss && <style>{ pagingColourCss }</style> }
 				{ postGridHoverPreviewCss && (
 					<style>{ postGridHoverPreviewCss }</style>
 				) }

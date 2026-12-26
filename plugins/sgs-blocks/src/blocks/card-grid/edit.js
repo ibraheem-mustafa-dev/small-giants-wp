@@ -11,7 +11,12 @@ import ContainerWrapperControls from '../container/components/ContainerWrapperCo
 import { PanelBody, Button, SelectControl } from '@wordpress/components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import ResponsiveBoxControls from '../../components/ResponsiveBoxControls';
-import { resolveColourToken } from '../../components';
+import {
+	fillRow,
+	resolveColourToken,
+	SgsColourPanel,
+	textRow,
+} from '../../components';
 import {
 	borderGradientForTier,
 	borderPropertyList,
@@ -308,6 +313,46 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 
 	return (
 		<>
+			{ isCptCollectionMode && 'none' !== attributes.pagination && (
+				<SgsColourPanel
+					rows={ [
+						textRow( {
+							key: 'page-button-text',
+							label: __( 'Page number text colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'pageButtonColour',
+								hover: 'pageButtonColourHover',
+								current: 'pageButtonColourCurrent',
+							},
+							attributes,
+							setAttributes,
+						} ),
+						fillRow( {
+							key: 'page-button-fill',
+							label: __( 'Page number background colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'pageButtonBackgroundColour',
+								hover: 'pageButtonBackgroundColourHover',
+								current: 'pageButtonBackgroundColourCurrent',
+							},
+							attributes,
+							setAttributes,
+						} ),
+						textRow( {
+							key: 'page-button-border',
+							label: __( 'Page number border colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'pageButtonBorderColour',
+								hover: 'pageButtonBorderColourHover',
+								current: 'pageButtonBorderColourCurrent',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					] }
+				/>
+			) }
+
 			{ manualCards && (
 				<ElementColourPanels
 					attributes={ attributes }

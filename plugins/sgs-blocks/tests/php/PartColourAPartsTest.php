@@ -72,6 +72,18 @@ final class PartColourAPartsTest extends TestCase {
 				array( 'toggleLabelColour' => '#010101', 'toggleLabelColourActive' => '#020202', 'toggleActiveBackgroundColour' => '#030303', 'toggleBorderColour' => '#040404', 'toggleBorderColourHover' => '#050505' ),
 				array( '.sgs-pricing-table__toggle-input:not(:checked) + .sgs-pricing-table__toggle-label{color:#010101;}', '.sgs-pricing-table__toggle-input:checked + .sgs-pricing-table__toggle-label{color:#020202;}', '.sgs-pricing-table__toggle-label{background-color:#030303;}', '{border-color:#040404;}', '.sgs-pricing-table__billing-toggle:hover .sgs-pricing-table__toggle-track{border-color:#050505;}' ),
 			),
+			'post grid paging' => array(
+				'sgs/post-grid',
+				array( 'pagination' => 'standard' ),
+				array( 'pageButtonColour' => '#010101', 'pageButtonBackgroundColourHover' => '#020202', 'pageButtonBorderColour' => '#030303', 'pageButtonColourCurrent' => '#040404', 'loadMoreColour' => '#050505', 'loadMoreBackgroundColourHover' => '#060606' ),
+				array( '.sgs-post-grid__page-btn:not([aria-current="page"]){color:#010101;border-color:#030303}', '.sgs-post-grid__page-btn:not([aria-current="page"]):hover{background-color:#020202}', '.sgs-post-grid__page-btn[aria-current="page"]{color:#040404;}', '.sgs-post-grid__load-more{color:#050505}', '.sgs-post-grid__load-more:hover{background-color:#060606}' ),
+			),
+			'card grid paging' => array(
+				'sgs/card-grid',
+				array( 'source' => 'cpt-collection' ),
+				array( 'pageButtonColour' => '#010101', 'pageButtonBackgroundColourHover' => '#020202', 'pageButtonBorderColour' => '#030303', 'pageButtonColourCurrent' => '#040404' ),
+				array( '.sgs-card-grid__page-btn:not([aria-current="page"]){color:#010101;border-color:#030303}', '.sgs-card-grid__page-btn:not([aria-current="page"]):hover{background-color:#020202}', '.sgs-card-grid__page-btn[aria-current="page"]{color:#040404;}' ),
+			),
 		);
 	}
 

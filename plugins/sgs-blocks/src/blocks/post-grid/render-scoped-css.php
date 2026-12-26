@@ -79,6 +79,8 @@ $responsive_css .= sgs_typography_css_rule( $attributes, 'title', $root_sel . ' 
 // defaults inside :where() so these scoped rules win.
 $responsive_css .= sgs_typography_css_rule( $attributes, 'pageButton', $root_sel . ' .sgs-post-grid__page-btn', '', false, false, sgs_object_attr_keys( $block ) );
 $responsive_css .= sgs_typography_css_rule( $attributes, 'loadMore', $root_sel . ' .sgs-post-grid__load-more', '', false, false, sgs_object_attr_keys( $block ) );
+$responsive_css .= \SGS\Blocks\Grid_Pagination::colour_css( $root_sel . ' .sgs-post-grid__page-btn', $attributes, 'pageButton', true );
+$responsive_css .= \SGS\Blocks\Grid_Pagination::colour_css( $root_sel . ' .sgs-post-grid__load-more', $attributes, 'loadMore' );
 // Card text elements (built by \SGS\Blocks\Post_Grid_REST::render_card, and by the editor
 // preview): meta line, image badge, plain category label, excerpt, read-more link.
 // Each type default in style.css sits in :where() so these scoped rules win.

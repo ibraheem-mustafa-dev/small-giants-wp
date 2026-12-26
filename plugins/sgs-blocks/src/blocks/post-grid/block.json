@@ -78,12 +78,25 @@
           ],
           "prefix": "pageButton",
           "attrMap": {
+            "css:color": "pageButtonColour",
+            "css:background-color": "pageButtonBackgroundColour",
+            "css:border-color": "pageButtonBorderColour",
             "css:-webkit-text-stroke-width": "pageButtonTextStrokeWidth",
             "css:-webkit-text-stroke-color": "pageButtonTextStrokeColour"
           },
           "states": {
+            "current": {
+              "attrMap": {
+                "css:color": "pageButtonColourCurrent",
+                "css:background-color": "pageButtonBackgroundColourCurrent",
+                "css:border-color": "pageButtonBorderColourCurrent"
+              }
+            },
             "hover": {
               "attrMap": {
+                "css:color": "pageButtonColourHover",
+                "css:background-color": "pageButtonBackgroundColourHover",
+                "css:border-color": "pageButtonBorderColourHover",
                 "css:-webkit-text-stroke-color": "pageButtonTextStrokeColourHover"
               }
             }
@@ -133,12 +146,21 @@
           ],
           "prefix": "loadMore",
           "attrMap": {
+            "css:color": "loadMoreColour",
+            "css:background-color": "loadMoreBackgroundColour",
+            "css:border-color": "loadMoreBorderColour",
             "css:-webkit-text-stroke-width": "loadMoreTextStrokeWidth",
             "css:-webkit-text-stroke-color": "loadMoreTextStrokeColour"
           },
           "states": {
+            "current": {
+              "attrMap": {}
+            },
             "hover": {
               "attrMap": {
+                "css:color": "loadMoreColourHover",
+                "css:background-color": "loadMoreBackgroundColourHover",
+                "css:border-color": "loadMoreBorderColourHover",
                 "css:-webkit-text-stroke-color": "loadMoreTextStrokeColourHover"
               }
             }
@@ -462,6 +484,72 @@
     "root": ".wp-block-sgs-post-grid"
   },
   "attributes": {
+    "pageButtonColour": {
+      "type": "string",
+      "default": "",
+      "description": "Text colour of the page number buttons. Empty = the stylesheet's."
+    },
+    "pageButtonColourHover": {
+      "type": "string",
+      "default": ""
+    },
+    "pageButtonColourCurrent": {
+      "type": "string",
+      "default": ""
+    },
+    "pageButtonBackgroundColour": {
+      "type": "string",
+      "default": "",
+      "description": "Background colour of the page number buttons. Empty = the stylesheet's."
+    },
+    "pageButtonBackgroundColourHover": {
+      "type": "string",
+      "default": ""
+    },
+    "pageButtonBackgroundColourCurrent": {
+      "type": "string",
+      "default": ""
+    },
+    "pageButtonBorderColour": {
+      "type": "string",
+      "default": "",
+      "description": "Border colour of the page number buttons. Empty = the stylesheet's."
+    },
+    "pageButtonBorderColourHover": {
+      "type": "string",
+      "default": ""
+    },
+    "pageButtonBorderColourCurrent": {
+      "type": "string",
+      "default": ""
+    },
+    "loadMoreColour": {
+      "type": "string",
+      "default": "",
+      "description": "Text colour of the Load more button. Empty = the stylesheet's."
+    },
+    "loadMoreColourHover": {
+      "type": "string",
+      "default": ""
+    },
+    "loadMoreBackgroundColour": {
+      "type": "string",
+      "default": "",
+      "description": "Background colour of the Load more button. Empty = the stylesheet's."
+    },
+    "loadMoreBackgroundColourHover": {
+      "type": "string",
+      "default": ""
+    },
+    "loadMoreBorderColour": {
+      "type": "string",
+      "default": "",
+      "description": "Border colour of the Load more button. Empty = the stylesheet's."
+    },
+    "loadMoreBorderColourHover": {
+      "type": "string",
+      "default": ""
+    },
     "padding": {
       "type": "object",
       "default": {
