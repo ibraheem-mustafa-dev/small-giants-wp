@@ -1,7 +1,9 @@
 // What a cloned form shows once it is sent (Spec 48 FR-48-100): the draft's sent view, read in a browser with the draft put in its
 // sent state (lib/fill-form-behaviour.mjs::sentStateOf), written onto the form's success* settings: whether the view takes the
 // form's place, its heading, message, reset button and icon, their type, the space above each, the icon's frame and tilt, the
-// message's width and the panel's frame. A word the visitor typed (`Thanks, {{ name }}`) is written as a `{field:name|there}`
+// message's width and the panel's frame. A view's rows of word boxes (next-step cards) become blocks in its sgs/form-sent child;
+// a form kept in place gets its message's box and place; a view that removes what sat beside the form asks the form to hide it.
+// A word the visitor typed (`Thanks, {{ name }}`) is written as a `{field:name|there}`
 // token when the draft's script reads it from a field of the form, and a number the submit handler makes up (a reference) as a
 // `{reference:PREFIX}` token, printed from the message's own id. Every other word of the view is reported, never dropped
 // silently. Nothing is submitted: the state is set, never the form sent.
@@ -26,6 +28,7 @@ const SLOT = 'form-sent-read';
 const WIDTHS = [ 1440, 768, 375 ];
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const CLEAR = [ 'rgba(0, 0, 0, 0)', 'transparent' ];
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
 
 // The Previous button's look settings the reset button wears on a form with no Previous button.
@@ -33,7 +36,7 @@ const RESET_SETTINGS = [ 'ColourText', 'ColourBackground', 'BorderWidth', 'Borde
 // The settings a frame takes from a box of the view (prefix success = the panel, successIcon = the icon's circle).
 const frameSettings = ( prefix ) => [ 'BorderWidth', 'BorderStyle', 'BorderColour', 'Shadow', 'ShadowColour' ].map( ( s ) => prefix + s );
 export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding',
-	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration', 'navButtonLineHeight', 'navButtonLineHeightUnit',
+	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMessagePlace', 'successHidesBeside', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration', 'navButtonLineHeight', 'navButtonLineHeightUnit',
 	...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
 
 const numberOf = ( key ) => String( key ).split( '/' ).pop().replace( /#\d+$/, '' );
@@ -63,6 +66,27 @@ function raiseSubmit( [ host, forms ] ) {
 	const form = [ ...document.querySelectorAll( 'form[data-dc-tpl]' ) ].find( ( el ) => forms.includes( el.getAttribute( 'data-dc-tpl' ) ) && el.closest( '.sc-host' )?.dataset.scName === host );
 	form?.addEventListener( 'submit', ( e ) => e.preventDefault(), { once: true } );
 	form?.dispatchEvent( new Event( 'submit', { bubbles: true, cancelable: true } ) );
+}
+
+// In-page: the template numbers of what shares a row with the form holding the fields `tpls`: of the outermost grid or row round
+// all of them that has other children holding no field, those children.
+function besideForm( [ host, tpls ] ) {
+	const fields = [ ...document.querySelectorAll( 'input, select, textarea' ) ].filter( ( el ) => el.closest( '.sc-host' )?.dataset.scName === host && el.getBoundingClientRect().width > 1
+		&& tpls.some( ( t ) => el.closest( `[data-dc-tpl="${ t }"]` ) ) );
+	let form = fields[ 0 ];
+	while ( form && ! fields.every( ( el ) => form.contains( el ) ) ) {
+		form = form.parentElement;
+	}
+	let sharing = [];
+	for ( let at = form; at?.parentElement && ! at.parentElement.matches( 'body, .sc-host, main' ); at = at.parentElement ) {
+		const s = getComputedStyle( at.parentElement );
+		const row = s.display.endsWith( 'grid' ) || ( s.display.endsWith( 'flex' ) && ! s.flexDirection.startsWith( 'column' ) );
+		const others = [ ...at.parentElement.children ].filter( ( el ) => el !== at && el.getBoundingClientRect().height > 1 && ! el.querySelector( 'input, select, textarea' ) );
+		if ( row && others.length ) {
+			sharing = others.map( ( el ) => el.getAttribute( 'data-dc-tpl' ) ).filter( Boolean );
+		}
+	}
+	return sharing;
 }
 
 // In-page: the parts of the sent view among the elements numbered `tpls`: { heading, paragraphs, reset, icon, panel }. The heading
@@ -148,7 +172,37 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 	const panel = first ? listed.find( ( el ) => el !== first && el.contains( first ) ) : null;
 	const reset = listed.find( ( el ) => 'BUTTON' === el.tagName );
 	const taken = [ heading, ...paragraphs, reset, drawing ?? typed ].filter( Boolean );
-	const rest = [ ...texts, ...listed.filter( ( el ) => isControl( el ) && el !== reset ) ].filter( ( el ) => ! taken.some( ( t ) => t.contains( el ) || el.contains( t ) ) );
+	const free = ( el ) => ! taken.some( ( t ) => t.contains( el ) || el.contains( t ) );
+	// A row of boxes holding only words (next-step cards): the outermost listed elements of that shape.
+	const boxes = ( el ) => [ ...el.children ].filter( shown );
+	const wordy = ( el ) => 'inline' !== getComputedStyle( el ).display && el.textContent.trim() && ! el.querySelector( 'input, select, textarea, button, a, svg, img' ) && el.children.length > 0;
+	const rows = listed.filter( ( el ) => free( el ) && boxes( el ).length > 1 && boxes( el ).every( wordy ) );
+	const groups = rows.filter( ( el ) => ! rows.some( ( o ) => o !== el && o.contains( el ) ) ).map( ( el ) => {
+		const s = getComputedStyle( el );
+		const columns = new Set( boxes( el ).map( ( b ) => Math.round( b.getBoundingClientRect().left ) ) ).size;
+		return {
+			el,
+			columns,
+			gap: parseFloat( columns > 1 ? s.columnGap : s.rowGap ) || 0,
+			above: above( el ),
+			align: s.textAlign,
+			items: boxes( el ).map( ( card ) => {
+				const written = [ card, ...card.querySelectorAll( '*' ) ].filter( ( o ) => listed.includes( o ) && ownWords( o ) );
+				const leaves = written.filter( ( o ) => ! written.some( ( w ) => w !== o && w.contains( o ) ) );
+				return {
+					look: look( card ),
+					texts: leaves.map( ( leaf, i ) => ( { ...part( leaf ), above: i ? Math.max( 0, Math.round( layout( leaf ).top - layout( leaves[ i - 1 ] ).top - layout( leaves[ i - 1 ] ).height ) ) : 0 } ) ),
+				};
+			} ),
+		};
+	} );
+	const rest = [ ...texts, ...listed.filter( ( el ) => isControl( el ) && el !== reset ) ].filter( ( el ) => free( el ) && ! groups.some( ( g ) => g.el.contains( el ) ) );
+	// A message sharing its line with a button sits beside it.
+	const beside = !! first && [ ...( first.parentElement?.children || [] ) ].some( ( c ) => {
+		const b = c.getBoundingClientRect();
+		const m = first.getBoundingClientRect();
+		return 'BUTTON' === c.tagName && c !== first && shown( c ) && b.right <= m.left + 0.5 && b.top < m.bottom && b.bottom > m.top;
+	} );
 	return {
 		heading: part( heading ),
 		paragraphs: paragraphs.map( part ),
@@ -156,6 +210,8 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 		rest: [ ...new Set( rest.map( ( el ) => el.textContent.replace( /\s+/g, ' ' ).trim() ).filter( Boolean ) ) ],
 		icon: icon(),
 		panel: panel ? { look: look( panel ) } : null,
+		groups: groups.map( ( { el, ...g } ) => g ),
+		beside,
 	};
 }
 
@@ -200,6 +256,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 			await snapshotDraftState( page, SLOT );
 			try {
 				const before = await page.evaluate( shownFields, [ component, fields ] );
+			const sharing = await page.evaluate( besideForm, [ component, fields ] );
 				if ( ! await setDraftState( page, { component, keys: await statePatch( page, component, sent.st.state_keys ) } ) ) {
 					return null;
 				}
@@ -209,13 +266,14 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 					await settleAnimations( page, { floor: 400, cap: 4000 } );
 				}
 				const replaces = ( await page.evaluate( shownFields, [ component, fields ] ) ) < before;
+				const hidesBeside = sharing.length > 0 && ! await page.evaluate( viewShown, [ component, sharing ] );
 				const views = {};
 				for ( const w of WIDTHS ) {
 					await page.setViewportSize( { width: w, height: size?.height || 900 } );
 					await settleAnimations( page, { floor: 200, cap: 3000 } );
 					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls, Object.keys( GLYPHS ) ] );
 				}
-				return { replaces, views };
+				return { replaces, views, hidesBeside };
 			} finally {
 				size && await page.setViewportSize( size );
 				await restoreDraftState( page, SLOT );
@@ -224,7 +282,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readView_ );
-		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 3 }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 5 }, read: readIt } ) : await readIt();
 		if ( ! seen?.views?.desktop || ! ( seen.views.desktop.heading || seen.views.desktop.paragraphs.length ) ) {
 			notes.push( `the sent view of ${ record.id } could not be shown (${ JSON.stringify( sent.st.state_keys ) }), so only the words the draft's source states are written` );
 			continue;
@@ -399,7 +457,67 @@ function resetWrites( reset, hover, snapshot ) {
 	];
 }
 
-// The success settings of a form node from the sent view read for it: { writes, unmapped, notes, named }. tokenOf( name ) gives
+// The box of a message shown with the form in place: the box round it where the draft draws one, else the text's own.
+const messageLook = ( v ) => v.panel?.look ?? ( v.paragraphs[ 0 ] || v.heading )?.look;
+
+// The block of one row of word boxes (a grid of containers, each holding its texts), from the row at index `i` of each width.
+function groupBlock( views, i, words, token, snapshot ) {
+	const group = ( v ) => v.groups?.[ i ];
+	const at = group( views.desktop );
+	const of = ( fn ) => tiered( views, ( v ) => ( group( v ) ? fn( group( v ) ) : null ) );
+	const set = ( entries ) => Object.fromEntries( entries.filter( ( [ , v ] ) => null !== v && undefined !== v && '' !== v ) );
+	const text = ( c, t ) => {
+		const read = ( fn ) => of( ( g ) => ( g.items[ c ]?.texts[ t ] ? fn( g.items[ c ].texts[ t ] ) : null ) );
+		const { look } = at.items[ c ].texts[ t ];
+		const line = read( ( p ) => ( px( p.look[ 'line-height' ] ) && px( p.look[ 'font-size' ] ) ? Math.round( 1000 * px( p.look[ 'line-height' ] ) / px( p.look[ 'font-size' ] ) ) / 1000 : null ) );
+		return {
+			name: 'sgs/text',
+			attributes: set( [
+				[ 'text', htmlText( sentText( at.items[ c ].texts[ t ], words, token ) ) ],
+				[ 'textColour', colourValue( look.color, snapshot ) ],
+				[ 'fontSize', read( ( p ) => px( p.look[ 'font-size' ] ) ) ],
+				[ 'fontSizeUnit', 'px' ],
+				[ 'fontWeight', look[ 'font-weight' ] ],
+				[ 'fontFamily', ( snapshot && snapFontFamily( look[ 'font-family' ], snapshot ) ) || look[ 'font-family' ] ],
+				...( line ? [ [ 'lineHeight', line ] ] : [] ),
+				[ 'margin', read( ( p ) => ( { top: `${ p.above }px`, bottom: '0px' } ) ) ],
+			] ),
+			innerBlocks: [],
+		};
+	};
+	const card = ( item, c ) => {
+		const read = ( fn ) => of( ( g ) => ( g.items[ c ] ? fn( g.items[ c ].look ) : null ) );
+		const ground = item.look[ 'background-color' ];
+		const round = Object.values( CORNERS ).some( ( corner ) => px( item.look[ `border-${ corner }-radius` ] ) );
+		return {
+			name: 'sgs/container',
+			attributes: set( [
+				[ 'tagName', 'div' ],
+				[ 'layout', 'stack' ],
+				[ 'gap', { desktop: '0px' } ],
+				[ 'backgroundColour', ground && ! CLEAR.includes( ground ) ? colourValue( ground, snapshot ) : null ],
+				[ 'borderRadius', round ? read( ( l ) => box( l, ( x ) => `border-${ x }-radius`, Object.entries( CORNERS ) ) ) : null ],
+				[ 'padding', read( ( l ) => box( l, ( s ) => `padding-${ s }`, sides ) ) ],
+			] ),
+			innerBlocks: item.texts.map( ( _, t ) => text( c, t ) ),
+		};
+	};
+	return {
+		name: 'sgs/container',
+		attributes: set( [
+			[ 'tagName', 'div' ],
+			[ 'layout', 'grid' ],
+			[ 'gridTemplateColumns', of( ( g ) => `repeat(${ g.columns }, minmax(0px, 1fr))` ) ],
+			[ 'gap', of( ( g ) => `${ g.gap }px` ) ],
+			[ 'margin', of( ( g ) => ( 'number' === typeof g.above ? { top: `${ g.above }px` } : null ) ) ],
+			[ 'textAlign', [ 'left', 'start', 'right', 'end' ].includes( at.align ) ? { desktop: [ 'right', 'end' ].includes( at.align ) ? 'right' : 'left' } : null ],
+		] ),
+		innerBlocks: at.items.map( card ),
+	};
+}
+
+// The success settings of a form node from the sent view read for it: { writes, unmapped, notes, named }, with `blocks` where
+// the view holds blocks of its own. tokenOf( name ) gives
 // the token of a value the visitor gave, or null. hasBack: the form has a Previous button. has( block, attr ).
 export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack = false, snapshot = null, has } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
@@ -413,10 +531,16 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 	if ( ! replaces ) {
 		const lines = [ heading, ...message ].filter( Boolean );
 		lines.length && want.push( [ 'successMessage', lines.map( htmlText ).join( '<br>' ) ] );
-		// Under the form the block draws its message in a filled box that no setting changes, so a colour alone could be unreadable.
-		const under = ( at.heading || at.paragraphs[ 0 ] )?.look;
-		if ( lines.length && under ) {
-			out.unmapped.push( { property: 'sent message look', value: `${ under.color }, ${ under[ 'font-size' ] }`, slot: '', reason: `${ block } has no setting for the box of a message shown under the form, so the draft's look of that message is not written` } );
+		const boxed = lines.length ? messageLook( at ) : null;
+		if ( boxed ) {
+			const ground = boxed[ 'background-color' ];
+			const filled = ground && ! CLEAR.includes( ground );
+			want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ] || v.heading, snapshot ),
+				[ 'successBackground', filled ? colourValue( ground, snapshot ) : 'transparent' ],
+				[ 'successPadding', tiered( views, ( v ) => ( messageLook( v ) ? box( messageLook( v ), ( s ) => `padding-${ s }`, sides ) : null ) ) ],
+				...( filled || Object.values( CORNERS ).some( ( c ) => px( boxed[ `border-${ c }-radius` ] ) ) ? [ [ 'successBorderRadius', { desktop: box( boxed, ( c ) => `border-${ c }-radius`, Object.entries( CORNERS ) ) } ] ] : [] ),
+				...frameWrites( 'success', boxed, snapshot ),
+				...( at.beside ? [ [ 'successMessagePlace', 'beside' ] ] : [] ) );
 		}
 	} else {
 		want.push( [ 'successDisplay', 'replace' ], [ 'successHeading', htmlText( heading ) ], [ 'successMessage', message.map( htmlText ).join( '<br>' ) ] );
@@ -445,7 +569,11 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 			hasBack ? out.notes.push( 'the reset button wears the look of the form\'s Previous button, which the draft\'s Back button gives' ) : want.push( ...resetWrites( at.reset, hovers[ at.reset.n ], snapshot ) );
 			want.push( ...spaceWrite( 'successResetMarginTop', views, ( v ) => v.reset ), ...resetTypeWrites( at.reset, views, hasBack ) );
 		}
+		if ( at.groups?.length ) {
+			out.blocks = [ { name: 'sgs/form-sent', attributes: {}, innerBlocks: at.groups.map( ( _, i ) => groupBlock( views, i, words, token, snapshot ) ) } ];
+		}
 	}
+	view.hidesBeside && want.push( [ 'successHidesBeside', true ] );
 	const unbuilt = ( property, value, reason ) => out.unmapped.push( { property, value, slot: '', reason } );
 	( at.rest || [] ).forEach( ( text ) => unbuilt( 'sent view words', text.slice( 0, 80 ), `${ block }'s sent view holds a heading, one message and one button, so these words are not built` ) );
 	lost.forEach( ( name ) => unbuilt( 'sent view value', name, `no field or reference gives the value {{ ${ name } }}, so the sentence quoting it is left out` ) );

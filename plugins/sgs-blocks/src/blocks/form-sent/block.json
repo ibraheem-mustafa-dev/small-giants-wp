@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sgs/form-sent",
+	"version": "0.1.0",
+	"title": "SGS Form: after sending",
+	"category": "sgs-forms",
+	"description": "Blocks shown only once the form has been sent, such as what happens next. In a sent view they sit above its button.",
+	"keywords": [
+		"thank you",
+		"success",
+		"next steps"
+	],
+	"textdomain": "sgs-blocks",
+	"icon": "yes-alt",
+	"parent": [
+		"sgs/form"
+	],
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"anchor": false,
+		"align": false,
+		"multiple": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

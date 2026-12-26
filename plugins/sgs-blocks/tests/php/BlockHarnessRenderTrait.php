@@ -43,7 +43,8 @@ trait BlockHarnessRenderTrait {
 				continue;
 			}
 			$extra_f[ $flag ] = tempnam( sys_get_temp_dir(), 'sgsx' );
-			file_put_contents( $extra_f[ $flag ], json_encode( $data, JSON_THROW_ON_ERROR ) );
+			// content-file is read as markup; every other input as JSON.
+			file_put_contents( $extra_f[ $flag ], 'content-file' === $flag ? $data : json_encode( $data, JSON_THROW_ON_ERROR ) );
 		}
 		foreach ( $extra_f as $flag => $file ) {
 			$extra_args .= ' --' . $flag . ' ' . escapeshellarg( $file );

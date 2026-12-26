@@ -289,6 +289,13 @@ if ( 'none' === (string) ( $attributes['validFieldLook'] ?? 'tick' ) ) {
 // successDisplay `replace`: a successful send hides the form and shows the sent view in its place.
 $sgs_form_sent_replaces = 'replace' === ( $attributes['successDisplay'] ?? '' );
 
+// The blocks shown only once the form is sent (sgs/form-sent) come out of the fields and print with the sent message.
+$sgs_sent_blocks = '';
+if ( preg_match_all( '#<!--sgs-form-sent-->(.*?)<!--/sgs-form-sent-->#s', (string) $content, $sgs_sent_found ) ) {
+	$sgs_sent_blocks = implode( '', $sgs_sent_found[1] );
+	$content         = str_replace( $sgs_sent_found[0], '', (string) $content );
+}
+
 $sgs_error_colour = sgs_colour_value( (string) ( $attributes['errorColour'] ?? '' ) );
 $sgs_error_tint   = sgs_colour_value( (string) ( $attributes['errorFieldBackground'] ?? '' ) );
 if ( '' !== $sgs_error_colour ) {
@@ -1397,6 +1404,11 @@ if ( '' !== $sgs_zone_css ) {
 	$sgs_form_supports_css .= $sgs_zone_css;
 }
 
+$sgs_sent_message = sgs_form_sent_tokens( sgs_rich_text_kses( (string) $success_message ) );
+// The message shown with the form kept in place, printed below it or beside its button.
+$sgs_sent_beside  = ! $sgs_form_sent_replaces && 'beside' === ( $attributes['successMessagePlace'] ?? '' ) && ( $is_multi_step || ! $has_own_submit );
+$sgs_inplace_html = $sgs_form_sent_replaces ? '' : '<div class="sgs-form__message sgs-form__message--success" role="alert" aria-live="polite" data-wp-bind--hidden="!context.submitted">' . $sgs_sent_message . '</div>';
+
 // ── Build inner HTML ───────────────────────────────────────────────────────
 // Capture the form interior (progress bar + <form> + messages) as a string
 // so it can be passed to SGS_Container_Wrapper::render() as $inner_html.
@@ -1563,24 +1575,22 @@ $sgs_form_label_attr = '' !== $sgs_form_label
 			<?php if ( '' !== $sgs_sending_label ) : ?><?php echo $sgs_submit_icon_before ? $sgs_nav_icon_html_start : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or kses'd custom SVG. ?><span class="sgs-form__button-label sgs-form__button-label--resting"><?php echo sgs_rich_text_kses( (string) $submit_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><span class="sgs-form__button-label sgs-form__button-label--sending"><?php echo sgs_rich_text_kses( $sgs_sending_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><?php echo $sgs_submit_icon_before ? '' : $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or empty. ?><?php else : ?><?php echo ( $sgs_submit_icon_before ? $sgs_nav_icon_html_start : '' ) . sgs_rich_text_kses( (string) $submit_label, false ) . ( $sgs_submit_icon_before ? '' : $sgs_nav_icon_html_end ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd, the icon is sgs_get_lucide_icon() SVG or empty. ?><?php endif; ?>
 		</button>
 		<?php endif; ?>
+		<?php echo $sgs_sent_beside ? $sgs_inplace_html : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the message is kses'd. ?>
 	</div>
 	<?php endif; ?>
 
 </form>
 
 <?php
-$sgs_sent_message = sgs_form_sent_tokens( sgs_rich_text_kses( (string) $success_message ) );
 if ( $sgs_form_sent_replaces ) :
-	echo sgs_form_sent_view( $attributes, $sgs_sent_message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from kses'd and escaped parts.
+	echo sgs_form_sent_view( $attributes, $sgs_sent_message, $sgs_sent_blocks ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from kses'd, escaped and pre-rendered parts.
 else :
-	?>
-<div
-	class="sgs-form__message sgs-form__message--success"
-	role="alert"
-	aria-live="polite"
-	data-wp-bind--hidden="!context.submitted"
-><?php echo $sgs_sent_message; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses'd above. ?></div>
-<?php endif; ?>
+	echo $sgs_sent_beside ? '' : $sgs_inplace_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the message is kses'd.
+	if ( '' !== $sgs_sent_blocks ) :
+		echo '<div data-wp-bind--hidden="!context.submitted" hidden>' . $sgs_sent_blocks . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- InnerBlocks output, pre-rendered and escaped by WordPress.
+	endif;
+endif;
+?>
 
 <div
 	class="sgs-form__message sgs-form__message--error"
@@ -1641,7 +1651,7 @@ $sgs_form_output = SGS_Container_Wrapper::render(
 			'data-form-id'           => esc_attr( $form_id ),
 			'data-store-submissions' => $store_submissions ? 'true' : 'false',
 			'data-saved-progress'    => $sgs_form_saved_on ? 'true' : 'false',
-		),
+		) + ( empty( $attributes['successHidesBeside'] ) ? array() : array( 'data-sgs-hides-beside' => 'true' ) ),
 	)
 );
 

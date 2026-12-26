@@ -1771,6 +1771,15 @@
 			"default": "Thank you! Your submission has been received.",
 			"role": "content"
 		},
+		"successHidesBeside": {
+			"type": "boolean",
+			"description": "Once sent, hide what shares the form's row, so the sent words stand alone."
+		},
+		"successMessagePlace": {
+			"type": "string",
+			"enum": [ "", "beside" ],
+			"description": "Where the message shows when the form stays. Empty = below the form. beside = next to its button."
+		},
 		"successDisplay": {
 			"type": "string",
 			"enum": [
@@ -5133,6 +5142,7 @@
 		}
 	},
 	"allowedBlocks": [
+		"sgs/form-sent",
 		"sgs/form-step",
 		"sgs/form-field-text",
 		"sgs/form-field-email",

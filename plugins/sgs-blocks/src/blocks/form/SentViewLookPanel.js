@@ -112,6 +112,34 @@ function TierLength( { label, value, placeholder, onChange } ) {
 	);
 }
 
+/**
+ * The message box's frame and shadow, for a form that stays once sent.
+ *
+ * @param {Object}   props               Props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {JSX.Element} The controls.
+ */
+export function MessageLookControls( { attributes, setAttributes } ) {
+	return (
+		<>
+			<Frame
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				prefix="success"
+				colourLabel={ __( 'Message box border colour', 'sgs-blocks' ) }
+				radius
+			/>
+			<ShadowControl
+				label={ __( 'Message box shadow', 'sgs-blocks' ) }
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				attrNames={ shadowAttrKeys( 'successShadow' ) }
+			/>
+		</>
+	);
+}
+
 export default function SentViewLookPanel( { attributes, setAttributes } ) {
 	return (
 		<>

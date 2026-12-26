@@ -78,7 +78,7 @@ import { cssLengthValue } from '../../utils/css-length';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import FormSentPreview from './canvas-sent-view';
-import SentViewLookPanel from './SentViewLookPanel';
+import SentViewLookPanel, { MessageLookControls } from './SentViewLookPanel';
 import AuthoredText from '../../components/AuthoredText';
 import { QUERY_MOBILE, QUERY_TABLET } from '../../utils/breakpoints';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -212,6 +212,27 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		fileLabelBackgroundColourHoverGradient,
 	} = attributes;
 	const sentView = 'replace' === attributes.successDisplay;
+	// The padding round what shows after a send: the sent view, or the message box when the form stays.
+	const sentPaddingControl = ( label ) => (
+		<ResponsiveBoxControl
+			label={ label }
+			defaults={ spacingDefaultsFor( 'sgs/form', 'successPadding' ) }
+			presets
+			values={ {
+				base: attributes.successPadding?.desktop ?? {},
+				tablet: attributes.successPadding?.tablet ?? {},
+				mobile: attributes.successPadding?.mobile ?? {},
+			} }
+			onChange={ ( tier, next ) =>
+				setAttributes( {
+					successPadding: {
+						...( attributes.successPadding ?? {} ),
+						[ 'base' === tier ? 'desktop' : tier ]: next,
+					},
+				} )
+			}
+		/>
+	);
 	// render.php: validFieldLook "none" keeps a correctly filled field's resting look.
 	const validPlain = 'none' === attributes.validFieldLook;
 
@@ -1441,6 +1462,15 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
+					fillRow( {
+						key: 'sent-panel-background',
+						label: sentView
+							? __( 'Sent view background colour', 'sgs-blocks' )
+							: __( 'Success message background', 'sgs-blocks' ),
+						attrs: { base: 'successBackground' },
+						attributes,
+						setAttributes,
+					} ),
 					...( sentView
 						? [
 								textRow( {
@@ -1470,16 +1500,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 										'sgs-blocks'
 									),
 									attrs: { base: 'successIconBackground' },
-									attributes,
-									setAttributes,
-								} ),
-								fillRow( {
-									key: 'sent-panel-background',
-									label: __(
-										'Sent view background colour',
-										'sgs-blocks'
-									),
-									attrs: { base: 'successBackground' },
 									attributes,
 									setAttributes,
 								} ),
@@ -1976,6 +1996,21 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Hide what sits beside the form once sent',
+							'sgs-blocks'
+						) }
+						help={ __(
+							'Whatever shares the form’s row, such as a side panel, goes and the form takes its place.',
+							'sgs-blocks'
+						) }
+						checked={ !! attributes.successHidesBeside }
+						onChange={ ( value ) =>
+							setAttributes( { successHidesBeside: value } )
+						}
+					/>
 					{ /* Spec 35 §2 LINK standard — replaces the superseded inline
 					   `SgsLinkControl` mount. `successRedirect` is a plain
 					   URL string with no target/rel concept, so `searchOnly`
@@ -2003,6 +2038,42 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						}
 					/>
 				</PanelBody>
+				{ ! sentView && (
+					<PanelBody
+						title={ __( 'Message after sending', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<SelectControl
+							label={ __( 'Where it shows', 'sgs-blocks' ) }
+							value={ attributes.successMessagePlace || '' }
+							options={ [
+								{
+									label: __( 'Below the form', 'sgs-blocks' ),
+									value: '',
+								},
+								{
+									label: __(
+										'Beside the send button',
+										'sgs-blocks'
+									),
+									value: 'beside',
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { successMessagePlace: value } )
+							}
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+						{ sentPaddingControl(
+							__( 'Message box padding', 'sgs-blocks' )
+						) }
+						<MessageLookControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+					</PanelBody>
+				) }
 				{ sentView && (
 					<PanelBody
 						title={ __( 'Sent view', 'sgs-blocks' ) }
@@ -2036,37 +2107,9 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								} )
 							}
 						/>
-						<ResponsiveBoxControl
-							label={ __(
-								'Sent view padding',
-								'sgs-blocks'
-							) }
-							defaults={ spacingDefaultsFor(
-								'sgs/form',
-								'successPadding'
-							) }
-							presets
-							values={ {
-								base:
-									attributes.successPadding?.desktop ??
-									{},
-								tablet:
-									attributes.successPadding?.tablet ?? {},
-								mobile:
-									attributes.successPadding?.mobile ?? {},
-							} }
-							onChange={ ( tier, next ) =>
-								setAttributes( {
-									successPadding: {
-										...( attributes.successPadding ??
-											{} ),
-										[ 'base' === tier
-											? 'desktop'
-											: tier ]: next,
-									},
-								} )
-							}
-						/>
+						{ sentPaddingControl(
+							__( 'Sent view padding', 'sgs-blocks' )
+						) }
 						<IconPicker
 							label={ __( 'Sent view icon', 'sgs-blocks' ) }
 							sources={ [ 'lucide', 'custom' ] }

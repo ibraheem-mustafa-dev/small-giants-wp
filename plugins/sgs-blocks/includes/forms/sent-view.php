@@ -45,14 +45,15 @@ if ( ! function_exists( 'sgs_form_sent_tokens' ) ) {
 
 if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 	/**
-	 * The sent view's markup: icon, heading, message and reset button, each only when its setting has a value
-	 * (the message always).
+	 * The sent view's markup: icon, heading, message, the blocks shown once sent and the reset button, each only when
+	 * it has a value (the message always).
 	 *
 	 * @param array  $attributes Form block attributes.
 	 * @param string $message    Sanitised message HTML, tokens already turned into holders.
+	 * @param string $blocks     The rendered sgs/form-sent blocks; '' for none.
 	 * @return string HTML.
 	 */
-	function sgs_form_sent_view( array $attributes, string $message ): string {
+	function sgs_form_sent_view( array $attributes, string $message, string $blocks = '' ): string {
 		$icon = (string) ( $attributes['successIconSvg'] ?? '' );
 		if ( '' !== $icon ) {
 			$icon = wp_kses( $icon, sgs_svg_kses_allowed_tags() );
@@ -69,7 +70,7 @@ if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 		if ( '' !== $heading ) {
 			$html .= '<h3 class="sgs-form__sent-heading">' . sgs_form_sent_tokens( sgs_rich_text_kses( $heading, false ) ) . '</h3>';
 		}
-		$html .= '<div class="sgs-form__message sgs-form__message--success" role="alert" aria-live="polite">' . $message . '</div>';
+		$html .= '<div class="sgs-form__message sgs-form__message--success" role="alert" aria-live="polite">' . $message . '</div>' . $blocks;
 		if ( '' !== $reset ) {
 			// It wears the Previous button's look: the form's own secondary button.
 			$html .= '<button type="button" class="sgs-form__button sgs-form__button--prev sgs-form__button--reset" data-wp-on--click="actions.resetForm">'
@@ -139,14 +140,16 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 		}
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon', $tiers );
 		$css .= sgs_form_sent_frame_css( $attributes, 'successIcon', $scope . ' .sgs-form__sent-icon' );
-		$css .= sgs_form_sent_frame_css( $attributes, 'success', $scope . ' .sgs-form__sent' );
-		$turn = (float) ( $attributes['successIconRotate'] ?? 0 );
+		// The panel's fill, frame and padding go to the sent view; with the form kept in place, to the message box.
+		$panel_box = $scope . ( 'replace' === ( $attributes['successDisplay'] ?? '' ) ? ' .sgs-form__sent' : ' .sgs-form__message--success' );
+		$css      .= sgs_form_sent_frame_css( $attributes, 'success', $panel_box );
+		$turn      = (float) ( $attributes['successIconRotate'] ?? 0 );
 		if ( 0.0 !== $turn ) {
 			$css .= $scope . ' .sgs-form__sent-icon{rotate:' . max( -360.0, min( 360.0, $turn ) ) . 'deg;}';
 		}
 		$ground = sgs_colour_value( (string) ( $attributes['successBackground'] ?? '' ) );
 		if ( '' !== $ground ) {
-			$css .= $scope . ' .sgs-form__sent{background-color:' . $ground . ';}';
+			$css .= $panel_box . '{background-color:' . $ground . ';}';
 		}
 		$cap = sgs_css_single_length_value( (string) ( $attributes['successMaxWidth'] ?? '' ) );
 		if ( '' !== $cap ) {
@@ -179,7 +182,7 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 			);
 		}
 		$css .= sgs_emit_responsive_css(
-			$scope . ' .sgs-form__sent',
+			$panel_box,
 			array(
 				array(
 					'value'        => $attributes['successPadding'] ?? null,

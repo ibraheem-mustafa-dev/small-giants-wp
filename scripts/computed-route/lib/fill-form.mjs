@@ -532,6 +532,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const tokenOf = ( name ) => fieldToken( { form, idx: idxFor?.( view.component ), name, has, write: ( field, value ) => apply( out, field, refOf( field ), nodes[ flat.indexOf( field ) ], { attr: 'fieldName', value, merge: 'replace' } ) } );
 		const sent = sentViewWrites( { block: rec.name, attributes: node.attributes || {}, view, tokenOf, hasBack: ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ), snapshot, has } );
 		sent.writes.forEach( ( w ) => apply( out, node, refOf( node ), rec, w ) );
+		if ( sent.blocks ) {
+			// The blocks shown once sent replace any the form already holds.
+			node.innerBlocks = [ ...( node.innerBlocks || [] ).filter( ( k ) => 'sgs/form-sent' !== k.name ), ...sent.blocks ];
+			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: '(content)', attr: 'innerBlocks', before: [], after: sent.blocks, widths: [], how: 'content' } );
+		}
 		out.unmapped.push( ...sent.unmapped.map( ( u ) => ( { node: refOf( node ), block: rec.name, ...u } ) ) );
 		out.notes.push( ...sent.notes.map( ( n ) => `${ refOf( node ) } ${ rec.name }: ${ n }` ) );
 	}

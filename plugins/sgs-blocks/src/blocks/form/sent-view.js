@@ -58,6 +58,45 @@ export function showSentView( formRoot, formEl, id = 0 ) {
 		view.hidden = false;
 		view.focus();
 	}
+	if ( 'true' === formRoot.dataset.sgsHidesBeside ) {
+		hideBeside( formRoot );
+	}
+}
+
+// What each form hid beside itself, so a reset puts back only its own.
+const hiddenBeside = new WeakMap();
+
+/**
+ * Hide what shares the form's row: the other children of the nearest grid or row it sits in, never past the page's
+ * main content. The form's own column then takes the row.
+ *
+ * @param {HTMLElement} formRoot The form wrapper element.
+ */
+function hideBeside( formRoot ) {
+	for (
+		let at = formRoot;
+		at.parentElement && ! at.matches( 'main, .entry-content, body' );
+		at = at.parentElement
+	) {
+		const style = formRoot.ownerDocument.defaultView.getComputedStyle(
+			at.parentElement
+		);
+		const row =
+			style.display.endsWith( 'grid' ) ||
+			( style.display.endsWith( 'flex' ) &&
+				! style.flexDirection.startsWith( 'column' ) );
+		const others = [ ...at.parentElement.children ].filter(
+			( el ) => el !== at && ! el.matches( 'style, script, template' )
+		);
+		if ( row && others.length ) {
+			others.forEach( ( el ) =>
+				el.classList.add( 'sgs-form-beside-hidden' )
+			);
+			at.classList.add( 'sgs-form-alone' );
+			hiddenBeside.set( formRoot, { others, at } );
+			return;
+		}
+	}
 }
 
 /**
@@ -87,4 +126,12 @@ export function restoreForm( formRoot ) {
 			field.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 		} );
 	formRoot.classList.remove( 'sgs-form--sent' );
+	const hidden = hiddenBeside.get( formRoot );
+	if ( hidden ) {
+		hidden.others.forEach( ( el ) =>
+			el.classList.remove( 'sgs-form-beside-hidden' )
+		);
+		hidden.at.classList.remove( 'sgs-form-alone' );
+		hiddenBeside.delete( formRoot );
+	}
 }

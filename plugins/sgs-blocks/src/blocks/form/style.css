@@ -629,6 +629,21 @@
 	text-align: center;
 }
 
+/* A message shown beside the button sits on its line. */
+.sgs-form__actions .sgs-form__message--success {
+	align-self: center;
+}
+
+/* successHidesBeside: once sent, what shared the form's row goes and the form takes it. */
+.sgs-form-beside-hidden {
+	display: none !important;
+}
+
+.sgs-form-alone {
+	grid-column: 1 / -1;
+	flex: 1 1 100%;
+}
+
 :where(.sgs-form__sent-icon) {
 	display: flex;
 	align-items: center;

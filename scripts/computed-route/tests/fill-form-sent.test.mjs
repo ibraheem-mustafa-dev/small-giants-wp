@@ -66,10 +66,19 @@ test( 'a view that takes the form\'s place writes its parts; the reset button we
 	assert.ok( ! sent( { hasBack: true } ).some( ( w ) => w.attr.startsWith( 'prev' ) ) );
 } );
 
-test( 'negative control: a view shown under the form writes only its words', () => {
-	assert.deepEqual( sent( { view: { replaces: false, views: { desktop: read }, words } } ).map( ( w ) => w.attr ), [ 'successMessage' ] );
-	const out = sentViewWrites( { block: 'sgs/form', view: { replaces: false, views: { desktop: read }, words }, tokenOf: () => null, has: () => true } );
-	assert.ok( out.unmapped.some( ( u ) => 'sent message look' === u.property ), 'the message\'s look is reported' );
+test( 'MUST FAIL: a message shown with the form in place writes its words, type, box and place beside the button', () => {
+	const kept = ( at, extra = {} ) => Object.fromEntries( sent( { view: { replaces: false, views: { desktop: at }, words, ...extra } } ).map( ( w ) => [ w.attr, w.value ] ) );
+	const plain = { heading: null, paragraphs: [ { ...paragraph, look: look( { 'font-size': '14.5px' } ) } ], reset: null, icon: null, panel: null };
+	const writes = kept( { ...plain, beside: true } );
+	assert.equal( writes.successBackground, 'transparent' );
+	assert.deepEqual( writes.successTextFontSize, { desktop: 14.5 } );
+	assert.deepEqual( writes.successPadding, { desktop: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
+	assert.equal( writes.successMessagePlace, 'beside' );
+	assert.equal( writes.successDisplay, undefined );
+	assert.equal( writes.successHidesBeside, undefined );
+	// Negative control: a message on its own line stays below the form.
+	assert.equal( kept( plain ).successMessagePlace, undefined );
+	assert.equal( kept( plain, { hidesBeside: true } ).successHidesBeside, true );
 } );
 
 test( 'MUST FAIL: chips the draft gives no checked state are named by the state their click sets', () => {

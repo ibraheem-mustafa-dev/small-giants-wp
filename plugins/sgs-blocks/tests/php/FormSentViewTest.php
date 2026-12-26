@@ -109,4 +109,48 @@ final class FormSentViewTest extends TestCase {
 			$this->assertArrayNotHasKey( 'default', $attributes[ $name ], $name );
 		}
 	}
+
+	public function test_blocks_shown_once_sent_move_out_of_the_fields_and_into_the_sent_view(): void {
+		$content = '<div class="sgs-form-field">x</div><!--sgs-form-sent--><div class="sgs-form__sent-blocks">next steps</div><!--/sgs-form-sent-->';
+		$attrs   = array(
+			'formId'            => 'contact',
+			'successDisplay'    => 'replace',
+			'successMessage'    => 'Thanks',
+			'successResetLabel' => 'Again',
+		);
+		$html    = $this->render_block( 'sgs/form', $attrs, array(), array(), '', true, array( 'content-file' => $content ) )['html'];
+		$this->assertSame( 1, substr_count( $html, 'next steps' ) );
+		$this->assertStringNotContainsString( '<!--sgs-form-sent-->', $html );
+		$this->assertGreaterThan( strpos( $html, 'class="sgs-form__sent"' ), strpos( $html, 'next steps' ) );
+		$this->assertLessThan( strpos( $html, 'actions.resetForm' ), strpos( $html, 'next steps' ) );
+		// With the form kept, they print after the message, hidden until it is sent.
+		unset( $attrs['successDisplay'] );
+		$html = $this->render_block( 'sgs/form', $attrs, array(), array(), '', true, array( 'content-file' => $content ) )['html'];
+		$this->assertStringContainsString( '<div data-wp-bind--hidden="!context.submitted" hidden><div class="sgs-form__sent-blocks">next steps', $html );
+	}
+
+	public function test_a_form_that_stays_paints_its_message_box_and_can_put_it_beside_the_button(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/forms/sent-view.php';
+		$this->sent();
+		$attrs = array(
+			'successBackground' => 'transparent',
+			'successPadding'    => array( 'desktop' => array( 'top' => '0px' ) ),
+		);
+		$css   = str_replace( ' ', '', sgs_form_sent_css( $attrs, '.f', array() ) );
+		$this->assertStringContainsString( '.f.sgs-form__message--success{background-color:transparent', $css );
+		$this->assertStringContainsString( 'padding-top:0px', $css );
+		$this->assertStringNotContainsString( '.f.sgs-form__sent{', $css );
+		$replace = str_replace( ' ', '', sgs_form_sent_css( $attrs + array( 'successDisplay' => 'replace' ), '.f', array() ) );
+		$this->assertStringContainsString( '.f.sgs-form__sent{background-color:transparent', $replace );
+
+		$beside = $this->form( array( 'successMessagePlace' => 'beside' ) )['html'];
+		$this->assertMatchesRegularExpression( '#sgs-form__actions.*sgs-form__message--success.*</div>\s*</form>#s', $beside );
+		$this->assertSame( 1, substr_count( $beside, 'sgs-form__message--success' ) );
+		$this->assertDoesNotMatchRegularExpression( '#sgs-form__message--success.*</form>#s', $this->form( array() )['html'] );
+	}
+
+	public function test_hiding_what_sits_beside_the_form_is_off_by_default(): void {
+		$this->assertStringNotContainsString( 'data-sgs-hides-beside', $this->form( array() )['html'] );
+		$this->assertStringContainsString( 'data-sgs-hides-beside="true"', $this->form( array( 'successHidesBeside' => true ) )['html'] );
+	}
 }

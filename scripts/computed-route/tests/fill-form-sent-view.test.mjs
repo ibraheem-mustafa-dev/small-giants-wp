@@ -48,3 +48,27 @@ test( 'MUST FAIL: a lone line in a plain span is the message', async () => {
 	const got = await parts( '<span data-dc-tpl="1">Thanks, we will come back to you shortly.</span>' );
 	assert.deepEqual( [ got.heading, got.paragraphs ], [ null, [ '1' ] ] );
 } );
+
+test( 'MUST FAIL: a row of word boxes in a sent view is built as blocks in the sent view\'s child, and no word of it is left over', async () => {
+	const card = ( n, number, title ) => `<div data-dc-tpl="${ n }" style="background:#F7F9FA;border-radius:20px;padding:20px"><div data-dc-tpl="${ n + 1 }" style="font-size:15px">${ number }</div><div data-dc-tpl="${ n + 2 }" style="font-size:17px;margin-top:6px">${ title }</div></div>`;
+	const got = await parts( `<div data-dc-tpl="1" style="text-align:center"><h2 data-dc-tpl="3">Application received</h2><p data-dc-tpl="4">Thanks.</p><div data-dc-tpl="10" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:30px;text-align:left">${ card( 11, '01', 'We review' ) }${ card( 14, '02', 'We call you' ) }</div><button data-dc-tpl="6">Again</button></div>` );
+	assert.equal( got.at.groups.length, 1 );
+	assert.deepEqual( got.at.rest, [] );
+	const out = sentViewWrites( { block: 'sgs/form', view: { replaces: true, views: { desktop: got.at }, words: {} }, tokenOf: () => null, has: () => true } );
+	const [ child ] = out.blocks;
+	assert.equal( child.name, 'sgs/form-sent' );
+	const grid = child.innerBlocks[ 0 ];
+	assert.deepEqual( [ grid.attributes.gridTemplateColumns, grid.attributes.gap, grid.attributes.margin, grid.attributes.textAlign ], [ { desktop: 'repeat(2, minmax(0px, 1fr))' }, { desktop: '14px' }, { desktop: { top: '30px' } }, { desktop: 'left' } ] );
+	assert.deepEqual( grid.innerBlocks[ 1 ].innerBlocks.map( ( k ) => k.attributes.text ), [ '02', 'We call you' ] );
+	assert.deepEqual( grid.innerBlocks[ 0 ].innerBlocks[ 1 ].attributes.margin, { desktop: { top: '6px', bottom: '0px' } } );
+	// Negative control: a view with no such row holds no blocks.
+	const bare = await parts( '<div data-dc-tpl="1"><h2 data-dc-tpl="3">Sent</h2><p data-dc-tpl="4">Thanks.</p><button data-dc-tpl="6">Again</button></div>' );
+	assert.equal( sentViewWrites( { block: 'sgs/form', view: { replaces: true, views: { desktop: bare.at }, words: {} }, tokenOf: () => null, has: () => true } ).blocks, undefined );
+} );
+
+test( 'a message on a button\'s line is read as beside it', async () => {
+	const row = await parts( '<div style="display:flex;gap:14px"><button data-dc-tpl="20">Send</button><span data-dc-tpl="1">Thanks, I will come back to you shortly.</span></div>' );
+	assert.equal( row.at.beside, true );
+	const under = await parts( '<div><button data-dc-tpl="20">Send</button><p data-dc-tpl="1">Thanks, I will come back to you shortly.</p></div>' );
+	assert.equal( under.at.beside, false );
+} );

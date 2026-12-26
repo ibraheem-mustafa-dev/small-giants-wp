@@ -130,3 +130,27 @@ describe( 'resetForm', () => {
 		expect( document.activeElement ).toBe( formEl().querySelector( '[name="name"]' ) );
 	} );
 } );
+
+describe( 'hide what sits beside the form', () => {
+	test( 'hides the other column once sent, only when asked, and reset brings it back', () => {
+		require( SRC( 'view.js' ) );
+		const { showSentView } = require( SRC( 'sent-view.js' ) );
+		const grid = ( on ) => {
+			document.body.innerHTML = `<main><div style="display:grid">${ html() }<aside>Help</aside></div></main>`;
+			on && ( root().dataset.sgsHidesBeside = 'true' );
+		};
+		const aside = () => document.querySelector( 'aside' );
+		grid( false );
+		showSentView( root(), formEl() );
+		expect( aside().classList.contains( 'sgs-form-beside-hidden' ) ).toBe( false );
+		grid( true );
+		showSentView( root(), formEl() );
+		expect( aside().classList.contains( 'sgs-form-beside-hidden' ) ).toBe( true );
+		expect( root().classList.contains( 'sgs-form-alone' ) ).toBe( true );
+		mockCtx = { submitted: true, currentStep: 0, totalSteps: 1, errorMessage: '' };
+		mockRef = document.querySelector( 'button' );
+		mockStoreDef.actions.resetForm();
+		expect( aside().classList.contains( 'sgs-form-beside-hidden' ) ).toBe( false );
+		expect( root().classList.contains( 'sgs-form-alone' ) ).toBe( false );
+	} );
+} );
