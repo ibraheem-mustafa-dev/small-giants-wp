@@ -342,9 +342,10 @@ $text_link_sel = $text_sel . ' .sgs-icon-list__item-link';
 // per-request unique id keeps the heading element's id and the wrapper's
 // aria-labelledby consistent within THIS render while guaranteeing uniqueness
 // on the page; the CSS selector below is class-based, so it is unaffected.
-$heading_id   = wp_unique_id( 'sgs-ilist-heading-' );
-$heading_sel  = $root_sel . ' .sgs-icon-list__heading';
-$item_row_sel = $root_sel . ' .sgs-icon-list__item';
+$heading_id         = wp_unique_id( 'sgs-ilist-heading-' );
+$heading_sel        = $root_sel . ' .sgs-icon-list__heading';
+$item_row_sel       = $root_sel . ' .sgs-icon-list__item';
+$item_plain_row_sel = $item_row_sel . ':not(.sgs-icon-list__item--linked)';
 // The hover shift of the item text (itemTextShiftHover, px). Only a list that sets it moves its text out from under the pointer, so
 // only then are the hover colour and the link underline keyed on the row (the larger area the pointer is still on); a list with no
 // shift keeps them on the text and the link, as before.
@@ -546,6 +547,11 @@ if ( '' !== $sgs_ilist_text_normal_decl || '' !== $sgs_ilist_text_hover_decl ) {
 				'' !== $sgs_ilist_text_hover_decl ? array( $sgs_ilist_text_hover_decl ) : array()
 			);
 		}
+		// A plain row's words take the hover colour while the pointer is anywhere on the row, the area the stylesheet's own
+		// default covers; a linked row follows its link.
+		if ( '' !== $sgs_ilist_text_hover_decl ) {
+			$scoped_css[] = sgs_hover_state_rules( $item_plain_row_sel, $sgs_ilist_text_hover_decl, ':focus-within', ' .sgs-icon-list__text' );
+		}
 	}
 }
 // Gradient companion rule — a no-op for a flat colour, MANDATORY beside
@@ -568,6 +574,7 @@ if ( '' !== $sgs_ilist_text_hover_resolved && $sgs_ilist_text_hover_resolved !==
 		$sgs_ilist_text_grad_hover_css = sgs_hover_media_wrap(
 			sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $text_sel . ':hover', $sgs_ilist_text_hover_resolved )
 			. sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $text_link_sel . ':hover', $sgs_ilist_text_hover_resolved )
+			. sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $item_plain_row_sel . ':hover .sgs-icon-list__text', $sgs_ilist_text_hover_resolved )
 		) . sgs_text_colour_gradient_fallback_rule( $text_sel . ':focus-visible', $sgs_ilist_text_hover_resolved )
 			. sgs_text_colour_gradient_fallback_rule( $text_link_sel . ':focus-visible', $sgs_ilist_text_hover_resolved );
 	}
@@ -997,8 +1004,8 @@ foreach ( $resolved_items as $item ) {
 	}
 
 	// Per-item text hover colour, over the block-level textColourHover, on the same states and the same hover area as that
-	// one: the row where the hover shift moves the text, else the text and its link. The item is named without :where(), so
-	// these rules outrank the block-level hover rules. A block-level gradient is cleared so it cannot show through.
+	// one: the row where the hover shift moves the text or the row has no link, else the text and its link. The item is named
+	// without :where(), so these rules outrank the block-level hover rules. A block-level gradient is cleared so it cannot show through.
 	$item_text_hover = isset( $item['textColourHover'] ) && is_string( $item['textColourHover'] ) ? sgs_colour_value( trim( $item['textColourHover'] ) ) : '';
 	if ( '' !== $item_text_hover ) {
 		$item_hover_row  = "{$item_row_sel}:nth-child({$sgs_icon_list_item_idx})";
@@ -1009,6 +1016,9 @@ foreach ( $resolved_items as $item ) {
 			}
 		} else {
 			$scoped_css[] = sgs_hover_state_rules( "{$item_hover_row} .sgs-icon-list__text,{$item_hover_row} .sgs-icon-list__text .sgs-icon-list__item-link", $item_hover_decl, ':focus-visible' );
+			if ( '' === esc_url( $item['url'] ?? '' ) ) {
+				$scoped_css[] = sgs_hover_state_rules( $item_hover_row, $item_hover_decl, ':focus-within', ' .sgs-icon-list__text' );
+			}
 		}
 	}
 

@@ -205,8 +205,9 @@
 
 /* Per-item hover: text shifts to primary, icon scales up. This default colours a plain row's text while the pointer is anywhere on
  * the row, and a linked row's text only while the pointer is over its link, so the padding beside the link does not change colour.
- * A set hover colour (`textColourHover`, scoped by render.php) replaces this one on the text and the link themselves, and is keyed on
- * the whole row only when a hover shift (`itemTextShiftHover`) is set, because a shifted text moves out from under the pointer. */
+ * A set hover colour (`textColourHover`, scoped by render.php) replaces this one over the same area: the whole plain row, a linked
+ * row's text and link. With a hover shift (`itemTextShiftHover`) every row is keyed on the row, because a shifted text moves out
+ * from under the pointer. */
 /* Spec 32: no block emits an inline `style` property declaration,
  * so a `:not([style*=…])` guard always matches and the fallback is
  * unconditional. This value is PAINTED (not what the element inherits), so
