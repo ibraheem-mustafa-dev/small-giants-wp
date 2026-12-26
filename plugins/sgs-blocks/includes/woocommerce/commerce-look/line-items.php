@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/selectors.php';
+require_once __DIR__ . '/cards.php';
 
 /**
  * The line-item rules for one block.

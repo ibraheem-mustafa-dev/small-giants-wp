@@ -202,10 +202,10 @@ final class CommerceLookPageRowsTest extends TestCase {
 	public function test_the_sign_in_words_leave_the_line_a_lifted_title_sits_on(): void {
 		$lift = array( 'desktop' => array( 'top' => '-16px', 'bottom' => '14px' ) );
 		$css  = $this->css( array( 'sgsStepHeadingContainerMargin' => $lift ), 'checkout' );
-		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__contact-fields .wc-block-components-checkout-step__heading-content{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:flex-end;', $css );
-		$this->assertMatchesRegularExpression( '/\.sgs-x\.sgs-x \.wc-block-checkout__login-prompt[^{}]*\.sgs-checkout-login-prefix[^{}]*\{margin:0;/', $css );
+		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__contact-fields .wc-block-components-checkout-step__heading-content{display:block;text-align:start;}', $css, 'the sign-in words are running text' );
+		$this->assertMatchesRegularExpression( '/\.sgs-x\.sgs-x \.wc-block-checkout__login-prompt[^{}]*\.sgs-checkout-login-prefix[^{}]*\{display:inline;float:none;margin:0;/', $css );
 		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__contact-fields .wc-block-components-checkout-step__title{margin-bottom:14px;}', $css );
-		$this->assertStringNotContainsString( 'row-reverse', $this->css( array( 'sgsStepHeadingContainerMargin' => $this->box( '7px' ) ), 'checkout' ), 'a title inside the box keeps the row WooCommerce gives it' );
+		$this->assertStringNotContainsString( '__heading-content{display:block', $this->css( array( 'sgsStepHeadingContainerMargin' => $this->box( '7px' ) ), 'checkout' ), 'a title inside the box keeps the row WooCommerce gives it' );
 	}
 
 	public function test_a_place_order_label_with_a_width_spreads_its_words_and_price(): void {
