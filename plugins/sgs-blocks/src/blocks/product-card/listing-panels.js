@@ -360,6 +360,7 @@ export function ListingShapePanel( { name, attributes, setAttributes } ) {
 		noImageLabel,
 		priceRowSpaceAbove,
 		priceRowGap,
+		cardBodyGap,
 		cardPaddingTier,
 		cardPadding,
 	} = attributes;
@@ -450,6 +451,19 @@ export function ListingShapePanel( { name, attributes, setAttributes } ) {
 				presets={ false }
 				onChange={ ( v ) =>
 					setAttributes( { priceRowGap: sgsNormaliseLength( v ) } )
+				}
+			/>
+			<SgsLengthControl
+				label={ __( 'Gap between the card’s rows', 'sgs-blocks' ) }
+				help={ __(
+					'The space between the name, the price line and the button. Empty = the standard gap.',
+					'sgs-blocks'
+				) }
+				value={ cardBodyGap ?? '' }
+				units={ SGS_LENGTH_UNITS }
+				presets={ false }
+				onChange={ ( v ) =>
+					setAttributes( { cardBodyGap: sgsNormaliseLength( v ) } )
 				}
 			/>
 		</PanelBody>

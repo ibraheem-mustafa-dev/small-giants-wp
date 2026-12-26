@@ -96,6 +96,7 @@ export function typedCardPreview( attrs, tier ) {
 	const maxWidth = resolveTier( attrs.maxWidth, tier ).value;
 	const rowSpace = String( attrs.priceRowSpaceAbove || '' ).trim();
 	const rowGap = String( attrs.priceRowGap || '' ).trim();
+	const bodyGap = String( attrs.cardBodyGap || '' ).trim();
 	const swatchSize = Math.min(
 		40,
 		Math.abs( parseInt( attrs.swatchSize, 10 ) || 0 )
@@ -131,15 +132,18 @@ export function typedCardPreview( attrs, tier ) {
 					? ( swatchGrow / 100 ).toFixed( 2 )
 					: undefined,
 		},
-		body: paddingOf(
-			resolveTier(
-				{
-					...( attrs.cardPaddingTier || {} ),
-					desktop: attrs.cardPadding,
-				},
-				tier
-			).value
-		),
+		body: {
+			...paddingOf(
+				resolveTier(
+					{
+						...( attrs.cardPaddingTier || {} ),
+						desktop: attrs.cardPadding,
+					},
+					tier
+				).value
+			),
+			...( CSS_LENGTH.test( bodyGap ) ? { gap: bodyGap } : {} ),
+		},
 		media: attrs.imageBackground
 			? { background: colour( attrs.imageBackground ) }
 			: {},
