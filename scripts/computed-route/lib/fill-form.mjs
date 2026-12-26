@@ -23,6 +23,7 @@
 // saved post's blocks and ignores its own settings, so nothing on it or inside it is written.
 import { widestRead, widestFirst } from './fill-report.mjs';
 import { consentRowWrites, optionCardWrites } from './fill-form-inset.mjs';
+import { formPartWrites } from './fill-form-parts.mjs';
 import { prefillParams } from './skeleton-form-prefill.mjs';
 import { promptOf } from './fill-form-prompt.mjs';
 import fs from 'node:fs';
@@ -74,7 +75,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export { isFormFieldBlock };
 export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'uploadText', 'hintText', 'zoneLayout', 'zoneIcon', 'optionalTag', 'width' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden', 'stepNumberActiveBorderWidth' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel', 'unansweredText' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden', 'stepNumberActiveBorderWidth' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'heading', 'intro', 'editLabel', 'unansweredText' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // What a field built from the schema takes from its drawn control (`seen`, the control's form read).
@@ -482,6 +483,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				take( stepButtonWrites( { ...read, attributes: node.attributes || {}, def: defOf } ) );
 			}
 			const fromSteps = { ...( rec.navRow ? { navRow: rec.navRow } : {} ), ...( rec.pills ? { pills: rec.pills } : {} ), ...( rec.counter ? { counter: rec.counter } : {} ), ...( rec.ring ? { ring: rec.ring } : {} ) };
+			take( formPartWrites( { block: rec.name, parts: rec.parts, snapshot, has } ) );
 			( node.draftChrome || Object.keys( fromSteps ).length ) && take( chromeWrites( { chrome: { ...node.draftChrome, ...fromSteps }, total: steps.length, attributes: node.attributes || {}, def: defOf, colour: ( v ) => colourValue( v, snapshot ) } ) );
 			// The button icon the draft's Submit button holds, read at the element recorded at the form's submit-button part.
 			// A multi-step form's Next button, which the form block also prints as its Submit, holds it when the draft has no separate Submit.
@@ -492,6 +494,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			apply( out, node, ref, rec, { attr: 'label', value: steps[ form.stepNo++ ].label, merge: 'replace' } );
 		} else if ( 'sgs/form-review' === rec.name && schema ) {
 			const unanswered = formOwner( rec )?.unanswered;
+			take( formPartWrites( { block: rec.name, parts: formOwner( rec )?.parts, snapshot, has } ) );
 			unanswered && has( rec.name, 'unansweredText' ) && unanswered !== node.attributes?.unansweredText && apply( out, node, ref, rec, { attr: 'unansweredText', value: unanswered, merge: 'replace' } );
 			review?.intro && apply( out, node, ref, rec, { attr: 'intro', value: review.intro, merge: 'replace' } );
 			const edit = Object.values( facts?.elements || {} ).find( ( e ) => 'button' === e.template?.tag && e.template.membership?.scFor?.length && /^edit/i.test( e.template.words || '' ) && String( e.template.key ).startsWith( `${ schema.component }/` ) );

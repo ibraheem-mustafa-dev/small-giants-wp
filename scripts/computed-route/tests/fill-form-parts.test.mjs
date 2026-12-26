@@ -1,0 +1,86 @@
+// The form parts no field node stands for, a file field's drop area and the review step, and a sub-heading's own box
+// (lib/fill-form-parts.mjs, lib/fill-form-steps-read.mjs::stepControls).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { discoverFormSteps } from '../lib/fill-form-steps-read.mjs';
+import { formPartWrites } from '../lib/fill-form-parts.mjs';
+
+const RECORDS = [ 0, 1, 2 ].map( ( step ) => ( { kind: 'form-step', dc: 'Apply', states: [ { name: 'active', state_keys: { step } } ] } ) );
+
+// form > [ step > fields ], with a sub-heading where a field is a heading.
+const build = ( steps ) => {
+	const nodes = [];
+	const add = ( name, node, parent, finder = null ) => {
+		const rec = { index: nodes.length, name, node, parent, children: [], targets: finder ? [ { id: `${ nodes.length }:`, index: nodes.length, slot: '', finder: { tpl: finder }, scoped: false } ] : [] };
+		nodes.push( rec );
+		null !== parent && nodes[ parent ].children.push( rec.index );
+		return rec.index;
+	};
+	const form = add( 'sgs/form', { draftRef: { tpl: 'Root>Apply@9#0/1#0' } }, null );
+	for ( const fields of steps ) {
+		const step = add( 'sgs/form-step', {}, form );
+		fields.forEach( ( [ name, attributes, finder ] ) => add( name, { attributes }, step, finder ?? null ) );
+	}
+	return nodes;
+};
+const NAME = [ 'sgs/form-field-text', { label: 'Name' }, 'Root/39#0' ];
+const FILE = [ 'sgs/form-field-file', { label: 'Your certificate' } ];
+const HEAD = [ 'sgs/heading', { content: 'Owner or director' } ];
+const REVIEW = [ 'sgs/form-review', {} ];
+
+// A draft stand-in drawn as the design runtime draws one: a bound value sits in an element of its own with no name.
+const page = ( { upload, term = ( w ) => `<span data-dc-tpl="70">${ w }</span>` } ) => `<!doctype html><body><div class="sc-host" data-sc-name="Root" id="h"></div><script>
+const host = document.getElementById('h');
+const logic = { state: { step: 0 }, setState(next) { Object.assign(this.state, next); draw(); } };
+host['__reactFiber$x'] = { stateNode: { logic, __name: 'Root' }, return: null };
+const b = (w) => '<span>' + w + '</span>';
+function draw() {
+	const term = ${ term.toString() };
+	const row = (l, v) => '<div>' + term(b(l)) + '<span data-dc-tpl="71">' + b(v) + '</span></div>';
+	host.innerHTML = [
+		'<label data-dc-tpl="53" for="a">Name</label><input data-dc-tpl="39" id="a">',
+		'<div data-dc-tpl="40" style="grid-column:1/-1;display:flex;flex-direction:column"><div data-dc-tpl="41" style="padding-top:10px;border-top:1px solid rgb(238,242,245);margin-top:4px;display:flex"><span data-dc-tpl="42">' + b('Owner or director') + '</span></div></div><label data-dc-tpl="44" for="f">Your certificate</label>' + ${ JSON.stringify( upload ) },
+		'<h2 data-dc-tpl="60" style="font-size:34px">' + b('Check and submit') + '</h2><div data-dc-tpl="61" style="display:flex;flex-direction:column;gap:14px;margin-top:26px">'
+			+ '<div data-dc-tpl="62" style="border:1px solid rgb(228,234,239);border-radius:20px;padding:20px 22px;background:rgb(250,251,252)">'
+			+ '<div data-dc-tpl="63"><span data-dc-tpl="64" style="font-size:18px;font-weight:700">' + b('About you') + '</span><button data-dc-tpl="65" style="border:1px solid rgb(213,222,229);border-radius:999px;padding:7px 16px;background:transparent">Edit</button></div>'
+			+ '<div data-dc-tpl="66" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:14px">' + row('Name', 'None') + row('Your certificate', 'None') + '</div></div></div>',
+	][logic.state.step];
+}
+draw();
+</script></body>`;
+const urlOf = ( html ) => `data:text/html;base64,${ Buffer.from( html, 'utf8' ).toString( 'base64' ) }`;
+const run = async ( html ) => {
+	const nodes = build( [ [ NAME ], [ HEAD, FILE ], [ REVIEW ] ] );
+	await discoverFormSteps( { nodes, calFor: () => ( { settings: {} } ), records: RECORDS, rootComponent: 'Apply', read: { url: urlOf( html ), headless: true } } );
+	return nodes;
+};
+const writesOf = ( block, parts ) => Object.fromEntries( formPartWrites( { block, parts, has: () => true } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+
+const ZONE = '<label data-dc-tpl="50" for="f" style="display:flex;gap:16px;padding:18px;border:1px dashed rgb(197,208,217);border-radius:16px;background:rgb(247,249,250)"><span data-dc-tpl="51" style="width:46px;height:46px;border-radius:50%;background:rgb(216,202,80)"><svg width="20" height="20"></svg></span><span data-dc-tpl="52" style="font-size:16px;font-weight:700"><span>Choose a file</span></span></label><input type="file" id="f" style="display:none">';
+
+test( 'MUST FAIL WITHOUT THE READER: a drop area and a review step are read part by part, each from its draft element', async () => {
+	const [ form, , , , head ] = await run( page( { upload: ZONE } ) );
+	const block = writesOf( 'sgs/form', form.parts );
+	assert.equal( block.fileLabelBorderStyle, 'dashed' );
+	assert.deepEqual( block.fileIconBoxSize, { desktop: '46px' } );
+	assert.deepEqual( block.filePromptFontSize, { desktop: 16 } );
+	assert.deepEqual( block.reviewHeadingFontSize, { desktop: 34 } );
+	const review = writesOf( 'sgs/form-review', form.parts );
+	assert.equal( review.heading, 'Check and submit' );
+	assert.equal( review.cardPadding, '20px 22px' );
+	assert.deepEqual( review.cardTitleFontSize, { desktop: 18 } );
+	assert.deepEqual( review.cardsGap, { desktop: '14px' } );
+	assert.deepEqual( review.listColumnGap, { desktop: '24px' } );
+	// The sub-heading's box is the drawn one inside the grid's cell.
+	assert.deepEqual( head.targets.map( ( t ) => t.finder.tpl ), [ 'Root/41#0' ] );
+} );
+
+test( 'MUST PASS: a plain file control is the browser\'s own, so no drop area is written', async () => {
+	const [ form ] = await run( page( { upload: '<input data-dc-tpl="50" type="file" id="f" aria-label="Your certificate">' } ) );
+	assert.equal( Object.keys( writesOf( 'sgs/form', form.parts ) ).some( ( a ) => a.startsWith( 'file' ) ), false );
+} );
+
+test( 'a part drawn with no draft element stops the check', async () => {
+	const invented = page( { upload: ZONE, term: ( w ) => `<i>${ w }</i>` } ).replace( '<div data-dc-tpl="66"', '<div data-dc-tpl="66"' );
+	await assert.rejects( run( invented ), /no draft element for the review question/ );
+} );
