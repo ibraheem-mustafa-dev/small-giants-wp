@@ -272,15 +272,31 @@ export function ownPaint( cal, slot, w, prop, fs ) {
 	return 'line-height' === prop && fs && base && ! Number.isNaN( px ) ? `${ Math.round( ( px / base ) * fs * 100 ) / 100 }px` : v;
 }
 
+// What the calibration page's surroundings give an inherited property on a part: what the nearest part above it sets (for a
+// font size, shows), else for a colour the root's, read off its border colour.
+function surroundingPaint( cal, slot, w, prop ) {
+	const steps = String( slot ).split( /\s*>\s*/ ).filter( Boolean );
+	for ( let i = steps.length - 1; i >= 0; i-- ) {
+		const at = steps.slice( 0, i ).join( ' > ' );
+		const v = defaultPaint( cal, at, w, `_own:${ prop }` ) ?? ( 'font-size' === prop ? defaultPaint( cal, at, w, '_fs' ) : undefined );
+		if ( undefined !== v ) {
+			return v;
+		}
+	}
+	return 'color' === prop ? defaultPaint( cal, '', w, 'border-top-color' ) : undefined;
+}
+
 // What a setting the node holds off its default paints of an inherited property on a slot, where calibration read that value
 // painting something else than the unset block does (`discovered`): a variant's stylesheet rule (an address's line height).
-// A line height is carried as ownPaint carries it.
+// On a part the block's stylesheet sets nothing on, a value equal to the surroundings' is inherited, not the block's paint: a
+// part the unset block never draws has no other read to differ from. A line height is carried as ownPaint carries it.
 export function variantPaint( { cal, schema, attributes, slot, w, prop, fs } ) {
 	const at = String( 1920 === w ? 1440 : w );
 	for ( const [ attr, found ] of Object.entries( cal?.discovered || {} ) ) {
 		const held = attributes?.[ attr ];
 		const read = 'string' === typeof held && held !== schema?.[ attr ]?.default ? found?.[ prop ]?.values?.[ held ]?.[ slot ]?.[ at ] : undefined;
-		if ( undefined !== read && read !== defaultPaint( cal, slot, w, prop ) ) {
+		const inherited = undefined === defaultPaint( cal, slot, w, `_own:${ prop }` ) && read === surroundingPaint( cal, slot, w, prop );
+		if ( undefined !== read && ! inherited && read !== defaultPaint( cal, slot, w, prop ) ) {
 			const base = parseFloat( defaultPaint( cal, slot, w, '_fs' ) );
 			const px = parseFloat( read );
 			return 'line-height' === prop && fs && base && ! Number.isNaN( px ) ? `${ Math.round( ( px / base ) * fs * 100 ) / 100 }px` : read;
