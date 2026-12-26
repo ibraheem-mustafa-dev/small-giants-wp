@@ -7,7 +7,7 @@
 // sticky): they are calibrated like any other setting. A value is written only where calibration measured it (a
 // discovered value equal to the draft at every width the draft and the measurement share); a setting whose effect reaches
 // the longhand but whose emitted value nothing predicts (FR-48-76) is named as the home, never written.
-import { canonicalName, shorthandsOf, longhandsOf, physicalOf, expand, paintedProps } from '../css-families.mjs';
+import { canonicalName, shorthandsOf, longhandsOf, physicalOf, expand, paintedProps, storedKeys } from '../css-families.mjs';
 import { attrsFor, attrRow, listedProperties } from '../db.mjs';
 import { projectLonghand, sameCanonical } from './values.mjs';
 import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted, heldElsewhere } from '../discovered-layout.mjs';
@@ -107,7 +107,9 @@ export function measuredHomes( calibration, { slot, prop, state = null, anyIndex
 // calibrated property reaches the longhand on this element (`homes`, measuredHomes), that setting is one length for every device (a
 // plain string, no tiers) and paints nothing beyond the longhand and its shorthands. Whatever that setting emits from a value (a
 // gap, a margin, an inset, a custom property read by one rule), 0 emits as 0, so the value needs no measured effect (FR-48-76 only
-// withholds values it cannot predict); layer 2 already held a zero the block paints by default. Returns { attr, value } or null.
+// withholds values it cannot predict); layer 2 already held a zero the block paints by default. A setting the DB stores as
+// another side of the family (`margin-inline-end`) holds nothing for this one, though its calibrated property is the shorthand.
+// Returns { attr, value } or null.
 export function zeroHome( { calibration, db, homes, prop, perWidth, state = null } ) {
 	const widths = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] );
 	const own = homes.filter( ( h ) => 'property' === h.via );
@@ -118,7 +120,10 @@ export function zeroHome( { calibration, db, homes, prop, perWidth, state = null
 	const row = attrRow( db, calibration?.block, attr );
 	const painted = paintedProps( calibration?.settings?.[ attr ] || {} );
 	const names = spellingsOf( prop );
-	return row && 'string' === row.attr_type && ! row.is_responsive && painted.length && painted.every( ( p ) => names.includes( p ) ) ? { attr, value: '0px' } : null;
+	const stored = listedProperties( row?.css_property ).flatMap( ( p ) => storedKeys( p ) );
+	const family = shorthandsOf( physicalOf( canonicalName( prop ) ) );
+	const otherSide = ! stored.some( ( p ) => names.includes( p ) ) && stored.some( ( p ) => shorthandsOf( physicalOf( canonicalName( p ) ) ).some( ( f ) => family.includes( f ) ) );
+	return row && ! otherSide && 'string' === row.attr_type && ! row.is_responsive && painted.length && painted.every( ( p ) => names.includes( p ) ) ? { attr, value: '0px' } : null;
 }
 
 // A discovered setting value whose paint of `prop` on `slot` equals the draft (layer 2's comparison) at every width the

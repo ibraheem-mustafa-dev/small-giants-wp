@@ -18,7 +18,7 @@ afterAll( () => {
 describe( 'label dot preview', () => {
 	it( 'paints the draft dot: 7px, #0A7EA8, 8px gap', () => {
 		expect( labelDotPreviewCss( SEL, { dot: true, dotColour: '#0A7EA8', dotSize: '7px', dotGap: '8px' } ) ).toBe(
-			'.sgs-lbl-ed-abc::before{content:"";display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:50%;vertical-align:middle;margin-inline-end:8px;background-color:#0A7EA8;}'
+			'.sgs-lbl-ed-abc::before{content:"";display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - 7px) / 2);margin-inline-end:8px;background-color:#0A7EA8;}'
 		);
 	} );
 

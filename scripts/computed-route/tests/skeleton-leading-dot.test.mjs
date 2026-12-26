@@ -24,6 +24,7 @@ import { addRefs } from '../lib/tree.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { FIXTURE_RECORDS } from '../tools/record-fixtures.mjs';
 import { leadingGap } from '../lib/fill-leading-gap.mjs';
+import { resolve } from '../lib/resolve.mjs';
 
 const test = nodeTest;
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -228,4 +229,19 @@ test( 'MUST FAIL: a row host column gap becomes the mark right margin; a column,
 	assert.equal( leadingGap( mark, { 375: read( { display: 'block', 'column-gap': '12px' } ) } )[ 375 ].styles[ 'margin-right' ], '0px', 'negative control: a host that lays out no row' );
 	assert.equal( leadingGap( { 375: read( { 'margin-right': '6px' } ) }, host )[ 375 ].styles[ 'margin-right' ], '6px', 'negative control: a mark with its own margin' );
 	assert.deepEqual( leadingGap( mark, {} ), mark, 'negative control: no host read' );
+} );
+
+// The mark's end margin alone is the label's dotGap (its calibrated property is the `margin` shorthand): the other three margins are not parts of the value, so 0px on them
+// never refuses the gap (block.json declares dotGap as the dot's margin-inline-end).
+test( 'MUST FAIL: the mark end margin reaches dotGap beside three margins of 0, and another side does not', () => {
+	const at = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
+	const siblings = { 'margin-top': at( '0px' ), 'margin-right': at( '10px' ), 'margin-bottom': at( '0px' ), 'margin-left': at( '0px' ) };
+	const calibration = { block: 'sgs/label', settings: { dotGap: { slot: LEADING_LAYER, slots: [ LEADING_LAYER ], property: 'margin', state: null, forms: [], reachedAt: WIDTHS } } };
+	const run = ( prop ) => resolve( { block: 'sgs/label', slot: LEADING_LAYER, prop, perWidth: siblings[ prop ], siblings }, { db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calibration } );
+	const end = run( 'margin-right' );
+	assert.equal( end.gap, undefined, end.detail );
+	assert.deepEqual( end.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'dotGap', '10px' ] ] );
+	for ( const side of [ 'margin-top', 'margin-bottom', 'margin-left' ] ) {
+		assert.equal( ( run( side ).writes || [] ).length, 0, `negative control: ${ side } 0 is not the gap to the words` );
+	}
 } );

@@ -347,7 +347,8 @@ if ( '' !== $background_layer_css ) {
 
 // --- Leading dot — a decorative `::before` on the root (an empty `content`, so it
 // adds nothing to the label's accessible text). It sits inline before the text,
-// centred on the line by `vertical-align:middle`, whatever the display model above.
+// centred on the line box (half the line height minus its own), whatever the face or
+// the display model above.
 // The dot's own background is not clipped by a text gradient's `background-clip:text`
 // on the root, and the block background stays on the `::after` layer. Size and gap
 // read through sgs_css_length_value() (a bare number is a spacing preset slug); an
@@ -375,7 +376,7 @@ if ( ! empty( $attributes['dot'] ) ) {
 			array( 'radius' => 'lineRadius' )
 		);
 		$line_radius_base = array() !== $line_corners['base'] ? $line_corners['base'] : array( 'border-radius:0' );
-		$scoped_css[]     = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$line_length};height:{$line_thickness};" . implode( ';', $line_radius_base ) . ";vertical-align:middle;margin-inline-end:{$dot_gap};{$dot_paint};}";
+		$scoped_css[]     = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$line_length};height:{$line_thickness};" . implode( ';', $line_radius_base ) . ";vertical-align:top;margin-block-start:calc((1lh - {$line_thickness}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};}";
 		$scoped_css[]     = sgs_emit_tier_decls(
 			$root_sel . '::before',
 			array(
@@ -399,10 +400,10 @@ if ( ! empty( $attributes['dot'] ) ) {
 			$marker_icon_svg = (string) preg_replace( '/>\s+</', '><', trim( $marker_icon_svg ) );
 			$marker_mask     = 'url("data:image/svg+xml,' . rawurlencode( $marker_icon_svg ) . '") center/contain no-repeat';
 			$dot_size        = '' !== $dot_size ? $dot_size : '16px';
-			$scoped_css[]    = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};vertical-align:middle;margin-inline-end:{$dot_gap};{$dot_paint};-webkit-mask:{$marker_mask};mask:{$marker_mask};}";
+			$scoped_css[]    = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};vertical-align:top;margin-block-start:calc((1lh - {$dot_size}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};-webkit-mask:{$marker_mask};mask:{$marker_mask};}";
 		} else {
 			$dot_size     = '' !== $dot_size ? $dot_size : '7px';
-			$scoped_css[] = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};border-radius:50%;vertical-align:middle;margin-inline-end:{$dot_gap};{$dot_paint};}";
+			$scoped_css[] = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$dot_size};height:{$dot_size};border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - {$dot_size}) / 2);margin-inline-end:{$dot_gap};{$dot_paint};}";
 		}
 	}
 }

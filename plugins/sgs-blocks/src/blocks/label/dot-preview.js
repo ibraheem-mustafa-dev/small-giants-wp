@@ -92,7 +92,7 @@ export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 		const thickness =
 			safeLength( gapVar( attributes.lineThickness ) ) || '2px';
 		const radius = lineRadiusDecls( attributes.lineRadius );
-		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };${ radius };vertical-align:middle;margin-inline-end:${ gap };${ paint };}`;
+		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };${ radius };vertical-align:top;margin-block-start:calc((1lh - ${ thickness }) / 2);margin-inline-end:${ gap };${ paint };}`;
 	}
 	if (
 		'icon' === attributes.markerShape &&
@@ -109,8 +109,8 @@ export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 		const mask = `url("data:image/svg+xml,${ encodeURIComponent(
 			svg
 		) }") center/contain no-repeat`;
-		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };vertical-align:middle;margin-inline-end:${ gap };${ paint };-webkit-mask:${ mask };mask:${ mask };}`;
+		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };-webkit-mask:${ mask };mask:${ mask };}`;
 	}
 	const size = safeLength( sgsLengthPreview( attributes.dotSize ) ) || '7px';
-	return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };border-radius:50%;vertical-align:middle;margin-inline-end:${ gap };${ paint };}`;
+	return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ size };height:${ size };border-radius:50%;vertical-align:top;margin-block-start:calc((1lh - ${ size }) / 2);margin-inline-end:${ gap };${ paint };}`;
 }

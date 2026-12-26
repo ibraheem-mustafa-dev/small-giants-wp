@@ -45,7 +45,7 @@ final class LabelDotTest extends TestCase {
 		);
 
 		$this->assertMatchesRegularExpression(
-			'/\.sgs-lbl-[0-9a-f]{8}\.wp-block-sgs-label::before\{content:"";display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:50%;vertical-align:middle;margin-inline-end:8px;background-color:#0A7EA8;\}/',
+			'/\.sgs-lbl-[0-9a-f]{8}\.wp-block-sgs-label::before\{content:"";display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:50%;vertical-align:top;margin-block-start:calc\(\(1lh - 7px\) \/ 2\);margin-inline-end:8px;background-color:#0A7EA8;\}/',
 			$out['css']
 		);
 		$this->assertStringContainsString( '>Halal certified</span>', $out['html'], 'the label text stays the accessible text' );
@@ -117,7 +117,7 @@ final class LabelDotTest extends TestCase {
 		);
 
 		$this->assertMatchesRegularExpression(
-			'/\.sgs-lbl-[0-9a-f]{8}\.wp-block-sgs-label::before\{content:"";display:inline-block;flex-shrink:0;width:14px;height:14px;vertical-align:middle;margin-inline-end:6px;background-color:#0A7EA8;-webkit-mask:url\("data:image\/svg\+xml,[^"]+"\) center\/contain no-repeat;mask:url\("data:image\/svg\+xml,[^"]+"\) center\/contain no-repeat;\}/',
+			'/\.sgs-lbl-[0-9a-f]{8}\.wp-block-sgs-label::before\{content:"";display:inline-block;flex-shrink:0;width:14px;height:14px;vertical-align:top;margin-block-start:calc\(\(1lh - 14px\) \/ 2\);margin-inline-end:6px;background-color:#0A7EA8;-webkit-mask:url\("data:image\/svg\+xml,[^"]+"\) center\/contain no-repeat;mask:url\("data:image\/svg\+xml,[^"]+"\) center\/contain no-repeat;\}/',
 			$out['css']
 		);
 		$this->assertStringNotContainsString( 'border-radius:50%', $out['css'], 'the icon replaces the round dot' );
