@@ -99,6 +99,23 @@ export function restPose( db ) {
 }
 // A display as the inner layout it gives the element's children.
 const innerDisplay = ( display ) => String( display ).replace( /^inline-(?=(?:flex|grid)$)/, '' );
+// Where a block's own wrapper round a part has a margin of its own on the side the draft states one (a slider's controls row
+// round its dots), the margin is written on the wrapper: on the part it would add to the wrapper's. The wrapper is a column or a
+// block with no draft element of its own, and the part its first child (top) or last (bottom) with no margin there.
+export function wrapperMarginSlot( { cal, slot, prop, targets = [] } ) {
+	const side = /^margin-(top|bottom)$/.exec( prop )?.[ 1 ];
+	const steps = String( slot ?? '' ).split( ' > ' );
+	if ( ! side || steps.length < 2 || slot.includes( '::' ) ) {
+		return slot;
+	}
+	const wrapper = steps.slice( 0, -1 ).join( ' > ' );
+	const at = ( path, k ) => paintAt( cal, path, k, 1440 )?.value;
+	const children = Object.keys( cal?.elements || {} ).filter( ( k ) => k.startsWith( `${ wrapper } > ` ) && ! k.includes( '::' ) && ! k.slice( wrapper.length + 3 ).includes( ' > ' ) );
+	const column = 'block' === at( wrapper, 'display' ) || 'column' === at( wrapper, 'flex-direction' );
+	const edge = 'top' === side ? children[ 0 ] : children.at( -1 );
+	return column && edge === slot && 0 === parseFloat( at( slot, prop ) ) && parseFloat( at( wrapper, prop ) ) && ! targets.some( ( t ) => t.slot === wrapper ) ? wrapper : slot;
+}
+
 // Properties that lay out the element's children.
 const CONTAINER = /^(justify-content|justify-items|align-items|align-content|place-(content|items)|gap|row-gap|column-gap|flex-direction|flex-wrap|flex-flow|grid-template(-.+)?|grid-auto(-.+)?)$/;
 // The properties a flex container's item takes from its own parent: the grow, shrink and basis (and the shorthand) of the item.
@@ -1084,13 +1101,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// Copies the draft draws alike take one rule on the part's class: a position counts the site look's sample rows, not the site's.
 			const drawnAt = WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing );
 			const control = controlPartSlot( { block: rec.name, target, reads, prop } );
-			const cssSlot = control ?? ( loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } ) );
+			const copySlot = control ?? ( loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } ) );
+			const cssSlot = state ? copySlot : wrapperMarginSlot( { cal, slot: copySlot, prop, targets: rec.targets } );
 			const staticSet = /:nth-of-type\(/.test( cssSlot ) && ! loopBody && ! state && rec.targets.some( ( t ) => t.id !== target.id && LOOSE( t.slot ) === LOOSE( target.slot ) && t.slot !== target.slot );
 			if ( /:nth-of-type\(/.test( cssSlot ) && ! staticSet ) {
 				refuse( r, `${ target.slot } names one copy of a repeated part; a rule there would style that copy alone` );
 				continue;
 			}
-			! control && cssSlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ cssSlot })` );
+			! control && copySlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ copySlot })` );
 			if ( undefined === pseudo ) {
 				refuse( r, `the state ${ state } has no CSS pseudo-class` );
 				continue;

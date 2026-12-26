@@ -4,7 +4,7 @@
 // holds, what paints nothing and what is not a style never reaches it. Contacts no site (tools/run-tests.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { residualCssWrites, classifyRow, isUnsetValue, tokenised, zeroShadow, PAGE_CAP_BYTES } from '../lib/fill-residual-css.mjs';
+import { residualCssWrites, wrapperMarginSlot, classifyRow, isUnsetValue, tokenised, zeroShadow, PAGE_CAP_BYTES } from '../lib/fill-residual-css.mjs';
 import { resolve } from '../lib/resolve.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
@@ -418,4 +418,20 @@ test( 'MUST FAIL: a flex draft element and an inline-flex block part lay their c
 	const w = world( { styles: { display: 'inline-flex' } } );
 	run( w, [ row( { property: 'column-gap', value: '8px' } ) ] );
 	assert.equal( css( w ), '& .f__input { column-gap: 8px; }' );
+} );
+
+test( 'MUST FAIL: a margin on a part inside the block\'s own wrapper, which has a margin of its own there, is written on the wrapper', () => {
+	const ROW = '.f__controls';
+	const DOTS = '.f__controls > .f__dots';
+	const paint = ( o ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, o ] ) );
+	const look = { elements: {
+		[ ROW ]: paint( { display: 'flex', 'flex-direction': 'column', 'margin-top': '14px', 'margin-bottom': '0px' } ),
+		[ DOTS ]: paint( { display: 'flex', 'margin-top': '0px', 'margin-bottom': '0px' } ),
+		'.f__controls > .f__pause': paint( { display: 'flex', 'margin-top': '0px', 'margin-bottom': '0px' } ),
+	} };
+	const ask = ( over = {} ) => wrapperMarginSlot( { cal: look, slot: DOTS, prop: 'margin-top', ...over } );
+	assert.equal( ask(), ROW );
+	assert.equal( ask( { prop: 'margin-bottom' } ), DOTS, 'the wrapper has no margin there' );
+	assert.equal( ask( { slot: '.f__controls > .f__pause' } ), '.f__controls > .f__pause', 'not the first child' );
+	assert.equal( ask( { targets: [ { slot: ROW } ] } ), DOTS, 'the draft has an element for the wrapper' );
 } );
