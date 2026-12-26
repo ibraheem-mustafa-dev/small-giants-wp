@@ -477,8 +477,8 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		// A part that keeps its resting value through the row's state, with no state setting of its own that can hold it (the one that reaches it
 		// carries the row's look, or none reaches it): the part's own resting setting paints it at its resting value (lib/fill-state-rest-hold.mjs).
 		// A part whose resting value is not read, or whose hold waits on a resting row left open, keeps its gap row.
-		// A chosen read is never a resting value, so it has no hold on a resting setting.
-		const restHold = ( prop, res ) => state !== chosen && ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
+		// A chosen read is never a resting value, so it has no hold on a resting setting, in any state.
+		const restHold = ( prop, res ) => ! chosen && ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
 			? restHoldWrites( { node, block: rec.name, target, prop, state, perWidth: rest[ prop ], restValue: restValue( reads, target.id, prop ), siblings: ctx.siblings, cal, db, snapshot, taken } )
 			: null;
 		const writeRest = ( prop, writes ) => {
@@ -813,7 +813,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 		}
 		// A part showing a painted part's colour by inheritance, which the draft draws in a resting colour of its own, keeps it through
 		// that part's state (lib/fill-state-rest-hold.mjs::inheritedHolds).
-		for ( const held of inheritedHolds( { writes: out.writes.filter( ( w ) => ref === w.node ), targets: rec.targets, restOf: ( t ) => restingOf( reads, t.id ).color, stateOf: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth, draftsState: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ), args: { node, block: rec.name, restValueOf: ( t ) => restValue( reads, t.id, 'color' ), siblings: stateContext( reads, rec.targets[ 0 ].id ).siblings, cal, db, snapshot, taken } } ) ) {
+		for ( const held of inheritedHolds( { writes: out.writes.filter( ( w ) => ref === w.node ), targets: rec.targets.filter( ( t ) => ! t.state ), restOf: ( t ) => restingOf( reads, t.id ).color, stateOf: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth, draftsState: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ), args: { node, block: rec.name, restValueOf: ( t ) => restValue( reads, t.id, 'color' ), siblings: stateContext( reads, rec.targets[ 0 ].id ).siblings, cal, db, snapshot, taken } } ) ) {
 			for ( const w of held.writes ) {
 				const { before, after } = setAttr( node, w );
 				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: held.target.slot, prop: 'color', state: held.state, attr: w.attr, before, after, widths: READ_WIDTHS.filter( ( x ) => undefined !== held.perWidth[ x ] ), how: 'fill-state-hold-rest', hold: `${ rec.name } passes a ${ held.state } colour down to this part and the draft draws it in its own resting colour: its own resting setting holds it` } );
