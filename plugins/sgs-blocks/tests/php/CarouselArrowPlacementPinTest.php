@@ -5,8 +5,9 @@
  *
  * Part 1, the pin for the slider that already offered the setting: ten saved arrow settings are rendered now and compared with
  * what main rendered before the move (tests/fixtures/carousel-arrows-pin/testimonial-slider.json, captured from main's own
- * render.php, never from this checkout). Two differences are expected and named here, nothing else may differ: the row carries the
- * package's `sgs-carousel-arrows` class beside the slider's own, and its gap rule names that class.
+ * render.php, never from this checkout). Three differences are expected and named here, nothing else may differ: the row carries the
+ * package's `sgs-carousel-arrows` class beside the slider's own, its gap rule names that class, and the rule also reaches the
+ * row through the container's content band.
  *
  * Part 2, the three blocks that opt in: with the setting unset their output is pinned by CarouselKitBlocksRenderPinTest (byte for
  * byte against the recording made before they used the kits); here the header placement prints one row, first in its host, holding
@@ -80,9 +81,10 @@ final class CarouselArrowPlacementPinTest extends TestCase {
 		return (string) preg_replace( '/\b(sgs-[a-z-]+)-[0-9a-f]{8}\b/', '$1-HASH', $text );
 	}
 
-	/** What main printed, with the two named differences undone, so a render now compares with it. */
+	/** What main printed, with the named differences undone, so a render now compares with it. */
 	private static function as_main_printed( string $text ): string {
 		$text = str_replace( 'class="sgs-carousel-arrows sgs-testimonial-slider__arrows"', 'class="sgs-testimonial-slider__arrows"', $text );
+		$text = (string) preg_replace( '/>\.sgs-carousel-arrows,[^{}]*?>\.sgs-container__inner>\.sgs-carousel-arrows\{/', '>.sgs-testimonial-slider__arrows{', $text );
 		return str_replace( '>.sgs-carousel-arrows{', '>.sgs-testimonial-slider__arrows{', $text );
 	}
 

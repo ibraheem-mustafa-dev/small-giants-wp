@@ -26,7 +26,7 @@ final class CarouselArrowHeaderAlignTest extends TestCase {
 	public function test_an_unset_alignment_prints_only_the_gap(): void {
 		$this->assertSame( '', $this->css( array( 'arrowPlacement' => 'header' ) ) );
 		$this->assertSame(
-			'.h>.sgs-carousel-arrows{margin-bottom:28px;}',
+			'.h>.sgs-carousel-arrows,.h>.sgs-container__inner>.sgs-carousel-arrows{margin-bottom:28px;}',
 			$this->css(
 				array(
 					'arrowPlacement'   => 'header',
@@ -37,9 +37,22 @@ final class CarouselArrowHeaderAlignTest extends TestCase {
 		);
 	}
 
+	public function test_the_row_is_reached_through_the_content_band(): void {
+		// A block that wraps its parts in the container's content band prints the row inside `.sgs-container__inner`.
+		$this->assertStringContainsString(
+			'.h>.sgs-container__inner>.sgs-carousel-arrows',
+			$this->css(
+				array(
+					'arrowPlacement' => 'header',
+					'arrowHeaderGap' => '28px',
+				)
+			)
+		);
+	}
+
 	public function test_the_space_between_the_arrows_prints_on_the_row(): void {
 		$this->assertSame(
-			'.h>.sgs-carousel-arrows{column-gap:10px;}',
+			'.h>.sgs-carousel-arrows,.h>.sgs-container__inner>.sgs-carousel-arrows{column-gap:10px;}',
 			$this->css(
 				array(
 					'arrowPlacement'     => 'header',
