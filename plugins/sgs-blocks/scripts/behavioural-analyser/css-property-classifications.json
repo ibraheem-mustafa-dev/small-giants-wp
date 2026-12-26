@@ -432,6 +432,14 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "itemTransitionEasing",
+      "fields": {
+        "css_property": "transition-timing-function",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "justifyContent",
       "fields": {
         "css_property": "justify-content",
@@ -30334,6 +30342,14 @@
     },
     {
       "slug": "sgs/order-items",
+      "attr": "itemPriceFontVariantNumeric",
+      "fields": {
+        "css_property": "font-variant-numeric",
+        "css_element": "itemPrice"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
       "attr": "itemPriceFontWeight",
       "fields": {
         "css_property": "font-weight",
@@ -30489,6 +30505,14 @@
     },
     {
       "slug": "sgs/order-items",
+      "attr": "totalValueFontVariantNumeric",
+      "fields": {
+        "css_property": "font-variant-numeric",
+        "css_element": "totalValue"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
       "attr": "totalValueFontWeight",
       "fields": {
         "css_property": "font-weight",
@@ -30578,10 +30602,26 @@
     },
     {
       "slug": "sgs/order-items",
+      "attr": "totalsMargin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "totals"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
       "attr": "totalsPadding",
       "fields": {
         "css_property": "padding",
         "css_element": "totals"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalsRowPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "totalsRow"
       }
     },
     {
@@ -39290,6 +39330,15 @@
     },
     {
       "slug": "sgs/testimonial",
+      "attr": "gap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
       "attr": "imageFallbackSize",
       "fields": {
         "css_property": "height,width",
@@ -39887,6 +39936,23 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "review-date"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "reviewFooterJustify",
+      "fields": {
+        "css_property": "justify-content",
+        "css_layer": "GRID",
+        "css_element": "review-footer"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "reviewFooterPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "review-footer"
       }
     },
     {
@@ -43753,6 +43819,22 @@
         "css_property": "box-shadow-color",
         "css_element": "item",
         "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "itemTransitionDuration",
+      "fields": {
+        "css_property": "transition-duration",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "itemTransitionEasingCustom",
+      "fields": {
+        "css_property": "input:easing-custom",
+        "css_element": "item"
       }
     },
     {
@@ -51407,6 +51489,50 @@
       }
     },
     {
+      "slug": "sgs/form-field-address",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
       "slug": "sgs/form-field-checkbox",
       "attr": "boxColourChecked",
       "fields": {
@@ -51501,6 +51627,270 @@
       }
     },
     {
+      "slug": "sgs/form-field-date",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
+      }
+    },
+    {
       "slug": "sgs/form-field-text",
       "attr": "fieldBackground",
       "fields": {
@@ -51566,6 +51956,50 @@
       "fields": {
         "css_property": "box-shadow-color",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
       }
     },
     {
@@ -51681,6 +52115,50 @@
       "fields": {
         "css_property": "padding",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "label"
       }
     },
     {
@@ -53233,6 +53711,15 @@
         "css_property": "color",
         "role": "color",
         "css_element": "count"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftFieldGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "fields"
       }
     },
     {
@@ -60406,7 +60893,7 @@
       "slug": "sgs/product-card",
       "attr": "tagPadding",
       "fields": {
-        "css_property": "input:padding",
+        "css_property": "padding",
         "css_element": "tag"
       }
     },
