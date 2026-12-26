@@ -97,6 +97,10 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 		attributes.progressBadgeColour
 	);
 	setColour( '--sgs-choice-flow-note-colour', attributes.summaryNoteColour );
+	setColour(
+		'--sgs-choice-flow-note-sub-colour',
+		attributes.summaryNoteSubColour
+	);
 
 	// choice-flow-showcase.php: 12 to 80 px, 32 is the stylesheet's own default.
 	const logoHeight = Number( headerLogoHeight );

@@ -9,7 +9,7 @@ import { samePaint, exactPaint, paintCanon, PX_TOL } from './css-equivalence/tol
 import { fitFluid, acceptsClamp, applyClamp, LENGTH_PROPS } from './fill-values.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { paintedAt, TIER_OF } from './fill-held.mjs';
-import { initialOf, longhandsOf, propertiesApplyingTo } from './css-families.mjs';
+import { initialOf, longhandsOf, paintedProps, propertiesApplyingTo } from './css-families.mjs';
 import { appliesIn, contextAt as inertContextAt } from './css-equivalence/inert.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { parseColour } from './normalise.mjs';
@@ -570,6 +570,18 @@ export function inapplicableAt( { prop, draft, siblings = {}, state = null, pain
 	} );
 }
 
+// Whether `next` is a part the block colours on its own beside `slot`: one colour setting of this state paints both (the shared
+// one), and another paints `next` and not `slot` (the part's own). A colour the element already shows is not pushed down to such
+// a part: it is read and written from that part itself.
+export const ownColourPart = ( calibration, slot, next, prop, state = null ) => {
+	if ( ! /(^|-)color$/.test( prop ) ) {
+		return false;
+	}
+	const paints = ( s, path ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( path ) );
+	const colours = Object.values( calibration?.settings || {} ).filter( ( s ) => ( s.state ?? null ) === state && paintedProps( s ).includes( prop ) );
+	return colours.some( ( s ) => paints( s, slot ) && paints( s, next ) ) && colours.some( ( s ) => paints( s, next ) && ! paints( s, slot ) );
+};
+
 function resolveOne( ctx ) {
 	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = null, declaredFluid = null, contextAt = () => ( {} ), drawnAt = null, rootPart = null, rest, look = null } = ctx;
 	// The skeleton's content selectors (Site Info's displayType) stay as written: a look never changes which parts a block renders.
@@ -592,8 +604,10 @@ function resolveOne( ctx ) {
 	let firstGap = null;
 	// The parts a root read is asked of once it is equal at the root (below): no other slot is tried after it.
 	let parts = null;
+	// The parts with a colour of their own that an equal colour above them is not pushed down to.
+	const separate = new Set();
 	for ( const slot of slots ) {
-		if ( parts && ! parts.includes( slot ) ) {
+		if ( separate.has( slot ) || parts && ! parts.includes( slot ) ) {
 			continue;
 		}
 		// The baseline's own context is calibration's where the baseline is the calibrated default paint.
@@ -607,8 +621,12 @@ function resolveOne( ctx ) {
 			// A part above this element that Fill wrote as the draft's value (baseline source `part-written`, lib/fill-part-inherit.mjs) is the
 			// reason the element shows it: there is nothing to ask of another slot.
 			const writtenAbove = Object.keys( draft ).length > 0 && Object.keys( draft ).every( ( w ) => 'part-written' === baseline.sourceAt?.( slot, Number( w ) ) );
-			if ( INHERITED.includes( prop ) && ! writtenAbove && slots.slice( slots.indexOf( slot ) + 1 ).some( differs ) ) {
-				continue;
+			if ( INHERITED.includes( prop ) && ! writtenAbove ) {
+				const later = slots.slice( slots.indexOf( slot ) + 1 );
+				later.filter( ( next ) => ownColourPart( calibration, slot, next, prop, state ) ).forEach( ( next ) => separate.add( next ) );
+				if ( later.some( ( next ) => ! separate.has( next ) && differs( next ) ) ) {
+					continue;
+				}
 			}
 			// A root read that is a part of the block at once (lib/fill-part-pairing.mjs::rootPartFor: the draft's icon disc is the
 			// icon's root and its shape) shows its value on that part, so the part's own default is what it is compared with: equal

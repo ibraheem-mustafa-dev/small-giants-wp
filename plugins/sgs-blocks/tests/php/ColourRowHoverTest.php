@@ -171,4 +171,24 @@ final class ColourRowHoverTest extends TestCase {
 		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/button/style.css' );
 		$this->assertSame( 2, substr_count( $css, 'color: var(--sgs-btn-color-hover, var(--sgs-btn-color, var(--sgs-mb-btn-color-hover-default, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text)))));' ), 'both hover rules (own hover and the card-driven hover) read the group hover default between the button\'s own colours and the resting default' );
 	}
+
+	public function test_choice_flow_note_second_line_has_its_own_colour_over_the_note_colour(): void {
+		$css = $this->choice_flow_css(
+			array(
+				'summaryNoteColour'        => '#141414',
+				'summaryNoteColourHover'   => '#222222',
+				'summaryNoteSubColour'     => '#5e584f',
+				'summaryNoteSubColourHover' => '#333333',
+			)
+		);
+		$sub  = '.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-note-sub{color:#5e584f}';
+		$both = strpos( $css, 'summary-note-sub{color:#141414}' );
+		$this->assertNotFalse( $both );
+		$this->assertGreaterThan( $both, strpos( $css, $sub ), 'the own colour comes after the shared one, so it wins' );
+		$this->assertGreaterThan( strpos( $css, 'color:#222222' ), strrpos( $css, 'color:#333333' ) );
+
+		$shared = $this->choice_flow_css( array( 'summaryNoteColour' => '#141414' ) );
+		$this->assertStringNotContainsString( '#5e584f', $shared );
+		$this->assertStringContainsString( 'summary-note-sub{color:#141414}', $shared );
+	}
 }

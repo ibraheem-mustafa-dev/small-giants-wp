@@ -320,6 +320,31 @@
 					"motion": false,
 					"_note": "The border of the help note box (includes/choice-flow-colour.php prints it through sgs_border_element_decls, at rest and on hover or focus within). The note icon disc inside it is the note-icon element."
 				},
+				"note-sub": {
+					"absentIn": [
+						"compact"
+					],
+					"absentWhy": "The help note prints only in the showcase layout.",
+					"selector": ".sgs-choice-flow__summary-note-sub",
+					"label": "Help note second line",
+					"layer": "CONTENT",
+					"order": 4.95,
+					"text": true,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "summaryNoteSubColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "summaryNoteSubColourHover"
+							}
+						}
+					},
+					"motion": false
+				},
 				"note-icon": {
 					"absentIn": [
 						"compact"
@@ -607,6 +632,16 @@
 			"type": "string",
 			"default": "",
 			"description": "The text colour of the help note's text and link line on hover and keyboard focus, when the note is a link (showcase layout). Empty keeps the resting colour (summaryNoteColour)."
+		},
+		"summaryNoteSubColour": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the help note's second line (showcase layout). Empty = the help note's text colour (summaryNoteColour), else the muted text colour."
+		},
+		"summaryNoteSubColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the help note's second line on hover and keyboard focus, when the note is a link. Empty = the help note's hover colour (summaryNoteColourHover)."
 		},
 		"showHeader": {
 			"type": "boolean",

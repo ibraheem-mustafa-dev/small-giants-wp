@@ -1482,7 +1482,7 @@
 
 .sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-note-sub {
 	display: block;
-	color: var(--sgs-choice-flow-note-colour, var(--wp--preset--color--text-muted, #606D80));
+	color: var(--sgs-choice-flow-note-sub-colour, var(--sgs-choice-flow-note-colour, var(--wp--preset--color--text-muted, #606D80)));
 	font-size: 13px;
 }
 

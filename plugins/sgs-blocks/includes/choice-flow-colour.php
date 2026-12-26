@@ -46,6 +46,9 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			$attributes,
 			array( 'base' => 'summaryNoteColour' )
 		);
+		// The note's second line has its own colour; while empty it takes the rule above.
+		$sub_sel = $showcase . ' .sgs-choice-flow__summary-note-sub';
+		$css    .= sgs_text_states_css( $sub_sel, $attributes, array( 'base' => 'summaryNoteSubColour' ) );
 		// The help note as a link card (showcase layout, a link set): its text and its link line take the hover colour when the
 		// client sets one, on hover and keyboard focus inside the touch guard. An unset hover prints nothing.
 		$note_link  = $showcase . ' .sgs-choice-flow__summary-note--link';
@@ -57,6 +60,16 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 		if ( $note_hover ) {
 			$css .= sgs_text_states_css( $note_link, $attributes, $note_map );
 			$css .= sgs_emit_state_colour_css( $note_link, array(), $note_hover, array(), ' .sgs-choice-flow__summary-note-sub' );
+		}
+		$sub_hover = sgs_text_decls(
+			$attributes,
+			array(
+				'base'  => 'summaryNoteSubColour',
+				'hover' => 'summaryNoteSubColourHover',
+			)
+		)['hover'];
+		if ( $sub_hover ) {
+			$css .= sgs_emit_state_colour_css( $note_link, array(), $sub_hover, array(), ' .sgs-choice-flow__summary-note-sub' );
 		}
 		$css .= sgs_text_states_css(
 			$showcase . ' .sgs-choice-flow__chrome-eyebrow',
