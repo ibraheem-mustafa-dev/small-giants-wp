@@ -155,6 +155,20 @@ if ( '' !== $post_grid_filter_vars ) {
 	$responsive_css .= $root_sel . '{' . $post_grid_filter_vars . '}';
 }
 
+// A chip's fill and text under the pointer. Empty keeps the stylesheet's primary fill; a set value leaves the active chip in its own
+// colours, which the second rule states again.
+$post_grid_filter_hovers = array(
+	'filterBackgroundHover' => array( 'background-color', 'var(--sgs-pg-filter-active-bg,var(--wp--preset--color--primary,#1a3a5c))' ),
+	'filterTextColourHover' => array( 'color', 'var(--sgs-pg-filter-active-text,var(--wp--preset--color--primary-text,var(--wp--preset--color--text-inverse,#fff)))' ),
+);
+foreach ( $post_grid_filter_hovers as $post_grid_filter_key => list( $post_grid_filter_prop, $post_grid_filter_own ) ) {
+	$post_grid_filter_val = sgs_colour_value( (string) ( $attributes[ $post_grid_filter_key ] ?? '' ) );
+	if ( '' !== $post_grid_filter_val ) {
+		$responsive_css .= $root_sel . ' .sgs-post-grid__filter:hover{' . $post_grid_filter_prop . ':' . $post_grid_filter_val . '}';
+		$responsive_css .= $root_sel . ' .sgs-post-grid__filter--active:hover,' . $root_sel . ' .sgs-post-grid__filter[aria-pressed="true"]:hover{' . $post_grid_filter_prop . ':' . $post_grid_filter_own . '}';
+	}
+}
+
 // The chips' border, resting and active, through the shared border assembler (a width saved as one length is read as a box
 // in filter-border-attrs.php). The active rule names the active selector so it keeps beating the resting one, as the
 // stylesheet's own active rule did.

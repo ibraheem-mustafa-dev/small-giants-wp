@@ -110,4 +110,22 @@ final class PostGridCardSettingsTest extends TestCase {
 		$this->assertNull( self::hover_colour( $out['css'], '.sgs-post-grid__meta' ) );
 		$this->assertNull( self::hover_colour( $out['css'], '.sgs-post-grid__readmore' ) );
 	}
+
+	public function test_unset_chip_hover_settings_print_no_hover_rule(): void {
+		$out = $this->render_block( 'sgs/post-grid', array( 'showFilters' => true ) );
+		$this->assertStringNotContainsString( 'sgs-post-grid__filter:hover{background-color', $out['css'] );
+		$this->assertStringNotContainsString( 'sgs-post-grid__filter:hover{color', $out['css'] );
+	}
+
+	public function test_chip_hover_fill_and_text_leave_the_active_chip_in_its_own_colours(): void {
+		$out  = $this->render_block( 'sgs/post-grid', array( 'showFilters' => true, 'filterBackgroundHover' => '#ffffff', 'filterTextColourHover' => '#1e2a3c' ) );
+		$css  = $out['css'];
+		$rest = strpos( $css, '.sgs-post-grid__filter:hover{background-color:#ffffff}' );
+		$own  = strpos( $css, '.sgs-post-grid__filter[aria-pressed="true"]:hover{background-color:var(--sgs-pg-filter-active-bg,' );
+		$this->assertNotFalse( $rest );
+		$this->assertNotFalse( $own );
+		$this->assertLessThan( $own, $rest );
+		$this->assertStringContainsString( '.sgs-post-grid__filter:hover{color:#1e2a3c}', $css );
+		$this->assertStringContainsString( '.sgs-post-grid__filter[aria-pressed="true"]:hover{color:var(--sgs-pg-filter-active-text,', $css );
+	}
 }

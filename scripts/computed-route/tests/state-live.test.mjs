@@ -262,7 +262,7 @@ test( 'MUST FAIL: each state sharing a live page is still judged on its own draf
 	try {
 		await p.goto( DRAFT );
 		const side = await readSide( p, [ { id: 'l0', finder: '.title' }, { id: 'l1', finder: '.go' } ], VOCAB, { l0: [ 'color' ], l1: [] } );
-		assert.deepEqual( Object.keys( side.states.looks ), [ 'l0' ], 'the button has a focus look, and no draft look to compare it with' );
+		assert.deepEqual( Object.keys( side.states.looks ), [ 'l0', 'l1' ], 'a live element is read whether or not its draft partner has a look: a hover of its own is a difference' );
 		assert.ok( side.rest.l1, 'its resting values are read all the same: the timing check compares them' );
 	} finally {
 		await p.close();

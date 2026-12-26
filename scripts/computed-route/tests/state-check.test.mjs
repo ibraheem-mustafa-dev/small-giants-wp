@@ -83,3 +83,12 @@ test( 'MUST FAIL: a logic look keeps its own key, so it never overwrites a CSS l
 	const lost = checkStates( { draft: read( { d: [ css, logic ] } ), live: read( { l: [ css ] } ), liveRest: { 1440: { l: { transform: 'none' } } }, pairs } );
 	assert.deepEqual( lost.map( ( r ) => [ r.state, r.verdict ] ), [ [ 'open', 'match' ], [ 'open#logic', 'match' ] ], 'the logic look is judged on its own: the resting value agrees' );
 } );
+
+test( 'MUST FAIL: a hover only the live element has is a difference; one that changes nothing, or is the draft movement spelled another way, is not', () => {
+	const draft = read( { d: [ look( [ 'hover' ], { transform: 'translateY(-2px)' } ) ] } );
+	const live = read( { l: [ look( [ 'hover' ], { translate: '0px -2px', 'background-color': 'rgb(0, 0, 255)', color: 'rgb(9, 9, 9)', 'transition-duration': '0.2s' } ) ] } );
+	const rows = checkStates( { draft, live, liveRest: { 1440: { l: { 'background-color': 'rgb(255, 255, 255)', color: 'rgb(9, 9, 9)', transform: 'none' } } }, pairs } );
+	assert.deepEqual( rows.filter( ( r ) => 'unchanged' === r.draftValue ).map( ( r ) => [ r.prop, r.verdict, r.liveValue ] ), [ [ 'background-color', 'differs', 'rgb(0, 0, 255)' ] ] );
+	const none = checkStates( { draft: read( {} ), live: read( { l: [ look( [ 'hover' ], { 'text-decoration-line': 'underline' } ), look( [ 'focus' ], { color: 'rgb(1, 1, 1)' } ) ] } ), liveRest: { 1440: { l: { 'text-decoration-line': 'none' } } }, pairs } );
+	assert.deepEqual( none.map( ( r ) => [ r.state, r.prop, r.verdict ] ), [ [ 'hover', 'text-decoration-line', 'differs' ] ], 'a draft element with no hover at all; focus stays one way' );
+} );

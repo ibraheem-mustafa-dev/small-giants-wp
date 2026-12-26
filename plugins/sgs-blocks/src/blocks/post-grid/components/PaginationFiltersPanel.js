@@ -109,7 +109,7 @@ export default function PaginationFiltersPanel( {
 		filterTermIds,
 	} = attributes;
 
-	const chipColour = ( label, base, active ) => (
+	const chipColour = ( label, base, active, hover ) => (
 		<DesignTokenPicker
 			label={ label }
 			states={ [
@@ -118,6 +118,12 @@ export default function PaginationFiltersPanel( {
 					label: __( 'Normal', 'sgs-blocks' ),
 					value: attributes[ base ],
 					onChange: ( v ) => setAttributes( { [ base ]: v ?? '' } ),
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: attributes[ hover ],
+					onChange: ( v ) => setAttributes( { [ hover ]: v ?? '' } ),
 				},
 				{
 					key: 'active',
@@ -185,6 +191,8 @@ export default function PaginationFiltersPanel( {
 								filterActiveBackground: '',
 								filterTextColour: '',
 								filterActiveTextColour: '',
+								filterBackgroundHover: '',
+								filterTextColourHover: '',
 								filterBorderColour: '',
 								filterBorderColourHover: '',
 								filterActiveBorderColour: '',
@@ -202,12 +210,14 @@ export default function PaginationFiltersPanel( {
 							hasValue={ () =>
 								!! (
 									attributes.filterBackground ||
+									attributes.filterBackgroundHover ||
 									attributes.filterActiveBackground
 								)
 							}
 							onDeselect={ () =>
 								setAttributes( {
 									filterBackground: '',
+									filterBackgroundHover: '',
 									filterActiveBackground: '',
 								} )
 							}
@@ -215,7 +225,8 @@ export default function PaginationFiltersPanel( {
 							{ chipColour(
 								__( 'Filter fill', 'sgs-blocks' ),
 								'filterBackground',
-								'filterActiveBackground'
+								'filterActiveBackground',
+								'filterBackgroundHover'
 							) }
 						</ToolsPanelItem>
 						<ToolsPanelItem
@@ -224,12 +235,14 @@ export default function PaginationFiltersPanel( {
 							hasValue={ () =>
 								!! (
 									attributes.filterTextColour ||
+									attributes.filterTextColourHover ||
 									attributes.filterActiveTextColour
 								)
 							}
 							onDeselect={ () =>
 								setAttributes( {
 									filterTextColour: '',
+									filterTextColourHover: '',
 									filterActiveTextColour: '',
 								} )
 							}
@@ -237,7 +250,8 @@ export default function PaginationFiltersPanel( {
 							{ chipColour(
 								__( 'Filter text colour', 'sgs-blocks' ),
 								'filterTextColour',
-								'filterActiveTextColour'
+								'filterActiveTextColour',
+								'filterTextColourHover'
 							) }
 						</ToolsPanelItem>
 						<ToolsPanelItem

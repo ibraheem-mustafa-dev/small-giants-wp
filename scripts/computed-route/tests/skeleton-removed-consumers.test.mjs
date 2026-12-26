@@ -128,3 +128,19 @@ test( 'filter chips the draft draws under the block\'s minimum keep the draft\'s
 	assert.equal( chipHeight( 42 ), '42px' );
 	assert.equal( chipHeight( 46 ), undefined );
 } );
+
+test( 'G42 chips: a hover the grid draws by itself is held at the resting chip where the draft states none for that property (MUST FAIL when not held)', () => {
+	const tag = '<button style="x" style-hover="border-color:#0A7EA8" data-dc-tpl="603">';
+	const chip = ( key, ground, snippet ) => ( { ...el( key, 'button', 'bar', key ), snippet, resolved: { 1440: { 'background-color': ground, color: 'rgb(30, 42, 60)' } } } );
+	const hold = { filterBackgroundHover: 'background-color', filterTextColourHover: 'color' };
+	const run = ( snippet ) => {
+		const els = [ el( 'wrap', 'div', 'root' ), el( 'bar', 'div', 'wrap' ), chip( 'b0', 'rgb(10, 126, 168)', snippet ), chip( 'b1', 'rgb(255, 255, 255)', snippet ), chip( 'b2', 'rgb(255, 255, 255)', snippet ), el( 'grid', 'div', 'wrap' ) ];
+		const node = { name: 'sgs/post-grid', attributes: {} };
+		removedConsumers( { cfg: { chips: [ { ...CFG.chips[ 0 ], look: { rest: { filterBackground: 'background-color' }, hold } } ] }, nodes: new Map( [ [ 'grid', node ] ] ), m: model( els ), rowOf: blogRows() } );
+		return [ node.decided.filterBackgroundHover, node.decided.filterTextColourHover ];
+	};
+	assert.deepEqual( run( tag ), [ 'rgb(255, 255, 255)', 'rgb(30, 42, 60)' ], 'a border hover alone leaves fill and text held' );
+	assert.deepEqual( run( '<button style-hover="background:#000">' ), [ undefined, 'rgb(30, 42, 60)' ], 'a fill the draft moves is not held' );
+	assert.deepEqual( run( '<button style-hover="color:red;background-color:#000">' ), [ undefined, undefined ] );
+	assert.deepEqual( run( '<button style="padding:1px' ), [ undefined, undefined ], 'a cut-off start tag holds nothing' );
+} );

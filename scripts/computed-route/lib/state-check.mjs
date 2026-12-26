@@ -3,7 +3,9 @@
 // draft's `.card:hover`, the live block's `[aria-current="page"]`). For every paired element and every state look the
 // draft has, each property's draft value is compared with the live value in that state, by property type with the
 // confirm record's tolerances (lib/fill-confirm.mjs::compareDR). A property the live state does not change keeps its
-// live resting value, so a live page that never paints the state is found where the draft changes it.
+// live resting value, so a live page that never paints the state is found where the draft changes it. Hover
+// is compared the other way too: a property the live element changes when pointed at and the draft element does not
+// is a difference (a hover a block draws by itself).
 
 import { compareDR } from './fill-confirm.mjs';
 
@@ -12,6 +14,9 @@ import { compareDR } from './fill-confirm.mjs';
 const keyOf = ( look ) => `${ look.states.join( '+' ) }${ look.pseudo ?? '' }${ 'logic' === look.family ? '#logic' : '' }`;
 const valueOf = ( look, prop ) => look?.rendered?.[ prop ] ?? look?.declared?.[ prop ];
 const byCode = ( look ) => 'code' === look?.read;
+// Changes no visitor sees as the hover's look, and the spellings that are one movement.
+const NOT_A_LOOK = /^(?:transition|animation|cursor|will-change|--)/;
+const MOVEMENT = [ 'transform', 'translate', 'scale', 'rotate' ];
 
 // rows: one per pair, width, state and property the draft's state changes:
 //   { draft, live, width, state, prop, draftValue, liveValue, liveState (the live page has a look for this state),
@@ -38,9 +43,28 @@ export function checkStates( { draft, live, liveRest = {}, pairs } ) {
 					rows.push( { draft: pair.draft, live: pair.live, width: Number( width ), state, prop, draftValue: draftHit.value, liveValue, liveState: !! liveProps, verdict, tolerance, confirmed: ! ( byCode( draftHit.look ) || liveCode ) } );
 				}
 			}
+			rows.push( ...liveOnlyHover( { pair, width, draftLooks: read.looks?.[ pair.draft ] || [], liveLooks, rest: liveRest[ width ]?.[ pair.live ] || {} } ) );
 		}
 	}
 	return rows;
+}
+
+// The rows for what only the live element changes when pointed at. A live change is one whose pointed-at value differs
+// from the live resting value; `draftValue` is 'unchanged' because no draft rule states the property.
+function liveOnlyHover( { pair, width, draftLooks, liveLooks, rest } ) {
+	const stated = new Set( draftLooks.filter( ( l ) => ! l.pseudo && 'hover' === l.states.join( '+' ) ).flatMap( ( l ) => Object.keys( l.declared ) ) );
+	const moves = MOVEMENT.some( ( p ) => stated.has( p ) );
+	const found = new Map();
+	for ( const look of liveLooks.filter( ( l ) => 'hover' === keyOf( l ) ) ) {
+		for ( const prop of Object.keys( look.declared ) ) {
+			const liveValue = valueOf( look, prop ) ?? null;
+			if ( NOT_A_LOOK.test( prop ) || stated.has( prop ) || ( moves && MOVEMENT.includes( prop ) ) || null === liveValue || ( null != rest[ prop ] && 'agree' === compareDR( prop, rest[ prop ], liveValue ).dr ) ) {
+				continue;
+			}
+			found.set( prop, { draft: pair.draft, live: pair.live, width: Number( width ), state: 'hover', prop, draftValue: 'unchanged', liveValue, liveState: true, verdict: 'differs', tolerance: null, confirmed: ! byCode( look ) } );
+		}
+	}
+	return [ ...found.values() ];
 }
 
 // The verdict for one property: every look of the state keeps its own value on each side (the cascade, not the reader's

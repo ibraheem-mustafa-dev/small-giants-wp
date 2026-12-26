@@ -79,9 +79,9 @@ export function statePairs( cfg ) {
 }
 
 // One side at the page's current width: each job's resting declared values (what a state look is diffed against) and
-// its state looks (and the resting values, which timingCheck compares); with `want` ({ jobId: [prop] }), each job's rendered resting value of those
-// properties too, and state looks only for the jobs `want` names a property for: every row of the check (lib/state-check.mjs::checkStates,
-// lib/fill-timing.mjs::timingCheck) starts from a look of the draft, so the looks of a live element whose draft partner has none are never compared.
+// its state looks (and the resting values, which timingCheck compares); with `want` ({ jobId: [prop] }, a live side), every job's state looks are read
+// (lib/state-check.mjs::checkStates reports a hover only the live element has), and each job's rendered resting value of the properties `want` names and
+// of those its hover changes. Logic states are entered only for the jobs `want` names a property for.
 export async function readSide( page, jobs, rows, want = null, log = () => {}, logicRows = null ) {
 	const looked = want ? jobs.filter( ( j ) => want[ j.id ]?.length ) : jobs;
 	const cdp = await openDevtools( page );
@@ -89,7 +89,7 @@ export async function readSide( page, jobs, rows, want = null, log = () => {}, l
 	for ( const j of jobs ) {
 		rest[ j.id ] = await declaredValues( cdp, j.finder, RESOLVE, null ).catch( () => null );
 	}
-	const states = await readStates( { page, cdp, jobs: looked, rows, rest, resolveSrc: RESOLVE, log } );
+	const states = await readStates( { page, cdp, jobs, rows, rest, resolveSrc: RESOLVE, log } );
 	// The looks behind sc-if logic states (lib/fill-logic-state.mjs::readLogicStates) join the CSS state looks.
 	if ( logicRows?.length && looked.length ) {
 		const logic = await readLogicStates( { page, cdp, jobs: looked, rest, logicRows, vocab: rows, resolveSrc: RESOLVE, log } );
@@ -100,8 +100,10 @@ export async function readSide( page, jobs, rows, want = null, log = () => {}, l
 		states.unreached = [ ...( states.unreached || [] ), ...logic.gaps.map( ( g ) => ( { id: g.ids.join( ', ' ), selector: `sc-if ${ g.ids.join( ', ' ) }`, why: g.reason } ) ) ];
 	}
 	const rendered = {};
-	for ( const [ id, props ] of Object.entries( want || {} ) ) {
+	for ( const [ id, wanted ] of Object.entries( want || {} ) ) {
 		const j = jobs.find( ( x ) => x.id === id );
+		const hovered = ( states.looks[ id ] || [] ).filter( ( l ) => 'hover' === l.states.join( '+' ) && ! l.pseudo ).flatMap( ( l ) => Object.keys( l.declared ) );
+		const props = [ ...new Set( [ ...wanted, ...hovered ] ) ];
 		rendered[ id ] = j && props.length ? await page.evaluate( renderedOf, [ j.finder, RESOLVE, props ] ).catch( () => null ) : null;
 	}
 	return { states, rendered, rest };

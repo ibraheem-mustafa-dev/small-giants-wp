@@ -14,8 +14,11 @@
 //                                same parent, are its filter chips; the settings turn them on. `look` names the settings the
 //                                chips' own paint goes to: `rest` ({ setting: css property }) from the chip most of the row
 //                                looks like, `active` from the one that differs, `padding` the resting chip's box,
-//                                `height` ({ setting, floor }) its height where that is under the block's minimum
+//                                `height` ({ setting, floor }) its height where that is under the block's minimum, `hold`
+//                                ({ hover setting: css property }) the hover the block draws by itself, saved at the resting
+//                                value where the chips state no hover of their own for that property
 import { glyphy } from './skeleton-part-pairing.mjs';
+import { hoverDeclarations } from './apply-hover-span.mjs';
 
 const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;
 
@@ -51,6 +54,10 @@ function chipLook( look, buttons, has ) {
 	const others = buttons.filter( ( b ) => signature( b ) !== signature( rest ) );
 	Object.entries( look.rest || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( rest, property ) ) );
 	1 === others.length && Object.entries( look.active || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( others[ 0 ], property ) ) );
+	// Nothing is held where the element's start tag is cut off (the inventory keeps its first characters only).
+	const whole = /^\s*<(?:"[^"]*"|[^">])*>/.test( rest.snippet ?? '' );
+	const stated = Object.keys( hoverDeclarations( { source: { code: rest.snippet } } ) );
+	whole && Object.entries( look.hold || {} ).forEach( ( [ setting, property ] ) => stated.some( ( p ) => p === property || property.startsWith( `${ p }-` ) ) || set( setting, resting( rest, property ) ) );
 	const sides = SIDES.map( ( side ) => [ side, resting( rest, `padding-${ side }` ) ] );
 	look.padding && sides.every( ( [ , v ] ) => null != v ) && set( look.padding, { desktop: Object.fromEntries( sides ) } );
 	// A chip the draft draws shorter than the block's floor keeps the draft's height at every width.

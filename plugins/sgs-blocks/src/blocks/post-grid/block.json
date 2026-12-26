@@ -108,7 +108,9 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:border-color": "filterBorderColourHover"
+                "css:border-color": "filterBorderColourHover",
+                "css:background-color": "filterBackgroundHover",
+                "css:color": "filterTextColourHover"
               }
             },
             "current": {
@@ -676,6 +678,16 @@
       "type": "string",
       "default": "",
       "description": "Resting text colour of the filter chips. Empty inherits the text colour."
+    },
+    "filterBackgroundHover": {
+      "type": "string",
+      "default": "",
+      "description": "Fill of a filter chip under the pointer. Empty keeps the primary colour. The active chip keeps its own fill while this is set."
+    },
+    "filterTextColourHover": {
+      "type": "string",
+      "default": "",
+      "description": "Text colour of a filter chip under the pointer. Empty keeps the inverse text colour. The active chip keeps its own text colour while this is set."
     },
     "filterFontWeight": {
       "type": "string",
