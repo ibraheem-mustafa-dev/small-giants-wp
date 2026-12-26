@@ -852,6 +852,25 @@ function oneWithHolder( part, holder, reads ) {
 	return mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] );
 }
 
+const SPACE_PROPS = [ 'margin', 'padding' ].flatMap( ( p ) => SIDES.map( ( side ) => `${ p }-${ side }` ) );
+// Space a copy takes beside its own box, read from its stack or label (`stack:gap` and the like).
+const SPACE_BESIDE = [ 'stack:gap', 'stack:gap-before', 'stack:gap-below', 'next:space', 'label:gap' ];
+
+// A part's copies with, at each width where `container` is read only after a press (`folded`) and holds no such part, a copy
+// taking no space: the draft draws no such element there, so the space the block adds for it comes to nothing. For a part
+// whose locator names that container (`noneWhenFolded`): one the block still draws while the container is folded.
+export function emptiedWhereFolded( instances, container, reads ) {
+	const out = { ...instances };
+	WIDTHS.forEach( ( w, i ) => {
+		const folded = reads[ container ]?.[ w ]?.length && reads[ container ][ w ].every( ( x ) => x.folded );
+		const donor = WIDTHS.slice( 0, i ).reverse().concat( WIDTHS.slice( i + 1 ) ).map( ( other ) => instances[ other ]?.find( ( x ) => ! x.folded && ! x.fallback ) ).find( Boolean );
+		if ( folded && donor && ! instances[ w ]?.length ) {
+			out[ w ] = [ { ...donor, folded: true, styles: { ...donor.styles, ...Object.fromEntries( SPACE_PROPS.map( ( p ) => [ p, '0px' ] ) ), ...Object.fromEntries( SPACE_BESIDE.map( ( p ) => [ p, '' ] ) ) } } ];
+		}
+	} );
+	return out;
+}
+
 // The copies of a part as drawn with no padding of their own.
 const unpadded = ( inst ) => Object.fromEntries( Object.entries( inst ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...Object.fromEntries( SIDES.map( ( x ) => [ `padding-${ x }`, '0px' ] ) ), 'mark:text-left': '' } } ) ) ] ) );
 
@@ -972,6 +991,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
 		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+			if ( loc.noneWhenFolded && /^(margin|padding)/.test( stored.css_property ?? '' ) && ! stored.css_state ) {
+				inst = emptiedWhereFolded( inst, loc.noneWhenFolded, reads );
+			}
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );

@@ -20,6 +20,8 @@
 //   stackGapBelow  (a part) read the row gap of the column or grid it sits in above a later sibling, as `stack:gap-below` (the space a form's
 //             column puts under a heading WooCommerce draws outside the form, so it adds to the heading's own bottom margin, EC-185);
 //             every other part reads ''
+//   noneWhenFolded  (a part) the part the block still draws while that part is folded: where it is read only after a press and
+//             holds no such element, the part's margin and padding there are 0 (lib/fill-part-look.mjs::emptiedWhereFolded).
 //   cutsBorder (a part) a heading the draft draws cut out of its box's top border (a fieldset's legend, with the box's line running behind
 //             it): read as `border:cut`, how far above the box's own content start it sits (the heading's top less the line's top, the
 //             border and the top padding), which the live heading's box takes as its negative top margin; `cut:below`, the space the box keeps

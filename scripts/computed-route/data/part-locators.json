@@ -2073,7 +2073,7 @@
 					"sameAs": "shipping-option-control"
 				},
 				"summary-title-box": {
-					"_comment": "The summary's title row: the summary's first child where it holds the heading and something beside it (an Edit link), else the heading itself.",
+					"_comment": "The summary's title row: the summary's first child where it holds the heading and something beside it (an Edit link), else the heading itself. The block draws it as the folded bar on a phone, so where the draft's folded summary holds no such row, its space comes to nothing (noneWhenFolded).",
 					"any": [
 						{
 							"from": "summary",
@@ -2087,11 +2087,13 @@
 							"sameAs": "summary-heading"
 						}
 					],
-					"stackGapBelow": true
+					"stackGapBelow": true,
+					"noneWhenFolded": "summary"
 				},
 				"summary-title-flex": {
 					"sameAs": "summary-title-box",
-					"stackGapBelow": true
+					"stackGapBelow": true,
+					"noneWhenFolded": "summary"
 				},
 				"summary-inner": {
 					"_comment": "The box that holds the order lines, inside cart-items-wrap on the live page: the draft draws one element for both.",
