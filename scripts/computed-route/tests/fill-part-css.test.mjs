@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { unlessHidden, cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound, tight } from '../lib/fill-part-css.mjs';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
+import { ICON_MARK, cssLooksOf, iconMarkOf, sharedParts } from '../lib/fill-part-look.mjs';
 import { settingShows } from '../lib/fill-part-css.mjs';
 
 const W = [ 1440, 768, 375 ];
@@ -423,7 +423,7 @@ test( 'MUST FAIL: a hover movement the block\'s root motion holds is not written
 	assert.match( through( { row: look( 'pill', 'opacity', '0.5', { state: 'hover' } ) } ), /opacity: 0\.5/, 'the root holds a move, not an opacity' );
 } );
 
-test( 'a saved setting of a part read from the same draft element holds its property without a placement row, only where it shows the draft value', () => {
+test( 'a saved setting of a part read from the same draft element holds its property without a placement row', () => {
 	const pad = { top: 24, right: 24, bottom: 24, left: 24 };
 	const db = dbOf();
 	db.prepare( "INSERT INTO block_attributes VALUES ('sgs/account', 'cardPadding', 'card', 'padding', NULL)" ).run();
@@ -434,7 +434,7 @@ test( 'a saved setting of a part read from the same draft element holds its prop
 		return partCssWrites( { looks: [ look( 'column', 'padding', pad, { shares } ) ], nodes, flat, refOf: ( n ) => n.name, reads, db, unmapped: [], sheet: () => SHEET } ).gaps.length;
 	};
 	assert.equal( under( '24px', [ 'card' ] ), 0 );
-	assert.notEqual( under( '8px', [ 'card' ] ), 0 );
+	assert.equal( under( '8px', [ 'card' ] ), 0, 'one box, one owner: the card draws it' );
 	assert.notEqual( under( '', [ 'card' ] ), 0 );
 	assert.notEqual( under( '24px', [] ), 0 );
 } );
@@ -453,6 +453,62 @@ test( 'a shadow another part of the element saved with its colour beside it is n
 		return partCssWrites( { looks: [ column ], nodes, flat, refOf: ( n ) => n.name, reads: { widths: {} }, db, snapshot, unmapped: [], sheet: () => SHEET } ).writes.length;
 	};
 	assert.equal( write( { cardShadow: '8px 8px 0 0', cardShadowColour: 'ink' } ), 0, 'the card holds it' );
-	assert.notEqual( write( { cardShadow: '4px 4px 0 0', cardShadowColour: 'ink' } ), 0, 'another shape is another shadow' );
-	assert.notEqual( write( { cardShadow: '8px 8px 0 0', cardShadowColour: '#ff0000' } ), 0, 'another colour is another shadow' );
+	assert.equal( write( { cardShadow: '4px 4px 0 0', cardShadowColour: 'ink' } ), 0, 'one box, one owner: a second shadow is not drawn over it' );
+	assert.notEqual( write( {} ), 0, 'an empty setting holds nothing' );
+} );
+
+// One draft box has one owner: a part read from a box another part or block draws gets none of that box.
+const BOX = { padding: { top: 20, right: 20, bottom: 20, left: 20 }, 'border-width': { top: 2, right: 2, bottom: 2, left: 2 }, 'border-style': 'solid', 'border-color': '#3B2A20', 'border-radius': '12px', 'background-color': '#FCE8EC' };
+const boxLooks = ( part, over ) => Object.entries( BOX ).map( ( [ property, value ] ) => look( part, property, value, over ) );
+const owns = ( { part, cls, names } ) => {
+	const db = dbOf();
+	for ( const [ name, property ] of names ) {
+		db.prepare( 'INSERT INTO block_attributes (block_slug, attr_name, css_element, css_property) VALUES (?, ?, ?, ?)' ).run( 'sgs/account', name, part, property );
+		cls && db.prepare( 'INSERT INTO setting_placements VALUES (?, ?, ?, ?, ?)' ).run( 'sgs/account', name, cls, JSON.stringify( [ property ] ), '' );
+	}
+	return db;
+};
+const boxed = ( { looks, db, saved, parent = false, tpl = 'Root/71#0', sheet = SHEET } ) => {
+	const flat = [ { name: parent ? 'sgs/account' : 'sgs/container', attributes: parent ? saved : {} }, { name: 'sgs/account', attributes: parent ? {} : saved } ];
+	const root = ( index, t ) => ( { index, name: flat[ index ].name, parent: index ? 0 : null, targets: [ { id: `${ index }:`, slot: '', finder: { tpl: t } } ] } );
+	const nodes = parent ? [ root( 0, tpl ), { ...root( 1, 'Root/99#0' ), name: 'sgs/inner' } ] : [ root( 0, 'Root/1#0' ), root( 1, tpl ) ];
+	parent && ( flat[ 1 ].name = 'sgs/inner', db.prepare( 'INSERT INTO block_attributes (block_slug, attr_name) VALUES (?, ?)' ).run( 'sgs/inner', 'sgsCustomCss' ) );
+	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: {} }, db, unmapped: [], sheet: () => sheet, markup: () => '' } );
+	return r.gaps.map( ( g ) => g.css ).join( ' ' );
+};
+
+test( 'MUST FAIL: a box another part\'s setting already draws is not drawn again by the part that shares it, whatever value that setting holds', () => {
+	const db = owns( { part: 'picker', names: [ [ 'pickerColour', 'border-color' ], [ 'pickerRadius', 'border-radius' ] ] } );
+	const css = boxed( { looks: boxLooks( 'area', { at: [ 'Product/32#0' ], shares: [ 'picker' ] } ), db, saved: { pickerColour: { desktop: 'mm-cocoa' }, pickerRadius: '14' } } );
+	assert.doesNotMatch( css, /border/ );
+	assert.match( css, /padding: 20px/, 'the other part holds no padding' );
+} );
+
+test( 'MUST FAIL: the block that is the box keeps it: a part read from its root element gets none of it, in this block or inside it', () => {
+	const names = [ [ 'panelPadding', 'padding' ], [ 'panelBorderWidth', 'border-width' ], [ 'panelBackground', 'background-color' ] ];
+	const saved = { panelPadding: { desktop: { top: 16, right: 16, bottom: 16, left: 16 } }, panelBorderWidth: '1px', panelBackground: 'mm-pink' };
+	const own = boxed( { looks: boxLooks( 'fields', { at: [ 'Checkout/71#0' ] } ), db: owns( { part: 'panel', cls: 'ROOT', names } ), saved } );
+	assert.doesNotMatch( own, /padding|border-(width|style|color)|background/ );
+	assert.match( own, /border-radius: 12px/, 'the root holds no corners' );
+	const inner = boxed( { looks: boxLooks( 'fields', { block: 'sgs/inner', at: [ 'Checkout/71#0' ] } ), db: owns( { part: 'panel', cls: 'ROOT', names } ), saved, parent: true } );
+	assert.doesNotMatch( inner, /padding|border-width|background/ );
+} );
+
+test( 'a part whose box no other holds keeps it, and a reset is still written', () => {
+	const db = owns( { part: 'panel', cls: 'ROOT', names: [ [ 'panelBackground', 'background-color' ] ] } );
+	const elsewhere = boxed( { looks: boxLooks( 'fields', { at: [ 'Checkout/80#0' ] } ), db, saved: { panelBackground: 'mm-pink' } } );
+	assert.match( elsewhere, /background-color: #FCE8EC/i );
+	const empty = boxed( { looks: boxLooks( 'fields', { at: [ 'Checkout/71#0' ] } ), db: owns( { part: 'panel', cls: 'ROOT', names: [ [ 'panelBackground', 'background-color' ] ] } ), saved: {} } );
+	assert.match( empty, /background-color: #FCE8EC/i );
+	const zero = { top: 0, right: 0, bottom: 0, left: 0 };
+	const reset = boxed( { looks: [ look( 'fields', 'padding', zero, { at: [ 'Checkout/71#0' ], shares: [ 'picker' ] } ) ], db: owns( { part: 'picker', names: [ [ 'pickerPadding', 'padding' ] ] } ), saved: { pickerPadding: '8px' }, tpl: 'Root/2#0', sheet: [ { selectors: [ '.sgs-account__fields' ], body: 'padding: 6px' } ] } );
+	assert.match( reset, /padding: 0/ );
+} );
+
+test( 'two parts read from one element the draft gives no address share it: one box, written once', () => {
+	const inst = ( key ) => ( { 1440: [ { key, named: null } ] } );
+	const where = sharedParts( { field: inst( 'main>textarea:1' ), fields: inst( 'main>textarea:1' ), other: inst( 'main>div:2' ) } );
+	assert.deepEqual( where( 'fields' ).sameBox, [ 'field' ] );
+	assert.deepEqual( where( 'fields' ).shares, [] );
+	assert.deepEqual( where( 'other' ).sameBox, [] );
 } );

@@ -247,6 +247,37 @@ function sharerHolding( { db, block, attributes, parts, property, values, snapsh
 	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && settingShows( { property, saved: attributes?.[ r.attr_name ], css, snapshot, colour: attributes?.[ shadowColourAttr( r.attr_name, names ) ] } ) )?.attr_name ?? null;
 }
 
+// The draft address with its document root named `Root`, as a skeleton finder names it (a part read names it by the draft file).
+const rootNamed = ( key ) => String( key ).replace( /^[^>/@]+(?=[>/])/, 'Root' );
+// A value that paints nothing: empty, `none`, transparent or zero, in any shape a setting or a look holds it.
+const drawsNothing = ( v ) => ( v && 'object' === typeof v ? Object.entries( v ).every( ( [ k, x ] ) => 'unit' === k || drawsNothing( x ) ) : /^\s*$|^(undefined|null|none|transparent|rgba\(0, 0, 0, 0\)|0(px)?( 0(px)?)*)$/.test( String( v ) ) );
+
+// The saved setting that already draws the box a look was read from, or null: a setting of another part read from the same element, or the root
+// setting of the block, or of a block around it, whose root the draft draws as that element. A box has one owner, whatever value the owner holds.
+function boxOwner( { db, block, rec, nodes, flat, look, property, sel } ) {
+	const family = familyKey( property );
+	const held = ( index, names ) => names.find( ( n ) => ! drawsNothing( flat[ index ].attributes?.[ n ] ) ) ?? null;
+	const of = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_element = ? AND COALESCE( css_state, '' ) = ''" );
+	const byPart = held( rec.index, ( look.sameBox ?? look.shares ?? [] ).flatMap( ( p ) => of.all( block, p ) ).filter( ( r ) => r.css_property && familyKey( r.css_property ) === family ).map( ( r ) => r.attr_name ) );
+	if ( byPart ) {
+		return byPart;
+	}
+	const at = ( look.at || [] ).map( rootNamed );
+	for ( let r = rec; r; r = nodes.find( ( n ) => n.index === r.parent ) ) {
+		const tpl = r.targets?.find( ( t ) => '' === t.slot )?.finder?.tpl;
+		// The block's own root class is the element itself, not a second box drawn over it.
+		if ( ! tpl || ! at.includes( rootNamed( tpl ) ) || ( r === rec && sel === `.sgs-${ r.name.split( '/' ).pop() }` ) ) {
+			continue;
+		}
+		const root = db.prepare( `SELECT p.setting, p.props FROM setting_placements p WHERE p.block_slug = ? AND p.part = 'ROOT' AND p.state = '' AND ${ NOT_A_RING }` ).all( r.name );
+		const by = held( r.index, root.filter( ( row ) => JSON.parse( row.props ).some( ( p ) => familyKey( p ) === family ) ).map( ( row ) => row.setting ) );
+		if ( by ) {
+			return by;
+		}
+	}
+	return null;
+}
+
 // Whether a border look belongs to a line the part draws. `widthHeld`: a setting holds the line's width.
 export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 	if ( ! /^border-(style|color)$/.test( property ) ) {
@@ -518,9 +549,19 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
 			// as long as that part has the look to write (a menu's items share no one ground where the chosen item's differs, so the others' is written here).
 			const boxed = ( parts ) => [ ...placedBy( db, block, parts ) ].some( ( p ) => BOX_LOOK.test( p ) );
-			if ( ! look.beyond && BOX_LOOK.test( look.property ) && look.shares?.length && ! boxed( [ look.part ] ) && list.some( ( l ) => look.shares.includes( l.part ) && l.property === look.property && l.state === look.state && boxed( [ l.part ] ) && ! l.conflicts?.length && Object.values( l.draft || {} ).some( ( v ) => null !== v ) ) ) {
+			const sameBox = look.sameBox ?? look.shares ?? [];
+			if ( ! look.beyond && BOX_LOOK.test( look.property ) && sameBox.length && ! boxed( [ look.part ] ) && list.some( ( l ) => sameBox.includes( l.part ) && l.property === look.property && l.state === look.state && boxed( [ l.part ] ) && ! l.conflicts?.length && Object.values( l.draft || {} ).some( ( v ) => null !== v ) ) ) {
 				decline( look, 'written-by-the-part-sharing-the-element' );
 				continue;
+			}
+			// One draft box has one owner: what another part or block already draws of it is not drawn again, and a line's style and colour go with its width.
+			if ( ! POINTED.has( look.state ) && ! look.token && ! look.like && BOX_LOOK.test( look.property ) && ! drawsNothing( Object.values( values ) ) ) {
+				const line = /^border-(style|color)$/.test( look.property ) ? [ look.property, 'border-width' ] : [ look.property ];
+				const by = line.map( ( property ) => boxOwner( { db, block, rec, nodes, flat, look, property, sel } ) ).find( Boolean );
+				if ( by ) {
+					decline( look, 'written-through-another-part', by );
+					continue;
+				}
 			}
 			keys.forEach( ( k ) => taken.set( k, { look, sel } ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};

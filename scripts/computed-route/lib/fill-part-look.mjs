@@ -1192,10 +1192,14 @@ export const LOOKS = [
 export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ], 'min-height': [ 'min-height', 'height' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
 
-// For a surface's located parts ({ part: { width: [ instance ] } }), a lookup of `at`, the draft elements a part was read from, and `shares`, the other parts read from any of them.
+// For a surface's located parts ({ part: { width: [ instance ] } }), a lookup of `at`, the draft elements a part was read from, `shares`, the other parts
+// read from any of them, and `sameBox`, those and the parts read from the same element where the draft gives it no address (`key`, its place in the page).
 export function sharedParts( reads ) {
-	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
-	return ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
+	const each = ( of ) => new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.entries( byWidth ).flatMap( ( [ w, l ] ) => l.map( ( i ) => of( i, w ) ) ).filter( Boolean ) ) ] ) );
+	const ats = each( ( i ) => i.named );
+	const elements = each( ( i, w ) => ( i.key ? `${ w } ${ i.key }` : null ) );
+	const others = ( map, part ) => [ ...map ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => map.get( part )?.has( a ) ) ).map( ( [ other ] ) => other );
+	return ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: others( ats, part ), sameBox: [ ...new Set( [ ...others( ats, part ), ...others( elements, part ) ] ) ] } );
 }
 
 // The value `of( instance )` states per width where every copy of a part at that width states the same one, or null where none does.
