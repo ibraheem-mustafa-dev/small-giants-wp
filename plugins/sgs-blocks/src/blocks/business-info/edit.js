@@ -157,9 +157,10 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 							},
 						],
-						/* The phone, email and linked address are links; how they are
-						   underlined sits under the colour they are painted in. */
-						after: ( 'phone' === displayType ||
+						/* The phone, email, linked address and website credit are links; how
+						   they are underlined sits under the colour they are painted in. */
+						after: ( 'attribution' === displayType ||
+							'phone' === displayType ||
 							'email' === displayType ||
 							( 'address' === displayType && addressLink ) ) && (
 							<LinkUnderlineControl

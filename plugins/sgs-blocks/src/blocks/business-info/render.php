@@ -688,13 +688,18 @@ if ( $border['base'] ) {
 }
 // How the block's links are underlined (phone, email, a linked address).
 // The doubled class (0,2,1) outranks style.css's `.sgs-business-info__link:hover`
-// and the theme's link focus underline (0,2,0); the attribution credit draws its
-// own sweep, so only the phone, email and address links take this setting. The link is a
-// 44px-tall flex box, so the line is drawn on the inline text span inside it: it sits under
-// the text (like any other footer link) and follows every wrapped line.
+// and the theme's link focus underline (0,2,0). The link is a 44px-tall flex box, so
+// the phone, email and address line is drawn on the inline text span inside it: it sits
+// under the text (like any other footer link) and follows every wrapped line.
+// The attribution credit draws its own sweeping line; `none`, `always` or `hover` puts
+// the chosen text underline on its link in that line's place (its words stay the link's
+// own text, so there is no span). Unset or `sweep` keeps the credit's own line.
 $sgs_bi_link_underline = in_array( $display_type, array( 'phone', 'email', 'address' ), true )
 	? sgs_link_underline_css( $attributes, '', $root_sel . $root_sel, ' .sgs-business-info__text' )
 	: '';
+if ( 'attribution' === $display_type && in_array( $attributes['linkUnderline'] ?? '', array( 'none', 'always', 'hover' ), true ) ) {
+	$sgs_bi_link_underline = sgs_link_underline_css( $attributes, '', $root_sel . $root_sel ) . "{$root_sel}{$root_sel} .sgs-business-info__link::after{content:none;}";
+}
 if ( '' !== $sgs_bi_link_underline ) {
 	$scoped_css[] = $sgs_bi_link_underline;
 }

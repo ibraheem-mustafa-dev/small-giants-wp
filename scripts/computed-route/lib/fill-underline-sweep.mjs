@@ -89,6 +89,17 @@ export function linkLineSetting( { db, cal, block } ) {
 	return s && ! s.state ? { attr: row.attr_name, slot: s.slot } : null;
 }
 
+// The resolver-shaped result for a block read at a link (`href` on the read) that is drawn with no line at rest and an underline
+// on hover, or null: `linkUnderline: hover` where the block holds one. Asked where no setting of the element's own part paints the
+// hover line. draft: { width: text-decoration-line } of the hover look; snaps: { width: snapshot }. A setting the node already
+// holds at a value that draws a line at rest (`attributes`) is left alone.
+export function linkHoverResult( { db, cal, block, slot, draft, snaps, attributes = {} } ) {
+	const widths = Object.keys( draft ).map( Number );
+	const shows = '' === slot && widths.length && widths.every( ( w ) => /underline/.test( draft[ w ] ) && snaps[ w ]?.href && 'none' === ( snaps[ w ].styles?.[ 'text-decoration-line' ] ?? 'none' ) );
+	const setting = shows ? linkLineSetting( { db, cal, block } ) : null;
+	return setting && [ undefined, '', 'none', 'hover' ].includes( attributes[ setting.attr ] ) ? { status: 'written', writes: [ { attr: setting.attr, value: 'hover', merge: 'replace' } ], included: Object.fromEntries( widths.map( ( w ) => [ w, 'hover' ] ) ), how: 'link-underline', slot: setting.slot } : null;
+}
+
 // The resolver-shaped result for a block read whole whose draft underlines its links and not itself (`linksDecoration` on the
 // read at every width, lib/fill-read-collect.mjs), or null: `linkUnderline: always` where the block holds one.
 export function linkLineResult( { db, cal, block, slot, snaps } ) {

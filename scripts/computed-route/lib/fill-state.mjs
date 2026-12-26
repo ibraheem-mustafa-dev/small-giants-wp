@@ -63,7 +63,7 @@ import { calSameBox } from './fill-same-box.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
 import { focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
-import { sweepResult } from './fill-underline-sweep.mjs';
+import { linkHoverResult, sweepResult } from './fill-underline-sweep.mjs';
 import { ownerOf } from './fill-resolve-element.mjs';
 import { lineDetailAtRest, lineOf, restLineOf, lineConflict, LINE_DETAILS, LINE_STATE_ORDER } from './fill-state-line-detail.mjs';
 
@@ -758,6 +758,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				// another writer gave the setting, is a conflict row, never an overwrite (lib/fill-state-line-detail.mjs::lineConflict).
 				const lineClash = lineDetail && 'written' === resolved.status ? resolved.writes.map( ( w ) => lineConflict( { attr: w.attr, value: w.value, current: node.attributes?.[ w.attr ], earlier: lineTaken.get( w.attr ), prop } ) ).find( Boolean ) : null;
 				let res = lineClash ? { status: 'gap', gap: lineClash } : resolved;
+				// A link's own hover line that no setting of the part paints is the block's link underline setting's.
+				if ( 'gap' === res.status && String( res.gap ).startsWith( 'no-' ) && 'hover' === state && ! pseudo && 'text-decoration-line' === prop ) {
+					res = linkHoverResult( { db, cal, block: rec.name, slot: target.slot, draft: perWidth, snaps, attributes: node.attributes } ) ?? res;
+				}
 				// A colour no setting of the element itself holds, drawn by a part inside it through inheritance: the part's own state
 				// setting holds it (lib/fill-state-host.mjs::inheritingSlots).
 				const heirs = 'gap' === res.status && 'color' === prop && ! pseudo && ! atRest && ! lineDetail && [ 'no-setting', 'no-state-setting' ].includes( String( res.gap ).split( ':' )[ 0 ] ) ? inheritingSlots( { rec, target, reads, stated: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ) } ) : [];

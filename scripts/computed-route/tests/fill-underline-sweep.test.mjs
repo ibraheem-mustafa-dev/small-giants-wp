@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
-import { sweepAt, sweepLook, sweepResult, sweepSetting, sizeZero, scaleX } from '../lib/fill-underline-sweep.mjs';
+import { linkHoverResult, sweepAt, sweepLook, sweepResult, sweepSetting, sizeZero, scaleX } from '../lib/fill-underline-sweep.mjs';
 import { TIE_PROPS } from '../lib/fill-read.mjs';
 
 const db = openDb();
@@ -66,4 +66,22 @@ test( 'MUST FAIL WITHOUT THE RULE: a sweeping button link is written linkUnderli
 test( 'NEGATIVE CONTROL: a block with no setting that holds a sweep on the element writes nothing', () => {
 	assert.equal( sweepSetting( { db, cal: { settings: { textDecoration: cal.settings.textDecoration } }, block: 'sgs/button', slot: '' } ), null );
 	assert.equal( sweepSetting( { db, cal, block: 'sgs/button', slot: ' .elsewhere' } ), null );
+} );
+
+const linkCal = { settings: { linkUnderline: { slot: '.sgs-business-info__link > .sgs-business-info__text', property: 'text-decoration-line' } } };
+const hoverLine = { 375: 'underline', 768: 'underline', 1440: 'underline' };
+const linkSnaps = ( href, line = 'none' ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { href, styles: { 'text-decoration-line': line } } ] ) );
+
+test( 'MUST FAIL: a block read at a link whose line shows on hover alone takes its link underline setting', () => {
+	const r = linkHoverResult( { db, cal: linkCal, block: 'sgs/business-info', slot: '', draft: hoverLine, snaps: linkSnaps( 'https://example.test/' ) } );
+	assert.deepEqual( r.writes, [ { attr: 'linkUnderline', value: 'hover', merge: 'replace' } ] );
+} );
+
+test( 'NEGATIVE CONTROL: a box that is no link, a link already underlined, a part and a block with no link underline get nothing', () => {
+	const ask = ( over ) => linkHoverResult( { db, cal: linkCal, block: 'sgs/business-info', slot: '', draft: hoverLine, snaps: linkSnaps( 'https://example.test/' ), ...over } );
+	assert.equal( ask( { snaps: linkSnaps( null ) } ), null );
+	assert.equal( ask( { snaps: linkSnaps( 'https://example.test/', 'underline' ) } ), null );
+	assert.equal( ask( { slot: '.part' } ), null );
+	assert.equal( ask( { cal: { settings: {} } } ), null );
+	assert.equal( ask( { attributes: { linkUnderline: 'always' } } ), null );
 } );

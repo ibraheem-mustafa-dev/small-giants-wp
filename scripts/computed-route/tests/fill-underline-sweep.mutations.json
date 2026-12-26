@@ -10,5 +10,11 @@
 		"find": "return widths.length && kinds.every( Boolean ) ?",
 		"replace": "return widths.length && kinds.some( Boolean ) ?",
 		"why": "a sweep at one width alone counts"
+	},
+	{
+		"file": "lib/fill-underline-sweep.mjs",
+		"find": "&& snaps[ w ]?.href &&",
+		"replace": "&&",
+		"why": "a box that is no link takes the link underline setting"
 	}
 ]

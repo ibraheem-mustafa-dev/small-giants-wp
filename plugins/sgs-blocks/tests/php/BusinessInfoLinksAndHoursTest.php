@@ -35,6 +35,19 @@ final class BusinessInfoLinksAndHoursTest extends TestCase {
 		$this->assertStringNotContainsString( '--sgs-bi-link-min-h', $unset );
 	}
 
+	public function test_the_website_credit_takes_a_text_underline_in_place_of_its_own_line(): void {
+		$unset = $this->render_block( 'sgs/business-info', array( 'displayType' => 'attribution' ) )['html'];
+		$sweep = $this->render_block( 'sgs/business-info', array( 'displayType' => 'attribution', 'linkUnderline' => 'sweep' ) )['html'];
+		$hover = $this->render_block( 'sgs/business-info', array( 'displayType' => 'attribution', 'linkUnderline' => 'hover' ) )['html'];
+
+		foreach ( array( $unset, $sweep ) as $html ) {
+			$this->assertStringNotContainsString( '::after{content:none;}', $html );
+			$this->assertStringNotContainsString( 'text-decoration-line', $html );
+		}
+		$this->assertStringContainsString( '.sgs-business-info__link::after{content:none;}', $hover );
+		$this->assertStringContainsString( 'text-decoration-line:underline', $hover );
+	}
+
 	public function test_address_link_prefers_the_maps_cid(): void {
 		$this->site_info( array( 'address' => '644 Washwood Heath Rd<br>Birmingham B8 2HQ', 'maps_cid' => '1234567890', 'socials' => array( 'google' => 'https://g.page/eye-care' ) ) );
 		$html = $this->render_block( 'sgs/business-info', array( 'displayType' => 'address', 'addressLink' => true ) )['html'];
