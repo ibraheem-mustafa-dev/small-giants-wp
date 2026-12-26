@@ -26,7 +26,8 @@ Each package is a detached checkout `A:/sgs-tmp/m28/<name>` from `61d1480f0`, co
 | shop (F17 F18 F30 F33 F34 F35 F36 F49 F52 F53 F55) | done, code read; F52's filter arrows were already right (7.58px in both, measured) |
 | space (F1 F8 F9 F22 F25 F38 F44 F51 F54 F69 F70 F71 F72) | done, code partly read; F32 went back: the filter drawer title, the trade form's last step and revealed headings, Mama's phone title row; F44 step 1's width to be confirmed |
 | forms (F19 F27 F28 F29 F60 F61 F62 F63 F64 F65) | seven done, page code read; F19 size pills (existing `pickerPillPadding`, 0 gives the draft's 50px), F27 next steps and side panel on Indus's sent trade form and Eye Care's sent contact message, and F61's existing hover borders went back |
-| looks, hover | building |
+| hover (F47 F48 F56 F57 F58 F59 F66 F74 F75 F76 F77) | code read and accepted; three went back: F56 the underline colour through the existing `pickerLabelLinkUnderlineColour`, F57 the review link's hover underline through `reviewLinkTextDecoration`, F77 the hand-written list `still-by-move.json` removed. The post card keeps one shared hover colour as its default; a part's own colour is empty until a site sets it |
+| looks (F2 F3 F4 F5 F6 F7 F10 F11 F12 F13 F37 F39 F43 F68) | code read and accepted; its trial pass over the three clones is running. Still to come: F13's check that lists saved rules matching no element |
 
 **Joining:** `space`, then `shop` and `forms`, then the rest; `symbols` before anything that reads the stars. Then one reseed, records, calibration of the new settings, plugin build, full tests, browser check. Before the Indus reclone delete `A:/sgs-tmp/run-in/sites/indus-foods/build/qa/fill-reads/{delivery,faqs,home,terms}` (half-built code wrote there). All inventories are read again, or F23 sizes stars from a wide text box.
 
