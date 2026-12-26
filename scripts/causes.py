@@ -59,6 +59,7 @@ FORM = {
     'title': 'What this list is, and which run it reads',
     'bean': ["Bean's words, in full, one entry per message"],
     'points': {'P1': 'each point, value and question in those words'},
+    'found': [{'what': 'every difference that was found, however small, one entry each', 'where': 'page, width and state', 'to': 'F1 | cured | not a fault', 'proof': 'for cured and not a fault: the numbers on both sides now, or the ruling'}],
     'notFaults': [{'points': ['P2'], 'what': 'what looked wrong', 'why': 'the proof that it is right, a ruling, or a mistake of our own tool'}],
     'faults': [{
         'id': 'F1',
@@ -154,6 +155,23 @@ def fault_problems(f, closing=False):
     return bad
 
 
+def found_problems(found, ids):
+    """Every difference found ends in a fault, cured or not a fault, so none is left out for its size."""
+    if not isinstance(found, list) or not found:
+        return ['record: found, every difference that was found and where each one went']
+    out = []
+    for n, d in enumerate(found, 1):
+        name = f"found {n} ({text(d.get('what'))[:40]})"
+        if len(text(d.get('what'))) < 8 or len(text(d.get('where'))) < 4:
+            out.append(f'{name}: what differs, and on which page, width and state')
+        if d.get('to') in ('cured', 'not a fault'):
+            if len(text(d.get('proof'))) < 12:
+                out.append(f'{name}: no proof')
+        elif d.get('to') not in ids:
+            out.append(f'{name}: goes to a fault on this list, "cured" or "not a fault"')
+    return out + [f'{i}: no difference in found leads to it' for i in ids if i and i not in {d.get('to') for d in found}]
+
+
 def problems(rec, closing=False):
     out = []
     if not rec.get('points'):
@@ -170,6 +188,7 @@ def problems(rec, closing=False):
         if not f.get('points'):
             out.append(f"{f.get('id')} points: which of Bean's points this answers")
         out += [f"{f.get('id')} {p}" for p in fault_problems(f, closing)]
+    out += found_problems(rec.get('found'), ids)
     said = {p for f in faults for p in f.get('points') or []} | {p for n in rec.get('notFaults') or [] for p in n.get('points') or []}
     out += [f'point {p}: in no fault and not among notFaults' for p in rec.get('points') or {} if p not in said]
     out += [f"notFaults {n.get('what')}: no proof" for n in rec.get('notFaults') or [] if len(text(n.get('why'))) < 12]
@@ -489,6 +508,7 @@ def self_test():
     good['faults'][0].update({'since': {'who': 'mine', 'commit': head[:9], 'how': 'absent on two runs, there on the third'}, 'layer': 'filling',
                               'reach': {'how': 'a count over three sites', 'places': 9, 'right': 7, 'wrong': 2, 'rollback': 'seven right places'},
                               'verifier': {'verdict': 'confirmed', 'said': 'checked against the records'}})
+    good['found'] = [{'what': 'the title sits low', 'where': 'home, 375, at rest', 'to': 'F1'}]
     expect('a full record passes', [] == problems(good))
 
     client = next(n for n in (os.path.basename(d).replace('-', ' ').title() for d in sorted(glob.glob(os.path.join(HERE, '..', 'sites', '*')))) if clients_in(n))
@@ -508,6 +528,9 @@ def self_test():
     broken('a fix that names a client', lambda r, f: f['fix'].update(rule=f'On the {client} product page the title takes no height'), 'spot fix')
     broken('a bare "not tried"', lambda r, f: f['tried'].update(second='not tried'), 'needs its reason')
     broken('the reported case not tried', lambda r, f: f['tried'].update(reported='not tried: will be checked after the build'), 'always tried')
+    broken('no list of what was found', lambda r, f: r.pop('found'), 'record: found')
+    broken('a small difference left without an answer', lambda r, f: r['found'].append({'what': 'an icon 2px low', 'where': 'help, 375', 'to': 'later'}), 'goes to a fault')
+    broken('a difference called cured without numbers', lambda r, f: r['found'].append({'what': 'an icon 2px low', 'where': 'help, 375', 'to': 'cured'}), 'no proof')
     broken('no points', lambda r, f: r.pop('points'), 'points')
     broken('a count that is not made', lambda r, f: f['reach'].update(how='not counted yet, later'), 'reach.how')
     broken('no verifier', lambda r, f: f.update(verifier={}), 'verifier')

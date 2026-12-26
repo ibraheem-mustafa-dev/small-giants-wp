@@ -1,8 +1,9 @@
 {
- "title": "The three reclones of 26 December (e1): faults a visitor sees",
+ "title": "The three reclones of 26 December (e1): every difference found, large and small",
  "bean": [
   "No, don't start fixing. Figure out the root cause /root-cause-fix and what the solution to every other possible instantiation of this the issue we're fixing aka a universal fix. And propose it to me - I will let you know if I'm happy with it or not. Have you even read the process/method that is supposed to be followed or the data sources/references for everything that need to be checked before you state a root problem or universal fix?\nThen when the later clones come in we can do the same and potentially group some issues with others that have the same root cause and universal solution.\nBut we should also remember to look at what solution was supposed to be the fix for that item in our previous wave and why it was decided and then why it failed and what was the gap so we can learn from it (potentially improve our logic, tools or investigative process or thinking pattern) and gain some more certainty",
-  "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it. And, we need to know the symmetry breakers to truly find root causes and universal solutions. Like in one example i previously had issues with some accordions getting the wrong symbols and motion but others on the same site cloned that fine so we needed to work our what specifically was causing the issue because the root issue before that point could explain the problem but not the reason there was a problem in one place and not a problem in the other. And this can be applied to all of them even if they are regressions like the giant gaps which never existed before, maybe just rolling it back would unfit some other items so we need to see what the effects of these mechanisms and logic are universally"
+  "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it. And, we need to know the symmetry breakers to truly find root causes and universal solutions. Like in one example i previously had issues with some accordions getting the wrong symbols and motion but others on the same site cloned that fine so we needed to work our what specifically was causing the issue because the root issue before that point could explain the problem but not the reason there was a problem in one place and not a problem in the other. And this can be applied to all of them even if they are regressions like the giant gaps which never existed before, maybe just rolling it back would unfit some other items so we need to see what the effects of these mechanisms and logic are universally",
+  "Btw, how many items are remaining across the 3 sites and why haven't you done the same level of investigation for the older faults or small faults? You even mentioned that one of them hadn't even been traced yet"
  ],
  "points": {
   "P1": "A gap of about 800px under the product's short line on Mama's product pages, 108px under the gift switch",
@@ -23,7 +24,8 @@
   "P17": "40px between the delivery cards and the address on Eye Care's checkout",
   "P18": "No space between the parts of the order summary on Mama's checkout: the last bag line touches the discount field, and that touches the totals",
   "P19": "Hint lines under the fields of Indus's trade form are 13px",
-  "P14": "Colour dots on the flavour chips on Mama's product"
+  "P14": "Colour dots on the flavour chips on Mama's product",
+  "P2small": "the older and small faults, investigated to the same level"
  },
  "notFaults": [
   {
@@ -740,7 +742,7 @@
    "points": [
     "P16"
    ],
-   "seen": "Ticks sit half a line or more low beside text that wraps, at 375px on Eye Care's product",
+   "seen": "Ticks sit half a line or more low beside text that wraps, at 375px on Eye Care's product; and beside a taller neighbour in Indus's two-column lists at tablet width (10 to 11px)",
    "measured": {
     "draft": "level with the first line (0.4px)",
     "clone": "11px low on two lines, 22px on three",
@@ -767,7 +769,7 @@
     "rollback": "Nothing: a list that saved \"center\" keeps it"
    },
    "fix": {
-    "rule": "markerAlign gains \"first line\" for icons and dots alike: the icon box is one text line tall and stands at the top. Fill writes it wherever the draft starts the icon at the top or on the baseline; a site that saved nothing keeps today's look",
+    "rule": "markerAlign gains \"first line\" for icons and dots alike: the icon box is one text line tall and stands at the top. Fill writes it wherever the draft starts the icon at the top or on the baseline; a site that saved nothing keeps today's look. The same choice places the whole item at the top of its row when a neighbour is taller",
     "reuses": "markerAlign; the one line tall box the round dot already uses in style.css"
    },
    "tried": {
@@ -890,7 +892,7 @@
    "points": [
     "P19"
    ],
-   "seen": "Hint lines under the fields of Indus's trade form are 13px",
+   "seen": "Looks whose part nothing finds in the draft: the 13px hint lines on Indus's trade form; Eye Care's size pills (55.6 for 50px), the '+2' border on cards, and two colours in the lens summary",
    "measured": {
     "draft": "15px",
     "clone": "13px",
@@ -917,7 +919,7 @@
     "rollback": "Not a rule taken out: nothing is read today"
    },
    "fix": {
-    "rule": "A finder for a field's hint: the words after the control inside the same label or field; a form saves its look once. A setting whose part this form draws but no finder reads is listed as open at the end of the run",
+    "rule": "Each part that has a setting has a finder that names its draft element (a field hint, an option pill, a \"more colours\" pill, a summary line). A setting whose part is drawn but found by nothing is listed as open at the end of the run",
     "reuses": "the account form's hint finder"
    },
    "tried": {
@@ -934,6 +936,3945 @@
     "verdict": "corrected",
     "said": "cause confirmed; only the trade form saves hint lines, so it is one place; the twin's finder has another name"
    }
+  },
+  {
+   "id": "F20",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product: each chocolate chip wears a colour dot the draft does not have, so the chips are 22px wider and 'No chips' wraps; the picked base and chip dots also carry a tick",
+   "measured": {
+    "draft": "Milk 105px, White 115.9, Dark 107.4; no dot",
+    "clone": "Milk 127px, White 137.9, Dark 129.4; dot drawn",
+    "finished": "8084 has no dot (hidden by its own custom CSS)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "814bdf0ab",
+    "how": "814bdf0ab added the setting that should remove these dots and it saves ['pa_chip'], yet the newest clone still draws them: the setting never acts on this group"
+   },
+   "lastFix": "814bdf0ab added pickNoSwatchGroups so a group drawn as words has no dot; it was wired to pick groups only, and Chips is a product variation axis drawn by a different loop",
+   "layer": "block",
+   "faultPoint": "buybox block: saved pickNoSwatchGroups ['pa_chip'] (written by skeleton-pick-builder.mjs) is read by buybox/configurator.php for pick groups; the axis loop in buybox/render.php draws through option-picker, which never reads it",
+   "cause": "The setting was built on the assumption that a wordless-dot group is always an added pick group; the skeleton names a variation attribute in it, and no reader of the axis loop looks. The tick follows the same way: one pickerDotTickInside switch covers every dot group although the draft ticks only the flavour dots",
+   "twin": {
+    "where": "Mama's base and flavour choices, which should have dots and do",
+    "difference": "Their groups are not on the no-dots list. The chocolate chips are on it, but they are a product variation, and only the code that draws added groups reads the list"
+   },
+   "reach": {
+    "how": "reach2.py: pickNoSwatchGroups in every newest saved tree of the three sites (2 on Mama's: product, and the excluded home builder; 0 Eye Care, 0 Indus)",
+    "places": 2,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Nothing draws differently today: the value is never read on an axis"
+   },
+   "fix": {
+    "rule": "A per-group dot setting (dot or no dot, tick or no tick) is honoured by every option group the buy box draws, axes and pick groups alike",
+    "reuses": "extends pickNoSwatchGroups and the option-picker swatch switch; no new block"
+   },
+   "tried": {
+    "reported": "Product chips: hiding the dot and using 16px left padding gives exactly 105 / 115.9 / 107.4",
+    "second": "not tried: only one buy box axis has a saved wordless group on these sites",
+    "opposite": "Flavour chips, not targeted, keep their dot as the draft draws it",
+    "invented": "not tried: a second wordless axis needs a product that is not in any draft"
+   },
+   "check": {
+    "run": "measure chip widths on product at 1440, draft 5390 against clone 8141",
+    "today": "127 / 137.9 / 129.4 against 105 / 115.9 / 107.4"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed on the page: 127 / 137.9 / 129.4 against 105 / 115.9 / 107.4; the editor also offers the switch for this group, where it does nothing"
+   }
+  },
+  {
+   "id": "F21",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product: the colour dot on each flavour is 2px small, and the tick inside a picked one is dark where the draft has it white",
+   "measured": {
+    "draft": "dot 22px, tick white (dark on the three palest)",
+    "clone": "dot 20px, tick dark on all",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "f0c80528c",
+    "how": "f0c80528c declared the dot element; both saved sizes are 20px in the newest kept fill run (2026-12-26 12:09) and the clone built from it"
+   },
+   "lastFix": "814bdf0ab gave the dots the draft's shape and left the two sizes as declared",
+   "layer": "block",
+   "faultPoint": "product filled tree: pickerDotSize 20px and pickerGroupDotSize 20px; buybox/block.json supports element pick-dot maps css:width to pickerDotSize and css:height to pickerGroupDotSize",
+   "cause": "The block names one element for every dot, on the assumption that all dots on a buy box look alike. The draft has two kinds: 20px base dots with no tick, and 22px flavour dots with one. The first is read and saved for both, so the flavour dots get its size and, for a tick it does not have, its inherited text colour",
+   "twin": {
+    "where": "The base chip dot, which comes out 20px like the draft",
+    "difference": "it is the dot the single element entry is read from; the flavour dot has no element of its own"
+   },
+   "reach": {
+    "how": "reach2.py: pickerDotSize / pickerGroupDotSize in every saved tree (one buy box, on Mama's; 0 Eye Care, 0 Indus)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "The flavour dot would fall back to the block default size"
+   },
+   "fix": {
+    "rule": "Each kind of dot has its own element entry, so each is read from its own dot; and the tick takes the light or the dark text colour, whichever the draft shows on that dot colour",
+    "reuses": "pickerDotSize and pickerGroupDotSize exist and already paint apart; pickerDotTickColour exists but holds one colour, so it gains a dark partner"
+   },
+   "tried": {
+    "reported": "Flavour dot at 22px gives a 105.4px Vanilla chip, the draft number",
+    "second": "not tried: Vanilla measured only",
+    "opposite": "Base dot stays 20px; vanilla, coconut and banana keep a dark tick",
+    "invented": "not tried: needs a draft with two more dot sizes"
+   },
+   "check": {
+    "run": "measure flavour chip width on product at 1440",
+    "today": "103.4 against 105.4"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "sizes confirmed; the tick colour is part of the same fault: cocoa on every flavour, where the draft has white on eight and cocoa on vanilla, coconut and banana"
+   }
+  },
+  {
+   "id": "F22",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product reviews: each card is 8px narrower than the draft at desktop and tablet, so words wrap differently",
+   "measured": {
+    "draft": "408x287 at 1440; 229x443 at 768",
+    "clone": "400x290 at 1440; 221x463 at 768",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c1dbcc91a",
+    "how": "c1dbcc91a added the slider writer that only acts at widths where the draft scrolls sideways; the list gap at grid widths is the 8px preset in the newest kept fill run (2026-12-26 12:09) and the clone built from it"
+   },
+   "lastFix": "c1dbcc91a moved the phone gap to slideGap because the root gap paints the wrapper, not the slides; grid widths were left with no writer",
+   "layer": "filling",
+   "faultPoint": "product filled tree: testimonial-slider slideGap {mobile: 20px} only; lib/fill-carousel-track.mjs::carouselTrack writes slideGap only for tiers where the draft root is a sideways row",
+   "cause": "The writer assumes the slide gap matters only where the draft itself scrolls; the block is a slider at every width and takes --sgs-slide-gap (or the 8px preset) for both the gap and the card width, so a draft grid's 20px gap has nowhere to go",
+   "twin": {
+    "where": "Mama's home review slider, which matches (22px saved, 22px drawn)",
+    "difference": "home's draft root scrolls sideways at desktop, so the writer's condition is true there; product's is a grid at desktop"
+   },
+   "reach": {
+    "how": "reach2.py: testimonial-slider blocks on the three sites (Mama's product and home, one on Indus home; none on Eye Care); Indus not measured",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "The phone gap of 20px on product would be lost again"
+   },
+   "fix": {
+    "rule": "A slider block takes its slide gap from the draft list's gap at every width, whether the draft lays that list out as a grid or a scrolling row",
+    "reuses": "extends carouselTrack; the slideGap setting already paints gap and card width"
+   },
+   "tried": {
+    "reported": "Gap set to 20px in the page: cards take the draft width",
+    "second": "768 as well as 1440 on product",
+    "opposite": "Home, whose draft scrolls, already has its gap and is unchanged",
+    "invented": "not tried: needs a draft grid with another gap"
+   },
+   "check": {
+    "run": "measure the card box on product at 1440 and 768",
+    "today": "413x443 against 405x466"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause confirmed; numbers corrected; Indus home shows one card at a time and matches"
+   }
+  },
+  {
+   "id": "F23",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's review cards on home and product: the row of stars is 11px (product) and 3px (home) wider than the draft",
+   "measured": {
+    "draft": "77x27 product, 85x25.5 home",
+    "clone": "88x22 product, 88x17.5 home",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aebb879ca",
+    "how": "the block has drawn its stars as fixed 16px pictures since it was added; present in the newest kept fill run (2026-12-26 12:09) and the clone built from it"
+   },
+   "lastFix": "none: no commit or rule in the record set a star size or star gap for this block",
+   "layer": "filling",
+   "faultPoint": "fill report: ratingSize judged equal to its default 16 and left unwritten; the 2px letter spacing refused as belonging to the name line",
+   "cause": "Fill compares the draft star's font size with the block's icon size, both 16, and takes them as equal. The draft's star is a character, whose drawn width is smaller than its font size (about 13.4px), while the block's star is an icon that fills its size. The space between them is letter spacing in the draft and a gap in the block, and that gap has no setting",
+   "twin": {
+    "where": "The rating line on Mama's product, where the stars stay characters",
+    "difference": "A character takes font size and letter spacing as they are; an icon standing in for one needs the drawn size"
+   },
+   "reach": {
+    "how": "review cards on the three sites, measured on both pages",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Nothing: no rule writes these stars"
+   },
+   "fix": {
+    "rule": "When an icon stands in for a character, its size is the character's drawn width and its gap the letter spacing; the star row gets a gap setting",
+    "reuses": "ratingSize on sgs/testimonial; only the gap is new"
+   },
+   "tried": {
+    "reported": "Stars at 13.8px with a 2px gap give a 77px row, the draft width",
+    "second": "not tried: home measured wrong, cure not injected there",
+    "opposite": "Product rating line stars are text and are unchanged",
+    "invented": "not tried: needs another star style in a draft"
+   },
+   "check": {
+    "run": "measure the star row on a product review card at 1440",
+    "today": "88px against 77px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first answer (no size setting) was wrong: ratingSize exists. Both sliders are affected"
+   }
+  },
+  {
+   "id": "F24",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product reviews: the date after each reviewer's name sits 6px further on than the draft",
+   "measured": {
+    "draft": "8.9px from name to date",
+    "clone": "14.6px",
+    "finished": "not measured"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aebb879ca",
+    "how": "In every kept run: the block has always printed the dot as its own item"
+   },
+   "lastFix": "none: it was on the list only as part of the wider star row",
+   "layer": "block",
+   "faultPoint": "testimonial/render.php prints the separator as its own item inside a row with a gap",
+   "cause": "The block lays name, dot and date out as three items with a gap, on the assumption that the gap is the space round the dot. The draft writes them as one line with ordinary spaces, so a gap wide enough for other rows pushes the date along",
+   "twin": {
+    "where": "Mama's home review cards",
+    "difference": "They show no date, so no dot is printed and nothing is pushed"
+   },
+   "reach": {
+    "how": "name and date lines on both pages, measured",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "The dot would touch the words if its spaces were simply dropped"
+   },
+   "fix": {
+    "rule": "A dot between two words on one line is spaced by ordinary spaces, not by the row's gap",
+    "reuses": "the review line the block already prints; no new setting"
+   },
+   "tried": {
+    "reported": "Ordinary spaces instead of the gap: 10.2px, within 1.3px of the draft, which is the dot itself",
+    "second": "All three cards on the page: 10.2, 10.2 and 10.3px",
+    "opposite": "not tried: no card stacks name and date",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "name to date on the three product review cards at 1440",
+    "today": "14.6px for 8.9px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found by the verifier while checking the star row; numbers measured on the page by hand on 26 December: 8.9 against 14.6"
+   }
+  },
+  {
+   "id": "F25",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's home: the four ticks in the recipe card sit about 22px low, beside the middle of their text",
+   "measured": {
+    "draft": "tick at the top of its row",
+    "clone": "tick about 22px lower, centred in the stretched cell",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "317dbc2f5",
+    "how": "317dbc2f5 wrote the icon rule; it shows only where a grid row stretches the icon, which this card does"
+   },
+   "lastFix": "none: the icon block has no vertical alignment setting and no earlier change touched this",
+   "layer": "filling",
+   "faultPoint": "the recipe rows are saved with no vertical placement, and the icon stretches to the row and centres its tick",
+   "cause": "The draft's tick box has a fixed 32px height, so it stays at the top of its row. The clone's icon has no height of its own, so the row stretches it and the icon rule centres the tick in the stretched box. Fill leaves the row's placement unwritten because both sides report the same stretch; it does not ask whether the draft's item can stretch",
+   "twin": {
+    "where": "Icons on Eye Care (36) and Indus (302), none stretched",
+    "difference": "their block height equals the glyph box, so centring moves nothing"
+   },
+   "reach": {
+    "how": "crawl.mjs: every .sgs-icon on the crawled pages; taller than its glyph on 4 of 48 Mama's, 0 of 36 Eye Care, 0 of 302 Indus",
+    "places": 386,
+    "right": 382,
+    "wrong": 4,
+    "rollback": "Icons in a taller row would stop being centred where a draft centres them"
+   },
+   "fix": {
+    "rule": "Where a draft item in a stretching row has a fixed height, the row's placement is saved as top",
+    "reuses": "alignItems on sgs/container, which already does it"
+   },
+   "tried": {
+    "reported": "Row set to top in the page: ticks move from 30, 30, 19, 30 to 8, 8, 8, 8, the draft",
+    "second": "All four rows of the card",
+    "opposite": "The 382 icons that are not stretched have nothing to move",
+    "invented": "not tried: needs a draft that centres a stretched icon"
+   },
+   "check": {
+    "run": "measure tick top against its text on home at 1440",
+    "today": "about 22px low"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first fix missed a setting: the row already has one that cures it; all four ticks land at the draft height"
+   }
+  },
+  {
+   "id": "F26",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product on a phone: the button in the fixed Add to basket bar has bigger words and is 13px wider",
+   "measured": {
+    "draft": "16px, 153px wide",
+    "clone": "18px, 166px wide",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "dfe6d14f4",
+    "how": "Our commit of 25 December added the bar button's settings and left its word size out; the words were the wrong size before it too"
+   },
+   "lastFix": "dfe6d14f4 (F-07) added the bar's button settings the pipeline had refused, height and padding only",
+   "layer": "block",
+   "faultPoint": "buybox/block.json has stickyBarButtonMinHeight and stickyBarButtonPadding and no button font size; the filled tree saves no size",
+   "cause": "F-07 added settings for exactly the values that run had refused, on the assumption that the words size already matched; the button inherits the block's 18px",
+   "twin": {
+    "where": "The same button's padding and height, which match",
+    "difference": "those have a setting; the word size has none"
+   },
+   "reach": {
+    "how": "reach2.py: buy boxes with stickyBar saved (Mama's product only)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Nothing: no rule writes it"
+   },
+   "fix": {
+    "rule": "Every text part of a bar control has the same type settings as the control it copies",
+    "reuses": "beside the two stickyBarButton settings"
+   },
+   "tried": {
+    "reported": "font-size 16px gives 153px wide, the draft",
+    "second": "not tried: there is one sticky buy box on these sites",
+    "opposite": "Main Add button above the bar is unchanged",
+    "invented": "not tried: needs a second sticky bar"
+   },
+   "check": {
+    "run": "measure the bar button at 375",
+    "today": "18px / 166 against 16px / 153"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed 16px / 153 against 18px / 166; the commit is ours, of 25 December"
+   }
+  },
+  {
+   "id": "F27",
+   "points": [
+    "P2small"
+   ],
+   "seen": "After a form is sent (Mama's contact; Indus careers, catalogue, contact and trade): the tick, spacing, message width and Send another button differ from the draft",
+   "measured": {
+    "draft": "296px tall; circle 96px, 2px border, shadow 5px 5px, rotated -8deg; 12px gaps; button 16px underlined",
+    "clone": "342px tall; no border, shadow or tilt; gaps 20/10/24; button 17px not underlined",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "83f121f93",
+    "how": "83f121f93 added reading of the sent view; what it does not list was never written"
+   },
+   "lastFix": "83f121f93 made Fill read the sent view; its list SENT_SETTINGS holds colours, type and sizes, not icon frame, part gap or reset link type",
+   "layer": "reading",
+   "faultPoint": "lib/fill-form-sent.mjs SENT_SETTINGS has no icon border, shadow or rotation, no gap between parts and no reset underline or size; form/style.css keeps its own padding 30px and margins",
+   "cause": "The view shown after sending was read from a list of parts made for the first draft that had one: heading, words, icon colour, button. Anything outside the list is dropped without a word, so the stylesheet's own values show (a round icon, a 44px button, a 460px message), and Indus's reference number, three next steps and hidden side panel never arrive",
+   "twin": {
+    "where": "The message and heading colours in the same view, which match",
+    "difference": "they are on SENT_SETTINGS"
+   },
+   "reach": {
+    "how": "every form with a sent view on the three sites, sent in the browser with the request answered there",
+    "places": 5,
+    "right": 0,
+    "wrong": 5,
+    "rollback": "Sent views would lose the values written today"
+   },
+   "fix": {
+    "rule": "The sent view is read like any other part of the page: every element in it is either saved to a setting, built as a block, or reported; the draft's button size overrules the 44px default",
+    "reuses": "the button weight and size settings that already paint this button, successMessage and the sent settings; new: icon corners, a reference number, blocks inside the view, and hiding a neighbour"
+   },
+   "tried": {
+    "reported": "Injected draft values: border, shadow, tilt, 16px underlined button all match; height 342 to 322 (draft 296; the rest is heading and message margins and the SVG tick)",
+    "second": "Indus careers and contact: button size and weight and the heading spacing come right with the draft values",
+    "opposite": "Parts already on the list (colours, words) are unchanged",
+    "invented": "not tried: needs a second sent design"
+   },
+   "check": {
+    "run": "submit the contact form with the POST intercepted and measure the sent panel",
+    "today": "342 against 296"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "two verifiers: all five forms are wrong; Indus trade also lacks the reference, three next steps and centred card (353 against 580px); button settings already exist"
+   }
+  },
+  {
+   "id": "F28",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's gifts: the gift note box is 15px taller, which pushes 'From' down 15px and 'baby shower coming up?' 7px",
+   "measured": {
+    "draft": "85px tall",
+    "clone": "100px tall",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ceafd7941",
+    "how": "ceafd7941 wrote the textarea min-height output, which drops the word auto; the saved auto is in the newest kept fill run (2026-12-26 12:09) and the clone built from it"
+   },
+   "lastFix": "none: no earlier change addressed this box height",
+   "layer": "block",
+   "faultPoint": "gifts filled tree: form-field-textarea inputMinHeight {desktop: auto}; form-field-textarea/render.php passes it through sgs_css_single_length_value(), which prints nothing for auto, so the stylesheet min-height 100px stays",
+   "cause": "The helper assumes a length setting only ever holds a length; the saved value is the keyword auto, which means 'no floor', and dropping it brings the 100px floor back",
+   "twin": {
+    "where": "Contact and Indus textareas, which match or exceed 100px",
+    "difference": "they have 4 to 5 rows, taller than the floor, so the floor never acts"
+   },
+   "reach": {
+    "how": "reach.py: inputMinHeight across the newest trees of three sites: one 'auto' (Mama's gifts)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Short textareas would be forced to 100px"
+   },
+   "fix": {
+    "rule": "A keyword the reading saved for a size (auto, none) is printed as that keyword's meaning, here min-height 0",
+    "reuses": "sgs_css_single_length_value in helpers-css-safety.php, or the textarea render"
+   },
+   "tried": {
+    "reported": "min-height 0 with 16px and normal line height gives 85px, and the offset to the line below matches within 1px at 375 and 1440",
+    "second": "375 as well as 1440",
+    "opposite": "not tried: contact boxes are taller than the floor, so it cannot act there",
+    "invented": "not tried: needs a one-row textarea draft"
+   },
+   "check": {
+    "run": "measure the gift note box on gifts",
+    "today": "100 against 85"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed 85 against 100"
+   }
+  },
+  {
+   "id": "F29",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Choice pills sit too close: 6px for 8px on Mama's contact, 10px for 12px on Indus's contact (Reply by), so rows wrap differently",
+   "measured": {
+    "draft": "8px; 12px",
+    "clone": "6px; 10px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "42a347006",
+    "how": "42a347006 declared the block inner element the finder cannot locate; the refusal is in the newest fill report"
+   },
+   "lastFix": "none: the refusal is reported (column-gap, no-setting) and was never acted on",
+   "layer": "filling",
+   "faultPoint": "form-send fill report: column-gap 8px refused 'no setting on sgs/form-field-tiles paints', with inner unread because no draftSlots finder names .sgs-form-field__group > .sgs-container",
+   "cause": "Fill finds the row of pills only when the field's own draft element is that row. When a question is printed above or beside, the field's element is the wrapper round both, the row is one step further in, and no finder names it, so its gap, columns and width are never read",
+   "twin": {
+    "where": "Indus's topic tiles and its seven trade form choices",
+    "difference": "There the field's draft element is the row itself; here it is the wrapper holding the question and the row"
+   },
+   "reach": {
+    "how": "every choice field on the three sites, its row read or unread in the newest fill reports",
+    "places": 10,
+    "right": 8,
+    "wrong": 2,
+    "rollback": "Nothing is written today"
+   },
+   "fix": {
+    "rule": "A choice field's row of options is found from the options themselves (their nearest shared box), whether or not a question sits beside it",
+    "reuses": "the draftSlots finders the other parts use; the gap setting exists"
+   },
+   "tried": {
+    "reported": "gap 8px gives card heights 672 / 694 / 790 against the draft 671 / 693 / 789",
+    "second": "not tried: Indus pills measured 10 against 12, cure not injected",
+    "opposite": "Topic tiles are read today and unchanged",
+    "invented": "not tried: needs another tile set"
+   },
+   "check": {
+    "run": "measure the form card on contact at 768",
+    "today": "620 against 671"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: Indus's topic tiles are right, its Reply by pills are wrong; the difference is whether the field prints a question"
+   }
+  },
+  {
+   "id": "F30",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's shop: the space between product cards is 20px at every width, so cards are 5px wider on desktop and narrower on phones, and names such as 'New Baby Gift Box' wrap differently",
+   "measured": {
+    "draft": "gap 28px desktop, 22 tablet, 14 phone; cards 394.7 / 160.5",
+    "clone": "gap 20px; cards 400 / 157.5",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "7b76f9816",
+    "how": "7b76f9816 wrote the theme gap rule scoped to the archive layout; the clone shop page has no such wrapper"
+   },
+   "lastFix": "none: the setting is saved correctly, so no fill change was made for it",
+   "layer": "theme",
+   "faultPoint": "shop template saves woocommerce/product-template sgsShopGridGap {14, 22, 28}; css.php::sgs_shop_set_grid_css sets only variables, and theme woocommerce.css reads them only under .sgs-shop-layout; WooCommerce 1.25em wins",
+   "cause": "The theme rule assumes a shop grid always sits inside the archive template wrapper; a cloned shop is a page built from blocks, so the variables are set and nothing reads them",
+   "twin": {
+    "where": "Eye Care's shop grid, which draws its saved 18 / 10px",
+    "difference": "its list is inside .sgs-shop-layout"
+   },
+   "reach": {
+    "how": "crawl.mjs: product lists with a saved gap: Mama's shop (outside the wrapper), Eye Care shop (inside), Indus none",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Eye Care's shop would fall back to 20px"
+   },
+   "fix": {
+    "rule": "A saved grid setting is read on the list that carries it, whatever wraps it",
+    "reuses": "the existing --sgs-shop-col-gap-setting variables"
+   },
+   "tried": {
+    "reported": "Adding the wrapper class in the page: gap 28 / 14 and columns 394.656 / 160.5, exactly the draft",
+    "second": "375 as well as 1440",
+    "opposite": "not tried: Eye Care's shop already has the wrapper",
+    "invented": "not tried: needs another list outside the wrapper"
+   },
+   "check": {
+    "run": "measure the product list column gap on shop",
+    "today": "20 against 28 / 22 / 14"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: 20px against 28 / 22 / 14"
+   }
+  },
+  {
+   "id": "F31",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's shop: the 'Choose amount' button is yellow where the draft has cream. Shop and related cards: the button sits 8px too close to the price",
+   "measured": {
+    "draft": "#FFFAF0; 10 to 15px above the button",
+    "clone": "#F9CF6E; 2 to 7px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "d7039a79b",
+    "how": "d7039a79b gave the card one button colour; the fill report lists these as the minority in the newest kept fill run (2026-12-26 12:09) and the clone built from it"
+   },
+   "lastFix": "none: reported as minority and left",
+   "layer": "filling",
+   "faultPoint": "part-look report (shop, gifts): ctaColourBackground written mm-yellow from the majority; minority Build your box / Choose amount #FFFAF0",
+   "cause": "A list of products is one card pattern repeated, so the reader takes the look most cards share and drops the rest; and it reads the button's look (colour, padding, corners) without the space outside it. Both assume a card has one button look and that its layout does the spacing",
+   "twin": {
+    "where": "Mama's gifts page",
+    "difference": "Its cards are placed one by one, so each saves its own colour and its 8px; the shop and related cards share one pattern"
+   },
+   "reach": {
+    "how": "product lists on Mama's, both looks measured on the page",
+    "places": 3,
+    "right": 1,
+    "wrong": 2,
+    "rollback": "All buttons would fall back to the preset"
+   },
+   "fix": {
+    "rule": "A card pattern can hold a second button look for products that need a choice first, filled from the draft cards of that kind; and the button's own outer space is read with its look",
+    "reuses": "the card already knows which products need a choice, and changes the words by it"
+   },
+   "tried": {
+    "reported": "Choose amount set to #FFFAF0 (transition off) reads rgb(255,250,240), the draft value",
+    "second": "not tried: Build your box was not re-coloured in the page",
+    "opposite": "Add buttons on simple products stay yellow",
+    "invented": "not tried: needs a third product kind"
+   },
+   "check": {
+    "run": "read the button background on shop at 1440",
+    "today": "rgb(249,207,110) against cream"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: Gifts and the related cards are right in colour; Shop is wrong. The missing 8px above the button is wrong on Shop and the related cards and right on Gifts"
+   }
+  },
+  {
+   "id": "F32",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Parts that are closed or hidden as the page loads take the wrong look: Mama's phone checkout sits 28px low under the folded summary; Eye Care's filter drawer has a 17px title for 22px and light brand names; Indus's trade form has a small blue Submit button for a black pill, and its Delivery address and Credit account headings at 40px for 18px",
+   "measured": {
+    "draft": "198px; 22px; 500; 56px black; 18px",
+    "clone": "226px; 17px; 400; 46.5px blue; 40px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8ecdad513",
+    "how": "The order summary part is ours, of this wave. The others were never right: the filter drawer since the shop step of 22 November (eff39ae6a), the trade form's since its steps were first read"
+   },
+   "lastFix": "bdd8f5355 gave the folded bar the draft words and left its spacing",
+   "layer": "reading",
+   "faultPoint": "checkout part-look: every summary and layout part has 375: null because the draft phone summary is folded; sgsSummaryTitleBoxMargin 14px and layout gap 28px are then saved for every width",
+   "cause": "The draft is read as it loads, with menus and questions opened. A part that shows only after another action (a folded summary, a filter drawer, the last step, a choice that reveals a heading) has no size then, so its reading is empty. Each stage then fills the hole its own way: the summary takes the desktop value, and the shop step lists ten settings as not read, which leaves the default",
+   "twin": {
+    "where": "Menus and question lists",
+    "difference": "The reading opens those before it measures them; it does not open a folded summary or the filter drawer"
+   },
+   "reach": {
+    "how": "shop-options.json entries marked unread because the part is not shown (10), the folded summary, the last step's button and the two revealed headings",
+    "places": 14,
+    "right": 0,
+    "wrong": 6,
+    "rollback": "Desktop spacing under the summary title would be lost"
+   },
+   "fix": {
+    "rule": "Every state the draft can show by its own controls is put on screen before its parts are read, as menus and questions are; a width or state with no reading is reported, never filled from another",
+    "reuses": "the opening step the reading already has; the settings all exist"
+   },
+   "tried": {
+    "reported": "Mama's heading moves from 226 to 200 (draft 198); Eye Care's drawer title takes 22px",
+    "second": "Submit button with the draft values in the page: matches",
+    "opposite": "The Continue button, which is on screen at load, is right and unchanged",
+    "invented": "not tried: needs another folded panel draft"
+   },
+   "check": {
+    "run": "measure the Checkout heading top at 375",
+    "today": "226 against 198"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed: heading at 226 against 198; the basket and Eye Care are not affected; the drawer looks on Eye Care come from the same decision, stated in shop-options.json"
+   }
+  },
+  {
+   "id": "F33",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's checkout on a phone: once opened, the summary bar loses its bottom border",
+   "measured": {
+    "draft": "border stays 2px when open",
+    "clone": "2px closed, 0px open",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "054873296",
+    "how": "054873296 wrote the commerce look selectors; the closed state is right so no earlier run shows it as a fault"
+   },
+   "lastFix": "none: only the closed bar has been compared",
+   "layer": "block",
+   "faultPoint": "computed style: Woo .wp-block-woocommerce-checkout-order-summary-block ...__title.is-open{border-bottom:none} beats the commerce-look .sgs-commerce-look-x ...__title border",
+   "cause": "The setting's selector was written against the closed bar and is weaker than WooCommerce's open-state rule, because the open state was not considered",
+   "twin": {
+    "where": "The same border while closed",
+    "difference": "the is-open rule does not apply"
+   },
+   "reach": {
+    "how": "selectors.json title border row; one saved use (Mama's checkout)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "No saved value or look would change"
+   },
+   "fix": {
+    "rule": "A commerce-look border also covers the part's open state",
+    "reuses": "the selector table in commerce-look"
+   },
+   "tried": {
+    "reported": "Adding the 2px bottom border to the open bar restores it",
+    "second": "not tried: Eye Care phone checkout was not opened",
+    "opposite": "not tried: the closed bar already had its 2px border",
+    "invented": "not tried: needs a second look setting with a state"
+   },
+   "check": {
+    "run": "open the bar at 375 and read border-bottom-width",
+    "today": "0px against 2px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: 0px against 2px; Eye Care has no folded bar"
+   }
+  },
+  {
+   "id": "F34",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's checkout: the delivery price sits at the top of its option instead of the middle",
+   "measured": {
+    "draft": "price centred in the row (mid 33)",
+    "clone": "price mid 25.5, row mid 33",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "861fedb1b",
+    "how": "861fedb1b built the delivery settings on WooCommerce's option markup, which top-aligns; present on the clone now"
+   },
+   "lastFix": "320b80079 kept the delivery method name on the row beside its price; it did not align them vertically",
+   "layer": "theme",
+   "faultPoint": "WooCommerce option-layout puts secondary-label inside the label group at the top; theme woocommerce.css styles it without vertical placement",
+   "cause": "The theme accepted WooCommerce's structure, where the price is aligned to the first line only; the draft centres the price against both lines",
+   "twin": {
+    "where": "The radio button in the same row, which is centred",
+    "difference": "WooCommerce centres the control itself"
+   },
+   "reach": {
+    "how": "delivery option lists on the two checkouts with commerce settings (Mama's, Eye Care); Eye Care not measured",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Nothing is written today"
+   },
+   "fix": {
+    "rule": "A delivery option's price can sit at the top or the middle of its option, top by default, filled from the draft",
+    "reuses": "the option-layout rules already in woocommerce.css"
+   },
+   "tried": {
+    "reported": "grid on option-layout with the price spanning both rows: 33 = 33; same at 375 with a 12px column gap",
+    "second": "both delivery options and 375",
+    "opposite": "Eye Care's draft puts the price at the top, so the setting stays off there",
+    "invented": "not tried: needs a top-aligned draft"
+   },
+   "check": {
+    "run": "compare the price middle with the row middle",
+    "today": "25.5 against 33"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed 23.5 against 33; Eye Care's draft wants it at the top and is right"
+   }
+  },
+  {
+   "id": "F35",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's checkout: the delivery option's second line is dark brown where the draft is the softer brown",
+   "measured": {
+    "draft": "#5e4a3d",
+    "clone": "#3a2a22",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "861fedb1b",
+    "how": "861fedb1b built the row-by-column table with no colour column on these rows"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "block",
+   "faultPoint": "selectors.json rows radio_descriptions ['text'] and shipping_description ['text','margin']: the text column kind has no colour setting; the saved sgsDeliveryDescriptionColour paints a different element",
+   "cause": "The colour setting for a delivery description was built for the pick-up cards, the only place Eye Care's draft shows one. Mama's draft shows the words in the delivery list instead, which has no colour of its own, so the saved colour lands on a card that is not on the page. The table behind these settings leaves colour out of 17 of its 30 text rows for the same reason: only what one draft showed was added",
+   "twin": {
+    "where": "Eye Care's checkout",
+    "difference": "It draws the pick-up cards the setting paints; Mama's draws the list"
+   },
+   "reach": {
+    "how": "selectors.json: 17 of 30 text rows lack colour; two checkouts save a delivery description colour (Mama's wrong; Eye Care not measured)",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "No saved value or look would change"
+   },
+   "fix": {
+    "rule": "Every text row of the table can take a colour",
+    "reuses": "selectors.json and its generator of attributes"
+   },
+   "tried": {
+    "reported": "colour #5e4a3d on the description gives the draft value",
+    "second": "both delivery options",
+    "opposite": "Eye Care's cards keep their colour",
+    "invented": "not tried: needs a third colour"
+   },
+   "check": {
+    "run": "read the description colour at checkout 1440",
+    "today": "#3a2a22 against #5e4a3d"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: the saved colour paints the collection card's text, which Mama's does not draw; Eye Care draws it and is right"
+   }
+  },
+  {
+   "id": "F36",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's checkout on desktop loads with a focus ring round the Discount code box, which reads as a thick border",
+   "measured": {
+    "draft": "nothing focused (BODY)",
+    "clone": "discount input focused, 3px outline",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "acec202b6",
+    "how": "acec202b6 added the setting that opens the discount field by clicking its toggle; couponOpen is saved true"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "block",
+   "faultPoint": "commerce-look/summary-extras.js clicks the coupon toggle when config.couponOpen; WooCommerce focuses the input on open",
+   "cause": "Opening the field was done by pressing WooCommerce's own toggle, which is meant for a shopper and moves focus; a page load is not a shopper",
+   "twin": {
+    "where": "The same page at 375",
+    "difference": "the summary is folded, so the field is not opened and BODY keeps focus"
+   },
+   "reach": {
+    "how": "reach3.py: sgsCouponOpen saved once (Mama's checkout)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "The discount field would load closed"
+   },
+   "fix": {
+    "rule": "Anything opened on load leaves focus where it was",
+    "reuses": "summary-extras.js, the script that opens the field"
+   },
+   "tried": {
+    "reported": "Removing focus: the active element returns to BODY and the ring goes",
+    "second": "not tried: there is one saved use",
+    "opposite": "375 already has no focus",
+    "invented": "not tried: needs a second auto-opened control"
+   },
+   "check": {
+    "run": "read document.activeElement on checkout load at 1440",
+    "today": "INPUT, 3px outline"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: the input is focused on load with a 3px outline"
+   }
+  },
+  {
+   "id": "F37",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's phone menu: the header strip is 5px short, so everything in the menu sits 5px high",
+   "measured": {
+    "draft": "69px",
+    "clone": "64px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "aecc10346",
+    "how": "aecc10346 added the leftover-CSS writer; flex-shrink: 1 is in the drawer since at least the 2026-12-24 runs"
+   },
+   "lastFix": "none: the walk does not compare the open drawer header height",
+   "layer": "filling",
+   "faultPoint": "drawer-menu saved sgsCustomCss: .sgs-nav-drawer__chrome {justify-content: space-between; flex-shrink: 1}, which beats nav-drawer style.css flex: none",
+   "cause": "The writer treats a starting value as harmless only when calibration saw no other paint; the block paints 0, so the draft's inert flex-shrink 1 is written and lets the column squeeze the header to its min-height",
+   "twin": {
+    "where": "The bag drawer header, 69px on both",
+    "difference": "no leftover flex-shrink is saved for it"
+   },
+   "reach": {
+    "how": "grep of newest filled trees: 'flex-shrink: 1' written 33 times (Mama's 2, Eye Care 13, Indus 18); only this one seen to matter",
+    "places": 33,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Nothing seen: 31 writes change nothing, 1 is on a part that is not drawn"
+   },
+   "fix": {
+    "rule": "A browser starting value is not copied unless the draft's element is really shrunk or stretched by it",
+    "reuses": "fill-residual-css.mjs isUnsetValue / classify"
+   },
+   "tried": {
+    "reported": "flex-shrink 0 gives the 69px header",
+    "second": "The other 32 switched off in the page: none moves",
+    "opposite": "not tried: the bag drawer already measures 69px",
+    "invented": "not tried: needs another squeezed column"
+   },
+   "check": {
+    "run": "open the phone menu and measure the header strip",
+    "today": "64 against 69"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed: with each of the 33 writes switched off on the page, only this one moves anything"
+   }
+  },
+  {
+   "id": "F38",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's help page: the bottoms of the 'Q' and 'p' in the page title are cut flat",
+   "measured": {
+    "draft": "descenders whole",
+    "clone": "cut at the section edge (y301)",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "bebb83ad4",
+    "how": "In every kept run of the help page (24 to 26 December). The clipping dates from February and is harmless until the header is split in two"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "building",
+   "faultPoint": "help tree: sgs/hero ends at the title with padding-bottom 0 and the 20px before the search box belongs to the next block",
+   "cause": "The split puts the draft's gap on the second block, on the assumption that where a gap sits makes no difference; the hero clips its overflow, and the title's line height 1.0 lets descenders hang below its box",
+   "twin": {
+    "where": "The other 73 heroes on the three sites",
+    "difference": "their last child is not flush with the hero edge, or their letters fit the line box"
+   },
+   "reach": {
+    "how": "crawl2.mjs: heroes per site (Mama's 12, Eye Care 4, Indus 58) with a flush last child cutting letters: 1",
+    "places": 74,
+    "right": 73,
+    "wrong": 1,
+    "rollback": "Heroes rely on overflow hidden to clip backgrounds"
+   },
+   "fix": {
+    "rule": "When one draft section is split across two blocks, the gap at the split goes to the bottom of the first",
+    "reuses": "the skeleton split that already moves padding"
+   },
+   "tried": {
+    "reported": "Moving the 20px into the hero bottom padding shows whole letters with the search box in the same place",
+    "second": "not tried: no second split header exists",
+    "opposite": "not tried: no hero that needs clipping was injected",
+    "invented": "not tried: needs another split draft"
+   },
+   "check": {
+    "run": "screenshot the help title at 1440",
+    "today": "descenders cut"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cut letters confirmed; the February clipping did not make it show, the splitting of the draft header into two blocks did"
+   }
+  },
+  {
+   "id": "F39",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's help and home answers run 40px wider than the draft, so lines break in different places",
+   "measured": {
+    "draft": "text 660px (help), 600px (home)",
+    "clone": "700px, 640px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "dd92c08a1",
+    "how": "dd92c08a1 built the accordion from the draft's questions; one draft paragraph became a padded panel plus a text block"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "filling",
+   "faultPoint": "help tree: accordion panel holds padding 0 20px 20px and its sgs/text holds maxWidth 700px, both from one draft <p>",
+   "cause": "The split gives padding to the wrapper and the width cap to the child, but in the draft one box carries both, so the cap there includes the 40px of padding",
+   "twin": {
+    "where": "Mama's contact answers, which look right",
+    "difference": "their panel is narrower than the cap (432px), so it never acts"
+   },
+   "reach": {
+    "how": "every answer with a width cap on the three sites, measured at 375 and 1440",
+    "places": 28,
+    "right": 12,
+    "wrong": 16,
+    "rollback": "Answers would run the full panel width"
+   },
+   "fix": {
+    "rule": "A width cap and the side padding of one draft box stay together, or the cap is reduced by the padding that moved",
+    "reuses": "the accordion builder and its box-sizing"
+   },
+   "tried": {
+    "reported": "maxWidth 660px gives exactly 628.9",
+    "second": "not tried: home measured wrong, cure not injected",
+    "opposite": "Contact's panel is narrower than the cap, so it is unchanged",
+    "invented": "not tried: needs another padded capped paragraph"
+   },
+   "check": {
+    "run": "measure an open answer on help at 1440",
+    "today": "669.4 against 628.9"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: home's answers are wrong too, 16 in all; contact and Eye Care are right"
+   }
+  },
+  {
+   "id": "F40",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's help page: the magnifier in the search box is 4px left and 2px low of the draft",
+   "measured": {
+    "draft": "20px from the box left, 19 from top",
+    "clone": "16px from left, 21 from top",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "96cc81272",
+    "how": "96cc81272 added the filter search box with a fixed icon place"
+   },
+   "lastFix": "none: refused as no setting holds it",
+   "layer": "block",
+   "faultPoint": "help fill report: searchicon transform / text-align 'no setting holds it'; accordion style places .sgs-accordion__search-icon at left 16px",
+   "cause": "The block assumes one icon inset for every search design and exposes only its colour and whether it shows",
+   "twin": {
+    "where": "The icon's colour and size, which match",
+    "difference": "colour has a setting; place has none"
+   },
+   "reach": {
+    "how": "reach2.py: one searchable accordion on the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "No saved value or look would change"
+   },
+   "fix": {
+    "rule": "A search box icon takes its inset from the draft",
+    "reuses": "the accordion filterSearch settings"
+   },
+   "tried": {
+    "reported": "left 20px and 2px up matches the draft x",
+    "second": "not tried: there is one search box",
+    "opposite": "not tried: only the icon was moved in the page",
+    "invented": "not tried: needs another search design"
+   },
+   "check": {
+    "run": "measure icon offset in the input on help",
+    "today": "16 against 20"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: 16, 21 against 20, 19"
+   }
+  },
+  {
+   "id": "F41",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's product: the pack line reads 'All 20 Strawberry' where the draft reads 'All 20 strawberry'",
+   "measured": {
+    "draft": "lower-case flavour name",
+    "clone": "capitalised flavour name",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "96e0b6c6e",
+    "how": "96e0b6c6e wrote the summary text from the option's own label"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "block",
+   "faultPoint": "buybox/configurator-summary.js::splitText builds 'All {pack} {label}' from the option label; Product.dc.html lower-cases it (name.toLowerCase())",
+   "cause": "The sentence reuses the option label as it is written on the chip, assuming a name keeps its capital mid-sentence",
+   "twin": {
+    "where": "The flavour chip labels, which keep their capitals in draft and clone",
+    "difference": "a chip prints the name as a label; only the sentence puts it mid-phrase"
+   },
+   "reach": {
+    "how": "one buy box with a pick-a-set summary (Mama's product)",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "No saved value or look would change"
+   },
+   "fix": {
+    "rule": "The summary sentence has a setting for the case of option names inside it",
+    "reuses": "the summary strings in configurator-summary.js"
+   },
+   "tried": {
+    "reported": "Lower-casing the word in the page gives the draft text (same width)",
+    "second": "The several-flavours line has the same capital in the clone and none in the draft",
+    "opposite": "Chip labels keep their capital",
+    "invented": "not tried: needs a proper-noun flavour"
+   },
+   "check": {
+    "run": "read the summary line after choosing one flavour",
+    "today": "Strawberry against strawberry"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed; the line for several flavours uses the same code and needs the same"
+   }
+  },
+  {
+   "id": "F42",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's home and product: in the '★★★★★ 4.3 · 8 Trustpilot reviews' line the stars sit tight against the number",
+   "measured": {
+    "draft": "247.7px product, 189.3px home",
+    "clone": "238.5px, 182px",
+    "finished": "none: not measured on the finished site; draft and clone differ and the draft decides"
+   },
+   "since": {
+    "who": "older",
+    "commit": "14cae52f3",
+    "how": "In every kept run; the split of styled words leaves links and buttons out on purpose"
+   },
+   "lastFix": "none: no earlier change",
+   "layer": "building",
+   "faultPoint": "the saved label is one run of text, stars included; iconGap 8px (product) and 6px (home) are saved beside it and act on nothing",
+   "cause": "The draft writes the stars and the words as two items with a gap. The builder makes a button label from all the words together, because a label is normally one run, and Fill then saves the gap to a setting that only works between an icon and the label",
+   "twin": {
+    "where": "Buttons with an icon",
+    "difference": "The symbol is in the icon place, so the saved gap has two items to sit between"
+   },
+   "reach": {
+    "how": "labels holding stars, measured on both pages",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Nothing: the label is only shortened by its symbol"
+   },
+   "fix": {
+    "rule": "When a link or button starts or ends with a symbol in its own element, that symbol goes to the icon place and the words to the label",
+    "reuses": "the icon place, its size, colour and gap settings on sgs/button"
+   },
+   "tried": {
+    "reported": "Stars in their own element with the draft spacing: 247.7px, exactly the draft",
+    "second": "not tried: home measured wrong, cure not injected",
+    "opposite": "not tried: only the one labelled button was edited",
+    "invented": "not tried: needs another symbol label"
+   },
+   "check": {
+    "run": "measure the rating button width on product",
+    "today": "238.5 against 247.7"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first cause and commit were wrong: the gap is saved (8px, 6px) but has nothing to act on"
+   }
+  },
+  {
+   "id": "F43",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care lens flow: the progress bar stays a quarter full on all four steps",
+   "measured": {
+    "draft": "360px, 720px, 1080px, 1440px on steps 1 to 4 at 1440",
+    "clone": "360px on every step at 1440",
+    "finished": "data-progress-counts=\"current\" and no frozen width rule (saved tree lens-configurator)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aecc10346",
+    "how": "Present in every kept fill run from 2026-12-24T06-15 to 2026-12-26T13-05."
+   },
+   "lastFix": "none: searched the 18 answered faults and the kept runs; no earlier write or fix for this bar",
+   "layer": "filling",
+   "faultPoint": "Fill custom-css residual writer: `.sgs-choice-flow__progress > .sgs-choice-flow__progress-fill { width: 25%; }` in the choice-flow Custom CSS; lib/skeleton-choice-flow.mjs never sets progressCounts",
+   "cause": "The residual writer saves the value the draft shows at rest as Custom CSS when no setting holds it, and does not ask whether the block stylesheet drives that property from a script variable, so step 1 is frozen over the script width. The builder also leaves progressCounts at its default (finished), so even unfrozen it would count one step behind the draft.",
+   "twin": {
+    "where": "The finished Eye Care site; every other residual declaration",
+    "difference": "Finished tree sets progressCounts \"current\" and has no width rule; the other residual declarations pin properties no script changes."
+   },
+   "reach": {
+    "how": "A/sgs-tmp/m26/small/ec/scriptdriven.py over the saved residual Custom CSS of the three clones",
+    "places": 5567,
+    "right": 5566,
+    "wrong": 1,
+    "rollback": "Without the residual writer 5566 other declarations lose their draft value; only the script-driven one must be refused."
+   },
+   "fix": {
+    "rule": "The residual writer refuses a property that the block stylesheet computes from a custom property its script sets, and reports it; the flow builder sets progressCounts from the filled fraction the draft shows on step 1.",
+    "reuses": "flow-progress.js and style.css already name the variable; progressCounts setting exists (38206aa0f)."
+   },
+   "tried": {
+    "reported": "Removed the 25% rule and set data-progress-counts=current in the clone: step 2 = 720px, step 3 = 1080px, as the draft.",
+    "second": "Step 4 not re-read: same variable drives it.",
+    "opposite": "Finished site has no such rule and counts the current step.",
+    "invented": "not tried: no other flow with a progress bar exists on the three sites"
+   },
+   "check": {
+    "run": "grep -c \"progress-fill { width\" on the clone page, or measure .sgs-choice-flow__progress-fill on step 3",
+    "today": "fails: 360px against 1080px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; the setting for how steps are counted exists and the finished site uses it"
+   }
+  },
+  {
+   "id": "F44",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care lens flow: the opening lines wrap 20px early on steps 2 and 4, and run full width on step 1",
+   "measured": {
+    "draft": "589.7px; step 1 569.4px",
+    "clone": "569.4px; step 1 861.8px",
+    "finished": "none: the finished flow has no matching button to open it from the product page"
+   },
+   "since": {
+    "who": "older",
+    "commit": "cb64887be",
+    "how": "All four introWidth rows in the current fill reports are unmatched."
+   },
+   "lastFix": "none: searched the 18 answered faults; no earlier write",
+   "layer": "filling",
+   "faultPoint": "lib/resolve-enum.mjs::mapTiers reports \"introWidth holds 52, 56, 58, 60, 64, none; none paints max-width 589.744px at 1440px\", so the flow keeps the block default 56ch",
+   "cause": "Calibration stores what each enum value paints in pixels (enumReads: 56 painted 434px, 58 painted 449.5px at 7.75px per ch). introWidth is in ch, which depends on the font; on the real page ch is 10.17px, so the draft pixel width matches no stored pixel value and the matcher compares pixels only.",
+   "twin": {
+    "where": "Keyword settings such as align-items and text-decoration",
+    "difference": "A keyword paints the same computed value in any font; a ch length does not."
+   },
+   "reach": {
+    "how": "introWidth in the fill and solve records of the three sites, each step measured",
+    "places": 4,
+    "right": 1,
+    "wrong": 3,
+    "rollback": "Pixel matching is what keyword enums need and must stay."
+   },
+   "fix": {
+    "rule": "A width that depends on the font is matched by the value the draft's own style states (58ch), not by the pixels it painted in calibration; a trial that compared nothing counts as not tried, never as passed",
+    "reuses": "the draft's stated styles, which the route already reads, and the setting's own list of widths"
+   },
+   "tried": {
+    "reported": "Injected max-width:58ch on the clone intro: 569.4 became 589.7px, the draft width.",
+    "second": "Step 4 has the same 569.4 against 589.7 (same paragraph class).",
+    "opposite": "Settings that are plain words, such as left or centre, still match by what they paint",
+    "invented": "not tried: no other ch-valued enum drawn on the three sites"
+   },
+   "check": {
+    "run": "measure .sgs-choice-flow-question__intro width on step 2 at 1440",
+    "today": "fails: 569.4 against 589.7"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "numbers confirmed; two nodes are wrong, not four; dividing by the font size cannot give this unit, the width the draft states must be read"
+   }
+  },
+  {
+   "id": "F45",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Lens flow, finish step: the delivery note sits in a box inside a box and is 67px taller.",
+   "measured": {
+    "draft": "one box, 861.8 x 98.3px",
+    "clone": "box 861.8 x 165.3px holding a second bordered box 815.8 x 119.3px",
+    "finished": "none: the finished flow could not be opened from the product page"
+   },
+   "since": {
+    "who": "older",
+    "commit": "021632ffd",
+    "how": "The inner box style arrived with the showcase layout on 2026-09-26; present in the current run."
+   },
+   "lastFix": "none: the existing strip rule was written for steps that hold fields and was never checked on a step holding only the note",
+   "layer": "filling",
+   "faultPoint": "Fill writes the draft box on the form step that wraps the note, and the note draws its own box by default",
+   "cause": "The draft has one box, and the builder makes two blocks from it: a step and the note inside it. Fill gives the box to the step, because the step stands for the draft's element; it does not ask whether the block inside already draws one, which this note does by default",
+   "twin": {
+    "where": "The other results in the flow",
+    "difference": "Their step holds a field, which switches the inner box off, or has no box written on it"
+   },
+   "reach": {
+    "how": "count of form-step nodes holding sgs/choice-flow-result in the saved trees of the three sites",
+    "places": 4,
+    "right": 3,
+    "wrong": 1,
+    "rollback": "Steps whose content draws no box would lose theirs"
+   },
+   "fix": {
+    "rule": "When a wrapper's only content is a block that draws its own box, the draft's box is saved on that block, not on the wrapper",
+    "reuses": "the box settings of the result block; the one-box-one-part rule of F3"
+   },
+   "tried": {
+    "reported": "Injected padding:0;border:0 on the inner note: step box 165.3 became 98.3px, the draft height.",
+    "second": "not tried: only one step is affected",
+    "opposite": "The two result-only steps keep their one box, which the first idea would have removed",
+    "invented": "not tried: no result outside a form-step exists on these sites"
+   },
+   "check": {
+    "run": "measure the form-step height on the finish note step",
+    "today": "fails: 165.3 against 98.3"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first fix would have taken the only box away from two result-only steps; one step is wrong, not two; the outer box is written by our own Fill"
+   }
+  },
+  {
+   "id": "F46",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care lens flow, last step: a \"photo to come\" picture covers the colour tiles and the large frame picture; the draft shows the colour and the brand name",
+   "measured": {
+    "draft": "swatch gradient only",
+    "clone": "4 placeholder picture layers (photo-to-come-600x600.avif, opacity .92) over the tiles",
+    "finished": "same placeholder images on the finished product set (12 of 16 products)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "e1403e873",
+    "how": "Present since the summary picture swap was written (2026-09-26); shows on every product without a real photo."
+   },
+   "lastFix": "none: searched the 18 answered faults",
+   "layer": "block",
+   "faultPoint": "includes/choice-flow-summary.php passes $product->get_image_id() as the fallback image; choice-flow/summary.js::updateOptionPhotos lays it on each option",
+   "cause": "The summary asks only whether the product has an image id, not whether that image is a real photo. The imported catalogue gives products without photography a placeholder attachment, so the placeholder counts as a photo and covers the swatch.",
+   "twin": {
+    "where": "The product card (includes/product-card-no-photo.php::sgs_product_card_has_real_image)",
+    "difference": "The card asks the real-photo helper, which rejects the placeholder, and shows its no-photo box."
+   },
+   "reach": {
+    "how": "products with the placeholder image on local-eye-care (12 of 16) and local-mamas (0 of 5)",
+    "places": 21,
+    "right": 9,
+    "wrong": 12,
+    "rollback": "Without the overlay, products with real photos lose the tinted photo on the tiles, which the draft does draw."
+   },
+   "fix": {
+    "rule": "Every picture the flow takes from a product (tiles, summary, variations) is shown only when it is a real photo, by the same test the product card uses",
+    "reuses": "sgs_product_card_has_real_image (fefbcdd6a)."
+   },
+   "tried": {
+    "reported": "Hid the photo layer in the clone: the swatch tiles show as in the draft.",
+    "second": "not tried: the other placeholder products use the same code path",
+    "opposite": "A product with a real photo keeps the overlay (draft template does the same).",
+    "invented": "not tried: needs a product fixture with no image at all"
+   },
+   "check": {
+    "run": "count .sgs-choice-flow-question__option-photo elements on the finish step of a placeholder product",
+    "today": "fails: 4 shown, 0 expected"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; the large summary picture shows the same stand-in and must use the same test, as must variation pictures"
+   }
+  },
+  {
+   "id": "F47",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care brands menu: the \"48 frames\" line under a brand turns black on hover",
+   "measured": {
+    "draft": "#77716a at rest and on hover",
+    "clone": "#77716a at rest, #141414 on hover",
+    "finished": "none: not re-measured on the finished menu"
+   },
+   "since": {
+    "who": "older",
+    "commit": "a2f4c2680",
+    "how": "Hold writes exist in the current runs of all three sites."
+   },
+   "lastFix": "the hold was limited for links and buttons that rest in another colour (7a1dd280a, 2026-12-22); parts that are not links were left in scope",
+   "layer": "filling",
+   "faultPoint": "fill report write subtitleColourHover = \"ink\", how \"fill-state-hold\"; the subtitle own pass is then refused \"subtitleColourHover already holds ink\"",
+   "cause": "The step that holds a part still on hover looks the part up by the full path recorded in calibration. In a grid of cards the path has an extra step, so the count line is not found, and the card's own black is saved for it",
+   "twin": {
+    "where": "Card titles in the same menu",
+    "difference": "The title rests in the card's own black, so the same slip gives the right colour"
+   },
+   "reach": {
+    "how": "every held hover later refused as taken, hovered on the page",
+    "places": 54,
+    "right": 53,
+    "wrong": 1,
+    "rollback": "Without the hold, hovers built into the blocks come back wherever the draft has none"
+   },
+   "fix": {
+    "rule": "A part is found by its own name, not by the whole path to it; a part that is not found is reported and never takes another part's colour",
+    "reuses": "the part names the setting record already keeps"
+   },
+   "tried": {
+    "reported": "Injected the resting colour on hover in the clone: #141414 became #77716a.",
+    "second": "not tried: the only case of this kind",
+    "opposite": "Title hover keeps working (not touched by the injected rule).",
+    "invented": "not tried: needs a fill run on an invented part"
+   },
+   "check": {
+    "run": "hover the brand tile count in the Brands menu",
+    "today": "fails: #141414 against #77716a"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first cause was wrong; of 121 held writes in 54 groups 11 change on hover and 9 are wrong; this is the first of two causes"
+   }
+  },
+  {
+   "id": "F48",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus blog and six posts: 'Read more' links change colour on hover. Eye Care: the contact map's address, and the second line of the lens summary note, take the wrong colour",
+   "measured": {
+    "draft": "links keep their colour; note second line #5e584f",
+    "clone": "links change; note #141414",
+    "finished": "not measured"
+   },
+   "since": {
+    "who": "older",
+    "commit": "a2f4c2680",
+    "how": "In the current runs of all three sites"
+   },
+   "lastFix": "none: none of these was on the last list",
+   "layer": "block",
+   "faultPoint": "textColourHover on the post grid and business info blocks, and summaryNoteColour on the lens flow, each written from one part and painting several",
+   "cause": "These settings were each made for a block whose parts shared one colour, so one setting paints them all. Fill reads the draft from one of the parts and saves it, which is right for that part and wrong for the others",
+   "twin": {
+    "where": "Blocks whose title, text and link each have a colour setting",
+    "difference": "What is read from a part paints that part only"
+   },
+   "reach": {
+    "how": "the 54 groups hovered on the page (8 wrong of this kind) and the note",
+    "places": 9,
+    "right": 0,
+    "wrong": 9,
+    "rollback": "Sites that saved one colour for all parts must keep it, so the new settings fall back to the shared one"
+   },
+   "fix": {
+    "rule": "A part the draft colours on its own gets its own colour setting, which falls back to the shared one while empty; a setting that paints several parts is saved only when the draft agrees on all of them",
+    "reuses": "the shared colour control and the fall-back the card title already uses"
+   },
+   "tried": {
+    "reported": "Indus's first Read more link held at its resting colour: stays blue as in the draft",
+    "second": "not tried: the address and the note need the new settings",
+    "opposite": "not tried: needs the new settings",
+    "invented": "not tried: needs the new settings"
+   },
+   "check": {
+    "run": "hover the 54 held groups on the three clones",
+    "today": "8 change where the draft does not"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found by the verifier by hovering all 54 groups; measured on the page by hand on 26 December: the Indus link turns from blue to near black, the draft keeps it blue"
+   }
+  },
+  {
+   "id": "F49",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Shop filter drawer: the button says \"Show 18 frames\" while the page header says \"16 frames\".",
+   "measured": {
+    "draft": "16 frames in both places",
+    "clone": "header 16, button 18",
+    "finished": "button 16"
+   },
+   "since": {
+    "who": "older",
+    "commit": "fe2664cee",
+    "how": "The count script has had this query since it was written (2026-09-24)."
+   },
+   "lastFix": "none: searched the 18 answered faults",
+   "layer": "theme",
+   "faultPoint": "theme/sgs-theme/assets/js/sgs-shop-filters-extras.js::setupResultCount asks wc/store/v1/products without catalog_visibility=catalog (X-WP-Total 18)",
+   "cause": "The script assumes the Store API lists what the shop lists. It lists hidden products too unless told otherwise, so two hidden fixture products (82, 83) are counted.",
+   "twin": {
+    "where": "The header count and the filter chip counts",
+    "difference": "They come from the main shop query and sgs_filter_look_all_count, which leave hidden products out."
+   },
+   "reach": {
+    "how": "X-WP-Total with and without catalog_visibility on the two shops that have the drawer: ec 18 vs 16, mm 5 vs 5",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Without the live count the button cannot show how many results the chosen filters give."
+   },
+   "fix": {
+    "rule": "The live count asks for the products the page itself lists: those visible in the shop, or in search on a search page",
+    "reuses": "The same request, one parameter added."
+   },
+   "tried": {
+    "reported": "curl with catalog_visibility=catalog returns 16.",
+    "second": "Mama's returns 5 either way.",
+    "opposite": "A shop with no hidden products is unchanged.",
+    "invented": "not tried: search-only visibility products do not exist here"
+   },
+   "check": {
+    "run": "compare X-WP-Total of the two requests",
+    "today": "fails: 18 against 16"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed 18 against 16; on search results the request must ask for what search shows"
+   }
+  },
+  {
+   "id": "F50",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Product page instalments line: the three parts sit 3px apart instead of 10px.",
+   "measured": {
+    "draft": "10px gap",
+    "clone": "3.125px gap",
+    "finished": "none: the finished product page has no instalments line element"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "43280cf53",
+    "how": "Arrived with the pay-line pieces on 2026-12-26; the saved gap is in the current fill tree."
+   },
+   "lastFix": "none: the setting was added today and written by Fill, so nothing reported it as missed",
+   "layer": "block",
+   "faultPoint": "buybox/render.php prints `.root .sgs-buybox__instalments{column-gap:10px}` (0,2,0); style.css `.sgs-buybox .sgs-buybox__instalments:not([hidden]):has(> .sgs-buybox__instalments-piece){column-gap:var(--sgs-instalments-piece-gap,0.25em)}` outranks it and nothing sets the variable",
+   "cause": "The stylesheet rule added for the pieces reads a custom property, while the render still writes the saved setting as a plain column-gap at lower specificity; the two halves were written against each other and the stylesheet wins.",
+   "twin": {
+    "where": "The same line saved on a site with no gap of its own",
+    "difference": "There the default is what is wanted; here a saved value has to beat it and is the weaker rule"
+   },
+   "reach": {
+    "how": "saved instalmentsLineGap values in the filled trees of the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Dropping the stylesheet rule would lose the 0.25em default for sites that save no gap."
+   },
+   "fix": {
+    "rule": "The saved gap is emitted as the custom property the stylesheet reads.",
+    "reuses": "buybox/render.php, the same emission line."
+   },
+   "tried": {
+    "reported": "Set --sgs-instalments-piece-gap:10px in the clone: gap 3.125 became 10px.",
+    "second": "not tried: only one product layout uses pieces",
+    "opposite": "A line with no saved gap keeps 0.25em.",
+    "invented": "not tried: needs another saved value"
+   },
+   "check": {
+    "run": "getComputedStyle(.sgs-buybox__instalments).columnGap",
+    "today": "fails: 3.125px against 10px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "gap confirmed; the history was wrong: the setting was already outranked when we added it (43280cf53), a later commit of ours changed only the default"
+   }
+  },
+  {
+   "id": "F51",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Every product breadcrumb says \"Shop\" where the draft says \"Sunglasses\", and product bullets print \"Metal , Gold\" with a space before the comma.",
+   "measured": {
+    "draft": "\"Sunglasses\"; \"Metal, Gold\"",
+    "clone": "\"Shop\"; \"Metal , Gold\" on 16 of 16 products",
+    "finished": "\"Sunglasses\"; \"Metal, Gold\""
+   },
+   "since": {
+    "who": "mine",
+    "commit": "12be8ba8b",
+    "how": "The title fix (2026-12-25) is in the code but the current run clone still has page 6 titled Shop; the comma reader fix (4404821e4, 2026-12-26) postdates the text the clone holds."
+   },
+   "lastFix": "F-226 installTitled takes the page-map title; it sits in the site build posts phase, which a site run never calls, so it has not acted",
+   "layer": "building",
+   "faultPoint": "site-run.mjs never runs the posts phase or --catalogue; and builtTreeHash returns null for a template, so the run never renews the shop template's mark",
+   "cause": "A reclone rebuilds blocks and menus and leaves page titles and product text alone, because the first build was thought to have settled them. Running the full build by hand stops too: a reclone changes the shop template without renewing its mark (it assumes a template records its own), so the build takes our change for a person's edit",
+   "twin": {
+    "where": "The menu label, which reads Sunglasses, and ordinary pages, whose mark is renewed",
+    "difference": "Menus are part of a reclone and pages get their mark renewed; titles, product text and templates do not"
+   },
+   "reach": {
+    "how": "clone product pages scanned for a space before a comma (16 of 16), plus the one shop page title",
+    "places": 17,
+    "right": 0,
+    "wrong": 17,
+    "rollback": "Re-running every build step each time would overwrite titles a person changed; the existing person-change check must stay."
+   },
+   "fix": {
+    "rule": "A reclone refreshes every value the pipeline wrote (titles, product text) while the clone still holds what it wrote, and renews the mark on templates as it does on pages; anything a person changed is left and listed",
+    "reuses": "the site build's posts and catalogue steps, and markTree"
+   },
+   "tried": {
+    "reported": "A dry run of the current build plans all 16 products with the right text",
+    "second": "The title is planned right as well, then stops at the shop template",
+    "opposite": "Menu labels refresh correctly.",
+    "invented": "not tried: needs a run that writes"
+   },
+   "check": {
+    "run": "read page 6 title and one product bullet on the clone",
+    "today": "fails: \"Shop\" and \"Metal , Gold\""
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; a second blocker was found: the run stops at the shop template because it takes its own changes for a person's"
+   }
+  },
+  {
+   "id": "F52",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care: small parts a little off: the filter drawer's switch (44 for 42px), its gender buttons (44 for 42px), side space (20 for 24px) and arrow lines; the caption on colour tiles; the line under the tabs (2 for 1px); the checkout total row (4px high); related card names do not change colour on hover",
+   "measured": {
+    "draft": "42; 42; 24; 26px caption; 1px; 72px subtotal to total; #6f6152 on hover",
+    "clone": "44; 44; 20; 14px caption; 2px; 68px; no change",
+    "finished": "\"+2\" bordered 25.9px, tabs 2px (the finished site carries the same literals)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b2c89329a",
+    "how": "These literals date from the blocks and theme styles themselves (cart panel 2026-10-01, filter rail 2026-09-27, tabs 2026-02-21)."
+   },
+   "lastFix": "none for these parts; the part-look reader lists several as \"no setting of its part holds\" in each fill report and the run continues",
+   "layer": "block",
+   "faultPoint": "stylesheet literals: theme woocommerce.css bool-filter-switch 44x24 and --sgs-sheet-pad-x:20px; option-picker/style.css sub-label font-size/opacity/margin and tile pill-text padding; product-card/style.css swatch-more border and padding; tabs/style.css .sgs-tabs__nav border-bottom 2px; cart/style.css item-top align-items:baseline with no name margin; checkout total row with no margin",
+   "cause": "Each part was drawn once, for the design it was built for, with its size written into the stylesheet. Fill can only save what has a setting, and it lists these as unmapped among thousands of harmless lines, so nobody saw them",
+   "twin": {
+    "where": "The size pills minimum height (sgsChipMinHeight) and the size-guide link padding",
+    "difference": "Those have a setting, so the draft value is saved and painted."
+   },
+   "reach": {
+    "how": "each part measured on the page and looked up in the setting record",
+    "places": 8,
+    "right": 0,
+    "wrong": 8,
+    "rollback": "The literals are the defaults other sites render; changing them instead of adding settings would move Mama's and Indus."
+   },
+   "fix": {
+    "rule": "A look a draft states differently from the stylesheet gets a setting that is empty by default, so no other site changes; and the run lists apart the unmapped looks that a visitor can see",
+    "reuses": "Existing part typography and spacing controls, part-locators and setting_placements."
+   },
+   "tried": {
+    "reported": "Draft values set in the page for the switch, buttons, side space and tabs line: as the draft (the switch knob must then travel 18px)",
+    "second": "Total row 4px lower with a 4px margin: 72px as in the draft",
+    "opposite": "not tried: nothing to switch off until the settings exist",
+    "invented": "not tried: nothing to run until the settings exist"
+   },
+   "check": {
+    "run": "measure .sgs-tabs__nav border-bottom and .sgs-product-card__swatch-more on the clone",
+    "today": "fails: 2px and a border"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: of nine looks five have no setting and are here; the size pill, the \"+2\" and the bag line are other faults"
+   }
+  },
+  {
+   "id": "F53",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care checkout: the 'Sign in' line under the contact fields sits 6px low",
+   "measured": {
+    "draft": "10px above the line",
+    "clone": "16px",
+    "finished": "not measured"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8625a91b9",
+    "how": "The line and its margin setting are ours, of 25 December; the space has been 16px since"
+   },
+   "lastFix": "the sign-in margin was written by the last wave, and the page shows no change",
+   "layer": "filling",
+   "faultPoint": "sgsLoginLineMargin is saved as 10px above, and the field above it has 16px below; the browser keeps the larger",
+   "cause": "The draft's space comes from one gap, where every pixel counts. On the checkout the line follows a field with 16px under it, and two margins that touch become the larger one, so a saved 10px adds nothing. Fill saves the draft's number without asking what already stands above the line",
+   "twin": {
+    "where": "The gap above the Pay button",
+    "difference": "Its neighbour has no margin, so the saved space is what is drawn"
+   },
+   "reach": {
+    "how": "top margins the checkout look saves that are smaller than the bottom margin above them, both checkouts",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Rows whose neighbour has no margin are right today"
+   },
+   "fix": {
+    "rule": "On the checkout, where rows are plain blocks, the saved space is the draft's, unless the row above already brings a larger margin; then the difference is saved, which can be a negative number",
+    "reuses": "the drawn-space reading the block tree already uses between neighbours; the setting accepts a negative number"
+   },
+   "tried": {
+    "reported": "-6px on the line gives the draft's 10px; any value from 0 to 16px moves nothing",
+    "second": "not tried: Mama's checkout has no such line",
+    "opposite": "The space above Pay has nothing above it to touch, and is drawn as saved",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "space between the last contact field and the Sign in line at 1440",
+    "today": "16px for 10px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "10px and 16px confirmed; the 16px belongs to the address form above, so only a negative number can cure it"
+   }
+  },
+  {
+   "id": "F54",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care bag: the frame's name sits 5px too close to the brand above it",
+   "measured": {
+    "draft": "23px from brand to name",
+    "clone": "18px",
+    "finished": "not measured"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "82dca36a5",
+    "how": "Our change of 22 December began saving the 0px; the setting itself came on 13 December (a51654804)"
+   },
+   "lastFix": "none: listed as a small difference and left",
+   "layer": "filling",
+   "faultPoint": "header fill report: itemTextGap 0px, \"the draft's itemInfo gap\"",
+   "cause": "The draft puts the space on the name itself, as a margin, and lines the brand up with the price in a way that adds the rest. The clone writes the draft's spaces between the parts of a bag line from a table of neighbours. The table has the name with its detail, and the detail with the quantity, but not the brand with the name, so that one space is lost when the block's own 4px is set to nothing",
+   "twin": {
+    "where": "The same bag line: the space between the name and the detail under it is right",
+    "difference": "that pair is in the table of neighbours; brand and name are not"
+   },
+   "reach": {
+    "how": "pairs of parts drawn one above the other in a bag line, against the table; Mama's lines have no brand",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "saving 0px is right while the table writes the spaces; undoing it would add 4px to the two right pairs"
+   },
+   "fix": {
+    "rule": "Every pair of parts drawn one above the other in a bag line is in the table, so the space the draft draws between them is written. Brand and name are added; the shared line space stays 0, because it would add to all of them",
+    "reuses": "data/part-layouts.json and lib/fill-part-layout.mjs, which already write the other two pairs"
+   },
+   "tried": {
+    "reported": "Set on the page, 5px above the name gives 23px, the draft; writing it from the table comes with the build",
+    "second": "not tried: one bag of this kind",
+    "opposite": "Mama's bag has no brand line, so the pair is absent there and nothing is written",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "brand to name on the bag line, draft against clone",
+    "today": "23 against 18"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "23px and 18px confirmed; the first twin was false and the first fix would have added space to every line"
+   }
+  },
+  {
+   "id": "F55",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Account page: \"Create account\" sits 10px lower than in the draft.",
+   "measured": {
+    "draft": "password hint row 98.3px",
+    "clone": "row 108.3px",
+    "finished": "hint margin-bottom 12px, the same"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b64fcf4ac",
+    "how": "Present since the register hint was added (2026-11-05)."
+   },
+   "lastFix": "none: searched the 18 answered faults",
+   "layer": "block",
+   "faultPoint": "includes/account/helpers-account-register.php gives the hint class \"sgs-account__password-helper sgs-account__register-hint\"; account/style.css .sgs-account__password-helper { margin: 0 0 0.75rem }",
+   "cause": "The register hint borrows the change-password helper class for its type style and so inherits that helper bottom margin, which was written for a different form.",
+   "twin": {
+    "where": "The change-password helper",
+    "difference": "There the 12px margin is intended."
+   },
+   "reach": {
+    "how": "uses of the two classes together in the plugin: the one register hint",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Removing the margin from the shared class would tighten the change-password form."
+   },
+   "fix": {
+    "rule": "The register hint takes no bottom margin from the change-password helper.",
+    "reuses": "The hint own class register-hint."
+   },
+   "tried": {
+    "reported": "Injected margin-bottom:0 on the hint: the button moved up 12px (731.2 to 719.2).",
+    "second": "not tried: Mama's and Indus drafts have no register form",
+    "opposite": "Change-password helper keeps its margin (rule targets the two classes together).",
+    "invented": "not tried: single markup path"
+   },
+   "check": {
+    "run": "measure the Create account button top on /my-account/",
+    "today": "fails: 12px hint margin"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed; 2px of the 12 come from above the hint, so the button ends 2px high"
+   }
+  },
+  {
+   "id": "F56",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Product page: the \"Which size am I?\" underline is a paler grey than the draft.",
+   "measured": {
+    "draft": "#c9c2b8",
+    "clone": "#e6e1da",
+    "finished": "#c9c2b8 (matches the draft)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "f40bac643",
+    "how": "Our commit of 22 December; the finished site saved this colour by hand"
+   },
+   "lastFix": "f40bac643 settles looks the empty setting already draws; here it is not true, because the block draws the theme border colour",
+   "layer": "filling",
+   "faultPoint": "fill report row border-color \"#C9C2B8\" reason part-css, detail \"the setting that paints it draws the draft value left empty\"; pickerLabelLinkUnderlineColour unwritten",
+   "cause": "lib/fill-part-css.mjs calls lineDrawn with widthHeld:false. When the line width already matches there is no width look left, so lineDrawn answers \"no line\" for the colour and the decline reads that as \"the default already shows it\", without comparing any colour. The link was never rendered at calibration (part-not-rendered), so the setting road did not write it either.",
+   "twin": {
+    "where": "The link text colour on the same element, and the finished site",
+    "difference": "Colour of the words was written through its setting; the finished site has the underline setting saved."
+   },
+   "reach": {
+    "how": "border-color rows settled \"draws the draft value left empty\" in the current fill reports of three sites (this one and a sticky-bar button on Mama's, not measured)",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Without the decline, border colours would be written on parts that draw no line."
+   },
+   "fix": {
+    "rule": "A border colour is settled as already shown only when the colour the block paints there equals the draft colour; a line whose width is already right still counts as a line.",
+    "reuses": "lineDrawn widthHeld argument and the existing defaultPaint comparison."
+   },
+   "tried": {
+    "reported": "Injected #C9C2B8: the underline matches. lineDrawn run on the saved looks returns false without a width look, true with one.",
+    "second": "Mama's sticky button measured: right, 2px in the draft's colour",
+    "opposite": "A part with no line in the draft is still not written.",
+    "invented": "lineDrawn run with a width look present returns true."
+   },
+   "check": {
+    "run": "getComputedStyle(.sgs-buybox__picker-label-link).borderBottomColor",
+    "today": "fails: #e6e1da against #c9c2b8"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; Mama's sticky button is right; the commit is ours, of 22 December"
+   }
+  },
+  {
+   "id": "F57",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Hovers the draft does not have: Indus's blog filter buttons fill blue with white words, and Eye Care's 'Read the full review' underlines",
+   "measured": {
+    "draft": "no change",
+    "clone": "blue fill, white words; underline",
+    "finished": "not hovered"
+   },
+   "since": {
+    "who": "older",
+    "commit": "c7d292638",
+    "how": "The hovers are in the block stylesheets and in every kept run"
+   },
+   "lastFix": "pickerPillHoverStill (27488a83d) stops recolouring only for a draft whose hover moves the option; a draft with no hover at all is not covered",
+   "layer": "block",
+   "faultPoint": "post-grid/style.css and google-reviews/style.css hover rules, with no setting to change them",
+   "cause": "The route holds a part still on hover only through a hover setting. These two blocks write their hover into the stylesheet with no setting, so a draft that has none cannot be saved, and nothing compares a hover the clone has with a draft that has none",
+   "twin": {
+    "where": "Buttons and card titles",
+    "difference": "They have hover settings, so the hold can be saved"
+   },
+   "reach": {
+    "how": "every part on the pages of the three clones hovered at 1440 beside the draft",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "The built-in hovers stay the default for sites that want them"
+   },
+   "fix": {
+    "rule": "A hover a block draws by itself has a setting, and the hold saves the resting look there when the draft has no hover; the hover check compares both ways",
+    "reuses": "the hold step and the hover settings of the button block"
+   },
+   "tried": {
+    "reported": "Hover fill and colour held at rest on Indus's filter: stays white with dark words, as the draft",
+    "second": "Eye Care's review link: underline held off, as the draft",
+    "opposite": "Mama's hovered buttons are saved and unchanged",
+    "invented": "not tried: needs the settings"
+   },
+   "check": {
+    "run": "hover the second colour tile and read its top and border colour",
+    "today": "fails: moves 3px, border #141414"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: the colour tiles do lift in the draft; the shop's dots are our own writing and stand apart. Indus's filter chips were missed; measured on the page by hand on 26 December: Indus turns blue with white words, the draft does not change"
+   }
+  },
+  {
+   "id": "F58",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care shop: the 12 colour dots in the filter take a black border on hover",
+   "measured": {
+    "draft": "#d8d2c8 at rest and on hover",
+    "clone": "#141414 on hover",
+    "finished": "not hovered"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c8787001e",
+    "how": "The hover for chips came with our commit of 9 December, which read the shop's chips; it is in every kept shop run"
+   },
+   "lastFix": "none: it was not on the last list",
+   "layer": "filling",
+   "faultPoint": "the shop's Custom CSS: the text chips' hover, written for every filter group",
+   "cause": "The filter's chips have one part name, so the look read from the first text chip is written for every group. The colour dots are chips too in the block's eyes, though the draft draws them as another thing",
+   "twin": {
+    "where": "The text chips (style, size), which are right",
+    "difference": "They are the kind the look was read from"
+   },
+   "reach": {
+    "how": "filter groups on Eye Care's shop holding the rule",
+    "places": 8,
+    "right": 7,
+    "wrong": 1,
+    "rollback": "The text chips would lose their hover"
+   },
+   "fix": {
+    "rule": "A look read from one kind of chip is written to groups of that kind only (words, or colours)",
+    "reuses": "the group's own kind, which the filter block already prints as a class"
+   },
+   "tried": {
+    "reported": "Rule taken off the colour group: the border stays #d8d2c8",
+    "second": "not tried: no other shop has a colour group",
+    "opposite": "Text chips keep the draft's hover",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "border colour of a colour dot hovered on the shop",
+    "today": "#141414 for #d8d2c8"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found by the verifier; measured on the page by hand on 26 December: #d8d2c8 turns #141414 on hover; with the rule off that group it stays"
+   }
+  },
+  {
+   "id": "F59",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus phone menu at 375: the open section label (About, Brands) turns white; the draft keeps it gold.",
+   "measured": {
+    "draft": "rgb(231,215,104)",
+    "clone": "white",
+    "finished": "gold on http://localhost:8083"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "18f37c5c7",
+    "how": "Written by run 2026-12-26T14-04-20 of drawer-site-menu, after the held-setting baseline landed."
+   },
+   "lastFix": "none: no earlier list or record names this label colour",
+   "layer": "filling",
+   "faultPoint": "drawer-site-menu fill residual Custom CSS: color surface-white on the accordion summary .sgs-nav-drawer-menu__link-text.",
+   "cause": "lib/fill-resolve-state.mjs::variantPaint takes rgb(0,0,0) from cal.discovered.parentRowAction for a part an unset block never paints (the calibration fixture's inherited black), so black differs from the draft's white and a residual rule is written that outranks the row's open colour.",
+   "twin": {
+    "where": "Plain menu link rows without discovered values",
+    "difference": "the baseline equals the part-written colour, so no residual rule is written"
+   },
+   "reach": {
+    "how": "rules written from a held answer on the three sites, each checked against a state colour",
+    "places": 19,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "A plain require-default-paint rule could drop legitimate block rules (icon glyph sizes such as Mama's 32px)."
+   },
+   "fix": {
+    "rule": "A held-setting value counts as the block's resting paint only when it differs from what the calibration page's own surroundings give that part; an inherited value is no baseline.",
+    "reuses": "variantPaint and the calibration default-paint readings already in cal"
+   },
+   "tried": {
+    "reported": "Removed the colour rule in the tab: About open went gold.",
+    "second": "Brands open went gold as well.",
+    "opposite": "Closed rows stayed white.",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "node rules.mjs menu-about 375 clone \".sgs-nav-drawer-menu__accordion[open] .sgs-nav-drawer-menu__link-text\" color",
+    "today": "white"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed, and ours. 145 held answers lead to 19 written rules; only this one beats an open colour"
+   }
+  },
+  {
+   "id": "F60",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus trade form: a ticked row stays grey instead of turning blue, whether ticked in advance or by the visitor",
+   "measured": {
+    "draft": "card rgba(10,126,168,.06), border rgba(10,126,168,.35)",
+    "clone": "card #f7f9fa, border #dce3e9",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "a7a8c7354",
+    "how": "The row card reader arrived with this commit; before it no card was written."
+   },
+   "lastFix": "none: the card reader was built to read the unticked row and has not been changed for ticked boxes",
+   "layer": "block",
+   "faultPoint": "fill-report form-trade-application 14-04-45: rowBackground #F7F9FA and rowBorderColour written for node 19 by optionCardWrites.",
+   "cause": "lib/fill-form-inset.mjs::optionCardWrites reads each tick row unticked (fill-form-steps-read.mjs presses ticked boxes off first) because form-field-checkbox has one card look and no ticked-row settings, so the ticked look of a default-ticked box has nowhere to go.",
+   "twin": {
+    "where": "The tick square inside the same row",
+    "difference": "it has a ticked-state setting (boxColourChecked); the row card has none"
+   },
+   "reach": {
+    "how": "count.py over filled trees: tick fields with a card look, Indus 2, Eye Care 0, Mama's 0",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Without the unticked read, unticked rows would take the ticked tint."
+   },
+   "fix": {
+    "rule": "A tick row card has a ticked-state fill and border setting, and the draft reader reads both states of a row and writes each to its own setting.",
+    "reuses": "the pressed-and-read-again step already in fill-form-steps-read.mjs, and the boxColourChecked pattern"
+   },
+   "tried": {
+    "reported": "Injected the draft tint on the checked row: fill and border match the draft.",
+    "second": "A row ticked by hand: same grey, same cure",
+    "opposite": "An unticked row keeps its grey, as the draft",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "computed background of label.sgs-form-field__option:has(input:checked) on step 2",
+    "today": "rgb(247,249,250)"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; a row the visitor ticks stays grey too, so both are wrong; the reader of these rows is ours but was never right"
+   }
+  },
+  {
+   "id": "F61",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus trade form: the review step's heading, cards and Edit buttons, the upload box, and the line above 'Owner or director' differ from the draft; Eye Care's upload box has a paler border",
+   "measured": {
+    "draft": "heading 34px; upload box 84.5px tall, 1px dashed; line above the heading",
+    "clone": "heading 20px; upload box 115px, 2px dashed; no line",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7f957c87c",
+    "how": "Our readers of 20 to 24 December brought the words over; the look was never right before them"
+   },
+   "lastFix": "none: only intro and the edit label have ever been filled",
+   "layer": "reading",
+   "faultPoint": "fill report: the review step, the upload box and the sub-heading are unread, \"names no draft element\"",
+   "cause": "The form reader was written to bring over words: it hands back text, icon and labels, but not which draft element they came from. Fill reads looks from an element, so for these parts it has nothing to read and the stylesheet shows through",
+   "twin": {
+    "where": "The form's ordinary fields and its other step headings",
+    "difference": "Their reader hands back the element with the words, or the words sit in the element that holds the space"
+   },
+   "reach": {
+    "how": "forms with a review step, an upload box or sub-headings on the three sites",
+    "places": 6,
+    "right": 1,
+    "wrong": 4,
+    "rollback": "Nothing is read today, so there is nothing to lose."
+   },
+   "fix": {
+    "rule": "Every form part the reader returns comes with its draft element: words from the innermost one, box and spacing from the outermost that holds only that part; a part without one stops the check",
+    "reuses": "the settings of the review step, upload box and headings, all of which exist; the part links the fields use"
+   },
+   "tried": {
+    "reported": "Review labels and cards take the draft look; upload box 85px for 84.5; the line appears and the heading moves",
+    "second": "not tried: Eye Care's border measured wrong, cure not injected",
+    "opposite": "The careers upload, a plain field, is unchanged",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "computed font and colour of .sgs-form-review__term on step 5",
+    "today": "13px/600 rgb(104,114,124)"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed; every setting it needs exists. Eye Care's upload box has the wrong border too; the careers upload is a plain field and is right but for its fill and text size"
+   }
+  },
+  {
+   "id": "F62",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus trade form, review step: questions left empty (four of them, such as Supporting document) are missing; the draft lists them",
+   "measured": {
+    "draft": "every question, answered or not",
+    "clone": "only answered ones",
+    "finished": "not measured"
+   },
+   "since": {
+    "who": "older",
+    "commit": "7f957c87c",
+    "how": "In every kept run; the review step has always left out empty answers"
+   },
+   "lastFix": "none: only the look of this step was on earlier lists",
+   "layer": "block",
+   "faultPoint": "form/review-cards.js::answeredRows keeps a row only when it has a label and a value",
+   "cause": "The review step was built to repeat what the visitor typed, so a question with no answer was taken as nothing to show. This draft uses the step to let people spot what they missed",
+   "twin": {
+    "where": "The answered questions on the same step",
+    "difference": "They have a value, so they pass the test"
+   },
+   "reach": {
+    "how": "forms with a review step on the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Forms that want only the answers would grow longer"
+   },
+   "fix": {
+    "rule": "The review step can list unanswered questions with a set word (off by default), switched on when the draft lists them",
+    "reuses": "the review step's existing row settings"
+   },
+   "tried": {
+    "reported": "Read in the page: the rows are dropped by that test before anything is drawn, so no styling brings them back",
+    "second": "not tried: one review step on the three sites",
+    "opposite": "Answered rows are unchanged",
+    "invented": "not tried: needs the setting"
+   },
+   "check": {
+    "run": "rows on the review step with four questions left empty",
+    "today": "four fewer than the draft"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found by the verifier: all four unanswered questions vanish, not one"
+   }
+  },
+  {
+   "id": "F63",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus trade form steps 1 to 4: the first field sits 8px high, and everything after it, including the side panel text, follows.",
+   "measured": {
+    "draft": "field grid margin-top 28px; first field y868",
+    "clone": "row gap 20px only; first field y856",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "d5f7f0dac",
+    "how": "The grid gap flattening landed with this commit and every later run has it."
+   },
+   "lastFix": "d5f7f0dac moved the grid gap to the form and fixed the actions row space; the space before the grid was not carried",
+   "layer": "filling",
+   "faultPoint": "fill-report writes: form gap 20px 18px and intro margin-top -12px by formGridWrites, with no margin for the first field.",
+   "cause": "lib/fill-form-inset.mjs::formGridWrites turns the draft's field grid into the form gap and takes that gap back from content above and from the actions row, but never carries the grid's own top margin, so the space before the first field is the bare row gap.",
+   "twin": {
+    "where": "The actions row under the grid",
+    "difference": "its draft space is read and written as actionsTopMargin 14px, so it lands right"
+   },
+   "reach": {
+    "how": "count of form-field-grid writes in every surface fill report of the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Without the writer the fields lose their row and column gaps."
+   },
+   "fix": {
+    "rule": "When a field grid is flattened into the form gap, its own top margin less the row gap goes to the first item of the grid.",
+    "reuses": "formGridWrites and the field margin settings it already edits"
+   },
+   "tried": {
+    "reported": "Added 8px above the first fields: first label moves from y1008 to y1016 (draft y1022, the rest is label and intro height, F2).",
+    "second": "not tried: the cure was injected on the reported case only",
+    "opposite": "not tried: the actions row is not touched by the change",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "page y of the Trading name label on step 1 against the draft",
+    "today": "clone y1008, draft y1022"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: 856.1 on the clone; the finished site has 870.1; never right before our writer"
+   }
+  },
+  {
+   "id": "F64",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus trade form: the ring round the current and done step numbers is thicker than the draft.",
+   "measured": {
+    "draft": "2px",
+    "clone": "3px",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "older",
+    "commit": "470a63229",
+    "how": "The rule is in form/style.css since September; every kept run has it."
+   },
+   "lastFix": "none: no record or list names the ring width",
+   "layer": "block",
+   "faultPoint": "form/style.css gives the active and completed step number border-width 3px.",
+   "cause": "The block fixes a 3px ring on current and done steps as a signal that does not rely on colour (WCAG 1.4.1), written into the stylesheet with no setting, so a draft that draws 2px cannot be carried.",
+   "twin": {
+    "where": "The upcoming step rings 4 and 5",
+    "difference": "they take the 2px base width that the draft also uses"
+   },
+   "reach": {
+    "how": "count of sgs/form blocks with more than one step across the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Other stepped forms would lose the thicker current-step ring if the default changed."
+   },
+   "fix": {
+    "rule": "The current and done ring width is a form setting with 3px as its default, filled from the draft where the draft draws another width.",
+    "reuses": "the form block progress settings (progressTrackHeight and dot colours)"
+   },
+   "tried": {
+    "reported": "Injected 2px: the three rings measure 2px like the draft.",
+    "second": "not tried: only one stepped form exists on the three sites",
+    "opposite": "Upcoming rings stayed at 2px.",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "computed border width of .sgs-form__progress-step--active .sgs-form__progress-step-number",
+    "today": "3px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed: 3px, no setting; the finished site has 3px too"
+   }
+  },
+  {
+   "id": "F65",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus contact form: Reply by sits on its own line above the pills; the draft puts it beside them.",
+   "measured": {
+    "draft": "question and pills in one row, 41px, gap 12px",
+    "clone": "question above pills, 66px",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "older",
+    "commit": "7a2a777df",
+    "how": "The tiles block has always drawn its question above the choices."
+   },
+   "lastFix": "none: an earlier row (IN-210) noted it and no fix was attempted",
+   "layer": "block",
+   "faultPoint": "form-field-tiles render prints a fieldset legend above the tiles and offers no position setting.",
+   "cause": "Every form field was built with its question above (or, for text boxes, inside), because that is how forms are usually laid out. This draft puts one short question on the same line as its choices, and no setting can say so",
+   "twin": {
+    "where": "The seven choice questions on the trade form",
+    "difference": "the draft puts them above, which is what the block draws"
+   },
+   "reach": {
+    "how": "filled trees: choice fields with a question, Indus 8, Mama's 1 (Mama's not judged)",
+    "places": 9,
+    "right": 7,
+    "wrong": 1,
+    "rollback": "Changing the default would move every other choice question beside its choices."
+   },
+   "fix": {
+    "rule": "A choice field gets a place for its question, above by default, beside when the draft draws both on one line",
+    "reuses": "searched: the only placement setting is above or inside, on text fields"
+   },
+   "tried": {
+    "reported": "Injected a flex row on the fieldset: pills sit beside the question.",
+    "second": "not tried: the cure was injected on the reported case only",
+    "opposite": "not tried: the trade questions are not matched by the selector",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "page y of Reply by against its pills at 1440",
+    "today": "question y2127, pills y2151"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed as a gap; corrected: no field of any kind can put its question beside, so there is no pattern to copy"
+   }
+  },
+  {
+   "id": "F66",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus contact form: the chosen reply pill has a pale uneven border; the draft draws a navy 1.5px border all round.",
+   "measured": {
+    "draft": "1.5px navy on all sides",
+    "clone": "#dce3e9, 1px top and 2px other sides",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7c48f3464",
+    "how": "The selectedStyle write of this commit switched the tile to background style."
+   },
+   "lastFix": "7c48f3464 made the no-tick pill use the background style, without re-comparing the border that style drops",
+   "layer": "solving",
+   "faultPoint": "apply plan form-enquiry, ref 20: tileSelectedBorderWidth op and selectedStyle op; no tileSelectedBorderColour op (saved post 149).",
+   "cause": "lib/apply-family-tiles.mjs compares the draft with the live look painted by the default checkmark style, whose navy border equals the draft's so no colour is written, then switches selectedStyle to background which removes that colour; it also reads only the top border width.",
+   "twin": {
+    "where": "The blue topic tiles (form-enquiry ref 5) on the same form",
+    "difference": "the draft's blue differs from the live navy, so a border colour is written and survives the style switch"
+   },
+   "reach": {
+    "how": "reach-tiles.py over apply plans: tile fields planned Indus 4, Mama's 1; style switched 2, both without a chosen colour",
+    "places": 5,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Without the switch the pill would show a tick the draft does not have."
+   },
+   "fix": {
+    "rule": "When a write changes which style paints a state, every paint of that state is written from the draft, not only those that differ under the old style, and all four border sides are read.",
+    "reuses": "the tiles family compare in apply-family-tiles.mjs"
+   },
+   "tried": {
+    "reported": "Injected navy 1px on the chosen pill: it measures 75.4x41 like the draft.",
+    "second": "Another reply choice picked: same pale border",
+    "opposite": "Topic tiles with a written colour already match.",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "computed border colour of the chosen Email pill",
+    "today": "rgb(220,227,233)"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed, and ours; a second choice fails the same way"
+   }
+  },
+  {
+   "id": "F67",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus manufacturing and wholesale at 375 (manufacturing also 768): a two-line eyebrow heading wraps back under its leading line.",
+   "measured": {
+    "draft": "second line starts at x59, level with the first",
+    "clone": "second line starts at x26.7, first at x65.1",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "older",
+    "commit": "a7b350e47",
+    "how": "The line marker has been an inline-block ::before since this commit."
+   },
+   "lastFix": "none: the sweep first saw it as headings wider at 375 and it was not traced",
+   "layer": "block",
+   "faultPoint": "label render.php draws the line marker as an inline-block ::before inside a block box; Fill reports display:flex as no-setting.",
+   "cause": "The label block draws its leading line inside the text flow and has no flex layout, so wrapped words run under the line, while the draft lays the line and the words out as two flex items.",
+   "twin": {
+    "where": "Eyebrows that fit one line on the same pages",
+    "difference": "no second line, so the flow layout looks identical"
+   },
+   "reach": {
+    "how": "sweep of 29 pages at 375 and 768: 218 marker renders, 3 wrapped, 2 headings; count.py marker labels Indus 112",
+    "places": 112,
+    "right": 110,
+    "wrong": 2,
+    "rollback": "Dot and short markers rely on the same box; a flex row keeps them."
+   },
+   "fix": {
+    "rule": "A label with a leading marker lays marker and words out as a flex row, so words wrap beside the marker.",
+    "reuses": "the label block's marker CSS"
+   },
+   "tried": {
+    "reported": "Injected display:flex: second line starts at x65.1 on wholesale.",
+    "second": "Manufacturing hangs the same way.",
+    "opposite": "Wholesale at 1440 is unchanged.",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "line rects of \"Why wholesalers work with us\" at 375",
+    "today": "line 2 x26.7"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed at 65.1 and 26.7px"
+   }
+  },
+  {
+   "id": "F68",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus our story and about at 768: paragraphs break at different words and look narrower ('Demand from caterers', 'Our founders').",
+   "measured": {
+    "draft": "widest lines 345.8/294.9/62.3 before reveal scale",
+    "clone": "pretty wrapping applied where the draft has plain wrapping",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aecc10346",
+    "how": "The line dates from 19 November and is in every kept run since"
+   },
+   "lastFix": "none: seen as text narrower at 768 and not traced",
+   "layer": "filling",
+   "faultPoint": "timeline description residual CSS: an unconditional text-wrap-style pretty rule after the per-width text-wrap rules.",
+   "cause": "The reader notes this property only at widths where the draft states it. A width where it is not stated means the browser's normal value, but it arrives as a blank, and the writer drops blanks, so the one width that has a value is written for all of them",
+   "twin": {
+    "where": "Rows whose property carries all three widths",
+    "difference": "their ranges are cut into media queries, so narrow values survive"
+   },
+   "reach": {
+    "how": "the 499 looks saved from one or two widths: 483 are on items the draft does not have at the others",
+    "places": 499,
+    "right": 483,
+    "wrong": 16,
+    "rollback": "Dropping such rules would lose values the draft holds at all widths."
+   },
+   "fix": {
+    "rule": "A look read at some widths only is saved for those widths; a blank at a width where the item is present means the browser's normal value",
+    "reuses": "rowWidthValues and widths in fill-residual-css.mjs"
+   },
+   "tried": {
+    "reported": "Removed the unconditional declaration: line widths match the draft allowing for the .96 reveal scale.",
+    "second": "About 'Our founders' matches the same way.",
+    "opposite": "The 483 on items absent at other widths are unchanged",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "line widths of the Demand from caterers paragraph at 768",
+    "today": "different breaks from the draft"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: older than first said, and the fix must cover every value read at one width"
+   }
+  },
+  {
+   "id": "F69",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus: 'Our heritage' and 'Getting started' on home, and the numbers on three FAQs and a delivery card, sit 5 to 8px high",
+   "measured": {
+    "draft": "y2512.8, y3636.1",
+    "clone": "y2507.8, y3628.3",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "13a68fb5f",
+    "how": "Bare inline draft text has been cloned as a text block since the skeleton writer."
+   },
+   "lastFix": "none: seen as 5 to 6px at two places and not traced",
+   "layer": "filling",
+   "faultPoint": "fill-report unmapped: display inline on sgs/label and sgs/text nodes, no-setting.",
+   "cause": "The draft writes these words as inline spans, which sit in the parent's 29px line box and ignore their own line height and margins; the clone prints a block with its own line height and only the measured gap below, and display has no setting and is refused by the residual.",
+   "twin": {
+    "where": "Draft words written as block elements",
+    "difference": "the block prints the same box, so they land level"
+   },
+   "reach": {
+    "how": "count.py unmapped display inline on label and text nodes: Indus 13, Mama's 13, Eye Care 0",
+    "places": 26,
+    "right": 20,
+    "wrong": 6,
+    "rollback": "Forcing inline everywhere would break labels the draft writes as blocks."
+   },
+   "fix": {
+    "rule": "A short inline piece that stands alone on its line in a taller parent is given that line's height, and the spaces round it are adjusted; no other inline piece changes",
+    "reuses": "the line height setting on labels and text, and the space reading between neighbours"
+   },
+   "tried": {
+    "reported": "The two home headings land exactly with the line restored",
+    "second": "not tried: FAQs and delivery measured wrong, cure not injected",
+    "opposite": "Mama's help lines are right today and the narrow rule leaves them; the first, wide cure moved them 19 to 38px",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "page y of Our heritage on home at 1440",
+    "today": "y2507.8"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "corrected: six are wrong; the first cure (inline) would move Mama's help lines by 19 to 38px, so the rule must be narrow"
+   }
+  },
+  {
+   "id": "F70",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus about and our story at 375 and 768: the space round 'Swipe through our story' and below the timeline differs by 6 to 14px.",
+   "measured": {
+    "draft": "timeline 585px from the hint",
+    "clone": "600px; hint 6px low, 1962 6px high, following text 14px low",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "98428fd5c",
+    "how": "The pin-stage pass writes the draft scroller's padding to the timeline root since this commit."
+   },
+   "lastFix": "none: seen as swipe hint 6px and More about us 14px and not traced",
+   "layer": "filling",
+   "faultPoint": "fill-report our-story: timeline node 13 gets padding 6px top and 20px bottom on the block root from the draft's scroller.",
+   "cause": "The pin-stage pass maps the draft scroller's padding and bleed margins to the timeline root, which also wraps the hint row, while the block's mobile list keeps its own 14px top and bottom padding, so both paddings stack.",
+   "twin": {
+    "where": "The pinned timeline at 1440",
+    "difference": "the root and the list coincide there and no carousel padding applies"
+   },
+   "reach": {
+    "how": "count.py: timeline strips, Indus 3, others 0",
+    "places": 3,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Without the writes the strip loses its side bleed and padding."
+   },
+   "fix": {
+    "rule": "Scroller padding is written to the part that scrolls (the list), replacing its own padding, and the hint's bottom margin is written at every width.",
+    "reuses": "the pin-stage pass and the timeline list and panelRowSpacing settings"
+   },
+   "tried": {
+    "reported": "Root padding-top 0 and list padding 6px 0 0: timeline plus hint margin 586px against draft 585px.",
+    "second": "Our story at 768 as well as 375",
+    "opposite": "not tried: the 1440 pinned view uses none of these rules",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "distance from the swipe hint to the text below on about at 375",
+    "today": "600px against 585px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed; with the cure the clone matches at 375 and 768; the list's own 14px was there before our commit"
+   }
+  },
+  {
+   "id": "F71",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus our story at 1440: cards away from the centre fade and shrink less or more than in the draft as you scroll.",
+   "measured": {
+    "draft": "card 1972: width 856.8, opacity .642",
+    "clone": "width 851.9, opacity .599 at the same centre 1522",
+    "finished": "none: not measured on the finished site for this item"
+   },
+   "since": {
+    "who": "older",
+    "commit": "df7032a59",
+    "how": "The focus engine has used one panel width as its reach since this commit."
+   },
+   "lastFix": "none: not named in any earlier list",
+   "layer": "block",
+   "faultPoint": "horizontal-panel-state.js proximityAt divides the distance by the panel width (900px).",
+   "cause": "The engine fades a card fully at a distance of one card's width, because the spec says that matches the draft. It was measured where the two nearly agree: the draft's own distance is 0.7 of the screen's width. There is no setting for it",
+   "twin": {
+    "where": "The card at the centre of the screen",
+    "difference": "distance is zero, so both formulas give full size and opacity"
+   },
+   "reach": {
+    "how": "grep of proximity focus strips: our story and about",
+    "places": 2,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Strips built on the panel-width reach would change their fade."
+   },
+   "fix": {
+    "rule": "The distance over which cards fade is a setting (one card by default, or a share of the screen), filled from the draft; the spec's sentence is corrected",
+    "reuses": "proximityAt and the timeline motion settings"
+   },
+   "tried": {
+    "reported": "Changed distance run in the browser: width and fade equal the draft",
+    "second": "About page run the same way",
+    "opposite": "not tried: the cure was injected on the reported case only",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "opacity of the 1972 card with its centre at x1522",
+    "today": ".599, draft .642"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "confirmed by running the changed script in the browser: the fade follows the draft. Spec 38A FR-38A-39 states one panel width and is wrong"
+   }
+  },
+  {
+   "id": "F72",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus blog cards: 'Read article' does not sit at the bottom when a neighbouring card is taller (up to 47px high).",
+   "measured": {
+    "draft": "links of one row in line at 768 and 1440",
+    "clone": "994 beside 1018 at 768; 1634 beside 1681 at 1440",
+    "finished": "the switch is on, on desktop and tablet"
+   },
+   "since": {
+    "who": "older",
+    "commit": "9d52d5561",
+    "how": "In every kept run; the setting exists and has never been written by a clone"
+   },
+   "lastFix": "none: not named in any earlier list",
+   "layer": "filling",
+   "faultPoint": "fill report: \"no-setting\" for the growing excerpt, and a flex-grow rule saved as Custom CSS that does nothing",
+   "cause": "In the draft the link reaches the foot of the card because the excerpt above it grows. The block does it with a switch of its own. Fill looks for a setting by property, finds none for 'grow', and writes the property on a card that is not laid out that way, so nothing happens",
+   "twin": {
+    "where": "The finished Indus blog",
+    "difference": "The switch is on there; the clone saved a rule in its place"
+   },
+   "reach": {
+    "how": "rows of blog cards with uneven text at 768 and 1440",
+    "places": 5,
+    "right": 2,
+    "wrong": 3,
+    "rollback": "The rule saved today does nothing, so nothing is lost"
+   },
+   "fix": {
+    "rule": "A growing item that pushes the next one to the foot of its card is read as that switch, wherever a block has one",
+    "reuses": "readMorePin on the post grid, and the table of switches filled from a look"
+   },
+   "tried": {
+    "reported": "Switch on in the page: the links line up in all three uneven rows",
+    "second": "Both widths, 768 and 1440",
+    "opposite": "Rows with even text do not move",
+    "invented": "not tried: no code was changed, so no made-up case could be run through the rule"
+   },
+   "check": {
+    "run": "page y of the two Read article links in the first blog row at 768",
+    "today": "994 and 1020"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause and fix confirmed; the heights measured again"
+   }
+  },
+  {
+   "id": "F73",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Mama's buttons: the arrow after the words is a rounder drawn icon where the draft has its thin typed arrow, on six buttons (home, shop and every footer); 'All gifts' also loses the line under its arrow",
+   "measured": {
+    "draft": "arrow 14.7px wide; footer button 205.1px; 'All gifts' 80.8px, arrow underlined",
+    "clone": "icon 17px wide; 207.5px; 83px, no line",
+    "finished": "not used: the live shop's own buttons are older"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7a452d8f5",
+    "how": "Our reading of 22 November swapped the arrow on three card buttons, and 3505f8b93 of 13 December did the same for the footer button, the home pill and 'All gifts'"
+   },
+   "lastFix": "The 21 December fix (0ae8def6c) changed the menu row's rule only. Nobody searched for other places that swap a typed arrow, so buttons kept the old rule",
+   "layer": "solving",
+   "faultPoint": "The page plan: the button is given icon 'arrow-right' for the draft's typed arrow (rules.typedArrows in data/skeleton-decisions.json)",
+   "cause": "The rule that turns a typed arrow into a button's icon looks it up in a list of library icons, because a button could only hold a library icon or a pasted drawing when the rule was written. The library arrow has another shape, and being a drawing it takes no underline",
+   "twin": {
+    "where": "Mama's phone menu rows ('Shop all' and the rest), and 'Send one →' on the order confirmation page",
+    "difference": "The menu row saves the typed character itself as its icon, and 'Send one →' keeps the arrow in its words. The button's list has only library names"
+   },
+   "reach": {
+    "how": "every button in the latest saved pages of the three clones counted by script",
+    "places": 6,
+    "right": 0,
+    "wrong": 6,
+    "rollback": "Undoing the rule would put the arrow back as a separate piece of text and lose the links of three cards"
+   },
+   "fix": {
+    "rule": "A button whose draft types a character as its arrow prints that character, in the draft's own font. The button gets a new icon choice, 'typed character', with a box to enter it; its picker offers only the icon library and custom artwork today",
+    "reuses": "sgs_nav_shared_icon_markup, which already prints a typed character for the menu rows, and the reading that recognises one"
+   },
+   "tried": {
+    "reported": "The typed arrow put in the footer button on the page: 207.5 becomes 205.1px, the draft",
+    "second": "'All gifts': 83 becomes 80.8px, the draft, with the line under the arrow",
+    "opposite": "Indus's drawn arrows are icons in the draft too and stay icons",
+    "invented": "not tried: three of the six arrows sit in a circle, to be looked at first once the choice is built"
+   },
+   "check": {
+    "run": "width of 'All gifts' on Mama's home at 1440",
+    "today": "83px, draft 80.8px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "widths and the six buttons confirmed; the picker does not offer a typed character yet, and three of the six come from the commit of 13 December"
+   }
+  },
+  {
+   "id": "F74",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care's colour tiles on the product page rise 3px when pointed at; the draft's rise 2px",
+   "measured": {
+    "draft": "2px",
+    "clone": "3px",
+    "finished": "not compared: its tiles are set by hand"
+   },
+   "since": {
+    "who": "older",
+    "commit": "d20da75c7",
+    "how": "The reader of these movements was written on 19 December and never read this form, so the tiles have always taken the button lift"
+   },
+   "lastFix": "none: I had set this aside myself as \"only 1px\", which is no reason",
+   "layer": "reading",
+   "faultPoint": "lib/part-look-place-reads.mjs::hoverShiftsOf: no movement is recorded for the draft's tile, so pickerPillHoverOffsetY is left empty",
+   "cause": "The reader understands a movement only when it is written translate(x, y). Eye Care's draft writes translateY(-2px), another spelling of the same thing. It was built on Mama's, where every movement uses the first spelling. With the setting empty, the block falls back to the site's button movement, which is 3px on this site",
+   "twin": {
+    "where": "Mama's choice pills, same block, setting and rule: saved as -2px across and -2px up, and they move exactly so",
+    "difference": "translate(-2px,-2px) there, translateY(-2px) here"
+   },
+   "reach": {
+    "how": "every pointed-at movement in the three drafts run through the reader by script",
+    "places": 203,
+    "right": 155,
+    "wrong": 48,
+    "rollback": "48 plain movements go unread; the other 11 first counted are ten of Mama's cards that straighten from a tilt as they move and one Indus line that grows from nothing, rightly left out"
+   },
+   "fix": {
+    "rule": "The reader compares the position at rest with the position when pointed at, however each is spelled, and takes the movement between them. Anything that also turns or grows between the two is left out",
+    "reuses": "transformMatrix in lib/css-matrix.mjs, which the button reader already uses for this"
+   },
+   "tried": {
+    "reported": "2px once the shift is set on the page; the record gives 0 across, 2 up",
+    "second": "Mama's 76 movements read the same as today",
+    "opposite": "79 movements that turn or grow, Mama's ten cards that straighten among them, are still left out",
+    "invented": "translate3d(0,-4px,0) and translateX(3px) read rightly"
+   },
+   "check": {
+    "run": "run hoverShiftsOf on Eye Care's saved intake for the colour tile",
+    "today": "nothing read, should be 2px up"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "2px and 3px confirmed; 48 unread movements, not 59; the rule must compare rest with pointed-at"
+   }
+  },
+  {
+   "id": "F75",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Eye Care's 'Add to bag as they are' button rises 3px when pointed at; the draft's rises 2px",
+   "measured": {
+    "draft": "2px",
+    "clone": "3px",
+    "finished": "not compared: set by hand"
+   },
+   "since": {
+    "who": "older",
+    "commit": "9d09be1d9",
+    "how": "The value has been worked out and then refused since 19 December; before that it was dropped without a word"
+   },
+   "lastFix": "The 19 December change made sure such a value is never dropped silently. It lists the refusal, and then counts the other reader's \"no setting for this\" as an answer",
+   "layer": "filling",
+   "faultPoint": "lib/fill-part-look-modes.mjs::answersOf: the 2px that was read is kept back because two rows seem to answer it, one about the button at rest and one saying only that the block moves by itself",
+   "cause": "A value read for a part is kept back when another reader has already dealt with it. The test for 'dealt with' looks at the element and the property but never at the state, so a row saying the button does not move at rest counts as an answer for how it moves when pointed at. A row that only warns the block moves by itself counts too. The 2px is dropped and the site's 3px shows",
+   "twin": {
+    "where": "'Add your prescription' on the same page, same block: saved as 2px and rises 2px",
+    "difference": "Only the second reader reads that button, so nothing refuses its value"
+   },
+   "reach": {
+    "how": "every pointed-at value kept back with nothing saved, on every page of the three sites, put through the corrected test by script",
+    "places": 642,
+    "right": 641,
+    "wrong": 1,
+    "rollback": "nothing to roll back: the other 641 were rightly left to the first reader or already saved"
+   },
+   "fix": {
+    "rule": "A value for a state is dealt with only by a saved value or a row about that same state, and a warning that the block moves by itself is never an answer",
+    "reuses": "the state each row already carries"
+   },
+   "tried": {
+    "reported": "The corrected test, run on the saved records of all three sites, releases one value: this 2px. With it set on the page the button rises 2px",
+    "second": "not tried: Mama's buy button has the same gap, but its site-wide movement happens to equal its draft",
+    "opposite": "8 other refused values carry another kind of note (default, ambiguous, another element) and the rule does not touch them",
+    "invented": "not tried: needs the change built"
+   },
+   "check": {
+    "run": "look for addToCartHoverLiftDistance in Eye Care's saved product page",
+    "today": "missing, should be 2px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "2px and 3px confirmed; the first fix would have changed nothing: the state was the missing part"
+   }
+  },
+  {
+   "id": "F76",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Indus's cards that lean towards the pointer lean differently: up to 12px off at an edge, most on the first and last card of a row (home and the four trade pages, 16 cards)",
+   "measured": {
+    "draft": "first card 254px wide pointing at its left, 276.1 at its right; angle 6.4 degrees",
+    "clone": "264.8 at both; 7.1 degrees",
+    "finished": "two pages lean with the same script; not targets"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "456d7b2c3",
+    "how": "The own viewpoint per card came with our change of 13 December; the angle has been so since the effect was written (09944413b)"
+   },
+   "lastFix": "456d7b2c3 saved the draft's 1100px on each card, because a rule on the row did nothing with our extra wrapper between. It checked the number, not the lean of an outer card",
+   "layer": "filling",
+   "faultPoint": "lib/fill-tilt-perspective.mjs saves the 1100px as the card's own; the card script reaches its largest angle 5% in from the edge while the draft reaches it at the edge",
+   "cause": "In the draft the row holds the viewpoint, so all its cards are seen from one point in the middle and the outer ones lean further. We saved the distance but not that it is shared, so each card is seen from its own middle. And our script is built to reach the full angle just inside the edge, so the draft's 8 degrees saved as they are make every angle 11% larger",
+   "twin": {
+    "where": "The second and third card of the home row, nearest the middle: 3 to 4px off where the outer ones are 11 to 12",
+    "difference": "Their middle is close to the shared viewpoint, so sharing it changes little"
+   },
+   "reach": {
+    "how": "every leaning card in the three clones, and saved pages of the finished sites, by script",
+    "places": 16,
+    "right": 0,
+    "wrong": 16,
+    "rollback": "Taking our change out would give 800px and lean them more"
+   },
+   "fix": {
+    "rule": "When the draft puts the viewpoint on the parent of the leaning cards, it is saved as shared; when on the card, as the card's own. The largest angle is saved so that our script's slope equals the draft's (8 becomes 7.2)",
+    "reuses": "perspectiveOn 'parent' and maxAngle, both existing settings; no block changes, so finished pages stay as they are"
+   },
+   "tried": {
+    "reported": "Shared viewpoint and the right angles on the page: 254.4 and 275.8px, against 254 and 276.1",
+    "second": "Second and fourth card, five pointer positions each: all within 2.5px",
+    "opposite": "not tried: no draft puts the viewpoint on a card itself",
+    "invented": "not tried on an invented card"
+   },
+   "check": {
+    "run": "width of the first home card pointing at its left edge",
+    "today": "264.8px, draft 254px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "with the shared viewpoint and 7.2 degrees all four home cards match within half a pixel; 16 cards"
+   }
+  },
+  {
+   "id": "F77",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Ticks and symbols in lists grow 5% when their row is pointed at (Eye Care and Mama's product pages, the phone and email lines on Indus's careers and catalogue pages), and Mama's two review arrows grow 5% as well as sliding; the drafts' do not grow",
+   "measured": {
+    "draft": "tick 26px, Mama's symbol 36px, Indus icon 15px, arrow 52px, all unchanged when pointed at",
+    "clone": "27.3px, 37.8px, 15.8px and 54.6px when pointed at",
+    "finished": "the same built-in growth: none of the three finished sites saves a hold for it"
+   },
+   "since": {
+    "who": "older",
+    "commit": "8fb5c4557",
+    "how": "The growth has been built into the list since 29 April. My 'keep still' step of 25 December (d952dd72c) was written for two blocks only and missed these"
+   },
+   "lastFix": "d952dd72c, 25 December: a hand-written list of the parts to keep still (form buttons and the WhatsApp button), chosen because those were the ones reported. Nobody asked which other blocks move by themselves. I had then set this one aside as 'under 2px'",
+   "layer": "filling",
+   "faultPoint": "lib/fill-state.mjs::defaultStateLook: the measured record holds the icon's scale(1.05) on hover, and the function leaves it out, so neither a hold nor a warning row is written",
+   "cause": "The step that keeps a block's own hover look from showing only accepts a property that an ordinary setting owns. Movement is owned by the motion settings, which that step does not look at, so a built-in movement is dropped without a word. The gap was papered over with a hand-written list of two blocks (data/still-by-move.json) instead of being closed",
+   "twin": {
+    "where": "Eye Care's contact form Send button: it also moves by itself, the draft's does not, and the clone saves a zero movement, so it stays still. Taking the hold off brings back its 3px lift",
+    "difference": "sgs/form is on the hand-written list; sgs/icon-list and sgs/testimonial-slider are not"
+   },
+   "reach": {
+    "how": "every block part that moves by itself on hover pointed at on 26 clone pages by script, and the ones that moved compared with the draft",
+    "places": 12,
+    "right": 7,
+    "wrong": 5,
+    "rollback": "nothing to roll back: the hand-written list holds four parts rightly and stays covered by the general rule. The 7 right ones (Eye Care's hearts and colour dots, cards that lift) move the same in the draft"
+   },
+   "fix": {
+    "rule": "Where the record shows a block part moving or growing by itself when pointed at and the draft's part, whose pointed-at look was read, does not, that kind of movement is saved as none. Growing, moving and turning are judged apart, so an arrow that should slide but not grow keeps its slide; how the draft spells the movement does not matter. The hand-written list goes, and a part with no motion setting gets a warning row",
+    "reuses": "the measured looks, holdsStillOnHover in lib/fill-hover-cover.mjs (split by kind), holdStill in lib/fill-motion.mjs, and the block's own switch-off, which the list and the arrows already obey"
+   },
+   "tried": {
+    "reported": "Eye Care's tick stays 26px once the hold is set on the page",
+    "second": "Mama's arrow stays 52px and still slides 2px; Mama's symbol stays 36px",
+    "opposite": "Eye Care's colour dots grow to 1.25 and hearts to 1.08 in the draft as well, and the clone matches; their hover is read, so nothing is held",
+    "invented": "not tried: needs the change built"
+   },
+   "check": {
+    "run": "point at the first ticked line on Eye Care's product page and measure the tick",
+    "today": "27.3px, draft 26px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "numbers and cause confirmed; the existing helper is all or nothing and would have missed Mama's arrows, so the three kinds are judged apart"
+   }
+  },
+  {
+   "id": "F78",
+   "points": [
+    "P2small"
+   ],
+   "seen": "Three lists on Eye Care (two on the product page, one on prescription lenses) turn their words near black when the pointer is on the row but beside the words; the draft's never change",
+   "measured": {
+    "draft": "words stay rgb(94,88,79), or rgb(20,20,20) on the ticked list",
+    "clone": "rgb(42,42,42) with the pointer beside the words, unchanged with it on the words",
+    "finished": "its lists with a saved pointed-at colour are links in the footer and drawer, which this does not touch"
+   },
+   "since": {
+    "who": "older",
+    "commit": "a5bb62201",
+    "how": "The built-in colour came on 29 April over the whole row (8fb5c4557); the saved colour came on 23 August over the words only"
+   },
+   "lastFix": "none: 79ca64d77 (7 November) settled the same mismatch for rows that are links and left plain rows as they were",
+   "layer": "block",
+   "faultPoint": "icon-list/render.php: the saved textColourHover is printed for the words only, while style.css paints its default for the whole row",
+   "cause": "The default and the setting that replaces it cover different areas. The stylesheet colours the words while the pointer is anywhere on a plain row; the saved colour applies only while it is on the words. The comment in the stylesheet says the saved colour replaces the default, which is true only on the words, so the default still shows beside them. The clone did save the right colour",
+   "twin": {
+    "where": "Indus's and Mama's linked footer rows: default and saved colour both follow the link, and nothing extra shows",
+    "difference": "a linked row is keyed on its link in both places; a plain row is keyed on the row in one and on the words in the other"
+   },
+   "reach": {
+    "how": "every list on 18 clone pages pointed at beside its words by script",
+    "places": 15,
+    "right": 12,
+    "wrong": 3,
+    "rollback": "nothing to roll back. On 11 plain Indus lists and one of Mama's the two colours happen to be the same, so it does not show"
+   },
+   "fix": {
+    "rule": "On a plain row the saved pointed-at colour covers the same area as the default it replaces: the whole row. The colour saved for one single item follows the same rule. Linked rows stay as they are",
+    "reuses": "the row version of this rule, which render.php already prints when a hover shift is saved"
+   },
+   "tried": {
+    "reported": "Both words and beside stay rgb(94,88,79) on the product page once the rule covers the row",
+    "second": "The prescription lenses list likewise",
+    "opposite": "Linked rows keep changing only over the link: the rule leaves them out",
+    "invented": "not tried on an invented list"
+   },
+   "check": {
+    "run": "point just right of the words 'Pilot shape in Metal, Gold' and read their colour",
+    "today": "rgb(42,42,42), draft rgb(94,88,79)"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "behaviour, colours and count confirmed; the two commits corrected, and the single-item colour needs the same change"
+   }
   }
- ]
+ ],
+ "found": [
+  {
+   "what": "A gap of about 800px under the product's short line on Mama's product pages, 108px under the gift switch",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F1"
+  },
+  {
+   "what": "Form labels in the wrong size and weight on all three sites, and message boxes too tall (Eye Care 143px, Indus 174px)",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F2"
+  },
+  {
+   "what": "A second frame round the pick box on Mama's product, and gift fields in a second card at checkout, basket and bag drawer",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F3"
+  },
+  {
+   "what": "Question rows on Mama's home and product are 88px and 100px tall",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F4"
+  },
+  {
+   "what": "Related cards on Mama's product have no padding",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F5"
+  },
+  {
+   "what": "Product photos stretched on Mama's shop, product and gifts and Eye Care's home",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F6"
+  },
+  {
+   "what": "The words in the phone order summary bar are centred on Mama's checkout",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F7"
+  },
+  {
+   "what": "The order confirmation tick turns to -16 degrees and jumps back to -8",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F8"
+  },
+  {
+   "what": "Mama's help page was refused and not rebuilt",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F9"
+  },
+  {
+   "what": "The line above the button on Indus's contact and trade forms is dark",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F10"
+  },
+  {
+   "what": "The badge on Mama's gift photos is 4px bigger, and every photo badge on Mama's gifts, shop and product has a shadow",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F11"
+  },
+  {
+   "what": "Prices on Mama's pack tiles are spaced out and faded until picked",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F12"
+  },
+  {
+   "what": "The \"16 frames\" count on Eye Care's shop is near black",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F13"
+  },
+  {
+   "what": "The flavours title sits 2px above its chips on Mama's product",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F15"
+  },
+  {
+   "what": "Ticks sit half a line or more low beside text that wraps, at 375px on Eye Care's product; and beside a taller neighbour in Indus's two-column lists at tablet width (10 to 11px)",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F16"
+  },
+  {
+   "what": "40px between the delivery cards and the address on Eye Care's checkout",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F17"
+  },
+  {
+   "what": "No space between the parts of the order summary on Mama's checkout: the last bag line touches the discount field, and that touches the totals",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F18"
+  },
+  {
+   "what": "Looks whose part nothing finds in the draft: the 13px hint lines on Indus's trade form; Eye Care's size pills (55.6 for 50px), the '+2' border on cards, and two colours in the lens summary",
+   "where": "as stated, at rest unless said, e1 clones",
+   "to": "F19"
+  },
+  {
+   "what": "Mama's product: each chocolate chip wears a colour dot the draft does not have, so the chips are 22px wider and 'No chips' wraps; the picked base and chip dots also carry a tick",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F20"
+  },
+  {
+   "what": "Mama's product: the colour dot on each flavour chip is 2px small, so every chip is 2px narrow",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F21"
+  },
+  {
+   "what": "Mama's product review slider: each card is 8px wider than the draft at 768 and 1440 and 19 to 23px different in height",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F22"
+  },
+  {
+   "what": "Mama's review cards: the star row is wider than the draft, and the card's name and date line sits about 6px to the side",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F23"
+  },
+  {
+   "what": "Mama's review cards: the star row is wider than the draft, and the card's name and date line sits about 6px to the side",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F24"
+  },
+  {
+   "what": "Mama's home: the four ticks in the recipe card sit about 22px low, beside the middle of their text",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F25"
+  },
+  {
+   "what": "Mama's product on a phone: the button in the fixed Add to basket bar has bigger words and is 13px wider",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F26"
+  },
+  {
+   "what": "Mama's contact form after sending: the tick circle has no border, shadow or tilt, the spacing differs, 'Send another' is 17px plain for 16px underlined, and the panel is 46px taller",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F27"
+  },
+  {
+   "what": "Mama's gifts: the gift note box is 15px taller, which pushes 'From' down 15px and 'baby shower coming up?' 7px",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F28"
+  },
+  {
+   "what": "Mama's contact at 768: the last topic chip stays on the first row, so the form card is 51px shorter than the draft and everything after sits higher",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F29"
+  },
+  {
+   "what": "Mama's shop: the space between product cards is 20px at every width, so cards are 5px wider on desktop and narrower on phones, and names such as 'New Baby Gift Box' wrap differently",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F30"
+  },
+  {
+   "what": "Mama's shop and gifts: 'Build your box' and 'Choose amount' buttons are yellow where the draft makes them cream",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F31"
+  },
+  {
+   "what": "Mama's product cards: the button sits 8px closer to the price than in the draft",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F31"
+  },
+  {
+   "what": "Mama's checkout on a phone: the folded summary bar leaves too much room under it, so the 'Checkout' heading and all below sit 28px low",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F32"
+  },
+  {
+   "what": "Mama's checkout on a phone: 'Show order summary' sits about 30px to the right of where the draft puts it",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F7"
+  },
+  {
+   "what": "Mama's checkout on a phone: once opened, the summary bar loses its bottom border",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F33"
+  },
+  {
+   "what": "Mama's checkout: the delivery price sits at the top of its option instead of the middle",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F34"
+  },
+  {
+   "what": "Mama's checkout: the delivery option's second line is dark brown where the draft is the softer brown",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F35"
+  },
+  {
+   "what": "Mama's checkout on desktop loads with a focus ring round the Discount code box, which reads as a thick border",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F36"
+  },
+  {
+   "what": "Mama's phone menu: the header strip is 5px short, so everything in the menu sits 5px high",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F37"
+  },
+  {
+   "what": "Mama's help page: the bottoms of the 'Q' and 'p' in the page title are cut flat",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F38"
+  },
+  {
+   "what": "Mama's help page: answers wrap at a wider measure than the draft, so lines break in different places",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F39"
+  },
+  {
+   "what": "Mama's help page: the magnifier in the search box is 4px left and 2px low of the draft",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F40"
+  },
+  {
+   "what": "Mama's product: the pack line reads 'All 20 Strawberry' where the draft reads 'All 20 strawberry'",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F41"
+  },
+  {
+   "what": "Mama's product: the '★★★★★ 4.3 · 8 Trustpilot reviews' line is 9px narrower, the stars tight against the number",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F42"
+  },
+  {
+   "what": "Mama's product: 'Send it as a gift' and all below sit 161-162px higher at 375/768/1440: follows the F1 gap",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F1"
+  },
+  {
+   "what": "Mama's gifts note inputs and textarea: 13px for 16px; the 06:38 run wrote the size and the 12:09 run refuses it as unpaired-part labelFontSize (commits 33ff1eaff..83e84235e)",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F2"
+  },
+  {
+   "what": "Mama's contact field labels: 16px 400 for 15px 700",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F2"
+  },
+  {
+   "what": "Mama's gifts: a doubled 2px line under every gift card picture (part-look border on the image and a leftover border on its link; the F3 guard does not cover the leftover writer): 4px for 2px, card 2px taller; 0 on Eye Care and Indus",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F3"
+  },
+  {
+   "what": "Mama's product: the second frame round the pick box narrows the pack tiles: box 6px narrower; at 768 '£0.95 each' wraps, tiles 100.7 for 87px",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F3"
+  },
+  {
+   "what": "Mama's product question panels (Ingredients, Delivery, Keeping them fresh): header 88 for 60px; panels 28px taller",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F4"
+  },
+  {
+   "what": "Mama's product 'You might also like' cards at 375 and 1440: 284.6 for 328.9px at 375; no padding",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F5"
+  },
+  {
+   "what": "Mama's product related-card photos: 400x228, 400x633 and 400x397 pictures drawn 391x391 with object-fit fill (draft: background cover)",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F6"
+  },
+  {
+   "what": "Mama's help price line at 375/1440 (the splitting rule a839698b3 exists but help was refused, so it was never rebuilt): one bold 16px line 101px wide for 81px",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F9"
+  },
+  {
+   "what": "Mama's gifts and shop photo badges: 4px bigger, shadow 0 1px 4px",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F11"
+  },
+  {
+   "what": "Mama's product pack tiles: letter-spacing 0.26px for 0, opacity .72 for 1",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F12"
+  },
+  {
+   "what": "Mama's product flavours heading and the lines under it: 7-8px higher",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F15"
+  },
+  {
+   "what": "Mama's phone checkout with the summary opened: discount field touches the Taster line; panel parts touch (draft 12px)",
+   "where": "Mama's, page, width and state as stated",
+   "to": "F18"
+  },
+  {
+   "what": "home card price line",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 29 / 48px on both"
+  },
+  {
+   "what": "'15 reviews' at 375",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: one line on both"
+  },
+  {
+   "what": "contact question fade, category label, email card hover",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: no animation on both; 12px 700 0.72 spacing on both; hover identical"
+  },
+  {
+   "what": "footer list, header menu, footer button and Follow along hovers",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical (hov2.mjs: same background, 6px shadow, -2px move)"
+  },
+  {
+   "what": "help price row height at 375",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 57 on both (its type is F9)"
+  },
+  {
+   "what": "checkout totals digit style",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical by screenshot and font features"
+  },
+  {
+   "what": "checkout total row's top margin",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 'Total' sits 29px under the totals line on both"
+  },
+  {
+   "what": "bag drawer head and close button",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: head 69, close 48x48 on both"
+  },
+  {
+   "what": "'Your basket' width",
+   "where": "Mama's, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical by screenshot"
+  },
+  {
+   "what": "'£38' for '£38.00' on the product pack tile",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "The draft prints whole amounts both ways and one shop-wide switch (wholeAmounts) sets them all; the finished site also shows £38. Bean's choice if it matters"
+  },
+  {
+   "what": "contact chip shadow, card background, badge underline lines",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "shadow of 0 0 0 0 (ruled); the card pseudo-element paints the same cream; the badge is absolutely placed and draws no underline"
+  },
+  {
+   "what": "gifts cards 21.7px taller and the lines below them",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "product description data differs (3 lines against 2); the other 2px is F3"
+  },
+  {
+   "what": "'With you in 3-5 days', the star symbol, marquee and float offsets on home and product",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "tool paired different elements, or two animation phases; paused positions within 1px"
+  },
+  {
+   "what": "home 'Build your Zookie' lines and the shifts they push down (greeting, gifts heading)",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "custom builder, ruled out of scope; recipe and baby shower cards are the same size on both (152x582, 506x625)"
+  },
+  {
+   "what": "gifts letter preview background and note column",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "identical in screenshots; the sweep compared different anchors"
+  },
+  {
+   "what": "checkout express buttons space, delivery sub-line, variation words, faded minus, count badges, '+ Add apartment', First/Last name, Pay width, phone panel totals, arrow",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "settled rulings, WooCommerce's own parts or product data; Pay button is identical 643x66"
+  },
+  {
+   "what": "gift card price '£10 - £100' for 'from £15' and the capital in 'From £9.50'",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "real shop data (custom amounts 10 to 100) and plugin wording; the finished site is the same"
+  },
+  {
+   "what": "review card and sign-in background lines at 768",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "tool paired a different box; computed backgrounds match"
+  },
+  {
+   "what": "shop, product and contact lines that only say down a few px",
+   "where": "Mama's, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "follow the card, chip, label and question-row differences listed above; no size or style difference of their own"
+  },
+  {
+   "what": "Prescription lens flow: the progress bar stays a quarter full on all four steps (1440 and 375).",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F43"
+  },
+  {
+   "what": "Lens flow steps 2 and 4: the intro paragraph is 20px narrower than the draft.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F44"
+  },
+  {
+   "what": "Lens flow, finish step: the delivery note sits in a box inside a box and is 67px taller.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F45"
+  },
+  {
+   "what": "Lens flow finish step: the finish tiles show a \"photo to come\" picture over the colour swatch.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F46"
+  },
+  {
+   "what": "Home, Brands menu: the \"48 frames\" line under a brand tile turns black on hover; the draft keeps it grey.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F47"
+  },
+  {
+   "what": "Home, Brands menu: the \"48 frames\" line under a brand tile turns black on hover; the draft keeps it grey.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F48"
+  },
+  {
+   "what": "Shop filter drawer: the button says \"Show 18 frames\" while the page header says \"16 frames\".",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F49"
+  },
+  {
+   "what": "Product page instalments line: the three parts sit 3px apart instead of 10px.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F50"
+  },
+  {
+   "what": "Every product breadcrumb says \"Shop\" where the draft says \"Sunglasses\", and product bullets print \"Metal , Gold\" with a space before the comma.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F51"
+  },
+  {
+   "what": "Header, footer and phone menu lack the greyed \"Glasses SOON\" entry.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "ruled: the greyed Glasses entry is left out by design"
+  },
+  {
+   "what": "Small looks the draft draws that no setting holds: filter rail switch, gender segments and drawer edges; size-pill second line (pill 55.6 for 50px, never fades when selected); colour tile caption (14px on a cream strip for a 26px white one); \"+2\" shown as a bordered pill; tabs line 2px for 1px; checkout total row 4px high; bag line name 5px too close to the brand.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F52"
+  },
+  {
+   "what": "Small looks the draft draws that no setting holds: filter rail switch, gender segments and drawer edges; size-pill second line (pill 55.6 for 50px, never fades when selected); colour tile caption (14px on a cream strip for a 26px white one); \"+2\" shown as a bordered pill; tabs line 2px for 1px; checkout total row 4px high; bag line name 5px too close to the brand.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F54"
+  },
+  {
+   "what": "Account page: \"Create account\" sits 10px lower than in the draft.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F55"
+  },
+  {
+   "what": "Product page: the \"Which size am I?\" underline is a paler grey than the draft.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F56"
+  },
+  {
+   "what": "Hover effects the draft does not have: colour tiles lift and take a black border, shop colour dots take a black border, \"Read the full review\" underlines.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F57"
+  },
+  {
+   "what": "Hover effects the draft does not have: colour tiles lift and take a black border, shop colour dots take a black border, \"Read the full review\" underlines.",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F58"
+  },
+  {
+   "what": "Contact page message box (ec): textarea 144px high against about 115px in the draft",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F2"
+  },
+  {
+   "what": "Lens flow summary note second line (summaryNoteColour read from the whole note box): draft #5e584f, clone #141414",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F48"
+  },
+  {
+   "what": "Lens flow step 1 intro: introWidth written \"none\" from the question box while only the clone side moved: clone 861.8px wide, draft 569.4px",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F44"
+  },
+  {
+   "what": "Checkout sign-in line: the top margin is written but the address form 16px bottom margin collapses with it: gap 16px against 10px; the block sits 4px low",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F53"
+  },
+  {
+   "what": "Shop filter drawer title (sgsShopHeadingSize): draft 17px, clone 22px",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F32"
+  },
+  {
+   "what": "Filter rail brand rows weight (sgsShopListFontWeight placed on a part printed elsewhere): draft 500, clone 400",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F32"
+  },
+  {
+   "what": "Shop sort arrow and select (sgsShopSortArrow, input:arrow read by nothing): select 152px against 132px",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F32"
+  },
+  {
+   "what": "Price slider look (sgsShopSliderLook, input:look read by nothing): draft one handle, clone two; price group 112.8px against 121px",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F52"
+  },
+  {
+   "what": "Filter group chevron size (sgsShopGroupArrowSize has a finder but no setting_placements row): draft 13x13 2px stroke, clone 0.34em 1px square",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F52"
+  },
+  {
+   "what": "Lens flow summary lines and total label colours (.sgs-choice-flow__summary-lines has no finder): draft #8b8478 / #6b655e, clone #5e584f",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F19"
+  },
+  {
+   "what": "Lens flow \"Skip the lenses\" link (skipColourText: no fill row names it): draft #6b655e, clone #5e584f",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F19"
+  },
+  {
+   "what": "Product page related card title hover (no finder names the title on the product surface): draft title turns #6f6152 on hover, clone unchanged",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "F52"
+  },
+  {
+   "what": "Home hero photo hover zoom",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: clone and draft both 698 to 733px wide (scale 1.05)"
+  },
+  {
+   "what": "\"See everything\", \"all 12 styles\", \"see all reviews\" and nav link hovers",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: same colours on both sides"
+  },
+  {
+   "what": "Size guide window",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical at 1440 and 375"
+  },
+  {
+   "what": "Mega menus",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical apart from the Glasses entry and Sign in"
+  },
+  {
+   "what": "Phone menu drawer",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical apart from the Glasses entry"
+  },
+  {
+   "what": "Help questions opened",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical"
+  },
+  {
+   "what": "Klarna line in the delivery card",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 204x18.8, 12.5px #141414, same words at 1440 and 375"
+  },
+  {
+   "what": "Bag drawer apart from the brand line (in ec-10)",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical, Klarna line included"
+  },
+  {
+   "what": "Checkout \"create account\" words",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: x202 both sides, within 2px"
+  },
+  {
+   "what": "Lens flow side panel brand name",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 14px, letter spacing 3.92px both sides"
+  },
+  {
+   "what": "Lens flow footer bar and Back button",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: 85px and 81px high, padding 16px 28px and 14px 18px, 1px #e6e1da line, button 80x52: identical at 1440 and 375"
+  },
+  {
+   "what": "Sign-in page",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: identical within 1px"
+  },
+  {
+   "what": "Style filter group 46px shorter",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "data: 9 style chips in the clone against 12 in the draft"
+  },
+  {
+   "what": "Brand tile hover ground #f3f0eb for #F7F4EF",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "Fill snaps a colour to a site token within its colour distance of 2 (lib/normalise.mjs::snapColour)"
+  },
+  {
+   "what": "Filter button text #000 against #141414 on phones",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "draft slip: the draft sets no colour and shows the browser button default"
+  },
+  {
+   "what": "Contact message box typeface",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "draft slip: the draft textarea falls back to monospace"
+  },
+  {
+   "what": "Contact map",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "the draft marks its sketch map as a placeholder; the clone shows the real map"
+  },
+  {
+   "what": "\"Mon-Sat 9.30-17.30\" reported as moved",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "the comparer split one line into two text nodes; same words and place"
+  },
+  {
+   "what": "Checkout express buttons, coupons row, pennies, billing box, payment boxes, discount field border",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "settled rulings named in the brief"
+  },
+  {
+   "what": "Klarna 3 payments note missing under the checkout total",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "payment provider messaging that arrives with the Klarna plugin; the checkout has no setting for it"
+  },
+  {
+   "what": "\"Colour Gold\" line in the bag",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "WooCommerce shows the chosen colour of a variable product"
+  },
+  {
+   "what": "Checkout summary 8px taller",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "the two panels now end within 1px (442 against 441); the coupons row replaces the Klarna line"
+  },
+  {
+   "what": "Account and WhatsApp link colour changes on hover",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "nothing visible changes: the icon and label keep their own colour"
+  },
+  {
+   "what": "Round ground behind the account icon in the draft picture",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "the mouse was still hovering it when the picture was taken"
+  },
+  {
+   "what": "Ticked list marker grows on hover",
+   "where": "Eye Care product page, 1440, pointed at",
+   "to": "F77"
+  },
+  {
+   "what": "Product and shop card height differences, thumbnails reading \"Photography to come\"",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "data: stars, reviews and photos; the phone tag position is ruled"
+  },
+  {
+   "what": "Shop card photos not tinted per colour",
+   "where": "Eye Care, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "the draft tints stand-in photography (\"Colourway shots are stand-ins until the real ones land\"); there is no real colourway data to tint from"
+  },
+  {
+   "what": "Indus phone menu at 375: the open section label (About, Brands) turns white; the draft keeps it gold.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F59"
+  },
+  {
+   "what": "Indus trade form step 2: the box ticked in advance (Deliver to this address) looks unticked: grey card instead of a blue tint.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F60"
+  },
+  {
+   "what": "Indus trade form review step: heading wording, card layout, label and value styling and the Edit button all differ, and the Supporting document row is missing.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F61"
+  },
+  {
+   "what": "Indus trade form review step: heading wording, card layout, label and value styling and the Edit button all differ, and the Supporting document row is missing.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F62"
+  },
+  {
+   "what": "Indus trade form step 5: the Submit button is small, blue and square-cornered; the draft has a black pill with gold words.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F32"
+  },
+  {
+   "what": "Indus trade form step 3: the divider line above Owner or director is missing and the sub-heading sits higher.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F61"
+  },
+  {
+   "what": "Indus trade form steps 1 to 4: the first field sits 8px high, and everything after it, including the side panel text, follows.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F63"
+  },
+  {
+   "what": "Indus trade form: the ring round the current and done step numbers is thicker than the draft.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F64"
+  },
+  {
+   "what": "Indus trade form step 4: the upload box is taller and styled differently (border, corners, fill, title and icon).",
+   "where": "Indus, page, width and state as stated",
+   "to": "F61"
+  },
+  {
+   "what": "Indus contact form: Reply by sits on its own line above the pills; the draft puts it beside them.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F65"
+  },
+  {
+   "what": "Indus contact form: the chosen reply pill has a pale uneven border; the draft draws a navy 1.5px border all round.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F66"
+  },
+  {
+   "what": "Indus manufacturing and wholesale at 375 (manufacturing also 768): a two-line eyebrow heading wraps back under its leading line.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F67"
+  },
+  {
+   "what": "Indus our story and about at 768: paragraphs break at different words and look narrower ('Demand from caterers', 'Our founders').",
+   "where": "Indus, page, width and state as stated",
+   "to": "F68"
+  },
+  {
+   "what": "Indus home eyebrows 'Our heritage' and 'Getting started' and the delivery card number sit 5 to 13px higher than the draft.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F69"
+  },
+  {
+   "what": "Indus about and our story at 375 and 768: the space round 'Swipe through our story' and below the timeline differs by 6 to 14px.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F70"
+  },
+  {
+   "what": "Indus our story at 1440: the pinned timeline scrolls on past where the draft ends.",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "ruled: the strip runs on until the last card is centred (Spec 02 FR-2-19, commit f579fdb33, Indus round 11)"
+  },
+  {
+   "what": "Indus our story at 1440: cards away from the centre fade and shrink less or more than in the draft as you scroll.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F71"
+  },
+  {
+   "what": "Indus blog cards: 'Read article' does not sit at the bottom when a neighbouring card is taller (up to 49px high).",
+   "where": "Indus, page, width and state as stated",
+   "to": "F72"
+  },
+  {
+   "what": "Indus trade form sent view: the draft shows a narrow centred card with a reference number and three next steps; the clone keeps the side panel and shows neither.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F27"
+  },
+  {
+   "what": "Indus sent views (careers, catalogue, contact, trade): the Send another or Start again button is lighter or taller than the draft, and the contact heading is letter-spaced tighter.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F27"
+  },
+  {
+   "what": "Indus careers and catalogue sent view: the tick sits in a circle; the draft draws a square with 4px corners.",
+   "where": "Indus, page, width and state as stated",
+   "to": "F27"
+  },
+  {
+   "what": "Indus careers, catalogue, contact and trade form labels, CV file label, upload title: careers/catalogue 13.5px/700 draft vs 15px/400; contact names 600 #6b7784 vs 400 #2c3e50; trade 16px/700 vs 17px/400; careers section 15.6px taller (card 865.7 vs 881.3, about 5px of it the consent row floor), catalogue 8px (covers list items f32/f33)",
+   "where": "Indus, page, width and state as stated",
+   "to": "F2"
+  },
+  {
+   "what": "Indus tick lists' second column at 768: brands, brand pages, manufacturing, retail: a one-line item is centred in its stretched row: 'Spices' 11.5px low beside a two-line neighbour; align-items baseline and align-content start on the item cures it, so F16's fix must align the words too",
+   "where": "Indus, page, width and state as stated",
+   "to": "F16"
+  },
+  {
+   "what": "Indus trade form hints on steps 1, 3 and 4: hint 15px vs 13px; 4px under the input vs 8px; a field with a hint has 8px extra below",
+   "where": "Indus, page, width and state as stated",
+   "to": "F19"
+  },
+  {
+   "what": "Indus trade form steps 3, 4 and 5: the same dark 2px line above Back and Continue",
+   "where": "Indus, page, width and state as stated",
+   "to": "F10"
+  },
+  {
+   "what": "Questions rows 4.9px offset (delivery, faqs)",
+   "where": "Indus, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: delivery y2395.7 both, faqs y622.5 both at 1440"
+  },
+  {
+   "what": "Trade form message counter height (IN-149)",
+   "where": "Indus, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: clone counter 13.4px inside the textarea; the draft's lower figure comes from its own inline textarea gap"
+  },
+  {
+   "what": "Our story pinned stage top (end position 133px)",
+   "where": "Indus, page, width and state as stated",
+   "to": "cured",
+   "proof": "same on both sides now: clone y280 vs draft y282 (the horizontal end is in-15)"
+  },
+  {
+   "what": "Footer last bar: one row for two at 768, 31px shorter at 375",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "The designer's 'Placeholder photography via Unsplash' note was removed with approval (approved-decisions.json footer row); injecting it gives 156.6/187.4px, the draft exactly."
+  },
+  {
+   "what": "Terms contents 88 to 133px shorter and Chat button offset",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "The designer's 'Layout draft: these summaries are placeholders' notice (52px plus 36px) was removed (finalise-picks brief note)."
+  },
+  {
+   "what": "Eyebrow chip and contact row lines reported as missing boxes",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "The clone draws the same pill and the same rgba(255,255,255,.18) lines on ::after pseudo-elements."
+  },
+  {
+   "what": "Card number ground painted differently (cursor-field)",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "The ::before is clipped to circle(0) at rest, so nothing shows on either side."
+  },
+  {
+   "what": "Consent row 24px against 21px",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "Deliberate tap-target floor F-93."
+  },
+  {
+   "what": "Grey #68727c on the trade form",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "Bean's ruling."
+  },
+  {
+   "what": "Closed question icon svg 16px against 14px",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "Deliberate glyph-mark sizing: the drawn lines measure equal."
+  },
+  {
+   "what": "Mega menus at 1440 and phone submenus at 375, photo captions, brand logos, missing images",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "Menus match apart from in-1; the rest is missing client data."
+  },
+  {
+   "what": "Sticky side panel and Chat with our team offsets on the trade form (20px, -23px, 5px, -27px, 24px)",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "They follow the form column height (1045px draft vs 1025px clone), which is in-6, F2 and F19."
+  },
+  {
+   "what": "Hover states across 21 pages, one per draft hover style",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "superseded by the wider comparison of 26 December (199 links and buttons on 10 more Indus pages, pictures of the doubtful ones); every one that differs is on this list under its own fault"
+  },
+  {
+   "what": "About timeline and reveal sweep horizontal 6px on eyebrows",
+   "where": "Indus, page, width and state as stated",
+   "to": "not a fault",
+   "proof": "A scroll-reveal scale of .96 caught mid-animation; positions match at rest."
+  },
+  {
+   "what": "The dark tick in a picked flavour dot",
+   "where": "Mama's product, 1440, picked",
+   "to": "F21"
+  },
+  {
+   "what": "Option chips turn cream on pale grey when hovered",
+   "where": "Mama's home, 1440, hover",
+   "to": "not a fault",
+   "proof": "ruled: inside Build your Zookie, which is custom work; the live shop's copy does not do it"
+  },
+  {
+   "what": "Eye Care's colour tiles rise 3px for 2px",
+   "where": "Eye Care product, 1440, hover",
+   "to": "F74"
+  },
+  {
+   "what": "Tiles' question on the finished Indus form sits above too",
+   "where": "Indus contact, 1440",
+   "to": "F65"
+  },
+  {
+   "what": "Delivery address and Credit account headings 40px for 18px",
+   "where": "Indus trade form step 3, after the choices that show them",
+   "to": "F32"
+  },
+  {
+   "what": "Colour dots in the filter take a black border on hover",
+   "where": "Eye Care shop, 1440, hover",
+   "to": "F58"
+  },
+  {
+   "what": "Mama's buttons: the arrow after the words is a rounder drawn icon where the draft has its thin typed arrow, on six buttons (home, shop and every footer); 'All gifts' also loses the line under its arrow",
+   "where": "as stated, e1 clones",
+   "to": "F73"
+  },
+  {
+   "what": "Eye Care's 'Add to bag as they are' button rises 3px when pointed at; the draft's rises 2px",
+   "where": "as stated, e1 clones",
+   "to": "F75"
+  },
+  {
+   "what": "Indus's cards that lean towards the pointer lean differently: up to 12px off at an edge, most on the first and last card of a row (home and the four trade pages, 16 cards)",
+   "where": "as stated, e1 clones",
+   "to": "F76"
+  },
+  {
+   "what": "Ticks and symbols in lists grow 5% when their row is pointed at (Eye Care and Mama's product pages, the phone and email lines on Indus's careers and catalogue pages), and Mama's two review arrows grow 5% as well as sliding; the drafts' do not grow",
+   "where": "as stated, e1 clones",
+   "to": "F77"
+  },
+  {
+   "what": "Three lists on Eye Care (two on the product page, one on prescription lenses) turn their words near black when the pointer is on the row but beside the words; the draft's never change",
+   "where": "as stated, e1 clones",
+   "to": "F78"
+  },
+  {
+   "what": "Eye Care's order confirmation page: tick entrance reported missing, account line and 'View my orders' reported missing",
+   "where": "375, 768, 1440",
+   "to": "not a fault",
+   "proof": "the tick's entrance is played by script and matches the draft at seven moments (0.744 to 1.15 to 1 in 600ms); the account line and button are saved and show for an order that made an account, the run's order was a guest's"
+  },
+  {
+   "what": "Mama's order confirmation page: order number, item and price",
+   "where": "375, 768, 1440",
+   "to": "not a fault",
+   "proof": "pictures match at all three widths; the differences are the test order's own number, item and £9.50 for £21.50"
+  },
+  {
+   "what": "Mama's confirmation page: the star beside the baking date is a round 36px on phones, a squashed 26px oval in the draft",
+   "where": "Mama's order confirmation page, 375, at rest",
+   "to": "not a fault",
+   "proof": "draft slip: the draft states 36 by 36 and its row squeezes it"
+  },
+  {
+   "what": "Links and buttons pointed at, 674 compared on 29 pages",
+   "where": "1440, all three sites",
+   "to": "not a fault",
+   "proof": "every movement, size and colour compared by script; what differs is on this list, the rest differ only in which inner element carries the paint, checked in 19 pairs of pictures"
+  }
+ ],
+ "proposed": "2026-12-26T20:08:57.000Z"
 }
