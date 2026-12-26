@@ -74,7 +74,9 @@ export function fieldWords( node ) {
 // `upload`: { lines, row, icon }, its drop area's words, whether the icon sits beside them and whether it draws one. `back` names the
 // templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }. Given the Next
 // button's templates too, out.navRow says whether the two share a row and whether Next grows in it: { sideBySide, nextFills }.
-export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] ) {
+// Given the first two step names on the second step (`names`), out.pills is how a passed step's bubble and the two names look (when the
+// passed one is ticked) and out.count is the step counter's words.
+export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], names = null ] ) {
 	// eslint-disable-next-line no-new-func
 	const { tplKeyOf } = new Function( `${ paintSrc }; return { tplKeyOf };` )();
 	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
@@ -140,6 +142,22 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] 
 	const drawn = ( templates ) => templates.length && [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => stamped( el ) && shown( el ) && templates.includes( factKey( tplKeyOf( el ) ) ) );
 	const button = drawn( back );
 	button && ( out.back = { key: tplKeyOf( button ), marks: [] } );
+	if ( names ) {
+		const paint = ( el ) => window.getComputedStyle( el );
+		const all = [ ...document.querySelectorAll( 'body *' ) ].filter( shown );
+		// The element holding exactly these words deepest inside a progress step.
+		const named = ( step, name ) => [ step, ...step.querySelectorAll( '*' ) ].filter( ( el ) => words( el ) === name ).pop();
+		const stepOf = ( name ) => all.find( ( el ) => el.matches( 'button, li, a, [role="button"], [role="tab"]' ) && words( el ).endsWith( name ) && words( el ).length <= name.length + 3 );
+		const [ passed, current ] = names.map( stepOf );
+		const bubble = passed && [ ...passed.querySelectorAll( '*' ) ].find( ( el ) => /^[✓✔]$/.test( words( el ) ) || ( ! words( el ) && el.querySelector( ':scope > svg' ) ) );
+		const [ done, on ] = [ passed && named( passed, names[ 0 ] ), current && named( current, names[ 1 ] ) ];
+		bubble && done && on && ( out.pills = { background: paint( bubble ).backgroundColor, colour: paint( bubble ).color, completed: paint( done ).color, active: paint( on ).color } );
+		const counts = all.filter( ( el ) => /\b\d+ of \d+\b/.test( words( el ) ) && words( el ).length < 80 );
+		// The counter is the shortest element saying "N of M"; one that ends with the current step's name is preferred.
+		counts.sort( ( a, b ) => words( a ).length - words( b ).length );
+		const count = counts.find( ( el ) => words( el ).toLowerCase().endsWith( names[ 1 ].toLowerCase() ) ) ?? counts[ 0 ];
+		count && ( out.count = words( count ) );
+	}
 	const onward = button && drawn( next );
 	if ( onward ) {
 		const [ a, b ] = [ button, onward ].map( ( el ) => el.getBoundingClientRect() );
@@ -256,6 +274,8 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const back = backSlot && ! form.targets.some( ( t ) => t.slot === backSlot ) ? templates( nav.back ) : [];
 		// How Back and Next sit on a phone, read on the second step.
 		const row = nav.back.length && nav.next.length ? [ templates( nav.back ), templates( nav.next ) ] : null;
+		const names = form.children?.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).slice( 0, 2 ).map( ( r ) => squash( r.node.attributes?.label ) ) ?? [];
+		const named = 2 === names.length && names.every( Boolean ) && keys[ 1 ] ? names : null;
 		if ( ! later.length && ! back.length && ! row ) {
 			continue;
 		}
@@ -274,7 +294,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					// No keys: the step the draft opens on, read as it stands.
 					const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
 					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
-					const args = [ PAINT_SRC, step.wanted, marks, back ];
+					const args = [ PAINT_SRC, step.wanted, marks, back, [], step.keys === keys[ 1 ] ? named : null ];
 					const found = set ? await page.evaluate( stepControls, args ) : null;
 					step.keys && found?.ticked && Object.assign( found, await readUnticked( page, { component, ticked: found.ticked, args } ) );
 					delete found?.ticked;
@@ -291,7 +311,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					await page.setViewportSize( { width: 375, height: size.height } );
 					const set = await setDraftState( page, { component, keys: keys[ 1 ] } ).catch( () => 0 );
 					set && await settleAnimations( page, { floor: 300, cap: 3000 } );
-					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, [], [], ...row ] ) : null );
+					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, [], [], ...row, named ] ) : null );
 				} finally {
 					await page.setViewportSize( size );
 					await restoreDraftState( page, SLOT );
@@ -302,12 +322,15 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1, upload: 1 }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1, upload: 1, counter: 1, named }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
-		const navRow = row ? seen[ seen.length - 1 ]?.navRow : null;
-		navRow && ( form.navRow = navRow );
+		const narrow = row ? seen[ seen.length - 1 ] : null;
+		narrow?.navRow && ( form.navRow = narrow.navRow );
+		const second = rest[ later.findIndex( ( s ) => 1 === s.i ) ];
+		second?.pills && ( form.pills = second.pills );
+		narrow?.count && second?.count && ( form.counter = { wide: second.count, narrow: narrow.count, name: named?.[ 1 ] } );
 		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks.map( ( m ) => m.name ) ) );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };

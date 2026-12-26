@@ -73,7 +73,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'uploadText', 'hintText', 'zoneLayout', 'zoneIcon', 'optionalTag', 'width' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // What a field built from the schema takes from its drawn control (`seen`, the control's form read).
@@ -467,7 +467,8 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				const read = stepButtonLabels( { facts, component: schema.component, idx: idxFor( schema.component ), rules: buttonRules || stepRules() } );
 				take( stepButtonWrites( { ...read, attributes: node.attributes || {}, def: defOf } ) );
 			}
-			( node.draftChrome || rec.navRow ) && take( chromeWrites( { chrome: { ...node.draftChrome, ...( rec.navRow ? { navRow: rec.navRow } : {} ) }, total: steps.length, attributes: node.attributes || {}, def: defOf } ) );
+			const fromSteps = { ...( rec.navRow ? { navRow: rec.navRow } : {} ), ...( rec.pills ? { pills: rec.pills } : {} ), ...( rec.counter ? { counter: rec.counter } : {} ) };
+			( node.draftChrome || Object.keys( fromSteps ).length ) && take( chromeWrites( { chrome: { ...node.draftChrome, ...fromSteps }, total: steps.length, attributes: node.attributes || {}, def: defOf, colour: ( v ) => colourValue( v, snapshot ) } ) );
 			// The button icon the draft's Submit button holds, read at the element recorded at the form's submit-button part.
 			// A multi-step form's Next button, which the form block also prints as its Submit, holds it when the draft has no separate Submit.
 			const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;

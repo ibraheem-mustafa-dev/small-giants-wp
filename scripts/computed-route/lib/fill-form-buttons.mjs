@@ -287,7 +287,7 @@ export function counterFormat( words, total ) {
 // Submit button's words and sending words and, for a Submit button that is a direct child of the form, its `submitAlign`.
 // Each value that differs from what the node reads as now (its value, else the block's default) is a write; a setting the block
 // lacks is an UNMAPPED row. def( attr ): the attribute's definition ({ default }) or null. Returns { writes, unmapped, notes }.
-export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
+export function chromeWrites( { chrome = {}, total, attributes = {}, def, colour = ( v ) => v } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const want = [];
 	if ( chrome.count ) {
@@ -298,6 +298,16 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 		} else {
 			out.notes.push( `the draft's step count "${ chrome.count }" is not "<n> of ${ total }", so the form keeps its own counter wording` );
 		}
+	}
+	// A passed step the draft ticks, and the names of the passed and current steps.
+	const { pills, counter } = chrome;
+	pills && want.push( [ 'stepCompletedIcon', 'tick' ], [ 'stepNumberCompletedBackground', colour( pills.background ) ], [ 'stepNumberCompletedColour', colour( pills.colour ) ], [ 'stepLabelColourCompleted', colour( pills.completed ) ], [ 'stepLabelColourActive', colour( pills.active ) ] );
+	// A counter that names the current step on a phone: the words after the total, the name itself the block's %3$s.
+	const tail = counter?.name ? /\d+ of \d+(.*)$/.exec( counter.narrow )?.[ 1 ] ?? '' : '';
+	const at = tail.toLowerCase().indexOf( counter?.name?.toLowerCase() );
+	if ( tail && at >= 0 ) {
+		want.push( [ 'stepCounterNameSuffix', `${ tail.slice( 0, at ) }%3$s${ tail.slice( at + counter.name.length ) }` ] );
+		! counter.wide.toLowerCase().includes( counter.name.toLowerCase() ) && want.push( [ 'stepCounterNameHidden', { desktop: true, mobile: false } ] );
 	}
 	// The saved notice is the form's own part: `savedProgress` turns it on, and it swaps between `savedProgressLabel` (resting) and
 	// `savedProgressSavedLabel` (after saving) by itself, so the draft's two wordings are written as those two settings.

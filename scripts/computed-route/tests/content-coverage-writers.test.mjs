@@ -26,7 +26,7 @@ test( 'every FORM_FIELD_SETTINGS name is written by formFieldWrites for some dra
 	const copy = { required: 'Needed', tooLong: 'Too long' };
 	run( { el: { tag: 'input', type: 'number', name: 'team', placeholder: 'Your name', autocomplete: 'name', inputmode: 'numeric', min: '1', max: '9', step: '2', maxlength: '20', counterMax: '20', value: 'x', checked: true, accept: 'image/png, image/jpeg', labelInside: false }, field: { field: { name: 'team', rxMsg: 'Bad' } }, params: new Set( [ 'team' ] ), condition: { field: 'kind', op: 'eq', value: 'other' }, copy } );
 	run( { el: { tag: 'textarea', rows: '6', labelInside: true, counterMax: '100', counterLook: { size: 14, colour: 'rgb(1, 2, 3)', inside: true, overlaps: true } } } );
-	run( { el: { tag: 'input', type: 'file', nativeFile: true, optionalMark: true } } );
+	run( { el: { tag: 'input', type: 'file', nativeFile: true, optionalMark: true, upload: { lines: [ 'Choose a file', 'PDF up to 1MB' ], row: true, icon: true } } } );
 	run( { inFormGrid: true, el: { tag: 'input', type: 'text', rowShare: 0.484, rowMates: 1 } } );
 	run( { el: { tag: 'select', options: [ { value: '', label: 'Pick one' }, { value: 'a', label: 'A', selected: true } ], value: 'a' } } );
 	run( { el: { tag: 'div', chips: [ { label: 'Rice', description: 'Long grain' } ] }, field: { field: { multi: true } } } );
@@ -81,6 +81,8 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	stepButtonWrites( { labels, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's own chrome comes from the words the skeleton kept of the draft's absorbed parts (lib/fill-form-buttons.mjs::chromeWrites).
 	chromeWrites( { chrome: { progressFill: 'completed', count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes', submit: 'Send', sending: 'Sending…' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	// A ticked passed step, a counter naming its step on a phone, and buttons that keep their width there.
+	chromeWrites( { chrome: { submitNarrow: 'left', nextNarrow: 'full', navRow: { sideBySide: true, nextFills: true }, pills: { background: 'gold', colour: 'slate', completed: 'slate', active: 'slate' }, counter: { wide: 'Step 2 of 4', narrow: 'Step 2 of 4: You', name: 'You' } }, total: 4, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// A Submit button that is a direct child of the form gives its `submitAlign` from where the draft draws it (lib/form-submit-align.mjs::submitAlignOf).
 	chromeWrites( { chrome: { submitPlace: { 375: 'centre', 768: 'centre', 1440: 'centre' } }, total: 1, def: () => ( { default: '', enum: [ '', 'start', 'center', 'end', 'space-between' ] } ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's button icon comes from the draft's Submit button (lib/fill-form-buttons.mjs::submitIconWrites): a Lucide icon, or a drawing of the client's own.
