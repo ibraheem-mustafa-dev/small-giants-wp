@@ -307,7 +307,7 @@ export function TodayRowPanel( { attributes, setAttributes } ) {
 }
 
 /**
- * Colour rows for the map's address bar: its background and the line above it.
+ * Colour rows for the map's address bar: its background, the line above it and the address.
  *
  * @param {Object}   attributes    Block attributes.
  * @param {Function} setAttributes Block attribute setter.
@@ -328,6 +328,16 @@ export function mapBarColourRows( attributes, setAttributes ) {
 			attrs: {
 				base: 'mapBarBorderColour',
 				hover: 'mapBarBorderColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'mapAddressColour',
+			label: __( 'Address bar address text', 'sgs-blocks' ),
+			attrs: {
+				base: 'mapAddressColour',
+				hover: 'mapAddressColourHover',
 			},
 			attributes,
 			setAttributes,

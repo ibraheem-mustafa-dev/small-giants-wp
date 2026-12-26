@@ -354,6 +354,14 @@
 			"default": {},
 			"description": "Only read by displayType 'map' with mapAddressBar on. Padding of the address bar as a per-device box {desktop,tablet,mobile}, each a {top,right,bottom,left} box. Empty keeps the stylesheet's 0.85em top and bottom, 1em sides."
 		},
+		"mapAddressColour": {
+			"type": "string",
+			"default": ""
+		},
+		"mapAddressColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"mapAddressFontSize": {
 			"type": "object",
 			"default": {},
@@ -1242,7 +1250,15 @@
 						"css:font-style": "mapAddressFontStyle",
 						"css:line-height": "mapAddressLineHeight",
 						"css:letter-spacing": "mapAddressLetterSpacing",
-						"css:text-transform": "mapAddressTextTransform"
+						"css:text-transform": "mapAddressTextTransform",
+						"css:color": "mapAddressColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "mapAddressColourHover"
+							}
+						}
 					},
 					"absentIn": [
 						"phone",

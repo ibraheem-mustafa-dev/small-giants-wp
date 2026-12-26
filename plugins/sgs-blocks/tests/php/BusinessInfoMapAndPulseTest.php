@@ -154,4 +154,31 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 		$this->assertStringNotContainsString( '.sgs-business-map__address{', $out['css'] );
 		$this->assertStringNotContainsString( '.sgs-business-map__directions{', $out['css'] );
 	}
+
+	public function test_address_colour_is_its_own_and_falls_back_to_the_text_colour(): void {
+		$own = $this->render_block(
+			'sgs/business-info',
+			array(
+				'displayType'           => 'map',
+				'mapAddressBar'         => true,
+				'textColour'            => '#111111',
+				'textColourHover'       => '#222222',
+				'mapAddressColour'      => '#5e584f',
+				'mapAddressColourHover' => '#333333',
+			)
+		);
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__address\{color:#5e584f;?\}/', $own['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-business-map__address:hover[^{]*\{color:#333333;?\}/', $own['css'] );
+
+		$shared = $this->render_block(
+			'sgs/business-info',
+			array(
+				'displayType'   => 'map',
+				'mapAddressBar' => true,
+				'textColour'    => '#111111',
+			)
+		);
+		$this->assertStringContainsString( '#111111', $shared['css'] );
+		$this->assertStringNotContainsString( '.sgs-business-map__address{color', $shared['css'] );
+	}
 }

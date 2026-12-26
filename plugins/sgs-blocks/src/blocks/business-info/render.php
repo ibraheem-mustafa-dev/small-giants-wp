@@ -943,6 +943,16 @@ if ( 'map' === $display_type ) {
 	if ( '' !== $typography_css ) {
 		$scoped_css[] = $typography_css;
 	}
+	// The address's own colour; while empty it takes the block's text colour.
+	$scoped_css[] = sgs_text_states_css(
+		$root_sel . ' .sgs-business-map__address',
+		$attributes,
+		array(
+			'base'  => 'mapAddressColour',
+			'hover' => 'mapAddressColourHover',
+		)
+	);
+
 	$typography_css = sgs_typography_css_rule( $attributes, 'mapDirections', $root_sel . ' .sgs-business-map__directions', '', false, false, sgs_object_attr_keys( $block ) );
 	if ( '' !== $typography_css ) {
 		$scoped_css[] = $typography_css;
