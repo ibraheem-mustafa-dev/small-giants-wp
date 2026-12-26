@@ -658,6 +658,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						colourVar( iconColour ) || 'currentColor',
 			  }
 			: {};
+	// The ring width: a box or a tier object; an older save holds one length for every side.
+	const iconRingWidthBox =
+		'string' === typeof attributes.iconBoxBorderWidth &&
+		'' !== attributes.iconBoxBorderWidth
+			? {
+					top: attributes.iconBoxBorderWidth,
+					right: attributes.iconBoxBorderWidth,
+					bottom: attributes.iconBoxBorderWidth,
+					left: attributes.iconBoxBorderWidth,
+			  }
+			: attributes.iconBoxBorderWidth || {};
 	const blockProps = useBlockProps( {
 		className: [
 			'sgs-icon-list',
@@ -671,6 +682,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				'center' === markerAlign &&
 				'sgs-icon-list--dot-centred',
 			numberDrawn && 'sgs-icon-list--number-drawn',
+			'first-line' === markerAlign && 'sgs-icon-list--first-line',
+			'first-line' === markerAlign &&
+				! iconBackgroundColour &&
+				! borderWidthIsSet( iconRingWidthBox ) &&
+				'sgs-icon-list--line-icons',
 			`sgs-ed-sep-${ clientId }`,
 		]
 			.filter( Boolean )
@@ -684,17 +700,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} );
 
-	// The ring width: a box or a tier object; an older save holds one length for every side.
-	const iconRingWidthBox =
-		'string' === typeof attributes.iconBoxBorderWidth &&
-		'' !== attributes.iconBoxBorderWidth
-			? {
-					top: attributes.iconBoxBorderWidth,
-					right: attributes.iconBoxBorderWidth,
-					bottom: attributes.iconBoxBorderWidth,
-					left: attributes.iconBoxBorderWidth,
-			  }
-			: attributes.iconBoxBorderWidth || {};
 	// A typed mark's own type; IconPreview draws an emoji at 0.9 of the size it is given.
 	const typedMarkType = typographyPreviewStyle(
 		attributes,
@@ -718,7 +723,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			  }
 			: {
 					width: iconBoxSize || undefined,
-					height: iconBoxSize || undefined,
+					height:
+						'first-line' === markerAlign
+							? undefined
+							: iconBoxSize || undefined,
 			  } ),
 		...( borderWidthIsSet( iconRingWidthBox )
 			? {
@@ -1494,37 +1502,55 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									presets={ false }
 								/>
 							) }
-							{ !! markerSize && (
-								<SelectControl
-									__next40pxDefaultSize
-									label={ __(
-										'Dot position in the row',
-										'sgs-blocks'
-									) }
-									value={ markerAlign || '' }
-									options={ [
-										{
-											label: __(
-												'Level with the first line',
-												'sgs-blocks'
-											),
-											value: '',
-										},
-										{
-											label: __(
-												'Middle of the whole row',
-												'sgs-blocks'
-											),
-											value: 'center',
-										},
-									] }
-									onChange={ ( val ) =>
-										setAttributes( { markerAlign: val } )
-									}
-									__nextHasNoMarginBottom
-								/>
-							) }
 						</>
+					) }
+					{ ! [ 'none', 'numbered' ].includes( resolvedMarkerType ) && (
+						<SelectControl
+							__next40pxDefaultSize
+							label={ __(
+								'Marker position in the row',
+								'sgs-blocks'
+							) }
+							value={ markerAlign || '' }
+							options={ [
+								{
+									label:
+										'bullet' === resolvedMarkerType
+											? __(
+													'As standard (a round dot sits level with the first line)',
+													'sgs-blocks'
+											  )
+											: __(
+													'Middle of the item',
+													'sgs-blocks'
+											  ),
+									value: '',
+								},
+								...( 'bullet' === resolvedMarkerType &&
+								markerSize
+									? [
+											{
+												label: __(
+													'Middle of the whole row',
+													'sgs-blocks'
+												),
+												value: 'center',
+											},
+									  ]
+									: [] ),
+								{
+									label: __(
+										'With the first line, item at the top',
+										'sgs-blocks'
+									),
+									value: 'first-line',
+								},
+							] }
+							onChange={ ( val ) =>
+								setAttributes( { markerAlign: val } )
+							}
+							__nextHasNoMarginBottom
+						/>
 					) }
 					<ResponsiveOverride
 						label={ __( 'List columns', 'sgs-blocks' ) }

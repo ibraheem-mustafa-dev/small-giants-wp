@@ -731,6 +731,17 @@ if ( '' !== $marker_dot_size ) {
 if ( $sgs_ilist_num_drawn ) {
 	$list_visual_classes .= ' sgs-icon-list--number-drawn';
 }
+// Markers level with the first line of text (style.css); a list whose icons are not drawn in a circle makes each icon box
+// one text line tall, from the row's and the words' own size and line height.
+if ( 'first-line' === ( $attributes['markerAlign'] ?? '' ) ) {
+	$list_visual_classes .= ' sgs-icon-list--first-line';
+	if ( '' === $icon_bg_colour && ! $icon_box_has_ring ) {
+		$list_visual_classes .= ' sgs-icon-list--line-icons';
+		foreach ( array( 'item', 'textEl' ) as $sgs_ilist_strut_prefix ) {
+			$scoped_css[] = sgs_typography_css_rule( $attributes, $sgs_ilist_strut_prefix, $icon_sel . '::before', '', false, false, sgs_object_attr_keys( $block ), array(), array( 'FontSize', 'LineHeight' ) );
+		}
+	}
+}
 $wrapper_only_classes = $uid;
 
 // Spec 32 FR-32-1/FR-32-4 (enforced by

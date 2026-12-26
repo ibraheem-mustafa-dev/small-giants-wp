@@ -327,6 +327,40 @@ export function dotAlignSetting( db, block ) {
 	return db.prepare( "SELECT attr_name, css_element, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL" ).all( block ).find( ( r ) => String( r.css_element ?? '' ).includes( 'marker' ) && 'align-items' === r.css_property )?.attr_name ?? null;
 }
 
+// Whether every row of the draft starts its marker at the top of the row or on the text's baseline: a flex row or grid whose
+// marker is aligned there (`normal` and `stretch` stand a sized marker at the top), or a row laid out in the text's own flow.
+const TOP_ALIGNS = [ 'normal', 'stretch', 'flex-start', 'start', 'self-start', 'baseline', 'first baseline' ];
+function rowsTop( seen, reads ) {
+	const rows = seen.map( ( s ) => ( s ? { item: reads[ itemSlotOf( s.slot ) ]?.styles, mark: s.read?.styles } : null ) ).filter( ( r ) => r?.item );
+	return rows.length > 0 && rows.every( ( { item, mark } ) => {
+		if ( ! /^(inline-)?(flex|grid)$/.test( item.display ?? '' ) ) {
+			return true;
+		}
+		const own = mark?.[ 'align-self' ];
+		return ! String( item[ 'flex-direction' ] ?? '' ).startsWith( 'column' ) && TOP_ALIGNS.includes( own && 'auto' !== own && 'normal' !== own ? own : item[ 'align-items' ] ?? 'normal' );
+	} );
+}
+
+// The row alignment a list's markers take: 'first-line' where the draft starts every marker at the top or on the baseline,
+// 'center' where it holds a painted dot in the middle of the row, else nothing (the block's own look).
+function alignWrite( { db, block, kind, dot, seen, reads, attributes, out, slot } ) {
+	const attr = dotAlignSetting( db, block );
+	if ( ! attr || ! [ 'icon', 'emoji', 'image', 'bullet' ].includes( kind ) ) {
+		return;
+	}
+	const value = rowsTop( seen, reads ) ? 'first-line' : dot && rowsCentred( seen, reads ) ? 'center' : null;
+	if ( ! value || attributes[ attr ] === value ) {
+		return;
+	}
+	const allowed = [].concat( JSON.parse( db.prepare( 'SELECT enum_values FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.enum_values || '[]' ) );
+	if ( 'first-line' === value && ! allowed.includes( value ) ) {
+		out.unmapped.push( { property: 'align-items', value, slot, reason: `the draft starts each marker on its first line and ${ block }'s ${ attr } has no value for that in the framework DB, so the row alignment is not written` } );
+		return;
+	}
+	out.writes.push( { attr, value, merge: 'replace' } );
+	out.decided[ attr ] = value;
+}
+
 // Whether the dotted rows of the draft hold the dot and text in the middle of the row (a flex row or grid with
 // `align-items: center`), rather than level with the first line: every row that was read says so.
 function rowsCentred( seen, reads ) {
@@ -476,14 +510,13 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 	if ( dot && dotSet ) {
 		const fill = fillOf( dot.colour, snapshot );
 		const from = dotSet.offset ? dotOffset( seen, reads ) : null;
-		const align = dotAlignSetting( db, block );
-		const centred = align && rowsCentred( seen, reads ) ? { [ align ]: 'center' } : {};
-		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill, ...( null === from ? {} : { [ dotSet.offset ]: `${ from }px` } ), ...centred };
+		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill, ...( null === from ? {} : { [ dotSet.offset ]: `${ from }px` } ) };
 		for ( const [ attr, value ] of Object.entries( want ) ) {
 			attributes[ attr ] !== value && out.writes.push( { attr, value, merge: 'replace' } );
 		}
 		Object.assign( out.decided, want );
 	}
+	alignWrite( { db, block, kind, dot: dot && dotSet, seen, reads, attributes, out, slot } );
 	if ( style ) {
 		numberWrites( { db, block, seen, reads, attributes, snapshot, out } );
 		if ( number?.values.includes( style.format ) ) {

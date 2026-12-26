@@ -87,21 +87,43 @@ test( 'MUST FAIL: the distance is judged on the rows the draft read holds, where
 	assert.equal( val( run( { [ ITEM( 1 ) ]: row, [ MARK( 1 ) ]: mark, [ MARK( 2 ) ]: mark } ), 'markerOffset' ), '16px' );
 } );
 
-// The framework DB as it stands once the dot's row alignment is seeded from the block's own attribute map.
-const aligned = ( d ) => ( { prepare: ( sql ) => {
+// The framework DB as it stands once the marker's row alignment and its "first-line" value are seeded from the block's own
+// attribute map and enum.
+const withFirstLine = ( r ) => ( 'markerAlign' === r.attr_name ? { ...r, enum_values: JSON.stringify( [ '', 'center', 'first-line' ] ) } : r );
+const aligned = ( d, seeded = true ) => ( { prepare: ( sql ) => {
 	const q = d.prepare( sql );
+	if ( /^SELECT enum_values FROM block_attributes/.test( sql ) ) {
+		return { get: ( ...a ) => ( seeded ? withFirstLine( { attr_name: a[ 1 ], ...q.get( ...a ) } ) : q.get( ...a ) ) };
+	}
 	return /css_element, css_property FROM block_attributes/.test( sql ) ? { all: ( b ) => [ ...q.all( b ).filter( ( r ) => 'markerAlign' !== r.attr_name ), { attr_name: 'markerAlign', css_element: 'marker', css_property: 'align-items' } ], get: ( ...a ) => q.get( ...a ) } : q;
 } } );
 
-test( 'MUST FAIL: a dot the draft centres on its whole row writes the row alignment; a top-aligned or block row writes none', () => {
+test( 'MUST FAIL: a dot the draft centres on its whole row writes the row alignment; a top-aligned or block row starts it on the first line', () => {
 	assert.equal( dotAlignSetting( aligned( db ), 'sgs/icon-list' ), 'markerAlign' );
-	const at = ( styles ) => {
+	const at = ( styles, d = aligned( db ) ) => {
 		const item = { styles, pseudo: {}, rect: { x: 0, y: 0, w: 200, h: 44 }, words: 'A' };
-		return run( { [ ITEM( 1 ) ]: item, [ ITEM( 2 ) ]: item, [ MARK( 1 ) ]: dot(), [ MARK( 2 ) ]: dot() }, { items }, aligned( db ) );
+		return run( { [ ITEM( 1 ) ]: item, [ ITEM( 2 ) ]: item, [ MARK( 1 ) ]: dot(), [ MARK( 2 ) ]: dot() }, { items }, d );
 	};
 	assert.equal( val( at( { display: 'flex', 'align-items': 'center' } ), 'markerAlign' ), 'center' );
 	assert.equal( val( at( { display: 'grid', 'align-items': 'center' } ), 'markerAlign' ), 'center', 'a grid row' );
-	assert.equal( val( at( { display: 'flex', 'align-items': 'flex-start' } ), 'markerAlign' ), undefined );
-	assert.equal( val( at( { display: 'block', 'align-items': 'center' } ), 'markerAlign' ), undefined, 'a block row centres nothing' );
+	assert.equal( val( at( { display: 'flex', 'align-items': 'flex-start' } ), 'markerAlign' ), 'first-line' );
+	assert.equal( val( at( { display: 'block', 'align-items': 'center' } ), 'markerAlign' ), 'first-line', 'a block row lays the dot in the text\'s flow' );
 	assert.equal( val( at( { display: 'flex', 'flex-direction': 'column', 'align-items': 'center' } ), 'markerAlign' ), undefined, 'a column centres sideways' );
+	const early = at( { display: 'flex', 'align-items': 'flex-start' }, aligned( db, false ) );
+	assert.equal( val( early, 'markerAlign' ), undefined );
+	assert.ok( early.unmapped.some( ( u ) => 'first-line' === u.value ), 'a value the DB does not list yet is a named row' );
+} );
+
+test( 'MUST FAIL: typed marks the draft starts at the top or on the baseline are written level with the first line; centred ones keep the default', () => {
+	const at = ( align, self = 'auto', d = aligned( db ) ) => {
+		const item = { styles: { display: 'flex', 'align-items': align }, pseudo: {}, rect: { x: 0, y: 0, w: 200, h: 44 }, words: '✓ A' };
+		const mark = { words: '✓', styles: { 'align-self': self }, pseudo: {}, rect: { x: 0, y: 0, w: 14, h: 18 } };
+		return run( { [ ITEM( 1 ) ]: item, [ ITEM( 2 ) ]: item, [ MARK( 1 ) ]: mark, [ MARK( 2 ) ]: mark }, { items }, d );
+	};
+	assert.equal( val( at( 'flex-start' ), 'markerAlign' ), 'first-line' );
+	assert.equal( val( at( 'baseline' ), 'markerAlign' ), 'first-line' );
+	assert.equal( val( at( 'normal' ), 'markerAlign' ), 'first-line' );
+	assert.equal( val( at( 'center' ), 'markerAlign' ), undefined, 'a centred row keeps the block\'s own look' );
+	assert.equal( val( at( 'flex-start', 'center' ), 'markerAlign' ), undefined, 'a mark that centres itself' );
+	assert.equal( val( at( 'center', 'flex-start' ), 'markerAlign' ), 'first-line', 'a mark that starts itself at the top' );
 } );

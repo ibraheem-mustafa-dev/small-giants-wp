@@ -93,6 +93,26 @@
 	align-items: center;
 }
 
+/* "With the first line": every marker and every item stands at the top of its row. An unboxed icon's box is one text line
+   tall (the zero-width strut takes the text's size and line height), so its glyph sits level with the first line; an icon
+   drawn in a circle keeps its own size. */
+.sgs-icon-list--first-line .sgs-icon-list__item {
+	align-items: flex-start;
+}
+
+.sgs-icon-list--marker-dot.sgs-icon-list--first-line > .sgs-icon-list__item {
+	align-content: start;
+}
+
+.sgs-icon-list.sgs-icon-list--line-icons .sgs-icon-list__item .sgs-icon-list__icon {
+	height: auto;
+}
+
+:where(.sgs-icon-list--line-icons) .sgs-icon-list__icon::before {
+	content: "\200B";
+	line-height: 1.5;
+}
+
 /* Individual item */
 .sgs-icon-list__item {
 	display: flex;
