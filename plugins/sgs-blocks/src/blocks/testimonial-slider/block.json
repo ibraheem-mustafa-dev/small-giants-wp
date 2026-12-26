@@ -186,6 +186,16 @@
 					},
 					"_note": "The `.sgs-testimonial-slider__arrows` wrapper that holds both arrows when arrowPlacement is header (beside the track the arrows are not wrapped in a row). arrowHeaderGap is its distance above the track (margin-bottom, a scoped rule from render.php). Its gap between the two arrows and its end-edge position are fixed by style.css."
 				},
+				"stage": {
+					"motion": false,
+					"selector": ".sgs-testimonial-slider__stage",
+					"label": "Arrows and slides row",
+					"order": 9,
+					"clusters": [ "layout" ],
+					"attrMap": {
+						"css:column-gap": "arrowGap"
+					}
+				},
 				"list": {
 					"motion": false,
 					"selector": ".sgs-testimonial-slider__list",
@@ -386,6 +396,22 @@
 			"sgs": {
 				"meaning": {
 					"what": "Sets the space between the testimonial cards in the slider.",
+					"trigger": "always, from page load",
+					"parameters": {
+						"value": {
+							"unit": "CSS length"
+						}
+					}
+				}
+			}
+		},
+		"arrowGap": {
+			"type": "object",
+			"default": {},
+			"description": "The space between each side arrow and the cards, per device: a CSS length. Empty uses the spacing preset. Printed as column-gap on the row that holds the arrows and the track.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the space between the side arrows and the testimonial cards.",
 					"trigger": "always, from page load",
 					"parameters": {
 						"value": {

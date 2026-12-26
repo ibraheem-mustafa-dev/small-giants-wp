@@ -344,6 +344,19 @@ if ( isset( $attributes['slideGap'] ) && is_array( $attributes['slideGap'] ) ) {
 		)
 	);
 }
+// The space between each side arrow and the track, on the row that holds them. Empty leaves the stylesheet's preset.
+if ( isset( $attributes['arrowGap'] ) && is_array( $attributes['arrowGap'] ) ) {
+	$slider_scoped_css .= sgs_emit_responsive_css(
+		$root_sel . ' .sgs-testimonial-slider__stage',
+		array(
+			array(
+				'value'     => $attributes['arrowGap'],
+				'css'       => 'column-gap',
+				'transform' => 'sgs_css_length_value',
+			),
+		)
+	);
+}
 // The bleed: room around the track inside its own clip, so a tilted card, a hover lift or an offset shadow is not cut off
 // by the track's overflow. A real padding on the track and an equal negative margin, so the cards do not move.
 if ( isset( $attributes['slideBleed'] ) && is_array( $attributes['slideBleed'] ) ) {

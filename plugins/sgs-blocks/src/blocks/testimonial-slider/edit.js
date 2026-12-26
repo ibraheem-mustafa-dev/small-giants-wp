@@ -103,6 +103,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		slidesVisible,
 		slidePeek,
 		slideGap,
+		arrowGap,
 		slideBleed,
 		cardStyle,
 		backgroundColour,
@@ -270,6 +271,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							dragToScroll: false,
 							slidePeek: {},
 							slideGap: {},
+							arrowGap: {},
 							slideBleed: {},
 							slidesVisible: { desktop: 3 },
 						} )
@@ -628,6 +630,37 @@ export default function Edit( { attributes, setAttributes } ) {
 							__nextHasNoMarginBottom
 						/>
 					</ToolsPanelItem>
+					{ false !== showArrows && ! arrowsInHeader && (
+						<ToolsPanelItem
+							label={ __(
+								'Space beside the arrows',
+								'sgs-blocks'
+							) }
+							hasValue={ () =>
+								!! arrowGap &&
+								Object.keys( arrowGap ).length > 0
+							}
+							onDeselect={ () =>
+								setAttributes( { arrowGap: {} } )
+							}
+						>
+							<ResponsiveLengthControl
+								label={ __(
+									'Space beside the arrows',
+									'sgs-blocks'
+								) }
+								scale="spacing"
+								help={ __(
+									'The gap between each arrow and the cards, e.g. 8px. Empty uses the theme spacing.',
+									'sgs-blocks'
+								) }
+								value={ arrowGap }
+								onChange={ ( obj ) =>
+									setAttributes( { arrowGap: obj } )
+								}
+							/>
+						</ToolsPanelItem>
+					) }
 					<CarouselArrowPlacementItems
 						attributes={ attributes }
 						setAttributes={ setAttributes }
