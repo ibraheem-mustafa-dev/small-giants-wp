@@ -3816,32 +3816,6 @@
 					}
 				},
 				"entries": []
-			},
-			{
-				"selector": ".sgs-pricing-table__title",
-				"attrs": {
-					"titleColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"title": [
-			{
-				"selector": ".sgs-pricing-table__title",
-				"attrs": {
-					"titleColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
 			}
 		]
 	},

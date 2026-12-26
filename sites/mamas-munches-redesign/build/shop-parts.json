@@ -760,7 +760,7 @@
 						"settings": [
 							"panelShowCount"
 						],
-						"part": "panel-count"
+						"part": "panelCount"
 					},
 					"write": null,
 					"by": [
@@ -869,7 +869,7 @@
 						"settings": [
 							"itemShowQty"
 						],
-						"part": "item-stepper"
+						"part": "itemQty"
 					},
 					"write": null,
 					"by": [
@@ -1033,7 +1033,7 @@
 						"settings": [
 							"checkoutLabel"
 						],
-						"part": "panel-checkout"
+						"part": "checkout"
 					},
 					"write": {
 						"checkoutLabel": "Checkout securely"
@@ -1059,7 +1059,7 @@
 							"viewCartLabel",
 							"panelShowViewCart"
 						],
-						"part": "panel-view"
+						"part": "panelView"
 					},
 					"write": null,
 					"by": [
@@ -1099,7 +1099,7 @@
 						"settings": [
 							"emptyCartMessage"
 						],
-						"part": "panel-empty-message"
+						"part": "emptyMessage"
 					},
 					"write": {
 						"emptyCartMessage": "Your basket is empty"
@@ -1126,7 +1126,7 @@
 						"settings": [
 							"emptyCartCtaLabel"
 						],
-						"part": "panel-empty-cta"
+						"part": "emptyCta"
 					},
 					"write": {
 						"emptyCartCtaLabel": "Browse the shop"

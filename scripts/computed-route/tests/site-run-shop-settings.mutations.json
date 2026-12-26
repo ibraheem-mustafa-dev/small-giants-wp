@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/site-run-shop-settings.mjs",
+		"find": "keys.includes( s.read( { repo, client } )?.key )",
+		"replace": "true",
+		"why": "a run writes the options of a shop surface it did not build"
+	},
+	{
+		"file": "lib/site-run-shop-settings.mjs",
+		"find": "apply: true",
+		"replace": "apply: false",
+		"why": "the options are only planned"
+	},
+	{
+		"file": "lib/site-run-shop-settings.mjs",
+		"find": "ok: 0 === code",
+		"replace": "ok: true",
+		"why": "a failed write is recorded as done"
+	}
+]

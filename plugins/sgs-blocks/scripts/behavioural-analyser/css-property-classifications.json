@@ -609,7 +609,7 @@
       "attr": "accountPasswordHelperTypeFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -617,7 +617,7 @@
       "attr": "accountPasswordHelperTypeFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -625,7 +625,7 @@
       "attr": "accountPasswordHelperTypeFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -633,7 +633,7 @@
       "attr": "accountPasswordHelperTypeFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -641,7 +641,7 @@
       "attr": "accountPasswordHelperTypeLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -649,7 +649,7 @@
       "attr": "accountPasswordHelperTypeLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -657,7 +657,7 @@
       "attr": "accountPasswordHelperTypeTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -665,7 +665,7 @@
       "attr": "accountPasswordHelperTypeTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "password-helper"
+        "css_element": "accountPasswordHelperText"
       }
     },
     {
@@ -826,7 +826,7 @@
       "attr": "addressHelperFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -834,7 +834,7 @@
       "attr": "addressHelperFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -842,7 +842,7 @@
       "attr": "addressHelperFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -850,7 +850,7 @@
       "attr": "addressHelperFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -858,7 +858,7 @@
       "attr": "addressHelperLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -866,7 +866,7 @@
       "attr": "addressHelperLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -874,7 +874,7 @@
       "attr": "addressHelperTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -882,7 +882,7 @@
       "attr": "addressHelperTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "address-helper"
+        "css_element": "addressHelper"
       }
     },
     {
@@ -1270,7 +1270,7 @@
       "attr": "cardTitleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1279,7 +1279,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "desktop",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1288,7 +1288,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "mobile",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1297,7 +1297,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "tablet",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1305,7 +1305,7 @@
       "attr": "cardTitleFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1313,7 +1313,7 @@
       "attr": "cardTitleFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1321,7 +1321,7 @@
       "attr": "cardTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1329,7 +1329,7 @@
       "attr": "cardTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1337,7 +1337,7 @@
       "attr": "cardTitleTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1345,7 +1345,7 @@
       "attr": "cardTitleTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1353,7 +1353,7 @@
       "attr": "cardTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1361,7 +1361,7 @@
       "attr": "cardTitleTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "card-title"
+        "css_element": "cardTitle"
       }
     },
     {
@@ -1848,7 +1848,7 @@
       "attr": "headerBackFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1856,7 +1856,7 @@
       "attr": "headerBackFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1864,7 +1864,7 @@
       "attr": "headerBackFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1872,7 +1872,7 @@
       "attr": "headerBackFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1880,7 +1880,7 @@
       "attr": "headerBackLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1888,7 +1888,7 @@
       "attr": "headerBackLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1896,7 +1896,7 @@
       "attr": "headerBackTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1904,7 +1904,7 @@
       "attr": "headerBackTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "header-back"
+        "css_element": "headerBack"
       }
     },
     {
@@ -1994,7 +1994,7 @@
       "attr": "headerIntroFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2002,7 +2002,7 @@
       "attr": "headerIntroFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2010,7 +2010,7 @@
       "attr": "headerIntroFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2018,7 +2018,7 @@
       "attr": "headerIntroFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2026,7 +2026,7 @@
       "attr": "headerIntroLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2034,7 +2034,7 @@
       "attr": "headerIntroLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2042,7 +2042,7 @@
       "attr": "headerIntroTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2050,7 +2050,7 @@
       "attr": "headerIntroTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "header-intro"
+        "css_element": "headerIntro"
       }
     },
     {
@@ -2067,7 +2067,7 @@
       "attr": "headerMetaFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2075,7 +2075,7 @@
       "attr": "headerMetaFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2083,7 +2083,7 @@
       "attr": "headerMetaFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2091,7 +2091,7 @@
       "attr": "headerMetaFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2099,7 +2099,7 @@
       "attr": "headerMetaLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2107,7 +2107,7 @@
       "attr": "headerMetaLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2115,7 +2115,7 @@
       "attr": "headerMetaTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2123,7 +2123,7 @@
       "attr": "headerMetaTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "header-meta"
+        "css_element": "headerMeta"
       }
     },
     {
@@ -2718,7 +2718,7 @@
       "attr": "menuCountFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2726,7 +2726,7 @@
       "attr": "menuCountFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2734,7 +2734,7 @@
       "attr": "menuCountFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2742,7 +2742,7 @@
       "attr": "menuCountFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2750,7 +2750,7 @@
       "attr": "menuCountLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2758,7 +2758,7 @@
       "attr": "menuCountLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2766,7 +2766,7 @@
       "attr": "menuCountTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2774,7 +2774,7 @@
       "attr": "menuCountTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "menu-count"
+        "css_element": "menuCount"
       }
     },
     {
@@ -2891,7 +2891,7 @@
       "attr": "orderDetailBackLinkFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2899,7 +2899,7 @@
       "attr": "orderDetailBackLinkFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2907,7 +2907,7 @@
       "attr": "orderDetailBackLinkFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2915,7 +2915,7 @@
       "attr": "orderDetailBackLinkFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2923,7 +2923,7 @@
       "attr": "orderDetailBackLinkLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2931,7 +2931,7 @@
       "attr": "orderDetailBackLinkLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2939,7 +2939,7 @@
       "attr": "orderDetailBackLinkTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2947,7 +2947,7 @@
       "attr": "orderDetailBackLinkTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "od-back"
+        "css_element": "orderDetailBackLink"
       }
     },
     {
@@ -2955,7 +2955,7 @@
       "attr": "orderDetailChatTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -2963,7 +2963,7 @@
       "attr": "orderDetailChatTextFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -2971,7 +2971,7 @@
       "attr": "orderDetailChatTextFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -2979,7 +2979,7 @@
       "attr": "orderDetailChatTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -2987,7 +2987,7 @@
       "attr": "orderDetailChatTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -2995,7 +2995,7 @@
       "attr": "orderDetailChatTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -3003,7 +3003,7 @@
       "attr": "orderDetailChatTextTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -3011,7 +3011,7 @@
       "attr": "orderDetailChatTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "od-chat-text"
+        "css_element": "orderDetailChatText"
       }
     },
     {
@@ -3019,7 +3019,7 @@
       "attr": "orderDetailItemBrandFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3027,7 +3027,7 @@
       "attr": "orderDetailItemBrandFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3035,7 +3035,7 @@
       "attr": "orderDetailItemBrandFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3043,7 +3043,7 @@
       "attr": "orderDetailItemBrandFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3051,7 +3051,7 @@
       "attr": "orderDetailItemBrandLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3059,7 +3059,7 @@
       "attr": "orderDetailItemBrandLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3067,7 +3067,7 @@
       "attr": "orderDetailItemBrandTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3075,7 +3075,7 @@
       "attr": "orderDetailItemBrandTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "od-item-brand"
+        "css_element": "orderDetailItemBrand"
       }
     },
     {
@@ -3083,7 +3083,7 @@
       "attr": "orderDetailPlacedLineFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3091,7 +3091,7 @@
       "attr": "orderDetailPlacedLineFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3099,7 +3099,7 @@
       "attr": "orderDetailPlacedLineFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3107,7 +3107,7 @@
       "attr": "orderDetailPlacedLineFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3115,7 +3115,7 @@
       "attr": "orderDetailPlacedLineLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3123,7 +3123,7 @@
       "attr": "orderDetailPlacedLineLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3131,7 +3131,7 @@
       "attr": "orderDetailPlacedLineTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3139,7 +3139,7 @@
       "attr": "orderDetailPlacedLineTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "od-placed"
+        "css_element": "orderDetailPlacedLine"
       }
     },
     {
@@ -3147,7 +3147,7 @@
       "attr": "orderDetailTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3155,7 +3155,7 @@
       "attr": "orderDetailTextFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3163,7 +3163,7 @@
       "attr": "orderDetailTextFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3171,7 +3171,7 @@
       "attr": "orderDetailTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3179,7 +3179,7 @@
       "attr": "orderDetailTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3187,7 +3187,7 @@
       "attr": "orderDetailTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3195,7 +3195,7 @@
       "attr": "orderDetailTextTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3203,7 +3203,7 @@
       "attr": "orderDetailTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "od-text"
+        "css_element": "orderDetailText"
       }
     },
     {
@@ -3356,7 +3356,7 @@
       "attr": "ordersEmptyTextTypeFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3364,7 +3364,7 @@
       "attr": "ordersEmptyTextTypeFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3372,7 +3372,7 @@
       "attr": "ordersEmptyTextTypeFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3380,7 +3380,7 @@
       "attr": "ordersEmptyTextTypeFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3388,7 +3388,7 @@
       "attr": "ordersEmptyTextTypeLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3396,7 +3396,7 @@
       "attr": "ordersEmptyTextTypeLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3404,7 +3404,7 @@
       "attr": "ordersEmptyTextTypeTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3412,7 +3412,7 @@
       "attr": "ordersEmptyTextTypeTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "orders-empty-text"
+        "css_element": "ordersEmptyTextType"
       }
     },
     {
@@ -3429,7 +3429,7 @@
       "attr": "ordersEmptyTitleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3437,7 +3437,7 @@
       "attr": "ordersEmptyTitleFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3445,7 +3445,7 @@
       "attr": "ordersEmptyTitleFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3453,7 +3453,7 @@
       "attr": "ordersEmptyTitleFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3461,7 +3461,7 @@
       "attr": "ordersEmptyTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3469,7 +3469,7 @@
       "attr": "ordersEmptyTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3477,7 +3477,7 @@
       "attr": "ordersEmptyTitleTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3485,7 +3485,7 @@
       "attr": "ordersEmptyTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "orders-empty-title"
+        "css_element": "ordersEmptyTitle"
       }
     },
     {
@@ -3955,7 +3955,7 @@
       "attr": "resetErrorLineFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -3963,7 +3963,7 @@
       "attr": "resetErrorLineFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -3971,7 +3971,7 @@
       "attr": "resetErrorLineFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -3979,7 +3979,7 @@
       "attr": "resetErrorLineFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -3987,7 +3987,7 @@
       "attr": "resetErrorLineLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -3995,7 +3995,7 @@
       "attr": "resetErrorLineLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -4003,7 +4003,7 @@
       "attr": "resetErrorLineTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -4011,7 +4011,7 @@
       "attr": "resetErrorLineTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "reset-error"
+        "css_element": "resetErrorLine"
       }
     },
     {
@@ -4117,7 +4117,7 @@
       "attr": "signedOutCopyFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4126,7 +4126,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "desktop",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4135,7 +4135,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "mobile",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4144,7 +4144,7 @@
       "fields": {
         "css_property": "font-size",
         "css_tier": "tablet",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4152,7 +4152,7 @@
       "attr": "signedOutCopyFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4160,7 +4160,7 @@
       "attr": "signedOutCopyFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4168,7 +4168,7 @@
       "attr": "signedOutCopyLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4176,7 +4176,7 @@
       "attr": "signedOutCopyLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4184,7 +4184,7 @@
       "attr": "signedOutCopyTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4192,7 +4192,7 @@
       "attr": "signedOutCopyTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4200,7 +4200,7 @@
       "attr": "signedOutCopyTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -4208,7 +4208,7 @@
       "attr": "signedOutCopyTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "signed-out-copy"
+        "css_element": "signedOutCopy"
       }
     },
     {
@@ -10059,7 +10059,7 @@
       "attr": "glyphInitialFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10067,7 +10067,7 @@
       "attr": "glyphInitialFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10075,7 +10075,7 @@
       "attr": "glyphInitialFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10083,7 +10083,7 @@
       "attr": "glyphInitialFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10091,7 +10091,7 @@
       "attr": "glyphInitialLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10099,7 +10099,7 @@
       "attr": "glyphInitialLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10107,7 +10107,7 @@
       "attr": "glyphInitialTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10115,7 +10115,7 @@
       "attr": "glyphInitialTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10123,7 +10123,7 @@
       "attr": "glyphInitialTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10158,7 +10158,7 @@
       "attr": "glyphInitialTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10166,7 +10166,7 @@
       "attr": "glyphInitialTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10174,7 +10174,7 @@
       "attr": "glyphInitialWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "glyph-initial"
+        "css_element": "glyphInitial"
       }
     },
     {
@@ -10251,7 +10251,7 @@
       "attr": "noImageLabelColour",
       "fields": {
         "css_property": "color",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10259,7 +10259,7 @@
       "attr": "noImageLabelFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10267,7 +10267,7 @@
       "attr": "noImageLabelFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10275,7 +10275,7 @@
       "attr": "noImageLabelFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10283,7 +10283,7 @@
       "attr": "noImageLabelLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10291,7 +10291,7 @@
       "attr": "noImageLabelLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10299,7 +10299,7 @@
       "attr": "noImageLabelTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "no-image-label"
+        "css_element": "noImageLabel"
       }
     },
     {
@@ -10316,7 +10316,7 @@
       "attr": "pageButtonFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10324,7 +10324,7 @@
       "attr": "pageButtonFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10332,7 +10332,7 @@
       "attr": "pageButtonFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10340,7 +10340,7 @@
       "attr": "pageButtonFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10348,7 +10348,7 @@
       "attr": "pageButtonLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10356,7 +10356,7 @@
       "attr": "pageButtonLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10364,7 +10364,7 @@
       "attr": "pageButtonTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10372,7 +10372,7 @@
       "attr": "pageButtonTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10407,7 +10407,7 @@
       "attr": "pageButtonTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10415,7 +10415,7 @@
       "attr": "pageButtonTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10423,7 +10423,7 @@
       "attr": "pageButtonWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -10751,7 +10751,7 @@
       "attr": "checkoutFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10759,7 +10759,7 @@
       "attr": "checkoutFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10767,7 +10767,7 @@
       "attr": "checkoutFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10775,7 +10775,7 @@
       "attr": "checkoutLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10783,7 +10783,7 @@
       "attr": "checkoutLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10791,7 +10791,7 @@
       "attr": "checkoutTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-checkout"
+        "css_element": "checkout"
       }
     },
     {
@@ -10824,7 +10824,7 @@
       "attr": "emptyBodyFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10832,7 +10832,7 @@
       "attr": "emptyBodyFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10840,7 +10840,7 @@
       "attr": "emptyBodyFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10848,7 +10848,7 @@
       "attr": "emptyBodyLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10856,7 +10856,7 @@
       "attr": "emptyBodyLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10864,7 +10864,7 @@
       "attr": "emptyBodyTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-empty-body"
+        "css_element": "emptyBody"
       }
     },
     {
@@ -10890,7 +10890,7 @@
       "attr": "emptyCtaFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10898,7 +10898,7 @@
       "attr": "emptyCtaFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10906,7 +10906,7 @@
       "attr": "emptyCtaFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10914,7 +10914,7 @@
       "attr": "emptyCtaLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10922,7 +10922,7 @@
       "attr": "emptyCtaLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10930,7 +10930,7 @@
       "attr": "emptyCtaTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-empty-cta"
+        "css_element": "emptyCta"
       }
     },
     {
@@ -10947,7 +10947,7 @@
       "attr": "emptyLinkFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -10955,7 +10955,7 @@
       "attr": "emptyLinkFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -10963,7 +10963,7 @@
       "attr": "emptyLinkFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -10971,7 +10971,7 @@
       "attr": "emptyLinkLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -10979,7 +10979,7 @@
       "attr": "emptyLinkLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -10987,7 +10987,7 @@
       "attr": "emptyLinkTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-empty-link"
+        "css_element": "emptyLink"
       }
     },
     {
@@ -11004,7 +11004,7 @@
       "attr": "emptyMessageFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11012,7 +11012,7 @@
       "attr": "emptyMessageFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11020,7 +11020,7 @@
       "attr": "emptyMessageFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11028,7 +11028,7 @@
       "attr": "emptyMessageLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11036,7 +11036,7 @@
       "attr": "emptyMessageLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11044,7 +11044,7 @@
       "attr": "emptyMessageTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-empty-message"
+        "css_element": "emptyMessage"
       }
     },
     {
@@ -11102,7 +11102,7 @@
       "attr": "freeDeliveryTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11110,7 +11110,7 @@
       "attr": "freeDeliveryTextFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11118,7 +11118,7 @@
       "attr": "freeDeliveryTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11126,7 +11126,7 @@
       "attr": "freeDeliveryTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11134,7 +11134,7 @@
       "attr": "freeDeliveryTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11142,7 +11142,7 @@
       "attr": "freeDeliveryTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "free-delivery-text"
+        "css_element": "freeDeliveryText"
       }
     },
     {
@@ -11193,7 +11193,7 @@
       "attr": "giftHelpFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11201,7 +11201,7 @@
       "attr": "giftHelpFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11209,7 +11209,7 @@
       "attr": "giftHelpFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11217,7 +11217,7 @@
       "attr": "giftHelpLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11225,7 +11225,7 @@
       "attr": "giftHelpLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11233,7 +11233,7 @@
       "attr": "giftHelpTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-gift-help"
+        "css_element": "giftHelp"
       }
     },
     {
@@ -11241,7 +11241,7 @@
       "attr": "giftLabelFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11249,7 +11249,7 @@
       "attr": "giftLabelFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11257,7 +11257,7 @@
       "attr": "giftLabelFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11265,7 +11265,7 @@
       "attr": "giftLabelLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11273,7 +11273,7 @@
       "attr": "giftLabelLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11281,7 +11281,7 @@
       "attr": "giftLabelTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-gift-label"
+        "css_element": "giftLabel"
       }
     },
     {
@@ -11289,7 +11289,7 @@
       "attr": "giftMessageFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11297,7 +11297,7 @@
       "attr": "giftMessageFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11305,7 +11305,7 @@
       "attr": "giftMessageFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11313,7 +11313,7 @@
       "attr": "giftMessageLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11321,7 +11321,7 @@
       "attr": "giftMessageLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11329,7 +11329,7 @@
       "attr": "giftMessageTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-gift-message"
+        "css_element": "giftMessage"
       }
     },
     {
@@ -11409,7 +11409,7 @@
       "attr": "itemActionFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11417,7 +11417,7 @@
       "attr": "itemActionFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11425,7 +11425,7 @@
       "attr": "itemActionFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11433,7 +11433,7 @@
       "attr": "itemActionLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11441,7 +11441,7 @@
       "attr": "itemActionLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11449,7 +11449,7 @@
       "attr": "itemActionTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11457,7 +11457,7 @@
       "attr": "itemActionTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-action"
+        "css_element": "itemAction"
       }
     },
     {
@@ -11474,7 +11474,7 @@
       "attr": "itemBrandFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11482,7 +11482,7 @@
       "attr": "itemBrandFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11490,7 +11490,7 @@
       "attr": "itemBrandFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11498,7 +11498,7 @@
       "attr": "itemBrandLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11506,7 +11506,7 @@
       "attr": "itemBrandLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11514,7 +11514,7 @@
       "attr": "itemBrandTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-brand"
+        "css_element": "itemBrand"
       }
     },
     {
@@ -11531,7 +11531,7 @@
       "attr": "itemDetailFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11539,7 +11539,7 @@
       "attr": "itemDetailFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11547,7 +11547,7 @@
       "attr": "itemDetailFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11555,7 +11555,7 @@
       "attr": "itemDetailLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11563,7 +11563,7 @@
       "attr": "itemDetailLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11571,7 +11571,7 @@
       "attr": "itemDetailTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-details"
+        "css_element": "itemDetail"
       }
     },
     {
@@ -11579,7 +11579,7 @@
       "attr": "itemNameFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11587,7 +11587,7 @@
       "attr": "itemNameFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11595,7 +11595,7 @@
       "attr": "itemNameFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11603,7 +11603,7 @@
       "attr": "itemNameLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11611,7 +11611,7 @@
       "attr": "itemNameLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11619,7 +11619,7 @@
       "attr": "itemNameTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-name"
+        "css_element": "itemName"
       }
     },
     {
@@ -11627,7 +11627,7 @@
       "attr": "itemPriceFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11635,7 +11635,7 @@
       "attr": "itemPriceFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11643,7 +11643,7 @@
       "attr": "itemPriceFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11651,7 +11651,7 @@
       "attr": "itemPriceLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11659,7 +11659,7 @@
       "attr": "itemPriceLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11667,7 +11667,7 @@
       "attr": "itemPriceTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -11683,7 +11683,7 @@
       "attr": "itemQtyFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11691,7 +11691,7 @@
       "attr": "itemQtyFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11699,7 +11699,7 @@
       "attr": "itemQtyFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11707,7 +11707,7 @@
       "attr": "itemQtyLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11715,7 +11715,7 @@
       "attr": "itemQtyLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11723,7 +11723,7 @@
       "attr": "itemQtyStepFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11731,7 +11731,7 @@
       "attr": "itemQtyStepFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11739,7 +11739,7 @@
       "attr": "itemQtyStepFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11747,7 +11747,7 @@
       "attr": "itemQtyStepLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11755,7 +11755,7 @@
       "attr": "itemQtyStepLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11763,7 +11763,7 @@
       "attr": "itemQtyStepTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-qty-step"
+        "css_element": "itemQtyStep"
       }
     },
     {
@@ -11771,7 +11771,7 @@
       "attr": "itemQtyTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "item-stepper"
+        "css_element": "itemQty"
       }
     },
     {
@@ -11913,7 +11913,7 @@
       "attr": "panelCountFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11921,7 +11921,7 @@
       "attr": "panelCountFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11929,7 +11929,7 @@
       "attr": "panelCountFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11937,7 +11937,7 @@
       "attr": "panelCountLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11945,7 +11945,7 @@
       "attr": "panelCountLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11953,7 +11953,7 @@
       "attr": "panelCountTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-count"
+        "css_element": "panelCount"
       }
     },
     {
@@ -11970,7 +11970,7 @@
       "attr": "panelEmptyTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "panel-empty"
+        "css_element": "panelEmpty"
       }
     },
     {
@@ -11996,7 +11996,7 @@
       "attr": "panelNoteFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12004,7 +12004,7 @@
       "attr": "panelNoteFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12012,7 +12012,7 @@
       "attr": "panelNoteFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12020,7 +12020,7 @@
       "attr": "panelNoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12028,7 +12028,7 @@
       "attr": "panelNoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12036,7 +12036,7 @@
       "attr": "panelNoteTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12044,7 +12044,7 @@
       "attr": "panelNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-note"
+        "css_element": "panelNote"
       }
     },
     {
@@ -12085,7 +12085,7 @@
       "attr": "panelTaxNoteFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12093,7 +12093,7 @@
       "attr": "panelTaxNoteFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12101,7 +12101,7 @@
       "attr": "panelTaxNoteFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12109,7 +12109,7 @@
       "attr": "panelTaxNoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12117,7 +12117,7 @@
       "attr": "panelTaxNoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12125,7 +12125,7 @@
       "attr": "panelTaxNoteTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12133,7 +12133,7 @@
       "attr": "panelTaxNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-tax-note"
+        "css_element": "panelTaxNote"
       }
     },
     {
@@ -12168,7 +12168,7 @@
       "attr": "panelTitleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12176,7 +12176,7 @@
       "attr": "panelTitleFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12184,7 +12184,7 @@
       "attr": "panelTitleFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12192,7 +12192,7 @@
       "attr": "panelTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12200,7 +12200,7 @@
       "attr": "panelTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12208,7 +12208,7 @@
       "attr": "panelTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-heading"
+        "css_element": "panelTitle"
       }
     },
     {
@@ -12235,7 +12235,7 @@
       "attr": "panelViewFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12243,7 +12243,7 @@
       "attr": "panelViewFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12251,7 +12251,7 @@
       "attr": "panelViewFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12259,7 +12259,7 @@
       "attr": "panelViewLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12267,7 +12267,7 @@
       "attr": "panelViewLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12275,7 +12275,7 @@
       "attr": "panelViewTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-view"
+        "css_element": "panelView"
       }
     },
     {
@@ -12401,7 +12401,7 @@
       "attr": "subtotalFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12409,7 +12409,7 @@
       "attr": "subtotalFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12417,7 +12417,7 @@
       "attr": "subtotalFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12434,7 +12434,7 @@
       "attr": "subtotalLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12442,7 +12442,7 @@
       "attr": "subtotalLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12450,7 +12450,7 @@
       "attr": "subtotalTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-subtotal"
+        "css_element": "subtotal"
       }
     },
     {
@@ -12492,7 +12492,7 @@
       "attr": "upsellButtonFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12500,7 +12500,7 @@
       "attr": "upsellButtonFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12508,7 +12508,7 @@
       "attr": "upsellButtonFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12516,7 +12516,7 @@
       "attr": "upsellButtonLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12524,7 +12524,7 @@
       "attr": "upsellButtonLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12532,7 +12532,7 @@
       "attr": "upsellButtonTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-upsell-add"
+        "css_element": "upsellButton"
       }
     },
     {
@@ -12549,7 +12549,7 @@
       "attr": "upsellTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12557,7 +12557,7 @@
       "attr": "upsellTextFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12565,7 +12565,7 @@
       "attr": "upsellTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12573,7 +12573,7 @@
       "attr": "upsellTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12581,7 +12581,7 @@
       "attr": "upsellTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12589,7 +12589,7 @@
       "attr": "upsellTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-upsell-body"
+        "css_element": "upsellText"
       }
     },
     {
@@ -12597,7 +12597,7 @@
       "attr": "upsellTitleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -12605,7 +12605,7 @@
       "attr": "upsellTitleFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -12613,7 +12613,7 @@
       "attr": "upsellTitleFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -12621,7 +12621,7 @@
       "attr": "upsellTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -12629,7 +12629,7 @@
       "attr": "upsellTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -12637,7 +12637,7 @@
       "attr": "upsellTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panel-upsell-title"
+        "css_element": "upsellTitle"
       }
     },
     {
@@ -19222,7 +19222,7 @@
       "attr": "freeDeliveryTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -19230,7 +19230,7 @@
       "attr": "freeDeliveryTextFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -19238,7 +19238,7 @@
       "attr": "freeDeliveryTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -19246,7 +19246,7 @@
       "attr": "freeDeliveryTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -19254,7 +19254,7 @@
       "attr": "freeDeliveryTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -19262,7 +19262,7 @@
       "attr": "freeDeliveryTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "text"
+        "css_element": "message"
       }
     },
     {
@@ -23534,7 +23534,7 @@
       "attr": "labelFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23542,7 +23542,7 @@
       "attr": "labelFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23550,7 +23550,7 @@
       "attr": "labelFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23558,7 +23558,7 @@
       "attr": "labelFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23575,7 +23575,7 @@
       "attr": "labelLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23583,7 +23583,7 @@
       "attr": "labelLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23591,7 +23591,7 @@
       "attr": "labelTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23626,7 +23626,7 @@
       "attr": "labelTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23634,7 +23634,7 @@
       "attr": "labelTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "label-text"
+        "css_element": "label"
       }
     },
     {
@@ -23728,7 +23728,7 @@
       "attr": "descriptionFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23736,7 +23736,7 @@
       "attr": "descriptionFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23744,7 +23744,7 @@
       "attr": "descriptionFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23752,7 +23752,7 @@
       "attr": "descriptionFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23760,7 +23760,7 @@
       "attr": "descriptionLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23768,7 +23768,7 @@
       "attr": "descriptionLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23776,7 +23776,7 @@
       "attr": "descriptionTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23784,7 +23784,7 @@
       "attr": "descriptionTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23792,7 +23792,7 @@
       "attr": "descriptionTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23827,7 +23827,7 @@
       "attr": "descriptionTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23835,7 +23835,7 @@
       "attr": "descriptionTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -23843,7 +23843,7 @@
       "attr": "descriptionWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "description"
+        "css_element": "item-description"
       }
     },
     {
@@ -24349,7 +24349,7 @@
       "attr": "textElFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24357,7 +24357,7 @@
       "attr": "textElFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24365,7 +24365,7 @@
       "attr": "textElFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24373,7 +24373,7 @@
       "attr": "textElFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24381,7 +24381,7 @@
       "attr": "textElLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24389,7 +24389,7 @@
       "attr": "textElLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24397,7 +24397,7 @@
       "attr": "textElTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24405,7 +24405,7 @@
       "attr": "textElTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24413,7 +24413,7 @@
       "attr": "textElTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24448,7 +24448,7 @@
       "attr": "textElTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24456,7 +24456,7 @@
       "attr": "textElTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -24464,7 +24464,7 @@
       "attr": "textElWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "text"
+        "css_element": "item-text"
       }
     },
     {
@@ -28519,7 +28519,7 @@
       "attr": "drillBackFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28527,7 +28527,7 @@
       "attr": "drillBackFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28535,7 +28535,7 @@
       "attr": "drillBackFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28543,7 +28543,7 @@
       "attr": "drillBackFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28551,7 +28551,7 @@
       "attr": "drillBackLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28559,7 +28559,7 @@
       "attr": "drillBackLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28567,7 +28567,7 @@
       "attr": "drillBackTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28575,7 +28575,7 @@
       "attr": "drillBackTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28583,7 +28583,7 @@
       "attr": "drillBackTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28618,7 +28618,7 @@
       "attr": "drillBackTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28626,7 +28626,7 @@
       "attr": "drillBackTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -28634,7 +28634,7 @@
       "attr": "drillBackWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "drill-back-btn"
+        "css_element": "drill-back"
       }
     },
     {
@@ -30109,7 +30109,7 @@
       "attr": "itemMetaFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30117,7 +30117,7 @@
       "attr": "itemMetaFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30125,7 +30125,7 @@
       "attr": "itemMetaFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30133,7 +30133,7 @@
       "attr": "itemMetaLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30141,7 +30141,7 @@
       "attr": "itemMetaLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30149,7 +30149,7 @@
       "attr": "itemMetaTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "meta"
+        "css_element": "itemMeta"
       }
     },
     {
@@ -30166,7 +30166,7 @@
       "attr": "itemNameFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30174,7 +30174,7 @@
       "attr": "itemNameFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30182,7 +30182,7 @@
       "attr": "itemNameFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30190,7 +30190,7 @@
       "attr": "itemNameLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30198,7 +30198,7 @@
       "attr": "itemNameLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30206,7 +30206,7 @@
       "attr": "itemNameTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "name"
+        "css_element": "itemName"
       }
     },
     {
@@ -30223,7 +30223,7 @@
       "attr": "itemPriceFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30231,7 +30231,7 @@
       "attr": "itemPriceFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30239,7 +30239,7 @@
       "attr": "itemPriceFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30247,7 +30247,7 @@
       "attr": "itemPriceLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30255,7 +30255,7 @@
       "attr": "itemPriceLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30263,7 +30263,7 @@
       "attr": "itemPriceTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "price"
+        "css_element": "itemPrice"
       }
     },
     {
@@ -30378,7 +30378,7 @@
       "attr": "totalValueFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -30386,7 +30386,7 @@
       "attr": "totalValueFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -30394,7 +30394,7 @@
       "attr": "totalValueFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -30402,7 +30402,7 @@
       "attr": "totalValueLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -30410,7 +30410,7 @@
       "attr": "totalValueLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -30418,7 +30418,7 @@
       "attr": "totalValueTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "value"
+        "css_element": "totalValue"
       }
     },
     {
@@ -31420,7 +31420,7 @@
       "attr": "pageButtonFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31428,7 +31428,7 @@
       "attr": "pageButtonFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31436,7 +31436,7 @@
       "attr": "pageButtonFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31444,7 +31444,7 @@
       "attr": "pageButtonFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31452,7 +31452,7 @@
       "attr": "pageButtonLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31460,7 +31460,7 @@
       "attr": "pageButtonLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31468,7 +31468,7 @@
       "attr": "pageButtonTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31476,7 +31476,7 @@
       "attr": "pageButtonTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31511,7 +31511,7 @@
       "attr": "pageButtonTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31519,7 +31519,7 @@
       "attr": "pageButtonTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31527,7 +31527,7 @@
       "attr": "pageButtonWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "page-btn"
+        "css_element": "page-button"
       }
     },
     {
@@ -31535,7 +31535,7 @@
       "attr": "readMoreFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31543,7 +31543,7 @@
       "attr": "readMoreFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31551,7 +31551,7 @@
       "attr": "readMoreFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31559,7 +31559,7 @@
       "attr": "readMoreFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31567,7 +31567,7 @@
       "attr": "readMoreLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31575,7 +31575,7 @@
       "attr": "readMoreLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31583,7 +31583,7 @@
       "attr": "readMoreTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31591,7 +31591,7 @@
       "attr": "readMoreTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31599,7 +31599,7 @@
       "attr": "readMoreTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31634,7 +31634,7 @@
       "attr": "readMoreTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31642,7 +31642,7 @@
       "attr": "readMoreTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -31650,7 +31650,7 @@
       "attr": "readMoreWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "readmore"
+        "css_element": "read-more"
       }
     },
     {
@@ -32465,7 +32465,7 @@
       "attr": "titleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32473,7 +32473,7 @@
       "attr": "titleFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32481,7 +32481,7 @@
       "attr": "titleFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32489,7 +32489,7 @@
       "attr": "titleFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32497,7 +32497,7 @@
       "attr": "titleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32505,7 +32505,7 @@
       "attr": "titleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32513,7 +32513,7 @@
       "attr": "titleTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32521,7 +32521,7 @@
       "attr": "titleTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32529,7 +32529,7 @@
       "attr": "titleTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32564,7 +32564,7 @@
       "attr": "titleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32572,7 +32572,7 @@
       "attr": "titleTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -32580,7 +32580,7 @@
       "attr": "titleWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "name"
+        "css_element": "title"
       }
     },
     {
@@ -35072,7 +35072,7 @@
       "attr": "savingBadgeTextColour",
       "fields": {
         "css_property": "color",
-        "css_element": "saving-badge"
+        "css_element": "savingBadge"
       }
     },
     {
@@ -39269,7 +39269,7 @@
       "attr": "nameFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39277,7 +39277,7 @@
       "attr": "nameFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39285,7 +39285,7 @@
       "attr": "nameFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39293,7 +39293,7 @@
       "attr": "nameFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39301,7 +39301,7 @@
       "attr": "nameLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39309,7 +39309,7 @@
       "attr": "nameLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39317,7 +39317,7 @@
       "attr": "nameTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39325,7 +39325,7 @@
       "attr": "nameTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39333,7 +39333,7 @@
       "attr": "nameTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39368,7 +39368,7 @@
       "attr": "nameTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39376,7 +39376,7 @@
       "attr": "nameTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39384,7 +39384,7 @@
       "attr": "nameWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "name"
+        "css_element": "reviewer-name"
       }
     },
     {
@@ -39499,7 +39499,7 @@
       "attr": "quoteFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39507,7 +39507,7 @@
       "attr": "quoteFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39515,7 +39515,7 @@
       "attr": "quoteFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39523,7 +39523,7 @@
       "attr": "quoteFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39531,7 +39531,7 @@
       "attr": "quoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39539,7 +39539,7 @@
       "attr": "quoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39638,7 +39638,7 @@
       "attr": "quoteTextAlign",
       "fields": {
         "css_property": "text-align",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39646,7 +39646,7 @@
       "attr": "quoteTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39654,7 +39654,7 @@
       "attr": "quoteTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39689,7 +39689,7 @@
       "attr": "quoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39697,7 +39697,7 @@
       "attr": "quoteTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {
@@ -39705,7 +39705,7 @@
       "attr": "quoteWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "quote"
+        "css_element": "quote-text"
       }
     },
     {

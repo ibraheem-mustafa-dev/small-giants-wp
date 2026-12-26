@@ -9,8 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Now:** the Mama's trial clone (`d1t`) showed product and shop closer, and every fault it raised is fixed in code, not yet seen on a re-cloned page: product cards on Mama's gifts and Eye Care's home; the blind checkout comparison; a browser-default text size no word shows; the checkout's gift step takes the host's step margin; a margin standing in for a draft gap is held from Solve; the summary's shadow is no longer drawn again on the order lines (F-22, F-166); `sgs/button` `builtInPress`, off where the draft's link does not press.
-- **Next step:** push, `runcopy.sh`, trial Eye Care and Indus (`hdr-run.sh <ec|in> d1t inventory,propose,fill,build,toast,solve,apply,walk <surfaces>`), then one reclone of the three sites (`full.sh`, label `d1`), each list point measured by its own `check` text. Nothing is deployed.
+- **Now:** the full reclones (label `d1`): Eye Care and Indus done and measured by helpers (`A:/sgs-tmp/m26/<group>.json`, 250 points): Eye Care 84 cured, 37 still, 21 changed; Indus 79 cured, 10 still, 19 changed. Mama's (147 points) is recloned once this stretch's code is pushed (`fw17.db`).
+- **Next step:** the clean-up round: seven packages in `A:/sgs-tmp/r3/briefs/<name>.json` (timeline, marks, forms, checkout, product, shopflow, pages; 126 points with cause and proposed fix), one helper each in `A:/sgs-tmp/r3/<name>`. Then join, reseed, full suites, one reclone of all three sites, measure, report. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## The list, and how to use it
@@ -363,3 +363,43 @@ One line per package as it is checked and brought onto the integration checkout 
 - **Checkout, step 1's title sits 2px under the heading on a shop with no wallet buttons, and its line will touch the wallet divider on one with them.** Each step's margin includes the next title's rise above its box line (22 + 14.5px), but the first step has no step before it: `sgsExpressRuleMargin` is written with a bottom of 0, where the draft has the form's 22px gap plus that 14.5px rise. Fix: the wallet divider reads the gap below its group plus the next box's line drop (`lib/fill-part-look-page.mjs::stackGap`'s sum). Prove it on a shop that draws wallet buttons; the local clones draw none.
 - **Checkout, to judge on the reclone:** the discount field's border (looks 3px), delivery options without their "Arrives" lines, the "create account" words 10.8px off the middle.
 - **Contact, Mama's:** the question item's 0.25s ground and shadow fade, the WhatsApp card's `whatsapp` link target, the email card's hover, the category label's size (refused as `reach-only` though `categoryEyebrowFontSize` exists).
+
+## Clean-up round, found by the reclone (Eye Care)
+
+Trial Fill: `node A:/sgs-tmp/m26/ft.mjs run-ec eye-care-ward-end <surface> 5393 local-mediatest-ec-base <label>` with `SGS_FRAMEWORK_DB` and `SGS_NODE_PATH` set, compared by `A:/sgs-tmp/m26/fdiff.py <surface> <label>`.
+
+**Built, being tested (uncommitted in `A:/sgs-tmp/wt-push-1219`, DB `fw17.db`, a reseeded copy of `fw15.db`):**
+
+- **Black "Save" pill, black "In stock" line, tag without its colour.** A setting alone on its part had no place to be checked against, so the block root's text colour landed on it. Two halves: every setting of one part is filed under one name (`extract-signatures.py::_one_name_per_part`; 48 parts had two; gate `check-typography-family-has-part.py` pass 4), and a lone setting is checked against its own slot (`fill-part-pairing.mjs::loneHome`, inherited properties only). Trial: pill cream, stock green, checkout unchanged.
+- **"Add to bag" 48px, draft 56px.** The basket bar's button settings were calibrated on every button of that class, so the two sets were ambiguous. `setting-record.mjs::placedPaths` keeps a rule's part to the elements inside the place its selector names.
+- **Brand label and Save badge hidden behind card photos** (from `cf1fa0a0f`): `product-card/style.css` keeps the labels over a raised photo link.
+- **Shop and checkout options never written by a reclone** (10 checkout points on Eye Care, Mama's "Arrives" lines and mobile field): `site-run-shop-settings.mjs`, called by `site-run.mjs::settingsStage`. Already applied to Mama's practice copy; and to Eye Care's, with the address lines on Eye Care's and Indus's.
+
+- **Questions keep the block's 20px side padding (draft 0).** Fill took back the accordion's `flush` preset after the headers' 0 had been judged equal to it, because the draft's last row has a bottom line the preset leaves out; the item saves that line itself. `fill-child-held.mjs::childHeldWrites` no longer counts a side the inner block's own box setting saves. Trial (help, product): `flush` stays.
+- **One name per part.** A part had two names (its key in `block.json` and its CSS class) and settings were filed under either. Every setting is now filed under the key (`extract-signatures.py::_one_name_per_part`), which the motion settings already use, and the route's rules use the same names; a gate (`check-typography-family-has-part.py`) and `tests/part-locator-gaps.test.mjs` refuse a second one.
+- **Pricing table:** the unused `__title` class is gone from its CSS and render (no plan ever printed it).
+
+**To build, cause known:**
+
+- Site details (footer address on two lines, help card's sentence) are written only by the foundation step, never by a reclone.
+- Accordion: a side the block pads by default (20px, 16px on phones) is calibrated as 0, so the draft's 0 settles as equal; the typed "+" (22 to 24px, weight 300, its line height) is not read into the icon's size and stroke.
+- No finder in the draft for the picker label row (`pickerGroupGap`) and the tab panel (`panelPadding`), so neither is read.
+- Reviews: `gap` read from the root closes the 16px between cards; stars 83px wide (draft 71.5px).
+- Hidden hover: `fill-motion.mjs` writes a zoom the draft's pointer never reaches (shape tiles); `apply.mjs` already tests that (`apply-reach.mjs::reachableIndex`). The product photo's own hover zoom sits in an opened branch the inventory never reads.
+- `sgsShopSliderTrackSize` not written; the thin slider's 15px top margin; instalments line 4px (draft 14, the column's gap left out); instalments `<strong>` look; size pills' padding; `accordionStyle` flush.
+- The lens flow's dashed upload box is written on the step as well as the field.
+- Card photos: `imageFit: fill` on a non-square photo, the colour grade and the ground of the draft's background-image box are lost.
+- Contact button full width on phones (`stretchButtonsNarrow` never written).
+- **Checkout, the rest:** `sgsColumnGap` not written (form 646.4px, draft 648px); the root's 24px top padding never read as differing (`sgsCheckoutRootPadding`); `login_prefix` and `login_link` paint only the inline prompt, not the one below the block; empty-field words at 75% opacity; the stacked summary 15px too low; the country field hides only on a shop that sells to one country.
+- Price line height 18px on home cards (draft 27px); ticks 14.5px (draft 12px).
+- Settled or data only: photos of swatches, missing stars (test products have no reviews), Google wordmark, Privacy and Terms, WooCommerce's registration paragraph.
+
+## Clean-up round, found by the reclone (Indus)
+
+Worst first; each has its cause and proposed fix in the package files.
+
+- **List numbers show twice** (Terms and every numbered list): `icon-list/render.php` keeps the browser's own number on beside the drawn one.
+- **About and Our Story, the pinned timeline is unusable:** a two-column list went into `entryWidth`, which holds one length, and `cardWidth` took `auto`. Timeline titles touch the date circles on Home.
+- **Forms:** after an empty send labels and messages are nearly invisible (the resting look saved as the error look); contact labels 13px, draft 17px; field gaps are 0 because a wrapper stops the gap reaching the form; unpicked contact pills are white on white; later steps of the trade form lack label position and placeholders.
+- **Footer dots** 21.3px, draft 16px; **service cards** lost their white glow; **testimonial dots** 36px below the card, draft 22px.
+- The site's details (address on its lines) are written only by a new site's set-up step, never by a reclone.

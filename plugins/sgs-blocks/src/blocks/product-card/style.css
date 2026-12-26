@@ -772,6 +772,12 @@
 	z-index: 2;
 }
 
+/* The labels drawn on such a photo stay on top of it, and let the pointer through to it. */
+.product-card.sgs-has-block-link:not(:has(.sgs-focus-source:focus-visible)):has(.product-card__img-link [data-sgs-mh="self"]) :is(.sgs-product-card__brand, .sgs-product-card__saving-badge, .sgs-product-card__tag--featured) {
+	z-index: 3;
+	pointer-events: none;
+}
+
 /* The overlay carries the card's focus ring over the photo (focus.css), so it takes the card's corners. */
 .product-card.sgs-has-block-link > .sgs-block-link-overlay {
 	border-radius: inherit;

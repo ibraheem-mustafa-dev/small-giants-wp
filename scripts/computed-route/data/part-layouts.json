@@ -2,10 +2,10 @@
   "_comment": "How each block that prints its own inside arranges its parts, for lib/fill-part-layout.mjs, which writes the draft's arrangement where it differs. Per layout: `root` the live element that holds the parts; `rootPart` the located part whose elements it is in the draft (the parts are read inside one of them), or `contentPart` the located part whose box is the room they stand in; `parts` each located part and where it is on the live page; `holders` the block's own elements between the root and the parts; `own` the block's arrangement from the widest width down ([ 'row' or 'col', ...parts or arrangements ]); `unions` a part made of others; `joins` parts a draft may draw in one card, the card first; `sometimes` joined parts the block prints only in some states (an order that cannot be ordered again has no such button), so the part before closes the card where they are absent; `extra` a part the block prints for some items only (the note of an order placed as a gift): the arrangement is the one without it, and what it moves is written for the page that holds it; `columns` two columns the block prints while `setting` is on (`holder` the element round both, `main` and `side` each one's element and parts in their printed order), taken where the draft's widest screen draws them; `sized` the fixed width the block gives a part; `drawn` a located part holding everything the draft draws there, so the space of a thing the block has no part for is not left as a hole; `hide` and `quiet` a live element with no part in the draft (hidden, or kept for screen readers only). `repeat` names a part of equal boxes in rows instead; `stack` two parts one under the other, for the space between them (`own` the block's; `as` the margin it is written as, where it is not the holder's `gap`; `base` the holder's gap, which a margin adds to: a number, or a pair of parts the draft spaces by it); `abreast` two fields the block prints side by side at every width, where the draft puts them one under the other at some; `bleeds` a row that runs past the sides of its column at some widths (negative side margins); `wide` a card the draft draws right across `contentPart` while it is in use (`others` the cards beside it on the live page, hidden where the draft draws no `beside`); `shows` words the block keeps for screen readers, shown (`css`) where the draft draws them as the element `tag`. The markup is plugins/sgs-blocks/includes/account/helpers-account-orders-list.php, helpers-account-order-detail.php and helpers-account-address-editor.php.",
   "blocks": {
     "sgs/cart": [
-      { "id": "a bag line's variant under its name", "root": ".sgs-cart__item-details", "stack": [ "item-name", "itemDetail" ], "as": "margin-top", "base": { "gapOf": "itemInfo" }, "own": 4, "neighbours": true, "tol": 0.5 },
-      { "id": "a bag line's quantity row under its variant", "root": ".sgs-cart__item-row", "stack": [ "itemDetail", "item-stepper" ], "as": "margin-top", "base": { "gapOf": "itemInfo" }, "own": 0, "neighbours": true, "tol": 0.5 },
+      { "id": "a bag line's variant under its name", "root": ".sgs-cart__item-details", "stack": [ "itemName", "itemDetail" ], "as": "margin-top", "base": { "gapOf": "itemInfo" }, "own": 4, "neighbours": true, "tol": 0.5 },
+      { "id": "a bag line's quantity row under its variant", "root": ".sgs-cart__item-row", "stack": [ "itemDetail", "itemQty" ], "as": "margin-top", "base": { "gapOf": "itemInfo" }, "own": 0, "neighbours": true, "tol": 0.5 },
       { "id": "the footer's buttons under the note", "root": ".sgs-cart__panel-actions", "stack": [ "panelTaxNote", "checkout" ], "as": "margin-top", "own": 12, "neighbours": true, "tol": 0.5 },
-      { "id": "the footer's button and link", "root": ".sgs-cart__panel-actions", "stack": [ "checkout", "panel-view" ], "as": "row-gap", "own": 8, "neighbours": true, "tol": 0.5 },
+      { "id": "the footer's button and link", "root": ".sgs-cart__panel-actions", "stack": [ "checkout", "panelView" ], "as": "row-gap", "own": 8, "neighbours": true, "tol": 0.5 },
       { "id": "the empty basket's picture and heading", "root": ".sgs-cart__panel-empty--rich", "stack": [ "emptyImage", "emptyMessage" ], "holder": "panelEmpty", "own": 12, "neighbours": true, "tol": 0.5 }
     ],
     "sgs/account": [
@@ -24,23 +24,23 @@
         "root": ".sgs-account__od-head",
         "contentPart": "accountContent",
         "drawn": "orderPageDrawn",
-        "parts": { "od-title": ".sgs-account__od-title", "od-placed": ".sgs-account__od-placed", "chip": ".sgs-account__od-status" },
-        "holders": [ { "selector": ".sgs-account__od-head > div", "parts": [ "od-title", "od-placed" ] } ],
-        "own": { "1440": [ "row", [ "col", "od-title", "od-placed" ], "chip" ], "375": [ "col", "od-title", "od-placed", "chip" ] }
+        "parts": { "od-title": ".sgs-account__od-title", "orderDetailPlacedLine": ".sgs-account__od-placed", "chip": ".sgs-account__od-status" },
+        "holders": [ { "selector": ".sgs-account__od-head > div", "parts": [ "od-title", "orderDetailPlacedLine" ] } ],
+        "own": { "1440": [ "row", [ "col", "od-title", "orderDetailPlacedLine" ], "chip" ], "375": [ "col", "od-title", "orderDetailPlacedLine", "chip" ] }
       },
       {
         "id": "order-page",
         "root": ".sgs-account__od",
         "contentPart": "accountContent",
         "drawn": "orderPageDrawn",
-        "parts": { "od-back": ".sgs-account__od-back", "orderHead": ".sgs-account__od-head", "orderSteps": ".sgs-account__od-steps", "orderItemsCard": ".sgs-account__od-items", "orderAddressBox": ".sgs-account__od-box--text:first-child", "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "orderAgain": ".sgs-account__od-again", "orderHelpLink": ".sgs-account__od-help", "orderChatLink": ".sgs-account__od-chat", "giftNoteCard": ".sgs-account__gift-note" },
-        "unions": { "orderHead": [ "od-title", "od-placed", "chip" ] },
+        "parts": { "orderDetailBackLink": ".sgs-account__od-back", "orderHead": ".sgs-account__od-head", "orderSteps": ".sgs-account__od-steps", "orderItemsCard": ".sgs-account__od-items", "orderAddressBox": ".sgs-account__od-box--text:first-child", "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "orderAgain": ".sgs-account__od-again", "orderHelpLink": ".sgs-account__od-help", "orderChatLink": ".sgs-account__od-chat", "giftNoteCard": ".sgs-account__gift-note" },
+        "unions": { "orderHead": [ "od-title", "orderDetailPlacedLine", "chip" ] },
         "joins": [ "orderItemsCard", "orderDetailTotalBox", "orderAgain" ],
         "sometimes": [ "orderAgain" ],
         "extra": "giftNoteCard",
         "holders": [ { "selector": ".sgs-account__od-boxes", "parts": [ "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ] } ],
         "columns": { "setting": "orderDetailSplit", "holder": ".sgs-account__od-cols", "main": { "selector": ".sgs-account__od-main", "parts": [ "orderItemsCard", "orderDetailTotalBox", "orderAgain" ] }, "side": { "selector": ".sgs-account__od-side", "parts": [ "orderAddressBox", "orderPaymentBox", "giftNoteCard", "orderHelpLink", "orderChatLink" ] } },
-        "own": { "1440": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", [ "row", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ], "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ], "768": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox", "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ] },
+        "own": { "1440": [ "col", "orderDetailBackLink", "orderHead", "orderSteps", "orderItemsCard", [ "row", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ], "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ], "768": [ "col", "orderDetailBackLink", "orderHead", "orderSteps", "orderItemsCard", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox", "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ] },
         "hide": { "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailLastBoxTitle": ".sgs-account__od-box:not(.sgs-account__od-box--text) > .sgs-account__od-box-title", "orderSubtotalRow": ".sgs-account__od-box > .sgs-account__od-row:nth-child(2)" }
       },
       {
@@ -61,7 +61,7 @@
         "root": ".sgs-account__od-item",
         "rootPart": "orderItem",
         "parts": { "orderItemPhoto": ".sgs-account__od-item-photo", "orderItemInfo": ".sgs-account__od-item-info", "orderItemTotal": ".sgs-account__od-item-total" },
-        "unions": { "orderItemInfo": [ "od-item-brand", "orderItemName", "orderDetailItemMeta" ] },
+        "unions": { "orderItemInfo": [ "orderDetailItemBrand", "orderItemName", "orderDetailItemMeta" ] },
         "sized": { "orderItemPhoto": 72 },
         "own": { "1440": [ "row", "orderItemPhoto", "orderItemInfo", "orderItemTotal" ] }
       },

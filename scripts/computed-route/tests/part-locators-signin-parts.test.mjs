@@ -1,5 +1,5 @@
 // R135: the sign-in parts the framework database names get draft locators in data/part-locators.json group `account`: the register form's
-// password helper line (password-helper, accountPasswordHelperText), the sign-in form's lost-password row (lostPasswordRow) and each form's
+// password helper line (accountPasswordHelperText), the sign-in form's lost-password row (lostPasswordRow) and each form's
 // heading (authHeading). The page is a scripts-stripped snapshot of Eye Care's draft in its sign-in state
 // (tests/fixtures/fix-R135-eyecare-signin.html). The draft draws no privacy line, so privacyText takes the form labels' type (EC-190).
 // Clone side (the written look on the site) unverified.
@@ -22,15 +22,13 @@ before( async () => {
 after( async () => {
 	await browser?.close();
 } );
-const read = ( html ) => page.setContent( html ).then( () => page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'password-helper', 'accountPasswordHelperText', 'lostPasswordRow', 'authHeading', 'privacyText', 'fieldLabel' ], props: READ_PROPS, pages: {} } ) );
+const read = ( html ) => page.setContent( html ).then( () => page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'accountPasswordHelperText', 'lostPasswordRow', 'authHeading', 'privacyText', 'fieldLabel' ], props: READ_PROPS, pages: {} } ) );
 const words = ( r, part ) => ( r[ part ] || [] ).map( ( i ) => i.text );
 
-test( 'the password helper line is the words after the password field, at the draft\'s 12.5px, under both of its names', async () => {
+test( 'the password helper line is the words after the password field, at the draft\'s 12.5px', async () => {
 	const r = await read( HTML );
-	for ( const part of [ 'password-helper', 'accountPasswordHelperText' ] ) {
-		assert.deepEqual( words( r, part ), [ '8 characters or more' ], part );
-		assert.equal( r[ part ][ 0 ].styles[ 'font-size' ], '12.5px' );
-	}
+	assert.deepEqual( words( r, 'accountPasswordHelperText' ), [ '8 characters or more' ] );
+	assert.equal( r.accountPasswordHelperText[ 0 ].styles[ 'font-size' ], '12.5px' );
 } );
 
 test( 'the lost-password row is the smallest row holding the keep-me tick and the Forgotten link, aligned to the centre', async () => {
@@ -70,11 +68,11 @@ test( 'MUST FAIL: where the draft draws a tab list above its sign-in form the ca
 
 test( 'control: a field label, the submit button, a sign-in form with no tick and a heading outside a password form are none of these parts', async () => {
 	const r = await read( '<main><h2>About</h2><form><h2>Sign in</h2><label>Password<input type="password"></label><button type="submit">Sign in</button><button type="button">Forgotten your password?</button></form></main>' );
-	assert.deepEqual( r[ 'password-helper' ] || [], [], 'the label\'s own word is no helper line' );
+	assert.deepEqual( r.accountPasswordHelperText || [], [], 'the label\'s own word is no helper line' );
 	assert.deepEqual( r.lostPasswordRow || [], [], 'a link with no keep-me tick beside it is no such row' );
 	assert.deepEqual( words( r, 'authHeading' ), [ 'Sign in' ], 'the heading outside the form is not an auth heading' );
 	const tick = await read( '<main><form><label>Password<input type="password"></label><div><label><input type="checkbox">Keep me signed in</label><button type="submit">Sign in</button></div></form></main>' );
 	assert.deepEqual( tick.lostPasswordRow || [], [], 'a tick beside the submit button is no lost-password row' );
 	const submit = await read( '<main><form><label>Password<input type="password"><button type="button">Show</button></label></form></main>' );
-	assert.deepEqual( submit[ 'password-helper' ] || [], [], 'a control beside the field is no helper line' );
+	assert.deepEqual( submit.accountPasswordHelperText || [], [], 'a control beside the field is no helper line' );
 } );

@@ -52,7 +52,7 @@ test( 'MUST FAIL: a date with no day is a month and a year', () => {
 } );
 
 test( 'MUST FAIL: the header\'s words carry the customer\'s own details as tokens', () => {
-	const v = values( run( { 'header-title': el( 'Hello, Aisha' ), 'header-meta': el( 'Signed in as a@example.com' ), detailsEmail: el( '', { value: 'a@example.com' } ), detailsGiven: el( '', { value: 'Aisha' } ), headerRule: el( '', { styles: { 'border-bottom-width': '1px' } } ) } ) );
+	const v = values( run( { 'header-title': el( 'Hello, Aisha' ), headerMeta: el( 'Signed in as a@example.com' ), detailsEmail: el( '', { value: 'a@example.com' } ), detailsGiven: el( '', { value: 'Aisha' } ), headerRule: el( '', { styles: { 'border-bottom-width': '1px' } } ) } ) );
 	assert.equal( v.headerAccountTitle, 'Hello, {first_name}' );
 	assert.equal( v.headerAccountMeta, 'Signed in as {email}' );
 	assert.equal( v.headerAccountRule, true );
@@ -151,12 +151,12 @@ test( 'MUST FAIL: each step\'s words go to its stage; more steps than stages lea
 test( 'the order page: the placed line with its date and delivery method, fee rows, the order\'s button, help line and chat panel', () => {
 	const v = values( run( {
 		'order-date': [ el( 'Placed Sat 5 Dec' ) ], 'order-number': [ el( 'EC-10' ) ],
-		'od-title': el( 'Order', { box: { x: 0, y: 0, w: 100, h: 30 } } ), 'od-placed': el( 'Placed Sat 5 Dec · Royal Mail', { box: { x: 0, y: 36, w: 100, h: 20 } } ),
+		'od-title': el( 'Order', { box: { x: 0, y: 0, w: 100, h: 30 } } ), orderDetailPlacedLine: el( 'Placed Sat 5 Dec · Royal Mail', { box: { x: 0, y: 36, w: 100, h: 20 } } ),
 		orderFeeRow: [ el( '', { key: 'a' } ), el( '', { key: 'b' } ) ],
 		orderFeeLabel: [ el( 'Subtotal', { key: 'a>0' } ), el( 'Delivery', { key: 'b>0' } ) ],
 		orderFeeValue: [ el( '£248', { key: 'a>1' } ), el( 'Free', { key: 'b>1' } ) ],
 		orderAgain: el( 'Order this again', { always: true } ), giftNoteCard: el( 'A note Dear you' ), giftNoteTitle: el( 'A note' ), orderHelpLink: el( 'Something not right? Message us' ),
-		orderChatLink: el( '', { href: 'https://wa.me/441234567' } ), 'od-chat-text': el( 'Questions? Message me with EC-10 now.' ), orderChatSub: el( 'Message me with EC-10 now.' ),
+		orderChatLink: el( '', { href: 'https://wa.me/441234567' } ), orderDetailChatText: el( 'Questions? Message me with EC-10 now.' ), orderChatSub: el( 'Message me with EC-10 now.' ),
 		orderItem: el( '' ), orderItemName: [ el( '1 × Cake' ), el( '2 × Pie' ) ],
 	} ) );
 	assert.equal( v.orderDetailPlacedText, '{date} · {method}', 'the lead is in the date format already' );
@@ -170,7 +170,7 @@ test( 'the order page: the placed line with its date and delivery method, fee ro
 	assert.deepEqual( [ v.orderDetailHelpText, v.orderDetailHelpLabel ], [ undefined, 'Something not right? Message us' ], 'a question inside the link is the link\'s own words' );
 	assert.deepEqual( [ v.orderDetailWhatsAppNumber, v.orderDetailWhatsAppTitle, v.orderDetailWhatsAppText ], [ '441234567', 'Questions?', 'Message me with {order} now.' ] );
 	assert.equal( v.orderDetailItemQtyFirst, true );
-	assert.equal( values( run( { 'order-date': [ el( '5 Dec 2026' ) ], 'od-placed': el( 'Placed 5 Dec 2026' ) } ) ).orderDetailPlacedText, 'Placed {date}', 'a list whose dates carry no lead leaves it in the line' );
+	assert.equal( values( run( { 'order-date': [ el( '5 Dec 2026' ) ], orderDetailPlacedLine: el( 'Placed 5 Dec 2026' ) } ) ).orderDetailPlacedText, 'Placed {date}', 'a list whose dates carry no lead leaves it in the line' );
 	assert.deepEqual( gaps( run( { orderFeeRow: el( '', { key: 'a' } ), orderFeeLabel: el( 'Delivery', { key: 'a>0' } ), orderFeeValue: el( '£3.50', { key: 'a>1' } ) } ) ), [ 'orderDetailShippingLabel' ], 'a lone row holding an amount may be either' );
 	assert.deepEqual( gaps( run( { orderChatLink: el( '', { href: '/contact' } ) } ) ), [ 'orderDetailWhatsApp' ] );
 } );
@@ -258,7 +258,7 @@ test( 'MUST FAIL: the account header above the menu: its small line, title, cust
 	const r = await locate( page( '<h2>Orders</h2>', head ) );
 	assert.deepEqual( said( r[ 'header-eyebrow' ] ), [ 'My account' ] );
 	assert.deepEqual( said( r[ 'header-title' ] ), [ 'Hello, Aisha' ] );
-	assert.deepEqual( said( r[ 'header-meta' ] ), [ 'Signed in as a@example.com' ] );
+	assert.deepEqual( said( r.headerMeta ), [ 'Signed in as a@example.com' ] );
 	assert.equal( r.headerRule.length, 1 );
 	const band = await locate( page( '<h2>Orders</h2>', `<section>${ head }</section>` ) );
 	assert.deepEqual( band[ 'header-title' ], [], 'negative control: a band across the page is a block of its own' );
@@ -308,7 +308,7 @@ test( 'MUST FAIL: the order page: steps with their notes, items, fee rows, the t
 	assert.deepEqual( said( r.orderAddressTitle ), [ 'Delivery address' ] );
 	assert.deepEqual( said( r.orderPaymentTitle ), [ 'Payment' ] );
 	assert.deepEqual( said( r.orderDetailLastBoxTitle ), [ 'Total' ] );
-	assert.deepEqual( said( r[ 'od-text' ] ), [ '1 Lane Town' ] );
+	assert.deepEqual( said( r.orderDetailText ), [ '1 Lane Town' ] );
 	assert.deepEqual( ( await locate( body( STEPS( 2 ) ), 'detail' ) ).orderStep, [] );
 } );
 
@@ -436,7 +436,7 @@ test( 'the words inside the empty new password box', () => {
 } );
 
 test( 'the password boxes: which two share a row, and the side the helper line is on', () => {
-	const p = ( a, b, c, helper ) => values( run( { detailsCurrentLabel: field( 'Current', ...a ), detailsNewLabel: field( 'New', ...b ), ...( c ? { detailsConfirmLabel: field( 'Again', ...c ) } : {} ), 'password-helper': el( 'At least 8', { box: { x: 0, y: helper, w: 400, h: 20 } } ) } ) );
+	const p = ( a, b, c, helper ) => values( run( { detailsCurrentLabel: field( 'Current', ...a ), detailsNewLabel: field( 'New', ...b ), ...( c ? { detailsConfirmLabel: field( 'Again', ...c ) } : {} ), accountPasswordHelperText: el( 'At least 8', { box: { x: 0, y: helper, w: 400, h: 20 } } ) } ) );
 	assert.deepEqual( ( ( v ) => [ v.accountPasswordPairs, v.accountPasswordHelperPlacement ] )( p( [ 0, 0 ], [ 216, 0 ], null, 70 ) ), [ 'current-new', 'below-fields' ] );
 	assert.deepEqual( ( ( v ) => [ v.accountPasswordPairs, v.accountPasswordHelperPlacement ] )( p( [ 0, 30 ], [ 0, 100 ], [ 216, 100 ], 0 ) ), [ 'new-repeat', undefined ] );
 	assert.equal( p( [ 0, 30 ], [ 0, 100 ], [ 0, 170 ], 0 ).accountPasswordPairs, undefined );

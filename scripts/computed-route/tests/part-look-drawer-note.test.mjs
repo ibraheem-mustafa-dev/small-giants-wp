@@ -82,20 +82,20 @@ const texts = ( l = [] ) => l.map( ( i ) => i.text );
 test( 'the part the block paints its note under Checkout with (panel-note, panelNote) is the line the draft draws after Checkout', async () => {
 	const r = await read( ONE_FILE(), ONE_SPEC, {}, BRIDGE );
 	assert.deepEqual( texts( r.panelInstalments ), [ 'Or 3 payments of £126.00 with Klarna' ], 'control: the instalments locator finds the line' );
-	assert.deepEqual( texts( r[ 'panel-note' ] ), [ 'Or 3 payments of £126.00 with Klarna' ] );
+	assert.deepEqual( texts( r.panelNote ), [ 'Or 3 payments of £126.00 with Klarna' ] );
 	assert.deepEqual( texts( r.panelNote ), [ 'Or 3 payments of £126.00 with Klarna' ] );
 } );
 
 test( 'control: the tax note part (panel-tax-note) is still the line before Checkout, and is empty when that line leads to the track', async () => {
 	const r = await read( ONE_FILE(), ONE_SPEC, {}, BRIDGE );
-	assert.deepEqual( r[ 'panel-tax-note' ], [] );
+	assert.deepEqual( r.panelTaxNote, [] );
 } );
 
 test( 'a drawer whose only note sits before Checkout gives its words to panel-tax-note and leaves panel-note unpaired', async () => {
 	const html = ONE_FILE().replace( '<div data-dc-tpl="70" style="text-align:center;font-size:12.5px">Or 3 payments of £126.00 with Klarna</div>', '' )
 		.replace( '<button data-dc-tpl="69"', '<div data-dc-tpl="71" style="font-size:12px">Delivery calculated at checkout</div><button data-dc-tpl="69"' );
 	const r = await read( html, ONE_SPEC, {}, BRIDGE );
-	assert.deepEqual( texts( r[ 'panel-tax-note' ] ), [ 'Delivery calculated at checkout' ] );
-	assert.deepEqual( r[ 'panel-note' ], [] );
+	assert.deepEqual( texts( r.panelTaxNote ), [ 'Delivery calculated at checkout' ] );
+	assert.deepEqual( r.panelNote, [] );
 	assert.deepEqual( r.panelNote, [] );
 } );

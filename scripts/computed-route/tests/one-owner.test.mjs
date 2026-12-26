@@ -77,7 +77,7 @@ test( 'the look is written where the setting is empty or holds another colour', 
 const HEAD = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'part-layouts.json' ), 'utf8' ) ).blocks[ 'sgs/account' ].filter( ( l ) => 'order-head' === l.id );
 const box = ( key, x, y, w, h ) => perW( [ { key, box: { x, y, w, h }, styles: {} } ] );
 // A title, 10px below it the date, and 20px below that a chip, all in one column.
-const headReads = { orderPageDrawn: box( 'd', 0, 0, 600, 80 ), 'od-title': box( 'd>a', 0, 0, 200, 40 ), 'od-placed': box( 'd>b', 0, 50, 200, 20 ), chip: box( 'd>c', 0, 90, 200, 30 ) };
+const headReads = { orderPageDrawn: box( 'd', 0, 0, 600, 80 ), 'od-title': box( 'd>a', 0, 0, 200, 40 ), orderDetailPlacedLine: box( 'd>b', 0, 50, 200, 20 ), chip: box( 'd>c', 0, 90, 200, 30 ) };
 const arranged = ( writes ) => {
 	const rules = partLayouts( { layouts: HEAD, reads: headReads, known: [], held: heldMargins( { db, block: 'sgs/account', layouts: HEAD, writes } ) } ).rules;
 	return Object.fromEntries( rules.map( ( r ) => [ r.sel, r.css[ 1440 ] ] ) );

@@ -411,6 +411,37 @@ def test_a_typography_family_under_one_elements_two_names_is_filed_under_one(tmp
     assert run([entry("headFontSize", "panel-heading"), entry("noteFontSize", "panelTitle")]) == ["panel-heading", "panelTitle"]
 
 
+def test_every_setting_of_one_part_is_filed_under_one_name():
+    """A card's saving pill was `savingBadge` for its background and `saving-badge` for its words' colour, so the route
+    could not tell that the colour is the pill's and wrote the card's own text colour on it."""
+    def entry(attr, element, prop="color"):
+        return {"slug": "sgs/widget", "attr": attr, "fields": {"css_property": prop, "css_element": element}}
+
+    def run(entries, overrides=None):
+        es._one_name_per_part(entries, overrides or {}, {"sgs/widget": {"savingBadge": "saving-badge"}})
+        return [e["fields"]["css_element"] for e in entries]
+
+    # The manifest's key, however many of the part's settings carry the class; a pinned name is never rewritten.
+    assert run([entry("a", "savingBadge"), entry("b", "saving-badge"), entry("c", "saving-badge")]) == ["savingBadge"] * 3
+    pins = {("sgs/widget", "c"): {"css_element": "saving-badge"}}
+    assert run([entry("a", "saving-badge"), entry("c", "saving-badge")], pins) == ["savingBadge", "saving-badge"]
+    # Opposite: another part, a part under one name and a setting with no part are left.
+    assert run([entry("a", "price"), entry("b", "savingBadge"), entry("c", None)]) == ["price", "savingBadge", None]
+
+
+def test_only_a_manifest_element_that_is_its_class_has_two_names(tmp_path):
+    block = tmp_path / "widget"
+    block.mkdir()
+    elements = {
+        "savingBadge": {"selector": ".sgs-widget__saving-badge"}, "price": {"selector": ".sgs-widget__price"},
+        "tab": {"selector": ".sgs-widget__tab"}, "activeTab": {"selector": ".sgs-widget__tab--active"},
+        "openRow": {"selector": ".sgs-widget__row--open"},
+        "totalValue": {"selector": ".sgs-widget__total .sgs-widget__value"}, "sumValue": {"selector": ".sgs-widget__sum .sgs-widget__value"},
+    }
+    (block / "block.json").write_text(json.dumps({"supports": {"sgs": {"elements": elements}}}), encoding="utf-8")
+    assert es.one_name_elements(block) == {"savingBadge": "saving-badge"}
+
+
 def test_a_ternary_test_on_the_attribute_array_does_not_drop_the_variables_built_from_it():
     """`$fallback = f( $attributes ) ? 'a' : 'b'` holds one of two literals: the array only chooses. A value that IS
     taken from the array (`f( $attributes )`, and `f( $attributes ) ?: 'b'`) still names no one attribute."""

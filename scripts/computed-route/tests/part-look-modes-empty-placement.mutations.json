@@ -1,4 +1,4 @@
 [
 	{ "file": "data/part-look-modes.json", "find": "\"equals\": \"center\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t]\n\t\t},\n\t\t\"woocommerce/checkout\"", "replace": "\"equals\": \"flex-start\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t]\n\t\t},\n\t\t\"woocommerce/checkout\"", "why": "a region centred on the main axis writes centre" },
-	{ "file": "data/part-look-modes.json", "find": "\"value\": \"center\",\n\t\t\t\t\t\"whenStyle\": {\n\t\t\t\t\t\t\"part\": \"panel-empty\"", "replace": "\"value\": \"\",\n\t\t\t\t\t\"whenStyle\": {\n\t\t\t\t\t\t\"part\": \"panel-empty\"", "why": "the value written is center" }
+	{ "file": "data/part-look-modes.json", "find": "\"value\": \"center\",\n\t\t\t\t\t\"whenStyle\": {\n\t\t\t\t\t\t\"part\": \"panelEmpty\"", "replace": "\"value\": \"\",\n\t\t\t\t\t\"whenStyle\": {\n\t\t\t\t\t\t\"part\": \"panelEmpty\"", "why": "the value written is center" }
 ]

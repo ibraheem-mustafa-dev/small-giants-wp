@@ -2142,7 +2142,7 @@
 					},
 					"pick": "first"
 				},
-				"signed-out-copy": {
+				"signedOutCopy": {
 					"from": "signedOutCard",
 					"match": {
 						"tag": [
@@ -2150,9 +2150,6 @@
 						]
 					},
 					"pick": "first"
-				},
-				"signedOutCopy": {
-					"sameAs": "signed-out-copy"
 				},
 				"signed-out-button": {
 					"from": "signedOutCard",
@@ -2318,7 +2315,7 @@
 					},
 					"pick": "first"
 				},
-				"password-helper": {
+				"accountPasswordHelperText": {
 					"_comment": "The line of help the register form draws under its password field (8 characters or more): the words that follow the password field inside its own label, not a control (EC-185).",
 					"from": "page",
 					"match": {
@@ -2328,9 +2325,6 @@
 						"followsAnchor": "passwordFields",
 						"scope": "page"
 					}
-				},
-				"accountPasswordHelperText": {
-					"sameAs": "password-helper"
 				},
 				"lostPasswordRow": {
 					"_comment": "The sign-in form's row holding the keep-me-signed-in tick and the lost-password link: the smallest element holding a tick box's label and a link or plain button with words that is no submit button and no tab (EC-190).",
@@ -2462,7 +2456,7 @@
 					"view": "lost",
 					"sameAs": "viewEyebrow"
 				},
-				"header-intro": {
+				"headerIntro": {
 					"view": "lost",
 					"sameAs": "viewIntro"
 				},
@@ -2478,7 +2472,7 @@
 					"match": {},
 					"stackGapBelow": true
 				},
-				"header-back": {
+				"headerBack": {
 					"view": "lost",
 					"sameAs": "viewBack"
 				},
@@ -2547,7 +2541,7 @@
 						"padding"
 					]
 				},
-				"reset-error": {
+				"resetErrorLine": {
 					"view": "lost-error",
 					"sameAs": "viewError"
 				},
@@ -2781,7 +2775,7 @@
 				"panelFrame": {
 					"sameAs": "drawer"
 				},
-				"panel-heading": {
+				"panelTitle": {
 					"sameAs": "heading"
 				},
 				"panelCount": {
@@ -2803,9 +2797,6 @@
 							"pick": "first"
 						}
 					]
-				},
-				"panel-count": {
-					"sameAs": "panelCount"
 				},
 				"panelHead": {
 					"from": "drawer",
@@ -2887,9 +2878,6 @@
 						}
 					]
 				},
-				"free-delivery-text": {
-					"sameAs": "freeDeliveryText"
-				},
 				"item": {
 					"sameAs": "lines"
 				},
@@ -2915,7 +2903,7 @@
 					}
 				},
 				"itemInfo": { "from": "lines", "match": { "ownText": true, "text": "words", "control": false, "upper": false, "square": false, "notInside": { "square": true, "inAnchor": "lines" } }, "perRoot": true, "pick": { "index": 0 }, "rel": "parent" },
-				"item-name": {
+				"itemName": {
 					"from": "lines",
 					"match": {
 						"ownText": true,
@@ -2952,10 +2940,7 @@
 						"index": 1
 					}
 				},
-				"item-details": {
-					"sameAs": "itemDetail"
-				},
-				"item-price": {
+				"itemPrice": {
 					"from": "lines",
 					"match": {
 						"ownText": true,
@@ -2964,7 +2949,7 @@
 					"perRoot": true,
 					"pick": "first"
 				},
-				"item-stepper": {
+				"itemQty": {
 					"propsFrom": { "font-weight": "itemQtyNumber" },
 					"from": "lines",
 					"match": {
@@ -2986,12 +2971,8 @@
 					"perRoot": true,
 					"smallest": true
 				},
-				"itemQty": {
-					"propsFrom": { "font-weight": "itemQtyNumber" },
-					"sameAs": "item-stepper"
-				},
-				"item-qty-step": {
-					"fromPart": "item-stepper",
+				"itemQtyStep": {
+					"fromPart": "itemQty",
 					"match": {
 						"tag": [
 							"button"
@@ -2999,9 +2980,6 @@
 					},
 					"perRoot": true,
 					"pick": "first"
-				},
-				"itemQtyStep": {
-					"sameAs": "item-qty-step"
 				},
 				"itemRemove": {
 					"keepInitial": [
@@ -3074,17 +3052,8 @@
 				"panelNote": {
 					"sameAs": "panelInstalments"
 				},
-				"panel-note": {
-					"sameAs": "panelInstalments"
-				},
-				"panel-tax-note": {
-					"sameAs": "panelTaxNote"
-				},
 				"checkout": {
 					"sameAs": "checkoutControl"
-				},
-				"panel-checkout": {
-					"sameAs": "checkout"
 				},
 				"panelView": {
 					"from": "drawer",
@@ -3096,9 +3065,6 @@
 						"linksTo": "cart"
 					},
 					"smallest": true
-				},
-				"panel-view": {
-					"sameAs": "panelView"
 				},
 				"panelFooter": {
 					"from": "drawer",
@@ -3156,9 +3122,6 @@
 					"perRoot": true,
 					"pick": "first"
 				},
-				"item-brand": {
-					"sameAs": "itemBrand"
-				},
 				"item-remove": {
 					"sameAs": "itemRemove"
 				},
@@ -3172,12 +3135,6 @@
 					},
 					"perRoot": true,
 					"pick": "first"
-				},
-				"item-action": {
-					"sameAs": "itemAction",
-					"keepInitial": [
-						"text-decoration"
-					]
 				},
 				"itemOtherAction": {
 					"from": "lines",
@@ -3210,9 +3167,6 @@
 					},
 					"perRoot": true,
 					"pick": "first"
-				},
-				"panel-subtotal": {
-					"sameAs": "subtotal"
 				},
 				"panelInstalments": {
 					"from": "drawer",
@@ -3256,9 +3210,6 @@
 				"panelEmpty": {
 					"sameAs": "empty"
 				},
-				"panel-empty": {
-					"sameAs": "empty"
-				},
 				"emptyMessage": {
 					"from": "empty",
 					"match": {
@@ -3267,9 +3218,6 @@
 						"control": false
 					},
 					"pick": "first"
-				},
-				"panel-empty-message": {
-					"sameAs": "emptyMessage"
 				},
 				"emptyBody": {
 					"from": "empty",
@@ -3282,9 +3230,6 @@
 						"index": 1
 					}
 				},
-				"panel-empty-body": {
-					"sameAs": "emptyBody"
-				},
 				"emptyCta": {
 					"from": "empty",
 					"match": {
@@ -3292,9 +3237,6 @@
 						"text": "words"
 					},
 					"pick": "first"
-				},
-				"panel-empty-cta": {
-					"sameAs": "emptyCta"
 				},
 				"emptyAddButton": {
 					"_comment": "The empty state's button that adds a product in a tap (the sgs/cart emptyProductId button): the first <button> in the empty region. The Browse link beside it is an <a>, so a draft's empty state with only a link has none.",
@@ -3327,9 +3269,6 @@
 						"index": 1
 					}
 				},
-				"panel-empty-link": {
-					"sameAs": "emptyLink"
-				},
 				"giftBox": {
 					"sameAs": "gift"
 				},
@@ -3342,9 +3281,6 @@
 					},
 					"pick": "first"
 				},
-				"panel-gift-label": {
-					"sameAs": "giftLabel"
-				},
 				"giftHelp": {
 					"from": "gift",
 					"match": {
@@ -3355,9 +3291,6 @@
 					"pick": {
 						"index": 1
 					}
-				},
-				"panel-gift-help": {
-					"sameAs": "giftHelp"
 				},
 				"giftAfterItems": {
 					"from": "gift",
@@ -5118,7 +5051,7 @@
 				}
 			},
 			"parts": {
-				"reset-error": { "_comment": "The line one of the account's own forms says what is wrong in (lib/part-look-form-errors.mjs sends it empty); signed out it is the new-password form's (`viewParts`).", "view": "form-error", "sameAs": "viewError" },
+				"resetErrorLine": { "_comment": "The line one of the account's own forms says what is wrong in (lib/part-look-form-errors.mjs sends it empty); signed out it is the new-password form's (`viewParts`).", "view": "form-error", "sameAs": "viewError" },
 				"menuItem": {
 					"sameAs": "menuControls"
 				},
@@ -5150,9 +5083,6 @@
 						"text": "count"
 					},
 					"smallest": true
-				},
-				"menu-count": {
-					"sameAs": "menuCount"
 				},
 				"menuList": {
 					"sameAs": "menu",
@@ -5396,20 +5326,7 @@
 						]
 					}
 				},
-				"od-back": {
-					"from": "content",
-					"match": {
-						"control": true,
-						"precedesAnchor": "detailHead"
-					},
-					"pick": "first",
-					"view": "detail",
-					"keepInitial": [
-						"text-decoration"
-					],
-					"iconMark": true
-				},
-				"od-placed": {
+				"orderDetailPlacedLine": {
 					"_comment": "The line under the order page title: a line inside the heading row (beside the title), else the first words after the row.",
 					"any": [
 						{
@@ -5480,7 +5397,7 @@
 					"pick": "last",
 					"view": "detail"
 				},
-				"od-text": {
+				"orderDetailText": {
 					"_comment": "The words of the delivery address box, after its title; an order page that draws no such box gives its last repeated line.",
 					"view": "detail",
 					"any": [
@@ -5692,7 +5609,7 @@
 				"headerAccountTitle": {
 					"sameAs": "header-title"
 				},
-				"header-meta": {
+				"headerMeta": {
 					"_comment": "The line at the end of the header, outside the title's own column (who is signed in).",
 					"from": "accountHead",
 					"match": {
@@ -5706,9 +5623,6 @@
 						"control": false
 					},
 					"pick": "first"
-				},
-				"headerMeta": {
-					"sameAs": "header-meta"
 				},
 				"headerRule": {
 					"_comment": "The header itself, where a line closes it.",
@@ -5806,7 +5720,7 @@
 						"text-decoration"
 					]
 				},
-				"address-helper": {
+				"addressHelper": {
 					"_comment": "The line under the cards.",
 					"from": "content",
 					"sameViewAs": "addressCard",
@@ -5826,10 +5740,6 @@
 						}
 					},
 					"pick": "first"
-				},
-				"addressHelper": {
-					"sameAs": "address-helper",
-					"sameViewAs": "addressCard"
 				},
 				"accountFormRow": {
 					"_comment": "One field with its label.",
@@ -5987,7 +5897,7 @@
 					},
 					"smallest": true
 				},
-				"password-helper": {
+				"accountPasswordHelperText": {
 					"_comment": "The words after the new password fields.",
 					"from": "passwordForm",
 					"match": {
@@ -6010,9 +5920,6 @@
 					},
 					"pick": "first"
 				},
-				"accountPasswordHelperText": {
-					"sameAs": "password-helper"
-				},
 				"orderDetailTitle": {
 					"from": "detailHead",
 					"match": {
@@ -6026,13 +5933,15 @@
 					"view": "detail"
 				},
 				"orderDetailBackLink": {
-					"_comment": "The back control's box; the live link has a 44px tap floor.",
-					"sameAs": "od-back",
-					"keepInitial": [
-						"min-height"
-					],
-					"view": "detail"
-				},
+					"from": "content",
+					"match": {
+						"control": true,
+						"precedesAnchor": "detailHead"
+					},
+					"pick": "first",
+					"view": "detail",
+					"keepInitial": ["text-decoration", "min-height"],
+					"iconMark": true, "_comment": "The back control's box; the live link has a 44px tap floor." },
 				"orderStep": {
 					"sameAs": "detailSteps",
 					"view": "detail"
@@ -6091,7 +6000,7 @@
 					"sameAs": "detailItems",
 					"view": "detail"
 				},
-				"od-item-brand": {
+				"orderDetailItemBrand": {
 					"_comment": "The small capitals above an item's name.",
 					"from": "detailItems",
 					"match": {
@@ -6521,7 +6430,7 @@
 					],
 					"view": "detail"
 				},
-				"od-chat-text": {
+				"orderDetailChatText": {
 					"from": "detailChat",
 					"match": {
 						"ownText": true
@@ -6577,10 +6486,6 @@
 					},
 					"pick": "first"
 				},
-				"orders-empty-title": {
-					"sameAs": "ordersEmptyTitle",
-					"sameViewAs": "ordersEmpty"
-				},
 				"ordersEmptyTextType": {
 					"_comment": "The line under its title, or the card's own words where it holds one line and no title.",
 					"sameViewAs": "ordersEmpty",
@@ -6588,10 +6493,6 @@
 						{ "from": "emptyCard", "match": { "text": "words", "control": false, "onlyChild": false, "notInside": { "control": true } }, "pick": { "index": 1 } },
 						{ "from": "emptyCard", "self": true, "match": { "ownText": true } }
 					]
-				},
-				"orders-empty-text": {
-					"sameAs": "ordersEmptyTextType",
-					"sameViewAs": "ordersEmpty"
 				},
 				"empty-state": {
 					"_comment": "Its button.",
@@ -7223,9 +7124,6 @@
 						"index": 0
 					}
 				},
-				"name": {
-					"sameAs": "itemName"
-				},
 				"itemMeta": {
 					"from": "lines",
 					"match": {
@@ -7243,9 +7141,6 @@
 						"index": 1
 					}
 				},
-				"meta": {
-					"sameAs": "itemMeta"
-				},
 				"itemPrice": {
 					"from": "lines",
 					"match": {
@@ -7254,9 +7149,6 @@
 					},
 					"perRoot": true,
 					"pick": "first"
-				},
-				"price": {
-					"sameAs": "itemPrice"
 				},
 				"totals": {
 					"from": "card",
@@ -7299,9 +7191,6 @@
 						"childIndex": 1,
 						"deepest": true
 					}
-				},
-				"value": {
-					"sameAs": "totalValue"
 				},
 				"thumb-image": {
 					"_comment": "The picture of each order line (the thumbnail settings sit on this part): its img, or where the draft paints the thumbnail as a CSS background (no img), the picture square itself.",

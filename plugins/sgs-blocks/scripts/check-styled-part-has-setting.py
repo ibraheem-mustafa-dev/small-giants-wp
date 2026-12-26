@@ -1072,23 +1072,36 @@ def block_prefix_forms(slug):
     return {n, re.sub(r'[^a-z0-9]', '', slug.lower())}
 
 
-def element_keys(attrs, slugs):
-    """Normalised css_element values of the given blocks, plus each with the block's own prefix removed."""
+def manifest_classes(block_json):
+    """{element key: the BEM element class its selector ends at} of `supports.sgs.elements`: a setting names its part by the
+    key (`orderDetailItemBrand`), the stylesheet by the class (`od-item-brand`)."""
+    elements = (((block_json or {}).get('supports') or {}).get('sgs') or {}).get('elements') or {}
+    out = {}
+    for key, e in elements.items():
+        m = re.search(r'__([A-Za-z0-9-]+)$', str((e or {}).get('selector') or '').strip()) if isinstance(e, dict) else None
+        if m:
+            out[key] = m.group(1)
+    return out
+
+
+def element_keys(attrs, slugs, corpus):
+    """Normalised css_element values of the given blocks, each also as its part's class and with the block's own prefix removed."""
     key = (id(attrs), tuple(slugs), 'k')
     if key in _ELEMENT_CACHE:
         return set(_ELEMENT_CACHE[key])
     keys = _ELEMENT_CACHE[key] = set()
     for slug in slugs:
         pre = re.sub(r'[^a-z0-9]', '', slug.lower())
+        classes = manifest_classes(corpus.block_json(slug))
         for r in attrs.block(slug):
             e = (r['css_element'] or '').strip()
             if not e or e in ('wrapper', 'inner'):
                 continue
-            k = norm_key(e)
-            keys.add(k)
-            for p in (pre, 'sgs' + pre):
-                if k.startswith(p) and len(k) > len(p):
-                    keys.add(k[len(p):])
+            for k in {norm_key(e), norm_key(classes.get(e, e))}:
+                keys.add(k)
+                for p in (pre, 'sgs' + pre):
+                    if k.startswith(p) and len(k) > len(p):
+                        keys.add(k[len(p):])
     return keys
 
 
@@ -1370,16 +1383,17 @@ def related_element(part_words, element_words):
 _ELEMENT_CACHE = {}
 
 
-def element_words(attrs, slugs):
+def element_words(attrs, slugs, corpus):
     key = (id(attrs), tuple(slugs), 'w')
     if key in _ELEMENT_CACHE:
         return _ELEMENT_CACHE[key]
     out = _ELEMENT_CACHE[key] = set()
     for slug in slugs:
+        classes = manifest_classes(corpus.block_json(slug))
         for r in attrs.block(slug):
             e = (r['css_element'] or '').strip()
             if e and e not in ('wrapper', 'inner'):
-                out.add(frozenset(word_set(e)))
+                out.update({frozenset(word_set(e)), frozenset(word_set(classes.get(e, e)))})
     return out
 
 
@@ -1452,12 +1466,12 @@ def run_parts(corpus, cfg, attrs):
                 site['category'], site['reason'], site['rule'] = 'exempt', 'accessibility: a visually-hidden utility, not a look', 'auto:a11y-utility'
             else:
                 keys = part_keys(bem_owner or own, blk, part)
-                have = element_keys(attrs, owners)
+                have = element_keys(attrs, owners, corpus)
                 for o in owners:
                     have |= declared_button_parts(corpus, o)
                     have |= filed_element_parts(corpus, o)
                 pw = word_set(part)
-                related = any(related_element(pw, set(ew)) for ew in element_words(attrs, owners))
+                related = any(related_element(pw, set(ew)) for ew in element_words(attrs, owners, corpus))
                 front, editor = (False, False)
                 if not (keys & have or related):
                     front, editor = printers.get((blk, part), (False, False))
@@ -2187,6 +2201,9 @@ echo '<div class="sgs-fx__php-part"></div>';
           and set(by_part['badge']['declarations']) == {'background', 'border-radius', 'padding'})
     check('parts: the same part written again inside @media is one site, not two', sum(1 for s in psites if s['stem'] == 'badge') == 1)
     check('parts definition: a part an attribute names as its css_element is has-setting', by_part['title']['category'] == 'has-setting')
+    by_key = dict(p_files, **{'plugins/sgs-blocks/src/blocks/fx/block.json': json.dumps({'name': 'sgs/fx', 'attributes': {}, 'supports': {'sgs': {'elements': {'saleFlag': {'selector': '.sgs-fx__badge'}}}}})})
+    by_key_sites = {s['stem']: s for s in run_parts(Corpus(by_key), p_cfg, Attrs([row('fx', 'flagColour', 'color', 'color', 'saleFlag')]))[0]}
+    check('parts definition: a setting filed under the block.json key of a part gives the part\'s class a setting', by_key_sites['badge']['category'] == 'has-setting')
     check("parts definition: a part and a css_element that share their distinctive word meet (aside ~ aside-label)", by_part['aside']['category'] == 'has-setting')
     check('parts: a nested descendant (`.item .item-label`) is attributed to its own part', by_part['item-label']['category'] == 'has-setting')
     check('parts negative control: a layout-only rule is not a finding', 'row' not in by_part and pextra['no-fixed-look'] >= 1)

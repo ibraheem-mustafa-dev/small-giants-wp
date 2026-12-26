@@ -5379,5 +5379,205 @@
       "state": null,
       "why": "The rule still prints (fields.php::sgs_commerce_look_select_above_css). With the placeholder value added, the recorder lists this property on the text field alone, as it lists display and grid-row for this setting on one part though the rules print them on three. Nothing is resolved from it: the label's position is chosen by comparing where label and field sit, never from a column list."
     }
+  ],
+  "sgs/pricing-table": [
+    {
+      "setting": "titleColour",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleColourGradient",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "background-clip"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleColourGradient",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleColourGradient",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleColourHover",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleColourHover",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleFontFamily",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "font-family"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleFontSize",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleFontStyle",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "font-style"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleFontWeight",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "font-weight"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleLetterSpacing",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "letter-spacing"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleLineHeight",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "line-height"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextAlign",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "text-align"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextColumns",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "column-count"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextDecoration",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "text-decoration"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextStrokeColour",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "-webkit-text-stroke-color"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextStrokeColourHover",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "-webkit-text-stroke-color"
+      ],
+      "state": "focus",
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextStrokeColourHover",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "-webkit-text-stroke-color"
+      ],
+      "state": "hover",
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextStrokeWidth",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "-webkit-text-stroke-width"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextTransform",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "text-transform"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleTextWrap",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "text-wrap"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    },
+    {
+      "setting": "titleWritingMode",
+      "part": "sgs-pricing-table__title",
+      "props": [
+        "writing-mode"
+      ],
+      "state": null,
+      "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    }
   ]
 }

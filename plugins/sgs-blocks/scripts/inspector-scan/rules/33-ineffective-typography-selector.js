@@ -65,19 +65,9 @@
 // of the 14 non-wp-root blocks in the live tree before being coded (see
 // EXPECTED POPULATION below) — it is NOT a guess dressed as a rule.
 //
-// A DECLARED, NOT SILENTLY GUESSED, BLIND SPOT: `sgs/pricing-table` declares
-// `selectors.typography = ".sgs-pricing-table__title"`, but the rendered
-// heading only ever carries `.sgs-pricing-table__name` — render.php's own
-// comment (line 456) calls `__title` a "back-compat alias" and pairs both
-// classes in the SAME wp_style_engine selector list
-// (`$root_sel . ' .sgs-pricing-table__name, ' . $root_sel . ' .sgs-pricing-table__title'`).
-// This rule DOES flag it as case (a) DEAD — the DECLARED selector itself
-// never matches any element, which is exactly the declared/rendered mismatch
-// Spec 35A F.1 is about — even though typography still visibly reaches the
-// page today via the redundant paired `__name` selector in the same
-// generated rule. That "still visually fine because of an incidental alias"
-// nuance is NOT modelled here; the fix text says so explicitly so Bean can
-// judge severity rather than being told it's a silent no-op like hero.
+// BLIND SPOT: a declared selector no element carries is flagged as case (a)
+// DEAD even where a second selector in the same generated rule still brings
+// the typography to the page; the rule does not model that.
 //
 // EXPECTED POPULATION, declared before the first live run per
 // rules.json _meta.zeroIsAClaim: 25 blocks declare native

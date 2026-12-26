@@ -30,9 +30,9 @@ const drawer = ( justify ) => `<aside style="width:420px;height:700px;display:fl
 
 async function write( html ) {
 	await page.setContent( html );
-	const reads = await page.evaluate( findPartsInPage, { spec: { anchors: { ...G.anchors, drawer: { from: 'page', match: { tag: [ 'aside' ] } } }, parts: G.parts }, names: [ 'panel-empty' ], props: READ_PROPS, pages: {} } );
-	const byWidth = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, reads[ 'panel-empty' ] || [] ] ) );
-	return evaluateModes( { block: 'sgs/cart', rules: RULES, rows: [ { attr_name: 'panelEmptyPlacement' } ], reads: { 'panel-empty': byWidth } } );
+	const reads = await page.evaluate( findPartsInPage, { spec: { anchors: { ...G.anchors, drawer: { from: 'page', match: { tag: [ 'aside' ] } } }, parts: G.parts }, names: [ 'panelEmpty' ], props: READ_PROPS, pages: {} } );
+	const byWidth = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, reads.panelEmpty || [] ] ) );
+	return evaluateModes( { block: 'sgs/cart', rules: RULES, rows: [ { attr_name: 'panelEmptyPlacement' } ], reads: { panelEmpty: byWidth } } );
 }
 
 test( 'an empty region the draft centres on the main axis writes panelEmptyPlacement center', async () => {

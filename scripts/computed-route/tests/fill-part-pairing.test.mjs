@@ -163,3 +163,18 @@ test( 'MUST FAIL: one draft element named at the block\'s root and at the settin
 	assert.match( to( [ { slot: KID }, { slot: BURGER } ] ), /^unpaired-part/, 'no element named for either' );
 	assert.match( to( [ { slot: KID, finder: one }, { slot: '.sgs-nav-bar-menu__label', finder: one } ] ), /^unpaired-part/, 'the element is another part of the block' );
 } );
+
+// Real case: a buy box's in-stock colour, the only setting of its part, took the page's black from the block's root.
+test( 'MUST FAIL: a setting alone on its part is checked against its own slot, so the root\'s text colour never lands on it', () => {
+	const STOCK = '.sgs-buybox__config-col > p';
+	const rows = [ { block_slug: 'sgs/buybox', attr_name: 'stockInStockColour', css_property: 'color', css_element: 'stock-in-stock', css_state: null, source: 'sgs' } ];
+	const lone = { prepare: () => ( { all: () => rows } ) };
+	const cal = { block: 'sgs/buybox', elements: { '': paint( { color: 'rgb(0, 0, 0)' } ), [ STOCK ]: paint( { color: 'rgb(0, 128, 0)' } ) }, settings: { stockInStockColour: at( STOCK, 'color' ) } };
+	const both = [ { slot: '' }, { slot: STOCK } ];
+	const ask = ( readSlot, prop = 'color', c = cal, targets = both ) => unpairedPart( { db: lone, block: 'sgs/buybox', cal: c, attr: 'stockInStockColour', readSlot, prop, value: 'x', targets } );
+	assert.match( ask( '' ), /^unpaired-part: stockInStockColour paints the stock-in-stock part/ );
+	assert.equal( ask( STOCK ), null, 'negative control: the part\'s own element' );
+	assert.equal( ask( '', 'display' ), null, 'negative control: a property the root\'s value is not inherited for' );
+	assert.equal( ask( '', 'color', { ...cal, settings: {} } ), null, 'negative control: a setting calibration never placed' );
+	assert.equal( ask( '', 'color', cal, [ { slot: '' } ] ), null, 'negative control: the draft\'s one element is the root and the part at once' );
+} );

@@ -33,6 +33,14 @@ export function partHome( db, block, cal, element, except, key = LOOSE ) {
 	return [ ...counts.entries() ].sort( ( a, b ) => b[ 1 ] - a[ 1 ] )[ 0 ]?.[ 0 ] ?? null;
 }
 
+// The place of a part only one setting paints (a stock line's in-stock colour): with no other setting to place the part, the
+// setting's own calibrated slot does. Asked for an inherited property only: a read equal on its own element is asked of every other
+// slot that differs (lib/fill-resolve-element.mjs), so the root's text colour would land on any part that has no other setting.
+function loneHome( cal, attr, prop ) {
+	const slot = cal?.settings?.[ attr ]?.slot;
+	return INHERITED.includes( prop ) && 'string' === typeof slot ? LOOSE( slot ) : null;
+}
+
 export const exactHome = ( db, block, cal, element ) => partHome( db, block, cal, element, null, String );
 
 // Whether the read slot is another part's own place: it is the setting's calibrated place only once positions are dropped,
@@ -297,7 +305,7 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	if ( anotherPartsPlace( db, block, cal, element, readSlot ) ) {
 		return `unpaired-part: ${ attr } paints the ${ element } part, but ${ prop } ${ value } was read from "${ readSlot }", another part's own place; a value from another box is never written`;
 	}
-	const home = partHome( db, block, cal, element, attr );
+	const home = partHome( db, block, cal, element, attr ) ?? loneHome( cal, attr, prop );
 	if ( null === home || LOOSE( readSlot ) === home ) {
 		return null;
 	}

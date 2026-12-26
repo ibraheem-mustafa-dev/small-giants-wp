@@ -69,12 +69,12 @@
 			"ordersTotal": ".sgs-account__orders-list .sgs-account__order-total",
 			"order-status": ".sgs-account__orders-list .sgs-account__order-status",
 			"ordersPill": ".sgs-account__orders-list .sgs-account__order-status",
-			"menu-count": ".sgs-account__menu-count",
+			"menuCount": ".sgs-account__menu-count",
 			"menuActive": "nav.woocommerce-MyAccount-navigation li.is-active > a",
-			"od-back": ".sgs-account__od-back",
-			"od-placed": ".sgs-account__od-placed",
+			"orderDetailBackLink": ".sgs-account__od-back",
+			"orderDetailPlacedLine": ".sgs-account__od-placed",
 			"od-row": ".sgs-account__od-row--total > span:last-child",
-			"od-text": ".sgs-account__od-text"
+			"orderDetailText": ".sgs-account__od-text"
 		},
 		"sgs/accordion": {
 			"chipPressed": ".sgs-accordion__chip[aria-pressed=\"true\"]"

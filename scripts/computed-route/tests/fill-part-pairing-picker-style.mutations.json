@@ -22,5 +22,11 @@
 		"find": "if ( null === home || LOOSE( readSlot ) === home ) {",
 		"replace": "if ( null === home || true ) {",
 		"why": "a part setting is taken from any read"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return INHERITED.includes( prop ) && 'string' === typeof slot ?",
+		"replace": "return 'string' === typeof slot ?",
+		"why": "a lone setting is refused for a property nothing inherits"
 	}
 ]

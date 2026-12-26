@@ -2708,6 +2708,34 @@ def _one_part_per_family(entries: "list[dict]", overrides: dict, classes_by_bloc
     return renamed
 
 
+def one_name_elements(block_dir: Path) -> dict[str, str]:
+    """{element_key: BEM element class} for the manifest elements that ARE that class: `_load_element_classes` without
+    the classes several elements end at (a `value` under two parents) and the elements that are one state or variant of a
+    class (`__tab--active`), and without a class that is another element's own key. For these the key and the class are
+    two names of one part of the block."""
+    classes = _load_element_classes(block_dir)
+    if not classes:
+        return {}
+    elements = json.loads((block_dir / "block.json").read_text(encoding="utf-8"))["supports"]["sgs"]["elements"]
+    ends = list(classes.values())
+    whole = lambda key, cls: str(elements[key]["selector"]).strip().endswith(f"__{cls}")
+    return {k: c for k, c in classes.items() if k != c and 1 == ends.count(c) and c not in elements and whole(k, c)}
+
+
+def _one_name_per_part(entries: "list[dict]", overrides: dict, elements_by_block: dict) -> int:
+    """File every setting of one part of a block under one name, whichever evidence named its part: the manifest's key, the
+    name the block's motion targets and the clone's part rules use, not the rendered class (`one_name_elements`). A name an
+    override pins stays. Returns the number of settings renamed."""
+    renamed = 0
+    for entry in entries:
+        name = entry["fields"].get("css_element")
+        keys = [key for key, cls in elements_by_block.get(entry["slug"], {}).items() if cls == name]
+        if keys and not (overrides.get((entry["slug"], entry["attr"])) or {}).get("css_element"):
+            entry["fields"]["css_element"] = keys[0]
+            renamed += 1
+    return renamed
+
+
 def _load_root_element(block_dir: Path) -> "str | None":
     """The manifest element key marked `isWrapper: true` — the block's OWN root/outer
     element (2026-07-23). Used to gate the block-private structural css_layer fallback
@@ -3026,6 +3054,7 @@ def extract_css_property_and_layer() -> dict:
     manifest_by_block: dict[str, dict[str, dict[str, "str | None"]]] = {}
     elem_layer_by_block: dict[str, dict[str, str]] = {}
     elem_class_by_block: dict[str, dict[str, str]] = {}
+    one_name_by_block: dict[str, dict[str, str]] = {}
     root_elem_by_block: dict[str, "str | None"] = {}
 
     import php_include_graph
@@ -3251,6 +3280,7 @@ def extract_css_property_and_layer() -> dict:
         manifest_by_block[slug] = _load_element_manifest_reverse(block_dir, block_attr_names)
         elem_layer_by_block[slug] = _load_element_layers(block_dir)
         elem_class_by_block[slug] = _load_element_classes(block_dir)
+        one_name_by_block[slug] = one_name_elements(block_dir)
         root_elem_by_block[slug] = _load_root_element(block_dir)
 
         if not php_path.exists() or not css_path.exists():
@@ -3696,6 +3726,7 @@ def extract_css_property_and_layer() -> dict:
     )
 
     _one_part_per_family(classification_entries, _load_override_fields(), elem_class_by_block)
+    _one_name_per_part(classification_entries, _load_override_fields(), one_name_by_block)
 
     # Strip the internal bookkeeping key from every entry before it reaches the
     # on-disk truth file — it is provenance for THIS pass only, never a real

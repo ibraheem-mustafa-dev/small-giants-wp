@@ -151,7 +151,7 @@
 							}
 						}
 					},
-					"_note": "Rendered once per plan into `.sgs-pricing-table__name` (block.json `selectors.typography` used to also target the back-compat `.sgs-pricing-table__title` alias, before the native support this element hosted was retired). `prefix: title` added 2026-09-05 (full-replacement track) so titleFontSize/titleFontSizeUnit/titleFontWeight/titleFontStyle/titleLineHeight/titleLineHeightUnit resolve via the standard {prefix}{Suffix} convention with no explicit attrMap entry needed (mirrors sgs/counter's `label` element) — this element previously had no font-size/weight control at all; that gap is now closed. `attrMap.tag` stays explicit — `headingLevel` sets the rendered tag on this element (render.php:379/381) and does not follow the typography-suffix convention. titleColourGradient (cluster A Task 2) is the text-colour gradient sibling to titleColour — background-clip:text mechanism, same recipe as priceColour/priceColourGradient; the 'fill' cluster was added solely to place this member. The rendered declaration paints onto a comma-joined selector pair (`.sgs-pricing-table__name,.sgs-pricing-table__title`) — see render.php's `$title_sel`. 2026-09-05: `states.hover.css:color`->titleColourHover declared explicitly (render.php:610-616 -- `sgs_emit_state_colour_css( $title_sel, array(), array( 'color:…' ) )`, whose third argument is the HOVER decl list, emitted via `sgs_hover_state_rules()` on `:hover, :focus-visible`, helpers-tokens.php:1351-1363). Without it titleColourHover derived to state=NULL and collided with ctaColourHover/popularBadgeColourHover on the (color, element=NULL, state=NULL) slot."
+					"_note": "Rendered once per plan into `.sgs-pricing-table__name` (render.php's `$title_sel`). `prefix: title` resolves the title typography settings by the {prefix}{Suffix} convention. `attrMap.tag` is explicit because `headingLevel` sets this element's tag and does not follow that convention. The 'fill' cluster holds titleColourGradient (text gradient by background-clip). `states.hover.css:color` is declared so titleColourHover does not collide with ctaColourHover and popularBadgeColourHover."
 				},
 				"price": {
 					"label": "Price",
@@ -275,7 +275,6 @@
 			}
 		}
 	},
-	"_selectorsNote": "S1 fix (2026-09-02, uniformity sweep, inspector-scan rule 33): selectors.typography retargeted from '.sgs-pricing-table__title' (never emitted by any rendered markup) to '.sgs-pricing-table__name' (render.php:364, the block's real per-plan title element). Removed 2026-09-05 — the WP-native typography support this selector redirected is gone; the `title` element now owns titleFontSize*/titleLineHeight* as block-private attrs rendered via sgs_typography_css_rule(), which targets its own selector directly (render.php's `$title_sel`) and needs no Block Selectors API redirection.",
 	"selectors": {
 		"root": ".wp-block-sgs-pricing-table"
 	},

@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"line-height\",\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],\n\t\t\t\t\t\"any\": [",
-		"replace": "\n\t\t\t\t\t\"any\": [",
+		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"line-height\",\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],\n\t\t\t\t\t\"any\": [",
+		"replace": "\"any\": [",
 		"why": "the Remove link lists no property"
 	},
 	{
@@ -46,12 +46,6 @@
 		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t],\n\t\t\t\t\t\"from\": \"lines\",",
 		"replace": "\n\t\t\t\t\t\"from\": \"lines\",",
 		"why": "the Add link lists no property"
-	},
-	{
-		"file": "data/part-locators.json",
-		"find": "\"sameAs\": \"itemAction\",\n\t\t\t\t\t\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t]",
-		"replace": "\"sameAs\": \"itemAction\"",
-		"why": "the typography-named part lists no property"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",

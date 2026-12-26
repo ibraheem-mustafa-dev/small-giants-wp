@@ -882,7 +882,7 @@
 				{
 					"setting": "orderDetailLook",
 					"value": true,
-					"whenFound": "od-placed"
+					"whenFound": "orderDetailPlacedLine"
 				},
 				{
 					"setting": "accountShowMobile",
@@ -1048,9 +1048,9 @@
 				{
 					"setting": "orderDetailBackLabel",
 					"from": {
-						"text": "od-back"
+						"text": "orderDetailBackLink"
 					},
-					"whenFound": "od-back"
+					"whenFound": "orderDetailBackLink"
 				},
 				{
 					"setting": "ordersRowViewLabel",
@@ -1142,10 +1142,10 @@
 				{
 					"setting": "panelHeading",
 					"from": {
-						"text": "panel-heading",
+						"text": "panelTitle",
 						"minus": "panelCount"
 					},
-					"whenFound": "panel-heading"
+					"whenFound": "panelTitle"
 				},
 				{
 					"setting": "panelShowCount",
@@ -1157,19 +1157,19 @@
 					"value": false,
 					"whenAbsent": "panelCount",
 					"neighbours": [
-						"panel-heading"
+						"panelTitle"
 					]
 				},
 				{
 					"setting": "itemQtyStyle",
 					"value": "stepper",
-					"whenFound": "item-stepper"
+					"whenFound": "itemQty"
 				},
 				{
 					"setting": "itemShowQty",
 					"value": false,
 					"whenAbsent": [
-						"item-stepper",
+						"itemQty",
 						"itemQtyInput"
 					],
 					"neighbours": [
@@ -1198,7 +1198,7 @@
 						"placed": {
 							"part": "itemRemove",
 							"of": [
-								"item-stepper",
+								"itemQty",
 								"itemQtyInput"
 							],
 							"within": "item",
@@ -1276,18 +1276,18 @@
 				},
 				{
 					"setting": "lineNameAttribute",
-					"from": { "nameCarries": { "part": "item-name", "give": "taxonomy" } },
+					"from": { "nameCarries": { "part": "itemName", "give": "taxonomy" } },
 					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameAttribute" }
 				},
 				{
 					"setting": "lineNameFormat",
-					"from": { "nameCarries": { "part": "item-name", "give": "format" } },
+					"from": { "nameCarries": { "part": "itemName", "give": "format" } },
 					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameFormat" }
 				},
 				{
 					"setting": "panelKeepPennies",
 					"value": true,
-					"whenPence": [ "item-price", "subtotalValue", "panelInstalments" ]
+					"whenPence": [ "itemPrice", "subtotalValue", "panelInstalments" ]
 				},
 				{
 					"setting": "panelInstalmentsNote",
@@ -1408,7 +1408,7 @@
 					"setting": "panelEmptyPlacement",
 					"value": "center",
 					"whenStyle": {
-						"part": "panel-empty",
+						"part": "panelEmpty",
 						"style": "justify-content",
 						"equals": "center"
 					}

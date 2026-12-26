@@ -9,7 +9,7 @@ import { evaluateModes } from '../lib/part-look-modes.mjs';
 const { rules } = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) ).blocks[ 'sgs/cart' ];
 const run = ( { lines = [], subtotal = [] } ) => evaluateModes( {
 	block: 'sgs/cart', rules, rows: rules.map( ( r ) => ( { attr_name: r.setting } ) ),
-	reads: { 'item-price': { 1440: lines.map( ( text ) => ( { text, styles: {} } ) ) }, subtotalValue: { 1440: subtotal.map( ( text ) => ( { text, styles: {} } ) ) } },
+	reads: { itemPrice: { 1440: lines.map( ( text ) => ( { text, styles: {} } ) ) }, subtotalValue: { 1440: subtotal.map( ( text ) => ( { text, styles: {} } ) ) } },
 } ).writes.find( ( w ) => 'panelKeepPennies' === w.attr )?.value;
 
 test( 'MUST FAIL: sums printing a whole amount with its pence keep pennies', () => {

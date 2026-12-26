@@ -108,8 +108,6 @@
 	text-align: center;
 }
 
-/* __title kept as a selector alias in the billing-toggle section below. */
-
 .sgs-pricing-table__price-wrapper {
 	display: flex;
 	flex-direction: column;
@@ -320,11 +318,8 @@
 	line-height: 1.6;
 }
 
-/* ── Plan title — canonical BEM name is __name (was __title in legacy markup) */
+/* ── Plan title ─────────────────────────────────────────────────────────── */
 
-/* Backward-compat: __title was used in earlier versions. Keep the selector
-   so any markup rendered before this upgrade still looks correct. */
-.sgs-pricing-table__title,
 .sgs-pricing-table__name {
 	margin: 0 0 var(--wp--preset--spacing--20, 1rem);
 	font-size: var(--wp--preset--font-size--large, 1.5rem);
@@ -337,7 +332,7 @@
  * always wins. Sanctioned F3-exempt overridable-default pattern (mirrors
  * sgs/product-card's line-height :where() block).
  */
-:where(.sgs-pricing-table__title, .sgs-pricing-table__name) {
+:where(.sgs-pricing-table__name) {
 	font-weight: 700;
 }
 

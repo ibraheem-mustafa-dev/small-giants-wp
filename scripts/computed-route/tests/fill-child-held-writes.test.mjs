@@ -106,3 +106,44 @@ test( 'negative control: a needed preset that paints a gap the draft shows none 
 	three.st.out.settled.push( needed(), needed( { slot: ROW, property: 'margin-top', reason: 'child-held', widths: [ 1440 ] } ) );
 	assert.equal( childHeldWrites( three.st, three.effectsOf, reads ), 1 );
 } );
+
+// Real case, the clones' help and product accordions 2026-12-26: flush ends the list with no bottom line, the draft's last row has
+// one, and the item writes that line itself. Its own write shows it whatever the preset holds.
+const line = ( out ) => out.unmapped.push( { node: ref( 0 ), slot: ROW, property: 'border-bottom-width', value: '1px', reason: 'no-setting' } );
+const noLine = () => [ { slot: ROW, prop: 'border-bottom-width', read: { 1440: '0px' } } ];
+
+test( 'MUST FAIL: a needed preset stays where the only length it paints otherwise is one the item writes itself', () => {
+	const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	st.out.settled.push( needed() );
+	line( st.out );
+	st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'border-bottom-width', attr: 'borderWidth', before: null, after: { bottom: '1px' } } );
+	assert.equal( childHeldWrites( st, effectsOf, noLine ), 0 );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'card' );
+} );
+
+test( 'negative control: the same line no item writes still undoes the preset', () => {
+	const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	st.out.settled.push( needed() );
+	line( st.out );
+	assert.equal( childHeldWrites( st, effectsOf, noLine ), 1 );
+} );
+
+test( 'MUST FAIL: the item writing another side of the box that saves this one counts; a box without this side does not', () => {
+	for ( const [ box, want ] of [ [ { desktop: { top: '0px', bottom: '1px' } }, 0 ], [ { top: '0px', bottom: '1px' }, 0 ], [ { desktop: { top: '0px' } }, 1 ] ] ) {
+		const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+		st.out.settled.push( needed() );
+		line( st.out );
+		st.flat[ 1 ].attributes.borderWidth = box;
+		st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'border-top-width', attr: 'borderWidth', before: null, after: box } );
+		assert.equal( childHeldWrites( st, effectsOf, noLine ), want );
+	}
+} );
+
+test( 'negative control: an item write of another box that saves a bottom side is no match', () => {
+	const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	st.out.settled.push( needed() );
+	line( st.out );
+	st.flat[ 1 ].attributes.padding = { top: '4px', bottom: '4px' };
+	st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'padding-top', attr: 'padding', before: null, after: { top: '4px', bottom: '4px' } } );
+	assert.equal( childHeldWrites( st, effectsOf, noLine ), 1 );
+} );

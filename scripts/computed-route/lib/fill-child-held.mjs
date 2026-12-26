@@ -53,6 +53,14 @@ const paints = ( effects, row ) => effects.some( ( e ) => [ `${ row.slot }|${ ro
 const PLAIN = /^(?:-?[\d.]+px|none)$/;
 const contradicts = ( reads, row ) => PLAIN.test( String( row.value ) ) && reads.some( ( r ) => r.slot === row.slot && r.prop === row.property && ( row.widths || Object.keys( r.read || {} ).map( Number ) ).some( ( w ) => PLAIN.test( String( r.read?.[ 1920 === w ? 1440 : w ] ) ) && String( r.read[ 1920 === w ? 1440 : w ] ) !== String( row.value ) ) );
 
+// Whether a box setting written for `wrote` (`border-top-width`) saves the side `prop` names (`border-bottom-width`) as well: the
+// two are one family, and the saved value, or its desktop tier, has that side.
+const SIDE = /-(top|right|bottom|left)(?=-|$)/;
+const savesSide = ( value, wrote, prop ) => {
+	const side = SIDE.exec( prop )?.[ 1 ];
+	return !! side && SIDE.test( wrote ) && wrote.replace( SIDE, '' ) === prop.replace( SIDE, '' ) && undefined !== ( value?.desktop ?? value )?.[ side ];
+};
+
 // A parent's write at such an element of a setting that paints more than the property read (a preset: an accordion's
 // `accordionStyle: card`, written for the closed row's ground, also draws a shadow and an 8px gap between the rows) where the
 // block inside it wrote that property on its own root: the inner block's write gives the draft's value without the rest, so
@@ -61,7 +69,8 @@ const contradicts = ( reads, row ) => PLAIN.test( String( row.value ) ) && reads
 // where another value the draft shows was judged equal to what the preset paints (a settled `held-setting` row at one of its
 // effects, which no block inside it writes: an accordion's flush preset is where its headers' side padding of 0 comes from)
 // and it paints no length or `none` the draft was read to show otherwise (a card preset's 8px gap over rows the draft draws
-// at 0 is not needed). `effectsOf( rec, attr )` is the calibration's list of the other paint the setting changes
+// at 0 is not needed); a length the block inside writes itself is painted by its write whatever the preset holds, so it counts
+// against nothing (the item's own bottom line under a flush preset that ends the list without one). `effectsOf( rec, attr )` is the calibration's list of the other paint the setting changes
 // ("<path>|<property>", a box or border family by its shorthand); `readsOf( rec, attr, value )` what calibration read that
 // value painting, [ { slot, prop, read: { width: value } } ]. Returns the number of settings undone.
 export function childHeldWrites( st, effectsOf, readsOf = () => [] ) {
@@ -70,11 +79,12 @@ export function childHeldWrites( st, effectsOf, readsOf = () => [] ) {
 		const inner = below( st, rec.index ).filter( ( r ) => r.targets.some( ( t ) => '' === t.slot ) );
 		const ref = refOf( st.flat[ rec.index ] );
 		const mine = st.out.writes.filter( ( w ) => w.node === ref );
-		const heldBy = ( w ) => {
+		// `side`: a write of another side of the same box counts where the setting it wrote saves this side too.
+		const heldBy = ( w, side = false ) => {
 			const t = rec.targets.find( ( x ) => '' !== x.slot && x.slot === ( w.readSlot ?? w.slot ) );
 			const child = t && inner.find( ( r ) => json( r.targets.find( ( x ) => '' === x.slot ).finder ) === json( t.finder ) );
 			const cref = child ? refOf( st.flat[ child.index ] ) : null;
-			return child && st.out.writes.some( ( x ) => x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state ) ? child : null;
+			return child && st.out.writes.some( ( x ) => x.node === cref && '' === ( x.slot ?? '' ) && ( x.prop === w.prop || ( side && savesSide( st.flat[ child.index ].attributes[ x.attr ], x.prop, w.prop ) ) ) && ! x.state === ! w.state ) ? child : null;
 		};
 		for ( const attr of [ ...new Set( mine.map( ( w ) => w.attr ) ) ] ) {
 			const rows = mine.filter( ( w ) => w.attr === attr );
@@ -88,7 +98,7 @@ export function childHeldWrites( st, effectsOf, readsOf = () => [] ) {
 			const reads = needed ? readsOf( rec, attr, st.flat[ rec.index ].attributes[ attr ] ) : [];
 			// What the draft was read to show: judged against the block's own paint, left to the block inside, or taken by none.
 			const shown = [ ...equal.filter( ( r ) => 'held-setting' !== r.baseline ), ...( st.out.settled || [] ).filter( ( r ) => r.node === ref && 'child-held' === r.reason ), ...( st.out.unmapped || [] ).filter( ( r ) => r.node === ref ) ];
-			if ( needed && ! shown.some( ( r ) => contradicts( reads, r ) ) ) {
+			if ( needed && ! shown.some( ( r ) => contradicts( reads, r ) && ! heldBy( { slot: r.slot, prop: r.property }, true ) ) ) {
 				continue;
 			}
 			const node = st.flat[ rec.index ];

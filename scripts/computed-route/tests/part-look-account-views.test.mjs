@@ -161,7 +161,7 @@ test( 'MUST FAIL: the order words: the order page title with its number put back
 	const numbers = { 'order-number': at( [ el( { text: 'MM-1031' } ), el( { text: 'MM-1012' } ) ] ) };
 	assert.deepEqual( one( modes( 'ordersNumberPrefix', numbers ) ), { ordersNumberPrefix: 'MM-' } );
 	assert.deepEqual( one( modes( 'orderDetailTitle', { ...numbers, 'od-title': at( [ el( { text: 'Order MM-1031' } ) ] ) } ) ), { orderDetailTitle: 'Order {order}' } );
-	assert.deepEqual( one( modes( 'orderDetailBackLabel', { 'od-back': at( [ el( { text: '← All orders' } ) ] ) } ) ), { orderDetailBackLabel: '← All orders' } );
+	assert.deepEqual( one( modes( 'orderDetailBackLabel', { orderDetailBackLink: at( [ el( { text: '← All orders' } ) ] ) } ) ), { orderDetailBackLabel: '← All orders' } );
 	assert.deepEqual( one( modes( 'ordersRowViewLabel', { 'order-view': at( [ el( { text: 'View order →' } ), el( { text: 'View order →' } ) ] ) } ) ), { ordersRowViewLabel: 'View order' } );
 	assert.equal( bareOf( '→ Go ✓' ), 'Go' );
 	// Negative controls: numbers with no shared prefix, a title holding a number no token holds, a title with no number.

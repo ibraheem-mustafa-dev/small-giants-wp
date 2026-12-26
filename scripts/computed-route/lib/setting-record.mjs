@@ -350,6 +350,29 @@ function modifierPaths( own, part, subject, look ) {
 	return carry.length ? carry : own;
 }
 
+// A rule whose selector places the part inside another element (`.sgs-buybox__bar .buybox__add-to-cart`, the button of the basket
+// bar) paints only the part's elements that sit there: of the part's paths, those with an element above them for every compound
+// before the part, nearest last. A compound the look draws on no element below the root (the block's own class, a mode the default
+// look is not in) and a sibling step say nothing here. The same
+// element drawn without that wrapper (an icon's shape with and without its link) stays one of its paths. No path left is a place the
+// look does not draw: the part's paths, as before.
+function placedPaths( own, before, look ) {
+	const classes = look?.pathClasses ?? {};
+	const drawn = new Set( Object.entries( classes ).flatMap( ( [ p, list ] ) => ( '' === p ? [] : list ) ) );
+	const places = before.filter( ( c, i ) => ! /[+~]/.test( before[ i + 1 ]?.comb ?? '' ) ).map( ( c ) => ownClasses( c.text ) ).filter( ( list ) => list.length && list.every( ( k ) => drawn.has( k ) ) );
+	const inPlace = ( path ) => {
+		const steps = path.split( ' > ' );
+		const above = steps.slice( 0, -1 ).map( ( _, i ) => classes[ steps.slice( 0, i + 1 ).join( ' > ' ) ] ?? [] );
+		return places.reduceRight( ( end, list ) => {
+			const at = end < 0 ? -1 : above.slice( 0, end ).findLastIndex( ( has ) => list.every( ( k ) => has.includes( k ) ) );
+			return at;
+		}, above.length ) >= 0;
+	};
+	const kept = places.length ? own.filter( inPlace ) : own;
+	const bare = ( path ) => kept.some( ( k ) => k.endsWith( ` > ${ path }` ) );
+	return kept.length ? own.filter( ( p ) => kept.includes( p ) || bare( p ) ) : own;
+}
+
 // The look's paths a record row paints. The record names the nearest part the rule reaches; its selector says whether the
 // rule's subject is that part or an element below it (a container's grid item padding: `.sgs-container--grid >
 // .sgs-container__inner > :not(…)`, the inner's children; a text indent: `.sgs-x :is(p, .wp-block-sgs-text) + :is(…)`,
@@ -371,8 +394,9 @@ export function rowPaths( row, look, block ) {
 	if ( at < 0 ) {
 		return modifierPaths( own, part, comps.at( -1 ).text, look );
 	}
+	const placed = placedPaths( own, comps.slice( 0, at ), look );
 	if ( at === comps.length - 1 ) {
-		return own;
+		return placed;
 	}
 	const rest = comps.slice( at + 1 );
 	const paths = Object.keys( look?.elements || {} ).filter( ( p ) => ! p.includes( '::' ) && ! p.startsWith( '@' ) );
@@ -393,10 +417,10 @@ export function rowPaths( row, look, block ) {
 	};
 	// The paths the compounds up to `i` can match, each related to one the compound before it matched (the part's own
 	// paths before the first); every path stays below the part.
-	let matched = own;
+	let matched = placed;
 	for ( const step of rest ) {
 		const prev = matched;
-		matched = paths.filter( ( p ) => own.some( ( h ) => below( h, p ) ) && compoundHolds( step.text, p, look ) && prev.some( ( q ) => related( step.comb, q, p ) ) );
+		matched = paths.filter( ( p ) => placed.some( ( h ) => below( h, p ) ) && compoundHolds( step.text, p, look ) && prev.some( ( q ) => related( step.comb, q, p ) ) );
 	}
 	const pe = rest.at( -1 ).text.match( /::(before|after)\b/ );
 	const pseudo = pe ? `::${ pe[ 1 ] }` : '';

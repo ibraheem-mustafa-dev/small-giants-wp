@@ -57,3 +57,17 @@ test( 'control: a part given a locator leaves the list of unlocated parts, and a
 	assert.ok( without.includes( 'item-quantity-badge' ), 'a part with settings and no locator is reported' );
 	assert.ok( ! NOW[ key ].includes( 'item-quantity-badge' ), 'the real locator file locates it' );
 } );
+
+test( 'MUST FAIL: every part a rule in data/part-look-modes.json reads has a draft locator: a rule under another name for the part never fires', () => {
+	// `chip-single` and `chip-multiple` are proved by a press (lib/part-look-press.mjs), not by a locator.
+	const known = new Set( [ 'chip-single', 'chip-multiple', ...Object.values( L.groups ).flatMap( ( g ) => [ ...Object.keys( g.parts || {} ), ...Object.keys( g.viewParts || {} ), ...Object.keys( g.anchors || {} ) ] ) ] );
+	const named = ( value, key ) => {
+		if ( value && 'object' === typeof value && ! Array.isArray( value ) ) {
+			return Object.entries( value ).flatMap( ( [ k, v ] ) => named( v, k ) );
+		}
+		const list = [ value ].flat();
+		return list.flatMap( ( v ) => ( 'string' === typeof v ? ( [ 'part', 'whenFound', 'whenAbsent', 'neighbours', 'whenPence' ].includes( key ) ? [ v.split( '>' )[ 0 ] ] : [] ) : v && 'object' === typeof v ? named( v ) : [] ) );
+	};
+	const lost = Object.entries( read( 'part-look-modes.json' ).blocks ).flatMap( ( [ block, rules ] ) => named( rules ).filter( ( part ) => ! known.has( part ) ).map( ( part ) => `${ block }: ${ part }` ) );
+	assert.deepEqual( [ ...new Set( lost ) ], [], 'these rules read a part no locator finds' );
+} );

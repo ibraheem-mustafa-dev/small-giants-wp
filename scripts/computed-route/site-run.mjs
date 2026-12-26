@@ -153,6 +153,7 @@ import { stageMarks, markFill } from './lib/stage-mark.mjs';
 import { clearJournal, journalFile } from './lib/solve-journal.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { applyRunSettings, settingsDetail, settlingFolders } from './lib/site-run-settings.mjs';
+import { applyShopSettings } from './lib/site-run-shop-settings.mjs';
 import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
@@ -1168,6 +1169,9 @@ async function siteRun( argv, openRecord ) {
 		const folders = [ ...fills, { dir: path.join( dir, TOAST ), from: TOAST } ];
 		const r = applyRunSettings( { repo: REPO, client, site, targets: readTargets(), folders, runPhp, wp } );
 		r.none || note( 'run', SETTINGS, true, Date.now() - t, settingsDetail( r ).slice( 0, 600 ) );
+		// The shop and checkout options the drafts call for (lib/site-run-shop-settings.mjs).
+		const shop = Date.now();
+		applyShopSettings( { repo: REPO, client, keys, runPhp } ).forEach( ( x ) => note( 'run', x.stage, x.ok, Date.now() - shop, x.detail.slice( 0, 600 ) ) );
 	}
 
 	// The site's trail (lib/site-trail-site.mjs): recorded once from the Filled trees, under `run`.

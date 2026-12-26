@@ -173,10 +173,10 @@ test( 'MUST FAIL: the account group\'s view parts are read in their own view, th
 	assert.equal( reads[ 'header-title' ][ 0 ].text, 'Lost your key' );
 	assert.equal( css( 'header-title' )[ 'font-size' ], '31px' );
 	assert.equal( reads[ 'header-eyebrow' ][ 0 ].text, 'oh no' );
-	assert.equal( reads[ 'header-intro' ][ 0 ].text, 'We post you another.' );
-	assert.equal( reads[ 'header-back' ][ 0 ].text, 'Go back' );
+	assert.equal( reads.headerIntro[ 0 ].text, 'We post you another.' );
+	assert.equal( reads.headerBack[ 0 ].text, 'Go back' );
 	assert.equal( css( 'resetForm' )[ 'max-width' ], '333px' );
-	assert.equal( css( 'reset-error' ).color, 'rgb(200, 0, 0)' );
+	assert.equal( css( 'resetErrorLine' ).color, 'rgb(200, 0, 0)' );
 } );
 
 test( 'the account page reads these views only where the client has no sign-in page of its own', () => {

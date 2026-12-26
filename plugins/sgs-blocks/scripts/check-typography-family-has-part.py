@@ -12,7 +12,7 @@ tells them apart", although the block's own manifest names the element (a prefix
 convention entry: `"prefix": "addressTitle"` + the `text` cluster). The net only
 looked for an element in the rendered selector, never in the manifest.
 
-WHAT IT CHECKS (three passes). Pass 1, type families. A typography family is a prefix P whose block declares attributes
+WHAT IT CHECKS (four passes). Pass 1, type families. A typography family is a prefix P whose block declares attributes
 `P<Member>` for the members FontSize, FontFamily, FontWeight, FontStyle, LineHeight,
 LetterSpacing, TextTransform, TextDecoration (the `...Unit` companions are length
 units, not looks, and are excluded). A family is PAINTED when its prefix appears as the
@@ -35,6 +35,11 @@ filed under one part name in the framework DB: a second name for the same elemen
 The one allowed difference: parts the block's manifest declares as separate elements printing in different
 layouts (their `absentIn` lists differ), such as a weight a single layout adds to its own drawing of the part.
 
+Pass 4, one name per part. A manifest element whose selector is its own class (`savingBadge` at `__saving-badge`) has two
+possible names, its key and its class. Every setting of that part, whatever property or state it writes, carries the same one:
+the route finds the part a setting belongs to from the other settings under its name (`computed-route/lib/fill-part-pairing.mjs`),
+so a setting alone under the second name has no part to be checked against and takes another element's value.
+
 POPULATION DECLARED BEFORE THE FIRST RUN (2026-11-22, DB at the F-37 baseline): sgs/account
 13 families (accountSection, addressEditLink, addressText, addressTitle, authHeading,
 headerAccountTitle, loginLink, loginRememberText, lostPasswordRow, ordersRow, privacyLink,
@@ -51,6 +56,7 @@ output can be passed to prove a seeder change before the reseed).
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sqlite3
@@ -150,6 +156,31 @@ def split_families(rows: "list[tuple]", elements: "dict[str, dict]") -> list[dic
     return splits
 
 
+def split_names(rows: "list[tuple]", one_name: "dict[str, dict[str, str]]") -> list[dict]:
+    """One finding per manifest element whose settings are filed under both its key and its class.
+    rows: (slug, attr, css_property, css_element, css_state); one_name: slug -> {element key: class}."""
+    filed: dict[tuple[str, str], list[str]] = {}
+    for slug, attr, _prop, element, _state in rows:
+        if element:
+            filed.setdefault((slug, element), []).append(attr)
+    return [
+        {"block": slug, "parts": {name: sorted(filed[(slug, name)]) for name in (key, cls)}}
+        for slug, elements in sorted(one_name.items())
+        for key, cls in sorted(elements.items())
+        if (slug, key) in filed and (slug, cls) in filed
+    ]
+
+
+def one_name_elements(slugs) -> "dict[str, dict[str, str]]":
+    """slug -> {element key: class}, read by the classifier's own rule so the two cannot disagree."""
+    path = HERE / "behavioural-analyser" / "extract-signatures.py"
+    spec = importlib.util.spec_from_file_location("extract_signatures", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    dirs = {slug: BLOCKS_DIR / slug.split("/", 1)[1] for slug in slugs}
+    return {slug: module.one_name_elements(d) for slug, d in dirs.items() if (d / "block.json").is_file()}
+
+
 def manifest_elements(slug: str) -> dict:
     """The block's `supports.sgs.elements` map, empty when it declares none."""
     block_json = BLOCKS_DIR / slug.split("/", 1)[1] / "block.json"
@@ -201,7 +232,8 @@ def survey(db_path: Path, classifications: Path) -> dict:
     ).fetchall()
     conn.close()
     splits = split_families(rows, {slug: manifest_elements(slug) for slug in attrs})
-    return {"families_split_across_parts": splits, "settings_without_part": total, "paint_table_settings_without_part": tables, "blocks": {b: v for b, v in blocks.items() if v["families_without_part"]},
+    names = split_names(rows, one_name_elements(attrs))
+    return {"parts_under_two_names": names, "families_split_across_parts": splits, "settings_without_part": total, "paint_table_settings_without_part": tables, "blocks": {b: v for b, v in blocks.items() if v["families_without_part"]},
             "variable_prefix_calls": {b: v["variable_prefix_calls"] for b, v in blocks.items() if v["variable_prefix_calls"]}}
 
 
@@ -249,6 +281,14 @@ def self_test() -> int:
     expect("a hover setting and a unit companion are not compared",
            split_families([two[0], ("sgs/x", "headFontWeight", "font-weight", "other", "hover"),
                            ("sgs/x", "headFontSizeUnit", None, "other", None)], {}) == [])
+    # Pass 4: one name per part, whatever the property or the state.
+    badge = {"sgs/x": {"savingBadge": "saving-badge"}}
+    ink, ground = ("sgs/x", "badgeInk", "color", "savingBadge", "hover"), ("sgs/x", "badgeGround", "background-color", "saving-badge", None)
+    found = split_names([ink, ground], badge)
+    expect("a part under its key and its class is found",
+           len(found) == 1 and found[0]["parts"] == {"savingBadge": ["badgeInk"], "saving-badge": ["badgeGround"]})
+    expect("a part under one name is clean", split_names([ink], badge) == [] and split_names([ground], badge) == [])
+    expect("two names the manifest does not tie together are not compared", split_names([ink, ground], {"sgs/x": {}}) == [])
     return 0 if ok else 1
 
 
@@ -283,7 +323,11 @@ def main() -> int:
             detail = "; ".join(f"{part}: {', '.join(names)}" for part, names in split["parts"].items())
             print(f"{split['block']}: {split['prefix'] or '(root)'} is filed under {len(split['parts'])} parts ({detail})")
         print(f"{len(result['families_split_across_parts'])} typography family(ies) filed under more than one part")
-    if args.check and (result["settings_without_part"] or result["families_split_across_parts"]):
+        for part in result["parts_under_two_names"]:
+            detail = "; ".join(f"{name}: {', '.join(attrs)}" for name, attrs in part["parts"].items())
+            print(f"{part['block']}: one part under two names ({detail})")
+        print(f"{len(result['parts_under_two_names'])} part(s) filed under two names")
+    if args.check and any(result[k] for k in ("settings_without_part", "families_split_across_parts", "parts_under_two_names")):
         return 1
     return 0
 

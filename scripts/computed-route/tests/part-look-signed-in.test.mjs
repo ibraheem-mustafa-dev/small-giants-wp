@@ -104,28 +104,28 @@ test( 'the details form by its autocomplete tokens: the field grid, the save but
 
 test( 'the order page: the control before its heading, the line after it, the pill beside it, the last amount and the last repeated line', async () => {
 	const r = await locate( DETAIL, 'detail' );
-	assert.deepEqual( texts( r[ 'od-back' ] ), [ 'Back' ] );
-	assert.deepEqual( texts( r[ 'od-placed' ] ), [ 'Placed Sat 7 Nov' ] );
+	assert.deepEqual( texts( r.orderDetailBackLink ), [ 'Back' ] );
+	assert.deepEqual( texts( r.orderDetailPlacedLine ), [ 'Placed Sat 7 Nov' ] );
 	assert.deepEqual( texts( r.chip ), [ 'Done' ] );
 	assert.deepEqual( texts( r[ 'od-row' ] ), [ '£19.35' ] );
-	assert.deepEqual( texts( r[ 'od-text' ] ), [ 'B1 1AA' ] );
+	assert.deepEqual( texts( r.orderDetailText ), [ 'B1 1AA' ] );
 	const list = await locate( ORDERS, 'detail' );
-	assert.deepEqual( list[ 'od-back' ], [], 'negative control: the orders list has no order page heading, so no back control' );
-	assert.deepEqual( list[ 'od-placed' ], [] );
+	assert.deepEqual( list.orderDetailBackLink, [], 'negative control: the orders list has no order page heading, so no back control' );
+	assert.deepEqual( list.orderDetailPlacedLine, [] );
 } );
 
 test( 'MUST FAIL: an order page whose back control and heading row sit inside one view wrapper: the back control, the placed line inside the heading row, the title', async () => {
 	const wrapped = page( `<div><button style="height:44px">All orders</button><div style="display:flex;justify-content:space-between"><div><h2>Order <span>EC-1047</span></h2><p>Placed 12 Oct · Collect</p></div><span style="background:#EFEAE2;padding:5px 9px">Ready</span></div><div><div>Item</div><div>£185.00</div></div><a href="#" style="display:flex"><span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:#25D366"></span><span>Questions?</span></a></div>` );
 	const r = await locate( wrapped, 'detail' );
-	assert.deepEqual( texts( r[ 'od-back' ] ), [ 'All orders' ] );
-	assert.deepEqual( texts( r[ 'od-placed' ] ), [ 'Placed 12 Oct · Collect' ] );
+	assert.deepEqual( texts( r.orderDetailBackLink ), [ 'All orders' ] );
+	assert.deepEqual( texts( r.orderDetailPlacedLine ), [ 'Placed 12 Oct · Collect' ] );
 	assert.deepEqual( texts( r[ 'od-title' ] ), [ 'Order EC-1047' ] );
 	assert.deepEqual( texts( r.chip ), [ 'Ready' ], 'a filled badge with square corners in the heading row is the chip; a round icon further down the page is not' );
 	const chipFirst = await locate( page( `<div><button style="height:44px">All orders</button><div><h2>Order <span>EC-1</span></h2><div style="${ PILL }">Ready</div><p>Placed 12 Oct</p></div><div>£5.00</div></div>` ), 'detail' );
-	assert.deepEqual( texts( chipFirst[ 'od-placed' ] ), [ 'Placed 12 Oct' ], 'a status chip before the placed line is not it' );
+	assert.deepEqual( texts( chipFirst.orderDetailPlacedLine ), [ 'Placed 12 Oct' ], 'a status chip before the placed line is not it' );
 	// The flat order page keeps its reads.
 	const flat = await locate( DETAIL, 'detail' );
-	assert.deepEqual( [ texts( flat[ 'od-back' ] ), texts( flat[ 'od-placed' ] ), texts( flat.chip ) ], [ [ 'Back' ], [ 'Placed Sat 7 Nov' ], [ 'Done' ] ] );
+	assert.deepEqual( [ texts( flat.orderDetailBackLink ), texts( flat.orderDetailPlacedLine ), texts( flat.chip ) ], [ [ 'Back' ], [ 'Placed Sat 7 Nov' ], [ 'Done' ] ] );
 } );
 
 test( 'a view reads only its own parts, and the first view to locate a part keeps it', () => {
@@ -237,21 +237,21 @@ test( 'the live views: the account page, each menu view but signing out, then th
 
 test( 'a part the live map names for the block is read through that selector; another block keeps its block.json selector', () => {
 	const elements = { ordersRows: { selector: '.table-row' }, heading: {} };
-	const mine = liveSelectorsFor( { parts: [ 'ordersRows', 'heading', 'od-back' ], blockKey: null, table: {}, map: LIVE, elements, short: 'account', block: 'sgs/account' } );
+	const mine = liveSelectorsFor( { parts: [ 'ordersRows', 'heading', 'orderDetailBackLink' ], blockKey: null, table: {}, map: LIVE, elements, short: 'account', block: 'sgs/account' } );
 	assert.equal( mine.selectors.ordersRows, LIVE.blocks[ 'sgs/account' ].ordersRows );
-	assert.equal( mine.selectors[ 'od-back' ], '.sgs-account__od-back' );
+	assert.equal( mine.selectors.orderDetailBackLink, '.sgs-account__od-back' );
 	assert.equal( mine.selectors.heading, undefined, 'an element with no selector is not read through a class made up from its name' );
 	assert.match( mine.none.heading, /declares no selector/ );
-	const other = liveSelectorsFor( { parts: [ 'ordersRows', 'od-back' ], blockKey: null, table: {}, map: LIVE, elements, short: 'account', block: 'sgs/other' } );
+	const other = liveSelectorsFor( { parts: [ 'ordersRows', 'orderDetailBackLink' ], blockKey: null, table: {}, map: LIVE, elements, short: 'account', block: 'sgs/other' } );
 	assert.equal( other.selectors.ordersRows, '.table-row' );
-	assert.ok( other.none[ 'od-back' ] );
+	assert.ok( other.none.orderDetailBackLink );
 } );
 
 test( 'the account\'s view switches follow what the draft draws: order cards, their thumbnails, an order page, the phone field and the tick', () => {
 	const rules = MODES.blocks[ 'sgs/account' ].rules;
 	const at = ( n = 1 ) => ( { 1440: Array.from( { length: n }, () => ( { text: '', styles: {} } ) ) } );
 	const rows = rules.map( ( r ) => ( { attr_name: r.setting } ) );
-	const all = evaluateModes( { block: 'sgs/account', rules, rows, reads: { ordersRows: at( 2 ), 'order-row-thumbs': at( 2 ), 'od-placed': at(), detailsPhone: at(), detailsOptIn: at() } } );
+	const all = evaluateModes( { block: 'sgs/account', rules, rows, reads: { ordersRows: at( 2 ), 'order-row-thumbs': at( 2 ), orderDetailPlacedLine: at(), detailsPhone: at(), detailsOptIn: at() } } );
 	assert.deepEqual( all.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'hideUnofferedTabs', true ], [ 'ordersRowList', true ], [ 'ordersRowThumbs', true ], [ 'orderDetailLook', true ], [ 'accountShowMobile', true ], [ 'accountShowMarketingOptIn', true ] ] );
 	const none = evaluateModes( { block: 'sgs/account', rules, rows, reads: { 'order-row-thumbs': at( 2 ) } } );
 	assert.deepEqual( none.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'hideUnofferedTabs', true ] ], 'negative control: a draft that draws none of them switches on only the rule with no condition' );

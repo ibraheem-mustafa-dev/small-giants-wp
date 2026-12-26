@@ -66,7 +66,7 @@ test( 'a part\'s root anchors follow sameAs, any and from; a part read from the 
 	assert.deepEqual( rootAnchorsOf( spec, 'icon' ), [ 'iconTrigger' ] );
 	assert.deepEqual( rootAnchorsOf( spec, 'badge' ).sort(), [ 'iconTrigger', 'trigger' ] );
 	assert.deepEqual( rootAnchorsOf( spec, 'panelHead' ), [ 'drawer' ] );
-	assert.deepEqual( rootAnchorsOf( spec, 'item-name' ), [ 'drawer' ] );
+	assert.deepEqual( rootAnchorsOf( spec, 'itemName' ), [ 'drawer' ] );
 	assert.deepEqual( rootAnchorsOf( spec, 'scrim' ), [] );
 	assert.deepEqual( rootAnchorsOf( spec, 'no-such-part' ), [] );
 	assert.deepEqual( rootAnchorsOf( { anchors: { a: { from: 'b' }, b: { from: 'a' } }, parts: { p: { sameAs: 'a' } } }, 'p' ), [], 'a loop ends' );

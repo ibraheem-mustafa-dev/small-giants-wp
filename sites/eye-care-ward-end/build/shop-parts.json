@@ -882,7 +882,7 @@
 						"settings": [
 							"panelShowCount"
 						],
-						"part": "panel-count"
+						"part": "panelCount"
 					},
 					"write": null,
 					"by": [
@@ -925,7 +925,7 @@
 						"settings": [
 							"emptyCartMessage"
 						],
-						"part": "panel-empty-message"
+						"part": "emptyMessage"
 					},
 					"write": {
 						"emptyCartMessage": "Nothing in here yet."
@@ -950,7 +950,7 @@
 						"settings": [
 							"emptyCartCtaLabel"
 						],
-						"part": "panel-empty-cta"
+						"part": "emptyCta"
 					},
 					"write": {
 						"emptyCartCtaLabel": "Shop sunglasses"

@@ -6670,7 +6670,7 @@
 			"fields": {
 				"derived_selector": ".sgs-product-card__attribute-tag",
 				"css_property": "color",
-				"css_element": "attribute-tag"
+				"css_element": "attributeTag"
 			},
 			"_why": "2026-09-24 (optician client Wave B). product-card/render.php resolves it via sgs_colour_value() into a variable and emits it on '.{uid} .sgs-product-card__attribute-tag' through sgs_label_box_css_rule()/a decls array: the same two-hop shape as this block's tagTextColour entry, which the shape matcher cannot trace."
 		},
@@ -6680,7 +6680,7 @@
 			"fields": {
 				"derived_selector": ".sgs-product-card__attribute-tag",
 				"css_property": "background-color",
-				"css_element": "attribute-tag"
+				"css_element": "attributeTag"
 			},
 			"_why": "2026-09-24 (optician client Wave B). product-card/render.php resolves it via sgs_colour_value() into a variable and emits it on '.{uid} .sgs-product-card__attribute-tag' through sgs_label_box_css_rule()/a decls array: the same two-hop shape as this block's tagTextColour entry, which the shape matcher cannot trace."
 		},

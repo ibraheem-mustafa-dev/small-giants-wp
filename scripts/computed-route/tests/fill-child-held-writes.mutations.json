@@ -13,13 +13,13 @@
 	},
 	{
 		"file": "lib/fill-child-held.mjs",
-		"find": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state",
-		"replace": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop",
+		"find": "x.node === cref && '' === ( x.slot ?? '' ) && ( x.prop === w.prop || ( side && savesSide( st.flat[ child.index ].attributes[ x.attr ], x.prop, w.prop ) ) ) && ! x.state === ! w.state",
+		"replace": "x.node === cref && '' === ( x.slot ?? '' ) && ( x.prop === w.prop || ( side && savesSide( st.flat[ child.index ].attributes[ x.attr ], x.prop, w.prop ) ) )",
 		"why": "an item's hover write counts as holding the resting look"
 	},
 	{
 		"file": "lib/fill-child-held.mjs",
-		"find": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state",
+		"find": "x.node === cref && '' === ( x.slot ?? '' ) && ( x.prop === w.prop || ( side && savesSide( st.flat[ child.index ].attributes[ x.attr ], x.prop, w.prop ) ) ) && ! x.state === ! w.state",
 		"replace": "x.node === cref && '' === ( x.slot ?? '' ) && ! x.state === ! w.state",
 		"why": "any write of the item counts, whatever property"
 	},
@@ -46,5 +46,29 @@
 		"find": "\t\t\t\tst.out.writes.splice( st.out.writes.indexOf( w ), 1 );\n\t\t\t\t( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: w.slot,",
 		"replace": "\t\t\t\t( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: w.slot,",
 		"why": "the undone write stays in the report as written"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "contradicts( reads, r ) && ! heldBy( { slot: r.slot, prop: r.property }, true ) )",
+		"replace": "contradicts( reads, r ) )",
+		"why": "a line the item writes itself undoes a needed preset"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "wrote.replace( SIDE, '' ) === prop.replace( SIDE, '' ) && ",
+		"replace": "",
+		"why": "a write of another box counts as this side's"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": " && undefined !== ( value?.desktop ?? value )?.[ side ];",
+		"replace": ";",
+		"why": "a box that saves no such side counts as holding it"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "( value?.desktop ?? value )",
+		"replace": "value",
+		"why": "a box saved per device is not read"
 	}
 ]

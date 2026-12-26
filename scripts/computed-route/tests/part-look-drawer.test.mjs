@@ -111,7 +111,7 @@ test( 'MUST FAIL: a one-file drawer is read from its dialog, not the scroll list
 	assert.equal( r.panelFrame[ 0 ].box.w, 460 );
 	// A panel marked aria-modal is a dialog too.
 	assert.equal( ( await read( ONE_FILE().replace( 'role="dialog"', 'aria-modal="true"' ), ONE_SPEC, {}, BRIDGE ) ).panel[ 0 ].tpl, '42' );
-	assert.deepEqual( texts( r[ 'panel-heading' ] ), [ 'Bag (2)' ] );
+	assert.deepEqual( texts( r.panelTitle ), [ 'Bag (2)' ] );
 	assert.deepEqual( texts( r.panelCount ), [ '(2)' ] );
 	assert.deepEqual( texts( r.panelClose ), [ '×' ] );
 	// The free-delivery track is the 2px strip, not the picture box holding a placeholder word; its words sit in a box of their own beside it.
@@ -119,7 +119,7 @@ test( 'MUST FAIL: a one-file drawer is read from its dialog, not the scroll list
 	assert.deepEqual( texts( r.freeDeliveryText ), [ 'Free UK delivery on this order' ] );
 	// The brand eyebrow is its own part, and the line's name and detail are neither it nor the picture box's word.
 	assert.deepEqual( texts( r.itemBrand ), [ 'Ray-Ban', 'Gucci' ] );
-	assert.deepEqual( texts( r[ 'item-name' ] ), [ 'Frame 0', 'Frame 1' ] );
+	assert.deepEqual( texts( r.itemName ), [ 'Frame 0', 'Frame 1' ] );
 	assert.deepEqual( texts( r.itemDetail ), [ 'Lenses 0', 'Lenses 1' ] );
 	// Remove is the shop parts record's remove control, the options button is the add-options action, and no other action is drawn.
 	assert.deepEqual( texts( r.itemRemove ), [ 'Remove', 'Remove' ] );
@@ -209,7 +209,7 @@ test( 'negative controls: a switch with no evidence either way is not written; a
 test( 'MUST FAIL: with no dialog semantics and no checkout route, the drawer is the largest fixed box holding the lines, never the scroll list', async () => {
 	const r = await read( ONE_FILE().replace( ' role="dialog"', '' ), { ...ONE_SPEC, routeHandlers: {} }, {}, BRIDGE );
 	assert.equal( r.panel[ 0 ].tpl, '40' );
-	assert.deepEqual( texts( r[ 'panel-heading' ] ), [ 'Bag (2)' ] );
+	assert.deepEqual( texts( r.panelTitle ), [ 'Bag (2)' ] );
 	// Where the panel inside is fixed too, the largest fixed box holding the lines is still the drawer (MERGED F-19), not the inner one.
 	const nested = await read( ONE_FILE().replace( ' role="dialog" style="position:relative;', ' style="position:fixed;right:0;top:0;' ), { ...ONE_SPEC, routeHandlers: {} }, {}, BRIDGE );
 	assert.deepEqual( nested.panel.map( ( p ) => p.tpl ), [ '40' ] );

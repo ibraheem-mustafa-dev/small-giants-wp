@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "\tif ( at === comps.length - 1 ) {\n\t\treturn own;",
-		"replace": "\tif ( at <= comps.length - 1 ) {\n\t\treturn own;",
+		"find": "\tif ( at === comps.length - 1 ) {\n\t\treturn placed;",
+		"replace": "\tif ( at <= comps.length - 1 ) {\n\t\treturn placed;",
 		"why": "every selector keeps the part as the subject"
 	},
 	{
@@ -304,5 +304,29 @@
 		"find": "const into = drawn.length ? settings : conditionalSettings;",
 		"replace": "const into = settings;",
 		"why": "a setting placed from its row on a part only a partner draws is weighed for the default look's elements"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const placed = placedPaths( own, comps.slice( 0, at ), look );",
+		"replace": "const placed = own;",
+		"why": "a rule for the basket bar's button is placed on every button of that class"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return kept.length ? own.filter( ( p ) => kept.includes( p ) || bare( p ) ) : own;",
+		"replace": "return own.filter( ( p ) => kept.includes( p ) || bare( p ) );",
+		"why": "a rule for a place the default look does not draw loses its part"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "kept.includes( p ) || bare( p )",
+		"replace": "kept.includes( p )",
+		"why": "the hover ground of an icon with a link has no place on the icon"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "list.every( ( k ) => drawn.has( k ) )",
+		"replace": "true",
+		"why": "a mode class the look is not in empties the part"
 	}
 ]

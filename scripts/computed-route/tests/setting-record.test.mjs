@@ -530,3 +530,29 @@ test( 'MUST FAIL: a rule naming the part\'s modifier paints the part\'s elements
 	db.prepare( 'UPDATE setting_placements SET selector = ? WHERE setting = ?' ).run( '.sgs-demo__item--current', 'currentColour' );
 	assert.deepEqual( loadRecord( BLOCK, CLIENT, { db, dir: lookDir( ITEMS ), build: false } ).settings.currentColour.slots, [ ITEM2 ] );
 } );
+
+// Real case: the basket bar's button settings (`.sgs-buybox__bar .buybox__add-to-cart`) were placed on the buy box's own button too.
+test( 'MUST FAIL: a rule placing the part inside another element paints only the part\'s elements that sit there', () => {
+	const BAR = '.sgs-demo__bar > button';
+	const FORM = '.sgs-demo__col > form > button';
+	const two = {
+		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__bar': at( { _tag: 'div' } ), [ BAR ]: at( { _tag: 'button' } ), [ `${ BAR } > svg` ]: at( { _tag: 'svg' } ), '.sgs-demo__col': at( { _tag: 'div' } ), '.sgs-demo__col > form': at( { _tag: 'form' } ), [ FORM ]: at( { _tag: 'button' } ), [ `${ FORM } > svg` ]: at( { _tag: 'svg' } ) },
+		pathClasses: { '': [ 'sgs-demo', 'wp-block-sgs-demo' ], '.sgs-demo__bar': [ 'sgs-demo__bar' ], [ BAR ]: [ 'demo__add' ], '.sgs-demo__col': [ 'sgs-demo__col' ], '.sgs-demo__col > form': [ 'cart' ], [ FORM ]: [ 'demo__add' ] },
+	};
+	const of = ( selector ) => rowPaths( { part: 'demo__add', selector }, two, BLOCK );
+	assert.deepEqual( of( '.sgs-demo.wp-block-sgs-demo .sgs-demo__bar .demo__add' ), [ BAR ] );
+	assert.deepEqual( of( '.sgs-demo .sgs-demo__col .cart > .demo__add' ), [ FORM ], 'every compound, in order' );
+	assert.deepEqual( of( '.sgs-demo__bar .demo__add > svg' ), [ `${ BAR } > svg` ], 'an element below the placed part' );
+	assert.deepEqual( of( '.sgs-demo.wp-block-sgs-demo .demo__add' ), [ BAR, FORM ], 'negative control: only the block\'s own root above it' );
+	assert.deepEqual( of( '.sgs-demo--dark .demo__add' ), [ BAR, FORM ], 'negative control: a mode the look is not in' );
+	assert.deepEqual( of( '.sgs-demo__bar .sgs-demo__col .demo__add' ), [ BAR, FORM ], 'negative control: a place the look does not draw' );
+} );
+
+// Real case: an icon's shape is drawn in the root, or in the link when it has one, and its hover ground names the link.
+test( 'MUST FAIL: a part drawn with and without a wrapper keeps both paths when a rule names the wrapper', () => {
+	const look = {
+		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__shape': at( { _tag: 'span' } ), '.sgs-demo__link': at( { _tag: 'a' } ), '.sgs-demo__link > .sgs-demo__shape': at( { _tag: 'span' } ) },
+		pathClasses: { '': [ 'sgs-demo' ], '.sgs-demo__shape': [ 'sgs-demo__shape' ], '.sgs-demo__link': [ 'sgs-demo__link' ], '.sgs-demo__link > .sgs-demo__shape': [ 'sgs-demo__shape' ] },
+	};
+	assert.deepEqual( rowPaths( { part: 'sgs-demo__shape', selector: '.sgs-demo .sgs-demo__link .sgs-demo__shape' }, look, BLOCK ), [ '.sgs-demo__shape', '.sgs-demo__link > .sgs-demo__shape' ] );
+} );

@@ -153,7 +153,7 @@ test( 'a part whose home is a built-in or a template block is not measured', () 
 } );
 
 test( 'MUST FAIL: the basket drawer\'s checkout button, view link, empty message and button, count and quantity buttons name the sgs/cart parts they are', () => {
-	const expected = { 'drawer-checkout': 'panel-checkout', 'drawer-view-basket': 'panel-view', 'drawer-empty-message': 'panel-empty-message', 'drawer-empty-cta': 'panel-empty-cta', 'drawer-count': 'panel-count', 'drawer-quantity': 'item-stepper' };
+	const expected = { 'drawer-checkout': 'checkout', 'drawer-view-basket': 'panelView', 'drawer-empty-message': 'emptyMessage', 'drawer-empty-cta': 'emptyCta', 'drawer-count': 'panelCount', 'drawer-quantity': 'itemQty' };
 	for ( const [ id, element ] of Object.entries( expected ) ) {
 		assert.deepEqual( partElement( db, part( id ) ), { element }, id );
 	}

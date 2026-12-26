@@ -105,7 +105,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	// The header: the customer's own details, read from the fields the draft fills with them, are put back as the setting's tokens.
 	function header() {
 		const tokens = [ [ 'email', first( 'detailsEmail' )?.value ], [ 'first_name', first( 'detailsGiven' )?.value ] ];
-		for ( const [ setting, part ] of [ [ 'headerAccountEyebrow', 'header-eyebrow' ], [ 'headerAccountTitle', 'header-title' ], [ 'headerAccountMeta', 'header-meta' ] ] ) {
+		for ( const [ setting, part ] of [ [ 'headerAccountEyebrow', 'header-eyebrow' ], [ 'headerAccountTitle', 'header-title' ], [ 'headerAccountMeta', 'headerMeta' ] ] ) {
 			say( setting, part, tokens.reduce( ( t, [ token, v ] ) => ( v ? t.split( v ).join( `{${ token }}` ) : t ), text( first( part ) ) ) );
 		}
 		const line = style( first( 'headerRule' ), 'border-bottom-width' );
@@ -248,7 +248,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	}
 
 	function orderPage() {
-		const placed = first( 'od-placed' );
+		const placed = first( 'orderDetailPlacedLine' );
 		if ( placed ) {
 			const line = text( placed );
 			const whole = dateFormatOf( [ line ] );
@@ -317,7 +317,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 			return;
 		}
 		const sub = text( first( 'orderChatSub' ) );
-		const all = text( first( 'od-chat-text' ) );
+		const all = text( first( 'orderDetailChatText' ) );
 		const own = at( 'order-number' ).map( text ).find( ( n ) => n && sub.includes( n ) );
 		write( 'orderDetailWhatsApp', true, `the draft's chat panel opens ${ panel.href }` );
 		write( 'orderDetailWhatsAppNumber', number, `the draft's chat panel opens ${ panel.href }` );
@@ -389,7 +389,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		const titles = cards.map( ( c ) => ( held( 'addressTitleRow', c ).length ? text( held( 'addressTitle', c )[ 0 ] ) : '' ) );
 		titles[ 0 ] && write( 'strings.shippingAddress', titles[ 0 ], `the draft's first address card is titled ${ JSON.stringify( titles[ 0 ] ) }` );
 		titles[ 1 ] && write( 'strings.billingAddress', titles[ 1 ], `the draft's second address card is titled ${ JSON.stringify( titles[ 1 ] ) }` );
-		say( 'addressHelperText', 'address-helper' );
+		say( 'addressHelperText', 'addressHelper' );
 		addressForm();
 	}
 
@@ -419,7 +419,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		mobile && write( 'accountMobileLabel', ( hint && mobile.endsWith( hint ) ? mobile.slice( 0, -hint.length ) : mobile ).trim(), `the draft's mobile field is labelled ${ JSON.stringify( mobile ) }` );
 		say( 'accountMobileHint', 'mobileHint' );
 		say( 'accountMarketingOptInLabel', 'detailsOptInLabel' );
-		say( 'accountPasswordHelper', 'password-helper' );
+		say( 'accountPasswordHelper', 'accountPasswordHelperText' );
 		say( 'strings.passwordChange', 'accountSection' );
 		say( 'strings.currentPasswordLabel', 'detailsCurrentLabel' );
 		say( 'strings.newPasswordLabel', 'detailsNewLabel' );
@@ -447,7 +447,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		const beside = ( a, b ) => a && b && Math.abs( a.y - b.y ) <= 2 && b.x >= a.x + a.w;
 		beside( current, fresh ) && write( 'accountPasswordPairs', 'current-new', 'the draft draws the current and the new password side by side' );
 		beside( fresh, again ) && write( 'accountPasswordPairs', 'new-repeat', 'the draft draws the new password and its repeat side by side' );
-		const helper = first( 'password-helper' )?.box;
+		const helper = first( 'accountPasswordHelperText' )?.box;
 		const last = again ?? fresh;
 		helper && last && helper.y >= last.y + last.h - 2 && write( 'accountPasswordHelperPlacement', 'below-fields', 'the draft draws the password helper line under the boxes' );
 	}

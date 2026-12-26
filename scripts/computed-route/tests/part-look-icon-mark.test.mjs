@@ -56,9 +56,9 @@ test( 'negative control: no flag, no words, two drawings, a text arrow, a colour
 } );
 
 test( 'MUST FAIL: the shipped locators list iconMark on the order page back link and on no other part', () => {
-	assert.equal( GROUPS.accountIn.parts[ 'od-back' ].iconMark, true );
+	assert.equal( GROUPS.accountIn.parts.orderDetailBackLink.iconMark, true );
 	const listed = Object.entries( GROUPS ).flatMap( ( [ g, v ] ) => Object.entries( v.parts || {} ).filter( ( [ , p ] ) => p.iconMark ).map( ( [ n ] ) => `${ g }.${ n }` ) );
-	assert.deepEqual( listed, [ 'accountIn.od-back' ] );
+	assert.deepEqual( listed, [ 'accountIn.orderDetailBackLink' ] );
 } );
 
 test( 'MUST FAIL: lines the draft draws as elements of their own read the space from one to the next as their line height', async () => {

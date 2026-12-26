@@ -43,7 +43,7 @@ test( 'MUST FAIL: the filled drawer is the read locating the panel with the most
 		probe( 'load', [ 'trigger', 'badge' ] ),
 		probe( 'closed', [ 'trigger' ] ),
 		probe( 'empty', [ 'panel', 'panelHead', 'emptyMessage' ] ),
-		probe( 'items', [ 'panel', 'panelHead', 'item', 'item-price', 'subtotal', 'checkout' ] ),
+		probe( 'items', [ 'panel', 'panelHead', 'item', 'itemPrice', 'subtotal', 'checkout' ] ),
 		probe( 'broken', [ 'panel', 'item', 'subtotal', 'checkout', 'a', 'b', 'c' ], { error: 'L is undefined' } ),
 	];
 	const got = chooseOpenings( probes, [ 'panel' ] );
@@ -102,7 +102,7 @@ test( 'MUST FAIL: the visitor\'s way in adds on the product page, then presses t
 } );
 
 test( 'MUST FAIL: a read showing item lines is the filled drawer, even when a read of the empty drawer locates more parts', () => {
-	const probes = [ probe( 'documented with items', [ 'panel', 'emptyMessage', 'emptyBody', 'emptyCta', 'subtotal', 'a', 'b', 'c' ] ), probe( 'visitor', [ 'panel', 'item', 'item-price', 'subtotal' ] ) ];
+	const probes = [ probe( 'documented with items', [ 'panel', 'emptyMessage', 'emptyBody', 'emptyCta', 'subtotal', 'a', 'b', 'c' ] ), probe( 'visitor', [ 'panel', 'item', 'itemPrice', 'subtotal' ] ) ];
 	assert.equal( chooseOpenings( probes, [ 'panel' ], [ 'item' ] ).filled.label, 'visitor' );
 	assert.equal( chooseOpenings( [ probes[ 0 ] ], [ 'panel' ], [ 'item' ] ).filled.label, 'documented with items', 'with no read showing items, the panel with the most parts' );
 	assert.equal( chooseOpenings( probes, [ 'panel' ] ).filled.label, 'documented with items', 'a group naming no filled part counts parts only' );

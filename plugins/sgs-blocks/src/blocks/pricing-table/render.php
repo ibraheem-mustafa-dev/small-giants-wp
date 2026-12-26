@@ -417,16 +417,11 @@ if ( ! empty( $pt_style_engine_args ) ) {
 // priceFontSize, ctaFontSize, featureFontSize, etc.), targeting the appropriate
 // rendered element selector.
 
-// Title typography — prefix 'title'. Replaces the old WP-native
-// supports.typography (fontSize + lineHeight only), which the Block Selectors
-// API redirected onto the SAME target selector this now emits directly — the
-// rendered element uses the canonical __name class (style.css keeps __title
-// as a back-compat alias), so both are still targeted, matching the prior
-// dual-selector convention.
+// Title typography — prefix 'title', on the plan's name.
 $responsive_css .= sgs_typography_css_rule(
 	$attributes,
 	'title',
-	$root_sel . ' .sgs-pricing-table__name, ' . $root_sel . ' .sgs-pricing-table__title', '', false, false, sgs_object_attr_keys( $block )
+	$root_sel . ' .sgs-pricing-table__name', '', false, false, sgs_object_attr_keys( $block )
 );
 
 // Price typography — prefix 'price'. Targets both monthly and yearly prices
@@ -590,14 +585,9 @@ if ( '' !== ( $attributes['ctaColourHover'] ?? '' ) ) {
 		array( 'color:' . sgs_colour_value( $attributes['ctaColourHover'] ) )
 	);
 }
-// Task 2 (cluster A) — titleColour/titleColourGradient sibling pair. The
-// declaration paints onto a COMMA-JOINED selector pair (`.sgs-pricing-table__name`
-// is the real rendered element; `.sgs-pricing-table__title` is a back-compat
-// alias — see the `_selectorsNote` in block.json), so the @supports fallback
-// rule is emitted against the SAME joined selector list, not just the first
-// member, or the alias element would lose its fallback and render invisible
-// text on any browser without background-clip:text support.
-$title_sel              = $root_sel . ' .sgs-pricing-table__name,' . $root_sel . ' .sgs-pricing-table__title';
+// titleColour/titleColourGradient sibling pair on the plan's name, with the
+// @supports fallback a browser without background-clip:text needs.
+$title_sel              = $root_sel . ' .sgs-pricing-table__name';
 $title_colour_effective = sgs_resolve_text_colour_or_gradient( $title_colour, $title_colour_gradient );
 if ( '' !== $title_colour_effective ) {
 	$title_colour_decl = sgs_text_colour_decl( $title_colour_effective );

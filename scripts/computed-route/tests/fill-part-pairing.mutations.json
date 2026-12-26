@@ -4,5 +4,11 @@
 		"find": "if ( self?.finder && targets.some(",
 		"replace": "if ( false && targets.some(",
 		"why": "one draft element standing for the root and the part is refused"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "?? loneHome( cal, attr, prop )",
+		"replace": "",
+		"why": "the root's text colour lands on a part only one setting paints"
 	}
 ]

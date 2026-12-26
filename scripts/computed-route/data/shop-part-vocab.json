@@ -321,7 +321,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "panel-count",
+				"part": "panelCount",
 				"settings": [
 					"^panelShowCount$"
 				]
@@ -377,7 +377,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "item-stepper",
+				"part": "itemQty",
 				"settings": [
 					"^itemShowQty$"
 				]
@@ -526,7 +526,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "panel-checkout",
+				"part": "checkout",
 				"settings": [
 					"^checkoutLabel$"
 				],
@@ -547,7 +547,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "panel-view",
+				"part": "panelView",
 				"settings": [
 					"^viewCartLabel$",
 					"^panelShowViewCart$"
@@ -568,7 +568,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "panel-empty-message",
+				"part": "emptyMessage",
 				"settings": [
 					"^emptyCartMessage$"
 				],
@@ -589,7 +589,7 @@
 			"home": {
 				"type": "setting",
 				"block": "sgs/cart",
-				"part": "panel-empty-cta",
+				"part": "emptyCta",
 				"settings": [
 					"^emptyCartCtaLabel$"
 				],
