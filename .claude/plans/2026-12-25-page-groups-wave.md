@@ -10,9 +10,9 @@ created: 2026-12-25
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). **The two rounds (232 fixes, 18 packages), the clean-up round and the seven packages for Mama's findings are all built, joined, tested and pushed** (`83e84235e`).
 - **Measured before the last seven packages** (reclones `d1`, `A:/sgs-tmp/m26/<group>.json`): Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19; Mama's checkout 50, 2, 4, product and shop 37, 4, 4, other pages 40, 3, 3.
-- **Now:** three draft readings, then reclones `e1` of Mama's, Eye Care and Indus run unattended (`A:/sgs-tmp/m26/chain-e1.sh`; reports kept in `A:/sgs-tmp/m26/reports-e1/`). Nothing is deployed.
+- **Now:** reclones `e1`: Mama's done 13:04, Eye Care 13:55, Indus running since 13:55 (reports in `A:/sgs-tmp/m26/reports-e1/`). Mama's proposal (six causes) went to Bean at 13:40; no answer yet. Eye Care's leftovers and Mama's late finds are grouped (last section): all but one group join the six, cause 7 is new. Next: Indus the same way (`vis.mjs in …`, `dead.mjs in …`), one `verifier` pass over the additions, then the joined list to Bean. Nothing is deployed.
 - **Next step (Bean, 26 December): propose, build nothing until Bean says they are happy.** As each reclone finishes (Mama's, Eye Care, Indus) measure it, then for every item still open or new give Bean the root cause (root `CLAUDE.md`, "Finding a cause", and its data sources), one universal fix for every other instance of that cause on all three clones, and a look-back: which fix it was assigned, why that was chosen, why it failed, and the gap in our logic, tools or investigation. Group items across sites that share a cause. Few helpers: the weekly allowance is short. The look-back sheets are `A:/sgs-tmp/m26/lb-<mm|ec|in>.json`.
-- **Needed from Bean:** nothing until the reclone is compared.
+- **Needed from Bean:** whether they are happy with the six fixes and the four changes to how we work (section "proposal" below). Recommended: build after Eye Care's and Indus's faults have joined the groups.
 
 ## The 107 open rows and 125 extras of the `d1` reclones (checked 26 December)
 
@@ -456,3 +456,24 @@ Small: recipe ticks 11px low because the icon's wrapper stretches in the grid ro
 **Changes to how we work:** compare each brief with what was built before a reclone; run the skeleton lint over every client's joined skeletons in the tests; when a fix wakes old values or opens a new target, list what now changes on the page; a short report of only what a visitor could see (place, size, words, type, colour, pictures, movement), because the run ends with 10,361 open rows; accepted differences stay in `qa/divergences.json`.
 
 Basket and sign-in pictured: nothing new. Next: Eye Care's and Indus's faults join these groups when their reclones finish.
+
+### Eye Care's `e1` reclone, and Mama's late finds (26 December, same rules: propose only)
+
+Found with `A:/sgs-tmp/m26/vis.mjs` (only what a visitor could see), `dead.mjs` (saved rules that reach nothing on their page) and the Fill and Solve records. A tab trial was made only where it says so.
+
+| What a visitor sees | Where the value goes wrong | Joins cause |
+|---|---|---|
+| Eye Care checkout: 40px between the delivery cards and the address fields, draft 12px | One draft section is two WooCommerce steps, and each takes the section's bottom space | 1 (one draft box, two parts) |
+| Mama's gifts, shop and related cards: the tag on the photo is 4px larger with a faint shadow | Fill settled `padding` and `box-shadow` as "equal to the block's default", measured with the tag in the card body; on the photo `product-card/style.css` paints 6px 12px and a shadow | 2 (judged in the wrong place) |
+| Mama's product: pack prices letter-spaced 0.26px, draft none | `lib/block-sheet.mjs::sheetOf` reads `buybox/style.css` only; `option-picker/style.css` paints the 0.02em, so Fill settled "the block already paints the draft value" | 2 |
+| Eye Care shop: "16 frames" near black, draft grey; sort box text | The rule is saved, but it looks for `.wp-block-woocommerce-product-results-count` inside the element that already is it. `af695bc99` checks the parts of SGS blocks, not a WooCommerce block's own root. Same shape: `.product-card` and `.sgs-media-el` on their own roots, the trust bar's badge label padding, the WhatsApp icon | 2 |
+| Eye Care contact: labels saved `monospace` and black (hidden today) | Read from the `<textarea>`, as Mama's labels were | 2 |
+| Eye Care home: product photos `object-fit: fill` | Solve compared the picture with the draft's plain box, whose `object-fit` does nothing | 3 |
+| Mama's product: prices of the packs not chosen are faded to 72% | Known to Fill (`property-not-written`): `opacity` is not in `fill-part-css.mjs::WRITES` and there is no setting | 7 |
+| Eye Care product and Mama's recipe: ticks 6 to 20px low beside wrapped text | Known to Fill ("markerAlign holds center; none paints flex-start"): the setting offers the middle only | 7 |
+| Eye Care contact: message box 142.5px tall, draft 120 (126 with the line it sits on), so the form is 16.5px taller | Known to Fill: the field has no line-height setting, so the site's 1.5 stands against the draft's plain line height | 7 |
+| Eye Care product: size boxes 55.6px tall, draft 50; size words spaced, and not faded when chosen; shop: brand names 400, draft 500 | No reader takes the looks of the size words (`pick-sub-label` is only asked whether it exists) or of the brand rows | 7 |
+
+**Cause 7, new: the tool knows it could not copy a look, and the note is lost.** A look with no setting, or one no reader takes, becomes a line in Fill's `unmapped` list; the newest Mama's and Eye Care runs hold 11,646 such lines, nearly all harmless, so nobody saw these. Fix: add the missing choices through the shared helpers (list icons at the top; opacity in the part rules; field line height; the size words and brand rows read like every other part), and have the reclone keep only those lines whose look differs on the finished page.
+
+Not faults: the white card ground and the letter's ground on Mama's gifts page (painted on a second layer the list did not read, `vis.mjs` corrected); Eye Care's shop photos without the colour grade (the draft tints one stand-in photo per product). Still small: the Price filter group 8px taller; the "+2" chip's border; "Which size am I?" underline colour.
