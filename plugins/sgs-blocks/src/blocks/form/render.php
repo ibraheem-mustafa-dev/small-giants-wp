@@ -787,6 +787,10 @@ $sgs_number_off = sgs_colour_value( (string) ( $attributes['stepNumberInactiveBa
 if ( '' !== $sgs_number_off ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{background-color:' . $sgs_number_off . ';}';
 }
+$sgs_ring = sgs_css_single_length_value( (string) ( $attributes['stepNumberActiveBorderWidth'] ?? '' ) );
+if ( '' !== $sgs_ring ) {
+	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__progress-step--active .sgs-form__progress-step-number,.' . $sgs_form_uid . ' .sgs-form__progress-step--completed .sgs-form__progress-step-number{border-width:' . $sgs_ring . ';}';
+}
 $sgs_done_bg     = sgs_colour_value( (string) ( $attributes['stepNumberCompletedBackground'] ?? '' ) );
 $sgs_done_colour = sgs_colour_value( (string) ( $attributes['stepNumberCompletedColour'] ?? '' ) );
 if ( '' !== $sgs_done_bg || '' !== $sgs_done_colour ) {

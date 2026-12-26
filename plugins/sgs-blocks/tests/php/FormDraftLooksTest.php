@@ -25,15 +25,49 @@ final class FormDraftLooksTest extends TestCase {
 
 	public function test_a_textarea_height_keyword_is_printed_as_no_minimum(): void {
 		foreach ( array( 'auto', 'none' ) as $keyword ) {
-			$own = $this->css( 'sgs/form-field-textarea', array( 'fieldName' => 'note', 'inputMinHeight' => array( 'desktop' => $keyword ) ) );
+			$own = $this->css(
+				'sgs/form-field-textarea',
+				array(
+					'fieldName'      => 'note',
+					'inputMinHeight' => array( 'desktop' => $keyword ),
+				)
+			);
 			$this->assertStringContainsString( 'textarea.sgs-form-field__input{min-height:0;}', $own, $keyword );
-			$form = $this->css( 'sgs/form', array( 'formId' => 'contact', 'fieldTextareaMinHeight' => array( 'desktop' => $keyword ) ) );
+			$form = $this->css(
+				'sgs/form',
+				array(
+					'formId'                 => 'contact',
+					'fieldTextareaMinHeight' => array( 'desktop' => $keyword ),
+				)
+			);
 			$this->assertStringContainsString( 'textarea.sgs-form-field__input{min-height:0;}', $form, $keyword );
 		}
 	}
 
+	public function test_the_current_step_ring_takes_the_draft_width_on_current_and_passed_steps(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'formId'                      => 'contact',
+				'stepNumberActiveBorderWidth' => '2px',
+			)
+		);
+		$this->assertStringContainsString( '.sgs-form__progress-step--active.sgs-form__progress-step-number,', $css );
+		$this->assertStringContainsString( '.sgs-form__progress-step--completed.sgs-form__progress-step-number{border-width:2px;}', $css );
+		$this->assertStringNotContainsString( 'border-width', $this->css( 'sgs/form', array( 'formId' => 'contact' ) ) );
+	}
+
 	public function test_a_textarea_height_left_blank_prints_no_minimum_rule(): void {
 		$this->assertStringNotContainsString( 'min-height', $this->css( 'sgs/form-field-textarea', array( 'fieldName' => 'note' ) ) );
-		$this->assertStringContainsString( 'min-height:85px', $this->css( 'sgs/form-field-textarea', array( 'fieldName' => 'note', 'inputMinHeight' => array( 'desktop' => '85px' ) ) ) );
+		$this->assertStringContainsString(
+			'min-height:85px',
+			$this->css(
+				'sgs/form-field-textarea',
+				array(
+					'fieldName'      => 'note',
+					'inputMinHeight' => array( 'desktop' => '85px' ),
+				)
+			)
+		);
 	}
 }

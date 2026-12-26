@@ -161,6 +161,9 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 		const bubble = passed && [ ...passed.querySelectorAll( '*' ) ].find( ( el ) => /^[✓✔]$/.test( words( el ) ) || ( ! words( el ) && el.querySelector( ':scope > svg' ) ) );
 		const [ done, on ] = [ passed && named( passed, names[ 0 ] ), current && named( current, names[ 1 ] ) ];
 		bubble && done && on && ( out.pills = { background: paint( bubble ).backgroundColor, colour: paint( bubble ).color, completed: paint( done ).color, active: paint( on ).color } );
+		// The ring round the current step's number: the outermost element inside it holding only that number.
+		const number = current && [ ...current.querySelectorAll( '*' ) ].find( ( el ) => /^\d+$/.test( words( el ) ) );
+		number && ( out.ring = paint( number ).borderTopWidth );
 		const counts = all.filter( ( el ) => /\b\d+ of \d+\b/.test( words( el ) ) && words( el ).length < 80 );
 		// The counter is the shortest element saying "N of M"; one that ends with the current step's name is preferred.
 		counts.sort( ( a, b ) => words( a ).length - words( b ).length );
@@ -399,7 +402,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'card', heads: 2, upload: 1, counter: 1, named }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'card', heads: 3, upload: 1, counter: 1, ring: 1, named }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
@@ -407,6 +410,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		narrow?.navRow && ( form.navRow = narrow.navRow );
 		const second = rest[ later.findIndex( ( s ) => 1 === s.i ) ];
 		second?.pills && ( form.pills = second.pills );
+		second?.ring && ( form.ring = second.ring );
 		narrow?.count && second?.count && ( form.counter = { wide: second.count, narrow: narrow.count, name: named?.[ 1 ] } );
 		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks?.map( ( m ) => m.name ) ?? [] ) );
 		// A sub-heading found only after its press is read in the state the press made.

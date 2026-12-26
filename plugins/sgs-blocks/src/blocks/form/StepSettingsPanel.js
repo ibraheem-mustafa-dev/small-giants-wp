@@ -91,6 +91,7 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 		stepCounterNameHidden,
 		stepNamesHidden,
 		progressTrackHeight,
+		stepNumberActiveBorderWidth,
 		statusRowWrap,
 		statusRowGap,
 		actionsTopPadding,
@@ -150,6 +151,7 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					stepLabelFontWeightCompleted: undefined,
 					statusRowMarginBottom: undefined,
 					progressTrackHeight: undefined,
+					stepNumberActiveBorderWidth: undefined,
 					progressFill: undefined,
 					stepCompletedIcon: undefined,
 					actionsSticky: undefined,
@@ -730,6 +732,26 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					) }
 				</ResponsiveOverride>,
 				true
+			) }
+			{ item(
+				__( 'Current step ring width', 'sgs-blocks' ),
+				[ 'stepNumberActiveBorderWidth' ],
+				<SgsLengthControl
+					presets={ false }
+					label={ __( 'Current step ring width', 'sgs-blocks' ) }
+					help={ __(
+						'The ring round the number of the current step and of each passed step.',
+						'sgs-blocks'
+					) }
+					value={ stepNumberActiveBorderWidth ?? '' }
+					placeholder="3px"
+					onChange={ ( val ) =>
+						setAttributes( {
+							stepNumberActiveBorderWidth: val || undefined,
+						} )
+					}
+				/>,
+				false
 			) }
 		</ToolsPanel>
 	);

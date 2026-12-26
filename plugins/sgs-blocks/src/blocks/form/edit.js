@@ -1065,6 +1065,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__progress{height:${ trackHeightValue };}.${ formPreviewScope } .sgs-form__progress-bar{height:100%;}`,
 		stepNumberInactiveValue &&
 			`.${ formPreviewScope } .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{background-color:${ stepNumberInactiveValue };}`,
+		attributes.stepNumberActiveBorderWidth &&
+			`.${ formPreviewScope } .sgs-form__progress-step--active .sgs-form__progress-step-number,.${ formPreviewScope } .sgs-form__progress-step--completed .sgs-form__progress-step-number{border-width:${ attributes.stepNumberActiveBorderWidth };}`,
 		( stepNumberDoneBg || stepNumberDoneColour ) &&
 			`.${ formPreviewScope } .sgs-form__progress-step--completed .sgs-form__progress-step-number{${
 				stepNumberDoneBg

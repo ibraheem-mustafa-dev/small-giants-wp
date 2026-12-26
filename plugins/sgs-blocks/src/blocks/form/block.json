@@ -266,6 +266,20 @@
 					},
 					"_note": "The form buttons row: a flex row; the wrap setting chooses between one line and wrapping onto further rows. actionsSticky (per device, off by default) pins the row to the bottom of the viewport while the form is on screen; actionsStickyBackground, actionsStickyBorderColour (1px top line), actionsStickyPadding (box), actionsStickyShadow (+Colour) and actionsStickyBleed (negative side margin, so the row spans a padded card) style it. render.php prints them only on the devices where sticky is on."
 				},
+				"step-number-ring": {
+					"selector": ".sgs-form__progress-step--active .sgs-form__progress-step-number",
+					"state": "active",
+					"motion": false,
+					"label": "Current step number ring",
+					"order": 39,
+					"clusters": [ "border" ],
+					"attrMap": {
+						"css:border-width": "stepNumberActiveBorderWidth"
+					},
+					"_note": "The ring round the current step's number; render.php prints the same width on passed steps. Unset keeps the stylesheet's 3px.",
+					"absentIn": [ "single-step" ],
+					"absentWhy": "The step navigation prints only for a multi-step form (more than one sgs/form-step)."
+				},
 				"step-number-completed": {
 					"selector": ".sgs-form__progress-step--completed .sgs-form__progress-step-number",
 					"state": "completed",
@@ -1596,6 +1610,11 @@
 			"default": "current",
 			"enum": [ "current", "completed" ],
 			"description": "How far the progress fill runs. current = the step being shown counts (step 1 of 5 shows 20%). completed = only finished steps count (0% on step 1, 100% on the last step)."
+		},
+		"stepNumberActiveBorderWidth": {
+			"type": "string",
+			"default": "",
+			"description": "Width of the ring round the current and passed step numbers, a CSS length. Empty = the stylesheet's 3px."
 		},
 		"stepNumberCompletedBackground": {
 			"type": "string",

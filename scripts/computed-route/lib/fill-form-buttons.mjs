@@ -302,6 +302,8 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def, colour
 	// A passed step the draft ticks, and the names of the passed and current steps.
 	const { pills, counter } = chrome;
 	pills && want.push( [ 'stepCompletedIcon', 'tick' ], [ 'stepNumberCompletedBackground', colour( pills.background ) ], [ 'stepNumberCompletedColour', colour( pills.colour ) ], [ 'stepLabelColourCompleted', colour( pills.completed ) ], [ 'stepLabelColourActive', colour( pills.active ) ] );
+	// The ring round the current step's number, where the draft draws a width other than the block's own 3px.
+	chrome.ring && '3px' !== chrome.ring && want.push( [ 'stepNumberActiveBorderWidth', chrome.ring ] );
 	// A counter that names the current step on a phone: the words after the total, the name itself the block's %3$s.
 	const tail = counter?.name ? /\d+ of \d+(.*)$/.exec( counter.narrow )?.[ 1 ] ?? '' : '';
 	const at = tail.toLowerCase().indexOf( counter?.name?.toLowerCase() );
