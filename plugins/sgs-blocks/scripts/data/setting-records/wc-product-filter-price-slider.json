@@ -52,6 +52,48 @@
    ]
   },
   {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "padding"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-set.sgs-wc-product-filter-price-slider.sgs-wc-product-filter-price-slider",
+   "kind": "switched-on",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "wc-block-product-filter-price-slider__range",
+   "props": [
+    "margin"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-set.sgs-wc-product-filter-price-slider.sgs-wc-product-filter-price-slider .wc-block-product-filter-price-slider__range",
+   "kind": "value",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "wc-block-product-filter-price-slider__range",
+   "props": [
+    "margin"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-set.sgs-wc-product-filter-price-slider.sgs-wc-product-filter-price-slider .wc-block-product-filter-price-slider__range",
+   "kind": "value",
+   "values": [
+    "37px"
+   ]
+  },
+  {
    "setting": "sgsShopSliderLabelColour",
    "part": "wc-block-product-filter-price-slider__left",
    "props": [
@@ -116,6 +158,33 @@
    ]
   ],
   [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "padding"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "wc-block-product-filter-price-slider__range",
+   [
+    "margin"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "wc-block-product-filter-price-slider__range",
+   [
+    "margin"
+   ],
+   null,
+   []
+  ],
+  [
    "sgsShopSliderLabelColour",
    "wc-block-product-filter-price-slider__left",
    [
@@ -151,12 +220,27 @@
    "kind": "switched-on"
   },
   {
-   "fp": "45a968250f2b4136",
+   "fp": "058779addc650aba",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "ad3b4c5d0ddee2da",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "06ab8f99438b8cf1",
+   "fp": "5a044c861c29f9d0",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "39cfdfcb83edeffd",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "e03cb71a16eba0be",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -175,6 +259,7 @@
    "sgsCustomCssId",
    "sgsCustomCssNote",
    "sgsFocusRests",
+   "sgsShopSliderHeadingValue",
    "sgsShopSliderLook",
    "sgsShowIn"
   ],
@@ -260,7 +345,7 @@
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
-   "includes/helpers-carousel-dots.php": "c8ced977cdb7e78b",
+   "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
@@ -430,8 +515,8 @@
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
    "includes/woocommerce/commerce-look/cards.php": "690ebb814de18477",
-   "includes/woocommerce/commerce-look/fields.php": "6b728dd84a02a207",
-   "includes/woocommerce/commerce-look/helpers.php": "41a9587cf5fed77d",
+   "includes/woocommerce/commerce-look/fields.php": "7d762dee3bac0c94",
+   "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "7d0814beb31b0c06",
    "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
@@ -439,14 +524,14 @@
    "includes/woocommerce/commerce-look/table.php": "4d2523f4816d088b",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "ac64e3b47dbf6e0a",
+   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
    "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
    "reach:assets/css/extensions.css": "87295fd65d43571f",
    "reach:assets/css/fx-cursor-field.css": "b8c29209db389c9a",
    "reach:assets/css/fx-curtain.css": "3274fba24f3c5c26",
    "reach:assets/css/fx-generative-background.css": "07016baa0ae42cd1",
-   "reach:assets/css/fx-glare.css": "4ad84789193d94fb",
+   "reach:assets/css/fx-glare.css": "6602822c4bfca059",
    "reach:assets/css/fx-grid-dots.css": "6dfd102293ae0235",
    "reach:assets/css/fx-horizontal-panel.css": "6fc7e01fc7e7af91",
    "reach:assets/css/fx-lottie.css": "a9591ac36d48f3d9",
@@ -473,7 +558,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
+   "reach:assets/css/motion.css": "a866239358343857",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",
@@ -486,7 +571,7 @@
    "fixture-entry": "01a7b3ba7be0289d",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "8ebce435a7268fa7",
+  "outputs": "1c795122265c1a77",
   "theme": "78045793764dd7f7",
   "classes": [
    "max",
@@ -498,6 +583,8 @@
    "sgs-shop-set",
    "sgs-shop-set-5b361cf2",
    "sgs-shop-set-9e4602b5",
+   "sgs-shop-set-d0236eaa",
+   "sgs-shop-set-f9028bfc",
    "sgs-wc-product-filter-price-slider",
    "sgs-with-register-tab",
    "sgs-with-sign-in-tab",

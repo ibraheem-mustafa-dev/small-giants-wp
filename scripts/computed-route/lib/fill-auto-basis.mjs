@@ -2,6 +2,8 @@
 // the basis (a swipe or pinned-row card's width) the draft's size is that width, never the word `auto`. `min(length, share)`
 // is the same box as `width: share; max-width: length`, so it is read as those two, which a basis setting and a maximum
 // width setting each hold.
+import { paintedProps } from './css-families.mjs';
+
 const LENGTH = /^(-?\d|min\(|max\(|clamp\(|calc\()/;
 const SHARE = /^\d*\.?\d+(vw|%)$/;
 const FIXED = /^\d*\.?\d+(px|rem|em)$/;
@@ -22,7 +24,7 @@ export function basisOfWidth( width ) {
  * @return {?{snaps: Object, declared: Object}} New read and declared maps per width, or null when nothing changes.
  */
 export function autoBasisRead( { reads, cal, rec, target, snaps, declared } ) {
-	const painted = Object.values( cal?.settings || {} ).some( ( e ) => 'flex-basis' === e.property && ( e.slots || [] ).includes( target.slot ) );
+	const painted = Object.values( cal?.settings || {} ).some( ( e ) => paintedProps( e ).includes( 'flex-basis' ) && ( e.slots || [] ).includes( target.slot ) );
 	const above = target.slot.replace( / > [^>]+$/, '' );
 	const parent = painted && ! target.state && above !== target.slot ? rec.targets.find( ( t ) => ! t.state && t.slot === above ) : null;
 	if ( ! parent ) {

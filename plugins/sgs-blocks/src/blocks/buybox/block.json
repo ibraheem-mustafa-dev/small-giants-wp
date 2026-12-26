@@ -845,6 +845,7 @@
 					}
 				},
 				"instalmentsStrong": {
+					"motion": false,
 					"text": true,
 					"selector": ".sgs-buybox__instalments strong",
 					"label": "Instalments note: bold words",

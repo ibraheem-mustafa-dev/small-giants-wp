@@ -176,6 +176,21 @@
    ]
   },
   {
+   "setting": "sgsShopListRowHeight",
+   "part": "wc-block-components-checkbox__label",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-filters .wc-block-components-checkbox__label",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "137px"
+   ]
+  },
+  {
    "setting": "sgsShopListRowSpacing",
    "part": "wc-block-components-checkbox__label",
    "props": [
@@ -293,6 +308,15 @@
    []
   ],
   [
+   "sgsShopListRowHeight",
+   "wc-block-components-checkbox__label",
+   [
+    "min-height"
+   ],
+   null,
+   []
+  ],
+  [
    "sgsShopListRowSpacing",
    "wc-block-components-checkbox__label",
    [
@@ -319,49 +343,55 @@
    "kind": "switched-on"
   },
   {
-   "fp": "29066e3d3069d8ed",
+   "fp": "cfb0354c1cfcce79",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "c8894d7cc8bef27e",
+   "fp": "fe71746b51c06d94",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "087a691053424f7c",
+   "fp": "7fa82b351f864c57",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "16299759ac5afaa9",
+   "fp": "998f11bde6266122",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "c406ff61c94d9552",
+   "fp": "7bba74a758dcea6a",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "3fe9832f4fcf09d0",
+   "fp": "ee6a9e6dc01ab61b",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "d3998940eef009ee",
+   "fp": "0a1b113f6f2198a0",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "7ec9c081acc92716",
+   "fp": "1ded69abdaa78beb",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "4f0973dfa7e06406",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
@@ -466,7 +496,7 @@
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
-   "includes/helpers-carousel-dots.php": "c8ced977cdb7e78b",
+   "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
@@ -636,8 +666,8 @@
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
    "includes/woocommerce/commerce-look/cards.php": "690ebb814de18477",
-   "includes/woocommerce/commerce-look/fields.php": "6b728dd84a02a207",
-   "includes/woocommerce/commerce-look/helpers.php": "41a9587cf5fed77d",
+   "includes/woocommerce/commerce-look/fields.php": "7d762dee3bac0c94",
+   "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "7d0814beb31b0c06",
    "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
@@ -645,14 +675,14 @@
    "includes/woocommerce/commerce-look/table.php": "4d2523f4816d088b",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "ac64e3b47dbf6e0a",
+   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
    "reach:assets/css/accordion-filter.css": "43fc4a9f2be47641",
    "reach:assets/css/device-toggle.css": "f2dd78af2e58cb19",
    "reach:assets/css/extensions.css": "511ed4c80b5ddc0b",
    "reach:assets/css/fx-cursor-field.css": "b8c29209db389c9a",
    "reach:assets/css/fx-curtain.css": "3274fba24f3c5c26",
    "reach:assets/css/fx-generative-background.css": "07016baa0ae42cd1",
-   "reach:assets/css/fx-glare.css": "4ad84789193d94fb",
+   "reach:assets/css/fx-glare.css": "6602822c4bfca059",
    "reach:assets/css/fx-grid-dots.css": "6dfd102293ae0235",
    "reach:assets/css/fx-horizontal-panel.css": "6fc7e01fc7e7af91",
    "reach:assets/css/fx-lottie.css": "00b2b1229032381b",
@@ -679,7 +709,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
+   "reach:assets/css/motion.css": "a866239358343857",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",
@@ -692,7 +722,7 @@
    "fixture-entry": "f9aca17f372e7eeb",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "17b3d7e85d2df7ab",
+  "outputs": "18aa4441b16ed4e9",
   "theme": "00434c1ef52195e0",
   "classes": [
    "screen-reader-text",
@@ -705,6 +735,7 @@
    "sgs-shop-set-70eda518",
    "sgs-shop-set-79653def",
    "sgs-shop-set-7ffba17c",
+   "sgs-shop-set-cb283dac",
    "sgs-shop-set-df981d79",
    "sgs-shop-set-f249808e",
    "sgs-shop-set-f77d6fa2",

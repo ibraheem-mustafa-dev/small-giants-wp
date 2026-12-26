@@ -141220,24 +141220,6 @@
    "carriedFrom": "2026-10-23T23:58:47.556Z"
   },
   {
-   "rowId": "effect:J-45:glare",
-   "rowType": "effect",
-   "contentHash": "a72a1e4c45e2955e3acb382648725136eac025dee5baba549c72df8d2778d8c7",
-   "mark": "difference",
-   "markedOn": "2026-12-20",
-   "carriedFrom": null,
-   "by": "go-through"
-  },
-  {
-   "rowId": "effect:J-45:glare#2",
-   "rowType": "effect",
-   "contentHash": "1700531b1c19ba796683f3f9f4b78854cb04e4781ba61d1d453102bd8559d5fb",
-   "mark": "difference",
-   "markedOn": "2026-12-20",
-   "carriedFrom": null,
-   "by": "go-through"
-  },
-  {
    "rowId": "effect:J-50",
    "rowType": "effect",
    "contentHash": "e5299d3c09137a3d42b072b101e186ae663ca74aed22c7ae298dd7a12f06021c",

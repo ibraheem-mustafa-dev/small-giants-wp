@@ -3,6 +3,7 @@
 // the setting takes its own track's share of the draft's list. Its track is the one the element the setting also sizes stands in
 // (a child of the grid the record also lists for the setting); without one, the single track the draft declares as a fixed length. A list the track
 // cannot be told apart in, or one with more than two tracks, is not written.
+import { paintedProps } from './css-families.mjs';
 import { listedTracks } from './normalise.mjs';
 
 const TIER_OF = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };
@@ -12,7 +13,7 @@ const px = ( v ) => parseFloat( v ) || 0;
 
 // The one-track setting that alone paints the column template at a slot, or null.
 export function oneTrackSetting( cal, slot ) {
-	const hits = Object.entries( cal?.settings || {} ).filter( ( [ , e ] ) => 'grid-template-columns' === e.property && ( e.slots || [] ).includes( slot ) );
+	const hits = Object.entries( cal?.settings || {} ).filter( ( [ , e ] ) => paintedProps( e ).includes( 'grid-template-columns' ) && ( e.slots || [] ).includes( slot ) );
 	return 1 === hits.length && hits[ 0 ][ 1 ].oneTrack ? hits[ 0 ][ 0 ] : null;
 }
 

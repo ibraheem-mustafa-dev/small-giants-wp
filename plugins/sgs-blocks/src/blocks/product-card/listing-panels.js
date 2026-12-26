@@ -370,103 +370,114 @@ export function ListingShapePanel( { name, attributes, setAttributes } ) {
 		} );
 
 	return (
-		<PanelBody
-			title={ __( 'Card padding & shadow', 'sgs-blocks' ) }
-			initialOpen={ false }
-		>
-			<SgsBoxControl
-				label={ __( 'Card padding on tablet', 'sgs-blocks' ) }
-				values={
-					( cardPaddingTier && cardPaddingTier.tablet ) ||
-					cardPadding ||
-					{}
-				}
-				presets
-				defaults={ spacingDefaultsFor( name, 'cardPaddingTier' ) }
-				onChange={ ( next ) => setPaddingTier( 'tablet', next ) }
-			/>
-			<SgsBoxControl
-				label={ __( 'Card padding on mobile', 'sgs-blocks' ) }
-				values={
-					( cardPaddingTier && cardPaddingTier.mobile ) ||
-					( cardPaddingTier && cardPaddingTier.tablet ) ||
-					cardPadding ||
-					{}
-				}
-				presets
-				defaults={ spacingDefaultsFor( name, 'cardPaddingTier' ) }
-				onChange={ ( next ) => setPaddingTier( 'mobile', next ) }
-			/>
-			<ToggleControl
-				label={ __( 'Resting shadow', 'sgs-blocks' ) }
-				help={ __(
-					'Off = border only at rest. The shadow when the pointer is over the card is set just below.',
-					'sgs-blocks'
-				) }
-				checked={ showShadow !== false }
-				onChange={ ( v ) => setAttributes( { showShadow: v } ) }
-				__nextHasNoMarginBottom
-			/>
-			<ShadowControl
-				label={ __( 'Shadow on hover', 'sgs-blocks' ) }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				attrNames={ CARD_HOVER_SHADOW_KEYS }
-				hoverOnly
-			/>
-			<SgsFreeTextField
-				type="rich"
-				noLink
-				label={ __( 'No-photo label', 'sgs-blocks' ) }
-				help={ __(
-					'Shown in the photo box of a product with no photo (or the shop’s placeholder image), e.g. “Photo to come”. Empty shows a picture icon. Its size and spacing are in Typography.',
-					'sgs-blocks'
-				) }
-				value={ noImageLabel || '' }
-				onChange={ ( v ) => setAttributes( { noImageLabel: v } ) }
-			/>
-			<SgsLengthControl
-				label={ __( 'Space above the price', 'sgs-blocks' ) }
-				help={ __(
-					'Added to the gap between the card’s rows, above the price row. Empty = none.',
-					'sgs-blocks'
-				) }
-				value={ priceRowSpaceAbove ?? '' }
-				units={ SGS_LENGTH_UNITS }
-				presets={ false }
-				onChange={ ( v ) =>
-					setAttributes( {
-						priceRowSpaceAbove: sgsNormaliseLength( v ),
-					} )
-				}
-			/>
-			<SgsLengthControl
-				label={ __( 'Gap between prices', 'sgs-blocks' ) }
-				help={ __(
-					'The space between the items on the price line. Empty = the standard gap.',
-					'sgs-blocks'
-				) }
-				value={ priceRowGap ?? '' }
-				units={ SGS_LENGTH_UNITS }
-				presets={ false }
-				onChange={ ( v ) =>
-					setAttributes( { priceRowGap: sgsNormaliseLength( v ) } )
-				}
-			/>
-			<SgsLengthControl
-				label={ __( 'Gap between the card’s rows', 'sgs-blocks' ) }
-				help={ __(
-					'The space between the name, the price line and the button. Empty = the standard gap.',
-					'sgs-blocks'
-				) }
-				value={ cardBodyGap ?? '' }
-				units={ SGS_LENGTH_UNITS }
-				presets={ false }
-				onChange={ ( v ) =>
-					setAttributes( { cardBodyGap: sgsNormaliseLength( v ) } )
-				}
-			/>
-		</PanelBody>
+		<>
+			<PanelBody
+				title={ __( 'Card padding & shadow', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<SgsBoxControl
+					label={ __( 'Card padding on tablet', 'sgs-blocks' ) }
+					values={
+						( cardPaddingTier && cardPaddingTier.tablet ) ||
+						cardPadding ||
+						{}
+					}
+					presets
+					defaults={ spacingDefaultsFor( name, 'cardPaddingTier' ) }
+					onChange={ ( next ) => setPaddingTier( 'tablet', next ) }
+				/>
+				<SgsBoxControl
+					label={ __( 'Card padding on mobile', 'sgs-blocks' ) }
+					values={
+						( cardPaddingTier && cardPaddingTier.mobile ) ||
+						( cardPaddingTier && cardPaddingTier.tablet ) ||
+						cardPadding ||
+						{}
+					}
+					presets
+					defaults={ spacingDefaultsFor( name, 'cardPaddingTier' ) }
+					onChange={ ( next ) => setPaddingTier( 'mobile', next ) }
+				/>
+				<ToggleControl
+					label={ __( 'Resting shadow', 'sgs-blocks' ) }
+					help={ __(
+						'Off = border only at rest. The shadow when the pointer is over the card is set just below.',
+						'sgs-blocks'
+					) }
+					checked={ showShadow !== false }
+					onChange={ ( v ) => setAttributes( { showShadow: v } ) }
+					__nextHasNoMarginBottom
+				/>
+				<ShadowControl
+					label={ __( 'Shadow on hover', 'sgs-blocks' ) }
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					attrNames={ CARD_HOVER_SHADOW_KEYS }
+					hoverOnly
+				/>
+				<SgsFreeTextField
+					type="rich"
+					noLink
+					label={ __( 'No-photo label', 'sgs-blocks' ) }
+					help={ __(
+						'Shown in the photo box of a product with no photo (or the shop’s placeholder image), e.g. “Photo to come”. Empty shows a picture icon. Its size and spacing are in Typography.',
+						'sgs-blocks'
+					) }
+					value={ noImageLabel || '' }
+					onChange={ ( v ) => setAttributes( { noImageLabel: v } ) }
+				/>
+			</PanelBody>
+			<PanelBody
+				title={ __( 'Space between the card’s rows', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<SgsLengthControl
+					label={ __( 'Space above the price', 'sgs-blocks' ) }
+					help={ __(
+						'Added to the gap between the card’s rows, above the price row. Empty = none.',
+						'sgs-blocks'
+					) }
+					value={ priceRowSpaceAbove ?? '' }
+					units={ SGS_LENGTH_UNITS }
+					presets={ false }
+					onChange={ ( v ) =>
+						setAttributes( {
+							priceRowSpaceAbove: sgsNormaliseLength( v ),
+						} )
+					}
+				/>
+				<SgsLengthControl
+					label={ __( 'Gap between prices', 'sgs-blocks' ) }
+					help={ __(
+						'The space between the items on the price line. Empty = the standard gap.',
+						'sgs-blocks'
+					) }
+					value={ priceRowGap ?? '' }
+					units={ SGS_LENGTH_UNITS }
+					presets={ false }
+					onChange={ ( v ) =>
+						setAttributes( {
+							priceRowGap: sgsNormaliseLength( v ),
+						} )
+					}
+				/>
+				<SgsLengthControl
+					label={ __( 'Gap between the card’s rows', 'sgs-blocks' ) }
+					help={ __(
+						'The space between the name, the price line and the button. Empty = the standard gap.',
+						'sgs-blocks'
+					) }
+					value={ cardBodyGap ?? '' }
+					units={ SGS_LENGTH_UNITS }
+					presets={ false }
+					onChange={ ( v ) =>
+						setAttributes( {
+							cardBodyGap: sgsNormaliseLength( v ),
+						} )
+					}
+				/>
+			</PanelBody>
+		</>
 	);
 }
 

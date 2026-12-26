@@ -153,7 +153,7 @@
 .product-card .price-row {
 	display: flex;
 	align-items: baseline;
-	gap: 6px 10px;
+	gap: var(--sgs-card-price-row-gap, 6px 10px);
 	/* A5 (QC): margin removed — flex gap on .product-card-body handles rhythm. */
 	margin: 0;
 }

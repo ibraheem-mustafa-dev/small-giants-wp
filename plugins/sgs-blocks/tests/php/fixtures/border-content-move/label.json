@@ -49,8 +49,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:2px",
+            "margin-block-start:calc((1lh - 2px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },
@@ -65,8 +66,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:2px",
+            "margin-block-start:calc((1lh - 2px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },
@@ -81,8 +83,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:2px",
+            "margin-block-start:calc((1lh - 2px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },
@@ -97,8 +100,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:4px",
+            "margin-block-start:calc((1lh - 4px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },
@@ -113,8 +117,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:2px",
+            "margin-block-start:calc((1lh - 2px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },
@@ -129,8 +134,9 @@
             "display:inline-block",
             "flex-shrink:0",
             "height:2px",
+            "margin-block-start:calc((1lh - 2px) / 2)",
             "margin-inline-end:8px",
-            "vertical-align:middle",
+            "vertical-align:top",
             "width:28px"
         ]
     },

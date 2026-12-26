@@ -82,6 +82,7 @@ const asLoop = ( r ) => ( { ...r, properties: ( r.properties || [] ).map( ( p ) 
 export function writePartMotion( { n, list, doc, pending, out, where, holder, mdb, ctx } ) {
 	const used = [];
 	const css = [];
+	const left = [];
 	const bySelector = new Map();
 	// One target per part: a record that animates several parts (an array of them) joins each part's group.
 	list.forEach( ( r ) => String( r.element.selector ).split( /\s*,\s*/ ).forEach( ( piece ) => bySelector.set( piece, [ ...( bySelector.get( piece ) || [] ), r ] ) ) );
@@ -93,6 +94,7 @@ export function writePartMotion( { n, list, doc, pending, out, where, holder, md
 			// A hero's and a logo's SVG parts are animated by their own setting, which the apply stage writes from the same records.
 			if ( unprinted && ( 'sgs/hero' === n.name || LOGO_INLINE[ n.name ] ) ) {
 				used.push( r.id );
+				left.push( r );
 				out.notes.push( { ...where, text: `${ r.id }: ${ unprinted }; the block's SVG part setting animates it (apply stage)` } );
 				continue;
 			}
@@ -124,5 +126,5 @@ export function writePartMotion( { n, list, doc, pending, out, where, holder, md
 			pending.push( target );
 		}
 	}
-	return { used: [ ...new Set( used ) ], css };
+	return { used: [ ...new Set( used ) ], css, left };
 }

@@ -300,13 +300,17 @@ function ItemEditor( { item, fallback, onChange, onRemove } ) {
 					<TextControl
 						label={ __( 'Text', 'sgs-blocks' ) }
 						value={ item.text || '' }
-						onChange={ ( val ) => onChange( { ...item, text: val } ) }
+						onChange={ ( val ) =>
+							onChange( { ...item, text: val } )
+						}
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
 					<ProductFieldSelect
 						text={ item.text || '' }
-						onChange={ ( val ) => onChange( { ...item, text: val } ) }
+						onChange={ ( val ) =>
+							onChange( { ...item, text: val } )
+						}
 					/>
 				</>
 			) }
@@ -680,13 +684,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					left: attributes.iconBoxBorderWidth,
 			  }
 			: attributes.iconBoxBorderWidth || {};
-	// A typed mark's own size; IconPreview draws an emoji at 0.9 of the size it is given.
-	const typedMarkSize = typographyPreviewStyle(
+	// A typed mark's own type; IconPreview draws an emoji at 0.9 of the size it is given.
+	const typedMarkType = typographyPreviewStyle(
 		attributes,
 		'icon',
 		previewTier
-	).fontSize;
+	);
+	const typedMarkSize = typedMarkType.fontSize;
 	const iconStyle = {
+		...typedMarkType,
 		color: colourVar( iconColour ) || undefined,
 		// Icon background circle — empty colour keeps today's output (no
 		// circle); a set colour also sizes the span into a circle, matching
@@ -703,7 +709,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					width: iconBoxSize || undefined,
 					height: iconBoxSize || undefined,
 			  } ),
-		fontSize: typedMarkSize,
 		...( borderWidthIsSet( iconRingWidthBox )
 			? {
 					boxSizing: 'border-box',
@@ -1519,7 +1524,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										label: __( 'Inherit', 'sgs-blocks' ),
 										value: '',
 									},
-									...[ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ].map( ( n ) => ( {
+									...[
+										1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+									].map( ( n ) => ( {
 										label: String( n ),
 										value: String( n ),
 									} ) ),
@@ -1546,19 +1553,27 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					{ showIconColourRow && (
 						<SgsBorderControl
-							label={ __( 'Icon circle ring width', 'sgs-blocks' ) }
+							label={ __(
+								'Icon circle ring width',
+								'sgs-blocks'
+							) }
 							widthValues={ iconRingWidthBox }
 							onWidthChange={ ( next ) =>
 								setAttributes( { iconBoxBorderWidth: next } )
 							}
-							colourLabel={ __( 'Icon circle ring', 'sgs-blocks' ) }
+							colourLabel={ __(
+								'Icon circle ring',
+								'sgs-blocks'
+							) }
 							colourValue={ attributes.iconBoxBorderColour }
 							onColourChange={ ( val ) =>
 								setAttributes( {
 									iconBoxBorderColour: val ?? '',
 								} )
 							}
-							colourHoverValue={ attributes.iconBoxBorderColourHover }
+							colourHoverValue={
+								attributes.iconBoxBorderColourHover
+							}
 							onColourHoverChange={ ( val ) =>
 								setAttributes( {
 									iconBoxBorderColourHover: val ?? '',
@@ -1585,10 +1600,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }
 					{ showIconColourRow && hasTypedMark && (
 						<BaseControl
-							id="sgs-icon-list-typed-mark-size"
-							label={ __( 'Typed mark size', 'sgs-blocks' ) }
+							id="sgs-icon-list-typed-mark"
+							label={ __( 'Typed mark', 'sgs-blocks' ) }
 							help={ __(
-								'The size of a mark typed as text, such as a tick or an emoji. Empty takes the size of the item text.',
+								'The type of a mark typed as text, such as a tick or an emoji. Empty takes the item text’s own.',
 								'sgs-blocks'
 							) }
 							__nextHasNoMarginBottom
@@ -1597,11 +1612,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								attributes={ attributes }
 								setAttributes={ setAttributes }
 								prefix="icon"
-								showStyle={ false }
-								showWeight={ false }
-								showLineHeight={ false }
-								showLetterSpacing={ false }
-								showTransform={ false }
 							/>
 						</BaseControl>
 					) }
@@ -1656,7 +1666,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ /* ── Styles tab ─────────────────────────────────────────────── */ }
 			<InspectorControls group="styles">
 				{ 'typed' === resolvedSource && (
-					<PanelBody initialOpen={ false } title={ __( 'Items', 'sgs-blocks' ) }>
+					<PanelBody
+						initialOpen={ false }
+						title={ __( 'Items', 'sgs-blocks' ) }
+					>
 						{ items.map( ( item, index ) => (
 							<ItemEditor
 								key={ index }
@@ -1834,7 +1847,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						colourHoverGradientValue={ borderColourHoverGradient }
 						onColourHoverGradientChange={ ( val ) =>
-							setAttributes( { borderColourHoverGradient: val ?? '' } )
+							setAttributes( {
+								borderColourHoverGradient: val ?? '',
+							} )
 						}
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>

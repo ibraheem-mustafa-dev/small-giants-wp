@@ -359,6 +359,13 @@
       "attr": "numberHoverTrigger",
       "disposition": "by-design",
       "reason": "Chooses what the pointer must be over to repaint the number hover colours; a hover trigger has no resting canvas appearance."
+    },
+    {
+      "check": "editor-canvas-desync",
+      "block": "sgs/testimonial-slider",
+      "attr": "arrowGap",
+      "disposition": "by-design",
+      "reason": "The space between the side arrows and the cards: the canvas draws the arrows only in the header row, where this space does not apply, and keeps the side arrows hidden."
     }
   ]
 }

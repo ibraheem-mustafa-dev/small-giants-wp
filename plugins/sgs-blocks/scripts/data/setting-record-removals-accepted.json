@@ -5277,6 +5277,15 @@
   ],
   "sgs/post-grid": [
     {
+      "setting": "imageHeight",
+      "part": "sgs-media-el",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "A fixed picture height no longer narrows the picture: the renderer keeps it the full width of its frame, so the height setting paints no width."
+    },
+    {
       "setting": "gridTemplateColumns",
       "part": "ROOT",
       "props": [

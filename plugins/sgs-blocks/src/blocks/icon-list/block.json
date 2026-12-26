@@ -108,7 +108,7 @@
 						"css:width": "iconBoxSize",
 						"css:height": "iconBoxSize"
 					},
-					"_note": "Per-item icon span (`.sgs-icon-list__icon`). `css:color` resolves via default convention `icon`+`Colour`=`iconColour` — `css:font-size` is `iconFontSize` (default convention), the size of a typed mark such as a tick; weight/line-height/etc are honest gaps. iconSize/defaultIconSource are bespoke icon-source controls with no cluster member and surface as orphans, not gaps. `css:stroke` (icon/SVG gradient mechanism) is explicit-mapped to `iconColourGradient` — non-empty wins over iconColour's flat currentColor paint at render time (helpers-svg-gradient.php).",
+					"_note": "Per-item icon span (`.sgs-icon-list__icon`). `css:color` resolves via default convention `icon`+`Colour`=`iconColour` — `css:font-size` is `iconFontSize` (default convention), and the rest of its type (`iconFontFamily`, `iconFontWeight`, `iconLineHeight`...) resolve the same way: the type of a mark typed as text, such as a tick. iconSize/defaultIconSource are bespoke icon-source controls with no cluster member and surface as orphans, not gaps. `css:stroke` (icon/SVG gradient mechanism) is explicit-mapped to `iconColourGradient` — non-empty wins over iconColour's flat currentColor paint at render time (helpers-svg-gradient.php).",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -480,6 +480,60 @@
 		"iconFontSizeUnit": {
 			"type": "string",
 			"default": "px"
+		},
+		"iconFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"iconFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"iconFontStyle": {
+			"type": "string",
+			"enum": [
+				"",
+				"normal",
+				"italic"
+			],
+			"default": ""
+		},
+		"iconTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"iconTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			],
+			"default": ""
+		},
+		"iconLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"iconLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"iconLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"iconLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		},
 		"listColumns": {
 			"type": "object",

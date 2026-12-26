@@ -7561,6 +7561,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "instalmentsLineGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "instalmentsLine"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "instalmentsLineLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
@@ -7656,6 +7665,23 @@
       "fields": {
         "css_property": "writing-mode",
         "css_element": "instalmentsLine"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "instalmentsStrongColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "instalmentsStrong"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "instalmentsStrongFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "instalmentsStrong"
       }
     },
     {
@@ -24014,6 +24040,70 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "iconFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "itemFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -24743,6 +24833,14 @@
       "attr": "dotColourGradient",
       "fields": {
         "css_property": "background-image",
+        "css_element": "dot"
+      }
+    },
+    {
+      "slug": "sgs/label",
+      "attr": "dotGap",
+      "fields": {
+        "css_property": "margin-inline-end",
         "css_element": "dot"
       }
     },
@@ -33686,6 +33784,15 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "cardBodyGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "cardMaxWidth",
       "fields": {
         "css_property": "max-width",
@@ -39962,6 +40069,15 @@
     },
     {
       "slug": "sgs/testimonial-slider",
+      "attr": "arrowGap",
+      "fields": {
+        "css_property": "column-gap",
+        "css_layer": "GRID",
+        "css_element": "stage"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
       "attr": "arrowHeaderGap",
       "fields": {
         "css_property": "margin-bottom",
@@ -45204,6 +45320,13 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "registerHidePrivacy",
+      "fields": {
+        "css_element": "privacyText"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "registerHintMarginTop",
       "fields": {
         "css_property": "margin-top",
@@ -47549,6 +47672,14 @@
       "attr": "pickerPillLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "picker-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerPillPadding",
+      "fields": {
+        "css_property": "padding",
         "css_element": "picker-pill"
       }
     },
@@ -54839,14 +54970,6 @@
       "fields": {
         "css_property": "border-width",
         "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/label",
-      "attr": "dotGap",
-      "fields": {
-        "css_property": "margin",
-        "css_element": "dot"
       }
     },
     {

@@ -136,6 +136,7 @@
 						"css:mask-image": "markerIcon",
 						"css:margin-inline-end": "dotGap"
 					},
+					"prefix": "",
 					"_note": "The opt-in leading dot (`dot`), painted as a decorative `::before` on the label root (render.php): an empty `content`, so the label text stays the accessible text. dotGap is its margin-inline-end to the text."
 				},
 				"line": {

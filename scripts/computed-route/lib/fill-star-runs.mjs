@@ -2,6 +2,7 @@
 // one that makes the block's row as wide as the draft's. A typed star is narrower than its font size, and a picture fills its
 // box, so the font size read off the draft would draw the row wider than the draft does. A run repeated card after card sizes
 // the card stars (`starSize`); a run drawn once sizes the header's (`aggregateStarSize`).
+import { templateKey } from './fact-key.mjs';
 import { setAttr } from './tree.mjs';
 
 const RUN = /^[\u2605\u2606]{3,}$/;
@@ -44,7 +45,7 @@ export function starRunWrites( { nodes, flat, refOf, inventory, schemaOf, calFor
 		const gap = rowGap( calFor( n.name, n ) );
 		const copies = new Map();
 		for ( const e of runs ) {
-			const of = `${ e.template }/${ e.tpl }`;
+			const of = templateKey( { dc: e.template, tpl: e.tpl } );
 			copies.set( of, [ ...( copies.get( of ) || [] ), e ] );
 		}
 		for ( const [ attr, repeated ] of [ [ 'starSize', true ], [ 'aggregateStarSize', false ] ] ) {

@@ -6909,6 +6909,22 @@
 						}
 					]
 				},
+				"group-arrow": {
+					"_comment": "The arrow beside a filter group's name: the drawing in the group's disclosure button. Its setting is the arrow's own width, point to point.",
+					"glyphDrawn": true,
+					"from": "filterSheet",
+					"match": {
+						"tag": [
+							"svg"
+						],
+						"inside": {
+							"tag": [
+								"button"
+							],
+							"ariaExpanded": true
+						}
+					}
+				},
 				"group-count": {
 					"_comment": "The number beside a filter group's name, inside its disclosure button.",
 					"from": "filterSheet",

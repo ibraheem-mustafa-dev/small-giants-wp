@@ -97,7 +97,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_business_info_map_bar_html` | `function sgs_business_info_map_bar_html( array $attributes ): string` | The bar attached under the map (`mapAddressBar`): the Site Info address and a Directions link, or '' when the setting is off or Site Info… | tags a, address, div |
+| `sgs_business_info_map_bar_html` | `function sgs_business_info_map_bar_html( array $attributes ): string` | The bar attached under the map (`mapAddressBar`): the address and a Directions link, or '' when the setting is off or there is no address.… | tags a, address, div |
 | `sgs_business_info_map_bar_css` | `function sgs_business_info_map_bar_css( array $attributes, string $root_sel ): string` | Scoped CSS for the address bar's own look: where it sits (`mapBarPlacement` 'over' stands it inside the map's height, at the foot, in one… | no markup |
 | `sgs_business_info_map_url` | `function sgs_business_info_map_url( string $source, string $address, string $business_name ): string` | The iframe src for the map, or '' when there is nothing to search for. | no markup |
 

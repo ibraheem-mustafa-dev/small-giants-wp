@@ -343,7 +343,18 @@
 		"arrowIconSize": {
 			"type": "object",
 			"default": {},
-			"description": "Size of the drawing inside each arrow per device: {desktop,tablet,mobile}. Unset draws it at half the arrow's size."
+			"description": "Size of the drawing inside each arrow per device: {desktop,tablet,mobile}. Unset draws it at half the arrow's size.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the size of the drawing inside each side arrow.",
+					"trigger": "always, from page load",
+					"parameters": {
+						"value": {
+							"unit": "CSS length"
+						}
+					}
+				}
+			}
 		},
 		"showArrows": {
 			"type": "boolean",

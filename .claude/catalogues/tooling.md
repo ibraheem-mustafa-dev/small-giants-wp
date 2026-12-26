@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3022 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3045 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1065,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1236 scripts
+#### `scripts/` — 1241 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1295,6 +1295,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-absorbed.mjs` | manifest+script-call | The padding of a wrapper the block absorbed (lib/skeleton-absorb-wrapper.mjs; Bean, 2026-11-21), summed with the block's own. |
 | `computed-route/lib/fill-ancestor.mjs` | manifest+script-call | A host's part-wide setting written once (Spec 48 FR-48-14b), Fill's side of the ancestor hop. A block that holds other blocks can own one setting… |
 | `computed-route/lib/fill-appearing.mjs` | manifest+script-call | A part the draft draws only in a state of its own surface (Spec 48 FR-48-81): an account icon wears a dot while the visitor is signed in (`<sc-if… |
+| `computed-route/lib/fill-auto-basis.mjs` | script-call | A flex item in a row whose basis is `auto` is sized by the width its code declares, so where a setting of the block paints the basis (a swipe or… |
 | `computed-route/lib/fill-auto-centre.mjs` | manifest+script-call | A draft box that sits off its parent's start edge because of automatic side margins (`margin: 0 auto`) or a self-alignment |
 | `computed-route/lib/fill-auto-tracks.mjs` | manifest+script-call | The draft's own auto-fill or auto-fit track list on one element (Spec 48 FR-48-8). A grid the draft declares as `repeat(auto-fill, minmax(150px… |
 | `computed-route/lib/fill-band.mjs` | manifest+script-call | The content band's width (Spec 48 FR-48-8, Spec 02 container `contentWidth`) for Fill. A block built on the shared container wrapper renders its… |
@@ -1352,6 +1353,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-gap-items.mjs` | manifest+script-call | What a gap separates (lib/fill-resolve-state.mjs::planSpacing). A flex or grid gap runs between the items of the element that holds it. A node's… |
 | `computed-route/lib/fill-gap-margin.mjs` | manifest+script-call | A gap the draft puts between an element's stacked children, painted by the margin one of the block's settings puts under the child above (an item… |
 | `computed-route/lib/fill-glyph-ink.mjs` | manifest+script-call | A glyph is sized by the ink it draws, not by its box. A draft's icon is often an image or a typed character whose drawing fills less than its box (a… |
+| `computed-route/lib/fill-glyph-mark.mjs` | manifest+script-call | The mark a block draws for a draft's own mark (a plus, a cross, an arrow beside a question), whether the draft types it as a character or draws it as… |
 | `computed-route/lib/fill-glyph-marker.mjs` | manifest+script-call | A block's leading marker layer (`::before`, lib/skeleton-conserve-slots.mjs::LEADING_LAYER) paints its colour as a background |
 | `computed-route/lib/fill-grid-tracks.mjs` | manifest+script-call | A grid node's explicit tracks against what the clone puts in them (Spec 48 FR-48-8, the post-Fill track check). Fill writes a grid node's… |
 | `computed-route/lib/fill-gutter.mjs` | manifest+script-call | The theme's side gutter on a page-level section, which a site-look default paint cannot show. |
@@ -1409,6 +1411,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-mount-version.mjs` | manifest+script-call | The preset a draft mount names (Spec 48A FR-48A-17: a button built once as `Button.dc.html` and mounted through `<dc-import name="Button"… |
 | `computed-route/lib/fill-normal-keywords.mjs` | manifest+script-call | A `normal` keyword a numeric setting cannot hold, written as the value it renders (the class (b) `shape: normal cannot be held` rows of the residual… |
 | `computed-route/lib/fill-odd-row.mjs` | manifest+script-call | The row a draft marks inside a repeated list (Spec 48 FR-48-81). A loop draws one template for every row and fills each row's colour from the draft's… |
+| `computed-route/lib/fill-one-track.mjs` | script-call | A setting that holds ONE track of the block's own grid template (a media or sidebar column beside a flexible one). The record tried it with single… |
 | `computed-route/lib/fill-open-copy.mjs` | manifest+script-call | The resting look of a copy the draft shows open at rest (Spec 48 FR-48-6). A block that keeps its units' open look as its own settings (an… |
 | `computed-route/lib/fill-open-inner.mjs` | manifest+script-call | The open look of a repeated item inside a surface that is already open (Spec 48 FR-48-81): a drawer's accordion row, opened, shows a ring, a filled… |
 | `computed-route/lib/fill-open-machinery.mjs` | manifest+script-call | The CSS that shows and hides an element a state opens (Spec 48 FR-48-95, FR-48-109). A drawer, panel or modal surface is read while its draft state… |
@@ -1461,6 +1464,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-row-widths.mjs` | manifest+script-call | The widths a Fill row (an UNMAPPED or settled row of the Fill report) states its value at: the one reader every pass that takes a row's per-width… |
 | `computed-route/lib/fill-safe-area.mjs` | manifest+script-call | The device safe area for Fill (FR-48-8, the `env()` part): a draft declaration such as the drawer foot's `padding-bottom: calc(16px +… |
 | `computed-route/lib/fill-same-box.mjs` | manifest+script-call | Two elements of one block that are the same box (Spec 48 FR-48-8), for the Fill post-passes. A block's root and its content band (`sgs/container` and… |
+| `computed-route/lib/fill-scoped-selector.mjs` | script-call | The selector a Custom CSS rule names a block's part by, and the parts no rule can name. |
 | `computed-route/lib/fill-scrim-menu.mjs` | manifest+script-call | Whether the draft dims the page behind an open menu of its header (Spec 48 FR-48-8). A draft may draw one backdrop for its drawer and its menus (a… |
 | `computed-route/lib/fill-scrim.mjs` | manifest+script-call | Fill's writer of the page dimming behind a drawer or the basket panel (Spec 48 FR-48-8, plan RF1): the draft draws one backdrop element beside its… |
 | `computed-route/lib/fill-scroll-row.mjs` | manifest+script-call | A row of items that scrolls sideways and snaps into place (Spec 48 FR-48-1 declared forms, R-47-3 one engine): a draft slider is a box whose items… |
@@ -1896,6 +1900,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-rank.mjs` | script-call | Ranks a site run's open walker rows (PF11). A clone run leaves thousands of open rows per page and a real gap is one row in about two thousand, so… |
 | `computed-route/lib/site-run-settings.mjs` | manifest+script-call | The site-wide settings a run read, applied to the clone's own site (Spec 48 FR-48-63, FR-48-87). A stage that reads a value belonging to the whole… |
 | `computed-route/lib/site-run-shop-settings.mjs` | manifest+script-call | The shop settings of the site a run writes (Spec 48 FR-48-55): the options the shop and checkout drafts call for, set by the site build's own steps… |
+| `computed-route/lib/site-run-site-info.mjs` | script-call | The site's own details (Site Info, the site title and tagline) on a run of a site already set up: the set-up step's command |
 | `computed-route/lib/site-run-solve-tree.mjs` | script-call | The tree a surface's run built, kept where surfaces.json names the surface's tree (`tree`). Solve (solve.mjs) reads and repairs that file, and a site… |
 | `computed-route/lib/site-run-solve.mjs` | manifest+script-call | The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and the… |
 | `computed-route/lib/site-run-stale-templates.mjs` | manifest+script-call | A saved template copy no surface builds any more, removed before a site run builds (Spec 48 FR-48-55 step 8 and FR-48-56). |

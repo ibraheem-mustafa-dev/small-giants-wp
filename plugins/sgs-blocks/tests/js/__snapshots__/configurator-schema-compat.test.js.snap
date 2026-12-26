@@ -263,6 +263,7 @@ exports[`sgs/product-card — Typed shape is a deprecation-free subset attribute
   "brandTextWrap": "string",
   "brandUseLogo": "boolean",
   "brandWritingMode": "string",
+  "cardBodyGap": "string",
   "cardContentSource": "string",
   "cardMaxWidth": "string",
   "cardPadding": "object",

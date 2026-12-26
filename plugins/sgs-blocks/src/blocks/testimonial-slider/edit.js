@@ -173,6 +173,8 @@ export default function Edit( { attributes, setAttributes } ) {
 			  slidesDesktop;
 	const slidePeekNow =
 		resolveResponsiveTier( slidePeek, previewTier )?.value || '';
+	const arrowIconSizeNow =
+		resolveResponsiveTier( arrowIconSize, previewTier )?.value || undefined;
 	const slideGapNow =
 		resolveResponsiveTier( slideGap, previewTier )?.value || '';
 	const slideBleedNow =
@@ -1025,7 +1027,13 @@ export default function Edit( { attributes, setAttributes } ) {
 							key={ dir }
 							className={ `sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--${ dir }` }
 						>
-							<span className="sgs-testimonial-slider__arrow-icon">
+							<span
+								className="sgs-testimonial-slider__arrow-icon"
+								style={ {
+									width: arrowIconSizeNow,
+									height: arrowIconSizeNow,
+								} }
+							>
 								<IconPreview
 									source="lucide"
 									name={ icon }

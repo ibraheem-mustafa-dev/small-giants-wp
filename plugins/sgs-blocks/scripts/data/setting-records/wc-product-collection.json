@@ -502,45 +502,45 @@
  ],
  "proofCache": [
   {
-   "fp": "61de7a5760f15b2d",
+   "fp": "c6b04a144b8e32de",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5c2572bdeb236910",
+   "fp": "21360c1c99485430",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "06ed3e9e157a7e06",
+   "fp": "9d7218a5e289de23",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "731110bbe882e8ca",
+   "fp": "1ae21fd1578458f0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6590d9a746b30830",
+   "fp": "7fb0c1c8d5870874",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4f51a2e0e02bcdcd",
+   "fp": "fe914de8944d683c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c2fa5eca782636bb",
+   "fp": "29272af4af90a2f3",
    "v": "removed"
   },
   {
-   "fp": "4e81fd65f2283f4d",
+   "fp": "1630dc6de74b246b",
    "v": "removed"
   },
   {
-   "fp": "c34f3776bedfb548",
+   "fp": "766a20f2c83a858f",
    "v": "removed"
   },
   {
@@ -548,36 +548,36 @@
    "v": "removed"
   },
   {
-   "fp": "7091287cc1e0e891",
+   "fp": "218740c06e54eea7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "dc76571ada4c428b",
+   "fp": "ea747699d38d1223",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "475ce1a8255c5889",
+   "fp": "339053dc58440e75",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "25c1adcf932f5ed0",
+   "fp": "d90e7154494b7810",
    "v": "removed"
   },
   {
-   "fp": "1d9f12ea71d31370",
+   "fp": "88a42362bc973771",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "366a55dc5bd5a0b2",
+   "fp": "58ac4eac8ec4fa0c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5fd0a48c72633af7",
+   "fp": "6e4e571f6b610104",
    "v": "proved",
    "kind": "value"
   },
@@ -708,7 +708,7 @@
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
-   "includes/helpers-carousel-dots.php": "c8ced977cdb7e78b",
+   "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
@@ -886,8 +886,8 @@
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
    "includes/woocommerce/commerce-look/cards.php": "690ebb814de18477",
-   "includes/woocommerce/commerce-look/fields.php": "6b728dd84a02a207",
-   "includes/woocommerce/commerce-look/helpers.php": "41a9587cf5fed77d",
+   "includes/woocommerce/commerce-look/fields.php": "7d762dee3bac0c94",
+   "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "7d0814beb31b0c06",
    "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
@@ -895,7 +895,7 @@
    "includes/woocommerce/commerce-look/table.php": "4d2523f4816d088b",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "ac64e3b47dbf6e0a",
+   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
    "src/blocks/container/render.php": "f3a1310780a20873",
    "shipped:src/blocks/container/style.css": "34941b3abad1f0e6",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
@@ -904,7 +904,7 @@
    "reach:assets/css/fx-cursor-field.css": "b8c29209db389c9a",
    "reach:assets/css/fx-curtain.css": "3274fba24f3c5c26",
    "reach:assets/css/fx-generative-background.css": "07016baa0ae42cd1",
-   "reach:assets/css/fx-glare.css": "4ad84789193d94fb",
+   "reach:assets/css/fx-glare.css": "6602822c4bfca059",
    "reach:assets/css/fx-grid-dots.css": "6dfd102293ae0235",
    "reach:assets/css/fx-horizontal-panel.css": "6fc7e01fc7e7af91",
    "reach:assets/css/fx-lottie.css": "a9591ac36d48f3d9",
@@ -931,7 +931,7 @@
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
    "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "d3b7d6ee2a678c7d",
+   "reach:assets/css/motion.css": "a866239358343857",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

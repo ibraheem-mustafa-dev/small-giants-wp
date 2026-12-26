@@ -71,3 +71,13 @@ test( 'MUST FAIL: the page read measures a text glyph\'s ink at its font and non
 	assert.equal( ( await read( 1 ) ).g[ 0 ].styles[ 'glyph:w' ], '', 'a button holding a drawing' );
 	assert.equal( ( await read( 2 ) ).g[ 0 ].styles[ 'glyph:w' ], '', 'a button holding words' );
 } );
+
+test( 'MUST FAIL: a part whose live glyph is sized by its own ink (glyphDrawn) reads the drawn extent of the draft\'s svg, not its box', async () => {
+	const arrow = ( style ) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="${ style }"><path d="M5 9l7 7 7-7"></path></svg>`;
+	await page.setContent( `<!doctype html><body><button aria-expanded="true"><span>Shape</span>${ arrow( '' ) }</button><button aria-expanded="false"><span>Size</span>${ arrow( 'transform:rotate(-90deg)' ) }</button><button>x</button></body>` );
+	const read = ( match ) => page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { a: { from: 'page', match, glyphDrawn: true } } }, names: [ 'a' ], props: READ_PROPS, pages: {} } );
+	const { a } = await read( { tag: [ 'svg' ] } );
+	assert.equal( a.length, 2 );
+	a.forEach( ( x ) => assert.ok( Math.abs( primitive( 'width', x.styles ) - 16 * 13 / 24 ) < 0.01, `${ primitive( 'width', x.styles ) }: a turned arrow has the same width` ) );
+	assert.equal( ( await read( { tag: [ 'button' ] } ) ).a[ 0 ].styles[ 'glyph:w' ], '', 'a node that is no svg has no drawn extent' );
+} );

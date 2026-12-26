@@ -16,21 +16,23 @@ describe( 'the hint on the swipe layout (style.scss and the switch template)', (
 		return sheet.split( '@media' ).filter( ( chunk ) => chunk.startsWith( query ) ).join( '' );
 	};
 
-	it( 'MUST FAIL: below the switch width a timeline with narrow words shows the row as a block and hides all but the hint', () => {
+	it( 'MUST FAIL: below the switch width a timeline with narrow words shows the row as a line and hides all but the hint', () => {
 		const rules = narrowRules( css( 'blocks/timeline/style.scss' ), '(max-width:767.98px){' );
-		expect( rules ).toMatch( /\.sgs-timeline--hint-narrow[^{]*>\.sgs-timeline__panel-row\{display:block\}/ );
+		expect( rules ).toMatch( /\.sgs-timeline--hint-narrow[^{]*>\.sgs-timeline__panel-row\{display:flex;/ );
 		expect( rules ).toMatch( /\.sgs-timeline--hint-narrow[^{]*\.sgs-timeline__panel-row>:not\(\.sgs-timeline__panel-hint\)\{display:none\}/ );
 	} );
 
 	it( 'a timeline without narrow words gets no rule for them: the row stays hidden below the switch width (negative control)', () => {
 		const sheet = css( 'blocks/timeline/style.scss' );
 		expect( sheet ).toMatch( /\.sgs-timeline__panel-row\{display:none\}/ );
-		expect( sheet.match( /hint-narrow/g ).length ).toBe( 2 );
+		const shown = narrowRules( sheet, '(max-width:767.98px){' ).match( /[^{}]*__panel-row\{display:(?!none)/g );
+		expect( shown.length ).toBeGreaterThan( 0 );
+		expect( shown.filter( ( rule ) => ! /hint-narrow/.test( rule ) ) ).toEqual( [] );
 	} );
 
-	it( 'the switch template carries the same two rules on the sentinel width, so a collapsePoint timeline shows the hint at its own width', () => {
+	it( 'the switch template carries the same rules on the sentinel width, so a collapsePoint timeline shows the hint at its own width', () => {
 		const rules = narrowRules( css( 'sheet-templates/timeline-switch/style.scss' ), '(max-width:99998.98px){' );
-		expect( rules ).toMatch( /\.sgs-timeline--hint-narrow[^{]*>\.sgs-timeline__panel-row\{display:block\}/ );
+		expect( rules ).toMatch( /\.sgs-timeline--hint-narrow[^{]*>\.sgs-timeline__panel-row\{display:flex;/ );
 		expect( rules ).toMatch( /:not\(\.sgs-timeline__panel-hint\)\{display:none\}/ );
 	} );
 } );

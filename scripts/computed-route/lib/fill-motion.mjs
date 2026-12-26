@@ -30,7 +30,6 @@ import { positionsByTemplate, paintsCircle } from './motion-behaviour-settings.m
 import { normaliseReveals } from './motion-reveal.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { effectCssItems } from './effect-css-equivalent.mjs';
-import { LOGO_INLINE } from './apply-chrome-logo.mjs';
 import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
@@ -500,6 +499,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 		const pending = [];
 		const stills = new Set();
 		const boxes = [];
+		const svgLoops = [];
 		let at = null;
 		const flush = () => at && used.slice( at.from ).forEach( ( id ) => usedAt.add( `${ id }@${ at.key }` ) );
 		for ( const t of n.targets ) {
@@ -523,6 +523,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 				const partWrites = writePartMotion( { n, list: partList, doc, pending, out, where, holder: key, mdb, ctx } );
 				used.push( ...partWrites.used );
 				boxes.push( ...partWrites.css );
+				svgLoops.push( ...partWrites.left );
 				keys.forEach( ( k ) => split.parts.delete( k ) );
 			}
 			applyStrip( { n, target: t, key, idx, out, where, flat, hasAttr, reads } );
@@ -745,17 +746,20 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			out.unmapped.push( { node: ref, block: n.name, slot: '', property: 'motion', value: 'default-ticker', reason: ticker.refused } );
 		}
 		// Effect rows Bean marked custom-css (Spec 48 FR-48-17): the hover rule goes in the box that holds the loop's rule. The
-		// whole inventory (`all`) is read: the loop a hover speeds up is often a part record of injected content. A logo whose
-		// hover records are an inlined SVG's part records takes its hover rate with the parts the apply stage reads from them
-		// (lib/apply-chrome-logo.mjs::logoRule, svgParts), so Fill writes no second hover rule on it.
+		// whole inventory (`all`) is read: the loop a hover speeds up is often a part record of injected content. A loop the
+		// apply stage animates with the block's SVG part setting (`svgLoops`) takes its hover rate there too, from the hover's
+		// own record where that names the inlined SVG's part (lib/apply-chrome-logo.mjs::logoRule); one that does not is a gap.
 		const hover = effectCssItems( { marked: cssEffects, records: all, items: boxes } );
-		const svgPart = ( id ) => svgIdsOf( all.find( ( r ) => r.id === id ) ?? {} ).length > 0;
-		if ( hover.items.length && LOGO_INLINE[ n.name ] && hover.used.every( svgPart ) ) {
-			out.notes.push( ...hover.used.map( ( id ) => ( { node: ref, block: n.name, slot: '', text: `${ id }: the logo's hover rate is written by the apply stage with the parts read from the draft's records (lib/apply-chrome-logo.mjs::logoRule)` } ) ) );
-			used.push( ...hover.used );
-		} else if ( hover.items.length ) {
-			boxes.push( ...hover.items );
-			used.push( ...hover.used );
+		boxes.push( ...hover.items );
+		used.push( ...hover.used );
+		const svgHover = effectCssItems( { marked: cssEffects, records: all, items: svgLoops.map( ( r ) => ( { record: r, css: '& part { animation: x; }' } ) ) } );
+		for ( const id of svgHover.used ) {
+			if ( svgIdsOf( all.find( ( r ) => r.id === id ) ).length ) {
+				out.notes.push( { node: ref, block: n.name, slot: '', text: `${ id }: the hover rate is written by the apply stage with the SVG parts read from the draft's records` } );
+				used.push( id );
+			} else {
+				out.unmapped.push( { node: ref, block: n.name, slot: '', property: 'motion', value: id, reason: 'the hover speeds up a part of the inlined SVG, and its record names no part of that SVG, so the apply stage cannot write its rate' } );
+			}
 		}
 		if ( boxes.length ) {
 			writeLoopCss( n, boxes, { flat, ref, out } );

@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "if ( hover.items.length ) {",
-		"replace": "if ( false ) {",
+		"find": "boxes.push( ...hover.items );",
+		"replace": "",
 		"why": "a marked record writes no hover rule"
 	},
 	{
@@ -43,8 +43,14 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "if ( hover.items.length && LOGO_INLINE[ n.name ] && hover.used.every( svgPart ) ) {",
-		"replace": "if ( false ) {",
-		"why": "Fill writes a second hover rule on a logo the apply stage animates"
+		"find": "if ( svgIdsOf( all.find( ( r ) => r.id === id ) ).length ) {",
+		"replace": "if ( true ) {",
+		"why": "a hover rate whose record names no part of the SVG is said to be written by the apply stage"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "svgLoops.push( ...partWrites.left );",
+		"replace": "",
+		"why": "a logo's hover rate is dropped with no note"
 	}
 ]

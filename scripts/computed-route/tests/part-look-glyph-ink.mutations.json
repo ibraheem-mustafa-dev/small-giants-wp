@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'glyph:w': loc.glyphInk ? glyphInk( el ).w : ''",
+		"find": "'glyph:w': loc.glyphDrawn ? drawnInk( el ).w : loc.glyphInk ? glyphInk( el ).w : ''",
 		"replace": "'glyph:w': glyphInk( el ).w",
 		"why": "every part reads a glyph, locator or not"
 	},
@@ -52,5 +52,17 @@
 		"find": "parseFloat( st.fontSize ) * SCALE",
 		"replace": "parseFloat( st.fontSize )",
 		"why": "the ink is measured at one scale, rounded to whole pixels"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "loc.glyphDrawn ? drawnInk( el ).w :",
+		"replace": "",
+		"why": "the arrow's drawn extent is not read"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "box[ start ] + box[ size ] + line / 2",
+		"replace": "box[ start ] + box[ size ]",
+		"why": "the line's thickness is left out of the extent"
 	}
 ]

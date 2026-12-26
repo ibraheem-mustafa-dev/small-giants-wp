@@ -12,7 +12,7 @@ import { cssEquivalentOf, customCssEffectIds } from '../lib/effect-css-equivalen
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const schema = loadMotionSchema();
-const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [] } ) ) );
+const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [], 'sgs/text': [] } ) ) );
 const part = { dc: 'Site', template_tpl_id: [ '43', '684' ], selector: '#spin', selection_rule: 'the part "spin" of the content the code puts into <brand-mark>', description: '' };
 const SPIN = { id: 'L-01', name: 'spin', mechanism: 'waapi', status: 'active', element: part, source: { file: 'mark.js', function: 'load', line: 44, code: '' }, trigger: { type: 'load', detail: '' }, properties: [ { property: 'rotate', from: '0deg', to: '360deg' } ], duration_ms: 60000, delay_ms: 0, easing: 'linear', iterations: 'infinite', direction: 'normal' };
 const hoverControl = ( id, to, file = 'mark.js' ) => ( { id, name: id, mechanism: 'waapi-control', status: 'active', element: { dc: 'Site', template_tpl_id: null, selector: 'this._spin', description: '' }, source: { file, function: 'play', line: 52, code: '' }, trigger: { type: 'hover', detail: 'mouseenter listener on this' }, properties: [ { property: 'playback-rate', from: null, to } ], duration_ms: 0, delay_ms: 0, easing: null, iterations: 1, direction: null } );
@@ -20,9 +20,11 @@ const FAST = hoverControl( 'J-1', 14 );
 const TEMPLATE = { elements: { 'Site/43': { tag: 'brand-mark', attrs: {} }, 'Site/684': { tag: 'brand-mark', attrs: {} } } };
 const intakeOf = ( records, review = [] ) => ( { inventory: { animations: { records } }, review } );
 
-const run = ( records, cssEffects ) => {
-	const nodes = [ { index: 0, name: 'sgs/responsive-logo', targets: [ { id: '0:', slot: '', finder: { tpl: 'Site/43#0' } } ] } ];
-	const flat = [ { name: 'sgs/responsive-logo', attributes: {}, ref: 'r0' } ];
+// A block that prints its inlined SVG with ids of its own (the logo) has its parts animated by the apply stage; any other block's are
+// animated by Fill's Custom CSS.
+const run = ( records, cssEffects, name = 'sgs/text' ) => {
+	const nodes = [ { index: 0, name, targets: [ { id: '0:', slot: '', finder: { tpl: 'Site/43#0' } } ] } ];
+	const flat = [ { name, attributes: {}, ref: 'r0' } ];
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: TEMPLATE, hasAttr: () => true, keyScope: 'site|header', cssEffects } );
 	return { out, attrs: flat[ 0 ].attributes };
 };
@@ -69,10 +71,15 @@ test( 'negative control: an unmarked record, or a difference mark, writes no hov
 // The draft's records of an inlined SVG's parts: the apply stage reads the logo's hover rate from them with its parts.
 const inSvg = ( r ) => ( { ...r, element: { ...r.element, selector: 'inlined SVG → [id="spin"]' } } );
 
-test( 'MUST FAIL: a logo whose hover rate is an inlined SVG part record gets no second hover rule from Fill, only a note', () => {
-	const marked = new Set( [ 'J-1' ] );
-	const { out, attrs } = run( [ SPIN, inSvg( FAST ) ], marked );
-	assert.doesNotMatch( attrs.sgsCustomCss ?? '', /:hover/ );
-	assert.ok( out.notes.some( ( n ) => /^J-1: the logo's hover rate is written by the apply stage with the parts read from the draft's records/.test( n.text ?? '' ) ), JSON.stringify( out.notes ) );
-	assert.match( run( [ SPIN, FAST ], marked ).attrs.sgsCustomCss, /&:hover #spin/, 'a hover record that is no SVG part record is written by Fill' );
+test( 'MUST FAIL: a logo\'s spin and its hover rate are left to the apply stage: Fill writes neither rule and notes both', () => {
+	const { out, attrs } = run( [ SPIN, inSvg( FAST ) ], new Set( [ 'J-1' ] ), 'sgs/responsive-logo' );
+	assert.equal( attrs.sgsCustomCss, undefined );
+	assert.ok( out.notes.some( ( n ) => /^J-1: the hover rate is written by the apply stage/.test( n.text ?? '' ) ), JSON.stringify( out.notes ) );
+	assert.ok( ! out.unmapped.some( ( u ) => 'J-1' === u.value ), JSON.stringify( out.unmapped ) );
+} );
+
+test( 'MUST FAIL: a logo\'s hover rate whose record names no part of the inlined SVG is listed as a gap', () => {
+	const { out, attrs } = run( [ SPIN, FAST ], new Set( [ 'J-1' ] ), 'sgs/responsive-logo' );
+	assert.equal( attrs.sgsCustomCss, undefined );
+	assert.ok( out.unmapped.some( ( u ) => 'J-1' === u.value && /names no part of that SVG/.test( u.reason ) ), JSON.stringify( out.unmapped ) );
 } );

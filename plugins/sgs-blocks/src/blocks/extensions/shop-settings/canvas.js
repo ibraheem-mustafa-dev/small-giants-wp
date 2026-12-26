@@ -1,5 +1,5 @@
 /**
- * The editor canvas's look for the filter group heading and price slider shop settings: the custom properties and label
+ * The editor canvas's look for the filter group heading, option list and price slider shop settings: the custom properties and label
  * colour includes/woocommerce/shop-settings/css.php prints on the front end, scoped to the block's canvas wrapper. A
  * setting left empty prints nothing.
  *
@@ -43,6 +43,10 @@ const PREVIEWS = {
 			),
 		} );
 	},
+	'woocommerce/product-filter-checkbox-list': ( attributes, root ) =>
+		rule( root, {
+			'--sgs-filter-list-min': attributes.sgsShopListRowHeight,
+		} ),
 	'woocommerce/product-filter-price-slider': ( attributes, root ) => {
 		const {
 			sgsShopSliderTrackSize,
