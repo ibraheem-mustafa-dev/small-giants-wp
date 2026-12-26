@@ -1,6 +1,6 @@
 <?php
 /**
- * The choice flow takes a product's picture only when it is a real photo, by the product card's test: a placeholder is left
+ * Choice flow: it takes a product's picture only when it is a real photo, by the product card's test: a placeholder is left
  * out of the summary's picture and of the variation seed (so no option tile lays it over its swatch), and the brand fills the
  * photo's place instead. A real photo is used as before.
  *
@@ -15,9 +15,17 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 
+/**
+ * A placeholder is not a photo.
+ */
 final class ChoiceFlowPlaceholderPhotoTest extends TestCase {
 
-	/** @return array{panel: string, seed: string} */
+	/**
+	 * Render the summary panel and the variation seed for a product with the given photo.
+	 *
+	 * @param string $photo Photo case the runner stubs.
+	 * @return array{panel: string, seed: string}
+	 */
 	private static function flow( string $photo ): array {
 		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/stubs/choice-flow-photo-runner.php' ) . ' ' . escapeshellarg( $photo ) . ' 2>&1' );
 		$got = json_decode( $out, true );
