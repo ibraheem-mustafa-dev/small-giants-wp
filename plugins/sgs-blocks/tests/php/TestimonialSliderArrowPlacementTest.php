@@ -79,7 +79,7 @@ final class TestimonialSliderArrowPlacementTest extends TestCase {
 		$header = $this->render_slider( array( 'showArrows' => true, 'arrowPlacement' => 'header', 'arrowHeaderGap' => '38px' ) );
 		$beside = $this->render_slider( array( 'showArrows' => true, 'arrowHeaderGap' => '38px' ) );
 
-		$this->assertSame( 1, preg_match( '/\.sgs-testimonial-slider-[0-9a-f]{8}\.wp-block-sgs-testimonial-slider>\.sgs-carousel-arrows\{margin-bottom:38px;?\}/', $header ), 'the row\'s gap above the track: ' . $header );
+		$this->assertSame( 1, preg_match( '/\.sgs-testimonial-slider-[0-9a-f]{8}\.wp-block-sgs-testimonial-slider>\.sgs-carousel-arrows,\.sgs-testimonial-slider-[0-9a-f]{8}\.wp-block-sgs-testimonial-slider>\.sgs-container__inner>\.sgs-carousel-arrows\{margin-bottom:38px;?\}/', $header ), 'the row\'s gap above the track: ' . $header );
 		$this->assertStringNotContainsString( '38px', $beside, 'a slider that keeps the arrows beside the track prints no gap rule' );
 		$this->assertStringNotContainsString( 'style="', $header );
 	}
