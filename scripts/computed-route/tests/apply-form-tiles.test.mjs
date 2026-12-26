@@ -55,7 +55,10 @@ test( 'MUST FAIL: a selected tile\'s shadow, which no direct write holds, is res
 test( 'tiles: a tick the draft shows in line, over a live tick that is hidden, writes selectedCheckPosition; a shown tick writes none', () => {
 	const d = read( { selectedBg: 'rgb(10, 126, 168)', check: tick, hoverBorder: 'rgba(0, 0, 0, 0)' } );
 	const l = read( { selectedBg: 'rgb(10, 126, 168)', check: hidden, hoverBorder: 'rgba(0, 0, 0, 0)' } );
-	assert.deepEqual( writes( tiles.decide( ctx( d, l ) ) ), [ [ 'selectedCheckPosition', 'inline-start' ] ] );
+	const first = writes( tiles.decide( ctx( d, l ) ) );
+	assert.deepEqual( first.find( ( [ a ] ) => 'selectedCheckPosition' === a ), [ 'selectedCheckPosition', 'inline-start' ] );
+	// A tick not drawn yet has no look to compare: the draft's own is written in the same round, with no inset for a tick in line.
+	assert.deepEqual( first.map( ( [ a ] ) => a ).sort(), [ 'selectedCheckPosition', 'tileCheckBackgroundColour', 'tileCheckColour', 'tileCheckSize' ] );
 	assert.deepEqual( writes( tiles.decide( ctx( d, d ) ) ), [] );
 	// Negative control: a draft with no tick writes no position.
 	assert.deepEqual( writes( tiles.decide( ctx( { ...d, selected: { ...d.selected, check: null } }, l ) ) ), [] );
@@ -169,4 +172,12 @@ test( 'consent text: a size and a colour differing from the draft are the form\'
 	assert.equal( colour[ 0 ].status, 'op' );
 	assert.equal( colour[ 0 ].writes[ 0 ].attr, 'consentColour' );
 	assert.deepEqual( partItems( { ctx: c, element: 'consent-text', prop: 'font-size', drafts: [ '14px' ], lives: [ '14px' ] } ), [] );
+} );
+
+test( 'tiles: a picked border one pixel wider than the draft\'s is written back; the same width writes nothing', () => {
+	const d = read( { selectedBg: 'rgb(10, 126, 168)', check: tick, hoverBorder: 'rgba(0, 0, 0, 0)' } );
+	const l = read( { selectedBg: 'rgb(10, 126, 168)', check: tick, hoverBorder: 'rgba(0, 0, 0, 0)' } );
+	l.selected.tile[ 'border-top-width' ] = '3px';
+	assert.deepEqual( writes( tiles.decide( ctx( d, l ) ) ).map( ( w ) => w[ 0 ] ), [ 'tileSelectedBorderWidth' ] );
+	assert.deepEqual( writes( tiles.decide( ctx( d, d ) ) ), [] );
 } );

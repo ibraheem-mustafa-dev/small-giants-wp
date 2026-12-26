@@ -141,14 +141,16 @@ export const tiles = {
 			return [];
 		}
 		const items = [];
-		const of = ( element, state, key, part, props ) => props.forEach( ( prop ) => items.push( ...partItems( { ctx, element, prop, state, drafts: [ d[ key ]?.[ part ]?.[ prop ] ], lives: [ l[ key ]?.[ part ]?.[ prop ] ], check: { probe: [ key, part ] } } ) ) );
+		const of = ( element, state, key, part, props, read = l ) => props.forEach( ( prop ) => items.push( ...partItems( { ctx, element, prop, state, drafts: [ d[ key ]?.[ part ]?.[ prop ] ], lives: [ read[ key ]?.[ part ]?.[ prop ] ], check: { probe: [ key, part ] } } ) ) );
 		of( 'tile', null, 'rest', 'tile', REST );
 		of( 'tile-selected', null, 'selected', 'tile', SELECTED );
 		items.push( ...selectedMove( { ctx, d, l } ) );
 		const want = shown( d.selected.check );
 		const have = shown( l.selected.check );
-		if ( want && want === have ) {
-			of( 'tile-check', null, 'selected', 'check', CHECK );
+		// A tick the live tile does not draw yet, or draws elsewhere, has nothing to compare with: the draft's own looks are written in
+		// the same round as its position. An inset (`top`) belongs to a corner badge only.
+		if ( want ) {
+			of( 'tile-check', null, 'selected', 'check', CHECK.filter( ( p ) => 'corner' === want || 'top' !== p ), want === have ? l : {} );
 		}
 		if ( ! want && have ) {
 			items.push( ...selectedStyle( { ctx, d, have } ) );

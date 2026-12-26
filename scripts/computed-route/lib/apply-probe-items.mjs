@@ -79,7 +79,9 @@ export function partItems( { ctx, element, prop, state = null, drafts, lives, la
 	// A draft line height of `normal` is its measured line box, so a live that already paints that height is equal to it.
 	const normal = 'line-height' === prop && 'normal' === String( want[ 0 ] ).trim() && normalPx > 0 ? normalKeywords( prop, { 1440: want[ 0 ] }, { snaps: { 1440: { normalLineHeight: normalPx, styles: { 'font-size': fontPx ? `${ fontPx }px` : undefined } } } } ) : null;
 	const wantAs = normal?.draft[ 1440 ] ?? want[ 0 ];
-	if ( 1 === have.length && ( stacks ? firstFamily( want[ 0 ] ) === firstFamily( have[ 0 ] ) : ! differs( want[ 0 ], have[ 0 ] ) || ! differs( wantAs, have[ 0 ] ) ) ) {
+	// A border width is compared to a quarter pixel: the pixel of play other lengths have would hide a 3px edge under a 2px one.
+	const unlike = /^border.*-width$/.test( prop ) ? ( a, b ) => Math.abs( parseFloat( a ) - parseFloat( b ) ) > 0.25 : differs;
+	if ( 1 === have.length && ( stacks ? firstFamily( want[ 0 ] ) === firstFamily( have[ 0 ] ) : ! unlike( want[ 0 ], have[ 0 ] ) || ! unlike( wantAs, have[ 0 ] ) ) ) {
 		return [];
 	}
 	if ( 'line-height' === prop && 'normal' === String( want[ 0 ] ).trim() && normalAll.length > 1 ) {
