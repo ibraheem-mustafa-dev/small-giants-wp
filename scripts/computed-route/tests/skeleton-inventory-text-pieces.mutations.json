@@ -1,4 +1,5 @@
 [
-	{"file": "lib/skeleton-inventory.mjs", "find": "own += 3 === c.nextSibling?.nodeType ? c.nodeValue : `${ c.nodeValue } `;", "replace": "own += `${ c.nodeValue } `;", "why": "a space is added between text pieces drawn side by side"},
-	{"file": "lib/skeleton-inventory.mjs", "find": "own += 3 === c.nextSibling?.nodeType ? c.nodeValue : `${ c.nodeValue } `;", "replace": "own += c.nodeValue;", "why": "words either side of an element run together"}
+	{"file": "lib/skeleton-inventory.mjs", "find": "own += runsOn( c.nextSibling ) ? c.nodeValue : `${ c.nodeValue } `;", "replace": "own += `${ c.nodeValue } `;", "why": "a space is added between text pieces drawn side by side"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "own += runsOn( c.nextSibling ) ? c.nodeValue : `${ c.nodeValue } `;", "replace": "own += c.nodeValue;", "why": "words either side of an element run together"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "own += runsOn( c ) && runsOn( c.nextSibling ) ? c.textContent : `${ c.textContent } `;", "replace": "own += `${ c.textContent } `;", "why": "a filled-in value in an inline wrapper gains a space"}
 ]

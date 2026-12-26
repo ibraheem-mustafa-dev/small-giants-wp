@@ -35,3 +35,13 @@ test( 'NEGATIVE: words either side of an element stay two words, and a space the
 	assert.equal( await words( 'Pay<b data-dc-tpl="3">£3</b>now' ), 'Pay now' );
 	assert.equal( await words( '', [ 'Order ', 'now' ] ), 'Order now' );
 } );
+
+test( 'MUST FAIL: a filled-in value in its own inline wrapper gains no space', async () => {
+	assert.equal( await words( 'Cat-eye shape in <span class="v">Acetate</span>, <span class="v">Ivory</span>' ), 'Cat-eye shape in Acetate, Ivory' );
+	assert.equal( await words( '£<span class="v">129</span>' ), '£129' );
+} );
+
+test( 'NEGATIVE: a wrapper drawn as its own box, and a line break, still part the words', async () => {
+	assert.equal( await words( '<span style="display:block">Frame</span><span style="display:block">Lens</span>' ), 'Frame Lens' );
+	assert.equal( await words( 'Frame<br>Lens' ), 'Frame Lens' );
+} );

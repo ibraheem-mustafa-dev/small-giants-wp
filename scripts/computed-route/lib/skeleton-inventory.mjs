@@ -236,13 +236,15 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 				depth++;
 			}
 		}
+		// A text piece, or an inline wrapper the draft puts round a filled-in value: drawn in one run with what stands beside it.
+		const runsOn = ( x ) => 3 === x?.nodeType || ( 1 === x?.nodeType && ! x.hasAttribute( 'data-dc-tpl' ) && '' !== x.textContent && 'inline' === getComputedStyle( x ).display );
 		let own = '';
 		for ( const c of e.childNodes ) {
 			if ( 3 === c.nodeType ) {
 				// Text the code puts in as pieces side by side (`{{ material }}, {{ colour }}`) is drawn as one run, with no space of its own.
-				own += 3 === c.nextSibling?.nodeType ? c.nodeValue : `${ c.nodeValue } `;
+				own += runsOn( c.nextSibling ) ? c.nodeValue : `${ c.nodeValue } `;
 			} else if ( 1 === c.nodeType && ! c.hasAttribute( 'data-dc-tpl' ) ) {
-				own += `${ c.textContent } `;
+				own += runsOn( c ) && runsOn( c.nextSibling ) ? c.textContent : `${ c.textContent } `;
 			}
 		}
 		const attrs = {};
