@@ -155,7 +155,7 @@ $org_colour_raw          = (string) ( $attributes['orgColour'] ?? '' );
 $org_colour_gradient     = (string) ( $attributes['orgColourGradient'] ?? '' );
 $rating_colour_raw       = (string) ( $attributes['ratingColour'] ?? '' );
 $rating_colour_gradient  = (string) ( $attributes['ratingColourGradient'] ?? '' );
-$rating_size             = isset( $attributes['ratingSize'] ) && (int) $attributes['ratingSize'] > 0 ? absint( $attributes['ratingSize'] ) : 16;
+$rating_size             = isset( $attributes['ratingSize'] ) && (float) $attributes['ratingSize'] > 0 ? round( (float) $attributes['ratingSize'], 1 ) : 16;
 
 // ── Hover / animation (shell-level) ─────────────────────────────────────────
 // backgroundColourHover / textColourHover are NOT read here: the shared fill

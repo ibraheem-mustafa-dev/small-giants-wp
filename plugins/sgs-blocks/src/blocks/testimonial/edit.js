@@ -1455,7 +1455,7 @@ export default function Edit( {
 									}
 									min={ 10 }
 									max={ 32 }
-									step={ 1 }
+									step={ 0.1 }
 									__nextHasNoMarginBottom
 									__next40pxDefaultSize
 								/>

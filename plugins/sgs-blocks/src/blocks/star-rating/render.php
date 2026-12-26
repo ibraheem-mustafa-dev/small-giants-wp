@@ -44,7 +44,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 
 $rating                = (float) ( $attributes['rating'] ?? 5 );
 $max_rating            = (int) ( $attributes['maxRating'] ?? 5 );
-$star_size             = (int) ( $attributes['starSize'] ?? 24 );
+$star_size             = round( (float) ( $attributes['starSize'] ?? 24 ), 1 );
 $star_colour_slug      = (string) ( $attributes['starColour'] ?? 'accent' );
 $star_colour           = sgs_colour_value( $star_colour_slug );
 $empty_colour          = sgs_colour_value( $attributes['emptyColour'] ?? 'border' );
@@ -332,7 +332,7 @@ for ( $i = 1; ! $is_tp_official && $i <= $max_rating; $i++ ) {
 		$grad_id     = $unique_id . '-half-' . $i;
 		$fill        = "url(#$grad_id)";
 		$stars_html .= sprintf(
-			'<svg class="sgs-star-rating__star" width="%d" height="%d" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' .
+			'<svg class="sgs-star-rating__star" width="%s" height="%s" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' .
 			'<defs><linearGradient id="%s"><stop offset="50%%" stop-color="%s"/><stop offset="50%%" stop-color="%s"/></linearGradient></defs>' .
 			'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="%s"/></svg>',
 			$star_size,
@@ -354,7 +354,7 @@ for ( $i = 1; ! $is_tp_official && $i <= $max_rating; $i++ ) {
 	}
 
 	$stars_html .= sprintf(
-		'<svg class="sgs-star-rating__star" width="%d" height="%d" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">%s' .
+		'<svg class="sgs-star-rating__star" width="%s" height="%s" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">%s' .
 		'<path class="%s" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="%s"/></svg>',
 		$star_size,
 		$star_size,

@@ -335,6 +335,13 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 		const data = notDraftData ? Object.fromEntries( [ ...e.attributes ].filter( ( a ) => a.name.startsWith( 'data-' ) && ! new RegExp( notDraftData ).test( a.name ) ).map( ( a ) => [ a.name.slice( 5 ), a.value ] ) ) : {};
 		const r = e.getBoundingClientRect();
 		const box = e.getClientRects().length ? { x: +( r.left + scrollX ).toFixed( 1 ), y: +( r.top + scrollY ).toFixed( 1 ), w: +r.width.toFixed( 1 ), h: +r.height.toFixed( 1 ) } : null;
+		// A run of typed stars also records the width of its letters (`textW`): an element laid as a block is as wide as its line,
+		// not its stars (lib/fill-star-runs.mjs).
+		if ( box && /^[\u2605\u2606]{3,}$/.test( ws( own ).replace( /\s+/g, '' ) ) ) {
+			const letters = document.createRange();
+			letters.selectNodeContents( e );
+			box.textW = +letters.getBoundingClientRect().width.toFixed( 1 );
+		}
 		out.push( {
 			i: out.length, key: keyOf( e ), parentKey: p && ! stripRoots.has( e ) ? keyOf( p ) : null, ...( stripRoots.has( e ) ? { strip: stripRoots.get( e ) } : {} ), depth, tag: e.tagName.toLowerCase(), template: tname, tpl: Number( n ), attrs, words: ws( own ), allText: ws( e.textContent ).slice( 0, allTextCap ),
 			// The resting transform where the element has one (a card the draft tilts per copy, lib/fill-rest-rotate.mjs reads each

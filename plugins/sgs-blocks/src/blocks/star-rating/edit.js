@@ -374,6 +374,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						min={ 12 }
 						max={ 64 }
+						step={ 0.1 }
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
