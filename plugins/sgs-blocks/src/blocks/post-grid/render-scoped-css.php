@@ -445,26 +445,30 @@ foreach ( $hover_border as $hover_border_tier => $hover_border_value ) {
 // fallback colour, emitted only when the operator has actually set a hover
 // text colour or gradient.
 $hover_text_effective = sgs_resolve_text_colour_or_gradient( $hover_text_raw, $hover_text_gradient_raw );
-$hover_text_decl      = sgs_text_colour_decl( $hover_text_effective );
-if ( $hover_text_decl ) {
-	$post_grid_hover_text_targets = array(
-		' .sgs-post-grid__title a',
-		' .sgs-post-grid__excerpt',
-		' .sgs-post-grid__meta',
-		' .sgs-post-grid__readmore',
-	);
-	foreach ( $post_grid_hover_text_targets as $post_grid_hover_text_target ) {
-		$responsive_css .= sgs_hover_state_rules( $post_grid_card_sel, $hover_text_decl, ':focus-within', $post_grid_hover_text_target );
-
-		// Companion rule — one call per target, matching sgs_hover_state_rules()
-		// above (a comma-joined selector list here is safe: unlike
-		// sgs_hover_state_rules(), sgs_text_colour_gradient_fallback_rule() takes
-		// $selector as an opaque string and never appends a pseudo-class to it).
-		$responsive_css .= sgs_text_colour_gradient_fallback_rule(
-			$post_grid_card_sel . ':hover' . $post_grid_hover_text_target . ',' . $post_grid_card_sel . ':has(:focus-visible)' . $post_grid_hover_text_target,
-			$hover_text_effective
-		);
+// Each part's own hover colour wins over the shared text hover colour, which fills a part that has none.
+$post_grid_hover_text_targets = array(
+	'titleColourHover'    => ' .sgs-post-grid__title a',
+	'excerptColourHover'  => ' .sgs-post-grid__excerpt',
+	'metaColourHover'     => ' .sgs-post-grid__meta',
+	'readMoreColourHover' => ' .sgs-post-grid__readmore',
+);
+foreach ( $post_grid_hover_text_targets as $post_grid_hover_attr => $post_grid_hover_text_target ) {
+	$post_grid_part_hover = sgs_resolve_text_colour_or_gradient( (string) ( $attributes[ $post_grid_hover_attr ] ?? '' ), '' );
+	$post_grid_effective  = '' !== $post_grid_part_hover ? $post_grid_part_hover : $hover_text_effective;
+	$hover_text_decl      = sgs_text_colour_decl( $post_grid_effective );
+	if ( ! $hover_text_decl ) {
+		continue;
 	}
+	$responsive_css .= sgs_hover_state_rules( $post_grid_card_sel, $hover_text_decl, ':focus-within', $post_grid_hover_text_target );
+
+	// Companion rule — one call per target, matching sgs_hover_state_rules()
+	// above (a comma-joined selector list here is safe: unlike
+	// sgs_hover_state_rules(), sgs_text_colour_gradient_fallback_rule() takes
+	// $selector as an opaque string and never appends a pseudo-class to it).
+	$responsive_css .= sgs_text_colour_gradient_fallback_rule(
+		$post_grid_card_sel . ':hover' . $post_grid_hover_text_target . ',' . $post_grid_card_sel . ':has(:focus-visible)' . $post_grid_hover_text_target,
+		$post_grid_effective
+	);
 }
 
 // Output responsive CSS if needed. wp_strip_all_tags (NOT esc_html) blocks a

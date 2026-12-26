@@ -91,4 +91,23 @@ final class PostGridCardSettingsTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-post-grid__category{padding-top:4px;padding-right:9px;padding-bottom:4px;padding-left:9px;}', $out['css'] );
 		$this->assertStringContainsString( '.sgs-post-grid__category{border-radius:3px;}', $out['css'] );
 	}
+
+	/** A rule's declarations, by the part it paints under the card's hover. */
+	private static function hover_colour( string $css, string $part ): ?string {
+		return 1 === preg_match( '/sgs-post-grid__card:hover ' . preg_quote( $part, '/' ) . '\{color:([^;}]+)/', $css, $m ) ? $m[1] : null;
+	}
+
+	public function test_a_parts_own_hover_colour_wins_and_the_shared_one_fills_the_rest(): void {
+		$out = $this->render_block( 'sgs/post-grid', array( 'textColourHover' => '#111111', 'readMoreColourHover' => '#0000ff' ) );
+		$this->assertSame( '#0000ff', self::hover_colour( $out['css'], '.sgs-post-grid__readmore' ) );
+		$this->assertSame( '#111111', self::hover_colour( $out['css'], '.sgs-post-grid__meta' ) );
+		$this->assertSame( '#111111', self::hover_colour( $out['css'], '.sgs-post-grid__title a' ) );
+	}
+
+	public function test_a_part_hover_colour_alone_repaints_no_other_part(): void {
+		$out = $this->render_block( 'sgs/post-grid', array( 'titleColourHover' => '#0000ff' ) );
+		$this->assertSame( '#0000ff', self::hover_colour( $out['css'], '.sgs-post-grid__title a' ) );
+		$this->assertNull( self::hover_colour( $out['css'], '.sgs-post-grid__meta' ) );
+		$this->assertNull( self::hover_colour( $out['css'], '.sgs-post-grid__readmore' ) );
+	}
 }

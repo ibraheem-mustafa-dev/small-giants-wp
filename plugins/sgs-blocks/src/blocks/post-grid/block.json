@@ -215,6 +215,7 @@
           "states": {
             "hover": {
               "attrMap": {
+                "css:color": "textColourHover",
                 "css:background-color": "backgroundColourHover",
                 "css:border-color": "borderColourHover",
                 "css:transform": "scaleHover",
@@ -251,7 +252,7 @@
             "layout"
           ],
           "prefix": "title",
-          "_note": "css:color resolves via the default convention (titleColour). states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below for the one-attr/four-elements ancestor-hover shape this closes. titleColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php rather than via the block's --sgs-pg-* custom-property chain (which cannot carry a gradient). Typography (font-size/weight/style/line-height) migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism 2026-09-05 -- this element was the native support's actual target (block.json `selectors.typography` pointed at `.sgs-post-grid__title`, not the block root), so prefix 'title' carries the new attrs cleanly via the default {prefix}{Suffix} convention.",
+          "_note": "css:color resolves via the default convention (titleColour). The title has its own hover colour; textColourHover (on the card element) fills it while empty. titleColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php rather than via the block's --sgs-pg-* custom-property chain (which cannot carry a gradient). Typography (font-size/weight/style/line-height) migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism 2026-09-05 -- this element was the native support's actual target (block.json `selectors.typography` pointed at `.sgs-post-grid__title`, not the block root), so prefix 'title' carries the new attrs cleanly via the default {prefix}{Suffix} convention.",
           "attrMap": {
             "css:color": "titleColour",
             "css:color-gradient": "titleColourGradient",
@@ -266,7 +267,7 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:color": "textColourHover",
+                "css:color": "titleColourHover",
                 "css:-webkit-text-stroke-color": "titleTextStrokeColourHover"
               }
             }
@@ -281,7 +282,7 @@
             "layout"
           ],
           "prefix": "excerpt",
-          "_note": "css:color resolves via the default convention (excerptColour). excerptLength is a content-length control, not a style member. states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below. excerptColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (excerptColour). excerptLength is a content-length control, not a style member. The part has its own hover colour; textColourHover (on the card element) fills it while empty. excerptColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "excerptColour",
             "css:color-gradient": "excerptColourGradient",
@@ -292,7 +293,7 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:color": "textColourHover",
+                "css:color": "excerptColourHover",
                 "css:-webkit-text-stroke-color": "excerptTextStrokeColourHover"
               }
             }
@@ -306,7 +307,7 @@
             "layout"
           ],
           "prefix": "meta",
-          "_note": "css:color resolves via the default convention (metaColour). states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below. metaColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (metaColour). The part has its own hover colour; textColourHover (on the card element) fills it while empty. metaColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "metaColour",
             "css:color-gradient": "metaColourGradient",
@@ -317,7 +318,7 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:color": "textColourHover",
+                "css:color": "metaColourHover",
                 "css:-webkit-text-stroke-color": "metaTextStrokeColourHover"
               }
             }
@@ -363,7 +364,7 @@
             "layout"
           ],
           "prefix": "readMore",
-          "_note": "css:color resolves via the default convention (readMoreColour). readMoreText is content, not style. states.hover.attrMap added 2026-09-04: textColourHover is ONE attribute that paints FOUR descendant elements (title link/excerpt/meta/read-more) simultaneously on the CARD's hover -- render.php's own comment calls this an 'ancestor-hover shape' (the card receives :hover/:focus-within; each descendant already carries its own resting colour, so the rule targets them individually via sgs_hover_state_rules()'s $suffix param). It previously resolved css_element=NULL/derived_selector=NULL (an undeclared sub-element paint, F6 Check #8) because the manifest's attrMap model has no established one-attr-many-elements shape -- declared here on all 4 real target elements' states.hover, since that is what genuinely happens, not a workaround. No other block in this codebase currently needs this shape (checked); if a second one appears, consider whether the manifest schema itself should grow a first-class 'targets multiple elements' declaration rather than repeating this pattern by hand a third time. readMoreColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (readMoreColour). readMoreText is content, not style. Each text part (title link, excerpt, meta, read more) has its own colour on the card's :hover/:focus-within; textColourHover, placed on the card element, fills any part that has none (an ancestor-hover shape: the card receives the state, the rule targets each descendant through sgs_hover_state_rules()'s $suffix). readMoreColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "readMoreColour",
             "css:color-gradient": "readMoreColourGradient",
@@ -375,7 +376,7 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:color": "textColourHover",
+                "css:color": "readMoreColourHover",
                 "css:-webkit-text-stroke-color": "readMoreTextStrokeColourHover"
               }
             }
@@ -425,7 +426,7 @@
       "colourExemptions": {
         "text-hover": {
           "rule": "states",
-          "reason": "textColourHover is one shared ancestor-hover accent overriding four independently-based colours (titleColour/excerptColour/metaColour/readMoreColour on title-link/excerpt/meta/read-more, render.php:660-696) on card hover — not paired 1:1 by name, by design (Bean 2026-09-07): a single hover accent for the whole card, not four independent per-element hovers. Confirmed via investigation, not a missing per-element hover state."
+          "reason": "textColourHover is the shared ancestor-hover accent for the whole card: it fills title, excerpt, meta and read more only where that part has no hover colour of its own (titleColourHover, excerptColourHover, metaColourHover, readMoreColourHover), so it pairs with no single resting colour."
         }
       },
       "spacingDefaults": {
@@ -829,6 +830,26 @@
       "type": "string",
       "default": "",
       "description": "CSS gradient string painting the card's descendant text (title link/excerpt/meta/read-more) on hover with a masked text-clip gradient instead of a flat colour (text-gradient rollout). Non-empty wins over textColourHover."
+    },
+    "titleColourHover": {
+      "type": "string",
+      "description": "Title colour while the card is pointed at or holds keyboard focus. Empty uses textColourHover.",
+      "default": ""
+    },
+    "excerptColourHover": {
+      "type": "string",
+      "description": "Excerpt colour while the card is pointed at or holds keyboard focus. Empty uses textColourHover.",
+      "default": ""
+    },
+    "metaColourHover": {
+      "type": "string",
+      "description": "Meta (date and author) colour while the card is pointed at or holds keyboard focus. Empty uses textColourHover.",
+      "default": ""
+    },
+    "readMoreColourHover": {
+      "type": "string",
+      "description": "Read more link colour while the card is pointed at or holds keyboard focus. Empty uses textColourHover.",
+      "default": ""
     },
     "borderColourHover": {
     	"type": [

@@ -100,6 +100,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		cardBgColourGradient,
 		backgroundColourHover,
 		textColourHover,
+		titleColourHover,
+		excerptColourHover,
+		metaColourHover,
+		readMoreColourHover,
 		textColourHoverGradient,
 		shadow,
 		shadowColour,
@@ -381,16 +385,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			     emitted as a real scoped declaration by
 			     sgs_emit_state_colour_css() (2026-08-19), not a var.
 			     background-color only.
-			   - titleColour/excerptColour/metaColour/readMoreColour/
-			     categoryBadgeColour/categoryBadgeBgColour are each single-state
-			     (normal only) — there is no per-element hover counterpart for
-			     any of them.
-			   - textColourHover is its OWN hover-only row: ONE attribute drives
-			     `color` on FOUR different elements at once on :hover (title
-			     link, excerpt, meta, read-more) — it does not pair 1:1 with any
-			     single normal-state colour attribute, so it cannot be folded
-			     into any of the four rows above without losing that it's a
-			     single shared override.
+			   - titleColour/excerptColour/metaColour/readMoreColour pair
+			     resting + own hover colour in one row each;
+			     categoryBadgeColour/categoryBadgeBgColour pair likewise.
+			   - textColourHover is its OWN hover-only row: it colours title
+			     link, excerpt, meta and read-more on the card's :hover where
+			     that part has no hover colour of its own.
 			   - borderColourHover is its OWN hover-only row: drives
 			     `border-color` (card/overlay/flat variants) + `border-top-color`
 			     (minimal variant) on hover — one colour VALUE fanning out to
@@ -431,6 +431,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									} ),
 								linked: true,
 							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: titleColourHover,
+								onChange: ( val ) =>
+									setAttributes( { titleColourHover: val ?? '' } ),
+								linked: true,
+							},
 						],
 					},
 					{
@@ -452,6 +460,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									setAttributes( {
 										metaColourGradient: val ?? '',
 									} ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: metaColourHover,
+								onChange: ( val ) =>
+									setAttributes( { metaColourHover: val ?? '' } ),
 								linked: true,
 							},
 						],
@@ -537,7 +553,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					{
 						key: 'text-hover',
 						label: __(
-							'Text hover colour (title / excerpt / meta / read more)',
+							'Text hover colour (any part with no hover colour of its own)',
 							'sgs-blocks'
 						),
 						gradientCapable: true,
@@ -579,6 +595,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										excerptColourGradient: val ?? '',
 									} ),
 							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: excerptColourHover,
+								onChange: ( val ) =>
+									setAttributes( { excerptColourHover: val ?? '' } ),
+								linked: true,
+							},
 						],
 					},
 					{
@@ -600,6 +624,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									setAttributes( {
 										readMoreColourGradient: val ?? '',
 									} ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: readMoreColourHover,
+								onChange: ( val ) =>
+									setAttributes( { readMoreColourHover: val ?? '' } ),
+								linked: true,
 							},
 						],
 					},
