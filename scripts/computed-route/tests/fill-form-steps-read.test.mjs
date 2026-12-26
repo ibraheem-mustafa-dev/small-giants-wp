@@ -1,8 +1,11 @@
 // A later form step's fields read their look on the step that shows them (lib/fill-form-steps-read.mjs).
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { chromium } from 'playwright';
-import { stepKeys, steppedForms, fieldWords, discoverFormSteps } from '../lib/fill-form-steps-read.mjs';
+import { stepKeys, steppedForms, fieldWords, conditionPress, discoverFormSteps } from '../lib/fill-form-steps-read.mjs';
 
 let browser;
 before( async () => {
@@ -93,4 +96,66 @@ test( 'MUST PASS: a form of one step, or one whose later fields are all drawn, o
 	const two = build( [ [ field( 'text', 'Name', 'Root/39#0' ) ], [ field( 'text', 'Town', 'Root/39#1' ) ] ] );
 	// A url that cannot load would throw if the page were opened.
 	assert.deepEqual( await discoverFormSteps( { nodes: two, calFor: () => null, records: RECORDS, read: { url: 'http://127.0.0.1:1/' } } ), { notes: [] } );
+} );
+
+// Two steps with a Next button (template 85) that is the Submit on the last one; a heading shown while a tick box is unticked
+// and one shown while a chip is chosen. Next marks the page as submitted, which nothing may do.
+const CONDITIONS_PAGE = `<!doctype html><body><div class="sc-host" data-sc-name="Root" id="h"></div><script>
+const host = document.getElementById('h');
+const logic = { state: { step: 0, same: true, pay: '' }, setState(p) { Object.assign(this.state, p); draw(); } };
+host['__reactFiber$x'] = { stateNode: { logic, __name: 'Root' }, return: null };
+function draw() {
+	const s = logic.state;
+	const head = (t) => '<span data-dc-tpl="31">' + t + '</span>';
+	host.innerHTML = (s.step === 0
+		? '<label data-dc-tpl="53" for="a">Name</label><input data-dc-tpl="39" id="a"><button type="button" role="checkbox" aria-checked="' + s.same + '" data-dc-tpl="60">Deliver here</button>' + (s.same ? '' : head('Delivery address'))
+		: '<label data-dc-tpl="53">Payment</label><div data-dc-tpl="47"><button type="button" data-dc-tpl="48">Card</button><button type="button" data-dc-tpl="48">Credit</button></div>' + (s.pay === 'Credit' ? head('Credit details') : ''))
+		+ '<button type="button" data-dc-tpl="85">' + (s.step === 1 ? 'Submit application' : 'Continue') + '</button>';
+	host.querySelector('[role=checkbox]')?.addEventListener('click', () => logic.setState({ same: !s.same }));
+	host.querySelectorAll('[data-dc-tpl="48"]').forEach((b) => b.addEventListener('click', () => logic.setState({ pay: b.textContent })));
+	host.querySelector('[data-dc-tpl="85"]').addEventListener('click', () => { document.body.textContent = 'sent'; });
+}
+draw();
+</script></body>`;
+
+test( 'MUST FAIL WITHOUT THE READER: a heading that waits on a field is read after pressing that field, and the Submit on the last step', async () => {
+	const url = `data:text/html;base64,${ Buffer.from( CONDITIONS_PAGE ).toString( 'base64' ) }`;
+	const nodes = build( [ [ field( 'text', 'Name', 'Root/39#0' ) ], [ field( 'tiles', 'Payment' ) ] ] );
+	const head = ( step, content ) => {
+		const parent = nodes.filter( ( r ) => 'sgs/form-step' === r.name )[ step ];
+		const rec = { index: nodes.length, name: 'sgs/heading', node: { attributes: { content } }, parent: parent.index, children: [], targets: [] };
+		nodes.push( rec );
+		parent.children.push( rec.index );
+		return rec;
+	};
+	const [ delivery, credit ] = [ head( 0, 'Delivery address' ), head( 1, 'Credit details' ) ];
+	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'form-' ) );
+	fs.writeFileSync( path.join( folder, 'Apply.dc.html' ), `const diffDel = v.sameDelivery === false;
+const credit = v.payment === 'Credit';
+{ name: 'delHead', label: 'Delivery address', type: 'heading', show: diffDel },
+{ name: 'creditHead', label: 'Credit details', type: 'heading', show: credit },
+` );
+	const schema = [
+		{ label: 'Delivery', fields: [ { name: 'sameDelivery', type: 'check', text: 'Deliver here' }, { name: 'delHead', label: 'Delivery address', type: 'heading' } ] },
+		{ label: 'Payment', fields: [ { name: 'payment', type: 'chips', label: 'Payment', options: [ 'Card', 'Credit' ] }, { name: 'creditHead', label: 'Credit details', type: 'heading' } ] },
+	];
+	const facts = {
+		elements: { next: { template: { key: 'Apply/85', tag: 'button', words: 'Continue', attrs: { onClick: '{{ next }}' } } } },
+		logic: { statics: { Apply: { entries: [ { kind: 'array', name: 'schema', value: schema } ] } } },
+	};
+	const calFor = () => ( { settings: { submitBackground: { slot: '.submit' } } } );
+	const out = await discoverFormSteps( { nodes, calFor, records: RECORDS, facts, rootComponent: 'Apply', folder, read: { url, headless: true } } );
+	fs.rmSync( folder, { recursive: true, force: true } );
+	const shape = ( t ) => [ t.finder.tpl, t.reveal.keys ];
+	assert.deepEqual( delivery.targets.map( shape ), [ [ 'Root/31#0', { same: false } ] ], out.notes.join( '; ' ) );
+	assert.deepEqual( credit.targets.map( shape ), [ [ 'Root/31#0', { step: 1, pay: 'Credit' } ] ] );
+	assert.deepEqual( nodes[ 0 ].targets.filter( ( t ) => '.submit' === t.slot ).map( shape ), [ [ 'Root/85#0', { step: 1 } ] ] );
+} );
+
+test( 'only a condition one press can meet is pressed', () => {
+	const schema = { steps: [ { fields: [ { name: 'same', type: 'check', text: 'Same' }, { name: 'head', label: 'Other address', type: 'heading' }, { name: 'kind', type: 'select', label: 'Kind' }, { name: 'more', label: 'More', type: 'heading' } ] } ] };
+	const conditions = { head: { field: 'same', op: 'is_empty', value: '' }, more: { field: 'kind', op: 'contains', value: 'L' } };
+	assert.deepEqual( conditionPress( 'Other address', schema, conditions ), { tick: 'Same' } );
+	assert.equal( conditionPress( 'More', schema, conditions ), null );
+	assert.equal( conditionPress( 'No such heading', schema, conditions ), null );
 } );

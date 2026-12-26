@@ -11,8 +11,12 @@
 // The draft's Back button shows from the second step on, so the form's Previous button is read there too: from the element the
 // fact record says is Back (lib/fill-form-buttons.mjs::navButtons), never from the Next button beside it.
 //
-// The draft page is opened only when the skeleton holds such a field on a later step, or the draft has a Back button the opening
-// step does not show, and the handoff records that step's state.
+// A sub-heading that waits on another field's value is read after pressing that field's own control (the tick box unticked, or
+// the choice with the condition's words). The draft's Next button drawn on the last step is its Submit button, so the form's
+// Submit is read there. Neither Next nor Submit is ever pressed: a step is shown by setting its state key.
+//
+// The draft page is opened only when the skeleton holds such a field on a later step, the draft has a Back button the opening
+// step does not show, or its last step draws the Submit button, and the handoff records that step's state.
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanges } from './intake-state.mjs';
@@ -23,10 +27,14 @@ import { longhandsOf } from './css-families.mjs';
 import { pageInputs } from './fill-read-cache.mjs';
 import { LOOSE } from './slot-key.mjs';
 import { navButtons } from './fill-form-buttons.mjs';
+import { formSources } from './fill-form.mjs';
+import { formSchemaOf, conditionsFromSource } from './fill-form-schema.mjs';
 
 const SLOT = 'form-step-read';
 // The setting whose calibrated place is the form's Previous button.
 const BACK_ANCHOR = 'prevColourText';
+// The setting whose calibrated place is the form's Submit button.
+const SUBMIT_ANCHOR = 'submitBackground';
 const INPUT_SLOT = '.sgs-form-field__input';
 const INPUT_TAGS = [ 'input', 'select', 'textarea' ];
 const isField = ( name ) => /^sgs\/form-field-/.test( name || '' );
@@ -73,7 +81,8 @@ export function fieldWords( node ) {
 // row's, with `tick` and the key of the `box` drawn in it; one shown ticked is listed in out.ticked instead. A file control gives
 // `upload`: { lines, row, icon }, its drop area's words, whether the icon sits beside them and whether it draws one. `back` names the
 // templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }. Given the Next
-// button's templates too, out.navRow says whether the two share a row and whether Next grows in it: { sideBySide, nextFills }.
+// button's templates too, the one shown is returned as out.onward: { key, marks: [] }, and beside Back out.navRow says whether the two
+// share a row and whether Next grows in it: { sideBySide, nextFills }.
 // Given the first two step names on the second step (`names`), out.pills is how a passed step's bubble and the two names look (when the
 // passed one is ticked) and out.count is the step counter's words.
 export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], names = null ] ) {
@@ -158,16 +167,36 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 		const count = counts.find( ( el ) => words( el ).toLowerCase().endsWith( names[ 1 ].toLowerCase() ) ) ?? counts[ 0 ];
 		count && ( out.count = words( count ) );
 	}
-	const onward = button && drawn( next );
-	if ( onward ) {
+	const onward = drawn( next );
+	onward && ( out.onward = { key: tplKeyOf( onward ), marks: [] } );
+	if ( button && onward ) {
 		const [ a, b ] = [ button, onward ].map( ( el ) => el.getBoundingClientRect() );
 		out.navRow = { sideBySide: Math.abs( a.top + a.height / 2 - b.top - b.height / 2 ) < a.height / 2, nextFills: Number( window.getComputedStyle( onward ).flexGrow ) > 0 };
 	}
 	return out;
 }
 
-// In-page: presses each ticked tick box whose words are wanted; returns the draft's storage as it was before.
-export function pressTicks( words ) {
+// How the sub-heading with these words is shown by the draft's own control, from the condition the draft's form schema sets on
+// it (lib/fill-form-schema.mjs::conditionsFromSource): { tick } unticks the tick box with those words (the condition asks for
+// an empty value), { label, value } chooses `value` in the field so labelled. null when no single condition names these words
+// or no one press meets it.
+export function conditionPress( words, schema, conditions = {} ) {
+	const fields = schema?.steps?.flatMap( ( s ) => s.fields ) || [];
+	const held = fields.filter( ( f ) => 'heading' === f.type && conditions[ f.name ] && squash( f.label ) === words );
+	const c = 1 === held.length ? conditions[ held[ 0 ].name ] : null;
+	const field = c && fields.find( ( f ) => f.name === c.field );
+	if ( ! field ) {
+		return null;
+	}
+	if ( 'is_empty' === c.op ) {
+		return 'check' === field.type ? { tick: squash( field.text ?? field.label ) } : null;
+	}
+	return 'equals' === c.op && field.label && squash( c.value ) ? { label: squash( field.label ), value: squash( c.value ) } : null;
+}
+
+// In-page: makes each press (see conditionPress) on the draft's controls, never on a submit button; returns the draft's
+// storage as it was before.
+export function pressControls( presses ) {
 	const stored = () => {
 		try {
 			return Object.entries( { ...window.localStorage } );
@@ -176,18 +205,36 @@ export function pressTicks( words ) {
 		}
 	};
 	const before = stored();
-	for ( const el of document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ) {
-		const row = el.matches( 'input' ) ? el.closest( 'label' ) || el : el;
-		const on = true === el.checked || 'true' === el.getAttribute( 'aria-checked' );
-		on && words.includes( ( row.textContent || '' ).replace( /\s+/g, ' ' ).trim() ) && el.click();
+	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+	const isOn = ( el ) => true === el.checked || 'true' === el.getAttribute( 'aria-checked' ) || 'true' === el.getAttribute( 'aria-pressed' );
+	for ( const { tick, label, value } of presses ) {
+		if ( tick ) {
+			for ( const el of document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ) {
+				const row = el.matches( 'input' ) ? el.closest( 'label' ) || el : el;
+				isOn( el ) && words( row ) === tick && el.click();
+			}
+			continue;
+		}
+		const named = [ ...document.querySelectorAll( 'label' ) ].find( ( l ) => words( l ).startsWith( label ) );
+		const control = named && ( named.control || named.nextElementSibling );
+		if ( 'SELECT' === control?.tagName ) {
+			const option = [ ...control.options ].find( ( o ) => words( o ) === value );
+			if ( option ) {
+				Object.getOwnPropertyDescriptor( window.HTMLSelectElement.prototype, 'value' ).set.call( control, option.value );
+				control.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
+			}
+			continue;
+		}
+		const choice = [ ...( control?.querySelectorAll( 'button:not([type="submit"]), [role="radio"], label' ) ?? [] ) ].find( ( el ) => words( el ) === value );
+		choice && ! isOn( choice ) && choice.click();
 	}
 	return before;
 }
 
-// The ticked tick boxes of a step, pressed once and read again: { [ n ]: hit with the `keys` that show it unticked }.
-async function readUnticked( page, { component, ticked, args } ) {
-	const words = ticked.map( ( n ) => args[ 1 ][ n ].tick );
-	const before = await page.evaluate( pressTicks, words );
+// Makes the presses, reads the step again, and puts the draft's storage back: { again, keys }, `keys` the state keys that
+// show what is read (null when nothing changed, and `again` is then empty).
+async function readPressed( page, { component, presses, args } ) {
+	const before = await page.evaluate( pressControls, presses );
 	await settleAnimations( page, { floor: 300, cap: 3000 } );
 	const [ keys ] = await draftStateChanges( page, { component, slot: SLOT } );
 	const again = keys ? await page.evaluate( stepControls, args ) : {};
@@ -195,7 +242,24 @@ async function readUnticked( page, { component, ticked, args } ) {
 		window.localStorage.clear();
 		entries.forEach( ( [ k, v ] ) => window.localStorage.setItem( k, v ) );
 	}, before );
-	return Object.fromEntries( ticked.filter( ( n ) => again[ n ] ).map( ( n ) => [ n, { ...again[ n ], keys } ] ) );
+	return { again, keys };
+}
+
+// The ticked tick boxes of a step, pressed once and read again, then the sub-headings not shown whose condition one press
+// meets: { [ n ]: hit with the `keys` that show it }.
+async function readUnshown( page, { component, ticked = [], found, args } ) {
+	const wanted = args[ 1 ];
+	const out = {};
+	const take = async ( indexes, presses ) => {
+		if ( indexes.length ) {
+			const { again, keys } = await readPressed( page, { component, presses, args } );
+			indexes.filter( ( n ) => again[ n ] ).forEach( ( n ) => ( out[ n ] = { ...again[ n ], keys } ) );
+		}
+	};
+	await take( ticked, ticked.map( ( n ) => ( { tick: wanted[ n ].tick } ) ) );
+	const waiting = wanted.map( ( w, n ) => n ).filter( ( n ) => wanted[ n ].press && ! found[ n ] );
+	await take( waiting, waiting.map( ( n ) => wanted[ n ].press ) );
+	return out;
 }
 
 // A donor's target given to another field: the same slot and read flags, at `finder`, read in `reveal`.
@@ -261,14 +325,16 @@ export function addStepMarks( form, seen, cal, rules = markRules() ) {
 }
 
 // The whole step for Fill. Returns { notes }.
-export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
+export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, folder = null, opener = null, read, cache = null, log = () => {} } ) {
 	const notes = [];
 	for ( const { form, steps, heads } of opener ? [] : steppedForms( nodes ) ) {
 		const name = componentOfKey( form.node.draftRef.tpl );
 		const keys = stepKeys( records, name );
 		const fields = steps.flat();
 		const later = steps.map( ( list, i ) => ( { i, list: i && keys[ i ] ? [ ...list, ...heads[ i ] ].filter( ( r ) => ! r.targets.length ) : [] } ) ).filter( ( s ) => s.list.length );
-		const backSlot = calFor( form.name, form )?.settings?.[ BACK_ANCHOR ]?.slot;
+		const settings = calFor( form.name, form )?.settings;
+		const backSlot = settings?.[ BACK_ANCHOR ]?.slot;
+		const submitSlot = settings?.[ SUBMIT_ANCHOR ]?.slot;
 		const nav = keys[ 1 ] ? navButtons( { facts, component: name } ) : { back: [], next: [] };
 		const templates = ( list ) => list.map( ( e ) => ( name === rootComponent ? e.template.key.replace( /^[^/]+/, ROOT_HOST ) : e.template.key ) );
 		const back = backSlot && ! form.targets.some( ( t ) => t.slot === backSlot ) ? templates( nav.back ) : [];
@@ -276,16 +342,27 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const row = nav.back.length && nav.next.length ? [ templates( nav.back ), templates( nav.next ) ] : null;
 		const names = form.children?.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).slice( 0, 2 ).map( ( r ) => squash( r.node.attributes?.label ) ) ?? [];
 		const named = 2 === names.length && names.every( Boolean ) && keys[ 1 ] ? names : null;
-		if ( ! later.length && ! back.length && ! row ) {
+		// The last step, when the draft's states match the form's steps one for one and it draws a Next button to press.
+		const final = keys.length === steps.length && submitSlot && ! form.targets.some( ( t ) => t.slot === submitSlot ) ? keys[ steps.length - 1 ] : null;
+		const next = final ? templates( nav.next ) : [];
+		// The opening step's sub-headings not on screen that one press shows.
+		const conditional = heads[ 0 ].filter( ( r ) => ! r.targets.length && r.node.attributes?.content );
+		if ( ! later.length && ! back.length && ! row && ! next.length && ! conditional.length ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
 		const marks = markRules().marks || [];
-		const wantedOf = ( list ) => list.map( ( r ) => ( isField( r.name ) ? fieldWords( r.node ) : { head: squash( r.node.attributes?.content ) } ) );
-		// The first step is asked only which marks it draws: a mark it draws is read there by the ordinary read.
-		const asked = [ { keys: null, wanted: wantedOf( steps[ 0 ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
+		const schema = facts ? formSchemaOf( facts, name ) : null;
+		const conditions = schema ? conditionsFromSource( formSources( folder, facts, schema.component )[ schema.component ], schema ) : {};
+		const headOf = ( words ) => ( { head: words, press: conditionPress( words, schema, conditions ) } );
+		const wantedOf = ( list ) => list.map( ( r ) => ( isField( r.name ) ? fieldWords( r.node ) : headOf( squash( r.node.attributes?.content ) ) ) );
+		// The first step is asked which marks it draws (a mark it draws is read there by the ordinary read) and for its
+		// sub-headings that wait on a field.
+		const opening = conditional.filter( ( r ) => headOf( squash( r.node.attributes.content ) ).press );
+		const asked = [ { keys: null, wanted: wantedOf( [ ...steps[ 0 ], ...opening ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
 		// The Back button is read on a later step already asked, else on the second step.
 		back.length && ! later.length && asked.push( { keys: keys[ 1 ], wanted: [] } );
+		next.length && ! asked.some( ( a ) => a.keys === final ) && asked.push( { keys: final, wanted: [] } );
 		const readSteps = async ( page ) => {
 			const out = [];
 			for ( const step of asked ) {
@@ -294,9 +371,9 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					// No keys: the step the draft opens on, read as it stands.
 					const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
 					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
-					const args = [ PAINT_SRC, step.wanted, marks, back, [], step.keys === keys[ 1 ] ? named : null ];
+					const args = [ PAINT_SRC, step.wanted, marks, back, next, step.keys === keys[ 1 ] ? named : null ];
 					const found = set ? await page.evaluate( stepControls, args ) : null;
-					step.keys && found?.ticked && Object.assign( found, await readUnticked( page, { component, ticked: found.ticked, args } ) );
+					found && Object.assign( found, await readUnshown( page, { component, ticked: step.keys ? found.ticked : [], found, args } ) );
 					delete found?.ticked;
 					out.push( found );
 				} finally {
@@ -322,7 +399,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1, upload: 1, counter: 1, named }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'card', heads: 2, upload: 1, counter: 1, named }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
@@ -331,7 +408,13 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const second = rest[ later.findIndex( ( s ) => 1 === s.i ) ];
 		second?.pills && ( form.pills = second.pills );
 		narrow?.count && second?.count && ( form.counter = { wide: second.count, narrow: narrow.count, name: named?.[ 1 ] } );
-		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks.map( ( m ) => m.name ) ) );
+		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks?.map( ( m ) => m.name ) ?? [] ) );
+		// A sub-heading found only after its press is read in the state the press made.
+		const headTarget = ( rec, hit, reveal ) => rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
+		opening.forEach( ( rec, f ) => {
+			const hit = first?.[ steps[ 0 ].length + f ];
+			hit?.keys && headTarget( rec, hit, null );
+		} );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };
 			if ( ! rest[ n ] ) {
@@ -343,7 +426,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 				if ( hit?.upload ) {
 					rec.upload = hit.upload;
 				} else if ( hit && ! isField( rec.name ) ) {
-					rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal } );
+					headTarget( rec, hit, reveal );
 				} else if ( hit ) {
 					// An unticked tick box is shown by the keys its press set.
 					hits.set( rec, { hit, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
@@ -354,6 +437,8 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		// A Back button the opening step draws is the ordinary read's.
 		const shownAt = first?.back ? -1 : rest.findIndex( ( r ) => r?.back );
 		shownAt >= 0 && form.targets.push( { id: `${ form.index }:${ backSlot }`, index: form.index, slot: backSlot, finder: { tpl: rest[ shownAt ].back.key }, scoped: true, state: null, lookOnly: true, reveal: { component, keys: asked[ shownAt + 1 ].keys } } );
+		const submit = next.length ? seen[ asked.findIndex( ( a ) => a.keys === final ) ]?.onward : null;
+		submit && form.targets.push( { id: `${ form.index }:${ submitSlot }`, index: form.index, slot: submitSlot, finder: { tpl: submit.key }, scoped: true, state: null, drop: longhandsOf( 'flex' ), lookOnly: true, reveal: { component, keys: final } } );
 		addStepTargets( fields, hits );
 		addStepMarks( form, seenMarks.filter( ( m ) => ! drawnFirst.has( m.name ) ), calFor( form.name, form ) );
 		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read on later steps; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
