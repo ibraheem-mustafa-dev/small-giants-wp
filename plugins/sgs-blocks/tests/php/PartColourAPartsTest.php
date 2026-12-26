@@ -104,6 +104,19 @@ final class PartColourAPartsTest extends TestCase {
 				),
 				array( '.sgs-gallery__lightbox-close{color:#010101}', '.sgs-gallery__lightbox-next:hover{background-color:#020202}', '.sgs-gallery__lightbox-caption{color:#030303}', '.sgs-gallery__lightbox-counter:hover{color:#040404}' ),
 			),
+			'testimonial verified' => array(
+				'sgs/testimonial',
+				array(
+					'variant'  => 'rating-led',
+					'verified' => true,
+					'quote'    => 'Q',
+				),
+				array(
+					'verifiedColour'      => '#010101',
+					'verifiedColourHover' => '#020202',
+				),
+				array( '.sgs-testimonial__verified{color:#010101;}', ':hover .sgs-testimonial__verified{color:#020202}' ),
+			),
 		);
 	}
 

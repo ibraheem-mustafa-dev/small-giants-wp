@@ -967,6 +967,18 @@ export default function Edit( {
 							},
 						],
 					},
+					effectiveVariant === 'rating-led' &&
+						verified &&
+						textRow( {
+							key: 'verified',
+							label: __( 'Verified badge colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'verifiedColour',
+								hover: 'verifiedColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
 					quoteMarkColourRow( { attributes, setAttributes } ),
 				] }
 			/>
@@ -2554,7 +2566,12 @@ export default function Edit( {
 					( verified || sourcePlatform || reviewDate ) && (
 						<div className="sgs-testimonial__rating-meta">
 							{ verified && (
-								<span className="sgs-testimonial__verified">
+								<span
+									className="sgs-testimonial__verified"
+									style={ resolveTextColourPreviewStyle(
+										attributes.verifiedColour
+									) }
+								>
 									{ __( 'Verified', 'sgs-blocks' ) }
 								</span>
 							) }

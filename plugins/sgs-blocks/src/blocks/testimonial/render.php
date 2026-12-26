@@ -319,6 +319,12 @@ if ( '' !== $rating_colour_effective ) {
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $rating_colour_sel, $rating_colour_effective );
 }
 
+// "Verified" badge: opt-in colour, unset prints nothing. Its hover (from the card) joins the hover list further down.
+$verified_colour = sgs_colour_value( (string) ( $attributes['verifiedColour'] ?? '' ) );
+if ( '' !== $verified_colour ) {
+	$scoped_css[] = $root_sel . ' .sgs-testimonial__verified{color:' . $verified_colour . ';}';
+}
+
 // Summary phrase. Font-size stays on the shared per-element rule builder;
 // colour is built separately (same reasoning as the rating rule above).
 $summary_rule = $sgs_el_rule(
@@ -737,6 +743,7 @@ $testimonial_hover_colours = array(
 	array( $role_colour_sel, $attributes['roleColourHover'] ?? '' ),
 	array( $org_colour_sel, $attributes['orgColourHover'] ?? '' ),
 	array( $rating_colour_sel, $attributes['ratingColourHover'] ?? '' ),
+	array( $root_sel . ' .sgs-testimonial__verified', $attributes['verifiedColourHover'] ?? '' ),
 );
 foreach ( $testimonial_hover_colours as $sgs_hover_pair ) {
 	list( $sgs_hover_sel, $sgs_hover_val ) = $sgs_hover_pair;

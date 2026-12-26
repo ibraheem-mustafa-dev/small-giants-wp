@@ -77,6 +77,24 @@
 				}
 			],
 			"elements": {
+				"verified": {
+					"selector": ".sgs-testimonial__verified",
+					"motion": false,
+					"label": "Verified badge",
+					"order": 9.5,
+					"clusters": [],
+					"prefix": "verified",
+					"attrMap": {
+						"css:color": "verifiedColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "verifiedColourHover"
+							}
+						}
+					}
+				},
 				"quote-box": {
 					"restingShadow": true,
 					"label": "Quote box",
@@ -999,6 +1017,14 @@
 			"default": ""
 		},
 		"ratingColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"verifiedColour": {
+			"type": "string",
+			"default": ""
+		},
+		"verifiedColourHover": {
 			"type": "string",
 			"default": ""
 		},
