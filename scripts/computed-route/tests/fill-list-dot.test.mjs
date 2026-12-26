@@ -81,6 +81,12 @@ test( 'MUST FAIL: the text starts at the dot\'s place, its size and the row\'s g
 	assert.equal( val( uneven, 'markerOffset' ), undefined, 'rows that differ choose none' );
 } );
 
+test( 'MUST FAIL: the distance is judged on the rows the draft read holds, where only the first item\'s row was read (a footer\'s list read item by item for its icons)', () => {
+	const row = { styles: { display: 'flex', 'column-gap': '10px' }, pseudo: {}, rect: { x: 619, w: 131, h: 45 }, words: 'A' };
+	const mark = dot( {}, { x: 619, w: 6, h: 6 } );
+	assert.equal( val( run( { [ ITEM( 1 ) ]: row, [ MARK( 1 ) ]: mark, [ MARK( 2 ) ]: mark } ), 'markerOffset' ), '16px' );
+} );
+
 // The framework DB as it stands once the dot's row alignment is seeded from the block's own attribute map.
 const aligned = ( d ) => ( { prepare: ( sql ) => {
 	const q = d.prepare( sql );

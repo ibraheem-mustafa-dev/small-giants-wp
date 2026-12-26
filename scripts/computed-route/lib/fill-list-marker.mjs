@@ -258,12 +258,12 @@ export function dotOf( seen ) {
 }
 
 // How far a dotted row's text starts from the row's content edge, px, or null: the dot's place in the row, its size and the row's own gap,
-// where every item lays its dot and text out beside each other and all say the same.
+// where every item whose row was read lays its dot and text out beside each other and all say the same.
 export function dotOffset( seen, reads ) {
-	const each = seen.map( ( s ) => {
-		const item = s && ! s.slot.endsWith( '::marker' ) ? reads[ itemSlotOf( s.slot ) ] : null;
+	const each = seen.filter( ( s ) => s && reads[ itemSlotOf( s.slot ) ] ).map( ( s ) => {
+		const item = s.slot.endsWith( '::marker' ) ? null : reads[ itemSlotOf( s.slot ) ];
 		const gap = /^(inline-)?(flex|grid)$/.test( item?.styles?.display ?? '' ) ? px( item.styles[ 'column-gap' ] ) : null;
-		const inset = s?.read?.rect?.x - item?.rect?.x - px( item?.styles?.[ 'padding-left' ] );
+		const inset = s.read?.rect?.x - item?.rect?.x - px( item?.styles?.[ 'padding-left' ] );
 		return Number.isFinite( gap ) && Number.isFinite( inset ) ? inset + s.read.rect.w + gap : null;
 	} );
 	return each.length && each.every( ( v ) => null !== v && Math.abs( v - each[ 0 ] ) <= PX_TOL ) ? Math.round( each[ 0 ] * 100 ) / 100 : null;
