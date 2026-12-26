@@ -52,11 +52,9 @@
 	border-color: var(--wp--preset--color--border, #ccc);
 }
 
-/* Hover border-colour is client-controllable (tileBorderColour/Hover) via
-   sgs_emit_state_colour_css() in render.php, emitted at real specificity so
-   it wins once a client sets a value. The file input covers the label, so the hover keys on the zone. The rule below is the DEFAULT look, at (0,4,0) so it outranks the panel variant's resting colours (0,2,0) and stays below the scoped emitter (0,5,0),
-   so an unset attribute still shows this look. */
-:where(.sgs-form-tile:hover) {
+/* The DEFAULT hover border of a tile that is not picked, at zero specificity: the tileBorderColourHover setting
+   (render.php) outranks it. A picked tile keeps its own border colour while hovered, in every selectedStyle. */
+:where(.sgs-form-tile:not(.sgs-form-tile--selected):not(:has(input:checked)):hover) {
 	border-color: var(--wp--preset--color--primary, #0f7e80);
 }
 
