@@ -442,6 +442,21 @@ if ( array() !== $sgs_ft_check_decls ) {
 	$sgs_ft_supports_css .= '.' . $sgs_ft_uid . ' .sgs-form-tile__check{' . implode( ';', $sgs_ft_check_decls ) . ';}';
 }
 
+// Where the question sits, per device: above the choices, or on one line with them (field sheet: --question-beside).
+$sgs_ft_placement = sgs_keyword_tiers( (array) ( $attributes['questionPlacement'] ?? array() ), array( 'above', 'beside' ), 'above' );
+$sgs_ft_beside    = in_array( 'beside', $sgs_ft_placement, true );
+if ( $sgs_ft_beside ) {
+	$sgs_ft_basis = array();
+	foreach ( array_filter( $sgs_ft_placement ) as $sgs_ft_tier => $sgs_ft_at ) {
+		$sgs_ft_basis[ $sgs_ft_tier ] = array( 'flex-basis:' . ( 'beside' === $sgs_ft_at ? 'auto' : '100%' ) );
+	}
+	$sgs_ft_supports_css .= sgs_emit_tier_decls( '.' . $sgs_ft_uid . ' .sgs-form-field__group > .sgs-form-field__label', $sgs_ft_basis );
+	$sgs_ft_question_gap  = sgs_css_single_length_value( $attributes['questionGap'] ?? '' );
+	if ( '' !== $sgs_ft_question_gap ) {
+		$sgs_ft_supports_css .= '.' . $sgs_ft_uid . '.sgs-form-field--question-beside > .sgs-form-field__group{gap:' . $sgs_ft_question_gap . ';}';
+	}
+}
+
 if ( '' !== $sgs_ft_supports_css ) {
 	// wp_strip_all_tags (NOT esc_html) blocks a </style> breakout while leaving
 	// CSS combinators intact — $sgs_ft_supports_css is entirely style-engine-
@@ -456,7 +471,7 @@ if ( ! $multi ) {
 	$sgs_ft_default_values = array_slice( $sgs_ft_default_values, 0, 1 );
 }
 
-$sgs_ft_extra_class = trim( 'sgs-form-field--tiles-style-' . esc_attr( $selected_style ) . ( '' !== $sgs_ft_check_position ? ' sgs-form-field--tiles-check-' . $sgs_ft_check_position : '' ) . ' ' . implode( ' ', $sgs_ft_supports_classes ) );
+$sgs_ft_extra_class = trim( 'sgs-form-field--tiles-style-' . esc_attr( $selected_style ) . ( '' !== $sgs_ft_check_position ? ' sgs-form-field--tiles-check-' . $sgs_ft_check_position : '' ) . ' ' . implode( ' ', $sgs_ft_supports_classes ) . ( $sgs_ft_beside ? ' sgs-form-field--question-beside' : '' ) );
 
 // ── Outer form-field wrapper (field_open/field_close — preserved for forms system) ──
 echo field_open( $attributes, 'tiles', $sgs_ft_extra_class ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — field_open() returns safe markup.

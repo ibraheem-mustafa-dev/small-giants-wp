@@ -277,6 +277,24 @@ select.sgs-form-field__input {
 	min-width: 0;
 }
 
+/* A choice field whose question sits beside its choices: one wrapping line. The floated legend becomes an ordinary box. */
+.sgs-form-field--question-beside > .sgs-form-field__group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.sgs-form-field--question-beside > .sgs-form-field__group > .sgs-form-field__label {
+	float: inline-start;
+	margin: 0;
+}
+
+.sgs-form-field--question-beside > .sgs-form-field__group > .sgs-form-tiles {
+	flex: 0 1 auto;
+	max-width: 100%;
+}
+
 /* The group's question starts on the same edge as every other field's label: no browser side padding on the <legend>. */
 :where(legend.sgs-form-field__label) {
 	padding-inline: 0;

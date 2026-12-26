@@ -190,7 +190,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	) {
 		tilesStyle.gridTemplateColumns = `repeat(${ columnsAtTier }, 1fr)`;
 	}
+	const questionBeside =
+		'beside' ===
+		resolveResponsiveTier( attributes.questionPlacement, previewTier )
+			?.value;
 	const rootStyle = {
+		...( questionBeside && {
+			display: 'flex',
+			flexWrap: 'wrap',
+			alignItems: 'center',
+			gap: attributes.questionGap || '12px',
+		} ),
 		...backgroundPaintPreview(
 			backgroundColour,
 			backgroundColourGradient,
@@ -499,6 +509,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							selectedCheckPosition: '',
 							tileCheckSize: '',
 							tileCheckInset: '',
+							questionPlacement: {},
+							questionGap: '',
 						} )
 					}
 				>
@@ -658,6 +670,63 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							) }
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
+						/>
+					</ToolsPanelItem>
+					<ToolsPanelItem
+						label={ __( 'Question position', 'sgs-blocks' ) }
+						hasValue={ () =>
+							Object.values(
+								attributes.questionPlacement || {}
+							).some( Boolean ) || !! attributes.questionGap
+						}
+						onDeselect={ () =>
+							setAttributes( {
+								questionPlacement: {},
+								questionGap: '',
+							} )
+						}
+					>
+						<TierSelectControl
+							label={ __( 'Question position', 'sgs-blocks' ) }
+							value={ attributes.questionPlacement }
+							defaultLabel={ __(
+								'Above the choices',
+								'sgs-blocks'
+							) }
+							options={ [
+								{
+									label: __(
+										'Above the choices',
+										'sgs-blocks'
+									),
+									value: 'above',
+								},
+								{
+									label: __(
+										'Beside the choices',
+										'sgs-blocks'
+									),
+									value: 'beside',
+								},
+							] }
+							onChange={ ( obj ) =>
+								setAttributes( { questionPlacement: obj } )
+							}
+						/>
+						<SgsLengthControl
+							label={ __(
+								'Space between question and choices',
+								'sgs-blocks'
+							) }
+							value={ attributes.questionGap || '' }
+							max={ 64 }
+							onChange={ ( val ) =>
+								setAttributes( { questionGap: val || '' } )
+							}
+							help={ __(
+								'Used when the question sits beside. Empty is 12px.',
+								'sgs-blocks'
+							) }
 						/>
 					</ToolsPanelItem>
 					<ToolsPanelItem
@@ -1155,7 +1224,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<div { ...blockProps }>
 				{ tileTextPreviewCss && <style>{ tileTextPreviewCss }</style> }
 				{ label && (
-					<label className="sgs-form-field__label">
+					<label
+						className="sgs-form-field__label"
+						style={ questionBeside ? { margin: 0 } : undefined }
+					>
 						<AuthoredText value={ label } />
 						{ required && (
 							<span className="sgs-form-field__required">*</span>

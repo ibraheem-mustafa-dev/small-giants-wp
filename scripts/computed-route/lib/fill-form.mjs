@@ -34,7 +34,7 @@ import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
 import { colourValue } from './apply-probe-items.mjs';
-import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites } from './fill-form-behaviour.mjs';
+import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites, questionPlacementWrites } from './fill-form-behaviour.mjs';
 import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
@@ -464,6 +464,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				} else {
 					into.push( { desktop, tablet, mobile } );
 				}
+			}
+			// Where a choice group's question sits, above its choices or beside them.
+			if ( has( rec.name, 'questionPlacement' ) ) {
+				const widths = [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ target?.id ]?.form?.question ?? null );
+				questionPlacementWrites( { widths, attributes: node.attributes || {} } ).forEach( ( w ) => apply( out, node, ref, rec, w ) );
 			}
 			// The read-back: every value written must be the draft fact it came from; a disagreement is a named problem in the report.
 			out.unmapped.push( ...readback( { writes: made.writes, el: control, field: hit, copy } ).map( ( reason ) => ( { node: ref, block: rec.name, property: 'form read-back', value: '', slot: '', reason } ) ) );

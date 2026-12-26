@@ -57,6 +57,29 @@ final class FormDraftLooksTest extends TestCase {
 		$this->assertStringNotContainsString( 'border-width', $this->css( 'sgs/form', array( 'formId' => 'contact' ) ) );
 	}
 
+	public function test_a_question_set_beside_shares_a_line_with_its_choices_on_that_device(): void {
+		$tiles = array(
+			'fieldName'         => 'reply',
+			'label'             => 'Reply by',
+			'questionPlacement' => array(
+				'desktop' => 'beside',
+				'mobile'  => 'above',
+			),
+			'questionGap'       => '16px',
+		);
+		$out   = $this->render_block( 'sgs/form-field-tiles', $tiles, array(), array(), '', true );
+		$css   = str_replace( ' ', '', $out['css'] );
+		$this->assertStringContainsString( 'sgs-form-field--question-beside', $out['html'] );
+		$this->assertStringContainsString( '.sgs-form-field__group>.sgs-form-field__label{flex-basis:auto', $css );
+		$this->assertStringContainsString( '{flex-basis:100%', $css );
+		$this->assertStringContainsString( '.sgs-form-field__group{gap:16px;}', $css );
+
+		unset( $tiles['questionPlacement'] );
+		$above = $this->render_block( 'sgs/form-field-tiles', $tiles, array(), array(), '', true );
+		$this->assertStringNotContainsString( 'question-beside', $above['html'] );
+		$this->assertStringNotContainsString( 'flex-basis', $above['css'] );
+	}
+
 	public function test_a_textarea_height_left_blank_prints_no_minimum_rule(): void {
 		$this->assertStringNotContainsString( 'min-height', $this->css( 'sgs/form-field-textarea', array( 'fieldName' => 'note' ) ) );
 		$this->assertStringContainsString(

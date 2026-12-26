@@ -329,6 +329,25 @@ export function labelLookWrites( { labels = [], legends = [], attributes = {}, s
 		.map( ( [ attr, value ] ) => ( { attr, value, merge: 'replace' } ) );
 }
 
+// A choice field's question on one line with its choices: `widths` holds the reading's `question` ({ beside, gap }) at 1440, 768
+// and 375. Nothing is written unless the draft sets it beside at some width; the block's own place is above, its gap 12px.
+export function questionPlacementWrites( { widths = [], attributes = {} } ) {
+	const [ desktop, tablet, mobile ] = widths;
+	const beside = widths.find( ( q ) => q?.beside );
+	if ( ! desktop || ! beside ) {
+		return [];
+	}
+	const at = ( q ) => ( q.beside ? 'beside' : 'above' );
+	const value = { desktop: at( desktop ) };
+	for ( const [ tier, q, above ] of [ [ 'tablet', tablet, desktop ], [ 'mobile', mobile, tablet || desktop ] ] ) {
+		q && at( q ) !== at( above ) && ( value[ tier ] = at( q ) );
+	}
+	const gap = `${ beside.gap }px`;
+	return [ [ 'questionPlacement', value ], ...( '12px' === gap ? [] : [ [ 'questionGap', gap ] ] ) ]
+		.filter( ( [ attr, v ] ) => JSON.stringify( v ) !== JSON.stringify( attributes[ attr ] ) )
+		.map( ( [ attr, v ] ) => ( { attr, value: v, merge: 'replace' } ) );
+}
+
 // The required star on a form ({ writes, unmapped, notes }). `marks` holds, for each field written required that the draft showed a
 // control for, whether the draft draws the star on its label (drawsStar); `gaps` the gap of each star it draws as an element
 // (starGapOf).

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { labelLookWrites } from '../lib/fill-form-behaviour.mjs';
+import { labelLookWrites, questionPlacementWrites } from '../lib/fill-form-behaviour.mjs';
 import { formWrites } from '../lib/fill-form.mjs';
 import { openDb } from '../lib/db.mjs';
 
@@ -64,4 +64,19 @@ test( 'a field inside a form leaves its label look to the form', () => {
 	const of = pass( { inForm: true } );
 	assert.deepEqual( of( 'sgs/form-field-textarea' ), {} );
 	assert.deepEqual( of( 'sgs/form' ), { labelColour: '#3A2A22', labelFontSize: { desktop: 15 }, labelFontWeight: '700' } );
+} );
+
+const place = ( widths, attributes ) => Object.fromEntries( questionPlacementWrites( { widths, attributes } ).map( ( w ) => [ w.attr, w.value ] ) );
+const side = ( gap ) => ( { beside: true, gap } );
+const over = { beside: false, gap: null };
+
+test( 'MUST FAIL: a question beside its choices on wide screens and above them on a phone is placed per device', () => {
+	assert.deepEqual( place( [ side( 16 ), side( 16 ), over ] ), { questionPlacement: { desktop: 'beside', mobile: 'above' }, questionGap: '16px' } );
+} );
+
+test( 'negative control: a question above its choices everywhere writes nothing; the block\'s own gap is not written', () => {
+	assert.deepEqual( place( [ over, over, over ] ), {} );
+	assert.deepEqual( place( [ null, null, null ] ), {} );
+	assert.deepEqual( place( [ side( 12 ), side( 12 ), side( 12 ) ] ), { questionPlacement: { desktop: 'beside' } } );
+	assert.deepEqual( place( [ side( 12 ), null, null ], { questionPlacement: { desktop: 'beside' } } ), {} );
 } );

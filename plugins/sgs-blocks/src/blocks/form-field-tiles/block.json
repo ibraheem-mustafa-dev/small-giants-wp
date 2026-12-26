@@ -860,6 +860,16 @@
 			"default": {},
 			"description": "Padding inside each tile as a per-device box {desktop,tablet,mobile}, each a {top,right,bottom,left} box. Empty = the stylesheet's 1rem."
 		},
+		"questionPlacement": {
+			"type": "object",
+			"default": {},
+			"description": "Where the question sits, per device {desktop,tablet,mobile}: above or beside (on one line with the choices). Empty = above."
+		},
+		"questionGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between a question set beside and its choices, as a CSS length. Empty = 12px."
+		},
 		"tileInnerGap": {
 			"type": "object",
 			"default": {},
