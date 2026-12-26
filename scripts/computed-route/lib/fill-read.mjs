@@ -112,7 +112,7 @@ export function emptyReadError( width, count, aborted ) {
 // Whether a node reads a part of its own below its root: a calibrated slot whose element sits inside the root's (a tile's label and
 // description spans), not a pseudo layer (`::before`) and not one of the named reads a node makes of the elements around it
 // (`>band-wrapper:`, `>space-after`, `>host-grid`: lib/fill-skeleton.mjs).
-export const hasPartBelow = ( n ) => n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) );
+export const hasPartBelow = ( n ) => n.targets.some( ( t ) => ! t.innerPadding && '' !== ( t.slot ?? '' ) && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) );
 
 // Whether a block inside the node, at any depth, reads an element of the draft. A block placed with no draft element (the gift note inside
 // the basket block, which the draft draws in its panel) prints no word the node's own parts show. An index the list does not hold counts.

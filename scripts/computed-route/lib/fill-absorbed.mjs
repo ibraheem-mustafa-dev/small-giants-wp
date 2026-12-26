@@ -22,10 +22,10 @@ export function absorbedParts( nodes ) {
 	return nodes.flatMap( ( rec ) => ( Array.isArray( rec.node?.draftAbsorbed ) ? rec.node.draftAbsorbed : [] ).filter( ( slot ) => rec.targets.some( ( t ) => t.slot === slot ) ).map( ( slot ) => ( { index: rec.index, rootId: `${ rec.index }:`, partId: `${ rec.index }:${ slot }`, slot } ) ) );
 }
 
-export function sumAbsorbedPadding( reads, nodes ) {
+export function sumAbsorbedPadding( reads, nodes, parts = absorbedParts( nodes ) ) {
 	const lines = [];
 	const widths = Object.keys( reads?.widths || {} );
-	for ( const p of absorbedParts( nodes ) ) {
+	for ( const p of parts ) {
 		for ( const side of SIDES ) {
 			const prop = `padding-${ side }`;
 			const at = ( w, id ) => reads.widths[ w ]?.[ id ]?.styles;
@@ -64,4 +64,22 @@ export function sumAbsorbedPadding( reads, nodes ) {
 		}
 	}
 	return lines;
+}
+
+// A block read from its outermost box (a sub-heading, lib/fill-form-steps-read.mjs) holds its words in elements that pad
+// them too: each target marked `innerPadding` has its padding added to the root's, and then goes with its reads.
+export function foldInnerPadding( reads, nodes ) {
+	return nodes.flatMap( ( rec ) => {
+		const inner = rec.targets.filter( ( t ) => t.innerPadding );
+		if ( ! inner.length ) {
+			return [];
+		}
+		const lines = sumAbsorbedPadding( reads, [], inner.map( ( t ) => ( { index: rec.index, rootId: t.id, partId: `${ rec.index }:`, slot: '' } ) ) );
+		rec.targets = rec.targets.filter( ( t ) => ! t.innerPadding );
+		for ( const t of inner ) {
+			[ ...Object.values( reads.widths ?? {} ), ...Object.values( reads.declared ?? {} ) ].forEach( ( at ) => delete at[ t.id ] );
+			delete reads.sweep?.[ t.id ];
+		}
+		return lines;
+	} );
 }

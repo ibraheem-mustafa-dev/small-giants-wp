@@ -39,7 +39,7 @@ function draw() {
 	const row = (l, v) => '<div>' + term(b(l)) + '<span data-dc-tpl="71">' + b(v) + '</span></div>';
 	host.innerHTML = [
 		'<label data-dc-tpl="53" for="a">Name</label><input data-dc-tpl="39" id="a">',
-		'<div data-dc-tpl="40" style="grid-column:1/-1;display:flex;flex-direction:column"><div data-dc-tpl="41" style="padding-top:10px;border-top:1px solid rgb(238,242,245);margin-top:4px;display:flex"><span data-dc-tpl="42">' + b('Owner or director') + '</span></div></div><label data-dc-tpl="44" for="f">Your certificate</label>' + ${ JSON.stringify( upload ) },
+		'<div data-dc-tpl="40" style="grid-column:1/-1;display:flex;flex-direction:column"><div data-dc-tpl="41" style="padding-top:10px;border-top:1px solid rgb(238,242,245);margin-top:4px;display:flex"><span data-dc-tpl="42" style="padding-top:14px">' + b('Owner or director') + '</span></div></div><label data-dc-tpl="44" for="f">Your certificate</label>' + ${ JSON.stringify( upload ) },
 		'<h2 data-dc-tpl="60" style="font-size:34px">' + b('Check and submit') + '</h2><div data-dc-tpl="61" style="display:flex;flex-direction:column;gap:14px;margin-top:26px">'
 			+ '<div data-dc-tpl="62" style="border:1px solid rgb(228,234,239);border-radius:20px;padding:20px 22px;background:rgb(250,251,252)">'
 			+ '<div data-dc-tpl="63"><span data-dc-tpl="64" style="font-size:18px;font-weight:700">' + b('About you') + '</span><button data-dc-tpl="65" style="border:1px solid rgb(213,222,229);border-radius:999px;padding:7px 16px;background:transparent">Edit</button></div>'
@@ -71,8 +71,19 @@ test( 'MUST FAIL WITHOUT THE READER: a drop area and a review step are read part
 	assert.deepEqual( review.cardTitleFontSize, { desktop: 18 } );
 	assert.deepEqual( review.cardsGap, { desktop: '14px' } );
 	assert.deepEqual( review.listColumnGap, { desktop: '24px' } );
-	// The sub-heading's box is the drawn one inside the grid's cell.
-	assert.deepEqual( head.targets.map( ( t ) => t.finder.tpl ), [ 'Root/41#0' ] );
+	// The sub-heading's box is the drawn one inside the grid's cell; its words' own padding is read beside it.
+	assert.deepEqual( head.targets.map( ( t ) => [ t.finder.tpl, !! t.innerPadding ] ), [ [ 'Root/41#0', false ], [ 'Root/42#0', true ] ] );
+	assert.equal( block.fileLabelBorderColourHover, undefined, 'nothing changes on hover, so no hover colour' );
+	assert.equal( review.editButtonBorderColourHover, undefined );
+} );
+
+test( 'MUST FAIL WITHOUT THE HOVER READ: the border a drop area and an Edit button take under the pointer are written', async () => {
+	const hover = '<style>label[for="f"]:hover{border-color:rgb(10,126,168)!important;background:rgb(255,255,255)!important}button:hover{border-color:rgb(10,126,168)!important}</style>';
+	const [ form ] = await run( page( { upload: ZONE } ).replace( '<body>', `<body>${ hover }` ) );
+	const block = writesOf( 'sgs/form', form.parts );
+	assert.match( String( block.fileLabelBorderColourHover ), /10,\s*126,\s*168|#0a7ea8/i );
+	assert.match( String( block.fileLabelBackgroundColourHover ), /255,\s*255,\s*255|#fff/i );
+	assert.match( String( writesOf( 'sgs/form-review', form.parts ).editButtonBorderColourHover ), /10,\s*126,\s*168|#0a7ea8/i );
 } );
 
 test( 'MUST PASS: a plain file control is the browser\'s own, so no drop area is written', async () => {

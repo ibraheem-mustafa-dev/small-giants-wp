@@ -100,7 +100,7 @@ import { menuScrimBlocks, menuOpeners } from './lib/fill-scrim-menu.mjs';
 import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
-import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
+import { foldInnerPadding, sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
 import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
 import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
@@ -365,6 +365,7 @@ export async function fillSurface( o ) {
 		pictureBoxReads( reads, nodes, calFor ).forEach( ( c ) => log( `picture box: node ${ c.index } read at ${ c.slot } (fit ${ JSON.stringify( c.fits ) })` ) );
 		// A wrapper the block absorbed pads inside the block's own element: the part it stands for reads the two paddings summed.
 		sumAbsorbedPadding( reads, nodes ).forEach( ( line ) => log( `absorbed wrapper: ${ line }` ) );
+		foldInnerPadding( reads, nodes ).forEach( ( line ) => log( `inner padding: ${ line }` ) );
 		// The layers a block took in as its overlay are one stack at the overlay's slot, the top layer first.
 		stackOverlayLayers( reads, nodes ).forEach( ( line ) => log( `overlay stack: ${ line }` ) );
 		// A link round a block that sizes it (a logo's link) is the root's box: the root reads its size and side margins there.

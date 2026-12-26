@@ -6,6 +6,8 @@ import { colourValue } from './apply-probe-items.mjs';
 
 export const PART_WIDTHS = [ 1440, 768, 375 ];
 const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+// The parts with a hover look of their own, each named in the page so it can be pointed at (`data-sgs-part`).
+export const HOVERED_PARTS = { upload: 'zone', review: 'edit' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
 
@@ -63,6 +65,7 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			icon = icon === zone ? null : icon;
 			const prompt = [ zone, ...zone.querySelectorAll( '*' ) ].find( ownWords );
 			// The text is read at the words; the part's element may be the one round them.
+			zone.setAttribute( 'data-sgs-part', 'upload' );
 			out.upload = { zone: part( 'upload box', zone ), prompt: prompt && part( 'upload prompt', prompt, prompt ), icon: icon && part( 'upload icon', icon, icon ), glyph: svg && icon ? { box: pick( svg, BOX ), text: pick( svg, TEXT ), size: window.getComputedStyle( svg ).width } : undefined };
 		}
 	}
@@ -95,6 +98,7 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			const headings = [ ...document.querySelectorAll( '.sc-host h1, .sc-host h2, .sc-host h3, .sc-host h4' ) ].filter( ( el ) => shown( el ) && ! card?.parentElement?.contains( el ) && el.compareDocumentPosition( terms[ 0 ] ) & Node.DOCUMENT_POSITION_FOLLOWING );
 			const heading = headings.pop();
 			const value = mine[ 0 ]?.nextElementSibling;
+			edit?.setAttribute( 'data-sgs-part', 'review' );
 			out.review = {
 				heading: part( 'review heading', heading ),
 				cards: part( 'review cards', card?.parentElement ),
@@ -178,8 +182,16 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 	const padding = ( p ) => sides( p.box, ( s ) => `padding-${ s }` );
 	const gap = ( prop ) => ( p ) => ( px( p.box[ prop ] ) ? p.box[ prop ] : undefined );
 
+	// A hover colour is written only where pointing at the part changes it.
+	const hovered = ( attr, group, name, prop ) => {
+		const read = first( group, name );
+		read?.hover && read.hover[ prop ] !== read.box[ prop ] && colour( attr, read.hover[ prop ] );
+	};
+
 	if ( 'sgs/form' === block ) {
 		frame( 'fileLabel', 'upload', 'zone' );
+		hovered( 'fileLabelBorderColourHover', 'upload', 'zone', 'border-top-color' );
+		hovered( 'fileLabelBackgroundColourHover', 'upload', 'zone', 'background-color' );
 		if ( first( 'upload', 'zone' ) ) {
 			tiered( 'fileLabelPadding', 'upload', 'zone', padding );
 			tiered( 'fileLabelGap', 'upload', 'zone', gap( 'column-gap' ) );
@@ -219,6 +231,7 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 		const edit = first( 'review', 'edit' );
 		if ( edit ) {
 			frame( 'editButton', 'review', 'edit' );
+			hovered( 'editButtonBorderColourHover', 'review', 'edit', 'border-top-color' );
 			colour( 'editButtonColour', edit.text.color );
 			tiered( 'editButtonPadding', 'review', 'edit', padding );
 			type( 'editButton', 'review', 'edit' );

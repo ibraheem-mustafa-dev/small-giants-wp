@@ -13,7 +13,8 @@ import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { FIXTURE_RECORDS } from '../tools/record-fixtures.mjs';
-import { sumAbsorbedPadding, absorbedParts } from '../lib/fill-absorbed.mjs';
+import { sumAbsorbedPadding, absorbedParts, foldInnerPadding } from '../lib/fill-absorbed.mjs';
+import { ownsText } from '../lib/fill-read.mjs';
 
 const db = openDb();
 const INNER = '.sgs-container__inner';
@@ -95,4 +96,14 @@ nodeTest( 'sumAbsorbedPadding sums the sweep, drops a declared form of a summed 
 	assert.equal( reads.declared[ 375 ][ '0:.in' ][ 'padding-left' ], undefined, 'the sum is no value the code declares' );
 	assert.equal( reads.declared[ 375 ][ '0:' ].padding, undefined );
 	assert.equal( reads.declared[ 375 ][ '0:' ][ 'padding-left' ], undefined );
+} );
+
+nodeTest( 'foldInnerPadding adds the padding of the elements round a block\'s words to the root\'s and drops their targets', () => {
+	const nodes = [ { index: 3, node: {}, targets: [ { id: '3:', slot: '' }, { id: '3:inner-0', slot: 'inner-0', innerPadding: true } ] } ];
+	const reads = { widths: { 1440: { '3:': { styles: { 'padding-top': '10px', 'padding-left': '0px' } }, '3:inner-0': { styles: { 'padding-top': '14px', 'padding-left': '0px' } } } } };
+	assert.equal( ownsText( [], { children: [], targets: nodes[ 0 ].targets }, '' ), false, 'an element read for its padding alone is no part: the words are still the root\'s' );
+	assert.equal( foldInnerPadding( reads, nodes ).length, 1 );
+	assert.equal( reads.widths[ 1440 ][ '3:' ].styles[ 'padding-top' ], '24px' );
+	assert.equal( reads.widths[ 1440 ][ '3:inner-0' ], undefined );
+	assert.deepEqual( nodes[ 0 ].targets.map( ( x ) => x.id ), [ '3:' ] );
 } );
