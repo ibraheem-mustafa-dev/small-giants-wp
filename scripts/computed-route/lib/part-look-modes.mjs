@@ -66,7 +66,7 @@
 //   from.prefix             a part whose every copy reads the same characters before a number ("MM-1031", "MM-1012"): those characters
 //   from.words              { part, tokens }: the part's first words, each token part's words found in them put back as {token}
 //                           ("Order MM-1031" with { order: "order-number" } is "Order {order}"); words still holding a number or an
-//                           amount are a gap
+//                           amount are a gap. With `needsToken`, words holding no token write nothing
 //   siteOption              { option, key }: the value is the key of a site-wide option (the order number prefix), written to the site
 //                           options Fill's run holds (lib/fill-part-look-modes.mjs::siteOptionsOf), never to a setting of the block
 //   from.noMark             { part, mark }: no copy of the part carries that character in its words at any width (labels with no asterisk):
@@ -648,6 +648,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				const live = instances( reads, from ).map( ( i ) => String( i.text || '' ).trim() ).filter( Boolean ).find( ( t ) => text.toLowerCase().includes( t.toLowerCase() ) );
 				const place = live ? text.toLowerCase().indexOf( live.toLowerCase() ) : -1;
 				place >= 0 && ( text = `${ text.slice( 0, place ) }{${ token }}${ text.slice( place + live.length ) }` );
+			}
+			if ( rule.from.words.needsToken && ! /\{[a-z]+\}/.test( text ) ) {
+				out.settings[ rule.setting ] = { code: 'noToken' };
+				continue;
 			}
 			if ( AMOUNT_ANY.test( text ) || /\d/.test( text.replace( /\{[a-z]+\}/g, '' ) ) ) {
 				gap( 'the draft\'s words carry a live value (a number or an amount) no token of the setting holds', `${ part }: ${ JSON.stringify( text ) }` );

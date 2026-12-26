@@ -47,7 +47,7 @@ const ROWS = () => [ rowOf( 'grid-template-columns', '{"375":"335px","768":"342.
 const owned = ( over = {} ) => {
 	const flat = [ { name: 'sgs/buybox', attributes: { galleryColumnGap: '0px', ...( over.attributes || {} ) } } ];
 	const writes = over.writes || [ lookGap ];
-	return { flat, out: buyboxColumnWrites( { nodes: [ rec( 0, 'Root/2#0' ) ], flat, refOf: () => 'cr-ref-1', inventory: over.inventory || INVENTORY, attrExists: () => true, writes, unmapped: ROWS() } ) };
+	return { flat, out: buyboxColumnWrites( { nodes: [ rec( 0, 'Root/2#0' ) ], flat, refOf: () => 'cr-ref-1', inventory: over.inventory || INVENTORY, attrExists: over.attrExists || ( () => true ), writes, unmapped: ROWS() } ) };
 };
 
 test( 'MUST FAIL: a gap the look pass read at one width is replaced by the draft\'s two columns, and the grid\'s column rows are held', () => {
@@ -68,8 +68,41 @@ test( 'MUST FAIL: negative controls: a skeleton\'s value is a conflict; a tablet
 	assert.deepEqual( decided.out.answered.map( ( a ) => a.property ), [ 'grid-template-columns' ], 'the gap row is not held by a setting that was not written' );
 	assert.deepEqual( owned( { writes: [] } ).out.dropped, [], 'a held value no write of Fill made is never replaced' );
 	const els = INVENTORY.elements.map( ( e ) => ( 'Root/3#0' === e.key ? { ...e, box: { ...e.box, 768: { x: 32, y: 160, w: 400, h: 400 } } } : e ) );
-	const skew = owned( { inventory: { elements: els.map( ( e ) => ( 'Root/5#0' === e.key ? { ...e, box: { ...e.box, 768: { x: 468, y: 160, w: 268, h: 900 } } } : e ) ) } } );
+	const skewed = { elements: els.map( ( e ) => ( 'Root/5#0' === e.key ? { ...e, box: { ...e.box, 768: { x: 468, y: 160, w: 268, h: 900 } } } : e ) ) };
+	const skew = owned( { inventory: skewed, attrExists: ( b, a ) => 'galleryColumnRatioTier' !== a } );
 	assert.deepEqual( skew.out.answered.map( ( a ) => a.property ), [ 'column-gap' ], 'a tablet share of 1.49 against 1.05 is no one ratio' );
+	assert.deepEqual( owned( { inventory: skewed } ).out.answered.map( ( a ) => a.property ), [ 'grid-template-columns', 'column-gap' ], 'the tablet ratio of its own holds it' );
 	const phone = INVENTORY.elements.map( ( e ) => ( 'Root/5#0' === e.key ? { ...e, box: { ...e.box, 375: { x: 200, y: 150, w: 155, h: 900 } } } : 'Root/3#0' === e.key ? { ...e, box: { ...e.box, 375: { x: 20, y: 150, w: 160, h: 335 } } } : e ) );
 	assert.deepEqual( owned( { inventory: { elements: phone } } ).out.answered.map( ( a ) => a.property ), [ 'column-gap' ], 'the block stacks on a phone where the draft does not' );
 } );
+
+// The tablet ratio and the gap of the blocks above the price, each written only where the desktop ratio and the column's gap
+// would not draw the draft.
+const at = ( y, h ) => ( { 1440: { x: 766.3, y, w: 573.7, h }, 768: { x: 410.8, y, w: 334, h }, 375: { x: 20, y, w: 335, h } } );
+const grouped = ( over = {} ) => {
+	const inventory = { elements: [
+		el( 1, null, 'main' ), el( 2, 1, 'div' ),
+		el( 3, 2, 'div', { 1440: { x: 100, y: 188, w: 602.3, h: 600 }, 768: { x: 32, y: 188, w: 334, h: 400 }, 375: { x: 20, y: 150, w: 335, h: 335 } } ),
+		el( 5, 2, 'div', at( 188, 900 ) ),
+		el( 9, 5, 'div', at( 188, over.wrapperHeight || 94 ) ),
+		el( 6, 9, 'h1', at( 188, 60 ) ),
+		{ ...el( 7, 9, 'p', at( over.textY || 262, 20 ) ), resolved: { 1440: { 'margin-top': '14px' } } },
+		el( 8, 5, 'div', at( ( over.wrapperHeight || 94 ) + 210, 40 ) ),
+	] };
+	// The heading is read through its record, the text through its draftRef.
+	const [ heading, text ] = [ { name: 'sgs/heading' }, { name: 'sgs/text', draftRef: { tpl: 'Root/7#0' } } ];
+	const flat = [ { name: 'sgs/buybox', attributes: { extrasBeforeCount: 2 }, innerBlocks: [ heading, text ] }, heading, text ];
+	return run( { flat, inventory, nodes: [ rec( 0, 'Root/2#0' ), rec( 1, 'Root/6#0', 'sgs/heading' ) ] } );
+};
+
+test( 'MUST FAIL: a tablet gallery the desktop ratio misdraws takes its own, and the blocks above the price their wrapper\'s gap', () => {
+	const { flat, out } = grouped();
+	assert.deepEqual( flat[ 0 ].attributes.galleryColumnRatioTier, { tablet: 1 } );
+	assert.equal( flat[ 0 ].attributes.configBeforeGap, '0px' );
+	assert.equal( out.writes.length, 4 );
+} );
+
+test( 'MUST FAIL: blocks above the price spaced as the column spaces its own children keep the column\'s gap', () => {
+	assert.equal( grouped( { textY: 284, wrapperHeight: 116 } ).flat[ 0 ].attributes.configBeforeGap, undefined );
+} );
+

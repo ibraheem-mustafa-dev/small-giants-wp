@@ -26,5 +26,8 @@
 	{"file": "lib/part-look-place-reads.mjs", "find": "const lengths = gaps.map( ( g ) => px( parseFloat( g ) ) );", "replace": "const lengths = gaps.map( ( g ) => px( parseFloat( g ) ) ).slice( 0, 1 );", "why": "copies that pin at different distances are not a gap"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "return parseFloat( lengths[ 0 ] ) > 0 ? { value: lengths[ 0 ],", "replace": "return true ? { value: lengths[ 0 ],", "why": "a column flush with its header writes a zero offset"},
 	{"file": "lib/fill-part-look-page.mjs", "find": "return top + h.getBoundingClientRect().height;", "replace": "return h.getBoundingClientRect().height;", "why": "the header's pinned edge forgets the top offset it hides above the screen"},
-	{"file": "lib/fill-part-look-page.mjs", "find": "h.getBoundingClientRect().width >= wide", "replace": "true", "why": "any sticky box, not only one spanning the page, is the header"}
+	{"file": "lib/fill-part-look-page.mjs", "find": "h.getBoundingClientRect().width >= wide", "replace": "true", "why": "any sticky box, not only one spanning the page, is the header"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "&& add.box.y >= SCREEN;", "replace": ";", "why": "a bar beside a button already on screen is read as waiting for nothing"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "bar.box.y + bar.box.h <= SCREEN + 1 &&", "replace": "", "why": "a bar off the first screen is read as shown at rest"},
+	{"file": "lib/part-look-modes.mjs", "find": "rule.from.words.needsToken && ! /", "replace": "false && ! /", "why": "the draft's fixed words are written for every product"}
 ]

@@ -1,0 +1,8 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"match\": { \"has\": { \"tag\": [ \"h1\" ] }, \"precedesAnchor\": \"pickerBox\" },",
+		"replace": "\"match\": { \"has\": { \"tag\": [ \"h1\" ] } },",
+		"why": "without the place before the pick box, any box holding a title is read as what stands above the pick box"
+	}
+]

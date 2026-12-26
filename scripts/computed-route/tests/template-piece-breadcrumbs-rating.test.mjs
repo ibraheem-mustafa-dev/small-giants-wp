@@ -44,7 +44,10 @@ const CODE = { id: 'code', binds: { source: 'sgs-product/field', key: 'meta._sgs
 test( 'MUST FAIL: a trail ending at the product\'s brand becomes sgs/breadcrumbs ending at the brand, read at the nav', () => {
 	const got = placeTrail( ctx(), TRAIL );
 	const trail = got.tree[ 0 ].innerBlocks[ 0 ];
-	assert.deepEqual( trail, { name: 'sgs/breadcrumbs', attributes: { homeLabel: 'Home', separator: '/', showArchiveCrumb: true, productPageCrumbs: 'brand', showCurrentCrumb: false }, innerBlocks: [], draftRef: { tpl: 'Root/2#0' } } );
+	assert.deepEqual( trail, { name: 'sgs/breadcrumbs', attributes: { homeLabel: 'Home', separator: '/', showArchiveCrumb: true, productPageCrumbs: 'brand', showCurrentCrumb: false }, innerBlocks: [], draftRef: { tpl: 'Root/2#0' }, draftSlots: {
+		'.sgs-breadcrumbs__list > .sgs-breadcrumbs__item:nth-of-type(1) > a': { tpl: 'Root/3#0' },
+		'.sgs-breadcrumbs__list > .sgs-breadcrumbs__item:nth-of-type(1) > .sgs-breadcrumbs__separator': { tpl: 'Root/4#0' },
+	} } );
 	assert.deepEqual( got.placed[ 0 ].run, [ 'Root/2#0' ] );
 } );
 

@@ -124,7 +124,7 @@ import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren, itemVariantsFirst } from './lib/fill-list-content.mjs';
 import { linePartWrites } from './lib/fill-line-part.mjs';
-import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
+import { itemOwnColourWrites, itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
@@ -619,6 +619,11 @@ export async function fillSurface( o ) {
 		result.writes.push( ...itemColours.writes );
 		result.unmapped.push( ...itemColours.unmapped );
 		result.notes.push( ...itemColours.notes );
+		// An item whose draft colour differs from the first item's, on a setting the list holds once, takes its own (same module).
+		const itemOwn = itemOwnColourWrites( { nodes, flat, refOf, db, unmapped: result.unmapped } );
+		result.writes.push( ...itemOwn.writes );
+		result.unmapped = result.unmapped.filter( ( r ) => ! itemOwn.answered.includes( r ) );
+		result.notes.push( ...itemOwn.notes );
 		// RC12: the SVG the draft's code injects into an element (the skeleton inventory's per-width read), through the
 		// block's SVG content or inline SVG setting (lib/fill-injected-svg.mjs).
 		const injected = injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent: intakeParts.rootComponent, records: intakeParts.records } );

@@ -41,6 +41,21 @@ test( 'inset: the distance from the nearer edge of the box it sits in, across an
 	assert.equal( read( { inset: { part: 'p', within: 'frame', axis: 'x' } }, { p: at( [ tag() ] ) } ).code, 'notDrawn', 'a part in no such box has no inset' );
 } );
 
+test( 'MUST FAIL: barAtRest: a bar drawn on the first screen while its button is below it; a bar off screen or a button on screen write nothing', () => {
+	const rule = { barAtRest: { part: 'bar', button: 'add' } };
+	const bar = ( y ) => at( [ el( {}, { y, h: 60 } ) ] );
+	const add = ( y ) => at( [ el( {}, { y } ) ] );
+	assert.ok( read( rule, { bar: bar( 840 ), add: add( 1200 ) } ).evidence );
+	assert.equal( read( rule, { bar: bar( 960 ), add: add( 1200 ) } ).code, 'notAtRest' );
+	assert.equal( read( rule, { bar: bar( 840 ), add: add( 600 ) } ).code, 'notAtRest' );
+} );
+
+test( 'MUST FAIL: words that must hold a token write nothing without one', () => {
+	const words = ( text ) => evaluateModes( { block: 'sgs/x', rules: [ { setting: 'w', from: { words: { part: 'bar', tokens: { pack: 'chosen' }, needsToken: true } } } ], rows: [ { attr_name: 'w' } ], reads: { bar: at( [ el( {}, {}, { text } ) ] ), chosen: at( [ el( {}, {}, { text: '12' } ) ] ) } } );
+	assert.deepEqual( words( '12 Zookies' ).writes.map( ( w ) => w.value ), [ '{pack} Zookies' ] );
+	assert.deepEqual( [ words( 'Zookies' ).writes.length, words( 'Zookies' ).gaps.length ], [ 0, 0 ] );
+} );
+
 test( 'spaceAbove: from the foot of the part above to the top of this one, whatever makes the space', () => {
 	const photo = ( h ) => [ el( {}, { y: 100, w: h, h } ) ];
 	const strip = ( y ) => [ el( {}, { y, w: 300, h: 80 } ) ];

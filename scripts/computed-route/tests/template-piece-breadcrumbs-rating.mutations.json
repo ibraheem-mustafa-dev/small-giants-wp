@@ -64,5 +64,6 @@
 		"find": "\tif ( 2 !== parts.length || ! [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ) {",
 		"replace": "\tif ( 2 !== parts.length ) {",
 		"why": "another value built from a rating counts as the product's"
-	}
+	},
+	{"file": "lib/template-piece-breadcrumbs.mjs", "find": "draftRef: { tpl: nav.key }, draftSlots } );", "replace": "draftRef: { tpl: nav.key } } );", "why": "the trail names no part finders, so its separator takes no colour of its own"}
 ]

@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/fill-buybox-columns.mjs",
-		"find": "const oneRatio = Object.values( layout.ratios || {} ).every( ( r ) => Math.abs( r - ratio ) <= RATIO_TOL * ratio );",
+		"find": "const oneRatio = Object.entries( layout.ratios || {} ).every( ( [ w, r ] ) => ( holds.galleryColumnRatioTier && '768' === w ) || Math.abs( r - ratio ) <= RATIO_TOL * ratio );",
 		"replace": "const oneRatio = true;",
 		"why": "a tablet share far from the ratio is taken as held"
 	},
@@ -76,5 +76,23 @@
 		"find": "const settles = ( prop ) => holds[ HELD[ prop ] ] && ",
 		"replace": "const settles = ( prop ) => ",
 		"why": "a row is settled by a setting that was not written"
+	},
+	{
+		"file": "lib/fill-buybox-columns.mjs",
+		"find": "Math.abs( ( ( a.w + b.w ) * ratio ) / ( 1 + ratio ) - a.w ) > RATIO_PX ?",
+		"replace": "false ?",
+		"why": "a tablet gallery the desktop ratio misdraws gets no ratio of its own"
+	},
+	{
+		"file": "lib/fill-buybox-columns.mjs",
+		"find": "return null === gap || ( null !== own && Math.abs( own - gap ) <= 1 ) ? null : `${ gap }px`;",
+		"replace": "return null === gap ? null : `${ gap }px`;",
+		"why": "the blocks above the price take a gap the column already draws"
+	},
+	{
+		"file": "lib/fill-buybox-columns.mjs",
+		"find": "- px( prev, 'margin-bottom' ) - px( next, 'margin-top' )",
+		"replace": "",
+		"why": "the elements' own margins are read as the wrapper's gap"
 	}
 ]

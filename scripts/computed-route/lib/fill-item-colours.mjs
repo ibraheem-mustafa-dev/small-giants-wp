@@ -50,3 +50,46 @@ export function itemTextColourWrites( { nodes, flat, refOf, db, snapshot = null 
 	}
 	return out;
 }
+
+// A list's own colour setting read off two items that differ (lib/fill-resolve-element.mjs keeps the first and reports the other
+// as a conflict): where the item holds a colour field of the same name (framework DB `array_item_schema`, role `color`), the
+// later item takes its own and the conflict is answered. Only a conflict at every width: an item's colour is one value for all.
+const ITEM_SLOT = /__item:nth-of-type\((\d+)\)(?=[\s>])/;
+const CLASH = /^conflict: (\w+) \(one setting, two elements\): .* at every tier;/;
+
+// Returns { writes, notes, answered: [ the unmapped rows these writes answer ] }.
+export function itemOwnColourWrites( { nodes, flat, refOf, db, unmapped = [] } ) {
+	const out = { writes: [], notes: [], answered: [] };
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		const keys = db.prepare( 'SELECT array_attr, field_key FROM array_item_schema WHERE block_slug = ? AND role = ?' ).all( rec.name, 'color' );
+		const next = {};
+		for ( const row of unmapped ) {
+			const [ , attr ] = CLASH.exec( row.reason || '' ) || [];
+			const at = ITEM_SLOT.exec( row.slot || '' );
+			const key = attr && keys.find( ( k ) => k.field_key === attr );
+			if ( ! key || ! at || row.block !== rec.name || row.node !== refOf( node ) || ( row.state && 'default' !== row.state ) ) {
+				continue;
+			}
+			const items = next[ key.array_attr ] ?? node.attributes?.[ key.array_attr ];
+			const i = Number( at[ 1 ] ) - 1;
+			let value = null;
+			try {
+				value = JSON.parse( row.value );
+			} catch {
+				value = null;
+			}
+			if ( ! Array.isArray( items ) || ! items[ i ] || 'string' !== typeof value || '' !== String( items[ i ][ attr ] ?? '' ) ) {
+				continue;
+			}
+			next[ key.array_attr ] = items.map( ( it, n ) => ( n === i ? { ...it, [ attr ]: value } : it ) );
+			out.answered.push( row );
+		}
+		for ( const [ attr, value ] of Object.entries( next ) ) {
+			const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
+			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'content' } );
+			out.notes.push( `${ refOf( node ) } ${ rec.name }: ${ attr } hold their own colour where the draft's item differs from the first` );
+		}
+	}
+	return out;
+}

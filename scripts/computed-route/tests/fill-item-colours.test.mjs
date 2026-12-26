@@ -3,7 +3,7 @@
 // (lib/fill-item-colours.mjs). The item key is found by its framework DB role, never by name. Contacts no site (tools/run-tests.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemTextColourWrites } from '../lib/fill-item-colours.mjs';
+import { itemOwnColourWrites, itemTextColourWrites } from '../lib/fill-item-colours.mjs';
 
 // The `array_item_schema` rows this pass reads: sgs/icon-list holds a `textColour` item key of role colour-text.
 const ROWS = [ { block_slug: 'sgs/icon-list', array_attr: 'items', field_key: 'textColour', role: 'colour-text' } ];
@@ -50,4 +50,29 @@ test( 'negative control: items holding no colour, a block with no colour-text ke
 test( 'negative control: a colour already in the written form is not written again', () => {
 	const again = run( [ { text: 'a', textColour: 'success' } ], { rows: keep } );
 	assert.deepEqual( [ again.r.writes.length, again.r.unmapped.length ], [ 0, 0 ], 'a palette slug is the written form' );
+} );
+
+const CIRCLE = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(N) > .sgs-icon-list__icon';
+const clash = ( n, value, more = {} ) => ( { node: 'n0', block: 'sgs/icon-list', slot: CIRCLE.replace( 'N', n ), value: JSON.stringify( value ), reason: 'conflict: iconBackgroundColour (one setting, two elements): background-color differs at every tier; the setting keeps the first value', ...more } );
+function own( unmapped, { role = 'color', items = [ { text: 'a' }, { text: 'b' }, { text: 'c' } ] } = {} ) {
+	const flat = [ { name: 'sgs/icon-list', attributes: { items, iconBackgroundColour: 'pink' }, ref: 'n0' } ];
+	const dbOwn = { prepare: () => ( { all: ( block, asked ) => ( asked === role ? [ { array_attr: 'items', field_key: 'iconBackgroundColour' } ] : [] ) } ) };
+	const r = itemOwnColourWrites( { nodes: [ { index: 0, name: 'sgs/icon-list' } ], flat, refOf: ( n ) => n.ref, db: dbOwn, unmapped } );
+	return { r, items: flat[ 0 ].attributes.items };
+}
+
+test( 'MUST FAIL: items whose circle differs from the first take their own colour, and the conflict is answered', () => {
+	const rows = [ clash( 2, 'yellow' ), clash( 3, 'paper' ) ];
+	const { r, items } = own( rows );
+	assert.deepEqual( items.map( ( i ) => i.iconBackgroundColour ?? null ), [ null, 'yellow', 'paper' ] );
+	assert.deepEqual( [ r.writes.length, r.writes[ 0 ].attr, r.answered.length ], [ 1, 'items', 2 ] );
+} );
+
+test( 'negative control: a conflict at some widths only, another block\'s row, a hover row, an item that is not there and a setting no item holds are left listed', () => {
+	const some = clash( 2, 'yellow', { reason: 'conflict: iconBackgroundColour (one setting, two elements): differs at 375; the setting keeps the first value' } );
+	for ( const row of [ some, clash( 2, 'yellow', { block: 'sgs/other' } ), clash( 2, 'yellow', { state: 'hover' } ), clash( 9, 'yellow' ) ] ) {
+		assert.deepEqual( [ own( [ row ] ).r.writes.length, own( [ row ] ).r.answered.length ], [ 0, 0 ] );
+	}
+	assert.equal( own( [ clash( 2, 'yellow' ) ], { role: 'text-content' } ).r.writes.length, 0 );
+	assert.equal( own( [ clash( 2, 'yellow' ) ], { items: [ { text: 'a' }, { text: 'b', iconBackgroundColour: 'ink' } ] } ).items[ 1 ].iconBackgroundColour, 'ink' );
 } );

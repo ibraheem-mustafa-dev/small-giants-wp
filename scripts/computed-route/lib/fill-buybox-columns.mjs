@@ -8,8 +8,11 @@
 // look pass put on them, and settles the grid's column and column-gap rows it holds, so the ladder never turns them into pixel
 // Custom CSS. A value any other writer put there (the skeleton, a content decision) is a conflict row, never overwritten; a
 // setting the block's schema lacks or a grid the reader refuses is a row or a note, never written silently.
+// Two more settings, each written only where the two above would not draw the draft: `galleryColumnRatioTier` where the one ratio
+// draws the tablet gallery more than RATIO_PX off (tabletRatio), and `configBeforeGap` where the blocks above the price sit in a
+// wrapper of their own inside the column, spaced otherwise than the column's own children (beforeGap).
 import { columnLayout } from './template-piece-buybox.mjs';
-import { inventoryIndex } from './template-piece-draft.mjs';
+import { inventoryIndex, refKey } from './template-piece-draft.mjs';
 import { answer } from './fill-regap.mjs';
 import { setAttr } from './tree.mjs';
 
@@ -19,9 +22,54 @@ const ATTRS = [ 'galleryColumnRatio', 'galleryColumnGap' ];
 const HELD = { 'grid-template-columns': 'galleryColumnRatio', 'column-gap': 'galleryColumnGap' };
 // How far a width's gallery share may stray from the one ratio the setting holds and still be that ratio.
 const RATIO_TOL = 0.05;
+// How far the one ratio may draw the tablet gallery from the draft's width before tablets take their own.
+const RATIO_PX = 2;
 const json = ( v ) => JSON.stringify( v ?? null );
 // A write the look pass made from a draft value (its prop a CSS property), not a decision of the skeleton or a content writer.
 const lookWrite = ( w ) => !! w && ! String( w.prop ?? '' ).startsWith( '(' ) && 'buybox-columns' !== w.how;
+
+const px = ( e, prop ) => parseFloat( e?.resolved?.[ 1440 ]?.[ prop ] ) || 0;
+
+// { tablet: ratio } where the columns sit side by side at 768 and the desktop ratio draws that gallery off the draft's, else null.
+function tabletRatio( index, layout ) {
+	const a = index.byKey.get( layout.side )?.box?.[ 768 ];
+	const b = index.byKey.get( layout.column )?.box?.[ 768 ];
+	const ratio = layout.attrs.galleryColumnRatio;
+	if ( ! layout.sideBySide.includes( 768 ) || ! a || ! b || ! b.w ) {
+		return null;
+	}
+	return Math.abs( ( ( a.w + b.w ) * ratio ) / ( 1 + ratio ) - a.w ) > RATIO_PX ? { tablet: Math.round( ( a.w / b.w ) * 100 ) / 100 } : null;
+}
+
+// The one space the draft leaves between stacked siblings at 1440, their own margins taken out; null where they are not stacked
+// or no one space fits them all within a pixel.
+function stackGap( index, keys ) {
+	const gaps = [];
+	for ( let i = 1; i < keys.length; i++ ) {
+		const [ prev, next ] = [ index.byKey.get( keys[ i - 1 ] ), index.byKey.get( keys[ i ] ) ];
+		const [ A, B ] = [ prev?.box?.[ 1440 ], next?.box?.[ 1440 ] ];
+		if ( ! A || ! B || B.y < A.y + A.h - 1 ) {
+			return null;
+		}
+		gaps.push( Math.max( 0, B.y - ( A.y + A.h ) - px( prev, 'margin-bottom' ) - px( next, 'margin-top' ) ) );
+	}
+	return gaps.length && Math.max( ...gaps ) - Math.min( ...gaps ) <= 1 ? Math.round( gaps[ 0 ] ) : null;
+}
+
+// The space between the blocks above the price, where the draft holds them in one wrapper of their own inside the column and
+// spaces them otherwise than the column's own children; else null (they keep the column's gap).
+function beforeGap( index, node, column, keyOf ) {
+	const keys = ( node.innerBlocks || [] ).slice( 0, Number( node.attributes?.extrasBeforeCount ) || 0 ).map( keyOf );
+	const parents = new Set( keys.map( ( k ) => index.byKey.get( k )?.parentKey ) );
+	const [ wrapper ] = parents;
+	if ( keys.length < 2 || 1 !== parents.size || ! wrapper || wrapper === column || ! index.within( wrapper, column ) ) {
+		return null;
+	}
+	const gap = stackGap( index, keys );
+	const shown = index.children( column ).filter( ( k ) => index.byKey.get( k )?.visible?.[ 1440 ] );
+	const own = stackGap( index, shown );
+	return null === gap || ( null !== own && Math.abs( own - gap ) <= 1 ) ? null : `${ gap }px`;
+}
 
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; inventory: the
 // surface's skeleton inventory; attrExists( block, attr ); writes: the writes Fill made so far; unmapped: the rows still open.
@@ -44,9 +92,15 @@ export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists,
 			continue;
 		}
 		const holds = {};
-		for ( const attr of ATTRS ) {
-			const value = layout.attrs[ attr ];
-			const row = { node: ref, block: BLOCK, slot: '', property: 'galleryColumnRatio' === attr ? 'grid-template-columns' : 'gap', value: json( value ), state: null };
+		const tablet = tabletRatio( index, layout );
+		// An inner block is read at its record's element; a node with no record at its draftRef.
+		const keyOf = ( child ) => nodes.find( ( r ) => r.index === flat.indexOf( child ) )?.targets?.find( ( t ) => '' === t.slot )?.finder?.tpl ?? refKey( child );
+		const above = beforeGap( index, node, layout.column, keyOf );
+		const extra = { ...( tablet ? { galleryColumnRatioTier: tablet } : {} ), ...( above ? { configBeforeGap: above } : {} ) };
+		const values = { ...layout.attrs, ...extra };
+		for ( const attr of [ ...ATTRS, ...Object.keys( extra ) ] ) {
+			const value = values[ attr ];
+			const row = { node: ref, block: BLOCK, slot: '', property: attr.startsWith( 'galleryColumnRatio' ) ? 'grid-template-columns' : 'gap', value: json( value ), state: null };
 			if ( ! attrExists( BLOCK, attr ) ) {
 				out.unmapped.push( { ...row, reason: `${ BLOCK } has no ${ attr } setting` } );
 				continue;
@@ -72,7 +126,7 @@ export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists,
 		// The grid's column and gap rows the written settings hold. The columns only when the block stacks them where the draft does
 		// (no side-by-side phone) and every width's gallery share is the one ratio within RATIO_TOL; otherwise the row stays open.
 		const ratio = layout.attrs.galleryColumnRatio;
-		const oneRatio = Object.values( layout.ratios || {} ).every( ( r ) => Math.abs( r - ratio ) <= RATIO_TOL * ratio );
+		const oneRatio = Object.entries( layout.ratios || {} ).every( ( [ w, r ] ) => ( holds.galleryColumnRatioTier && '768' === w ) || Math.abs( r - ratio ) <= RATIO_TOL * ratio );
 		const stacksAsDrawn = ! ( layout.sideBySide || [] ).includes( 375 );
 		const settles = ( prop ) => holds[ HELD[ prop ] ] && ( 'column-gap' === prop || ( oneRatio && stacksAsDrawn ) );
 		out.remaining = out.remaining.filter( ( u ) => {

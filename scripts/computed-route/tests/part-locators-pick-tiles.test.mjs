@@ -82,3 +82,12 @@ test( 'controls: pages that draw no pack tile find none of the new tile parts, a
 	assert.equal( texts( 'indus-enquiry', 'picker-pill' ).length, 9, 'Indus\'s enquiry options are still read as pills' );
 	assert.equal( texts( 'eye-frame', 'picker-pill' ).length, 0 );
 } );
+
+test( 'what stands above the Pick a set box is found as one element holding the title; a page with no pick box finds none', () => {
+	const above = texts( 'mamas-product', 'extras-before' );
+	assert.equal( above.length, 1, JSON.stringify( above ) );
+	assert.ok( above[ 0 ].length > 0 && ! /Classic oat/.test( above[ 0 ] ), above[ 0 ] );
+	for ( const page of [ 'mamas-shop', 'indus-enquiry', 'eye-frame' ] ) {
+		assert.deepEqual( texts( page, 'extras-before' ), [], page );
+	}
+} );

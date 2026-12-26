@@ -16,6 +16,8 @@
 //   from.stickyBelow  { part }: how far below the draft's pinned header the part's own sticky `top` leaves it, as a px length (the part's
 //                     `sticky:below` read, lib/fill-part-look-page.mjs::stickyBelowHeader), at the widest width that draws it pinned; a
 //                     part that is not pinned there writes nothing
+//   from.barAtRest    { part, button }: the rule's `value` where a width draws `part` inside the first screen before any scroll while
+//                     `button` is below it (a bar that does not wait for its button to be scrolled past); anything else writes nothing
 //   from.equalRow     { part }: how many copies each row of them holds where, at every width that draws them, the copies an element
 //                     holds stand on one row in equal widths (to a pixel): { desktop: n }; rows of different sizes are a gap, anything else
 //                     writes nothing
@@ -33,6 +35,8 @@ const copies = ( reads, part, w ) => ( reads[ part ]?.[ w ] || [] ).filter( draw
 const widest = ( reads, part ) => WIDTHS.map( ( w ) => copies( reads, part, w ) ).find( ( l ) => l.length ) || [];
 const px = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
 const PX = /^-?\d*\.?\d+px$/;
+// The height of the screen the draft is read on (lib/part-look-run.mjs).
+const SCREEN = 900;
 
 // The matrix a computed `transform` is, as its six numbers; `none` (or no reading) is no change.
 function matrixOf( transform ) {
@@ -143,6 +147,13 @@ const READERS = {
 			return split( part, lengths );
 		}
 		return parseFloat( lengths[ 0 ] ) > 0 ? { value: lengths[ 0 ], evidence: `the draft pins its ${ part } ${ lengths[ 0 ] } below its pinned header` } : { code: 'flush' };
+	},
+	barAtRest( { part, button }, { reads } ) {
+		const shown = WIDTHS.some( ( w ) => {
+			const [ bar, add ] = [ copies( reads, part, w )[ 0 ], copies( reads, button, w )[ 0 ] ];
+			return !! bar && !! add && bar.box.y >= 0 && bar.box.y + bar.box.h <= SCREEN + 1 && add.box.y >= SCREEN;
+		} );
+		return shown ? { evidence: `the draft shows its ${ part } before any scroll, while its ${ button } is below the screen` } : { code: 'notAtRest' };
 	},
 	equalRow( { part }, { reads } ) {
 		let count = null;

@@ -660,6 +660,10 @@
 					"whenFound": "thumbs",
 					"note": "the space the draft leaves between the photo and its thumbnails, whichever of the two or their column makes it"
 				},
+				{"setting": "thumbStripSidePad", "from": {"ownPadding": {"part": "thumbs", "side": "left"}}, "whenFound": "thumbs", "note": "the room the draft's thumbnail strip holds beside its thumbnails"},
+				{"setting": "pickCaptionPosition", "value": "box", "whenFound": "pick-caption-boxed", "note": "a choice summary the draft draws inside its picker box stands at the foot of the block's own"},
+				{"setting": "stickyBarWhen", "value": "off-screen", "from": {"barAtRest": {"part": "sticky-bar", "button": "add-to-cart"}}, "whenFound": "sticky-bar", "note": "a bar the draft already shows before any scroll, its add button still below the screen"},
+				{"setting": "stickyBarSummaryText", "from": {"words": {"part": "sticky-bar-variant", "tokens": {"pack": "pick-pack-chosen"}, "needsToken": true}}, "whenFound": "sticky-bar-variant", "note": "the bar's own line about the choice, the pack's size in it"},
 				{
 					"setting": "thumbStripEndSpace",
 					"from": {

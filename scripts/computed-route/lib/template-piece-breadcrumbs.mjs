@@ -15,6 +15,8 @@
 //     archive crumb, which follows the shop page. A trail ending at the brand keeps the archive crumb: its fixed crumb is read as
 //     the shop's, not a words-for-every-product crumb;
 //   - the separators (items with no letter or digit, the same mark each time) are `separator`.
+// The block's link, separator and current crumb are each named as a part (draftSlots) at the draft's first link, first separator and
+// last item, so Fill reads each one's own look and the nav's root keeps its own (never the look of the words it holds).
 // The nav's node (or its outermost nodes in one list) is replaced and read at the nav (draftRef), so Fill reads its look; the placed
 // row's run is the nav. A trail with no such last item stays as drawn, with the reason.
 import { countBlocks } from './template-pieces.mjs';
@@ -34,7 +36,14 @@ function fieldOf( L, hole, roots ) {
 	return 2 === parts.length && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ? parts[ 1 ] : null;
 }
 
-// The trail's settings from its items, or { why }. `items`: the nav's child elements in order; `address( e )`: the site address
+const ITEM = '.sgs-breadcrumbs__list > .sgs-breadcrumbs__item';
+export const TRAIL_SLOTS = {
+	link: `${ ITEM }:nth-of-type(1) > a`,
+	separator: `${ ITEM }:nth-of-type(1) > .sgs-breadcrumbs__separator`,
+	current: `${ ITEM }:nth-of-type(2)`,
+};
+
+// The trail's settings and parts from its items, or { why }. `items`: the nav's child elements in order; `address( e )`: the site address
 // a link element reaches ('' when it reaches no page), the draft link resolver's answer.
 export function trailSettings( { L, roots, items, fields, address = () => '' } ) {
 	const marks = items.filter( ( e ) => MARK.test( squash( e.words ) ) && ! holesOf( e.srcOwnText ).length );
@@ -70,6 +79,11 @@ export function trailSettings( { L, roots, items, fields, address = () => '' } )
 			...( 'brand' === ends ? { productPageCrumbs: 'brand', showCurrentCrumb: false } : {} ),
 		},
 		ends,
+		parts: {
+			[ TRAIL_SLOTS.link ]: links[ 0 ],
+			...( marks.length ? { [ TRAIL_SLOTS.separator ]: marks[ 0 ] } : {} ),
+			...( 'name' === ends ? { [ TRAIL_SLOTS.current ]: last } : {} ),
+		},
 	};
 }
 
@@ -105,7 +119,8 @@ export function place( ctx, piece ) {
 	const list = nodes[ 0 ].list;
 	const at = Math.min( ...nodes.map( ( r ) => list.indexOf( r.node ) ) );
 	nodes.forEach( ( r ) => list.splice( list.indexOf( r.node ), 1 ) );
-	list.splice( at, 0, { name: piece.block, attributes: got.attrs, innerBlocks: [], draftRef: { tpl: nav.key } } );
+	const draftSlots = Object.fromEntries( Object.entries( got.parts ).map( ( [ slot, e ] ) => [ slot, { tpl: e.key } ] ) );
+	list.splice( at, 0, { name: piece.block, attributes: got.attrs, innerBlocks: [], draftRef: { tpl: nav.key }, draftSlots } );
 	return {
 		tree,
 		placed: [ { id: piece.id, block: piece.block, at: `${ nav.key }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ nav.key ], ends: got.ends } ],

@@ -3938,8 +3938,39 @@
 					"perRoot": true,
 					"pick": "first"
 				},
-				"pick-heading": {
-					"sameAs": "picker-label-text"
+				"extras-before": {
+					"_comment": "What the draft shows above its pick box (the eyebrow, title, rating and short description): the smallest element holding the page's title that comes before the box.",
+					"from": "page",
+					"match": { "has": { "tag": [ "h1" ] }, "precedesAnchor": "pickerBox" },
+					"smallest": true,
+					"pick": "first"
+				},
+				"pick-hint": {
+					"_comment": "The short line beside a group's heading (\"Up to 3, split evenly\"): the next words after the heading in its row.",
+					"besidePart": { "part": "picker-label-text", "side": 1 },
+					"match": { "ownText": true, "text": "words", "control": false }
+				},
+				"pick-hint-row": {
+					"fromPart": "pick-hint",
+					"self": true,
+					"rel": "parent"
+				},
+				"pick": {
+					"sameAs": "pickerBox"
+				},
+				"pick-caption-boxed": {
+					"from": "pickSummaryLine",
+					"self": true,
+					"match": { "inAnchor": "pickerBox" }
+				},
+				"pick-priced-dot-pill": {
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"notInAnchor": [ "packTiles", "pickMulti" ],
+						"inAnchor": "pickerBox",
+						"has": { "tag": [ "span" ], "square": true, "text": "none" }
+					}
 				},
 				"picker-label-row": {
 					"instances": "near-first",
