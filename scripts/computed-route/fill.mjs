@@ -655,8 +655,8 @@ export async function fillSurface( o ) {
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
-		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ) ], calOf: calFor } );
-		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, drawnAt: ( rec ) => nodeWidths( rec, reads ), pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
+		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ), ...states.ledger, ...states.held ], calOf: calFor } );
+		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, drawnAt: ( rec ) => nodeWidths( rec, reads ), pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr, property: w.property } ) ), out: path.join( outDir, 'part-look' ), log } ) );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );

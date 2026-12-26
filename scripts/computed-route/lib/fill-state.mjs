@@ -408,7 +408,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		const row = 'written' === res.status && ! ( ownHeld && 'color' === prop ) ? restOpen( prop, slots ) : null;
 		return row && ! restsOnOwnSetting( prop, row, res.writes ) ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
 	};
-	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
+	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, warnsOnly: /^(transform|translate|scale|rotate)$/.test( prop ), value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	// The hover colours the site's button preset paints on the block by default (lib/fill-hover-cover.mjs::presetHoverLook) are the block's own look too.
 	const presetLook = presetHoverLook( { db, block: rec.name, node, target, rawSnapshot, snapshot, reads, rest } );
 	// The theme's link hover colour, on a link whose colour no resting setting of the block paints (lib/fill-hover-cover.mjs::linkHoverLook).

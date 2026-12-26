@@ -49,6 +49,13 @@ export const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.loop
 // default look never draws have no entry, so part-look is their only reader. cal: the block's calibration, or null.
 export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];
 
+// The state a record is about (`state`, else the `(hover)` its property ends with); null at rest.
+const STATE_SUFFIX = /\s\(([\w-]+)\)$/;
+const stateOf = ( r ) => {
+	const s = r.state ?? STATE_SUFFIX.exec( r.property ?? r.prop ?? '' )?.[ 1 ] ?? null;
+	return 'default' === s || 'rest' === s ? null : s;
+};
+
 // Whether Fill's own pairing read a setting of one node from the draft: the block's calibration holds an entry for it
 // (`fillReadsSetting`) and a finder read an element that entry paints on this node (`slots`: the paths Fill read there, the
 // `readSlots` fillTree returns per node). On a node Fill read nothing of (the order's items, the basket's gift box), or not that
@@ -56,10 +63,11 @@ export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.com
 // shop's filter and sorting blocks) is never read by Fill's own pairing: the draft has no element of its own for the block or its
 // parts (the skeleton stands the block in for a region, `draftStandsFor`).
 // A setting that paints only properties Fill's computed read leaves out (`position`) is read by Fill where the draft declares one of them and
-// nowhere else: `answered( w )` says whether it was (a write or a row of that setting on the node, `answersOf`).
+// nowhere else: `answered( w )` says whether it was (a write or a row of that setting on the node, `answersOf`). A state's look (`(hover)`)
+// is that pairing's only where it was answered too: a read it did nothing about goes to part-look.
 export const pairedByFill = ( block, cal, w, slots = [], answered = () => false ) => {
 	const entry = /^woocommerce\//.test( block ) || ! fillReadsSetting( cal, w ) ? null : cal.settings[ w.companionOf ?? w.attr ];
-	return !! entry && pathReader( cal, slots )( settingPaths( entry ) ) && ( readComputed( entry ) || answered( w ) );
+	return !! entry && pathReader( cal, slots )( settingPaths( entry ) ) && ( ( readComputed( entry ) && null === stateOf( w ) ) || answered( w ) );
 };
 let computed = null;
 const withLonghands = ( p ) => [ p, ...longhandsOf( p ) ];
@@ -177,6 +185,8 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		// A rule's value for a part an inner block draws in the node's place, which that block takes on a setting of its own.
 		const carried = [];
 		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: replacedBy( modes, block, flat[ recs[ 0 ].index ] ).build( r.build ), ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
+		// A state read that repeats the part's rest read needs no writer of its own where the rest read is Fill's pairing's (as unansweredByFill).
+		const repeatsRest = ( w, rec ) => decided.some( ( r ) => ! r.mode && r.part === w.part && `${ r.property } (hover)` === w.property && sameLook( json( r.value ), json( w.value ) ) && pairedByFill( block, r, rec ) );
 		for ( const [ i, rec ] of recs.entries() ) {
 			const node = flat[ rec.index ];
 			const ref = refOf( node );
@@ -202,7 +212,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 					keep( w, rec, 'rule' );
 					continue;
 				}
-				if ( ! w.mode && ! w.asText && pairedByFill( block, w, rec ) ) {
+				if ( ! w.mode && ! w.asText && ( pairedByFill( block, w, rec ) || repeatsRest( w, rec ) ) ) {
 					keep( w, rec, 'main-reader' );
 					continue;
 				}
@@ -323,9 +333,10 @@ export function answersOf( { writes, rows, calOf } ) {
 			return true;
 		}
 		// A row names its property as `property`, a held one (the divergence ledger's, a default state's) as `prop`.
+		// Only a row about the same state answers, and one that just warns the block moves by itself (`warnsOnly`) never does.
 		return ( byNode.get( k.node ) || [] ).some( ( r ) => {
-			const p = r.property ?? r.prop;
-			return !! p && paths.includes( LOOSE( r.slot ) ) && withLonghands( p ).some( ( q ) => props.has( q ) );
+			const p = ( r.property ?? r.prop )?.replace( STATE_SUFFIX, '' );
+			return !! p && ! r.warnsOnly && stateOf( r ) === stateOf( k ) && paths.includes( LOOSE( r.slot ) ) && withLonghands( p ).some( ( q ) => props.has( q ) );
 		} );
 	};
 }
