@@ -33,7 +33,7 @@ import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
 import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath, settingHolding } from './setting-holds.mjs';
-import { sheetOf, stated, placedOn } from './fill-part-css.mjs';
+import { restingPaint, placedOn } from './fill-part-css.mjs';
 import { liveValue } from './block-sheet.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
@@ -892,7 +892,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		const kept = [];
 		const twins = [];
 		// A colour that follows the text colour is the colour setting's (lib/fill-colour-echo.mjs::followsTextColour), never a rule.
-		const followed = ( { row, target } ) => ( row.state ? null : followsTextColour( { rec, node, target, cal, reads, prop: canonicalName( row.property ), widths: Object.keys( statedValues( row ) ).map( Number ), stated: ( slot ) => stated( sheetOf( rec.name ), /\.([\w-]+)(?::[\w-]+(?:\([^)]*\))?)*$/.exec( String( slot ) )?.[ 1 ] ?? '(none)' ) } ) );
+		const followed = ( { row, target } ) => ( row.state ? null : followsTextColour( { rec, node, target, cal, reads, prop: canonicalName( row.property ), widths: Object.keys( statedValues( row ) ).map( Number ), stated: ( slot ) => restingPaint( String( slot ), rec.name ) } ) );
 		for ( const pin of ( settingPinned.get( rec.index ) || [] ).filter( ( p ) => ! followed( p ) ) ) {
 			pinThroughSetting( { pin, rec, node, cal, prop: pin.row.property, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
 		}

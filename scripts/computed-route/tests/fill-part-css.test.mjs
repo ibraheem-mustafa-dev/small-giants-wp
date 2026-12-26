@@ -37,7 +37,7 @@ const run = ( looks, over = {} ) => {
 	const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] }, ...( over.more || [] ) ];
 	const unmapped = over.unmapped ?? looks.map( ( l ) => ( { block: l.block, slot: l.part, property: l.property, reason: `part-look ${ l.surface }: a look the draft element carries and no setting of its part holds` } ) );
-	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), ...( over.markup ? { markup: over.markup } : {} ), unmapped, cap: over.cap, sheet: () => over.sheet ?? SHEET } );
+	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), ...( over.markup ? { markup: over.markup } : {} ), unmapped, cap: over.cap, sheet: over.sheets ?? ( () => over.sheet ?? SHEET ) } );
 	return { ...r, css: r.gaps.map( ( g ) => g.css ).join( ' ' ), account: flat[ 1 ] };
 };
 const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
@@ -511,4 +511,28 @@ test( 'two parts read from one element the draft gives no address share it: one 
 	assert.deepEqual( where( 'fields' ).sameBox, [ 'field' ] );
 	assert.deepEqual( where( 'fields' ).shares, [] );
 	assert.deepEqual( where( 'other' ).sameBox, [] );
+} );
+
+// A pill inside the account's row is drawn by another block, whose own sheet spaces and fades its words; its picked rule restores them.
+const PICKER = [
+	{ selectors: [ '.sgs-picker__sub' ], body: 'letter-spacing: 0.02em; opacity: 0.72' },
+	{ selectors: [ '.sgs-picker__input:checked ~ .sgs-picker__sub' ], body: 'opacity: 1' },
+];
+const sub = ( property, value ) => look( 'sub', property, value, { selector: '.sgs-account__row .sgs-picker__sub' } );
+const sheets = ( picker ) => ( b ) => ( 'sgs/picker' === b ? picker : [] );
+
+test( 'a part another block draws is judged by that block\'s sheet: its spacing and its fade are written back to the draft\'s', () => {
+	const r = run( [ sub( 'letter-spacing', '0' ), sub( 'opacity', '1' ) ], { sheets: sheets( PICKER ) } );
+	assert.match( r.css, /\.sgs-picker__sub \{ letter-spacing: 0; opacity: 1; \}/ );
+} );
+
+test( 'a picked or pointed-at rule is not what the block paints at rest', () => {
+	const picked = [ { selectors: [ '.sgs-picker__option--selected .sgs-picker__sub' ], body: 'letter-spacing: 0.02em; opacity: 0.5' }, { selectors: [ '.sgs-picker__sub:hover' ], body: 'opacity: 0.6' } ];
+	assert.equal( run( [ sub( 'letter-spacing', '0' ), sub( 'opacity', '1' ) ], { sheets: sheets( picked ) } ).css, '' );
+} );
+
+test( 'opacity is written only over a fade: not where nothing fades the part, and never over a closed one', () => {
+	assert.equal( run( [ sub( 'opacity', '1' ) ], { sheets: sheets( [] ) } ).css, '' );
+	assert.equal( run( [ sub( 'opacity', '1' ) ], { sheets: sheets( [ { selectors: [ '.sgs-picker__sub' ], body: 'opacity: 0' } ] ) } ).css, '' );
+	assert.equal( run( [ sub( 'opacity', '0.72' ) ], { sheets: sheets( PICKER ) } ).css, '', 'the draft fades it as much' );
 } );

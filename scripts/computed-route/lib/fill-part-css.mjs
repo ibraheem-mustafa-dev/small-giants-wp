@@ -20,13 +20,13 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
-import { sheetOf } from './block-sheet.mjs';
+import { reaches, sheetOf } from './block-sheet.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
 import { GLYPH, glyphRules } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
-import { markupOf, tagOf } from './part-own-paint.mjs';
+import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 import { settingHolding } from './setting-holds.mjs';
@@ -93,6 +93,17 @@ export function stated( rules, cls ) {
 	const ends = new RegExp( `\\.${ cls.replace( /[-/]/g, '\\$&' ) }$` );
 	const out = {};
 	for ( const r of rules.filter( ( x ) => x.selectors.some( ( s ) => ends.test( s ) ) ) ) {
+		for ( const [ , p, v ] of r.body.matchAll( /([a-z-]+)\s*:\s*([^;]+)/g ) ) {
+			out[ p ] = v.trim();
+		}
+	}
+	return out;
+}
+// What the sheets of every block on a live element paint on it at rest (never a picked or pointed-at rule): the blocks the element
+// belongs to first, the owner of the setting last, so its own rules win.
+export function restingPaint( sel, block, sheet = sheetOf ) {
+	const out = {};
+	for ( const r of [ ...blocksOn( sel, block ), block ].flatMap( ( b ) => sheet( b ) ).filter( ( x ) => x.selectors.some( ( s ) => reaches( s, sel ) ) ) ) {
 		for ( const [ , p, v ] of r.body.matchAll( /([a-z-]+)\s*:\s*([^;]+)/g ) ) {
 			out[ p ] = v.trim();
 		}
@@ -460,7 +471,6 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 		const node = flat[ rec.index ];
 		const drawnHere = list.filter( ( l ) => draws( l, node.attributes || {} ) );
 		const roots = textRound( { rec, nodes, reads } );
-		const statedOn = ( cls ) => ( cls ? stated( sheet( block ), cls ) : {} );
 		const taken = new Map();
 		const decls = new Map();
 		const narrower = new Map();
@@ -487,7 +497,9 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				}
 				continue;
 			}
-			const row = mayWrite( look ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
+			// Opacity at rest is written only to undo a fade a sheet paints on the element (a dimmed caption line): 0 hides a closed part and is left alone.
+			const fade = 'opacity' === look.property && ! POINTED.has( look.state ) && ! look.token;
+			const row = ( mayWrite( look ) || fade ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
 			// A look of an element inside the part (the tick box of its row).
 			const sel = row && look.inner ? `${ row } ${ look.inner }` : row;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
@@ -496,8 +508,10 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				continue;
 			}
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
+			const painted = cls ? restingPaint( sel, block, sheet ) : {};
+			const writable = mayWrite( look ) || ( fade && paints( 'opacity', painted.opacity ?? '' ) && Object.values( values ).every( ( v ) => Number( v ) > 0 ) );
 			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ POINTED.has( look.state ) ? look.state : '' }` );
-			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
+			if ( ! sel || ! writable || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
 				const first = keys.map( ( k ) => taken.get( k ) ).find( Boolean );
 				if ( first ) {
 					// The look another part took for the same element: whatever became of that one is what became of this.
@@ -505,7 +519,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 					const was = declined.get( `${ block } ${ first.look.part } ${ first.look.property }` );
 					decline( look, was?.code ?? ( first.sel === sel ? 'written-through-another-part' : 'written-by-the-part-sharing-the-element' ), was?.setting );
 				} else {
-					decline( look, ! mayWrite( look ) ? 'property-not-written' : look.conflicts?.length ? 'draft-copies-differ' : ! sel ? 'no-live-selector' : 'no-draft-value' );
+					decline( look, ! writable ? 'property-not-written' : look.conflicts?.length ? 'draft-copies-differ' : ! sel ? 'no-live-selector' : 'no-draft-value' );
 				}
 				continue;
 			}
@@ -525,11 +539,11 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				const names = holders( db, block, look.beyond || look.like ? null : cls, look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
 				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
-				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? statedOn( cls )[ 'font-size' ] ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
+				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? [ painted[ 'font-size' ] ].find( ( v ) => /px$/.test( v ?? '' ) ) ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
 				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, fontPx } ) );
 				// Left empty, the setting shows the draft where the shop read found its own element drawing the block's default (`atDefault`), or
 				// where the look is no more than what the block already paints.
-				const own = statedOn( cls );
+				const own = painted;
 				const atDefault = () => names.split( ', ' ).some( ( n ) => 'atDefault' === statuses[ block ]?.[ n ] ) || ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: false, own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } );
 				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : atDefault() ? 'the-setting-default-shows-it' : 'setting-left-empty', names );
 				continue;
@@ -564,7 +578,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				}
 			}
 			keys.forEach( ( k ) => taken.set( k, { look, sel } ) );
-			const own = cls ? stated( sheet( block ), cls ) : {};
+			const own = painted;
 			// A look a setting already took whole (lib/part-look-item-spacing.mjs::unusedLooks) is not stated a second time.
 			if ( look.used ) {
 				decline( look, 'used-by-a-block-setting' );
@@ -588,7 +602,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			at.props.push( { property: look.property, values: written } );
 			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
 			// ground of its own, is one already.
-			if ( 'padding' === look.property && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! stated( sheet( block ), cls ?? ' ' ).display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
+			if ( 'padding' === look.property && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! painted.display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
 				at.props.push( { property: 'display', values: { [ WIDTHS.at( -1 ) ]: 'inline-block' } } );
 			}
 			into.set( key, at );

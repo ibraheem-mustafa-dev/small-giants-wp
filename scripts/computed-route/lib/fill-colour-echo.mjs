@@ -78,7 +78,7 @@ const holdsValue = ( v ) => undefined !== v && null !== v && '' !== v;
 const SHORTHANDS = { 'background-color': [ 'background' ], 'outline-color': [ 'outline' ], 'text-decoration-color': [ 'text-decoration' ] };
 
 // Whether a part takes `prop` from the colour of another element of its block: the block's stylesheet draws the property from
-// currentColor on the part (stated( slot ): its declarations there, lib/fill-part-css.mjs::stated), a colour setting the node saves
+// currentColor on the part (stated( slot ): its declarations there, lib/fill-part-css.mjs::restingPaint), a colour setting the node saves
 // on that element reaches the part, no setting paints the property on the part itself, and at each width in `widths` the draft
 // draws the part in that element's colour. Written as a rule of its own, such a colour stays put while the element's hover or
 // pressed colour changes. Returns { slot, attr } of the element it follows, or null.
