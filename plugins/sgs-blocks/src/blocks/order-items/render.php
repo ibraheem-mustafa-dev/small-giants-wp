@@ -158,6 +158,23 @@ $scoped[]      = sgs_emit_responsive_css(
 			'box'          => true,
 			'unit_default' => 'px',
 		),
+		array(
+			'value'        => $attributes['totalsMargin'] ?? null,
+			'css'          => 'margin',
+			'box'          => true,
+			'unit_default' => 'px',
+		),
+	)
+);
+$scoped[]      = sgs_emit_responsive_css(
+	$root_sel . ' .sgs-order-items__totals-row',
+	array(
+		array(
+			'value'        => $attributes['totalsRowPadding'] ?? null,
+			'css'          => 'padding',
+			'box'          => true,
+			'unit_default' => 'px',
+		),
 	)
 );
 

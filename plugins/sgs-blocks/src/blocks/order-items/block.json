@@ -154,6 +154,7 @@
 						"css:text-transform": "itemPriceTextTransform",
 						"css:line-height": "itemPriceLineHeight",
 						"css:letter-spacing": "itemPriceLetterSpacing",
+						"css:font-variant-numeric": "itemPriceFontVariantNumeric",
 						"css:color": "itemPriceColour"
 					}
 				},
@@ -176,7 +177,8 @@
 						"css:border-width": "totalsBorderWidth",
 						"css:border-style": "totalsBorderStyle",
 						"css:border-color": "totalsBorderColour",
-						"css:padding": "totalsPadding"
+						"css:padding": "totalsPadding",
+						"css:margin": "totalsMargin"
 					},
 					"states": {
 						"hover": {
@@ -184,6 +186,19 @@
 								"css:border-color": "totalsBorderColourHover"
 							}
 						}
+					}
+				},
+				"totalsRow": {
+					"selector": ".sgs-order-items__totals-row",
+					"motion": false,
+					"label": "Totals row spacing",
+					"order": 7.5,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "totalsRow",
+					"attrMap": {
+						"css:padding": "totalsRowPadding"
 					}
 				},
 				"total": {
@@ -203,7 +218,7 @@
 					}
 				},
 				"totalValue": {
-					"attrMap": { "css:text-transform": "totalValueTextTransform", "css:line-height": "totalValueLineHeight", "css:letter-spacing": "totalValueLetterSpacing" },
+					"attrMap": { "css:text-transform": "totalValueTextTransform", "css:line-height": "totalValueLineHeight", "css:letter-spacing": "totalValueLetterSpacing", "css:font-variant-numeric": "totalValueFontVariantNumeric" },
 					"selector": ".sgs-order-items__total .sgs-order-items__value",
 					"motion": false,
 					"label": "Total row value",
@@ -445,6 +460,16 @@
 			],
 			"default": ""
 		},
+		"totalsMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Margin of the totals block per device: {desktop,tablet,mobile} boxes. Empty keeps the stylesheet (1rem above)."
+		},
+		"totalsRowPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding of each totals row per device: {desktop,tablet,mobile} boxes. Empty keeps the stylesheet (0.25rem above and below)."
+		},
 		"totalsPadding": {
 			"type": "object",
 			"default": {},
@@ -606,6 +631,12 @@
 			"type": "string",
 			"default": "em"
 		},
+		"itemPriceFontVariantNumeric": {
+			"type": "string",
+			"enum": [ "", "normal", "tabular-nums", "proportional-nums", "lining-nums", "oldstyle-nums" ],
+			"default": "",
+			"description": "Number style of the line price. Empty keeps the stylesheet (equal-width digits)."
+		},
 		"itemPriceLetterSpacing": {
 			"type": "object",
 			"default": {}
@@ -690,6 +721,12 @@
 		"totalValueLineHeightUnit": {
 			"type": "string",
 			"default": "em"
+		},
+		"totalValueFontVariantNumeric": {
+			"type": "string",
+			"enum": [ "", "normal", "tabular-nums", "proportional-nums", "lining-nums", "oldstyle-nums" ],
+			"default": "",
+			"description": "Number style of the total row's amount. Empty keeps the stylesheet (equal-width digits)."
 		},
 		"totalValueLetterSpacing": {
 			"type": "object",

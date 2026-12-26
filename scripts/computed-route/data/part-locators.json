@@ -7239,6 +7239,7 @@
 					}
 				},
 				"itemPrice": {
+					"keepInitial": [ "font-variant-numeric" ],
 					"from": "lines",
 					"match": {
 						"ownText": true,
@@ -7275,6 +7276,7 @@
 					}
 				},
 				"totalValue": {
+					"keepInitial": [ "font-variant-numeric" ],
 					"from": "card",
 					"match": {
 						"childText": [
@@ -7288,6 +7290,20 @@
 						"childIndex": 1,
 						"deepest": true
 					}
+				},
+				"holder": {
+					"_comment": "The card as the thing that spaces its lines and totals: the space above the totals is its row gap, read by the totalsMargin mode rule.",
+					"sameAs": "card"
+				},
+				"totalsFirst": {
+					"from": "card",
+					"match": { "childText": [ "words", "currency" ], "lacksAnchor": "lines" },
+					"pick": "first"
+				},
+				"totalsSecond": {
+					"from": "card",
+					"match": { "childText": [ "words", "currency" ], "lacksAnchor": "lines" },
+					"pick": { "index": 1 }
 				},
 				"thumb-image": {
 					"_comment": "The picture of each order line (the thumbnail settings sit on this part): its img, or where the draft paints the thumbnail as a CSS background (no img), the picture square itself.",

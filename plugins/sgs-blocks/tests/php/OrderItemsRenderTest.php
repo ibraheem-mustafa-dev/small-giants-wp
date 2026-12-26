@@ -221,12 +221,25 @@ final class OrderItemsRenderTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/\.sgs-order-items__row\{align-items:start;\}/', $html, 'the row alignment' );
 	}
 
+	public function test_the_totals_margin_and_each_totals_rows_padding_print_on_their_parts(): void {
+		$html = $this->render(
+			array(
+				'totalsMargin'     => array( 'desktop' => array( 'top' => '12px' ) ),
+				'totalsRowPadding' => array( 'desktop' => array( 'top' => '0px', 'bottom' => '0px' ) ),
+			),
+			$this->scenario()
+		);
+		$this->assertMatchesRegularExpression( '/\.sgs-order-items__totals\{[^}]*margin-top:12px/', $html, 'the space above the totals' );
+		$this->assertMatchesRegularExpression( '/\.sgs-order-items__totals-row\{[^}]*padding-top:0px/', $html, 'the padding of each totals row' );
+	}
+
 	public function test_the_new_look_settings_print_nothing_while_unset(): void {
 		$html = $this->render( array( 'rowAlign' => 'sideways' ), $this->scenario() );
 		$this->assertStringNotContainsString( 'align-items', $html, 'an unknown alignment prints nothing' );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-order-items__totals\{[^}]*(border|padding)/', $html, 'no totals border or padding' );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-order-items__total\{[^}]*font-/', $html, 'no total type' );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-order-items__row\{[^}]*padding/', $html, 'no row padding' );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-order-items__totals(-row)?\{[^}]*(margin-top|padding)/', $html, 'no totals margin or totals row padding' );
 	}
 
 	public function test_no_inline_style_attribute(): void {

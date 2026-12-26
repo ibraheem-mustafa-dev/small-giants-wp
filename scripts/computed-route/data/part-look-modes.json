@@ -1133,6 +1133,38 @@
 				]
 			}
 		},
+		"sgs/order-items": {
+			"rules": [
+				{
+					"setting": "totalsMargin",
+					"neighbours": [ "totals", "holder" ],
+					"from": {
+						"sides": {
+							"top": [ { "part": "holder", "property": "row-gap" }, { "part": "totals", "property": "margin-top" } ]
+						}
+					},
+					"note": "the draft spaces the totals from the lines with its card's own row gap, plus the row's top margin; a card that states no row gap leaves the row's margin to the look pairing"
+				},
+				{
+					"setting": "totalsRowPadding",
+					"neighbours": [ "totals" ],
+					"whenAbsent": [ "totalsSecond" ],
+					"value": { "desktop": { "top": "0px", "bottom": "0px" } },
+					"note": "a lone totals row is drawn as one box, whose padding the totals setting holds, so the row inside adds none"
+				},
+				{
+					"setting": "totalsRowPadding",
+					"whenFound": "totalsSecond",
+					"from": {
+						"sides": {
+							"top": { "part": "totalsFirst", "property": "padding-top" },
+							"bottom": { "part": "totalsFirst", "property": "padding-bottom" }
+						}
+					},
+					"note": "several totals rows are each padded as the draft pads a row that is not the last"
+				}
+			]
+		},
 		"sgs/cart": {
 			"itemList": { "item": "item", "list": "panelBody", "gap": "panelBodyGap", "padding": "panelBodyPadding", "lines": "separators", "follows": { "part": "giftBox", "margin": "giftBoxMargin" } },
 			"_innerReplacesComment": "A basket block holding one of these inner blocks draws that part with the block and not with its own settings: no setting matching `settings` is written on it, and no gap is raised for `parts`. A setting in `carries` that a rule of this block measured (the space the list already puts above the box) is taken by the inner block, on its own setting `to`, for the `sides` named. The inner gift block (lib/skeleton-panel-gift.mjs) stands in for the drawer's own gift box, read by surface header-gift.",

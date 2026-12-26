@@ -58,7 +58,7 @@ const TEXT_TARGETS = [
 		key: 'itemPrice',
 		prefix: 'itemPrice',
 		label: __( 'Item price', 'sgs-blocks' ),
-		showStyle: false,
+		showStyle: false, showNumberStyle: true,
 		showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
 	{
@@ -80,7 +80,7 @@ const TEXT_TARGETS = [
 		key: 'totalValue',
 		prefix: 'totalValue',
 		label: __( 'Total row amount', 'sgs-blocks' ),
-		showStyle: false,
+		showStyle: false, showNumberStyle: true,
 		showLineHeight: true,
 		showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
@@ -91,6 +91,8 @@ const TEXT_TARGETS = [
 const BOXES = [
 	[ 'rowPadding', __( 'Item row padding', 'sgs-blocks' ) ],
 	[ 'totalsPadding', __( 'Totals padding', 'sgs-blocks' ) ],
+	[ 'totalsMargin', __( 'Totals margin', 'sgs-blocks' ) ],
+	[ 'totalsRowPadding', __( 'Padding of each totals row', 'sgs-blocks' ) ],
 ];
 
 const ROW_ALIGN = [

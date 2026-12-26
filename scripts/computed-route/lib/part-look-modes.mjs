@@ -49,7 +49,8 @@
 //   from.sides              { top, bottom, left, right }, each { part, property }: a box setting whose sides the draft draws as the pixel
 //                           length of one property of one part (the space above a rule drawn as the price row's bottom border is that
 //                           row's bottom padding; the space beneath it is the next line's top margin); every copy of a part agreeing, a
-//                           side with no value is left out, none readable writes nothing, and a copy that disagrees is a gap
+//                           side with no value is left out, none readable writes nothing, and a copy that disagrees is a gap. A side may list several
+//                           { part, property } sources to add up (a card's row gap and a row's own top margin); the first must read
 //   from.axisOf             { part, row, label }: the catalogue's product attribute (`axes`: [ { taxonomy, label } ]) whose label is the
 //                           words of the `label` part inside the same `row` part as `part` (the "Size" row holding the size-guide link);
 //                           its taxonomy is written; none or two attributes with that label is a gap
@@ -858,7 +859,12 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 		} else if ( rule.from?.sides ) {
 			// Each side is one property of one part, read as pixels; the copies of a part must agree to the pixel.
 			const read = ( { part, property } ) => instances( reads, part ).map( ( i ) => ( /^-?\d*\.?\d+px$/.test( String( i.styles?.[ property ] ?? '' ).trim() ) ? parseFloat( i.styles[ property ] ) : null ) );
-			const sides = Object.entries( rule.from.sides ).map( ( [ side, from ] ) => [ side, from, read( from ) ] );
+			// A side listing several sources adds them: the first decides whether the side is read, each later one adds its first copy's length.
+			const sides = Object.entries( rule.from.sides ).map( ( [ side, spec ] ) => {
+				const [ from, ...more ] = [].concat( spec );
+				const extra = more.reduce( ( sum, m ) => sum + ( read( m )[ 0 ] ?? 0 ), 0 );
+				return [ side, from, read( from ).map( ( v ) => ( null === v ? null : v + extra ) ) ];
+			} );
 			const unread = sides.filter( ( [ , , vals ] ) => ! vals.length || vals.includes( null ) );
 			const split = sides.filter( ( [ , , vals ] ) => vals.length && ! vals.includes( null ) && vals.some( ( v ) => Math.abs( v - vals[ 0 ] ) > 1 ) );
 			if ( unread.length === sides.length ) {
@@ -877,7 +883,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			evidence = `the draft's ${ held.map( ( [ side, from, vals ] ) => `${ side } is ${ from.part } ${ from.property } ${ vals[ 0 ] }px` ).join( ', ' ) }`;
 			// These sides are the setting's now: no later writer states them again (lib/part-look-item-spacing.mjs::unusedLooks).
-			( out.taken ??= [] ).push( ...held.map( ( [ , from ] ) => ( { part: from.part, property: from.property } ) ) );
+			( out.taken ??= [] ).push( ...held.flatMap( ( [ side ] ) => [].concat( rule.from.sides[ side ] ) ).map( ( from ) => ( { part: from.part, property: from.property } ) ) );
 		} else if ( rule.from?.axisOf ) {
 			// The label words of the row the part sits in name one product attribute of the catalogue: its taxonomy.
 			const { part, row, label } = rule.from.axisOf;

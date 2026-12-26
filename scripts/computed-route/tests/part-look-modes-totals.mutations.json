@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const extra = more.reduce( ( sum, m ) => sum + ( read( m )[ 0 ] ?? 0 ), 0 );",
+		"replace": "const extra = 0;",
+		"why": "a side drawn by two parts takes the first part's length alone"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "return [ side, from, read( from ).map( ( v ) => ( null === v ? null : v + extra ) ) ];",
+		"replace": "return [ side, from, read( from ).map( ( v ) => ( v ?? 0 ) + extra ) ];",
+		"why": "a card with no row gap writes the row's margin as the whole space"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "a lone totals row is drawn as one box, whose padding the totals setting holds, so the row inside adds none",
+		"replace": "a lone totals row is drawn as one box, whose padding the totals setting holds, so the row inside adds none\", \"whenFound\": \"never",
+		"why": "a lone totals row keeps the block's own row padding"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "position: 'keyword', 'font-variant-numeric': 'keyword',",
+		"replace": "position: 'keyword',",
+		"why": "the number style is not read as a keyword"
+	}
+]

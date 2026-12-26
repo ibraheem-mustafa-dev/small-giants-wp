@@ -39,7 +39,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
 // of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
 const PART_PROPS = [
-	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom',
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom', 'font-variant-numeric',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
@@ -50,7 +50,7 @@ export const READ_PROPS = [ ...new Set( [ ...DEFAULT_PROPS.filter( ( p ) => ! /^
 export const FAMILY = {
 	color: 'colour', 'background-color': 'colour', 'border-color': 'colour',
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
-	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-wrap': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
+	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-wrap': 'keyword', 'flex-grow': 'keyword', position: 'keyword', 'font-variant-numeric': 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
 	'stroke-width': 'length', width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'margin-left': 'length', 'margin-right': 'length', 'padding-top': 'length', 'padding-right': 'length', 'padding-bottom': 'length', 'padding-left': 'length', 'border-top-width': 'length', 'border-right-width': 'length', 'border-bottom-width': 'length', 'border-left-width': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
