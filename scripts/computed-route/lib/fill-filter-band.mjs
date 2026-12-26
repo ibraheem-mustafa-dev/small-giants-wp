@@ -2,13 +2,13 @@
 // section ends with the search box and the chips, the answers following in the next section). The accordion prints its own filter at
 // its top, so the clone would draw the box and the chips below that section's colour. The accordion's band settings (`filterBand*`)
 // paint the filter as a strip of the section's own look across the whole screen, so the section above and the band read as one area:
-//   the band      takes the section's fill and bottom line, the room between the section's last own content and the filter as its top
-//                 padding, and the room below the filter as its bottom padding;
-//   the section   gives up its bottom padding and bottom line, which the band now draws;
+//   the band      takes the section's fill and bottom line and the room below the filter as its bottom padding, with no top padding;
+//   the section   keeps the room between its last own content and the filter as its bottom padding (at the first block's foot, so
+//                 letters that hang below their line are not cut by a section that clips), and gives up its bottom line to the band;
 //   the accordion's own section gives up its top padding, so the band meets the section above; the room that padding made is the
 //                 margin above the count line, the first thing the draft draws there (scoped Custom CSS: the line has no margin setting).
 // It applies where the draft draws every part of the filter's bar (the search box, the chips) inside the section directly before the
-// accordion's own at every width read, and that section paints a fill; any other accordion is left as it is. The three values that no
+// accordion's own at every width read, and that section paints a fill; any other accordion is left as it is. The values that no
 // longer equal the draft's are named in the divergence ledger, so Solve keeps them and the walker does not raise them.
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
@@ -104,7 +104,7 @@ export function filterBandWrites( { nodes, flat, refOf, reads, filter, scope, en
 	const look = flat[ above.index ].attributes;
 	put( acc, 'filterBandBackground', fill, 'background-color' );
 	put( acc, 'filterBandFullWidth', true, 'width' );
-	put( acc, 'filterBandPadding', tiers( ( t ) => ( { top: px( Math.max( 0, t.top ) ), right: '0px', bottom: px( Math.max( 0, t.bottom ) ), left: '0px' } ) ), 'padding' );
+	put( acc, 'filterBandPadding', tiers( ( t ) => ( { top: '0px', right: '0px', bottom: px( Math.max( 0, t.bottom ) ), left: '0px' } ) ), 'padding' );
 	if ( m.desktop.line > 0 ) {
 		put( acc, 'filterBandBorderWidth', { top: '0px', right: '0px', bottom: px( m.desktop.line ), left: '0px' }, 'border-width' );
 		look.borderColour && put( acc, 'filterBandBorderColour', look.borderColour, 'border-color' );
@@ -122,20 +122,27 @@ export function filterBandWrites( { nodes, flat, refOf, reads, filter, scope, en
 	if ( centred.desktop && undefined === flat[ acc.index ].attributes.filterSearchAlign ) {
 		put( acc, 'filterSearchAlign', { desktop: 'center' }, 'margin' );
 	}
-	const clear = ( rec, side ) => {
+	const setSide = ( rec, side, value ) => {
 		const had = flat[ rec.index ].attributes?.padding;
-		put( rec, 'padding', tiers( ( _, name ) => ( { ...boxAt( had, name ), [ side ]: '0px' } ) ), `padding-${ side }` );
+		put( rec, 'padding', tiers( ( t, name ) => ( { ...boxAt( had, name ), [ side ]: value( t ) } ) ), `padding-${ side }` );
 	};
-	clear( above, 'bottom' );
+	// The room above the filter is the foot of the section, so the band starts where the section ends.
+	const room = ( t ) => px( Math.max( 0, t.top ) );
+	setSide( above, 'bottom', room );
 	// The line goes at every device the section's own border is held for: a box saved per device keeps its devices.
 	const ownBorder = look.borderWidth || {};
 	m.desktop.line > 0 && put( above, 'borderWidth', TIERS.some( ( [ t ] ) => t in ownBorder )
 		? Object.fromEntries( Object.entries( ownBorder ).map( ( [ t, b ] ) => [ t, { ...b, bottom: '0px' } ] ) )
 		: { ...ownBorder, bottom: '0px' }, 'border-bottom-width' );
-	const held = [ [ above, 'padding-bottom', '0px' ], ...( m.desktop.line > 0 ? [ [ above, 'border-bottom-width', '0px' ] ] : [] ) ];
+	// The section's bottom padding per width it differs at (one entry for all of them where it does not).
+	const rooms = [ ...new Set( TIERS.map( ( [ t ] ) => room( m[ t ] ) ) ) ];
+	const held = [
+		...rooms.map( ( value ) => [ above, 'padding-bottom', value, rooms.length > 1 ? TIERS.filter( ( [ t ] ) => room( m[ t ] ) === value ).map( ( [ , w ] ) => w ) : null ] ),
+		...( m.desktop.line > 0 ? [ [ above, 'border-bottom-width', '0px' ] ] : [] ),
+	];
 	// The count line takes the room the accordion's section made above it; without one that section keeps its padding.
 	if ( own !== acc && TIERS.every( ( [ t ] ) => null !== m[ t ].rest ) ) {
-		clear( own, 'top' );
+		setSide( own, 'top', () => '0px' );
 		held.push( [ own, 'padding-top', '0px' ] );
 		const size = ( t ) => filter.sizes?.count?.[ m[ t ].w ];
 		const rules = TIERS.map( ( [ t ] ) => [ t, [
@@ -149,9 +156,9 @@ export function filterBandWrites( { nodes, flat, refOf, reads, filter, scope, en
 		}
 	}
 	const reason = `the search box and chips the draft draws at the foot of ${ refOf( flat[ above.index ] ) } are ${ ref }'s filter band, which paints that section's fill, bottom room and line`;
-	for ( const [ rec, property, value ] of held ) {
-		const entry = { id: nextId( [ ...entries, ...out.ledger ] ), scope, node: refOf( flat[ rec.index ] ), state: '*', property, expected: { value }, reason, decided: `${ date } FR-48-8` };
-		entries.some( ( e ) => e.node === entry.node && e.property === property && e.reason === reason ) || out.ledger.push( entry );
+	for ( const [ rec, property, value, widths ] of held ) {
+		const entry = { id: nextId( [ ...entries, ...out.ledger ] ), scope, node: refOf( flat[ rec.index ] ), state: '*', property, expected: { value }, reason, decided: `${ date } FR-48-8`, ...( widths ? { widths } : {} ) };
+		entries.some( ( e ) => e.node === entry.node && e.property === property && e.reason === reason && String( e.widths ?? '' ) === String( widths ?? '' ) ) || out.ledger.push( entry );
 	}
 	out.notes.push( `${ ref } ${ acc.name }: ${ reason }` );
 	return out;

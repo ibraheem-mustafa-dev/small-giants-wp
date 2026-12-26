@@ -49,7 +49,7 @@ test( 'MUST FAIL: the search box and chips at the foot of the section above are 
 	assert.equal( at( 5 ).filterBandBackground, 'pink' );
 	assert.equal( at( 5 ).filterBandFullWidth, true );
 	assert.equal( at( 5 ).filterBandBorderWidth.bottom, '2px' );
-	assert.deepEqual( [ 'desktop', 'tablet', 'mobile' ].map( ( t ) => [ at( 5 ).filterBandPadding[ t ].top, at( 5 ).filterBandPadding[ t ].bottom ] ), [ [ '20px', '30px' ], [ '20px', '26px' ], [ '20px', '22px' ] ] );
+	assert.deepEqual( [ 'desktop', 'tablet', 'mobile' ].map( ( t ) => [ at( 5 ).filterBandPadding[ t ].top, at( 5 ).filterBandPadding[ t ].bottom ] ), [ [ '0px', '30px' ], [ '0px', '26px' ], [ '0px', '22px' ] ] );
 	assert.equal( at( 5 ).filterChipsPadding.desktop.top, '8px', 'the 18px between them, less the bar\'s own 12px, on the row\'s own 2px' );
 	assert.equal( at( 5 ).filterChipsPadding.mobile.bottom, '6px', 'the row keeps its other sides at every device' );
 	assert.deepEqual( at( 5 ).filterSearchAlign, { desktop: 'center' } );
@@ -57,7 +57,7 @@ test( 'MUST FAIL: the search box and chips at the foot of the section above are 
 
 test( 'MUST FAIL: the two sections give up the room and the line the band now draws, and the count line takes the rest', () => {
 	const { at, ledger } = help();
-	assert.deepEqual( [ 'desktop', 'tablet', 'mobile' ].map( ( t ) => at( 1 ).padding[ t ].bottom ), [ '0px', '0px', '0px' ] );
+	assert.deepEqual( [ 'desktop', 'tablet', 'mobile' ].map( ( t ) => at( 1 ).padding[ t ].bottom ), [ '20px', '20px', '20px' ], 'the room above the search box is the foot of the section, not the top of the band' );
 	assert.equal( at( 1 ).padding.mobile.top, '32px', 'the other sides stay' );
 	assert.equal( at( 1 ).padding.tablet.top, '64px', 'a device left out keeps the wider one\'s' );
 	assert.equal( at( 1 ).borderWidth.bottom, '0px' );
@@ -67,7 +67,7 @@ test( 'MUST FAIL: the two sections give up the room and the line the band now dr
 	assert.match( css, /\(min-width: 1024px\) \{ & \.sgs-accordion__count \{ margin-top: 28px; margin-bottom: 4px; font-size: 15px; \} \}/ );
 	assert.match( css, /\(min-width: 768px\) and \(max-width: 1023px\) \{ & \.sgs-accordion__count \{ margin-top: 16px;/ );
 	assert.match( css, /@media \(max-width: 767px\) \{ & \.sgs-accordion__count \{ margin-top: 4px;/ );
-	assert.deepEqual( ledger.map( ( e ) => [ e.node, e.property, e.expected.value ] ), [ [ 'n1', 'padding-bottom', '0px' ], [ 'n1', 'border-bottom-width', '0px' ], [ 'n4', 'padding-top', '0px' ] ] );
+	assert.deepEqual( ledger.map( ( e ) => [ e.node, e.property, e.expected.value ] ), [ [ 'n1', 'padding-bottom', '20px' ], [ 'n1', 'border-bottom-width', '0px' ], [ 'n4', 'padding-top', '0px' ] ] );
 	assert.equal( new Set( ledger.map( ( e ) => e.id ) ).size, 3 );
 	assert.deepEqual( help( { entries: ledger } ).ledger, [], 'a second run adds nothing' );
 } );
@@ -115,4 +115,13 @@ test( 'MUST FAIL: Fill runs the pass after the filter is read and keeps its valu
 	assert.match( code, /filterBandWrites\( \{ nodes, flat, refOf, reads, filter: partModes\.placed\[ 'accordion-filter' \]/ );
 	assert.match( code, /'centred-line', PASS_FILTER_BAND,/ );
 	assert.ok( code.indexOf( 'filterBandWrites( {' ) < code.indexOf( 'residualCssWrites( {' ) );
+} );
+
+test( 'invented: a room that differs per width is kept per width, and each width has its own ledger entry', () => {
+	const { at, ledger } = help( { widths: ( widths ) => { widths[ 375 ][ '3:' ] = { rect: { x: 0, y: 133, w: 900, h: 76 }, styles: {} }; } } );
+	assert.equal( at( 5 ).filterBandPadding.mobile.top, '0px' );
+	assert.equal( at( 1 ).padding.mobile.bottom, '30px' );
+	assert.equal( at( 1 ).padding.desktop.bottom, '20px' );
+	const rooms = ledger.filter( ( e ) => 'padding-bottom' === e.property ).map( ( e ) => [ e.expected.value, e.widths ] );
+	assert.deepEqual( rooms, [ [ '20px', [ 1440, 768 ] ], [ '30px', [ 375 ] ] ] );
 } );
