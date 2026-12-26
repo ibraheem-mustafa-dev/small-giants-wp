@@ -252,7 +252,8 @@ if ( ! function_exists( 'sgs_gallery_scroll_css' ) ) {
 	/**
 	 * The swipe row's own settings on the image grid: the width of a card (`scrollItemWidth`, printed as
 	 * `--sgs-scroll-item-width`, which only a swipe row reads) and the edge padding that lets cards run to the screen edge
-	 * while the first card lines up with the page (`scrollInset`, as `padding-inline` and `scroll-padding-inline`), per
+	 * while the first card lines up with the page (`scrollInset`, as `padding-inline` and `scroll-padding-inline`; with
+	 * `scrollInsetFlush` the padding alone, so the row snaps its first card to the screen edge), per
 	 * device, through the container-aware responsive emitter.
 	 *
 	 * The inset belongs to the swipe row alone: a tier that resolves to a grid or masonry gets an explicit zero where the
@@ -287,7 +288,7 @@ if ( ! function_exists( 'sgs_gallery_scroll_css' ) ) {
 				// A swipe-row tier keeps its inherited value; any other tier is flush wherever a value would reach it.
 				$masked[ $tier ] = 'scroll' === $tiers[ $tier ] ? $above : ( '' !== $above ? '0px' : '' );
 			}
-			foreach ( array( 'padding-inline', 'scroll-padding-inline' ) as $prop ) {
+			foreach ( empty( $attributes['scrollInsetFlush'] ) ? array( 'padding-inline', 'scroll-padding-inline' ) : array( 'padding-inline' ) as $prop ) {
 				$specs[] = array(
 					'value'     => $masked,
 					'css'       => $prop,

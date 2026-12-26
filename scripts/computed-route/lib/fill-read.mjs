@@ -60,8 +60,9 @@ export const FLEX_SIZE_PROPS = [ 'flex-basis' ];
 // (lib/fill-residual-css.mjs): the image alone would fill the box. A transition's property list is read with the background size
 // to tell a link's growing underline (`linkUnderline: sweep`, lib/fill-underline-sweep.mjs) from a static gradient. A grid's row
 // tracks are read so lib/fill-prop.mjs::gapPaintsNothing can tell a grid of one row, whose row gap paints nothing, from one of
-// several (the column tracks are read as a compared property).
-export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property', 'grid-template-rows' ];
+// several (the column tracks are read as a compared property). A swipe row's left scroll padding is read so
+// lib/fill-scroll-row.mjs can tell a row whose cards rest against the screen edge (`auto`) from one that holds them in line.
+export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property', 'grid-template-rows', 'scroll-padding-left' ];
 // `align-self` is read on every element, declared or not: a ratio box's start is stated by the read (lib/fill-read-collect.mjs).
 export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS, 'align-self' ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
 

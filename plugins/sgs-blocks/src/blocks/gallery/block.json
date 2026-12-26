@@ -372,6 +372,11 @@
 			"default": {},
 			"description": "Edge padding of a swipe row, per device (a CSS length): printed as padding-inline and scroll-padding-inline on the grid, so cards run to the screen edge while the first card lines up with the page content."
 		},
+		"scrollInsetFlush": {
+			"type": "boolean",
+			"default": false,
+			"description": "A swipe row's cards come to rest against the screen edge: the edge padding (scrollInset) scrolls with the row and no scroll-padding-inline is printed."
+		},
 		"visibleItems": {
 			"type": "object",
 			"default": {},

@@ -3,6 +3,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
+	ToggleControl,
 	Notice,
 	PanelBody,
 	RangeControl,
@@ -102,6 +103,21 @@ export default function LayoutSettingsPanel( {
 							onChange={ ( obj ) =>
 								setAttributes( { scrollInset: obj } )
 							}
+						/>
+						<ToggleControl
+							label={ __(
+								'Cards rest against the screen edge',
+								'sgs-blocks'
+							) }
+							help={ __(
+								'The row edge padding scrolls away with the cards instead of holding the first card in line with your page content',
+								'sgs-blocks'
+							) }
+							checked={ !! attributes.scrollInsetFlush }
+							onChange={ ( value ) =>
+								setAttributes( { scrollInsetFlush: value } )
+							}
+							__nextHasNoMarginBottom
 						/>
 					</>
 				) }

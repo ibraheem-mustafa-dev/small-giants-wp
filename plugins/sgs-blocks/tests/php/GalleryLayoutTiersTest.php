@@ -110,6 +110,18 @@ final class GalleryLayoutTiersTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/padding-inline:0px/', $grid_only, 'nothing to undo when no wider tier carries a value' );
 	}
 
+	public function test_a_flush_row_keeps_its_edge_padding_and_rests_at_the_screen_edge(): void {
+		$attrs = array(
+			'scrollItemWidth' => array( 'mobile' => '78%' ),
+			'scrollInset'     => array( 'mobile' => '20px' ),
+		);
+		$css   = $this->gallery( array( 'desktop' => 'grid', 'mobile' => 'scroll' ), $attrs + array( 'scrollInsetFlush' => true ) )['css'];
+		$this->assertStringContainsString( 'padding-inline:20px', $css );
+		$this->assertStringNotContainsString( 'scroll-padding-inline:20px', $css );
+		$unflushed = $this->gallery( array( 'desktop' => 'grid', 'mobile' => 'scroll' ), $attrs )['css'];
+		$this->assertStringContainsString( 'scroll-padding-inline:20px', $unflushed );
+	}
+
 	public function test_a_uniform_layout_prints_no_override_and_no_region(): void {
 		foreach ( array( array(), array( 'desktop' => 'masonry' ), array( 'desktop' => 'scroll', 'tablet' => 'scroll', 'mobile' => 'scroll' ) ) as $layout ) {
 			$out = $this->gallery( $layout );

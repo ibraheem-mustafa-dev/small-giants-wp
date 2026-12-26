@@ -361,7 +361,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		previewGridStyle.scrollSnapType = 'x mandatory';
 		if ( typeof inset === 'string' && inset ) {
 			previewGridStyle.paddingInline = inset;
-			previewGridStyle.scrollPaddingInline = inset;
+			if ( ! attributes.scrollInsetFlush ) {
+				previewGridStyle.scrollPaddingInline = inset;
+			}
 		}
 	}
 	if ( 'grid' === tierLayout ) {

@@ -15,6 +15,7 @@
 //   the rows the two settings paint (grid-auto-flow, grid-auto-columns, overflow-x, and the `x mandatory` snap) are settled,
 //   each at a tier where the draft is not a row only when its value is the block's default paint there (the snap type also when the box does not scroll there). Returns the settings written.
 import { defaultPaint } from './fill-prop.mjs';
+import { blockSchema } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
 import { rootDefersTo } from './fill-shared-element.mjs';
@@ -124,6 +125,11 @@ export function scrollRow( st, rec, ref, cal ) {
 	const insetBy = attrs.inset ? Object.fromEntries( scrolling.map( ( [ tier, w ] ) => [ tier, read( w ).styles[ 'padding-left' ] ] ).filter( ( [ , v ] ) => LENGTH.test( v ?? '' ) && parseFloat( v ) > 0 ) ) : {};
 	const writes = [ [ attrs.on, onValue, 'overflow-x', 'scroll row on' ], [ attrs.width, widthValue, 'flex', 'item width' ] ];
 	Object.keys( insetBy ).length && writes.push( [ attrs.inset, cascade( insetBy, undefined ), 'padding-left', 'edge padding' ] );
+	// A draft row with edge padding and no scroll padding snaps its first item past that padding, to the screen edge: the
+	// block's flush switch, where it has one (`<inset>Flush`), holds that rest position.
+	const flush = attrs.inset ? `${ attrs.inset }Flush` : null;
+	const inset = scrolling.filter( ( [ tier ] ) => tier in insetBy );
+	blockSchema( rec.name )?.[ flush ] && inset.length && inset.every( ( [ , w ] ) => 'auto' === read( w ).styles[ 'scroll-padding-left' ] ) && writes.push( [ flush, true, 'scroll-padding-left', 'cards rest at the screen edge' ] );
 	const written = [];
 	for ( const [ attr, value, prop, note ] of writes ) {
 		const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );

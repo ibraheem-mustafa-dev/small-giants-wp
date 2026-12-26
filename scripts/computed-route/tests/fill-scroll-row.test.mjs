@@ -129,3 +129,11 @@ test( 'MUST FAIL THROUGH FILL: a gallery swipe row at 375 is layout { mobile: sc
 	assert.deepEqual( at.scrollInset, { mobile: '20px' } );
 	assert.equal( at.padding?.mobile?.left ?? null, null, 'the row\'s edge setting holds the side padding' );
 } );
+
+test( 'MUST FAIL THROUGH FILL: a swipe row whose draft declares no scroll padding rests its cards at the screen edge (scrollInsetFlush); one that declares it does not', () => {
+	const skel = [ { name: 'sgs/gallery', draftRef: '.row', attributes: {} } ];
+	const strip = ( scrollPadding ) => ( w ) => ( 375 === w ? { ...GRID_ROW, 'grid-auto-columns': '44%', 'padding-left': '20px', 'padding-right': '20px', 'scroll-padding-left': scrollPadding } : {} );
+	cal[ 'sgs/gallery' ] = { block: 'sgs/gallery', elements: { '': tiers( { ...DEFAULT, 'padding-left': '0px', 'padding-right': '0px' } ) }, settings: {}, discovered: {} };
+	assert.equal( run( strip( 'auto' ), { skel } ).tree[ 0 ].attributes.scrollInsetFlush, true );
+	assert.equal( run( strip( '20px' ), { skel } ).tree[ 0 ].attributes.scrollInsetFlush, undefined );
+} );
