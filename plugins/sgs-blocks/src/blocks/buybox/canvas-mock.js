@@ -1736,11 +1736,10 @@ export function BuyboxCanvasMock( {
 	};
 	const showSelectedValue = true === attributes.pickerShowSelectedValue;
 	// The forwarded option-pill settings (render.php passes them to sgs/option-picker as pillFontSize and pillBorderWidth).
-	const pillTextStyle = typographyPreviewStyle(
-		attributes,
-		'pickerPill',
-		tier
-	);
+	const pillTextStyle = {
+		...typographyPreviewStyle( attributes, 'pickerPill', tier ),
+		...tierBoxLonghands( attributes.pickerPillPadding, tier, 'padding' ),
+	};
 	const pillSelTextColour = attributes.pickerPillSelectedTextColour
 		? resolveColourToken(
 				attributes.pickerPillSelectedTextColour,

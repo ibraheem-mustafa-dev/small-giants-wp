@@ -1550,6 +1550,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				'pickerPillLetterSpacing'     => 'pillLetterSpacing',
 				'pickerPillLetterSpacingUnit' => 'pillLetterSpacingUnit',
 				'pickerPillTextTransform'     => 'pillTextTransform',
+				'pickerPillPadding'           => 'pillPadding',
 			) as $buybox_from => $buybox_to ) {
 				if ( 'tile' !== $buybox_axis_style && ! empty( $attributes[ $buybox_from ] ) ) {
 					$buybox_picker_attrs[ $buybox_to ] = $attributes[ $buybox_from ];

@@ -63,6 +63,14 @@ final class BuyboxDraftLookTest extends TestCase {
 		}
 	}
 
+	public function test_the_pill_padding_reaches_the_non_tile_pickers_only_when_set(): void {
+		$this->assertStringNotContainsString( 'padding-top:1px;', self::html( array( 'pickerStyle' => 'outlined' ) ) );
+		$this->assertMatchesRegularExpression(
+			'/\.sgs-option-picker__pill\{[^}]*padding-top:1px;[^}]*padding-left:6px;/',
+			self::html( array( 'pickerStyle' => 'outlined', 'pickerPillPadding' => array( 'desktop' => array( 'top' => '1px', 'right' => '6px', 'bottom' => '1px', 'left' => '6px' ) ) ) )
+		);
+	}
+
 	public function test_the_option_tile_name_runs_across_its_tile_only_when_asked(): void {
 		$rule = '.sgs-option-picker--tile .sgs-option-picker__pill-text{align-self:stretch;padding-inline:0;}';
 		$this->assertStringNotContainsString( $rule, BuyboxSnapshotTest::render_fixture( 'standard', array(), null, array(), true ) );

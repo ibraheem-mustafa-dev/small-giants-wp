@@ -9,6 +9,7 @@ import {
 	SgsLengthControl,
 	ResponsiveLengthControl,
 	SgsBoxControl,
+	ResponsiveBoxControl,
 	SgsBorderControl,
 	ShadowControl,
 	shadowAttrKeys,
@@ -207,6 +208,23 @@ export function BuyboxExtraSettingsPanels3( { attributes, setAttributes } ) {
 										'sgs-blocks'
 									),
 							  }
+					}
+				/>
+				<ResponsiveBoxControl
+					label={ __( 'Option pill padding', 'sgs-blocks' ) }
+					presets
+					values={ {
+						base: attributes.pickerPillPadding?.desktop ?? {},
+						tablet: attributes.pickerPillPadding?.tablet ?? {},
+						mobile: attributes.pickerPillPadding?.mobile ?? {},
+					} }
+					onChange={ ( tier, next ) =>
+						setAttributes( {
+							pickerPillPadding: {
+								...attributes.pickerPillPadding,
+								[ 'base' === tier ? 'desktop' : tier ]: next,
+							},
+						} )
 					}
 				/>
 				<SgsBoxControl
