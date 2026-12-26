@@ -181,6 +181,14 @@ test( 'a part the colour setting does not reach, and a part read in a state, are
 	assert.deepEqual( f.map( ( x ) => x.slot ), [ BAR1, BAR2 ], 'only the resting parts the record reaches' );
 } );
 
+test( 'MUST FAIL: a part a setting paints through a shorthand (border-color) is that setting\'s, never a follower', () => {
+	const bordered = reads( { border: '2px', declared1: null, declared2: null } );
+	bordered.reads.declared[ 1440 ][ 2 ] = { 'border-top-color': '#141414' };
+	assert.deepEqual( followers( bordered ).map( ( x ) => `${ x.slot } ${ x.prop }` ), [ `${ BAR1 } border-top-color` ], 'no setting paints the line: it follows' );
+	const painted = cal( { barLine: { property: 'border-color', properties: [ 'border-color', 'border-style', 'border-width' ], state: null, slot: BAR1, slots: [ BAR1 ], reaches: [ BAR1 ] } } );
+	assert.equal( followers( bordered, painted ).length, 0 );
+} );
+
 // A state hold reads the element's resting colour from the read's `ownColour` (lib/fill-state.mjs::restingOf). The colour the echo gave the
 // setting is that colour: held at the browser's black, the hover would turn the bars black over a menu button the draft draws #141414.
 test( 'MUST FAIL: the echo hands the colour it took to the state hold at the widths it took it, and leaves a read that is not drawn alone', () => {

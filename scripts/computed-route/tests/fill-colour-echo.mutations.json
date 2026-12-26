@@ -76,5 +76,11 @@
 		"find": "\t\t\tholdEchoedColour( { reads: st.reads, id: target.id, taken: echo.taken } );\n",
 		"replace": "",
 		"why": "Fill never hands the echoed colour to the state hold"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "|| longhandsOf( p ).includes( prop )",
+		"replace": "",
+		"why": "a setting that paints the part through a shorthand is not seen"
 	}
 ]
