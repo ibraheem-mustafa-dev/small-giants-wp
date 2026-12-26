@@ -182,6 +182,25 @@ test( 'MUST FAIL: a flattened field grid is named on the form, and its gap is th
 	assert.equal( one.attributes.margin, undefined, 'NEGATIVE: a field is spaced by the gap' );
 } );
 
+test( 'MUST FAIL: a flattened field grid gives its own top margin, less the row gap, to each field of its first row', () => {
+	const run = ( { top, lead = true } ) => {
+		const fields = [ 'half', 'half', 'full' ].map( ( width ) => ( { name: 'sgs/form-field-text', attributes: { width }, ref: width } ) );
+		const flat = [ { name: 'sgs/form', attributes: {}, ref: 'form' }, ...( lead ? [ { name: 'sgs/text', attributes: {}, ref: 'p' } ] : [] ), ...fields ];
+		const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, node: n, parent: 0 === i ? null : 0, targets: [] } ) );
+		nodes[ 0 ].targets = [ { id: '0:>form-grid', slot: '>form-grid' } ];
+		const snap = ( t ) => ( { '0:>form-grid': { styles: { 'row-gap': '20px', 'column-gap': '18px', 'margin-top': t } } } );
+		foldFormGrid( { widths: { 1440: snap( top ), 375: snap( top ) } }, nodes );
+		formGridWrites( { nodes, flat, refOf: ( n ) => n.ref, has: () => true } );
+		return fields.map( ( f ) => f.attributes.margin );
+	};
+	const [ left, right, below ] = run( { top: '28px' } );
+	assert.deepEqual( left, { desktop: { top: '8px' } } );
+	assert.deepEqual( right, { desktop: { top: '8px' }, mobile: { top: '0px' } }, 'the second half stacks under the first on a phone' );
+	assert.equal( below, undefined, 'NEGATIVE: a later row is spaced by the gap' );
+	assert.equal( run( { top: '20px' } )[ 0 ], undefined, 'NEGATIVE: a margin the row gap already holds' );
+	assert.deepEqual( run( { top: '28px', lead: false } )[ 0 ], { desktop: { top: '28px' } }, 'nothing above: no gap to give back' );
+} );
+
 test( 'MUST FAIL: a Submit button standing in its form gives its top margin to the actions row, whose own padding goes to 0', () => {
 	const slot = '.sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(3)';
 	const node = { name: 'sgs/form', attributes: {}, ref: 'form', draftChrome: { submitSlot: slot, submitPlace: { 1440: 'left' } } };

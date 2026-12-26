@@ -164,8 +164,11 @@ export function formInsetWrites( { nodes, flat, refOf, has } ) {
 	return out;
 }
 
-// The row and column gap of a form's flattened field grid (`draftFieldGrid`, read as FORM_GRID_SLOT): taken off the reads into
-// `rec.formGrid` ({ tier: { row, column } }, px numbers).
+// A field width's share of the form's six columns (form/style.css).
+const FIELD_WIDTHS = { full: 6, half: 3, third: 2 };
+
+// The row and column gap and the top margin of a form's flattened field grid (`draftFieldGrid`, read as FORM_GRID_SLOT): taken off
+// the reads into `rec.formGrid` ({ tier: { row, column, top } }, px numbers).
 export function foldFormGrid( reads, nodes ) {
 	const lines = [];
 	for ( const rec of nodes ) {
@@ -177,7 +180,8 @@ export function foldFormGrid( reads, nodes ) {
 		for ( const w of Object.keys( reads?.widths || {} ) ) {
 			const s = reads.widths[ w ]?.[ id ];
 			if ( TIER_OF[ w ] && s && ! s.missing && s.styles ) {
-				grid[ TIER_OF[ w ] ] = { row: parseFloat( s.styles[ 'row-gap' ] ) || 0, column: parseFloat( s.styles[ 'column-gap' ] ) || 0 };
+				const top = s.styles[ 'margin-top' ];
+				grid[ TIER_OF[ w ] ] = { row: parseFloat( s.styles[ 'row-gap' ] ) || 0, column: parseFloat( s.styles[ 'column-gap' ] ) || 0, ...( undefined === top ? {} : { top: parseFloat( top ) || 0 } ) };
 			}
 			reads.widths[ w ] && delete reads.widths[ w ][ id ];
 			reads.declared?.[ w ] && delete reads.declared[ w ][ id ];
@@ -193,7 +197,9 @@ export function foldFormGrid( reads, nodes ) {
 }
 
 // Writes a flattened field grid's gap into the form's `gap`. The form's row gap also separates the content above the first field and the
-// actions row, which the draft spaces outside its grid, so each of those gives the row gap back from its own top margin.
+// actions row, which the draft spaces outside its grid, so each of those gives the row gap back from its own top margin. The grid's own
+// top margin goes to every field of its first row (the first field alone on a phone, where the columns stack), less the row gap when
+// content stands above it.
 export function formGridWrites( { nodes, flat, refOf, has } ) {
 	const out = { writes: [], notes: [] };
 	for ( const form of nodes.filter( ( r ) => 'sgs/form' === r.name && r.formGrid ) ) {
@@ -238,6 +244,33 @@ export function formGridWrites( { nodes, flat, refOf, has } ) {
 				}
 				write( rec, 'margin', next );
 			}
+			// The grid's first row: the first field and the fields after it that share its line.
+			let used = 0;
+			const firstRow = [];
+			for ( const rec of first < 0 ? [] : list.slice( first ) ) {
+				used += FIELD_WIDTHS[ flat[ rec.index ].attributes?.width ] ?? 6;
+				if ( ! /^sgs\/form-field/.test( rec.name ) || used > 6 ) {
+					break;
+				}
+				firstRow.push( rec );
+			}
+			firstRow.forEach( ( rec, n ) => {
+				if ( ! has( rec.name, 'margin' ) ) {
+					return;
+				}
+				const margin = flat[ rec.index ].attributes?.margin || {};
+				const next = { ...margin };
+				let held = '0px';
+				for ( const t of TIERS.filter( ( x ) => grid[ x ] || margin[ x ] ) ) {
+					const at = ( key ) => [ ...TIERS.slice( 0, TIERS.indexOf( t ) + 1 ) ].reverse().map( ( x ) => grid[ x ]?.[ key ] ).find( ( v ) => undefined !== v );
+					const space = at( 'top' );
+					const add = undefined === space || ( 'mobile' === t && n ) ? 0 : space - ( first ? at( 'row' ) ?? 0 : 0 );
+					const top = `${ sideAt( margin, t, 'top' ) + add }px`;
+					( top !== held || margin[ t ]?.top ) && ( next[ t ] = { ...margin[ t ], top } );
+					held = top;
+				}
+				Object.keys( next ).length && write( rec, 'margin', next );
+			} );
 		}
 		const actions = flat[ form.index ].attributes?.actionsTopMargin;
 		if ( actions && has( 'sgs/form', 'actionsTopMargin' ) ) {
