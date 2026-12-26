@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'sgs_business_info_map_bar_html' ) ) {
 	/**
-	 * The bar attached under the map (`mapAddressBar`): the Site Info address and a Directions link, or '' when the
-	 * setting is off or Site Info holds no address.
+	 * The bar attached under the map (`mapAddressBar`): the address and a Directions link, or '' when the setting is
+	 * off or there is no address. The address is `mapAddressText` when set, else the Site Info address.
 	 *
 	 * The link is the Maps link every Site Info address binding uses (the stored Maps link, else the Maps CID, else a
 	 * Maps search for the address); with none, the bar holds the address alone.
@@ -26,7 +26,8 @@ if ( ! function_exists( 'sgs_business_info_map_bar_html' ) ) {
 	 * @return string Escaped markup.
 	 */
 	function sgs_business_info_map_bar_html( array $attributes ): string {
-		$address = (string) \SGS\Blocks\Sgs_Site_Info::get( 'address', '' );
+		$own     = isset( $attributes['mapAddressText'] ) ? trim( (string) $attributes['mapAddressText'] ) : '';
+		$address = '' !== $own ? esc_html( $own ) : (string) \SGS\Blocks\Sgs_Site_Info::get( 'address', '' );
 		if ( empty( $attributes['mapAddressBar'] ) || '' === $address ) {
 			return '';
 		}

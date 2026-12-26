@@ -1095,7 +1095,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			const block = R.mapEmbed?.block;
 			const bar = block && facts.attr?.( block, 'mapAddressBar' ) ? mapBar( e, { m, rule: R.mapPicture.addressBar, isAddress: ( text ) => !! text && specHit( facts.decisions.siteInfoPatterns?.address, text ) } ) : null;
-			const barAttributes = bar ? { mapAddressBar: true, ...( bar.label && facts.attr?.( block, 'mapDirectionsLabel' ) ? { mapDirectionsLabel: bar.label } : {} ), ...( bar.over && facts.attr?.( block, 'mapBarPlacement' ) ? { mapBarPlacement: 'over' } : {} ) } : {};
+			const barAttributes = bar ? { mapAddressBar: true, ...( bar.label && facts.attr?.( block, 'mapDirectionsLabel' ) ? { mapDirectionsLabel: bar.label } : {} ), ...( bar.address && facts.attr?.( block, 'mapAddressText' ) ? { mapAddressText: m.words( bar.address ) } : {} ), ...( bar.over && facts.attr?.( block, 'mapBarPlacement' ) ? { mapBarPlacement: 'over' } : {} ) } : {};
 			// The bar, its address and its link are parts of the block with settings of their own: each draft element at its part's slot.
 			const paths = R.mapPicture.addressBar?.parts;
 			const partEls = bar && paths && facts.attr?.( block, 'mapBarPlacement' ) ? [ [ paths.bar, bar.bar ], [ paths.address, bar.address ], [ paths.link, bar.link ] ].filter( ( [ , el ] ) => el ).map( ( [ slot, el ] ) => [ slot, el.key ] ) : [];

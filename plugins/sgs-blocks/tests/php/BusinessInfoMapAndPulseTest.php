@@ -102,6 +102,12 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 		$this->assertStringContainsString( '>Directions</a>', $empty['html'] );
 	}
 
+	public function test_address_bar_words_the_address_as_the_setting_says(): void {
+		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => true, 'mapAddressText' => '1 High St, B1 <b>' ) );
+		$this->assertStringContainsString( '<address class="sgs-business-map__address">1 High St, B1 &lt;b&gt;</address>', $out['html'] );
+		$this->assertStringContainsString( 'query=1%20High%20Street', $out['html'], 'the Directions link keeps the Site Info address' );
+	}
+
 	public function test_address_bar_prints_nothing_without_a_site_info_address(): void {
 		putenv( 'SGS_QA_OPTIONS=' . json_encode( array( 'sgs_site_info' => array( 'business_name' => 'Acme' ) ) ) );
 		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapSource' => 'business', 'mapAddressBar' => true ) );

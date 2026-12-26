@@ -486,6 +486,21 @@ export function MapSourcePanel( { attributes, setAttributes } ) {
 			) }
 			{ attributes.mapAddressBar && (
 				<TextControl
+					label={ __( 'Address on the bar', 'sgs-blocks' ) }
+					help={ __(
+						'A shorter wording for the bar only. Empty uses the Site Info address.',
+						'sgs-blocks'
+					) }
+					value={ attributes.mapAddressText ?? '' }
+					onChange={ ( val ) =>
+						setAttributes( { mapAddressText: val } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			) }
+			{ attributes.mapAddressBar && (
+				<TextControl
 					label={ __( 'Directions link words', 'sgs-blocks' ) }
 					help={ __( 'Empty uses Directions.', 'sgs-blocks' ) }
 					value={ attributes.mapDirectionsLabel ?? 'Directions' }

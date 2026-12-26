@@ -320,6 +320,11 @@
 			"default": "Directions",
 			"description": "Only read by displayType 'map' with mapAddressBar on. The words of the link at the right of the bar. Empty uses 'Directions'."
 		},
+		"mapAddressText": {
+			"type": "string",
+			"default": "",
+			"description": "Only read by displayType 'map' with mapAddressBar on. The address as the bar words it, for a shorter form than the Site Info address. Empty prints the Site Info address."
+		},
 		"mapBarPlacement": {
 			"type": "string",
 			"enum": [

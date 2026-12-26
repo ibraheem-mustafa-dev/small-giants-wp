@@ -1,6 +1,6 @@
 // Spec 48 FR-48-6 (rules.mapPicture.addressBar), lib/skeleton-map-bar.mjs and the mapPicture rule of lib/skeleton-rules.mjs: the
-// address bar a draft lays over the foot of its drawn map is sgs/business-info's `mapAddressBar` (its `mapDirectionsLabel` the
-// link's words), written only once the block declares them (the framework database takes them at the next reseed); a block that
+// address bar a draft lays over the foot of its drawn map is sgs/business-info's `mapAddressBar` (its `mapAddressText` and
+// `mapDirectionsLabel` the draft's wording), written only once the block declares them (the framework database takes them at the next reseed); a block that
 // does not declare them keeps the bar absorbed with the drawing, as before. Fixture slices in the inventory's shape.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
-const BAR = [ 'mapAddressBar', 'mapDirectionsLabel', 'mapBarPlacement' ];
+const BAR = [ 'mapAddressBar', 'mapDirectionsLabel', 'mapBarPlacement', 'mapAddressText' ];
 // Facts for a client with no decisions; `declared` says whether the block declares the two bar settings (the real database does
 // from the reseed that follows the block change), `off` removes a rule entry.
 const facts = ( { declared = true, off = false } = {} ) => {
@@ -55,7 +55,7 @@ const mapRow = ( r ) => r.proposal.rows.find( ( x ) => 'a' === x.tag );
 test( 'MUST FAIL: the address bar across the foot of the drawn map is mapAddressBar with the link words as mapDirectionsLabel', () => {
 	const a = mapRow( run( map() ) );
 	assert.deepEqual( [ a.block, a.rule ], [ 'sgs/business-info', 'mapPicture' ] );
-	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions', mapBarPlacement: 'over' } );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions', mapAddressText: '644 Washwood Heath Rd, B8 2HQ', mapBarPlacement: 'over' } );
 	const r = run( map( { label: 'Get here' } ) );
 	assert.equal( mapRow( r ).attributes.mapDirectionsLabel, 'Get here' );
 	assert.ok( r.proposal.rows.filter( ( x ) => 'span' === x.tag ).every( ( x ) => 'absorbed' === x.action ), 'the bar and its words are drawn by the block' );
@@ -73,7 +73,7 @@ test( 'negative controls: no bar, a bar that is not at the foot or not across th
 
 test( 'a bar with no link words sets the bar alone, the block keeping its own Directions', () => {
 	const a = mapRow( run( map( { label: '' } ) ) );
-	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapBarPlacement: 'over' } );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapAddressText: '644 Washwood Heath Rd, B8 2HQ', mapBarPlacement: 'over' } );
 } );
 
 // The bar, its address and its link are parts of the block with settings of their own (fill, padding, type): each draft element
@@ -91,5 +91,5 @@ test( 'MUST FAIL: the bar, the address and the link are read at their parts of t
 
 test( 'a picture that ends above the bar leaves it under the map', () => {
 	const a = mapRow( run( map( { pictureHeight: 290 } ) ) );
-	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions' } );
+	assert.deepEqual( a.attributes, { displayType: 'map', mapAddressBar: true, mapDirectionsLabel: 'Directions', mapAddressText: '644 Washwood Heath Rd, B8 2HQ' } );
 } );

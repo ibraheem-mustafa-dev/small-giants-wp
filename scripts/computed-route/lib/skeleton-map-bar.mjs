@@ -1,8 +1,8 @@
 // The address bar a draft lays over the foot of a map (Spec 48 FR-48-6, rules.mapPicture.addressBar). A link to a map whose box a
 // drawn picture fills (rules.mapPicture) stands for sgs/business-info's map display; when a child of that link spans the link's
 // width, ends at its foot and holds an address (a UK postcode), the draft shows the business's address with a short link beside it
-// ("644 Washwood Heath Rd, B8 2HQ" and "Directions"), which the block prints under its map from Site Info when `mapAddressBar` is
-// on (`mapDirectionsLabel` holds the link's words). The bar, its address and its link are parts of that block with settings of
+// ("644 Washwood Heath Rd, B8 2HQ" and "Directions"), which the block prints under its map when `mapAddressBar` is on
+// (`mapAddressText` holds the draft's wording of the address, `mapDirectionsLabel` the link's words). The bar, its address and its link are parts of that block with settings of
 // their own, so their elements are read at the parts' slots (rules.mapPicture.addressBar.parts). Pure: the link and the model
 // in, the bar's facts out.
 
