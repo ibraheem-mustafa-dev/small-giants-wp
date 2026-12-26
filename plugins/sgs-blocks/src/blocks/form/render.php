@@ -759,6 +759,49 @@ if ( ! empty( $sgs_note_text['normal'] ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__actions-note{' . implode( ';', $sgs_note_text['normal'] ) . ';}';
 }
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'actionsNote', '.' . $sgs_form_uid . ' .sgs-form__actions-note', '', false, false, sgs_object_attr_keys( $block ) );
+// Grid column heading, saved-progress notice and uploading message text. Each is opt-in: unset prints nothing.
+foreach ( array(
+	'gridColHeadingColour' => '.sgs-form-field__column-heading',
+	'savedNoticeColour'    => '.sgs-form__saved-notice',
+	'fileProgressColour'   => '.sgs-form-file__progress',
+) as $sgs_part_key => $sgs_part_class ) {
+	$sgs_field_css .= sgs_text_states_css(
+		'.' . $sgs_form_uid . ' ' . $sgs_part_class,
+		$attributes,
+		array(
+			'base'  => $sgs_part_key,
+			'hover' => $sgs_part_key . 'Hover',
+		)
+	);
+}
+// The Choose file button sits inside the upload zone's click target, so its hover and focus colours follow the zone's.
+$sgs_choose = sgs_text_decls(
+	$attributes,
+	array(
+		'base'  => 'fileButtonColour',
+		'hover' => 'fileButtonColourHover',
+	)
+);
+foreach ( array(
+	'normal' => 'fileButtonBorderColour',
+	'hover'  => 'fileButtonBorderColourHover',
+) as $sgs_choose_state => $sgs_choose_key ) {
+	$sgs_choose_border = sgs_colour_value( (string) ( $attributes[ $sgs_choose_key ] ?? '' ) );
+	if ( '' !== $sgs_choose_border ) {
+		$sgs_choose[ $sgs_choose_state ][] = 'border-color:' . $sgs_choose_border;
+	}
+}
+if ( ! empty( $sgs_choose['normal'] ) ) {
+	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form-field__file-button{' . implode( ';', $sgs_choose['normal'] ) . ';}';
+}
+if ( ! empty( $sgs_choose['hover'] ) ) {
+	$sgs_field_css .= sgs_hover_state_rules(
+		'.' . $sgs_form_uid . ' .sgs-form-field__file-zone:not(.sgs-form-field__file-zone--native)',
+		implode( ';', $sgs_choose['hover'] ) . ';',
+		':focus-within',
+		' .sgs-form-field__file-button'
+	);
+}
 $sgs_field_css .= sgs_form_sent_css( $attributes, '.' . $sgs_form_uid, sgs_object_attr_keys( $block ) );
 
 // Progress track (colour and per-device height), stepper colours, per-device hiding of the counter's step name and

@@ -132,6 +132,27 @@
 				}
 			},
 			"elements": {
+				"file-progress": {
+					"selector": ".sgs-form-file__progress",
+					"motion": false,
+					"label": "Uploading message",
+					"order": 22,
+					"clusters": [
+						"text"
+					],
+					"prefix": "fileProgress",
+					"attrMap": {
+						"css:color": "fileProgressColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "fileProgressColourHover"
+							}
+						}
+					},
+					"_note": "render.php prints the colour on .{uid} .sgs-form-file__progress. Its type follows the File upload status settings."
+				},
 				"step-label-active": {
 					"selector": ".sgs-form__progress-step--active .sgs-form__progress-step-label",
 					"motion": false,
@@ -1264,6 +1285,7 @@
 					],
 					"prefix": "savedNotice",
 					"attrMap": {
+						"css:color": "savedNoticeColour",
 						"css:font-size": "savedNoticeFontSize",
 						"css:font-weight": "savedNoticeFontWeight",
 						"css:font-style": "savedNoticeFontStyle",
@@ -1287,6 +1309,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "savedNoticeColourHover",
 								"css:-webkit-text-stroke-color": "savedNoticeTextStrokeColourHover"
 							}
 						}
@@ -1466,6 +1489,8 @@
 					"clusters": [ "text" ],
 					"prefix": "fileButton",
 					"attrMap": {
+						"css:color": "fileButtonColour",
+						"css:border-color": "fileButtonBorderColour",
 						"css:font-size": "fileButtonFontSize",
 						"css:font-weight": "fileButtonFontWeight",
 						"css:font-style": "fileButtonFontStyle",
@@ -1485,6 +1510,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "fileButtonColourHover",
+								"css:border-color": "fileButtonBorderColourHover",
 								"css:-webkit-text-stroke-color": "fileButtonTextStrokeColourHover"
 							}
 						}
@@ -1530,6 +1557,7 @@
 					"clusters": [ "text" ],
 					"prefix": "gridColHeading",
 					"attrMap": {
+						"css:color": "gridColHeadingColour",
 						"css:font-size": "gridColHeadingFontSize",
 						"css:font-weight": "gridColHeadingFontWeight",
 						"css:font-style": "gridColHeadingFontStyle",
@@ -1549,6 +1577,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "gridColHeadingColourHover",
 								"css:-webkit-text-stroke-color": "gridColHeadingTextStrokeColourHover"
 							}
 						}
@@ -1637,6 +1666,53 @@
 		}
 	},
 	"attributes": {
+		"gridColHeadingColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of a grid column heading. Empty = the stylesheet's muted colour."
+		},
+		"gridColHeadingColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"savedNoticeColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the saved-progress notice. Empty = the stylesheet's muted colour."
+		},
+		"savedNoticeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"fileButtonColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the Choose file button in the panel upload zone. Empty = the stylesheet's text colour."
+		},
+		"fileButtonColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Its colour while the upload zone is hovered."
+		},
+		"fileButtonBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Border colour of the Choose file button. Empty = the button's text colour."
+		},
+		"fileButtonBorderColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Its border colour while the upload zone is hovered."
+		},
+		"fileProgressColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the uploading message under a file field. Empty = the stylesheet's muted colour."
+		},
+		"fileProgressColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"progressFill": {
 			"type": "string",
 			"default": "current",

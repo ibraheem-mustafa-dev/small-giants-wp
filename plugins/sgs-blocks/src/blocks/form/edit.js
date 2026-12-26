@@ -1113,6 +1113,21 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		),
 		consentColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__consent-text{color:${ consentColourValue };}`,
+		...[
+			[ 'sgs-form-field__column-heading', 'color', 'gridColHeadingColour' ],
+			[ 'sgs-form__saved-notice', 'color', 'savedNoticeColour' ],
+			[ 'sgs-form-field__file-button', 'color', 'fileButtonColour' ],
+			[
+				'sgs-form-field__file-button',
+				'border-color',
+				'fileButtonBorderColour',
+			],
+		].map( ( [ part, property, key ] ) => {
+			const value = resolveColourToken( attributes[ key ], palette );
+			return value
+				? `.${ formPreviewScope } .${ part }{${ property }:${ value };}`
+				: '';
+		} ),
 		// The sent view, as includes/forms/sent-view.php::sgs_form_sent_css() prints it.
 		...[
 			[ 'sent-heading', 'color', attributes.successHeadingColour ],
@@ -1785,6 +1800,63 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						attrs: {
 							base: 'helpTextColour',
 							hover: 'helpTextColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'column-heading',
+						label: __( 'Grid column heading colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'gridColHeadingColour',
+							hover: 'gridColHeadingColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					...( savedProgress
+						? [
+								textRow( {
+									key: 'saved-notice',
+									label: __(
+										'Saved-progress notice colour',
+										'sgs-blocks'
+									),
+									attrs: {
+										base: 'savedNoticeColour',
+										hover: 'savedNoticeColourHover',
+									},
+									attributes,
+									setAttributes,
+								} ),
+						  ]
+						: [] ),
+					textRow( {
+						key: 'file-button-text',
+						label: __( 'Choose file text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'fileButtonColour',
+							hover: 'fileButtonColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'file-button-border',
+						label: __( 'Choose file border colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'fileButtonBorderColour',
+							hover: 'fileButtonBorderColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'file-progress',
+						label: __( 'Uploading message colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'fileProgressColour',
+							hover: 'fileProgressColourHover',
 						},
 						attributes,
 						setAttributes,
