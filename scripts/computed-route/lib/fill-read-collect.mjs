@@ -197,7 +197,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			const p = resolve( x.finder );
 			return !! p && p !== el && el.contains( p ) && /\S/.test( p.textContent ) && ! /[\p{L}\p{N}]/u.test( p.textContent );
 		} ).map( ( x ) => x.finder ) : [];
-		const snap = collect( [ j.finder, props, resolveSrc, null, null, null, paintSrc, pseudoProps, { textOthers: [ ...others, ...pinned, ...symbols ] } ] );
+		const snap = collect( [ j.finder, props, resolveSrc, null, null, null, paintSrc, pseudoProps, { textOthers: [ ...others, ...pinned, ...symbols ], idleCentre: true } ] );
 		if ( ! el || snap.missing ) {
 			out[ j.id ] = { missing: true };
 			continue;

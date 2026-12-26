@@ -146,7 +146,7 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 				}
 			}
 			try {
-				const snap = collect( [ sel( n ), props, resolveSrc, null, null, null, paintSrc, pseudoProps, { others, textOthers: others, paintPart: true } ] );
+				const snap = collect( [ sel( n ), props, resolveSrc, null, null, null, paintSrc, pseudoProps, { others, textOthers: others, paintPart: true, idleCentre: true } ] );
 				rec.snap = snap.missing ? null : snap;
 				// An aria-label names an element that paints no words; it is not words a visitor sees, so the comparison takes
 				// such an element's words as none (`ariaLabel` keeps the name).
