@@ -16,7 +16,7 @@ import { settleAfter } from '../../parity/lib/devtools.mjs';
 export const FIELD_REST_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'border-top-style', 'font-size', 'font-weight' ];
 export const FIELD_FOCUS_PROPS = [ 'background-color', 'border-top-color', 'border-top-width', 'box-shadow', 'outline-color', 'outline-style', 'outline-width' ];
 export const LABEL_PROPS = [ 'color', 'font-size', 'font-weight', 'font-family', 'letter-spacing', 'text-transform', 'line-height' ];
-export const TILE_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'box-shadow', 'transform', 'translate', 'scale', 'rotate' ];
+export const TILE_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'border-right-color', 'border-right-width', 'border-bottom-color', 'border-bottom-width', 'border-left-color', 'border-left-width', 'box-shadow', 'transform', 'translate', 'scale', 'rotate' ];
 export const CONSENT_PROPS = [ 'font-size', 'font-weight', 'font-family', 'line-height', 'color' ];
 export const CHECK_PROPS = [ 'position', 'display', 'top', 'width', 'height', 'color', 'background-color' ];
 

@@ -11,6 +11,7 @@ import { MOTION_LOOKS, motionOf } from './apply-hover.mjs';
 import { recordsFor } from './apply-records.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { matches } from './apply-ops.mjs';
+import { setAttr } from './tree.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 import { PX_TOL, SCALE_TOL, ROTATE_TOL } from './css-equivalence/tolerance.mjs';
 
@@ -18,6 +19,26 @@ const SELECTED = [ 'background-color', 'border-top-color', 'border-top-width', '
 const CHECK = [ 'color', 'background-color', 'width', 'top' ];
 const REST = [ 'background-color', 'border-top-color', 'border-top-width' ];
 const HOVERED = [ 'background-color' ];
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+
+// A tile part's border, all four sides. One colour setting holds them all, so the four are compared together; each width is
+// resolved onto what the sides before it leave saved, so one side's write never puts another back.
+function borderItems( { ctx, prop, draft, live, ...rest } ) {
+	if ( 'border-top-color' === prop ) {
+		return partItems( { ctx, prop, drafts: SIDES.map( ( s ) => draft?.[ `border-${ s }-color` ] ), lives: SIDES.map( ( s ) => live?.[ `border-${ s }-color` ] ), ...rest } );
+	}
+	let saved = ctx.saved;
+	return SIDES.flatMap( ( side ) => {
+		const at = `border-${ side }-width`;
+		const items = partItems( { ctx: { ...ctx, saved }, prop: at, drafts: [ draft?.[ at ] ], lives: [ live?.[ at ] ], ...rest } );
+		for ( const write of items.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ) ) {
+			const node = { attributes: structuredClone( saved ) };
+			setAttr( node, write );
+			saved = node.attributes;
+		}
+		return items;
+	} );
+}
 
 // The tick as a visitor sees it: shown, and either a corner badge (absolute) or in line with the text.
 const shown = ( check ) => ( check && 'none' !== check.display ? ( 'absolute' === check.position ? 'corner' : 'inline-start' ) : null );
@@ -141,20 +162,25 @@ export const tiles = {
 			return [];
 		}
 		const items = [];
-		const of = ( element, state, key, part, props, read = l ) => props.forEach( ( prop ) => items.push( ...partItems( { ctx, element, prop, state, drafts: [ d[ key ]?.[ part ]?.[ prop ] ], lives: [ read[ key ]?.[ part ]?.[ prop ] ], check: { probe: [ key, part ] } } ) ) );
-		of( 'tile', null, 'rest', 'tile', REST );
-		of( 'tile-selected', null, 'selected', 'tile', SELECTED );
-		items.push( ...selectedMove( { ctx, d, l } ) );
+		const of = ( element, state, key, part, props, read = l ) => props.forEach( ( prop ) => {
+			const [ draft, seen ] = [ d[ key ]?.[ part ], read[ key ]?.[ part ] ];
+			const common = { ctx, element, prop, state, check: { probe: [ key, part ] } };
+			items.push( ...( prop.startsWith( 'border-top-' ) ? borderItems( { ...common, draft, live: seen } ) : partItems( { ...common, drafts: [ draft?.[ prop ] ], lives: [ seen?.[ prop ] ] } ) ) );
+		} );
 		const want = shown( d.selected.check );
 		const have = shown( l.selected.check );
+		// A new selected style draws the pick its own way, so no live paint of the picked tile holds after it: every draft paint
+		// of the pick is written, not only those that differ under the old style.
+		const style = ! want && have ? selectedStyle( { ctx, d, have } ) : [];
+		of( 'tile', null, 'rest', 'tile', REST );
+		of( 'tile-selected', null, 'selected', 'tile', SELECTED, style.some( ( i ) => 'op' === i.status ) ? {} : l );
+		items.push( ...selectedMove( { ctx, d, l } ) );
 		// A tick the live tile does not draw yet, or draws elsewhere, has nothing to compare with: the draft's own looks are written in
 		// the same round as its position. An inset (`top`) belongs to a corner badge only.
 		if ( want ) {
 			of( 'tile-check', null, 'selected', 'check', CHECK.filter( ( p ) => 'corner' === want || 'top' !== p ), want === have ? l : {} );
 		}
-		if ( ! want && have ) {
-			items.push( ...selectedStyle( { ctx, d, have } ) );
-		}
+		items.push( ...style );
 		if ( want && want !== have ) {
 			items.push( { status: 'op', prop: 'selectedCheckPosition', why: `the draft's tick is ${ 'corner' === want ? 'a corner badge' : 'in line with the text' }; the live tile ${ have ? `shows it as ${ have }` : 'shows none' }`, writes: [ { attr: 'selectedCheckPosition', value: want } ], checks: [ { width: 1440, prop: 'placement', want, probe: [ 'selected', 'check' ] } ] } );
 		}
