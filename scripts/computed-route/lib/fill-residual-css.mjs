@@ -502,8 +502,8 @@ export function tokenised( prop, value, snapshot ) {
 	return { value: out, refs };
 }
 
-// The ranges of a row holding some read widths only: lib/fill-width-ladder.mjs::widthSpans over every read width, the widths
-// the row does not hold marked as none, and their ranges dropped.
+// The ranges of a row's values: lib/fill-width-ladder.mjs::widthSpans over every width in `read`, the widths outside `widths`
+// marked as none, and their ranges dropped.
 const NONE = '\u0000none';
 export function modeSpans( { read, widths, values, series } ) {
 	const all = Object.fromEntries( read.map( ( w ) => [ w, widths.includes( w ) ? values[ w ] : NONE ] ) );
@@ -1235,7 +1235,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// draft draws its swipe strip) is not styled there: the rule holds over the widths the part is drawn at, as a row of one mode's widths does.
 			const rootAt = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 			const absent = ! rootAt ? [] : WIDTHS.filter( ( w ) => ! read.includes( w ) && reads.widths?.[ w ]?.[ rootAt.id ] && ! reads.widths[ w ][ rootAt.id ].missing );
-			const spans = Array.isArray( row.modeWidths ) ? modeSpans( { read, widths, values, series } ) : absent.length ? modeSpans( { read: WIDTHS, widths, values, series } ) : widthSpans( { widths, values: Object.fromEntries( widths.map( ( w ) => [ w, own.has( w ) ? values[ w ] : UNSTATED ] ) ), series } );
+			// The ranges are cut among every width the element is read at, so a look read at some of them (a property the draft
+			// states at one width, its normal value blank at the others) is written over those widths' ranges alone.
+			const cut = absent.length ? WIDTHS : read;
+			const written = Object.fromEntries( widths.map( ( w ) => [ w, Array.isArray( row.modeWidths ) || own.has( w ) ? values[ w ] : UNSTATED ] ) );
+			const spans = modeSpans( { read: cut, widths, values: written, series } );
 			spans.ranges = spans.ranges.filter( ( s ) => UNSTATED !== s.value );
 			for ( const s of spans.snaps ) {
 				const e = snapEntry( { scope, ref: row.node, snap: s, entries: [ ...entries, ...out.ledger ], date } );
