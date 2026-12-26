@@ -1278,6 +1278,13 @@ export function configuratorColourRows( { attributes, setAttributes } ) {
 			setAttributes,
 		} ),
 		textRow( {
+			key: 'pickerDotTickPale',
+			label: __( 'Tick colour on dots it would not show on', 'sgs-blocks' ),
+			attrs: { base: 'pickerDotTickPaleColour' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
 			key: 'pickerHint',
 			label: __( 'Heading hint colour', 'sgs-blocks' ),
 			attrs: { base: 'pickerHintColour' },

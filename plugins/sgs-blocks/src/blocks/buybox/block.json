@@ -1318,12 +1318,45 @@
 					"attrMap": {
 						"css:border-radius": "pickerDotShape",
 						"css:width": "pickerDotSize",
-						"css:height": "pickerGroupDotSize",
 						"css:border-width": "pickerDotRingThickness",
-						"css:border-color": "pickerDotRingColour",
+						"css:border-color": "pickerDotRingColour"
+					},
+					"_note": "pickerDotSize sizes the option pickers' dots; the pick-several groups' dots and the dot tick have their own elements."
+				},
+				"pick-group-dot": {
+					"selector": ".sgs-buybox-pick__swatch",
+					"motion": false,
+					"label": "Pick a set several-choice dot",
+					"order": 29,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:height": "pickerGroupDotSize"
+					}
+				},
+				"pick-dot-tick": {
+					"selector": ".sgs-buybox-pick__swatch, .sgs-buybox__pick-box .sgs-option-picker__swatch--colour",
+					"motion": false,
+					"label": "Pick a set dot tick",
+					"order": 29,
+					"clusters": [
+						"colour"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
 						"css:color": "pickerDotTickColour"
 					},
-					"_note": "pickerDotSize sizes the option pickers' dots and pickerGroupDotSize the pick-several groups' dots; pickerDotTickInside moves the selected tick into the dot."
+					"_note": "pickerDotTickPaleColour takes its place on a dot the tick colour can hardly be seen on."
 				},
 				"pick-hint": {
 					"selector": ".sgs-buybox-pick__hint, .sgs-buybox__picker-hint",
@@ -4346,6 +4379,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Pick a set only: colour of the tick inside the colour dot (palette slug or colour). Empty = white."
+		},
+		"pickerDotTickPaleColour": {
+			"type": "string",
+			"default": "",
+			"description": "Pick a set only: the tick colour on a several-choice dot so pale or so dark that the usual tick colour can hardly be seen on it (contrast under 1.5 to 1). Empty = the usual tick colour on every dot."
 		},
 		"pickTilePriceLine": {
 			"type": "boolean",

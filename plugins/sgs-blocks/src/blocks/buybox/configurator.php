@@ -77,11 +77,22 @@ if ( ! function_exists( 'sgs_buybox_configurator_css' ) ) {
 	 */
 	function sgs_buybox_configurator_css( array $state, array $attributes, string $root_sel, array $tiered_keys = array() ): array {
 		$css = array();
+		// The second tick colour, used on a dot the tick colour (white unless set) can hardly be seen on.
+		$pale = sgs_colour_value( (string) ( $attributes['pickerDotTickPaleColour'] ?? '' ) );
+		$tick = '';
+		if ( '' !== $pale && function_exists( 'sgs_colour_hex_for_contrast' ) && function_exists( 'sgs_wcag_contrast_ratio' ) ) {
+			$tick = sgs_colour_hex_for_contrast( (string) ( $attributes['pickerDotTickColour'] ?? '' ) );
+			$tick = '' === $tick ? '#ffffff' : $tick;
+		}
 		foreach ( $state['all'] as $group ) {
 			foreach ( $group['terms'] as $term ) {
 				$sel = $root_sel . ' [data-sgs-swatch="' . esc_attr( $group['key'] . ':' . $term['slug'] ) . '"]';
 				if ( '' !== $term['colour'] ) {
 					$css[] = $sel . '{background-color:' . $term['colour'] . ';}';
+					$dot   = '' === $tick ? '' : sgs_colour_hex_for_contrast( (string) $term['colour'] );
+					if ( '' !== $dot && sgs_wcag_contrast_ratio( $tick, $dot ) < 1.5 ) {
+						$css[] = $sel . '{--sgs-pick-dot-tick:' . $pale . ';}';
+					}
 				}
 				if ( $term['image'] > 0 ) {
 					$url = wp_get_attachment_image_url( (int) $term['image'], 'thumbnail' );

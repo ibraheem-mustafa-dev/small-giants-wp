@@ -131,6 +131,7 @@ import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
+import { buyboxTickWrites } from './lib/fill-buybox-tick.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
 import { stripCardWrites, stripListWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
@@ -562,6 +563,10 @@ export async function fillSurface( o ) {
 		// The draft's logic, read from the draft folder (--draft-dir, else the surface's `draftDir`, else the client's handoff folder),
 		// also when the draft is served by URL: the form's button words and the list items read it.
 		const idxFor = logicReader( draftFolder );
+		// The buy box's second dot-tick colour, which only the draft's logic names (lib/fill-buybox-tick.mjs).
+		const ticks = buyboxTickWrites( { nodes, flat, refOf, facts, idxFor, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), rootComponent: intakeParts.rootComponent } );
+		result.writes.push( ...ticks.writes );
+		result.notes.push( ...ticks.notes );
 		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, sentViews: formSent.views, snapshot, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
 		result.unmapped.push( ...formSent.notes.map( ( reason ) => ( { node: '', block: 'sgs/form', property: 'sent view', value: '', slot: '', reason } ) ) );
 		result.writes.push( ...forms.writes );

@@ -179,6 +179,16 @@ final class BuyboxPickLookTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-pick-dot-tick:#ffffff', $html );
 	}
 
+	public function test_the_second_tick_colour_goes_only_on_a_dot_the_first_cannot_be_seen_on(): void {
+		$html = self::html( array( 'pickerDotTickPaleColour' => '#3a2a22' ) );
+		$this->assertStringContainsString( '[data-sgs-swatch="flavour:vanilla"]{--sgs-pick-dot-tick:#3a2a22;}', $html, 'white on vanilla is under 1.5 to 1' );
+		$this->assertStringNotContainsString( 'flavour:mango"]{--sgs-pick-dot-tick', $html, 'white shows on mango' );
+		$this->assertStringNotContainsString( '{--sgs-pick-dot-tick:', self::html(), 'unsaved, every dot keeps the one tick colour' );
+		$dark = self::html( array( 'pickerDotTickPaleColour' => '#ffffff', 'pickerDotTickColour' => '#f5a623' ) );
+		$this->assertStringContainsString( 'flavour:mango"]{--sgs-pick-dot-tick:#ffffff;}', $dark, 'an orange tick cannot be seen on an orange dot' );
+		$this->assertStringNotContainsString( 'flavour:vanilla"]{--sgs-pick-dot-tick:#ffffff;}', $dark, 'orange on vanilla is over the line' );
+	}
+
 	public function test_the_dot_shape_reaches_the_option_pickers_chips(): void {
 		$round = self::html( array( 'pickerStyle' => 'outlined', 'pickerDotShape' => 'round' ) );
 		$this->assertMatchesRegularExpression( '/sgs-option-picker__swatch--colour\{border-radius:50%;/', $round );

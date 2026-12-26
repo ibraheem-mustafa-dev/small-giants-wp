@@ -3971,6 +3971,17 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"pick-group-dot": {
+					"_comment": "The dot of an option in the group several may be picked from; its text, where it has one, is the tick.",
+					"from": "pickMulti",
+					"match": {
+						"tag": [ "span" ],
+						"square": true,
+						"boxed": true
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
 				"pick-swatch": {
 					"from": "pickButtons",
 					"match": {
