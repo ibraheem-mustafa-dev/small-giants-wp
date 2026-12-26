@@ -277,6 +277,11 @@ select.sgs-form-field__input {
 	min-width: 0;
 }
 
+/* The group's question starts on the same edge as every other field's label: no browser side padding on the <legend>. */
+:where(legend.sgs-form-field__label) {
+	padding-inline: 0;
+}
+
 /* A long unbroken error message wraps inside its box instead of stretching the grid track. */
 .sgs-form-field__error {
 	overflow-wrap: anywhere;
