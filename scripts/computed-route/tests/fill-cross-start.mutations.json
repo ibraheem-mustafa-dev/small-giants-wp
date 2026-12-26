@@ -172,5 +172,6 @@
 		"find": "const along = 'rtl' === s.direction ? 'right' : 'left';",
 		"replace": "const along = 'left';",
 		"why": "a right-to-left line's start is taken as its left"
-	}
+	},
+ {"file": "lib/fill-cross-start.mjs", "find": "snap.img || ! paintsNoBox( styles ) || ", "replace": "snap.img || ", "why": "a row whose card draws a box stops stretching it"}
 ]

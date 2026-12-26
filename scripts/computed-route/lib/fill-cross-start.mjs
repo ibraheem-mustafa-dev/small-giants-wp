@@ -15,6 +15,11 @@
 //     column's start is where it sits), or it is a leaf (no child nodes) holding its own text, in block flow, painting no box
 //     (no background colour or image, no border, no shadow, no outline) and starting its text at the start edge, so its
 //     content width leaves every line where the stretched box put it.
+//   It also acts on a row (a one-line flex row or a grid with its items in one line) stretching its items, at every width read,
+//   where the draft holds an item at the row's top at its own height (shorter than the line) and that height was written to a part
+//   of its block (a `height` write), so the block's root would stretch and place the part where it centres it: every other child
+//   in flow must look the same stretched or not (at the top and shorter than the line already, or painting no box and laying its
+//   content out from the top), so a card that draws a box keeps its stretched height.
 //   Returns the nodes written. Never a block name, a slot name or a pixel value of a client: the boxes and styles are the
 //   draft's reads, and the setting is the one the parent's calibration places on align-items.
 import { resolveProperty, defaultPaint } from './fill-prop.mjs';
@@ -109,12 +114,61 @@ export function keepsAtStart( st, rec, w ) {
 	return kept > 0;
 }
 
+// Whether node `index` had its root's declared height written to another of its block's elements.
+const heightCarried = ( st, index ) => st.out.writes.some( ( w ) => w.index === index && 'height' === w.prop && '' === w.readSlot && '' !== ( w.slot ?? '' ) );
+
+// Whether a read element lays its content from its top, so more height below the content moves nothing.
+const laidFromTop = ( s ) => BLOCK_FLOW.test( s.display ?? '' ) || ( FLEX.test( s.display ?? '' ) && COLUMN.test( s[ 'flex-direction' ] ?? '' ) && /^(?:normal|flex-start|start)$/.test( s[ 'justify-content' ] ?? 'normal' ) && ! /reverse/.test( s[ 'flex-direction' ] ) );
+
+// Whether the row read at width `w` holds a fixed-height item at its top that the clone would stretch, and every other child
+// in flow draws the same once the row starts its items.
+export function keepsAtTop( st, rec, w ) {
+	const read = ( t ) => {
+		const s = t ? st.reads.widths?.[ w ]?.[ t.id ] : null;
+		return s && ! s.missing ? s : null;
+	};
+	const self = read( rec.targets.find( ( t ) => '' === t.slot ) );
+	const s = self?.styles || {};
+	const row = ( FLEX.test( s.display ?? '' ) && ! COLUMN.test( s[ 'flex-direction' ] ?? 'row' ) && 'nowrap' === ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) || /^(?:inline-)?grid$/.test( s.display ?? '' );
+	const box = boxOf( self );
+	const [ bt, bb, pt, pb ] = [ 'border-top-width', 'border-bottom-width', 'padding-top', 'padding-bottom' ].map( ( p ) => px( s[ p ] ) );
+	if ( ! row || ! STRETCHES.test( s[ 'align-items' ] ?? '' ) || ! box || [ bt, bb, pt, pb ].includes( null ) ) {
+		return false;
+	}
+	const line = { from: box.y + bt + pt, height: box.h - bt - pt - pb - bb };
+	let kept = 0;
+	for ( const kid of st.nodes.filter( ( n ) => n.parent === rec.index ) ) {
+		const snap = read( kid.targets.find( ( t ) => '' === t.slot ) );
+		const own = boxOf( snap );
+		if ( ! own ) {
+			return false;
+		}
+		if ( false === snap.inFlow || own.h <= 0 ) {
+			continue;
+		}
+		const styles = snap.styles || {};
+		// Off the line's top: the draft places it by another rule, or the row has more than one line.
+		if ( Math.abs( own.y - line.from ) > TOL || ! BY_PARENT.test( styles[ 'align-self' ] ?? 'auto' ) ) {
+			return false;
+		}
+		if ( own.h < line.height - TOL ) {
+			kept += heightCarried( st, kid.index ) ? 1 : 0;
+			continue;
+		}
+		if ( snap.img || ! paintsNoBox( styles ) || ! laidFromTop( styles ) ) {
+			return false;
+		}
+	}
+	return kept > 0;
+}
+
 export function crossStart( st, readable ) {
 	const written = [];
 	for ( const rec of st.nodes.filter( ( r ) => readable.has( r.index ) ) ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot );
 		const widths = root ? WIDTHS.filter( ( w ) => st.reads.widths?.[ w ]?.[ root.id ] && ! st.reads.widths[ w ][ root.id ].missing ) : [];
-		if ( ! widths.length || ! widths.every( ( w ) => keepsAtStart( st, rec, w ) ) ) {
+		const column = widths.length > 0 && widths.every( ( w ) => keepsAtStart( st, rec, w ) );
+		if ( ! column && ! ( widths.length && widths.every( ( w ) => keepsAtTop( st, rec, w ) ) ) ) {
 			continue;
 		}
 		const cal = st.calFor( rec.name, rec );
@@ -131,7 +185,7 @@ export function crossStart( st, readable ) {
 		apply( st, rec, ref, root, 'align-items', { ...res, how: 'cross-start', answers: widths }, res.slot );
 		// The draft's own align-items (normal) was judged equal to the block's; the column's start now holds the kept child.
 		st.out.settled = ( st.out.settled || [] ).filter( ( r ) => ! ( r.node === ref && '' === ( r.slot ?? '' ) && 'align-items' === r.property && 'equal' === r.reason ) );
-		st.out.notes?.push( `${ ref } ${ rec.name } align-items: ${ START } so a child the draft keeps at its own width is not stretched (lib/fill-cross-start.mjs)` );
+		st.out.notes?.push( `${ ref } ${ rec.name } align-items: ${ START } so a child the draft keeps at its own ${ column ? 'width' : 'height' } is not stretched (lib/fill-cross-start.mjs)` );
 		written.push( ref );
 	}
 	return written;

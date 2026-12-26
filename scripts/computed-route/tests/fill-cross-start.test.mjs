@@ -6,7 +6,7 @@
 // Mutation list: tests/fill-cross-start.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crossStart, keepsAtStart, paintsNoBox, startsAtStart } from '../lib/fill-cross-start.mjs';
+import { crossStart, keepsAtStart, keepsAtTop, paintsNoBox, startsAtStart } from '../lib/fill-cross-start.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -82,4 +82,44 @@ test( 'negative controls: the column itself and its stretched siblings must draw
 	assert.deepEqual( run( { titleSnap: { textFrom: 'nested' } } ).written, [], 'text of a nested block' );
 	assert.deepEqual( run( { titleSnap: { missing: true } } ).written, [], 'a sibling the draft did not read' );
 	assert.equal( keepsAtStart( state( { title: { 'text-align': 'center' }, titleRect: { x: 24, w: 120 } } ), state().nodes[ 0 ], 1440 ), true, 'a sibling narrower than the line keeps its place' );
+} );
+
+// A recipe row (Mama's home, 2026-12-26): a grid holding a 32px tick (an icon whose height went to its shape) beside a taller
+// block of text. The row stretched the icon's root, which centred the tick 22px low.
+function row( { self = {}, tick = {}, tickBox = { y: 0, h: 32 }, words = {}, wordsBox = { y: 0, h: 76 }, writes = [ { index: 1, prop: 'height', slot: '.sgs-icon__shape', readSlot: '', attr: 'shapeSize' } ], wordsSnap = {} } = {} ) {
+	const st = state( { writes } );
+	const GRID = { display: 'grid', 'align-items': 'normal', 'border-top-width': '0px', 'border-bottom-width': '0px', 'padding-top': '0px', 'padding-bottom': '0px' };
+	const snap = ( styles, box, x, w ) => ( { styles, layoutRect: { x, w, ...box }, inFlow: true, img: null, textFrom: 'own' } );
+	st.reads.widths = Object.fromEntries( THREE.map( ( at ) => [ at, {
+		'0:': snap( { ...GRID, ...self }, { y: 0, h: 76 }, 0, 400 ),
+		'1:': snap( { ...NO_BOX, display: 'flex', 'background-color': 'rgb(250, 220, 0)', ...tick }, tickBox, 0, 36 ),
+		'2:': { ...snap( { ...NO_BOX, display: 'block', ...words }, wordsBox, 52, 348 ), textFrom: 'nested', ...wordsSnap },
+	} ] ) );
+	return { written: crossStart( st, new Set( [ 0 ] ) ), card: st.flat[ 0 ].attributes, st };
+}
+
+test( 'MUST FAIL: a row that would stretch a fixed-height item the draft keeps at its top starts its items', () => {
+	const r = row();
+	assert.deepEqual( r.written, [ 'cr-ref-t-0' ] );
+	assert.ok( Object.values( r.card.alignItems ).every( ( v ) => /^(?:flex-)?start$/.test( v ) ), JSON.stringify( r.card.alignItems ) );
+	assert.deepEqual( row( { self: { display: 'flex', 'flex-direction': 'row' } } ).written, [ 'cr-ref-t-0' ], 'a flex row the same' );
+	assert.deepEqual( row( { words: { display: 'flex', 'flex-direction': 'column' } } ).written, [ 'cr-ref-t-0' ], 'a column of text laid from the top' );
+} );
+
+test( 'opposite: a row keeps its stretch where a sibling would look different, or nothing fixed-height needs it', () => {
+	for ( const [ note, opts ] of [
+		[ 'a card that draws a box', { words: { 'background-color': 'rgb(255, 255, 255)' } } ],
+		[ 'a card with a border', { words: { 'border-top-width': '2px' } } ],
+		[ 'content centred in the stretched height', { words: { display: 'flex', 'flex-direction': 'column', 'justify-content': 'center' } } ],
+		[ 'a nested row, whose own items would shrink', { words: { display: 'flex', 'flex-direction': 'row' } } ],
+		[ 'an image sibling', { wordsSnap: { img: { src: 'a.png' } } } ],
+		[ 'the tick centred by the draft', { tickBox: { y: 22, h: 32 } } ],
+		[ 'the tick as tall as the row', { tickBox: { y: 0, h: 76 } } ],
+		[ 'no height carried to a part', { writes: [] } ],
+		[ 'a row already centring', { self: { 'align-items': 'center' } } ],
+		[ 'a flex column', { self: { display: 'flex', 'flex-direction': 'column' } } ],
+	] ) {
+		assert.deepEqual( row( opts ).written, [], note );
+	}
+	assert.equal( keepsAtTop( row().st, { index: 0, targets: [ { id: '9:', slot: '' } ] }, 1440 ), false, 'an unread row is no evidence' );
 } );
