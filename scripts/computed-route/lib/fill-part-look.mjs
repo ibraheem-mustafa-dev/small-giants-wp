@@ -952,7 +952,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			continue;
 		}
 		// A part whose locator reads one property from another part's element (`propsFrom`: a stepper's weight is its number's).
-		const readFrom = ( r ) => ( loc.propsFrom?.[ r.css_property ] && found( loc.propsFrom[ r.css_property ] ) ? reads[ loc.propsFrom[ r.css_property ] ] : instances );
+		// A margin the other element does not draw (a picker's box with no space above it) is still read from the part's own element.
+		const readFrom = ( r ) => {
+			const other = loc.propsFrom?.[ r.css_property ];
+			if ( ! other || ! found( other ) ) {
+				return instances;
+			}
+			const bare = /^margin/.test( r.css_property ) && WIDTHS.every( ( w ) => ( reads[ other ][ w ] || [] ).every( ( i ) => ! parseFloat( i.styles?.[ r.css_property ] ) ) );
+			return bare ? instances : reads[ other ];
+		};
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
 		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {

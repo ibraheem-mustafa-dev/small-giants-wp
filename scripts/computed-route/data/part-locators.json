@@ -3894,16 +3894,20 @@
 				},
 				"picker-label-row": {
 					"instances": "near-first",
+					"propsFrom": { "margin-top": "picker-group" },
 					"sameAs": "pickerLabelRow"
 				},
 				"picker-options": {
 					"sameAs": "pickGroups"
 				},
 				"picker-group": {
+					"_comment": "The box a draft draws round one picker (its label and its options). A column that holds several pick groups, or the group and the add button, is not that box.",
 					"instances": "near-first",
 					"from": "page",
 					"match": {
-						"parentOfAnchor": "pickGroups"
+						"parentOfAnchor": "pickGroups",
+						"lacksAnchor": "addToCart",
+						"not": { "hasMany": { "match": { "parentOfAnchor": "pickButtons" }, "atLeast": 2 } }
 					}
 				},
 				"config-col": {
