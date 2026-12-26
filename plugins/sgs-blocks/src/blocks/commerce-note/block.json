@@ -43,6 +43,13 @@
 			},
 			"elements": {
 				"note": {
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "commerceNoteColourHover"
+							}
+						}
+					},
 					"label": "Note text",
 					"order": 1,
 					"motion": false,
@@ -53,6 +60,7 @@
 					"isWrapper": true,
 					"prefix": "commerceNote",
 					"attrMap": {
+						"css:color": "commerceNoteColour",
 						"css:font-size": "commerceNoteFontSize",
 						"css:font-family": "commerceNoteFontFamily",
 						"css:font-weight": "commerceNoteFontWeight",
@@ -176,6 +184,15 @@
 		"commerceNoteTextAlign": {
 			"type": "object",
 			"default": {}
+		},
+		"commerceNoteColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the note's text. Empty = WooCommerce's text colour."
+		},
+		"commerceNoteColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"commerceNoteLinkColour": {
 			"type": "string",

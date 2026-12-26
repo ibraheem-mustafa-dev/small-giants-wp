@@ -233,10 +233,18 @@
           "_note": "cardStyle (card/flat/overlay/minimal) is a preset, not a Layout-cluster control; no static border/padding/radius attrs exist for the card — background/shadow are client-overridable (cardBgColour/shadow+shadowColour), the rest hover-only (backgroundColourHover/borderColourHover/shadowHover), same shape as sgs/card-grid's card-tile gap. scaleHover is declared here (css:transform on the card element's :hover) so the generator seeds it css_property='transform' / css_element='card' / css_state='hover' — fixing the derived-classifier smell (was 'background-color,transform' / css_state NULL) at SOURCE (FP-1 declarative channel) and giving the per-element state-lift a clean row to route the draft's `.sgs-post-grid__card:hover{transform:scale(N)}` onto. shadowHover added to this attrMap 2026-08-16 (shadow-architecture migration off the preset-only picker, matching sgs/card-grid's card-tile 'css:box-shadow':'shadowHover' hover mapping) — shadowColourHover (the sibling colour attr) is classified via scripts/attr-classification-overrides.json, same pattern as the other shadow-colour companion attrs. shadow/shadowColour added 2026-08-20 to close a STATE_WITHOUT_BASE conformance gap (client could style shadowHover but had no resting shadow attribute) — mirrors the hover pair exactly, on the BASE attrMap rather than a state. An unset shadow is an honest gap: style.css's `--sgs-card-shadow` custom property keeps its existing hardcoded default (the cardStyle preset's look), and render.php only emits an inline override of that same property when shadow is non-empty, so the preset is unchanged until the client sets a value. shadowColour is the companion colour attr, same pattern as shadowColourHover."
         },
         "image": {
+          "states": {
+            "hover": {
+              "attrMap": {
+                "css:background-color": "imageBackgroundColourHover"
+              }
+            }
+          },
           "label": "Post image",
           "order": 2,
           "clusters": [ "layout" ],
           "attrMap": {
+            "css:background-color": "imageBackgroundColour",
             "css:aspect-ratio": "imageRatio",
             "css:height": "imageHeight",
             "css:width": "imageWidth"
@@ -827,6 +835,15 @@
     "cardBgColour": {
       "type": "string",
       "default": "surface"
+    },
+    "imageBackgroundColour": {
+      "type": "string",
+      "default": "",
+      "description": "Fill behind the post image and the no-image placeholder. Empty = the theme's own."
+    },
+    "imageBackgroundColourHover": {
+      "type": "string",
+      "default": ""
     },
     "cardBgColourGradient": {
       "type": "string",

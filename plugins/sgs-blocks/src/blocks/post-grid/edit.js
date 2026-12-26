@@ -22,6 +22,7 @@ import { useEntityRecords } from '@wordpress/core-data';
 import { Spinner } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import SgsColourPanel from '../../components/SgsColourPanel';
+import { fillRow } from '../../components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import {
 	resolveResponsiveTier,
@@ -635,6 +636,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							},
 						],
 					},
+					fillRow( {
+						key: 'image-bg',
+						label: __( 'Image fill', 'sgs-blocks' ),
+						attrs: {
+							base: 'imageBackgroundColour',
+							hover: 'imageBackgroundColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
 					{
 						key: 'card-bg',
 						label: __( 'Card background colour', 'sgs-blocks' ),

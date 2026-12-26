@@ -64,6 +64,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		linkWeight
 			? `#block-${ clientId } .sgs-commerce-note__link{font-weight:${ linkWeight };}`
 			: '',
+		attributes.commerceNoteColour
+			? `#block-${ clientId }{color:${ colourVar(
+					attributes.commerceNoteColour
+			  ) };}`
+			: '',
 		linkColour
 			? `#block-${ clientId } .sgs-commerce-note__link{color:${ linkColour };}`
 			: '',
@@ -117,6 +122,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<SgsColourPanel
 						rows={ [
+							textRow( {
+								key: 'noteText',
+								label: __( 'Note text', 'sgs-blocks' ),
+								attrs: {
+									base: 'commerceNoteColour',
+									hover: 'commerceNoteColourHover',
+								},
+								attributes,
+								setAttributes,
+							} ),
 							textRow( {
 								key: 'noteLink',
 								label: __( 'Link', 'sgs-blocks' ),

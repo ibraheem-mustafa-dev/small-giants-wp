@@ -16,6 +16,7 @@ import {
 	BorderStyleControl,
 	IconPicker,
 	SgsColourPanel,
+	fillRow,
 	SgsBorderControl,
 	TypographyControls,
 	ResponsiveOverride,
@@ -909,6 +910,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ railPreviewCss && <style>{ railPreviewCss }</style> }
 			<SgsColourPanel
 				rows={ [
+					fillRow( {
+						key: 'mediaFill',
+						label: __( 'Entry image fill', 'sgs-blocks' ),
+						attrs: {
+							base: 'mediaBackgroundColour',
+							hover: 'mediaBackgroundColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
 					{
 						/* Wrapper text/background colour — WP-native `supports.color`
 						   is disabled (block.json), so this is a block-private

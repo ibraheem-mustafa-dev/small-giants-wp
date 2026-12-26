@@ -260,6 +260,22 @@ $gr_responsive_css .= $gr_border_css(
 	$gr_avatar_sel
 );
 $gr_responsive_css .= $gr_colour_rule( $gr_root_sel . ' .sgs-google-reviews__avatar-initials', 'color', $attributes['avatarTextColour'] ?? '' );
+// The avatar's fill (behind a photo and behind initials), with its hover on the review card's own states.
+$gr_avatar_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'avatarBackgroundColour',
+		'hover' => 'avatarBackgroundColourHover',
+	)
+);
+if ( $gr_avatar_fill['normal'] ) {
+	$gr_responsive_css .= $gr_avatar_sel . ',' . $gr_root_sel . ' .sgs-google-reviews__avatar-initials{' . implode( ';', $gr_avatar_fill['normal'] ) . ';}';
+}
+if ( $gr_avatar_fill['hover'] ) {
+	foreach ( array( ' .sgs-google-reviews__avatar', ' .sgs-google-reviews__avatar-initials' ) as $gr_avatar_part ) {
+		$gr_responsive_css .= sgs_hover_state_rules( $gr_card_sel, implode( ';', $gr_avatar_fill['hover'] ), ':focus-within', $gr_avatar_part );
+	}
+}
 
 // ── Reviewer lines, review text, card logo, read-more link, footnote. ──
 foreach ( array(

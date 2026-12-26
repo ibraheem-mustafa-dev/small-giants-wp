@@ -417,6 +417,23 @@ if ( $hover_bg ) {
 	$responsive_css .= sgs_emit_state_colour_css( $post_grid_card_sel, array(), array( 'background-color:' . $hover_bg ) );
 }
 
+// Image fill: the image frame and the no-image placeholder, hovering with the card.
+$image_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'imageBackgroundColour',
+		'hover' => 'imageBackgroundColourHover',
+	)
+);
+if ( $image_fill['normal'] ) {
+	$responsive_css .= $root_sel . ' .sgs-post-grid__image,' . $root_sel . ' .sgs-post-grid__image-placeholder{' . implode( ';', $image_fill['normal'] ) . ';}';
+}
+if ( $image_fill['hover'] ) {
+	foreach ( array( ' .sgs-post-grid__image', ' .sgs-post-grid__image-placeholder' ) as $image_part ) {
+		$responsive_css .= sgs_hover_state_rules( $post_grid_card_sel, implode( ';', $image_fill['hover'] ), ':focus-within', $image_part );
+	}
+}
+
 // Border: card/overlay/flat all set `border-color` on hover (their fallbacks
 // differed — transparent vs the theme border colour — but the override value
 // was always the same --sgs-hover-border, so those three collapse into one

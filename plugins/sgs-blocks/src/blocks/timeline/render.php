@@ -933,6 +933,20 @@ if ( $media_ratio ) {
 	$scoped_css[] = $media_sel . ' :is(.sgs-timeline__media,.sgs-media-group,.sgs-media-stack,img,video){height:100%;}';
 	$scoped_css[] = $media_sel . '{overflow:hidden;}';
 }
+// The image slot's fill, hovering with its entry card.
+$media_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'mediaBackgroundColour',
+		'hover' => 'mediaBackgroundColourHover',
+	)
+);
+if ( $media_fill['normal'] ) {
+	$scoped_css[] = $media_sel . '{' . implode( ';', $media_fill['normal'] ) . ';}';
+}
+if ( $media_fill['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $entry_sel, implode( ';', $media_fill['hover'] ), ':focus-within', ' .sgs-timeline__media-slot' );
+}
 // A narrower device's own media width moves the media column on that device.
 foreach ( array( 'tablet', 'mobile' ) as $sgs_tl_device ) {
 	$sgs_tl_media_width = sgs_timeline_media_width( $media_width_tiers[ $sgs_tl_device ] ?? null );

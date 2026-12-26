@@ -429,6 +429,7 @@
 						"layout"
 					],
 					"attrMap": {
+						"css:background-color": "mediaBackgroundColour",
 						"css:aspect-ratio": "entryRatio",
 						"css:border-radius": "entryRadius",
 						"css:height": "entryHeight",
@@ -438,6 +439,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "mediaBackgroundColourHover",
 								"css:border-color": "entryBorderColourHover",
 								"css:border-color-gradient": "entryBorderColourHoverGradient"
 							}
@@ -610,6 +612,15 @@
 		"typography": ".sgs-timeline__title"
 	},
 	"attributes": {
+		"mediaBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill behind each entry's image or video. Empty = none."
+		},
+		"mediaBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"descriptionLinkUnderline": {
 			"type": "string",
 			"enum": [

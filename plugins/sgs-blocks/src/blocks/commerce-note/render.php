@@ -60,6 +60,14 @@ $sgs_note_uid   = 'sgs-commerce-note-' . substr( md5( wp_json_encode( $attribute
 $sgs_note_sel   = '.' . $sgs_note_uid . '.wp-block-sgs-commerce-note';
 $sgs_note_css  .= sgs_typography_css_rule( $attributes, 'commerceNote', $sgs_note_sel, '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_note_css  .= sgs_text_states_css(
+	$sgs_note_sel,
+	$attributes,
+	array(
+		'base'  => 'commerceNoteColour',
+		'hover' => 'commerceNoteColourHover',
+	)
+);
+$sgs_note_css  .= sgs_text_states_css(
 	$sgs_note_sel . ' .sgs-commerce-note__link',
 	$attributes,
 	array(

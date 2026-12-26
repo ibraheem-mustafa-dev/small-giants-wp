@@ -27,6 +27,8 @@ export const COLOUR_ATTRS = [
 	'metaColour',
 	'dateColour',
 	'avatarTextColour',
+	'avatarBackgroundColour',
+	'avatarBackgroundColourHover',
 	'textColour',
 	'reviewLinkColour',
 	'reviewLinkColourHover',
@@ -105,6 +107,15 @@ export function colourRows( attributes, setAttributes ) {
 			__( 'Avatar initials', 'sgs-blocks' ),
 			'avatarTextColour'
 		),
+		fillRow( {
+			key: 'avatar-background',
+			label: __( 'Avatar fill', 'sgs-blocks' ),
+			attrs: {
+				base: 'avatarBackgroundColour',
+				hover: 'avatarBackgroundColourHover',
+			},
+			...own,
+		} ),
 		text( 'review-text', __( 'Review text', 'sgs-blocks' ), 'textColour' ),
 		text(
 			'review-link',

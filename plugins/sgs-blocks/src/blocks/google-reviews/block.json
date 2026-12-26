@@ -394,6 +394,7 @@
 					],
 					"prefix": "avatar",
 					"attrMap": {
+						"css:background-color": "avatarBackgroundColour",
 						"css:color": "avatarTextColour",
 						"css:height": "avatarSize",
 						"css:width": "avatarSize",
@@ -404,6 +405,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "avatarBackgroundColourHover",
 								"css:-webkit-text-stroke-color": "avatarTextStrokeColourHover"
 							}
 						}
@@ -1404,6 +1406,15 @@
 			}
 		},
 		"avatarTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"avatarBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill behind the reviewer avatar. Empty = the theme's surface colour, or the accent colour behind initials. A written review's own avatar colour still wins."
+		},
+		"avatarBackgroundColourHover": {
 			"type": "string",
 			"default": ""
 		},
