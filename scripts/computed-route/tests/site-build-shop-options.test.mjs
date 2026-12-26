@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOP_OPTIONS, decideShopOptions, ownAlternatives, planShopOptions, planShopBlocks, readShopArtefacts, runShopOptions, shopBlockTree, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
+import { SHOP_OPTIONS, decideShopOptions, ownAlternatives, placeSwatchGap, planShopOptions, planShopBlocks, readShopArtefacts, runShopOptions, shopBlockTree, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
 import { sortOptionsOf } from '../lib/template-piece-shop-sort.mjs';
 import { inventoryIndex } from '../lib/template-piece-draft.mjs';
 import { logicOf } from '../lib/shop-parts-logic.mjs';
@@ -411,4 +411,20 @@ test( 'negative controls: a range the draft styles itself decides no bar or head
 	const styled = priceRail( PRICE_RAIL(), '<x-dc><style>input::-webkit-slider-thumb{width:20px}</style></x-dc>' );
 	assert.deepEqual( Object.keys( styled ).filter( ( k ) => /price_/.test( k ) ), [] );
 	assert.equal( priceRail( PRICE_RAIL( { words: '12' } ) ).sgs_shop_price_heading_value, undefined );
+} );
+
+test( 'MUST FAIL: the swatch filter\'s chips take the draft\'s swatch row gap; a word-chip filter keeps the chip gap', () => {
+	const chips = () => ( { name: 'woocommerce/product-filter-chips', attributes: { sgsChipGap: { desktop: '8px' } }, innerBlocks: [] } );
+	const group = ( className ) => [ { name: 'sgs/heading', attributes: { className }, innerBlocks: [] }, { name: 'woocommerce/product-filter-attribute', attributes: {}, innerBlocks: [ chips() ] } ];
+	const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [ ...group( 'sgs-shop-filters__group-heading sgs-filter-swatches' ), ...group( 'sgs-shop-filters__group-heading' ) ] } ];
+	assert.equal( placeSwatchGap( tree, '12px' ), 1 );
+	assert.deepEqual( tree[ 0 ].innerBlocks.filter( ( n ) => n.innerBlocks.length ).map( ( n ) => n.innerBlocks[ 0 ].attributes.sgsChipGap.desktop ), [ '12px', '8px' ] );
+} );
+
+test( 'MUST FAIL: the plan writes the rail\'s own swatch row gap onto the swatch filter, and writes nothing for a rail with no swatch', () => {
+	const SWATCHES = SOURCE.replace( '</aside>', '<div style="display:flex;flex-wrap:wrap;gap:12px"><sc-for list="{{ items }}" as="i"><button title="{{ i.name }}" style="width:30px;background: {{ i.hex }}"></button></sc-for></div></aside>' );
+	const tree = () => [ { name: 'sgs/heading', attributes: { className: 'sgs-filter-swatches' }, innerBlocks: [] }, { name: 'woocommerce/product-filter-attribute', attributes: {}, innerBlocks: [ { name: 'woocommerce/product-filter-chips', attributes: {}, innerBlocks: [] } ] } ];
+	const gapOf = ( over ) => findNode( planShopBlocks( ARTEFACTS( over ), tree() ).tree, 'woocommerce/product-filter-chips' ).attributes.sgsChipGap;
+	assert.deepEqual( gapOf( { source: SWATCHES } ), { desktop: '12px' } );
+	assert.equal( gapOf( {} ), undefined );
 } );

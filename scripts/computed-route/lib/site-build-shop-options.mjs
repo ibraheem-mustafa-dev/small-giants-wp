@@ -246,6 +246,37 @@ const isSwatch = ( n ) => 'button' === n.tag && ! textOf( n ) && ! allEls( n ).l
 // A tickable list row: a label holding a checkbox.
 const isListRow = ( n ) => 'label' === n.tag && allEls( n ).some( ( c ) => 'input' === c.tag && 'checkbox' === c.attrs?.type );
 
+// The space between the rail's colour swatches as its swatch rows state it: { value } when every row states the same pixel gap.
+function swatchGapOf( ev ) {
+	const rows = [ ...new Set( railElements( ev ).filter( isSwatch ).map( ( b ) => {
+		let row = b.parent;
+		while ( row && /^sc-/.test( row.tag ) ) {
+			row = row.parent;
+		}
+		return row;
+	} ) ) ];
+	const values = [ ...new Set( rows.map( ( r ) => styleOf( r, 'gap' ) ) ) ];
+	return 1 === values.length && null !== px( values[ 0 ] ) ? yes( values[ 0 ], `the rail's colour swatches sit ${ values[ 0 ] } apart` ) : no( rows.length ? 'the rail\'s swatch rows state no one gap' : 'the rail draws no colour swatch' );
+}
+
+// The chips block of a swatch filter (the attribute filter right after a heading with the swatch class, which the theme draws as
+// swatches) takes the swatch rows' own gap, whatever gap the draft's word chips have. Returns how many blocks took it.
+export function placeSwatchGap( tree, gap ) {
+	let placed = 0;
+	const chipsIn = ( n ) => ( 'woocommerce/product-filter-chips' === n.name ? [ n ] : ( n.innerBlocks || [] ).flatMap( chipsIn ) );
+	const walk = ( list ) => list.forEach( ( n, i ) => {
+		if ( /(^|\s)sgs-filter-swatches(\s|$)/.test( n.attributes?.className || '' ) && 'woocommerce/product-filter-attribute' === list[ i + 1 ]?.name ) {
+			chipsIn( list[ i + 1 ] ).forEach( ( c ) => {
+				c.attributes = { ...c.attributes, sgsChipGap: { desktop: gap } };
+				placed++;
+			} );
+		}
+		walk( n.innerBlocks || [] );
+	} );
+	walk( tree );
+	return placed;
+}
+
 // The sort select outside the listing and its options mapped to the orders the theme offers.
 function sortOf( ev ) {
 	const selects = ev.index.elements.filter( ( e ) => 'select' === e.tag && shown( e ) && ! ev.inListing( e ) );
@@ -775,6 +806,10 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 	const address = artefacts.address || '/shop/';
 	if ( fillShopEmpty( work, state, address ) ) {
 		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ state ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ address }` );
+	}
+	const swatchGap = swatchGapOf( ev );
+	if ( swatchGap.value && placeSwatchGap( work, swatchGap.value ) ) {
+		lines.push( `colour swatches -> the swatch filter's chips take a ${ swatchGap.value } gap (${ swatchGap.evidence })` );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
 	const placed = placeShopSettings( work, wanted );
