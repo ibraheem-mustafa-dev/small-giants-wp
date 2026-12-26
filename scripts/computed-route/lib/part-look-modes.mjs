@@ -69,6 +69,8 @@
 //                           amount are a gap. With `needsToken`, words holding no token write nothing
 //   siteOption              { option, key }: the value is the key of a site-wide option (the order number prefix), written to the site
 //                           options Fill's run holds (lib/fill-part-look-modes.mjs::siteOptionsOf), never to a setting of the block
+//   from.nameCase           { part, names }: 'lowercase' where the part's words hold every found name in lower case and the name's
+//                           own part writes it with a capital
 //   from.noMark             { part, mark }: no copy of the part carries that character in its words at any width (labels with no asterisk):
 //                           `value`, else nothing
 //   from.sameRow            parts that share a row (their tops within 2px) at the widest width: `value`, else nothing
@@ -659,6 +661,20 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = text;
 			evidence = `the draft's ${ part } says ${ JSON.stringify( text ) }`;
+		} else if ( rule.from?.nameCase ) {
+			// A draft that prints a chosen option's name in lower case inside its sentence, where the option's own label is not.
+			const { part, names } = rule.from.nameCase;
+			const said = String( instances( reads, part )[ 0 ]?.text ?? '' );
+			const printed = instances( reads, names ).map( ( i ) => String( i.text || '' ).trim() ).filter( ( n ) => n && n !== n.toLowerCase() ).flatMap( ( n ) => {
+				const at = said.toLowerCase().indexOf( n.toLowerCase() );
+				return at < 0 ? [] : [ [ said.slice( at, at + n.length ), n ] ];
+			} );
+			if ( ! printed.length || ! printed.every( ( [ written, label ] ) => written === label.toLowerCase() ) ) {
+				out.settings[ rule.setting ] = { code: 'asWritten' };
+				continue;
+			}
+			value = 'lowercase';
+			evidence = `the draft's ${ part } writes ${ JSON.stringify( printed[ 0 ][ 1 ] ) } as ${ JSON.stringify( printed[ 0 ][ 0 ] ) }`;
 		} else if ( rule.from?.noMark ) {
 			const { part, mark } = rule.from.noMark;
 			const marked = WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).map( ( i ) => String( i.text ?? '' ) ) ).filter( ( t ) => t.includes( mark ) );

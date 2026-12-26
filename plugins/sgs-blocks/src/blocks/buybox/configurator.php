@@ -431,6 +431,9 @@ if ( ! function_exists( 'sgs_buybox_configurator_open' ) ) {
 		if ( '' !== $one ) {
 			$out .= ' data-summary-one="' . esc_attr( $one ) . '"';
 		}
+		if ( 'lowercase' === ( $attributes['pickSummaryNameCase'] ?? '' ) ) {
+			$out .= ' data-summary-case="lowercase"';
+		}
 		$bar_line = trim( (string) ( $attributes['stickyBarSummaryText'] ?? '' ) );
 		if ( '' !== $bar_line ) {
 			$out .= ' data-summary-bar="' . esc_attr( $bar_line ) . '"';

@@ -713,6 +713,17 @@
 					"note": "the draft opens with one option picked, so the line it shows is the wording for one"
 				},
 				{
+					"setting": "pickSummaryNameCase",
+					"from": {
+						"nameCase": {
+							"part": "pick-summary",
+							"names": "pick-chosen-label"
+						}
+					},
+					"whenFound": "pick-summary",
+					"note": "the case the draft's sentence writes an option's name in"
+				},
+				{
 					"setting": "cartActionsLayout",
 					"from": {
 						"arranged": {

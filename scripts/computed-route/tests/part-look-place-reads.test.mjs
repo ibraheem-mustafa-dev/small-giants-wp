@@ -259,3 +259,12 @@ test( 'stripAcross: a name painted across its tile is a full-width strip; a narr
 	assert.equal( placeKindOf( { stripAcross: {} } ), 'stripAcross' );
 	assert.equal( RULES.find( ( r ) => 'pickerOptionFullWidth' === r.setting ).from.stripAcross.holder, 'picker-option-tile' );
 } );
+
+test( 'MUST FAIL: a sentence that writes an option name in lower case sets the name case, and one that keeps its capital does not', () => {
+	const read = ( line, name ) => evaluateModes( { block: 'sgs/x', rules: [ { setting: 'w', from: { nameCase: { part: 'line', names: 'chosen' } } } ], rows: [ { attr_name: 'w' } ], reads: { line: at( [ el( {}, {}, { text: line } ) ] ), chosen: at( [ el( {}, {}, { text: name } ) ] ) } } ).writes.map( ( w ) => w.value );
+	assert.deepEqual( read( 'All 20 strawberry', 'Strawberry' ), [ 'lowercase' ] );
+	assert.deepEqual( read( 'Your 12: 6 dark chocolate', 'Dark Chocolate' ), [ 'lowercase' ] );
+	assert.deepEqual( read( 'All 20 Strawberry', 'Strawberry' ), [] );
+	assert.deepEqual( read( 'All 20 mango', 'mango' ), [] );
+	assert.deepEqual( read( 'Choose a flavour', 'Strawberry' ), [] );
+} );

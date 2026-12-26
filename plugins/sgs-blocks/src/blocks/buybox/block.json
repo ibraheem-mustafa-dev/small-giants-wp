@@ -4235,6 +4235,12 @@
 			"default": "",
 			"description": "Pick a set only: the summary used instead of summaryText while exactly one option is picked, with the same tokens (for example '{split}' reads 'All 20 Vanilla'). Empty uses summaryText for every count."
 		},
+		"pickSummaryNameCase": {
+			"type": "string",
+			"default": "",
+			"enum": [ "", "lowercase" ],
+			"description": "Pick a set only: letter case of the option names inside the summary. Empty: as written on the option. lowercase: all lower case, as in the middle of a sentence (the option's own label keeps its capitals)."
+		},
 		"previewLayerAxis": {
 			"type": "string",
 			"default": "",

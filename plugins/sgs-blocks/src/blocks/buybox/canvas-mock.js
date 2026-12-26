@@ -1396,7 +1396,12 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 		<p className="sgs-buybox-pick__caption sgs-buybox__pick-summary">
 			{ ( attributes.summaryText || 'Your {pack}: {split}' )
 				.replace( '{pack}', '20' )
-				.replace( '{split}', '7 Vanilla · 7 Mango · 6 Mint' )
+				.replace(
+					'{split}',
+					'lowercase' === attributes.pickSummaryNameCase
+						? '7 vanilla · 7 mango · 6 mint'
+						: '7 Vanilla · 7 Mango · 6 Mint'
+				)
 				.replace( /\{[a-z_]+\}/g, '' ) }
 		</p>
 	);

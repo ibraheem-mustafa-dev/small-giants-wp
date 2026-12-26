@@ -86,6 +86,12 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-caption', $html );
 	}
 
+	public function test_the_name_case_prints_only_when_lower_case_is_chosen(): void {
+		$this->assertStringContainsString( 'data-summary-case="lowercase"', self::html( array( 'pickSummaryNameCase' => 'lowercase' ) ) );
+		$this->assertStringNotContainsString( 'data-summary-case', self::html( array() ) );
+		$this->assertStringNotContainsString( 'data-summary-case', self::html( array( 'pickSummaryNameCase' => '' ) ) );
+	}
+
 	public function test_the_one_pick_summary_prints_only_when_set(): void {
 		$html = self::html( array( 'summaryTextOne' => '{split}' ) );
 		$this->assertStringContainsString( 'data-summary-one="{split}"', $html );

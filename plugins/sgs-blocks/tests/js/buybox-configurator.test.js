@@ -56,6 +56,13 @@ describe( 'summary', () => {
 			'Your 20: 7 Strawberry · 7 Mango · 6 Vanilla'
 		);
 	} );
+	test( 'option names read in lower case inside the sentence only when asked', () => {
+		const base = { template: '{split}', pack: 20, packLabel: '', variation: '', counts: [ 10, 10 ], sharing: true };
+		expect( summaryFor( { ...base, labels: [ 'Strawberry', 'Mango' ], lowerNames: true } ) ).toBe( '10 strawberry · 10 mango' );
+		expect( summaryFor( { ...base, labels: [ 'Strawberry' ], counts: [ 20 ], lowerNames: true } ) ).toBe( 'All 20 strawberry' );
+		expect( summaryFor( { ...base, labels: [ 'Strawberry', 'Mango' ] } ) ).toBe( '10 Strawberry · 10 Mango' );
+	} );
+
 	test( 'one pick reads All N', () => {
 		expect( splitText( [ 'Mango' ], [ 20 ], 20 ) ).toBe( 'All 20 Mango' );
 	} );

@@ -103,20 +103,22 @@ export function buildSummary( template, values ) {
  * @param {string[]} input.labels     Picked labels, in order.
  * @param {number[]} input.counts     Counts per pick, or [] for a plain list.
  * @param {boolean}  input.sharing    True when the group shares the pack.
+ * @param {boolean}  [input.lowerNames] True when option names read in lower case inside the sentence.
  * @return {string}
  */
-export function summaryFor( { template, templateOne, pack, packLabel, variation, labels, counts, sharing } ) {
+export function summaryFor( { template, templateOne, pack, packLabel, variation, labels, counts, sharing, lowerNames } ) {
 	if ( 0 === labels.length ) {
 		return '';
 	}
-	const split = sharing && pack > 0 ? splitText( labels, counts, pack ) : labels.join( ', ' );
+	const names = lowerNames ? labels.map( ( label ) => label.toLocaleLowerCase() ) : labels;
+	const split = sharing && pack > 0 ? splitText( names, counts, pack ) : names.join( ', ' );
 	const chosen = 1 === labels.length && templateOne ? templateOne : template;
 	return buildSummary( chosen, {
 		pack: pack > 0 ? pack : '',
 		pack_label: packLabel,
 		variation,
 		split,
-		picks: labels.join( ', ' ),
+		picks: names.join( ', ' ),
 		count: labels.length,
 	} );
 }

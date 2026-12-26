@@ -269,6 +269,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							groupStyles: {},
 							summaryText: 'Your {pack}: {split}',
 							summaryTextOne: '',
+							pickSummaryNameCase: '',
 							previewLayerAxis: '',
 							pickHideGallery: false,
 							pickHidePreview: false,
@@ -417,6 +418,39 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							) }
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
+						/>
+					</Item>
+					<Item
+						label={ __(
+							'Option names in the summary',
+							'sgs-blocks'
+						) }
+						name="pickSummaryNameCase"
+						fallback={ '' }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'Option names in the summary',
+								'sgs-blocks'
+							) }
+							value={ attributes.pickSummaryNameCase || '' }
+							options={ [
+								{
+									label: __( 'As written', 'sgs-blocks' ),
+									value: '',
+								},
+								{
+									label: __( 'All lower case', 'sgs-blocks' ),
+									value: 'lowercase',
+								},
+							] }
+							onChange={ ( val ) =>
+								setAttributes( { pickSummaryNameCase: val } )
+							}
 						/>
 					</Item>
 					<Item
