@@ -92,3 +92,20 @@ test( 'MUST FAIL: the buy box column and its photo are motion parts that can ent
 	assert.deepEqual( data[ 'sgs/buybox' ], { 'config-col': [ 'config-col' ], 'main-photo': [ 'main-photo-frame>picture' ] } );
 	assert.ok( motionDb( db ).targetsOf( 'sgs/buybox' ).some( ( t ) => 'config-col' === t.target ) );
 } );
+
+const grow = ( id, tpl, properties = [ { property: 'transform', from: null, to: 'scale(1.04)' }, { property: 'filter', from: null, to: 'brightness(1.1)' } ] ) => ( { ...zoom( id, tpl ), mechanism: 'css-transition', trigger: { type: 'hover' }, properties, duration_ms: 900 } );
+
+test( 'MUST FAIL: a held picture that moves under the pointer gives its motion part that hover, read on the picture itself', () => {
+	assert.deepEqual( picture( [ grow( 'T-1', 12 ), grow( 'T-2', 13 ) ] ).hovers.photo.properties.map( ( p ) => p.property ), [ 'transform' ], 'only what moves it' );
+	assert.deepEqual( picture( [ grow( 'T-1', 12 ) ] ).hovers, {}, 'one picture moves and the other does not' );
+	assert.deepEqual( picture( [ grow( 'T-1', 10 ) ] ).hovers, {}, 'a hover on the element round it moves more than the picture' );
+	assert.deepEqual( picture( [ grow( 'T-1', 12, [ { property: 'filter', to: 'brightness(1.1)' } ] ), grow( 'T-2', 13, [ { property: 'filter', to: 'brightness(1.1)' } ] ) ] ).hovers, {}, 'a paint hover is not motion' );
+} );
+
+test( 'MUST FAIL: the picture hover is written on the buy box main photo, beside its entrance', () => {
+	const flat = [ { name: 'sgs/buybox', attributes: {} } ];
+	const out = partEntranceWrites( { entrances: [ { block: 'sgs/buybox', holds: { 'main-photo': [ 'frame>picture' ] }, homes: { frame: [ 'Page/10' ] } } ], records: [ grow( 'T-1', 12 ), grow( 'T-2', 13 ) ], template: { elements: FRAME }, rootComponent: null, rawSnapshot: {}, nodes: [ { index: 0, name: 'sgs/buybox', targets: [] } ], flat, refOf: () => 'cr-ref-0', mdb: motionDb( db ), schema: loadMotionSchema() } );
+	const hover = flat[ 0 ].attributes.sgsMotion?.elements?.[ 'main-photo' ]?.hover;
+	assert.equal( hover?.state?.values?.scale, 1.04, JSON.stringify( out.unmapped ) );
+	assert.deepEqual( out.used, [ { node: 'cr-ref-0', record: 'T-1' } ] );
+} );

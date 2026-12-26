@@ -1,5 +1,5 @@
 {
-	"_comment": "Per block: the motion parts (block.json supports.sgs.elements) that can come in on their own, and the located parts (part-locators.json) each holds. Read by lib/part-look-entrance.mjs.",
+	"_comment": "Per block: the motion parts (block.json supports.sgs.elements) that can come in on their own, and the located parts (part-locators.json) each holds. A held part whose own draft element moves under the pointer gives its motion part that hover too. Read by lib/part-look-entrance.mjs.",
 	"sgs/account": {
 		"headerBlock": [ "headerTitle", "headerAccountTitle", "headerEyebrow", "sentTitle" ],
 		"authGrid": [ "authForm" ],
