@@ -91,6 +91,7 @@ import { blocksOfRows } from './lib/skeleton-rerun.mjs';
 import { lookJobs } from './lib/setting-record.mjs';
 import { pairingWatch } from './lib/skeleton-part-census.mjs';
 import { layoutGapsLine } from './lib/part-look-layout-gaps.mjs';
+import { unreadParts } from './lib/fill-unread.mjs';
 import { listSmallTargets, targetsLine } from './lib/small-targets.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
@@ -1416,6 +1417,8 @@ async function siteRun( argv, openRecord ) {
 	// What a person decides on after the run (never a failure): the layout no setting holds, and the controls drawn under 44px.
 	const gapsLine = layoutGapsLine( filledRuns );
 	gapsLine && console.log( gapsLine );
+	const unread = unreadParts( { runs: filledRuns, file: filledRuns.length ? path.join( dir, 'unread-parts.txt' ) : null } );
+	unread.line && console.log( unread.line );
 	if ( filledRuns.length && ( stages.includes( 'build' ) || stages.includes( 'apply' ) ) ) {
 		await listSmallTargets( { pages: filledRuns, dir } ).then( ( r ) => console.log( targetsLine( r.rows, r.unread, r.file ) ), ( e ) => console.log( `controls under 44px: not listed (${ String( e.message || e ).slice( 0, 200 ) })` ) );
 	}

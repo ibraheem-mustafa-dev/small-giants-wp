@@ -1,5 +1,5 @@
-// The look of the form parts the draft draws and no field node stands for: a file field's drop area and the review step's
-// heading, cards and Edit buttons (Spec 48 FR-48-57). Each part is returned with its draft element: the words read at the
+// The look of the form parts the draft draws and no field node stands for: a file field's drop area, a field's line of help
+// and the review step's heading, cards and Edit buttons (Spec 48 FR-48-57). Each part is returned with its draft element: the words read at the
 // innermost element holding them, the box and its spacing at the outermost element holding only that part. A part found
 // without a draft element stops Fill. The looks are read at three widths and saved to the settings that paint them.
 import { colourValue } from './apply-probe-items.mjs';
@@ -10,7 +10,7 @@ const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
 
 // In-page: the parts of one step as it is shown. `want`: { upload: a file field's label } and or { review: the questions' own
-// words }. Returns { upload?: { zone, prompt, icon, glyph }, review?: { heading, cards, card, title, edit, list, term, value },
+// words, hint: a step's lines of help }. Returns { upload?: { zone, prompt, icon, glyph }, hint?: { line }, review?: { heading, cards, card, title, edit, list, term, value },
 // bare: [ parts found with no draft element ] }, each part { key, words, box: {...}, text: {...} }.
 export function formPartStyles( [ paintSrc, want ] ) {
 	// eslint-disable-next-line no-new-func
@@ -65,6 +65,10 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			// The text is read at the words; the part's element may be the one round them.
 			out.upload = { zone: part( 'upload box', zone ), prompt: prompt && part( 'upload prompt', prompt, prompt ), icon: icon && part( 'upload icon', icon, icon ), glyph: svg && icon ? { box: pick( svg, BOX ), text: pick( svg, TEXT ), size: window.getComputedStyle( svg ).width } : undefined };
 		}
+	}
+	if ( want.hint ) {
+		const line = [ ...document.querySelectorAll( '.sc-host *' ) ].find( ( el ) => shown( el ) && ownWords( el ) && want.hint.includes( words( el ) ) && ! el.closest( 'button' ) );
+		out.hint = { line: line && part( 'field hint', line, line ) };
 	}
 	if ( want.review ) {
 		// A question's own words with its answer beside them.
@@ -181,6 +185,7 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 			tiered( 'fileLabelGap', 'upload', 'zone', gap( 'column-gap' ) );
 		}
 		type( 'filePrompt', 'upload', 'prompt' );
+		type( 'helpText', 'hint', 'line' );
 		const icon = first( 'upload', 'icon' );
 		if ( icon ) {
 			colour( 'fileIconBackground', icon.box[ 'background-color' ] );

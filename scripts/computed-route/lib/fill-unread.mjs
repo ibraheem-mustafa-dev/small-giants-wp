@@ -149,3 +149,33 @@ export function unshownConditions( { source, inventory, component = '' } ) {
 	walk( parseTemplate( source ) );
 	return out;
 }
+
+// The end-of-run list of parts whose settings were never read, one line per block and part with the surfaces that have it.
+// runs: [ { key, out (the Fill run folder) } ]. Writes the whole list to `file` and returns { rows, line }, line null when
+// every part was read.
+export function unreadParts( { runs, file = null, top = 15 } ) {
+	const parts = new Map();
+	for ( const { key, out } of runs ) {
+		const report = path.join( out, 'fill-report.json' );
+		const { unread = [], writes = [] } = fs.existsSync( report ) ? JSON.parse( fs.readFileSync( report, 'utf8' ) ) : {};
+		// A part read after the block's own reads (a form's parts) has a setting written on its node, so it is not listed.
+		const written = new Set( writes.map( ( w ) => `${ w.node } ${ w.attr }` ) );
+		for ( const u of unread ) {
+			const settings = u.settings || [];
+			if ( 'element' !== u.kind || settings.some( ( a ) => written.has( `${ u.node } ${ a }` ) ) ) {
+				continue;
+			}
+			const name = `${ u.block } ${ u.slot }`;
+			const row = parts.get( name ) || { block: u.block, slot: u.slot, settings, surfaces: new Set() };
+			row.surfaces.add( key );
+			parts.set( name, row );
+		}
+	}
+	const rows = [ ...parts.values() ].map( ( r ) => ( { ...r, surfaces: [ ...r.surfaces ] } ) ).sort( ( a, b ) => b.surfaces.length - a.surfaces.length );
+	if ( ! rows.length ) {
+		return { rows, line: null };
+	}
+	const say = ( r ) => `  ${ r.block } ${ r.slot.split( ' > ' ).pop() } (${ r.settings.length } settings, ${ r.surfaces.join( ', ' ) })`;
+	file && fs.writeFileSync( file, `${ rows.map( ( r ) => `${ r.block } | ${ r.slot } | ${ r.settings.join( ' ' ) } | ${ r.surfaces.join( ' ' ) }` ).join( '\n' ) }\n` );
+	return { rows, line: [ `parts never read: ${ rows.length }${ file ? `, the whole list in ${ file }` : '' }`, ...rows.slice( 0, top ).map( say ), ...( rows.length > top ? [ `  and ${ rows.length - top } more` ] : [] ) ].join( '\n' ) };
+}

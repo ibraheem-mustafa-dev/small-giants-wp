@@ -84,3 +84,17 @@ test( 'a part drawn with no draft element stops the check', async () => {
 	const invented = page( { upload: ZONE, term: ( w ) => `<i>${ w }</i>` } ).replace( '<div data-dc-tpl="66"', '<div data-dc-tpl="66"' );
 	await assert.rejects( run( invented ), /no draft element for the review question/ );
 } );
+
+test( 'a field\'s line of help on a later step is read there and saved as the form\'s help type', async () => {
+	const nodes = build( [ [ NAME ], [ HEAD, [ 'sgs/form-field-file', { label: 'Your certificate', helpText: 'PDF or photo.' } ] ], [ REVIEW ] ] );
+	const hint = '<span data-dc-tpl="55" style="font-size:15px;font-weight:400"><span>PDF or photo.</span></span>';
+	await discoverFormSteps( { nodes, calFor: () => ( { settings: {} } ), records: RECORDS, rootComponent: 'Apply', read: { url: urlOf( page( { upload: ZONE + hint } ) ), headless: true } } );
+	const made = writesOf( 'sgs/form', nodes[ 0 ].parts );
+	assert.deepEqual( made.helpTextFontSize, { desktop: 15 } );
+	assert.equal( made.helpTextFontWeight, '400' );
+} );
+
+test( 'a form whose fields have no line of help gets no help type', async () => {
+	const nodes = await run( page( { upload: ZONE } ) );
+	assert.equal( writesOf( 'sgs/form', nodes[ 0 ].parts ).helpTextFontSize, undefined );
+} );

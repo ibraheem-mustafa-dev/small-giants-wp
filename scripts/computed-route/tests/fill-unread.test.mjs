@@ -102,3 +102,23 @@ test( 'control: a condition a draft state showed (inventory.revealed) is not lis
 	const inventory = { elements: [ element( 'p', { 375: true }, 'Basket' ), element( 'h2', { 1440: true }, 'Basket' ) ], revealed: [ element( 'span', { 1440: true }, 'Basket' ) ] };
 	assert.deepEqual( unshownConditions( { source: DRAFT, inventory, component: 'Basket' } ).map( ( r ) => r.slot ), [ '{{ never }}' ] );
 } );
+
+test( 'the run ends by listing the parts never read, one line per block and part', async () => {
+	const { unreadParts } = await import( '../lib/fill-unread.mjs' );
+	const { default: fsx } = await import( 'node:fs' );
+	const { default: osx } = await import( 'node:os' );
+	const { default: px } = await import( 'node:path' );
+	const dir = fsx.mkdtempSync( px.join( osx.tmpdir(), 'unread-' ) );
+	const slot = '.sgs-form > .sgs-form-field__help';
+	const run = ( key, unread ) => {
+		fsx.mkdirSync( px.join( dir, key ) );
+		fsx.writeFileSync( px.join( dir, key, 'fill-report.json' ), JSON.stringify( { unread, writes: [ { node: 'n', attr: 'fileIconSize' } ] } ) );
+		return { key, out: px.join( dir, key ) };
+	};
+	const runs = [ run( 'a', [ { block: 'sgs/form', kind: 'element', slot, settings: [ 'helpTextFontSize' ] }, { node: 'n', block: 'sgs/form', kind: 'element', slot: '.sgs-form__file', settings: [ 'fileIconSize' ] }, { block: 'sgs/buybox', kind: 'text', slot: '' } ] ), run( 'b', [ { block: 'sgs/form', kind: 'element', slot, settings: [ 'helpTextFontSize' ] } ] ) ];
+	const { rows, line } = unreadParts( { runs, file: px.join( dir, 'list.txt' ) } );
+	assert.equal( rows.length, 1 );
+	assert.match( line, /^parts never read: 1, the whole list in .*\n {2}sgs\/form \.sgs-form-field__help \(1 settings, a, b\)$/ );
+	assert.match( fsx.readFileSync( px.join( dir, 'list.txt' ), 'utf8' ), /helpTextFontSize \| a b/ );
+	assert.equal( unreadParts( { runs: [ run( 'c', [] ) ] } ).line, null );
+} );
