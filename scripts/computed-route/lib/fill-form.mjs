@@ -441,7 +441,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		if ( has( rec.name, 'questionPlacement' ) ) {
 			const question = rec.targets.find( ( t ) => t.slot?.endsWith( '> .sgs-form-field__label' ) );
 			const choices = rec.targets.filter( ( t ) => t.slot?.includes( '.sgs-form-tile' ) );
-			const widths = [ 1440, 768, 375 ].map( ( w ) => questionLine( reads.widths[ w ]?.[ question?.id ]?.rect, choices.map( ( t ) => reads.widths[ w ]?.[ t.id ]?.rect ) ) );
+			const widths = [ 1440, 768, 375 ].map( ( w ) => questionLine( reads.widths[ w ]?.[ question?.id ]?.rect, choices.map( ( t ) => reads.widths[ w ]?.[ t.id ]?.rect ), parseFloat( reads.widths[ w ]?.[ question?.id ]?.styles?.[ 'margin-right' ] ) || 0 ) );
 			questionPlacementWrites( { widths, attributes: node.attributes || {} } ).forEach( ( w ) => apply( out, node, ref, rec, w ) );
 		}
 		if ( isFormFieldBlock( rec.name ) && control ) {

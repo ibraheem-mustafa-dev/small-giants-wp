@@ -330,14 +330,15 @@ export function labelLookWrites( { labels = [], legends = [], attributes = {}, s
 }
 
 // Whether a question's box (`q`) shares a line with the first choice and sits before it, and the space between them. `choices`
-// holds the boxes read on the choices; the leftmost is the first choice's edge.
-export const questionLine = ( q, choices = [] ) => {
+// holds the boxes read on the choices; the leftmost is the first choice's edge. The question's own margin on that side
+// (`margin`) is written with its look, so it is not part of the gap.
+export const questionLine = ( q, choices = [], margin = 0 ) => {
 	const c = choices.filter( Boolean ).sort( ( a, z ) => a.x - z.x )[ 0 ];
 	if ( ! q || ! c ) {
 		return null;
 	}
 	const beside = q.y < c.y + c.h - 1 && q.y + q.h > c.y + 1 && q.x + q.w <= c.x + 1;
-	return { beside, gap: beside ? Math.max( 0, Math.round( c.x - q.x - q.w ) ) : null };
+	return { beside, gap: beside ? Math.max( 0, Math.round( c.x - q.x - q.w - margin ) ) : null };
 };
 
 // A choice field's question on one line with its choices: `widths` holds `questionLine` at 1440, 768

@@ -85,6 +85,8 @@ test( 'MUST FAIL: the question and the first choice are compared by their boxes:
 	const box = ( x, y, w, h ) => ( { x, y, w, h } );
 	// The leftmost box read on the choices is the first choice, whichever slot holds it.
 	assert.deepEqual( questionLine( box( 141, 2096, 61, 24 ), [ box( 305, 2088, 80, 41 ), box( 218, 2088, 75, 41 ) ] ), { beside: true, gap: 16 } );
+	// A 4px margin after the question is its own, so the gap between the two is the other 12px.
+	assert.deepEqual( questionLine( box( 141, 2096, 61, 24 ), [ box( 218, 2088, 75, 41 ) ], 4 ), { beside: true, gap: 12 } );
 	assert.deepEqual( questionLine( box( 141, 2040, 61, 24 ), [ box( 141, 2088, 75, 41 ) ] ), { beside: false, gap: null } );
 	assert.equal( questionLine( undefined, [ box( 141, 2088, 75, 41 ) ] ), null );
 	assert.equal( questionLine( box( 141, 2040, 61, 24 ), [ undefined ] ), null );

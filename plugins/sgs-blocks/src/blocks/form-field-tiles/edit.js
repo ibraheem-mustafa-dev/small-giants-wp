@@ -199,7 +199,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			display: 'flex',
 			flexWrap: 'wrap',
 			alignItems: 'center',
-			gap: attributes.questionGap || '12px',
+			rowGap: '12px',
+			columnGap: attributes.questionGap || '12px',
 		} ),
 		...backgroundPaintPreview(
 			backgroundColour,
