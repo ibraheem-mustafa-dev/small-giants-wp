@@ -244,9 +244,15 @@
 		],
 		"orderitems sgs/order-items": [
 			"wrapper"
+		],
+		"filterswitch sgs/filter-switch": [
+			"wrapper"
 		]
 	},
 	"added": {
+		"filterswitch sgs/filter-switch": {
+			"wrapper": "the block's own margin and device-visibility settings: the draft's switch row margin is the filter panel's layout, and no draft element stands for a block hidden at a width"
+		},
 		"orderitems sgs/order-items": {
 			"totalsRow": "one row's padding is read by the totalsRowPadding rules (data/part-look-modes.json): the first of several rows, or none where the draft draws one"
 		},

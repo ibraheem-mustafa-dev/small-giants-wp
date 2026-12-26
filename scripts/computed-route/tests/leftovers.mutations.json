@@ -73,7 +73,7 @@
 	},
 	{
 		"file": "lib/leftovers-paint.mjs",
-		"find": "painted || left.push( l );",
+		"find": "painted || left.push( seen ? { ...l, seen } : l );",
 		"replace": "left.push( l );",
 		"why": "a painted value stays a leftover"
 	},

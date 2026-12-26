@@ -123,6 +123,7 @@ export const rowAsk = ( l, q, pseudo ) => {
 // The open leftovers the page does not already paint, less those whose draft value would paint nothing different
 // (lib/leftovers-visible.mjs). page: a Playwright page on the built surface at 1440. tree: the Fill run's Filled tree; on a page built
 // from another structure no row is judged, and each stays open naming why (`notComparable`). built: the tree the page was built from.
+// A row read on the page, differing, whose draft value a visitor would see is marked `seen`.
 export async function unpainted( page, open, liveSelectors = {}, tree = null, built = null ) {
 	const other = tree ? await otherStructure( page, tree, built ) : null;
 	if ( other ) {
@@ -137,6 +138,7 @@ export async function unpainted( page, open, liveSelectors = {}, tree = null, bu
 		const ask = { selectors, pseudo, property: l.property, sideProp: SIDE_PROPS[ l.property ] ?? null };
 		const got = selectors.length ? await page.evaluate( readIn, ask ) : null;
 		let painted = false;
+		let seen = false;
 		if ( got && state ) {
 			try {
 				const target = page.locator( got.q ).first();
@@ -144,6 +146,7 @@ export async function unpainted( page, open, liveSelectors = {}, tree = null, bu
 				await page.waitForTimeout( 350 );
 				const after = await page.evaluate( readIn, ask );
 				painted = !! after && shows( l.property, got.value, after.value, got.font );
+				seen = !! after && ! painted;
 				await page.mouse.move( 0, 0 );
 				await target.evaluate( ( el ) => el.blur?.() );
 			} catch {}
@@ -151,9 +154,11 @@ export async function unpainted( page, open, liveSelectors = {}, tree = null, bu
 			// The draft hides a part the built node does not print: it is hidden.
 			painted = true;
 		} else if ( got ) {
-			painted = shows( l.property, draft, got.value, got.font ) || 'invisible' === await visibility( page, rowAsk( l, got.q, pseudo ) );
+			const answer = shows( l.property, draft, got.value, got.font ) ? null : await visibility( page, rowAsk( l, got.q, pseudo ) );
+			painted = null === answer || 'invisible' === answer;
+			seen = 'visible' === answer;
 		}
-		painted || left.push( l );
+		painted || left.push( seen ? { ...l, seen } : l );
 	}
 	return left;
 }

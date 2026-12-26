@@ -155,6 +155,6 @@ test( 'MUST FAIL: a part the draft hides and the built node does not print is no
 	await p.setContent( '<a class="cr-ref-p-0 wp-block-sgs-button" href="#"><span>go</span></a><a class="cr-ref-p-1 wp-block-sgs-button" href="#"><span class="sgs-button__icon">i</span></a>' );
 	const row = ( node ) => ( { node, part: '.sgs-button__icon', property: 'presence', value: 'hidden', block: 'sgs/button', cause: 'resolver: presence-no-setting' } );
 	const open = [ row( 'cr-ref-p-0' ), row( 'cr-ref-p-1' ), row( 'cr-ref-p-2' ) ];
-	assert.deepEqual( await unpainted( p, open ), open.slice( 1 ) );
+	assert.deepEqual( ( await unpainted( p, open ) ).map( ( { seen, ...left } ) => left ), open.slice( 1 ) );
 	await p.close();
 } );

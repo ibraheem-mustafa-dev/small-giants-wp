@@ -152,6 +152,15 @@
 			"basket": false,
 			"entryOf": "shop"
 		},
+		"shop-filter-switch": {
+			"_comment": "The shop filter panel's one-switch filter: sgs/filter-switch, its track's width read from the draft's switch (role switch) named by the client's shop parts record (filter-switch).",
+			"group": "filterswitch",
+			"block": "sgs/filter-switch",
+			"pageRole": "shop",
+			"template": "archive-product",
+			"basket": false,
+			"entryOf": "shop"
+		},
 		"confirmation": {
 			"_comment": "The order confirmation's order lines card (F-44): sgs/order-items' look read from the draft's lines and their totals row on the confirmation page the template-order-confirmation entry names (its draftIndex). Parts are keyed by the css_element of the block's rows; its thumbnail settings sit on the css_element thumb-image, located as the picture of each line. The order page needs a real order to be seen, so the surface carries verify false: --verify reads, compares and writes it but opens no live page.",
 			"group": "orderitems",
@@ -7118,6 +7127,20 @@
 							"pick": "first"
 						}
 					]
+				}
+			}
+		},
+		"filterswitch": {
+			"_comment": "The one-switch filter of the shop's filter panel. The draft's control is the element of role switch the shop parts record names filter-switch; its drawn width is the track's.",
+			"anchors": {},
+			"parts": {
+				"track": {
+					"from": "page",
+					"match": {
+						"role": ["switch"],
+						"shopPart": "filter-switch"
+					},
+					"pick": "first"
 				}
 			}
 		},

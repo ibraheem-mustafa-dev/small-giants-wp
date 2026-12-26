@@ -454,7 +454,7 @@ Attributes: `/wp-blocks schema sgs/testimonial-slider`. `slidesVisible` is a `{d
 
 **Inner blocks:** `sgs/tab` inner blocks, each with a `title` (string) and content (any blocks). Attributes: `/wp-blocks schema sgs/tabs`.
 
-**Render:** Dynamic `render.php`; `save` returns `<InnerBlocks.Content />`. `viewScriptModule` with ARIA roles and keyboard navigation.
+**Render:** Dynamic `render.php`; `save` returns `<InnerBlocks.Content />`. `viewScriptModule` with ARIA roles and keyboard navigation. The line along the tab strip is the stylesheet's 2px unless `tabStripLineThickness` is saved (0 removes it; vertical tabs take it on the strip's side).
 
 ---
 
@@ -1265,7 +1265,7 @@ A one-switch filter ("Polarised only") for a shop's filter panel: an on-off swit
 
 Attributes: `/wp-blocks schema sgs/filter-switch`. `enabled` (default true; off prints nothing), `source` (`attribute` or `tag`), `attribute` (slug without `pa_`, for an attribute switch), `term` (the slug that means on), `label` (blank: the term's name and "only"). Nothing prints when the term, or an attribute switch's attribute, is blank or does not exist on the site.
 
-**Render:** Dynamic `render.php` (`resolve-switch.php::sgs_filter_switch_config` and `sgs_filter_switch_markup`): a root `div.sgs-filter-switch` carrying `data-sgs-filter-switch-param` (`filter_<attribute>` or `tags`) and `data-sgs-filter-switch-term`, around the theme's own switch markup (`.sgs-shop-filters__bool-filter*`, a native checkbox with `role="switch"` and `aria-checked`, checked when the request already carries the term), byte for byte. Its track, thumb and words are drawn by the theme's shop filter panel rules on those classes; the block carries no look settings yet. `viewScriptModule` (`view.js`) turns a change into the shop's filter request (sets or removes the parameter, keeps the others, navigates), through one delegated listener.
+**Render:** Dynamic `render.php` (`resolve-switch.php::sgs_filter_switch_config` and `sgs_filter_switch_markup`): a root `div.sgs-filter-switch` carrying `data-sgs-filter-switch-param` (`filter_<attribute>` or `tags`) and `data-sgs-filter-switch-term`, around the theme's own switch markup (`.sgs-shop-filters__bool-filter*`, a native checkbox with `role="switch"` and `aria-checked`, checked when the request already carries the term), byte for byte. Its track, thumb and words are drawn by the theme's shop filter panel rules on those classes. One look setting: `trackWidth` (empty keeps the theme's 44px) sets the track's width, and the knob travels to its far end, in a `<style>` scoped to the block inside its root. `viewScriptModule` (`view.js`) turns a change into the shop's filter request (sets or removes the parameter, keeps the others, navigates), through one delegated listener.
 
 ### sgs/collapsible-text
 

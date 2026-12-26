@@ -30,7 +30,15 @@
 					"motion": false,
 					"clusters": [ "layout" ],
 					"isWrapper": true,
-					"_note": "The switch is the shop filter panel's own control: its track, thumb, words and rule are drawn by the theme's panel rules on the .sgs-shop-filters__bool-filter classes (theme/sgs-theme/assets/css/woocommerce.css), the same look the Customizer-driven switch has today, so this block carries no look settings of its own yet."
+					"_note": "The switch is the shop filter panel's own control: its track, thumb, words and rule are drawn by the theme's panel rules on the .sgs-shop-filters__bool-filter classes (theme/sgs-theme/assets/css/woocommerce.css); the block's own setting is the track's width."
+				},
+				"track": {
+					"selector": ".sgs-shop-filters__bool-filter-switch",
+					"label": "Switch track",
+					"order": 2,
+					"motion": false,
+					"clusters": [ "layout" ],
+					"attrMap": { "css:width": "trackWidth" }
 				}
 			}
 		}
@@ -61,6 +69,11 @@
 			"type": "string",
 			"default": "",
 			"description": "The switch's words. Blank prints the term's name followed by only."
+		},
+		"trackWidth": {
+			"type": "string",
+			"default": "",
+			"description": "Width of the switch's track, e.g. '42px'; the knob travels to its far end. Empty keeps the theme's 44px."
 		}
 	},
 	"render": "file:./render.php",

@@ -134,13 +134,27 @@ final class FilterSwitchRenderTest extends TestCase {
 		$this->assertStringContainsString( '&lt;b&gt;x&lt;/b&gt;', $html );
 	}
 
-	public function test_the_block_declares_the_five_attributes_and_no_position(): void {
+	public function test_a_saved_track_width_sizes_the_track_and_moves_the_knob_to_its_end(): void {
+		$block = $this->split_root( $this->block_html( array( 'trackWidth' => '42px' ) + self::ATTRS ) );
+		$this->assertSame( 1, preg_match( '/^class="(?:[^"]* )?(sgs-fsw-[0-9a-f]{8})"/', $block['attrs'], $m ), $block['attrs'] );
+		$root  = '.' . $m[1] . ' .sgs-shop-filters__bool-filter';
+		$style = "<style>{$root}-switch,{$root}-input{width:42px;}{$root}-input:checked + .sgs-shop-filters__bool-filter-switch::before{transform:translateX(max(0px,calc(42px - 24px)));}</style>";
+		$this->assertSame( $style . self::switch_markup( 'Polarised only' ), $block['inner'], 'the style sits inside the root, so the block keeps its place among its siblings' );
+	}
+
+	public function test_a_width_that_is_no_length_prints_no_style(): void {
+		$html = $this->block_html( array( 'trackWidth' => '42px;}body{display:none' ) + self::ATTRS );
+		$this->assertStringNotContainsString( '<style>', $html );
+		$this->assertStringNotContainsString( 'sgs-fsw-', $html );
+	}
+
+	public function test_the_block_declares_its_six_attributes_and_no_position(): void {
 		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/filter-switch/block.json' ), true );
 		$this->assertSame( 'sgs/filter-switch', $json['name'] );
-		$this->assertSame( array( 'enabled', 'source', 'attribute', 'term', 'label' ), array_keys( $json['attributes'] ) );
+		$this->assertSame( array( 'enabled', 'source', 'attribute', 'term', 'label', 'trackWidth' ), array_keys( $json['attributes'] ) );
 		$this->assertTrue( $json['attributes']['enabled']['default'] );
 		$this->assertSame( 'attribute', $json['attributes']['source']['default'] );
-		foreach ( array( 'attribute', 'term', 'label' ) as $text ) {
+		foreach ( array( 'attribute', 'term', 'label', 'trackWidth' ) as $text ) {
 			$this->assertSame( '', $json['attributes'][ $text ]['default'] );
 		}
 	}

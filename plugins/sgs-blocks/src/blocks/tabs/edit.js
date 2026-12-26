@@ -89,6 +89,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		panelPadding,
 		tabMinHeight,
 		tabIndicatorThickness,
+		tabStripLineThickness,
 		tabFontSize,
 		tabFontSizeUnit,
 		tabFontWeight,
@@ -629,6 +630,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						presets={ false }
 					/>
 					<SgsLengthControl
+						label={ __( 'Line under the tabs', 'sgs-blocks' ) }
+						help={ __( 'Thickness of the line along the row of tabs (at its side for vertical tabs). Enter 0 for none. Empty keeps the current 2px.', 'sgs-blocks' ) }
+						value={ tabStripLineThickness || '' }
+						onChange={ ( val ) => setAttributes( { tabStripLineThickness: val || '' } ) }
+						presets={ false }
+					/>
+					<SgsLengthControl
 						label={ __( 'Indicator thickness', 'sgs-blocks' ) }
 						help={ __( "Thickness of the underline-style active/resting indicator. Empty keeps the current 2px. Has no effect on the boxed or pills tab styles.", 'sgs-blocks' ) }
 						value={ tabIndicatorThickness || '' }
@@ -713,6 +721,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				<div
 					className="sgs-tabs__nav"
 					role="tablist"
+					style={ tabStripLineThickness ? { [ 'vertical' === orientation ? 'borderRightWidth' : 'borderBottomWidth' ]: tabStripLineThickness } : undefined }
 					aria-label={ __( 'Content tabs', 'sgs-blocks' ) }
 					aria-orientation={ orientation }
 				>

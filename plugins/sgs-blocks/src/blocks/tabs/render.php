@@ -323,6 +323,13 @@ if ( '' !== $tab_text_decl ) {
 // are not state-dependent in the draft.
 $tabs_responsive_css .= sgs_typography_css_rule( $attributes, 'tab', "{$root_sel} .sgs-tabs__tab" );
 
+// The line along the tab strip: under it, or at its side where the tabs are stacked. Unset leaves style.css's own.
+$tab_strip_line = sgs_css_length_value( $attributes['tabStripLineThickness'] ?? '' );
+if ( '' !== $tab_strip_line ) {
+	$tab_strip_side       = 'vertical' === $orientation ? 'right' : 'bottom';
+	$tabs_responsive_css .= "{$root_sel} .sgs-tabs__nav{border-{$tab_strip_side}-width:{$tab_strip_line};}";
+}
+
 // Tab button padding — a real
 // `padding` declaration (mirrors sgs/form's submitPadding mechanism exactly),
 // scoped to $root_sel so it beats style.css's `.sgs-tabs__tab{padding:12px

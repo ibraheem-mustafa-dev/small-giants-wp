@@ -9,6 +9,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import { SgsLengthControl } from '../../components';
 import {
 	PanelBody,
 	SelectControl,
@@ -17,7 +18,7 @@ import {
 } from '@wordpress/components';
 
 export default function Edit( { attributes, setAttributes } ) {
-	const { enabled, source, attribute, term, label } = attributes;
+	const { enabled, source, attribute, term, label, trackWidth } = attributes;
 	const isTag = 'tag' === source;
 	const isReady = '' !== term && ( isTag || '' !== attribute );
 	/* translators: %s: the term slug, shown until the real term name is known on the frontend. */
@@ -123,6 +124,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+					<SgsLengthControl
+						label={ __( 'Switch width', 'sgs-blocks' ) }
+						help={ __( 'How wide the on-off switch is drawn; the knob travels to its far end. Empty keeps the current 44px.', 'sgs-blocks' ) }
+						value={ trackWidth || '' }
+						onChange={ ( value ) =>
+							setAttributes( { trackWidth: value || '' } )
+						}
+						presets={ false }
+					/>
 				</PanelBody>
 			</InspectorControls>
 
@@ -148,6 +158,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							<span
 								className="sgs-shop-filters__bool-filter-switch"
 								aria-hidden="true"
+								style={ trackWidth ? { width: trackWidth } : undefined }
 							/>
 							<span className="sgs-shop-filters__bool-filter-text">
 								{ shownLabel }

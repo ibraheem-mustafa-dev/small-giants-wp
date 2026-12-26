@@ -12,6 +12,8 @@ import { doubleLineReason, treeDoubleLines } from './line-writers.mjs';
 
 export const ACCEPTED_FILE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'accepted-leftovers.json' );
 export const LEFTOVERS_FILE = 'leftovers.json';
+// The rows of it a visitor sees that no setting holds, written only where the built page was read.
+export const UNHELD_FILE = 'unheld-looks.json';
 // The state names of surfaces.json that are a width, not a state of the page.
 const WIDTH_STATES = [ 'mobile', 'tablet', 'desktop' ];
 
@@ -145,13 +147,20 @@ export function checkRun( dir, { states = null, db = null, accepted = loadAccept
 	return open;
 }
 
-// The status detail of a checked run: how many leftovers are open, by cause, and the first of them.
+// The looks a visitor sees on the built page that no setting of their part holds (`seen`, lib/leftovers-paint.mjs::unpainted).
+export const unheldLooks = ( open ) => open.filter( ( l ) => l.seen && 'part' !== l.existing );
+
+// The status detail of a checked run: how many leftovers are open, by cause, the first of them, and apart from them the looks a visitor
+// sees that nothing holds.
 export function leftoverDetail( open ) {
 	const by = {};
 	open.forEach( ( l ) => ( by[ l.cause ] = ( by[ l.cause ] || 0 ) + 1 ) );
 	const apart = open.filter( ( l ) => l.notComparable );
 	const refused = apart.length ? `${ apart.length } not comparable: page built from another structure (${ apart[ 0 ].notComparable }); ` : '';
-	return `${ refused }${ open.length } leftover(s) (${ Object.entries( by ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }); first: ${ leftoverLine( open[ 0 ] ) }`;
+	const unheld = unheldLooks( open );
+	const names = [ ...new Set( unheld.map( ( l ) => [ l.block, l.part, l.property ].filter( Boolean ).join( ' ' ) ) ) ];
+	const listed = unheld.length ? `; ${ unheld.length } a visitor sees and nothing holds (${ UNHELD_FILE }): ${ names.slice( 0, 8 ).join( ', ' ) }${ names.length > 8 ? `, +${ names.length - 8 }` : '' }` : '';
+	return `${ refused }${ open.length } leftover(s) (${ Object.entries( by ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }); first: ${ leftoverLine( open[ 0 ] ) }${ listed }`;
 }
 
 // One cause table row per cause and existing level: { cause, stage, existing, count, surfaces: { name: n }, examples }.

@@ -128,7 +128,8 @@ test( 'MUST FAIL: a row the built page already paints is dropped; one it paints 
 	const hover = { cause: 'block-default-state', detail: 'default-state: sgs/x changes color on hover by itself' };
 	const open = [ l( 'a', 'color', '"rgb(1, 2, 3)"' ), l( 'a', 'color', '"rgb(4, 4, 4)"' ), l( 'gone', 'color', '"rgb(1, 2, 3)"' ), l( 'h', 'color', 'null', hover ), l( 's', 'color', 'null', hover ) ];
 	const left = await reader.check( page, open, dir );
-	assert.deepEqual( left, [ open[ 1 ], open[ 2 ], open[ 3 ] ] );
+	assert.deepEqual( left.map( ( { seen, ...row } ) => row ), [ open[ 1 ], open[ 2 ], open[ 3 ] ] );
+	assert.deepEqual( left.map( ( row ) => !! row.seen ), [ true, false, true ], 'a difference a visitor sees is marked; a row not found on the page is not' );
 } );
 
 test( 'MUST FAIL: a run that built its pages reads each; one that did not reads none', async () => {
@@ -199,4 +200,13 @@ test( 'MUST FAIL: surfaces are checked side by side on the reader\'s own pool, a
 	};
 	await completeStage( { key: 'k', out: dir, states: null, url: 'u', reader: { check }, check: () => [ row( 'open' ) ], note: ( ...a ) => notes.push( a ), db: () => null } );
 	assert.ok( notes[ 0 ][ 3 ] >= 30, `the stage took ${ notes[ 0 ][ 3 ] } ms` );
+} );
+
+test( 'MUST FAIL: the looks a visitor sees and nothing holds are listed apart from the other leftovers', async () => {
+	const { leftoverDetail, unheldLooks } = await import( '../lib/leftovers.mjs' );
+	const row = ( over ) => ( { cause: 'resolver: no-setting', block: 'sgs/x', part: 'title', property: 'color', value: '"red"', node: 'n', existing: 'none', settings: [], stage: 'fill', ...over } );
+	const open = [ row( { seen: true } ), row( { seen: true, property: 'gap', existing: 'block' } ), row( { seen: true, property: 'width', existing: 'part' } ), row( { property: 'height' } ) ];
+	assert.deepEqual( unheldLooks( open ).map( ( l ) => l.property ), [ 'color', 'gap' ], 'seen, and no setting of its part holds it' );
+	assert.match( leftoverDetail( open ), /; 2 a visitor sees and nothing holds \(unheld-looks\.json\): sgs\/x title color, sgs\/x title gap$/ );
+	assert.doesNotMatch( leftoverDetail( open.slice( 2 ) ), /nothing holds/ );
 } );

@@ -106,7 +106,7 @@ import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { isOrderSurface, pointAtOrder } from './lib/order-address.mjs';
-import { checkRun, leftoverDetail, LEFTOVERS_FILE } from './lib/leftovers.mjs';
+import { checkRun, leftoverDetail, unheldLooks, LEFTOVERS_FILE, UNHELD_FILE } from './lib/leftovers.mjs';
 import { builtReader } from './lib/leftovers-paint.mjs';
 import { inPool } from '../parity/lib/page-pool.mjs';
 import { openDb } from './lib/db.mjs';
@@ -436,6 +436,7 @@ export async function completeStage( { key, out, states, note, url = null, tree 
 		if ( open?.length && reader && url ) {
 			open = await reader.check( url, open, out, tree );
 			fs.writeFileSync( path.join( out, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
+			fs.writeFileSync( path.join( out, UNHELD_FILE ), JSON.stringify( unheldLooks( open ), null, 1 ) );
 		}
 		open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from, open.length ? leftoverDetail( open ) : 'nothing left over' );
 	} catch ( e ) {
