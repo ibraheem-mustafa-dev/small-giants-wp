@@ -72,7 +72,7 @@ export const COVERAGE_WRITES = [
 // (formFieldWrites), the form its button words and saved-progress flag, a step its label, the review its intro and edit
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
-export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
+export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'uploadText', 'hintText', 'zoneLayout', 'zoneIcon', 'optionalTag', 'width' ];
 export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
@@ -195,6 +195,14 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 	// A file control the draft shows as the browser's own (Choose File button, no drop zone of the draft's own) is the field's native look.
 	if ( 'file' === el.type && true === el.nativeFile ) {
 		optional( 'zoneStyle', 'native' );
+	}
+	// A drawn drop area's own words and layout: its first line is the prompt, the rest the hint.
+	if ( el.upload?.lines.length ) {
+		const [ prompt, ...rest ] = el.upload.lines;
+		put( 'uploadText', prompt, 'upload prompt' );
+		rest.length && put( 'hintText', rest.join( ' ' ), 'upload hint' );
+		el.upload.row && put( 'zoneLayout', 'row', 'flex-direction' );
+		el.upload.icon && put( 'zoneIcon', 'upload', 'upload icon' );
 	}
 	// The "Optional" tag the draft prints beside the label of a field that is not required: the block prints it only when switched on.
 	if ( true === el.optionalMark && ! el.required ) {
@@ -383,7 +391,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
 		// A later step's own control, read with its step shown: how it draws its label, its placeholder and a select's prompt.
 		const later = built ? rec.targets.find( ( t ) => t.ownControl ) : null;
-		const control = el || ( built ? { ...schemaControl( db, rec.name, built.field ), ...drawnOnStep( later && own( later ) ) } : null );
+		const control = el || ( built ? { ...schemaControl( db, rec.name, built.field ), ...drawnOnStep( later && own( later ) ), ...( rec.upload ? { upload: rec.upload } : {} ) } : null );
 		const hit = isFormFieldBlock( rec.name ) && control ? built || ( el.chips ? schemaChipsOf( schema, el.chips ) : schemaFieldOf( schema, el ) ) : null;
 		return { target, el, built, control, hit };
 	};

@@ -70,7 +70,8 @@ export function fieldWords( node ) {
 
 // In-page: for each wanted field, its control in the step now shown, with the first element of each template inside it and the
 // marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }. A tick box's key is its
-// row's, with `tick` and the key of the `box` drawn in it; one shown ticked is listed in out.ticked instead. `back` names the
+// row's, with `tick` and the key of the `box` drawn in it; one shown ticked is listed in out.ticked instead. A file control gives
+// `upload`: { lines, row, icon }, its drop area's words, whether the icon sits beside them and whether it draws one. `back` names the
 // templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }. Given the Next
 // button's templates too, out.navRow says whether the two share a row and whether Next grows in it: { sideBySide, nextFills }.
 export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] ) {
@@ -117,7 +118,14 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [] ] 
 			control = control.matches( 'input' ) ? control.closest( 'label' ) : control;
 			box = box && ! words( box ) && stamped( box ) ? box : null;
 		}
-		if ( ! control || ! stamped( control ) || ! shown( control ) || 'file' === control.type ) {
+		// A file control is drawn by its own drop area, a label holding its prompt and hint, never by the hidden input.
+		if ( 'file' === control?.type ) {
+			const zone = control.closest( 'label' ) || [ ...( control.labels ?? [] ) ].find( ( l ) => ! words( l ).startsWith( w.label ) );
+			const lines = [ ...( zone?.querySelectorAll( '*' ) ?? [] ) ].filter( ( el ) => [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && c.textContent.trim() ) ).map( words );
+			lines.length && ( out[ n ] = { upload: { lines, row: 'row' === window.getComputedStyle( zone ).flexDirection && zone.children.length > 1, icon: !! zone.querySelector( 'svg' ) } } );
+			return;
+		}
+		if ( ! control || ! stamped( control ) || ! shown( control ) ) {
 			return;
 		}
 		const inside = {};
@@ -294,7 +302,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1 }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, ticks: 'card', heads: 1, upload: 1 }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
@@ -309,7 +317,9 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			}
 			s.list.forEach( ( rec, f ) => {
 				const hit = rest[ n ][ f ];
-				if ( hit && ! isField( rec.name ) ) {
+				if ( hit?.upload ) {
+					rec.upload = hit.upload;
+				} else if ( hit && ! isField( rec.name ) ) {
 					rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal } );
 				} else if ( hit ) {
 					// An unticked tick box is shown by the keys its press set.
