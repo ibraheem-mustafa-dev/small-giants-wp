@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-full-bleed.mjs",
+		"find": "if ( widest <= cap + TOL ) {",
+		"replace": "if ( true ) {",
+		"why": "a full-bleed strip stays held at the column's width"
+	},
+	{
+		"file": "lib/fill-full-bleed.mjs",
+		"find": "! cal.settings?.[ attr ]?.slot && ",
+		"replace": "",
+		"why": "a band calibration can judge is taken from lib/fill-band.mjs"
+	},
+	{
+		"file": "lib/fill-full-bleed.mjs",
+		"find": "undefined !== node.attributes?.[ attr ] ||",
+		"replace": "",
+		"why": "a content width the node already holds is overwritten"
+	}
+]

@@ -612,6 +612,11 @@ if ( $content_bg_gradient_value ) {
 }
 $responsive_css .= '.' . $uid . ' .sgs-hero__content{' . implode( ';', $content_decls ) . '}';
 
+// A standard hero's content column is held at the wide size (style.css); Content width "Full" lifts that hold.
+if ( ! $is_split && 'full' === ( sgs_responsive_normalise_object( $attributes['contentWidth'] ?? null )['desktop'] ?? '' ) ) {
+	$responsive_css .= '.' . $uid . '.sgs-hero--standard .sgs-hero__content{max-width:none}';
+}
+
 // ── contentGap: the space between the content column's stacked items, per device ──
 // `.sgs-hero__content` is a flex column, so `gap` is the vertical space between its children.
 $responsive_css .= sgs_emit_responsive_css(

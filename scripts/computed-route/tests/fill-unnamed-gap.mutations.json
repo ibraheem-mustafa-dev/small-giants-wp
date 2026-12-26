@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-unnamed-gap.mjs",
+		"find": "if ( rootOf( rec ) || ! dflt?.desktop",
+		"replace": "if ( ! dflt?.desktop",
+		"why": "a node whose own element states its gap is judged from its children's boxes"
+	},
+	{
+		"file": "lib/fill-unnamed-gap.mjs",
+		"find": "- ( parseFloat( above.styles[ 'margin-bottom' ] ) || 0 ) - ( parseFloat( below.styles[ 'margin-top' ] ) || 0 )",
+		"replace": "",
+		"why": "a child's own margin is counted a second time as gap"
+	},
+	{
+		"file": "lib/fill-unnamed-gap.mjs",
+		"find": "if ( below.rect.y < above.rect.y + above.rect.h - TOL || gap < -TOL ) {",
+		"replace": "if ( false ) {",
+		"why": "children side by side are given a gap of nothing"
+	},
+	{
+		"file": "lib/fill-unnamed-gap.mjs",
+		"find": "const { before, after } = setAttr( node, { attr: 'gap', value } );",
+		"replace": "const { before, after } = { before: null, after: value };",
+		"why": "the write is listed but the tree never gets the gap"
+	}
+]

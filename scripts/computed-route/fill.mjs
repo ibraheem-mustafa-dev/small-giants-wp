@@ -70,6 +70,8 @@ import { stepRungWrites } from './lib/fill-step-rungs.mjs';
 import { dimensionWrites } from './lib/fill-dimensions.mjs';
 import { heightFloorWrites } from './lib/fill-height-floor.mjs';
 import { bandStretchWrites } from './lib/fill-band-stretch.mjs';
+import { unnamedGapWrites } from './lib/fill-unnamed-gap.mjs';
+import { fullBleedWrites } from './lib/fill-full-bleed.mjs';
 import { gridTrackWrites, confirmable } from './lib/fill-grid-tracks.mjs';
 import { inventoryModel } from './lib/skeleton-model.mjs';
 import { deriveTargets, dropSharedReads } from './lib/part-derive.mjs';
@@ -492,12 +494,18 @@ export async function fillSurface( o ) {
 		// A grid or flex box its parent stretches hands the height to its content band (lib/fill-band-stretch.mjs).
 		const bands = bandStretchWrites( { nodes, flat, refOf, reads } );
 		result.writes.push( ...bands.writes );
+		// A node with no draft element takes the gap drawn between its children (lib/fill-unnamed-gap.mjs).
+		const between = unnamedGapWrites( { nodes, flat, refOf, reads } );
+		result.writes.push( ...between.writes );
+		// A child wider than the column a block's stylesheet holds lifts that hold (lib/fill-full-bleed.mjs).
+		const bleeds = fullBleedWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal } );
+		result.writes.push( ...bleeds.writes );
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
 		// A hover look these passes wrote keeps the resting look on keyboard focus where the draft does (lib/fill-state-focus.mjs::lateFocusRests).
 		const lateFocus = lateFocusRests( { writes: [ ...holds.writes, ...ladder.writes, ...dims.writes, ...partMargins.writes ], nodes, flat, refOf, reads, snapOf: ( t ) => targetSnap( reads, t ), settled: states.focusSettled, painted: states.focusPainted, db } );
 		result.writes.push( ...lateFocus.writes );
 		result.unmapped = [ ...partMargins.unmapped, ...lateFocus.unmapped ];
-		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes, ...bands.notes );
+		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes, ...bands.notes, ...between.notes, ...bleeds.notes );
 		// A list of links with no element of its own round them takes the row gap of the column they sit in (lib/fill-list-gap.mjs).
 		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( listGaps.ledger );

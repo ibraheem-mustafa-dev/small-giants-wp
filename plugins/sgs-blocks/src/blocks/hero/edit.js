@@ -558,7 +558,11 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 			attributes.shadowColour
 		);
 	}
-	const contentPreviewStyle = heroPreview.content;
+	// Content width "Full" lifts the standard hero's wide-size hold on the content column (render.php).
+	const contentPreviewStyle =
+		'standard' === variant && 'full' === attributes.contentWidth?.desktop
+			? { ...heroPreview.content, maxWidth: 'none' }
+			: heroPreview.content;
 
 	// Root border preview — previously entirely absent from the canvas (only
 	// wired into SgsBorderControl's InspectorControls binding, never applied

@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3046 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3050 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1065,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1242 scripts
+#### `scripts/` — 1244 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1350,6 +1350,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-form-steps-read.mjs` | script-call | The look of the fields on a multi-step form's later steps (Spec 48 FR-48-57). A draft renders one step at a time, so the skeleton builds every other… |
 | `computed-route/lib/fill-form-tile-look.mjs` | manifest+script-call | The label look every tile field of a form shares is the form's own setting (`sgs/form` `tileLabel*`, painted on every `.sgs-form-tile__label` inside… |
 | `computed-route/lib/fill-form.mjs` | manifest+script-call | The form writer (Spec 48 FR-48-57, FR-48-48; the route half of Spec 04 FR-4-3 to FR-4-11). A draft form control that the skeleton proposed as an… |
+| `computed-route/lib/fill-full-bleed.mjs` | manifest+script-call | A full-bleed child in a block whose content column its stylesheet holds (Spec 48 FR-48-8). Such a block draws no band element until its content width… |
 | `computed-route/lib/fill-gap-axes.mjs` | manifest+script-call | One gap setting holds a grid's row gap and its column gap (lib/fill-resolve-state.mjs::gapAgreement), so writing one axis moves the other: an axis… |
 | `computed-route/lib/fill-gap-items.mjs` | manifest+script-call | What a gap separates (lib/fill-resolve-state.mjs::planSpacing). A flex or grid gap runs between the items of the element that holds it. A node's… |
 | `computed-route/lib/fill-gap-margin.mjs` | manifest+script-call | A gap the draft puts between an element's stacked children, painted by the margin one of the block's settings puts under the child above (an item… |
@@ -1511,6 +1512,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-token-ref.mjs` | script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
 | `computed-route/lib/fill-twin-reaim.mjs` | manifest+script-call | A property the root reads that belongs to the part sharing its draft element (lib/fill-shared-element.mjs::rootTwinProps): the part's own target… |
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
+| `computed-route/lib/fill-unnamed-gap.mjs` | manifest+script-call | The gap of a node with no draft element of its own (Spec 48 FR-48-8): a row a block requires round the draft's sections. |
 | `computed-route/lib/fill-unread.mjs` | manifest+script-call | What Fill leaves unjudged on one measured node (FR-47-4 step 5): every setting the block's setting record or the framework database knows that no… |
 | `computed-route/lib/fill-unrendered-tiers.mjs` | manifest+script-call | A surface fill opens by its state (a mega panel) renders only at the widths its opener reaches (lib/fill-read.mjs: a width it does not render at is… |
 | `computed-route/lib/fill-values.mjs` | manifest+script-call | The values FR-47-4 says need care. Fluid sizes: sampled at five widths, linear within 0.5px means fluid, written as clamp() only where the setting… |
