@@ -125,14 +125,43 @@ export function instalmentsNoteMock( attributes ) {
 	}
 	// The amount is a real element between the note's two halves, as sgs_instalments_note_fill() places it (no %s: after
 	// the note and a space).
-	const at = note.indexOf( '%s' );
-	const before = at < 0 ? `${ note } ` : note.slice( 0, at );
-	const after = at < 0 ? '' : note.slice( at + 2 );
+	// A note marked in pieces prints each piece in its own element, as the front end does.
+	const pieces = [
+		...note.matchAll(
+			/<span class="sgs-buybox__instalments-piece">([\s\S]*?)<\/span>/g
+		),
+	].map( ( m ) => m[ 1 ] );
+	const amountAt = ( text, last ) => {
+		const at = text.indexOf( '%s' );
+		if ( at < 0 && ! last ) {
+			return <AuthoredText value={ text } />;
+		}
+		const before = at < 0 ? `${ text } ` : text.slice( 0, at );
+		const after = at < 0 ? '' : text.slice( at + 2 );
+		return (
+			<>
+				<AuthoredText value={ before } />
+				<span className="sgs-buybox__instalments-amount">£10.00</span>
+				{ after && <AuthoredText value={ after } /> }
+			</>
+		);
+	};
 	return (
 		<p className="sgs-buybox__instalments">
-			<AuthoredText value={ before } />
-			<span className="sgs-buybox__instalments-amount">£10.00</span>
-			{ after && <AuthoredText value={ after } /> }
+			{ pieces.length
+				? pieces.map( ( piece, i ) => (
+						<span
+							key={ i }
+							className="sgs-buybox__instalments-piece"
+						>
+							{ amountAt(
+								piece,
+								i === pieces.length - 1 &&
+									! note.includes( '%s' )
+							) }
+						</span>
+				  ) )
+				: amountAt( note, true ) }
 		</p>
 	);
 }

@@ -1061,6 +1061,16 @@ $sgs_bb_instalments_colour = sgs_colour_value( (string) ( $attributes['instalmen
 if ( '' !== $sgs_bb_instalments_colour ) {
 	$sgs_bb_surface_typo_css .= $root_sel . ' .sgs-buybox__instalments{color:' . $sgs_bb_instalments_colour . ';}';
 }
+$sgs_bb_instalments_gap = sgs_css_length_value( (string) ( $attributes['instalmentsLineGap'] ?? '' ) );
+if ( '' !== $sgs_bb_instalments_gap ) {
+	$sgs_bb_surface_typo_css .= $root_sel . ' .sgs-buybox__instalments{column-gap:' . $sgs_bb_instalments_gap . ';}';
+}
+// The note's bold words (a payment provider's name).
+$sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'instalmentsStrong', $root_sel . ' .sgs-buybox__instalments strong', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_bb_strong_colour     = sgs_colour_value( (string) ( $attributes['instalmentsStrongColour'] ?? '' ) );
+if ( '' !== $sgs_bb_strong_colour ) {
+	$sgs_bb_surface_typo_css .= $root_sel . ' .sgs-buybox__instalments strong{color:' . $sgs_bb_strong_colour . ';}';
+}
 // The pick a set term badge's size (pickBadgeFontSize); its colours print with configurator.php's badge rule.
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'pickBadge', $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker__term-badge,' . $root_sel . ' .sgs-buybox__pick-box .sgs-buybox-pick__option-badge', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'guidedMeter', $root_sel . ' .sgs-buybox-guided__meter-btn', '', false, false, sgs_object_attr_keys( $block ) );

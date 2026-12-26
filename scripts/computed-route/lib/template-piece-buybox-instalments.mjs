@@ -85,14 +85,18 @@ export function instalmentsLine( { L, found, priceFields } ) {
 	if ( ! text.includes( amount ) ) {
 		return { notes: [ `the instalments line ${ line.key } does not show the amount ${ amount }, so its note is not written` ] };
 	}
-	return { line, e, hole, count, amount, text, notes: [] };
+	// A flex row draws each of its children as its own piece, which wraps whole.
+	const row = /flex/.test( String( line.display || '' ) ) && ! /^column/.test( String( line.flexDirection || '' ) ) && index.children( line.key ).length > 1;
+	const pieces = row ? index.children( line.key ).map( ( k ) => squash( textOf( index.byKey.get( k ) ) ) ).filter( Boolean ) : [ text ];
+	return { line, e, hole, count, amount, text, pieces, notes: [] };
 }
 
 // The note for a placed buy box: { attrs, notes } (attrs empty when there is none). `found`: the run
 // (lib/template-piece-buybox.mjs::locateRun: { index, inRun }); `priceFields`: the draft's product records' price field names
 // (lib/template-pieces-context.mjs::productFieldsOf); `attrExists( attr )`: whether sgs/buybox holds the setting.
 // The draft's own strong and italic words inside the line stay marked in the note, which the block prints as markup
-// (sgs_instalments_note_fill). Words the note holds more than once stay plain, and so do words the draft sets back to a
+// (sgs_instalments_note_fill), and the pieces a flex row draws apart are each marked `sgs-buybox__instalments-piece`, so
+// each wraps whole. Words the note holds more than once stay plain, and so do words the draft sets back to a
 // normal weight or slope.
 const EMPHASIS = { strong: 'font-weight\\s*:\\s*(?:normal|400)', b: 'font-weight\\s*:\\s*(?:normal|400)', em: 'font-style\\s*:\\s*normal', i: 'font-style\\s*:\\s*normal' };
 function emphasised( index, line, text ) {
@@ -110,8 +114,9 @@ export function instalmentsNote( { L, found, priceFields, attrExists } ) {
 	if ( ! got.line ) {
 		return { attrs: {}, notes: got.notes };
 	}
-	const { line, hole, count, amount, text } = got;
-	const note = emphasised( found.index, line, text ).replace( amount, '%s' );
+	const { line, hole, count, amount, pieces } = got;
+	const marked = pieces.map( ( p ) => emphasised( found.index, line, p ) );
+	const note = ( marked.length > 1 ? marked.map( ( p ) => `<span class="sgs-buybox__instalments-piece">${ p }</span>` ).join( ' ' ) : marked[ 0 ] ).replace( amount, '%s' );
 	const held = [ 'instalmentsNote', 'instalmentsCount' ].filter( ( a ) => ! attrExists( a ) );
 	if ( held.length ) {
 		return { attrs: {}, notes: [ `the buy box draws an instalments line ${ line.key } ("${ note }", ${ count } payments), and sgs/buybox does not hold ${ held.join( ' or ' ) } yet, so it is not written` ] };

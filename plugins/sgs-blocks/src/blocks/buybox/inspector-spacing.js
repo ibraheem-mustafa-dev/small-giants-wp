@@ -135,6 +135,14 @@ export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
 				}
 			/>
 			{ length(
+				'instalmentsLineGap',
+				__( 'Space between the note’s pieces', 'sgs-blocks' ),
+				__(
+					'For a note marked in pieces. Empty = a word space.',
+					'sgs-blocks'
+				)
+			) }
+			{ length(
 				'cartActionsGap',
 				__( 'Space between the two buttons', 'sgs-blocks' ),
 				__(

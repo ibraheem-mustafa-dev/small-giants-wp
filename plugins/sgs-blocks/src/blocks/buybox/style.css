@@ -342,6 +342,14 @@
 	margin: 0;
 }
 
+/* A note marked in pieces lays them out in a row, and each piece wraps whole. */
+.sgs-buybox .sgs-buybox__instalments:not([hidden]):has(> .sgs-buybox__instalments-piece) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 0.25em;
+}
+
 /* ── Add-to-cart hover lift (addToCartHoverLift) ─────────────
    The switch forces a lift even when no site-wide lift is set: it uses the
    site-wide button hover transform and timing (buttonPresets.default), falling

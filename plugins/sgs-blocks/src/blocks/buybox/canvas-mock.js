@@ -290,6 +290,23 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			attributes.instalmentsLineColour
 		};}`;
 	}
+	if ( safeLength( attributes.instalmentsLineGap ) ) {
+		css += `${ root } .sgs-buybox__instalments{column-gap:${ safeLength(
+			attributes.instalmentsLineGap
+		) };}`;
+	}
+	css += typographyPreviewCss(
+		attributes,
+		'instalmentsStrong',
+		`${ root } .sgs-buybox__instalments strong`,
+		tier
+	);
+	if ( attributes.instalmentsStrongColour ) {
+		css += `${ root } .sgs-buybox__instalments strong{color:${
+			resolveColourToken( attributes.instalmentsStrongColour, palette ) ||
+			attributes.instalmentsStrongColour
+		};}`;
+	}
 	css += typographyPreviewCss(
 		attributes,
 		'guidedMeter',

@@ -827,6 +827,7 @@
 						"css:text-align": "instalmentsLineTextAlign",
 						"css:text-wrap": "instalmentsLineTextWrap",
 						"css:margin": "instalmentsLineMargin",
+						"css:gap": "instalmentsLineGap",
 						"css:-webkit-text-stroke-width": "instalmentsLineTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "instalmentsLineTextStrokeColour",
 						"css:column-count": "instalmentsLineTextColumns",
@@ -841,6 +842,21 @@
 							}
 						}
 					}
+				},
+				"instalmentsStrong": {
+					"text": true,
+					"selector": ".sgs-buybox__instalments strong",
+					"label": "Instalments note: bold words",
+					"order": 14,
+					"clusters": [
+						"text"
+					],
+					"prefix": "instalmentsStrong",
+					"attrMap": {
+						"css:font-weight": "instalmentsStrongFontWeight",
+						"css:color": "instalmentsStrongColour"
+					},
+					"_note": "The bold words inside the instalments note (a payment provider's name)."
 				},
 				"savingBadge": {
 					"selector": ".sgs-buybox__saving-badge",
@@ -2750,6 +2766,21 @@
 			"type": "number",
 			"default": 3,
 			"description": "Number of instalments used to compute the amount in instalmentsNote."
+		},
+		"instalmentsStrongColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the bold words in the instalments note (palette slug or colour). Empty follows the note."
+		},
+		"instalmentsStrongFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the bold words in the instalments note. Empty keeps bold."
+		},
+		"instalmentsLineGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between the pieces of an instalments note drawn as pieces (each wraps whole). Empty is a word space."
 		},
 		"instalmentsLineColour": {
 			"type": "string",

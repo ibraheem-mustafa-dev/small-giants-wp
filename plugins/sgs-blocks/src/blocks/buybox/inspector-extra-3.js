@@ -431,6 +431,18 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							showWritingMode: true,
 						},
 						{
+							key: 'instalmentsStrong',
+							label: __(
+								'Instalments note: bold words',
+								'sgs-blocks'
+							),
+							prefix: 'instalmentsStrong',
+							showSize: false,
+							showWeight: true,
+							showStyle: false,
+							showLineHeight: false,
+						},
+						{
 							key: 'pickBadge',
 							label: __( 'Pick a set term badge', 'sgs-blocks' ),
 							prefix: 'pickBadge',

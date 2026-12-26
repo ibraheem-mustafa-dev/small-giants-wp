@@ -6,7 +6,8 @@ import SgsFreeTextField from '../../components/SgsFreeTextField';
 /**
  * Settings-tab panel for sgs/buybox's instalments note under the add-to-cart button (instalmentsNote, instalmentsCount),
  * the twin of sgs/cart's "Note under Checkout" (PanelContentControls.js). Its type controls sit in the Typography panel
- * (prefix instalmentsLine) and its colour in the Colours panel (instalmentsColourRows below).
+ * (prefix instalmentsLine) (its bold words' weight under instalmentsStrong), and its colours in the Colours panel
+ * (instalmentsColourRows below). The space between its pieces is in the Spacing panel.
  *
  * @param {Object}   o
  * @param {Object}   o.attributes    The block's attributes.
@@ -68,6 +69,13 @@ export function instalmentsColourRows( { attributes, setAttributes } ) {
 			key: 'instalments-line',
 			label: __( 'Instalments note', 'sgs-blocks' ),
 			attrs: { base: 'instalmentsLineColour' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'instalments-strong',
+			label: __( 'Instalments note: bold words', 'sgs-blocks' ),
+			attrs: { base: 'instalmentsStrongColour' },
 			attributes,
 			setAttributes,
 		} ),
