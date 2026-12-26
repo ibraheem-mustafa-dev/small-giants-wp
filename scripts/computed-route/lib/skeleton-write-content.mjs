@@ -72,6 +72,14 @@ export function printsDefaultText( facts, block, attr ) {
 const slotSetting = ( facts, block, sql ) => facts.q?.( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND ${ NO_PAINT_SQL } AND ${ sql } ORDER BY rowid LIMIT 1`, block )?.[ 0 ]?.attr_name ?? null;
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 // A draft text that is entirely a number (digits, comma thousands separators, one decimal part), as that number; else null.
+// The words either side of a template's one value hole, or null: no hole, several, no words round it, or a sentence broken over lines.
+export function wordsRound( template ) {
+	const parts = String( template ?? '' ).split( /\{\{[^}]*\}\}/ );
+	if ( 2 !== parts.length || /<br/i.test( template ) || ! parts.some( ( p ) => /\p{L}/u.test( p ) ) ) {
+		return null;
+	}
+	return { ...( parts[ 0 ] ? { textBefore: parts[ 0 ] } : {} ), ...( parts[ 1 ] ? { textAfter: parts[ 1 ] } : {} ) };
+}
 export const numberOf = ( words ) => ( NUMBER.test( String( words ?? '' ).trim() ) ? Number( String( words ).trim().replace( /,/g, '' ) ) : null );
 // A draft figure with a symbol before or after it ("98%", "10,000+", "£1,200"): { number, digits (the figure as printed), prefix, suffix },
 // the symbols being one to three characters that are neither letters, digits nor spaces; null for anything else (a word, a range, "3rd").
@@ -579,7 +587,10 @@ export function makeContent( ctx ) {
 				a.copyrightPrefix = prefix;
 				leftover && handover.push( { owner: 'site-info', kind: 'text', detail: `the copyright line's words before its mark, "${ leftover }", are no prefix (not a short run of words, or they hold the site name): the Site Info copyright line holds them` } );
 			}
-			handover.push( { owner: 'site-info', kind: 'text', detail: `Site Info "${ top.siteInfoKind }" must read: ${ m.textWithBreaks( e ) }` } );
+			// A sentence round the value ("Call us on {{ phone }} today.") goes in the block's words before and after it.
+			const around = attrExists( block, 'textBefore' ) && attrExists( block, 'textAfter' ) ? wordsRound( m.textWithBreaks( e ) ) : null;
+			around && Object.assign( a, around );
+			around || handover.push( { owner: 'site-info', kind: 'text', detail: `Site Info "${ top.siteInfoKind }" must read: ${ m.textWithBreaks( e ) }` } );
 			return { a, handover };
 		}
 		if ( top.brand ) {
