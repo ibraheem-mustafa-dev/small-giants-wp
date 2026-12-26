@@ -49,6 +49,8 @@ test( 'negative control: a slot another target reads, a nested block, a state, a
 test( 'MUST FAIL: four equal corner radii are one border-radius; any difference or gap keeps them apart', () => {
 	const four = ( v ) => Object.fromEntries( RADIUS_CORNERS.map( ( p ) => [ p, v ] ) );
 	assert.deepEqual( mergedRadius( four( { 1440: '50%', 375: '50%' } ) ), { 1440: '50%', 375: '50%' } );
+	// MUST FAIL on a merge of the corners alone: a width where only the shorthand was read keeps that read.
+	assert.deepEqual( mergedRadius( { ...four( { 1440: '22px' } ), 'border-radius': { 375: '0px', 768: '0px', 1440: '22px' } } ), { 375: '0px', 768: '0px', 1440: '22px' } );
 	assert.equal( mergedRadius( { ...four( { 1440: '50%' } ), 'border-top-left-radius': { 1440: '8px' } } ), null );
 	assert.equal( mergedRadius( { ...four( { 1440: '50%' } ), 'border-top-left-radius': { 1440: '50%', 375: '50%' } } ), null, 'a corner stated at another set of widths' );
 	assert.equal( mergedRadius( { 'border-top-left-radius': { 1440: '50%' } } ), null );

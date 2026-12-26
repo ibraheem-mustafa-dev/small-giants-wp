@@ -182,8 +182,9 @@ export const RADIUS_CORNERS = [ 'border-top-left-radius', 'border-top-right-radi
 
 // The four corner radii of an element as one `border-radius` draft ({ width: value }), when every corner is stated at the
 // same widths with one value per width (a circle's 50%, a card's 8px): the shorthand is then the one reading the slot is
-// chosen for, and one row stands for four. Null when any corner is missing or two differ at a width. drafts: { prop:
-// { width: value } }.
+// chosen for, and one row stands for four. Null when any corner is missing or two differ at a width. The corners are read only
+// where the draft's code states them, so a width with the shorthand's read alone (a square photo's `0px` on another element at
+// phone widths) keeps it. drafts: { prop: { width: value } }.
 export function mergedRadius( drafts ) {
 	const [ first, ...rest ] = RADIUS_CORNERS.map( ( p ) => drafts[ p ] || {} );
 	const widths = Object.keys( first );
@@ -191,7 +192,7 @@ export function mergedRadius( drafts ) {
 		return null;
 	}
 	const same = ( d ) => Object.keys( d ).length === widths.length && widths.every( ( w ) => undefined !== d[ w ] && String( d[ w ] ).trim() === String( first[ w ] ).trim() );
-	return rest.every( same ) ? { ...first } : null;
+	return rest.every( same ) ? { ...drafts[ 'border-radius' ], ...first } : null;
 }
 
 // The state a Fill run reads: one object built once, passed to every step.
