@@ -33,6 +33,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/product-card-no-photo.php';
+
 if ( ! function_exists( 'sgs_choice_flow_summary_panel_html' ) ) {
 	/**
 	 * Build the summary panel's markup shell.
@@ -70,20 +72,29 @@ if ( ! function_exists( 'sgs_choice_flow_summary_panel_html' ) ) {
 					// landscape photo off-centre) and large enough for the stage.
 					$fallback_image = (string) wp_get_attachment_image_url( $image_id, 'woocommerce_single' );
 				}
+				// A placeholder is no photo (the product card's own test).
+				if ( ! sgs_product_card_has_real_image( $fallback_image ) ) {
+					$fallback_image = '';
+				}
 			}
 		}
 		// Hidden until either the fallback URL above or `summary.js`'s combo
 		// lookup gives an `<img>` a `src` — never a broken-image icon.
 		$img_hidden = '' === $fallback_image ? ' hidden' : '';
 		$image_tag  = '<img class="sgs-choice-flow__summary-image" src="' . esc_url( $fallback_image ) . '" alt="' . esc_attr( $product_name ) . '" loading="lazy"' . $img_hidden . ' />';
+		// A product with no photo shows its brand (else its name) where the photo goes; summary.js swaps the two.
+		$no_photo = '' !== $details['brand'] ? $details['brand'] : $product_name;
+		if ( '' !== $no_photo ) {
+			$image_tag .= '<span class="sgs-choice-flow__summary-no-photo" aria-hidden="true"' . ( '' === $fallback_image ? '' : ' hidden' ) . '>' . esc_html( $no_photo ) . '</span>';
+		}
 
 		// data-axes: the product's variation attributes (label and term names), so
 		// summary.js can name the buybox's chosen colour and size; data-pending-*:
 		// the "Lenses · not chosen yet" placeholder line (FR-43-19).
-		$out  = '<aside class="sgs-choice-flow__summary sgs-choice-flow__summary--position-' . esc_attr( $position ) . '" aria-live="polite" data-fallback-image="' . esc_attr( $fallback_image ) . '" data-product-name="' . esc_attr( $product_name ) . '" data-base-label="' . esc_attr( $base_label ) . '"';
+		$out        = '<aside class="sgs-choice-flow__summary sgs-choice-flow__summary--position-' . esc_attr( $position ) . '" aria-live="polite" data-fallback-image="' . esc_attr( $fallback_image ) . '" data-product-name="' . esc_attr( $product_name ) . '" data-base-label="' . esc_attr( $base_label ) . '"';
 		$name_codes = ! empty( $attributes['summaryNameCodes'] ) ? ' data-name-codes="1"' : '';
-		$out .= ' data-axes="' . esc_attr( (string) wp_json_encode( $details['axes'] ) ) . '"' . $name_codes . ' data-pending-label="' . esc_attr( sgs_rich_text_kses( $pending_label, false ) ) . '" data-pending-text="' . esc_attr( $pending_text ) . '">';
-		$out .= '<details class="sgs-choice-flow__summary-toggle" open>';
+		$out       .= ' data-axes="' . esc_attr( (string) wp_json_encode( $details['axes'] ) ) . '"' . $name_codes . ' data-pending-label="' . esc_attr( sgs_rich_text_kses( $pending_label, false ) ) . '" data-pending-text="' . esc_attr( $pending_text ) . '">';
+		$out       .= '<details class="sgs-choice-flow__summary-toggle" open>';
 
 		// The collapsed mobile/compact row (D4): a 72px thumbnail, the
 		// product name, and the running total — `summary.js` keeps both this

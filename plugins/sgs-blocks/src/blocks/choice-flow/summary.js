@@ -93,6 +93,11 @@ function updateImage( panelEl, variationId ) {
 			imageEl.hidden = true;
 		}
 	} );
+	panelEl
+		.querySelectorAll( '.sgs-choice-flow__summary-no-photo' )
+		.forEach( ( noPhotoEl ) => {
+			noPhotoEl.hidden = !! src;
+		} );
 	if ( flowRoot ) {
 		updateOptionPhotos( flowRoot, src );
 	}

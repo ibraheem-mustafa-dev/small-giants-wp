@@ -22,6 +22,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/product-card-no-photo.php';
+
 require_once __DIR__ . '/choice-flow-product-attribute-step.php';
 require_once __DIR__ . '/class-product-manifest.php';
 
@@ -121,6 +123,10 @@ if ( ! function_exists( 'sgs_choice_flow_variation_seed_attr' ) ) {
 			$stage_image = $image_id > 0 && '' !== $singles[ $image_id ]
 				? $singles[ $image_id ]
 				: ( isset( $combo['imageUrl'] ) ? (string) $combo['imageUrl'] : '' );
+			// A placeholder is no photo (the product card's own test).
+			if ( ! sgs_product_card_has_real_image( $stage_image ) ) {
+				$stage_image = '';
+			}
 
 			$seed[ (string) $combo_key ] = array(
 				'v' => isset( $combo['variationId'] ) ? (int) $combo['variationId'] : 0,

@@ -907,6 +907,32 @@
 	display: none;
 }
 
+/* A product with no photo: its brand (else its name) fills the photo's square. */
+.sgs-choice-flow__summary-no-photo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1 / 1;
+	padding: 8px;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.28em;
+	font-family: var(--wp--preset--font-family--heading, inherit);
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.sgs-choice-flow__summary-summary-media .sgs-choice-flow__summary-no-photo {
+	height: 100%;
+	padding: 4px;
+	font-size: 0.625rem;
+	letter-spacing: 0.08em;
+}
+
+.sgs-choice-flow__summary-no-photo[hidden] {
+	display: none;
+}
+
 .sgs-choice-flow__summary-title {
 	margin: 0 0 4px;
 	font-size: 1rem;
