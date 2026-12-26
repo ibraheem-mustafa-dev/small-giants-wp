@@ -51,6 +51,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'headerBackLineMargin', 'box', '@r .sgs-account__header-backline:not(.sgs-account__header-backline--again)', array( 'margin' ), '' ),
 		array( 'headerBackRuleWidth', 'rule', '@r .sgs-account__header-back', array( 'border-bottom' ), '' ),
 		array( 'registerHintMarginTop', 'len', '@r .sgs-account__register-hint', array( 'margin-top' ), '' ),
+		array( 'registerHintMarginBottom', 'len', '@r .sgs-account__register-hint', array( 'margin-bottom' ), '' ),
 		array( 'mobileHintMargin', 'box', '@r .sgs-account__mobile-hint', array( 'margin' ), '' ),
 		// Sign-in and register: spacing and size.
 		array( 'authPairGap', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'gap' ), '' ),

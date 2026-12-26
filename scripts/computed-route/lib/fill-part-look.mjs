@@ -395,6 +395,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'margin-bottom' === property && null !== v && px( s( 'stack:gap-below' ) ) ) {
 				v += px( s( 'stack:gap-below' ) );
 			}
+			// The space a column draws above a part under an earlier sibling (stackGapBefore) is part of its top margin, as in a box.
+			if ( 'margin-top' === property && null !== v && px( s( 'stack:gap-before' ) ) ) {
+				v += px( s( 'stack:gap-before' ) );
+			}
 			// A part whose live holder draws the space below it (heldSpace) has none of its own.
 			if ( 'margin-bottom' === property && null !== v && 'true' === s( 'space:held' ) ) {
 				v = 0;

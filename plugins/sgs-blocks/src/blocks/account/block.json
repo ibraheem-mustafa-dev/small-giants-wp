@@ -1628,9 +1628,10 @@
 						"order": 127,
 						"clusters": [ "layout" ],
 						"attrMap": {
-							"css:margin-top": "registerHintMarginTop"
+							"css:margin-top": "registerHintMarginTop",
+							"css:margin-bottom": "registerHintMarginBottom"
 						},
-						"_note": "The hint line under the create-account form: the space above it."
+						"_note": "The hint line under the create-account form: the space above and below it."
 					},
 					"mobileHint": {
 						"selector": ".sgs-account__mobile-hint",
@@ -3821,6 +3822,10 @@
 			"registerHintMarginTop": {
 				"type": "object",
 				"description": "Register hint: space above per device: {desktop,tablet,mobile}. Unset keeps the stylesheet."
+			},
+			"registerHintMarginBottom": {
+				"type": "object",
+				"description": "Register hint: space below per device: {desktop,tablet,mobile}. Unset keeps the stylesheet."
 			},
 			"mobileHintMargin": {
 				"type": "object",

@@ -104,6 +104,11 @@ const ROWS_HEAD = [
 		'len',
 		__( 'Register hint: space above', 'sgs-blocks' ),
 	],
+	[
+		'registerHintMarginBottom',
+		'len',
+		__( 'Register hint: space below', 'sgs-blocks' ),
+	],
 	[ 'mobileHintMargin', 'box', __( 'Mobile hint margin', 'sgs-blocks' ) ],
 ];
 

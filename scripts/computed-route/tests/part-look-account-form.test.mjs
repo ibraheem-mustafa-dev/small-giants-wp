@@ -152,3 +152,14 @@ test( 'MUST FAIL: the cap on each sign-in panel is the width the draft draws it 
 	assert.deepEqual( evalRule( 'authPairCellMaxWidth', {} ).writes, [], 'negative: panels the read did not find write nothing' );
 } );
 
+
+test( 'MUST FAIL: a top margin read as one side takes the space the column draws above the part (a hint 6px under its field, with a margin of its own of 0)', async () => {
+	await page.setContent( '<!doctype html><body style="margin:0"><label style="display:flex;flex-direction:column;gap:6px">Password<input type="password"><span>8 characters or more</span></label></body>' );
+	const spec = ( flags ) => ( { anchors: {}, parts: { registerHint: { from: 'page', match: { tag: [ 'span' ] }, ...flags } } } );
+	const found = ( flags ) => page.evaluate( findPartsInPage, { spec: spec( flags ), names: [ 'registerHint' ], props: READ_PROPS, pages: {} } );
+	const rows = [ ROW( 'registerHintMarginTop', 'margin-top', 'registerHint' ), ROW( 'registerHintMarginBottom', 'margin-bottom', 'registerHint' ) ];
+	const written = async ( flags ) => Object.fromEntries( look( rows, { registerHint: atAll( ( await found( flags ) ).registerHint ) } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.deepEqual( await written( { stackGapBefore: true } ), { registerHintMarginTop: { desktop: '6px' }, registerHintMarginBottom: { desktop: '0px' } } );
+	// Negative control: a part the locator does not flag reads its own margin.
+	assert.deepEqual( ( await written( {} ) ).registerHintMarginTop, { desktop: '0px' } );
+} );
