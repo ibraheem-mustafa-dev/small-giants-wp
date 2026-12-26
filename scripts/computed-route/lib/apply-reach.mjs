@@ -148,18 +148,23 @@ const AUTHORED = `( { tpl } ) => {
 
 // The ids of the draft's own-element hover records the pointer never reaches: every drawn copy of the element is under another
 // element (a sheet laid over a picture), so its :hover never starts and the motion it states is never seen. A record a parent
-// drives, and an element that is not drawn or not on screen at this read, is left as it is. `page` is the served draft at rest;
+// drives, and an element that is not drawn or not on screen at this read, is left as it is; so is a record naming several elements
+// unless every one of them is covered. `page` is the served draft at rest;
 // `rootComponent` is the draft component the page serves as `Root`.
 export async function unreachedHovers( page, records, rootComponent ) {
 	const out = new Set();
 	for ( const r of records ) {
-		const { dc, template_tpl_id: id } = r.element || {};
-		if ( 'hover' !== r.trigger?.type || r.ancestorDriven || /^parent-driven/.test( r.trigger.detail || '' ) || ! dc || undefined === id || null === id ) {
+		const { dc } = r.element || {};
+		const ids = [ r.element?.template_tpl_id ?? [] ].flat();
+		if ( 'hover' !== r.trigger?.type || r.ancestorDriven || /^parent-driven/.test( r.trigger.detail || '' ) || ! dc || ! ids.length ) {
 			continue;
 		}
-		const tpl = `${ dc === rootComponent ? 'Root' : dc }|${ id }`;
-		const at = await page.evaluate( reachOf, [ { tpl: `${ tpl }#0` }, tpl, AUTHORED ] );
-		false === at?.hit && out.add( r.id );
+		let covered = true;
+		for ( let i = 0; i < ids.length && covered; i++ ) {
+			const tpl = `${ dc === rootComponent ? 'Root' : dc }|${ ids[ i ] }`;
+			covered = false === ( await page.evaluate( reachOf, [ { tpl: `${ tpl }#0` }, tpl, AUTHORED ] ) )?.hit;
+		}
+		covered && out.add( r.id );
 	}
 	return out;
 }
