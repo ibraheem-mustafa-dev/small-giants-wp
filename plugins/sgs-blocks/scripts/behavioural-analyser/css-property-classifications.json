@@ -8368,7 +8368,7 @@
       "attr": "pickMargin",
       "fields": {
         "css_property": "margin",
-        "css_element": "pick"
+        "css_element": "configurator-area"
       }
     },
     {
@@ -49974,6 +49974,13 @@
     },
     {
       "slug": "sgs/container",
+      "attr": "bandFillsBox",
+      "fields": {
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/container",
       "attr": "borderColour",
       "fields": {
         "css_property": "border-color",
@@ -51598,6 +51605,78 @@
     },
     {
       "slug": "sgs/form-field-address",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
       "attr": "labelTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
@@ -51620,6 +51699,22 @@
       "attr": "labelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
         "css_element": "label"
       }
     },
@@ -51736,6 +51831,78 @@
     },
     {
       "slug": "sgs/form-field-date",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
       "attr": "labelTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
@@ -51763,6 +51930,22 @@
     },
     {
       "slug": "sgs/form-field-date",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
       "attr": "labelWritingMode",
       "fields": {
         "css_property": "writing-mode",
@@ -51775,6 +51958,78 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "label"
       }
     },
@@ -51807,6 +52062,22 @@
     },
     {
       "slug": "sgs/form-field-email",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
       "attr": "labelWritingMode",
       "fields": {
         "css_property": "writing-mode",
@@ -51819,6 +52090,78 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "label"
       }
     },
@@ -51851,6 +52194,22 @@
     },
     {
       "slug": "sgs/form-field-file",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
       "attr": "labelWritingMode",
       "fields": {
         "css_property": "writing-mode",
@@ -51863,6 +52222,78 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "label"
       }
     },
@@ -51895,6 +52326,22 @@
     },
     {
       "slug": "sgs/form-field-number",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
       "attr": "labelWritingMode",
       "fields": {
         "css_property": "writing-mode",
@@ -51907,6 +52354,78 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "label"
       }
     },
@@ -51934,6 +52453,22 @@
       "attr": "labelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
         "css_element": "label"
       }
     },
@@ -51956,6 +52491,78 @@
     },
     {
       "slug": "sgs/form-field-select",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
       "attr": "labelTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
@@ -51978,6 +52585,22 @@
       "attr": "labelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
         "css_element": "label"
       }
     },
@@ -52068,6 +52691,78 @@
     },
     {
       "slug": "sgs/form-field-text",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
       "attr": "labelTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
@@ -52090,6 +52785,22 @@
       "attr": "labelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
         "css_element": "label"
       }
     },
@@ -52227,6 +52938,78 @@
     },
     {
       "slug": "sgs/form-field-textarea",
+      "attr": "labelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
       "attr": "labelTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
@@ -52249,6 +53032,22 @@
       "attr": "labelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "labelTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
         "css_element": "label"
       }
     },

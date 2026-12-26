@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "3afba3a1fd941982",
+   "fp": "a6699b88d8735852",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "954a60baee08bafb",
+   "fp": "88cb75dfe07f05da",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3933031d11fc787a",
+   "fp": "1ee3b15bd5eb4e02",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -190,7 +190,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "a17410226074b53e",
+  "check": "c32db6f17e835cf0",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -230,7 +230,7 @@
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
    "includes/forms/field-own-style.php": "1048ebfee96c072f",
-   "includes/forms/field-render-helpers.php": "eea1168eb99638e3",
+   "includes/forms/field-render-helpers.php": "d475372501ce6c78",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
    "includes/fx-generative-background.php": "0eed6d8e16bfdb2b",
@@ -414,7 +414,7 @@
    "includes/product-field-values.php": "ebd5a3deff129347",
    "includes/product-filter-chip-chosen.php": "f7ea52c1bbe9bd09",
    "includes/product-filter-chips-gap.php": "7a04eb2f22ddfa4c",
-   "includes/product-filter-look.php": "7f4a90b4edcc6096",
+   "includes/product-filter-look.php": "752a03cb55b1875f",
    "includes/render-helpers.php": "fdb5167c09ef4701",
    "includes/section-anchored-layers.php": "326a6d06b9486584",
    "includes/shape-dividers.php": "e827bb683ae38e09",
@@ -423,14 +423,14 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
-   "includes/woocommerce/commerce-look/cards.php": "690ebb814de18477",
-   "includes/woocommerce/commerce-look/fields.php": "7d762dee3bac0c94",
+   "includes/woocommerce/commerce-look/cards.php": "bfe0f87f6405db63",
+   "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
-   "includes/woocommerce/commerce-look/line-items.php": "7d0814beb31b0c06",
+   "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
    "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
    "includes/woocommerce/commerce-look/summary.php": "f39756ae5cccf817",
-   "includes/woocommerce/commerce-look/table.php": "4d2523f4816d088b",
+   "includes/woocommerce/commerce-look/table.php": "6fa3f434bd04cdd9",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
    "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
@@ -459,7 +459,7 @@
    "reach:assets/css/gift-card.css": "d0a0c1e9cdce3e85",
    "reach:assets/css/header-behaviours.css": "dfb69525589c547f",
    "reach:assets/css/inline-formats.css": "998246fc4ebabedc",
-   "reach:assets/css/media-base.css": "cc72fc022a907691",
+   "reach:assets/css/media-base.css": "26437732d84b4683",
    "reach:assets/css/media-bg.css": "da5ded2137a73478",
    "reach:assets/css/media-mask.css": "9c97315555f94e18",
    "reach:assets/css/media-overlay.css": "a237cad24a263906",

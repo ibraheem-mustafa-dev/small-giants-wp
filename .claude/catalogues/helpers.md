@@ -1323,6 +1323,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `FlexWrapControl.js` | `FlexWrapControl (default)` | FlexWrapControl - the "Wrap" choice for a block's row of items (`flexWrap`: '' \| 'nowrap' \| 'wrap'). |
 | `form-field-preview.js` | `fieldLabelClasses`, `fieldDefaultValue`, `FieldCounterPreview` | Shared editor-canvas preview bits for the SGS form field blocks (Spec 04 FR-4-4, 4-5, 4-8). |
 | `FormFieldAdvancedPanel.js` | `FormFieldAdvancedPanel (default)`, `AUTOCOMPLETE_TOKENS`, `INPUTMODE_OPTIONS` | "Advanced field settings" inspector panel shared by the SGS form field blocks (Spec 04 FR-4-3 to FR-4-8). |
+| `FormFieldLabelLook.js` | `FormFieldLabelLook (default)`, `formFieldLabelAttrKeys` | A single form field's own label look, colour and typography: the "Field label" panel and its editor-canvas preview, mounted by… |
 | `GradientCapableColourControl.js` | `GradientCapableColourControl (default)`, `isGradientValue` | GradientCapableColourControl — the text-colour gradient rollout's shared control (Task 1b, "text" builder). |
 | `GradientOverlayControl.js` | `GradientOverlayControl (default)`, `gradientOverlayAttrName`, `gradientOverlayAttrKeys` | GradientOverlayControl |
 | `hideDuplicateLabels.js` | `markDuplicateLabels`, `useHideDuplicateLabels`, `DUPLICATE_LABEL_CLASS` | Hides, by the visually-hidden technique, the label an inner control draws when it repeats the label its `ResponsiveOverride`… |
@@ -1387,7 +1388,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**84 files.**
+**85 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

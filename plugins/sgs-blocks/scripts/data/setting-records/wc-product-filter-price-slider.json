@@ -205,42 +205,42 @@
  ],
  "proofCache": [
   {
-   "fp": "4d7179eb3c516183",
+   "fp": "c517e7fa1d7e1d92",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8ee3b795737a110c",
+   "fp": "91a79d92793eed15",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "614bd55805fcb330",
+   "fp": "faededc7d04a2406",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "058779addc650aba",
+   "fp": "4841a818e377460b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ad3b4c5d0ddee2da",
+   "fp": "4b0ff0b8104be1c9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5a044c861c29f9d0",
+   "fp": "8d0584ba8cc570ba",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "39cfdfcb83edeffd",
+   "fp": "47047d615935f176",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e03cb71a16eba0be",
+   "fp": "e99c62c2f7ff1bbc",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -281,7 +281,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "a17410226074b53e",
+  "check": "c32db6f17e835cf0",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -321,7 +321,7 @@
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
    "includes/forms/field-own-style.php": "1048ebfee96c072f",
-   "includes/forms/field-render-helpers.php": "eea1168eb99638e3",
+   "includes/forms/field-render-helpers.php": "d475372501ce6c78",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
    "includes/fx-generative-background.php": "0eed6d8e16bfdb2b",
@@ -505,7 +505,7 @@
    "includes/product-field-values.php": "ebd5a3deff129347",
    "includes/product-filter-chip-chosen.php": "f7ea52c1bbe9bd09",
    "includes/product-filter-chips-gap.php": "7a04eb2f22ddfa4c",
-   "includes/product-filter-look.php": "7f4a90b4edcc6096",
+   "includes/product-filter-look.php": "752a03cb55b1875f",
    "includes/render-helpers.php": "fdb5167c09ef4701",
    "includes/section-anchored-layers.php": "326a6d06b9486584",
    "includes/shape-dividers.php": "e827bb683ae38e09",
@@ -514,14 +514,14 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
-   "includes/woocommerce/commerce-look/cards.php": "690ebb814de18477",
-   "includes/woocommerce/commerce-look/fields.php": "7d762dee3bac0c94",
+   "includes/woocommerce/commerce-look/cards.php": "bfe0f87f6405db63",
+   "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
-   "includes/woocommerce/commerce-look/line-items.php": "7d0814beb31b0c06",
+   "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
    "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
    "includes/woocommerce/commerce-look/summary.php": "f39756ae5cccf817",
-   "includes/woocommerce/commerce-look/table.php": "4d2523f4816d088b",
+   "includes/woocommerce/commerce-look/table.php": "6fa3f434bd04cdd9",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
    "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
@@ -550,7 +550,7 @@
    "reach:assets/css/gift-card.css": "d0a0c1e9cdce3e85",
    "reach:assets/css/header-behaviours.css": "dfb69525589c547f",
    "reach:assets/css/inline-formats.css": "998246fc4ebabedc",
-   "reach:assets/css/media-base.css": "f8d9af025672d6b8",
+   "reach:assets/css/media-base.css": "964360834b72192d",
    "reach:assets/css/media-bg.css": "da5ded2137a73478",
    "reach:assets/css/media-mask.css": "9c97315555f94e18",
    "reach:assets/css/media-overlay.css": "a237cad24a263906",

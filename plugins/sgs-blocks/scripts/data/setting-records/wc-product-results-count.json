@@ -237,47 +237,47 @@
  ],
  "proofCache": [
   {
-   "fp": "34533e9b192baccd",
+   "fp": "2d3d65a09fe25c8d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9a903a2737a43e1d",
+   "fp": "4652b0f93af45b00",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bcec35e49cafcab7",
+   "fp": "c4d6daa2b50205ce",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "efa42b4df96ad34b",
+   "fp": "0521068dce093189",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5e9672bb9a667a58",
+   "fp": "c58d136bccf67e37",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8f136bdeacd2e965",
+   "fp": "4dfb85e004225b12",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c2a7b69cdf97441d",
+   "fp": "cc9dd1b42e41e97a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8a1d588de0b873b0",
+   "fp": "b0a720ddf85bf58b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8f83c9c4b52fd0bc",
+   "fp": "fd530d026d544b1a",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -358,7 +358,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "a17410226074b53e",
+  "check": "c32db6f17e835cf0",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
