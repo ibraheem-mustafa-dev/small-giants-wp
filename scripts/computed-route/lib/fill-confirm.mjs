@@ -161,7 +161,12 @@ export function verdictOf( dr, defect ) {
 // Every write's confirm records. writes: Fill's writes ({ node, index, block, slot, prop, attr, after }); nodes:
 // lib/fill-skeleton.mjs::skeletonNodes; reads: lib/fill-read.mjs::readDraft's result; defects: defectIndex();
 // rootComponent: the entry draft's component; calFor( block ): the block's calibration, for the effect records (none without it).
-export function confirmRecords( { writes, nodes, reads, defects = new Map(), rootComponent, calFor = null } ) {
+export function confirmRecords( { writes, nodes, reads, defects = new Map(), rootComponent, calFor = null, settled = [] } ) {
+	// A cap Fill wrote less the padding a block above holds (lib/fill-shared-element.mjs::capInsideHeld) is confirmed against the same.
+	const less = ( w, width, v ) => {
+		const px = settled.find( ( r ) => r.cut && r.node === w.node && r.property === w.prop )?.cut[ width ];
+		return px && /^[\d.]+px$/.test( String( v ?? '' ) ) ? `${ Math.round( ( parseFloat( v ) - px ) * 1000 ) / 1000 }px` : v;
+	};
 	const out = [];
 	// A unit partner write (fontSizeUnit beside fontSize) is part of its value write's record, never one of its own.
 	for ( const w of writes.filter( ( x ) => x.prop && ! x.prop.startsWith( '(' ) && ! x.unit ) ) {
@@ -184,8 +189,8 @@ export function confirmRecords( { writes, nodes, reads, defects = new Map(), roo
 			if ( ! snap || snap.missing ) {
 				continue;
 			}
-			const declared = layer ? null : reads.declared?.[ width ]?.[ target.id ]?.[ w.prop ] ?? null;
-			const rendered = ( layer ? snap.pseudo?.[ layer ]?.[ w.prop ] : snap.styles?.[ w.prop ] ) ?? null;
+			const declared = layer ? null : less( w, width, reads.declared?.[ width ]?.[ target.id ]?.[ w.prop ] ?? null );
+			const rendered = less( w, width, ( layer ? snap.pseudo?.[ layer ]?.[ w.prop ] : snap.styles?.[ w.prop ] ) ?? null );
 			const c = compareDR( w.prop, declared, rendered, parseFloat( snap.styles?.[ 'font-size' ] ) || 16 );
 			const safeArea = layer ? null : safeAreaRead( declared, rendered );
 			out.push( { ...record, draftId, width, declared, renderedDraft: rendered, dr: c.dr, tolerance: c.tolerance, verdict: verdictOf( c.dr, defects.get( draftId )?.has( w.prop ) ), ...( safeArea ? { safeArea } : {} ) } );

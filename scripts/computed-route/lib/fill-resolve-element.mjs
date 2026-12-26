@@ -32,7 +32,7 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { linkLineResult, sweepResult } from './fill-underline-sweep.mjs';
-import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
+import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, capInsideHeld, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { restoresDefault } from './fill-font-relative.mjs';
 import { joinAxes } from './fill-gap-axes.mjs';
 import { notInForce } from './fill-device-mode.mjs';
@@ -374,6 +374,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			continue;
 		}
 		let draft = allDrafts[ prop ];
+		const capped = 'max-width' === prop && ! layer ? capInsideHeld( st, rec, target, snaps, draft ) : null;
+		if ( capped ) {
+			draft = capped.draft;
+			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] ), widths: Object.keys( capped.cut ).map( Number ), reason: 'parent-held', cut: capped.cut, detail: `the draft's one box holds this cap and its side padding, and a block above holds that padding round this block: the cap here is ${ valueText( draft ) }` } );
+		}
 		// The widths the element was read at: a row naming a value at fewer of them says which (lib/fill-resolve-state.mjs::valueText).
 		// A property the draft's code declares at some widths only (a touch strip's photo height) has a value at those widths alone,
 		// and a plain value would claim every width the element was read at.

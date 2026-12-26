@@ -158,3 +158,34 @@ export function rootDefersTo( cal, rec, target ) {
 	const own = rootPaints( cal );
 	return { slot: part.t.slot, props: new PropSet( [ ...part.props ].filter( ( p ) => ! own.has( p ) ), ( p ) => part.props.has( p ) && ! own.has( p ) ) };
 }
+
+// The draft's one border-box holds both a width cap and side padding, and a block above holds that padding on its part round this
+// element: the block's own cap is the draft's less the padding held outside it, so its words wrap at the draft's width. draft: the
+// max-width per width; snaps: the element's reads per width. Returns { draft, cut: { width: px } }, or null where nothing is cut.
+export function capInsideHeld( st, rec, target, snaps, draft ) {
+	if ( '' !== target?.slot || ! target.finder ) {
+		return null;
+	}
+	const sides = new Set();
+	for ( let child = rec, i = rec.parent; null !== i && undefined !== i; child = st.nodes[ i ], i = st.nodes[ i ].parent ) {
+		const ref = refOf( st.flat[ i ] );
+		for ( const t of st.nodes[ i ].targets.filter( ( x ) => '' !== x.slot && readsSame( x, target, child ) ) ) {
+			// A side the part already shows with no write (its default look) is held by it too.
+			const held = [ ...st.out.writes.filter( ( x ) => x.node === ref && ( x.readSlot ?? x.slot ) === t.slot ), ...( st.out.settled || [] ).filter( ( x ) => x.node === ref && x.slot === t.slot && [ 'equal', 'already-set' ].includes( x.reason ) ).map( ( x ) => ( { prop: x.property } ) ) ];
+			held.forEach( ( x ) => [ 'padding', 'padding-left', 'padding-right' ].includes( x.prop ) && ( 'padding' === x.prop ? [ 'padding-left', 'padding-right' ] : [ x.prop ] ).forEach( ( p ) => sides.add( p ) ) );
+		}
+	}
+	const out = { ...draft };
+	const cut = {};
+	for ( const [ w, value ] of Object.entries( draft ) ) {
+		const styles = snaps[ w ]?.styles || {};
+		// The used width is the layout box's only where the box is sized by its border box (a content box's is narrower).
+		const borderBox = Math.abs( ( snaps[ w ]?.layoutRect?.w ?? NaN ) - parseFloat( styles.width ) ) < 0.5;
+		const px = borderBox && /^[\d.]+px$/.test( String( value ) ) ? [ ...sides ].reduce( ( sum, p ) => sum + ( parseFloat( styles[ p ] ) || 0 ), 0 ) : 0;
+		if ( px > 0 && parseFloat( value ) > px ) {
+			cut[ w ] = px;
+			out[ w ] = `${ Math.round( ( parseFloat( value ) - px ) * 1000 ) / 1000 }px`;
+		}
+	}
+	return Object.keys( cut ).length ? { draft: out, cut } : null;
+}
