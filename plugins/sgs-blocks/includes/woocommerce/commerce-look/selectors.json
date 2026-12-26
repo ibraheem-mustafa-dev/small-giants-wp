@@ -1532,11 +1532,11 @@
 			}
 		},
 		"coupon_placeholder": {
-			"checkout": ".wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input:not(.is-active) label",
-			"cart": ".wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input:not(.is-active) label",
+			"checkout": ".wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input:is(:not(.is-active), :has(> input[value=\"\"])) label",
+			"cart": ".wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input:is(:not(.is-active), :has(> input[value=\"\"])) label",
 			"also": {
-				"cart": ".sgs-gift-card-panel__field.wc-block-components-text-input:not(.is-active) label",
-				"checkout": ".sgs-gift-card-panel__field.wc-block-components-text-input:not(.is-active) label"
+				"cart": ".sgs-gift-card-panel__field.wc-block-components-text-input:is(:not(.is-active), :has(> input[value=\"\"])) label",
+				"checkout": ".sgs-gift-card-panel__field.wc-block-components-text-input:is(:not(.is-active), :has(> input[value=\"\"])) label"
 			},
 			"label": "Discount and gift card box words while the box is empty",
 			"columns": [

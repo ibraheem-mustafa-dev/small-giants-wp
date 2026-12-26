@@ -257,7 +257,8 @@ final class CommerceLookNewSettingsTest extends TestCase {
 			),
 			'checkout'
 		);
+		$this->assertStringContainsString( ':has(> input[value=""])) label', $css, 'a focused empty box keeps its words inside it, so the rule reaches it by its empty value too' );
 		// The faded rule repeats the scope four times; the set opacity repeats it as often and prints after it.
-		$this->assertMatchesRegularExpression( '/opacity:0\.75;\}.*(\.sgs-x){4} [^{}]*:not\(\.is-active\) label[^{}]*\{opacity:1;\}/s', $css );
+		$this->assertMatchesRegularExpression( '/opacity:0\.75;\}.*(\.sgs-x){4} [^{}]*:not\(\.is-active\)[^{}]*label[^{}]*\{opacity:1;\}/s', $css );
 	}
 }
