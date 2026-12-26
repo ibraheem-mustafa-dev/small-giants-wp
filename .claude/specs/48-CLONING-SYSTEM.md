@@ -733,6 +733,7 @@ Fill reads each element's declared value per width and state from the code (step
 
 **Sizes and place**
 - A declared height or width on a replaced image whose other dimension is not declared as a length is the block's `max-height` or `max-width` calibrated on that element where the block paints it larger at every width (`lib/fill-dimensions.mjs::dimensionWrites` rule 2b, asked on the image itself). An `auto` size under a `none` ceiling counts as larger than any declared size (`::pictureRoom`). A draft image the block draws at one inner element of its tag is that element's slot too (`lib/skeleton-part-slots.mjs::mediaSelfSlot`, element tags from `lib/skeleton-context.mjs::calTagsFor`).
+- A container the draft makes a grid or flex box, stretched by its parent beside a neighbour (or grown in a column), gets `bandFillsBox`, so the block's content band takes the box's height (`lib/fill-band-stretch.mjs`).
 - A declared height on an element whose block holds both height and minimum height is written to the minimum (same box, and it grows with longer client content; Bean, 2026-12-04) when the draft's content fits at every read width and the box neither crops nor scrolls. The fixed height stays when (`lib/fill-height-floor.mjs::heightFloorWrites`, run after `dimensionWrites`):
   - the content is taller at any width or of unknown height;
   - the box crops or scrolls (`overflow-y` other than visible);

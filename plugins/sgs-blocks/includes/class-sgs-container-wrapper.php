@@ -1711,9 +1711,11 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 
 			// A container whose height comes from itself (an aspect ratio, a fixed height, a minimum height at any tier) passes
 			// that height to its content band, so a child set to fill it fills it (style.css `.sgs-container--sized`). A
-			// grid/flex layout on the band is handled by the flex-fill above; this covers the plain band. Never added to a
-			// container sized by its content.
-			if ( ! $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height ) ) || '' !== ( $sgs_box_ratio ?? '' ) || $sgs_has_box_height ) ) {
+			// grid/flex layout on the band is handled by the flex-fill above; this covers the plain band. A box its parent
+			// stretches has no size setting of its own, so it asks with `bandFillsBox`. Otherwise never added to a container
+			// sized by its content.
+			$sgs_own_height = ! $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height ) ) || '' !== ( $sgs_box_ratio ?? '' ) || $sgs_has_box_height );
+			if ( $sgs_own_height || ! empty( $attributes['bandFillsBox'] ) ) {
 				$classes[] = 'sgs-container--sized';
 			}
 			if ( '' !== $page_trail_html ) {

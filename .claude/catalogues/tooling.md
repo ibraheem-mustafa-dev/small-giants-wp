@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3045 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3046 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1065,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1241 scripts
+#### `scripts/` — 1242 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1298,6 +1298,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-auto-basis.mjs` | script-call | A flex item in a row whose basis is `auto` is sized by the width its code declares, so where a setting of the block paints the basis (a swipe or… |
 | `computed-route/lib/fill-auto-centre.mjs` | manifest+script-call | A draft box that sits off its parent's start edge because of automatic side margins (`margin: 0 auto`) or a self-alignment |
 | `computed-route/lib/fill-auto-tracks.mjs` | manifest+script-call | The draft's own auto-fill or auto-fit track list on one element (Spec 48 FR-48-8). A grid the draft declares as `repeat(auto-fill, minmax(150px… |
+| `computed-route/lib/fill-band-stretch.mjs` | manifest+script-call | A container whose draft element is itself the grid or flex box, and whose parent stretches it to a neighbour's height |
 | `computed-route/lib/fill-band.mjs` | manifest+script-call | The content band's width (Spec 48 FR-48-8, Spec 02 container `contentWidth`) for Fill. A block built on the shared container wrapper renders its… |
 | `computed-route/lib/fill-behaviour.mjs` | manifest+script-call | Writes the recognised script-driven effects of one skeleton node (Spec 48 FR-48-77; lib/motion-behaviours.mjs recognises them… |
 | `computed-route/lib/fill-binding-group.mjs` | script-call | Binding grouping (Spec 48 FR-48-41, row 5): elements that share one `{{ }}` binding in their style attribute share one setting. The fact record… |

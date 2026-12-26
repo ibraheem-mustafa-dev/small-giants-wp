@@ -36,7 +36,7 @@ const STRETCHES = new Set( [ '', 'normal', 'stretch' ] );
 // The target of the element holding `target`'s element: the parent node's root for a node's root element, the element one
 // step up the slot path for an inner one (lib/fill-held.mjs::elementContext). Null at the top of the surface; undefined where
 // the node holds no target for it.
-function holderTarget( nodes, rec, target ) {
+export function holderTarget( nodes, rec, target ) {
 	if ( '' === ( target.slot ?? '' ) ) {
 		return null === rec.parent || undefined === rec.parent ? null : ( nodes[ rec.parent ]?.targets || [] ).find( ( t ) => '' === ( t.slot ?? '' ) );
 	}
@@ -46,7 +46,7 @@ function holderTarget( nodes, rec, target ) {
 
 // Why the box's parent lays it out so that a minimum height paints differently from the fixed height at one width, or null.
 // parent: its read (null at the top of the surface, undefined where unread); own: the box's own styles.
-function layoutHold( parent, own ) {
+export function layoutHold( parent, own ) {
 	if ( null === parent ) {
 		return null;
 	}

@@ -70,7 +70,8 @@
 /* Fill ("Match its space"): the height the surrounding layout gives, at least the parent container's min-height
    (--sgs-media-fill-floor, printed by the renderer) or 12rem when nothing sets one. */
 .sgs-media-box--fill {
-	display: block;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	height: auto;
 	min-height: 100%;
 	flex: 1 1 auto;
@@ -79,6 +80,7 @@
 }
 
 .sgs-media-box--fill::before {
+	grid-area: 1 / 1;
 	content: "";
 	display: block;
 	height: var(--sgs-media-fill-floor, 12rem);
@@ -87,6 +89,8 @@
 .sgs-media-box--fill > .sgs-media-el,
 .sgs-media-box--fill > .sgs-media-picture > .sgs-media-el,
 .sgs-media-box--fill > .sgs-media-box__mask {
+	/* The grid area is the containing block, so the box's own Padding insets the picture. */
+	grid-area: 1 / 1 / 2 / 2;
 	position: absolute;
 	inset: 0;
 	width: 100%;

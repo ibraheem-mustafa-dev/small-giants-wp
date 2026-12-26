@@ -468,6 +468,11 @@
 			"default": {},
 			"description": "Position among the parent's grid or flex items, per device. Lower numbers come first; empty keeps the source order. Tablet inherits desktop until it sets its own."
 		},
+		"bandFillsBox": {
+			"type": "boolean",
+			"default": false,
+			"description": "When the surrounding grid or row stretches this box taller than its content, the content band takes the whole height, so its rows and a picture set to fill it stretch with the box. Off keeps the band at the height of its content."
+		},
 		"boxAspectRatio": {
 			"type": "string",
 			"default": "",

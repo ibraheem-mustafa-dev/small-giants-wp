@@ -540,6 +540,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		layout && `sgs-container--${ layout }`,
 		'section' === attributes.ground && 'sgs-container--ground-section',
 		sectionPad && 'sgs-container--section-pad',
+		attributes.bandFillsBox && 'sgs-container--sized',
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -925,6 +926,18 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 						onChange={ ( obj ) =>
 							setAttributes( { boxMaxHeight: obj } )
 						}
+					/>
+					<ToggleControl
+						label={ __( 'Content fills a stretched box', 'sgs-blocks' ) }
+						help={ __(
+							'When a neighbouring column makes this box taller than its content, the content inside stretches to the full height.',
+							'sgs-blocks'
+						) }
+						checked={ !! attributes.bandFillsBox }
+						onChange={ ( bandFillsBox ) =>
+							setAttributes( { bandFillsBox } )
+						}
+						__nextHasNoMarginBottom
 					/>
 					<ResponsiveOverride
 						label={ __( 'Order', 'sgs-blocks' ) }

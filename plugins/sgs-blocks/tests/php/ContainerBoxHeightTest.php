@@ -161,6 +161,16 @@ final class ContainerBoxHeightTest extends TestCase {
 	}
 
 	#[RunInSeparateProcess]
+	public function test_a_box_asked_to_fill_a_stretch_is_marked_sized(): void {
+		$block = $this->block( 'sgs/container', array( 'minHeight', 'boxHeight', 'boxMaxHeight' ) );
+		$asked = SGS_Container_Wrapper::render( array( 'bandFillsBox' => true ), $block, '<p>x</p>', 'section' );
+		$off   = SGS_Container_Wrapper::render( array( 'bandFillsBox' => false ), $block, '<p>x</p>', 'section' );
+
+		$this->assertStringContainsString( 'sgs-container--sized', $asked, 'the band takes the height the parent gives the box' );
+		$this->assertStringNotContainsString( 'sgs-container--sized', $off, 'off leaves the band at the height of its content' );
+	}
+
+	#[RunInSeparateProcess]
 	public function test_a_block_that_does_not_declare_the_settings_prints_nothing(): void {
 		// A composite whose own `height` setting sizes one of its parts, and which carries stray box values.
 		$block = $this->block( 'sgs/before-after', array( 'height', 'minHeight' ) );

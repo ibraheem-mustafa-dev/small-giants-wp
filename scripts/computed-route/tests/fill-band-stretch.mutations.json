@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-band-stretch.mjs",
+		"find": "return column || siblings.some(",
+		"replace": "return true || siblings.some(",
+		"why": "a box alone in its row is told to fill a stretch nothing gives it"
+	},
+	{
+		"file": "lib/fill-band-stretch.mjs",
+		"find": "! layoutHold( held, own.styles || {} )",
+		"replace": "false",
+		"why": "a box its parent holds at content height is given the setting"
+	},
+	{
+		"file": "lib/fill-band-stretch.mjs",
+		"find": "const { before, after } = setAttr( flat[ rec.index ], { attr: BAND_ATTR, value: true } );",
+		"replace": "const { before, after } = { before: null, after: true };",
+		"why": "the write is listed but the tree never gets the setting"
+	}
+]
