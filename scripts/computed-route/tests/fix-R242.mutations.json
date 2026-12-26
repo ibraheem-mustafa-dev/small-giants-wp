@@ -68,7 +68,7 @@
 	{
 		"file": "lib/skeleton-form-steps.mjs",
 		"find": "...( d?.sending?.sending ? { sending: d.sending.sending } : {} )",
-		"replace": "",
+		"replace": "...{}",
 		"why": "the sending words are lost"
 	},
 	{

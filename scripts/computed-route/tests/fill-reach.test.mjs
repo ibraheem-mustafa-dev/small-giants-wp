@@ -79,6 +79,8 @@ test( 'MUST FAIL: a container height tie breaks to the element\'s own setting ov
 	const gradients = candidates( db, 'sgs/container', 'background-image', 'hover' ).filter( ( g ) => /^(backgroundColourHoverGradient|textColourHoverGradient)$/.test( g.attr_name ) );
 	assert.equal( gradients.length, 2, 'the hover gradient pair exists' );
 	assert.equal( ownElementSetting( db, 'sgs/container', gradients ).length, 2, 'neither is a part: nothing breaks' );
+	const tie = [ { attr_name: 'minHeight', css_element: 'wrapper' }, { attr_name: 'bgSvgMinHeight', css_element: null } ];
+	assert.deepEqual( ownElementSetting( db, 'sgs/container', tie ).map( ( r ) => r.attr_name ), [ 'minHeight' ], 'the part\'s setting leaves the tie' );
 	assert.equal( ownElementSetting( db, 'sgs/container', rows.slice( 0, 1 ) ).length, 1 );
 } );
 
