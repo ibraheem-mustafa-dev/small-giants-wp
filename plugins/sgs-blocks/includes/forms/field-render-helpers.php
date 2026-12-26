@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/field-name-scope.php';
 require_once __DIR__ . '/field-focus-css.php';
 require_once dirname( __DIR__ ) . '/helpers-inline-formats.php';
+require_once dirname( __DIR__ ) . '/render-helpers.php';
 
 /**
  * Open a form field wrapper div.
@@ -111,6 +112,25 @@ function field_open( array $attributes, string $type, string $extra_class = '' )
 }
 
 /**
+ * Scoped CSS for one field's own label look (`labelColour` and the `label*` typography set), so a field outside an
+ * sgs/form can style its label, and a field inside one can differ from it. The selector outranks the form's own label rule.
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $uid        The label's uid class, no leading dot.
+ * @return string CSS text without a <style> wrapper; '' when nothing is set.
+ */
+function field_label_style_css( array $attributes, string $uid ): string {
+	$selector = '.sgs-form-field .sgs-form-field__label.' . $uid;
+	$colour   = (string) ( $attributes['labelColour'] ?? '' );
+	$css      = '' !== $colour ? $selector . '{color:' . sgs_colour_value( $colour ) . ';}' : '';
+
+	// The keys the field blocks declare as per-breakpoint objects.
+	$tiered = array( 'labelFontSize', 'labelLineHeight', 'labelLetterSpacing', 'labelTextAlign', 'labelTextStrokeWidth' );
+
+	return $css . sgs_typography_css_rule( $attributes, 'label', $selector, '', false, false, $tiered );
+}
+
+/**
  * Render a field label.
  *
  * @param string $field_id   Field identifier (from field_id()).
@@ -129,10 +149,15 @@ function field_label( string $field_id, array $attributes ): string {
 	// placeholder or panel text say what it is for).
 	$hidden = 'hidden' === ( $attributes['labelStyle'] ?? 'visible' );
 
-	return sprintf(
+	// A label look set on this field rides on a uid class of its own; a field with none prints no <style>.
+	$uid   = 'sgs-fl-' . substr( md5( wp_json_encode( $attributes ) . $field_id ), 0, 8 );
+	$css   = field_label_style_css( $attributes, $uid );
+	$style = '' === $css ? '' : '<style>' . wp_strip_all_tags( $css ) . '</style>';
+
+	return $style . sprintf(
 		'<label for="%s" class="sgs-form-field__label%s">%s%s</label>',
 		esc_attr( $field_id ),
-		$hidden ? ' sgs-sr-only' : '',
+		( $hidden ? ' sgs-sr-only' : '' ) . ( '' === $css ? '' : ' ' . $uid ),
 		sgs_rich_text_kses( (string) $label, false ),
 		$required ? field_required_mark() : field_optional_tag( $attributes )
 	);

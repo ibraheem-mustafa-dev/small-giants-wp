@@ -26,10 +26,28 @@
             "enabledExtensions": [ "childSizing" ],
             "elements": {
                 "label": {
+                    "selector": ".sgs-form-field__label",
                     "label": "Field label",
                     "order": 1,
-                    "clusters": [],
-                    "_note": "Renders as <label class=\"sgs-form-field__label\"> — no per-instance colour/font-size/weight attribute exists on this block; the label is styled entirely by shared framework CSS across the form-field siblings. clusters: [] is a genuine gap, not hidden."
+                    "clusters": [
+                        "text"
+                    ],
+                    "prefix": "label",
+                    "motion": false,
+                    "attrMap": {
+                        "css:color": "labelColour",
+                        "css:-webkit-text-stroke-width": "labelTextStrokeWidth",
+                        "css:-webkit-text-stroke-color": "labelTextStrokeColour",
+                        "css:writing-mode": "labelWritingMode"
+                    },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:-webkit-text-stroke-color": "labelTextStrokeColourHover"
+                            }
+                        }
+                    },
+                    "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::field_label_style_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
                 },
                 "input": {
                     "label": "Address sub-inputs",
@@ -62,6 +80,25 @@
             "default": "",
             "role": "content"
         },
+        "labelColour": {"type": "string", "default": "", "description": "Colour of this field's label: a palette slug or a colour value. Empty = the form's Label colour, or the stylesheet's."},
+        "labelFontSize": {"type": "object", "default": {}},
+        "labelFontSizeUnit": {"type": "string", "default": "px"},
+        "labelFontFamily": {"type": "string", "default": ""},
+        "labelFontWeight": {"type": "string", "default": ""},
+        "labelFontStyle": {"type": "string", "enum": ["", "normal", "italic"], "default": ""},
+        "labelTextTransform": {"type": "string", "enum": ["", "none", "uppercase", "lowercase", "capitalize"], "default": ""},
+        "labelTextDecoration": {"type": "string", "enum": ["", "none", "underline", "line-through"], "default": ""},
+        "labelLineHeight": {"type": "object", "default": {}},
+        "labelLineHeightUnit": {"type": "string", "default": "em"},
+        "labelLetterSpacing": {"type": "object", "default": {}},
+        "labelLetterSpacingUnit": {"type": "string", "default": "em"},
+        "labelTextAlign": {"type": "object", "default": {}},
+        "labelTextWrap": {"type": "string", "enum": ["", "wrap", "nowrap", "balance", "pretty", "stable"], "default": ""},
+        "labelTextStrokeWidth": {"type": "object", "default": {}},
+        "labelTextStrokeColour": {"type": "string", "default": ""},
+        "labelTextStrokeColourHover": {"type": "string", "default": ""},
+        "labelTextColumns": {"type": "number"},
+        "labelWritingMode": {"type": "string", "enum": ["", "horizontal-tb", "vertical-rl", "vertical-lr"], "default": ""},
         "required": {
             "type": "boolean",
             "default": false

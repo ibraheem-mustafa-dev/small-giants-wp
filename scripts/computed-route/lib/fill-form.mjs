@@ -452,9 +452,17 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.
 			true === node.attributes?.required && ( form.marks.push( drawsStar( control ) ), form.gaps.push( starGapOf( control ) ) );
 			// The drawn label's look (a text field's) or question's (a choice group's) at each width, for the form's label settings.
+			// A field outside any sgs/form has no form to carry it: its label's look is the field's own setting.
 			for ( const [ into, key ] of [ [ form.labels, 'labelLook' ], [ form.legends, 'legendLook' ] ] ) {
 				const [ desktop, tablet, mobile ] = [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ target?.id ]?.form?.[ key ] ?? null );
-				desktop && into.push( { desktop, tablet, mobile } );
+				if ( ! desktop ) {
+					continue;
+				}
+				if ( 'labelLook' === key && ! formOwner( rec ) && has( rec.name, 'labelColour' ) ) {
+					labelLookWrites( { labels: [ { desktop, tablet, mobile } ], attributes: node.attributes || {}, snapshot, has: ( a ) => has( rec.name, a ) } ).forEach( ( w ) => apply( out, node, ref, rec, w ) );
+				} else {
+					into.push( { desktop, tablet, mobile } );
+				}
 			}
 			// The read-back: every value written must be the draft fact it came from; a disagreement is a named problem in the report.
 			out.unmapped.push( ...readback( { writes: made.writes, el: control, field: hit, copy } ).map( ( reason ) => ( { node: ref, block: rec.name, property: 'form read-back', value: '', slot: '', reason } ) ) );

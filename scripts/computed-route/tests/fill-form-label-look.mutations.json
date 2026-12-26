@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "'labelLook' === key && ! formOwner( rec ) && has( rec.name, 'labelColour' )",
+		"replace": "false",
+		"why": "a field outside any form writes no label look"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "'labelLook' === key && ! formOwner( rec ) && has( rec.name, 'labelColour' )",
+		"replace": "'labelLook' === key && has( rec.name, 'labelColour' )",
+		"why": "a field inside a form takes the look on itself"
+	}
+]

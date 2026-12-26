@@ -1,7 +1,10 @@
 // The form's label settings follow the labels and group questions the draft draws (lib/fill-form-behaviour.mjs::labelLookWrites).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'fs';
 import { labelLookWrites } from '../lib/fill-form-behaviour.mjs';
+import { formWrites } from '../lib/fill-form.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const at = ( size, weight = '700', colour = 'rgb(58, 46, 38)' ) => ( { size, weight, colour } );
 const views = ( d, t = d, m = t ) => ( { desktop: d, tablet: t, mobile: m } );
@@ -23,4 +26,42 @@ test( 'labels that disagree, or none drawn, write nothing; a saved value is not 
 	assert.deepEqual( run( { labels: [ views( at( 13 ) ), views( at( 14 ) ) ] } ), {} );
 	assert.deepEqual( run( {} ), {} );
 	assert.deepEqual( run( { labels: [ views( at( 13 ) ) ], attributes: { labelFontSize: { desktop: 13 }, labelFontWeight: '700', labelColour: '#3A2E26' } } ), {} );
+} );
+
+// A field outside any sgs/form (a product's gift note) has no form to carry its label's look: the field's own settings take
+// it (lib/fill-form.mjs::formWrites). The database answers for a setting the field's block.json declares, as a seeded one does.
+const BLOCKS = new URL( '../../../plugins/sgs-blocks/src/blocks/', import.meta.url );
+function seededDb() {
+	const db = openDb();
+	const declares = ( block, attr ) => !! JSON.parse( fs.readFileSync( new URL( `${ block.slice( 4 ) }/block.json`, BLOCKS ), 'utf8' ) ).attributes?.[ attr ];
+	return {
+		prepare: ( sql ) => {
+			const real = db.prepare( sql );
+			return {
+				get: ( ...args ) => real.get( ...args ) ?? ( sql.includes( 'FROM block_attributes' ) && 2 === args.length && args[ 0 ].startsWith( 'sgs/form-field-' ) && declares( ...args ) ? { default_value: null, enum_values: null } : undefined ),
+				all: ( ...args ) => real.all( ...args ),
+			};
+		},
+	};
+}
+const field = ( name, index, parent ) => ( { index, name, parent, targets: [ { slot: '', id: `t${ index }`, finder: { tpl: `R/${ index }#0` } } ] } );
+function pass( { inForm } ) {
+	const area = { name: 'sgs/form-field-textarea', attributes: { label: 'Your message' }, innerBlocks: [] };
+	const wrap = { name: inForm ? 'sgs/form' : 'sgs/container', attributes: {}, innerBlocks: [ area ] };
+	const nodes = [ { index: 0, name: wrap.name, parent: null, targets: [] }, field( area.name, 1, 0 ) ];
+	const form = { tag: 'textarea', type: 'textarea', id: null, name: null, required: false, labelLook: at( 15, '700', 'rgb(58, 42, 34)' ) };
+	const reads = { widths: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { t1: { form } } ] ) ) };
+	const out = formWrites( { nodes, flat: [ wrap, area ], refOf: ( n ) => ( n === area ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
+	return ( block ) => Object.fromEntries( out.writes.filter( ( w ) => w.block === block && /^(label|legend)(Colour|Font)/.test( w.attr ) ).map( ( w ) => [ w.attr, w.after ] ) );
+}
+
+test( 'a field outside any form takes its own label look', () => {
+	const of = pass( { inForm: false } );
+	assert.deepEqual( of( 'sgs/form-field-textarea' ), { labelColour: '#3A2A22', labelFontSize: { desktop: 15 }, labelFontWeight: '700' } );
+} );
+
+test( 'a field inside a form leaves its label look to the form', () => {
+	const of = pass( { inForm: true } );
+	assert.deepEqual( of( 'sgs/form-field-textarea' ), {} );
+	assert.deepEqual( of( 'sgs/form' ), { labelColour: '#3A2A22', labelFontSize: { desktop: 15 }, labelFontWeight: '700' } );
 } );

@@ -79,6 +79,8 @@ import './shop-settings';
 // Per-field Optional tag switch for the form field blocks; the canvas preview rule is imported here for the same reason as child-sizing.scss.
 import './form-optional-tag';
 import './form-optional-tag.scss';
+// Per-field label colour and typography for the form field blocks.
+import './form-field-label';
 import './product-collection-card-min';
 import './post-content-lists';
 import './post-time-to-read-short';
