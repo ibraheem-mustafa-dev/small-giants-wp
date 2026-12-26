@@ -45,3 +45,18 @@ test( 'MUST FAIL: entries that differ only in value, widths, path or state are a
 	assert.equal( addEntries( file, rows ).length, 5 );
 	assert.equal( addEntries( file, rows ).length, 0, 'a repeat adds nothing' );
 } );
+
+test( 'MUST FAIL: a later pass\'s value for one fact takes those widths from an earlier pass\'s entry, on a repeat run too', () => {
+	const file = fileWith( [ entry( 'D-9', { decided: '2026-12-01 Bean', reason: 'chosen', widths: [ 1440 ], expected: { value: '9px' } } ) ] );
+	const first = () => entry( 'D-10', { path: '.row', widths: [ 1024, 1440 ], expected: { value: '36px' } } );
+	const later = () => entry( 'D-11', { path: '.row', widths: [ 1440 ], expected: { value: '46px' }, reason: 'margin and padding' } );
+	const saved = () => load( file ).filter( ( e ) => '.row' === e.path ).map( ( e ) => [ e.id, e.expected.value, e.widths ] );
+	for ( const turn of [ 1, 2 ] ) {
+		const run = fillLedger( file, 'help' );
+		run.add( [ first() ] );
+		run.add( [ later() ] );
+		run.finish();
+		assert.deepEqual( saved(), [ [ 'D-10', '36px', [ 1024 ] ], [ 'D-11', '46px', [ 1440 ] ] ], `run ${ turn }` );
+	}
+	assert.equal( load( file ).find( ( e ) => 'D-9' === e.id ).expected.value, '9px', 'a person\'s entry is never narrowed' );
+} );

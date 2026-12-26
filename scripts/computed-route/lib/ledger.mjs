@@ -228,6 +228,31 @@ export const sameEntry = ( a, b ) => said( a ) === said( b );
 // A person's entry names the person or the decision instead.
 export const fillWrote = ( e ) => 'fill' === e.by || /^\S+ (?:FR-48-\d+|Bean ruling \(24px target size\))$/.test( e.decided ?? '' );
 
+// Whether two value entries decide the same fact: one property of one element, state and layer of one surface.
+const sameFact = ( a, b ) => [ 'scope', 'node', 'path', 'state', 'pseudo', 'property' ].every( ( k ) => ( a[ k ] ?? null ) === ( b[ k ] ?? null ) );
+
+// A later pass of one Fill run reads what an earlier one left in the reads, so its value for a fact is the one that stands:
+// each of this run's earlier entries (`own`) loses the widths a new entry decides with another value, and goes when none is left.
+// A judge takes the first entry that covers a row, so two values for one width would let the earlier one win. `again( entry )`
+// is the entry an earlier run saved that says what a narrowed one now says, kept in its place so it holds its number.
+function supersede( file, entries, own, again ) {
+	const valued = entries.filter( ( e ) => undefined !== e.expected?.value && e.widths );
+	const narrowed = ( x ) => valued.filter( ( e ) => sameFact( x, e ) && e.expected.value !== x.expected.value ).reduce( ( widths, e ) => widths.filter( ( w ) => ! e.widths.includes( w ) ), x.widths );
+	valued.length && withFileLock( `${ file }.lock`, () => {
+		const held = load( file );
+		let changed = false;
+		const left = held.flatMap( ( x ) => {
+			const widths = own( x ) && undefined !== x.expected?.value && x.widths ? narrowed( x ) : x.widths;
+			if ( widths?.length === x.widths?.length ) {
+				return [ x ];
+			}
+			changed = true;
+			return widths.length && ! again( { ...x, widths } ) ? [ { ...x, widths } ] : [];
+		} );
+		changed && save( file, left );
+	} );
+}
+
 // The ledger as one Fill run uses it. What Fill itself wrote for this surface (`scope`) in an earlier run is worked out again from the draft,
 // so it is left out of `entries()` until this run writes it again: an earlier answer never decides a later one, and a repeated Fill gives the
 // same tree. `add` keeps the number of an entry the file already holds; `finish` drops the earlier entries this run did not reach.
@@ -238,6 +263,11 @@ export function fillLedger( file, scope ) {
 		entries: () => load( file ).filter( ( e ) => ! waiting.has( e.id ) ),
 		add( entries ) {
 			const again = ( e ) => earlier.find( ( x ) => sameEntry( x, e ) );
+			supersede( file, entries, ( x ) => x.scope === scope && fillWrote( x ) && ! waiting.has( x.id ), ( e ) => {
+				const old = again( e );
+				old && waiting.delete( old.id );
+				return old;
+			} );
 			entries.map( again ).filter( Boolean ).forEach( ( x ) => waiting.delete( x.id ) );
 			return addEntries( file, entries.filter( ( e ) => ! again( e ) ).map( ( e ) => ( { ...e, by: 'fill' } ) ) );
 		},
