@@ -177,10 +177,9 @@ export function spacedBelow( instances, unheld ) {
 // The copies of a control the draft states a height for (`height` or `min-height` in px, its padding equal above and below) with the
 // vertical padding that makes the block's own line box that tall: half of the height less the line box and the borders. The line box is
 // the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
-// A control already padded that tall, one that is not a button or link, or one that stacks its content in a column (a tile's
-// icon over its name over its price holds more than one line) is as read.
+// A control already padded that tall, one that is not a button or link, or one that holds one piece of content above another
+// (`content:stacked`, lib/fill-part-look-page.mjs: more than one line) is as read.
 export function heightPadded( instances, lineHeight = null ) {
-	const stacked = ( s ) => /flex$/.test( String( s.display ?? '' ) ) && /^column/.test( String( s[ 'flex-direction' ] ?? '' ) );
 	const padded = ( i ) => {
 		const s = i.styles || {};
 		const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => /^([\d.]+)px$/.exec( String( s[ p ] ?? '' ).trim() )?.[ 1 ] ).find( Boolean );
@@ -188,7 +187,7 @@ export function heightPadded( instances, lineHeight = null ) {
 		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
 		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
 		const space = Math.floor( ( Number( stated ) - line - border ) / 2 );
-		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || stacked( s ) || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
+		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || 'true' === s[ 'content:stacked' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
 			return i;
 		}
 		return { ...i, styles: { ...s, 'padding-top': `${ space }px`, 'padding-bottom': `${ space }px` } };

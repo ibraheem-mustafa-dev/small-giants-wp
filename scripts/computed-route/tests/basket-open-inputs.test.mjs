@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { partLookModeWrites } from '../lib/fill-part-look-modes.mjs';
 import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
-import { buildLook, heightPadded, sharedReadFlags, spacedBelow } from '../lib/fill-part-look.mjs';
+import { READ_PROPS, buildLook, findPartsInPage, heightPadded, sharedReadFlags, spacedBelow } from '../lib/fill-part-look.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 import { lineSetting } from '../lib/fill-item-lines.mjs';
@@ -183,11 +184,27 @@ test( 'a box that is no control, one with no stated height and one already padde
 	assert.equal( padOf( button( { 'padding-top': '18px', 'padding-bottom': '18px' } ) ), '18px' );
 } );
 
-test( 'MUST FAIL: a tile that stacks its content in a column is more than one line, so its height is not turned into padding', () => {
-	const tile = { 'decl:height': '87px', 'padding-top': '12px', 'padding-bottom': '12px', display: 'flex', 'flex-direction': 'column' };
-	assert.equal( padOf( button( tile ) ), '12px' );
-	assert.equal( padOf( button( { ...tile, 'flex-direction': 'row' } ) ), '30px', 'a row is one line: padded as before' );
-	assert.equal( padOf( button( { display: 'block', 'flex-direction': 'column' } ) ), '14px', 'flex-direction means nothing outside a flex box' );
+test( 'MUST FAIL: a control that holds one piece of content above another is more than one line, so its height is not turned into padding', () => {
+	const card = { 'decl:height': '', 'decl:min-height': '66px', 'font-size': '16px', 'padding-top': '10px', 'padding-bottom': '10px', display: 'grid', 'content:stacked': 'true' };
+	assert.equal( padOf( button( card ) ), '10px' );
+	assert.equal( padOf( button( { ...card, 'content:stacked': '' } ) ), '20px', 'one line: padded as before' );
+} );
+
+test( 'MUST FAIL: the page read says which controls hold content above content: a two-line grid card and a column tile, not a row of icon and words', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( `<!doctype html><body style="font:16px/1.2 sans-serif">
+			<button id="card" style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:66px"><span style="width:12px;height:12px;display:block"></span><span style="display:flex;flex-direction:column"><b>Standard</b><span style="font-size:13px">3 to 5 days</span></span><b>£3.95</b></button>
+			<button id="tile" style="display:flex;flex-direction:column"><svg width="24" height="24"></svg><span>Card</span></button>
+			<button id="row" style="display:flex;align-items:center;position:relative"><svg width="24" height="40"></svg><span>Pay now</span><i style="position:absolute;top:-30px;left:0">New</i></button></body>` );
+		const part = ( id ) => ( { from: 'page', match: { tag: [ 'button' ] }, pick: id } );
+		const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { card: part( 'first' ), row: part( 'last' ), all: { from: 'page', match: { tag: [ 'button' ] } } } }, names: [ 'card', 'row', 'all' ], props: READ_PROPS, pages: {} } );
+		assert.deepEqual( found.all.map( ( i ) => i.styles[ 'content:stacked' ] ), [ 'true', 'true', '' ] );
+	} finally {
+		await browser.close();
+	}
 } );
 
 const rowsNamed = ( names2 ) => cartRows.filter( ( r ) => names2.includes( r.attr_name ) );

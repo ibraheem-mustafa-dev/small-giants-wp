@@ -166,5 +166,23 @@
 		"find": "...( p.sameAs ? flags( p.sameAs, seen ) : [] ) ];",
 		"replace": "];",
 		"why": "a second spelling reads the part without its flags"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "|| 'true' === s[ 'content:stacked' ] ||",
+		"replace": "||",
+		"why": "a two-line card's height is turned into one line's padding"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'true' : '';\n\t};\n\tconst labelGap",
+		"replace": "'' : '';\n\t};\n\tconst labelGap",
+		"why": "no control is read as holding two lines"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( out( n ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a badge taken out of the flow counts as a line"
 	}
 ]
