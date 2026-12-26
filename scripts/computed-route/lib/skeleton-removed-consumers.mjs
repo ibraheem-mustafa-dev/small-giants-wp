@@ -13,7 +13,8 @@
 //   chips: [ { block, settings, look } ]  two or more words-only buttons in one removed row, just before the block under the
 //                                same parent, are its filter chips; the settings turn them on. `look` names the settings the
 //                                chips' own paint goes to: `rest` ({ setting: css property }) from the chip most of the row
-//                                looks like, `active` from the one that differs, `padding` the resting chip's box
+//                                looks like, `active` from the one that differs, `padding` the resting chip's box,
+//                                `height` ({ setting, floor }) its height where that is under the block's minimum
 import { glyphy } from './skeleton-part-pairing.mjs';
 
 const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;
@@ -52,6 +53,10 @@ function chipLook( look, buttons, has ) {
 	1 === others.length && Object.entries( look.active || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( others[ 0 ], property ) ) );
 	const sides = SIDES.map( ( side ) => [ side, resting( rest, `padding-${ side }` ) ] );
 	look.padding && sides.every( ( [ , v ] ) => null != v ) && set( look.padding, { desktop: Object.fromEntries( sides ) } );
+	// A chip the draft draws shorter than the block's floor keeps the draft's height at every width.
+	const heights = Object.entries( rest.box || {} ).filter( ( [ w ] ) => rest.visible?.[ w ] ).map( ( [ , b ] ) => b?.h ).filter( ( h ) => h > 0 );
+	const short = heights.length ? Math.min( ...heights ) : null;
+	look.height && null !== short && short < look.height.floor && set( look.height.setting, `${ Math.round( short * 100 ) / 100 }px` );
 	return out;
 }
 

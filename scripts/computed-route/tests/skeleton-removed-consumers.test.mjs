@@ -115,3 +115,16 @@ test( 'the filter chips take the draft row\'s resting look, the odd one out its 
 	assert.deepEqual( node.decided.filterPadding, { desktop: { top: '10px', right: '16px', bottom: '10px', left: '16px' } } );
 	assert.deepEqual( node.attributes, { showFilters: true }, 'paint values are decided, never skeleton attributes' );
 } );
+
+const tall = ( h ) => ( { box: { 375: { h }, 1440: { h } }, visible: { 375: true, 1440: true }, resolved: { 1440: {} } } );
+const chipHeight = ( h ) => {
+	const node = { name: 'sgs/post-grid', attributes: {} };
+	const cfg = { chips: [ { block: 'sgs/post-grid', look: { rest: {}, height: { setting: 'filterMinHeight', floor: 44 } } } ] };
+	removedConsumers( { cfg, nodes: new Map( [ [ 'grid', node ] ] ), m: model( blogEls.map( ( e ) => ( 'button' === e.tag ? { ...e, ...tall( h ) } : e ) ) ), rowOf: blogRows() } );
+	return node.decided?.filterMinHeight;
+};
+
+test( 'filter chips the draft draws under the block\'s minimum keep the draft\'s height; taller ones leave the setting alone', () => {
+	assert.equal( chipHeight( 42 ), '42px' );
+	assert.equal( chipHeight( 46 ), undefined );
+} );
