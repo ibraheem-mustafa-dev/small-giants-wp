@@ -404,6 +404,11 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 	if ( ! replaces ) {
 		const lines = [ heading, ...message ].filter( Boolean );
 		lines.length && want.push( [ 'successMessage', lines.map( htmlText ).join( '<br>' ) ] );
+		// Under the form the block draws its message in a filled box that no setting changes, so a colour alone could be unreadable.
+		const under = ( at.heading || at.paragraphs[ 0 ] )?.look;
+		if ( lines.length && under ) {
+			out.unmapped.push( { property: 'sent message look', value: `${ under.color }, ${ under[ 'font-size' ] }`, slot: '', reason: `${ block } has no setting for the box of a message shown under the form, so the draft's look of that message is not written` } );
+		}
 	} else {
 		want.push( [ 'successDisplay', 'replace' ], [ 'successHeading', htmlText( heading ) ], [ 'successMessage', message.map( htmlText ).join( '<br>' ) ] );
 		heading && want.push( ...typeWrites( 'successHeading', views, ( v ) => v.heading, snapshot ) );

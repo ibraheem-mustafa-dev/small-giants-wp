@@ -68,6 +68,8 @@ test( 'a view that takes the form\'s place writes its parts; the reset button we
 
 test( 'negative control: a view shown under the form writes only its words', () => {
 	assert.deepEqual( sent( { view: { replaces: false, views: { desktop: read }, words } } ).map( ( w ) => w.attr ), [ 'successMessage' ] );
+	const out = sentViewWrites( { block: 'sgs/form', view: { replaces: false, views: { desktop: read }, words }, tokenOf: () => null, has: () => true } );
+	assert.ok( out.unmapped.some( ( u ) => 'sent message look' === u.property ), 'the message\'s look is reported' );
 } );
 
 test( 'MUST FAIL: chips the draft gives no checked state are named by the state their click sets', () => {
