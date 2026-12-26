@@ -18,6 +18,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
+import { withDraftPage } from './lib/fill-read.mjs';
+import { unreachedHovers } from './lib/apply-reach.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { readTree, addRefs, refOf, walk } from './lib/tree.mjs';
 import { lintSkeleton } from './lint.mjs';
@@ -48,6 +50,7 @@ import { fillRunRows } from './lib/run-ledger-fill.mjs';
 import { fillStates, targetSnap } from './lib/fill-state.mjs';
 import { lateFocusRests } from './lib/fill-state-focus.mjs';
 import { revealMarkWrites } from './lib/fill-reveal-marks.mjs';
+import { starRunWrites } from './lib/fill-star-runs.mjs';
 import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
 import { logoSizeWrites } from './lib/fill-logo-size.mjs';
@@ -670,7 +673,12 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...refusalRows( { opener: { ...opener, refused: motionRefused }, nodes, flat, refOf } ) );
 		const refused = [ ...readRefused, ...motionRefused ];
 		const entrances = nodes.filter( ( x ) => x.targets.length ).map( ( n ) => ( { node: refOf( flat[ n.index ] ), block: n.name, measured: widestSample( sampled[ n.targets[ 0 ].id ] ) ?? null } ) );
-		const motion = motionWrites( { facts, draftFolder: path.join( repo, 'sites', o.client, 'handoff' ), nodes, flat, refOf, records: intakeParts.records, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), opened: opener?.opened ?? null, revealImages: revealPictures.images, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, inventory } );
+		// A hover the pointer never reaches in the draft (its element lies under another) is no motion of the page's.
+		const hovers = intakeParts.records.some( ( r ) => 'hover' === r.trigger?.type );
+		const unreached = hovers ? await laps.lap( 'hover reach', () => withDraftPage( { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, ( page ) => unreachedHovers( page, intakeParts.records, intakeParts.rootComponent ) ) ) : new Set();
+		const motionRecords = intakeParts.records.filter( ( r ) => ! unreached.has( r.id ) );
+		unreached.size && result.notes.push( `hover motion not written, the pointer never reaches its element in the draft: ${ [ ...unreached ].join( ', ' ) }` );
+		const motion = motionWrites( { facts, draftFolder: path.join( repo, 'sites', o.client, 'handoff' ), nodes, flat, refOf, records: intakeParts.records, unreached, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), opened: opener?.opened ?? null, revealImages: revealPictures.images, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, inventory } );
 		result.writes.push( ...motion.writes );
 		result.unmapped.push( ...motion.unmapped );
 		// The entrances of the draft elements a block's own inner parts stand for (the account page's header, forms and tab content), on the block's
@@ -684,7 +692,7 @@ export async function fillSurface( o ) {
 		// A hover move of a located part that is a motion target (a buy box's Add to bag button moving sideways), as the part's motion hover, where no
 		// lift distance or preset holds it (lib/part-hover-motion.mjs). The rows it takes are left out of the part CSS below.
 		const draws = drawsLook( { db } );
-		const partHover = partHoverMotionWrites( { looks: partModes.moveLooks, draws, records: intakeParts.records, template: templateOf( facts ), rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
+		const partHover = partHoverMotionWrites( { looks: partModes.moveLooks, draws, records: motionRecords, template: templateOf( facts ), rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...partHover.writes );
 		result.unmapped.push( ...partHover.unmapped );
 		result.notes.push( ...partHover.notes );
@@ -697,6 +705,8 @@ export async function fillSurface( o ) {
 		result.writes.push( ...revealed.writes );
 		result.unmapped.push( ...revealed.unmapped );
 		result.notes.push( ...revealed.notes );
+		// A rating the draft types as text stars sizes the block's own stars to the same row width (lib/fill-star-runs.mjs).
+		result.writes.push( ...starRunWrites( { nodes, flat, refOf, inventory, schemaOf: blockSchema, calFor } ).writes );
 		// A header the draft pins by its own CSS, or by the element that mounts it on the page, is sticky per tier (lib/fill-header-sticky.mjs).
 		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes, facts, rootComponent: intakeParts.rootComponent } );
 		result.writes.push( ...sticky.writes );

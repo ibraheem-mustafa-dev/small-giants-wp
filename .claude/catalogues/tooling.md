@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3020 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3022 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1065,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1234 scripts
+#### `scripts/` — 1236 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1476,6 +1476,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-space-after.mjs` | manifest+script-call | The space a dissolved wrapper puts after the block before it (Spec 48 section 3.4 step 3). |
 | `computed-route/lib/fill-spacing.mjs` | manifest+script-call | Spacing ownership (Spec 48 §3.4 step 3). Who owns the space between a parent's children is decided per tier, from the draft's code first: a flex or… |
 | `computed-route/lib/fill-split-align.mjs` | script-call | A split block whose draft grid places its items itself, where the clone's media fills the grid cell (Spec 48 FR-48-8, a block's look judged where it… |
+| `computed-route/lib/fill-star-runs.mjs` | script-call | A rating the draft types as text stars (`★★★★★`), on a block that draws its own stars as pictures: the picture's size is the one that makes the… |
 | `computed-route/lib/fill-state-apply.mjs` | script-call | In-page helpers of the state reader (Spec 48 FR-48-81, lib/fill-state-read.mjs::readStates): entering and leaving one state token on its host, and… |
 | `computed-route/lib/fill-state-code.mjs` | script-call | The code read of a state look (Spec 48 FR-48-81, R-47-4): a state the browser cannot be put into for a test (:visited, which scripts and DevTools… |
 | `computed-route/lib/fill-state-combos.mjs` | script-call | The state combinations a draft's stylesheets hold (Spec 48 FR-48-81, split from lib/fill-state-read.mjs): which vocabulary tokens a selector carries… |
@@ -1894,6 +1895,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-order.mjs` | manifest+script-call | The order a site run builds its surfaces in (Spec 48 FR-48-57, FR-48-55): template copies first, so a page never shows its post inside the theme's… |
 | `computed-route/lib/site-run-rank.mjs` | script-call | Ranks a site run's open walker rows (PF11). A clone run leaves thousands of open rows per page and a real gap is one row in about two thousand, so… |
 | `computed-route/lib/site-run-settings.mjs` | manifest+script-call | The site-wide settings a run read, applied to the clone's own site (Spec 48 FR-48-63, FR-48-87). A stage that reads a value belonging to the whole… |
+| `computed-route/lib/site-run-shop-settings.mjs` | manifest+script-call | The shop settings of the site a run writes (Spec 48 FR-48-55): the options the shop and checkout drafts call for, set by the site build's own steps… |
 | `computed-route/lib/site-run-solve-tree.mjs` | script-call | The tree a surface's run built, kept where surfaces.json names the surface's tree (`tree`). Solve (solve.mjs) reads and repairs that file, and a site… |
 | `computed-route/lib/site-run-solve.mjs` | manifest+script-call | The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and the… |
 | `computed-route/lib/site-run-stale-templates.mjs` | manifest+script-call | A saved template copy no surface builds any more, removed before a site run builds (Spec 48 FR-48-55 step 8 and FR-48-56). |

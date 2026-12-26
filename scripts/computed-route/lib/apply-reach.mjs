@@ -139,3 +139,27 @@ export function reachableIndex( recordsIndex, drafts ) {
 	}
 	return index;
 }
+
+// Finds an authored element's nth drawn copy inside its component, on a served draft: `tpl` is `<component>|<template id>#<n>`.
+const AUTHORED = `( { tpl } ) => {
+	const [ , dc, id, n ] = /^(.*)\\|(\\d+)#(\\d+)$/.exec( tpl );
+	return [ ...document.querySelectorAll( '[data-dc-tpl="' + id + '"]' ) ].filter( ( x ) => ( x.parentElement?.closest( '.sc-host' )?.dataset.scName ?? dc ) === dc )[ Number( n ) ] || null;
+}`;
+
+// The ids of the draft's own-element hover records the pointer never reaches: every drawn copy of the element is under another
+// element (a sheet laid over a picture), so its :hover never starts and the motion it states is never seen. A record a parent
+// drives, and an element that is not drawn or not on screen at this read, is left as it is. `page` is the served draft at rest;
+// `rootComponent` is the draft component the page serves as `Root`.
+export async function unreachedHovers( page, records, rootComponent ) {
+	const out = new Set();
+	for ( const r of records ) {
+		const { dc, template_tpl_id: id } = r.element || {};
+		if ( 'hover' !== r.trigger?.type || r.ancestorDriven || /^parent-driven/.test( r.trigger.detail || '' ) || ! dc || undefined === id || null === id ) {
+			continue;
+		}
+		const tpl = `${ dc === rootComponent ? 'Root' : dc }|${ id }`;
+		const at = await page.evaluate( reachOf, [ { tpl: `${ tpl }#0` }, tpl, AUTHORED ] );
+		false === at?.hit && out.add( r.id );
+	}
+	return out;
+}

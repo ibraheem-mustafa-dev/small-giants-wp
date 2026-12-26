@@ -438,13 +438,17 @@ function holdStill( doc, stills, pending ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, opened = null, revealImages = new Map(), media = {}, draftFolder = null } ) {
+export function motionWrites( { facts = null, nodes, flat, refOf, records: read, unreached = new Set(), sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, opened = null, revealImages = new Map(), media = {}, draftFolder = null } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
 	const measured = fillWrites.filter( ( w ) => 'visible-count' === w.how );
 	// Every settings write is checked against the framework DB's attributes: the handle given, else the framework DB itself.
 	const hasAttr = givenHasAttr ?? ( db ? hasAttrOf( db ) : undefined );
+	// `unreached`: ids of hover records whose element the pointer never reaches in the draft (lib/apply-reach.mjs::
+	// unreachedHovers). Neither the record nor the state read, which forces :hover, moves such an element.
+	const given = ( read || [] ).filter( ( r ) => ! unreached.has( r.id ) );
+	const covered = new Set( ( read || [] ).filter( ( r ) => unreached.has( r.id ) ).flatMap( ( r ) => [ r.element.template_tpl_id ].flat().map( ( id ) => templateKey( { dc: r.element.dc, tpl: id } ) ) ) );
 	// A script reveal's opacity and rise writes are one entrance (lib/motion-reveal.mjs::normaliseReveals).
 	const all = normaliseReveals( sameTriggerResolved( given ) );
 	// A part of content the draft's code injects is written on its holder's block as a custom target, never as the holder's own
@@ -553,7 +557,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			reads && ( own = withRestPadding( own, reads, t ) );
 			// A hover look only the state read finds (no inventory record reaches the element with that property) joins the
 			// element's one hover layer (lib/fill-state-motion.mjs::withStateHover).
-			if ( reads && targetName( n, t, targets, home, flat[ n.index ].attributes ) ) {
+			if ( reads && ! keys.some( ( k ) => covered.has( k ) ) && targetName( n, t, targets, home, flat[ n.index ].attributes ) ) {
 				own = withStateHover( own, stateMotionRecords( reads, t, siteTiming( ctx.tokens ) ), ( r ) => writesNothing( r, cls ) );
 			}
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.

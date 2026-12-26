@@ -1,7 +1,7 @@
 // A hover the pointer can never reach is not written, and a small child's hover is not its card's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reachRead, reachableIndex } from '../lib/apply-reach.mjs';
+import { reachRead, reachableIndex, unreachedHovers } from '../lib/apply-reach.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 const RESOLVE = 'function ( f ) { const m = /\\/(\\d+)#(\\d+)$/.exec( f.tpl ); return document.querySelectorAll( `[data-t="${ m[ 1 ] }"]` )[ Number( m[ 2 ] ) ] ?? null; }';
@@ -47,3 +47,28 @@ test( 'an unreached element loses its hover records, and only those', () => {
 	assert.deepEqual( out.get( 'Root/4' ), [ hover ] );
 	assert.deepEqual( index.get( 'Root/3' ), [ hover, load ] );
 } );
+
+test( 'an own-element hover under a cover is a hover the pointer never reaches', async () => {
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage( { viewport: { width: 800, height: 600 } } );
+		await page.setContent( `<div class="sc-host" data-sc-name="Root">
+<div style="position:relative;width:200px;height:200px"><span data-dc-tpl="161" style="position:absolute;inset:0"></span><span data-dc-tpl="162" style="position:absolute;inset:0"></span></div>
+<a data-dc-tpl="170" style="display:block;width:100px;height:40px">plain link</a>
+<div class="sc-host" data-sc-name="Card" style="position:relative;width:200px;height:200px"><i data-dc-tpl="161" style="display:block;width:200px;height:200px"></i></div></div>` );
+		const hover = ( id, dc, tpl, more = {} ) => ( { id, element: { dc, template_tpl_id: tpl }, trigger: { type: 'hover', detail: 'style-hover rule on the same element', ...more } } );
+		const records = [
+			hover( 'covered', 'Home', '161' ),
+			hover( 'cover', 'Home', '162' ),
+			hover( 'plain', 'Home', '170' ),
+			hover( 'childs own', 'Card', '161' ),
+			hover( 'driven by the card', 'Home', '161', { detail: 'parent-driven: the card' } ),
+			hover( 'not drawn', 'Home', '999' ),
+			{ ...hover( 'entrance', 'Home', '161' ), trigger: { type: 'in-view', detail: '' } },
+		];
+		assert.deepEqual( [ ...await unreachedHovers( page, records, 'Home' ) ], [ 'covered' ] );
+	} finally {
+		await browser.close();
+	}
+} );
+
