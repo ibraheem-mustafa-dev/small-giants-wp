@@ -1342,7 +1342,10 @@ body.woocommerce-cart .with-empty-cart-icon,
  * unchanged. Changing the card minimum does NOT recompute the 495px 1-up
  * threshold in the container query further down this file — see the note
  * there. */
-.sgs-shop-layout .wc-block-product-template {
+/* The grid rule reaches every list in the shop layout, and every list carrying a saved grid setting
+ * (`.sgs-shop-set`, includes/woocommerce/shop-settings/css.php) whatever wraps it: columns, gaps, phone gap, item width. */
+.sgs-shop-layout .wc-block-product-template,
+.wc-block-product-template.sgs-shop-set {
 	--sgs-shop-col-gap: var(--sgs-shop-col-gap-setting, 24px);
 	--sgs-shop-card-min: var(--sgs-shop-card-min-setting, 240px);
 
@@ -1388,7 +1391,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  *
  * `min-width: 0` is the standard grid-item override: without it `min-width: auto`
  * lets a long unbroken product title push its track past 1fr and desync the columns. */
-.sgs-shop-layout .wc-block-product-template.is-flex-container.is-flex-container.is-flex-container > li {
+.sgs-shop-layout .wc-block-product-template.is-flex-container.is-flex-container.is-flex-container > li,
+.wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li {
 	width: 100%;
 	max-width: 100%;
 	min-width: 0;
@@ -1397,7 +1401,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 /* Surfaces where WooCommerce did NOT add `.is-flex-container` (it only does so for
  * its own flex layout mode) never hit the rule above, so they only need the
  * grid-item guards. Kept separate so the specificity note stays honest. */
-.sgs-shop-layout .wc-block-product-template > li {
+.sgs-shop-layout .wc-block-product-template > li,
+.wc-block-product-template.sgs-shop-set > li {
 	max-width: 100%;
 	min-width: 0;
 }
@@ -1455,7 +1460,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * itself: a container query cannot style its own container, so with the
  * name on the grid the 1280px column rule (10e) never applied. The wrapper
  * is as wide as the grid (the toolbar and pagination sit inside it). */
-.sgs-shop-layout .wp-block-woocommerce-product-collection {
+.sgs-shop-layout .wp-block-woocommerce-product-collection,
+.wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set ) {
 	container: sgs-shop-grid / inline-size;
 }
 
@@ -1478,7 +1484,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * every other tier in this file — the grid's own width is what determines
  * its column count, not the window's. */
 @container sgs-shop-grid (min-width: 1280px) {
-	.sgs-shop-layout .wc-block-product-template {
+	.sgs-shop-layout .wc-block-product-template,
+	.wc-block-product-template.sgs-shop-set {
 		grid-template-columns: repeat(var(--sgs-shop-columns-wide, 4), 1fr);
 	}
 }
@@ -1677,7 +1684,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 /* "Grid" setting (sgs_shop_narrow_layout): upright cards, two a row on a narrow grid, at every
    width: each column's minimum is the smaller of the card minimum and half the row, which is two
    columns once the row is narrower than two card minimums and unchanged on wider rows. */
-.sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template {
+.sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template,
+.sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set {
 	grid-template-columns: repeat(auto-fill, minmax(min(var(--sgs-shop-card-min), calc(50% - var(--sgs-shop-col-gap) / 2)), 1fr));
 }
 
@@ -1686,7 +1694,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * minimum card width above, so a phone gets one full-width readable card rather
  * than two squashed ones. No column count is stated here either. */
 @media ( max-width: 767.98px ) {
-	.sgs-shop-layout .wc-block-product-template {
+	.sgs-shop-layout .wc-block-product-template,
+	.wc-block-product-template.sgs-shop-set {
 		/* The product list block's mobile column and row gaps first,
 		   then its phone gap that sets both, then today's defaults. */
 		--sgs-shop-col-gap: var(--sgs-shop-col-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, 16px));

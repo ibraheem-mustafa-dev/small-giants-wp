@@ -96,6 +96,17 @@ test( 'the product list gaps compute per device from the block', async () => {
 	}
 } );
 
+test( 'a list carrying a saved grid setting takes the grid rule with no shop layout around it', async () => {
+	const attrs = { sgsShopGridGap: { desktop: '28px', tablet: '22px', mobile: '14px' } };
+	for ( const [ width, gap ] of [ [ 375, '14px' ], [ 768, '22px' ], [ 1440, '28px' ] ] ) {
+		const page = await open( width, 'woocommerce/product-template', attrs, LIST );
+		await page.evaluate( () => document.querySelectorAll( '.sgs-shop-layout' ).forEach( ( el ) => el.classList.remove( 'sgs-shop-layout' ) ) );
+		assert.equal( ( await layout( page ) ).columnGap, gap, `at ${ width }` );
+		assert.equal( await page.evaluate( () => getComputedStyle( document.querySelector( '.wc-block-product-template' ) ).display ), 'grid' );
+		await page.close();
+	}
+} );
+
 test( 'a block column count fixes the grid on its device and carries down', async () => {
 	const attrs = { sgsShopGridColumns: { desktop: 3, mobile: 2 } };
 	const want = { 375: 2, 768: 3, 1440: 3 };
