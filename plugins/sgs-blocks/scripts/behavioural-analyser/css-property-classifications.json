@@ -8365,11 +8365,67 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickMargin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "pick"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickOptionGap",
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "pick-options"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickOptionTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "pick-option"
       }
     },
     {
@@ -8590,6 +8646,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickTileNumberLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "pick-tile-number"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickTileNumberWeight",
       "fields": {
         "css_property": "font-weight",
@@ -8644,7 +8708,7 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "pick-heading"
+        "css_element": "pick-hint"
       }
     },
     {
@@ -9536,6 +9600,15 @@
         "css_property": "transform",
         "css_element": "gallery-thumb",
         "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbStripSidePad",
+      "fields": {
+        "css_property": "padding-left",
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
       }
     },
     {
@@ -46991,6 +47064,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "configBeforeGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "extras-before"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "configColGap",
       "fields": {
         "css_property": "gap",
@@ -47440,6 +47522,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickHintGap",
+      "fields": {
+        "css_property": "column-gap",
+        "css_layer": "GRID",
+        "css_element": "pick-hint-row"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickOptionMargin",
       "fields": {
         "css_property": "margin",
@@ -47460,6 +47551,14 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickPricedDotPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "pick-priced-dot-pill"
       }
     },
     {
