@@ -230,6 +230,7 @@
 				"sgsShopGroupGap": { "type": "string", "role": "layout", "css_property": "gap", "css_element": "group-summary" },
 				"sgsShopGroupCountSize": { "type": "string", "role": "typography", "css_property": "font-size", "css_element": "group-count" },
 				"sgsShopGroupCountColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "group-count" },
+				"sgsShopGroupArrowSize": { "type": "string", "role": "layout", "css_property": "width,height", "css_element": "group-arrow" },
 				"sgsShopHideDesktopHeading": { "type": "boolean", "role": "behaviour" },
 				"sgsShopDrawerBreakpoint": { "type": "string", "role": "behaviour" },
 				"sgsShopDrawerApplyShowsCount": { "type": "boolean", "role": "behaviour" },
@@ -280,6 +281,7 @@
 			"attributes": {
 				"sgsShopListFontSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography", "css_property": "font-size", "css_element": "list-label" },
 				"sgsShopListRowSpacing": { "type": "string", "role": "layout", "css_property": "padding", "css_element": "list-label" },
+				"sgsShopListRowHeight": { "type": "string", "role": "layout", "css_property": "min-height", "css_element": "list-label" },
 				"sgsShopListFontWeight": { "type": "string", "role": "typography", "css_property": "font-weight", "css_element": "list-label" },
 				"sgsShopListCountSize": { "type": "string", "role": "typography", "css_property": "font-size", "css_element": "list-count" },
 				"sgsShopListBoxSize": { "type": "string", "role": "layout", "css_property": "height,width", "css_element": "list-box" },
@@ -321,7 +323,10 @@
 			"attributes": {
 				"sgsShopSliderLook": { "type": "string", "role": "visual", "css_property": "input:look", "css_element": "wrapper" },
 				"sgsShopSliderTrackSize": { "type": "string", "role": "layout", "css_property": "height", "css_element": "price-track" },
-				"sgsShopSliderLabelColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "price-label" }
+				"sgsShopSliderLabelColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "price-label" },
+				"sgsShopSliderBarSpaceAbove": { "type": "string", "role": "layout", "css_property": "margin-top", "css_element": "price-track" },
+				"sgsShopSliderBarSpaceBelow": { "type": "string", "role": "layout", "css_property": "margin-bottom", "css_element": "price-track" },
+				"sgsShopSliderHeadingValue": { "type": "string", "role": "content" }
 			}
 		},
 		{

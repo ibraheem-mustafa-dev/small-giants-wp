@@ -104,6 +104,17 @@ function sgs_shop_set_length( $raw ): string {
 }
 
 /**
+ * The side of the theme's arrow box (a square turned 45 degrees) for an arrow of the given point-to-point width.
+ *
+ * @param mixed $raw Stored length, the arrow's width.
+ * @return string CSS length, or ''.
+ */
+function sgs_shop_set_arrow_side( $raw ): string {
+	$width = sgs_shop_set_length( $raw );
+	return '' === $width ? '' : 'calc(' . $width . ' * 0.7071)';
+}
+
+/**
  * A custom property set from a per-device length: desktop plain, tablet and mobile in their max-width queries only where
  * the value differs from the wider device (a blank device carries the wider one down).
  *
@@ -170,7 +181,7 @@ function sgs_shop_set_gap_pair( $raw ): ?array {
 function sgs_shop_set_columns( $value ): array {
 	$own = array();
 	foreach ( sgs_shop_set_tiers( $value ) as $tier => $raw ) {
-		$int         = is_numeric( $raw ) ? (int) round( (float) $raw ) : 0;
+		$int          = is_numeric( $raw ) ? (int) round( (float) $raw ) : 0;
 		$own[ $tier ] = ( $int >= 1 && $int <= 12 ) ? $int : null;
 	}
 	$tablet = $own['tablet'] ?? $own['desktop'];
@@ -280,15 +291,16 @@ function sgs_shop_set_filters_css( array $attrs, string $scope ): string {
 			'transform' => 'sgs_length_transform',
 		)
 	);
-	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-heading-size', $attrs['sgsShopHeadingSize'] ?? null );
-	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-y', $attrs['sgsShopHeaderPaddingBlock'] ?? null );
-	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
-	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
-	$css .= sgs_close_icon_stroke_css( $root, $attrs['sgsShopCloseIconStrokeWidth'] ?? null, array( 'prop' => '--sgs-filter-close-stroke' ) );
+	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-heading-size', $attrs['sgsShopHeadingSize'] ?? null );
+	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-y', $attrs['sgsShopHeaderPaddingBlock'] ?? null );
+	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
+	$css       .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
+	$css       .= sgs_close_icon_stroke_css( $root, $attrs['sgsShopCloseIconStrokeWidth'] ?? null, array( 'prop' => '--sgs-filter-close-stroke' ) );
 	// The collapsible group headings: the space before the arrow and the count's look.
 	$group = array();
 	foreach ( array(
 		'--sgs-filter-group-gap'          => sgs_shop_set_length( $attrs['sgsShopGroupGap'] ?? '' ),
+		'--sgs-filter-group-arrow-side'   => sgs_shop_set_arrow_side( $attrs['sgsShopGroupArrowSize'] ?? '' ),
 		'--sgs-filter-group-count-size'   => sgs_shop_set_length( $attrs['sgsShopGroupCountSize'] ?? '' ),
 		'--sgs-filter-group-count-colour' => sgs_colour_value( (string) ( $attrs['sgsShopGroupCountColour'] ?? '' ) ),
 	) as $prop => $value ) {
@@ -311,10 +323,20 @@ function sgs_shop_set_price_css( array $attrs, string $scope ): string {
 	if ( '' === $scope ) {
 		return '';
 	}
-	$root  = '.' . SGS_SHOP_SET_MARKER . '.' . $scope . '.' . $scope . ' .wc-block-product-filter-price-slider__';
+	$block = '.' . SGS_SHOP_SET_MARKER . '.' . $scope . '.' . $scope;
+	$root  = $block . ' .wc-block-product-filter-price-slider__';
 	$track = sgs_shop_set_length( $attrs['sgsShopSliderTrackSize'] ?? '' );
 	$label = sgs_colour_value( (string) ( $attrs['sgsShopSliderLabelColour'] ?? '' ) );
-	return sgs_shop_set_rule( $root . 'range', '' === $track ? array() : array( '--sgs-price-track:' . $track ) )
+	$above = sgs_shop_set_length( $attrs['sgsShopSliderBarSpaceAbove'] ?? '' );
+	$below = sgs_shop_set_length( $attrs['sgsShopSliderBarSpaceBelow'] ?? '' );
+	$range = array_merge(
+		'' === $track ? array() : array( '--sgs-price-track:' . $track ),
+		'' === $above ? array() : array( 'margin-top:' . $above ),
+		'' === $below ? array() : array( 'margin-bottom:' . $below )
+	);
+	// The space above the bar is the whole space, so the block's own top padding goes with it.
+	return sgs_shop_set_rule( $root . 'range', $range )
+		. sgs_shop_set_rule( $block, '' === $above ? array() : array( 'padding-top:0' ) )
 		. sgs_shop_set_rule( $root . 'left,' . $root . 'right', '' === $label ? array() : array( 'color:' . $label ) );
 }
 
@@ -347,6 +369,10 @@ function sgs_shop_set_list_css( array $attrs, string $scope ): string {
 	$css  = sgs_shop_set_var_tiers( $root, '--sgs-filter-list-size', $attrs['sgsShopListFontSize'] ?? null );
 	$decl = array();
 
+	$height = sgs_shop_set_length( $attrs['sgsShopListRowHeight'] ?? null );
+	if ( '' !== $height ) {
+		$decl[] = '--sgs-filter-list-min:' . $height;
+	}
 	$row = sgs_shop_set_length( $attrs['sgsShopListRowSpacing'] ?? null );
 	if ( '' !== $row ) {
 		$decl[] = '--sgs-filter-list-row:' . $row;

@@ -30,9 +30,13 @@ const PREVIEWS = {
 			sgsShopGroupGap,
 			sgsShopGroupCountSize,
 			sgsShopGroupCountColour,
+			sgsShopGroupArrowSize,
 		} = attributes;
 		return rule( root, {
 			'--sgs-filter-group-gap': sgsShopGroupGap,
+			'--sgs-filter-group-arrow-side': sgsShopGroupArrowSize
+				? `calc(${ sgsShopGroupArrowSize } * 0.7071)`
+				: undefined,
 			'--sgs-filter-group-count-size': sgsShopGroupCountSize,
 			'--sgs-filter-group-count-colour': colourVar(
 				sgsShopGroupCountColour
@@ -40,11 +44,21 @@ const PREVIEWS = {
 		} );
 	},
 	'woocommerce/product-filter-price-slider': ( attributes, root ) => {
-		const { sgsShopSliderTrackSize, sgsShopSliderLabelColour } = attributes;
+		const {
+			sgsShopSliderTrackSize,
+			sgsShopSliderLabelColour,
+			sgsShopSliderBarSpaceAbove,
+			sgsShopSliderBarSpaceBelow,
+		} = attributes;
 		const part = `${ root } .wc-block-product-filter-price-slider__`;
 		return (
 			rule( `${ part }range`, {
 				'--sgs-price-track': sgsShopSliderTrackSize,
+				'margin-top': sgsShopSliderBarSpaceAbove,
+				'margin-bottom': sgsShopSliderBarSpaceBelow,
+			} ) +
+			rule( root, {
+				'padding-top': sgsShopSliderBarSpaceAbove ? '0' : undefined,
 			} ) +
 			rule( `${ part }left,${ part }right`, {
 				color: colourVar( sgsShopSliderLabelColour ),

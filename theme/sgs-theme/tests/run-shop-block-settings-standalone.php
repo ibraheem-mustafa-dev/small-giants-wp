@@ -198,6 +198,16 @@ namespace SGS\Theme {
 	$check( false !== strpos( $group, '--sgs-filter-group-gap:10px;--sgs-filter-group-count-size:12px;--sgs-filter-group-count-colour:#77716a;' ), 'css: the group heading settings become the properties the theme reads' );
 	$same( '', \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array(), 's' ), 'css: unset group settings paint nothing' );
 
+	// 7. The bar's spacing, the group arrow and the tickable row height.
+	$spaced = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-price-slider', array( 'sgsShopSliderBarSpaceAbove' => '6px', 'sgsShopSliderBarSpaceBelow' => '10px' ), 's' );
+	$check( false !== strpos( $spaced, '__range{margin-top:6px;margin-bottom:10px;}' ), 'css: the space above and below the bar is written on the range' );
+	$check( false !== strpos( $spaced, '.sgs-shop-set.s.s{padding-top:0;}' ), 'css: a stated space above drops the block\'s own top padding' );
+	$check( false === strpos( $price, 'padding-top' ), 'css: a slider with no stated space keeps its padding' );
+	$arrow = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopGroupArrowSize' => '7.6px' ), 's' );
+	$check( false !== strpos( $arrow, '--sgs-filter-group-arrow-side:calc(7.6px * 0.7071);' ), 'css: the arrow width becomes the side of the turned box' );
+	$rows = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filter-checkbox-list', array( 'sgsShopListRowHeight' => '38px' ), 's' );
+	$check( false !== strpos( $rows, '--sgs-filter-list-min:38px' ), 'css: the smallest row height is the property the theme reads' );
+
 	echo "\n$pass passed, $fail failed\n";
 	exit( $fail ? 1 : 0 );
 }

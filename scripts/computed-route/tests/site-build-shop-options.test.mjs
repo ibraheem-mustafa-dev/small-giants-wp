@@ -379,3 +379,36 @@ test( 'the group heading settings and the price label colour are read off the ra
 	assert.deepEqual( decide( [ node( 1, null, 'aside', '' ), node( 2, 1, 'span', 'Brand' ) ] ).set, {} );
 } );
 
+
+// A rail with a price group (heading with a worded amount and a drawn arrow, the range, the row of prices) and tickable rows.
+const PRICE_RAIL = ( { words = 'up to £340', range = { y: 145.8, h: 16 }, rowStyle = { 'min-height': '38px', 'padding-top': '7px', 'padding-bottom': '7px' }, arrow = 7.6 } = {} ) => {
+	const node = ( tpl, parent, tag, text = '', extra = {} ) => ( { key: `Root/${ tpl }#0`, parentKey: null == parent ? null : `Root/${ parent }#0`, tag, template: 'Root', tpl, words: text, attrs: extra.attrs ?? {}, snippet: extra.snippet ?? `<${ tag }>`, resolved: extra.resolved ?? {}, visible: { 1440: true }, box: extra.box ? { 1440: extra.box } : {} } );
+	return [
+		node( 1, null, 'aside' ), node( 2, 1, 'div' ),
+		node( 3, 2, 'button', '', { snippet: '<button aria-expanded="{{ open }}">', box: { x: 0, y: 91.8, w: 270, h: 52 } } ), node( 4, 3, 'span', 'Price' ), node( 5, 3, 'span' ),
+		node( 6, 5, 'span', words ), node( 7, 5, 'svg' ), node( 8, 7, 'path', '', { box: { x: 259, y: 110, w: arrow, h: 3.8 } } ),
+		node( 9, 2, 'div' ), node( 10, 9, 'input', '', { attrs: { type: 'range' }, box: { x: 2, y: range.y, w: 266, h: range.h } } ), node( 11, 9, 'div', '', { box: { x: 0, y: 167.5, w: 270, h: 18 } } ),
+		node( 20, 1, 'div' ), node( 21, 20, 'label', '', { resolved: { 1440: rowStyle } } ), node( 22, 21, 'input', '', { attrs: { type: 'checkbox' } } ),
+		node( 23, 20, 'label', '', { resolved: { 1440: rowStyle } } ), node( 24, 23, 'input', '', { attrs: { type: 'checkbox' } } ),
+	];
+};
+const priceRail = ( elements, source = '' ) => Object.fromEntries( Object.entries( decideShopOptions( { inventory: { elements }, proposal: { filterRail: { key: 'Root/1#0' } }, source: source || null },
+	SHOP_OPTIONS.filter( ( o ) => /^sgs_shop_(price_(track|bar|heading)|filter_group_arrow|filter_list_row)/.test( o.option ) ) ).set ).map( ( [ k, v ] ) => [ k, v.value ] ) );
+
+test( 'MUST FAIL: the price bar\'s thickness and spacing, the heading\'s price words, the arrow width and the tickable rows\' height are read off the rail', () => {
+	assert.deepEqual( priceRail( PRICE_RAIL() ), {
+		sgs_shop_price_track: '8px', sgs_shop_price_bar_above: '6px', sgs_shop_price_bar_below: '10px', sgs_shop_price_heading_value: 'up to %s',
+		sgs_shop_filter_group_arrow_size: '7.6px', sgs_shop_filter_list_row: '7px', sgs_shop_filter_list_row_height: '38px',
+	} );
+	// Another draft: a taller input box, an exact amount and no stated row height.
+	assert.deepEqual( priceRail( PRICE_RAIL( { words: '€90', range: { y: 149.8, h: 24 }, rowStyle: { 'min-height': '0px', 'padding-top': '4px', 'padding-bottom': '4px' }, arrow: 10 } ) ), {
+		sgs_shop_price_track: '8px', sgs_shop_price_bar_above: '14px', sgs_shop_price_bar_below: '2px', sgs_shop_price_heading_value: '%s',
+		sgs_shop_filter_group_arrow_size: '10px', sgs_shop_filter_list_row: '4px',
+	} );
+} );
+
+test( 'negative controls: a range the draft styles itself decides no bar or heading words, and a heading with no amount no words', () => {
+	const styled = priceRail( PRICE_RAIL(), '<x-dc><style>input::-webkit-slider-thumb{width:20px}</style></x-dc>' );
+	assert.deepEqual( Object.keys( styled ).filter( ( k ) => /price_/.test( k ) ), [] );
+	assert.equal( priceRail( PRICE_RAIL( { words: '12' } ) ).sgs_shop_price_heading_value, undefined );
+} );

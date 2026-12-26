@@ -2043,7 +2043,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	list-style: none;
 }
 
-/* Label row — 44px min touch target */
+/* Label row: a 44px tap target unless the checkbox list block states its own row height. */
 .sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item label,
 .sgs-shop-filters .wc-block-product-filter-checkbox-list__item label,
 .sgs-shop-filters .wc-block-components-checkbox__label,
@@ -2051,7 +2051,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	display: flex;
 	align-items: center;
 	gap: 0.625rem;
-	min-height: 44px;
+	min-height: var(--sgs-filter-list-min, 44px);
 	font-size: var(--sgs-filter-list-size, 0.875rem); /* the checkbox list block's setting */
 	font-weight: var(--sgs-filter-list-weight, 400);
 	color: var(--wp--preset--color--text, #1e1e1e);
@@ -2229,8 +2229,8 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 .sgs-shop-filters__group-summary::after {
 	content: "";
 	flex: 0 0 auto;
-	width: 0.34em;
-	height: 0.34em;
+	width: var(--sgs-filter-group-arrow-side, 0.34em);
+	height: var(--sgs-filter-group-arrow-side, 0.34em);
 	margin-right: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;
@@ -3435,8 +3435,8 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	content: "";
 	flex: 0 0 auto;
 	order: 2;
-	width: 0.34em;
-	height: 0.34em;
+	width: var(--sgs-filter-group-arrow-side, 0.34em);
+	height: var(--sgs-filter-group-arrow-side, 0.34em);
 	margin-right: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;

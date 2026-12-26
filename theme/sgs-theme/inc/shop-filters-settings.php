@@ -47,6 +47,12 @@ function localise_shop_filter_settings(): void {
 		'stickyTrigger' => wp_validate_boolean( shop_block_setting( 'sgs_shop_sticky_trigger', true ) ) ? 'on' : 'off',
 	);
 
+	// The price group's heading names the price chosen only where its block words it.
+	$price_value = (string) shop_block_setting( 'sgs_shop_price_heading_value', '' );
+	if ( '' !== $price_value ) {
+		$settings['priceHeadingValue'] = $price_value;
+	}
+
 	if (
 		shop_block_setting( 'sgs_shop_result_count_enabled', false ) &&
 		class_exists( 'WooCommerce' ) &&

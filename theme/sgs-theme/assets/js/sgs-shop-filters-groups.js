@@ -5,6 +5,8 @@
  *   sgs-filter-segmented  one choice at a time as a segmented row, "All" first
  *                 (an attribute group: a segment presses WooCommerce's own chips,
  *                 so the choice applies in place like every other filter)
+ * The price group also shows the highest price chosen beside its heading when the
+ * price slider block words it (SETTINGS.priceHeadingValue).
  * Swatches (sgs-filter-swatches) are CSS only (woocommerce.css, inc/shop-toolbar-settings.php).
  *
  * Runs once sgs-shop-filters.js has turned the aside into its dialog and the
@@ -39,6 +41,30 @@
 		count.setAttribute( GENERATED, '' );
 		count.textContent = String( group.querySelectorAll( ITEM ).length );
 		summary.appendChild( count );
+	}
+
+	// The highest price chosen, beside the price group's heading, in the price slider block's own words (`%s` is the price).
+	function addPriceValue( dialog ) {
+		const words = SETTINGS.priceHeadingValue || '';
+		const slider = dialog.querySelector( '.wc-block-product-filter-price-slider' );
+		const group = slider && slider.closest( '.sgs-shop-filters__group' );
+		const summary = group && group.querySelector( '.sgs-shop-filters__group-summary' );
+		if ( ! words || ! summary || summary.querySelector( '.sgs-shop-filters__group-count' ) ) {
+			return;
+		}
+		const value = document.createElement( 'span' );
+		value.className = 'sgs-shop-filters__group-count';
+		value.setAttribute( GENERATED, '' );
+		function write() {
+			const high = slider.querySelector( '.wc-block-product-filter-price-slider__right' );
+			const input = high && high.querySelector( 'input' );
+			const price = input ? input.value : high && high.textContent.trim();
+			value.textContent = price ? words.replace( '%s', price ) : '';
+		}
+		summary.appendChild( value );
+		write();
+		new MutationObserver( write ).observe( slider, { childList: true, subtree: true, characterData: true, attributes: true } );
+		slider.addEventListener( 'input', write );
 	}
 
 	function makeSegmented( heading ) {
@@ -104,6 +130,7 @@
 	}
 
 	function run( dialog ) {
+		addPriceValue( dialog );
 		dialog.querySelectorAll( '.sgs-shop-filters__group-heading' ).forEach( function ( heading ) {
 			if ( heading.classList.contains( 'sgs-filter-count' ) ) {
 				addCount( heading );
