@@ -730,6 +730,30 @@ if ( $border['mobile'] ) {
 // <dialog> is even rendered in that case).
 if ( $enable_lightbox ) {
 	$gallery_responsive_css .= sgs_scrim_render( $attributes, $uid, array( 'open' => '.' . $uid . '.sgs-gallery__lightbox:modal' ) );
+
+	// Lightbox buttons, caption and counter. The dialog sits outside the block root, so these scope to the dialog's own
+	// classes. Each is opt-in: unset prints nothing.
+	foreach ( array(
+		' .sgs-gallery__lightbox-close'   => array( 'lightboxButtonColour', 'lightboxButtonBackgroundColour' ),
+		' .sgs-gallery__lightbox-prev'    => array( 'lightboxButtonColour', 'lightboxButtonBackgroundColour' ),
+		' .sgs-gallery__lightbox-next'    => array( 'lightboxButtonColour', 'lightboxButtonBackgroundColour' ),
+		' .sgs-gallery__lightbox-caption' => array( 'lightboxCaptionColour', '' ),
+		' .sgs-gallery__lightbox-counter' => array( 'lightboxCounterColour', '' ),
+	) as $sgs_gallery_part => $sgs_gallery_keys ) {
+		$sgs_gallery_part_decls = array(
+			''      => array(),
+			'Hover' => array(),
+		);
+		foreach ( array_keys( $sgs_gallery_part_decls ) as $sgs_gallery_state ) {
+			foreach ( array_combine( array( 'color', 'background-color' ), $sgs_gallery_keys ) as $sgs_gallery_property => $sgs_gallery_key ) {
+				$sgs_gallery_value = '' === $sgs_gallery_key ? '' : sgs_colour_value( (string) ( $attributes[ $sgs_gallery_key . $sgs_gallery_state ] ?? '' ) );
+				if ( '' !== $sgs_gallery_value ) {
+					$sgs_gallery_part_decls[ $sgs_gallery_state ][] = $sgs_gallery_property . ':' . $sgs_gallery_value;
+				}
+			}
+		}
+		$gallery_responsive_css .= sgs_emit_state_colour_css( '.' . $uid . '.sgs-gallery__lightbox' . $sgs_gallery_part, $sgs_gallery_part_decls[''], $sgs_gallery_part_decls['Hover'] );
+	}
 }
 
 // The gallery's grid is the child `.sgs-gallery__grid`, not the wrapper's own element. The

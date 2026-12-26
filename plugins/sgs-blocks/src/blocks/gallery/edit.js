@@ -34,6 +34,8 @@ import {
 	ResponsiveBoxControls,
 	scrimColourRow,
 	SeparatorsPanel,
+	textRow,
+	fillRow,
 } from '../../components';
 import { PanelBody } from '@wordpress/components';
 import { useEffect, useMemo } from '@wordpress/element';
@@ -416,6 +418,50 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					// siblings live in their own ToolsPanel further down (ScrimControls.js).
 					enableLightbox &&
 						scrimColourRow( { attributes, setAttributes } ),
+					enableLightbox &&
+						textRow( {
+							key: 'lightbox-button-text',
+							label: __( 'Lightbox button icon colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'lightboxButtonColour',
+								hover: 'lightboxButtonColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					enableLightbox &&
+						fillRow( {
+							key: 'lightbox-button-fill',
+							label: __( 'Lightbox button background colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'lightboxButtonBackgroundColour',
+								hover: 'lightboxButtonBackgroundColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					enableLightbox &&
+						textRow( {
+							key: 'lightbox-caption',
+							label: __( 'Lightbox caption colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'lightboxCaptionColour',
+								hover: 'lightboxCaptionColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					enableLightbox &&
+						textRow( {
+							key: 'lightbox-counter',
+							label: __( 'Lightbox counter colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'lightboxCounterColour',
+								hover: 'lightboxCounterColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
 					tileColourRow( { attributes, setAttributes } ),
 					{
 						key: 'overlay',

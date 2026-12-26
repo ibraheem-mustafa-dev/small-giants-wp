@@ -95,6 +95,59 @@
 				"_comment_providesNatively": "Spec 38 FR-38-13 / §7. This block owns drag-to-scroll through its OWN inspector toggle, which targets the DESCENDANT element that actually scrolls. The generic 'Scroll & effects' picker stamps data-sgs-fx onto the block ROOT, which is not the scroller here — so offering `draggable` there too would give the client TWO controls for ONE capability, and the picker's one would silently do nothing. Declaring it here removes the dud picker entry via generate-fx-qualifying-blocks.py without removing the capability, exactly as sgs/responsive-logo does for `draw`. Ruled 2026-07-31 after the roster derivation surfaced it on five blocks at once (gallery had it latently already). NOTE sgs/timeline deliberately does NOT carry this: its scroller IS the block root, so the picker lands correctly there."
 			},
 			"elements": {
+				"lightbox-counter": {
+					"selector": ".sgs-gallery__lightbox-counter",
+					"motion": false,
+					"label": "Lightbox counter",
+					"order": 10,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "lightboxCounterColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "lightboxCounterColourHover"
+							}
+						}
+					}
+				},
+				"lightbox-caption": {
+					"selector": ".sgs-gallery__lightbox-caption",
+					"motion": false,
+					"label": "Lightbox caption",
+					"order": 9,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "lightboxCaptionColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "lightboxCaptionColourHover"
+							}
+						}
+					}
+				},
+				"lightbox-button": {
+					"selector": ".sgs-gallery__lightbox-close, .sgs-gallery__lightbox-prev, .sgs-gallery__lightbox-next",
+					"motion": false,
+					"label": "Lightbox buttons",
+					"order": 8,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "lightboxButtonColour",
+						"css:background-color": "lightboxButtonBackgroundColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "lightboxButtonColourHover",
+								"css:background-color": "lightboxButtonBackgroundColourHover"
+							}
+						}
+					}
+				},
 				"scrim": {
 					"motion": false,
 					"label": "Backdrop / scrim",
@@ -510,6 +563,38 @@
 		"captionReveal": {
 			"type": "boolean",
 			"default": false
+		},
+		"lightboxButtonColour": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxButtonColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxButtonBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxButtonBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxCaptionColour": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxCaptionColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxCounterColour": {
+			"type": "string",
+			"default": ""
+		},
+		"lightboxCounterColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"shadowHover": {
 			"type": "string",

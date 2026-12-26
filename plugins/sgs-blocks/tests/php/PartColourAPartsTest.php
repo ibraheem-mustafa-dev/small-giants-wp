@@ -84,6 +84,26 @@ final class PartColourAPartsTest extends TestCase {
 				array( 'pageButtonColour' => '#010101', 'pageButtonBackgroundColourHover' => '#020202', 'pageButtonBorderColour' => '#030303', 'pageButtonColourCurrent' => '#040404' ),
 				array( '.sgs-card-grid__page-btn:not([aria-current="page"]){color:#010101;border-color:#030303}', '.sgs-card-grid__page-btn:not([aria-current="page"]):hover{background-color:#020202}', '.sgs-card-grid__page-btn[aria-current="page"]{color:#040404;}' ),
 			),
+			'gallery lightbox'    => array(
+				'sgs/gallery',
+				array(
+					'mediaItems' => array(
+						array(
+							'id'      => 1,
+							'url'     => 'https://example.test/a.jpg',
+							'type'    => 'image',
+							'caption' => 'One',
+						),
+					),
+				),
+				array(
+					'lightboxButtonColour'                => '#010101',
+					'lightboxButtonBackgroundColourHover' => '#020202',
+					'lightboxCaptionColour'               => '#030303',
+					'lightboxCounterColourHover'          => '#040404',
+				),
+				array( '.sgs-gallery__lightbox-close{color:#010101}', '.sgs-gallery__lightbox-next:hover{background-color:#020202}', '.sgs-gallery__lightbox-caption{color:#030303}', '.sgs-gallery__lightbox-counter:hover{color:#040404}' ),
+			),
 		);
 	}
 
