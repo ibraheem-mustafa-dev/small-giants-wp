@@ -1015,6 +1015,16 @@ if ( ! empty( $attributes['pickerOptionFullWidth'] ) ) {
 	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__pill-text{align-self:stretch;padding-inline:0;}';
 	$scoped_css[] = $sgs_bb_option_sel . '{align-self:stretch;text-align:center;}';
 }
+$sgs_bb_option_padding_css = sgs_label_box_css_rule(
+	array( 'padding' => is_array( $attributes['pickerOptionPadding'] ?? null ) ? $attributes['pickerOptionPadding'] : array() ),
+	$sgs_bb_option_sel
+);
+if ( '' !== $sgs_bb_option_padding_css ) {
+	// The name's own padding is the whole space around it, so the tile's gap under its picture and under the name go.
+	$scoped_css[] = $sgs_bb_option_padding_css;
+	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__swatch{margin-bottom:0;}';
+	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill{padding-block:0;}';
+}
 
 // Value-ladder typography — the wrapper ('valueLadder') and the per-row saving
 // text ('valueLadderSaving'), which style.css sizes absolutely so the wrapper

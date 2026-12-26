@@ -76,4 +76,15 @@ final class BuyboxDraftLookTest extends TestCase {
 		$this->assertStringNotContainsString( $rule, BuyboxSnapshotTest::render_fixture( 'standard', array(), null, array(), true ) );
 		$this->assertStringContainsString( $rule, BuyboxSnapshotTest::render_fixture( 'standard', array( 'pickerOptionFullWidth' => true ), null, array(), true ) );
 	}
+
+	public function test_the_option_tile_name_takes_its_own_padding_as_the_whole_space(): void {
+		$strip = '.sgs-option-picker--tile .sgs-option-picker__swatch{margin-bottom:0;}';
+		$plain = BuyboxSnapshotTest::render_fixture( 'standard', array(), null, array(), true );
+		$this->assertStringNotContainsString( $strip, $plain );
+		$this->assertStringNotContainsString( 'padding-block:0;', $plain );
+		$html = BuyboxSnapshotTest::render_fixture( 'standard', array( 'pickerOptionPadding' => array( 'top' => '6px', 'right' => '4px', 'bottom' => '6px', 'left' => '4px' ) ), null, array(), true );
+		$this->assertMatchesRegularExpression( '/\.sgs-option-picker__pill-label\{[^}]*padding-top:6px;[^}]*padding-left:4px/', $html );
+		$this->assertStringContainsString( $strip, $html );
+		$this->assertStringContainsString( '.sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill{padding-block:0;}', $html );
+	}
 }

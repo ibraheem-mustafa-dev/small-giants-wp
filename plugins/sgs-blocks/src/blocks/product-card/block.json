@@ -315,6 +315,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "titleColourHover",
 								"css:-webkit-text-stroke-color": "titleTextStrokeColourHover"
 							}
 						}
@@ -1823,6 +1824,11 @@
 			"type": "string",
 			"default": "",
 			"description": "CSS gradient string painting the product title heading's text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient rollout). Non-empty wins over titleColour."
+		},
+		"titleColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the product title on hover and keyboard focus. Empty = the title keeps its colour."
 		},
 		"priceFontSize": {
 			"type": "object",

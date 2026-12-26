@@ -507,6 +507,17 @@ if ( '' !== $sgs_pc_title_colour_effective ) {
 	}
 	$sgs_card_typo_css .= sgs_text_colour_gradient_fallback_rule( $sgs_pc_title_colour_sel, $sgs_pc_title_colour_effective );
 }
+// The title's hover colour: on its link (which otherwise inherits the heading's colour), or on a title that has no link.
+$sgs_pc_title_colour_hover = sgs_colour_value( (string) ( $attributes['titleColourHover'] ?? '' ) );
+if ( '' !== $sgs_pc_title_colour_hover ) {
+	foreach ( array( ' .product-card__title-link', ':not(:has(a))' ) as $sgs_pc_title_target ) {
+		$sgs_card_typo_css .= sgs_emit_state_colour_css(
+			'.' . $sgs_card_uid . ' .sgs-product-card__title' . $sgs_pc_title_target,
+			array(),
+			array( 'color:' . $sgs_pc_title_colour_hover )
+		);
+	}
+}
 
 $sgs_pc_desc_colour_sel       = '.' . $sgs_card_uid . ' .sgs-product-card__description, .' . $sgs_card_uid . ' .product-desc';
 $sgs_pc_desc_colour_effective = sgs_resolve_text_colour_or_gradient(

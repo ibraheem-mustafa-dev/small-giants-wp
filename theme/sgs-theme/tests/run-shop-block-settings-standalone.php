@@ -209,7 +209,11 @@ namespace SGS\Theme {
 	$check( false === strpos( $price, 'padding-top' ), 'css: a slider with no stated space keeps its padding' );
 	$arrow = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopGroupArrowSize' => '7.6px' ), 's' );
 	$check( false !== strpos( $arrow, '--sgs-filter-group-arrow-side:calc(7.6px * 0.7071);' ), 'css: the arrow width becomes the side of the turned box' );
-	$drawer = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array( 'sgsShopDrawerPaddingInline' => array( 'desktop' => '24px' ), 'sgsShopSegmentHeight' => '42px' ), 's' );
+	$drawer_set = array(
+		'sgsShopDrawerPaddingInline' => array( 'desktop' => '24px' ),
+		'sgsShopSegmentHeight'       => '42px',
+	);
+	$drawer     = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', $drawer_set, 's' );
 	$check( false !== strpos( $drawer, '--sgs-filter-sheet-pad-x:24px' ), 'css: the drawer side space is printed' );
 	$check( false !== strpos( $drawer, '--sgs-filter-segment-height:42px' ), 'css: the one-choice buttons\' least height is printed' );
 	$plain = \SGS\Blocks\sgs_shop_set_css( 'woocommerce/product-filters', array(), 's' );

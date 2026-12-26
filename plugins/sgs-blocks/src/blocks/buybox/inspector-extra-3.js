@@ -1,6 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
-import { SgsFreeTextField, TypographyControls } from '../../components';
+import {
+	SgsBoxControl,
+	SgsFreeTextField,
+	TypographyControls,
+} from '../../components';
+import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 
 const PICKER_STYLE_OPTIONS = [
 	{ value: '', label: __( "Picker's own default", 'sgs-blocks' ) },
@@ -29,6 +34,7 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 		pickerShowSelectedTick,
 		pickerShowSelectedValue,
 		pickerOptionFullWidth,
+		pickerOptionPadding,
 	} = attributes;
 
 	return (
@@ -110,6 +116,18 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 						setAttributes( { pickerOptionFullWidth: val } )
 					}
 					__nextHasNoMarginBottom
+				/>
+				<SgsBoxControl
+					label={ __( 'Option name padding', 'sgs-blocks' ) }
+					values={ pickerOptionPadding ?? {} }
+					defaults={ spacingDefaultsFor(
+						'sgs/buybox',
+						'pickerOptionPadding'
+					) }
+					presets
+					onChange={ ( next ) =>
+						setAttributes( { pickerOptionPadding: next } )
+					}
 				/>
 			</PanelBody>
 

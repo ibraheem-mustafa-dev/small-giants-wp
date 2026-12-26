@@ -911,6 +911,7 @@ export default function Edit( {
 		pickerPillSelectedBorderRadius,
 		titleColour,
 		titleColourGradient,
+		titleColourHover,
 		priceColour,
 		priceColourGradient,
 		descColour,
@@ -1537,6 +1538,14 @@ export default function Edit( {
 					gradientValue: titleColourGradient,
 					onGradientChange: ( val ) =>
 						setAttributes( { titleColourGradient: val ?? '' } ),
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: titleColourHover,
+					onChange: ( val ) =>
+						setAttributes( { titleColourHover: val ?? '' } ),
+					linked: true,
 				},
 			],
 		} );

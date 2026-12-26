@@ -207,7 +207,8 @@
 						"css:line-height": "pickerOptionLineHeight",
 						"css:text-transform": "pickerOptionTextTransform",
 						"css:color": "pickerOptionColour",
-						"css:width": "pickerOptionFullWidth"
+						"css:width": "pickerOptionFullWidth",
+						"css:padding": "pickerOptionPadding"
 					},
 					"_note": "The name under each colour or size tile; render.php scopes the pickerOption* rule to it."
 				},
@@ -2624,6 +2625,11 @@
 			"type": "boolean",
 			"default": false,
 			"description": "Stretch each option tile's name across the whole tile, so a ground behind the name is a full strip."
+		},
+		"pickerOptionPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding around each option tile's name { top, right, bottom, left }. When set it is the whole space around the name: the tile's gap under its picture and under the name go. Empty = the option picker's own spacing."
 		},
 		"pickerShowSelectedValue": {
 			"type": "boolean",

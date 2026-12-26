@@ -1796,6 +1796,11 @@ export function BuyboxCanvasMock( {
 		...( attributes.pickerOptionFullWidth
 			? { alignSelf: 'stretch', textAlign: 'center' }
 			: {} ),
+		...tierBoxLonghands(
+			{ desktop: attributes.pickerOptionPadding },
+			tier,
+			'padding'
+		),
 		...( attributes.pickerOptionColour
 			? {
 					color:
