@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "if ( ! w.mode && pairedByFill( block, w, rec ) ) {",
+		"find": "if ( ! w.mode && ! w.asText && pairedByFill( block, w, rec ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a calibrated block's looks are written over Fill's own pairing"
 	},
@@ -161,5 +161,11 @@
 		"replace": "true",
 		"why": "devices that differ take the desktop box in silence"
 	},
-	{"file": "lib/fill-part-look-modes.mjs", "find": "if ( ! w.mode && ruled.has( w.attr ) ) {", "replace": "if ( false ) {", "why": "a plain style read holds the setting a rule measured"}
+	{"file": "lib/fill-part-look-modes.mjs", "find": "if ( ! w.mode && ruled.has( w.attr ) ) {", "replace": "if ( false ) {", "why": "a plain style read holds the setting a rule measured"},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "! w.mode && ! w.asText && pairedByFill",
+		"replace": "! w.mode && pairedByFill",
+		"why": "the alignment of a button that lays its words out as text is handed to a reader that cannot read it"
+	}
 ]

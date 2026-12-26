@@ -19,7 +19,8 @@
 //   it read on that node, and part-look's value (its companions with it) is written everywhere else: WooCommerce's blocks, a block
 //   with no calibration, a setting the calibration holds no entry for (a part the default look leaves undrawn: a product card's
 //   brand overlay), a part no finder names (the buy box's photo frame) and a node Fill read nothing of (the order's items, the
-//   basket's gift box).
+//   basket's gift box). A value Fill's own pairing cannot read from the element (`asText`: the alignment of a button that lays its
+//   words out as text) is this writer's too.
 // A setting the block lacks, a value the node already holds differently, a rule part-look leaves as a gap and a surface it refuses
 // are rows or notes, never written silently. Every value part-look read ends in a write, a row or a `kept` row with its reason; one
 // that ends in none stops Fill once its outputs are written (`lostMessage`).
@@ -201,7 +202,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 					keep( w, rec, 'rule' );
 					continue;
 				}
-				if ( ! w.mode && pairedByFill( block, w, rec ) ) {
+				if ( ! w.mode && ! w.asText && pairedByFill( block, w, rec ) ) {
 					keep( w, rec, 'main-reader' );
 					continue;
 				}

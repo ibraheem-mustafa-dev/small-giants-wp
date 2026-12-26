@@ -7,8 +7,10 @@ import assert from 'node:assert/strict';
 import { boxShaped, fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, settingShape, siteOptionsOf } from '../lib/fill-part-look-modes.mjs';
 import { openDb } from '../lib/db.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
+import { contentAlignWrite, PRICE_ALIGN } from '../lib/fill-builtin-button.mjs';
 
 const LOCATORS = readLocators();
+const reads = ( justify ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, [ { styles: { 'justify-content': justify } } ] ] ) );
 const rec = ( index, name, node = {} ) => ( { index, name, node } );
 const PRODUCT = () => [ rec( 0, 'sgs/buybox' ), rec( 1, 'sgs/product-card', { itemTemplate: true } ) ];
 const SHOP = () => [ rec( 0, 'sgs/container' ), rec( 1, 'sgs/product-card', { itemTemplate: true } ), rec( 2, 'sgs/product-card', { itemTemplate: true } ) ];
@@ -284,3 +286,16 @@ test( 'MUST FAIL: a box setting that holds one box for every device takes the bo
 	assert.equal( settingShape( openDb() )( 'sgs/tabs', 'tabPadding' ), 'box_only' );
 	assert.equal( settingShape( openDb() )( 'sgs/text', 'noSuchSetting' ), null );
 } );
+
+test( 'MUST FAIL: the alignment of a button that lays its words out as text is written though Fill\'s own pairing reads the button', () => {
+	const nodes = [ rec( 0, 'sgs/buybox' ) ];
+	const flat = flatOf( nodes );
+	const own = contentAlignWrite( { attr: 'addToCartContentAlign', part: 'add-to-cart', instances: reads( 'normal' ), own: PRICE_ALIGN } ).write;
+	const results = { product: { block: 'sgs/buybox', build: { writes: [ own ], gaps: [] } } };
+	const out = modeWrites( { results, wanted: [ { surface: 'product', block: 'sgs/buybox', cross: false } ], nodes, flat, refOf: refOf( flat ), attrExists: () => true, pairedByFill: () => true } );
+	assert.deepEqual( flat[ 0 ].attributes.addToCartContentAlign, { desktop: 'center' } );
+	assert.equal( out.kept.length, 0 );
+	// Negative control: a flex button's computed alignment is Fill's own pairing's, as any look it reads.
+	assert.equal( contentAlignWrite( { attr: 'a', part: 'add-to-cart', instances: reads( 'center' ), own: PRICE_ALIGN } ).write.asText, undefined );
+} );
+

@@ -63,6 +63,8 @@ export const PRICE_ALIGN = 'space-between';
 // The `<prefix>ContentAlign` write of a part: the draft's computed justify-content at each width, as { desktop, tablet?, mobile? } where a
 // narrower width differs from the one above it (part-look's rule for a per-device setting), the block's own alignment dropped: `own` is
 // centre, or PRICE_ALIGN for a button that shows its price, where a draft that centres its content is written as centre. { write } or { skip }.
+// A `normal` computed value is a button that lays its words out as text (centred by text-align): justify-content paints nothing on
+// it, so Fill's own pairing cannot read the alignment, and the write is marked `asText` for this writer to keep (fill-part-look-modes.mjs).
 export function contentAlignWrite( { attr, part, instances, explicit = false, own = 'center' } ) {
 	const draft = {};
 	for ( const width of WIDTHS ) {
@@ -90,7 +92,8 @@ export function contentAlignWrite( { attr, part, instances, explicit = false, ow
 	if ( ! Object.keys( tiers ).length && explicit ) {
 		tiers.desktop = own;
 	}
-	return Object.keys( tiers ).length ? { write: { attr, value: tiers, part, property: 'justify-content', draft, defaultNotRead: true } } : { skip: `the draft aligns the button's content as the block does of its own (${ own })` };
+	const asText = [ 'normal', '' ].includes( draft[ 1440 ] );
+	return Object.keys( tiers ).length ? { write: { attr, value: tiers, part, property: 'justify-content', draft, defaultNotRead: true, ...( asText ? { asText } : {} ) } } : { skip: `the draft aligns the button's content as the block does of its own (${ own })` };
 }
 
 // Who holds a hovered button's move, from its resting and hovered transforms (computed text): one rule for the kit's lift distance and for the
