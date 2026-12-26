@@ -10,8 +10,8 @@ created: 2026-12-23
 ## Where it stands
 
 - **Goal (Bean, 23 December):** the cloning pipeline's tooling, database seeding, calibration, deploy, build and gates in a tenth of the time, same results, no check dropped. One tenth is unlikely from this round, and Bean has been told.
-- **Now (2026-12-24, 10:00):** whole timed clones, comparison with the draft included, on the practice sites: Mama's 94 minutes for 23 surfaces (old code 161 for 24, on a shared machine), Eye Care 70 for 29 (old 2 h 27 m), Indus 93 for 45 (old 3 h 38 m). Only Indus had the three latest speed-ups (a Solve waiting only for the parts its page shows, its state check, the closing leftovers check). Three pages failed: Eye Care's help (a fault in the walkers' page pool, fixed) and Indus's `blog` and `contact` (too many pages at once, fixed).
-- **Next:** redo those three pages; read the three clones against the header and basket registers; a timed dry-run deploy; the parked items.
+- **Now (2026-12-26):** a full reclone, comparison included, takes Mama's 52 minutes, Eye Care 49 and Indus 86 when nothing else runs (94, 70 and 93 on 24 December). Reading the drafts again takes 7, 16 and 18 minutes. "Redo only the pages that changed" is built, not joined and unproven (tag `keep-rerun-only-changed`).
+- **Next:** a timed dry-run deploy; the parked items, after the page groups are measured.
 - **Needed from Bean:** nothing.
 
 ## Before each reclone

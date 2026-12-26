@@ -8,9 +8,9 @@ created: 2026-11-25
 
 ## Where it stands
 
-- **2026-12-24, 22:20.** Account and sign-in are closed. All three clones were recloned in full this morning with the walk. The header, menu, drawer and basket set is on main (`cec6fcbc7`); its last rebuild (label `d3`) is running for proof (`2026-12-22-header-fixes.md`). Nothing from it is deployed.
-- **Next step (Bean, 24 December: "just the ones that are in the groups we're working on so header and basket groups. The rest wait till the full reclone!"):** clear everything left in the header and basket groups in one wave, the six register items that touch them included (`2026-12-22-header-fixes.md`); then one full reclone of all three clones; only then measure the other eight groups, from the reclone's walk and a hand check of the register's open items.
-- **Needed from Bean:** the causes and fixes of whatever the header and basket check still finds.
+- **2026-12-26.** Account and sign-in, header, menu, drawer and basket are finished and on main. The other eight page groups are built and on main (`83e84235e`); the reclone that proves them is under way. Nothing is deployed.
+- **Next step:** follow `2026-12-25-page-groups-wave.md`: measure the reclone, report honest totals, then one group deploy on the targets Bean confirms.
+- **Needed from Bean:** nothing until the reclone is compared.
 
 ## Beside the page groups
 
