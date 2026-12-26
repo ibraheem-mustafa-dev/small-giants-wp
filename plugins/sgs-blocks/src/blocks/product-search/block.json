@@ -143,6 +143,65 @@
 					},
 					"_note": "The results <ul class=\"sgs-product-search__results\" role=\"listbox\"> resultHoverBackgroundColour is modelled here as the results element's hover state (the row-highlight colour a client sees when interacting with the listbox), matching the wrapper/input elements' base+hover attrMap convention above, even though the physical paint target is a [role=\"option\"] child rather than the <ul> itself. resultHoverBackgroundColourHover is the option selected by keyboard or click (`[role=\"option\"].is-active`), its current state."
 				},
+				"result-price": {
+					"selector": ".sgs-product-search__result-price",
+					"motion": false,
+					"label": "Result price",
+					"order": 6,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "resultPriceColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "resultPriceColourHover"
+							}
+						}
+					}
+				},
+				"result-stock": {
+					"selector": ".sgs-product-search__result-stock--out",
+					"motion": false,
+					"label": "Result out-of-stock text",
+					"order": 7,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "resultStockColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "resultStockColourHover"
+							}
+						}
+					}
+				},
+				"icon-toggle": {
+					"selector": ".sgs-product-search__icon-toggle",
+					"motion": false,
+					"label": "Search icon button",
+					"order": 8,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "iconButtonColourBackground",
+						"css:color": "iconButtonColourText"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "iconButtonColourBackgroundHover",
+								"css:color": "iconButtonColourTextHover"
+							}
+						},
+						"open": {
+							"attrMap": {
+								"css:background-color": "iconButtonColourBackgroundOpen",
+								"css:color": "iconButtonColourTextOpen"
+							}
+						}
+					}
+				},
 				"result-title": {
 					"motion": false,
 					"label": "Result title",
@@ -330,6 +389,56 @@
 			"default": {}
 		},
 		"submitStyle": {"type":"string","_generated":"button-kit"},
+		"resultPriceColour": {
+			"type": "string",
+			"default": "",
+			"description": "Price text in a search result. Empty keeps the muted text colour."
+		},
+		"resultPriceColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Price colour while its result row is hovered or selected."
+		},
+		"resultStockColour": {
+			"type": "string",
+			"default": "",
+			"description": "Out-of-stock text in a search result. Empty keeps the muted text colour."
+		},
+		"resultStockColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Out-of-stock text colour while its result row is hovered or selected."
+		},
+		"iconButtonColourBackground": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the search icon button. Empty keeps the primary colour."
+		},
+		"iconButtonColourBackgroundHover": {
+			"type": "string",
+			"default": "",
+			"description": "Icon button fill on hover and keyboard focus."
+		},
+		"iconButtonColourBackgroundOpen": {
+			"type": "string",
+			"default": "",
+			"description": "Icon button fill while the search is open."
+		},
+		"iconButtonColourText": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the search icon. Empty keeps the primary text colour."
+		},
+		"iconButtonColourTextHover": {
+			"type": "string",
+			"default": "",
+			"description": "Search icon colour on hover and keyboard focus."
+		},
+		"iconButtonColourTextOpen": {
+			"type": "string",
+			"default": "",
+			"description": "Search icon colour while the search is open."
+		},
 		"submitColourBackground": {"type":"string","_generated":"button-kit"},
 		"submitColourText": {"type":"string","_generated":"button-kit"},
 		"submitColourBorder": {"type":["string","object"],"_generated":"button-kit"},

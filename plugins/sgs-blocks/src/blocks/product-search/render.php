@@ -609,6 +609,60 @@ if ( $sgs_ps_is_dialog_mode ) {
 	);
 }
 
+// Result price and out-of-stock text: hover follows the whole result row, both
+// under the pointer and as the keyboard selection (.is-active, set by view.js).
+foreach ( array(
+	'resultPriceColour' => '.sgs-product-search__result-price',
+	'resultStockColour' => '.sgs-product-search__result-stock--out',
+) as $sgs_ps_key => $sgs_ps_part ) {
+	$sgs_ps_text = sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => $sgs_ps_key,
+			'hover' => $sgs_ps_key . 'Hover',
+		)
+	);
+	if ( $sgs_ps_text['normal'] ) {
+		$sgs_scoped_css[] = '.' . $sgs_style_uid . ' ' . $sgs_ps_part . '{' . implode( ';', $sgs_ps_text['normal'] ) . '}';
+	}
+	if ( $sgs_ps_text['hover'] ) {
+		$sgs_ps_decls     = implode( ';', $sgs_ps_text['hover'] );
+		$sgs_scoped_css[] = sgs_hover_state_rules( $sgs_ps_results_sel . ' [role="option"]', $sgs_ps_decls, ':focus-visible', ' ' . $sgs_ps_part );
+		$sgs_scoped_css[] = $sgs_ps_results_sel . ' [role="option"].is-active ' . $sgs_ps_part . '{' . $sgs_ps_decls . '}';
+	}
+}
+
+// Search icon button. "Open" is the expanded drawer/dialog trigger or the open
+// icon-expand disclosure. The doubled class outranks the mode stylesheet rules.
+$sgs_ps_toggle_map  = array(
+	'base'    => 'iconButtonColourBackground',
+	'hover'   => 'iconButtonColourBackgroundHover',
+	'current' => 'iconButtonColourBackgroundOpen',
+);
+$sgs_ps_toggle_fill = sgs_fill_decls( $attributes, $sgs_ps_toggle_map );
+$sgs_ps_toggle_text = sgs_text_decls(
+	$attributes,
+	array(
+		'base'    => 'iconButtonColourText',
+		'hover'   => 'iconButtonColourTextHover',
+		'current' => 'iconButtonColourTextOpen',
+	)
+);
+$sgs_ps_toggle_sel  = '.' . $sgs_style_uid . ' .sgs-product-search__icon-toggle.sgs-product-search__icon-toggle';
+$sgs_ps_toggle      = array();
+foreach ( array( 'normal', 'current', 'hover' ) as $sgs_ps_state ) {
+	$sgs_ps_toggle[ $sgs_ps_state ] = implode( ';', array_merge( $sgs_ps_toggle_fill[ $sgs_ps_state ], $sgs_ps_toggle_text[ $sgs_ps_state ] ) );
+}
+if ( '' !== $sgs_ps_toggle['normal'] ) {
+	$sgs_scoped_css[] = $sgs_ps_toggle_sel . '{' . $sgs_ps_toggle['normal'] . '}';
+}
+if ( '' !== $sgs_ps_toggle['current'] ) {
+	$sgs_scoped_css[] = $sgs_ps_toggle_sel . '[aria-expanded="true"],.' . $sgs_style_uid . ' details[open] > .sgs-product-search__icon-toggle.sgs-product-search__icon-toggle{' . $sgs_ps_toggle['current'] . '}';
+}
+if ( '' !== $sgs_ps_toggle['hover'] ) {
+	$sgs_scoped_css[] = sgs_hover_state_rules( $sgs_ps_toggle_sel, $sgs_ps_toggle['hover'] );
+}
+
 // -------------------------------------------------------------------------
 // Scrim (Wave 3C U-2, family M-14) — the see-through layer dimming the page
 // behind the open dialog. Design: includes/helpers-scrim.php. The open

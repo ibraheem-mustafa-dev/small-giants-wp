@@ -20,6 +20,7 @@ import {
 	ScrimControls,
 	scrimColourRow,
 	ResponsiveBoxControls,
+	textRow,
 } from '../../components';
 import { ToolsPanel } from '../../components/primitives';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -304,6 +305,80 @@ export default function Edit( { attributes, setAttributes } ) {
 					},
 					( isOverlay || isPalette ) &&
 						scrimColourRow( { attributes, setAttributes } ),
+					textRow( {
+						key: 'resultPrice',
+						label: __( 'Result price colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'resultPriceColour',
+							hover: 'resultPriceColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'resultStock',
+						label: __( 'Result out-of-stock text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'resultStockColour',
+							hover: 'resultStockColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					( isIcon || isOverlay || isPalette ) && {
+						key: 'iconButtonBackground',
+						label: __( 'Search icon button background', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.iconButtonColourBackground,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourBackground: val ?? '' } ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.iconButtonColourBackgroundHover,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourBackgroundHover: val ?? '' } ),
+							},
+							{
+								key: 'open',
+								label: __( 'Open', 'sgs-blocks' ),
+								value: attributes.iconButtonColourBackgroundOpen,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourBackgroundOpen: val ?? '' } ),
+							},
+						],
+					},
+					( isIcon || isOverlay || isPalette ) && {
+						key: 'iconButtonText',
+						label: __( 'Search icon colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.iconButtonColourText,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourText: val ?? '' } ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.iconButtonColourTextHover,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourTextHover: val ?? '' } ),
+							},
+							{
+								key: 'open',
+								label: __( 'Open', 'sgs-blocks' ),
+								value: attributes.iconButtonColourTextOpen,
+								onChange: ( val ) =>
+									setAttributes( { iconButtonColourTextOpen: val ?? '' } ),
+							},
+						],
+					},
 					...builtinButtonColourRows( {
 						attributes,
 						setAttributes,
