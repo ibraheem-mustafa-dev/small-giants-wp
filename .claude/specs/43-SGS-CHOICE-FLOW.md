@@ -58,7 +58,7 @@ A qualification quiz and a priced configurator are the same block with different
 - one muted row per other unpriced answer (the question's `summaryLabel` or step label, and the option's `summaryText` or label, e.g. "Prescription · Sending it later")
 - a placeholder row until the first priced choice (`summaryPendingLabel`, `summaryPendingText`: "Lenses · not chosen yet")
 - the total
-- an optional help note (`stageNote`, `stageNoteLink` = `{url,text,source}` where `source` is `url` (the typed url), `phone`, `email` or `whatsapp` (the last three read live from Site Info and fall back to the typed url), `stageNoteIcon`; its text and sub-line colour is `summaryNoteColour`)
+- an optional help note (`stageNote`, `stageNoteLink` = `{url,text,source}` where `source` is `url` (the typed url), `phone`, `email` or `whatsapp` (the last three read live from Site Info and fall back to the typed url), `stageNoteIcon`; its text colour is `summaryNoteColour`; the sub-line takes `summaryNoteSubColour`, else `summaryNoteColour`)
 
 A pre-selected default (`isDefault`) counts as an answer from the start (Continue is live and the purchase carries it), but its row appears only once the shopper has reached its question.
 
