@@ -145,9 +145,11 @@ test( 'MUST FAIL: the delivery step\'s space below is what is drawn between its 
 	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'next:space' ], '' );
 } );
 
-test( 'MUST FAIL: with nothing under the cards inside the step, the space is that to the next step', async () => {
+test( 'MUST FAIL: cards that end their step write no space of its own, so the space between steps holds it', async () => {
 	const r = await read( DELIVERY( '' ) );
-	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'margin-bottom' ], '52px' );
+	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'margin-bottom' ], '' );
+	const out = buildLook( { block: 'woocommerce/checkout', rows: [ { attr_name: 'sgsDeliveryGap', attr_type: 'object', css_property: 'margin-bottom', css_element: 'delivery-step', css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null } ], names: [ 'sgsDeliveryGap' ], locators: { anchors: {}, parts: { 'delivery-step': G.parts[ 'delivery-step' ] } }, reads: { 'delivery-step': Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, r[ 'delivery-step' ] ] ) ) } } );
+	assert.deepEqual( out.writes, [] );
 } );
 
 // The sign-in line under the contact fields: WooCommerce's row above it brings 16px, so a smaller drawn space is the difference.

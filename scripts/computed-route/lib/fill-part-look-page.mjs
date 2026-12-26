@@ -1140,8 +1140,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const ps = p && styleOf( p );
 		return p && 1 < [ ...p.children ].filter( shown ).length && /flex/.test( ps.display ) && ! /^column/.test( ps.flexDirection ) && 'space-between' === ps.justifyContent ? '100%' : '';
 	};
-	// The space drawn between an anchor's elements inside `el` and whatever follows them: from their lowest edge to the first
-	// shown thing after them, inside `el` or after it.
+	// The space drawn between an anchor's elements inside `el` and what follows them there: from their lowest edge to the first
+	// shown thing after them inside `el`. '' when they end `el`: the space to what comes after is then `el`'s own, held by
+	// the settings for every such element. Null when `el` holds none of them.
 	const spaceBelow = ( el, anchor ) => {
 		const held = anchorEls( anchor ).filter( ( a ) => el !== a && el.contains( a ) && shown( a ) );
 		if ( ! held.length ) {
@@ -1149,14 +1150,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		}
 		const low = held.reduce( ( a, b ) => ( box( b ).bottom > box( a ).bottom ? b : a ) );
 		const bottom = box( low ).bottom;
-		for ( let at = low; at && at !== document.body; at = at.parentElement ) {
+		for ( let at = low; at !== el; at = at.parentElement ) {
 			for ( let next = at.nextElementSibling; next; next = next.nextElementSibling ) {
 				if ( shown( next ) && ! /absolute|fixed/.test( styleOf( next ).position ) && box( next ).height && box( next ).top >= bottom - 1 ) {
 					return `${ Math.max( 0, Math.round( ( box( next ).top - bottom ) * 100 ) / 100 ) }px`;
 				}
 			}
 		}
-		return null;
+		return '';
 	};
 	// The gap a column or grid puts below an element that a later sibling follows: the parent's row gap. '' for the last element of its
 	// parent, or a parent laying its children out in a row.
