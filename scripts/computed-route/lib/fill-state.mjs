@@ -298,9 +298,22 @@ const nested = ( a, b ) => {
 // A setting written for an element of a block inside this one (lib/fill-ancestor.mjs: a form's field look, owned by a part no target
 // of the node reads) is not the target's own, so its slots are not carried.
 function holdSlots( cal, node, slot, prop, rest, apart = new Set(), targets = [] ) {
+	const owned = ownedParts( cal, node, slot, prop );
 	const ofInner = ( attr ) => ( ( o ) => !! o && targets.length > 0 && ! targets.some( ( t ) => LOOSE( t.slot ) === LOOSE( o.from ) ) )( ownerOf( node, attr ) );
 	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && ! ofInner( attr ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
-	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ] ) ];
+	return [ ...new Set( [ slot, ...[ ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ].filter( ( p ) => ! owned.has( partOf( p ) ) ) ] ) ];
+}
+
+// The part a slot path names: the class of its last step that has one, so a part drawn in two places (a card's subtitle in
+// its body or on its picture) is one part, and a bare tag step belongs to the classed element around it.
+const partOf = ( path ) => String( path ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' ).split( ' > ' ).reverse().map( ( step ) => /\..*$/.exec( step )?.[ 0 ] ).find( Boolean ) ?? '';
+
+// The other parts whose colour a resting setting of the node wrote this run from the part itself: a hold of that colour
+// on the target is not carried to them, each holding its own.
+function ownedParts( cal, node, slot, prop ) {
+	const colours = longhands( prop ).filter( ( p ) => p.endsWith( 'color' ) );
+	const owners = Object.entries( cal?.settings || {} ).filter( ( [ , s ] ) => ! s.state ).map( ( [ attr ] ) => ownerOf( node, attr ) ).filter( ( o ) => o && longhands( o.prop ).some( ( p ) => colours.includes( p ) ) );
+	return new Set( owners.map( ( o ) => partOf( o.from ) ).filter( ( part ) => part && part !== partOf( slot ) ) );
 }
 
 // Whether the resolver's only answer for a property is a setting the node's content writer decided (lib/fill-prop.mjs::OWNED):
