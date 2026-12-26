@@ -422,6 +422,11 @@ $description_typography_css = sgs_typography_css_rule( $attributes, 'description
 if ( '' !== $description_typography_css ) {
 	$scoped_css[] = $description_typography_css;
 }
+// The size of a typed mark (a tick written as text): unset, it takes the row's text size.
+$icon_typography_css = sgs_typography_css_rule( $attributes, 'icon', $icon_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $icon_typography_css ) {
+	$scoped_css[] = $icon_typography_css;
+}
 
 // --- Block-level DEFAULT icon/text colour — emitted ONCE, scoped, never
 // inline on the repeated <li> elements. Every item inherits this unless it

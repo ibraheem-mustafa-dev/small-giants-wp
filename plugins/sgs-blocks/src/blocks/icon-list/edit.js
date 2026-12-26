@@ -8,6 +8,7 @@ import {
 import { iconListPreview } from './preview-style';
 import { useEntityRecords } from '@wordpress/core-data';
 import {
+	BaseControl,
 	PanelBody,
 	SelectControl,
 	TextControl,
@@ -679,6 +680,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					left: attributes.iconBoxBorderWidth,
 			  }
 			: attributes.iconBoxBorderWidth || {};
+	// A typed mark's own size; IconPreview draws an emoji at 0.9 of the size it is given.
+	const typedMarkSize = typographyPreviewStyle(
+		attributes,
+		'icon',
+		previewTier
+	).fontSize;
 	const iconStyle = {
 		color: colourVar( iconColour ) || undefined,
 		// Icon background circle — empty colour keeps today's output (no
@@ -696,6 +703,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					width: iconBoxSize || undefined,
 					height: iconBoxSize || undefined,
 			  } ),
+		fontSize: typedMarkSize,
 		...( borderWidthIsSet( iconRingWidthBox )
 			? {
 					boxSizing: 'border-box',
@@ -832,7 +840,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						<IconPreview
 							source={ resolved.source }
 							name={ resolved.name }
-							size={ 20 }
+							size={
+								'emoji' === resolved.source &&
+								String( typedMarkSize || '' ).endsWith( 'px' )
+									? parseFloat( typedMarkSize ) / 0.9
+									: 20
+							}
 							gradient={ iconColourGradient }
 						/>
 					</span>
@@ -973,6 +986,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const showIconColourRow = [ 'icon', 'emoji' ].includes(
 		resolvedMarkerType
 	);
+	const hasTypedMark =
+		'emoji' === resolvedMarkerType ||
+		'emoji' === defaultIconSource ||
+		( items || [] ).some( ( item ) => 'emoji' === item.iconSource );
 
 	return (
 		<>
@@ -1565,6 +1582,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 							presets={ false }
 						/>
+					) }
+					{ showIconColourRow && hasTypedMark && (
+						<BaseControl
+							id="sgs-icon-list-typed-mark-size"
+							label={ __( 'Typed mark size', 'sgs-blocks' ) }
+							help={ __(
+								'The size of a mark typed as text, such as a tick or an emoji. Empty takes the size of the item text.',
+								'sgs-blocks'
+							) }
+							__nextHasNoMarginBottom
+						>
+							<TypographyControls
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								prefix="icon"
+								showStyle={ false }
+								showWeight={ false }
+								showLineHeight={ false }
+								showLetterSpacing={ false }
+								showTransform={ false }
+							/>
+						</BaseControl>
 					) }
 					<ResponsiveOverride
 						label={ __( 'Spacing', 'sgs-blocks' ) }
