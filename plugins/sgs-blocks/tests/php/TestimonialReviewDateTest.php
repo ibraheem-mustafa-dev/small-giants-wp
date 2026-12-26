@@ -67,7 +67,7 @@ final class TestimonialReviewDateTest extends TestCase {
 	public function test_the_review_date_attributes_declare_no_default(): void {
 		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/testimonial/block.json' ), true );
 
-		foreach ( array( 'reviewDateColour', 'reviewDateFontSize', 'reviewDateFontSizeUnit' ) as $name ) {
+		foreach ( array( 'reviewDateColour', 'reviewDateFontSize', 'reviewDateFontSizeUnit', 'reviewFooterGap' ) as $name ) {
 			$this->assertArrayHasKey( $name, $json['attributes'], $name . ' is declared' );
 			$this->assertArrayNotHasKey( 'default', $json['attributes'][ $name ], $name . ' carries no default (a default re-hashes every saved card)' );
 		}
@@ -77,5 +77,13 @@ final class TestimonialReviewDateTest extends TestCase {
 		$out = $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'reviewDateFontSize' => array( 'desktop' => '13' ) ) ) );
 
 		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{[^}]*font-size:13px/', $out['css'], 'unit unset falls back to px' );
+	}
+
+	public function test_a_set_space_round_the_dot_reaches_the_name_and_date_line_only(): void {
+		$out = $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'reviewFooterGap' => array( 'desktop' => '3px' ) ) ) );
+
+		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__footer--review\{[^{}]*column-gap:3px/', $out['css'] );
+		$this->assertStringNotContainsString( 'column-gap', $this->render_block( 'sgs/testimonial', self::REVIEW )['css'], 'unset keeps the stylesheet\'s space' );
+		$this->assertStringNotContainsString( 'column-gap', $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'variant' => 'rating-led', 'reviewFooterGap' => array( 'desktop' => '3px' ) ) ) )['css'], 'a layout without the line prints nothing' );
 	}
 }

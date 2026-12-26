@@ -212,7 +212,8 @@
 						"css:border-top-style": "reviewFooterBorder",
 						"css:border-top-color": "reviewFooterBorder",
 						"css:padding": "reviewFooterPadding",
-						"css:justify-content": "reviewFooterJustify"
+						"css:justify-content": "reviewFooterJustify",
+						"css:column-gap": "reviewFooterGap"
 					},
 					"absentIn": [ "avatar-spotlight", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial", "rating-led", "case-study-media", "rating-scale" ],
 					"absentWhy": "The name and date line prints only in the review-card layout."
@@ -632,6 +633,10 @@
 			"type": "object",
 			"default": {},
 			"description": "Space inside the review-card layout's name and date line, per device ({desktop,tablet,mobile} tier object of {top,right,bottom,left}). Empty keeps the stylesheet's space above the line."
+		},
+		"reviewFooterGap": {
+			"type": "object",
+			"description": "The space round the dot between the name and the date on the review-card layout's name line, per device {desktop,tablet,mobile}. Empty keeps the stylesheet's space."
 		},
 		"reviewFooterJustify": {
 			"type": "string",

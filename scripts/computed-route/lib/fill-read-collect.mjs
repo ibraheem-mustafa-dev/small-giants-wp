@@ -91,6 +91,25 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		const h = axis( 'top', 'bottom', [ 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth' ], box.height, el.scrollHeight - el.clientHeight );
 		return { ...( null === w ? {} : { w } ), ...( null === h ? {} : { h } ) };
 	};
+	// A line of words parted by a drawn separator (`<b>name</b> · date`): a block holding each side as its own item spaces them with a
+	// column gap, so the element's gap is the space drawn before the separator, not the 0 block flow reads. Null for anything else.
+	const separatorSpace = ( el ) => {
+		if ( /flex|grid|none|contents/.test( getComputedStyle( el ).display ) ) {
+			return null;
+		}
+		const [ first, text ] = [ ...el.childNodes ].filter( ( n ) => 8 !== n.nodeType && ( 3 !== n.nodeType || /\S/.test( n.data ) ) );
+		const found = 1 === first?.nodeType && /\S/.test( first.textContent ) && 3 === text?.nodeType && /^(\s+)[\u00b7\u2022|\u2013\u2014/](?=\s)/.exec( text.data );
+		if ( ! found ) {
+			return null;
+		}
+		const glyph = document.createRange();
+		glyph.setStart( text, found[ 1 ].length );
+		glyph.setEnd( text, found[ 0 ].length );
+		const at = glyph.getBoundingClientRect();
+		const before = [ ...first.getClientRects() ].filter( ( r ) => r.width > 0 && r.top < at.bottom && r.bottom > at.top ).map( ( r ) => r.right );
+		const gap = at.width && before.length ? at.left - Math.max( ...before ) : -1;
+		return gap >= 0 ? Math.round( gap * 10 ) / 10 : null;
+	};
 	// A finite animation playing forward is held at its end while the page is read, so a fade still running is never read as styling.
 	// Timers run on, and a looping or reversed animation is left alone. Held again after an await, during which a timer can start one.
 	const held = new Map();
@@ -921,6 +940,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		if ( props.includes( 'color' ) ) {
 			snap.ownColour = srgb( getComputedStyle( el ).color );
 		}
+		const spaced = props.includes( 'column-gap' ) && snap.styles ? separatorSpace( el ) : null;
+		null !== spaced && ( snap.styles[ 'column-gap' ] = `${ spaced }px` );
 		out[ j.id ] = snap;
 	}
 	// Each read element's layout box (`layoutRect`, page coordinates): its border box with every transform switched off, as

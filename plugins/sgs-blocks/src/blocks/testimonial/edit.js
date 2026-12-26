@@ -412,6 +412,7 @@ export default function Edit( {
 		reviewFooterBorder,
 		reviewFooterPadding,
 		reviewFooterJustify,
+		reviewFooterGap,
 		gap,
 		verified,
 		sourcePlatform,
@@ -1083,6 +1084,13 @@ export default function Edit( {
 										reviewFooterJustify: '',
 									} ),
 							},
+							{
+								hasValue: () =>
+									Object.keys( reviewFooterGap || {} )
+										.length > 0,
+								onDeselect: () =>
+									setAttributes( { reviewFooterGap: {} } ),
+							},
 						] }
 						resetAll={ () =>
 							setAttributes( {
@@ -1090,6 +1098,7 @@ export default function Edit( {
 								reviewFooterBorder: {},
 								reviewFooterPadding: {},
 								reviewFooterJustify: '',
+								reviewFooterGap: {},
 							} )
 						}
 						initialOpen={ false }
@@ -1138,6 +1147,27 @@ export default function Edit( {
 											normaliseResponsiveBox( next )
 										)
 									}
+								/>
+							) }
+						</ResponsiveOverride>
+
+						<ResponsiveOverride
+							label={ __( 'Space round the dot', 'sgs-blocks' ) }
+							value={ reviewFooterGap || {} }
+							onChange={ ( obj ) =>
+								setAttributes( { reviewFooterGap: obj } )
+							}
+						>
+							{ ( { ownValue, setOwnValue } ) => (
+								<SgsGapControl
+									label={ __(
+										'Space round the dot',
+										'sgs-blocks'
+									) }
+									hideLabelFromVision
+									presets
+									value={ ownValue }
+									onChange={ setOwnValue }
 								/>
 							) }
 						</ResponsiveOverride>
@@ -2596,6 +2626,13 @@ export default function Edit( {
 									),
 									justifyContent:
 										reviewFooterJustify || undefined,
+									columnGap: gapVar(
+										resolveTier(
+											reviewFooterGap,
+											previewTier,
+											''
+										).value
+									),
 							  }
 							: undefined
 					}

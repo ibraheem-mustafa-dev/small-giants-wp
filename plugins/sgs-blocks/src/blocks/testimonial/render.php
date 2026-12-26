@@ -1112,6 +1112,11 @@ if ( 'review-card' === $variant ) {
 					'box'          => true,
 					'unit_default' => 'px',
 				),
+				array(
+					'value'     => sgs_responsive_normalise_object( $attributes['reviewFooterGap'] ?? null ),
+					'css'       => 'column-gap',
+					'transform' => 'sgs_container_gap_value',
+				),
 			)
 		)
 	);
