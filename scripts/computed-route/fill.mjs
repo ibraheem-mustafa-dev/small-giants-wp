@@ -27,6 +27,7 @@ import { fillLedger } from './lib/ledger.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap } from './lib/fill-skeleton.mjs';
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
+import { glyphMarkWrites, floorHeld } from './lib/fill-glyph-mark.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { markFill, clearFill } from './lib/stage-mark.mjs';
@@ -754,6 +755,10 @@ export async function fillSurface( o ) {
 		const caretStroke = caretStrokeWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...caretStroke.writes );
 		result.notes.push( ...caretStroke.notes );
+		// A mark the draft draws or types beside a row's words: its size, line, colour and the row height it holds (lib/fill-glyph-mark.mjs).
+		const glyphMark = glyphMarkWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
+		result.writes.push( ...glyphMark.writes );
+		result.notes.push( ...glyphMark.notes );
 		// The render's resting turn of an element (a still tilt, a tilt the draft sets by a template value) is its motion target's
 		// hover state restRotate, with the pivot as restOrigin, a repeated part's or a loop card's the list its copies' turns repeat
 		// (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.
@@ -812,6 +817,9 @@ export async function fillSurface( o ) {
 		result.writes.push( ...marquee.writes );
 		result.notes.push( ...marquee.notes );
 		result.unmapped = marquee.unmapped;
+		const floored = floorHeld( { unmapped: result.unmapped, nodes, flat, refOf, floors: glyphMark.floors } );
+		( result.settled ??= [] ).push( ...passSettled( result.unmapped, floored.unmapped, 'held-by-setting', floored.answered ) );
+		result.unmapped = floored.unmapped;
 		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
 		divergenceLedger.add( residual.ledger );
 		const dropped = divergenceLedger.finish();

@@ -711,7 +711,38 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			const gcs = getComputedStyle( el );
 			c2d.font = `${ gcs.fontStyle } ${ gcs.fontWeight } ${ parseFloat( gcs.fontSize ) * SCALE }px ${ gcs.fontFamily }`;
 			const m = c2d.measureText( typed );
-			snap.glyphInk = { text: { w: ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE, h: ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE }, markup: null };
+			// The line the glyph is drawn with: the glyph is painted on the canvas, each inked pixel takes the shortest run of ink through
+			// it (across, down and both diagonals), and the middle one of those is the line's width.
+			const [ cw, ch ] = [ Math.ceil( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) + 2, Math.ceil( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) + 2 ];
+			let stroke = null;
+			if ( cw > 2 && ch > 2 && cw * ch < 1e6 ) {
+				c2d.canvas.width = cw;
+				c2d.canvas.height = ch;
+				c2d.font = `${ gcs.fontStyle } ${ gcs.fontWeight } ${ parseFloat( gcs.fontSize ) * SCALE }px ${ gcs.fontFamily }`;
+				c2d.fillText( typed, m.actualBoundingBoxLeft + 1, m.actualBoundingBoxAscent + 1 );
+				const alpha = c2d.getImageData( 0, 0, cw, ch ).data;
+				const inked = ( x, y ) => x >= 0 && x < cw && y >= 0 && y < ch && alpha[ ( y * cw + x ) * 4 + 3 ] >= 128;
+				const least = new Float32Array( cw * ch ).fill( Infinity );
+				for ( const [ dx, dy, step ] of [ [ 1, 0, 1 ], [ 0, 1, 1 ], [ 1, 1, Math.SQRT2 ], [ 1, -1, Math.SQRT2 ] ] ) {
+					for ( let y = 0; y < ch; y++ ) {
+						for ( let x = 0; x < cw; x++ ) {
+							if ( inked( x, y ) && ! inked( x - dx, y - dy ) ) {
+								let n = 1;
+								while ( inked( x + n * dx, y + n * dy ) ) {
+									n++;
+								}
+								for ( let i = 0; i < n; i++ ) {
+									const at = ( y + i * dy ) * cw + x + i * dx;
+									least[ at ] = Math.min( least[ at ], n * step );
+								}
+							}
+						}
+					}
+				}
+				const runs = [ ...least ].filter( Number.isFinite ).sort( ( a, b ) => a - b );
+				stroke = runs.length ? runs[ Math.floor( runs.length / 2 ) ] / SCALE : null;
+			}
+			snap.glyphInk = { text: { w: ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE, h: ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE, stroke }, markup: null };
 		} else if ( el.matches( 'svg' ) && snap.svg ) {
 			snap.glyphInk = { text: null, markup: snap.svg.markup };
 		} else if ( el.matches( 'img' ) && /\.svg(?:[?#]|$)|^data:image\/svg\+xml/i.test( el.currentSrc || el.getAttribute( 'src' ) || '' ) ) {

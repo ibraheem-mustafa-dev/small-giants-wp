@@ -105,6 +105,13 @@ function judge( read, box, live, tiled ) {
 	return ink > 0 ? { size: HALF( ink / live ), ink, share } : null;
 }
 
+// The size that draws the ink of one read glyph in a block's part: { size, ink, share }, { held } or null (judge, above).
+export function sizeOfInk( { block, slot, attributes, read, box } ) {
+	const svg = read && ( read.markup || read.text ) ? liveGlyphSvg( { block, slot, attributes, glyph: true } ) : null;
+	const live = svg ? inkShare( svg ) : null;
+	return live > 0 ? judge( read, box, live, true ) : null;
+}
+
 // The size per width that draws the live glyph's ink as large as the draft's. `draft`: width -> the value being written for `prop` (a px
 // length: the size the draft draws its glyph's box at); `snaps`: width -> the draft read (its `glyphInk`). Returns { draft, notes }: the
 // draft with the widths this sizes replaced, and one note naming each (the box value it replaced, the shares). `tiled`: the draft

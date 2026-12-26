@@ -20,6 +20,8 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 <img class="asset" src="mark.svg" width="21" height="21" alt="">
 <svg class="inline" width="30" height="30" viewBox="0 0 24 24"><path d="M2 12h20" stroke="#000" stroke-width="2"/></svg>
 <span class="typed">+</span>
+<span class="bold" style="font-weight:900">+</span>
+<span class="cross">×</span>
 <span class="words box">Plus words</span>
 <img class="raster" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10" alt="">
 <svg class="tile-bg" width="30" height="30" viewBox="0 0 24 24" style="background:#25d366"><path d="M2 12h20" stroke="#000" stroke-width="2"/></svg>
@@ -29,7 +31,7 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 </body></html>` );
 	const served = await serveDraft( dir );
 	try {
-		const tree = [ '.asset', '.inline', '.typed', '.words', '.raster', '.tile-bg', '.tile-border', '.tile-clear', '.tile-black' ].map( ( draftRef ) => ( { name: 'sgs/responsive-logo', draftRef, attributes: {} } ) );
+		const tree = [ '.asset', '.inline', '.typed', '.words', '.raster', '.tile-bg', '.tile-border', '.tile-clear', '.tile-black', '.bold', '.cross' ].map( ( draftRef ) => ( { name: 'sgs/responsive-logo', draftRef, attributes: {} } ) );
 		const read = await readDraft( { url: served.url, nodes: skeletonNodes( tree ), headless: true, sweep: false } );
 		const at = ( i ) => read.widths[ 1440 ][ `${ i }:` ].glyphInk;
 		assert.ok( /<svg\b/.test( at( 0 )?.markup ?? '' ), 'the img of an svg file carries the file\'s source' );
@@ -37,6 +39,10 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 		assert.ok( /<svg\b/.test( at( 1 )?.markup ?? '' ), 'the inline svg carries its markup' );
 		const typed = at( 2 )?.text;
 		assert.ok( typed && typed.w > 6 && typed.w < 26, `a plus at 26px has an ink box of about 15px, got ${ JSON.stringify( typed ) }` );
+		// The line the typed mark is drawn with, px: thin at the regular weight, thicker in bold, and the same on the slant as upright.
+		assert.ok( typed.stroke > 1 && typed.stroke < 4, `a regular plus at 26px draws a line of about 2px, got ${ typed.stroke }` );
+		assert.ok( at( 9 ).text.stroke > typed.stroke * 1.3, `the bold plus draws a thicker line, got ${ at( 9 ).text.stroke } against ${ typed.stroke }` );
+		assert.ok( Math.abs( at( 10 ).text.stroke - typed.stroke ) < 0.6, `a slanted line is measured across, got ${ at( 10 ).text.stroke } against ${ typed.stroke }` );
 		assert.equal( at( 3 ), null, 'a box of words carries no glyph ink' );
 		assert.equal( at( 4 ), null, 'a raster image carries no glyph ink' );
 		assert.equal( at( 1 ).boxed, false, 'a bare inline svg paints no ground or edge' );

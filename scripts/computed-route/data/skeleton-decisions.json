@@ -1399,6 +1399,7 @@
 					{ "part": "header", "child": "resting", "setting": "headerPadding" },
 					{ "part": "icon", "child": "resting", "setting": "iconCircleBorderWidth" },
 					{ "part": "glyph", "child": "resting", "setting": "iconSize" },
+					{ "part": "icon", "child": "current", "setting": "iconCircleBorderColourOpen" },
 					{ "part": "header", "child": "current", "setting": "headerFontWeightOpen" },
 					{ "part": "title", "child": "current", "setting": "itemTitleFontFamily" },
 					{ "part": "category", "child": "current", "setting": "categoryEyebrowColour" },
