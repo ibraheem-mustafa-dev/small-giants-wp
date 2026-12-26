@@ -48,7 +48,7 @@ export const READ_PROPS = [ ...new Set( [ ...DEFAULT_PROPS.filter( ( p ) => ! /^
 // What each CSS property a setting can paint is, and how its computed value becomes the setting's value. A property not listed
 // is `unsupported` (a boolean switch, a transition, a grid track list): counted, never written.
 export const FAMILY = {
-	color: 'colour', 'background-color': 'colour', 'border-color': 'colour',
+	color: 'colour', 'background-color': 'colour', 'border-color': 'colour', 'border-top-color': 'colour', 'border-right-color': 'colour', 'border-bottom-color': 'colour', 'border-left-color': 'colour',
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
 	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-wrap': 'keyword', 'flex-grow': 'keyword', position: 'keyword', 'font-variant-numeric': 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
@@ -130,8 +130,13 @@ const pxText = ( n ) => `${ round( n ) }px`;
 const isZero = ( n ) => null === n || Math.abs( n ) < 0.01;
 const clean = ( v ) => String( v ?? '' ).trim();
 
-// The first side (top, right, bottom, left) a part's styles draw a border on: a side with no style or no width draws nothing.
-const drawnSide = ( s ) => SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) );
+// Whether a part's styles draw a border on one side: a side with no style or no width draws nothing.
+const drawsSide = ( s, d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) );
+// The first side (top, right, bottom, left) a part's styles draw a border on.
+const drawnSide = ( s ) => SIDES.find( ( d ) => drawsSide( s, d ) );
+// The colour of one side's line alone (a setting that paints a single side).
+const SIDE_COLOUR = /^border-(top|right|bottom|left)-color$/;
+const SIDE_COLOURS = SIDES.map( ( d ) => `border-${ d }-color` );
 
 // The size and line thickness at which the live Lucide cross draws the ink of the cross the draft types (a part whose locator names it,
 // `glyphCross`): { size, line } in px (lib/apply-chrome-closeicon.mjs::crossFit), or null where the part names none or the read carries no
@@ -259,6 +264,11 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 		case 'colour': {
 			// A border's colour is that of the first side the draft draws (top, right, bottom, left): a rule on the bottom side alone
 			// (a link underlined by `border-bottom`) is the border, and a side with no style or no width draws nothing.
+			// A one-side colour (`border-bottom-color`) is read from that side alone, and holds nothing where no line is drawn there.
+			const one = SIDE_COLOUR.exec( property )?.[ 1 ];
+			if ( one && ! drawsSide( s, one ) ) {
+				return null;
+			}
 			const side = 'border-color' === property ? drawnSide( s ) : 'drawn';
 			if ( ! side ) {
 				return keep ? 'transparent' : null;
@@ -837,11 +847,11 @@ export function widthOnlyFromTrack( instances ) {
 
 // The properties that paint a part's own box (not its words): where a part's element is the very element its holder paints these on, the
 // holder's setting carries them.
-const BOX_PAINT = new Set( [ 'padding', 'border-color', 'border-width', 'border-style', 'border-radius', 'background-color', 'box-shadow' ] );
+const BOX_PAINT = new Set( [ 'padding', 'border-color', ...SIDE_COLOURS, 'border-width', 'border-style', 'border-radius', 'background-color', 'box-shadow' ] );
 // The box paint that one drawn thing spreads over several properties: a border's colour, width and style are one line, so a holder
 // that paints any of them holds all three (the band's width and style with no colour of its own drew in the text colour, a second
 // dark line under the holder's hairline: a cart drawer, R131). Every other box property is a family of its own.
-const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border' };
+const BOX_FAMILY = { 'border-color': 'border', ...Object.fromEntries( SIDE_COLOURS.map( ( p ) => [ p, 'border' ] ) ), 'border-width': 'border', 'border-style': 'border' };
 const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;
 // Whether a part's box paint is already written by the part that holds it. A locator's `insideOf` names the part whose live element
 // holds this one's (the free-delivery band inside the drawer's footer); when the draft draws both as one element (the same draft
@@ -1264,8 +1274,10 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 	// (verify.mjs reads the live page for each of these and drops the ones that already match)
 	const held = new Set( partRows.flatMap( ( r ) => String( r.css_property ).split( ',' ) ) );
 	const out = [];
+	// A one-side line colour setting holds the border colour where the draft draws a line on no side the part has no setting for.
+	const sidesHold = SIDE_COLOURS.some( ( p ) => held.has( p ) ) && WIDTHS.every( ( w ) => ( instances[ w ] || [] ).every( ( i ) => SIDES.every( ( d ) => held.has( `border-${ d }-color` ) || ! drawsSide( ( p ) => clean( i.styles?.[ p ] ), d ) ) ) );
 	for ( const [ property ] of LOOKS ) {
-		if ( ( COVERS[ property ] || [ property ] ).some( ( p ) => held.has( p ) ) ) {
+		if ( ( COVERS[ property ] || [ property ] ).some( ( p ) => held.has( p ) ) || ( 'border-color' === property && sidesHold ) ) {
 			continue;
 		}
 		const { perWidth, conflicts } = readPart( property, instances, { css_property: property } );

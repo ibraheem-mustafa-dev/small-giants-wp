@@ -39,7 +39,7 @@ export const FAMILIES = [
 	{ id: 'font-family', props: [ 'font-family' ], at: [ 'typography', 'fontFamilies' ], field: 'fontFamily', ref: ( s ) => s, same: 'family', write: true },
 	{ id: 'shadow', props: [ 'box-shadow' ], at: [ 'shadow', 'presets' ], field: 'shadow', ref: ( s ) => s, same: 'shadow', write: false },
 	{ id: 'radius', props: [ 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' ], custom: 'borderRadius', ref: ( s ) => `var(--wp--custom--border-radius--${ s })`, same: 'length', write: false },
-	{ id: 'colour', props: [ 'color', 'background-color', 'border-color' ], at: [ 'color', 'palette' ], field: 'color', ref: ( s ) => s, same: 'colour', write: true },
+	{ id: 'colour', props: [ 'color', 'background-color', 'border-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color' ], at: [ 'color', 'palette' ], field: 'color', ref: ( s ) => s, same: 'colour', write: true },
 	{ id: 'font-weight', props: [ 'font-weight' ], custom: 'fontWeight', same: 'text', write: false },
 	{ id: 'line-height', props: [ 'line-height' ], custom: 'lineHeight', same: 'text', write: false },
 	{ id: 'letter-spacing', props: [ 'letter-spacing' ], custom: 'letterSpacing', same: 'text', write: false },

@@ -80,7 +80,7 @@ export const ONE_VALUE_EVERY_WIDTH = 'one-value-every-width';
 
 const TIER_OF = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
-const COLOUR_PROPS = [ 'color', 'background-color', 'border-color' ];
+const COLOUR_PROPS = [ 'color', 'background-color', 'border-color', ...SIDES.map( ( s ) => `border-${ s }-color` ) ];
 const TIME_PROPS = [ 'transition-duration', 'transition-delay', 'animation-duration', 'animation-delay' ];
 
 let schemaIndex = null;

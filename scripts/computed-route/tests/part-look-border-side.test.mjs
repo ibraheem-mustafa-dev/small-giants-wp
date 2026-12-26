@@ -5,7 +5,7 @@
 // Run: node --test tests/part-look-border-side.test.mjs (from scripts/computed-route)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { primitive } from '../lib/fill-part-look.mjs';
+import { noSettingFor, primitive } from '../lib/fill-part-look.mjs';
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const styles = ( drawn = {} ) => Object.fromEntries( SIDES.flatMap( ( s ) => {
@@ -33,4 +33,22 @@ test( 'no border drawn, a transparent one and a zero-width one paint nothing (ne
 	assert.equal( read( { bottom: { w: 0 } } ), null );
 	assert.equal( read( { bottom: { style: 'none' } } ), null, 'a width with no style draws nothing' );
 	assert.equal( read( { bottom: { style: 'hidden' } } ), null );
+} );
+
+test( 'MUST FAIL: a setting that paints one side reads that side alone, and nothing where no line is drawn on it', () => {
+	const one = ( side, drawn, keep = false ) => primitive( `border-${ side }-color`, styles( drawn ), { css_property: `border-${ side }-color`, attr_type: 'string' }, keep );
+	const drawn = { top: { c: 'rgb(1, 2, 3)' }, bottom: { c: 'rgb(201, 194, 184)' } };
+	assert.equal( one( 'bottom', drawn ), '#C9C2B8', 'the named side, not the first drawn one' );
+	assert.equal( one( 'top', drawn ), '#010203' );
+	assert.equal( one( 'left', drawn ), null, 'no line on the named side' );
+	assert.equal( one( 'left', drawn, true ), null, 'a forced read writes nothing either' );
+} );
+
+test( 'a one-side colour setting holds the border colour only where the draft draws no other side', () => {
+	const instances = ( drawn ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, [ { key: 'a', styles: styles( drawn ) } ] ] ) );
+	const colourRows = ( drawn, rows ) => noSettingFor( { block: 'sgs/x', part: 'p', partRows: rows, instances: instances( drawn ), selector: '.p' } ).filter( ( r ) => 'border-color' === r.property ).length;
+	const bottomRow = [ { css_property: 'border-bottom-color' } ];
+	assert.equal( colourRows( { bottom: {} }, bottomRow ), 0 );
+	assert.equal( colourRows( { bottom: {} }, [] ), 1 );
+	assert.equal( colourRows( { top: {}, bottom: {} }, bottomRow ), 1, 'the other drawn side still needs its rule' );
 } );
