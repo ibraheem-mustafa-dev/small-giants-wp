@@ -3,7 +3,7 @@
 // where the draft does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrowIconWrites, sliderArrowRowWrites, rowAt, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
+import { arrowIconWrites, sliderArrowRowWrites, rowAt, roomLeft, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
 
 const R = ( x, y, w, h ) => ( { rect: { x, y, w, h } } );
 const NAME = 'sgs/testimonial-slider';
@@ -219,4 +219,46 @@ test( 'MUST FAIL: the drawing inside each arrow is written at the width the draf
 	};
 	assert.deepEqual( run( () => true ).map( ( w ) => [ w.attr, w.after ] ), [ [ 'arrowIconSize', { desktop: '15px', mobile: '12px' } ] ] );
 	assert.deepEqual( run( ( block, attr ) => 'arrowIconSize' !== attr ), [] );
+} );
+
+// The box that held the arrows in the draft keeps their room once they move into the slider's row.
+const FLEX = { display: 'flex', 'flex-direction': 'row', 'margin-right': '0px', 'margin-left': '0px' };
+const box = ( x, y, w, h, styles = FLEX ) => ( { rect: { x, y, w, h }, styles } );
+// 0 slider; 1 the group { rating link, the arrows' wrapper }, 2 the link; 3 the section holding the slider and the group.
+function room( { widths, group = 'group', set = {} } = {} ) {
+	const nodes = [
+		{ index: 0, name: NAME, targets: [ { id: 'track', slot: '' }, { id: 'a1', slot: nth( NAME, 'arrow', 1 ) }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ) } ] },
+		{ index: 1, name: 'sgs/container', targets: [ { id: group, slot: '' } ], children: [ 2 ] },
+		{ index: 2, name: 'sgs/text', targets: [ { id: 'link', slot: '' } ] },
+		{ index: 3, name: 'sgs/container', targets: [ { id: 'section', slot: '' } ], children: [ 0, 1 ] },
+	];
+	const flat = [ { ref: 's', attributes: {} }, { ref: 'g', attributes: { ...set } }, { ref: 'l', attributes: {} }, { ref: 'x', attributes: {} } ];
+	const out = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths }, declares: ( b, a ) => ( NAME === b && 'arrowPlacement' === a ) || ( 'sgs/container' === b && 'margin' === a ), arrowRowOf: ( b ) => FACTS[ b ] ?? null } );
+	return { out, attrs: flat[ 1 ].attributes };
+}
+const grouped = { ...header, group: box( 1000, 310, 300, 52 ), link: box( 1000, 326, 162, 20 ), section: box( 100, 200, 1200, 800 ) };
+
+test( 'MUST FAIL: the flex row that held the arrows beside other content takes their width and gap as a margin on that side', () => {
+	const { out, attrs } = room( { widths: { 1440: grouped } } );
+	assert.deepEqual( attrs.margin, { desktop: { right: '138px' } } );
+	assert.deepEqual( out.writes.filter( ( w ) => 'margin' === w.attr ).map( ( w ) => [ w.node, w.prop, w.how ] ), [ [ 'g', 'margin-right', 'slider-arrow-row' ] ] );
+} );
+
+test( 'arrows that lead the row give a left margin; a width where they have their own line takes it back; a saved margin keeps its other sides', () => {
+	const lead = { ...grouped, a1: R( 1000, 310, 52, 52 ), a2: R( 1062, 310, 52, 52 ), link: box( 1132, 326, 168, 20 ), track: R( 1000, 400, 300, 400 ) };
+	assert.deepEqual( room( { widths: { 1440: lead }, set: { margin: { desktop: { top: '4px' } } } } ).attrs.margin, { desktop: { top: '4px', left: '132px' } } );
+	const own = { ...grouped, link: box( 1000, 270, 162, 20 ) };
+	assert.deepEqual( room( { widths: { 1440: grouped, 375: own } } ).attrs.margin, { desktop: { right: '138px' }, mobile: { right: '0px' } } );
+} );
+
+test( 'opposite: arrows alone on their line, between other content, in a block box or in the slider\'s own wrapper leave no margin', () => {
+	assert.equal( room( { widths: { 1440: { ...grouped, link: box( 1000, 270, 162, 20 ) } } } ).attrs.margin, undefined );
+	const between = { ...grouped, a1: R( 1060, 310, 52, 52 ), a2: R( 1122, 310, 52, 52 ), link: box( 1000, 326, 300, 20 ) };
+	assert.equal( room( { widths: { 1440: between } } ).attrs.margin, undefined );
+	assert.equal( room( { widths: { 1440: { ...grouped, group: box( 1000, 310, 300, 52, { display: 'block' } ) } } } ).attrs.margin, undefined );
+	assert.equal( room( { widths: { 1440: { ...header, section: box( 100, 200, 1200, 800 ) } } } ).attrs.margin, undefined, 'only a wrapper of the slider holds the arrows' );
+	// A wrapper of the slider is never the holder, even a row with other content beside the arrows' line.
+	const wrapped = room( { widths: { 1440: { ...header, group: box( 100, 330, 200, 20 ), section: box( 100, 200, 1200, 800 ) } } } );
+	assert.deepEqual( wrapped.out.writes.filter( ( w ) => 'margin' === w.attr ), [] );
+	assert.equal( roomLeft( { rec: { index: 0, targets: [] }, nodes: [], reads: { widths: {} }, arrows: [], widths: [ 1440 ] } ), null );
 } );

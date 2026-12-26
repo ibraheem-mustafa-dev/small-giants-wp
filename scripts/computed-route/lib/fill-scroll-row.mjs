@@ -21,7 +21,7 @@ import { settled } from './fill-resolve-element.mjs';
 import { rootDefersTo } from './fill-shared-element.mjs';
 
 // The device tiers, widest first (the cascade order), with the width each is read at.
-const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
+export const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
 const SCROLLS = /^(?:auto|scroll)$/;
 const LENGTH = /^-?\d*\.?\d+(?:%|px|rem|em|vw)$/;
 const FLEX = /^(?:inline-)?flex$/;
@@ -68,7 +68,7 @@ export function rowWidth( styles, kids ) {
 
 // Per-device tiers of `by` ({ width: value } over the tiers that have one), minimal under the cascade: a tier is written only
 // where its value differs from the wider tier's, and `fill` is the value a tier takes where the draft has none.
-const cascade = ( by, fill ) => {
+export const cascade = ( by, fill ) => {
 	const out = {};
 	let prev = fill;
 	for ( const [ tier ] of TIERS ) {

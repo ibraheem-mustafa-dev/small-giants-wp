@@ -18,5 +18,7 @@
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( by[ tier ].align !== current ) {", "replace": "if ( true ) {", "why": "an inherited alignment would be written again" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "out.position.desktop = 'relative';", "replace": "", "why": "the insets would not move a row placed by its block" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "leftHeld && ( out.left[ tier ] = 'auto' );\n\t\t} else {", "replace": "} else {", "why": "a narrower width aligned to the end would keep the wider start inset" },
-	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( spacing > 0 && declares( rec.name, ARROW_SPACING )", "replace": "if ( false && declares( rec.name, ARROW_SPACING )", "why": "the draft's space between the arrows would be lost" }
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( spacing > 0 && declares( rec.name, ARROW_SPACING )", "replace": "if ( false && declares( rec.name, ARROW_SPACING )", "why": "the draft's space between the arrows would be lost" },
+ {"file": "lib/fill-slider-arrow-row.mjs", "find": "roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths: verdicts.map( ( [ w ] ) => w ), declares } );", "replace": "", "why": "the row the arrows left loses their room and its content lands under them"},
+ {"file": "lib/fill-slider-arrow-row.mjs", "find": "! holds( r, rec.index ) && ! holds( rec, r.index ) && ", "replace": "", "why": "a wrapper of the slider is given the margin"}
 ]

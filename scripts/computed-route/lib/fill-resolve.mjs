@@ -29,6 +29,7 @@ import { fillBand } from './fill-band.mjs';
 import { textShrink } from './fill-text-shrink.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { scrollRow } from './fill-scroll-row.mjs';
+import { carouselTrack } from './fill-carousel-track.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
 import { placeStretched } from './fill-stretched-width.mjs';
 import { placeSharedBox } from './fill-shared-box.mjs';
@@ -482,6 +483,8 @@ export function fillTree( opts ) {
 		const counted = fillVisibleCount( st, rec, ref, cal );
 		// A row of items that scrolls sideways and snaps, switched on per device by the block's scroll setting (lib/fill-scroll-row.mjs).
 		const scrolled = scrollRow( st, rec, ref, cal );
+		// A slider the draft draws as one scrolling box: what belongs to its track and list (lib/fill-carousel-track.mjs).
+		scrolled.push( ...carouselTrack( st, rec, ref ) );
 		// A width cap that centres the box is answered with the place the draft gives it (lib/fill-capped-place.mjs).
 		const placed = placeCapped( st, rec, ref, cal );
 		// A box the draft stretches across its column where the block sizes itself to its content (lib/fill-stretched-width.mjs).

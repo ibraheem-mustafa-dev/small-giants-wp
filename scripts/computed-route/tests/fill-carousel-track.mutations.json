@@ -1,0 +1,6 @@
+[
+ {"file": "lib/fill-carousel-track.mjs", "find": "takeBackRootGap( st, rec, node );", "replace": "", "why": "the item gap stays on the wrapper too, spacing the block's own rows"},
+ {"file": "lib/fill-carousel-track.mjs", "find": "[ attrs.room, by( side ), 'padding-left', 'room round the track' ]", "replace": "[ attrs.room, {}, 'padding-left', 'room round the track' ]", "why": "the draft's clip room is never written, so the first card's edge is cut"},
+ {"file": "lib/fill-carousel-track.mjs", "find": "if ( u.node === ref && ! u.slot && ! u.state && SCROLLING.test( u.property ) ) {", "replace": "if ( false ) {", "why": "the box's scrolling is written as Custom CSS on the slider"},
+ {"file": "lib/fill-carousel-track.mjs", "find": "if ( ! SCROLLS.test( styles?.[ 'overflow-x' ] ?? '' ) ) {", "replace": "if ( false ) {", "why": "a slider whose draft box does not scroll is treated as a sideways row"}
+]

@@ -1,0 +1,89 @@
+// A carousel that draws its own sliding track (Spec 48 FR-48-1 declared forms): a block whose settings tie the room round its
+// `track` part to padding and the space between the items of its `list` part to gap, per device (sgs/testimonial-slider's
+// `slideBleed` and `slideGap`). Where the draft draws the whole slider as ONE box that scrolls its row of items sideways, that
+// box is paired with the block's root and no draft element stands for the track or the list, so what belongs to them is read
+// off the root's box.
+//
+// carouselTrack( st, rec, ref )   Fill's pass for one node, after its looks are written. The draft's root is a sideways row at
+//   a width when its overflow-x is auto or scroll and it lays its items out as a column-flowing grid or a non-wrapping flex
+//   row. There: its column gap is the space between the items, so the list's setting takes it and the wrapper gap the root was
+//   given for it is taken back (that setting would space the block's own rows instead); its side padding is where an item can
+//   still paint before the box clips it, so the track's room setting takes it (the block prints it with an equal negative
+//   margin, and the root keeps its own padding); and the box's scrolling and snapping are what the block's track already does,
+//   so they are settled, never Custom CSS. Returns the settings written.
+import { setAttr } from './tree.mjs';
+import { settled } from './fill-resolve-element.mjs';
+import { TIERS, cascade } from './fill-scroll-row.mjs';
+
+const SCROLLS = /^(?:auto|scroll)$/;
+const LENGTH = /^\d*\.?\d+(?:px|rem|em|vw|%)$/;
+// What a box that scrolls sideways declares to do so: the block's track does these itself.
+const SCROLLING = /^(?:overflow(?:-x|-y)?|overscroll-behavior(?:-x)?|scroll-behavior|scroll-padding(?:-[a-z-]+)?|scroll-snap-type|scrollbar-width)$/;
+
+// The block's per-device settings for the track's room and the list's gap, or null when it has not both.
+export function trackSettings( db, block ) {
+	const find = ( element, property ) => db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_element = ? AND css_property = ? AND css_state IS NULL AND tier_shape = 'tier_object'" ).get( block, element, property )?.attr_name;
+	const room = find( 'track', 'padding' );
+	const gap = find( 'list', 'gap' );
+	return room && gap ? { room, gap } : null;
+}
+
+export function isSidewaysRow( styles ) {
+	if ( ! SCROLLS.test( styles?.[ 'overflow-x' ] ?? '' ) ) {
+		return false;
+	}
+	const display = styles.display ?? '';
+	if ( /^(?:inline-)?grid$/.test( display ) ) {
+		return /^column\b/.test( styles[ 'grid-auto-flow' ] ?? '' );
+	}
+	return /^(?:inline-)?flex$/.test( display ) && /^row/.test( styles[ 'flex-direction' ] ?? 'row' ) && 'nowrap' === ( styles[ 'flex-wrap' ] ?? 'nowrap' );
+}
+
+export function carouselTrack( st, rec, ref ) {
+	const root = rec.targets.find( ( t ) => '' === t.slot );
+	const attrs = root && st.db ? trackSettings( st.db, rec.name ) : null;
+	if ( ! attrs ) {
+		return [];
+	}
+	const read = ( w ) => st.reads.widths?.[ w ]?.[ root.id ];
+	const rows = TIERS.filter( ( [ , w ] ) => ! read( w )?.missing && isSidewaysRow( read( w )?.styles ) );
+	if ( ! rows.length ) {
+		return [];
+	}
+	const node = st.flat[ rec.index ];
+	const widths = rows.map( ( [ , w ] ) => w ).sort( ( a, b ) => a - b );
+	const by = ( value ) => Object.fromEntries( rows.map( ( [ tier, w ] ) => [ tier, value( read( w ).styles ) ] ).filter( ( [ , v ] ) => LENGTH.test( v ?? '' ) ) );
+	// The narrower side, so the room never carries the track past the draft's own box.
+	const side = ( s ) => [ s[ 'padding-left' ], s[ 'padding-right' ] ].sort( ( a, b ) => parseFloat( a ) - parseFloat( b ) )[ 0 ];
+	const written = [];
+	for ( const [ attr, values, prop, note ] of [ [ attrs.gap, by( ( s ) => s[ 'column-gap' ] ), 'column-gap', 'space between slides' ], [ attrs.room, by( side ), 'padding-left', 'room round the track' ] ] ) {
+		if ( ! Object.values( values ).some( ( v ) => parseFloat( v ) > 0 ) ) {
+			continue;
+		}
+		const { before, after } = setAttr( node, { attr, value: cascade( values, undefined ), merge: 'replace' } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'carousel-track', note: `${ note }: ${ rows.map( ( [ tier, w ] ) => `${ w } ${ values[ tier ] }` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
+		written.push( attr );
+	}
+	if ( written.includes( attrs.gap ) ) {
+		takeBackRootGap( st, rec, node );
+	}
+	for ( let k = st.out.unmapped.length - 1; k >= 0; k-- ) {
+		const u = st.out.unmapped[ k ];
+		if ( u.node === ref && ! u.slot && ! u.state && SCROLLING.test( u.property ) ) {
+			st.out.unmapped.splice( k, 1 );
+			settled( st, rec, ref, { property: u.property, value: u.value, widths, reason: 'held-by-block', detail: `the draft's box scrolls its items sideways, which the block's own track does (lib/fill-carousel-track.mjs)` } );
+		}
+	}
+	return written;
+}
+
+// The wrapper gap written from the row's item gap is undone: the setting returns to what the tree held before it.
+function takeBackRootGap( st, rec, node ) {
+	for ( let k = st.out.writes.length - 1; k >= 0; k-- ) {
+		const w = st.out.writes[ k ];
+		if ( w.index === rec.index && ! w.slot && 'gap' === w.attr && /gap$/.test( w.prop ?? '' ) ) {
+			null === w.before ? delete node.attributes.gap : ( node.attributes.gap = w.before );
+			st.out.writes.splice( k, 1 );
+		}
+	}
+}

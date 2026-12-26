@@ -18,6 +18,10 @@
 // whose arrows sit beside, inside or below the host or apart from each other, one that already holds a placement, one whose arrows are switched off, one whose host part the
 // draft read no element for, or a block that prints its row above a part while the draft's arrows sit above the whole block, writes
 // nothing (the last two are reported).
+//
+// The arrows lifted into the block's row leave the box that held them in the draft. Where that box is a flex row of the tree (not
+// the slider or one of its wrappers) that shared the arrows' line with other content, its margin on the arrows' side takes the room
+// they and their gap had there, so the content keeps its place and the arrows do not land on it (roomLeft).
 import fs from 'node:fs';
 import path from 'node:path';
 import { setAttr } from './tree.mjs';
@@ -129,6 +133,79 @@ export function rowPlace( verdicts ) {
 	return out;
 }
 
+const inside = ( a, box ) => a.x >= box.x - TOL && a.y >= box.y - TOL && a.x + a.w <= box.x + box.w + TOL && a.y + a.h <= box.y + box.h + TOL;
+const union = ( rects ) => {
+	const x = Math.min( ...rects.map( ( r ) => r.x ) );
+	const y = Math.min( ...rects.map( ( r ) => r.y ) );
+	return { x, y, w: Math.max( ...rects.map( ( r ) => r.x + r.w ) ) - x, h: Math.max( ...rects.map( ( r ) => r.y + r.h ) ) - y };
+};
+
+// The room the lifted arrows leave in the flex row that held them: { holder, side, room: { width: px } } (0 px at a width where they
+// had a line to themselves), or null. `holder` is the innermost record whose box holds the arrows at the widest width, outside the
+// slider's own branch; `side` the margin side the arrows were on.
+export function roomLeft( { rec, nodes, reads, arrows, widths } ) {
+	const holds = ( r, index ) => r.index === index || ( r.children || [] ).some( ( i ) => nodes[ i ] && holds( nodes[ i ], index ) );
+	const own = ( w, r ) => {
+		const t = r.targets.find( ( x ) => ! x.slot );
+		const read = t && reads.widths[ w ]?.[ t.id ];
+		return drawn( read ) ? read : null;
+	};
+	const arrowsAt = ( w ) => {
+		const rects = arrows.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).filter( drawn ).map( ( s ) => s.rect );
+		return rects.length ? union( rects ) : null;
+	};
+	const first = arrowsAt( widths[ 0 ] );
+	const holder = first && nodes
+		.filter( ( r ) => ! holds( r, rec.index ) && ! holds( rec, r.index ) && own( widths[ 0 ], r ) && inside( first, own( widths[ 0 ], r ).rect ) )
+		.sort( ( a, b ) => own( widths[ 0 ], a ).rect.w * own( widths[ 0 ], a ).rect.h - own( widths[ 0 ], b ).rect.w * own( widths[ 0 ], b ).rect.h )[ 0 ];
+	if ( ! holder ) {
+		return null;
+	}
+	const room = {};
+	const sides = new Set();
+	for ( const w of widths ) {
+		const box = own( w, holder );
+		const a = arrowsAt( w );
+		if ( ! box || ! a || ! /flex$/.test( box.styles?.display ?? '' ) || ! /^row/.test( box.styles?.[ 'flex-direction' ] ?? 'row' ) ) {
+			continue;
+		}
+		const beside = ( holder.children || [] ).map( ( i ) => nodes[ i ] && own( w, nodes[ i ] )?.rect ).filter( ( r ) => r && r.y < a.y + a.h && r.y + r.h > a.y );
+		room[ w ] = 0;
+		if ( beside.length && beside.every( ( r ) => r.x + r.w <= a.x + TOL ) ) {
+			sides.add( 'right' );
+			room[ w ] = Math.round( a.x + a.w - Math.max( ...beside.map( ( r ) => r.x + r.w ) ) );
+		} else if ( beside.length && beside.every( ( r ) => r.x >= a.x + a.w - TOL ) ) {
+			sides.add( 'left' );
+			room[ w ] = Math.round( Math.min( ...beside.map( ( r ) => r.x ) ) - a.x );
+		}
+	}
+	return 1 === sides.size ? { holder, side: [ ...sides ][ 0 ], room } : null;
+}
+
+// The holder's per-device margin on that side: the draft's own margin there plus the room, written only where it differs from the
+// wider device's.
+function roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths, declares } ) {
+	const left = roomLeft( { rec, nodes, reads, arrows, widths } );
+	if ( ! left || ! declares( left.holder.name, 'margin' ) ) {
+		return;
+	}
+	const { holder, side, room } = left;
+	const id = holder.targets.find( ( t ) => ! t.slot ).id;
+	const value = {};
+	let before = null;
+	for ( const w of widths.filter( ( x ) => TIER_OF[ x ] && undefined !== room[ x ] ) ) {
+		const px = `${ ( parseFloat( reads.widths[ w ][ id ].styles?.[ `margin-${ side }` ] ) || 0 ) + room[ w ] }px`;
+		px !== before && ( null !== before || '0px' !== px ) && ( value[ TIER_OF[ w ] ] = { [ side ]: px } );
+		before = px;
+	}
+	if ( ! Object.keys( value ).length ) {
+		return;
+	}
+	const node = flat[ holder.index ];
+	const set = setAttr( node, { attr: 'margin', value, merge: 'deep' } );
+	out.writes.push( { node: refOf( node ), index: holder.index, block: holder.name, slot: '', prop: `margin-${ side }`, attr: 'margin', before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: `the room the slider's arrows had in this row before they moved to the slider's own row (lib/fill-slider-arrow-row.mjs)` } );
+}
+
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; reads: Fill's draft reads;
 // declares( block, attr ): whether the block has that setting; defaultOf( block, attr ): its default or undefined; arrowRowOf( block ):
 // the block's kit declaration (arrowRowFacts). Returns { writes, notes }.
@@ -191,6 +268,7 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 			const set = setAttr( node, { attr, value: tiers, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before: set.before, after: set.after, widths: verdicts.map( ( [ w ] ) => w ), how: 'slider-arrow-row' } );
 		}
+		roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths: verdicts.map( ( [ w ] ) => w ), declares } );
 		out.notes.push( `${ ref } ${ rec.name }: the draft draws its arrows in the header row, ${ verdicts[ 0 ][ 1 ].gap }px above ${ where } at ${ verdicts[ 0 ][ 0 ] }, so ${ ARROW_PLACEMENT } is header and ${ ARROW_GAP } is ${ value }` );
 	}
 	return out;
