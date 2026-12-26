@@ -1373,6 +1373,20 @@
 				}
 			}
 		},
+		"panelFocusReach": {
+			"type": "number",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the distance from the centre at which an entry reaches the edge size and opacity, as a share of the screen width.",
+					"trigger": "scrolling while the horizontal timeline is pinned, when proximity focus is on",
+					"parameters": {
+						"value": {
+							"unit": "share of the screen width (0.1 to 2; unset is one entry width)"
+						}
+					}
+				}
+			}
+		},
 		"panelTravelEnd": {
 			"type": "string",
 			"enum": [

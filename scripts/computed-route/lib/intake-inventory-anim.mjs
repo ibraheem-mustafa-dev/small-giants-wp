@@ -182,7 +182,7 @@ export function animationRecords( census, { notDefects = [] } = {} ) {
 				name: `${ w.mechanism } in ${ fn } on ${ t.selector }`, mechanism: w.mechanism,
 				element: element( comp, owner, t, `written element: ${ t.selector }` ),
 				source: { file, function: fn, ref: /^ref /.test( t.selector ) ? t.selector.slice( 4 ) : null, line: lineOf( w.node ), code: textOf( p, w.node ) },
-				trigger: triggerField( trg ), properties: w.properties.map( ( x ) => ( { property: x.property, from: null, to: x.to ?? null, ...( x.formula ? { formula: x.formula } : {} ) } ) ),
+				trigger: triggerField( trg ), properties: w.properties.map( ( x ) => ( { property: x.property, from: null, to: x.to ?? null, ...( x.formula ? { formula: x.formula } : {} ), ...( x.expanded ? { expanded: x.expanded } : {} ) } ) ),
 				duration_ms: tween ? tween.duration_ms : smoothing( comp, w.properties, t.tpl )?.duration_ms ?? 0, delay_ms: tween?.delay_ms ?? ( 'number' === typeof trg.delay ? trg.delay : 0 ), stagger: tween?.stagger ?? null, easing: tween ? tween.easing ?? tween.easing_expr : smoothing( comp, w.properties, t.tpl )?.easing ?? null, iterations: 'interval' === trg.type || 'loop' === trg.type ? 'infinite' : 1,
 				direction: null, fill: null, reduced_motion: smoothed( reducedMotionOf( p, w.node ), comp, w.properties, t.tpl ), status: statusOf( trg ),
 				trace: { observed: 'not-instrumented', note: 'the census does not trace style writes; timer and frame writers are sampled (inventory.samples)' },

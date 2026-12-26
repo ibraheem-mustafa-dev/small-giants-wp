@@ -63,6 +63,7 @@ import {
 } from '../../src/shared/effects/gsap/horizontal-panel-params.js';
 import {
 	proximityAt,
+	proximityReach,
 	nearestIndex,
 	createState,
 } from '../../src/shared/effects/gsap/horizontal-panel-state.js';
@@ -172,6 +173,15 @@ describe( 'proximity focus', () => {
 		expect( edge.scale ).toBeCloseTo( 0.94, 2 );
 		expect( edge.opacity ).toBeCloseTo( 0.55, 2 );
 		expect( proximityAt( 3, params ).scale ).toBeCloseTo( 0.94, 2 );
+	} );
+
+	it( 'fades over a share of the screen when one is set, else over one panel width', () => {
+		// A 900px card whose centre is 802px from the screen's, on a 1440px screen.
+		const shared = proximityReach( { focusReach: 0.7 }, 900, 1440 );
+		expect( shared ).toBeCloseTo( 1008 );
+		expect( proximityAt( 802 / shared, params ).opacity ).toBeCloseTo( 0.642, 3 );
+		expect( proximityReach( { focusReach: 0 }, 900, 1440 ) ).toBe( 900 );
+		expect( proximityAt( 802 / 900, params ).opacity ).toBeCloseTo( 0.599, 3 );
 	} );
 
 	it( 'finds the nearest centre', () => {

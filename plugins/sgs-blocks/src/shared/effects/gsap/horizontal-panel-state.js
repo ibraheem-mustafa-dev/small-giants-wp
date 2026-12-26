@@ -22,9 +22,9 @@ const INDEX_MARK = 'data-sgs-fx-panel-index';
 /**
  * The focus scale and opacity of a panel a given distance from the centre.
  *
- * @param {number} ratio  Distance from the centre in panel-widths (0 centred, 1 one panel-width off).
+ * @param {number} ratio  Distance from the centre in fade distances (0 centred, 1 a whole `proximityReach` off).
  * @param {Object} params Parameters from `readParams`: `focusScale`, `edgeScale`, `focusOpacity`, `edgeOpacity`.
- * @return {{scale: number, opacity: number}} The values, at the edge values from one panel-width out.
+ * @return {{scale: number, opacity: number}} The values, at the edge values from a whole fade distance out.
  */
 export function proximityAt( ratio, params ) {
 	const t = Math.min( Math.max( ratio, 0 ), 1 );
@@ -34,6 +34,20 @@ export function proximityAt( ratio, params ) {
 			params.focusOpacity +
 			( params.edgeOpacity - params.focusOpacity ) * t,
 	};
+}
+
+/**
+ * The distance from the centre at which a panel takes the edge values.
+ *
+ * @param {Object} params      Parameters from `readParams`: `focusReach`, a share of the screen width, 0 when unset.
+ * @param {number} panelWidth  The panel's layout width in pixels.
+ * @param {number} screenWidth The screen's width in pixels.
+ * @return {number} Pixels: the share of the screen when one is set, else one panel width.
+ */
+export function proximityReach( params, panelWidth, screenWidth ) {
+	return params.focusReach > 0
+		? params.focusReach * screenWidth
+		: panelWidth;
 }
 
 /**
@@ -116,8 +130,13 @@ export function createState( el, panels, params ) {
 					const width = panel.offsetWidth || rects[ index ].width;
 					const offset =
 						rects[ index ].left + rects[ index ].width / 2 - centre;
+					const reach = proximityReach(
+						params,
+						width,
+						el.ownerDocument.defaultView.innerWidth
+					);
 					const { scale, opacity } = proximityAt(
-						width > 0 ? Math.abs( offset ) / width : 1,
+						reach > 0 ? Math.abs( offset ) / reach : 1,
 						params
 					);
 					panel.style.setProperty(

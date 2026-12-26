@@ -6,7 +6,7 @@ import { walkAst } from './intake-census-logic.mjs';
 import { matchSelector } from './intake-inventory-css.mjs';
 import { isFn, isThis, prop, globalName, textOf, ancestors, memberOf, functionName, literalOf, declaratorsOf } from './intake-inventory-code.mjs';
 import { resolveArg, insertedInto } from './intake-inventory-calls.mjs';
-import { cssTextProperties } from './intake-inventory-csstext.mjs';
+import { cssTextProperties, expandedText } from './intake-inventory-csstext.mjs';
 
 // The template elements a ref field is bound to: Map(field → [{ comp, n, ref }]) for one component, from each `ref`
 // census row → its renderVals key's method (or a member of that name) → `this.<field> = <param>` in that method.
@@ -416,7 +416,13 @@ export function writerSites( p ) {
 	const kebab = ( k ) => k.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
 	const value = ( n ) => {
 		const v = literalOf( n ) ?? constValue( p, n );
-		return undefined === v ? { to: null, formula: textOf( p, n ) } : { to: v };
+		if ( undefined !== v ) {
+			return { to: v };
+		}
+		// `expanded`: the formula with its local names replaced by their definitions, when that says more.
+		const formula = textOf( p, n );
+		const expanded = expandedText( p, n );
+		return { to: null, formula, ...( expanded !== formula ? { expanded } : {} ) };
 	};
 	const styleOf = ( n ) => ( 'MemberExpression' === n?.type && 'style' === prop( n ) ? n.object : null );
 	for ( const n of p.nodes ) {

@@ -37,6 +37,7 @@ if ( ! empty( $attributes['panelProximityFocus'] ) ) {
 		'panelEdgeScale'    => array( 'data-sgs-fx-horizontal-panel-edge-scale', 2.0 ),
 		'panelFocusOpacity' => array( 'data-sgs-fx-horizontal-panel-focus-opacity', 1.0 ),
 		'panelEdgeOpacity'  => array( 'data-sgs-fx-horizontal-panel-edge-opacity', 1.0 ),
+		'panelFocusReach'   => array( 'data-sgs-fx-horizontal-panel-focus-reach', 2.0 ),
 	);
 	foreach ( $hp_focus_limits as $hp_key => $hp_spec ) {
 		if ( isset( $attributes[ $hp_key ] ) && is_numeric( $attributes[ $hp_key ] ) ) {

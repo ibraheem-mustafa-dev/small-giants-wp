@@ -552,6 +552,27 @@ function proximityEnds( q ) {
 	return null === depth ? null : { edge: Math.round( ( 1 - depth ) * 1000 ) / 1000, focus: 1 };
 }
 
+// The distance over which a proximity fade runs, as a share of the screen's width: the number `n` of
+// `Math.min(1, Math.abs(..) / (window.innerWidth * n))`, read from the formula with its local names expanded. Null for any other
+// distance, which leaves the timeline fading over one card's width.
+function proximityReach( q ) {
+	const bare = ( n ) => ( 'ParenthesizedExpression' === n?.type ? bare( n.expression ) : n );
+	const screen = ( n ) => 'MemberExpression' === n?.type && 'innerWidth' === n.property?.name;
+	for ( const call of nodesOf( codeTree( q.expanded ), ( n ) => 'CallExpression' === n.type && 'min' === n.callee?.property?.name && 2 === n.arguments.length ) ) {
+		const over = bare( call.arguments[ 1 ] );
+		const times = 1 === call.arguments[ 0 ].value && 'BinaryExpression' === over?.type && '/' === over.operator ? bare( over.right ) : null;
+		if ( 'BinaryExpression' !== times?.type || '*' !== times.operator ) {
+			continue;
+		}
+		const sides = [ bare( times.left ), bare( times.right ) ];
+		const share = sides.find( ( x ) => 'NumericLiteral' === x.type );
+		if ( share && sides.some( screen ) ) {
+			return share.value;
+		}
+	}
+	return null;
+}
+
 // Whether a counter's index is the entry the draft's own script marks active: the identifier added to 1 in the counter's code
 // (`String(best + 1)`) is also what a colour write of the same function compares the entry's index with (`i === best`, the year
 // painted in the active colour). `records` is the whole inventory.
@@ -607,7 +628,8 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 	if ( opacity || scale ) {
 		const o = opacity ? proximityEnds( opacity ) : null;
 		const sc = scale ? proximityEnds( scale ) : null;
-		const set = [ [ 'panelEdgeOpacity', o?.edge ], [ 'panelFocusOpacity', o?.focus ], [ 'panelEdgeScale', sc?.edge ], [ 'panelFocusScale', sc?.focus ] ].filter( ( [ , v ] ) => Number.isFinite( v ) );
+		const reach = proximityReach( opacity ?? scale );
+		const set = [ [ 'panelEdgeOpacity', o?.edge ], [ 'panelFocusOpacity', o?.focus ], [ 'panelEdgeScale', sc?.edge ], [ 'panelFocusScale', sc?.focus ], [ 'panelFocusReach', reach ] ].filter( ( [ , v ] ) => Number.isFinite( v ) );
 		return { blocks: { 'sgs/timeline': [ { attr: 'panelProximityFocus', value: true }, ...set.map( ( [ attr, v ] ) => ( { attr, value: v } ) ) ] }, notes: [ 'entries scale and fade with distance from the centre' ] };
 	}
 	const colour = get( 'color' );

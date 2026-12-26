@@ -41,6 +41,7 @@ export const ATTRS = {
 	edgeScale: 'data-sgs-fx-horizontal-panel-edge-scale',
 	focusOpacity: 'data-sgs-fx-horizontal-panel-focus-opacity',
 	edgeOpacity: 'data-sgs-fx-horizontal-panel-edge-opacity',
+	focusReach: 'data-sgs-fx-horizontal-panel-focus-reach',
 	travelEnd: 'data-sgs-fx-horizontal-panel-travel-end',
 };
 
@@ -59,6 +60,7 @@ export const CUSTOM_PROPERTIES = {
 	edgeScale: '--sgs-horizontal-panel-edge-scale',
 	focusOpacity: '--sgs-horizontal-panel-focus-opacity',
 	edgeOpacity: '--sgs-horizontal-panel-edge-opacity',
+	focusReach: '--sgs-horizontal-panel-focus-reach',
 };
 
 /**
@@ -200,7 +202,7 @@ export function readHold( el ) {
  *
  * @param {HTMLElement} el The element carrying `data-sgs-fx="horizontal-panel"`.
  * @return {Object} The parameters: `scrub` (seconds, or `true` for none), `ease` (text or null), `hold`, `pinQuery`,
- *                  `belowMode`, `travelEnd` (`first-start` or `track-end`), `pinLength`, `pinTail`, `progress`, `active`, `focus` (on or off) and the four focus values.
+ *                  `belowMode`, `travelEnd` (`first-start` or `track-end`), `pinLength`, `pinTail`, `progress`, `active`, `focus` (on or off), the four focus values and `focusReach`.
  */
 export function readParams( el ) {
 	const breakpoint = text( el, ATTRS.breakpoint );
@@ -233,5 +235,7 @@ export function readParams( el ) {
 		edgeScale: number( el, 'edgeScale', FOCUS_DEFAULTS.edgeScale ),
 		focusOpacity: number( el, 'focusOpacity', FOCUS_DEFAULTS.focusOpacity ),
 		edgeOpacity: number( el, 'edgeOpacity', FOCUS_DEFAULTS.edgeOpacity ),
+		// The distance over which the focus values run, as a share of the screen width; 0 is one panel width.
+		focusReach: number( el, 'focusReach', 0 ),
 	};
 }

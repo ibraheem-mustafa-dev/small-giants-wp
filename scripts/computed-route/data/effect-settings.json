@@ -31,6 +31,7 @@
 	{ "block": "sgs/timeline", "attr": "panelEdgeScale", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelFocusOpacity", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelEdgeOpacity", "effect": "horizontal-panel" },
+	{ "block": "sgs/timeline", "attr": "panelFocusReach", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "dateActiveColour", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "dateActiveTextStrokeColour", "effect": "horizontal-panel" }
 ]

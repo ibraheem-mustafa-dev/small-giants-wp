@@ -264,6 +264,7 @@ export default function HorizontalPanelControls( {
 		panelEdgeScale,
 		panelFocusOpacity,
 		panelEdgeOpacity,
+		panelFocusReach,
 		dateActiveColour,
 		dateActiveTextStrokeWidth,
 		dateActiveTextStrokeColour,
@@ -469,6 +470,17 @@ export default function HorizontalPanelControls( {
 							max={ 1 }
 							onChange={ ( next ) =>
 								setAttributes( { panelEdgeOpacity: next } )
+							}
+						/>
+						<DecimalControl
+							label={ __(
+								'Fade distance (share of the screen width; empty is one card)',
+								'sgs-blocks'
+							) }
+							value={ panelFocusReach }
+							max={ 2 }
+							onChange={ ( next ) =>
+								setAttributes( { panelFocusReach: next } )
 							}
 						/>
 					</>

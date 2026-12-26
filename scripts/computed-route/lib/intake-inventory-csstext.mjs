@@ -46,25 +46,28 @@ function isArithmetic( n ) {
 }
 
 // The definition of the name an identifier use refers to: the nearest enclosing scope's last declaration before the use,
-// when the name is never reassigned and the definition is arithmetic; else null.
+// when that binding is never reassigned and the definition is arithmetic; else null. A same-named variable of another scope
+// (a loop counter elsewhere in the file) does not reassign it.
 function definitionOf( p, id ) {
 	const decls = declaratorsOf( p ).get( id.name ) || [];
-	if ( ! decls.length || p.nodes.some( ( x ) => ( 'AssignmentExpression' === x.type && 'Identifier' === x.left.type && x.left.name === id.name ) || ( 'UpdateExpression' === x.type && x.argument.name === id.name ) ) ) {
+	if ( ! decls.length ) {
 		return null;
 	}
 	const scopeOf = ( d ) => ancestors( p, d ).find( isScope ) ?? null;
+	const bindingOf = ( x ) => ancestors( p, x ).filter( isScope ).find( ( a ) => decls.some( ( d ) => scopeOf( d ) === a ) ) ?? null;
 	for ( const a of ancestors( p, id ).filter( isScope ) ) {
 		const own = decls.filter( ( d ) => d.start < id.start && scopeOf( d ) === a );
 		if ( own.length ) {
+			const reassigned = p.nodes.some( ( x ) => ( ( 'AssignmentExpression' === x.type && 'Identifier' === x.left.type && x.left.name === id.name ) || ( 'UpdateExpression' === x.type && x.argument.name === id.name ) ) && bindingOf( x ) === a );
 			const init = own[ own.length - 1 ].init;
-			return isArithmetic( init ) ? init : null;
+			return ! reassigned && isArithmetic( init ) ? init : null;
 		}
 	}
 	return null;
 }
 
 // The source text of an expression with every resolvable local name replaced by its definition (itself resolved).
-function expandedText( p, n, seen = [] ) {
+export function expandedText( p, n, seen = [] ) {
 	const edits = [];
 	const visit = ( x ) => {
 		if ( 'Identifier' === x.type ) {
