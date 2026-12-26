@@ -198,6 +198,29 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertSame( 'below', $config['loginPlacement'] ?? null, $out );
 	}
 
+	public function test_sign_in_words_beside_a_lifted_title_read_as_one_run_of_text(): void {
+		$set = array(
+			'sgsCheckoutStrings'            => array( 'loginPrefix' => 'Already have an account? ' ),
+			'sgsStepHeadingContainerMargin' => array( 'desktop' => array( 'top' => '-36px', 'bottom' => '20px' ) ),
+			'sgsFieldInStepMargin'          => array( 'desktop' => array( 'bottom' => '14px' ) ),
+		);
+		$css = $this->css( $set, 'checkout' );
+		$this->assertStringContainsString( '{display:block;text-align:start;}', $css );
+		$this->assertStringContainsString( '{display:inline;float:none;margin:0;max-width:none;}', $css );
+		$this->assertMatchesRegularExpression( '/\.wc-block-checkout__contact-fields \.wc-block-components-checkout-step__heading-container\{margin-bottom:14px;\}/', $css );
+		$this->assertStringNotContainsString( 'wrap-reverse', $css );
+
+		$config = static function ( self $test, array $attrs ): array {
+			return (array) json_decode( $test->run_php( 'echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( ' . var_export( $attrs, true ) . ", '/bag/' ) );\n" ), true );
+		};
+		$this->assertTrue( $config( $this, $set )['loginRunning'] ?? false );
+
+		// A title that is not lifted keeps WooCommerce's own heading row.
+		$set['sgsStepHeadingContainerMargin'] = array( 'desktop' => array( 'top' => '0px', 'bottom' => '20px' ) );
+		$this->assertStringNotContainsString( '{display:block;text-align:start;}', $this->css( $set, 'checkout' ) );
+		$this->assertArrayNotHasKey( 'loginRunning', $config( $this, $set ) );
+	}
+
 	public function test_the_empty_line_under_a_totals_row_goes_only_when_asked(): void {
 		foreach ( array( 'checkout', 'cart' ) as $block ) {
 			$css = $this->css( array( 'sgsTotalsHideEmptyLine' => true ), $block );

@@ -405,11 +405,25 @@ function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, stri
 }
 
 /**
- * The sign-in words of a step whose title sits on the step's top line (a negative top value of `sgsStepHeadingContainerMargin`).
- * WooCommerce floats them at the end of the title's own row, so the line would run through them: they take a row of their own
- * under the title, the heading box's bottom space below it. The words before the link come after it in the DOM
- * (summary-extras.js), so the row runs in reverse from its start. Prints nothing while no device lifts the title, or where the
- * words have a line of their own below the step (`sgsLoginPromptPlacement` 'below').
+ * Whether the Contact step's sign-in words take a row of their own under the step's title: the title sits on the step's top
+ * line (a negative top value of `sgsStepHeadingContainerMargin`) and the words have no line of their own below the step
+ * (`sgsLoginPromptPlacement` 'below').
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @return bool
+ */
+function sgs_commerce_look_login_lifted( array $attrs ): bool {
+	$margin = is_array( $attrs['sgsStepHeadingContainerMargin'] ?? null ) ? $attrs['sgsStepHeadingContainerMargin'] : array();
+	$lifted = array_filter( $margin, static fn( $box ): bool => is_array( $box ) && (float) ( $box['top'] ?? 0 ) < 0 );
+	return array() !== $lifted && 'below' !== ( $attrs['sgsLoginPromptPlacement'] ?? '' );
+}
+
+/**
+ * The sign-in words of a step whose title sits on the step's top line (`sgs_commerce_look_login_lifted`). WooCommerce floats
+ * them at the end of the title's own row, so the line would run through them: they take a row of their own under the title,
+ * the heading box's bottom space below the title. They read as one run of text, the words before the link and then the link,
+ * which wraps inside it (summary-extras.js sets the words before the link here). The row is an item of the step like its
+ * fields, so the space under it is theirs (`sgsFieldInStepMargin` bottom) where one is set. Prints nothing otherwise.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -421,14 +435,20 @@ function sgs_commerce_look_lifted_login_css( array $attrs, string $block, string
 	$prompt = sgs_commerce_look_selector( 'login_prompt', $block, $root . $root );
 	$title  = sgs_commerce_look_selector( 'contact_step_title', $block, $root );
 	$words  = sgs_commerce_look_selector( 'contact_step_words', $block, $root );
-	$lifted = array_filter( $margin, static fn( $box ): bool => is_array( $box ) && (float) ( $box['top'] ?? 0 ) < 0 );
-	if ( 'below' === ( $attrs['sgsLoginPromptPlacement'] ?? '' ) || '' === $prompt || '' === $title || '' === $words || array() === $lifted ) {
+	$step   = sgs_commerce_look_selector( 'contact_step_box', $block, $root . $root );
+	if ( '' === $prompt || '' === $title || '' === $words || ! sgs_commerce_look_login_lifted( $attrs ) ) {
 		return '';
 	}
-	$below = array_filter( array_map( static fn( $box ) => is_array( $box ) ? ( $box['bottom'] ?? null ) : null, $margin ), static fn( $value ): bool => null !== $value && '' !== $value );
-	return $words . '{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:flex-end;align-items:baseline;column-gap:0.35em;}'
-		. $prompt . '{margin:0;max-width:none;}'
-		. sgs_emit_responsive_css( $title, array( array( 'value' => $below, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
+	$bottoms = static fn( $boxes ): array => array_filter( array_map( static fn( $box ) => is_array( $box ) ? ( $box['bottom'] ?? null ) : null, is_array( $boxes ) ? $boxes : array() ), static fn( $value ): bool => null !== $value && '' !== $value );
+	$field   = $bottoms( $attrs['sgsFieldInStepMargin'] ?? null );
+	$css     = $words . '{display:block;text-align:start;}'
+		. $prompt . '{display:inline;float:none;margin:0;max-width:none;}'
+		. $words . ' .sgs-checkout-login-prefix{margin-inline-end:0.25em;}'
+		. sgs_emit_responsive_css( $title, array( array( 'value' => $bottoms( $margin ), 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
+	if ( '' !== $step && array() !== $field ) {
+		$css .= sgs_emit_responsive_css( $step, array( array( 'value' => $field, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
+	}
+	return $css;
 }
 
 /**

@@ -322,6 +322,9 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	if ( '' !== $email ) {
 		$config['emailPlaceholder'] = $email;
 	}
+	if ( '' !== $prefix && sgs_commerce_look_login_lifted( $attrs ) ) {
+		$config['loginRunning'] = true;
+	}
 	return $config;
 }
 

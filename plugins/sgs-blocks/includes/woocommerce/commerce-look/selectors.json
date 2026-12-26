@@ -1968,6 +1968,14 @@
 				"viewport": "narrow"
 			}
 		},
+		"contact_step_box": {
+			"checkout": ".wc-block-checkout__contact-fields .wc-block-components-checkout-step__heading-container",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; any width (the Contact step's heading box, which holds the sign-in words)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
 		"contact_step_title": {
 			"checkout": ".wc-block-checkout__contact-fields .wc-block-components-checkout-step__title",
 			"wc_version": "11.2.1",

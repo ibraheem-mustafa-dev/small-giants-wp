@@ -287,6 +287,18 @@ describe( 'checkout signed-in line', () => {
 	} );
 } );
 
+describe( 'checkout sign-in words on the heading row', () => {
+	const config = { editLabel: '', editUrl: '', brand: false, loginPrefix: 'Already have an account?' };
+	const order = () => Array.from( document.querySelector( '.wc-block-checkout__login-wrap' ).children ).map( ( el ) => el.className );
+
+	test( 'sets the words before the link where they read as one run of text, else after it for the float', () => {
+		run( { ...config, loginRunning: true } );
+		expect( order() ).toEqual( [ 'sgs-checkout-login-prefix', 'wc-block-checkout__login-prompt' ] );
+		run( config );
+		expect( order() ).toEqual( [ 'wc-block-checkout__login-prompt', 'sgs-checkout-login-prefix' ] );
+	} );
+} );
+
 describe( 'checkout sign-in words below the contact step', () => {
 	const below = { editLabel: '', editUrl: '', brand: false, loginPrefix: 'Already have an account?', loginPlacement: 'below' };
 
