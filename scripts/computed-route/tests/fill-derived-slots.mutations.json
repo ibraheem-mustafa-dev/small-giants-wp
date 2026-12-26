@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "return 1 === hosts.size ? [ ...hosts ][ 0 ] || null : null;",
-		"replace": "return hosts.size ? [ ...hosts ][ 0 ] || null : null;",
+		"find": "return 1 === hosts.length ? hosts[ 0 ] || null : null;",
+		"replace": "return hosts.length ? hosts[ 0 ] || null : null;",
 		"why": "children drawn in two places pick one host"
 	},
 	{
@@ -301,8 +301,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "if ( ! own || ! m ) {\n\t\t\tcontinue;\n\t\t}\n\t\tfor ( const { slot, kids }",
-		"replace": "for ( const { slot, kids }",
+		"find": "if ( ! own || ! m ) {\n\t\t\tcontinue;\n\t\t}\n\t\t// The wrapper a block draws",
+		"replace": "// The wrapper a block draws",
 		"why": "a holder is derived with no inventory"
 	},
 	{

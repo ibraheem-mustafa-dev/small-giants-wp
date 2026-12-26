@@ -2,7 +2,7 @@
 	{"file": "lib/fill-picture-box.mjs", "find": "if ( 'cover' === v || 'contain' === v ) {", "replace": "if ( 'cover' === v ) {", "why": "contain is a fit"},
 	{"file": "lib/fill-picture-box.mjs", "find": "if ( '100% 100%' === v ) {", "replace": "if ( '100% 100%' !== v ) {", "why": "only 100% 100% is fill"},
 	{"file": "lib/fill-picture-box.mjs", "find": "return 'auto' === v || 'auto auto' === v ? 'none' : null;", "replace": "return 'none';", "why": "a percentage size has no fit"},
-	{"file": "lib/fill-picture-box.mjs", "find": "filter( ( slot ) => '' !== slot && PICTURE_TAGS.has( tagOf( slot ) ) )", "replace": "filter( ( slot ) => '' !== slot )", "why": "the part must be a replaced picture"},
+	{"file": "lib/fill-picture-box.mjs", "find": "filter( ( slot ) => '' !== slot && PICTURE_TAGS.has( tagOf( cal, slot ) ) )", "replace": "filter( ( slot ) => '' !== slot )", "why": "the part must be a replaced picture"},
 	{"file": "lib/fill-picture-box.mjs", "find": "return !! ( m && ! snap.missing && 1 === media.length && media[ 0 ].src === m[ 2 ] );", "replace": "return !! ( m && ! snap.missing && 1 === media.length );", "why": "the background must be the picture the read lists"},
 	{"file": "lib/fill-picture-box.mjs", "find": "return !! ( m && ! snap.missing && 1 === media.length && media[ 0 ].src === m[ 2 ] );", "replace": "return !! ( ! snap.missing && 1 === media.length );", "why": "an <img> paints no background picture"},
 	{"file": "lib/fill-picture-box.mjs", "find": "if ( null === slot || ( held && ! emptyGraphic( held ) ) ) {", "replace": "if ( null === slot ) {", "why": "a part the skeleton already gave keeps its own target"},

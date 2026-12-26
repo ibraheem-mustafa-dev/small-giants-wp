@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "loc.propsFrom?.[ r.css_property ] && found(",
-		"replace": "false && found(",
+		"find": "if ( ! other || ! found( other ) ) {",
+		"replace": "if ( true ) {",
 		"why": "the property is read from the part's own element"
 	},
 	{

@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "\t\t\tif ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {",
+		"find": "\t\t\tif ( 'margin' === property && px( s( 'stack:gap-before' ) ) ) {",
 		"replace": "\t\t\tif ( false ) {",
 		"why": "the gap above is read and never written as the top margin"
 	},

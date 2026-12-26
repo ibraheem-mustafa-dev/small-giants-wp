@@ -85,13 +85,13 @@
 	},
 	{
 		"file": "lib/fill-picture-box.mjs",
-		"find": "const fit = size ? size.fit : fitOfBackgroundSize( snap.styles[ 'background-size' ] );",
-		"replace": "const fit = fitOfBackgroundSize( snap.styles[ 'background-size' ] );",
+		"find": "\t\t\tconst fit = size ? size.fit : fitOfBackgroundSize( snap.styles[ 'background-size' ] );\n\t\t\tfits",
+		"replace": "\t\t\tconst fit = fitOfBackgroundSize( snap.styles[ 'background-size' ] );\n\t\t\tfits",
 		"why": "a sized picture is contained"
 	},
 	{
 		"file": "lib/fill-picture-box.mjs",
-		"find": "size && ( sizes[ w ] = size.padX );",
+		"find": "\t\t\tsize && ( sizes[ w ] = size.padX );",
 		"replace": "",
 		"why": "the size read is reported per width"
 	},

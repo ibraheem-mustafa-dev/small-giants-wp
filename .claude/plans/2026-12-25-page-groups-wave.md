@@ -9,9 +9,17 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Now (06:35):** reclones labelled `d1`: Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19 (`A:/sgs-tmp/m26/<group>.json`). Mama's (147 points) starts once the corrected `rowPaths` rule is pushed. The seven clean-up helpers run in `A:/sgs-tmp/r3/<name>` (timeline, marks, forms, checkout, product, shopflow, pages; briefs in `r3/briefs`), based on `8897b60a1`.
-- **Next step:** measure Mama's (`mm-checkout`, `mm-product-shop`, `mm-rest`), check and join the seven packages, reseed, full suites, one reclone of all three sites, measure, report. Nothing is deployed.
+- **Now (07:30):** reclones labelled `d1`: Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19 (`A:/sgs-tmp/m26/<group>.json`). Mama's (147 points) is recloning. Seven clean-up packages in `A:/sgs-tmp/r3/<name>`: shopflow, forms, checkout and product are joined on `A:/sgs-tmp/wt-push-1219` (local, not pushed); marks and timeline are read and next to join; pages is still building.
+- **Next step:** measure Mama's (`mm-checkout`, `mm-product-shop`, `mm-rest`), join the last three packages, reseed, full suites, push, one reclone of all three sites, measure, report. Nothing is deployed. What each package left open: "Clean-up round, joined packages" below.
 - **Needed from Bean:** nothing until the reclone is compared.
+
+## Clean-up round, joined packages (26 December)
+
+- **Decided while joining:** the product tag stays under the name on phones (Bean, 27 September, `b503570ed`); "Use same address for billing" stays on Eye Care's checkout (the hiding setting was removed); the form gap rule carries no weight, because it squashed finished Indus `/apply` from 1040 to 851px; a rule's tag leaves an element out only where another setting paints it; a draft with no country field limits the clone's shop to its base country, only over WooCommerce's "all countries"; colours within 2 dE keep snapping to a token (R-47-7).
+- **Not built, still open:** forms: inline question beside its choices, the review step's words, message counter height (IN-149), `f32`, `f33`, `fx6`, `fx12`; checkout: total row's 4px top margin, billing address for collection orders (WooCommerce), the Klarna line in the delivery card; product: price line height on home cards with options (18 against 27px); timeline: swipe hint 6px low; shopflow: "15 reviews" wraps at 375.
+- **To do after the reseed:** `attr-role-map.json` entries and setting records for every new setting; recalibrate `sgs/label`, `sgs/icon-list`, `sgs/timeline`; form steps, price text and hint icon need a fresh skeleton (a full reclone makes one).
+- **Look at on finished sites before their deploy:** Indus label dots move up about 2px (147 labels) and About's stacked cards line up; Eye Care's saved sign-in link look now also reaches the sign-in line under the account box; coloured placeholder labels are no longer faded; the WhatsApp card's sub-line margin replaces the 2px gap.
+- Mutation lists that change the same source file never run side by side: two did on 26 December and left a mutated file behind.
 
 ## The list, and how to use it
 
