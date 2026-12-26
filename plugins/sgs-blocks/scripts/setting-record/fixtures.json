@@ -2117,6 +2117,12 @@
 			"required": true,
 			"width": "half"
 		},
+		"variants": [
+			{},
+			{
+				"label": "Your email"
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/form",
@@ -2207,6 +2213,12 @@
 			"required": false,
 			"width": "half"
 		},
+		"variants": [
+			{},
+			{
+				"label": "Your phone"
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/form",
@@ -2268,6 +2280,12 @@
 				}
 			]
 		},
+		"variants": [
+			{},
+			{
+				"label": "Your topic"
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/form",
@@ -2287,6 +2305,12 @@
 			"required": true,
 			"width": "half"
 		},
+		"variants": [
+			{},
+			{
+				"label": "Your name"
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/form",
@@ -2315,6 +2339,12 @@
 			"required": true,
 			"width": "full"
 		},
+		"variants": [
+			{},
+			{
+				"label": "Your message"
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/form",

@@ -10,6 +10,7 @@ import {
 import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
+import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 const WIDTH_OPTIONS = [
@@ -19,7 +20,7 @@ const WIDTH_OPTIONS = [
 	{ label: __( 'Parent grid decides', 'sgs-blocks' ), value: 'auto' },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
 		fieldName,
 		label,
@@ -238,6 +239,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					) }
 				/>
 			</InspectorControls>
+			<FormFieldLabelLook
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 
 			<div { ...blockProps }>
 				{ label && (

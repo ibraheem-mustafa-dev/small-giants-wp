@@ -119,7 +119,7 @@ function field_open( array $attributes, string $type, string $extra_class = '' )
  * @param string $uid        The label's uid class, no leading dot.
  * @return string CSS text without a <style> wrapper; '' when nothing is set.
  */
-function field_label_style_css( array $attributes, string $uid ): string {
+function sgs_form_field_label_look_css( array $attributes, string $uid ): string {
 	$selector = '.sgs-form-field .sgs-form-field__label.' . $uid;
 	$colour   = (string) ( $attributes['labelColour'] ?? '' );
 	$css      = '' !== $colour ? $selector . '{color:' . sgs_colour_value( $colour ) . ';}' : '';
@@ -151,7 +151,7 @@ function field_label( string $field_id, array $attributes ): string {
 
 	// A label look set on this field rides on a uid class of its own; a field with none prints no <style>.
 	$uid   = 'sgs-fl-' . substr( md5( wp_json_encode( $attributes ) . $field_id ), 0, 8 );
-	$css   = field_label_style_css( $attributes, $uid );
+	$css   = sgs_form_field_label_look_css( $attributes, $uid );
 	$style = '' === $css ? '' : '<style>' . wp_strip_all_tags( $css ) . '</style>';
 
 	return $style . sprintf(

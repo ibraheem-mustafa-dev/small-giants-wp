@@ -13,6 +13,7 @@ import {
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import FieldLabelLayoutPanel from '../../components/FieldLabelLayoutPanel';
 
+import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 const WIDTH_OPTIONS = [
@@ -32,7 +33,7 @@ const SR_ONLY = {
 	whiteSpace: 'nowrap',
 };
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
 		fieldName,
 		label,
@@ -294,6 +295,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					] }
 				/>
 			</InspectorControls>
+			<FormFieldLabelLook
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 
 			<div { ...blockProps }>
 				{ label && (

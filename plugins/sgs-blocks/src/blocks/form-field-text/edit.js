@@ -40,6 +40,7 @@ import {
 	fieldDefaultValue,
 } from '../../components/form-field-preview';
 
+import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 const WIDTH_OPTIONS = [
@@ -57,7 +58,7 @@ const MAX_WIDTH_UNITS = [
 	{ value: 'ch', label: 'ch', default: 40 },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { fieldName, label, placeholder, helpText, required, width } =
 		attributes;
 
@@ -296,6 +297,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					) }
 				</PanelBody>
 			</InspectorControls>
+			<FormFieldLabelLook
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 			<SgsColourPanel
 				rows={ [
 					fillRow( {

@@ -1343,6 +1343,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css",
+   "selector": ":where(.sgs-form-tile:not(.sgs-form-tile--selected):not(:has(input:checked)):hover)",
+   "reason": "the default hover border of a tile that is not picked, at zero specificity; the tileBorderColourHover setting outranks it"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css",
    "selector": ".sgs-form-field--tiles-check-corner .sgs-form-tile:has(input:checked) .sgs-form-tile__check",
    "reason": "fixed paint, no setting: the selected tile's badge shows with the tile's checked input; the badge placement is the tiles check-position setting, the checked state is only the trigger"
   },

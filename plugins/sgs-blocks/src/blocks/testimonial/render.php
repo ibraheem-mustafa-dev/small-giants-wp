@@ -1107,9 +1107,10 @@ if ( 'review-card' === $variant ) {
 			sgs_tiered_border_specs( $attributes['reviewFooterBorder'] ?? array(), 'border-top' ),
 			array(
 				array(
-					'value' => $attributes['reviewFooterPadding'] ?? null,
-					'css'   => 'padding',
-					'box'   => true,
+					'value'        => $attributes['reviewFooterPadding'] ?? null,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
 				),
 			)
 		)

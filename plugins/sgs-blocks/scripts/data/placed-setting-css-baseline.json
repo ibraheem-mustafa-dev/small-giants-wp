@@ -232,6 +232,9 @@
 		{"rule": "state", "block": "sgs/testimonial", "setting": "linkColourHoverGradient"},
 		{"rule": "state", "block": "sgs/whatsapp-cta", "setting": "boxShadowColourHover"},
 		{"rule": "state", "block": "woocommerce/cart", "setting": "sgsSidebarWidth"},
-		{"rule": "state", "block": "woocommerce/checkout", "setting": "sgsSidebarWidth"}
+		{"rule": "state", "block": "woocommerce/checkout", "setting": "sgsSidebarWidth"},
+		{"rule": "state", "block": "woocommerce/checkout", "setting": "sgsSummaryPanelBackground", "reason": "The panel around the products exists only while a phone shopper has the folded summary open, so opened is its only look; the reader presses the bar and reads it there, and its search asks for that state."},
+		{"rule": "state", "block": "woocommerce/checkout", "setting": "sgsSummaryPanelPadding", "reason": "The panel around the products exists only while a phone shopper has the folded summary open, so opened is its only look; the reader presses the bar and reads it there, and its search asks for that state."},
+		{"rule": "state", "block": "woocommerce/checkout", "setting": "sgsSummaryPanelRadius", "reason": "The panel around the products exists only while a phone shopper has the folded summary open, so opened is its only look; the reader presses the bar and reads it there, and its search asks for that state."}
 	]
 }

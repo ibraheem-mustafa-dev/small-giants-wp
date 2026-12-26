@@ -116,6 +116,7 @@
 						"css:max-width": "maxWidth",
 						"css:min-height": "minHeight",
 						"css:height": "boxHeight",
+						"input:band-fills-box": "bandFillsBox",
 						"css:max-height": "boxMaxHeight",
 						"css:order": "order",
 						"css:aspect-ratio": "boxAspectRatio",

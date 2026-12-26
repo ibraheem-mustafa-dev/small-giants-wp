@@ -3955,7 +3955,7 @@
 					"self": true,
 					"rel": "parent"
 				},
-				"pick": {
+				"configurator-area": {
 					"sameAs": "pickerBox"
 				},
 				"pick-caption-boxed": {

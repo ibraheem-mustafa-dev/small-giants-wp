@@ -8,6 +8,7 @@ import {
 	SelectControl,
 } from '@wordpress/components';
 
+import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 const WIDTH_OPTIONS = [
@@ -26,7 +27,7 @@ const ADDRESS_FIELDS = [
 	{ label: __( 'Country', 'sgs-blocks' ), value: 'country' },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { fieldName, label, required, fields, width } = attributes;
 
 	const className = [
@@ -101,6 +102,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					) ) }
 				</PanelBody>
 			</InspectorControls>
+			<FormFieldLabelLook
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 
 			<div { ...blockProps }>
 				{ label && (

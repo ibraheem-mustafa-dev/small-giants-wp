@@ -1143,6 +1143,8 @@ export default function Edit( {
 						</ResponsiveOverride>
 
 						<SelectControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
 							label={ __( 'Name and date layout', 'sgs-blocks' ) }
 							value={ reviewFooterJustify || '' }
 							options={ [

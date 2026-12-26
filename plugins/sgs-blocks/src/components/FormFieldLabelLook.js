@@ -1,29 +1,28 @@
 /**
- * A single form field's own label look: colour and typography.
- *
- * Every field block whose block.json declares the `labelColour` attribute gets a "Field label" panel in its inspector
- * and an editor-canvas preview. The blocks are found by that attribute, so there is no second list to keep. Unset keeps
- * the parent form's Label settings (or, outside a form, the stylesheet). The front end prints it from
- * includes/forms/field-render-helpers.php::field_label_style_css.
+ * A single form field's own label look, colour and typography: the "Field label" panel and its editor-canvas preview,
+ * mounted by the edit.js of each field block that declares the `labelColour` attribute. Unset keeps the parent form's
+ * Label settings (or, outside a form, the stylesheet). The front end prints it from
+ * includes/forms/field-render-helpers.php::sgs_form_field_label_look_css.
  *
  * @package SGS\Blocks
  */
 import { __ } from '@wordpress/i18n';
-import { addFilter } from '@wordpress/hooks';
-import { createHigherOrderComponent } from '@wordpress/compose';
-import { getBlockType } from '@wordpress/blocks';
 import { InspectorControls, useSettings } from '@wordpress/block-editor';
 import { PanelBody } from '@wordpress/components';
-import DesignTokenPicker, {
-	resolveColourToken,
-} from '../../components/DesignTokenPicker';
-import TypographyControls from '../../components/TypographyControls';
-import { usePreviewTier } from '../../utils';
-import { typographyPreviewStyle } from '../../utils/typography-preview';
+import DesignTokenPicker, { resolveColourToken } from './DesignTokenPicker';
+import TypographyControls, { typographyAttrKeys } from './TypographyControls';
+import { usePreviewTier } from '../utils';
+import { typographyPreviewStyle } from '../utils/typography-preview';
 
-const hasLabelLook = ( name ) =>
-	name.startsWith( 'sgs/form-field-' ) &&
-	!! getBlockType( name )?.attributes?.labelColour;
+/**
+ * Every attribute the field label look owns, so a caller derives the names instead of typing them. PHP twin:
+ * includes/forms/field-render-helpers.php::sgs_form_field_label_look_css.
+ *
+ * @return {Object} The attribute names, keyed by what each sets.
+ */
+export function formFieldLabelAttrKeys() {
+	return { colour: 'labelColour', ...typographyAttrKeys( 'label' ) };
+}
 
 /**
  * The canvas rule for one field's label.
@@ -52,7 +51,18 @@ function labelPreviewCss( attributes, clientId, tier, palette ) {
 		: '';
 }
 
-function FieldLabelLook( { attributes, setAttributes, clientId } ) {
+/**
+ * @param {Object}   props
+ * @param {Object}   props.attributes    Block attributes (labelColour and the label* typography set).
+ * @param {Function} props.setAttributes Block attribute setter.
+ * @param {string}   props.clientId      The block's client id.
+ * @return {JSX.Element} The panel and the canvas preview.
+ */
+export default function FormFieldLabelLook( {
+	attributes,
+	setAttributes,
+	clientId,
+} ) {
 	const [ palette ] = useSettings( 'color.palette' );
 	const tier = usePreviewTier();
 	const css = labelPreviewCss( attributes, clientId, tier, palette );
@@ -96,29 +106,5 @@ function FieldLabelLook( { attributes, setAttributes, clientId } ) {
 				</PanelBody>
 			</InspectorControls>
 		</>
-	);
-}
-
-/** Guard against double registration (a CJS + ESM double-load would register the filter twice). */
-if ( ! window.__sgsFormFieldLabelRegistered ) {
-	window.__sgsFormFieldLabelRegistered = true;
-
-	addFilter(
-		'editor.BlockEdit',
-		'sgs/form-field-label/controls',
-		createHigherOrderComponent(
-			( BlockEdit ) => ( props ) => {
-				if ( ! hasLabelLook( props.name ) ) {
-					return <BlockEdit { ...props } />;
-				}
-				return (
-					<>
-						<BlockEdit { ...props } />
-						<FieldLabelLook { ...props } />
-					</>
-				);
-			},
-			'withFieldLabelLook'
-		)
 	);
 }

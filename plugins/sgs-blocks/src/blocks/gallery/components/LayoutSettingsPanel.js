@@ -73,73 +73,6 @@ export default function LayoutSettingsPanel( {
 						) }
 					</Notice>
 				) }
-				{ layoutTiers.scroll && (
-					<>
-						<ResponsiveLengthControl
-							label={ __(
-								'Card width in swipe row',
-								'sgs-blocks'
-							) }
-							help={ __(
-								"Leave empty for one column's width; e.g. 78% shows a peek of the next card",
-								'sgs-blocks'
-							) }
-							value={ scrollItemWidth }
-							onChange={ ( obj ) =>
-								setAttributes( { scrollItemWidth: obj } )
-							}
-							units={ [
-								{ value: '%', label: '%', default: 78 },
-								{ value: 'px', label: 'px', default: 240 },
-							] }
-						/>
-						<ResponsiveLengthControl
-							label={ __( 'Row edge padding', 'sgs-blocks' ) }
-							help={ __(
-								'Lets cards run to the screen edge while the first card lines up with your page content',
-								'sgs-blocks'
-							) }
-							value={ scrollInset }
-							onChange={ ( obj ) =>
-								setAttributes( { scrollInset: obj } )
-							}
-						/>
-						<ToggleControl
-							label={ __(
-								'Cards rest against the screen edge',
-								'sgs-blocks'
-							) }
-							help={ __(
-								'The row edge padding scrolls away with the cards instead of holding the first card in line with your page content',
-								'sgs-blocks'
-							) }
-							checked={ !! attributes.scrollInsetFlush }
-							onChange={ ( value ) =>
-								setAttributes( { scrollInsetFlush: value } )
-							}
-							__nextHasNoMarginBottom
-						/>
-					</>
-				) }
-				{ ( layoutTiers.scroll || layoutTiers.carousel ) && (
-					<ScrollbarStyleControl
-						label={ __(
-							'Scrollbar of the scrolling row',
-							'sgs-blocks'
-						) }
-						value={ attributes.scrollbarStyle }
-						start="hidden"
-						onChange={ ( value ) =>
-							setAttributes( { scrollbarStyle: value } )
-						}
-						hasOtherWay={
-							layoutTiers.carousel &&
-							( attributes.carouselShowArrows !== false ||
-								attributes.carouselShowDots !== false ||
-								!! attributes.dragToScroll )
-						}
-					/>
-				) }
 				{ /*
 						  columns is a TIER OBJECT — ONE attr holding
 						  {desktop,tablet,mobile} (Spec 35 pass 4). It must
@@ -218,6 +151,78 @@ export default function LayoutSettingsPanel( {
 					) }
 				</ResponsiveOverride>
 			</PanelBody>
+			{ ( layoutTiers.scroll || layoutTiers.carousel ) && (
+				<PanelBody
+					title={ __( 'Scrolling row', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					{ layoutTiers.scroll && (
+						<>
+							<ResponsiveLengthControl
+								label={ __(
+									'Card width in swipe row',
+									'sgs-blocks'
+								) }
+								help={ __(
+									"Leave empty for one column's width; e.g. 78% shows a peek of the next card",
+									'sgs-blocks'
+								) }
+								value={ scrollItemWidth }
+								onChange={ ( obj ) =>
+									setAttributes( { scrollItemWidth: obj } )
+								}
+								units={ [
+									{ value: '%', label: '%', default: 78 },
+									{ value: 'px', label: 'px', default: 240 },
+								] }
+							/>
+							<ResponsiveLengthControl
+								label={ __( 'Row edge padding', 'sgs-blocks' ) }
+								help={ __(
+									'Lets cards run to the screen edge while the first card lines up with your page content',
+									'sgs-blocks'
+								) }
+								value={ scrollInset }
+								onChange={ ( obj ) =>
+									setAttributes( { scrollInset: obj } )
+								}
+							/>
+							<ToggleControl
+								label={ __(
+									'Cards rest against the screen edge',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'The row edge padding scrolls away with the cards instead of holding the first card in line with your page content',
+									'sgs-blocks'
+								) }
+								checked={ !! attributes.scrollInsetFlush }
+								onChange={ ( value ) =>
+									setAttributes( { scrollInsetFlush: value } )
+								}
+								__nextHasNoMarginBottom
+							/>
+						</>
+					) }
+					<ScrollbarStyleControl
+						label={ __(
+							'Scrollbar of the scrolling row',
+							'sgs-blocks'
+						) }
+						value={ attributes.scrollbarStyle }
+						start="hidden"
+						onChange={ ( value ) =>
+							setAttributes( { scrollbarStyle: value } )
+						}
+						hasOtherWay={
+							layoutTiers.carousel &&
+							( attributes.carouselShowArrows !== false ||
+								attributes.carouselShowDots !== false ||
+								!! attributes.dragToScroll )
+						}
+					/>
+				</PanelBody>
+			) }
 		</>
 	);
 }

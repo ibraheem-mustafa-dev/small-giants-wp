@@ -28,6 +28,11 @@ foreach ( array( 'wp_register_script', 'wp_enqueue_script', 'wp_add_inline_scrip
 if ( ! function_exists( 'wp_script_is' ) ) {
 	function wp_script_is( $handle = '', $status = 'enqueued' ) { return false; } // phpcs:ignore
 }
+// The address the plugin's files are served from: a painter that enqueues a script builds its URL from this constant. Not defined for
+// sgs/* renders: helpers there read it as "the script queue exists" (helpers-scrim.php).
+if ( ! defined( 'SGS_BLOCKS_URL' ) ) {
+	define( 'SGS_BLOCKS_URL', 'https://example.test/wp-content/plugins/sgs-blocks/' );
+}
 if ( ! function_exists( 'WC' ) ) {
 	function WC() { static $wc = null; if ( null === $wc ) { $wc = new stdClass(); $wc->cart = null; $wc->session = null; } return $wc; } // phpcs:ignore
 }

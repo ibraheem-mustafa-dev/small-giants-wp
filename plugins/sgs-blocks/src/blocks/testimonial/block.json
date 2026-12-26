@@ -205,7 +205,7 @@
 				"review-footer": {
 					"selector": ".sgs-testimonial__footer--review",
 					"label": "Name and date line",
-					"order": 3.5,
+					"order": 0.5,
 					"clusters": [],
 					"attrMap": {
 						"css:border-top-width": "reviewFooterBorder",

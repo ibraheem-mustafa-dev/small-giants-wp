@@ -36,6 +36,17 @@
                     "motion": false,
                     "attrMap": {
                         "css:color": "labelColour",
+                        "css:font-size": "labelFontSize",
+                        "css:font-family": "labelFontFamily",
+                        "css:font-weight": "labelFontWeight",
+                        "css:font-style": "labelFontStyle",
+                        "css:text-transform": "labelTextTransform",
+                        "css:text-decoration": "labelTextDecoration",
+                        "css:line-height": "labelLineHeight",
+                        "css:letter-spacing": "labelLetterSpacing",
+                        "css:text-align": "labelTextAlign",
+                        "css:text-wrap": "labelTextWrap",
+                        "css:column-count": "labelTextColumns",
                         "css:-webkit-text-stroke-width": "labelTextStrokeWidth",
                         "css:-webkit-text-stroke-color": "labelTextStrokeColour",
                         "css:writing-mode": "labelWritingMode"
@@ -47,7 +58,7 @@
                             }
                         }
                     },
-                    "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::field_label_style_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
+                    "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::sgs_form_field_label_look_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
                 },
                 "input": {
                     "label": "Date input",

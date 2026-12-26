@@ -760,7 +760,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 									'sgsCountFontWeight'
 								) }
 								<SgsBoxControl
-									label={ __( 'Margin', 'sgs-blocks' ) }
+									label={ __( 'Space around the count', 'sgs-blocks' ) }
 									values={
 										attributes.sgsCountMargin &&
 										'object' ===

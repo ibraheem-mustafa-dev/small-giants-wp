@@ -34,6 +34,7 @@ import {
 } from '../../components/form-field-preview';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
+import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 import { typographyPreviewStyle } from '../../utils/typography-preview';
@@ -473,6 +474,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						</PanelBody>
 					) }
 			</InspectorControls>
+			<FormFieldLabelLook
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 
 			<div { ...blockProps }>
 				{ counterPreviewCss && <style>{ counterPreviewCss }</style> }
