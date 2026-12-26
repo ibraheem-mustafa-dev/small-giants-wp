@@ -2065,7 +2065,7 @@
 		"create_account_row": {
 			"checkout": ".wc-block-checkout__create-account label",
 			"label": "Create account tick row",
-			"columns": ["align_items"],
+			"columns": ["align_items", "min_height"],
 			"root_repeat": 2,
 			"wc_version": "11.2.1",
 			"state": "checkout page; signed out, accounts offered; the tick box sits against the words and any line under them"

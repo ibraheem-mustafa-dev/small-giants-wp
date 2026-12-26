@@ -329,7 +329,7 @@ function sgs_commerce_look_active_padding_css( array $attrs, string $block, stri
 
 /**
  * The helper line under the Checkout's create-account tick box (`sgsCheckoutStrings.createAccountNote`): drawn inside the
- * box's label, on a line of its own, smaller and muted until the `account_note` row's settings say otherwise.
+ * box's label, on a line of its own (in the label's line height), smaller and muted until the `account_note` row's settings say otherwise.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -352,5 +352,5 @@ function sgs_commerce_look_account_note_css( array $attrs, string $block, string
 		static fn( array $found ): string => '\\' . dechex( (int) mb_ord( $found[0] ) ) . ' ',
 		mb_substr( $text, 0, 200 )
 	);
-	return $selector . '{content:"' . $text . '";display:block;margin-top:2px;font-size:0.875em;font-weight:400;line-height:1.4;color:var(--wp--preset--color--text-muted,currentColor);}';
+	return $selector . '{content:"' . $text . '";display:block;font-size:0.875em;font-weight:400;color:var(--wp--preset--color--text-muted,currentColor);}';
 }

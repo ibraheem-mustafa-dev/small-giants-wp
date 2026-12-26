@@ -437,6 +437,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsCheckboxLabelTextDecoration: { type: 'string' },
 	sgsCheckboxLabelTextAlign: { type: 'string' },
 	sgsCreateAccountRowAlignItems: { type: 'object' },
+	sgsCreateAccountRowMinHeight: { type: 'object' },
 	sgsCreateAccountLabelFontSize: { type: 'number' },
 	sgsCreateAccountLabelFontSizeUnit: { type: 'string' },
 	sgsCreateAccountLabelFontSizeTablet: { type: 'number' },

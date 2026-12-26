@@ -270,6 +270,7 @@ return array(
 	'sgsCreateAccountLabelTextDecoration' => array( 'type' => 'string' ),
 	'sgsCreateAccountLabelTextTransform' => array( 'type' => 'string' ),
 	'sgsCreateAccountRowAlignItems' => array( 'type' => 'object' ),
+	'sgsCreateAccountRowMinHeight' => array( 'type' => 'object' ),
 	'sgsCustomCss' => array( 'type' => 'string' ),
 	'sgsCustomCssId' => array( 'type' => 'string' ),
 	'sgsCustomCssNote' => array( 'type' => 'string' ),

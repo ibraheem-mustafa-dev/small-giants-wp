@@ -1177,6 +1177,7 @@
 				"sgsCheckboxLabelTextDecoration": { "type": "string", "role": "typography", "css_property": "text-decoration", "css_element": "checkbox-label", "gen": "table" },
 				"sgsCheckboxLabelTextAlign": { "type": "string", "role": "typography", "css_property": "text-align", "css_element": "checkbox-label", "gen": "table" },
 				"sgsCreateAccountRowAlignItems": { "type": "object", "enum": [ "flex-start", "center", "flex-end", "stretch", "baseline" ], "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "align-items", "css_element": "create-account-row", "gen": "table" },
+				"sgsCreateAccountRowMinHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "min-height", "css_element": "create-account-row", "gen": "table" },
 				"sgsCreateAccountLabelFontSize": { "type": "number", "role": "typography", "css_property": "font-size", "css_element": "create-account-label", "gen": "table" },
 				"sgsCreateAccountLabelFontSizeUnit": { "type": "string", "role": "typography", "gen": "table" },
 				"sgsCreateAccountLabelFontSizeTablet": { "type": "number", "role": "typography", "css_property": "font-size", "css_element": "create-account-label", "css_tier": "tablet", "gen": "table" },
