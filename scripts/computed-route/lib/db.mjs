@@ -231,3 +231,6 @@ export function blockRows( block, db = openDb() ) {
 	const rows = db.prepare( "SELECT attr_name, attr_type, role, css_property, css_element, css_state, css_tier, is_responsive, tier_shape, enum_values, default_value, source, inspector_control_type FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext', 'native' )" ).all( block ).map( ( r ) => ( { ...r } ) );
 	return { rows, names: new Set( rows.map( ( r ) => r.attr_name ) ) };
 }
+
+// Whether a block is one field of a form: its own element is its control, and its label is a box of its own.
+export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );

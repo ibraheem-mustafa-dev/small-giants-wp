@@ -38,6 +38,7 @@ import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkW
 import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
+import { isFormFieldBlock } from './db.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-role:checkbox',
@@ -71,7 +72,7 @@ export const COVERAGE_WRITES = [
 // The settings Fill's form pass writes, by block: every field block (`sgs/form-field-*`) takes the draft control's settings
 // (formFieldWrites), the form its button words and saved-progress flag, a step its label, the review its intro and edit
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
-export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
+export { isFormFieldBlock };
 export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'uploadText', 'hintText', 'zoneLayout', 'zoneIcon', 'optionalTag', 'width' ];
 export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );

@@ -6,7 +6,7 @@
 // calibration measured the read element and the part's element as the same box on this property at every width (a
 // value other than the property's initial one, or one the block's stylesheet sets), or when
 // the draft's element is the block's root and the part at once (rootIsPart), or the skeleton names one draft element for both.
-import { attrsFor } from './db.mjs';
+import { attrsFor, isFormFieldBlock } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
 import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
 import { longhands } from './calibrate-props.mjs';
@@ -288,6 +288,12 @@ export function reaskWithoutRefused( { res, slots, cal, refuses, ask } ) {
 	return now;
 }
 
+// Whether the skeleton names the element at `readSlot` at the slot `home` too (one finder for both).
+function namedAsBoth( targets, readSlot, home ) {
+	const self = targets.find( ( t ) => ( t.slot ?? '' ) === readSlot );
+	return Boolean( self?.finder ) && targets.some( ( t ) => t !== self && LOOSE( t.slot ?? '' ) === home && JSON.stringify( t.finder ?? null ) === JSON.stringify( self.finder ) );
+}
+
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when
 // it does. prop: the property written; value: the written text (named in the reason); targets and readAt: the node's
 // targets and their reads, for a property that places children (laysOutPart). A setting on the root or wrapper (no part)
@@ -309,6 +315,11 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	if ( null === home || LOOSE( readSlot ) === home ) {
 		return null;
 	}
+	// A form field's own element is its control, and its label is a box of its own, read through the label finder (part-locators.json
+	// `field-label`: lib/fill-form.mjs, lib/apply-family-form.mjs); only an element the skeleton names as both is read for both.
+	if ( 'label' === element && '' === LOOSE( readSlot ) && isFormFieldBlock( block ) && ! namedAsBoth( targets, readSlot, home ) ) {
+		return `unpaired-part: ${ attr } paints the label part, but ${ prop } ${ value } was read from the field's own element; the label is read from the draft's label`;
+	}
 	// The draft's one element is the item and its content part at once (a card whose padding the block paints on the part inside it).
 	if ( contentPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) => LOOSE( h ) === home ) ) {
 		return null;
@@ -325,8 +336,7 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 		return null;
 	}
 	// The skeleton names the read element at the setting's own part too (a text box that is the field block's root and its input part).
-	const self = targets.find( ( t ) => ( t.slot ?? '' ) === readSlot );
-	if ( self?.finder && targets.some( ( t ) => t !== self && LOOSE( t.slot ?? '' ) === home && JSON.stringify( t.finder ?? null ) === JSON.stringify( self.finder ) ) ) {
+	if ( namedAsBoth( targets, readSlot, home ) ) {
 		return null;
 	}
 	// An inherited property the setting's own value reached the read element with (calibration's `reaches`, the elements that
