@@ -1073,7 +1073,7 @@ if ( '' !== $sgs_bb_instalments_colour ) {
 }
 $sgs_bb_instalments_gap = sgs_css_length_value( (string) ( $attributes['instalmentsLineGap'] ?? '' ) );
 if ( '' !== $sgs_bb_instalments_gap ) {
-	$sgs_bb_surface_typo_css .= $root_sel . ' .sgs-buybox__instalments{column-gap:' . $sgs_bb_instalments_gap . ';}';
+	$sgs_bb_surface_typo_css .= $root_sel . ' .sgs-buybox__instalments{--sgs-instalments-piece-gap:' . $sgs_bb_instalments_gap . ';}';
 }
 // The note's bold words (a payment provider's name).
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'instalmentsStrong', $root_sel . ' .sgs-buybox__instalments strong', '', false, false, sgs_object_attr_keys( $block ) );

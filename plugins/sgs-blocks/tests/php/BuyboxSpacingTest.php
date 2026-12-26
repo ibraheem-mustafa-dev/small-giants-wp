@@ -80,9 +80,19 @@ final class BuyboxSpacingTest extends TestCase {
 
 	public function test_the_picker_label_gap_is_the_bottom_margin_of_the_label_row_and_the_pickers_own_legend(): void {
 		$this->assertStringContainsString(
-			'.BB.wp-block-sgs-buybox .sgs-buybox__picker-label-row,.BB.wp-block-sgs-buybox .sgs-option-picker .sgs-option-picker__label{margin-bottom:12px;}',
+			'.BB.wp-block-sgs-buybox .sgs-buybox__picker-label-row,.BB.wp-block-sgs-buybox .sgs-option-picker .sgs-option-picker__label,.BB.wp-block-sgs-buybox .sgs-buybox-pick__group-title,.BB.wp-block-sgs-buybox .sgs-buybox-guided__group-title{margin-bottom:12px;}',
 			self::css( array( 'pickerLabelGap' => '12px' ) )
 		);
+	}
+
+	public function test_every_title_class_the_buy_box_prints_is_in_the_shared_list(): void {
+		$dir  = dirname( __DIR__, 2 ) . '/src/blocks/buybox/';
+		require_once $dir . 'spacing.php';
+		$list = implode( ' ', sgs_buybox_title_selectors( '.BB' ) );
+		foreach ( array( 'configurator.php' => 'sgs-buybox-pick__group-title', 'render.php' => 'sgs-buybox__picker-label-row' ) as $file => $class ) {
+			$this->assertStringContainsString( 'class="' . $class . '"', (string) file_get_contents( $dir . $file ) );
+			$this->assertStringContainsString( '.' . $class, $list );
+		}
 	}
 
 	public function test_the_picker_pill_gap_is_the_gap_of_each_options_row(): void {

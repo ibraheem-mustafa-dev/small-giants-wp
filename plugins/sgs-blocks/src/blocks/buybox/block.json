@@ -4734,7 +4734,7 @@
 		"pickerLabelGap": {
 			"type": "string",
 			"default": "",
-			"description": "Space between a picker's label row and its options, as a CSS length. Empty keeps 6px."
+			"description": "Space between a picker's title (its label row or group title) and its options, as a CSS length. Empty keeps the stylesheet's own spacing."
 		},
 		"pickerPillColumns": {
 			"type": "object",

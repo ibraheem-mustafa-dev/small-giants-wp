@@ -291,7 +291,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		};}`;
 	}
 	if ( safeLength( attributes.instalmentsLineGap ) ) {
-		css += `${ root } .sgs-buybox__instalments{column-gap:${ safeLength(
+		css += `${ root } .sgs-buybox__instalments{--sgs-instalments-piece-gap:${ safeLength(
 			attributes.instalmentsLineGap
 		) };}`;
 	}
@@ -547,7 +547,11 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			attributes.pickerLabelGap,
 			'.sgs-buybox__picker-label-row,' +
 				root +
-				' .sgs-option-picker__label',
+				' .sgs-option-picker__label,' +
+				root +
+				' .sgs-buybox-pick__group-title,' +
+				root +
+				' .sgs-buybox-guided__group-title',
 			'margin-bottom',
 		],
 		[ attributes.pickerPillGap, '.sgs-option-picker__options', 'gap' ],
