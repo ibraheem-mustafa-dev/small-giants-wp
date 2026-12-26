@@ -339,8 +339,10 @@ function linksFrom( ranges ) {
 // cfg: the slider rule's `slideSlots`, { <content setting the slide block holds>: <a setting calibrated on that part> }; fields:
 // [ { key: the content setting a loop field fills, element: the fact record's template key of the element printing it } ];
 // settings: the slide block's calibrated settings with their slots; entry( e ): the fact record's entry of an inventory element.
-// Returns { slots: { <path>: finder }, notes }.
-export function slideSlots( { cfg, fields = [], slide, m, entry, finder, settings = {} } ) {
+// wraps (the slider rule's `slideWraps`, { <setting calibrated on a part that wraps fields>: [ content settings it holds ] }): such
+// a part prints no field, so it is the nearest element of the slide holding all of them, and only where that element is not the
+// slide itself and holds no other matched field. Returns { slots: { <path>: finder }, notes }.
+export function slideSlots( { cfg, wraps = {}, fields = [], slide, m, entry, finder, settings = {} } ) {
 	const out = { slots: {}, notes: [] };
 	for ( const f of fields ) {
 		const setting = cfg?.[ f.key ];
@@ -354,6 +356,23 @@ export function slideSlots( { cfg, fields = [], slide, m, entry, finder, setting
 		}
 		const el = withinTree( m, slide ).find( ( e ) => entry( e )?.template?.key === f.element );
 		el ? out.slots[ slot ] = finder( el ) : out.notes.push( `the slide holds no element printing ${ f.key }, so its look is not read` );
+	}
+	const inside = withinTree( m, slide );
+	const printing = ( f ) => inside.find( ( e ) => f.element === entry( e )?.template?.key );
+	for ( const [ setting, keys ] of Object.entries( wraps ) ) {
+		const slot = settings[ setting ]?.slot;
+		const held = keys.map( ( k ) => fields.find( ( f ) => f.key === k ) ).map( ( f ) => f && printing( f ) );
+		if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) || ! held.every( Boolean ) ) {
+			continue;
+		}
+		let box = m.byKey[ held[ 0 ].parentKey ];
+		while ( box && ! held.every( ( e ) => withinTree( m, box ).includes( e ) ) ) {
+			box = m.byKey[ box.parentKey ];
+		}
+		const others = fields.filter( ( f ) => ! keys.includes( f.key ) ).map( printing );
+		if ( box && box !== slide && inside.includes( box ) && ! others.some( ( e ) => e && withinTree( m, box ).includes( e ) ) ) {
+			out.slots[ slot ] = finder( box );
+		}
 	}
 	return out;
 }

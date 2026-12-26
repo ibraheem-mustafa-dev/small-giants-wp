@@ -28,5 +28,8 @@
 		"find": "{ slides: r.slides, slideFields: r.slideFields, slideRatings: r.slideRatings, controls: r.controls }",
 		"replace": "{ slides: r.slides, slideRatings: r.slideRatings, controls: r.controls }",
 		"why": "the verdict's field pairs never reach the proposal"
-	}
+	},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "wraps: rules?.slideWraps, ", "replace": "", "why": "the card's name-and-date line is never read, so its rule has no element"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "box !== slide && inside.includes( box )", "replace": "inside.includes( box )", "why": "a card with no line of its own reads the line's settings off the card"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "! others.some( ( e ) => e && withinTree( m, box ).includes( e ) )", "replace": "true", "why": "a box holding the quote too is taken for the name-and-date line"}
 ]

@@ -263,7 +263,7 @@ export function ratingSlot( { cfg, card, m, finder, settings = {} } ) {
 // card of a current-item slider, so both read the same parts. rules: the slider rule; fields: the slide block's content settings the
 // loop fills, with the template element printing each; card: the slide's wrapper element. Returns { slots, attributes, notes }.
 export function slideParts( { rules, fields = [], card, m, entry, finder, settings = {} } ) {
-	const parts = slideSlots( { cfg: rules?.slideSlots, fields, slide: card, m, entry, finder, settings } );
+	const parts = slideSlots( { cfg: rules?.slideSlots, wraps: rules?.slideWraps, fields, slide: card, m, entry, finder, settings } );
 	const stars = ratingSlot( { cfg: rules?.rating, card, m, finder, settings } );
 	const mark = cardMark( { cfg: rules?.cardMark, card, m, finder, settings, fieldKeys: fields.map( ( f ) => f.element ), entry, skip: [ stars.el?.key ], stars: stars.el } );
 	return { slots: { ...parts.slots, ...mark.slots, ...stars.slots }, attributes: { ...mark.attributes }, notes: [ ...parts.notes, ...mark.notes, ...stars.notes ] };
