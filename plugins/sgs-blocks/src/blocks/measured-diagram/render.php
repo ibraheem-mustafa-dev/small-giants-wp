@@ -142,6 +142,13 @@ if ( '' !== $sgs_md_value_decl ) {
 	}
 }
 
+// The fill inside the numbered marker. It is a fixed badge with nothing to point
+// at, like the line, value and caption beside it, so it has one state.
+$sgs_md_marker_fill = sgs_colour_value( (string) ( $attributes['markerBackgroundColour'] ?? '' ) );
+if ( '' !== $sgs_md_marker_fill ) {
+	$scoped_css[] = '.' . $uid . ' .sgs-diagram-dimension__marker{background-color:' . $sgs_md_marker_fill . ';}';
+}
+
 $sgs_md_caption_paint = sgs_resolve_text_colour_or_gradient(
 	(string) ( $attributes['captionColour'] ?? '' ),
 	(string) ( $attributes['captionColourGradient'] ?? '' )

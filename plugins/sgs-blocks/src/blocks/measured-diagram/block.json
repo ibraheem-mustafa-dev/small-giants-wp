@@ -124,6 +124,16 @@
 					},
 					"_note": "Each child's own label position (labelX/labelY, css:left/css:top) is declared on sgs/diagram-dimension's manifest; the gap between a label's caption and value is set once here for every label in the diagram."
 				},
+				"marker": {
+					"selector": ".sgs-diagram-dimension__marker",
+					"motion": false,
+					"label": "Numbered marker",
+					"order": 9,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "markerBackgroundColour"
+					}
+				},
 				"value": {
 					"selector": ".sgs-diagram-dimension__value",
 					"motion": false,
@@ -248,6 +258,11 @@
 				"dotted"
 			],
 			"default": "solid"
+		},
+		"markerBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill inside the numbered marker on the drawing. Empty keeps the surface colour."
 		},
 		"valueColour": {
 			"type": "string",

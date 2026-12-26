@@ -258,6 +258,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
+					fillRow( {
+						key: 'markerBackground',
+						label: __( 'Number marker background', 'sgs-blocks' ),
+						attrs: { base: 'markerBackgroundColour' },
+						attributes,
+						setAttributes,
+					} ),
 					textRow( {
 						key: 'caption',
 						label: __( 'Caption', 'sgs-blocks' ),
