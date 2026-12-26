@@ -12,7 +12,7 @@ const lines = [
 ];
 
 test( 'a bordered area with a button-look line gives the zone its words', () => {
-	assert.deepEqual( dropZoneWords( { style, lines } ), { uploadText: 'Drop a photo here', hintText: 'A phone photo is fine.', buttonLabel: 'Choose file' } );
+	assert.deepEqual( dropZoneWords( { style, lines } ), { uploadText: 'Drop a photo here', helpText: 'A phone photo is fine.', buttonLabel: 'Choose file' } );
 } );
 
 test( 'no button-look line, no border of its own, or only the button: not a drop area', () => {

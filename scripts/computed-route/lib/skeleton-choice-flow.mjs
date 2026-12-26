@@ -62,7 +62,7 @@ function recordTree( els, rootKey ) {
 	return { kids: ( k ) => kids.get( k ) || [], desc, parent: ( k ) => els[ k ]?.template.parent ?? null, num };
 }
 
-// The words of a file control's bordered drop area that also draws its own button: { uploadText, hintText, buttonLabel }, or null
+// The words of a file control's bordered drop area that also draws its own button: { uploadText, helpText, buttonLabel }, or null
 // for a label that is not one (no border of its own, no button-look line, or no words beside the button's). style: the label's
 // declared style as its record holds it ({ static: [ [ property, value ] ] }); lines: its worded descendants as { text, style }.
 export function dropZoneWords( { style, lines } ) {
@@ -73,7 +73,7 @@ export function dropZoneWords( { style, lines } ) {
 	if ( ! styled( style, BORDER ) || ! button || ! rest.length ) {
 		return null;
 	}
-	return { uploadText: rest[ 0 ], ...( rest.length > 1 ? { hintText: rest.slice( 1 ).join( ' ' ) } : {} ), buttonLabel: button.text };
+	return { uploadText: rest[ 0 ], ...( rest.length > 1 ? { helpText: rest.slice( 1 ).join( ' ' ) } : {} ), buttonLabel: button.text };
 }
 
 // o: { view (lib/skeleton-record.mjs::recordView), rootKey (the flow root's record key), R (rules.choiceFlow), formControl
@@ -356,7 +356,9 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		cover( p, why );
 		// The panel's own element: the condition's one element (a condition draws nothing of its own).
 		const own = real( p ) ? [ p ] : t.kids( p ).filter( real );
-		return { key: p, label, fields, result: { ...result, action: resultAction, ...( 'add-to-bag' === resultAction ? addAttrs : {} ) }, wrapper: 1 === own.length ? own[ 0 ] : null };
+		// A panel that is its file field's drop area: the field's zone draws that box, so the step takes no look from it.
+		const zone = fields.some( ( f ) => f.zone && f.zone === own[ 0 ] );
+		return { key: p, label, fields, result: { ...result, action: resultAction, ...( 'add-to-bag' === resultAction ? addAttrs : {} ) }, wrapper: 1 === own.length && ! zone ? own[ 0 ] : null };
 	}
 	// A choice between pressable buttons: one option per button; the revealing option opens what it reveals underneath and
 	// every other option goes past it.
@@ -407,9 +409,10 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		}
 		const label = ( aria && ! BOUND.test( aria ) ? aria : '' ) || ( wrap ? t.desc( wrap ).map( literal ).find( Boolean ) : '' ) || t.desc( panel ).map( literal ).find( Boolean ) || '';
 		const drop = 'sgs/form-field-file' === block && wrap ? dropZoneWords( { style: rec( wrap ).style, lines: t.desc( wrap ).filter( literal ).map( ( d ) => ( { text: literal( d ), style: rec( d ).style } ) ) } ) : null;
-		if ( drop && [ 'zoneStyle', 'uploadText', 'hintText', 'buttonLabel', 'labelStyle' ].every( ( a ) => has( block, a ) ) ) {
-			// The drop area is the field's own zone: its words are the zone's, and its first line names the field to screen readers.
-			return { block, label: drop.uploadText, key: k, attributes: { labelStyle: 'hidden', zoneStyle: 'panel', ...drop } };
+		if ( drop && [ 'zoneStyle', 'uploadText', 'helpText', 'buttonLabel', 'labelStyle' ].every( ( a ) => has( block, a ) ) ) {
+			// The drop area is the field's own zone: its words are the zone's (the second line is the help line, which the panel
+			// shows), and its first line names the field to screen readers.
+			return { block, label: drop.uploadText, key: k, zone: wrap, attributes: { labelStyle: 'hidden', zoneStyle: 'panel', ...drop } };
 		}
 		// A label only the control's aria-label gives is read by screen readers: the draft shows no label for the field.
 		const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;
