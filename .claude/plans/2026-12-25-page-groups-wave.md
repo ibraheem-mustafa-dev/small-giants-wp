@@ -10,8 +10,16 @@ created: 2026-12-25
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **The two rounds (232 fixes, 18 packages), the clean-up round and the seven packages for Mama's findings are all built, joined, tested and pushed** (`83e84235e`).
 - **Measured before the last seven packages** (reclones `d1`, `A:/sgs-tmp/m26/<group>.json`): Eye Care 84 cured, 37 still, 21 changed; Indus 79, 10, 19; Mama's checkout 50, 2, 4, product and shop 37, 4, 4, other pages 40, 3, 3.
-- **Now:** the block looks are recalibrated and the three drafts read again on that commit (`A:/sgs-tmp/run-mm`, `run-ec`, `run-in`); then one reclone of each site, one at a time (`A:/sgs-tmp/tmp/full.sh`, label `e1`), measured against the group reports and the look lists below. Nothing is deployed.
+- **Now:** three draft readings, then reclones `e1` of Mama's, Eye Care and Indus run unattended (`A:/sgs-tmp/m26/chain-e1.sh`; reports kept in `A:/sgs-tmp/m26/reports-e1/`). Nothing is deployed.
+- **Next step (Bean, 26 December: report new differences, find why an assigned fix did not work, solve the rest in one wave; the weekly allowance is short):** measure once by script against the 107 open rows and 125 extras in `A:/sgs-tmp/m26/*.json`, with no team of helpers; list to Bean what is left, each with why its fix did not work; one last wave.
 - **Needed from Bean:** nothing until the reclone is compared.
+
+## The 107 open rows and 125 extras of the `d1` reclones (checked 26 December)
+
+- Every one of the 107 has a recorded cause; 83 rows and 112 extras went into build packages. The other 24 and 13 (`A:/sgs-tmp/m26/miss.json`): 21 fixed directly in `8897b60a1` and `111139544`, 2 set by a site step on Eye Care's practice copy (product words, shop page title), 5 on Mama's pages the `d1` run did not rebuild, 2 repeats, 5 data or settled (swatch photos, Privacy and Terms, stars, footer credit, WooCommerce's summary lines), 1 a gate backlog, 1 decided below.
+- Mama's help page: the chosen "All" chip should sit raised at rest; check it on `e1`, its pressed-state write was not built by itself.
+- Decided: the draft's "Colourway shots are stand-ins until the real ones land" is a note to the owner, so the clone leaves it out.
+- Eleven extras were new faults made by this wave's own fixes; each has a fix, unproved until `e1`.
 
 ## Clean-up round, joined packages (26 December)
 
