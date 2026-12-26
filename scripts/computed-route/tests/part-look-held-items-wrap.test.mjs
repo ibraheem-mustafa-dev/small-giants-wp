@@ -32,3 +32,22 @@ test( 'negative control: an items box the draft draws inside the card as its own
 	const out = run( { summary: all( 'b:0>c:1' ), 'cart-items-wrap': all( 'b:0>c:1>d:0' ) } );
 	assert.equal( writeOf( out, 'sgsCartItemsWrapPadding' )?.value.desktop.left, '24px' );
 } );
+
+// The box looks no setting of the items box holds: they leave as Custom CSS rows (`noSetting`).
+const LOOK = { 'box-shadow': 'rgb(58, 42, 34) 8px 8px 0px 0px', 'background-color': 'rgb(255, 250, 240)', opacity: '0.9' };
+const styled = ( key ) => Object.fromEntries( Object.entries( all( key ) ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...LOOK } } ) ) ] ) );
+const loose = ( out, part ) => out.noSetting.filter( ( n ) => n.part === part ).map( ( n ) => n.property );
+
+test( 'MUST FAIL: the one element\'s shadow and ground are the summary card\'s, so the items box leaves no Custom CSS row for them', () => {
+	const out = run( { summary: styled( 'b:0>c:1' ), 'cart-items-wrap': styled( 'b:0>c:1' ) } );
+	const mine = loose( out, 'cart-items-wrap' );
+	assert.ok( ! mine.includes( 'box-shadow' ) && ! mine.includes( 'background-color' ), mine.join() );
+	assert.ok( loose( out, 'summary' ).includes( 'box-shadow' ), 'the card, with no setting for it here, keeps its own row' );
+} );
+
+test( 'negative control: an items box of its own keeps its shadow, and so does one drawn as the card at some widths only', () => {
+	const own = run( { summary: styled( 'b:0>c:1' ), 'cart-items-wrap': styled( 'b:0>c:1>d:0' ) } );
+	assert.ok( loose( own, 'cart-items-wrap' ).includes( 'box-shadow' ) );
+	const phone = { ...styled( 'b:0>c:1' ), 375: styled( 'b:0>c:1>d:0' )[ 375 ] };
+	assert.ok( loose( run( { summary: styled( 'b:0>c:1' ), 'cart-items-wrap': phone } ), 'cart-items-wrap' ).includes( 'box-shadow' ) );
+} );

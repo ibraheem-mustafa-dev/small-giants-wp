@@ -1,7 +1,8 @@
 /**
- * The block-declared toggle row of the Hover panel (`supports.sgs.motion.hoverToggle`): a boolean attribute of the block
- * itself that governs a hover movement the block's own stylesheet paints, shown on the root target only. `sgs/button` uses
- * it for "Button style's built-in lift" (`builtInHoverLift`); a block that does not declare it shows nothing.
+ * The block-declared toggle rows of the Hover panel (`supports.sgs.motion.hoverToggle`, one toggle or a list): boolean
+ * attributes of the block itself that govern a pointer movement the block's own look paints, shown on the root target only.
+ * `sgs/button` uses them for "Button style's built-in lift" (`builtInHoverLift`) and "Button style's built-in press"
+ * (`builtInPress`); a block that does not declare one shows nothing.
  *
  * @package
  */
@@ -15,30 +16,31 @@ import BooleanAtom from '../../../../components/motion/BooleanAtom';
  * @param {Object} props
  * @param {string} props.blockName The block's name.
  * @param {string} props.clientId  The block's client id.
- * @return {Element|null} The row, or null when the block declares no toggle.
+ * @return {Element[]|null} One row per declared toggle, or null when the block declares none.
  */
 export default function HoverToggleRow( { blockName, clientId } ) {
-	const toggle =
+	const declared =
 		getBlockType( blockName )?.supports?.sgs?.motion?.hoverToggle;
-	const attribute = toggle?.attribute;
-	const value = useSelect(
+	const toggles = [ declared ?? [] ]
+		.flat()
+		.filter( ( toggle ) => toggle?.attribute );
+	const attributes = useSelect(
 		( select ) =>
-			attribute
-				? select( blockEditorStore ).getBlockAttributes( clientId )?.[
-						attribute
-				  ]
+			toggles.length
+				? select( blockEditorStore ).getBlockAttributes( clientId )
 				: undefined,
-		[ clientId, attribute ]
+		[ clientId, toggles.length ]
 	);
 	const { updateBlockAttributes } = useDispatch( blockEditorStore );
-	if ( ! attribute ) {
+	if ( ! toggles.length ) {
 		return null;
 	}
-	return (
+	return toggles.map( ( { attribute, label, help } ) => (
 		<BooleanAtom
-			label={ toggle.label }
-			help={ toggle.help }
-			value={ value !== false }
+			key={ attribute }
+			label={ label }
+			help={ help }
+			value={ attributes?.[ attribute ] !== false }
 			presetValue={ true }
 			onChange={ ( next ) =>
 				updateBlockAttributes( clientId, {
@@ -46,5 +48,5 @@ export default function HoverToggleRow( { blockName, clientId } ) {
 				} )
 			}
 		/>
-	);
+	) );
 }

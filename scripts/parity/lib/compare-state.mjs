@@ -107,6 +107,9 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 		// A list whose draft lines take space keeps their width in its gap (the pair's `lineSpace`, per width).
 		const space = p.lineSpace?.[ width ];
 		space && raw.filter( ( x ) => ( 'gap' === x.key || 'row-gap' === x.key ) && Math.abs( ( parseFloat( x.live ) || 0 ) - ( parseFloat( x.draft ) || 0 ) - space ) <= tol.px ).forEach( ( x ) => ( x.accepted = "the gap keeps the draft line's width between the rows" ) );
+		// A block spaced by its own margin where the draft's parent uses a gap keeps that space there (the pair's `gapSpace`, per width).
+		const below = p.gapSpace?.[ width ];
+		below && raw.filter( ( x ) => 'margin-bottom' === x.key && Math.abs( ( parseFloat( x.live ) || 0 ) - ( parseFloat( x.draft ) || 0 ) - below ) <= tol.px ).forEach( ( x ) => ( x.accepted = "the margin holds the gap the draft's parent puts below this box" ) );
 		const bareDrops = raw.filter( ( x ) => 'presence' === x.kind && bareWrapper( p, d.snap, l.snap, { ...tol, ...( p.tolerance || {} ) } ) );
 		const own = raw.filter( ( x ) => ! bareDrops.includes( x ) );
 		const dropRows = bareDrops.map( ( x ) => ( { ...x, rule: 'bare-wrapper', nested: ( d.snap[ p.name ].missing ? l.snap[ p.name ] : d.snap[ p.name ] ).bare.nested } ) );

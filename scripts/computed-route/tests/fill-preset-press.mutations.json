@@ -1,0 +1,12 @@
+[
+	{"file": "lib/fill-preset.mjs", "find": "'link' !== effective && presetPresses( presets, effective )", "replace": "presetPresses( presets, effective )", "why": "a text-link button, which never presses, is written to"},
+	{"file": "lib/fill-preset.mjs", "find": "presetPresses( presets, effective ) && staysPressed( { reads, id: target.id } )", "replace": "staysPressed( { reads, id: target.id } )", "why": "a site whose style has no pressed look gets the switch anyway"},
+	{"file": "lib/fill-preset.mjs", "find": "&& staysPressed( { reads, id: target.id } )", "replace": "", "why": "a button the draft presses loses its press"},
+	{"file": "lib/fill-preset.mjs", "find": "&& false !== node.attributes?.builtInPress", "replace": "", "why": "a switch already off is written again"},
+	{"file": "lib/fill-preset.mjs", "find": "return read.length > 0 && ! read.some( pressed );", "replace": "return ! read.some( pressed );", "why": "an element never read with its states is taken as still"},
+	{"file": "lib/fill-preset.mjs", "find": "return read.length > 0 && ! read.some( pressed );", "replace": "return read.length > 0 && ! read.every( pressed );", "why": "a press at one width only is dropped"},
+	{"file": "lib/fill-preset.mjs", "find": "! l.pseudo && l.states?.includes( 'active' )", "replace": "l.states?.includes( 'active' )", "why": "a pressed ::after counts as the button's press"},
+	{"file": "lib/fill-preset.mjs", "find": "! l.pseudo && l.states?.includes( 'active' )", "replace": "! l.pseudo && 'active' === l.states?.join()", "why": "a press read together with hover is missed"},
+	{"file": "lib/fill-preset.mjs", "find": "id === u.id && /:active\\b/.test( u.selector )", "replace": "/:active\\b/.test( u.selector )", "why": "another element's unread press holds this one"},
+	{"file": "lib/fill-preset.mjs", "find": "id === u.id && /:active\\b/.test( u.selector )", "replace": "id === u.id", "why": "any unread state holds the switch back"}
+]

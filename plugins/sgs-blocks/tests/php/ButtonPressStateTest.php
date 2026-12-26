@@ -127,6 +127,24 @@ final class ButtonPressStateTest extends TestCase {
 		$this->assertStringContainsString( 'box-shadow:var(--wp--preset--shadow--md)', $css, 'the resting shadow it keeps' );
 	}
 
+	public function test_built_in_press_off_prints_no_pressed_look_and_keeps_the_rest(): void {
+		$presets = array(
+			'primary' => array(
+				'active-transform' => 'translate(3px, 3px)',
+				'active-shadow'    => '0 0 0 #3a2a22',
+			),
+		);
+		$attrs = array(
+			'label'        => 'Email',
+			'inheritStyle' => 'primary',
+			'boxShadow'    => 'md',
+		);
+		$this->assertStringContainsString( '.sgs-button:active', $this->render_css( $attrs + array( 'builtInPress' => true ), $presets ) );
+		$off = $this->render_css( $attrs + array( 'builtInPress' => false ), $presets );
+		$this->assertStringNotContainsString( '.sgs-button:active', $off, 'MUST FAIL: the style\'s pressed look stays off' );
+		$this->assertStringContainsString( 'box-shadow:var(--wp--preset--shadow--md)', $off );
+	}
+
 	public function test_a_link_button_never_takes_the_default_press(): void {
 		$css = $this->render_css(
 			array(

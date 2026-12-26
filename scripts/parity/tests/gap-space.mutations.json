@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/compare-state.mjs", "find": "const below = p.gapSpace?.[ width ];", "replace": "const below = 0;", "why": "the margin that holds the gap is reported" },
+	{ "file": "lib/compare-state.mjs", "find": "const below = p.gapSpace?.[ width ];", "replace": "const below = Object.values( p.gapSpace ?? {} )[ 0 ];", "why": "one width's space is accepted at every width" },
+	{ "file": "lib/compare-state.mjs", "find": "raw.filter( ( x ) => 'margin-bottom' === x.key && Math.abs(", "replace": "raw.filter( ( x ) => Math.abs(", "why": "a top margin of the same size is accepted" },
+	{ "file": "lib/compare-state.mjs", "find": "- below ) <= tol.px", "replace": "- below ) <= 50", "why": "any size is accepted" }
+]

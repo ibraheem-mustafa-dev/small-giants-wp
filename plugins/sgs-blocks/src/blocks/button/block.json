@@ -27,11 +27,18 @@
 		},
 		"sgs": {
 			"motion": {
-				"hoverToggle": {
-					"attribute": "builtInHoverLift",
-					"label": "Button style's built-in lift",
-					"help": "Your button style lifts slightly on hover. Turn off to use only the movement set here."
-				}
+				"hoverToggle": [
+					{
+						"attribute": "builtInHoverLift",
+						"label": "Button style's built-in lift",
+						"help": "Your button style lifts slightly on hover. Turn off to use only the movement set here."
+					},
+					{
+						"attribute": "builtInPress",
+						"label": "Button style's built-in press",
+						"help": "Your button style moves slightly while it is pressed. Turn off to keep this button still when pressed."
+					}
+				]
 			},
 			"enabledExtensions": [
 				"childSizing",
@@ -412,6 +419,11 @@
 			"type": "boolean",
 			"default": true,
 			"description": "Whether the button style's own hover movement (its lift, scale or rotate) plays. Off adds class sgs-button--hover-still, which drops all three; the Motion hover then moves the button alone."
+		},
+		"builtInPress": {
+			"type": "boolean",
+			"default": true,
+			"description": "Whether the button style's own pressed look (its `active-transform` and `active-shadow` tokens) plays while the button is pressed. Off prints neither, so a pressed button keeps its resting or hover look."
 		},
 		"colourBackgroundHover": {
 			"type": "string",

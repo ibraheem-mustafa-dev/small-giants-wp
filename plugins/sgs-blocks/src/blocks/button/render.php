@@ -582,7 +582,11 @@ if ( $icon_col_hov ) {
 // Pressed look (helpers-button-press.php): the style's `active-transform` / `active-shadow` preset tokens, printed
 // only when a preset sets them, out-ranking the hover rules. It names nothing about this button, so it is a shared rule
 // read through a marker class (helpers-button-shared-rules.php), not a rule under this button's uid.
-$press_shared = sgs_button_press_shared( $inherit_style );
+// `builtInPress` off prints none, so the button keeps its resting or hover look while pressed.
+$press_shared = false === ( $attributes['builtInPress'] ?? true ) ? array(
+	'class' => '',
+	'css'   => '',
+) : sgs_button_press_shared( $inherit_style );
 
 // Typography — base + tablet + mobile on the SAME selector (Pattern A),
 // via the shared sgs_typography_css_rule() helper (full-replacement

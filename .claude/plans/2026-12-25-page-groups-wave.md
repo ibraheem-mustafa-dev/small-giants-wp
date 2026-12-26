@@ -9,8 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on the 25 December clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Both rounds (232 fixes, 18 packages) are built and joined** on `A:/sgs-tmp/wt-push-1219`, their code read.
-- **Now:** the Mama's trial clone (`d1t`) showed product and shop closer. **Fixed:** product cards on Mama's gifts and Eye Care's home (`3682927cc`); the checkout comparison, blind since its header became a template part (506 true rows, was 1,066); a browser-default text size no word shows is no longer written (it shrank contact's question labels to 10px). **Being built:** `sgs/button` `builtInPress` beside `builtInHoverLift`, because 25 plain links press like the main button. **Being traced on checkout:** no gap between steps 2 and 3 (gift step's saved 22px margin does not print), the summary's 8px shadow also drawn on the order lines (F-22, F-166), no space under the heading. No fault of the trial: gifts' Instagram strip (footer) and contact's form (`form-send`) were not rebuilt.
-- **Next step:** trace those, trial Eye Care and Indus the same way (`hdr-run.sh <ec|in> d1t inventory,propose,fill,build,toast,solve,apply,walk <surfaces>`), then one reclone of the three sites (`full.sh`, label `d1`), each list point measured by its own `check` text. Nothing is deployed.
+- **Now:** the Mama's trial clone (`d1t`) showed product and shop closer, and every fault it raised is fixed in code, not yet seen on a re-cloned page: product cards on Mama's gifts and Eye Care's home; the blind checkout comparison; a browser-default text size no word shows; the checkout's gift step takes the host's step margin; a margin standing in for a draft gap is held from Solve; the summary's shadow is no longer drawn again on the order lines (F-22, F-166); `sgs/button` `builtInPress`, off where the draft's link does not press.
+- **Next step:** push, `runcopy.sh`, trial Eye Care and Indus (`hdr-run.sh <ec|in> d1t inventory,propose,fill,build,toast,solve,apply,walk <surfaces>`), then one reclone of the three sites (`full.sh`, label `d1`), each list point measured by its own `check` text. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
 ## The list, and how to use it
@@ -357,3 +357,9 @@ One line per package as it is checked and brought onto the integration checkout 
 - **F-232** On hover, record every element that moves (EC-301, MM-205). Not tried.
 - **F-233** A short list of missing, extra, unreadable and wrong-font words (IN-118). Not tried.
 - **F-234** Every leftover CSS rule must match something (IN-182).
+
+## Clean-up round, found by the trial
+
+- **Checkout, step 1's title sits 2px under the heading on a shop with no wallet buttons, and its line will touch the wallet divider on one with them.** Each step's margin includes the next title's rise above its box line (22 + 14.5px), but the first step has no step before it: `sgsExpressRuleMargin` is written with a bottom of 0, where the draft has the form's 22px gap plus that 14.5px rise. Fix: the wallet divider reads the gap below its group plus the next box's line drop (`lib/fill-part-look-page.mjs::stackGap`'s sum). Prove it on a shop that draws wallet buttons; the local clones draw none.
+- **Checkout, to judge on the reclone:** the discount field's border (looks 3px), delivery options without their "Arrives" lines, the "create account" words 10.8px off the middle.
+- **Contact, Mama's:** the question item's 0.25s ground and shadow fade, the WhatsApp card's `whatsapp` link target, the email card's hover, the category label's size (refused as `reach-only` though `categoryEyebrowFontSize` exists).

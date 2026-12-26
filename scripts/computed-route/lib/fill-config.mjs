@@ -7,6 +7,7 @@ import { skeletonPairs, tplSelector } from './origin-pairs.mjs';
 import { refOf, REF_PREFIX } from './tree.mjs';
 import { openerSource, liveOpenerSource } from './fill-open.mjs';
 import { paintSlots } from './ledger-paint.mjs';
+import { gapMarginOf } from './fill-gap-margin.mjs';
 import { stateDraftSource, stateLiveSource } from './walker-states.mjs';
 
 // The widths a generated config walks (the walker's standard run, Spec 48 §3.6 item 2).
@@ -36,6 +37,8 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // leaves to that block instead of writing it again on this one (solve.mjs::writeRound). settled: Fill's settled rows.
 // linePitches ({ ref: { attr, widths: { width: px } } }, lib/fill-resolve.mjs): a block-root pair whose list keeps the draft line's width in its gap
 // carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` and that setting's tiers (`heldTiers`) from Solve.
+// A block whose margin stands in for its draft parent's gap (lib/fill-gap-margin.mjs::gapMarginOf) carries `gapSpace`, that space per width, which
+// the walker accepts over the draft's own margin, and holds `margin-bottom` from Solve.
 // Where the width is in the items' padding instead (`slots`, `prop`), each item pair holds that property and the setting's tiers.
 export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {} } ) {
 	const flat = [];
@@ -61,8 +64,10 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
 		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = pitch.why ?? "the gap keeps the draft line's width between the rows" ) );
 		padded && [ 'padding', ...( padded.props ?? [ padded.prop ] ) ].forEach( ( prop ) => ( why[ prop ] = padded.why ?? "the item padding keeps the draft line's width" ) );
+		const gapSpace = n ? gapMarginOf( flat[ n.index ] ) : null;
+		gapSpace && ( why[ 'margin-bottom' ] = 'the margin stands in for the gap the draft parent puts below this box' );
 		const tiers = pitch || padded;
-		return Object.keys( why ).length ? { ...out, held: why, ...( pitch ? { lineSpace: pitch.widths } : {} ), ...( tiers ? { heldTiers: { ref: p.ref, attr: tiers.attr, widths: Object.keys( tiers.widths ).map( Number ) } } : {} ) } : out;
+		return Object.keys( why ).length ? { ...out, held: why, ...( gapSpace ? { gapSpace } : {} ), ...( pitch ? { lineSpace: pitch.widths } : {} ), ...( tiers ? { heldTiers: { ref: p.ref, attr: tiers.attr, widths: Object.keys( tiers.widths ).map( Number ) } } : {} ) } : out;
 	} );
 }
 

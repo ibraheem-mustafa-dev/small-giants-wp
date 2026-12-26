@@ -1,0 +1,13 @@
+[
+	{ "file": "lib/fill-gap-margin.mjs", "find": "'margin' === w.prop && steps.elements.includes( w.slot ) && ! w.state", "replace": "'margin' === w.prop && steps.elements.includes( w.slot )", "why": "a hover step margin takes the step's own margin away" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "'margin' === w.prop && steps.elements.includes( w.slot )", "replace": "steps.elements.includes( w.slot )", "why": "the step's padding takes the step's own margin away" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "'margin' === w.prop && steps.elements.includes( w.slot )", "replace": "'margin' === w.prop", "why": "another part's margin takes the step's own margin away" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "stoodIn.has( n ) && steps.blocks.includes( n.name )", "replace": "stoodIn.has( n )", "why": "a note between two steps loses its space" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "dropBottom( node.attributes, o.attr );", "replace": "", "why": "the step keeps its own margin over the host's" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": ".forEach( ( x ) => dropBottom( x, 'after' ) );", "replace": ";", "why": "a later write row puts the bottom margin back" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": ".map( ( [ tier, { bottom, ...sides } ] ) => [ tier, sides ] )", "replace": ".map( ( [ tier ] ) => [ tier, {} ] )", "why": "the top margin goes with the bottom one" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "375: [ 'mobile', 'tablet', 'desktop' ]", "replace": "375: [ 'desktop' ]", "why": "the phone step margin is read as the desktop one" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": "stoodIn.set( node, { ...stoodIn.get( node ), [ w ]: gap } );", "replace": "stoodIn.set( node, { [ w ]: gap } );", "why": "only the last width's space is kept" },
+	{ "file": "lib/fill-config.mjs", "find": "gapSpace && ( why[ 'margin-bottom' ]", "replace": "false && ( why[ 'margin-bottom' ]", "why": "Solve writes the draft's zero back over the margin" },
+	{ "file": "lib/pairs.mjs", "find": "${ p.gapSpace ? `, gapSpace: ${ JSON.stringify( p.gapSpace ) }` : '' }", "replace": "", "why": "the walker never hears of the space" }
+]

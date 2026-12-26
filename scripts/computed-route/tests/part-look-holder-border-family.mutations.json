@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "boxFamily( r.css_property ) === boxFamily( property ) ) ) {",
-		"replace": "true ) ) {",
+		"find": "boxFamily( r.css_property ) === boxFamily( property ) ) &&",
+		"replace": "true ) &&",
 		"why": "any holder row at all holds every property"
 	}
 ]

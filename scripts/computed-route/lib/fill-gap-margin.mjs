@@ -11,11 +11,21 @@ import { refOf } from './tree.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { LOOSE } from './slot-key.mjs';
 
-// The tree nodes `gapUnheld` gave a margin in place of their zero one.
-const stoodIn = new WeakSet();
+// The tree nodes `gapUnheld` gave a margin in place of their zero one, each with that space per width ({ width: px }).
+const stoodIn = new WeakMap();
+
+// The space below a node that stands in for the draft parent's gap ({ width: px }), or null. The draft's own margin there is 0, so
+// lib/fill-config.mjs::liveReads holds the clone's from Solve, which would write the draft's 0 back.
+export const gapMarginOf = ( node ) => stoodIn.get( node ) ?? null;
 
 // The column parts whose own gap spaces the blocks placed inside them (data/skeleton-decisions.json).
 export const gapColumns = () => JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.gapColumns?.elements ?? [];
+
+// The host part whose margin spaces a list of steps, and the blocks that draw themselves as one of those steps (the same file).
+export const stepBlocks = () => {
+	const rule = JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.stepBlocks ?? {};
+	return { elements: rule.elements ?? [], blocks: rule.blocks ?? [] };
+};
 
 const px = ( v ) => {
 	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
@@ -61,15 +71,39 @@ export function gapUnheld( st, rec, target, prop, draft ) {
 		if ( ! gap || 0 !== px( v ) ) {
 			return [ w, v ];
 		}
-		stoodIn.add( st.flat[ rec.index ] );
+		const node = st.flat[ rec.index ];
+		stoodIn.set( node, { ...stoodIn.get( node ), [ w ]: gap } );
 		return [ w, `${ gap }px` ];
 	} ) );
 }
 
+// Takes the bottom side out of the per-device margin at holder[ key ], and the setting with it where nothing else is left.
+const dropBottom = ( holder, key ) => {
+	const left = Object.entries( holder[ key ] ?? {} )
+		.map( ( [ tier, { bottom, ...sides } ] ) => [ tier, sides ] )
+		.filter( ( [ , sides ] ) => Object.keys( sides ).length );
+	left.length ? ( holder[ key ] = Object.fromEntries( left ) ) : delete holder[ key ];
+};
+
 // A column gap written above such a node (a basket page's items column, written by the part reader after the node's margin) already
 // spaces it, so its margin goes back to the draft's zero wherever it equals that gap: the two together would double the distance.
-export function dropGapTwins( { writes, flat, columns = gapColumns() } ) {
+// A node that draws itself as a step of its host (`steps`: the checkout's gift step) takes the host's step margin like every other
+// step, so its own margin is not written: the block's own would replace the host's.
+export function dropGapTwins( { writes, flat, columns = gapColumns(), steps = stepBlocks() } ) {
 	const under = ( node ) => ( node?.innerBlocks ?? [] ).flatMap( ( c ) => [ c, ...under( c ) ] );
+	const TIERS = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ] };
+	for ( const step of writes.filter( ( w ) => 'margin' === w.prop && steps.elements.includes( w.slot ) && ! w.state ) ) {
+		for ( const node of under( flat[ step.index ] ).filter( ( n ) => stoodIn.has( n ) && steps.blocks.includes( n.name ) ) ) {
+			const own = writes.filter( ( o ) => 'margin-bottom' === o.prop && flat[ o.index ] === node && '' === ( o.slot ?? '' ) );
+			own.forEach( ( o ) => {
+				writes.splice( writes.indexOf( o ), 1 );
+				dropBottom( node.attributes, o.attr );
+				writes.filter( ( x ) => flat[ x.index ] === node && x.attr === o.attr ).forEach( ( x ) => dropBottom( x, 'after' ) );
+			} );
+			const at = ( w ) => px( ( TIERS[ w ] ?? [ 'desktop' ] ).map( ( t ) => step.after?.[ t ]?.bottom ).find( ( v ) => undefined !== v ) );
+			own.length && stoodIn.set( node, Object.fromEntries( Object.keys( stoodIn.get( node ) ).map( ( w ) => [ w, at( w ) ?? 0 ] ) ) );
+		}
+	}
 	for ( const gap of writes.filter( ( w ) => 'gap' === w.prop && columns.includes( w.slot ) ) ) {
 		const inside = new Set( under( flat[ gap.index ] ).filter( ( n ) => stoodIn.has( n ) ) );
 		for ( const w of writes.filter( ( o ) => 'margin-bottom' === o.prop && inside.has( flat[ o.index ] ) ) ) {

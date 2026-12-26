@@ -4,5 +4,23 @@
 		"find": "\"smallest\": true,\n\t\t\t\t\t\"insideOf\": \"summary\"",
 		"replace": "\"smallest\": true",
 		"why": "the items box is not held by the summary card: its padding is written on top of the card's own"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! ( drawnOutside && BOX_PAINT.has( n.property ) )",
+		"replace": "true",
+		"why": "the card's shadow is drawn again on the order lines"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "&& ! r.css_state ) && oneWithHolder( part, loc.insideOf, reads );",
+		"replace": "&& ! r.css_state );",
+		"why": "an items box of its own loses its shadow"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "mine.every( ( k, i ) => k === theirs[ i ] )",
+		"replace": "mine.some( ( k, i ) => k === theirs[ i ] )",
+		"why": "one shared width makes the two one element"
 	}
 ]

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ! holder || ! look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) ) {",
-		"replace": "if ( ! holder ) {",
+		"find": "return look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) && oneWithHolder( part, holder, reads )",
+		"replace": "return oneWithHolder( part, holder, reads )",
 		"why": "a holder with no setting for the property still takes it from the part"
 	},
 	{

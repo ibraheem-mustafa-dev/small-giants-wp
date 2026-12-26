@@ -830,9 +830,13 @@ const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;
 // A padding is the exception that is still written, as 0: the block may pad the inner part itself.
 function drawnByHolder( part, loc, property, reads, look ) {
 	const holder = loc?.insideOf;
-	if ( ! holder || ! look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) ) {
-		return false;
-	}
+	return look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) && oneWithHolder( part, holder, reads );
+}
+
+// Whether the draft draws a part and the part its locator's `insideOf` names as one element, at every width either is read. Its box
+// paint is then the holder's, a look no setting holds included (that is the holder's own Custom CSS row): the summary card's shadow, read
+// on the order lines' box because the draft puts the lines straight in the card, drew a second shadow inside the card.
+function oneWithHolder( part, holder, reads ) {
 	const keys = ( p ) => WIDTHS.map( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).map( ( i ) => i.key ).sort().join( '|' ) ).filter( Boolean );
 	const mine = keys( part );
 	const theirs = keys( holder );
@@ -1094,7 +1098,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			mark( row, 'written', null, { ...( fault ? { knownFault: fault } : {} ) } );
 		}
 		// A current-state part's other looks are its menu item's, held by that part's rest settings: no Custom CSS row for them.
-		partRows.some( ( r ) => ! r.css_state ) && out.noSetting.push( ...noSettingFor( { block, part, partRows, instances, selector: selectorOf( part ) } ) );
+		const drawnOutside = look.some( ( r ) => r.css_element === loc.insideOf && ! r.css_state ) && oneWithHolder( part, loc.insideOf, reads );
+		partRows.some( ( r ) => ! r.css_state ) && out.noSetting.push( ...noSettingFor( { block, part, partRows, instances, selector: selectorOf( part ) } ).filter( ( n ) => ! ( drawnOutside && BOX_PAINT.has( n.property ) ) ) );
 	}
 	out.counts = {
 		parts: parts.length,

@@ -2,7 +2,10 @@
 // in place of its own zero (lib/fill-gap-margin.mjs::gapUnheld, read by lib/fill-read.mjs::flexItemsInPage).
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { dropGapTwins, gapUnheld } from '../lib/fill-gap-margin.mjs';
+import fs from 'node:fs';
+import { dropGapTwins, gapMarginOf, gapUnheld, stepBlocks } from '../lib/fill-gap-margin.mjs';
+import { liveReads } from '../lib/fill-config.mjs';
+import { configText } from '../lib/pairs.mjs';
 import { flexItemsInPage, applyFlexItems } from '../lib/fill-read.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
@@ -73,4 +76,69 @@ test( 'a column gap written above the node takes the margin back: the two never 
 	assert.equal( writes[ 0 ].after.desktop.bottom, '0px' );
 	// A margin that is not that column's gap is left.
 	assert.equal( note.attributes.margin.desktop.bottom, '22px' );
+} );
+
+// A checkout whose gift step and note each took the draft's 22px gap as a margin, as Fill writes them before the host's step margin.
+function checkout( { top = false } = {} ) {
+	const gift = { name: 'sgs/gift-order', attributes: { className: 'cr-ref-x-2' } };
+	const note = { name: 'sgs/commerce-note', attributes: { className: 'cr-ref-x-3' } };
+	const fields = { name: 'woocommerce/checkout-fields-block', attributes: { className: 'cr-ref-x-1' }, innerBlocks: [ gift, note ] };
+	const host = { name: 'woocommerce/checkout', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [ fields ] };
+	const flat = [ host, fields, gift, note ];
+	const below = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '2:': { gapBelow: 22 }, '3:': { gapBelow: 22 } } ] ) );
+	const st = { flat, db: { prepare: () => ( { get: () => undefined } ) }, reads: { widths: below } };
+	const writes = [];
+	for ( const [ index, node ] of [ [ 2, gift ], [ 3, note ] ] ) {
+		const out = gapUnheld( st, { index, parent: 1 }, { id: `${ index }:`, slot: '' }, 'margin-bottom', { 375: '0px', 768: '0px', 1440: '0px' } );
+		node.attributes.margin = { desktop: { ...( top ? { top: '5px' } : {} ), bottom: out[ 1440 ] } };
+		top && writes.push( { index, prop: 'margin-top', attr: 'margin', slot: '', after: structuredClone( node.attributes.margin ) } );
+		writes.push( { index, prop: 'margin-bottom', attr: 'margin', slot: '', after: structuredClone( node.attributes.margin ) } );
+	}
+	return { flat, gift, note, host, writes };
+}
+const stepMargin = { index: 0, prop: 'margin', slot: 'step', attr: 'sgsStepMargin', after: { mobile: { bottom: '30px' }, desktop: { bottom: '36.5px' } } };
+
+test( 'MUST FAIL: a block drawn as a step of its host takes the host step margin, so its own is not written; another block keeps its own', () => {
+	const c = checkout();
+	c.writes.push( stepMargin );
+	dropGapTwins( { writes: c.writes, flat: c.flat } );
+	assert.equal( c.gift.attributes.margin, undefined );
+	assert.deepEqual( c.writes.map( ( w ) => [ w.index, w.prop ] ), [ [ 3, 'margin-bottom' ], [ 0, 'margin' ] ] );
+	assert.deepEqual( gapMarginOf( c.gift ), { 375: 30, 768: 36.5, 1440: 36.5 } );
+	assert.equal( c.note.attributes.margin.desktop.bottom, '22px' );
+	assert.deepEqual( gapMarginOf( c.note ), { 375: 22, 768: 22, 1440: 22 } );
+} );
+
+test( 'only the bottom side goes, and only under a host that writes a resting step margin', () => {
+	const c = checkout( { top: true } );
+	c.writes.push( stepMargin );
+	dropGapTwins( { writes: c.writes, flat: c.flat } );
+	assert.deepEqual( c.gift.attributes.margin, { desktop: { top: '5px' } } );
+	assert.deepEqual( c.writes.find( ( w ) => 2 === w.index ).after, { desktop: { top: '5px' } } );
+	for ( const other of [ [], [ { ...stepMargin, state: 'hover' } ], [ { ...stepMargin, slot: 'step-heading' } ], [ { ...stepMargin, prop: 'padding' } ] ] ) {
+		const d = checkout();
+		d.writes.push( ...other );
+		dropGapTwins( { writes: d.writes, flat: d.flat } );
+		assert.equal( d.gift.attributes.margin.desktop.bottom, '22px' );
+		assert.deepEqual( gapMarginOf( d.gift ), { 375: 22, 768: 22, 1440: 22 } );
+	}
+} );
+
+test( 'every block the rule names prints the checkout step class its margin needs', () => {
+	const src = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/commerce-blocks/gift/component.js', import.meta.url ), 'utf8' );
+	assert.deepEqual( stepBlocks(), { elements: [ 'step' ], blocks: [ 'sgs/gift-order' ] } );
+	assert.match( src, /wc-block-components-checkout-step/ );
+} );
+
+test( 'MUST FAIL: a margin standing in for a gap is held from Solve and its space printed on the walker pair; a node without one has neither', () => {
+	const c = checkout();
+	const nodes = c.flat.map( ( n, index ) => ( { index, name: n.name, targets: [], node: {} } ) );
+	const pairs = [ 'cr-ref-x-1', 'cr-ref-x-3' ].map( ( ref ) => ( { ref, draft: { tpl: 'Root/1#0' } } ) );
+	const [ fields, note ] = liveReads( pairs, { nodes, tree: [ c.host ], writes: [], calFor: () => null } );
+	assert.equal( fields.held, undefined );
+	assert.equal( fields.gapSpace, undefined );
+	assert.match( note.held[ 'margin-bottom' ], /gap/ );
+	assert.deepEqual( note.gapSpace, { 375: 22, 768: 22, 1440: 22 } );
+	const text = configText( 'x.fill-base.mjs', 'x', [ note ] );
+	assert.match( text, /gapSpace: \{"375":22,"768":22,"1440":22\}/ );
 } );

@@ -179,6 +179,15 @@ export function matchPreset( { presets, reads, id, snapshot, omits = [] } ) {
 // Whether a preset paints a pressed look: its own `active-*` values, else the site's `default` preset's (includes/helpers-button-press.php).
 export const presetPresses = ( presets, variant ) => [ variant, 'default' ].some( ( v ) => Object.keys( presets?.[ v ] || {} ).some( ( k ) => k.startsWith( 'active-' ) ) );
 
+// Whether the draft's element stays as it is while pressed: it was read with its states at some width, and at none has it a pressed look
+// of its own or one the read could not enter. An element no width read with its states is not known to stay still.
+function staysPressed( { reads, id } ) {
+	const read = READ_WIDTHS.filter( ( w ) => reads.states?.[ w ] && reads.widths?.[ w ]?.[ id ] && ! reads.widths[ w ][ id ].missing );
+	const pressed = ( w ) => ( reads.states[ w ].looks?.[ id ] ?? [] ).some( ( l ) => ! l.pseudo && l.states?.includes( 'active' ) ) ||
+		( reads.states[ w ].unreached ?? [] ).some( ( u ) => id === u.id && /:active\b/.test( u.selector ) );
+	return read.length > 0 && ! read.some( pressed );
+}
+
 // Why each variant of `presets` does not match a target: { variant: [ "<key>: the preset holds X, the draft Y at <width>px" ] },
 // one line per key that differs at the first width where any does (a value the read did not return is "not read"). A variant
 // with no keys is left out. For a report: matchPreset decides, this only says what it measured.
@@ -295,6 +304,12 @@ export function presetWrites( { nodes, flat, refOf, reads, rawSnapshot, snapshot
 				out.liftOff.push( { node: ref, index: n.index, draftLifts: undefined !== lift.got && ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) } );
 				out.notes.push( `${ ref } ${ n.name }: builtInHoverLift is off, so the draft's hover pose is the only lift painted` );
 			}
+		}
+		// The style's pressed look, on an element the draft leaves alone while it is pressed (a plain text link holding the default style).
+		if ( 'link' !== effective && presetPresses( presets, effective ) && staysPressed( { reads, id: target.id } ) && declaredAttr( n.name, 'builtInPress', db ) && false !== node.attributes?.builtInPress ) {
+			const { before, after } = setAttr( node, { attr: 'builtInPress', value: false } );
+			out.writes.push( { node: ref, index: n.index, block: n.name, slot: '', prop: 'built-in press', attr: 'builtInPress', before, after, widths: [], how: 'preset' } );
+			out.notes.push( `${ ref } ${ n.name }: the ${ effective } preset has a pressed look and the draft's element has none, so builtInPress is off` );
 		}
 		if ( ! m ) {
 			continue;

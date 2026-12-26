@@ -1099,6 +1099,12 @@
 			"scope": "the column parts of a shop look whose own gap spaces the blocks placed inside them, so no block in one takes that gap as a margin too (lib/fill-gap-margin.mjs::dropGapTwins)",
 			"elements": [ "items-column", "summary-column" ]
 		},
+		"stepBlocks": {
+			"id": "stepBlocks",
+			"scope": "the host part whose margin spaces a list of steps (`elements`) and the blocks that print the host's step class on their own box, so the host's step margin spaces them and they take none of their own (`blocks`; lib/fill-gap-margin.mjs::dropGapTwins)",
+			"elements": [ "step" ],
+			"blocks": [ "sgs/gift-order" ]
+		},
 		"formMarks": {
 			"id": "formMarks",
 			"scope": "the marks a form draws beside a field's label: the required star and the optional tag. Each is read at the draft element of its own words (a leaf in a label or beside the field, never a part of the label's words), at the calibrated element the form block's anchor setting is calibrated at, so its colour, gap and type are written like any part's; where the draft draws no required star on any field the form is told to hide the block's own (lib/fill-form-behaviour.mjs::requiredMarkWrites)",
