@@ -216,7 +216,6 @@
 .sgs-whatsapp-cta__card-text {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
 	text-wrap: var(--sgs-whatsapp-cta-card-text-wrap, pretty);
 }
 
@@ -232,6 +231,12 @@
 	display: block;
 	font-size: var(--wp--preset--font-size--small);
 	color: var(--wp--preset--color--text-muted);
+}
+
+/* The space under the title is the sub-line's own top margin, so a margin set on
+ * the sub-line replaces it instead of adding to it. */
+:where(.sgs-whatsapp-cta__card-title) + .sgs-whatsapp-cta__card-subline {
+	margin-top: 2px;
 }
 
 /* ===== Visibility ===== */
