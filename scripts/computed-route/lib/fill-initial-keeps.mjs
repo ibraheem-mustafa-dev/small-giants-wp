@@ -17,14 +17,16 @@ const json = ( v ) => JSON.stringify( v );
 const isInitial = ( prop, value ) => {
 	const initial = initialOf( prop );
 	const values = value && 'object' === typeof value ? Object.values( value ) : [ value ];
-	return !! initial && values.length > 0 && values.every( ( v ) => String( v ).trim() === initial );
+	// A gap's `normal` computes to 0 between a box's items, so a read of 0px is its initial value too.
+	const gap = /(^|-)gap$/.test( prop );
+	return !! initial && values.length > 0 && values.every( ( v ) => String( v ).trim() === initial || ( gap && '0px' === String( v ).trim() ) );
 };
 
 // The settled row showing that the written setting already holds a declared value of the property on another slot, or null.
 function heldElsewhere( st, cal, w ) {
 	const slots = ( cal?.settings?.[ w.attr ]?.slots || [] ).map( LOOSE );
 	return ( st.out.settled ?? [] ).find( ( r ) => r.node === w.node && r.property === w.prop && 'equal' === r.reason && ! r.state
-		&& LOOSE( r.slot ?? '' ) !== LOOSE( w.slot ?? '' ) && slots.includes( LOOSE( r.slot ?? '' ) ) && String( r.value ).trim() !== initialOf( w.prop ) ) ?? null;
+		&& LOOSE( r.slot ?? '' ) !== LOOSE( w.slot ?? '' ) && slots.includes( LOOSE( r.slot ?? '' ) ) && ! isInitial( w.prop, String( r.value ) ) ) ?? null;
 }
 
 // The block's default min-height the written value would remove, where the draft's box is at least that tall at every width

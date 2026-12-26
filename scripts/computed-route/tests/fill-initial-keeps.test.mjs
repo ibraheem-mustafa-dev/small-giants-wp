@@ -47,3 +47,14 @@ test( 'auto stands where no other slot holds a declared value, or the setting do
 test( 'a declared value written over another is never taken back', () => {
 	assert.equal( run( { writes: [ { ...ratio, after: { desktop: '4 / 3' } } ], settled: [ square ], cal: ratioCal } ).undone, 0 );
 } );
+
+test( 'MUST FAIL: a 0px gap read off the root never closes up the list its setting also paints', () => {
+	const gap = { slot: '', prop: 'column-gap', attr: 'gap', after: { desktop: '0px' }, widths: [ 1440 ] };
+	const list = { slot: '.wrap > .list', property: 'column-gap', value: '16px', reason: 'equal' };
+	const cal = { settings: { gap: { slots: [ '', '.wrap > .list' ] } } };
+	const { undone, attributes } = run( { writes: [ gap ], settled: [ list ], cal } );
+	assert.equal( undone, 1 );
+	assert.equal( 'gap' in attributes, false );
+	// A list that shows no gap of its own holds nothing to remove.
+	assert.equal( run( { writes: [ gap ], settled: [ { ...list, value: '0px' } ], cal } ).undone, 0 );
+} );
