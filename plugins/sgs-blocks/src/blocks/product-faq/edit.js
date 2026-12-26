@@ -205,6 +205,87 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
+					{
+						key: 'question',
+						label: __( 'Question text colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.questionColour,
+								onChange: ( val ) =>
+									setAttributes( { questionColour: val ?? '' } ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.questionColourHover,
+								onChange: ( val ) =>
+									setAttributes( { questionColourHover: val ?? '' } ),
+							},
+							{
+								key: 'open',
+								label: __( 'Open', 'sgs-blocks' ),
+								value: attributes.questionColourOpen,
+								onChange: ( val ) =>
+									setAttributes( { questionColourOpen: val ?? '' } ),
+							},
+						],
+					},
+					{
+						key: 'questionBackground',
+						label: __( 'Question background colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.questionBackgroundColour,
+								onChange: ( val ) =>
+									setAttributes( { questionBackgroundColour: val ?? '' } ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.questionBackgroundColourHover,
+								onChange: ( val ) =>
+									setAttributes( { questionBackgroundColourHover: val ?? '' } ),
+							},
+							{
+								key: 'open',
+								label: __( 'Open', 'sgs-blocks' ),
+								value: attributes.questionBackgroundColourOpen,
+								onChange: ( val ) =>
+									setAttributes( { questionBackgroundColourOpen: val ?? '' } ),
+							},
+						],
+					},
+					{
+						key: 'chevron',
+						label: __( 'Arrow colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.chevronColour,
+								onChange: ( val ) =>
+									setAttributes( { chevronColour: val ?? '' } ),
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.chevronColourHover,
+								onChange: ( val ) =>
+									setAttributes( { chevronColourHover: val ?? '' } ),
+							},
+							{
+								key: 'open',
+								label: __( 'Open', 'sgs-blocks' ),
+								value: attributes.chevronColourOpen,
+								onChange: ( val ) =>
+									setAttributes( { chevronColourOpen: val ?? '' } ),
+							},
+						],
+					},
 				] }
 			/>
 			<InspectorControls>

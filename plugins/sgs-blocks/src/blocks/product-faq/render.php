@@ -312,6 +312,63 @@ if ( '' !== $sgs_pf_question_css ) {
 	$scoped_css[] = $sgs_pf_question_css;
 }
 
+// --- Question and arrow colours (rest, open, hover). The <summary> and arrow are
+// printed by the child sgs/product-faq-item, so this parent paints every one in
+// its FAQ. The resting question rule keeps a specificity of 0,1,0 so the
+// stylesheet's hover and open colours still apply while their own settings are
+// empty; open prints before hover, so hover wins on an open question. ---
+$sgs_pf_question_sel = $root_sel . ' .sgs-product-faq-item__question';
+$sgs_pf_open_sel     = '.' . $uid . ' .sgs-product-faq-item[open]';
+
+$sgs_pf_q_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'    => 'questionBackgroundColour',
+		'hover'   => 'questionBackgroundColourHover',
+		'current' => 'questionBackgroundColourOpen',
+	)
+);
+$sgs_pf_q_text = sgs_text_decls(
+	$attributes,
+	array(
+		'base'    => 'questionColour',
+		'hover'   => 'questionColourHover',
+		'current' => 'questionColourOpen',
+	)
+);
+$sgs_pf_chev   = sgs_text_decls(
+	$attributes,
+	array(
+		'base'    => 'chevronColour',
+		'hover'   => 'chevronColourHover',
+		'current' => 'chevronColourOpen',
+	)
+);
+
+$sgs_pf_q_states = array();
+foreach ( array( 'normal', 'current', 'hover' ) as $sgs_pf_state ) {
+	$sgs_pf_q_states[ $sgs_pf_state ] = implode( ';', array_merge( $sgs_pf_q_fill[ $sgs_pf_state ], $sgs_pf_q_text[ $sgs_pf_state ] ) );
+}
+
+if ( '' !== $sgs_pf_q_states['normal'] ) {
+	$scoped_css[] = ':where(.' . $uid . ') .sgs-product-faq-item__question{' . $sgs_pf_q_states['normal'] . '}';
+}
+if ( $sgs_pf_chev['normal'] ) {
+	$scoped_css[] = '.' . $uid . ' .sgs-product-faq-item__chevron{' . implode( ';', $sgs_pf_chev['normal'] ) . '}';
+}
+if ( '' !== $sgs_pf_q_states['current'] ) {
+	$scoped_css[] = $sgs_pf_open_sel . ' > .sgs-product-faq-item__question{' . $sgs_pf_q_states['current'] . '}';
+}
+if ( $sgs_pf_chev['current'] ) {
+	$scoped_css[] = $sgs_pf_open_sel . ' .sgs-product-faq-item__chevron{' . implode( ';', $sgs_pf_chev['current'] ) . '}';
+}
+if ( '' !== $sgs_pf_q_states['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_pf_question_sel, $sgs_pf_q_states['hover'] );
+}
+if ( $sgs_pf_chev['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_pf_question_sel, implode( ';', $sgs_pf_chev['hover'] ), ':focus-visible', ' .sgs-product-faq-item__chevron' );
+}
+
 // --- Width (base only — outer maxWidth). ---
 if ( $max_width ) {
 	$mw_safe = sgs_css_length_value( $max_width );

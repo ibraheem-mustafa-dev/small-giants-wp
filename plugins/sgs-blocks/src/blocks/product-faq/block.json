@@ -90,6 +90,28 @@
 					},
 					"_note": "Content-KIND composite (supports.sgs.containerKind='content', box+width only) — every style control here is a WordPress-native wrapper support (color/spacing/border) plus maxWidth; typography migrated off native WP support onto the shared TypographyControls/sgs_typography_css_rule() mechanism, root prefix '' (fontSize/fontWeight/fontStyle/lineHeight). The FAQ question has its own typography surface (the 'question' element, prefix 'question'); heading and icon text styling remain an honest gap inherited from the wrapper, not independently controlled. textColourGradient is the text-colour gradient sibling to textColour, same background-clip:text mechanism as sgs/counter's labelColour/labelColourGradient (gap-closure). textColourHover/textColourHoverGradient added 2026-09-07 (colour-conformance bg-layer batch) — this element ALSO carries css:background-color (backgroundColour, painted via sgs_fill_states_css on the same $root_sel selector, render.php), so a hover text-gradient's background-clip:text would clip/overwrite the background; render.php only swaps the background onto its own ::after layer for the specific instance where the resolved hover text value is actually a gradient (conditional-swap pattern, mirrors the brand-strip itemTextColourHover fix c785a3b7a and sgs/form-step's identical fix in this same batch)."
 				},
+				"chevron": {
+					"selector": ".sgs-product-faq-item__chevron",
+					"motion": false,
+					"label": "FAQ arrow",
+					"order": 3,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "chevronColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "chevronColourHover"
+							}
+						},
+						"open": {
+							"attrMap": {
+								"css:color": "chevronColourOpen"
+							}
+						}
+					}
+				},
 				"question": {
 					"selector": ".sgs-product-faq-item__question",
 					"motion": false,
@@ -113,13 +135,23 @@
 						"css:-webkit-text-stroke-width": "questionTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "questionTextStrokeColour",
 						"css:column-count": "questionTextColumns",
-						"css:writing-mode": "questionWritingMode"
+						"css:writing-mode": "questionWritingMode",
+						"css:color": "questionColour",
+						"css:background-color": "questionBackgroundColour"
 					},
-					"_note": "Typography only (questionFontSize/questionFontWeight/questionFontStyle/questionLineHeight and the rest of the question family). Painted by render.php on every sgs/product-faq-item summary (.sgs-product-faq-item__question) inside this FAQ instance through a descendant selector on the parent uid class, so one control styles every question uniformly. The child block declares no typography attributes. Question colour follows the wrapper's text colour and the hover/open treatment in style.css.",
+					"_note": "Typography only (questionFontSize/questionFontWeight/questionFontStyle/questionLineHeight and the rest of the question family). Painted by render.php on every sgs/product-faq-item summary (.sgs-product-faq-item__question) inside this FAQ instance through a descendant selector on the parent uid class, so one control styles every question uniformly. The child block declares no typography attributes. Question text and fill colours (rest, hover, open) are questionColour* and questionBackgroundColour*; unset, the question follows the wrapper's text colour and the hover/open treatment in product-faq/style.css.",
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "questionTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "questionTextStrokeColourHover",
+								"css:color": "questionColourHover",
+								"css:background-color": "questionBackgroundColourHover"
+							}
+						},
+						"open": {
+							"attrMap": {
+								"css:color": "questionColourOpen",
+								"css:background-color": "questionBackgroundColourOpen"
 							}
 						}
 					}
@@ -142,6 +174,51 @@
 			"default": {
 				"desktop": {}
 			}
+		},
+		"questionColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of every question. Empty follows the section text colour."
+		},
+		"questionColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Question text colour on hover and keyboard focus. Empty keeps the stylesheet colour."
+		},
+		"questionColourOpen": {
+			"type": "string",
+			"default": "",
+			"description": "Question text colour while its answer is open. Empty keeps the stylesheet colour."
+		},
+		"questionBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill behind every question. Empty paints none."
+		},
+		"questionBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Question fill on hover and keyboard focus. Empty keeps the stylesheet fill."
+		},
+		"questionBackgroundColourOpen": {
+			"type": "string",
+			"default": "",
+			"description": "Question fill while its answer is open. Empty keeps the stylesheet fill."
+		},
+		"chevronColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the question arrow. Empty keeps the muted text colour."
+		},
+		"chevronColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Arrow colour while the question is hovered or focused."
+		},
+		"chevronColourOpen": {
+			"type": "string",
+			"default": "",
+			"description": "Arrow colour while the answer is open."
 		},
 		"backgroundColour": {
 			"type": "string",
