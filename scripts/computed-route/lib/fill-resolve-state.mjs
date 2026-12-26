@@ -652,7 +652,7 @@ export function planSpacing( st, rec ) {
 			// Each child's parts drawn at this width: every other element its block reads, and the boxes folded onto its root (lib/fill-pin-stage.mjs).
 			const parts = measured.map( ( c ) => Object.entries( st.reads.widths[ w ] || {} ).filter( ( [ id ] ) => id !== `${ c }:` && id.startsWith( `${ c }:` ) ).map( ( [ , s ] ) => drawnBox( s ) ).concat( st.reads.widths[ w ]?.[ `${ c }:` ]?.insideBoxes ?? [] ) );
 			const reach = drawnReach( shared ? rects : boxes, own, parts );
-			carriedSpaces( { ...items, rects: reach.rects, boxes: reach.rects, own: reach.own }, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
+			carriedSpaces( { ...items, rects: reach.rects, boxes: reach.rects, own: reach.own, before: measured.map( ( c ) => st.reads.widths[ w ]?.[ `${ c }:` ]?.drawnBefore ) }, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
 				const per = st.carried.get( measured[ at ] ) || {};
 				per[ w ] = bottom;
 				st.carried.set( measured[ at ], per );

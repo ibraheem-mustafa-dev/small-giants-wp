@@ -1,0 +1,58 @@
+// A short piece of draft text written inline and alone on its line (Spec 48 FR-48-8; a small heading label above a title). The
+// draft draws it inside its parent's line box, where its own line height and its top and bottom margins do nothing; the block that
+// holds it prints a box of its own, as high as its own line height. This pass, made on the draft reads before Fill resolves anything
+// or works out any space (fill.mjs, before the other folds), reads the piece with the height of its whole line (`lineBox`,
+// lib/fill-read-collect.mjs::collectMany): its box is the line's, its line height the line's height and its top and bottom margins 0,
+// so the space above and below it is measured from the line and written once. A piece that paints a box or pads above or below
+// is left as read, since a taller box would stretch what it draws. Solve and the walker compare the block with the draft's own
+// element, so the values written that differ from it are named in the divergence ledger. Mutates `reads`; returns { lines, ledger }.
+import { paintsNoBox } from './fill-cross-start.mjs';
+import { nextId } from './ledger.mjs';
+
+const px = ( v ) => parseFloat( v ) || 0;
+const WALKED = { 1440: [ 1440, 1920 ] };
+
+// Whether a read is an inline piece that can be read as its line.
+export const standsAsLine = ( snap ) => !! snap?.lineBox && paintsNoBox( snap.styles ) && 0 === px( snap.styles[ 'padding-top' ] ) && 0 === px( snap.styles[ 'padding-bottom' ] );
+
+export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+	const out = { lines: [], ledger: [] };
+	for ( const rec of nodes ) {
+		const root = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) && ! t.state );
+		const folded = [];
+		for ( const w of root ? Object.keys( reads?.widths || {} ).map( Number ) : [] ) {
+			const snap = reads.widths[ w ]?.[ root.id ];
+			if ( ! standsAsLine( snap ) ) {
+				continue;
+			}
+			const { y, h } = snap.lineBox;
+			snap.layoutRect = { ...snap.layoutRect, y, h };
+			snap.rect = { ...snap.rect, y, h };
+			const set = { 'line-height': `${ h }px`, 'margin-top': '0px', 'margin-bottom': '0px' };
+			const changed = Object.entries( set ).filter( ( [ prop, value ] ) => undefined !== snap.styles[ prop ] && snap.styles[ prop ] !== value );
+			changed.forEach( ( [ prop, value ] ) => folded.push( { w, prop, value } ) );
+			Object.assign( snap.styles, set );
+			const declared = reads.declared?.[ w ]?.[ root.id ];
+			declared && Object.assign( declared, set );
+		}
+		if ( ! folded.length ) {
+			continue;
+		}
+		// The 16px sweep read the piece's own values: none of them is what the line draws.
+		for ( const prop of [ 'line-height', 'margin-top', 'margin-bottom' ] ) {
+			reads.sweep?.[ root.id ] && delete reads.sweep[ root.id ][ prop ];
+		}
+		const node = refOf( flat[ rec.index ] );
+		const groups = new Map();
+		folded.forEach( ( f ) => groups.set( `${ f.prop }|${ f.value }`, [ ...( groups.get( `${ f.prop }|${ f.value }` ) ?? [] ), f.w ] ) );
+		for ( const [ key, widths ] of groups ) {
+			const [ property, value ] = key.split( '|' );
+			const stated = [ ...new Set( widths.flatMap( ( w ) => WALKED[ w ] ?? [ w ] ) ) ].sort( ( a, b ) => a - b );
+			const taken = [ ...entries, ...out.ledger ];
+			taken.some( ( e ) => e.scope === scope && e.node === node && ! e.path && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( stated ) )
+				|| out.ledger.push( { id: nextId( taken ), scope, node, path: '', state: '*', property, widths: stated, expected: { value }, reason: 'the draft writes these words inline, alone on their line, so they take the line\'s height; the block that holds them prints that line', decided: `${ date } FR-48-8` } );
+		}
+		out.lines.push( `node ${ rec.index } ${ rec.name }: inline words alone on their line are read as the line (${ [ ...groups ].map( ( [ key, widths ] ) => `${ key.replace( '|', ' ' ) } at ${ widths.join( ', ' ) }px` ).join( '; ' ) })` );
+	}
+	return out;
+}

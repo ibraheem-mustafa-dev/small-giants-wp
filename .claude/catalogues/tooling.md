@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3060 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3062 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1247 scripts
+#### `scripts/` — 1248 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1383,6 +1383,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-initial-keeps.mjs` | script-call | A CSS initial value never removes a declared size (Spec 48 FR-48-8). Fill judges one slot and one property at a time, so a write of `auto` or `none`… |
 | `computed-route/lib/fill-injected-svg.mjs` | manifest+script-call | The SVG a draft's code injects into an element at run time (Spec 48 RC12): a fetched SVG written into a stamped holder, or a custom element's own… |
 | `computed-route/lib/fill-inline-box.mjs` | manifest+script-call | An inline-level draft box (display inline-block, inline-flex or inline-grid) against a block that paints block-level (Spec 48 FR-48-8, Fill's… |
+| `computed-route/lib/fill-inline-line.mjs` | script-call | A short piece of draft text written inline and alone on its line (Spec 48 FR-48-8; a small heading label above a title). The draft draws it inside… |
 | `computed-route/lib/fill-item-colours.mjs` | manifest+script-call | An item's own text colour the skeleton wrote as the draft's colour (Spec 48 FR-48-82, the item-array part; Spec 02 FR-2-53): propose gives a link of… |
 | `computed-route/lib/fill-item-gate.mjs` | manifest+script-call | The items of a strip the draft draws at some widths and not at others (Spec 48 FR-48-50, FR-48-79): a header strip whose claims the draft's code… |
 | `computed-route/lib/fill-item-hover.mjs` | manifest+script-call | Each item's own text hover colour (Spec 48 FR-48-82, the item-array part; Spec 02 FR-2-53). A block that draws repeated items holds one hover colour… |

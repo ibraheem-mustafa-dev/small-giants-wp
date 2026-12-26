@@ -145,8 +145,10 @@ export const decisionFor = ( ownership, prop ) => ownership?.decisions.find( ( d
 // margins in px (null where unread); collapses: whether the parent lays its children out as a block, so the two margins
 // between neighbours collapse to the larger, else they add (a grid with one track). Returns [ { at, bottom } ]: the index
 // into `rects` of each child whose bottom margin must be `bottom` px for the clone to show the rendered gap. Only a stack
-// (every child alone in its band) is read; side by side children share a band, whose gaps are the inline axis's.
-export function carriedGaps( rects, own, collapses ) {
+// (every child alone in its band) is read; side by side children share a band, whose gaps are the inline axis's. before: each
+// child's `drawnBefore` (lib/fill-read-collect.mjs::collectMany). A space the draft draws something in (the parts a block draws
+// itself) is no child's margin, so nothing is carried over it.
+export function carriedGaps( rects, own, collapses, before = [] ) {
 	const idx = rects.map( ( r, i ) => ( flows( r ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
 	const rows = bands( idx.map( ( i ) => rects[ i ] ) );
 	if ( idx.length < 2 || rows.length !== idx.length || idx.some( ( i, k ) => k > 0 && rects[ i ].y < rects[ idx[ k - 1 ] ].y ) ) {
@@ -158,6 +160,10 @@ export function carriedGaps( rects, own, collapses ) {
 		const mb = own[ upper ]?.bottom;
 		const mt = own[ lower ]?.top;
 		if ( null == mb || null == mt || mb < 0 || mt < 0 ) {
+			continue;
+		}
+		const drawn = before[ lower ];
+		if ( drawn && drawn.y >= rects[ upper ].y + rects[ upper ].h - 1 && drawn.y + drawn.h <= rects[ lower ].y + 1 ) {
 			continue;
 		}
 		const gap = round2( rects[ lower ].y - ( rects[ upper ].y + rects[ upper ].h ) );

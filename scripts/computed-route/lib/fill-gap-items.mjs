@@ -46,12 +46,12 @@ export function drawnReach( rects, own, parts ) {
 // children of one item, item by item, when items are shared (the space to the next item is the gap's); between the items' boxes
 // when each child stands alone inside its own, whose margins sit inside the item, so the child keeps its own on top.
 // own: each child's { top, bottom } margins in px. Returns [ { at, bottom } ].
-export function carriedSpaces( { rects, own, shared, boxes, stands }, collapses ) {
+export function carriedSpaces( { rects, own, shared, boxes, stands, before }, collapses ) {
 	if ( shared ) {
-		return [ ...new Set( stands.filter( Boolean ).map( ( s ) => s.item ) ) ].flatMap( ( item ) => carriedGaps( rects.map( ( r, i ) => ( stands[ i ]?.item === item ? r : null ) ), own, collapses ) );
+		return [ ...new Set( stands.filter( Boolean ).map( ( s ) => s.item ) ) ].flatMap( ( item ) => carriedGaps( rects.map( ( r, i ) => ( stands[ i ]?.item === item ? r : null ) ), own, collapses, before ) );
 	}
 	const inside = ( i ) => stands[ i ] && ! stands[ i ].self;
-	return carriedGaps( boxes, own.map( ( o, i ) => ( o && inside( i ) ? { top: 0, bottom: 0 } : o ) ), collapses )
+	return carriedGaps( boxes, own.map( ( o, i ) => ( o && inside( i ) ? { top: 0, bottom: 0 } : o ) ), collapses, before )
 		.map( ( { at, bottom } ) => ( { at, bottom: bottom + ( inside( at ) ? Math.max( 0, own[ at ].bottom ?? 0 ) : 0 ) } ) );
 }
 

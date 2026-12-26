@@ -107,6 +107,7 @@ import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
 import { foldRowSpacing } from './lib/fill-row-spacing.mjs';
+import { foldInlineLine } from './lib/fill-inline-line.mjs';
 import { restReads } from './lib/fill-rest-read.mjs';
 import { foldPinStage, pinStageWrites, pinLengthWrites, HOW as PASS_PIN_STAGE } from './lib/fill-pin-stage.mjs';
 import { foldHostWrappers } from './lib/fill-host-wrappers.mjs';
@@ -349,6 +350,12 @@ export async function fillSurface( o ) {
 		if ( misread.length ) {
 			throw new Error( finderTagMessage( o.surface, misread ) );
 		}
+		// Inline words alone on their line are read as their line, before any space is worked out (lib/fill-inline-line.mjs).
+		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
+		const divergenceLedger = fillLedger( ledgerFile, o.surface );
+		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( inlineLines.ledger );
+		inlineLines.lines.forEach( ( line ) => log( `inline line: ${ line }` ) );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
 		// A picture the draft paints as a box's background is read at the block's picture part, its size and position as fit and focal.
@@ -379,8 +386,6 @@ export async function fillSurface( o ) {
 		// A child host read at the node's own element leaves the root's properties to the root's read.
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent, surfaces: [ handoffRecord?.id, handoffRecord?.parent ] } );
-		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
-		const divergenceLedger = fillLedger( ledgerFile, o.surface );
 		// The space a draft puts on the box after a header row the block draws is the row's own bottom margin (lib/fill-row-spacing.mjs).
 		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( rowSpacing.ledger );

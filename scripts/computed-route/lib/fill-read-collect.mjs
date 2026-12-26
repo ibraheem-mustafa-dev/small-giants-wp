@@ -943,6 +943,49 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			out[ j.id ].layoutRect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		}
 	}
+	// A piece of text drawn inline and alone on its line stands in a line box of its parent's line height, which is where a block
+	// holding it prints (`lineBox`, lib/fill-inline-line.mjs). A sibling drawn inline, or words beside it, share the line; a <br> ends it.
+	const shares = ( el, step ) => {
+		for ( let n = el[ step ]; n; n = n[ step ] ) {
+			if ( 3 === n.nodeType && /\S/.test( n.data ) ) {
+				return true;
+			}
+			if ( 1 !== n.nodeType ) {
+				continue;
+			}
+			const cs = getComputedStyle( n );
+			if ( 'BR' === n.nodeName ) {
+				return false;
+			}
+			if ( 'none' !== cs.display && 'none' === cs.float && ! [ 'absolute', 'fixed' ].includes( cs.position ) ) {
+				return /^(inline|contents)/.test( cs.display );
+			}
+		}
+		return false;
+	};
+	for ( const j of jobs.filter( ( x ) => x.root && out[ x.id ]?.layoutRect ) ) {
+		const el = resolve( j.finder );
+		const cs = el ? getComputedStyle( el ) : null;
+		if ( 'inline' !== cs?.display || ! el.parentElement || ! /\S/.test( el.textContent ) || 1 !== el.getClientRects().length ) {
+			continue;
+		}
+		const held = getComputedStyle( el.parentElement );
+		const height = Math.max( parseFloat( held.lineHeight ) || 0, parseFloat( cs.lineHeight ) || 0 );
+		const box = out[ j.id ].layoutRect;
+		if ( /^(block|flow-root|list-item|inline-block)$/.test( held.display ) && height > box.h && ! shares( el, 'previousSibling' ) && ! shares( el, 'nextSibling' ) ) {
+			// A parent holding only this piece is its line: the content box is read (the strut can push it past the line height).
+			// Among other lines, the line is centred on the glyph box.
+			const pad = ( side ) => ( parseFloat( held[ `padding${ side }` ] ) || 0 ) + ( parseFloat( held[ `border${ side }Width` ] ) || 0 );
+			const outer = el.parentElement.getBoundingClientRect();
+			const content = outer.height - pad( 'Top' ) - pad( 'Bottom' );
+			const only = [ ...el.parentElement.childNodes ].every( ( n ) => n === el || ( 3 === n.nodeType ? ! /\S/.test( n.data ) : 1 !== n.nodeType || 'none' === getComputedStyle( n ).display ) );
+			const line = only && content > height - 1 && content < height * 1.5 ? { y: outer.y + window.scrollY + pad( 'Top' ), h: content } : { y: box.y + box.h / 2 - height / 2, h: height };
+			// Only a line taller than the piece's own line height differs from what the block prints.
+			if ( line.h > ( parseFloat( cs.lineHeight ) || box.h ) + 0.5 ) {
+				out[ j.id ].lineBox = { y: Math.round( line.y * 1000 ) / 1000, h: Math.round( line.h * 1000 ) / 1000 };
+			}
+		}
+	}
 	// The items each read element's layout separates (`layoutItemOf`: { node index: { item, self, box, by } }): which direct in-flow
 	// item of the flex or grid box laying the element out (paint.mjs::layoutElement) every other node's root stands in, whether it is
 	// all that item holds (`self`: the item itself, or alone inside wrappers whose padding is empty space), else the box of what the item
@@ -990,6 +1033,52 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				items.has( item ) || items.set( item, items.size );
 				( out[ j.id ].layoutItemOf ??= {} )[ r.owner ] = { item: items.get( item ), by, ...heldIn( item, el ) };
 			}
+		}
+	}
+	// The nearest thing drawn before each node's element, walking back through the document (`drawnBefore`: its box). Where it
+	// lies between the node and the sibling above it, the draft draws something there and the space is that thing's, not a
+	// dropped wrapper's margin (lib/fill-spacing.mjs::carriedGaps).
+	const REPLACED = /^(img|svg|video|canvas|iframe|input|select|textarea|button|hr)$/i;
+	const boxed = ( r ) => ( r.width > 0 && r.height > 0 ? r : null );
+	const lastDrawn = ( n ) => {
+		if ( 3 === n.nodeType ) {
+			const range = document.createRange();
+			range.selectNodeContents( n );
+			return /\S/.test( n.data ) ? boxed( range.getBoundingClientRect() ) : null;
+		}
+		if ( 1 !== n.nodeType ) {
+			return null;
+		}
+		const cs = getComputedStyle( n );
+		if ( 'none' === cs.display || 'hidden' === cs.visibility || [ 'absolute', 'fixed' ].includes( cs.position ) ) {
+			return null;
+		}
+		const replaced = REPLACED.test( n.nodeName );
+		for ( let c = replaced ? null : n.lastChild; c; c = c.previousSibling ) {
+			const box = lastDrawn( c );
+			if ( box ) {
+				return box;
+			}
+		}
+		const paints = replaced || 'rgba(0, 0, 0, 0)' !== cs.backgroundColor || 'none' !== cs.backgroundImage || 'none' !== cs.boxShadow || parseFloat( cs.borderTopWidth ) > 0 || parseFloat( cs.borderBottomWidth ) > 0;
+		return paints ? boxed( n.getBoundingClientRect() ) : null;
+	};
+	const before = ( el ) => {
+		for ( let n = el; n && n !== document.body; n = n.parentElement ) {
+			for ( let s = n.previousSibling; s; s = s.previousSibling ) {
+				const box = lastDrawn( s );
+				if ( box ) {
+					return box;
+				}
+			}
+		}
+		return null;
+	};
+	for ( const j of jobs.filter( ( x ) => x.root && out[ x.id ]?.layoutRect ) ) {
+		const el = resolve( j.finder );
+		const box = el ? before( el ) : null;
+		if ( box ) {
+			out[ j.id ].drawnBefore = { y: Math.round( ( box.y + window.scrollY ) * 1000 ) / 1000, h: Math.round( box.height * 1000 ) / 1000 };
 		}
 	}
 	flat.remove();
