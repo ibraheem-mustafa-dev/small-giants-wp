@@ -701,6 +701,23 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 			);
 		}
 
+		// 2c. The space around the button (the `margin` group), stored per device as padding is.
+		$margin = $attrs[ $prefix . 'Margin' ] ?? array();
+		if ( is_array( $margin ) && array() !== $margin ) {
+			$css .= sgs_emit_responsive_css(
+				$selector,
+				array(
+					array(
+						'value'        => $margin,
+						'css'          => 'margin',
+						'box'          => true,
+						'unit_default' => 'px',
+					),
+				),
+				$responsive
+			);
+		}
+
 		// 3. Typography: the tier objects print per device through the shared type rule.
 		$css .= sgs_typography_css_rule(
 			$attrs,

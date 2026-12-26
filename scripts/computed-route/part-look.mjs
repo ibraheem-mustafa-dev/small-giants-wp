@@ -47,7 +47,7 @@ import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { layoutGaps } from './lib/part-look-layout-gaps.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { shownAsOpened } from './lib/part-look-reveal.mjs';
-import { instancePlan } from './lib/part-look-instances.mjs';
+import { choiceCardReads, instancePlan } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
@@ -429,11 +429,17 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
 		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
 		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot, record: recordRows( db, loc.block ).rows } );
+		// A look a part takes only on the cards of products that need a choice first (lib/part-look-instances.mjs::choiceCardReads).
+		const looked = choiceCardReads( { reads, parts: spec.parts, products: catalogueRead?.products } );
+		// Such a part is the base part's own element, so every look but the colours its block holds is the base part's alone.
+		const ownPart = ( part ) => ! spec.parts[ part ]?.choiceOf;
+		const ownOnly = ( byPart ) => Object.fromEntries( Object.entries( byPart ).filter( ( [ part ] ) => ownPart( part ) ) );
 		const build = buildLook( {
-			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver,
+			block: loc.block, rows: blockRowsOf, names, locators: spec, reads: looked, snapshot, resolver,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
 			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors, hoverSkip: builtin.map( ( b ) => b.part ), bodyLineHeight,
 		} );
+		build.noSetting = build.noSetting.filter( ( n ) => ownPart( n.part ) );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		const opened = shownAsOpened( reads );
 		readsOf[ surface ] = opened;
@@ -467,7 +473,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		Object.assign( modes.settings, spaced.settings );
 		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
 		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.
-		const builtinResult = joinModesAndButtons( { build, modes, buttons: () => applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } ) } );
+		const builtinResult = joinModesAndButtons( { build, modes, buttons: () => applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads: looked, presets: buttonPresets, snapshot, buttons: builtin } ) } );
 		notes.push( ...builtinResult.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		// The buy box's order of the flow's opener and Add to Cart, from the draft's order of the two controls.
 		const order = orderWrite( controls );
@@ -477,7 +483,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		}
 		// The hover looks of the surface's parts that none of those writes hold.
 		const hovers = hoverLooks( {
-			block: loc.block, reads, selectors: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], sheet: sheetOf( loc.block ),
+			block: loc.block, reads: ownOnly( looked ), selectors: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], sheet: sheetOf( loc.block ),
 			boxed: ( part ) => blockRowsOf.some( ( r ) => part === r.css_element && ! r.css_state && BOX_LOOK.test( r.css_property ?? '' ) ),
 			presses: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset && presetPresses( buttonPresets, b.preset ) ),
 			timed: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset ) || blockRowsOf.some( ( r ) => part === r.css_element && /(^|,)transition/.test( r.css_property ?? '' ) && build.writes.some( ( w ) => w.attr === r.attr_name ) ),
@@ -498,7 +504,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, layoutGaps: layoutGaps( { holders, rows: blockRowsOf } ), paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], spaced.used, modes.taken, reads ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, layoutGaps: layoutGaps( { holders, rows: blockRowsOf } ), paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads: ownOnly( reads ) } ), ...hovers.looks ], spaced.used, modes.taken, ownOnly( reads ) ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

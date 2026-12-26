@@ -4542,6 +4542,7 @@
 						"index": 0
 					}
 				},
+				"cta-choice": { "_comment": "The same button on the cards of products that need a choice first: its own colours (lib/part-look-instances.mjs::choiceCardReads).", "sameAs": "cta", "choiceOf": "cta" },
 				"cta2": {
 					"from": "cards",
 					"match": {

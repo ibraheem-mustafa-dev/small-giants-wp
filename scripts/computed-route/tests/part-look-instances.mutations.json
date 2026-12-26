@@ -118,5 +118,17 @@
 		"find": "return { attrs: all[ 0 ] ?? {}, count: all.length, all };",
 		"replace": "return { attrs: all[ 0 ] ?? {}, count: all.length, all: all.slice( 0, 1 ) };",
 		"why": "only the first block is read"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "if ( chosen.length && rest.length ) {",
+		"replace": "if ( chosen.length ) {"
+		"why": "a draft of choice cards only loses the button's own look"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "base[ width ] = rest;",
+		"replace": "base[ width ] = instances;"
+		"why": "the choice cards are counted in the button's majority"
 	}
 ]

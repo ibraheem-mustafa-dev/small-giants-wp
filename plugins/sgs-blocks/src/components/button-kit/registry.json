@@ -30,6 +30,9 @@
 		"padding": [
 			{ "base": "Padding", "type": "object", "role": "layout", "css_property": "padding", "css_state": null, "value_shape": "device_sides" }
 		],
+		"margin": [
+			{ "base": "Margin", "type": "object", "role": "layout", "css_property": "margin", "css_state": null, "tier_shape": null, "value_shape": "device_sides" }
+		],
 		"width": [
 			{ "base": "WidthType", "type": "string", "role": "select-from-enum", "css_property": "width", "css_state": null, "tier_shape": null, "values": [ "fit", "full" ] }
 		],

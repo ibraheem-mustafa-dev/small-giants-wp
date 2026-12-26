@@ -870,6 +870,11 @@ foreach ( array(
 // corners (style.css, `.product-card--live .product-card__media .sgs-product-card__tag--featured`) by source order. Only
 // saved settings print: the tinted badge stays as it was until one is set.
 $sgs_card_typo_css .= sgs_product_card_tag_box_css( sgs_product_card_saved_tag_attrs( $attributes, $block ), '.' . $sgs_card_uid . '.' . $sgs_card_uid . ' .sgs-product-card__tag', false );
+// A space above the button is the gap under the price; the price row then takes the spare height, so the buttons of a row
+// of cards still line up (style.css pins the button with the auto margin that the saved margin replaces).
+if ( array() !== array_filter( array_column( array_filter( (array) ( $attributes['ctaMargin'] ?? array() ), 'is_array' ), 'top' ), 'strlen' ) ) {
+	$sgs_card_typo_css .= '.' . $sgs_card_uid . ' .price-row,.' . $sgs_card_uid . ' .sgs-product-card__price-row{margin-top:auto}';
+}
 $sgs_card_typo_tag = '' !== $sgs_card_typo_css ? '<style>' . wp_strip_all_tags( $sgs_card_typo_css ) . '</style>' : '';
 
 require_once dirname( __DIR__, 3 ) . '/includes/class-product-bindings.php';
@@ -956,6 +961,23 @@ if ( 'learn-more' !== $sgs_cta_behaviour ) {
 }
 
 $classes[] = 'product-card--live';
+
+// A product that needs a choice first takes the button's second look, when one is saved.
+$sgs_choice_look = sgs_product_card_choice_look( $attributes );
+if ( array() !== $sgs_choice_look && sgs_product_card_per_product_read( (int) $product_id, $attributes )['needs_choices'] ) {
+	$classes[]          = 'product-card--needs-choice';
+	$sgs_choice_card    = '.' . $sgs_card_uid . '.product-card--needs-choice ';
+	$sgs_card_typo_css .= sgs_button_kit_css(
+		$sgs_choice_look,
+		'cta',
+		$sgs_choice_card . '.product-card__view, ' . $sgs_choice_card . '.product-card__add-to-cart',
+		array(
+			'preset'   => false,
+			'bg_layer' => true,
+		)
+	);
+	$sgs_card_typo_tag  = '<style>' . wp_strip_all_tags( $sgs_card_typo_css ) . '</style>';
+}
 
 // Rebuild base opts with updated classes.
 $base_opts['extra_classes'] = $classes;

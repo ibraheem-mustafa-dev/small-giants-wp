@@ -127,3 +127,42 @@ export function saidElsewhere( { value, drawn, i, takes = () => true } ) {
 	const at = ( j ) => !! drawn[ j ] && said.some( ( w ) => drawn[ j ].includes( w ) );
 	return !! drawn[ i ]?.length && ! at( i ) && drawn.some( ( _, j ) => j !== i && takes( j ) && at( j ) );
 }
+
+// Product types a shopper chooses from before buying (the card's own needs_choices rule, includes/product-card-per-product.php).
+const CHOICE_TYPES = [ 'variable', 'grouped', 'variable-subscription' ];
+
+// A part that names another with `choiceOf` is that part's look on the cards of products that need a choice first: a card is
+// the `card` part's element around it, and its product is the catalogue's of the same name as the card's `title`. Where the
+// draft draws both kinds of card, the named part is read from the other cards and this one from the choice cards; where it
+// draws one kind, the named part keeps every card and this one is not read. Returns new reads; `reads` is left as it was.
+export function choiceCardReads( { reads, parts, products, card = 'wrapper', title = 'title' } ) {
+	const split = Object.entries( parts ).filter( ( [ name, p ] ) => p.choiceOf && reads[ name ] );
+	if ( ! split.length ) {
+		return reads;
+	}
+	const words = ( text ) => String( text ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
+	const choice = new Set( ( products ?? [] ).filter( ( p ) => CHOICE_TYPES.includes( p.type ) ).map( ( p ) => words( p.name ) ) );
+	const within = ( outer, inner ) => inner.key.startsWith( `${ outer.key }>` );
+	const needs = ( width, instance ) => ( reads[ card ]?.[ width ] ?? [] ).some( ( c ) => within( c, instance )
+		&& ( reads[ title ]?.[ width ] ?? [] ).some( ( t ) => within( c, t ) && choice.has( words( t.text ) ) ) );
+	const out = { ...reads };
+	for ( const [ name, { choiceOf } ] of split ) {
+		const base = { ...out[ choiceOf ] };
+		const second = {};
+		for ( const [ width, instances ] of Object.entries( base ) ) {
+			const chosen = ( reads[ name ][ width ] ?? [] ).filter( ( i ) => needs( width, i ) );
+			const rest = instances.filter( ( i ) => ! needs( width, i ) );
+			if ( chosen.length && rest.length ) {
+				second[ width ] = chosen;
+				base[ width ] = rest;
+			}
+		}
+		out[ choiceOf ] = base;
+		if ( Object.keys( second ).length ) {
+			out[ name ] = second;
+		} else {
+			delete out[ name ];
+		}
+	}
+	return out;
+}

@@ -25,7 +25,7 @@
 					"showWhen": [ { "attr": "showCta", "op": "on", "default": true } ],
 					"part": "cta",
 					"label": "Call to action button",
-					"groups": [ "preset", "colour", "gradient", "border", "padding", "width", "minHeight", "contentAlign", "shadow", "hoverLift", "typography" ]
+					"groups": [ "preset", "colour", "gradient", "border", "padding", "margin", "width", "minHeight", "contentAlign", "shadow", "hoverLift", "typography" ]
 				},
 				{
 					"prefix": "cta2",
@@ -33,6 +33,13 @@
 					"part": "cta2",
 					"label": "Secondary call to action button",
 					"groups": [ "preset", "colour", "gradient", "border", "padding", "width", "minHeight", "contentAlign", "shadow", "hoverLift", "typography" ]
+				},
+				{
+					"prefix": "ctaChoice",
+					"showWhen": [ { "attr": "showCta", "op": "on", "default": true } ],
+					"part": "cta-choice",
+					"label": "Button when the product needs a choice",
+					"groups": [ "colour" ]
 				}
 			],
 			"motion": true,
@@ -937,6 +944,7 @@
 						"css:color-gradient": "ctaColourTextGradient",
 						"css:border-color": "ctaColourBorder",
 						"css:padding": "ctaPadding",
+						"css:margin": "ctaMargin",
 						"css:border-color-gradient": "ctaColourBorderGradient",
 						"input:text": "ctaText",
 						"input:show-icon": "showCtaIcon",
@@ -3684,6 +3692,7 @@
 		"logoMaxWidth": {"type":"object","_generated":"media-atoms"},
 		"logoMinHeight": {"type":"object","_generated":"media-atoms"},
 		"logoMaxHeight": {"type":"object","_generated":"media-atoms"},
+		"ctaMargin": {"type":"object","_generated":"button-kit"},
 		"ctaMinHeight": {"type":"object","_generated":"button-kit"},
 		"ctaContentAlign": {"type":"object","_generated":"button-kit"},
 		"ctaShadow": {"type":"string","_generated":"button-kit"},
@@ -3733,7 +3742,13 @@
 		"cta2LetterSpacing": {"type":"object","_generated":"button-kit"},
 		"cta2FontSizeUnit": {"type":"string","_generated":"button-kit"},
 		"cta2LineHeightUnit": {"type":"string","_generated":"button-kit"},
-		"cta2LetterSpacingUnit": {"type":"string","_generated":"button-kit"}
+		"cta2LetterSpacingUnit": {"type":"string","_generated":"button-kit"},
+		"ctaChoiceColourBackground": {"type":"string","_generated":"button-kit"},
+		"ctaChoiceColourText": {"type":"string","_generated":"button-kit"},
+		"ctaChoiceColourBorder": {"type":["string","object"],"_generated":"button-kit"},
+		"ctaChoiceColourBackgroundHover": {"type":"string","_generated":"button-kit"},
+		"ctaChoiceColourTextHover": {"type":"string","_generated":"button-kit"},
+		"ctaChoiceColourBorderHover": {"type":["string","object"],"_generated":"button-kit"}
 	},
 	"usesContext": [ "postId", "sgs/cardGridSourceMode" ],
 	"editorScript": "file:./index.js",

@@ -414,6 +414,37 @@ export default function BuiltinButtonPanelBody( {
 							) }
 						</ResponsiveOverride>
 					) }
+					{ has( 'margin' ) && (
+						<ResponsiveOverride
+							label={ __( 'Space outside', 'sgs-blocks' ) }
+							value={ attributes[ attr( 'Margin' ) ] }
+							onChange={ ( obj ) =>
+								setAttributes( { [ attr( 'Margin' ) ]: obj } )
+							}
+						>
+							{ ( { ownValue, setOwnValue } ) => (
+								<SgsBoxControl
+									label={ __( 'Space outside', 'sgs-blocks' ) }
+									values={
+										ownValue && 'object' === typeof ownValue
+											? ownValue
+											: {}
+									}
+									units={ BOX_UNITS }
+									presets
+									defaults={ spacingDefaultsFor(
+										blockName,
+										attr( 'Margin' )
+									) }
+									onChange={ ( next ) =>
+										setOwnValue(
+											normaliseResponsiveBox( next )
+										)
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+					) }
 					{ has( 'border' ) && (
 						<SgsBorderControl
 							widthValues={

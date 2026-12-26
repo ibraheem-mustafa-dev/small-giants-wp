@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { blockDraws, instancePlan, rootAnchorsOf, savedView, takersOf } from '../lib/part-look-instances.mjs';
+import { blockDraws, choiceCardReads, instancePlan, rootAnchorsOf, savedView, takersOf } from '../lib/part-look-instances.mjs';
 import { blockAttrsIn } from '../lib/part-look-run.mjs';
 import { modeWrites } from '../lib/fill-part-look-modes.mjs';
 
@@ -127,4 +127,47 @@ test( 'every block of the type is read from the post, one saved with no settings
 test( 'a block that saves no trigger style draws the button its database default names', () => {
 	const plan = planFor( [ pill, { className: 'plain' } ] );
 	assert.ok( plan.takes( 'iconColour', 1 ) && ! plan.takes( 'iconColour', 0 ) );
+} );
+
+// The second button look of a card that needs a choice first (choiceCardReads), over the product card group's own locators.
+const cardParts = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'part-locators.json' ), 'utf8' ) ).groups.productcard.parts;
+const products = [ { name: 'Build your box', type: 'variable' }, { name: 'Gift card', type: 'grouped' }, { name: 'Oat bites', type: 'simple' }, { name: 'Fig rolls', type: 'simple' } ];
+const shop = ( titles ) => {
+	const at = ( n, rest ) => ( { key: `div:0>div:${ n }${ rest }` } );
+	const cta = titles.map( ( t, n ) => ( { ...at( n, '>button:2' ), styles: { 'background-color': `look-${ n }` } } ) );
+	return {
+		wrapper: { 1440: titles.map( ( t, n ) => at( n, '' ) ) },
+		title: { 1440: titles.map( ( t, n ) => ( { ...at( n, '>a:1>span:0' ), text: t } ) ) },
+		cta: { 1440: cta },
+		'cta-choice': { 1440: cta.map( ( i ) => ( { ...i } ) ) },
+	};
+};
+const keys = ( list ) => ( list ?? [] ).map( ( i ) => i.key.split( '>' )[ 1 ] );
+
+test( 'MUST FAIL: the cards of products that need a choice are read as the second look, the rest as the button', () => {
+	const reads = shop( [ 'Build your  box', 'Oat bites', 'Fig rolls', 'gift card' ] );
+	const got = choiceCardReads( { reads, parts: cardParts, products } );
+	assert.deepEqual( keys( got[ 'cta-choice' ][ 1440 ] ), [ 'div:0', 'div:3' ] );
+	assert.deepEqual( keys( got.cta[ 1440 ] ), [ 'div:1', 'div:2' ] );
+	assert.equal( reads.cta[ 1440 ].length, 4, 'the reads the other rules take keep every card' );
+} );
+
+test( 'MUST FAIL: choice cards in the majority still leave the button its own look to the others', () => {
+	const got = choiceCardReads( { reads: shop( [ 'Build your box', 'Gift card', 'Oat bites' ] ), parts: cardParts, products } );
+	assert.deepEqual( keys( got.cta[ 1440 ] ), [ 'div:2' ] );
+	assert.deepEqual( keys( got[ 'cta-choice' ][ 1440 ] ), [ 'div:0', 'div:1' ] );
+} );
+
+test( 'MUST FAIL: a draft of one kind of card keeps every card for the button and reads no second look', () => {
+	for ( const titles of [ [ 'Oat bites', 'Fig rolls' ], [ 'Build your box', 'Gift card' ], [ 'A title no product has' ] ] ) {
+		const got = choiceCardReads( { reads: shop( titles ), parts: cardParts, products } );
+		assert.equal( got.cta[ 1440 ].length, titles.length );
+		assert.equal( got[ 'cta-choice' ], undefined );
+	}
+	assert.equal( choiceCardReads( { reads: shop( [ 'Build your box' ] ), parts: cardParts, products: undefined } )[ 'cta-choice' ], undefined, 'no catalogue' );
+} );
+
+test( 'a group with no such part is returned untouched', () => {
+	const reads = shop( [ 'Oat bites' ] );
+	assert.equal( choiceCardReads( { reads, parts: drawer.parts, products } ), reads );
 } );

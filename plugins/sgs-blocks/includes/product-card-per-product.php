@@ -88,6 +88,36 @@ if ( ! function_exists( 'sgs_product_card_per_product_read' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_product_card_choice_look' ) ) {
+	/**
+	 * The primary button's colours on a product that needs a choice first: each `ctaChoice` colour that is set, over the
+	 * button's own. Empty when none is set, so such a card prints the same button as the rest.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @return array<string,mixed> Attributes under the `cta` prefix for sgs_button_kit_css(), or an empty array.
+	 */
+	function sgs_product_card_choice_look( array $attributes ): array {
+		$look  = array();
+		$saved = false;
+		foreach ( array( 'ColourBackground', 'ColourText', 'ColourBorder' ) as $base ) {
+			foreach ( array( '', 'Hover' ) as $state ) {
+				$choice = $attributes[ 'ctaChoice' . $base . $state ] ?? '';
+				if ( '' !== $choice && array() !== $choice ) {
+					$look[ 'cta' . $base . $state ] = $choice;
+					$saved                          = true;
+					continue;
+				}
+				foreach ( array( 'cta' . $base . $state, 'cta' . $base . $state . 'Gradient' ) as $key ) {
+					if ( isset( $attributes[ $key ] ) ) {
+						$look[ $key ] = $attributes[ $key ];
+					}
+				}
+			}
+		}
+		return $saved ? $look : array();
+	}
+}
+
 if ( ! function_exists( 'sgs_product_card_per_product_apply' ) ) {
 	/**
 	 * Apply one product's values to the card's render-time attributes.

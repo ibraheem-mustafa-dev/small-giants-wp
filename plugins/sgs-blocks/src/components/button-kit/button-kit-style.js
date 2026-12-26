@@ -84,6 +84,7 @@ export default function buttonKitStyle(
 			palette
 		),
 		...tierBoxLonghands( attr( 'Padding' ), tier, 'padding' ),
+		...tierBoxLonghands( attr( 'Margin' ), tier, 'margin' ),
 	};
 
 	const minHeight = tierLengthPreview( attr( 'MinHeight' ), tier );
