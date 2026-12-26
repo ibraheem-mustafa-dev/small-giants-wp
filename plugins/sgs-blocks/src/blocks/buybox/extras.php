@@ -71,11 +71,17 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_data' ) ) {
 	function sgs_buybox_sticky_bar_data( array $attributes ): array {
 		$on = sgs_resolve_on_tiers( $attributes['stickyBar'] ?? array(), 'after-button', 'off' );
 
-		return array(
+		$map = array(
 			'd' => (int) in_array( 'desktop', $on, true ),
 			't' => (int) in_array( 'tablet', $on, true ),
 			'm' => (int) in_array( 'mobile', $on, true ),
 		);
+		// stickyBarWhen 'off-screen': the bar also shows while the Add to bag button is still below the screen.
+		if ( 'off-screen' === ( $attributes['stickyBarWhen'] ?? '' ) ) {
+			$map['w'] = 1;
+		}
+
+		return $map;
 	}
 }
 
@@ -362,6 +368,10 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		$thumb_end = sgs_css_length_value( $attributes['thumbStripEndSpace'] ?? '' );
 		if ( '' !== $thumb_end ) {
 			$thumbs_decls .= '--sgs-buybox-thumb-end:' . $thumb_end . ';';
+		}
+		$thumb_side = sgs_css_length_value( $attributes['thumbStripSidePad'] ?? '' );
+		if ( '' !== $thumb_side ) {
+			$thumbs_decls .= 'padding-inline:calc(var(--sgs-buybox-thumb-gutter) + ' . $thumb_side . ');';
 		}
 		if ( '' !== $thumb_gap ) {
 			$thumbs_decls .= 'gap:' . $thumb_gap . ';';

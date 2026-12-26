@@ -1172,6 +1172,7 @@ if ( '' !== $sgs_bb_gallery_wide ) {
 if ( '' !== $sgs_bb_gallery_gap_tiers ) {
 	$scoped_css[] = $sgs_bb_gallery_gap_tiers;
 }
+$scoped_css[] = sgs_buybox_gallery_tablet_ratio_css( $attributes, $root_sel );
 // The flow's opener (FR-43-25), beside a kept Add to Cart or in its place: its own look settings, printed last so that where its
 // selector ties with an Add to Cart rule in weight (a hover or pressed state) the opener wins; a setting left unset follows Add to Cart.
 if ( $buybox_linked_flow_post instanceof \WP_Post ) {

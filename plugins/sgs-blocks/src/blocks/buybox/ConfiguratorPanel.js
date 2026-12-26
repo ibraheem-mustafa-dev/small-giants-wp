@@ -345,6 +345,54 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						/>
 					</Item>
 					<Item
+						label={ __( 'Where the summary sits', 'sgs-blocks' ) }
+						name="pickCaptionPosition"
+						fallback={ '' }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'Where the summary sits', 'sgs-blocks' ) }
+							value={ attributes.pickCaptionPosition || '' }
+							options={ [
+								{
+									label: __( 'Under the preview', 'sgs-blocks' ),
+									value: '',
+								},
+								{
+									label: __( 'At the foot of the picker box', 'sgs-blocks' ),
+									value: 'box',
+								},
+							] }
+							onChange={ ( val ) =>
+								setAttributes( { pickCaptionPosition: val } )
+							}
+						/>
+					</Item>
+					<Item
+						label={ __( 'Add-to-basket bar line', 'sgs-blocks' ) }
+						name="stickyBarSummaryText"
+						fallback={ '' }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<TextControl
+							label={ __( 'Add-to-basket bar line', 'sgs-blocks' ) }
+							value={ attributes.stickyBarSummaryText || '' }
+							onChange={ ( val ) =>
+								setAttributes( { stickyBarSummaryText: val } )
+							}
+							help={ __(
+								'The line under the price in the add-to-basket bar, with the same words in braces as the summary text, for example {pack} items. Empty shows the summary.',
+								'sgs-blocks'
+							) }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+					</Item>
+					<Item
 						label={ __(
 							'Summary text for one pick',
 							'sgs-blocks'
@@ -639,16 +687,24 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							pickOptionPadding: {},
 							pickOptionMargin: {},
 							pickOptionGap: '',
+							pickOptionFontFamily: '',
+							pickOptionFontSize: {},
+							pickOptionFontWeight: '',
+							pickOptionLineHeight: {},
+							pickOptionLetterSpacing: {},
+							pickOptionTextTransform: '',
 							pickTilePadding: {},
 							pickTileGap: '',
 							pickPricedRadius: '',
 							pickPricedPadding: {},
+							pickPricedDotPadding: {},
 							pickPricedGap: '',
 							pickPricedFontSize: {},
 							pickPricedLayout: '',
 							pickPricedMinHeight: {},
 							pickTileNumberSize: {},
 							pickTileNumberFontFamily: '',
+							pickTileNumberLineHeight: {},
 							pickTilePriceSize: {},
 							pickTileEachSize: {},
 						} )
@@ -745,6 +801,35 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						/>
 					</Item>
 					<Item
+						label={ __( 'Option pill text size', 'sgs-blocks' ) }
+						name="pickOptionFontSize"
+						fallback={ {} }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<ResponsiveLengthControl
+							label={ __( 'Option pill text size', 'sgs-blocks' ) }
+							scale="font-size"
+							value={ attributes.pickOptionFontSize }
+							onChange={ ( obj ) =>
+								setAttributes( { pickOptionFontSize: obj } )
+							}
+						/>
+					</Item>
+					<p>{ __( 'Option pill text', 'sgs-blocks' ) }</p>
+					<TypographyControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						prefix="pickOption"
+						showSize={ false }
+						showStyle={ false }
+						showFontFamily={ true }
+						showWeight={ true }
+						showLineHeight={ true }
+						showLetterSpacing={ true }
+						showTransform={ true }
+					/>
+					<Item
 						label={ __(
 							'Priced tile inner spacing',
 							'sgs-blocks'
@@ -829,6 +914,20 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 								'sgs-blocks'
 							) }
 							name="pickPricedPadding"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+					</Item>
+					<Item
+						label={ __( 'Inner spacing of a priced pill with a colour dot', 'sgs-blocks' ) }
+						name="pickPricedDotPadding"
+						fallback={ {} }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<TierBox
+							label={ __( 'Inner spacing of a priced pill with a colour dot', 'sgs-blocks' ) }
+							name="pickPricedDotPadding"
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 						/>
@@ -965,7 +1064,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						showSize={ false }
 						showWeight={ false }
 						showStyle={ false }
-						showLineHeight={ false }
+						showLineHeight={ true }
 						showFontFamily={ true }
 					/>
 					<Item

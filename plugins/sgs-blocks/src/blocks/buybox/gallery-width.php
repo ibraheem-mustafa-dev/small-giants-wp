@@ -50,24 +50,25 @@ if ( ! function_exists( 'sgs_buybox_gallery_avail' ) ) {
 		if ( null === $own || ! class_exists( 'Sgs_Layout_Width' ) || ! function_exists( 'sgs_media_device_values' ) ) {
 			return null;
 		}
-		$ratio   = (float) ( $attributes['galleryColumnRatio'] ?? 0 );
-		$ratio   = $ratio > 0 ? $ratio : 1.15;
-		$share   = $ratio / ( $ratio + 1 );
-		$tablet  = 'tablet' === ( $attributes['stackBelow'] ?? 'mobile' );
-		$gaps    = sgs_media_device_values( $attributes['galleryColumnGap'] ?? '' );
-		$stacked = array(
+		$ratio        = (float) ( $attributes['galleryColumnRatio'] ?? 0 );
+		$ratio        = $ratio > 0 ? $ratio : 1.15;
+		$share        = $ratio / ( $ratio + 1 );
+		$tablet       = 'tablet' === ( $attributes['stackBelow'] ?? 'mobile' );
+		$gaps         = sgs_media_device_values( $attributes['galleryColumnGap'] ?? '' );
+		$stacked      = array(
 			'desktop' => false,
 			'tablet'  => $tablet,
 			'mobile'  => true,
 		);
-		$out     = array();
+		$tablet_ratio = (float) ( $attributes['galleryColumnRatioTier']['tablet'] ?? 0 );
+		$out          = array();
 		foreach ( sgs_media_devices() as $device ) {
 			if ( ! isset( $own[ $device ] ) ) {
 				return null;
 			}
 			$out[ $device ] = $stacked[ $device ]
 				? $own[ $device ]
-				: Sgs_Layout_Width::scaled( Sgs_Layout_Width::shifted( $own[ $device ], -sgs_buybox_gallery_gap_px( $gaps[ $device ] ?? '' ) ), $share );
+				: Sgs_Layout_Width::scaled( Sgs_Layout_Width::shifted( $own[ $device ], -sgs_buybox_gallery_gap_px( $gaps[ $device ] ?? '' ) ), 'tablet' === $device && $tablet_ratio > 0 ? $tablet_ratio / ( $tablet_ratio + 1 ) : $share );
 		}
 		return $out;
 	}
@@ -93,12 +94,12 @@ if ( ! function_exists( 'sgs_buybox_thumb_avail' ) ) {
 		if ( null === $gallery || ! function_exists( 'sgs_responsive_normalise_object' ) || ! function_exists( 'sgs_media_sizes_px' ) ) {
 			return null;
 		}
-		$per_row  = sgs_responsive_normalise_object( $attributes['thumbsPerRow'] ?? array() );
-		$sizes    = sgs_responsive_normalise_object( is_array( $attributes['galleryThumbSize'] ?? null ) ? $attributes['galleryThumbSize'] : array() );
-		$scale    = max( 1.0, (float) ( $attributes['thumbSelectedScale'] ?? 105 ) / 100 );
-		$count    = 0;
-		$size_px  = 64.0;
-		$out      = array();
+		$per_row = sgs_responsive_normalise_object( $attributes['thumbsPerRow'] ?? array() );
+		$sizes   = sgs_responsive_normalise_object( is_array( $attributes['galleryThumbSize'] ?? null ) ? $attributes['galleryThumbSize'] : array() );
+		$scale   = max( 1.0, (float) ( $attributes['thumbSelectedScale'] ?? 105 ) / 100 );
+		$count   = 0;
+		$size_px = 64.0;
+		$out     = array();
 		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
 			if ( ! isset( $gallery[ $device ] ) ) {
 				return null;
@@ -117,5 +118,24 @@ if ( ! function_exists( 'sgs_buybox_thumb_avail' ) ) {
 				: Sgs_Layout_Width::capped( $gallery[ $device ], $size_px * $scale );
 		}
 		return $out;
+	}
+}
+
+if ( ! function_exists( 'sgs_buybox_gallery_tablet_ratio_css' ) ) {
+	/**
+	 * The gallery column's own share at tablet width (`galleryColumnRatioTier.tablet`), where the two columns sit side by side
+	 * there (`stackBelow` 'mobile'). Printed after the wide rule, so it wins inside the tablet range.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @param string              $root_sel   The block's scoped root selector.
+	 * @return string One rule inside its media query, or ''.
+	 */
+	function sgs_buybox_gallery_tablet_ratio_css( array $attributes, string $root_sel ): string {
+		$ratio = (float) ( $attributes['galleryColumnRatioTier']['tablet'] ?? 0 );
+		if ( $ratio <= 0 || 'tablet' === ( $attributes['stackBelow'] ?? 'mobile' ) ) {
+			return '';
+		}
+
+		return SGS_Breakpoints::media( 'tablet-only' ) . '{' . $root_sel . '{grid-template-columns:minmax(0,' . $ratio . 'fr) minmax(0,1fr);}}';
 	}
 }

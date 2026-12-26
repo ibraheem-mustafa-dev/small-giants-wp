@@ -39,6 +39,7 @@ const GALLERY_THUMB_DEFAULTS = {
 	galleryThumbSize: {},
 	thumbStripOffset: '',
 	thumbStripEndSpace: '',
+	thumbStripSidePad: '',
 	thumbSelectedScale: 105,
 	thumbSelectedOffsetX: '',
 	thumbSelectedOffsetY: '',
@@ -124,6 +125,7 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 		galleryThumbSize,
 		thumbStripOffset,
 		thumbStripEndSpace,
+		thumbStripSidePad,
 		thumbSelectedScale,
 		thumbSelectedOffsetX,
 		thumbSelectedOffsetY,
@@ -208,6 +210,23 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 						/>
 					) }
 				</ResponsiveOverride>
+				<SelectControl
+					label={ __( 'When the bar shows', 'sgs-blocks' ) }
+					value={ attributes.stickyBarWhen || '' }
+					options={ [
+						{
+							label: __( 'After Add to bag is scrolled past', 'sgs-blocks' ),
+							value: '',
+						},
+						{
+							label: __( 'Whenever Add to bag is off screen', 'sgs-blocks' ),
+							value: 'off-screen',
+						},
+					] }
+					onChange={ ( val ) => setAttributes( { stickyBarWhen: val } ) }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
 				{ /* The bar's top edge is drawn by the stylesheet; this sets its colour and its Hover colour. */ }
 				<SgsBorderControl
 					showWidth={ false }
@@ -425,6 +444,30 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 							}
 							help={ __(
 								'Extra space between the thumbnail strip and whatever follows the photos. Empty adds none.',
+								'sgs-blocks'
+							) }
+						/>
+					</ThumbItem>
+					<ThumbItem
+						label={ __( 'Space at the strip’s ends', 'sgs-blocks' ) }
+						names={ [ 'thumbStripSidePad' ] }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<SgsLengthControl
+							label={ __(
+								'Space at the strip’s ends',
+								'sgs-blocks'
+							) }
+							value={ thumbStripSidePad }
+							units={ THUMB_BORDER_UNITS }
+							onChange={ ( val ) =>
+								setAttributes( {
+									thumbStripSidePad: val ?? '',
+								} )
+							}
+							help={ __(
+								'Extra space inside the thumbnail strip, left and right. Empty adds none.',
 								'sgs-blocks'
 							) }
 						/>

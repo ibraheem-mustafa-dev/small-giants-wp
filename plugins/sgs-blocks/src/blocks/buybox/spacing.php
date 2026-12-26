@@ -61,18 +61,36 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 			$rules[] = $root_sel . ' .sgs-buybox__instalments{' . $instalments_margin . ';}';
 		}
 
+		// Pick a set: the space above and below the whole picker area.
+		$pick_margin = sgs_box_object_longhands(
+			is_array( $attributes['pickMargin'] ?? null ) ? $attributes['pickMargin'] : array(),
+			'margin'
+		);
+		if ( null !== $pick_margin ) {
+			$rules[] = $root_sel . ' .sgs-buybox-pick{' . $pick_margin . ';}';
+		}
+
+		// A heading and the hint beside it: a set gap makes the heading a wrapping row, so the gap is the whole space between them.
+		$hint_gap = sgs_css_length_value( (string) ( $attributes['pickHintGap'] ?? '' ) );
+		if ( '' !== $hint_gap ) {
+			$rules[] = $root_sel . ' .sgs-buybox-pick__group-title,' . $root_sel . ' .sgs-buybox__picker-label-row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:' . $hint_gap . ';}';
+			$rules[] = $root_sel . ' .sgs-buybox-pick__hint,' . $root_sel . ' .sgs-buybox__picker-hint{margin-inline-start:0;}';
+		}
+
 		// A picker group starts at its label row where it prints one (the picker's own style element may sit between the two),
 		// else at the picker itself.
 		$group_start = $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker:not(.sgs-buybox__picker-label-row + .sgs-option-picker,.sgs-buybox__picker-label-row + style + .sgs-option-picker)';
 
 		$by_length = array(
-			'pickerGroupGap' => array( $group_start, 'margin-top' ),
-			'pickerLabelGap' => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
-			'pickerPillGap'  => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
-			'cartActionsGap' => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
+			'pickerGroupGap'  => array( $group_start, 'margin-top' ),
+			'pickerLabelGap'  => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
+			'pickerPillGap'   => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
+			'cartActionsGap'  => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
 			// The blocks added above the pickers, above the buttons and under them each stand in a box inside the column: their
 			// lines are lines of the column too.
-			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col,' . $root_sel . ' .sgs-buybox__extras', 'gap' ),
+			'configColGap'    => array( $root_sel . ' .sgs-buybox__config-col,' . $root_sel . ' .sgs-buybox__extras', 'gap' ),
+			// After configColGap: the blocks above the pickers take their own gap where one is set.
+			'configBeforeGap' => array( $root_sel . ' .sgs-buybox__extras.sgs-buybox__extras--before', 'gap' ),
 		);
 		foreach ( $by_length as $attr => $target ) {
 			$length = sgs_css_length_value( (string) ( $attributes[ $attr ] ?? '' ) );

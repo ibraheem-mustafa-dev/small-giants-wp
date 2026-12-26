@@ -398,6 +398,11 @@
 						"description": "Per-item icon hover-gradient override. Empty falls back to the block-level iconColourHoverGradient. Non-empty wins over this item's own iconColourHover.",
 						"role": "color"
 					},
+					"iconBackgroundColour": {
+						"type": "string",
+						"description": "Per-item icon background circle colour. Empty falls back to the block-level iconBackgroundColour.",
+						"role": "color"
+					},
 					"textColour": {
 						"type": "string",
 						"description": "Per-item text colour override (a palette slug or a colour). Empty falls back to the block-level textColour.",

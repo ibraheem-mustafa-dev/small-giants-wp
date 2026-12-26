@@ -4,7 +4,7 @@
  * Self-contained ES module (plain DOM, like guided.js and notify-view.js). The
  * bar (`.sgs-buybox__bar`, printed by extras.php::sgs_buybox_sticky_bar_html)
  * slides up only while BOTH hold: the in-page Add control has scrolled above
- * the viewport, and the current device tier is switched on in the root's
+ * the viewport (or, with `w` in the map, is out of it either way), and the current device tier is switched on in the root's
  * `data-sgs-bar` map ({"d":0,"t":0,"m":1}, from sgs_buybox_sticky_bar_data).
  *
  * The bar owns no purchase logic. Its button forwards to the in-page control,
@@ -152,8 +152,10 @@ function initStickyBar( root ) {
 
 	new window.IntersectionObserver( ( entries ) => {
 		const entry = entries[ entries.length - 1 ];
+		// `w` (stickyBarWhen 'off-screen'): a button still below the screen counts too.
 		controlAbove =
-			! entry.isIntersecting && entry.boundingClientRect.top < 0;
+			! entry.isIntersecting &&
+			( 1 === tiers.w || entry.boundingClientRect.top < 0 );
 		apply();
 	} ).observe( control );
 

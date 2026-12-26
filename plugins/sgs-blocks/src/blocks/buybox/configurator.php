@@ -205,6 +205,9 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 		$css    = array_merge( $css, sgs_buybox_pick_option_border_css( $attributes, $root_sel . ' .sgs-buybox__pick-option' ) );
 		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionPadding'] ?? null, $root_sel . ' .sgs-buybox__pick-option' ) );
 		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionMargin'] ?? null, $root_sel . ' .sgs-buybox__pick-option', 'margin' ) );
+		// Pick-several option text.
+		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionFontSize'] ?? null, $root_sel . ' .sgs-buybox__pick-option', 'font-size', false ) );
+		$css[]  = sgs_typography_css_rule( $attributes, 'pickOption', $root_sel . ' .sgs-buybox__pick-option', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily', 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 		$o_gap  = sgs_css_length_value( (string) ( $attributes['pickOptionGap'] ?? '' ) );
 		if ( '' !== $o_gap ) {
 			$css[] = $root_sel . ' .sgs-buybox-pick__options{gap:' . $o_gap . ';}';
@@ -222,7 +225,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 		$css  = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTilePriceSize'] ?? null, $tile . ' .sgs-option-picker__sub-label', 'font-size', false ) );
 		$css  = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTileEachSize'] ?? null, $tile . ' .sgs-option-picker__term-description', 'font-size', false ) );
 
-		$css[] = sgs_typography_css_rule( $attributes, 'pickTileNumber', $tile . ' .sgs-option-picker__pill-label', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily' ) );
+		$css[] = sgs_typography_css_rule( $attributes, 'pickTileNumber', $tile . ' .sgs-option-picker__pill-label', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily', 'LineHeight' ) );
 
 		// Pill-style priced groups (base, chips): their own radius, padding, gap and text size.
 		$pill  = $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile)';
@@ -234,6 +237,8 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 			$css[] = $pill . ' .sgs-option-picker__options{gap:' . $p_gap . ';}';
 		}
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedPadding'] ?? null, $pill . ' .sgs-option-picker__pill' ) );
+		// A priced pill that carries a colour dot: its own padding, where it differs from a plain pill's.
+		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedDotPadding'] ?? null, $pill . ' .sgs-option-picker__pill:has(.sgs-option-picker__swatch)' ) );
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedFontSize'] ?? null, $pill . ' .sgs-option-picker__pill', 'font-size', false ) );
 		$css[] = sgs_typography_css_rule( $attributes, 'pickPriced', $pill . ' .sgs-option-picker__pill', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily', 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedMinHeight'] ?? null, $pill . ' .sgs-option-picker__pill', 'min-height', false ) );
@@ -413,6 +418,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_open' ) ) {
 		if ( '' !== $one ) {
 			$out .= ' data-summary-one="' . esc_attr( $one ) . '"';
 		}
+		$bar_line = trim( (string) ( $attributes['stickyBarSummaryText'] ?? '' ) );
+		if ( '' !== $bar_line ) {
+			$out .= ' data-summary-bar="' . esc_attr( $bar_line ) . '"';
+		}
 		$out .= ' data-pack-axis="' . esc_attr( $pack['key'] ) . '"';
 		$out .= ' data-pack-units="' . esc_attr( (string) wp_json_encode( (object) $pack['units'] ) ) . '"';
 		if ( $pack['fixed'] > 0 ) {
@@ -457,14 +466,29 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 			$style          = in_array( $style, $styles, true ) ? $style : ( in_array( $fallback, $styles, true ) ? $fallback : 'outlined' );
 			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ), ! in_array( (string) $key, (array) ( $attributes['pickNoSwatchGroups'] ?? array() ), true ) );
 		}
+		// The choice summary stands under the preview, or at the foot of the picker box (pickCaptionPosition 'box'): inside the last
+		// pick group where one is drawn last, else after the last picker.
+		$boxed   = 'box' === ( $attributes['pickCaptionPosition'] ?? '' );
+		$caption = '<p class="sgs-buybox-pick__caption sgs-buybox__pick-summary" data-sgs-caption></p>';
+		$drawn   = array();
 		if ( array() === $order ) {
-			$out .= implode( '', $groups );
+			$drawn = array_values( $groups );
 		} else {
 			// The variation pickers and the pick groups interleaved in the draw order (pickGroupOrder); the side picker is printed below.
 			foreach ( $order as $key ) {
-				$out .= $axis_html[ $key ] ?? ( $groups[ $key ] ?? '' );
+				$drawn[] = $axis_html[ $key ] ?? ( $groups[ $key ] ?? '' );
 			}
 		}
+		$drawn = array_values( array_filter( $drawn ) );
+		if ( $boxed ) {
+			$last = count( $drawn ) - 1;
+			if ( $last >= 0 && 0 === strpos( $drawn[ $last ], '<div class="sgs-buybox-pick__group"' ) ) {
+				$drawn[ $last ] = substr( $drawn[ $last ], 0, -6 ) . $caption . '</div>';
+			} else {
+				$drawn[] = $caption;
+			}
+		}
+		$out .= implode( '', $drawn );
 		$out .= '</div>'; // End .sgs-buybox-pick__groups.
 
 		// The preview picture is the `preview` slot: decorative (the box's label is the live summary), without the box
@@ -481,12 +505,15 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 			)
 		);
 		$image    = $preview['html'] . sgs_pcm_style( $preview['css'] );
+		$side_at  = strlen( $out );
 		$out     .= '<div class="sgs-buybox-pick__side">';
 		$out     .= '<figure class="sgs-buybox-pick__preview">';
 		if ( empty( $attributes['pickHidePreview'] ) ) {
 			$out .= '<div class="sgs-buybox-pick__preview-box sgs-buybox__pick-preview ' . esc_attr( $uid ) . '-preview' . ( '' === $preview['html'] ? ' sgs-buybox-pick__preview-box--plain' : '' ) . '" role="img" aria-label="" data-sgs-preview>' . $image . '<span class="sgs-buybox-pick__dots" data-sgs-dots aria-hidden="true"></span></div>';
 		}
-		$out     .= '<figcaption class="sgs-buybox-pick__caption sgs-buybox__pick-summary" data-sgs-caption></figcaption>';
+		if ( ! $boxed ) {
+			$out .= '<figcaption class="sgs-buybox-pick__caption sgs-buybox__pick-summary" data-sgs-caption></figcaption>';
+		}
 		$out     .= '</figure>';
 		if ( empty( $attributes['pickHidePerUnit'] ) ) {
 			$out .= '<p class="sgs-buybox-pick__per-unit" data-sgs-per-unit hidden></p>';
@@ -499,6 +526,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 			$out .= '<div class="sgs-buybox-pick__side-cart">' . SGS_BUYBOX_SIDE_CART_MARKER . '</div>';
 		}
 		$out     .= '</div>';
+		// With the summary in the box, a side column with nothing left in it is not printed.
+		if ( $boxed && '<div class="sgs-buybox-pick__side"><figure class="sgs-buybox-pick__preview"></figure></div>' === substr( $out, $side_at ) ) {
+			$out = substr( $out, 0, $side_at );
+		}
 		$out     .= '<p class="sgs-buybox-pick__live sgs-sr-only" role="status" aria-live="polite" data-sgs-live></p>';
 		$out     .= '<p class="sgs-buybox-pick__undo-row" data-sgs-undo-row hidden><button type="button" class="sgs-buybox-pick__undo" data-sgs-undo>' . esc_html__( 'Undo', 'sgs-blocks' ) . '</button></p>';
 		$out     .= '</div>'; // End .sgs-buybox-pick.

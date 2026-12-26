@@ -26,6 +26,7 @@ import {
 	SgsBorderControl,
 	ResponsiveOverride,
 	GradientCapableColourControl,
+	DesignTokenPicker,
 	SgsGapControl,
 	SgsLengthControl,
 	SeparatorsPanel,
@@ -365,6 +366,16 @@ function ItemEditor( { item, fallback, onChange, onRemove } ) {
 				}
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+			/>
+			<DesignTokenPicker
+				label={ __(
+					'Icon background circle (this item)',
+					'sgs-blocks'
+				) }
+				value={ item.iconBackgroundColour || '' }
+				onChange={ ( val ) =>
+					onChange( { ...item, iconBackgroundColour: val ?? '' } )
+				}
 			/>
 			<GradientCapableColourControl
 				label={ __( 'Icon colour (this item)', 'sgs-blocks' ) }
@@ -839,7 +850,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ showMarkerIcon && (
 					<span
 						className="sgs-icon-list__icon"
-						style={ iconStyle }
+						style={
+							item.iconBackgroundColour
+								? {
+										...iconStyle,
+										backgroundColor: colourVar(
+											item.iconBackgroundColour
+										),
+										borderRadius: '50%',
+										width: iconBoxSize || '26px',
+										height: iconBoxSize || '26px',
+								  }
+								: iconStyle
+						}
 						aria-hidden="true"
 					>
 						<IconPreview

@@ -374,6 +374,11 @@
 	font-weight: 600;
 }
 
+/* The summary at the foot of the picker box (pickCaptionPosition) reads with the options above it. */
+.sgs-buybox-pick__groups .sgs-buybox-pick__caption {
+	text-align: start;
+}
+
 .sgs-buybox-pick__per-unit {
 	margin: 0;
 	font-size: var(--wp--preset--font-size--small);

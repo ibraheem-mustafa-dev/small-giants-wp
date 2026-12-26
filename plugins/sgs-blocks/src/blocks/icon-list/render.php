@@ -960,6 +960,16 @@ foreach ( $resolved_items as $item ) {
 				$scoped_css[] = sgs_hover_state_rules( $item_sel, 'color:' . sgs_colour_value( $item_icon_colour_hover ), ':focus-visible' );
 			}
 		}
+		// This item's own background circle, over the block-level one. With no block circle it draws the circle too.
+		$item_icon_bg = isset( $item['iconBackgroundColour'] ) && is_string( $item['iconBackgroundColour'] ) ? trim( $item['iconBackgroundColour'] ) : '';
+		if ( '' !== $item_icon_bg ) {
+			$item_icon_bg_decl = 'background-color:' . sgs_colour_value( $item_icon_bg ) . ';';
+			if ( '' === $icon_bg_colour && ! $icon_box_has_ring ) {
+				$item_icon_box      = '' !== $icon_box_size ? $icon_box_size : '26px';
+				$item_icon_bg_decl .= "border-radius:50%;width:{$item_icon_box};height:{$item_icon_box};";
+			}
+			$scoped_css[] = "{$item_sel}{{$item_icon_bg_decl}}";
+		}
 		$marker_html = sgs_list_marker_render( $marker_type, $svg );
 	}
 

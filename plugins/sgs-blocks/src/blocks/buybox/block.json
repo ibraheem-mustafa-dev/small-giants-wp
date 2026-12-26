@@ -147,7 +147,9 @@
 				"pickPricedPadding": [
 					"pickPricedPadding"
 				],
-				"pickOptionMargin": [ "pickOptionMargin" ]
+				"pickOptionMargin": [ "pickOptionMargin" ],
+				"pickMargin": [ "pickMargin" ],
+				"pickPricedDotPadding": [ "pickPricedDotPadding" ]
 			},
 			"elements": {
 				"thumbs": {
@@ -164,7 +166,8 @@
 						"css:grid-template-columns": "thumbsPerRow",
 						"css:gap": "thumbGap",
 						"css:margin-top": "thumbStripOffset",
-						"css:margin-bottom": "thumbStripEndSpace"
+						"css:margin-bottom": "thumbStripEndSpace",
+						"css:padding-left": "thumbStripSidePad"
 					},
 					"_note": "The gallery thumbnail strip: a flex row (thumbsFlexWrap chooses between one line and wrapping onto further rows), or thumbsPerRow equal columns per device (0 = the fixed-size scrolling rail); thumbGap is the space between the thumbnails and thumbStripOffset the space under the main photo and thumbStripEndSpace the extra space under the strip."
 				},
@@ -1211,7 +1214,8 @@
 					"order": 21,
 					"clusters": [
 						"fill",
-						"layout"
+						"layout",
+						"text"
 					],
 					"absentIn": [
 						"main",
@@ -1224,7 +1228,13 @@
 						"css:margin": "pickOptionMargin",
 						"css:background-color": "pickSelectedBackgroundColour",
 						"css:border-color": "pickSelectedBorderColour",
-						"css:color": "pickSelectedTextColour"
+						"css:color": "pickSelectedTextColour",
+						"css:font-family": "pickOptionFontFamily",
+						"css:font-size": "pickOptionFontSize",
+						"css:font-weight": "pickOptionFontWeight",
+						"css:line-height": "pickOptionLineHeight",
+						"css:letter-spacing": "pickOptionLetterSpacing",
+						"css:text-transform": "pickOptionTextTransform"
 					},
 					"_note": "The background and border colour here are the SELECTED look: one pair of custom properties (--sgs-pick-sel-bg, --sgs-pick-sel-border) that a checked pick-several option and every option picker in the box read."
 				},
@@ -1314,7 +1324,7 @@
 					},
 					"_note": "pickerDotSize sizes the option pickers' dots and pickerGroupDotSize the pick-several groups' dots; pickerDotTickInside moves the selected tick into the dot."
 				},
-				"pick-heading": {
+				"pick-hint": {
 					"selector": ".sgs-buybox-pick__hint, .sgs-buybox__picker-hint",
 					"motion": false,
 					"label": "Pick a set heading hint",
@@ -1329,6 +1339,69 @@
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
 						"css:color": "pickerHintColour"
+					}
+				},
+				"pick-hint-row": {
+					"selector": ".sgs-buybox-pick__group-title, .sgs-buybox__picker-label-row",
+					"motion": false,
+					"label": "Pick a set heading row",
+					"order": 34,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:column-gap": "pickHintGap"
+					}
+				},
+				"pick": {
+					"selector": ".sgs-buybox-pick",
+					"motion": false,
+					"label": "Pick a set area",
+					"order": 35,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:margin": "pickMargin"
+					}
+				},
+				"pick-priced-dot-pill": {
+					"selector": ".sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__pill:has(.sgs-option-picker__swatch)",
+					"motion": false,
+					"label": "Pick a set dotted pill",
+					"order": 36,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:padding": "pickPricedDotPadding"
+					}
+				},
+				"extras-before": {
+					"selector": ".sgs-buybox__extras--before",
+					"motion": false,
+					"label": "Blocks above the pickers",
+					"order": 37,
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:gap": "configBeforeGap"
 					}
 				},
 				"pick-tile-columns": {
@@ -1400,7 +1473,8 @@
 					"attrMap": {
 						"css:font-family": "pickTileNumberFontFamily",
 						"css:font-size": "pickTileNumberSize",
-						"css:font-weight": "pickTileNumberWeight"
+						"css:font-weight": "pickTileNumberWeight",
+						"css:line-height": "pickTileNumberLineHeight"
 					}
 				},
 				"pick-tile-price": {
@@ -2112,6 +2186,20 @@
 			"default": "",
 			"description": "Text colour of the add-to-basket bar (price and options line): a palette slug or any CSS colour. Empty = the text colour token."
 		},
+		"stickyBarWhen": {
+			"type": "string",
+			"default": "",
+			"enum": [
+				"",
+				"off-screen"
+			],
+			"description": "When the add-to-basket bar shows. Empty: once the Add to bag button has been scrolled past. off-screen: whenever that button is out of view, above or below."
+		},
+		"stickyBarSummaryText": {
+			"type": "string",
+			"default": "",
+			"description": "The add-to-basket bar's line under the price, with the same {tokens} as the choice summary. Empty shows the choice summary itself."
+		},
 		"stickyBarPriceFontSize": {
 			"type": "object",
 			"default": {},
@@ -2229,6 +2317,11 @@
 			"default": 0,
 			"description": "The gallery column's share of the grid against the configurator column's fixed 1fr (e.g. 1.353 for a gallery ~1.35x the configurator's width). 0 (default/empty) keeps today's 1.15. Applies only at the width where the two columns actually sit side by side for this instance's own stackBelow setting (768px for 'mobile', 1024px for 'tablet')."
 		},
+		"galleryColumnRatioTier": {
+			"type": "object",
+			"default": {},
+			"description": "The gallery column's share at tablet width, as {tablet: number}, used where the two columns already sit side by side there. Unset keeps galleryColumnRatio."
+		},
 		"galleryColumnGap": {
 			"type": [
 				"string",
@@ -2303,6 +2396,11 @@
 			"type": "string",
 			"default": "",
 			"description": "CSS length of extra space under the thumbnail strip. Empty keeps none."
+		},
+		"thumbStripSidePad": {
+			"type": "string",
+			"default": "",
+			"description": "CSS length of extra space inside the thumbnail strip at its left and right ends (e.g. \"2px\"). Empty adds none."
 		},
 		"galleryThumbBorderColourCurrent": {
 			"type": "string",
@@ -4189,6 +4287,20 @@
 			"default": "",
 			"description": "Pick a set only: colour of the hint beside a group heading (palette slug or colour)."
 		},
+		"pickHintGap": {
+			"type": "string",
+			"default": "",
+			"description": "CSS length of the space between a picker heading and the hint beside it. Empty keeps the stylesheet's own spacing."
+		},
+		"pickCaptionPosition": {
+			"type": "string",
+			"default": "",
+			"enum": [
+				"",
+				"box"
+			],
+			"description": "Pick a set only: where the one-line choice summary stands. Empty: under the preview in the side column. box: at the foot of the picker box, under the last group."
+		},
 		"pickerDotShape": {
 			"type": "string",
 			"enum": [
@@ -4445,6 +4557,50 @@
 			"default": {},
 			"description": "Pick a set only: padding inside each pick-several option pill, per device."
 		},
+		"pickOptionFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickOptionFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Pick a set only: text size of each pick-several option, per device."
+		},
+		"pickOptionFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"pickOptionFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"pickOptionLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickOptionLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickOptionLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickOptionLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickOptionTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
 		"pickOptionGap": {
 			"type": "string",
 			"default": "",
@@ -4472,6 +4628,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Pick a set only: padding inside each pill-style priced option (not the pack tiles), per device."
+		},
+		"pickPricedDotPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Pick a set only: padding inside a pill-style priced option that carries a colour dot, per device. Empty keeps the pill padding."
 		},
 		"pickPricedGap": {
 			"type": "string",
@@ -4513,6 +4674,14 @@
 			"default": {},
 			"description": "Pick a set only: text size of the number on a pack tile (for example the 20 in a pack of 20), per device {desktop, tablet, mobile}, each a CSS length such as 26px. Empty keeps today's single tile size."
 		},
+		"pickTileNumberLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickTileNumberLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
 		"pickTilePriceSize": {
 			"type": "object",
 			"default": {},
@@ -4546,6 +4715,11 @@
 			"default": {},
 			"description": "Space above and below the price row, a {top, bottom} box (each side a CSS length). An unset side keeps the stylesheet's own spacing."
 		},
+		"pickMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Pick a set only: space above and below the whole picker area, a {top, bottom} box. An unset side keeps the stylesheet's own spacing."
+		},
 		"pickerGroupGap": {
 			"type": "string",
 			"default": "",
@@ -4570,6 +4744,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Space between every line of the buy box column (price row, stock line, pickers, buttons, and the added blocks above and below them), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
+		},
+		"configBeforeGap": {
+			"type": "string",
+			"default": "",
+			"description": "CSS length of the space between the blocks added above the pickers. Empty keeps the column's own gap."
 		},
 		"cartActionsMargin": {
 			"type": "object",

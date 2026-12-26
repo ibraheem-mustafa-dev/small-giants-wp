@@ -379,6 +379,29 @@ export function BuyboxExtraSettingsPanels3( { attributes, setAttributes } ) {
 					__unstableInputWidth="100%"
 					__next40pxDefaultSize
 				/>
+				<NumberControl
+					label={ __(
+						'Gallery column ratio on tablets',
+						'sgs-blocks'
+					) }
+					value={ attributes.galleryColumnRatioTier?.tablet || '' }
+					step={ 0.001 }
+					min={ 0 }
+					onChange={ ( val ) =>
+						setAttributes( {
+							galleryColumnRatioTier:
+								parseFloat( val ) > 0
+									? { tablet: parseFloat( val ) }
+									: {},
+						} )
+					}
+					help={ __(
+						'Used at tablet width where the columns sit side by side. Empty keeps the ratio above.',
+						'sgs-blocks'
+					) }
+					__unstableInputWidth="100%"
+					__next40pxDefaultSize
+				/>
 				<ResponsiveLengthControl
 					presets
 					label={ __( 'Gap between columns', 'sgs-blocks' ) }

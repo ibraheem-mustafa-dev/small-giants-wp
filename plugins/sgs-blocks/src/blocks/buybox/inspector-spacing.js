@@ -113,6 +113,41 @@ export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
 					'sgs-blocks'
 				)
 			) }
+			{ length(
+				'configBeforeGap',
+				__(
+					'Space between the blocks above the pickers',
+					'sgs-blocks'
+				),
+				__(
+					'Between the added blocks above the price. Empty = the same as the column’s lines.',
+					'sgs-blocks'
+				)
+			) }
+			{ 'configurator' === attributes.buyboxLayout && (
+				<>
+					<SgsBoxControl
+						label={ __(
+							'Space around the picker area',
+							'sgs-blocks'
+						) }
+						values={ attributes.pickMargin ?? {} }
+						sides={ ROW_SIDES }
+						presets
+						onChange={ ( next ) =>
+							setAttributes( { pickMargin: next } )
+						}
+					/>
+					{ length(
+						'pickHintGap',
+						__( 'Picker heading to its hint', 'sgs-blocks' ),
+						__(
+							'Between a picker’s heading and the hint beside it. Empty = the default.',
+							'sgs-blocks'
+						)
+					) }
+				</>
+			) }
 			<SgsBoxControl
 				label={ __( 'Space above the cart buttons', 'sgs-blocks' ) }
 				values={ cartActionsMargin ?? {} }

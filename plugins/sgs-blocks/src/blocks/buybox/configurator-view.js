@@ -269,8 +269,8 @@ function initRoot( root ) {
 	function render() {
 		const lead = groups.find( ( g ) => 'none' !== g.share ) || groups[ 0 ];
 		const labels = lead ? lead.order.map( ( s ) => labelFor( lead, s ) ) : [];
-		const text = lead
-			? summaryFor( {
+		const summaryArgs = lead
+			? {
 				template,
 				templateOne,
 				pack: pack(),
@@ -279,8 +279,9 @@ function initRoot( root ) {
 				labels,
 				counts: countsFor( lead ),
 				sharing: 'none' !== lead.share,
-			} )
-			: '';
+			}
+			: null;
+		const text = summaryArgs ? summaryFor( summaryArgs ) : '';
 		if ( caption ) {
 			caption.textContent = text;
 		}
@@ -288,8 +289,11 @@ function initRoot( root ) {
 			preview.setAttribute( 'aria-label', text );
 		}
 		const variant = root.querySelector( '.sgs-buybox__bar-variant' );
-		if ( variant && text ) {
-			variant.textContent = text;
+		// stickyBarSummaryText: the add-to-basket bar's own line; without one the bar reads the summary.
+		const barTemplate = shell.dataset.summaryBar || '';
+		const barText = summaryArgs && barTemplate ? summaryFor( { ...summaryArgs, template: barTemplate, templateOne: '' } ) : text;
+		if ( variant && barText ) {
+			variant.textContent = barText;
 		}
 		const combo = seed.combos && seed.combos[ Object.keys( selections ).sort().map( ( t ) => `${ t }:${ selections[ t ] }` ).join( '|' ) ];
 		// The each-price compares pack options, so a fixed box (one size, no choice) prints none.

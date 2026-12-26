@@ -355,7 +355,13 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( justify[ meterAlign ] ) {
 		css += `${ root } .sgs-buybox-guided__meter-btn{justify-content:${ justify[ meterAlign ] };}`;
 	}
-	const ratio = parseFloat( attributes.galleryColumnRatio ) || 0;
+	// The tablet ratio applies only where the columns sit side by side at that width.
+	const tabletRatio =
+		'tablet' === tier && 'tablet' !== attributes.stackBelow
+			? parseFloat( attributes.galleryColumnRatioTier?.tablet ) || 0
+			: 0;
+	const ratio =
+		tabletRatio || parseFloat( attributes.galleryColumnRatio ) || 0;
 	const gap = String(
 		tierValueOf( attributes.galleryColumnGap, tier ) || ''
 	).trim();
@@ -498,6 +504,20 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( rowMarginDecls.length ) {
 		css += `${ root } .buybox__price-row{${ rowMarginDecls.join( ';' ) };}`;
 	}
+	const pickMarginDecls = [ 'top', 'bottom' ]
+		.filter( ( side ) => safeLength( attributes.pickMargin?.[ side ] ) )
+		.map(
+			( side ) =>
+				`margin-${ side }:${ safeLength( attributes.pickMargin[ side ] ) }`
+		);
+	if ( pickMarginDecls.length ) {
+		css += `${ root } .sgs-buybox-pick{${ pickMarginDecls.join( ';' ) };}`;
+	}
+	const hintGap = safeLength( attributes.pickHintGap );
+	if ( hintGap ) {
+		css += `${ root } .sgs-buybox-pick__group-title,${ root } .sgs-buybox__picker-label-row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:${ hintGap };}`;
+		css += `${ root } .sgs-buybox-pick__hint,${ root } .sgs-buybox__picker-hint{margin-inline-start:0;}`;
+	}
 	const actionsTop = safeLength( attributes.cartActionsMargin?.top );
 	if ( actionsTop ) {
 		css += `${ root } .sgs-buybox__cart-actions,${ root } .sgs-buybox__config-col > .buybox__cart-form{margin-top:${ actionsTop };}`;
@@ -539,6 +559,11 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				' .sgs-buybox__extras,' +
 				root +
 				' .sgs-buybox__extras-editor',
+			'gap',
+		],
+		[
+			attributes.configBeforeGap,
+			'.sgs-buybox__extras.sgs-buybox__extras--before',
 			'gap',
 		],
 	].forEach( ( [ value, selector, property ] ) => {
@@ -612,6 +637,13 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	const hasThumbEnd = thumbEnd && ! /[;{}<>]/.test( thumbEnd );
 	if ( hasThumbEnd ) {
 		railDecls.push( `--sgs-buybox-thumb-end:${ thumbEnd }` );
+	}
+	const rawSide = String( attributes.thumbStripSidePad || '' ).trim();
+	const thumbSide = /^\d+(\.\d+)?$/.test( rawSide ) ? `${ rawSide }px` : rawSide;
+	if ( thumbSide && ! /[;{}<>]/.test( thumbSide ) ) {
+		railDecls.push(
+			`padding-inline:calc(var(--sgs-buybox-thumb-gutter) + ${ thumbSide })`
+		);
 	}
 	if ( railDecls.length ) {
 		css += `${ root } .product-card__thumbs{${ railDecls.join( ';' ) };}`;
@@ -817,6 +849,18 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			`${ root } .sgs-buybox__pick-summary`,
 			tier
 		);
+		css += typographyPreviewCss(
+			attributes,
+			'pickOption',
+			`${ root } .sgs-buybox__pick-option`,
+			tier
+		);
+		const optionSize = tierValueOf( attributes.pickOptionFontSize, tier );
+		if ( optionSize ) {
+			css += `${ root } .sgs-buybox__pick-option{font-size:${ safeLength(
+				optionSize
+			) };}`;
+		}
 		const optionRadius = borderRadiusDecls(
 			attributes.pickOptionRadius,
 			tier
@@ -843,6 +887,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		).fontFamily;
 		if ( numberFont ) {
 			css += `${ tile } .sgs-option-picker__pill-label{font-family:${ numberFont };}`;
+		}
+		const numberLine = typographyPreviewStyle(
+			attributes,
+			'pickTileNumber',
+			tier
+		).lineHeight;
+		if ( numberLine ) {
+			css += `${ tile } .sgs-option-picker__pill-label{line-height:${ numberLine };}`;
 		}
 		const optionPad = Object.entries(
 			tierBoxLonghands( attributes.pickOptionPadding, tier, 'padding' )
@@ -901,6 +953,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
 		if ( pricedPad.length ) {
 			css += `${ pill } .sgs-option-picker__pill{${ pricedPad.join(
+				';'
+			) };}`;
+		}
+		const dotPad = Object.entries(
+			tierBoxLonghands( attributes.pickPricedDotPadding, tier, 'padding' )
+		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
+		if ( dotPad.length ) {
+			css += `${ pill } .sgs-option-picker__pill:has(.sgs-option-picker__swatch){${ dotPad.join(
 				';'
 			) };}`;
 		}
@@ -1327,6 +1387,16 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 						.replace( /\{left\}/g, '2' ),
 			  }
 			: null;
+	const captionInBox = 'box' === attributes.pickCaptionPosition;
+	const caption = (
+		<p className="sgs-buybox-pick__caption sgs-buybox__pick-summary">
+			{ ( attributes.summaryText || 'Your {pack}: {split}' )
+				.replace( '{pack}', '20' )
+				.replace( '{split}', '7 Vanilla · 7 Mango · 6 Mint' )
+				.replace( /\{[a-z_]+\}/g, '' ) }
+		</p>
+	);
+
 	return (
 		<div
 			className={ `sgs-buybox-pick${
@@ -1393,6 +1463,7 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 							</span>
 						) ) }
 					</div>
+					{ captionInBox && caption }
 				</div>
 			</div>
 			<div className="sgs-buybox-pick__side">
@@ -1422,12 +1493,7 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 						/>
 					</div>
 				) }
-				<p className="sgs-buybox-pick__caption sgs-buybox__pick-summary">
-					{ ( attributes.summaryText || 'Your {pack}: {split}' )
-						.replace( '{pack}', '20' )
-						.replace( '{split}', '7 Vanilla · 7 Mango · 6 Mint' )
-						.replace( /\{[a-z_]+\}/g, '' ) }
-				</p>
+				{ ! captionInBox && caption }
 				{ attributes.pickSideAxis && (
 					<div className="sgs-buybox-pick__side-picker sgs-buybox__pick-box">
 						<p className="sgs-buybox-pick__group-title">
