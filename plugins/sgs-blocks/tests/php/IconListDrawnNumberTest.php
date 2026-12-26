@@ -74,6 +74,21 @@ final class IconListDrawnNumberTest extends TestCase {
 		$this->assertStringNotContainsString( 'number-drawn', $out['html'] );
 	}
 
+	public function test_MUST_FAIL_a_drawn_leading_zero_number_leaves_the_browsers_own_off(): void {
+		foreach ( array( array( 'numberGap' => array( 'desktop' => '10px' ) ), array( 'numberSuffix' => '.' ) ) as $drawn ) {
+			$out = $this->numbered( $drawn + array( 'numberFormat' => 'decimal-leading-zero' ) );
+			$this->assertStringNotContainsString( 'list-style-type', $out['css'] );
+			$this->assertStringContainsString( 'content:counter(list-item,decimal-leading-zero)', $out['css'] );
+		}
+	}
+
+	public function test_an_undrawn_leading_zero_number_keeps_the_browsers_own(): void {
+		$out = $this->numbered( array( 'numberFormat' => 'decimal-leading-zero' ) );
+
+		$this->assertStringContainsString( 'list-style-type:decimal-leading-zero;', $out['css'] );
+		$this->assertStringNotContainsString( 'counter(', $out['css'] );
+	}
+
 	public function test_a_bullet_list_ignores_both(): void {
 		$out = $this->numbered(
 			array(

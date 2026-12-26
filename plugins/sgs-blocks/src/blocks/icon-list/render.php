@@ -834,7 +834,8 @@ if ( 'numbered' === $marker_type ) {
 	if ( preg_match( '/^[1-9]00$|^(normal|bold)$/', $sgs_ilist_num_weight ) ) {
 		$sgs_ilist_num_decls[] = 'font-weight:' . $sgs_ilist_num_weight;
 	}
-	if ( 'decimal-leading-zero' === ( $attributes['numberFormat'] ?? '' ) ) {
+	// The list type belongs to the browser's own number: a drawn number keeps the list unstyled, so it shows once.
+	if ( ! $sgs_ilist_num_drawn && 'decimal-leading-zero' === ( $attributes['numberFormat'] ?? '' ) ) {
 		$scoped_css[] = $sgs_ilist_list_sel . '{list-style-type:decimal-leading-zero;}';
 	}
 	$sgs_ilist_num_sel = $sgs_ilist_list_sel . ' > .sgs-icon-list__item' . ( $sgs_ilist_num_drawn ? '::before' : '::marker' );

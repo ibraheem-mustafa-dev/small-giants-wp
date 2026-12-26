@@ -531,12 +531,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// Editor-canvas preview only (contract §A note above) — mirrors render.php's
 	// scoped output so the canvas matches the frontend.
 	const previewStyle = {};
+	// A space or a mark after the number draws it inside the item as a counter.
+	const numberDrawn =
+		'numbered' === markerType &&
+		( Object.values( numberGap || {} ).some( Boolean ) || !! numberSuffix );
 	// Numbered-list numbers (Wave 3C U-7): the canvas mirrors render.php's
 	// `::marker` rule through custom properties (a marker cannot take an inline
 	// style); style.css's `--marker-numbered` rule reads them.
 	if ( 'numbered' === markerType ) {
 		if ( 'decimal-leading-zero' === numberFormat ) {
-			previewStyle.listStyleType = 'decimal-leading-zero';
+			// The browser's own number only: a drawn one keeps the list unstyled.
+			if ( ! numberDrawn ) {
+				previewStyle.listStyleType = 'decimal-leading-zero';
+			}
 			previewStyle[ '--sgs-ilist-num-format' ] = 'decimal-leading-zero';
 		}
 		const numberGapValue = tierValueOf( numberGap, previewTier );
@@ -647,10 +654,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				markerSize &&
 				'center' === markerAlign &&
 				'sgs-icon-list--dot-centred',
-			'numbered' === markerType &&
-				( Object.values( numberGap || {} ).some( Boolean ) ||
-					numberSuffix ) &&
-				'sgs-icon-list--number-drawn',
+			numberDrawn && 'sgs-icon-list--number-drawn',
 			`sgs-ed-sep-${ clientId }`,
 		]
 			.filter( Boolean )
