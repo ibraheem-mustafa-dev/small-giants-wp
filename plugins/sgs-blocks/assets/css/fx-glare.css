@@ -6,8 +6,10 @@
  *   --sgs-glare-colour   the highlight colour (default white)
  *   --sgs-glare-opacity  the highlight strength, 0 to 1 (default 0.42)
  *   --sgs-glare-size     where the highlight fades to transparent, a percentage (default 55%)
- * The layer is the renderer's injected `span.sgs-motion-layer[data-sgs-layer="glare"]` (aria-hidden). It paints only
- * while the pointer is over the element, and never under reduced motion. This file does not touch the transform
+ *   --sgs-glare-resting-opacity  the strength while the pointer is away (default 0: the highlight shows on hover only)
+ *   --sgs-glare-resting-left / -top  where it sits while the pointer is away (default 50% 50%)
+ * The layer is the renderer's injected `span.sgs-motion-layer[data-sgs-layer="glare"]` (aria-hidden). At the default resting
+ * strength it paints only while the pointer is over the element; under reduced motion it never follows or appears on hover. This file does not touch the transform
  * channel: `assets/css/motion.css` owns it.
  */
 
@@ -18,7 +20,7 @@
 
 .sgs-motion-layer[data-sgs-layer="glare"] {
 	background-image: radial-gradient(
-		circle at var(--sgs-glare-x, 50%) var(--sgs-glare-y, 50%),
+		circle at var(--sgs-glare-x, var(--sgs-glare-resting-left, 50%)) var(--sgs-glare-y, var(--sgs-glare-resting-top, 50%)),
 		var(--sgs-glare-colour, #fff),
 		transparent var(--sgs-glare-size, 55%)
 	);
@@ -26,7 +28,7 @@
 	   (above), so at z-index 0 it paints over the host's background and its in-flow content (a photo shows the shine) and
 	   under every positioned child that follows it (a button or a lifted container child stays on top). */
 	z-index: 0;
-	opacity: 0;
+	opacity: var(--sgs-glare-resting-opacity, 0);
 	transition: opacity var(--wp--custom--duration--quick, 150ms) var(--wp--custom--easing--ease-out, ease-out);
 }
 
@@ -39,7 +41,7 @@
 	.sgs-motion-layer[data-sgs-layer="glare"],
 [data-sgs-fx~="glare"].sgs-pressed > .sgs-motion-layer[data-sgs-layer="glare"],
 :where(:root:not(.sgs-touch-input)) [data-sgs-fx~="glare"]:hover > .sgs-motion-layer[data-sgs-layer="glare"] {
-		opacity: 0;
+		opacity: var(--sgs-glare-resting-opacity, 0);
 		transition: none;
 	}
 }

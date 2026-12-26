@@ -730,7 +730,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			writeEffects( fx.effects, target );
 			const behaviours = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( Boolean );
 			if ( behaviours.length ) {
-				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), revealImage: () => revealImageFor( revealImages.get( n.index ), media ), mdb, hasAttr } );
+				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), revealImage: () => revealImageFor( revealImages.get( n.index ), media ), mdb, hasAttr, keys } );
 			}
 		}
 		flush();

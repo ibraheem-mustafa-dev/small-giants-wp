@@ -258,6 +258,11 @@ namespace {
 	fx_render( 'sgs/team-member', fx_doc( 'image', array( 'hover' => array( 'effects' => array( array( 'id' => 'glare', 'effect' => 'glare', 'values' => array( 'glareColour' => 'accent', 'glareOpacity' => 0.4, 'glareSize' => 60 ) ) ) ) ) ), $card );
 	$css = implode( '', $GLOBALS['sgs_collected_css'] );
 	fx_check( false !== strpos( $css, '--sgs-glare-colour:var(--wp--preset--color--accent, currentColor);--sgs-glare-opacity:0.4;--sgs-glare-size:60%;' ), 'glare writes its colour (resolved to the palette variable), opacity and size: ' . $css );
+
+	// A highlight that stays while the pointer is away: its resting strength and place.
+	fx_render( 'sgs/team-member', fx_doc( 'image', array( 'hover' => array( 'effects' => array( array( 'id' => 'glare', 'effect' => 'glare', 'values' => array( 'glareRestingOpacity' => 0.42, 'glareRestingLeft' => 50, 'glareRestingTop' => 0 ) ) ) ) ) ), $card );
+	$css = implode( '', $GLOBALS['sgs_collected_css'] );
+	fx_check( false !== strpos( $css, '--sgs-glare-resting-left:50%;' ) && false !== strpos( $css, '--sgs-glare-resting-opacity:0.42;' ) && false !== strpos( $css, '--sgs-glare-resting-top:0%;' ), 'glare writes its resting strength and place: ' . $css );
 	fx_render( 'sgs/team-member', fx_doc( 'image', array( 'effects' => array( array( 'id' => 'scrub', 'effect' => 'scrub', 'values' => array( 'startElement' => 'top', 'startViewport' => 85, 'smoothing' => 800 ), 'devices' => array( 'mobile' => array( 'startViewport' => 95 ) ) ) ) ) ), $card );
 	$css = implode( '', $GLOBALS['sgs_collected_css'] );
 	fx_check( false !== strpos( $css, '--sgs-scrub-start:top 85%;--sgs-scrub-smoothing:800ms;' ) && 1 === preg_match( '/@media ?\(max-width:767.98px\)\{[^}]*\{--sgs-scrub-start:top 95%;\}\}/', $css ), 'scrub start as a whole position with the desktop edge, smoothing, and the mobile start in its @media: ' . $css );

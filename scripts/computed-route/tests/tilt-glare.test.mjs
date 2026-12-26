@@ -110,17 +110,17 @@ test( 'MUST FAIL: a tilt whose formula states no angle raises a named row instea
 
 test( 'MUST FAIL: the glare\'s colour, strength and size are read from the draft\'s glare layer', () => {
 	const b = recogniseBehaviour( TILT, { records: ALL, template: hostsWith( GLARE_BG( '.42' ) ) } );
-	assert.deepEqual( b.effects[ 0 ].values, { glareColour: '#ffffff', glareOpacity: 0.42, glareSize: 55 } );
+	assert.deepEqual( b.effects[ 0 ].values, { glareColour: '#ffffff', glareOpacity: 0.42, glareSize: 55, glareRestingOpacity: 0.42, glareRestingLeft: 50, glareRestingTop: 0 } );
 	assert.deepEqual( b.unread, [] );
 	const { doc } = run( [ TILT, GX, GY ], hostsWith( GLARE_BG( '.42' ) ) );
-	assert.deepEqual( doc.elements.root.hover.effects[ 0 ].values, { glareColour: '#ffffff', glareOpacity: 0.42, glareSize: 55 } );
+	assert.deepEqual( doc.elements.root.hover.effects[ 0 ].values, { glareColour: '#ffffff', glareOpacity: 0.42, glareSize: 55, glareRestingOpacity: 0.42, glareRestingLeft: 50, glareRestingTop: 0 } );
 } );
 
-test( 'MUST FAIL: glare layers that differ, or a host with no readable glare layer, raise named rows; the values they agree on are kept', () => {
+test( 'MUST FAIL: glare layers that differ are held per host, a host with no readable glare layer raises a named row', () => {
 	const two = recogniseBehaviour( TILT, { records: ALL, template: hostsWith( GLARE_BG( '.42' ), GLARE_BG( '.36' ) ) } );
-	assert.deepEqual( two.effects[ 0 ].values, { glareColour: '#ffffff', glareSize: 55 } );
-	assert.deepEqual( two.unread.map( ( u ) => u.field ), [ 'glareOpacity' ] );
-	assert.match( two.unread[ 0 ].reason, /0\.42 on Site\/10, 0\.36 on Site\/12/ );
+	assert.deepEqual( two.effects[ 0 ].values, { glareColour: '#ffffff', glareSize: 55, glareRestingLeft: 50, glareRestingTop: 0 } );
+	assert.deepEqual( [ two.hostValues[ 'Site/10' ].glareOpacity, two.hostValues[ 'Site/12' ].glareRestingOpacity ], [ 0.42, 0.36 ] );
+	assert.deepEqual( two.unread, [] );
 	const none = recogniseBehaviour( TILT, { records: ALL, template: hostsWith( null ) } );
 	assert.deepEqual( none.effects[ 0 ].values, {} );
 	assert.deepEqual( none.unread.map( ( u ) => u.field ), [ 'glare' ] );
@@ -157,4 +157,20 @@ test( 'MUST FAIL: Fill raises the value the recogniser could not read as a named
 	assert.ok( out.unmapped.some( ( u ) => 'J-1' === u.value && /^maxAngle: .*states no largest angle/.test( u.reason ) ), JSON.stringify( out.unmapped ) );
 	// The control: the readable tilt raises no such row.
 	assert.ok( ! run( ALL ).out.unmapped.some( ( u ) => /^maxAngle: /.test( u.reason ?? '' ) ) );
+} );
+
+// The fact record's expanded form: each `var()` replaced by its fallback, the layer filling its element.
+const expanded = ( extra = [] ) => ( { elements: {
+	'Site/10': { attrs: { 'data-lean': '' }, parent: null },
+	'Site/11': { attrs: {}, parent: 'Site/10', style: { static: [ [ 'position', 'absolute' ], ...[ 'top', 'right', 'bottom', 'left' ].map( ( side ) => [ side, '0px' ] ), [ 'background-image', 'radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 55%)' ], ...extra ] } },
+} } );
+
+test( 'MUST FAIL: a glare layer whose position the fact record expanded is read, with its resting place', () => {
+	const b = recogniseBehaviour( TILT, { records: ALL, template: expanded() } );
+	assert.deepEqual( b.hostValues[ 'Site/10' ], { glareColour: '#ffffff', glareOpacity: 0.36, glareSize: 55, glareRestingOpacity: 0.36, glareRestingLeft: 100, glareRestingTop: 0 } );
+} );
+
+test( 'a glare layer the draft hides until hover gets no resting highlight', () => {
+	const b = recogniseBehaviour( TILT, { records: ALL, template: expanded( [ [ 'opacity', '0' ] ] ) } );
+	assert.deepEqual( b.effects[ 0 ].values, { glareColour: '#ffffff', glareOpacity: 0.36, glareSize: 55 } );
 } );

@@ -419,7 +419,7 @@ export function recogniseBehaviour( record, ctx = {} ) {
 	}
 	const tilt = tiltOf( r, ctx );
 	if ( tilt ) {
-		return done( r, { kind: 'effect', effects: tilt.glare ? [ { effect: 'glare', panel: 'hover', trigger: 'hover', values: tilt.glareValues } ] : [], hoverState: tilt.hoverState, unread: tilt.rows } );
+		return done( r, { kind: 'effect', effects: tilt.glare ? [ { effect: 'glare', panel: 'hover', trigger: 'hover', values: tilt.glareValues } ] : [], hoverState: tilt.hoverState, hostValues: tilt.hostValues, unread: tilt.rows } );
 	}
 	const tiltHost = tiltGlareHostOf( r, ctx );
 	if ( tiltHost ) {

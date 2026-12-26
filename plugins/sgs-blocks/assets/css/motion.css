@@ -42,8 +42,7 @@
 
 /* ── Owner custom properties (§10): typed, identity initial value, so each owner animates on its own timing.
    Channel owners never inherit (a nested target must not pick up its parent's lift or pointer angles); paint-slot
-   and layer properties inherit so the pseudo-elements and layers see them, and the glare layer takes Follow
-   pointer's angles from its element explicitly (below). The one perspective is `<length> | none` with initial none, which perspective() reads as no perspective. ── */
+   and layer properties inherit so the pseudo-elements and layers see them, The one perspective is `<length> | none` with initial none, which perspective() reads as no perspective. ── */
 @property --sgs-me-tx { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 @property --sgs-me-ty { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 @property --sgs-mh-tx { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
@@ -496,14 +495,6 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
 	overflow: hidden;
 	pointer-events: none;
 }
-/* The glare layer reads its own element's Follow pointer angles through two plain (unregistered, inheriting) copies
-   taken on the element: an explicit `inherit` of the registered, non-inheriting angles reads 0deg in WebKit 26. The
-   angles themselves never inherit, so a nested element never picks up its parent's pointer tilt. */
-[data-sgs-mc~="injected"] {
-	--sgs-glare-x: var(--sgs-tilt-x);
-	--sgs-glare-y: var(--sgs-tilt-y);
-}
-
 /* ── Reduced motion (§12, FR-38A-27): nothing moves, every delay is zero, and colour, shadow, opacity and filter
    changes become instant state flips. Entrances show their final state, because the entrance rules above apply
    only under no-preference. The rest Z, X and Y angles and the rest grayscale are styling values and stay. ── */

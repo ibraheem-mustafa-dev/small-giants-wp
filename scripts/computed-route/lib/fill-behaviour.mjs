@@ -218,8 +218,9 @@ export function sharedLayerRow( id, effect, p ) {
 
 // One node target's behaviours. `items`: [ { r, b } ]; `finish( effect, id )` writes and checks one effect (writeEffect,
 // preset, token snapping); `written` maps a record id to where its layer went (a control's target); `controls` collects
-// the controls for the second pass. Pushes to out.writes, out.unmapped, out.notes and out.site.
-export function applyBehaviours( { items, n, target, doc, pending, written, controls, out, where, flat, finish, revealImage = () => null, mdb, hasAttr = declaredAttr } ) {
+// the controls for the second pass; `keys` are the node's template elements, whose own values a behaviour may hold
+// (`hostValues`). Pushes to out.writes, out.unmapped, out.notes and out.site.
+export function applyBehaviours( { items, n, target, doc, pending, written, controls, out, where, flat, finish, revealImage = () => null, mdb, hasAttr = declaredAttr, keys = [] } ) {
 	const note = ( id, text ) => out.notes.push( { ...where, text: `${ id }: ${ text }` } );
 	const refuse = ( id, reason ) => out.unmapped.push( { ...where, property: 'motion', value: id, reason } );
 	for ( const { r, b } of items ) {
@@ -255,8 +256,10 @@ export function applyBehaviours( { items, n, target, doc, pending, written, cont
 			const picture = ( b.unread || [] ).some( ( u ) => 'image' === u.field ) ? revealImage() : null;
 			( b.unread || [] ).filter( ( u ) => ! ( 'image' === u.field && picture ) ).forEach( ( u ) => refuse( r.id, `${ u.field }: ${ u.reason }` ) );
 			picture?.reason && refuse( r.id, `image: ${ picture.reason }` );
+			const host = keys.map( ( k ) => b.hostValues?.[ k ] ).find( Boolean );
 			for ( const e0 of b.effects ) {
-				const e = picture?.id && 'cursor-field' === e0.effect ? { ...e0, values: { ...e0.values, image: picture.id } } : e0;
+				const given = host && 'glare' === e0.effect ? { ...e0, values: { ...e0.values, ...host } } : e0;
+				const e = picture?.id && 'cursor-field' === e0.effect ? { ...given, values: { ...given.values, image: picture.id } } : given;
 				const id = `${ e.effect }-${ layerCount( doc.elements[ target ], e.effect, 'hover' === e.panel ) + 1 }`;
 				const w = finish( e, id );
 				if ( w.refused ) {

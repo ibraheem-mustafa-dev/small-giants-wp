@@ -8130,6 +8130,40 @@
 						"perDevice": true,
 						"dataAttr": "data-sgs-fx-glare-size"
 					}
+				},
+				"glareRestingOpacity": {
+					"$ref": "#/$defs/opacity",
+					"x-sgs-field": {
+						"fieldType": "opacity",
+						"cssProperty": "--sgs-glare-resting-opacity",
+						"state": "rest",
+						"perDevice": true,
+						"dataAttr": "data-sgs-fx-glare-resting-opacity"
+					}
+				},
+				"glareRestingLeft": {
+					"$ref": "#/$defs/percentage",
+					"minimum": 0,
+					"maximum": 100,
+					"x-sgs-field": {
+						"fieldType": "percentage",
+						"cssProperty": "--sgs-glare-resting-left",
+						"state": "rest",
+						"perDevice": false,
+						"dataAttr": "data-sgs-fx-glare-resting-left"
+					}
+				},
+				"glareRestingTop": {
+					"$ref": "#/$defs/percentage",
+					"minimum": 0,
+					"maximum": 100,
+					"x-sgs-field": {
+						"fieldType": "percentage",
+						"cssProperty": "--sgs-glare-resting-top",
+						"state": "rest",
+						"perDevice": false,
+						"dataAttr": "data-sgs-fx-glare-resting-top"
+					}
 				}
 			},
 			"additionalProperties": false
@@ -8147,6 +8181,9 @@
 					"$ref": "#/$defs/percentage",
 					"minimum": 0,
 					"maximum": 200
+				},
+				"glareRestingOpacity": {
+					"$ref": "#/$defs/opacity"
 				}
 			},
 			"additionalProperties": false
