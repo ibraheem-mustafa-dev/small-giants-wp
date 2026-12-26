@@ -149,6 +149,7 @@ function ColumnControl( { column, prefix, attributes, setAttributes } ) {
 				/>
 			);
 		case 'keyword':
+		case 'price_position':
 			return (
 				<TierSelectControl
 					label={ label }

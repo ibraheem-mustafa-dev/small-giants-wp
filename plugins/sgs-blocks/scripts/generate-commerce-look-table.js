@@ -93,11 +93,11 @@ function tableAttributes( table = readTable() ) {
 					css,
 					tier,
 					role: def.role,
-					element: row.element || id.replace( /_/g, '-' ),
+					element: def.element || row.element || id.replace( /_/g, '-' ),
 					// The state the row's selector paints ('checked', 'current'), '' for a resting row.
 					state: row.cssState || '',
-					// The words a keyword column prints (table.php drops any other), so every reader of the roster offers and saves only those.
-					words: 'keyword' === def.kind ? def.options.map( ( [ value ] ) => value ) : null,
+					// The words a column with a list prints (table.php drops any other), so every reader of the roster offers and saves only those.
+					words: def.options ? def.options.map( ( [ value ] ) => value ) : null,
 				} );
 			}
 		}

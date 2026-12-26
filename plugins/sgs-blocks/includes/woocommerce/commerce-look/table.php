@@ -189,11 +189,58 @@ function sgs_commerce_look_table_radius_css( array $attrs, string $name, string 
 }
 
 /**
+ * Where an option's price sits: at the top (WooCommerce's own flex column), or halfway down the option, spanning its name and its
+ * description, by laying the option out as a grid. Only an option that prints a price is touched.
+ *
+ * @param mixed  $value    Stored tiered value: `start` or `center` per device.
+ * @param string $selector Scoped selector of the option's layout box (one selector).
+ * @return string CSS text.
+ */
+function sgs_commerce_look_table_price_position_css( $value, string $selector ): string {
+	$option = $selector . ':has(.wc-block-components-radio-control__secondary-label)';
+	$rows   = array(
+		array( '', 'display', 'flex', 'grid' ),
+		array( '', 'grid-template-columns', 'none', 'minmax(0,1fr) auto' ),
+		array( '', 'column-gap', 'normal', '12px' ),
+		array( ' .wc-block-components-radio-control__label-group', 'display', 'flex', 'contents' ),
+		array( ' .wc-block-components-radio-control__label', 'grid-column', 'auto', '1' ),
+		array( ' .wc-block-components-radio-control__description-group', 'grid-column', 'auto', '1' ),
+		// WooCommerce keeps its own space right of a description, which the column gap now draws.
+		array( ' .wc-block-components-radio-control__secondary-description', 'padding-right', '12px', '0' ),
+		array( ' .wc-block-components-radio-control__secondary-label', 'grid-column', 'auto', '2' ),
+		array( ' .wc-block-components-radio-control__secondary-label', 'grid-row', 'auto', '1 / span 2' ),
+		array( ' .wc-block-components-radio-control__secondary-label', 'align-self', 'auto', 'center' ),
+	);
+	// A device set to the top takes back what a wider device's middle set; with no middle anywhere there is nothing to take back.
+	if ( ! is_array( $value ) || ! in_array( 'center', $value, true ) ) {
+		return '';
+	}
+	$css = '';
+	foreach ( $rows as list( $tail, $property, $top, $middle ) ) {
+		$css .= sgs_emit_responsive_css(
+			$option . $tail,
+			array(
+				array(
+					'value'     => $value,
+					'css'       => $property,
+					'transform' => static fn( $raw ): ?string => array(
+						'start'  => $top,
+						'center' => $middle,
+					)[ (string) $raw ] ?? null,
+				),
+			)
+		);
+	}
+	return $css;
+}
+
+/**
  * One column of one row.
  *
  * @param array<string, mixed> $attrs    Set attributes.
  * @param string               $name     The column's first attribute name (row prefix plus suffix; a text column passes the bare prefix below).
- * @param string               $kind     Column kind: box, length, radius, border, shadow, text, colour, keyword or decoration.
+ * @param string               $kind     Column kind: box, length, radius, border, shadow, text, colour, keyword, price_position or
+ *                                       decoration.
  * @param string               $property CSS property (the property prefix for a border).
  * @param string               $selector Scoped selector list.
  * @param array                $options  A keyword column's allowed values, each `[ value, label ]`.
@@ -250,6 +297,8 @@ function sgs_commerce_look_table_column_css( array $attrs, string $name, string 
 					),
 				)
 			);
+		case 'price_position':
+			return sgs_commerce_look_table_price_position_css( $attrs[ $name ] ?? null, $selector );
 		case 'radius':
 			return sgs_commerce_look_table_radius_css( $attrs, $name, $selector );
 		case 'border':

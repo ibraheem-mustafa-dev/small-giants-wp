@@ -419,6 +419,28 @@
 				]
 			]
 		},
+		"price_position": {
+			"kind": "price_position",
+			"css": "align-self",
+			"element": "shipping-secondary", "role": "layout",
+			"attrs": [
+				[
+					"PricePosition",
+					"object"
+				]
+			],
+			"label": "Where the price sits",
+			"options": [
+				[
+					"start",
+					"Top"
+				],
+				[
+					"center",
+					"Middle"
+				]
+			]
+		},
 		"colour": {
 			"kind": "colour",
 			"css": "color",
@@ -932,7 +954,6 @@
 			},
 			"columns": [
 				"margin",
-				"gap",
 				"width",
 				"min_height"
 			],
@@ -955,6 +976,21 @@
 			"needs": {
 				"basket": "filled"
 			}
+		},
+		"summary_content": {
+			"cart": ".wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block",
+			"checkout": ".wc-block-checkout__sidebar.is-large .wc-block-components-checkout-order-summary__content,.wc-block-components-checkout-order-summary__content.is-open,.checkout-order-summary-block-fill-wrapper .checkout-order-summary-block-fill",
+			"prefix": "sgsSummary",
+			"element": "summary",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width (the box whose own children are the summary's rows: the basket's order summary block, the checkout's summary content in the column, in the opened phone bar and beside the place order row)",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"stack_gap"
+			],
+			"label": "Order summary rows"
 		},
 		"summary_stacked": {
 			"checkout": ".checkout-order-summary-block-fill-wrapper",
@@ -1079,6 +1115,9 @@
 		},
 		"summary_bar": {
 			"checkout": ".wc-block-components-checkout-order-summary__title",
+			"also": {
+				"checkout": ".wc-block-components-checkout-order-summary__title.is-open"
+			},
 			"wc_version": "11.2.1",
 			"state": "basket filled; narrow viewport (375 to 700px)",
 			"needs": {
@@ -1396,7 +1435,8 @@
 				"top",
 				"right",
 				"fill",
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; any user; any width (WooCommerce draws it on the picture's top right corner, moved half its size out with a transform)",
@@ -1523,7 +1563,7 @@
 				"checkout": ".sgs-gift-card-panel__field.wc-block-components-text-input input[type]"
 			},
 			"label": "Discount and gift card code boxes",
-			"columns": ["fill", "border", "text"],
+			"columns": ["fill", "border", "text", "colour"],
 			"wc_version": "11.2.1",
 			"state": "basket filled; any user; any width; the coupon code text input (the coupon panel open)",
 			"needs": {
@@ -1613,7 +1653,8 @@
 			},
 			"columns": [
 				"text",
-				"margin"
+				"margin",
+				"colour"
 			],
 			"label": "Wallet divider text"
 		},
@@ -1792,7 +1833,8 @@
 			"checkout": ".wc-block-components-totals-shipping .wc-block-components-totals-item__value,.wc-block-components-totals-shipping .wc-block-components-totals-item__value strong",
 			"label": "Shipping total",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; cart or checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1805,7 +1847,8 @@
 			"checkout": ".wc-block-components-totals-shipping .wc-block-components-totals-item__value strong",
 			"label": "Shipping total (bold part)",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1845,7 +1888,8 @@
 			"checkout": ".wc-block-components-radio-control__option-layout",
 			"label": "Option card layout",
 			"columns": [
-				"width"
+				"width",
+				"price_position"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1871,7 +1915,8 @@
 			"checkout": ".wc-block-checkout__shipping-option .wc-block-components-radio-control__label",
 			"label": "Shipping option label",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1884,7 +1929,8 @@
 			"checkout": ".wc-block-checkout__shipping-option .wc-block-components-radio-control__secondary-label",
 			"label": "Shipping option price",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1895,10 +1941,26 @@
 		},
 		"shipping_description": {
 			"checkout": ".wc-block-checkout__shipping-option .wc-block-components-radio-control__description-group",
+			"label": "Shipping option description spacing",
+			"columns": [
+				"margin"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"shipping_description_words": {
+			"checkout": ".wc-block-checkout__shipping-option .wc-block-components-radio-control__description-group,.wc-block-checkout__shipping-option .wc-block-components-radio-control__secondary-description,.wc-block-checkout__shipping-option .wc-block-components-radio-control__secondary-description *",
+			"prefix": "sgsShippingDescription",
+			"element": "shipping-description",
+			"root_repeat": 4,
 			"label": "Shipping option description",
 			"columns": [
 				"text",
-				"margin"
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1996,7 +2058,8 @@
 			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-prefix,.sgs-checkout-login-line,.sgs-checkout-login-link",
 			"label": "Sign in prompt",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2053,7 +2116,8 @@
 			"checkout": ".wc-block-components-checkbox__label",
 			"label": "Checkbox label",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2074,7 +2138,8 @@
 			"checkout": ".wc-block-checkout__create-account .wc-block-components-checkbox__label",
 			"label": "Create account label",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2102,7 +2167,8 @@
 			"label": "Checkbox row",
 			"columns": [
 				"text",
-				"padding"
+				"padding",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2171,7 +2237,8 @@
 			"label": "Order summary Edit link",
 			"columns": [
 				"text",
-				"border_bottom"
+				"border_bottom",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2186,7 +2253,8 @@
 			"columns": [
 				"padding",
 				"margin",
-				"text"
+				"text",
+				"colour"
 			],
 			"root_repeat": 3,
 			"wc_version": "11.2.1",
@@ -2387,7 +2455,8 @@
 			"checkout": ".wc-block-components-radio-control__label,.wc-block-components-radio-control__secondary-label,.wc-block-checkout__shipping-option--free",
 			"label": "Option labels",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2400,7 +2469,8 @@
 			"checkout": ".wc-block-components-radio-control__description-group,.wc-block-components-radio-control__secondary-description,.wc-block-components-radio-control__secondary-description *",
 			"label": "Option descriptions",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"root_repeat": 3,
 			"wc_version": "11.2.1",
@@ -2487,7 +2557,8 @@
 			"label": "Summary heading text",
 			"columns": [
 				"margin",
-				"text"
+				"text",
+				"colour"
 			],
 			"root_repeat": 3,
 			"wc_version": "11.2.1",
@@ -2591,7 +2662,8 @@
 			},
 			"columns": [
 				"align_items",
-				"justify_content"
+				"justify_content",
+				"margin"
 			],
 			"label": "Total row"
 		},
