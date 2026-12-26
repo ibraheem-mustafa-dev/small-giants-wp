@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/fill-read-collect.mjs", "find": "unshown.length && ( snap.unshownText = unshown );", "replace": "", "why": "nothing says a size is shown by no word" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "|| kids.some( ( k ) => /^inline/.test( getComputedStyle( k ).display ) );", "replace": ";", "why": "a line of inline content sized by its container loses that size" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "|| !! x.shadowRoot || ! x.childNodes.length", "replace": "|| !! x.shadowRoot", "why": "an empty element a script fills later loses its size" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "[ '::before', '::after' ].some( ( p ) =>", "replace": "[].some( ( p ) =>", "why": "a pseudo-element's words lose their size" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "[ ...open ].filter( ( k ) => at[ k ] === own[ k ] )", "replace": "[ ...open ].filter( ( k ) => at[ 'font-size' ] === own[ 'font-size' ] )", "why": "one size stands for the other" },
+	{ "file": "lib/fill-residual-css.mjs", "find": "statedAt.every( ( w ) => reads.widths", "replace": "statedAt.some( ( w ) => reads.widths", "why": "a size shown at one width is dropped at every width" },
+	{ "file": "lib/fill-residual-css.mjs", "find": "?.unshownText?.includes( canonicalName( row.property ) ) ) ) {", "replace": "?.unshownText ) ) {", "why": "an unshown font size drops the line height the words do show" }
+]

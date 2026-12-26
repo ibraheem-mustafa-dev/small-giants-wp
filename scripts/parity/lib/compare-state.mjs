@@ -4,7 +4,7 @@ import { comparePair, compareScroll, isAccepted, acceptHeld, holdEquivalent, ins
 import { compareStructure, driveDiffs } from './structure.mjs';
 import { anchorOffset } from './helpers.mjs';
 import { compareChrome } from './chrome-walk.mjs';
-import { autoPair } from './auto-walk.mjs';
+import { autoPair, wordsRead } from './auto-walk.mjs';
 import { compareText, compareMoves } from './auto-compare.mjs';
 import { compareEntrances } from './entrances.mjs';
 import { compareLinks } from './links.mjs';
@@ -141,7 +141,8 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 		run.pairs[ '(auto)' ] = { words: a.words, diffs: judge( '(auto)', a.diffs ) };
 	}
 	// The short list the report prints first: words missing, extra, unreadable or in another font.
-	if ( d.text && l.text ) {
+	// A surface one side never showed has no words to compare: its one row is `(auto)`'s surface-shown.
+	if ( d.text && l.text && wordsRead( d.auto, l.auto ) ) {
 		run.pairs[ '(words)' ] = { diffs: judge( '(words)', compareText( d.text, l.text, cfg.auto || {} ) ) };
 	}
 	if ( d.moves && l.moves ) {

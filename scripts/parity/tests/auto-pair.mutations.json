@@ -4,5 +4,7 @@
 	{"file": "lib/auto-walk.mjs", "find": "diffs: scrolled && shown( d ) === shown( l ) ? [] :", "replace": "diffs: shown( d ) === shown( l ) ? [] :", "why": "a menu neither side ever opened passes"},
 	{"file": "lib/auto-walk.mjs", "find": "diffs: scrolled && shown( d ) === shown( l ) ? [] :", "replace": "diffs: scrolled ? [] :", "why": "a menu only one side closes on scroll is not reported"},
 	{"file": "lib/auto-walk.mjs", "find": "dropped: soonWords", "replace": "dropped: null", "why": "a coming-soon entry is reported missing"},
-	{"file": "lib/auto-walk.mjs", "find": "! words.some( ( w ) => w.lk ) && isSoonEntry", "replace": "isSoonEntry", "why": "a linked entry that says soon is left out too"}
+	{"file": "lib/auto-walk.mjs", "find": "! words.some( ( w ) => w.lk ) && isSoonEntry", "replace": "isSoonEntry", "why": "a linked entry that says soon is left out too"},
+	{"file": "lib/auto-walk.mjs", "find": "! d?.rootGone && ! l?.rootGone;", "replace": "! d?.rootGone;", "why": "a surface missing on live lists every draft word as missing"},
+	{"file": "../computed-route/lib/fill-config.mjs", "find": "`, > .wp-block-template-part > :is(${ s })`", "replace": "''", "why": "a page whose header is a template part is never read"}
 ]

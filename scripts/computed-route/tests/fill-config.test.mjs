@@ -107,7 +107,7 @@ test( 'MUST FAIL WITHOUT ROOTS: several root blocks (a page) root at the element
 	addRefs( tree, 'pg' );
 	assert.deepEqual( surfaceRoots( skeletonNodes( page ), tree ), {
 		draft: ':has(> :is(section.hero)):has(> :is(.sc-host[data-sc-name="Root"] [data-dc-tpl="7"]:not(.sc-host .sc-host *)))',
-		live: ':has(> :is(.cr-ref-pg-0)):has(> :is(.cr-ref-pg-1))',
+		live: ':has(> :is(.cr-ref-pg-0), > .wp-block-template-part > :is(.cr-ref-pg-0)):has(> :is(.cr-ref-pg-1), > .wp-block-template-part > :is(.cr-ref-pg-1))',
 	} );
 	// Negative control: a text finder and a tpl copy past the first name no element by selector, so neither side is rooted.
 	for ( const draftRef of [ { text: '^Hi$' }, { tpl: 'Root/7#1' }, { tpl: 'Root/7#0', within: 'main' } ] ) {

@@ -110,8 +110,9 @@ export function surfaceRoots( nodes, tree, inventory = null ) {
 	if ( [ ...draft, ...exclude, ...live ].some( ( s ) => ! s ) ) {
 		return null;
 	}
-	const holder = ( sels ) => ( 1 === sels.length ? sels[ 0 ] : sels.map( ( s ) => `:has(> :is(${ s }))` ).join( '' ) );
-	return { draft: holder( draft ), live: holder( live ), ...( exclude.length ? { exclude } : {} ) };
+	const holder = ( sels, inside = () => '' ) => ( 1 === sels.length ? sels[ 0 ] : sels.map( ( s ) => `:has(> :is(${ s })${ inside( s ) })` ).join( '' ) );
+	// A root block the site prints as a template part (a checkout's own header, lib/template-frame.mjs) stands one level down on live, in the part's element.
+	return { draft: holder( draft ), live: holder( live, ( s ) => `, > .wp-block-template-part > :is(${ s })` ), ...( exclude.length ? { exclude } : {} ) };
 }
 
 // The base config: the draft and live pages, the walker states, the divergence ledger (a path relative to the config

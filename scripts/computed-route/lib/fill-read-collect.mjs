@@ -127,6 +127,35 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 		return TEXT_PROPS.filter( ( _, i ) => seen[ i ].size > 1 );
 	};
+	// The text sizes an element carries that nothing drawn in it shows (`unshownText`): `font-size` and `line-height` size words and the
+	// line a box of inline content lays them on, so an element whose every word and line states its own (a <button> row with the browser's
+	// 13.333px round spans of 12px and 19px) shows neither. A control's own words, a pseudo-element's, and an empty element a script may
+	// still fill count as words; the children of a flex or grid box compute to blocks, so such a box lays no line.
+	const NO_WORDS = new Set( [ 'IMG', 'SVG', 'PICTURE', 'SOURCE', 'VIDEO', 'AUDIO', 'CANVAS', 'IFRAME', 'BR', 'HR', 'SCRIPT', 'STYLE', 'TEMPLATE' ] );
+	const sizeKeys = ( s ) => ( { 'font-size': s.fontSize, 'line-height': 'normal' === s.lineHeight ? `normal ${ s.fontSize } ${ s.fontFamily }` : s.lineHeight } );
+	const unshownText = ( el ) => {
+		const own = sizeKeys( getComputedStyle( el ) );
+		const open = new Set( Object.keys( own ) );
+		const stack = [ el ];
+		while ( open.size && stack.length ) {
+			const x = stack.pop();
+			if ( NO_WORDS.has( x.tagName.toUpperCase() ) ) {
+				continue;
+			}
+			const s = getComputedStyle( x );
+			const kids = [ ...x.children ];
+			const draws = [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( x.tagName ) || !! x.shadowRoot || ! x.childNodes.length
+				|| [ ...x.childNodes ].some( ( n ) => 3 === n.nodeType && /\S/.test( n.data ) )
+				|| [ '::before', '::after' ].some( ( p ) => ! [ 'none', 'normal', '""' ].includes( getComputedStyle( x, p ).content ) )
+				|| kids.some( ( k ) => /^inline/.test( getComputedStyle( k ).display ) );
+			if ( draws ) {
+				const at = sizeKeys( s );
+				[ ...open ].filter( ( k ) => at[ k ] === own[ k ] ).forEach( ( k ) => open.delete( k ) );
+			}
+			stack.push( ...kids );
+		}
+		return [ ...open ];
+	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
 		if ( el && null !== j.mark ) {
@@ -156,6 +185,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 		const mixed = j.root ? mixedText( el, [ ...others, ...pinned, ...symbols ].map( resolve ).filter( ( p ) => p && p !== el && el.contains( p ) ) ) : [];
 		mixed.length && ( snap.mixedText = mixed );
+		const unshown = unshownText( el );
+		unshown.length && ( snap.unshownText = unshown );
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		// The content box of the parent of an element wider than it (`parentBox`, page coordinates): a block as wide as the screen inside a

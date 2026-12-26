@@ -806,6 +806,13 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `an endless animation moves ${ row.property } on this element, so the value read is one frame of it; no rule` } );
 			continue;
 		}
+		// A text size nothing drawn in the element shows (lib/fill-read-collect.mjs `unshownText`: every word and line inside states its own)
+		// is no look of the draft's, and a rule would resize what the clone's parts size from it (an em default).
+		const statedAt = Object.keys( statedValues( row ) );
+		if ( ! row.state && ! row.pin && statedAt.length && statedAt.every( ( w ) => reads.widths?.[ w ]?.[ hit.target.id ]?.unshownText?.includes( canonicalName( row.property ) ) ) ) {
+			out.answered.push( { ...answer( row, statedAt.map( Number ) ), settledDetail: `no word or line drawn in this element has its ${ row.property } (each states its own), so the draft shows it nowhere; no rule` } );
+			continue;
+		}
 		// The draft's perspective on an ancestor of a card it tilts with the pointer is that tilt's own perspective, never a rule on the ancestor.
 		const tilt = tiltPerspective( { row, rec: hit.rec, nodes, flat } );
 		if ( tilt ) {

@@ -208,8 +208,9 @@ export const soonWords = ( words ) => ! words.some( ( w ) => w.lk ) && isSoonEnt
 // The automatic differences of one state at one width, as a pseudo-pair "(auto)".
 // A surface read inside its own element (`auto.root`) that one side no longer shows is one row, never its neighbour's whole page compared
 // with it. One that neither side shows once the page has scrolled (`scrolled`) has nothing to compare; in any other state it was never read, a row.
+export const wordsRead = ( d, l ) => ! d?.rootGone && ! l?.rootGone;
 export function autoPair( d, l, cfg, scrolled = false ) {
-	if ( d?.rootGone || l?.rootGone ) {
+	if ( ! wordsRead( d, l ) ) {
 		const shown = ( x ) => ( x?.rootGone ? 'closed' : 'open' );
 		return { words: { draft: 0, live: 0 }, diffs: scrolled && shown( d ) === shown( l ) ? [] : [ { kind: 'auto', key: 'surface-shown', draft: shown( d ), live: shown( l ) } ] };
 	}

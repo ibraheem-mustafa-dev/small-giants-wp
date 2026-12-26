@@ -3,7 +3,7 @@
 // 2026-12-20); and a "Glasses SOON" entry, which the route drops on purpose (Bean, 2026-10-09), was reported missing on every walk.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { autoPair, collectAutoOn, soonWords } from '../lib/auto-walk.mjs';
+import { autoPair, collectAutoOn, soonWords, wordsRead } from '../lib/auto-walk.mjs';
 
 const { chromium } = await import( new URL( '../../computed-route/node_modules/playwright/index.mjs', import.meta.url ).href );
 let browser;
@@ -51,4 +51,22 @@ test( 'a coming-soon entry with no link is no missing text; a link, another chip
 	assert.equal( ( await missing( '<span>Glasses <em>NEW</em></span>' ) ).length, 1 );
 	assert.equal( ( await missing( '<span>Size guide</span>' ) ).length, 1 );
 	assert.equal( soonWords( [ { t: 'Coming' }, { t: 'soon' } ] ), true );
+} );
+
+test( 'MUST FAIL: a surface one side never showed has no words to list as missing', async () => {
+	const open = await read( menu( LINKS ), 'live' );
+	const closed = await read( menu( LINKS, false ) );
+	assert.deepEqual( [ wordsRead( closed, open ), wordsRead( open, closed ), wordsRead( open, open ), wordsRead( null, null ) ], [ false, false, true, true ] );
+} );
+
+test( 'MUST FAIL: a page whose header the site prints as a template part is read whole, header and content', async () => {
+	const { surfaceRoots } = await import( new URL( '../../computed-route/lib/fill-config.mjs', import.meta.url ).href );
+	const refs = [ 'cr-ref-pg-0', 'cr-ref-pg-1' ];
+	const roots = surfaceRoots( refs.map( ( r, i ) => ( { parent: null, targets: [], node: { draftRef: `#d${ i }` } } ) ), refs.map( ( r ) => ( { name: 'sgs/container', attributes: { className: r } } ) ) );
+	const live = ( head ) => read( `<div class="site">${ head }<main class="cr-ref-pg-1">Checkout</main></div>`, 'live', { auto: { root: roots } } );
+	for ( const head of [ '<div class="wp-block-template-part"><div class="cr-ref-pg-0">Basket</div></div>', '<div class="cr-ref-pg-0">Basket</div>' ] ) {
+		const r = await live( head );
+		assert.deepEqual( [ r.rootGone, r.words.map( ( w ) => w.t ) ], [ false, [ 'basket', 'checkout' ] ], head );
+	}
+	assert.equal( ( await live( '' ) ).rootGone, true, 'negative control: a page with no header at all is not the surface' );
 } );
