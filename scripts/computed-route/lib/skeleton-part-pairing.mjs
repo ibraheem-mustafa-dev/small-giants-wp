@@ -480,7 +480,10 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 	// What an item opens: the parts inside a disclosure beside its summary, and those the look never displays. An element the draft hides at
 	// every width in such an item is one of them, never the row's own link or label.
 	const inPanel = ( g ) => g.never || ( [ ...model.parts.values() ].some( ( p ) => 'details' === p.tag && g.head.startsWith( `${ p.template } > ` ) ) && ! summaries.some( ( sm ) => sm === g || sm.inside.has( g.head ) ) );
-	const suits = ( e, g ) => ( ( kinds, y ) => ! kinds || ! y || ( kinds.has( opens( y ) ) && ( visible( e ) || ! visible( y ) || inPanel( g ) ) ) )( kindsAt.of( g.head ), chain.get( e )[ 0 ] );
+	// A part the block strikes out (`<s>`: an old price) is an amount no longer asked: words that do not end in a figure ("per box", "£1.19 a cookie"), which the draft does not strike out either, are never it.
+	const STRUCK = [ 's', 'del', 'strike' ];
+	const struckOut = ( e, g ) => STRUCK.includes( model.parts.get( g.head )?.tag ) && ! STRUCK.includes( e.tag ) && ! /\d[^\p{L}\d]*$/u.test( String( e.words ?? '' ) );
+	const suits = ( e, g ) => ! struckOut( e, g ) && ( ( kinds, y ) => ! kinds || ! y || ( kinds.has( opens( y ) ) && ( visible( e ) || ! visible( y ) || inPanel( g ) ) ) )( kindsAt.of( g.head ), chain.get( e )[ 0 ] );
 	// The numbers of a slot's repeated steps as the draft counts its items: the block's k-th item of a kind is the draft's k-th of
 	// that kind (0, which no item has, where the draft has fewer).
 	const countsOf = ( e, slot ) => {
@@ -603,13 +606,16 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 		return [ e, held.length || rootChain.has( e ) ? held : 'picture' === kindOf.get( e ) ? frames( e ) : 'words' !== kindOf.get( e ) || ! fills( e ) ? held : groups.filter( ( g ) => fitsPart( e, g, false ) && filledPart( g ) && 'mark' === g.kind ) ];
 	} ) );
 	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
-	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition
+	// parts and the boxes that hold nothing but a link or a run of their own words (a quote and the link inside it), at the element's repetition
 	// level; an element that prints a part's content is that part, no other element is, and an element printing content the block has no
 	// part for is no words part at all. A button is the control, whatever its words say, and the only words
 	// of a link or button are the words its part draws, whatever the block names them (a menu row's `link-text` and `label`). A loop's
 	// copies print the same fields, so one template element stands for them.
 	const textAt = new Map( Object.entries( calibration.text || {} ).filter( ( [ , x ] ) => x?.path ).map( ( [ name, x ] ) => [ templateOf( x.path ), name ] ) );
-	const showsWords = ( g ) => ! g.pseudo && ( [ 'words', 'mark' ].includes( g.kind ) || ( 'box' === g.kind && g.inside.size > 0 && [ ...g.inside ].every( ( h ) => 'a' === model.parts.get( h )?.tag || model.groups.get( h )?.pseudo ) ) );
+	const linkRun = ( h ) => 'a' === model.parts.get( h )?.tag || model.groups.get( h )?.pseudo;
+	// The one span with no name and no setting of its own inside a named part (a price's amount): the named part's own words.
+	const ownRun = ( g ) => ( ( [ h, ...more ] ) => !! h && ! more.length && !! partName( g.head ) && 'span' === model.parts.get( h )?.tag && 'words' === model.groups.get( h )?.kind && model.groups.get( h ).members.every( ( t ) => ! partName( t ) && ! textAt.has( t ) ) )( [ ...g.inside ].filter( ( h ) => ! model.groups.get( h )?.pseudo ) );
+	const showsWords = ( g ) => ! g.pseudo && ( [ 'words', 'mark' ].includes( g.kind ) || ( 'box' === g.kind && g.inside.size > 0 && ( [ ...g.inside ].every( linkRun ) || ownRun( g ) ) ) );
 	const inControl = ( e ) => {
 		let c = parent.get( e );
 		while ( c && c !== host && 'control' !== kindOf.get( c ) ) {
@@ -617,9 +623,12 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 		}
 		return c && c !== host ? c : null;
 	};
+	// A filled or bordered pill in a link that holds a picture, or paints one as its own ground, lies over that picture: it is a mark of its own, never the link's words.
+	const pictured = ( x ) => 'picture' === kindOf.get( x ) || /url\(/.test( String( x.attrs?.style ?? '' ) );
+	const overPicture = ( c, e ) => fills( e ) && ( pictured( c ) || order.some( ( d ) => pictured( d ) && isAbove( c, d ) ) );
 	const soleWords = ( e ) => {
 		const c = inControl( e );
-		return !! c && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) || 'number' === wordsClass( d.words ) ) && 'number' !== wordsClass( e.words );
+		return !! c && ! overPicture( c, e ) && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) || 'number' === wordsClass( d.words ) ) && 'number' !== wordsClass( e.words );
 	};
 	// A row's number typed beside its label ("01 Home") is the part that counts the rows: a words part with nothing in it but a
 	// `::before` layer, which prints the count. The label beside such a number is never that part.
@@ -642,11 +651,15 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 		said.reserved.forEach( ( id ) => unheld.add( id ) );
 	}
 	const idOf = ( e ) => copylessKey( e.key ) ?? e.key;
-	const shown = new Set( [ ...printing.values() ].flat() );
+	// A part taken by what it prints takes the unnamed run of its own words with it: no element beside it is that run.
+	const shown = new Set( [ ...printing.values() ].flat().flatMap( ( g ) => ( 'box' === g.kind && ownRun( g ) ? [ g, ...groups.filter( ( x ) => g.inside.has( x.head ) ) ] : [ g ] ) ) );
 	for ( const e of order ) {
 		const numbered = rowNumber( e );
 		( numbered || ( soleWords( e ) && order.some( ( d ) => isAbove( inControl( e ), d ) && rowNumber( d ) ) ) ) && baseSets.set( e, numbered ? groups.filter( ( g ) => counters.has( g ) && g.level === chain.get( e ).length && suits( e, g ) ) : baseSets.get( e ).filter( ( g ) => ! counters.has( g ) ) );
-		const own = printing.get( idOf( e ) )?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
+		// A pill pinned in the draft whose content a part drawn in flow prints is that part (the block places it): only words with no box of their own are held to the parts drawn out of flow.
+		const named = printing.get( idOf( e ) );
+		const placed = named?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
+		const own = placed?.length || ! fills( e ) || ! wordsOf( e ) ? placed : named?.filter( filledPart );
 		// What the draft draws beside the host says nothing by its place or shape (a filter bar before a grid is not the grid's inner box):
 		// it is a part of the block only by what it prints, the words of one of the block's text settings.
 		baseSets.set( e, own?.length ? own : ( unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ) || besideTree.has( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );

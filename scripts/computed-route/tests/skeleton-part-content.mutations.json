@@ -166,5 +166,53 @@
 		"find": "\t\t\t1 === says.length && out.parts.set( says[ 0 ].id, byName.get( field ) );",
 		"replace": "\t\t\t1 === says.length && out.parts.set( says[ 0 ].id, byName.get( 'title' ) );",
 		"why": "every item field pairs the title part"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "n === name || ! plain( n ) || keyRole",
+		"replace": "n === name || keyRole",
+		"why": "a savingLabel rivals the title"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "stems( name ).every( ( w ) => stems( f ).includes( w ) )",
+		"replace": "wordsOf( name ).every( ( w ) => wordsOf( f ).includes( w ) )",
+		"why": "a saveLabel is no savingLabel"
+	},
+	{
+		"file": "data/item-roles.json",
+		"find": "{ \"role\": \"badge\", \"words\": [ \"badge\", \"tag\", \"ribbon\" ] }",
+		"replace": "{ \"role\": \"badge\", \"words\": [ \"badge\" ] }",
+		"why": "a badge is no tag"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "[ ...g.inside ].every( linkRun ) || ownRun( g )",
+		"replace": "[ ...g.inside ].every( linkRun )",
+		"why": "a price holding a run of its own shows no words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! overPicture( c, e ) && wordsOf( e )",
+		"replace": "wordsOf( e )",
+		"why": "a pill over a link's picture is the link's words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( pictured( c ) || order.some(",
+		"replace": "( order.some(",
+		"why": "a picture painted as the link's own ground is none"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! struckOut( e, g ) && ( ( kinds, y )",
+		"replace": "( ( kinds, y )",
+		"why": "a unit beside the price is the old price"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "placed?.length || ! fills( e ) || ! wordsOf( e ) ? placed",
+		"replace": "true ? placed",
+		"why": "a pinned pill is held to the parts drawn out of flow"
 	}
 ]

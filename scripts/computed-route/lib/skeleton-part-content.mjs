@@ -7,7 +7,7 @@
 // by the draft: the field of its one text hole in the fact record (`{{ r.who }}` prints `who`; `{{ name }}` inside an imported
 // component prints its `name` prop). A field goes to a part name in this order:
 //   - the part of the field's own name;
-//   - the one part whose every word the field's name holds, when no other field does (`priceLabel` is the price);
+//   - the one part whose every word the field's name holds, whatever the word's ending, when no other field does (`priceLabel` is the price, `saveLabel` the `savingLabel`);
 //   - the one part with the role the field plays (lib/fill-list-content.mjs::matchFields with primaryOnly, the matcher Fill writes a
 //     list's items with); several parts of one role (a step's label, a label) are no one's by role, and a name with a word that is no role's takes none (`saveLabel` is the saving).
 // With no field, an element whose words are the value the skeleton wrote into a text setting is that setting's part, and one whose
@@ -20,6 +20,9 @@ import { parseInstanceKey } from './fact-key.mjs';
 // Whether a name says nothing but the role it plays: every word of it is a role's (`name`, `reviewDate`). A name with a word of its
 // own is about that word (`saveLabel` is the saving, not a label; `step-count` the step's count), so no role speaks for it.
 const plain = ( name ) => wordsOf( name ).every( ( w ) => fieldRoles( w ).length );
+
+// The words of a name without the ending that only inflects them (`saving` and `save`, `prices` and `price` are one word); a word the ending leaves under three letters stays whole.
+const stems = ( name ) => wordsOf( name ).map( ( w ) => /^(.{3,}?)(?:ings?|e[ds]?|s)$/.exec( w )?.[ 1 ] ?? w );
 
 // The words of a value or an element, folded: white space collapsed, curly quotes straight, dashes one hyphen.
 export const fold = ( s ) => String( s ?? '' ).replace( /[‘’‚‛]/g, '\'' ).replace( /[“”„‟]/g, '"' ).replace( /[‐-―−]/g, '-' ).replace( /\s+/g, ' ' ).trim();
@@ -63,10 +66,11 @@ export function contentParts( { parts = [], els = [], attributes = {} } ) {
 	};
 	[ ...left ].forEach( ( f ) => open.has( f ) && take( f, f ) );
 	for ( const name of [ ...open ] ) {
-		const holding = [ ...left ].filter( ( f ) => wordsOf( name ).every( ( w ) => wordsOf( f ).includes( w ) ) );
+		const holding = [ ...left ].filter( ( f ) => stems( name ).every( ( w ) => stems( f ).includes( w ) ) );
 		1 === holding.length && take( holding[ 0 ], name );
 	}
-	const alone = ( name ) => [ ...byName.keys() ].every( ( n ) => n === name || keyRole( n ) !== keyRole( name ) );
+	// Only a name that is nothing but its role rivals another: a part named for something of its own (`savingLabel` beside `title`) is about that.
+	const alone = ( name ) => [ ...byName.keys() ].every( ( n ) => n === name || ! plain( n ) || keyRole( n ) !== keyRole( name ) );
 	const { map } = matchFields( [ ...left ].filter( plain ).map( ( name ) => ( { name, text: true } ) ), [ ...open ].filter( ( n ) => plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true } );
 	Object.entries( map ).forEach( ( [ f, name ] ) => take( f, name ) );
 	// A field that plays a role no part of the block matched, and that the list pass writes into the block's unmatched-role item key

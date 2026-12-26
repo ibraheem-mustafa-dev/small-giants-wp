@@ -182,3 +182,56 @@ test( 'MUST FAIL: takeUnmatched gives the first text field of the unmatched role
 	assert.deepEqual( takeUnmatched( [ { name: 'count', text: true } ], [ { key: 'title' } ] ), {}, 'no subtitle key' );
 	assert.deepEqual( takeUnmatched( [ { name: 'count', text: true } ], [ { key: 'subtitle', type: 'number' } ] ), {}, 'a key that is no string' );
 } );
+
+// A product card as the block draws it: a picture in a link with a saving badge over it, a title holding its link, a price holding an
+// unnamed run beside an old price, and a tag. The draft's card lays its pill inside the picture's link.
+const PILL = { 'background-color': 'rgb(255, 210, 0)' };
+const CARD = cal( {
+	'': at( 'article', { width: '400px' } ), '.x__media': at( 'div', PILL ), '.x__media > a': at( 'a' ), '.x__media > a > .x__image': at( 'img' ), '.x__media > .x__saving-badge': at( 'span', { ...PILL, _position: 'absolute' } ),
+	'.x__body': at( 'div' ), '.x__body > .x__title': at( 'h3' ), '.x__body > .x__title > .x__source': at( 'a' ), '.x__body > .x__description': at( 'p' ),
+	'.x__body > .x__prices': at( 'div' ), '.x__body > .x__prices > .x__price': at( 'span' ), '.x__body > .x__prices > .x__price > span': at( 'span' ), '.x__body > .x__prices > .x__rrp': at( 's' ), '.x__body > .x__tag': at( 'span', PILL ),
+}, { savingLabel: { path: '.x__media > .x__saving-badge' } } );
+[ '.x__body > .x__tag', '.x__media > .x__saving-badge' ].forEach( ( slot, i ) => ( CARD.settings[ `fill${ i }` ] = { slot, property: 'background-color' } ) );
+const card = ( over, looks, unit = 'per box', painted = false ) => {
+	const host = el( 'Root/1#0', 'div', [
+		{ ...el( 'Root/2#0', 'a', [ ...( painted ? [] : [ el( 'Root/3#0', 'img' ) ] ), el( 'Root/4#0', 'span', [], { words: 'Build your own', position: 'absolute', ...over } ) ] ), attrs: painted ? { style: 'background-image: url("box.jpg")' } : {} },
+		el( 'Root/5#0', 'div', [
+			el( 'Root/6#0', 'a', [], { words: 'Zookies', field: 'name' } ),
+			el( 'Root/7#0', 'p', [], { words: 'Stuffed cookies.', field: 'short' } ),
+			el( 'Root/8#0', 'div', [ el( 'Root/9#0', 'span', [], { words: 'from £15', field: 'priceLabel' } ), el( 'Root/10#0', 'span', [], { words: unit, field: 'unit' } ) ] ),
+		] ),
+	], { w: 400 } );
+	return read( pairAbsorbed( { host, absorbed: all( host ).map( ( element ) => ( { element, looks: 'Root/4#0' === element.key ? looks : null } ) ), kids: ( e ) => e.kids, calibration: CARD, finder: ( e ) => ( { tpl: e.key } ), fieldOf: ( e ) => e.field, attributes: {} } ) );
+};
+
+test( 'MUST FAIL: a product card\'s name, price and pill are its title, price and tag, though the pill lies in the picture\'s link and the block has a saving badge', () => {
+	const got = card( { field: 'badge' }, [ 'background' ] );
+	assert.equal( got[ '.x__body > .x__title' ], 'Root/6#0', 'the name' );
+	assert.equal( got[ '.x__body > .x__prices > .x__price' ], 'Root/9#0', 'the price' );
+	assert.equal( got[ '.x__body > .x__tag' ], 'Root/4#0', 'the pill' );
+	assert.equal( got[ '.x__media > .x__saving-badge' ], undefined );
+	const ground = card( { field: 'badge' }, [ 'background' ], '£1.19 a cookie', true );
+	assert.equal( ground[ '.x__body > .x__tag' ], 'Root/4#0', 'a picture painted as the link\'s own ground' );
+	assert.equal( ground[ '.x__body > .x__prices > .x__rrp' ], undefined, 'a price per piece is no old price' );
+	assert.equal( got[ '.x__body > .x__prices > .x__rrp' ], undefined, 'a unit is no old price' );
+} );
+
+test( 'negative control: plain words in a picture\'s link are the link\'s own words, and a saving pill is no tag', () => {
+	assert.equal( card( { field: 'badge', position: 'static' }, null )[ '.x__body > .x__tag' ], undefined, 'words with no box of their own' );
+	assert.equal( card( { field: 'badge' }, [ 'background' ], '£20' )[ '.x__body > .x__prices > .x__rrp' ], 'Root/10#0', 'an amount beside the price is the old price' );
+	assert.equal( card( { field: 'saving' }, [ 'background' ] )[ '.x__body > .x__tag' ], undefined, 'a field about the saving' );
+} );
+
+test( 'MUST FAIL: a word and its other endings are one word: a `saveLabel` is the `savingLabel`, and the brand beside it is not', () => {
+	const saving = { id: 's', name: 'saving-badge', setting: 'savingLabel' };
+	assert.deepEqual( names( [ saving, 'title' ], [ 'saveLabel', 'brand', 'name' ] ).parts, { saveLabel: [ 's' ], name: [ 'title' ] } );
+	assert.deepEqual( names( [ saving ], [ 'label' ] ).parts, {}, 'a plain label is no saving' );
+	assert.deepEqual( names( [ 'use' ], [ 'used', 'user' ] ).parts, {}, 'a short word is compared whole' );
+} );
+
+test( 'MUST FAIL: a part named for something of its own is no rival for a role, and a badge is a tag', () => {
+	assert.deepEqual( names( [ 'title', { id: 's', name: 'saving-badge', setting: 'savingLabel' } ], [ 'name' ] ).parts, { name: [ 'title' ] } );
+	assert.deepEqual( names( [ 'tag', { id: 's', name: 'saving-badge', setting: 'savingLabel' } ], [ 'badge' ] ).parts, { badge: [ 'tag' ] } );
+	assert.deepEqual( names( [ 'saving-badge' ], [ 'badge' ] ).parts, {}, 'a badge that names no saving is not the saving' );
+	assert.deepEqual( names( [ 'tag', 'ribbon' ], [ 'badge' ] ).parts, {}, 'two parts of one role' );
+} );
