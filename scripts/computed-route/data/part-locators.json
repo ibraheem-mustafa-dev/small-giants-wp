@@ -7331,7 +7331,7 @@
 			}
 		},
 		"giftstep": {
-			"_comment": "The checkout's gift step: the step the draft's code names (lib/part-look-controls.mjs::giftStepControls), its two choice buttons (tile: the one not picked; tileSelected: the picked one; each tile's first child is its heading line and its own words the line below), the row holding them (tiles: its columns) and what the draft shows only once the gift choice is picked: the name and note fields, their labels, the line under them saying prices are left off (giftOnly) and the tick drawn before it (giftOnlyTick). `probe: tick` presses the choice located as the `probePart` part and reads the page again (lib/part-look-tick.mjs), so the tiles keep the look the page opens with.",
+			"_comment": "The checkout's gift step: the step the draft's code names (lib/part-look-controls.mjs::giftStepControls), its two choice buttons (tile: the one not picked; tileSelected: the picked one; each tile's first child is its heading line and its own words the line below), the row holding them (tiles: its columns), the step itself (fields: the one space down it, between the choices and each field) and what the draft shows only once the gift choice is picked: the name and note fields, their labels, the line under them saying prices are left off (giftOnly) and the tick drawn before it (giftOnlyTick). `probe: tick` presses the choice located as the `probePart` part and reads the page again (lib/part-look-tick.mjs), so the tiles keep the look the page opens with.",
 			"probe": "tick",
 			"probePart": "tile",
 			"anchors": {
@@ -7389,6 +7389,10 @@
 					"self": true,
 					"rel": "parent",
 					"pick": "first"
+				},
+				"fields": {
+					"from": "giftStep",
+					"self": true
 				},
 				"tileLabel": {
 					"from": "giftTiles",

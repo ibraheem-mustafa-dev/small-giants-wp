@@ -50,6 +50,11 @@
 	gap: 0.75rem;
 }
 
+/* A tile is a `<label>`: a page's own label spacing (WooCommerce gives every label a bottom margin) is not the tile's. */
+.sgs-gift-order__tiles .sgs-gift-order__tile {
+	margin: 0;
+}
+
 /* With nothing after them (the gift fields show once the gift tile is chosen) the step's own padding is the space below. */
 .sgs-gift-order__tiles:last-child {
 	margin-bottom: 0;
@@ -62,6 +67,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 0.125rem;
+	text-align: center;
 	min-height: var(--sgs-gift-tile-min-height, 44px);
 	padding: 0.75rem var(--wp--preset--spacing--30, 1rem);
 	border: 0 solid currentcolor;

@@ -62,6 +62,7 @@ test( 'MUST FAIL: the gift step\'s picked and unpicked tiles, their lines and th
 	assert.equal( style( found, 'tileLabel', 'font-size' ), '24px' );
 	assert.equal( style( found, 'tileText', 'font-size' ), '16px', 'the words under the heading line are the tile\'s own text' );
 	assert.equal( found.tiles.length, 1 );
+	assert.deepEqual( found.fields.map( ( x ) => x.tag ), [ 'fieldset' ], 'the space between the fields is the step\'s own' );
 	assert.equal( found.field.length + found.note.length + found.label.length, 0, 'the fields are not drawn until the gift is picked' );
 	// No step named by the code: nothing is read, so a checkout without a gift step never takes the delivery choices.
 	const none = await find( { ...SPEC, shopParts: {} } );

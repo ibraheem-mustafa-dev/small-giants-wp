@@ -1,6 +1,12 @@
 [
 	{
 		"file": "data/part-locators.json",
+		"find": "\"fields\": {\n\t\t\t\t\t\"from\": \"giftStep\",",
+		"replace": "\"fields\": {\n\t\t\t\t\t\"from\": \"giftTiles\",",
+		"why": "the space between the fields is read from a tile"
+	},
+	{
+		"file": "data/part-locators.json",
 		"find": "\"shopPart\": \"checkout-gift-step\"",
 		"replace": "\"tag\": [\"fieldset\"]",
 		"why": "another step's two choices are read as the gift tiles"

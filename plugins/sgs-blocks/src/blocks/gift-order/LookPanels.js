@@ -338,6 +338,23 @@ export default function LookPanels( { attributes, setAttributes } ) {
 						/>
 					) }
 				</ResponsiveOverride>
+				<ResponsiveOverride
+					label={ __( 'Space between gift fields', 'sgs-blocks' ) }
+					value={ attributes.giftFieldGap }
+					onChange={ ( obj ) => setAttributes( { giftFieldGap: obj } ) }
+				>
+					{ ( { ownValue, setOwnValue } ) => (
+						<SgsLengthControl
+							presets={ false }
+							scale="spacing"
+							label={ __( 'Space between gift fields', 'sgs-blocks' ) }
+							hideLabelFromVision
+							value={ ownValue || '' }
+							units={ TILE_UNITS }
+							onChange={ ( val ) => setOwnValue( val || '' ) }
+						/>
+					) }
+				</ResponsiveOverride>
 				<BorderRows
 					names={ {
 						width: 'giftTileBorderWidth',

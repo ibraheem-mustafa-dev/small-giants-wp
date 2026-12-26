@@ -368,6 +368,24 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 			)
 		);
 
+		// One space down the step: between the fields, and above them under the choices.
+		foreach ( array(
+			' .sgs-gift-order__fields' => array( 'gap', 'margin-top' ),
+			' .sgs-gift-order__tiles:not(:last-child)' => array( 'margin-bottom' ),
+		) as $part => $properties ) {
+			$css .= sgs_emit_responsive_css(
+				$root . $part,
+				array_map(
+					static fn( string $property ): array => array(
+						'value'     => $attributes['giftFieldGap'] ?? null,
+						'css'       => $property,
+						'transform' => $length,
+					),
+					$properties
+				)
+			);
+		}
+
 		// Tiles side by side per device: a count of 1 to 4 equal columns (unset keeps the stylesheet's auto-fit columns).
 		$css .= sgs_emit_responsive_css(
 			$root . ' .sgs-gift-order__tiles',

@@ -277,6 +277,18 @@
 						"css:gap": "giftTileGap"
 					}
 				},
+				"fields": {
+					"selector": ".sgs-gift-order__fields",
+					"motion": false,
+					"label": "Gift fields",
+					"order": 11,
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:gap": "giftFieldGap"
+					}
+				},
 				"tileLabel": {
 					"selector": ".sgs-gift-order__tile-label",
 					"motion": false,
@@ -775,6 +787,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Number of choice tiles side by side per device: {desktop,tablet,mobile}, each 1 to 4. Unset keeps the stylesheet's two columns that stack when the column is narrower than two 12rem tiles."
+		},
+		"giftFieldGap": {
+			"type": "object",
+			"default": {},
+			"description": "Space between the gift fields, and between the choices above them and the first field, per device: {desktop,tablet,mobile}, each a CSS length. Unset keeps the stylesheet's spacing."
 		},
 		"giftLabelGap": {
 			"type": "object",

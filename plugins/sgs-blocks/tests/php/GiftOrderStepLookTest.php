@@ -43,6 +43,12 @@ final class GiftOrderStepLookTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__tiles{gap:10px;}', $css );
 	}
 
+	public function test_field_gap_spaces_the_fields_and_the_space_above_them(): void {
+		$css = $this->css( array( 'giftFieldGap' => array( 'desktop' => '14px' ) ) );
+		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__fields{gap:14px;margin-top:14px;}', $css );
+		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__tiles:not(:last-child){margin-bottom:14px;}', $css );
+	}
+
 	public function test_note_padding_pads_the_note_box_after_the_shared_field_padding(): void {
 		$css    = $this->css(
 			array(
@@ -86,6 +92,7 @@ final class GiftOrderStepLookTest extends TestCase {
 	public function test_unset_prints_nothing(): void {
 		$empty = array(
 			'giftTileGap'            => array(),
+			'giftFieldGap'           => array(),
 			'giftNotePadding'        => array(),
 			'giftOnlyFontSize'       => array(),
 			'giftOnlyTickBackground' => '',
