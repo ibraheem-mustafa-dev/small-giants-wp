@@ -595,7 +595,8 @@ $sgs_field_tier_specs = array(
 			array(
 				'value'     => $attributes['fieldTextareaMinHeight'] ?? null,
 				'css'       => 'min-height',
-				'transform' => $sgs_field_height,
+				// A keyword the draft's reading saved (auto, none) states no minimum: 0, so the stylesheet's own minimum goes.
+				'transform' => static fn( $raw ): string => in_array( $raw, array( 'auto', 'none' ), true ) ? '0' : $sgs_field_height( $raw ),
 			),
 		),
 	),

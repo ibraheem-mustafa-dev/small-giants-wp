@@ -67,7 +67,8 @@ if ( is_array( $sgs_ta_height ) && array() !== $sgs_ta_height ) {
 			array(
 				'value'     => $sgs_ta_height,
 				'css'       => 'min-height',
-				'transform' => static fn( $raw ): string => is_numeric( $raw ) ? (string) (float) $raw . 'px' : sgs_css_single_length_value( $raw ),
+				// A keyword the draft's reading saved (auto, none) states no minimum: 0, so the stylesheet's own minimum goes.
+				'transform' => static fn( $raw ): string => is_numeric( $raw ) ? (string) (float) $raw . 'px' : ( in_array( $raw, array( 'auto', 'none' ), true ) ? '0' : sgs_css_single_length_value( $raw ) ),
 			),
 		)
 	);
