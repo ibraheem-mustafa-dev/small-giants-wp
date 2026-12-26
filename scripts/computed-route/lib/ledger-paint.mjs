@@ -5,7 +5,7 @@
 // The rule, for one target (a node's root or one of its slots) and one CSS property:
 //   1. The Fill writes of the node that answer the target (resting writes whose `readSlot`, else `slot`, is the target's
 //      part; for the node's root also those whose part is no target of the node: Fill read them from the root's draft
-//      element and wrote them to a part). Such a write paints its `slot`, unless the slot map records its setting at rest
+//      element and wrote them to a part; a write made for a part, below, is not one). Such a write paints its `slot`, unless the slot map records its setting at rest
 //      on parts that do not include that slot: then the record's `slot`. The properties of the write that the record covers
 //      (the recorded property and its longhands; every property of the write when the slot map has no record) are compared
 //      on that part, or on the target's own element when the part is the target's. A setting placed on the root only because
@@ -16,6 +16,8 @@
 //      one of them (not a pseudo layer) whose default paint differs from the root's at every width is where the block's root
 //      look holds it, and the property is compared there.
 //   3. Otherwise on the target's own element.
+// A write made for a part (the part-look writer's, whose `slot` names the part it read in the draft) never moves a property of the
+// node's root to that part, and rule 2 leaves a property it covers on the root: the draft's root is compared with the live root.
 // The properties the walker reads from the paint carrying most of the text (lib/ledger-diff.mjs::TEXT_READ: colour and
 // typography) are never moved: they are already read where the words paint, on both sides. Box keys (x, y, w, h) are the
 // target's own box. Pure functions.
@@ -39,9 +41,14 @@ export function paintSlots( target, writes, slotMap, { paint = null, targetSlots
 	const own = target.slot || '';
 	const out = new Map();
 	const decided = new Set();
+	const madeForPart = new Set();
 	for ( const w of writes || [] ) {
 		const answers = w.readSlot ?? w.slot ?? '';
 		if ( w.state || ! ( answers === own || ( '' === own && ! targetSlots.has( answers ) ) ) ) {
+			continue;
+		}
+		if ( '' === own && answers && String( w.how || '' ).startsWith( 'part-look' ) ) {
+			writeProps( w ).forEach( ( x ) => covered( x ).forEach( ( p ) => madeForPart.add( p ) ) );
 			continue;
 		}
 		const rec = settings[ w.attr ];
@@ -71,7 +78,7 @@ export function paintSlots( target, writes, slotMap, { paint = null, targetSlots
 			continue;
 		}
 		for ( const p of covered( paintedProps( rec ).join( ',' ) ) ) {
-			if ( ! decided.has( p ) && ! TEXT_READ.has( p ) ) {
+			if ( ! decided.has( p ) && ! madeForPart.has( p ) && ! TEXT_READ.has( p ) ) {
 				( cands.get( p ) || cands.set( p, [] ).get( p ) ).push( { attr, rec } );
 			}
 		}

@@ -63,6 +63,19 @@ test( 'paint part: a write Fill read from the root and wrote to a part that is n
 	assert.equal( paintSlots( { slot: '.q' }, [ { ...w, readSlot: '.q', slot: '.n', attr: 'x' } ], null ).get( 'background-color' )?.slot, '.n' );
 } );
 
+test( 'paint part: a value written for a part never moves the root\'s comparison to that part, by its write or by the default paint', () => {
+	const CARD = { settings: { cardPadding: { slot: '.sgs-card__body', slots: [ '.sgs-card__body' ], property: 'padding', state: null }, thumbSize: { slot: '.sgs-card__thumb', slots: [ '.sgs-card__thumb' ], property: 'width', state: null } } };
+	const paint = { elements: { '': { 375: { 'padding-top': '0px' } }, '.sgs-card__body': { 375: { 'padding-top': '16px' } } } };
+	const part = ( slot, attr, prop ) => ( { node: 'cr-ref-s-3', slot, prop, attr, after: { top: '16px' }, widths: [ 375 ], how: 'part-look-look' } );
+	const writes = [ part( 'body', 'cardPadding', 'padding' ), part( 'gallery-thumb', 'thumbSize', 'width' ) ];
+	assert.equal( paintSlots( { slot: '' }, writes, CARD, { paint } ).size, 0 );
+	// Negative controls: without the part's write the default paint places the padding; a value read from the root's own
+	// element and written to the part is still compared there, beside a part's write of the same property.
+	assert.equal( paintSlots( { slot: '' }, [], CARD, { paint } ).get( 'padding-top' ).slot, '.sgs-card__body' );
+	const rootRead = { ...part( '.sgs-card__body', 'cardPadding', 'padding-top' ), how: 'width-ladder', readSlot: '' };
+	assert.equal( paintSlots( { slot: '' }, [ ...writes, rootRead ], CARD, { paint } ).get( 'padding-top' ).slot, '.sgs-card__body' );
+} );
+
 test( 'paint part: with no write, a root property goes to the one part whose default paint holds it (negative: no paint, a setting on the root)', () => {
 	const paint = { elements: { '': { 375: { 'padding-top': '0px', 'row-gap': '0px' } }, '.sgs-container__inner': { 375: { 'padding-top': '24px', 'row-gap': '8px' } } } };
 	const moves = paintSlots( { slot: '' }, [], CONTAINER, { paint } );
