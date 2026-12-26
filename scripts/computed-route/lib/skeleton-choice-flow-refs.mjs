@@ -21,9 +21,10 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 
 // The record keys of the flow's own pieces. x: the model's reading context (lib/skeleton-choice-flow.mjs); o: { pieces (the
 // controls by role: close, skip, add, next, back), head (the bar holding Close), aside, note (the stage note's element),
-// copies (the model's copies: the note's words shown again) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy,
-// noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc) }.
-export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [] } ) {
+// copies (the model's copies: the note's words shown again), lines (the loop printing the summary's running lines) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy,
+// noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc), lines (the
+// box drawing the running lines: its rule is the summary's divider) }.
+export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [], lines = null } ) {
 	const { t, rec, real, literal, rootKey } = x;
 	const within = ( k ) => ( k ? new Set( [ k, ...t.desc( k ) ] ) : new Set() );
 	const close = within( pieces.close );
@@ -49,7 +50,7 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	const drawing = inNote.find( ( k ) => real( k ) && [ 'img', 'svg' ].includes( rec( k ).realTag ) ) ?? null;
 	const worded = ( k ) => [ k, ...t.desc( k ) ].some( ( d ) => flat( rec( d ).words ) );
 	const noteIcon = drawing ? up( drawing ).filter( ( k ) => inNote.includes( k ) && ! worded( k ) ).pop() ?? drawing : null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon };
+	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: lines ? up( lines )[ 0 ] ?? null : null };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

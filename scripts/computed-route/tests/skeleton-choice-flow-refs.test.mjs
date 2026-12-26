@@ -101,3 +101,15 @@ test( 'MUST FAIL: the flow root reads its stage note icon, the box around the dr
 	const bare = run( [ ...DRAWN, E( 64, 'img', 59, { rendered: R0 } ), E( 65, 'span', 59, { words: 'Ask us', rendered: R0 } ) ], { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
 	assert.deepEqual( bare.draftSlots[ '.icon' ], tpl( 64 ) );
 } );
+
+// MUST FAIL without the `lines` piece: the rule above the running lines kept the block's border colour because no finder
+// named the box that draws them, so summaryDividerColour was never read.
+test( 'MUST FAIL: the flow root reads the box drawing the summary lines, at the divider colour\'s slot', () => {
+	const cal = { ...CAL, 'sgs/choice-flow': { ...CAL[ 'sgs/choice-flow' ], summaryDividerColour: SLOT( '.lines' ) } };
+	const loop = [ E( 70, 'div', 5, { rendered: R0 } ), E( 71, 'sc-for', 70, { items: 2, as: 'r' } ), E( 72, 'div', 71, { rendered: R0 } ), E( 73, 'span', 72, { multi: [ [ 'r.k', 'Frame' ], [ 'r.v', '£80' ] ], words: '{{ r.k }} {{ r.v }}', rendered: R0 } ) ];
+	const flow = run( [ ...DRAWN, ...loop ], { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( flow.draftSlots[ '.lines' ], tpl( 70 ) );
+	// Control: a summary that lists no lines has no rule to read.
+	const bare = run( DRAWN, { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.equal( bare.draftSlots[ '.lines' ], undefined );
+} );
