@@ -155,6 +155,14 @@ if ( '' !== $sgs_fs_preset_bg ) {
 	$sgs_fs_supports_classes[] = 'has-' . $sgs_fs_preset_bg . '-background-color';
 }
 
+// A step that draws its own box (a background or a border) says so, and a card inside it drops its own.
+$sgs_fs_border_box = sgs_border_width_box_for_tier( sgs_border_width_boxes( $attributes['borderWidth'] ?? null ), 'desktop' );
+$sgs_fs_has_border = ! sgs_border_style_is_none( $attributes['borderStyle'] ?? '' )
+	&& (bool) array_filter( (array) $sgs_fs_border_box, static fn( $side ): bool => (float) $side > 0 );
+if ( $sgs_fs_has_border || '' !== $sgs_fs_preset_bg || '' !== ( $attributes['backgroundColour'] ?? '' ) || '' !== ( $attributes['backgroundColourGradient'] ?? '' ) ) {
+	$sgs_fs_supports_classes[] = 'sgs-form-step--boxed';
+}
+
 // A content width set at any device keeps the band that caps it.
 $sgs_fs_has_content_width = false;
 foreach ( (array) ( $attributes['contentWidth'] ?? array() ) as $sgs_fs_cw ) {

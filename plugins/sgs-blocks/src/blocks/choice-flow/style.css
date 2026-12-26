@@ -745,6 +745,8 @@
 	padding-left: calc(20px + var(--sgs-form-row-heading-gutter));
 }
 
+/* A result card inside a step that already draws a box (fields, or a saved box) draws none of its own. */
+.sgs-choice-flow--layout-showcase .sgs-form-step--boxed .sgs-choice-flow-result,
 .sgs-choice-flow--layout-showcase .sgs-choice-flow__step--inline:has(> .sgs-form-field) .sgs-choice-flow-result {
 	padding: 0;
 	border: 0;
