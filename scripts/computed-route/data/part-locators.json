@@ -4025,7 +4025,8 @@
 					"from": "page",
 					"match": {
 						"shopPart": "buybox-instalments"
-					}
+					},
+					"stackGapBefore": true
 				},
 				"valueLadder": {
 					"_comment": "The price ladder under the pack sizes: a box whose children are two or more rows that each hold an amount (a pack, its price each, the saving) and none a control, the box holding no control and no picture, so a group of pack tiles, a row of product cards and a delivery promise beside other lines are not one. A mode rule (data/part-look-modes.json sgs/buybox showLadder) turns the block's ladder off where the draft draws none.",

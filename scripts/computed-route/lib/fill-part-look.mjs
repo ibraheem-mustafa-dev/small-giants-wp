@@ -418,9 +418,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'margin' === property && px( s( 'stack:gap-below' ) ) ) {
 				box.bottom += px( s( 'stack:gap-below' ) );
 			}
-			// The space a column draws above a box under an earlier sibling (the gift box 16px under the basket's lines) is its top margin.
-			if ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {
-				box.top = px( s( 'stack:gap-before' ) );
+			// The space a column draws above a box under an earlier sibling (the gift box 16px under the basket's lines) is added to its own top
+			// margin: the two never collapse in a flex column or a grid.
+			if ( 'margin' === property && px( s( 'stack:gap-before' ) ) ) {
+				box.top += px( s( 'stack:gap-before' ) );
 			}
 			// A heading the draft draws cut out of its box's top border (cutsBorder: a fieldset's legend): the live heading's box rides up the
 			// same distance, a negative top margin, so the box's line runs behind it.

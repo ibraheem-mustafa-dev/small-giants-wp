@@ -170,3 +170,8 @@ test( 'MUST FAIL: the basket gift surface belongs to the cart surface, is writte
 	assert.deepEqual( partLookSurfacesFor( { locators: LOC, template: 'cart', nodes, surfaceKey: 'template-cart' } ).map( ( w ) => w.surface ).sort(), [ 'cart', 'cart-gift' ] );
 	assert.deepEqual( partLookSurfacesFor( { locators: LOC, template: 'cart', nodes: nodes.slice( 0, 1 ), surfaceKey: 'template-cart' } ).map( ( w ) => w.surface ), [ 'cart' ], 'a basket template without the block reads no gift look' );
 } );
+
+test( "a box with its own top margin under an earlier sibling keeps both: the margin and the column's gap", () => {
+	const styles = { 'margin-top': '4px', 'margin-right': '0px', 'margin-bottom': '0px', 'margin-left': '0px', 'stack:gap-before': '10px' };
+	assert.equal( primitive( 'margin', styles ).top, 14 );
+} );
