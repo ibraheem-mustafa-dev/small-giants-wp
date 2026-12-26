@@ -30,6 +30,7 @@ import { readProducts } from './site-build-cart-content.mjs';
 import { pictureOf } from './skeleton-carried.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { idleCentring } from '../../parity/lib/paint.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -226,7 +227,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 			for ( const width of WIDTHS ) {
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
-					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					await declaredFromCascade( { page, found, spec } );
 					states.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
@@ -264,7 +265,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty || null, opener: config.emptyOpener || null } } );
 				try {
 					const pins = emptyPins( spec, reads, width );
-					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					await declaredFromCascade( { page, found, spec } );
 					// The emptied page's parts are read in the same states as the filled page's (an emptied basket's button).
 					states.length && await readHover( { page, found, parts: hover, rows: states, log } );

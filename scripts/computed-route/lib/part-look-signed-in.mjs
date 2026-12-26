@@ -33,6 +33,7 @@ import { readFormErrors } from './part-look-form-errors.mjs';
 import { itemPageInPage, markAlways } from './part-look-item-page.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { idleCentring } from '../../parity/lib/paint.mjs';
 
 // The parts of a locator group a view reads: the parts marked with the view's name (`view: "detail"`), 'tab' every part that names none.
 export function partsOfView( parts, view ) {
@@ -342,7 +343,7 @@ export function tabRecord( found, list = false, empty = null, amount = false ) {
 // lib/part-look-hover.mjs::readHover), and keeps the finds in `reads`/`filled` (mergeViewReads) and the count in `views[ view ][ width ]`.
 // Returns the finds.
 export async function readView( { page, width, view, names, spec, parts, pages, hover = [], states = [], reads, filled, views, log = () => {} } ) {
-	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 	await declaredFromCascade( { page, found, spec } );
 	states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 	mergeViewReads( { reads, filled, found, width, view, parts } );

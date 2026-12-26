@@ -380,5 +380,45 @@ export function partElement( el, slot, prefix ) {
 	return [ ...el.querySelectorAll( `:scope ${ slot }` ) ].find( ( e ) => ! nested( e ) && drawn( e ) ) || null;
 }
 
+// Whether a centred alignment on `el` paints nothing: moving the box that aligns its words to the start edge moves none of its lines or
+// boxes (words that fill their box, such as a button's own, which hugs them). Proved on the page, then put back exactly. A box with no
+// words of its own to measure (a field's value or prompt) proves nothing. Self-contained: it is passed into pages as source.
+export function idleCentring( el ) {
+	let box = el;
+	while ( box.parentElement && /^(inline|contents)$/.test( getComputedStyle( box ).display ) ) {
+		box = box.parentElement;
+	}
+	let words = 0;
+	const places = () => {
+		const texts = document.createTreeWalker( box, NodeFilter.SHOW_TEXT );
+		const range = document.createRange();
+		const rects = [ ...box.querySelectorAll( '*' ) ].flatMap( ( e ) => [ ...e.getClientRects() ] );
+		words = 0;
+		for ( let t = texts.nextNode(); t; t = texts.nextNode() ) {
+			range.selectNodeContents( t );
+			const lines = t.textContent.trim() ? [ ...range.getClientRects() ] : [];
+			words += lines.length;
+			rects.push( ...lines );
+		}
+		return rects.flatMap( ( b ) => [ b.x, b.y, b.width, b.height ] );
+	};
+	if ( box.matches( 'input, select, textarea' ) || box.querySelector( 'input, select, textarea' ) ) {
+		return false;
+	}
+	const attr = box.getAttribute( 'style' );
+	const was = getComputedStyle( box ).textAlign;
+	const before = places();
+	if ( ! words ) {
+		return false;
+	}
+	box.style.setProperty( 'transition', 'none', 'important' );
+	box.style.setProperty( 'text-align', 'left', 'important' );
+	const moved = places().some( ( v, i ) => Math.abs( v - before[ i ] ) > 0.5 );
+	box.style.setProperty( 'text-align', was, 'important' );
+	box.getBoundingClientRect();
+	null === attr ? box.removeAttribute( 'style' ) : box.setAttribute( 'style', attr );
+	return ! moved;
+}
+
 // The source collectPair and hoverStyles rebuild their paint helpers from.
-export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape, partElement, tplKeyOf ].map( ( f ) => f.toString() ).join( ';\n' );
+export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape, partElement, idleCentring, tplKeyOf ].map( ( f ) => f.toString() ).join( ';\n' );

@@ -26,6 +26,7 @@ import { LINE_SOURCES } from './fill-declared.mjs';
 import { openPage } from './part-look-run.mjs';
 import { dcOf } from './template-piece-draft.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { idleCentring } from '../../parity/lib/paint.mjs';
 
 // The kinds of handoff record that draw over the page (the basket drawer, a bag panel, a modal), on every route.
 const OVERLAY_KINDS = new Set( [ 'drawer', 'panel', 'modal' ] );
@@ -130,7 +131,7 @@ export async function probeOpenings( { draftDir, file, spec, names, pages, route
 			const at = o.file ? o.route : route;
 			try {
 				opened = await openPage( browser, { url, width, config: at || o.opener || o.clicks ? { route: at ?? null, opener: o.opener ?? null, clicks: o.clicks } : null } );
-				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, lines: LINE_SOURCES, pages, pxTol: PX_TOL } );
+				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, idle: idleCentring.toString(), lines: LINE_SOURCES, pages, pxTol: PX_TOL } );
 				const stamps = Object.fromEntries( Object.entries( found ).filter( ( [ , l ] ) => l[ 0 ]?.tpl ).map( ( [ p, l ] ) => [ p, { tpl: l[ 0 ].tpl, host: l[ 0 ].host ?? null } ] ) );
 				out.push( { ...o, located: Object.entries( found ).filter( ( [ , l ] ) => l.length ).map( ( [ p ] ) => p ), stamps } );
 			} catch ( e ) {

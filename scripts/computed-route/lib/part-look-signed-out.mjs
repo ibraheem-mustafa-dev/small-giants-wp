@@ -29,6 +29,7 @@ import { runOpeningSteps } from './part-look-run.mjs';
 import { readFormErrors } from './part-look-form-errors.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { idleCentring } from '../../parity/lib/paint.mjs';
 
 // The views in the order a visitor reaches them.
 export const SIGNED_OUT_VIEWS = [ 'register', 'lost', 'lost-sent', 'lost-reset', 'lost-error', 'lost-done' ];
@@ -351,7 +352,7 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 						if ( ! names.length ) {
 							return;
 						}
-						const found = await page.evaluate( findPartsInPage, { spec: { ...spec, parts: { ...spec.parts, ...parts }, pins }, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+						const found = await page.evaluate( findPartsInPage, { spec: { ...spec, parts: { ...spec.parts, ...parts }, pins }, names, props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 						await declaredFromCascade( { page, found, spec: { ...spec, parts: { ...spec.parts, ...parts } } } );
 						states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 						for ( const [ part, list ] of Object.entries( found ) ) {

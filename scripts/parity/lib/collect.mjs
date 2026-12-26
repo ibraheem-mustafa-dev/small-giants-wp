@@ -132,7 +132,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	// eslint-disable-next-line no-new-func
-	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, tplKeyOf } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, tplKeyOf };` )();
+	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, idleCentring, tplKeyOf } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, idleCentring, tplKeyOf };` )();
 	const el = resolve( finder );
 	if ( ! el ) {
 		return { missing: true };
@@ -385,33 +385,12 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	if ( 'object-fit' in styles && ! /^(img|video|canvas|iframe|object|embed)$/.test( ( parts[ 'object-fit' ] || el ).localName ) ) {
 		delete styles[ 'object-fit' ];
 	}
-	// A centred alignment that moves no line or box in the draft (words that fill their box: a button's own, which hugs them) paints
-	// nothing: it reads as the start edge. Proved on the page, on the box whose lines it aligns, then put back exactly (`opts.idleCentre`).
-	if ( opts?.idleCentre && /center$/.test( styles[ 'text-align' ] || '' ) ) {
-		let box = carrier || el;
-		while ( box.parentElement && /^(inline|contents)$/.test( getComputedStyle( box ).display ) ) {
-			box = box.parentElement;
-		}
-		const places = () => {
-			const texts = document.createTreeWalker( box, NodeFilter.SHOW_TEXT );
-			const range = document.createRange();
-			const rects = [ ...box.querySelectorAll( '*' ) ].flatMap( ( e ) => [ ...e.getClientRects() ] );
-			for ( let t = texts.nextNode(); t; t = texts.nextNode() ) {
-				range.selectNodeContents( t );
-				rects.push( ...range.getClientRects() );
-			}
-			return rects.flatMap( ( b ) => [ b.x, b.y, b.width, b.height ] );
-		};
-		const attr = box.getAttribute( 'style' );
-		const was = getComputedStyle( box ).textAlign;
-		const before = places();
-		box.style.setProperty( 'transition', 'none', 'important' );
-		box.style.setProperty( 'text-align', 'left', 'important' );
-		const moved = places().some( ( v, i ) => Math.abs( v - before[ i ] ) > 0.5 );
-		box.style.setProperty( 'text-align', was, 'important' );
-		box.getBoundingClientRect();
-		null === attr ? box.removeAttribute( 'style' ) : box.setAttribute( 'style', attr );
-		if ( ! moved ) {
+	// A centred alignment that paints nothing in the draft (paint.mjs::idleCentring). `opts.idleCentre` 'unread' (Fill's own read): no
+	// alignment is read, so none is written; true (a comparing read): it reads as the start edge, which is how it paints.
+	if ( opts?.idleCentre && /center$/.test( styles[ 'text-align' ] || '' ) && idleCentring( carrier || el ) ) {
+		if ( 'unread' === opts.idleCentre ) {
+			delete styles[ 'text-align' ];
+		} else {
 			styles[ 'text-align' ] = 'start';
 		}
 	}
