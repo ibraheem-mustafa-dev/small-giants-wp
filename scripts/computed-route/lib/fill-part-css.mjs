@@ -231,7 +231,7 @@ const sameLength = ( saved, css ) => sameText( String( saved ).replace( /px$/, '
 export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it', 'the-setting-default-shows-it': 'the setting that paints it draws the draft value left empty', 'used-by-a-block-setting': 'a setting of the block already took this value into what it paints' };
 
 // The properties the block's placed settings paint at rest on a class, and through the settings of the named parts.
-const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
+export const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
 // A gradient border draws its ring on a masked pseudo-element: that layer's ground, padding and radius are the ring's, so they
 // hold nothing of the part's own box; nor does a placement on the press class, which is no resting look.
 const NOT_A_RING = "NOT EXISTS (SELECT 1 FROM setting_placements m WHERE m.block_slug = p.block_slug AND m.setting = p.setting AND m.part = p.part AND m.props LIKE '%mask-composite%')";

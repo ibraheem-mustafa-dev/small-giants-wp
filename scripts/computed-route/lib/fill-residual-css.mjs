@@ -33,7 +33,7 @@ import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
 import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath, settingHolding } from './setting-holds.mjs';
-import { sheetOf, stated } from './fill-part-css.mjs';
+import { sheetOf, stated, placedOn } from './fill-part-css.mjs';
 import { liveValue } from './block-sheet.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
@@ -703,6 +703,14 @@ function heldByParent( { nodes, flat, rec, reads, r, db, snapshot, calFor } ) {
 
 const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? ( 0 === lo ? 'every width' : `${ lo }px and up` ) : `${ lo }-${ hi - 1 }px` );
 
+// What words carry: the inherited text properties and text decoration. A words part is one whose placed settings paint nothing else.
+const wordsCarry = ( prop ) => isInherited( prop ) || prop.startsWith( 'text-decoration' );
+function wordsPart( db, block, slot ) {
+	const cls = /\.([\w-]+)(?::nth-of-type\(\d+\))?$/.exec( String( slot ?? '' ) )?.[ 1 ];
+	const props = cls ? [ ...placedOn( db, block, cls ) ] : [];
+	return props.length > 0 && props.every( wordsCarry );
+}
+
 // The padding sides of an element's border box, by the axis they take size from.
 const SIDE_AXIS = { 'padding-left': 'w', 'padding-right': 'w', 'padding-top': 'h', 'padding-bottom': 'h' };
 // The setting this node holds for the size on `axis` that paints a part calibration measured as the root's box on that axis
@@ -896,6 +904,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `it follows the text colour of ${ host.slot || 'the root' }, which ${ host.attr } holds; no rule, so it keeps following` } );
 				continue;
 			}
+			// Words with no element of their own are read from the element they sit in, which an outer part reads too: its box is that part's.
+			const sitsIn = ! wordsCarry( canonicalName( r.row.property ) ) && wordsPart( db, rec.name, r.target.slot ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( t.slot, r.target.slot ) && oneElement( reads, t, r.target ) ) : null;
+			if ( sitsIn ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `the words sit in the element ${ sitsIn.slot || 'the root' } reads, so its box is not theirs` } );
+				continue;
+			}
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
@@ -952,7 +966,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			// The stacking order of a root placed out of flow goes with its position, on the root.
 			const stacked = 'z-index' === canonicalName( r.row.property ) && 0 === depth( r.target.slot ) && outOfFlow( [ r.target.id, ...rec.targets.filter( ( t ) => oneElement( reads, t, r.target ) ).map( ( t ) => t.id ) ] );
-			const inner = ! holder && ! stacked && ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && ( ! t.only?.length || t.only.includes( r.row.property ) ) && oneElement( reads, t, r.target ) ) : null;
+			const inner = ! holder && ! stacked && ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && ( ! t.only?.length || t.only.includes( r.row.property ) ) && ( wordsCarry( canonicalName( r.row.property ) ) || ! wordsPart( db, rec.name, t.slot ) ) && oneElement( reads, t, r.target ) ) : null;
 			if ( inner ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inner.slot } reads the same draft element and paints it; its own row holds ${ r.row.property } there` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ inner.slot } read one draft element; held on ${ inner.slot }, the inner of the two, not written on ${ r.target.slot || 'the root' }` );
