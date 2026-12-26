@@ -329,7 +329,18 @@ export function labelLookWrites( { labels = [], legends = [], attributes = {}, s
 		.map( ( [ attr, value ] ) => ( { attr, value, merge: 'replace' } ) );
 }
 
-// A choice field's question on one line with its choices: `widths` holds the reading's `question` ({ beside, gap }) at 1440, 768
+// Whether a question's box (`q`) shares a line with the first choice and sits before it, and the space between them. `choices`
+// holds the boxes read on the choices; the leftmost is the first choice's edge.
+export const questionLine = ( q, choices = [] ) => {
+	const c = choices.filter( Boolean ).sort( ( a, z ) => a.x - z.x )[ 0 ];
+	if ( ! q || ! c ) {
+		return null;
+	}
+	const beside = q.y < c.y + c.h - 1 && q.y + q.h > c.y + 1 && q.x + q.w <= c.x + 1;
+	return { beside, gap: beside ? Math.max( 0, Math.round( c.x - q.x - q.w ) ) : null };
+};
+
+// A choice field's question on one line with its choices: `widths` holds `questionLine` at 1440, 768
 // and 375. Nothing is written unless the draft sets it beside at some width; the block's own place is above, its gap 12px.
 export function questionPlacementWrites( { widths = [], attributes = {} } ) {
 	const [ desktop, tablet, mobile ] = widths;

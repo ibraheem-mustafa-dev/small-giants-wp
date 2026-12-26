@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { labelLookWrites, questionPlacementWrites } from '../lib/fill-form-behaviour.mjs';
+import { labelLookWrites, questionPlacementWrites, questionLine } from '../lib/fill-form-behaviour.mjs';
 import { formWrites } from '../lib/fill-form.mjs';
 import { openDb } from '../lib/db.mjs';
 
@@ -79,4 +79,13 @@ test( 'negative control: a question above its choices everywhere writes nothing;
 	assert.deepEqual( place( [ null, null, null ] ), {} );
 	assert.deepEqual( place( [ side( 12 ), side( 12 ), side( 12 ) ] ), { questionPlacement: { desktop: 'beside' } } );
 	assert.deepEqual( place( [ side( 12 ), null, null ], { questionPlacement: { desktop: 'beside' } } ), {} );
+} );
+
+test( 'MUST FAIL: the question and the first choice are compared by their boxes: same line and before it, or not', () => {
+	const box = ( x, y, w, h ) => ( { x, y, w, h } );
+	// The leftmost box read on the choices is the first choice, whichever slot holds it.
+	assert.deepEqual( questionLine( box( 141, 2096, 61, 24 ), [ box( 305, 2088, 80, 41 ), box( 218, 2088, 75, 41 ) ] ), { beside: true, gap: 16 } );
+	assert.deepEqual( questionLine( box( 141, 2040, 61, 24 ), [ box( 141, 2088, 75, 41 ) ] ), { beside: false, gap: null } );
+	assert.equal( questionLine( undefined, [ box( 141, 2088, 75, 41 ) ] ), null );
+	assert.equal( questionLine( box( 141, 2040, 61, 24 ), [ undefined ] ), null );
 } );

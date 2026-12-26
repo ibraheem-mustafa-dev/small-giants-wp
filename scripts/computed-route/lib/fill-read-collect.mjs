@@ -373,35 +373,15 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 					return { label, description: leaves.length > 1 ? text( leaves[ 1 ] ) : '', on: 'true' === c.getAttribute( 'aria-pressed' ) || 'true' === c.getAttribute( 'aria-checked' ) };
 				} );
 			}
-			// A choice group's question: its legend, else its labelling element, else the words drawn inside the group before its first
-			// choice, else the words drawn before the group. A block holding a heading is the section's heading, which has a look of its
-			// own, not the question.
+			// A choice group's question: its legend, else its labelling element, else the words drawn before the group. A block holding a
+			// heading is the section's heading, which has a look of its own, not the question.
 			const grouped = ( f.chips || el.matches( 'fieldset, [role="radiogroup"], [role="group"]' ) ) && ! control;
 			if ( grouped ) {
 				const before = el.previousElementSibling || el.parentElement?.previousElementSibling;
 				const headed = before && ( before.matches( 'h1, h2, h3, h4, h5, h6, [role="heading"]' ) || before.querySelector( 'h1, h2, h3, h4, h5, h6, [role="heading"]' ) );
 				const named = document.getElementById( el.getAttribute( 'aria-labelledby' ) || '' );
-				let lead = null;
-				for ( let box = f.chips ? el : null; box && ! lead; box = [ ...box.children ].find( ( c ) => c !== pressed[ 0 ] && c.contains( pressed[ 0 ] ) ) || null ) {
-					for ( const c of box.children ) {
-						if ( c === pressed[ 0 ] || c.contains( pressed[ 0 ] ) ) {
-							break;
-						}
-						if ( text( c ) && ! c.matches( 'h1, h2, h3, h4, h5, h6, [role="heading"]' ) && ! c.querySelector( 'h1, h2, h3, h4, h5, h6, [role="heading"], input, select, textarea, button' ) ) {
-							lead = c;
-							break;
-						}
-					}
-				}
-				const ask = el.querySelector( 'legend' ) || named || lead || ( headed ? null : before );
+				const ask = el.querySelector( 'legend' ) || named || ( headed ? null : before );
 				f.legendLook = ask && ! ask.querySelector( 'input, select, textarea, button' ) ? lookOfWords( ask ) : null;
-				// Whether the question shares a line with the choices (drawn before the first one), and the space left between them.
-				if ( f.chips && f.legendLook ) {
-					const a = ask.getBoundingClientRect();
-					const c = pressed[ 0 ].getBoundingClientRect();
-					const beside = a.top < c.bottom - 1 && a.bottom > c.top + 1 && a.right <= c.left + 1;
-					f.question = { beside, gap: beside ? Math.max( 0, Math.round( c.left - a.right ) ) : null };
-				}
 			}
 			// The label that names the control: inside its box (floating) or outside it (static); and a live "n / max" counter beside it.
 			if ( control ) {
