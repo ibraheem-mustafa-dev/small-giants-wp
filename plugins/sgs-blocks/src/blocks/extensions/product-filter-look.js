@@ -14,7 +14,7 @@
  * Sort: `sgsSortBackground`, `sgsSortBorderColour`, `sgsSortBorderWidth`, `sgsSortBorderRadius`, `sgsSortFontWeight`, `sgsSortFontFamily`,
  * `sgsSortHeight`, `sgsSortPaddingInline`, `sgsSortShadow` (+ `sgsSortShadowColour`), the hover fill and border colour
  * (`sgsSortHoverBackground`, `sgsSortHoverBorderColour`) and the keyboard-focus border colour (`sgsSortFocusBorderColour`).
- * Results count: `sgsCountFontSize`, `sgsCountFontWeight`.
+ * Results count: `sgsCountFontSize`, `sgsCountFontWeight`, `sgsCountMargin`.
  *
  * @package SGS\Blocks
  */
@@ -197,6 +197,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						...settings.attributes,
 						sgsCountFontSize: { type: 'string', default: '' },
 						sgsCountFontWeight: { type: 'string', default: '' },
+						sgsCountMargin: { type: 'object', default: {} },
 					},
 				};
 			}
@@ -758,6 +759,23 @@ if ( ! window.__sgsFilterLookRegistered ) {
 									setAttributes,
 									'sgsCountFontWeight'
 								) }
+								<SgsBoxControl
+									label={ __( 'Margin', 'sgs-blocks' ) }
+									values={
+										attributes.sgsCountMargin &&
+										'object' ===
+											typeof attributes.sgsCountMargin
+											? attributes.sgsCountMargin
+											: {}
+									}
+									units={ LENGTH_UNITS }
+									presets
+									onChange={ ( next ) =>
+										setAttributes( {
+											sgsCountMargin: next || {},
+										} )
+									}
+								/>
 							</PanelBody>
 						) }
 					</InspectorControls>
@@ -941,6 +959,10 @@ if ( ! window.__sgsFilterLookRegistered ) {
 				rows = [
 					[ 'count-line-font-size', attributes.sgsCountFontSize ],
 					[ 'count-line-weight', attributes.sgsCountFontWeight ],
+					[
+						'count-line-margin',
+						boxShorthand( attributes.sgsCountMargin ),
+					],
 				];
 			} else {
 				rows = [

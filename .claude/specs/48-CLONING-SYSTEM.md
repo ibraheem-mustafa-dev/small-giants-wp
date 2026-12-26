@@ -3089,7 +3089,7 @@ Status: partly built. Built: the header pin per tier (`tests/fill-header-sticky.
 
 **Built**
 - WooCommerce's sorting and results count replace the draft's sort control and count, with the draft's "Sort" label (`scripts/computed-route/lib/template-piece-shop-sort.mjs::place`, kind `shop-sort` in `scripts/computed-route/data/template-pieces.json`).
-- Fill writes the chips', sort select's and results count's looks from part-look's `shop-chips`, `shop-sort` and `shop-count` surfaces: `sgsChipRadius`, `sgsChipPadding`, `sgsChipFontSize`, resting and chosen colours through WooCommerce's `customChip*` settings with `sgsChipPaintButtons` on, `sgsCountFontSize` and `sgsCountFontWeight` (pairing needs the reseed that writes their database rows).
+- Fill writes the chips', sort select's and results count's looks from part-look's `shop-chips`, `shop-sort` and `shop-count` surfaces: `sgsChipRadius`, `sgsChipPadding`, `sgsChipFontSize`, resting and chosen colours through WooCommerce's `customChip*` settings with `sgsChipPaintButtons` on, `sgsCountFontSize`, `sgsCountFontWeight` and `sgsCountMargin` (pairing needs the reseed that writes their database rows).
 - Part-look's `shop` surface writes the product card's look (`scripts/computed-route/lib/fill-part-look.mjs`), option pickers and value ladder off where the draft's card draws neither; 198 of the block's 495 settings had no part in the framework database.
 
 **Not built:** the problem row and refusal above; the loop rules for products, brands and reviews; the unsupported-sort row; the filter at Mama's gift finder; the `amount` removal; the two framework builds.

@@ -47,6 +47,7 @@
 //             resting look, so the chosen element's value is written even when the draft draws it the same as at rest (lib/fill-part-look.mjs::buildLook)
 //   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
 //             field of a step but the first), so the block has no one default there: the draft's value is always written (`keep:varies`)
+//             Also for a default stated relative to the part's own text size (a flex layout's 0.5em gap).
 //   glyphCross  (a part) the Lucide icon the live block draws its cross with, where the draft may type the cross as a character: the read
 //             also takes the thickness of the typed glyph's strokes, and size and line are fitted together (lib/fill-part-look.mjs).
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close

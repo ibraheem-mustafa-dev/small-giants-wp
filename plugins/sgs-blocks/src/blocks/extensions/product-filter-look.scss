@@ -29,6 +29,10 @@
 	font-weight: var(--sgs-fl-count-line-weight);
 }
 
+.sgs-filter-look-preview--count-line-margin .woocommerce-result-count {
+	margin: var(--sgs-fl-count-line-margin);
+}
+
 .sgs-filter-look-preview--chip-min-height .wc-block-product-filter-chips__item {
 	min-height: var(--sgs-fl-chip-min-height);
 }

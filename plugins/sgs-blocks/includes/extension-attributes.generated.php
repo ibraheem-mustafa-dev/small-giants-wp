@@ -146,6 +146,7 @@ return array(
 	'sgsConditionUserRole' => array( 'type' => 'array' ),
 	'sgsCountFontSize' => array( 'type' => 'string' ),
 	'sgsCountFontWeight' => array( 'type' => 'string' ),
+	'sgsCountMargin' => array( 'type' => 'object' ),
 	'sgsCountryHidden' => array( 'type' => 'boolean' ),
 	'sgsCouponApplyBackground' => array( 'type' => 'string' ),
 	'sgsCouponApplyBorder' => array( 'type' => 'object' ),

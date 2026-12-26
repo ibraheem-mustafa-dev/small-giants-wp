@@ -50,7 +50,8 @@
  * `select.orderby`; `sgsSortHoverBackground` and `sgsSortHoverBorderColour` on its hover (and keyboard focus) through
  * `sgs_hover_state_rules()`, and `sgsSortFocusBorderColour` on `:focus-visible`.
  *
- * Results count (`sgsCountFontSize`, `sgsCountFontWeight`): printed on the block's root and its count line.
+ * Results count: `sgsCountFontSize`, `sgsCountFontWeight` and `sgsCountMargin` (a {top,right,bottom,left} box, each set
+ * side printed), on the count line.
  *
  * The frontend rule is a scoped `<style>` tag, never a style="" attribute (Spec 32), on the block's own uid
  * class or a minted `sgs-filter-look-<8hex>` scope.
@@ -378,7 +379,7 @@ function sgs_filter_look_sort_css( array $attrs, string $scope ): string {
 }
 
 /**
- * The scoped CSS for a results count block's look settings: the size and weight of the count line.
+ * The scoped CSS for a results count block's look settings: the size, weight and margin of the count line.
  *
  * @param array<string, mixed> $attrs Stored block attributes.
  * @param string               $scope Scope class name, no leading dot.
@@ -395,6 +396,7 @@ function sgs_filter_look_count_css( array $attrs, string $scope ): string {
 	if ( '' !== $weight ) {
 		$decls[] = 'font-weight:' . $weight;
 	}
+	$decls = array_merge( $decls, sgs_box_object_longhand_list( $attrs['sgsCountMargin'] ?? null, 'margin' ) );
 	// The line alone: a relative size also set on the block would compound (1.25em of 1.25em).
 	return sgs_filter_look_rule( '.sgs-filter-look.' . $scope . ' .woocommerce-result-count', $decls );
 }

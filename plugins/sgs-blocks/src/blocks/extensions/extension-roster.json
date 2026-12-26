@@ -201,7 +201,8 @@
 				"sgsSortHoverBorderColour": { "type": [ "string", "object" ], "default": "", "role": "visual", "css_property": "border-color", "css_element": "sort-select", "css_state": "hover", "blocks": [ "woocommerce/catalog-sorting" ] },
 				"sgsSortFocusBorderColour": { "type": "string", "default": "", "role": "visual", "css_property": "border-color", "css_element": "sort-select", "css_state": "focus", "blocks": [ "woocommerce/catalog-sorting" ] },
 				"sgsCountFontSize": { "type": "string", "default": "", "role": "visual", "css_property": "font-size", "css_element": "results-count", "blocks": [ "woocommerce/product-results-count" ] },
-				"sgsCountFontWeight": { "type": "string", "default": "", "role": "visual", "css_property": "font-weight", "css_element": "results-count", "blocks": [ "woocommerce/product-results-count" ] }
+				"sgsCountFontWeight": { "type": "string", "default": "", "role": "visual", "css_property": "font-weight", "css_element": "results-count", "blocks": [ "woocommerce/product-results-count" ] },
+				"sgsCountMargin": { "type": "object", "default": {}, "role": "layout", "css_property": "margin", "css_element": "results-count", "blocks": [ "woocommerce/product-results-count" ] }
 			}
 		},
 		{

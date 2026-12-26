@@ -16517,6 +16517,7 @@
     "woocommerce/product-results-count::sgsConditionUserRole": "behaviour",
     "woocommerce/product-results-count::sgsCountFontSize": "visual",
     "woocommerce/product-results-count::sgsCountFontWeight": "visual",
+    "woocommerce/product-results-count::sgsCountMargin": "layout",
     "woocommerce/product-results-count::sgsCustomCss": "styling",
     "woocommerce/product-results-count::sgsCustomCssId": "behaviour",
     "woocommerce/product-results-count::sgsCustomCssNote": "behaviour",

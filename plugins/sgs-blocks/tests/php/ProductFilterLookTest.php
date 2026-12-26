@@ -249,6 +249,12 @@ namespace {
 			$this->assertSame( $block, \SGS\Blocks\sgs_inject_filter_look( $block, array( 'blockName' => 'woocommerce/product-results-count', 'attrs' => array() ) ) );
 		}
 
+		public function test_results_count_margin_prints_each_set_side_on_the_line(): void {
+			$css = \SGS\Blocks\sgs_filter_look_count_css( array( 'sgsCountMargin' => array( 'top' => '0px', 'bottom' => '18px' ) ), 'sgs-look-9c8b7a6d' );
+			$this->assertSame( '.sgs-filter-look.sgs-look-9c8b7a6d .woocommerce-result-count{margin-top:0px;margin-bottom:18px;}', $css );
+			$this->assertSame( '', \SGS\Blocks\sgs_filter_look_count_css( array( 'sgsCountMargin' => array() ), 'sgs-look-9c8b7a6d' ) );
+		}
+
 		public function test_chip_least_height_prints_on_the_buttons_and_nothing_when_unset(): void {
 			$css = \SGS\Blocks\sgs_filter_look_chips_css( array( 'sgsChipMinHeight' => '46px' ), 'sgs-look-1a2b3c4d' );
 			$this->assertStringContainsString( '.wc-block-product-filter-chips__item{min-height:46px;}', $css );

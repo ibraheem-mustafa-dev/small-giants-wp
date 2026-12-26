@@ -505,7 +505,7 @@
 						"css:color-gradient": "tagTextColourGradient",
 						"css:-webkit-text-stroke-width": "tagTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "tagTextStrokeColour",
-						"input:padding": "tagPadding"
+						"css:padding": "tagPadding"
 					},
 					"states": {
 						"hover": {

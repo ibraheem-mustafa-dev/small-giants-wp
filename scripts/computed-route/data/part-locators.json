@@ -4412,6 +4412,7 @@
 						"text": "words"
 					},
 					"perRoot": true,
+					"paddingDrawn": true,
 					"pick": {
 						"index": 0
 					}
@@ -6607,7 +6608,10 @@
 			},
 			"parts": {
 				"chip-list": {
-					"sameAs": "chipRow"
+					"sameAs": "chipRow",
+					"varies": [
+						"gap"
+					]
 				},
 				"chip": {
 					"from": "chipRow",
