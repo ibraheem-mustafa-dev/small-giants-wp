@@ -395,3 +395,21 @@ test( 'MUST FAIL: a state a part takes from the hover of another part of its blo
 	assert.match( built( '10' ), /&:hover \.f__input \{ border-top-color:/ );
 	assert.match( built( '99' ), /& \.f__input:hover \{ border-top-color:/ );
 } );
+
+test( 'a transform that only centres a placed box is part of its placement, not the motion layer\'s resting pose', () => {
+	const moved = { property: 'transform', value: 'matrix(1, 0, 0, 1, -131, 0)' };
+	const cls = ( declared ) => classifyRow( { node: 'n0', block: 'sgs/card', slot: '', state: null, reason: gapReason( 'transform' ), ...moved }, { calFor, db, declaredAt: () => declared } );
+	for ( const d of [ 'translateX(-50%)', 'translate(-50%, -50%)', 'translate(-50%, 0px)', 'translateY(-50%)' ] ) {
+		assert.doesNotMatch( cls( d ).cause, /^motion-rest/, d );
+	}
+	for ( const d of [ 'translateX(-105%)', 'translate(-50%, 16px)', 'rotate(-2deg)', 'translateX(-50%) rotate(3deg)', 'translateX(0)', null ] ) {
+		assert.match( cls( d ).cause, /^motion-rest/, String( d ) );
+	}
+} );
+
+test( 'a centring shift is written as the draft declares it, one rule for every width, not as one px matrix per width', () => {
+	const w = world();
+	W.forEach( ( x ) => ( w.reads.declared = { ...w.reads.declared, [ x ]: { '0:.f__input': { transform: 'translateX(-50%)' } } } ) );
+	run( w, [ row( { property: 'transform', value: '{"375":"matrix(1, 0, 0, 1, -91, 0)","768":"matrix(1, 0, 0, 1, -109, 0)","1440":"matrix(1, 0, 0, 1, -131, 0)"}' } ) ] );
+	assert.equal( css( w ), '& .f__input { transform: translateX(-50%); }' );
+} );

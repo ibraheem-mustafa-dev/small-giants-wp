@@ -76,6 +76,12 @@ const LAYOUT = /^(display|position|top|right|bottom|left|inset(-.+)?|float|clear
 // The properties that place an element out of flow.
 const PLACING = /^(position|top|right|bottom|left|inset(-.+)?|z-index)$/;
 const MOTION_REST = /^(transform|transform-origin|rotate)$/;
+// Whether a declared transform only centres its box on an offset (`translateX(-50%)`, `translate(-50%, -50%)`): a part of the
+// element's placement, which no resting field of the motion layer holds.
+export const centringShift = ( v ) => {
+	const t = String( v ?? '' ).replace( /\s+/g, '' );
+	return /^(translate[XY]?\((-50%|0(px|%)?)(,(-50%|0(px|%)?))?\))+$/.test( t ) && t.includes( '-50%' );
+};
 const ALIGN = /^(justify-content|align-items|align-content|justify-items|align-self|justify-self)$/;
 // The properties the motion layer holds at rest: its `rest` fields' CSS properties, and `transform` (with `rotate`) where
 // a rest field is a rotation custom property the transform reads (`--sgs-rot-rest`). Read once per database.
@@ -353,7 +359,7 @@ export function isUnsetValue( canon, value, position = null ) {
 
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db, positionAt(width)?
 // (the draft element's position there) }.
-export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
+export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null } ) {
 	const reason = String( row.reason ?? '' );
 	const prop = String( row.property ?? '' );
 	if ( ! isCssProperty( prop ) ) {
@@ -407,7 +413,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	// The block's motion layer holds a resting pose (motion_fields rows of state `rest`: a resting origin, and resting rotations
 	// as custom properties the transform reads): a resting transform or origin on a block with motion targets is the motion
 	// pass's to write, never Custom CSS, which would fight the pose someone later sets in the motion panel.
-	if ( ! state && MOTION_REST.test( canon ) && restPose( db ).has( canon ) && db.prepare( 'SELECT 1 FROM motion_targets WHERE block_slug = ?' ).get( row.block ) ) {
+	const centres = 'transform' === canon && values.length > 0 && values.every( ( [ w ] ) => centringShift( declaredAt( w ) ) );
+	if ( ! state && ! centres && MOTION_REST.test( canon ) && restPose( db ).has( canon ) && db.prepare( 'SELECT 1 FROM motion_targets WHERE block_slug = ?' ).get( row.block ) ) {
 		return { cls: 'route', cause: `motion-rest: the block's motion layer holds a resting ${ canon } (motion_fields, state rest)` };
 	}
 	// A value that does at every width what the block's part already paints (the width ladder's effect rule: `normal`
@@ -775,7 +782,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
-		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null } );
+		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null } );
 		// An inherited text property read on the root, refused only because the setting that paints it sits on a part below the root,
 		// is still the root's own value for every text of the block no setting holds (a separator glyph beside the messages): when a part
 		// that prints text keeps neither a setting nor the draft's value by default, it is the root's rule to write, and the row is
@@ -1154,6 +1161,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				}
 			}
 			const values = Object.fromEntries( widths.map( ( w ) => [ w, String( all[ w ] ).trim() ] ) );
+			// A centring shift is written as declared: the computed matrix holds the box's px size at one width only.
+			const shift = ( w ) => reads.declared?.[ w ]?.[ target.id ]?.transform;
+			if ( 'transform' === prop && ! state && widths.every( ( w ) => centringShift( shift( w ) ) ) ) {
+				widths.forEach( ( w ) => ( values[ w ] = String( shift( w ) ).trim() ) );
+			}
 			// A full-bleed element's viewport width is held by its margin setting's end side (lib/fill-bleed.mjs).
 			const bled = '' === target.slot ? bleedMargin( { prop, state, values, margin: node.attributes?.margin, paintWidth: ( w ) => paintAt( cal, target.slot, 'width', w )?.value, rects: Object.fromEntries( widths.map( ( w ) => [ w, reads.widths?.[ w ]?.[ target.id ]?.rect ] ) ) } ) : null;
 			if ( bled ) {
