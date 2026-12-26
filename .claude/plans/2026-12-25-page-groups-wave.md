@@ -9,10 +9,10 @@ created: 2026-12-25
 ## Where it stands
 
 - **2026-12-26.** Bean approved the corrected list on 25 December ("go for it. Build the corrected list fix."). **The two rounds (232 fixes, 18 packages), the clean-up round and the seven packages for Mama's findings are all built, joined, tested and pushed** (`83e84235e`).
-- **Now:** the three reclones `e1` are finished (Mama's 13:04, Eye Care 13:55, Indus 15:32). Nothing is deployed. **Build nothing before Bean's yes** to `.claude/causes/2026-12-26-reclone-faults.json`, which holds the ten main faults; `python scripts/causes.py check` lists what is still unanswered. Not in it yet, and to be answered the same way first: photo tag size, pack prices, dots on chips and the flavours title gap, low list ticks, "16 frames" colour, Eye Care's delivery gap, the bag line by the discount field, Indus hint lines.
+- **Now:** the three reclones `e1` are finished (Mama's 13:04, Eye Care 13:55, Indus 15:32). Nothing is deployed. **Build nothing before Bean's yes** to `.claude/causes/2026-12-26-reclone-faults.json`, which holds all 18 faults a visitor sees, each checked by an independent reader (ten faults listed first, F5 among them older, and eight older ones; the colour dots on chips are right and were dropped).
 - **The way of working is now enforced** (Bean, 26 December, 15:38): root `CLAUDE.md` "Finding a cause" and `scripts/causes.py`.
 - **Correction:** the order tick's fix was built (`f917fd500`) and ran, but never acted: it searched by a record that holds no class name, and its test used a stand-in.
-- **Needed from Bean:** nothing until the full list is proposed. Few helpers: the weekly allowance is short.
+- **Needed from Bean:** yes or no to the 18, built as one wave, then the three reclones. Few helpers: the weekly allowance is short.
 
 ## The 107 open rows and 125 extras of the `d1` reclones (checked 26 December)
 

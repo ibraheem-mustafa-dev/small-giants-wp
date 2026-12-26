@@ -14,9 +14,26 @@
   "P7": "The words in the phone order summary bar are centred on Mama's checkout",
   "P8": "The order confirmation tick turns to -16 degrees and jumps back to -8",
   "P9": "Mama's help page was refused and not rebuilt",
-  "P10": "The line above the button on Indus's contact and trade forms is dark"
+  "P10": "The line above the button on Indus's contact and trade forms is dark",
+  "P11": "The badge on Mama's gift photos is 4px bigger, and every photo badge on Mama's gifts, shop and product has a shadow",
+  "P12": "Prices on Mama's pack tiles are spaced out and faded until picked",
+  "P13": "The \"16 frames\" count on Eye Care's shop is near black",
+  "P15": "The flavours title sits 2px above its chips on Mama's product",
+  "P16": "Ticks sit half a line or more low beside text that wraps, at 375px on Eye Care's product",
+  "P17": "40px between the delivery cards and the address on Eye Care's checkout",
+  "P18": "No space between the parts of the order summary on Mama's checkout: the last bag line touches the discount field, and that touches the totals",
+  "P19": "Hint lines under the fields of Indus's trade form are 13px",
+  "P14": "Colour dots on the flavour chips on Mama's product"
  },
- "notFaults": [],
+ "notFaults": [
+  {
+   "points": [
+    "P14"
+   ],
+   "what": "Colour dots on the flavour chips on Mama's product",
+   "why": "A mistake of mine: the draft draws a 22px colour dot on every flavour chip, with the tick inside it once picked (measured in the running draft). The clone draws them too, 20px"
+  }
+ ],
  "faults": [
   {
    "id": "F1",
@@ -354,7 +371,7 @@
     "reuses": "part-look-resolve.mjs::paintsOwn"
    },
    "tried": {
-    "reported": "not tried: seen in the records only",
+    "reported": "centring off in the page: words start at 36.0px as in the draft (66.1px before)",
     "second": "not tried: same bar, second setting",
     "opposite": "not tried: a button wider than its words",
     "invented": "not tried: needs the rule in code"
@@ -382,7 +399,7 @@
    "since": {
     "who": "mine",
     "commit": "33ff1eaff",
-    "how": "No movement was saved on 25 December; the first run holding it ran on 33ff1eaff, 26 December 06:37. Which commit of that night began to copy the turn was not singled out"
+    "how": "No movement was saved on 25 December; the first run holding it was 26 December 06:37, on 33ff1eaff. The fix, f917fd500, came at 08:47 and was in the e1 run without acting"
    },
    "lastFix": "f917fd500 built the right fix (angles counted from the resting turn) and was in the e1 run, but it never acted: no note and no write in the record",
    "layer": "filling",
@@ -413,7 +430,10 @@
     "run": "rest.mjs: the pass run on the saved page with the real records",
     "today": "0 writes"
    },
-   "verifier": {}
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause, twin and count confirmed in the code; the commit named is the first run that showed it, not the one that built the unused fix"
+   }
   },
   {
    "id": "F9",
@@ -440,9 +460,9 @@
     "difference": "Their answers slide open, which writes no such value; only an instant opening gives the 1ms"
    },
    "reach": {
-    "how": "skeletons with question lists, three sites",
-    "places": 3,
-    "right": 2,
+    "how": "f9b.mjs: the lint over all 91 saved skeletons; 9 hold question lists",
+    "places": 9,
+    "right": 8,
     "wrong": 1,
     "rollback": "Mama's answers would slide where the draft opens at once"
    },
@@ -451,7 +471,7 @@
     "reuses": "the move buildAccordion already makes; the skeleton lint"
    },
    "tried": {
-    "reported": "not tried: needs the step in code, then the lint on the saved skeleton",
+    "reported": "the opening time moved into decided on the saved skeleton: lint 0 problems (1 before)",
     "second": "not tried: no second skeleton is refused",
     "opposite": "Eye Care's skeleton has nothing to move",
     "invented": "not tried: needs the step in code first"
@@ -513,6 +533,406 @@
    "verifier": {
     "verdict": "corrected",
     "said": "a second reader checked the cause, date, twin and counts against code and records on 26 December (no browser); corrections are in"
+   }
+  },
+  {
+   "id": "F11",
+   "points": [
+    "P11"
+   ],
+   "seen": "The badge on Mama's gift photos is 4px bigger, and every photo badge on Mama's gifts, shop and product has a shadow",
+   "measured": {
+    "draft": "109.2 x 27.9px, no shadow (gifts)",
+    "clone": "113.3 x 32px, shadow 0 1px 4px",
+    "finished": "not measured: the live shop keeps its own look"
+   },
+   "since": {
+    "who": "older",
+    "commit": "72e973c33",
+    "how": "The badge style dates from 10 June; every kept run shows it"
+   },
+   "lastFix": "tagPadding was given to the shop reader, which cured shop and product; that it stands down on gifts was in the report and not looked at",
+   "layer": "filling",
+   "faultPoint": "fill report, gifts: tag padding 4px and shadow none settled \"equal\" at .sgs-product-card__body > .sgs-product-card__tag, by the comparison with the setting record",
+   "cause": "Two readers look at a card's badge. The shop reader writes what the draft shows; the general comparison writes only what differs from the block's own look, and where it can find the badge the shop reader stands down for it. On gifts it can find it, but compares with the badge's look inside the text (4px 10px, no shadow), because the setting record's test card has no photo badge; the stylesheet gives a badge on the photo its own 6px 12px and shadow. So it says \"equal\" and nobody writes. The shadow has no setting at all",
+   "twin": {
+    "where": "Mama's shop page, padding",
+    "difference": "No finder names the badge on the shop's cards, so the general comparison never claims it and the shop reader writes the 4px 10px"
+   },
+   "reach": {
+    "how": "badges compared at the in-text address, three sites, confirmed by the checker",
+    "places": 4,
+    "right": 0,
+    "wrong": 4,
+    "rollback": "Nothing on these three sites"
+   },
+   "fix": {
+    "rule": "A part a block draws in more than one place is measured in each and compared in the place this instance draws it; a reader stands down only where the other has compared that same place; the badge gains a shadow setting",
+    "reuses": "the instance checks part-switches.json already holds; the shared shadow control"
+   },
+   "tried": {
+    "reported": "padding and shadow set in the page on gifts: 109.2 x 27.9, as the draft",
+    "second": "shop: shadow off, box already 109.2",
+    "opposite": "cards with the badge in the text: their comparison is right today and stays",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "tag2.mjs: badge box and shadow, draft beside clone",
+    "today": "4 boxes 4px bigger; shadows on every photo badge"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the gifts page does have the shop reader and it stood down; all four compared cards are wrong, none right"
+   }
+  },
+  {
+   "id": "F12",
+   "points": [
+    "P12"
+   ],
+   "seen": "Prices on Mama's pack tiles are spaced out and faded until picked",
+   "measured": {
+    "draft": "letter spacing normal, opacity 1",
+    "clone": "0.26px, opacity 0.72",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ccdec9cd1",
+    "how": "The look is the option picker's own since 24 September; the wrong verdict has stood since the tiles were first compared"
+   },
+   "lastFix": "none: not in the 232 fixes",
+   "layer": "filling",
+   "faultPoint": "fill report: letter spacing on pick-tile-price settled \"the block already paints the draft value there\"; opacity reported as having no setting",
+   "cause": "To decide whether a rule is needed, block-sheet.mjs::sheetOf reads the stylesheet of the block that owns the setting, on the idea that a block paints its own parts. The buy box's tiles are drawn by the option picker, whose stylesheet states both values, so the check sees neither",
+   "twin": {
+    "where": "Mama's product, the size and corners of the same tiles",
+    "difference": "Those values differ from what the buy box sheet gives, so a rule was written; here the draft asks for \"normal\", which looks already true when the picker's sheet is not read"
+   },
+   "reach": {
+    "how": "verdicts \"already paints\" on parts another block draws, three sites; the three wrong ones are proved in the page, the other 115 are judged again by the new rule and listed",
+    "places": 118,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "Values the block really paints would be written again as custom CSS"
+   },
+   "fix": {
+    "rule": "The check reads the stylesheet of every block that draws the part, known from the classes on the printed element; a resting opacity other than the draft's counts as a look to write",
+    "reuses": "block-sheet.mjs::sheetOf, called once per block class on the part"
+   },
+   "tried": {
+    "reported": "both off in the page: letter spacing normal and opacity 1 on the price, as the draft",
+    "second": "not tried: the \"each\" line fades too, and its cure was not tried alone",
+    "opposite": "the picked tile shows opacity 1 today and stays",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t9.mjs: letter spacing and opacity of tile prices",
+    "today": "£9.50: 0.26px, 0.72"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause confirmed; the three readings sit on one page, and 118 other verdicts judge a part whose class belongs to another block"
+   }
+  },
+  {
+   "id": "F13",
+   "points": [
+    "P13"
+   ],
+   "seen": "The \"16 frames\" count on Eye Care's shop is near black",
+   "measured": {
+    "draft": "rgb(107,101,94)",
+    "clone": "rgb(20,20,20)",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b9b770b16",
+    "how": "The function dates from 19 December; every run since writes these rules"
+   },
+   "lastFix": "A colour rule was written for it and was in the run; it reached nothing, because no check asks the page whether a saved rule finds an element",
+   "layer": "filling",
+   "faultPoint": "fill report, shop: \"& .wp-block-woocommerce-product-results-count .woocommerce-result-count { color }\", from fill-part-css.mjs::groupText",
+   "cause": "groupText puts \"& \" (inside this block) before every part's address. That fits addresses that start inside the block; WooCommerce parts are addressed from the block's own root class, so the rule looks for the block inside itself",
+   "twin": {
+    "where": "Parts of SGS blocks, whose addresses start below the root",
+    "difference": "Their address never begins with the block's own class"
+   },
+   "reach": {
+    "how": "t15.mjs: saved rules on the page whose first class is the block's own element and which find nothing inside it (23 on nine pages, 27 over all), among all custom CSS writes",
+    "places": 2853,
+    "right": 2826,
+    "wrong": 27,
+    "rollback": "Every custom rule would lose its scope"
+   },
+   "fix": {
+    "rule": "An address that begins with the block's own root class is joined to & instead of placed inside it, in the one function that builds scoped addresses; after the build a check lists saved rules that find no element",
+    "reuses": "fill-scoped-selector.mjs::scopedSelector, taught this case, and called by groupText too; dead.mjs for the check"
+   },
+   "tried": {
+    "reported": "colour on the block's own element in the page: rgb(107,101,94)",
+    "second": "not tried: the shop's sort box has the same shape of rule and is among the 27",
+    "opposite": "part rules of SGS blocks keep their address",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "dead.mjs plus the count of self-nested rules",
+    "today": "27 rules of 18 kinds"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the self-nesting is real; the shared function builds the same address today, so it must change itself; the checker counted 4 from the reports, the pages show 23 on nine pages, most on the media block's own element"
+   }
+  },
+  {
+   "id": "F15",
+   "points": [
+    "P15"
+   ],
+   "seen": "The flavours title sits 2px above its chips on Mama's product",
+   "measured": {
+    "draft": "12px",
+    "clone": "2px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "fc4f70235",
+    "how": "The setting (10 December) never reached this title; every kept run shows it"
+   },
+   "lastFix": "pickerLabelGap was added for the pickers' titles and is saved as 10px; it was checked on the pack size title",
+   "layer": "block",
+   "faultPoint": "render: pickerLabelGap 10px paints .sgs-buybox__picker-label-row and .sgs-option-picker__label (buybox/spacing.php), not .sgs-buybox-pick__group-title",
+   "cause": "The buy box draws titles with three pieces of code: its own row, the option picker's label and the pick group's title. The setting was built naming the first two, because the page it was built for had no pick groups",
+   "twin": {
+    "where": "The pack size title on the same page",
+    "difference": "It is an option picker label, one of the two classes named"
+   },
+   "reach": {
+    "how": "pickerLabelGap writes on three sites, and the title classes on those pages",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "The pack size titles would lose their gap"
+   },
+   "fix": {
+    "rule": "The setting names every title class the buy box draws, from one list that all its title settings share",
+    "reuses": "spacing.php; the title class list in configurator-look.php"
+   },
+   "tried": {
+    "reported": "10px added in the page: 12px as in the draft",
+    "second": "pack size title: already right",
+    "opposite": "Eye Care's product has no pick group and does not change",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t11.mjs: space under the title",
+    "today": "2px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause confirmed; the home page has the same title, but only in Build your Zookie, which is custom and out of scope"
+   }
+  },
+  {
+   "id": "F16",
+   "points": [
+    "P16"
+   ],
+   "seen": "Ticks sit half a line or more low beside text that wraps, at 375px on Eye Care's product",
+   "measured": {
+    "draft": "level with the first line (0.4px)",
+    "clone": "11px low on two lines, 22px on three",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "4eb695b1d",
+    "how": "The list has centred its icons since February"
+   },
+   "lastFix": "aec10728c (25 December) added markerAlign, which offers only \"center\" and acts only on round dots; it was built for the one list whose draft centres",
+   "layer": "block",
+   "faultPoint": "unmapped rows: \"markerAlign holds center; none paints align-items normal\" (or baseline, or flex-start) on 177 readings",
+   "cause": "The list centres each icon on its whole item, which looks right while the text is one line. The draft lines the icon up with the first line, and the block has no value that says so, so Fill reports it and leaves the default",
+   "twin": {
+    "where": "Lists of one line items on the same pages",
+    "difference": "With one line, the middle of the item and the middle of the first line are the same place"
+   },
+   "reach": {
+    "how": "t17.mjs: every visible icon list on 29 pages of the three clones at 375px; the only icons more than 5px off the first line are in one list",
+    "places": 33,
+    "right": 32,
+    "wrong": 1,
+    "rollback": "Nothing: a list that saved \"center\" keeps it"
+   },
+   "fix": {
+    "rule": "markerAlign gains \"first line\" for icons and dots alike: the icon box is one text line tall and stands at the top. Fill writes it wherever the draft starts the icon at the top or on the baseline; a site that saved nothing keeps today's look",
+    "reuses": "markerAlign; the one line tall box the round dot already uses in style.css"
+   },
+   "tried": {
+    "reported": "icon box one line tall at the top, in the page: 1.5px from the first line on all three wrapped items (11.3, 22.1 and 11.3 before)",
+    "second": "not tried: Indus lists wrap too, their icons were not matched by the script",
+    "opposite": "one line items do not move (0.0)",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t12.mjs: icon middle against first line",
+    "today": "11.3, 22.1, 11.3px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause and numbers confirmed; the report holds 177 readings (94 normal, 80 baseline, 3 flex-start), not 119"
+   }
+  },
+  {
+   "id": "F17",
+   "points": [
+    "P17"
+   ],
+   "seen": "40px between the delivery cards and the address on Eye Care's checkout",
+   "measured": {
+    "draft": "12px",
+    "clone": "40px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "965a7505a",
+    "how": "The reader dates from 19 November; the same on every kept run"
+   },
+   "lastFix": "sgsDeliveryGap was built for this gap (11 November) and Fill does write it, as 0; it was checked that it is written, not that it is right or wins",
+   "layer": "reading",
+   "faultPoint": "fill report: sgsDeliveryGap 0px, read as the bottom margin of delivery-step (part-locators.json)",
+   "cause": "Two sides. The reader takes the smallest section that holds the delivery cards, since in WooCommerce that is the delivery step; in the draft one section holds the cards and the address, so it reads the margin below the address. And the 0 it writes loses to the space set for all steps, which is printed later at equal weight",
+   "twin": {
+    "where": "The other checkout steps, 40px apart in both",
+    "difference": "Each of those is a section of its own in the draft"
+   },
+   "reach": {
+    "how": "sgsDeliveryGap writes on three sites",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Nothing: neither value it wrote shows"
+   },
+   "fix": {
+    "rule": "The space after a part is measured to the next thing the clone draws after it, not read from the margin of the box round it; and a setting for one step is printed after the setting for all steps",
+    "reuses": "the distance reader used for carried margins; commerce-look/payment-coupon.php"
+   },
+   "tried": {
+    "reported": "12px in the page: address starts 12px below the cards",
+    "second": "not tried: Mama's checkout writes the same 0",
+    "opposite": "steps that are their own section keep 40px",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t9.mjs: cards to address",
+    "today": "40px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed; the setting that wins is the space for all steps, sgsStepMargin, printed later"
+   }
+  },
+  {
+   "id": "F18",
+   "points": [
+    "P18"
+   ],
+   "seen": "No space between the parts of the order summary on Mama's checkout: the last bag line touches the discount field, and that touches the totals",
+   "measured": {
+    "draft": "14px between parts",
+    "clone": "0px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "861fedb1b",
+    "how": "The setting was built on 11 November on the outer box; the same on every kept run"
+   },
+   "lastFix": "It was on the list of small points as a missing margin on the discount row and given no fix; the 14px had been saved all along",
+   "layer": "block",
+   "faultPoint": "render: sgsSummaryGap 14px paints row-gap on the outer order summary block, whose only child holds all the rows",
+   "cause": "The setting was named after the WooCommerce block it styles, and paints that block's own element. A gap spaces only an element's children, and WooCommerce puts one box between the block and its rows, so there is a single child and nothing to space",
+   "twin": {
+    "where": "sgsRowGap, the space between the two columns, on the same page",
+    "difference": "It paints the element whose own children are the columns; the summary's setting paints one box too far out"
+   },
+   "reach": {
+    "how": "sgsSummaryGap writes on three sites: Mama's checkout 14px, Mama's basket 12px, Eye Care checkout 0",
+    "places": 3,
+    "right": 1,
+    "wrong": 2,
+    "rollback": "Nothing: it draws nothing today"
+   },
+   "fix": {
+    "rule": "A gap setting paints the element whose own children are the rows it spaces; the selector table is checked for that, setting by setting, against the page WooCommerce prints",
+    "reuses": "sgsSummaryGap and the selector table"
+   },
+   "tried": {
+    "reported": "14px on the inner box in the page: discount field at 328 and totals at 390, both as in the draft",
+    "second": "Mama's basket: not tried, same setting and the same extra box",
+    "opposite": "Eye Care's 0 stays 0: nothing moves",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t16.mjs: rows of the order summary",
+    "today": "0px between them"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "my twin and cause were wrong: the rows are neighbours, and the space is saved on the summary's outer box, which draws nothing; retried in the page with that cause"
+   }
+  },
+  {
+   "id": "F19",
+   "points": [
+    "P19"
+   ],
+   "seen": "Hint lines under the fields of Indus's trade form are 13px",
+   "measured": {
+    "draft": "15px",
+    "clone": "13px",
+    "finished": "not measured: a fault of the clone only"
+   },
+   "since": {
+    "who": "older",
+    "commit": "875196fe5",
+    "how": "The setting exists since 7 October and has never been read; the same on every kept run"
+   },
+   "lastFix": "none: not in the 232 fixes",
+   "layer": "reading",
+   "faultPoint": "fill report: helpTextFontSize unread, \"no draftSlots finder names ... .sgs-form-field__help\"",
+   "cause": "Fill reads a part only if a finder says where it is in the draft. The form's settings were added without one, and an unread part is reported but stops nothing",
+   "twin": {
+    "where": "The hint under the password field on the account form",
+    "difference": "It has a finder of its own, accountPasswordHelperText"
+   },
+   "reach": {
+    "how": "forms whose saved fields hold a hint, three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Not a rule taken out: nothing is read today"
+   },
+   "fix": {
+    "rule": "A finder for a field's hint: the words after the control inside the same label or field; a form saves its look once. A setting whose part this form draws but no finder reads is listed as open at the end of the run",
+    "reuses": "the account form's hint finder"
+   },
+   "tried": {
+    "reported": "15px set in the page: both visible hints at 15px, as the draft",
+    "second": "not tried: no other form on the three sites saves a hint",
+    "opposite": "the account form keeps its own finder",
+    "invented": "not tried: needs the rule in code, run on saved records before the build"
+   },
+   "check": {
+    "run": "t8.mjs: hint size",
+    "today": "13px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause confirmed; only the trade form saves hint lines, so it is one place; the twin's finder has another name"
    }
   }
  ]

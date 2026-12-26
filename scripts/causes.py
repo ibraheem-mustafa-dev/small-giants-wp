@@ -304,7 +304,7 @@ def refusal(session, committing=False):
 # Commands that write the files named in the same part of the line.
 WRITERS = re.compile(r"""(?:\bsed\b[^\n]*?\s-\w*i|\bperl\b[^\n]*?\s-\w*i|\bprettier\b[^\n]*--write|\beslint\b[^\n]*--fix|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout\b[^\n]*\s--\s|restore\b|apply\b)|\bpatch\s|\btee\b|\b(?:Set-Content|Add-Content|Out-File|New-Item|Clear-Content)\b|WriteAllText)""", re.I)
 COPIES = re.compile(r'\b(?:cp|mv|Copy-Item|Move-Item)\b', re.I)
-REDIRECT = re.compile(r"""(?<![0-9&=-])>{1,2}\s*(["']?[^\s"'&|;]+)""")
+REDIRECT = re.compile(r"""(?<![0-9&=-])>{1,2}(?!=)\s*(["']?[^\s"'&|;]+)""")
 SCRIPT_WRITE = re.compile(r"""(?:\bopen\(\s*([^,()]+(?:\([^()]*\))?[^,()]*),\s*(?:mode=)?['"][wa]|\b(?:writeFileSync|os\.replace)\(\s*([^,]+),|([\w.()'"/:\\-]+)\.(?:write_text|write_bytes|open\(\s*['"][wa]))""")
 CD = re.compile(r"""\b(?:cd|pushd|Set-Location)\s+["']?([^\s"'&;]+)""")
 
