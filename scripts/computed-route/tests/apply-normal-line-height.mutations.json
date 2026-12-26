@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/apply-probe-items.mjs",
-		"find": " || ! differs( wantAs, have[ 0 ] ) ) ) {",
+		"find": " || ! unlike( wantAs, have[ 0 ] ) ) ) {",
 		"replace": " ) ) {",
 		"why": "a live that already paints the draft's normal line box in px still gets a write"
 	},

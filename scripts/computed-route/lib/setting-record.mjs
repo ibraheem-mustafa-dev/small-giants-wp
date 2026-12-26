@@ -388,8 +388,9 @@ function taggedPaths( own, subject, look ) {
 // subject (partPaths).
 //
 // The record keeps one selector for a part and state, so a rule that places the part in one spot may stand for others that do not
-// (a menu link's hover colour, recorded with the accordion row's rule, paints every link). An element outside the row's place is
-// left out only when a rival row paints it: the same class, property and state, for a setting block_attributes files under another
+// (a menu link's hover colour, recorded with the accordion row's rule, paints every link; a field's height, recorded with its
+// `input` rule, paints the drop-downs too). An element outside the row's place, or of another tag than it names, is left out only
+// when a rival row paints it: the same class, property and state, for a setting block_attributes files under another
 // part (the buy box's own button beside the basket bar's). A rival whose rule names a class the look draws nowhere (a featured
 // item's hover) paints none of these elements.
 export function rowPaths( row, look, block, rivals = [] ) {
@@ -418,7 +419,7 @@ function subjectPaths( row, look, block, inPlace ) {
 	if ( at < 0 ) {
 		return modifierPaths( own, part, comps.at( -1 ).text, look );
 	}
-	const placed = taggedPaths( inPlace ? placedPaths( own, comps.slice( 0, at ), look ) : own, comps[ at ].text, look );
+	const placed = inPlace ? taggedPaths( placedPaths( own, comps.slice( 0, at ), look ), comps[ at ].text, look ) : own;
 	if ( at === comps.length - 1 ) {
 		return placed;
 	}

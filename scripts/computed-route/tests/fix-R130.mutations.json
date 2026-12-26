@@ -67,7 +67,7 @@
 	},
 	{
 		"file": "lib/fill-form.mjs",
-		"find": "node.draftChrome && take( chromeWrites(",
+		"find": "( node.draftChrome || Object.keys( fromSteps ).length ) && take( chromeWrites(",
 		"replace": "false && take( chromeWrites(",
 		"why": "Fill never writes the recorded chrome"
 	},

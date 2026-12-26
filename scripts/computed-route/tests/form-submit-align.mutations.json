@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "...( place ? { place } : {} ) };",
-		"replace": "};",
+		"find": "...( place ? { place } : {} ), ...( narrow",
+		"replace": "...( narrow",
 		"why": "the draft element answers no place"
 	},
 	{

@@ -48,8 +48,12 @@
 }
 
 /* A form with its own Gap setting spaces its field rows by it too, through the
-   content-width wrapper where the form has one. */
-.sgs-form--has-gap > .sgs-container__inner,
+   content-width wrapper where the form has one. A gap the wrapper states for
+   itself wins, so that rule carries no weight. */
+:where(.sgs-form--has-gap > .sgs-container__inner) {
+	gap: inherit;
+}
+
 .sgs-form--has-gap .sgs-form__inner {
 	gap: inherit;
 }
