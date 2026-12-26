@@ -28,6 +28,7 @@
 			"radio-option-flat",
 			"radio-option-layout",
 			"totals-description",
+			"use-billing",
 			"validation-error"
 		],
 		"gift sgs/gift-order": [

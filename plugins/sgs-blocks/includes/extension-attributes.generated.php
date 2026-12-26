@@ -1069,7 +1069,6 @@ return array(
 	'sgsTotalValueLineHeightUnit' => array( 'type' => 'string' ),
 	'sgsTotalValueTextDecoration' => array( 'type' => 'string' ),
 	'sgsTotalValueTextTransform' => array( 'type' => 'string' ),
-	'sgsUseBillingHidden' => array( 'type' => 'boolean' ),
 	'sgsUseBillingMargin' => array( 'type' => 'object' ),
 	'sgsVisibleCards' => array( 'type' => 'object' ),
 );

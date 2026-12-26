@@ -635,15 +635,6 @@
 					"match": { "tag": ["p", "div", "span", "small"], "ownText": true, "mentions": "guest", "lacks": { "tag": ["a"] } },
 					"blocks": ["woocommerce/checkout"]
 				},
-				"use-billing": {
-					"_comment": "A tick box for using one address for billing too.",
-					"any": [
-						{ "from": "page", "match": { "tag": ["label"], "mentions": "billing", "has": { "tag": ["input"], "inputType": ["checkbox"] } } },
-						{ "from": "page", "match": { "tag": ["label"], "mentions": "same address", "has": { "tag": ["input"], "inputType": ["checkbox"] } } }
-					],
-					"smallest": true,
-					"blocks": ["woocommerce/checkout"]
-				},
 				"country-field": {
 					"_comment": "A country field, told by its autocomplete or by words naming it.",
 					"any": [

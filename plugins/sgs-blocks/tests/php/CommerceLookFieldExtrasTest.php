@@ -198,12 +198,6 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringContainsString( $field . ':not(:has(option:not([disabled]) ~ option:not([disabled]))){display:none;}', $this->css( array( 'sgsCountryHidden' => true ) ) );
 	}
 
-	public function test_the_billing_tick_box_hides_only_while_ticked(): void {
-		$box = '.wc-block-checkout__use-address-for-billing';
-		$this->assertStringNotContainsString( $box, $this->css( array() ) );
-		$this->assertStringContainsString( $box . ':has(input:checked){display:none;}', $this->css( array( 'sgsUseBillingHidden' => true ) ) );
-	}
-
 	public function test_sign_in_looks_reach_the_line_below_the_account_box(): void {
 		$css = $this->css(
 			array(

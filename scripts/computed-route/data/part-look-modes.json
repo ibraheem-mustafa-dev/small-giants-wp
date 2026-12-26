@@ -1445,12 +1445,6 @@
 					"whenAbsent": "country-field"
 				},
 				{
-					"setting": "sgsUseBillingHidden",
-					"value": true,
-					"whenFound": "address-form",
-					"whenAbsent": "use-billing"
-				},
-				{
 					"setting": "sgsAddressColumnsMobile",
 					"value": 2,
 					"whenBeside": {

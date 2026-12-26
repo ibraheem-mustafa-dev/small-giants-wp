@@ -43,7 +43,7 @@ function sgs_commerce_look_field_controls( string $block, string $root, string $
 /**
  * The form switches, which need no field look. The guest checkout line is hidden from view only (the email field describes
  * itself by it). The Country drop-down hides only while it offers one country, as in a shop that sells to one; its value still
- * submits. The billing tick box hides only while ticked, so billing stays the delivery address. Two address columns on phones lay the fields as WooCommerce does on wider screens: names, town, county, postcode
+ * submits. Two address columns on phones lay the fields as WooCommerce does on wider screens: names, town, county, postcode
  * and phone in pairs, everything else full width.
  *
  * @param array<string, mixed> $attrs Set attributes.
@@ -60,11 +60,6 @@ function sgs_commerce_look_field_switches_css( array $attrs, string $block, stri
 	$country = sgs_commerce_look_selector( 'country_field', $block, $root, ':not(:has(option:not([disabled]) ~ option:not([disabled])))' );
 	if ( ! empty( $attrs['sgsCountryHidden'] ) && '' !== $country ) {
 		$css .= $country . '{display:none;}';
-	}
-	// Ticked only: an unticked box means the customer has a separate billing address, and hiding it would leave no way back.
-	$billing = sgs_commerce_look_selector( 'use_billing', $block, $root, ':has(input:checked)' );
-	if ( ! empty( $attrs['sgsUseBillingHidden'] ) && '' !== $billing ) {
-		$css .= $billing . '{display:none;}';
 	}
 	if ( 2 !== (int) ( $attrs['sgsAddressColumnsMobile'] ?? 0 ) || '' === sgs_commerce_look_selector( 'address_split', $block, $root ) ) {
 		return $css;

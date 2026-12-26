@@ -398,7 +398,6 @@
 				"sgsFieldLabelPosition": { "type": "string", "enum": [ "above", "floating", "placeholder" ], "role": "visual", "css_property": "input:label-position", "css_element": "field-label" },
 				"sgsGuestNoticeHidden": { "type": "boolean", "role": "behaviour", "css_property": "input:guest-notice", "css_element": "guest-notice" },
 				"sgsCountryHidden": { "type": "boolean", "role": "behaviour", "css_property": "input:country-field", "css_element": "country-field" },
-				"sgsUseBillingHidden": { "type": "boolean", "role": "behaviour", "css_property": "input:use-billing", "css_element": "use-billing" },
 				"sgsAddressColumnsMobile": { "type": "number", "role": "behaviour", "css_property": "input:address-columns", "css_element": "address-form" },
 				"sgsItemBackground": { "type": "string", "role": "colour-background", "css_property": "background-color", "css_element": "line-item" },
 				"sgsItemBorderWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-width", "css_element": "line-item" },
