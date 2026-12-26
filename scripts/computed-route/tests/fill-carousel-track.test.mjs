@@ -62,3 +62,24 @@ test( 'a scrolling flex row with no gap and no padding writes neither setting an
 	assert.deepEqual( st.out.unmapped.map( ( u ) => u.property ), [ 'color' ] );
 	assert.equal( isSidewaysRow( {} ), false );
 } );
+
+const GRID = { display: 'grid', 'grid-auto-flow': 'row', 'overflow-x': 'visible', 'column-gap': '14px', 'padding-left': '40px', 'padding-right': '40px' };
+
+test( 'MUST FAIL: a slider that scrolls at one width and is a grid at the others keeps the grid\'s item gap there, and no room from it', () => {
+	const { node, st } = run( ( w ) => ( 375 === w ? ROW : GRID ) );
+	assert.deepEqual( node.attributes.slideGap, { desktop: '14px', mobile: '22px' } );
+	assert.deepEqual( node.attributes.slideBleed, { mobile: '20px' } );
+	assert.deepEqual( st.out.writes.map( ( w ) => [ w.attr, w.widths ] ), [ [ 'slideGap', [ 375, 768, 1440 ] ], [ 'slideBleed', [ 375 ] ] ] );
+} );
+
+test( 'invented: each grid width keeps its own gap, and a grid with no gap writes none for that width', () => {
+	const gaps = { 375: '20px', 768: '32px', 1440: 'normal' };
+	const { node } = run( ( w ) => ( 375 === w ? ROW : { ...GRID, 'column-gap': gaps[ w ] } ) );
+	assert.deepEqual( node.attributes.slideGap, { tablet: '32px', mobile: '22px' } );
+} );
+
+test( 'opposite: a slider that is a grid at every width scrolls nowhere, so it is left alone', () => {
+	const { written, node } = run( () => GRID );
+	assert.deepEqual( written, [] );
+	assert.deepEqual( node.attributes, { gap: { desktop: '22px' } } );
+} );

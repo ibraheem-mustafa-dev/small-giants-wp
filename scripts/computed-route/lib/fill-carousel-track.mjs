@@ -10,7 +10,9 @@
 //   given for it is taken back (that setting would space the block's own rows instead); its side padding is where an item can
 //   still paint before the box clips it, so the track's room setting takes it (the block prints it with an equal negative
 //   margin, and the root keeps its own padding); and the box's scrolling and snapping are what the block's track already does,
-//   so they are settled, never Custom CSS. Returns the settings written.
+//   so they are settled, never Custom CSS. At a width where the same slider lays its items out as a grid, the gap between them
+//   is still the list's: that width's column gap is written too (the room is the sideways row's alone). Returns the settings
+//   written.
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
 import { TIERS, cascade } from './fill-scroll-row.mjs';
@@ -39,6 +41,8 @@ export function isSidewaysRow( styles ) {
 	return /^(?:inline-)?flex$/.test( display ) && /^row/.test( styles[ 'flex-direction' ] ?? 'row' ) && 'nowrap' === ( styles[ 'flex-wrap' ] ?? 'nowrap' );
 }
 
+const isItemGrid = ( styles ) => /^(?:inline-)?grid$/.test( styles?.display ?? '' ) && ! /^column\b/.test( styles[ 'grid-auto-flow' ] ?? '' );
+
 export function carouselTrack( st, rec, ref ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
 	const attrs = root && st.db ? trackSettings( st.db, rec.name ) : null;
@@ -51,27 +55,30 @@ export function carouselTrack( st, rec, ref ) {
 		return [];
 	}
 	const node = st.flat[ rec.index ];
-	const widths = rows.map( ( [ , w ] ) => w ).sort( ( a, b ) => a - b );
-	const by = ( value ) => Object.fromEntries( rows.map( ( [ tier, w ] ) => [ tier, value( read( w ).styles ) ] ).filter( ( [ , v ] ) => LENGTH.test( v ?? '' ) ) );
+	const spaced = TIERS.filter( ( [ , w ] ) => rows.some( ( [ , row ] ) => row === w ) || isItemGrid( read( w )?.styles ) );
+	const by = ( tiers, value ) => Object.fromEntries( tiers.map( ( [ tier, w ] ) => [ tier, value( read( w ).styles ) ] ).filter( ( [ , v ] ) => LENGTH.test( v ?? '' ) ) );
 	// The narrower side, so the room never carries the track past the draft's own box.
 	const side = ( s ) => [ s[ 'padding-left' ], s[ 'padding-right' ] ].sort( ( a, b ) => parseFloat( a ) - parseFloat( b ) )[ 0 ];
 	const written = [];
-	for ( const [ attr, values, prop, note ] of [ [ attrs.gap, by( ( s ) => s[ 'column-gap' ] ), 'column-gap', 'space between slides' ], [ attrs.room, by( side ), 'padding-left', 'room round the track' ] ] ) {
+	for ( const [ attr, tiers, value, prop, note ] of [ [ attrs.gap, spaced, ( s ) => s[ 'column-gap' ], 'column-gap', 'space between slides' ], [ attrs.room, rows, side, 'padding-left', 'room round the track' ] ] ) {
+		const values = by( tiers, value );
+		const widths = tiers.map( ( [ , w ] ) => w ).sort( ( a, b ) => a - b );
 		if ( ! Object.values( values ).some( ( v ) => parseFloat( v ) > 0 ) ) {
 			continue;
 		}
 		const { before, after } = setAttr( node, { attr, value: cascade( values, undefined ), merge: 'replace' } );
-		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'carousel-track', note: `${ note }: ${ rows.map( ( [ tier, w ] ) => `${ w } ${ values[ tier ] }` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'carousel-track', note: `${ note }: ${ tiers.map( ( [ tier, w ] ) => `${ w } ${ values[ tier ] }` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
 		written.push( attr );
 	}
 	if ( written.includes( attrs.gap ) ) {
 		takeBackRootGap( st, rec, node );
 	}
+	const scrolled = rows.map( ( [ , w ] ) => w ).sort( ( a, b ) => a - b );
 	for ( let k = st.out.unmapped.length - 1; k >= 0; k-- ) {
 		const u = st.out.unmapped[ k ];
 		if ( u.node === ref && ! u.slot && ! u.state && SCROLLING.test( u.property ) ) {
 			st.out.unmapped.splice( k, 1 );
-			settled( st, rec, ref, { property: u.property, value: u.value, widths, reason: 'held-by-block', detail: `the draft's box scrolls its items sideways, which the block's own track does (lib/fill-carousel-track.mjs)` } );
+			settled( st, rec, ref, { property: u.property, value: u.value, widths: scrolled, reason: 'held-by-block', detail: `the draft's box scrolls its items sideways, which the block's own track does (lib/fill-carousel-track.mjs)` } );
 		}
 	}
 	return written;
