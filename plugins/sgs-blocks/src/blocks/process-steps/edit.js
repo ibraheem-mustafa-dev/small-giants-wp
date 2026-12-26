@@ -1307,55 +1307,53 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								) }
 							</ResponsiveOverride>
 						</ToolsPanelItem>
-						{ 'list' === layout && (
-							<ToolsPanelItem
+						<ToolsPanelItem
+							label={ __(
+								'Space between number and text',
+								'sgs-blocks'
+							) }
+							hasValue={ () =>
+								!! numberGap &&
+								Object.keys( numberGap ).length > 0
+							}
+							onDeselect={ () =>
+								setAttributes( { numberGap: {} } )
+							}
+						>
+							<ResponsiveControl
 								label={ __(
 									'Space between number and text',
 									'sgs-blocks'
 								) }
-								hasValue={ () =>
-									!! numberGap &&
-									Object.keys( numberGap ).length > 0
-								}
-								onDeselect={ () =>
-									setAttributes( { numberGap: {} } )
-								}
 							>
-								<ResponsiveControl
-									label={ __(
-										'Space between number and text',
-										'sgs-blocks'
-									) }
-								>
-									{ ( breakpoint ) => (
-										<SgsLengthControl
-											label={ __(
-												'Space between number and text',
-												'sgs-blocks'
-											) }
-											hideLabelFromVision
-											help={ __(
-												'Empty keeps the theme spacing.',
-												'sgs-blocks'
-											) }
-											value={
-												numberGap?.[ breakpoint ] ?? ''
-											}
-											onChange={ ( val ) =>
-												patchTier(
-													attributes,
-													setAttributes,
-													'numberGap',
-													breakpoint,
-													val || ''
-												)
-											}
-											presets={ false }
-										/>
-									) }
-								</ResponsiveControl>
-							</ToolsPanelItem>
-						) }
+								{ ( breakpoint ) => (
+									<SgsLengthControl
+										label={ __(
+											'Space between number and text',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										help={ __(
+											'In the row layout this applies on phones, where the number sits beside its text. Empty keeps the theme spacing.',
+											'sgs-blocks'
+										) }
+										value={
+											numberGap?.[ breakpoint ] ?? ''
+										}
+										onChange={ ( val ) =>
+											patchTier(
+												attributes,
+												setAttributes,
+												'numberGap',
+												breakpoint,
+												val || ''
+											)
+										}
+										presets={ false }
+									/>
+								) }
+							</ResponsiveControl>
+						</ToolsPanelItem>
 						{ 'list' !== layout && (
 							<ToolsPanelItem
 								label={ __( 'Connector style', 'sgs-blocks' ) }
@@ -1790,7 +1788,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 						key={ index }
 						className="sgs-process-steps__step"
 						style={ {
-							...( 'list' === layout && numberGap
+							...( ( 'list' === layout || 'mobile' === previewTier ) &&
+							numberGap
 								? {
 										columnGap: tierValue(
 											numberGap,

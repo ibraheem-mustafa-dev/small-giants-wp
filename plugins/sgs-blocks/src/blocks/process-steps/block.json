@@ -752,7 +752,7 @@
 		},
 		"numberGap": {
 			"type": "object",
-			"description": "List layout only: space between the step number and its text (a CSS length). Empty keeps the stylesheet's spacing-20 gap.",
+			"description": "Space between the step number and its text where the number sits beside it: the list layout at every width, the row layout on phones (a CSS length, per device). Empty keeps the stylesheet's spacing-20 gap.",
 			"default": {}
 		},
 		"titleFontFamily": {

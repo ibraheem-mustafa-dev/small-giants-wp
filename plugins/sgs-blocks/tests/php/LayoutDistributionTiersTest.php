@@ -95,6 +95,12 @@ final class LayoutDistributionTiersTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/--sgs-step-gap:|column-gap:/', $unset, 'negative control: unset prints nothing' );
 	}
 
+	public function test_process_steps_number_gap_prints_in_the_row_layout_too(): void {
+		$css = $this->render_block( 'sgs/process-steps', array( 'numberGap' => array( 'mobile' => '18px' ) ) )['css'];
+		$this->assertMatchesRegularExpression( sprintf( self::MOBILE, 'column-gap:18px' ), $css, 'the row layout puts the number beside its text on phones' );
+		$this->assertDoesNotMatchRegularExpression( '/layout-list/', $css );
+	}
+
 	public function test_hero_prints_each_tier_where_its_variant_applies_it(): void {
 		$split = $this->render_block( 'sgs/hero', array( 'variant' => 'split', 'justifyItems' => array( 'desktop' => 'center', 'mobile' => 'start' ), 'alignContent' => array( 'tablet' => 'end' ) ) )['css'];
 		$this->assertMatchesRegularExpression( '/justify-items:center/', $split );

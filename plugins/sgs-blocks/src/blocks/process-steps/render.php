@@ -587,21 +587,20 @@ if ( in_array( $sgs_flex_wrap, array( 'nowrap', 'wrap' ), true ) ) {
 	$scoped_css[] = $root_sel . '{flex-wrap:' . $sgs_flex_wrap . ';}';
 }
 
-// List layout only: space between the number and its text (numberGap); unset
-// keeps style.css's column-gap. Scoped with the uid so it out-ranks style.css.
-// A `{desktop, tablet, mobile}` object: desktop is the plain rule, tablet and mobile print where they differ.
-if ( 'list' === $layout ) {
-	$scoped_css[] = sgs_emit_responsive_css(
-		$root_sel . '.sgs-process-steps--layout-list .sgs-process-steps__step',
+// Space between the number and its text (numberGap), wherever the number sits beside it: the list layout at every
+// width, and the row layout on phones (style.css). Unset keeps style.css's column-gap. Scoped with the uid so it
+// out-ranks style.css. A `{desktop, tablet, mobile}` object: desktop is the plain rule, tablet and mobile print
+// where they differ.
+$scoped_css[] = sgs_emit_responsive_css(
+	$root_sel . ( 'list' === $layout ? '.sgs-process-steps--layout-list' : '' ) . ' .sgs-process-steps__step',
+	array(
 		array(
-			array(
-				'value'     => sgs_responsive_normalise_object( $attributes['numberGap'] ?? null ),
-				'css'       => 'column-gap',
-				'transform' => $sgs_gap_transform,
-			),
-		)
-	);
-}
+			'value'     => sgs_responsive_normalise_object( $attributes['numberGap'] ?? null ),
+			'css'       => 'column-gap',
+			'transform' => $sgs_gap_transform,
+		),
+	)
+);
 
 // 'list' layout paints no badge fill (no circle/square box behind the
 // number) — only numberColour (the text colour) still applies, matching the
