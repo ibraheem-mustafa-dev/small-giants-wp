@@ -187,6 +187,8 @@ function sgs_commerce_look_select_space_css( array $attrs, string $block, string
  * The label layouts. WooCommerce floats the label inside the field; `above` lays it out as a block over the field, and
  * `placeholder` shows a text field's label inside the empty box only (screen readers keep it once the box is filled; a
  * drop-down's label stays as it floats). `floating` (and unset) prints nothing, so WooCommerce's own behaviour stays.
+ * Above, the space between the label and its box is `sgsFieldWrapGap` where set (the column's gap), and the label's own
+ * bottom margin only stands in for it on a device with none.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -209,6 +211,16 @@ function sgs_commerce_look_label_position_css( array $attrs, string $block, stri
 	}
 	$css = $wrap . '{display:flex;flex-direction:column;}'
 		. $label . '{position:static;order:-1;transform:none;max-width:none;margin-bottom:0.4em;}';
+	$css .= sgs_emit_responsive_css(
+		$label,
+		array(
+			array(
+				'value'     => is_array( $attrs['sgsFieldWrapGap'] ?? null ) ? $attrs['sgsFieldWrapGap'] : null,
+				'css'       => 'margin-bottom',
+				'transform' => static fn( $value ): ?string => null === $value || '' === $value ? null : '0',
+			),
+		)
+	);
 	// WooCommerce pads the top of the field to make room for the floating label; with the label above, the field
 	// takes the same padding as its bottom edge on all sides unless the padding setting is set.
 	if ( ! isset( $attrs['sgsFieldPadding'] ) && '' !== $input ) {

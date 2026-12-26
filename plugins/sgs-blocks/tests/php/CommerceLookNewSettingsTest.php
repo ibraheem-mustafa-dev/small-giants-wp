@@ -221,6 +221,19 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertArrayNotHasKey( 'loginRunning', $config( $this, $set ) );
 	}
 
+	public function test_a_set_field_gap_is_the_whole_space_under_a_label_above(): void {
+		$set = array(
+			'sgsFieldLabelPosition' => 'above',
+			'sgsFieldWrapGap'       => array( 'desktop' => '6px' ),
+		);
+		$css = $this->css( $set, 'checkout' );
+		$this->assertMatchesRegularExpression( '/margin-bottom:0\.4em;\}.*\{margin-bottom:0;\}/s', $css );
+		unset( $set['sgsFieldWrapGap'] );
+		$this->assertStringNotContainsString( '{margin-bottom:0;}', $this->css( $set, 'checkout' ) );
+		// A floating label is WooCommerce's own: the gap changes nothing about it.
+		$this->assertStringNotContainsString( '{margin-bottom:0;}', $this->css( array( 'sgsFieldWrapGap' => array( 'desktop' => '6px' ) ), 'checkout' ) );
+	}
+
 	public function test_the_empty_line_under_a_totals_row_goes_only_when_asked(): void {
 		foreach ( array( 'checkout', 'cart' ) as $block ) {
 			$css = $this->css( array( 'sgsTotalsHideEmptyLine' => true ), $block );
