@@ -1556,7 +1556,7 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 			ob_start();
 			?>
 			<div
-				class="product-card__media"
+				class="product-card__media sgs-product-card__media-wrap"
 			>
 			<?php if ( $sgs_has_real_image ) : ?>
 				<?php if ( '' !== $card_permalink ) : ?>
