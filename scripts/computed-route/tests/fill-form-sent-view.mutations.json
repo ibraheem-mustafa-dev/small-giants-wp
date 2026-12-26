@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-form-sent.mjs", "find": "const paragraphs = ps.length ? ps : texts.filter(", "replace": "const paragraphs = ps.length ? ps : [].filter(", "why": "a view drawn in plain boxes writes no message"},
+	{"file": "lib/fill-form-sent.mjs", "find": "size( texts[ 0 ] ) > size( texts[ 1 ] ) ? texts[ 0 ] : undefined", "replace": "size( texts[ 0 ] ) >= size( texts[ 1 ] ) ? texts[ 0 ] : undefined", "why": "the first of two equal lines is made the heading"},
+	{"file": "lib/fill-form-sent.mjs", "find": "! ps.length && texts.length > 1 &&", "replace": "texts.length > 1 &&", "why": "a plain box outranks the view's p elements as its heading"},
+	{"file": "lib/fill-form-sent.mjs", "find": "glyphs.includes( el.textContent.trim() ) && boxed( el )", "replace": "glyphs.includes( el.textContent.trim() )", "why": "a bare tick in a line of words is taken as the icon"},
+	{"file": "lib/fill-form-sent.mjs", "find": "width: typed.offsetWidth", "replace": "width: typed.getBoundingClientRect().width", "why": "a tilted circle is written wider than it is"},
+	{"file": "lib/fill-form-sent.mjs", "find": "at.icon.glyph ? { slug: GLYPHS[ at.icon.glyph ] } : navIconOf( at.icon.markup )", "replace": "navIconOf( at.icon.markup )", "why": "a typed tick writes no icon"}
+]

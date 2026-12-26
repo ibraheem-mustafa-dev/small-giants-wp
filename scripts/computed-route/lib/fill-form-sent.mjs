@@ -3,6 +3,7 @@
 // form's place, its heading, message, reset button and icon, their type and the panel's padding. A word the visitor typed
 // (`Thanks, {{ name }}`) is written as a `{field:name|there}` token when the draft's script reads it from a field of the form; a
 // sentence holding any other value (a reference number) is left out. Nothing is submitted: the state is set, never the form sent.
+import fs from 'node:fs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { setDraftState, readDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { ROOT_HOST } from './state-route.mjs';
@@ -13,6 +14,9 @@ import { keyName, propName, subtree } from './intake-ast.mjs';
 import { pageInputs } from './fill-read-cache.mjs';
 import { navIconOf } from './fill-icon.mjs';
 import { colourValue } from './apply-probe-items.mjs';
+import { snapFontFamily } from './normalise.mjs';
+
+const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
 
 const SLOT = 'form-sent-read';
 const WIDTHS = [ 1440, 768, 375 ];
@@ -22,7 +26,7 @@ const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bott
 
 // The Previous button's look settings the reset button wears on a form with no Previous button.
 const RESET_SETTINGS = [ 'ColourText', 'ColourBackground', 'BorderWidth', 'BorderStyle', 'ColourBorder', 'BorderRadius', 'Padding', 'ColourTextHover' ].map( ( s ) => `prev${ s }` );
-export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding', ...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
+export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding', ...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
 
 const numberOf = ( key ) => String( key ).split( '/' ).pop().replace( /#\d+$/, '' );
 
@@ -53,9 +57,12 @@ function raiseSubmit( [ host, forms ] ) {
 	form?.dispatchEvent( new Event( 'submit', { bubbles: true, cancelable: true } ) );
 }
 
-// In-page: the parts of the sent view among the elements numbered `tpls`: { heading, paragraphs, reset, icon, panel }. A text is
+// In-page: the parts of the sent view among the elements numbered `tpls`: { heading, paragraphs, reset, icon, panel }. The heading
+// and paragraphs are the view's h* and p elements; a view drawn in plain boxes gives the outermost elements holding words of
+// their own instead, the first being the heading when it is drawn larger than the next. The icon is a drawing (svg), or a box
+// holding only one character of `glyphs`. A text is
 // its pieces in order: a string, or { n, i } for the i-th value element n fills in (`value` what it shows).
-function readView( [ host, tpls ] ) {
+export function readView( [ host, tpls, glyphs = [] ] ) {
 	const here = ( el ) => el.closest( '.sc-host' )?.dataset.scName === host;
 	const shown = ( el ) => el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height > 1;
 	const listed = [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].filter( ( el ) => tpls.includes( el.getAttribute( 'data-dc-tpl' ) ) && here( el ) && shown( el ) );
@@ -83,21 +90,38 @@ function readView( [ host, tpls ] ) {
 		const s = getComputedStyle( el );
 		const r = el.getBoundingClientRect();
 		const of = ( names ) => Object.fromEntries( names.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) );
-		return { width: r.width, ...of( [ 'color', 'background-color', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align',
+		return { width: r.width, ...of( [ 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align',
 			...[ 'top', 'right', 'bottom', 'left' ].flatMap( ( d ) => [ `padding-${ d }`, `border-${ d }-width`, `border-${ d }-color`, `border-${ d }-style` ] ),
 			...[ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => `border-${ c }-radius` ) ] ) };
 	};
 	const part = ( el ) => ( el ? { n: el.getAttribute( 'data-dc-tpl' ), pieces: pieces( el ), look: look( el ) } : null );
-	const inControl = ( el ) => listed.some( ( c ) => [ 'BUTTON', 'A' ].includes( c.tagName ) && c !== el && c.contains( el ) );
-	const heading = listed.find( ( el ) => /^H[1-6]$/.test( el.tagName ) );
-	const icon = listed.find( ( el ) => ! inControl( el ) && el.querySelector( 'svg' ) && ! el.textContent.trim() );
-	const first = heading || listed.find( ( el ) => 'P' === el.tagName );
+	const isControl = ( el ) => [ 'BUTTON', 'A' ].includes( el.tagName );
+	const inControl = ( el ) => listed.some( ( c ) => isControl( c ) && c !== el && c.contains( el ) );
+	const ownWords = ( el ) => [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || ( 1 === c.nodeType && 'sc-interp' === c.getAttribute( 'class' ) && ! c.hasAttribute( 'data-dc-tpl' ) ) ) && /[\p{L}\p{N}]/u.test( c.textContent ) );
+	const written = listed.filter( ( el ) => ! isControl( el ) && ! inControl( el ) && ownWords( el ) );
+	const texts = written.filter( ( el ) => ! written.some( ( o ) => o !== el && o.contains( el ) ) );
+	const ps = listed.filter( ( el ) => 'P' === el.tagName && ! inControl( el ) );
+	const size = ( el ) => parseFloat( getComputedStyle( el ).fontSize );
+	const heading = listed.find( ( el ) => /^H[1-6]$/.test( el.tagName ) ) ?? ( ! ps.length && texts.length > 1 && size( texts[ 0 ] ) > size( texts[ 1 ] ) ? texts[ 0 ] : undefined );
+	const paragraphs = ps.length ? ps : texts.filter( ( el ) => el !== heading && ! /^H[1-6]$/.test( el.tagName ) && ! heading?.contains( el ) );
+	const drawing = listed.find( ( el ) => ! inControl( el ) && el.querySelector( 'svg' ) && ! el.textContent.trim() );
+	const boxed = ( el ) => ! [ 'rgba(0, 0, 0, 0)', 'transparent' ].includes( getComputedStyle( el ).backgroundColor ) || parseFloat( getComputedStyle( el ).borderTopWidth ) > 0;
+	const typed = drawing ? undefined : listed.find( ( el ) => ! isControl( el ) && ! inControl( el ) && glyphs.includes( el.textContent.trim() ) && boxed( el ) );
+	const icon = () => {
+		if ( drawing ) {
+			const svg = drawing.querySelector( 'svg' );
+			return { look: look( drawing ), markup: svg.outerHTML, colour: getComputedStyle( svg ).color };
+		}
+		// A character's box is measured unturned: a tilted box's rectangle is wider than the box.
+		return typed ? { look: { ...look( typed ), width: typed.offsetWidth }, glyph: typed.textContent.trim(), colour: getComputedStyle( typed ).color } : null;
+	};
+	const first = heading || paragraphs[ 0 ];
 	const panel = first ? listed.find( ( el ) => el !== first && el.contains( first ) ) : null;
 	return {
 		heading: part( heading ),
-		paragraphs: listed.filter( ( el ) => 'P' === el.tagName && ! inControl( el ) ).map( part ),
+		paragraphs: paragraphs.map( part ),
 		reset: part( listed.find( ( el ) => 'BUTTON' === el.tagName ) ),
-		icon: icon ? { look: look( icon ), markup: icon.querySelector( 'svg' ).outerHTML, colour: getComputedStyle( icon.querySelector( 'svg' ) ).color } : null,
+		icon: icon(),
 		panel: panel ? { look: look( panel ) } : null,
 	};
 }
@@ -155,7 +179,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 				for ( const w of WIDTHS ) {
 					await page.setViewportSize( { width: w, height: size?.height || 900 } );
 					await settleAnimations( page, { floor: 200, cap: 3000 } );
-					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls ] );
+					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls, Object.keys( GLYPHS ) ] );
 				}
 				return { replaces, views };
 			} finally {
@@ -246,8 +270,10 @@ function typeWrites( prefix, views, partOf, snapshot ) {
 	const of = ( fn ) => tiered( views, ( v ) => ( partOf( v ) ? fn( partOf( v ).look ) : null ) );
 	const spacing = of( ( l ) => px( l[ 'letter-spacing' ] ) );
 	const line = of( ( l ) => ( px( l[ 'line-height' ] ) && px( l[ 'font-size' ] ) ? Math.round( 1000 * px( l[ 'line-height' ] ) / px( l[ 'font-size' ] ) ) / 1000 : null ) );
+	const family = look[ 'font-family' ];
 	return [
 		[ `${ prefix }Colour`, colourValue( look.color, snapshot ) ],
+		...( family ? [ [ `${ prefix }FontFamily`, ( snapshot && snapFontFamily( family, snapshot ) ) || family ] ] : [] ),
 		[ `${ prefix }FontSize`, of( ( l ) => px( l[ 'font-size' ] ) ) ],
 		[ `${ prefix }FontWeight`, look[ 'font-weight' ] ],
 		...( line ? [ [ `${ prefix }LineHeight`, line ], [ `${ prefix }LineHeightUnit`, '' ] ] : [] ),
@@ -290,7 +316,7 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 		heading && want.push( ...typeWrites( 'successHeading', views, ( v ) => v.heading, snapshot ) );
 		message.length && want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ], snapshot ) );
 		if ( at.icon ) {
-			const { slug, svg, reason } = navIconOf( at.icon.markup );
+			const { slug, svg, reason } = at.icon.glyph ? { slug: GLYPHS[ at.icon.glyph ] } : navIconOf( at.icon.markup );
 			if ( reason ) {
 				out.unmapped.push( { property: 'sent icon', value: String( at.icon.markup ).slice( 0, 60 ), slot: '', reason: `${ block }'s sent icon is not written: ${ reason }` } );
 			} else {

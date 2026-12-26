@@ -59,7 +59,7 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	const written = new Set( out.writes.map( ( w ) => `${ w.block }.${ w.attr }` ) );
 	// The sent view's settings (lib/fill-form-sent.mjs): a form with no steps whose draft shows a view in the form's place, once
 	// with a Lucide icon and once with an icon of its own.
-	const look = { width: 54, color: 'rgb(30, 42, 60)', 'background-color': 'rgb(216, 202, 80)', 'font-size': '28px', 'font-weight': '800', 'line-height': '42px', 'letter-spacing': '1px', 'text-align': 'left', 'border-bottom-width': '2px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(216, 202, 80)' };
+	const look = { width: 54, color: 'rgb(30, 42, 60)', 'background-color': 'rgb(216, 202, 80)', 'font-family': 'Inter, sans-serif', 'font-size': '28px', 'font-weight': '800', 'line-height': '42px', 'letter-spacing': '1px', 'text-align': 'left', 'border-bottom-width': '2px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(216, 202, 80)' };
 	const part = ( n, text ) => ( { n, pieces: [ text ], look } );
 	for ( const markup of [ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h7v9H3z"/></svg>' ] ) {
 		const read = { heading: part( '1', 'Sent' ), paragraphs: [ part( '2', 'Thank you.' ) ], reset: part( '3', 'Send another' ), icon: { markup, colour: look.color, look }, panel: { look } };
