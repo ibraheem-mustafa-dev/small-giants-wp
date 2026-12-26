@@ -21,6 +21,7 @@ import { DesignTokenPicker, IconPicker, LinkPopoverField, SgsColourPanel, resolv
 	SeparatorsPanel,
 	TypographyControls,
 	fillRow,
+	textRow,
 	ResponsiveBoxControls,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -221,6 +222,26 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} ).css;
 
+	// Canvas preview of the part colours render.php prints.
+	const partColourCss = [
+		[ '__plan', 'background-color', 'planCardBackgroundColour' ],
+		[ '__plan', 'border-color', 'planCardBorderColour' ],
+		[ '__period', 'color', 'periodColour' ],
+		[ '__ribbon', 'color', 'ribbonTextColour' ],
+		[ '__savings-badge', 'color', 'savingsBadgeColour' ],
+		[ '__savings-badge', 'background-color', 'savingsBadgeBackgroundColour' ],
+		[ '__feature-icon', 'color', 'featureIconColour' ],
+		[ '__toggle-label', 'color', 'toggleLabelColour' ],
+		[ '__toggle-track', 'border-color', 'toggleBorderColour' ],
+	]
+		.map( ( [ part, property, key ] ) => {
+			const value = resolveColourToken( attributes[ key ], palette );
+			return value
+				? `.sgs-ed-sep-${ clientId } .sgs-pricing-table${ part }{${ property }:${ value };}`
+				: '';
+		} )
+		.join( '' );
+
 	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
@@ -401,6 +422,114 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							},
 						],
 					},
+					fillRow( {
+						key: 'plan-card-fill',
+						label: __( 'Plan card background colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'planCardBackgroundColour',
+							hover: 'planCardBackgroundColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'plan-card-border',
+						label: __( 'Plan card border colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'planCardBorderColour',
+							hover: 'planCardBorderColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'period',
+						label: __( 'Billing period colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'periodColour',
+							hover: 'periodColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'ribbon-text',
+						label: __( 'Ribbon text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'ribbonTextColour',
+							hover: 'ribbonTextColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'savings-text',
+						label: __( 'Savings badge text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'savingsBadgeColour',
+							hover: 'savingsBadgeColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					fillRow( {
+						key: 'savings-fill',
+						label: __( 'Savings badge background colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'savingsBadgeBackgroundColour',
+							hover: 'savingsBadgeBackgroundColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'feature-icon',
+						label: __( 'Feature tick and cross colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'featureIconColour',
+							hover: 'featureIconColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'toggle-text',
+						label: __( 'Billing toggle text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'toggleLabelColour',
+							hover: 'toggleLabelColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'toggle-text-selected',
+						label: __( 'Selected billing text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'toggleLabelColourActive',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					fillRow( {
+						key: 'toggle-fill-selected',
+						label: __( 'Selected billing button fill', 'sgs-blocks' ),
+						attrs: {
+							base: 'toggleActiveBackgroundColour',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'toggle-border',
+						label: __( 'Billing toggle border colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'toggleBorderColour',
+							hover: 'toggleBorderColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
 				] }
 			/>
 			<InspectorControls>
@@ -741,6 +870,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<div { ...blockProps }>
 				<BandWrap hasBandProps={ wrapper.hasBandProps } bandStyle={ wrapper.bandStyle }>
 				{ separatorsCss && <style>{ separatorsCss }</style> }
+				{ partColourCss && <style>{ partColourCss }</style> }
 				{ showToggle && (
 					<div
 						className={ `sgs-pricing-table__billing-toggle sgs-pricing-table__billing-toggle--style-${ toggleStyle }` }

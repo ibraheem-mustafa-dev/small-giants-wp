@@ -643,6 +643,71 @@ if ( '' !== $pt_toggle_label_hover_decl ) {
 	);
 }
 
+// Plan card, billing period, ribbon text, savings badge and feature icons. Each is opt-in: unset prints nothing. A part
+// inside a card takes its hover from the card.
+$pt_card_sel = $root_sel . ' .sgs-pricing-table__grid .sgs-pricing-table__plan';
+foreach ( array(
+	''                               => array( '', 'planCardBackgroundColour', 'planCardBorderColour' ),
+	' .sgs-pricing-table__period'    => array( 'periodColour', '', '' ),
+	' .sgs-pricing-table__ribbon'    => array( 'ribbonTextColour', '', '' ),
+	' .sgs-pricing-table__savings-badge' => array( 'savingsBadgeColour', 'savingsBadgeBackgroundColour', '' ),
+	' .sgs-pricing-table__feature-icon'  => array( 'featureIconColour', '', '' ),
+) as $pt_part => $pt_keys ) {
+	$pt_decls = array(
+		'normal' => array(),
+		'hover'  => array(),
+	);
+	foreach ( array(
+		'normal' => '',
+		'hover'  => 'Hover',
+	) as $pt_state => $pt_suffix ) {
+		foreach ( array_combine( array( 'color', 'background-color', 'border-color' ), $pt_keys ) as $pt_property => $pt_key ) {
+			$pt_value = '' === $pt_key ? '' : sgs_colour_value( (string) ( $attributes[ $pt_key . $pt_suffix ] ?? '' ) );
+			if ( '' !== $pt_value ) {
+				$pt_decls[ $pt_state ][] = $pt_property . ':' . $pt_value;
+			}
+		}
+	}
+	if ( $pt_decls['normal'] ) {
+		$responsive_css .= $pt_card_sel . $pt_part . '{' . implode( ';', $pt_decls['normal'] ) . ';}';
+	}
+	if ( $pt_decls['hover'] ) {
+		$responsive_css .= sgs_hover_state_rules( $pt_card_sel, implode( ';', $pt_decls['hover'] ) . ';', ':focus-within', $pt_part );
+	}
+}
+
+// Billing toggle: unselected label, selected label and the border (the track in the text style, each button in the
+// button style).
+$pt_toggle_off = $root_sel . ' .sgs-pricing-table__toggle-input:not(:checked) + .sgs-pricing-table__toggle-label';
+$pt_toggle_on  = $root_sel . ' .sgs-pricing-table__toggle-input:checked + .sgs-pricing-table__toggle-label';
+$pt_off_colour = sgs_colour_value( (string) ( $attributes['toggleLabelColour'] ?? '' ) );
+if ( '' !== $pt_off_colour ) {
+	$responsive_css .= $pt_toggle_off . '{color:' . $pt_off_colour . ';}';
+}
+$pt_off_hover = sgs_colour_value( (string) ( $attributes['toggleLabelColourHover'] ?? '' ) );
+if ( '' !== $pt_off_hover ) {
+	$responsive_css .= sgs_hover_state_rules( $pt_toggle_off, 'color:' . $pt_off_hover . ';' );
+}
+$pt_on_colour = sgs_colour_value( (string) ( $attributes['toggleLabelColourActive'] ?? '' ) );
+if ( '' !== $pt_on_colour ) {
+	$responsive_css .= $pt_toggle_on . '{color:' . $pt_on_colour . ';}';
+}
+$pt_on_fill = sgs_colour_value( (string) ( $attributes['toggleActiveBackgroundColour'] ?? '' ) );
+if ( '' !== $pt_on_fill ) {
+	$responsive_css .= $root_sel . ' .sgs-pricing-table__billing-toggle--style-button .sgs-pricing-table__toggle-input:checked + .sgs-pricing-table__toggle-label{background-color:' . $pt_on_fill . ';}';
+}
+$pt_button_label = $root_sel . ' .sgs-pricing-table__billing-toggle--style-button .sgs-pricing-table__toggle-label';
+$pt_toggle_edge  = sgs_colour_value( (string) ( $attributes['toggleBorderColour'] ?? '' ) );
+if ( '' !== $pt_toggle_edge ) {
+	$responsive_css .= $root_sel . ' .sgs-pricing-table__billing-toggle .sgs-pricing-table__toggle-track,' . $pt_button_label . '{border-color:' . $pt_toggle_edge . ';}';
+}
+$pt_toggle_edge_hover = sgs_colour_value( (string) ( $attributes['toggleBorderColourHover'] ?? '' ) );
+if ( '' !== $pt_toggle_edge_hover ) {
+	$pt_edge_decl    = 'border-color:' . $pt_toggle_edge_hover . ';';
+	$responsive_css .= sgs_hover_state_rules( $root_sel . ' .sgs-pricing-table__billing-toggle', $pt_edge_decl, ':focus-within', ' .sgs-pricing-table__toggle-track' );
+	$responsive_css .= sgs_hover_state_rules( $pt_button_label, $pt_edge_decl );
+}
+
 // Ribbon: the --sgs-pt-ribbon-bg var (written inline per-plan above) needs a
 // scoped rule to consume it — background-color reads the var, falling back
 // to the same accent default style.css already used. Static rule, harmless

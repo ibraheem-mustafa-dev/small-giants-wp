@@ -60,6 +60,104 @@
 			"iconPicker": true,
 			"arrayContentLift": true,
 			"elements": {
+				"toggle-track": {
+					"selector": ".sgs-pricing-table__toggle-track",
+					"motion": false,
+					"label": "Billing toggle border",
+					"order": 16,
+					"clusters": [],
+					"attrMap": {
+						"css:border-color": "toggleBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "toggleBorderColourHover"
+							}
+						}
+					}
+				},
+				"toggle-label-selected": {
+					"selector": ".sgs-pricing-table__toggle-input:checked + .sgs-pricing-table__toggle-label",
+					"motion": false,
+					"label": "Selected billing label",
+					"order": 15,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "toggleLabelColourActive",
+						"css:background-color": "toggleActiveBackgroundColour"
+					}
+				},
+				"toggle-label": {
+					"selector": ".sgs-pricing-table__toggle-label",
+					"motion": false,
+					"label": "Billing toggle label",
+					"order": 14,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "toggleLabelColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "toggleLabelColourHover"
+							}
+						}
+					}
+				},
+				"feature-icon": {
+					"selector": ".sgs-pricing-table__feature-icon",
+					"motion": false,
+					"label": "Feature tick and cross",
+					"order": 13,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "featureIconColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "featureIconColourHover"
+							}
+						}
+					}
+				},
+				"savings-badge": {
+					"selector": ".sgs-pricing-table__savings-badge",
+					"motion": false,
+					"label": "Savings badge",
+					"order": 12,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "savingsBadgeColour",
+						"css:background-color": "savingsBadgeBackgroundColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "savingsBadgeColourHover",
+								"css:background-color": "savingsBadgeBackgroundColourHover"
+							}
+						}
+					}
+				},
+				"period": {
+					"selector": ".sgs-pricing-table__period",
+					"motion": false,
+					"label": "Billing period",
+					"order": 11,
+					"clusters": [],
+					"attrMap": {
+						"css:color": "periodColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "periodColourHover"
+							}
+						}
+					}
+				},
 				"wrapper": {
 					"label": "Wrapper",
 					"layer": "OUTER",
@@ -252,12 +350,34 @@
 					"_note": "`popularBadgeText` (the badge copy) is a content field, not a style control — it correctly surfaces as an ORPHAN under this element's `popularBadge` prefix, matching the FR-35-4 pattern (wired to a real attribute, invisible to cluster-coherence, no separate note needed to suppress it). popularBadgeColourGradient (2026-09-04) is the text-colour gradient sibling, safe unconditionally since popularBadgeBackground paints on the badge's own `::after` layer (render.php), not this selector. popularBadgeBackgroundGradient (2026-09-04) is the fill-colour gradient sibling to popularBadgeBackground -- non-empty wins, resolved via sgs_background_paint_decl() on that same ::after layer. 2026-09-05: `states.hover.css:color`->popularBadgeColourHover declared explicitly (render.php:489-495 -- `sgs_emit_state_colour_css( $pt_badge_sel, array(), array( 'color:…' ) )`, `$pt_badge_sel` at render.php:472 being the same `.sgs-pricing-table__badge` selector this element's base attrMap paints). This resolves BOTH gate findings for the attribute: the (color, element=NULL, state=NULL) three-way collision with titleColourHover/ctaColourHover, and the UNDECLARED sub-element paint -- the paint is on the badge element itself, not a sub-element, so the correct fix is this declaration rather than a new element key. `popularBadgeBackgroundHover` is NOT declared here -- it was not among the gate's findings and its emission was not audited in this pass."
 				},
 				"ribbon": {
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "ribbonTextColourHover"
+							}
+						}
+					},
+					"attrMap": {
+						"css:color": "ribbonTextColour"
+					},
 					"label": "Per-plan ribbon",
 					"order": 8,
 					"clusters": [],
 					"_note": "`ribbonColour`/`ribbonText` vary PER PLAN INSTANCE inside the `plans` repeater array (not flat block attributes), so they cannot resolve via the block-attribute convention this manifest checks. Rendered per-instance as a `--sgs-pt-ribbon-bg` CSS custom-property VALUE (no-inline contract compliant), consumed by a single static scoped rule."
 				},
 				"plan-card": {
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "planCardBackgroundColourHover",
+								"css:border-color": "planCardBorderColourHover"
+							}
+						}
+					},
+					"attrMap": {
+						"css:background-color": "planCardBackgroundColour",
+						"css:border-color": "planCardBorderColour"
+					},
 					"restingShadow": true,
 					"selector": ".sgs-pricing-table__plan",
 					"label": "Each plan card",
@@ -279,6 +399,98 @@
 		"root": ".wp-block-sgs-pricing-table"
 	},
 	"attributes": {
+		"planCardBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of each plan card. Empty = the stylesheet's surface colour."
+		},
+		"planCardBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"planCardBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Border colour of each plan card. Shows where the card has a border (the bordered style)."
+		},
+		"planCardBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"periodColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the billing period under the price. Empty = the stylesheet's muted colour."
+		},
+		"periodColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Its colour while the plan card is hovered."
+		},
+		"ribbonTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the per-plan ribbon. Its fill is each plan's ribbon colour."
+		},
+		"ribbonTextColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"savingsBadgeColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the yearly savings badge."
+		},
+		"savingsBadgeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"savingsBadgeBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the yearly savings badge. Empty = the stylesheet's success colour."
+		},
+		"savingsBadgeBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"featureIconColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the tick and cross beside each feature. Empty = the stylesheet's accent and muted colours."
+		},
+		"featureIconColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"toggleLabelColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the billing period not selected."
+		},
+		"toggleLabelColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"toggleLabelColourActive": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the selected billing period."
+		},
+		"toggleActiveBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the selected billing period in the button style. Empty = the stylesheet's primary colour."
+		},
+		"toggleBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Border colour of the billing toggle: the track (text style) or each button (button style)."
+		},
+		"toggleBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"padding": {
 			"type": "object",
 			"default": {
