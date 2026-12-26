@@ -17,6 +17,7 @@ import { pageInputs } from './fill-read-cache.mjs';
 import { navIconOf } from './fill-icon.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 import { snapFontFamily } from './normalise.mjs';
+import { normalLineBox } from './fill-normal-keywords.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 
 const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
@@ -32,7 +33,7 @@ const RESET_SETTINGS = [ 'ColourText', 'ColourBackground', 'BorderWidth', 'Borde
 // The settings a frame takes from a box of the view (prefix success = the panel, successIcon = the icon's circle).
 const frameSettings = ( prefix ) => [ 'BorderWidth', 'BorderStyle', 'BorderColour', 'Shadow', 'ShadowColour' ].map( ( s ) => prefix + s );
 export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding',
-	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration',
+	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration', 'navButtonLineHeight', 'navButtonLineHeightUnit',
 	...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
 
 const numberOf = ( key ) => String( key ).split( '/' ).pop().replace( /#\d+$/, '' );
@@ -117,7 +118,12 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 			...[ 'top', 'right', 'bottom', 'left' ].flatMap( ( d ) => [ `padding-${ d }`, `border-${ d }-width`, `border-${ d }-color`, `border-${ d }-style` ] ),
 			...[ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => `border-${ c }-radius` ) ] ) };
 	};
-	const part = ( el ) => ( el ? { n: el.getAttribute( 'data-dc-tpl' ), pieces: pieces( el ), look: look( el ) } : null );
+	// Where line-height is `normal`, the px of one line box of the element's own font, so the clone does not inherit the form's.
+	const lined = ( el, l ) => {
+		const box = 'normal' === l[ 'line-height' ] ? window.__sgsNormalLineBox?.( el ) : null;
+		return box ? { ...l, 'line-height': `${ box }px` } : l;
+	};
+	const part = ( el ) => ( el ? { n: el.getAttribute( 'data-dc-tpl' ), pieces: pieces( el ), look: lined( el, look( el ) ) } : null );
 	const isControl = ( el ) => [ 'BUTTON', 'A' ].includes( el.tagName );
 	const inControl = ( el ) => listed.some( ( c ) => isControl( c ) && c !== el && c.contains( el ) );
 	const ownWords = ( el ) => [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || ( 1 === c.nodeType && 'sc-interp' === c.getAttribute( 'class' ) && ! c.hasAttribute( 'data-dc-tpl' ) ) ) && /[\p{L}\p{N}]/u.test( c.textContent ) );
@@ -190,6 +196,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		const component = record.dc === rootComponent ? ROOT_HOST : record.dc;
 		const readView_ = async ( page ) => {
 			const size = page.viewportSize();
+			await page.evaluate( `window.__sgsNormalLineBox = ${ normalLineBox.toString() }` );
 			await snapshotDraftState( page, SLOT );
 			try {
 				const before = await page.evaluate( shownFields, [ component, fields ] );
@@ -217,7 +224,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readView_ );
-		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 2 }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 3 }, read: readIt } ) : await readIt();
 		if ( ! seen?.views?.desktop || ! ( seen.views.desktop.heading || seen.views.desktop.paragraphs.length ) ) {
 			notes.push( `the sent view of ${ record.id } could not be shown (${ JSON.stringify( sent.st.state_keys ) }), so only the words the draft's source states are written` );
 			continue;
@@ -363,11 +370,13 @@ const spaceWrite = ( attr, views, partOf ) => {
 // The reset button's own type and height. Its type is the step buttons' setting, so a form with a Back button keeps that one's.
 function resetTypeWrites( reset, views, hasBack ) {
 	const l = reset.look;
+	const line = tiered( views, ( v ) => ( v.reset && px( v.reset.look[ 'line-height' ] ) && px( v.reset.look[ 'font-size' ] ) ? Math.round( 1000 * px( v.reset.look[ 'line-height' ] ) / px( v.reset.look[ 'font-size' ] ) ) / 1000 : null ) );
 	return [
 		...( hasBack ? [] : [
 			[ 'navButtonFontSize', tiered( views, ( v ) => ( v.reset ? px( v.reset.look[ 'font-size' ] ) : null ) ) ],
 			[ 'navButtonFontWeight', l[ 'font-weight' ] ],
 			[ 'navButtonTextDecoration', String( l[ 'text-decoration-line' ] || '' ).includes( 'underline' ) ? 'underline' : null ],
+			...( line ? [ [ 'navButtonLineHeight', line ], [ 'navButtonLineHeightUnit', '' ] ] : [] ),
 		] ),
 		// The stylesheet holds buttons to 44px; a shorter draft button saves its own height.
 		...( l.height && l.height < 44 ? [ [ 'successResetMinHeight', Math.round( l.height ) ] ] : [] ),
