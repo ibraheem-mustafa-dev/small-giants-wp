@@ -154,6 +154,7 @@ import { clearJournal, journalFile } from './lib/solve-journal.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { applyRunSettings, settingsDetail, settlingFolders } from './lib/site-run-settings.mjs';
 import { applyShopSettings } from './lib/site-run-shop-settings.mjs';
+import { refreshSiteInfo } from './lib/site-run-site-info.mjs';
 import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
@@ -1174,6 +1175,16 @@ async function siteRun( argv, openRecord ) {
 		applyShopSettings( { repo: REPO, client, keys, runPhp } ).forEach( ( x ) => note( 'run', x.stage, x.ok, Date.now() - shop, x.detail.slice( 0, 600 ) ) );
 	}
 
+	// The site's own details as the drafts give them now (lib/site-run-site-info.mjs).
+	async function siteInfoStage() {
+		if ( ! writesSite( stages ) ) {
+			return;
+		}
+		const t = Date.now();
+		const r = await refreshSiteInfo( { repo: REPO, client, site, run, logFile: path.join( dir, 'site-info.log' ) } );
+		r && note( 'run', 'site-info', r.ok, Date.now() - t, r.detail.slice( 0, 600 ) );
+	}
+
 	// The site's trail (lib/site-trail-site.mjs): recorded once from the Filled trees, under `run`.
 	function siteTrailRecord( trees ) {
 		const t = Date.now();
@@ -1372,6 +1383,7 @@ async function siteRun( argv, openRecord ) {
 			},
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
+				.then( () => siteInfoStage() ).catch( ( e ) => note( 'run', 'site-info', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => siteTrailStage() ),
 			afterSolves: () => siteTrailAsks( startedAt ).catch( ( e ) => note( 'run', 'site-trail-solved', false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,

@@ -21,7 +21,8 @@ Handover entries read (extra fields are tolerated):
 The file is a JSON list, or an object holding the list under `handover` or `entries`.
 
 Rules (the dry run prints every decision):
-  - a Site Info key that is already non-empty on the site is NEVER overwritten;
+  - a Site Info key that is already non-empty on the site is NEVER overwritten, except a value still exactly as this
+    script wrote it (option sgs_site_info_from_draft), and an address holding the draft's lines joined by commas;
   - a WordPress option differs on purpose (a fresh install already has a blogname): a confirmed value that
     differs from the current option is WRITE (the dry run shows current and proposed; running --apply is the
     confirmation) and one equal to the current option is SKIP (already set);
@@ -368,12 +369,16 @@ def _lost_its_breaks(have: str, address: str) -> bool:
     return "<br>" in address and "<br" not in have and have.strip() == ", ".join(address.strip().split("<br>"))
 
 
-def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> list[dict]:
+def plan(entries: list[dict], current: dict, wp_current: dict | None = None, wrote: dict | None = None,
+         refresh: bool = False) -> list[dict]:
     """One row per distinct (owner, key, address): owner, key, current, address, value, action, reason, refs.
 
-    `current` holds the Site Info values, `wp_current` the WordPress options' values."""
+    `current` holds the Site Info values, `wp_current` the WordPress options' values, `wrote` what earlier runs wrote
+    (RECORD_OPTION, a WordPress option's key prefixed `option:`): a value nobody has changed since follows the draft.
+    With `refresh` (a later run on a site already set up) a WordPress option changed on the site is kept."""
     rows: list[dict] = []
     wp_current = wp_current or {}
+    wrote = wrote or {}
     groups = list(dict.fromkeys((owner_of(e), e["key"]) for e in entries))
     for owner, key in groups:
         is_option = owner == WP_OPTION_OWNER
@@ -387,7 +392,8 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
             return {"owner": owner, "key": key, "current": have, "address": address, "value": value,
                     "action": action, "reason": reason, "refs": refs}
 
-        if have.strip() and not is_option and not (key == "address" and any(_lost_its_breaks(have, a) for a in distinct)):
+        ours = bool(have.strip()) and wrote.get(f"option:{key}" if is_option else key) == have
+        if have.strip() and not is_option and not ours and not (key == "address" and any(_lost_its_breaks(have, a) for a in distinct)):
             rows += [row(a, r, "SKIP", "already set") for a, r in distinct.items()]
             continue
         valid: dict[str, list[tuple[str, list[str]]]] = {}
@@ -410,8 +416,10 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
             value, group = next(iter(valid.items()))
             refs = [ref for _, rs in group for ref in rs]
             # sanitize_option() stores the site title and tagline HTML-escaped (Mama's -> Mama&#039;s).
-            if is_option and value == html.unescape(have.strip()):
+            if value == (html.unescape(have.strip()) if is_option else have):
                 rows.append(row(group[0][0], refs, "SKIP", "already set", value))
+            elif is_option and refresh and have.strip() and not ours:
+                rows.append(row(group[0][0], refs, "SKIP", "changed on the site", value))
             else:
                 rows.append(row(group[0][0], refs, "WRITE", "", value))
     return rows
@@ -459,6 +467,17 @@ def flatten(option: dict, prefix: str = "") -> dict:
     return out
 
 
+def written_record(rows: list[dict], report: dict) -> dict:
+    """What the site holds because of this script after a run: every value written, and every one already as confirmed."""
+    record: dict[str, str] = {}
+    for r in rows:
+        if r["action"] == "SKIP" and r["reason"] == "already set" and r["value"]:
+            record[_label(r)] = r["current"]
+    record.update(report["written"])
+    record.update({f"option:{k}": v for k, v in report["wp_written"].items()})
+    return record
+
+
 def serialise(option: dict) -> bytes:
     """The backup bytes: UTF-8, LF, two-space indent, no trailing newline."""
     return json.dumps(option, ensure_ascii=False, indent=2).encode("utf-8")
@@ -479,7 +498,8 @@ def _apply_site_info(site, writes: dict, folder: Path) -> dict:
     """Back up the Site Info option, write `writes` through Sgs_Site_Info::set(), read back and compare."""
     before = site.read_option()
     backup, backup_md5 = _backup(folder / "sgs_site_info.json", before)
-    results = site.write_values(writes)
+    before_values = site.read_values(list(writes))
+    results = site.write_values(writes, {k: before_values.get(k, "") for k in writes})
     for key in writes:
         if not results.get(key, {}).get("ok"):
             raise ApplyError(f"Sgs_Site_Info::set refused {key}; backup is at {backup} (md5 {backup_md5})")
@@ -564,16 +584,18 @@ echo wp_json_encode( (object) $out );
 """
 
 WRITE_VALUES_PHP = r"""
-$items = json_decode( base64_decode( (string) ( $args[0] ?? '' ), true ), true );
+$sent  = json_decode( base64_decode( (string) ( $args[0] ?? '' ), true ), true );
 $out   = array();
-foreach ( (array) $items as $k => $v ) {
+foreach ( (array) ( $sent['values'] ?? array() ) as $k => $v ) {
 	$k = (string) $k;
 	if ( ! is_string( $v ) || ! in_array( $k, \SGS\Blocks\Sgs_Site_Info::known_keys(), true ) ) {
 		$out[ $k ] = array( 'ok' => false, 'value' => '' );
 		continue;
 	}
 	$existing = \SGS\Blocks\Sgs_Site_Info::get( $k );
-	if ( is_scalar( $existing ) && '' !== trim( (string) $existing ) ) {
+	// A value is replaced only while the site still holds what the plan read.
+	$replaces = (string) ( $sent['replaces'][ $k ] ?? '' );
+	if ( is_scalar( $existing ) && '' !== trim( (string) $existing ) && (string) $existing !== $replaces ) {
 		$out[ $k ] = array( 'ok' => false, 'value' => (string) $existing );
 		continue;
 	}
@@ -582,6 +604,18 @@ foreach ( (array) $items as $k => $v ) {
 	$out[ $k ] = array( 'ok' => $ok, 'value' => is_scalar( $now ) ? (string) $now : '' );
 }
 echo wp_json_encode( (object) $out );
+"""
+
+
+READ_RECORD_PHP = r"""
+echo wp_json_encode( (object) get_option( 'sgs_site_info_from_draft', array() ) );
+"""
+
+WRITE_RECORD_PHP = r"""
+$items = json_decode( base64_decode( (string) ( $args[0] ?? '' ), true ), true );
+$now   = array_merge( (array) get_option( 'sgs_site_info_from_draft', array() ), array_filter( (array) $items, 'is_string' ) );
+update_option( 'sgs_site_info_from_draft', $now, false );
+echo wp_json_encode( (object) $now );
 """
 
 
@@ -693,8 +727,14 @@ class Site:
     def read_values(self, keys: list[str]) -> dict:
         return self.php(READ_VALUES_PHP, self._encode(keys))
 
-    def write_values(self, values: dict) -> dict:
-        return self.php(WRITE_VALUES_PHP, self._encode(values), user=WP_USER)
+    def write_values(self, values: dict, replaces: dict | None = None) -> dict:
+        return self.php(WRITE_VALUES_PHP, self._encode({"values": values, "replaces": replaces or {}}), user=WP_USER)
+
+    def read_record(self) -> dict:
+        return self.php(READ_RECORD_PHP)
+
+    def write_record(self, values: dict) -> dict:
+        return self.php(WRITE_RECORD_PHP, self._encode(values), user=WP_USER)
 
     def read_wp_options(self, keys: list[str]) -> dict:
         return self.php(READ_WP_OPTIONS_PHP, self._encode(keys))
@@ -717,6 +757,7 @@ def main() -> int:
     parser.add_argument("--set", dest="sets", action="append", default=[], metavar="KEY=VALUE",
                         help="a confirmed fact the draft does not hold (repeatable), e.g. maps_url=https://...")
     parser.add_argument("--apply", action="store_true", help="write the proposed keys (default: dry run)")
+    parser.add_argument("--refresh", action="store_true", help="a later run on a set-up site: a WordPress option changed there is kept")
     parser.add_argument("--backup-root", type=Path, default=DEFAULT_BACKUP_ROOT, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
@@ -755,7 +796,7 @@ def main() -> int:
     option_keys = [k for k in dict.fromkeys(e["key"] for e in entries if owner_of(e) == WP_OPTION_OWNER) if k in WP_OPTION_KEYS]
     current = site.read_values(keys) if keys else {}
     wp_current = site.read_wp_options(option_keys) if option_keys else {}
-    rows = plan(entries, current, wp_current)
+    rows = plan(entries, current, wp_current, site.read_record(), args.refresh)
     print(format_table(rows))
     writes = sum(1 for r in rows if r["action"] == "WRITE")
     print(f"\n{writes} to write, {len(rows) - writes} skipped.")
@@ -768,6 +809,9 @@ def main() -> int:
     except ApplyError as error:
         print(f"FAILED: {error}", file=sys.stderr)
         return 1
+    record = written_record(rows, report)
+    if record:
+        site.write_record(record)
     problem = conflict_problem(rows)
     if not report["backup"] and not report["wp_backup"]:
         print("Nothing to write.")
