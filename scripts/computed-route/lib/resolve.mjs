@@ -1011,6 +1011,9 @@ function resolveUnowned( input, ctx ) {
 	// A tie between settings on the element and on its ancestors goes to the nearest (lib/resolve-nearest.mjs).
 	const near = nearestHome( reached, ( r ) => ( 'string' === typeof ctx.calibration.settings[ r.attr_name ]?.slot ? loose( ctx.calibration.settings[ r.attr_name ].slot ) : undefined ), slot );
 	let tied = withoutStandIns( near ?? reached, blockSchema( block ) );
+	// A tied setting of a mode the node's switch has not turned on paints nothing on it (lib/resolve-switch-gate.mjs). Asked first: it is
+	// no rival below, whatever was measured of it.
+	tied = tied.length > 1 ? inSwitchedMode( tied, { settings: ctx.calibration.settings, current: input.current, defaultOf: ( a ) => blockSchema( block )?.[ a ]?.default, declaredOf: ( a ) => blockSchema( block )?.[ a ]?.gatedBy } ) : tied;
 	// A setting placed from its database row alone (`fromAttributes`: the record tried it and it painted nothing) is no
 	// candidate beside one the record measured painting.
 	const measured = tied.filter( ( r ) => ! ctx.calibration.settings[ r.attr_name ].fromAttributes );
@@ -1042,8 +1045,6 @@ function resolveUnowned( input, ctx ) {
 	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
-	// A tied setting of a mode the node's switch has not turned on paints nothing on it (lib/resolve-switch-gate.mjs).
-	tied = tied.length > 1 ? inSwitchedMode( tied, { settings: ctx.calibration.settings, current: input.current, defaultOf: ( a ) => blockSchema( block )?.[ a ]?.default, declaredOf: ( a ) => blockSchema( block )?.[ a ]?.gatedBy } ) : tied;
 	// A tied setting whose placements on the slot's own part paint other properties paints nothing of this one there (lib/resolve-placement.mjs).
 	tied = tied.length > 1 ? placedOn( tied, { db: ctx.db, block, slot, names: [ short, ...reachedBy( prop ) ] } ) : tied;
 	let { flat, others, bases } = split( tied );

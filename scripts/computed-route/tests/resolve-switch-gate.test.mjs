@@ -111,6 +111,17 @@ test( 'only switches that are off by default decide whether the node is in the m
 	assert.deepEqual( names( inSwitchedMode( rows, { settings: { a: {}, b: { gatedBy: [ [ 'shown' ] ] } }, current: {}, defaultOf: ( x ) => defaults[ x ] } ) ), [ 'a', 'b' ], 'a group with no off-by-default switch is on' );
 } );
 
+// A setting the record only read about (`fromAttributes`) gives way to a measured one, but never to a measured one of a mode the node has off.
+const unmeasured = ( current ) => resolve( { block: BLOCK, slot: BTN, prop: 'border-radius', perWidth: every( '50px' ), current }, { db, snapshot, log: [], calibration: { ...cal(), settings: { burgerRadius: entry( { fromAttributes: true } ), chipRadius: entry( { gatedBy: [ [ 'chipOn' ] ] } ) } } } ).writes?.map( ( w ) => w.attr );
+
+test( 'MUST FAIL: a measured setting of a mode that is off is no rival to an unmeasured one', () => {
+	assert.deepEqual( unmeasured( {} ), [ 'burgerRadius' ] );
+} );
+
+test( 'a measured setting of a mode that is on still outranks the unmeasured one (negative control)', () => {
+	assert.deepEqual( unmeasured( { chipOn: { desktop: 'on' } } ), [ 'chipRadius' ] );
+} );
+
 // The whole way through: the setting record of the real block, read with a look that names the detached-button class an undrawn part,
 // gives the settings of that mode their gate and the ordinary ones none (lib/setting-record.mjs::loadRecord).
 test( 'MUST FAIL: loadRecord stamps gatedBy on the entries of a mode the look does not draw, and on no other', () => {
