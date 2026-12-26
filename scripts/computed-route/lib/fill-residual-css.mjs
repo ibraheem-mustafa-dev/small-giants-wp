@@ -236,8 +236,6 @@ function statedValues( row ) {
 }
 
 // Whether a box-shadow value paints nothing: every shadow's lengths are 0 (an inset one included).
-// Stands for a width the row does not state when the ranges of a row's values are cut (never written).
-const UNSTATED = Symbol( 'unstated' );
 
 export const zeroShadow = ( v ) => String( v ).split( /,(?![^(]*\))/ ).every( ( s ) => {
 	const lengths = s.replace( /rgba?\([^)]*\)|#[0-9a-f]+|\binset\b|[a-z]+(?![\d.])/gi, ' ' ).trim().split( /\s+/ ).filter( Boolean );
@@ -500,15 +498,6 @@ export function tokenised( prop, value, snapshot ) {
 		}
 	}
 	return { value: out, refs };
-}
-
-// The ranges of a row's values: lib/fill-width-ladder.mjs::widthSpans over every width in `read`, the widths outside `widths`
-// marked as none, and their ranges dropped.
-const NONE = '\u0000none';
-export function modeSpans( { read, widths, values, series } ) {
-	const all = Object.fromEntries( read.map( ( w ) => [ w, widths.includes( w ) ? values[ w ] : NONE ] ) );
-	const spans = widthSpans( { widths: read, values: all, series } );
-	return { ranges: spans.ranges.filter( ( s ) => NONE !== s.value ), snaps: spans.snaps };
 }
 
 // Whether two targets of a node read one draft element: the same box at every width both are read at (at least one).
@@ -1238,9 +1227,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// The ranges are cut among every width the element is read at, so a look read at some of them (a property the draft
 			// states at one width, its normal value blank at the others) is written over those widths' ranges alone.
 			const cut = absent.length ? WIDTHS : read;
-			const written = Object.fromEntries( widths.map( ( w ) => [ w, Array.isArray( row.modeWidths ) || own.has( w ) ? values[ w ] : UNSTATED ] ) );
-			const spans = modeSpans( { read: cut, widths, values: written, series } );
-			spans.ranges = spans.ranges.filter( ( s ) => UNSTATED !== s.value );
+			const written = Object.fromEntries( widths.filter( ( w ) => Array.isArray( row.modeWidths ) || own.has( w ) ).map( ( w ) => [ w, values[ w ] ] ) );
+			const spans = widthSpans( { widths: cut, values: written, series } );
 			for ( const s of spans.snaps ) {
 				const e = snapEntry( { scope, ref: row.node, snap: s, entries: [ ...entries, ...out.ledger ], date } );
 				e && out.ledger.push( e );

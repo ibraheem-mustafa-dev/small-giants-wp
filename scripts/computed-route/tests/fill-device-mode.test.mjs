@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { deviceModes, valueAtTier, modeKeys, modeGroups, notInForce } from '../lib/fill-device-mode.mjs';
 import { calibrationForNode } from '../lib/paint-state.mjs';
 import { resolveProperty, defaultPaint } from '../lib/fill-prop.mjs';
-import { classifyRow, modeSpans } from '../lib/fill-residual-css.mjs';
+import { classifyRow } from '../lib/fill-residual-css.mjs';
+import { widthSpans } from '../lib/fill-width-ladder.mjs';
 import { rowValues, reresolve } from '../lib/fill-regap.mjs';
 import { isLadderRow, widthLadderWrites } from '../lib/fill-width-ladder.mjs';
 import { blockSchema } from '../lib/resolve.mjs';
@@ -132,8 +133,8 @@ test( 'MUST FAIL: the phone\'s row holds its own width only, is not the width la
 	const plain = { ...row, modeWidths: undefined, notInForce: undefined };
 	assert.equal( classifyRow( plain, { calFor, db } ).cls, 'route', 'negative control: a row with every setting in force names the pill border' );
 	assert.deepEqual( rowValues( plain, reads, { id: 't' } ), { 375: '1px', 768: '1px', 1440: '1px' }, 'negative control: a plain row reads every width' );
-	assert.deepEqual( modeSpans( { read: W, widths: [ 375 ], values: { 375: '1px' }, series: null } ).ranges, [ { range: [ 0, 768 ], value: '1px' } ] );
-	assert.deepEqual( modeSpans( { read: W, widths: [ 768, 1440 ], values: { 768: '2px', 1440: '2px' }, series: null } ).ranges, [ { range: [ 768, Infinity ], value: '2px' } ] );
+	assert.deepEqual( widthSpans( { widths: W, values: { 375: '1px' }, series: null } ).ranges, [ { range: [ 0, 768 ], value: '1px' } ] );
+	assert.deepEqual( widthSpans( { widths: W, values: { 768: '2px', 1440: '2px' }, series: null } ).ranges, [ { range: [ 768, Infinity ], value: '2px' } ] );
 } );
 
 // On the real Eye Care records (offline Fill, run 23) the two passes after the resolver undid the phone's capsule: the part

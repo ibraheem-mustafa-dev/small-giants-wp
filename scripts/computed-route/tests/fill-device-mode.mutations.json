@@ -54,9 +54,9 @@
 		"why": "the pill's border reads as the phone's home, so the capsule's border is never written"
 	},
 	{
-		"file": "lib/fill-residual-css.mjs",
-		"find": "return { ranges: spans.ranges.filter( ( s ) => NONE !== s.value ), snaps: spans.snaps };",
-		"replace": "return widthSpans( { widths, values, series } );",
+		"file": "lib/fill-width-ladder.mjs",
+		"find": "return { ranges: ranges.filter( ( r ) => undefined !== r.value ), snaps };",
+		"replace": "return { ranges, snaps };",
 		"why": "the phone's rule covers every width"
 	},
 	{

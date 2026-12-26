@@ -171,12 +171,12 @@ export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && SAF
 
 // Rung 4: the scoped @media rules. Returns { ranges, css, snaps } or null when the value cannot be written as safe CSS. `companion`:
 // declarations written in every rule beside the property (a grid's tracks beside its flow direction).
-function cssRules( { prop, slot, state, widths, values, series, skip = null, companion = '' } ) {
+function cssRules( { prop, slot, state, widths, read = widths, values, series, skip = null, companion = '' } ) {
 	const pseudo = state ? STATE_PSEUDO[ state ] : '';
 	if ( undefined === pseudo || ! safeCss( prop, slot, widths.map( ( w ) => values[ w ] ) ) ) {
 		return null;
 	}
-	const { ranges: all, snaps } = widthSpans( { widths, values, series } );
+	const { ranges: all, snaps } = widthSpans( { widths: read, values, series } );
 	// The range whose value a setting already holds is not repeated as a rule (`skip`, lib/fill-width-ladder.mjs::restingHeld).
 	const merged = null === skip ? all : all.filter( ( s ) => s.value !== skip );
 	const sel = scopedSelector( slot, pseudo || '' );
@@ -185,7 +185,7 @@ function cssRules( { prop, slot, state, widths, values, series, skip = null, com
 
 // The width ranges a per-width value holds over: each read width's value runs from the change below it (the sweep's first
 // step after the lower read width, else the tier boundary between them, snapped to a tier within 5%) to the change above
-// it; neighbouring ranges with one value merge. Returns { ranges: [ { range: [ lo, hi ), value } ], snaps }.
+// it; neighbouring ranges with one value merge, and a width in `widths` with no value has no range. Returns { ranges: [ { range: [ lo, hi ), value } ], snaps }.
 export function widthSpans( { widths, values, series } ) {
 	const snaps = [];
 	const cuts = widths.slice( 1 ).map( ( w, i ) => {
@@ -197,7 +197,7 @@ export function widthSpans( { widths, values, series } ) {
 	const edges = [ 0, ...cuts, Infinity ];
 	const spans = widths.map( ( w, i ) => ( { range: [ edges[ i ], edges[ i + 1 ] ], value: values[ w ] } ) ).filter( ( s ) => s.range[ 0 ] < s.range[ 1 ] );
 	const ranges = spans.reduce( ( out, s ) => ( out.length && out.at( -1 ).value === s.value && out.at( -1 ).range[ 1 ] === s.range[ 0 ] ? ( out.at( -1 ).range[ 1 ] = s.range[ 1 ], out ) : [ ...out, { range: [ ...s.range ], value: s.value } ] ), [] );
-	return { ranges, snaps };
+	return { ranges: ranges.filter( ( r ) => undefined !== r.value ), snaps };
 }
 
 const rangeText = ( [ lo, hi ] ) => ( 0 === lo && Infinity === hi ? 'every width' : Infinity === hi ? `${ lo }px and up` : `${ lo }-${ hi - 1 }px` );
@@ -441,7 +441,9 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const companion = flowed ? 'grid-auto-flow: row;' : '';
 	const css = auto && safeCss( prop, cssSlot, [ auto ] )
 		? { ranges: [ { range: [ 0, Infinity ], value: auto } ], css: `&${ cssSlot ? ` ${ cssSlot }` : '' } { ${ prop }: ${ auto };${ companion ? ` ${ companion }` : '' } }`, snaps: [] }
-		: cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion } );
+		// The ranges are cut among every width the element is read at: a width the value is blank at has no rule, unless the
+		// sweep states the property (it then knows the value between the read widths).
+		: cssRules( { prop, slot: cssSlot, state, widths, read: ruleSeries?.length ? widths : WIDTHS.filter( ( w ) => widths.includes( w ) || ( reads.widths?.[ w ]?.[ home.id ] && ! reads.widths[ w ][ home.id ].missing ) ), values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion } );
 	if ( ! css ) {
 		return false;
 	}
