@@ -446,8 +446,9 @@ const { state } = store( 'sgs/form', {
 						el.textContent = '';
 					} );
 
-				// The sent words quote what was entered, read while the form still holds it.
-				showSentView( formRoot, formEl );
+				// The sent words quote what was entered, read while the form still holds it, and the message's own id.
+				const sent = yield response.json().catch( () => ( {} ) );
+				showSentView( formRoot, formEl, sent?.submissionId );
 
 				ctx.submitted = true;
 				ctx.submitting = false;

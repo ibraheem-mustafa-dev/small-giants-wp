@@ -228,7 +228,6 @@
         },
         "unansweredText": {
             "type": "string",
-            "default": "",
             "role": "content"
         },
         "cardBackgroundColour": {

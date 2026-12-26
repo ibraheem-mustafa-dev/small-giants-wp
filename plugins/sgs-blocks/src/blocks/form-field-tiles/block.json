@@ -862,12 +862,10 @@
 		},
 		"questionPlacement": {
 			"type": "object",
-			"default": {},
 			"description": "Where the question sits, per device {desktop,tablet,mobile}: above or beside (on one line with the choices). Empty = above."
 		},
 		"questionGap": {
 			"type": "string",
-			"default": "",
 			"description": "Space between a question set beside and its choices, as a CSS length. Empty = 12px."
 		},
 		"tileInnerGap": {

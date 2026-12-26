@@ -11,10 +11,13 @@ import IconPreview from '../../components/IconPicker/IconPreview';
 
 // A `{field:name|fallback}` token shows its fallback words, as the page does before a visitor types anything.
 const withFallbacks = ( text ) =>
-	String( text || '' ).replace(
-		/\{field:[a-z0-9_-]+(?::lower)?(?:\|([^{}<>]*))?\}/g,
-		'$1'
-	);
+	String( text || '' )
+		.replace(
+			/\{field:[a-z0-9_-]+(?::lower)?(?:\|([^{}<>]*))?\}/g,
+			'$1'
+		)
+		// A `{reference:PREFIX}` token shows a sample id.
+		.replace( /\{reference:([A-Za-z0-9#_./ -]*)\}/g, '$1123' );
 
 /**
  * @param {Object} props

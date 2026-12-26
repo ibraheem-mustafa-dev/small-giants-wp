@@ -94,6 +94,21 @@ describe( 'showSentView', () => {
 	} );
 } );
 
+describe( 'a sent view that quotes the message’s reference', () => {
+	test( 'prints the prefix and the stored message’s id, and nothing when no message was kept', () => {
+		const { showSentView } = require( SRC( 'sent-view.js' ) );
+		document.body.innerHTML = html().replace(
+			'<div class="sgs-form__message sgs-form__message--success">',
+			'<div class="sgs-form__message sgs-form__message--success"><span class="sgs-form__sent-reference" data-sgs-prefix="ABC-"></span> '
+		);
+		const reference = () => document.querySelector( '.sgs-form__sent-reference' ).textContent;
+		showSentView( root(), formEl(), 4812 );
+		expect( reference() ).toBe( 'ABC-4812' );
+		showSentView( root(), formEl(), 0 );
+		expect( reference() ).toBe( '' );
+	} );
+} );
+
 describe( 'resetForm', () => {
 	test( 'brings back an empty form on its first step and puts focus in it', () => {
 		require( SRC( 'view.js' ) );

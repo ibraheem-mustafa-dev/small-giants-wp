@@ -84,7 +84,12 @@ final class FormDraftLooksTest extends TestCase {
 		$field = array(
 			'fieldName'              => 'same',
 			'optionPresentation'     => 'card',
-			'options'                => array( array( 'value' => 'y', 'label' => 'Same address' ) ),
+			'options'                => array(
+				array(
+					'value' => 'y',
+					'label' => 'Same address',
+				),
+			),
 			'rowBackgroundChecked'   => '#e6f2f6',
 			'rowBorderColourChecked' => '#0a7ea8',
 		);
@@ -106,5 +111,46 @@ final class FormDraftLooksTest extends TestCase {
 				)
 			)
 		);
+	}
+
+	public function test_the_sent_view_prints_its_frames_spacing_and_reference(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/forms/sent-view.php';
+		$css = str_replace(
+			' ',
+			'',
+			sgs_form_sent_css(
+				array(
+					'successIconBorderWidth'  => array(
+						'desktop' => array(
+							'top'    => '2px',
+							'right'  => '2px',
+							'bottom' => '2px',
+							'left'   => '2px',
+						),
+					),
+					'successIconBorderColour' => '#3a2a22',
+					'successIconShadow'       => '5px 5px 0px 0px',
+					'successIconShadowColour' => '#3a2a22',
+					'successIconRotate'       => -8,
+					'successBackground'       => '#ffffff',
+					'successMaxWidth'         => '760px',
+					'successHeadingMarginTop' => array( 'desktop' => '12px' ),
+					'successTextMaxWidth'     => 'none',
+					'successResetMinHeight'   => 40,
+				),
+				'.f',
+				array()
+			)
+		);
+		foreach ( array( 'border-width:2px', 'box-shadow:', 'rotate:-8deg', 'background-color:#ffffff', 'max-width:760px', 'margin-top:12px', 'max-width:none', 'min-height:40px' ) as $rule ) {
+			$this->assertStringContainsString( $rule, $css );
+		}
+		$plain = sgs_form_sent_css( array(), '.f', array() );
+		foreach ( array( 'border', 'box-shadow', 'rotate', 'margin-top', 'min-height' ) as $rule ) {
+			$this->assertStringNotContainsString( $rule, $plain );
+		}
+
+		$html = sgs_form_sent_tokens( 'Your reference is {reference:IND-}.' );
+		$this->assertStringContainsString( '<span class="sgs-form__sent-reference" data-sgs-prefix="IND-"></span>', $html );
 	}
 }

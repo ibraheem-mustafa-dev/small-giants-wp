@@ -78,6 +78,7 @@ import { cssLengthValue } from '../../utils/css-length';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import FormSentPreview from './canvas-sent-view';
+import SentViewLookPanel from './SentViewLookPanel';
 import AuthoredText from '../../components/AuthoredText';
 import { QUERY_MOBILE, QUERY_TABLET } from '../../utils/breakpoints';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -850,6 +851,84 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.successHeadingTextAlign,
 		previewTier
 	);
+	// The sent view's frames, spacing and widths, as includes/forms/sent-view.php prints them.
+	// Only the values that are set.
+	const sentDecls = ( style ) =>
+		typographyDecls(
+			Object.fromEntries(
+				Object.entries( style ).filter( ( [ , value ] ) => value )
+			)
+		);
+	const sentFrame = ( prefix ) =>
+		sentDecls( {
+			...sgsBorderPreview(
+				{
+					widthValues: borderWidthBox(
+						attributes[ `${ prefix }BorderWidth` ]
+					),
+					styleValue: attributes[ `${ prefix }BorderStyle` ],
+					colourValue: attributes[ `${ prefix }BorderColour` ],
+					radiusValues: attributes[ `${ prefix }BorderRadius` ],
+				},
+				previewTier,
+				palette
+			),
+			boxShadow: resolveShadowPreviewComposed(
+				attributes[ `${ prefix }Shadow` ],
+				attributes[ `${ prefix }ShadowColour` ]
+			),
+		} );
+	const sentSpace = ( attr ) =>
+		tierLengthPreview( attributes[ attr ], previewTier );
+	const sentRules = [
+		[ 'sent', sentFrame( 'success' ) ],
+		[ 'sent-icon', sentFrame( 'successIcon' ) ],
+		[
+			'sent',
+			sentDecls( {
+				backgroundColor: resolveColourToken(
+					attributes.successBackground,
+					palette
+				),
+				maxWidth: cssLengthValue( attributes.successMaxWidth ),
+				marginInline: attributes.successMaxWidth ? 'auto' : undefined,
+			} ),
+		],
+		[
+			'sent-icon',
+			attributes.successIconRotate
+				? `rotate:${ Number( attributes.successIconRotate ) }deg;`
+				: '',
+		],
+		[
+			'sent-heading',
+			sentDecls( {
+				marginTop: sentSpace( 'successHeadingMarginTop' ),
+			} ),
+		],
+		[
+			'message--success',
+			sentDecls( {
+				marginTop: sentSpace( 'successTextMarginTop' ),
+				maxWidth:
+					'none' === attributes.successTextMaxWidth
+						? 'none'
+						: cssLengthValue( attributes.successTextMaxWidth ),
+			} ),
+		],
+		[
+			'button--reset',
+			sentDecls( {
+				marginTop: sentSpace( 'successResetMarginTop' ),
+				minHeight: attributes.successResetMinHeight
+					? `${ attributes.successResetMinHeight }px`
+					: undefined,
+			} ),
+		],
+	].map(
+		( [ part, decls ] ) =>
+			decls && `.${ formPreviewScope } .sgs-form__${ part }{${ decls }}`
+	);
 	const typographyPreviewRules = [
 		labelTypographyDecls &&
 			`.${ formPreviewScope } .sgs-form-field__label{${ labelTypographyDecls }}`,
@@ -1023,6 +1102,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__sent{text-align:${ sentAlign };}.${ formPreviewScope } .sgs-form__sent-icon,.${ formPreviewScope } .sgs-form__message--success{margin-left:${
 				'left' === sentAlign ? 0 : 'auto'
 			};margin-right:${ 'right' === sentAlign ? 0 : 'auto' };}`,
+		...sentRules,
 		typographyPreviewCss(
 			attributes,
 			'successHeading',
@@ -1390,6 +1470,16 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 										'sgs-blocks'
 									),
 									attrs: { base: 'successIconBackground' },
+									attributes,
+									setAttributes,
+								} ),
+								fillRow( {
+									key: 'sent-panel-background',
+									label: __(
+										'Sent view background colour',
+										'sgs-blocks'
+									),
+									attrs: { base: 'successBackground' },
 									attributes,
 									setAttributes,
 								} ),
@@ -2043,6 +2133,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								/>
 							) }
 						</ResponsiveOverride>
+						<SentViewLookPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
 					</PanelBody>
 				) }
 

@@ -8,7 +8,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { successMessageOf, chipStateOf } from '../lib/fill-form-behaviour.mjs';
 import { templateKeyOf } from '../lib/form-scif-fields.mjs';
-import { sentText, sentViewWrites } from '../lib/fill-form-sent.mjs';
+import { sentText, sentViewWrites, madeUpPrefix } from '../lib/fill-form-sent.mjs';
+import { logicReader } from '../lib/fill-list-content.mjs';
 
 const NOWHERE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'no-such-draft' );
 const el = ( n, tag, chain = [], extra = {} ) => [ `Page/${ n }`, { template: { key: `Page/${ n }`, tag, attrs: {}, words: '', parentChain: chain, ...extra } } ];
@@ -76,4 +77,40 @@ test( 'MUST FAIL: chips the draft gives no checked state are named by the state 
 	assert.deepEqual( groupOf( 'Root>EnquiryForm@468#0/36#0' ), { state: 'pref', initial: 'Email' } );
 	// The opposite: a text field sets nothing on a click.
 	assert.equal( groupOf( 'Root>EnquiryForm@468#0/31#0' ), null );
+} );
+
+test( 'MUST FAIL: the icon\'s frame and tilt, the panel, the space above each part and an underlined button are written', () => {
+	const heading = { ...read.heading, look: look( { above: 12 } ) };
+	const icon = { n: '3', glyph: '✓', pieces: [], colour: 'rgb(58, 42, 34)', look: look( { width: 96, turn: -8, 'box-shadow': 'rgb(58, 42, 34) 5px 5px 0px 0px' } ) };
+	const reset = { ...read.reset, look: look( { above: 12, height: 40, 'font-size': '16px', 'font-weight': '700', 'text-decoration-line': 'underline' } ) };
+	const panel = { look: look( { 'background-color': 'rgb(255, 255, 255)', 'max-width': '760px', ...Object.fromEntries( [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => [ `border-${ c }-radius`, '30px' ] ) ) } ) };
+	const view = { replaces: true, views: { desktop: { ...read, heading, icon, reset, panel } }, words };
+	const writes = Object.fromEntries( sent( { view } ).map( ( w ) => [ w.attr, w.value ] ) );
+	assert.equal( writes.successIconShadow, '5px 5px 0px 0px' );
+	assert.equal( writes.successIconRotate, -8 );
+	assert.equal( writes.successMaxWidth, '760px' );
+	assert.equal( writes.successBorderRadius.desktop[ 'top-left' ] ?? writes.successBorderRadius.desktop.topLeft, '30px' );
+	assert.deepEqual( writes.successHeadingMarginTop, { desktop: '12px' } );
+	assert.deepEqual( writes.successResetMarginTop, { desktop: '12px' } );
+	assert.equal( writes.navButtonTextDecoration, 'underline' );
+	assert.equal( writes.successResetMinHeight, 40 );
+	// The opposite: the plain view above draws no frame, tilt or underline, so none is written.
+	const plain = sent().map( ( w ) => w.attr );
+	for ( const attr of [ 'successIconShadow', 'successIconRotate', 'successShadow', 'successBackground', 'navButtonTextDecoration', 'successResetMinHeight' ] ) {
+		assert.ok( ! plain.includes( attr ), attr );
+	}
+} );
+
+test( 'MUST FAIL: words the view cannot hold, and a value nothing gives, are reported', () => {
+	const view = { replaces: true, views: { desktop: { ...read, rest: [ 'Step one: we call you' ] } }, words };
+	const { unmapped } = sentViewWrites( { block: 'sgs/form', view, tokenOf: () => null, has: () => true } );
+	assert.ok( unmapped.some( ( u ) => 'sent view words' === u.property ) );
+	assert.ok( unmapped.some( ( u ) => 'sent view value' === u.property && 'ref' === u.value ) );
+} );
+
+test( 'MUST FAIL: a number the draft\'s script makes up is a reference with its prefix; a typed value is not', () => {
+	const handoff = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'sites', 'indus-foods', 'handoff' );
+	const idx = logicReader( handoff )( 'TradeApplication' );
+	assert.equal( madeUpPrefix( idx, 'ref' ), 'IND-' );
+	assert.equal( madeUpPrefix( idx, 'firstName' ), null );
 } );

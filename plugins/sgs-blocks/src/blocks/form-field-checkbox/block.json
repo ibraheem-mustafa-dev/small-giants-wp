@@ -200,12 +200,10 @@
         },
         "rowBackgroundChecked": {
             "type": "string",
-            "default": "",
             "description": "Card row background while its box is ticked: a palette slug or a custom colour. Empty = the row background."
         },
         "rowBorderColourChecked": {
             "type": "string",
-            "default": "",
             "description": "Card row border colour while its box is ticked: a palette slug or a custom colour. Empty = the row border colour."
         },
         "rowBorderRadius": {

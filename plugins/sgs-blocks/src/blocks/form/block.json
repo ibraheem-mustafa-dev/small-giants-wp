@@ -117,6 +117,9 @@
 				"successPadding": [
 					"successPadding"
 				],
+				"successBorderWidth": [ "successBorderWidth" ],
+				"successBorderRadius": [ "successBorderRadius" ],
+				"successIconBorderWidth": [ "successIconBorderWidth" ],
 				"fileLabelPadding": [ "fileLabelPadding" ]
 			},
 			"spacingDefaults": {
@@ -1152,7 +1155,9 @@
 						"css:-webkit-text-stroke-width": "successTextTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "successTextTextStrokeColour",
 						"css:column-count": "successTextTextColumns",
-						"css:writing-mode": "successTextWritingMode"
+						"css:writing-mode": "successTextWritingMode",
+						"css:margin-top": "successTextMarginTop",
+						"css:max-width": "successTextMaxWidth"
 					},
 					"states": {
 						"hover": {
@@ -1186,7 +1191,8 @@
 						"css:-webkit-text-stroke-width": "successHeadingTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "successHeadingTextStrokeColour",
 						"css:column-count": "successHeadingTextColumns",
-						"css:writing-mode": "successHeadingWritingMode"
+						"css:writing-mode": "successHeadingWritingMode",
+						"css:margin-top": "successHeadingMarginTop"
 					},
 					"_note": "Printed by includes/forms/sent-view.php when successDisplay is replace and successHeading has words.",
 					"states": {
@@ -1204,7 +1210,14 @@
 					"order": 31.55,
 					"clusters": ["layout"],
 					"attrMap": {
-						"css:padding": "successPadding"
+						"css:padding": "successPadding",
+						"css:background-color": "successBackground",
+						"css:border-color": "successBorderColour",
+						"css:border-style": "successBorderStyle",
+						"css:border-width": "successBorderWidth",
+						"css:border-radius": "successBorderRadius",
+						"css:box-shadow": "successShadow",
+						"css:max-width": "successMaxWidth"
 					},
 					"_note": "The view that takes the form's place after a successful send (includes/forms/sent-view.php)."
 				},
@@ -1218,9 +1231,26 @@
 					"attrMap": {
 						"css:color": "successIconColour",
 						"css:background-color": "successIconBackground",
-						"css:width": "successIconSize"
+						"css:width": "successIconSize",
+						"css:border-color": "successIconBorderColour",
+						"css:border-style": "successIconBorderStyle",
+						"css:border-width": "successIconBorderWidth",
+						"css:box-shadow": "successIconShadow",
+						"css:rotate": "successIconRotate"
 					},
 					"_note": "The circle and icon above the sent view's heading; the size sets width and height together."
+				},
+				"sent-reset": {
+					"selector": ".sgs-form__button--reset",
+					"motion": false,
+					"label": "Sent view button",
+					"order": 31.75,
+					"clusters": ["layout"],
+					"attrMap": {
+						"css:margin-top": "successResetMarginTop",
+						"css:min-height": "successResetMinHeight"
+					},
+					"_note": "The button that brings the empty form back; its colours, border and type are the Previous button's."
 				},
 				"saved-notice": {
 					"text": true,
@@ -1613,7 +1643,6 @@
 		},
 		"stepNumberActiveBorderWidth": {
 			"type": "string",
-			"default": "",
 			"description": "Width of the ring round the current and passed step numbers, a CSS length. Empty = the stylesheet's 3px."
 		},
 		"stepNumberCompletedBackground": {
@@ -1775,6 +1804,82 @@
 		"successPadding": {
 			"type": "object",
 			"description": "Padding of the sent view, per device: {desktop,tablet,mobile}, each a box {top,right,bottom,left}. Empty = the stylesheet's 1.875rem top and bottom."
+		},
+		"successIconBorderWidth": {
+			"type": "object",
+			"description": "Border width of the sent view's icon circle. Empty = no border."
+		},
+		"successIconBorderStyle": {
+			"type": "string",
+			"description": "Border style of the sent view's icon circle."
+		},
+		"successIconBorderColour": {
+			"type": "string",
+			"description": "Border colour of the sent view's icon circle."
+		},
+		"successIconShadow": {
+			"type": "string",
+			"description": "Shadow of the sent view's icon circle. Empty = none."
+		},
+		"successIconShadowColour": {
+			"type": "string",
+			"description": "Colour of the icon circle's shadow."
+		},
+		"successIconRotate": {
+			"type": "number",
+			"description": "Tilt of the sent view's icon circle in degrees. 0 = upright."
+		},
+		"successBackground": {
+			"type": "string",
+			"description": "Fill of the sent view's panel. Empty = no fill."
+		},
+		"successBorderWidth": {
+			"type": "object",
+			"description": "Border width of the sent view's panel. Empty = no border."
+		},
+		"successBorderStyle": {
+			"type": "string",
+			"description": "Border style of the sent view's panel."
+		},
+		"successBorderColour": {
+			"type": "string",
+			"description": "Border colour of the sent view's panel."
+		},
+		"successBorderRadius": {
+			"type": "object",
+			"description": "Corner rounding of the sent view's panel. Empty = square."
+		},
+		"successShadow": {
+			"type": "string",
+			"description": "Shadow of the sent view's panel. Empty = none."
+		},
+		"successShadowColour": {
+			"type": "string",
+			"description": "Colour of the panel's shadow."
+		},
+		"successMaxWidth": {
+			"type": "string",
+			"description": "Widest the sent view's panel gets, a CSS length; it is then centred. Empty = the form's width."
+		},
+		"successHeadingMarginTop": {
+			"type": "object",
+			"description": "Space above the sent view's heading, per device. Empty = 1.25rem."
+		},
+		"successTextMarginTop": {
+			"type": "object",
+			"description": "Space above the sent message, per device. Empty = 0.625rem."
+		},
+		"successTextMaxWidth": {
+			"type": "string",
+			"description": "Widest the sent message gets: a CSS length, or none. Empty = 460px."
+		},
+		"successResetMarginTop": {
+			"type": "object",
+			"description": "Space above the sent view's button, per device. Empty = 1.5rem."
+		},
+		"successResetMinHeight": {
+			"type": "number",
+			"description": "Sent view button minimum height in px. 0 = the stylesheet's 44px."
 		},
 		"successIconColour": {
 			"type": "string",

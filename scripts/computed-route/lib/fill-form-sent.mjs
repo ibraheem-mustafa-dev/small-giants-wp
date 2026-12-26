@@ -1,8 +1,10 @@
 // What a cloned form shows once it is sent (Spec 48 FR-48-100): the draft's sent view, read in a browser with the draft put in its
 // sent state (lib/fill-form-behaviour.mjs::sentStateOf), written onto the form's success* settings: whether the view takes the
-// form's place, its heading, message, reset button and icon, their type and the panel's padding. A word the visitor typed
-// (`Thanks, {{ name }}`) is written as a `{field:name|there}` token when the draft's script reads it from a field of the form; a
-// sentence holding any other value (a reference number) is left out. Nothing is submitted: the state is set, never the form sent.
+// form's place, its heading, message, reset button and icon, their type, the space above each, the icon's frame and tilt, the
+// message's width and the panel's frame. A word the visitor typed (`Thanks, {{ name }}`) is written as a `{field:name|there}`
+// token when the draft's script reads it from a field of the form, and a number the submit handler makes up (a reference) as a
+// `{reference:PREFIX}` token, printed from the message's own id. Every other word of the view is reported, never dropped
+// silently. Nothing is submitted: the state is set, never the form sent.
 import fs from 'node:fs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { setDraftState, readDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
@@ -15,6 +17,7 @@ import { pageInputs } from './fill-read-cache.mjs';
 import { navIconOf } from './fill-icon.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 import { snapFontFamily } from './normalise.mjs';
+import { shadowParts } from './motion-shadow.mjs';
 
 const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
 
@@ -26,7 +29,11 @@ const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bott
 
 // The Previous button's look settings the reset button wears on a form with no Previous button.
 const RESET_SETTINGS = [ 'ColourText', 'ColourBackground', 'BorderWidth', 'BorderStyle', 'ColourBorder', 'BorderRadius', 'Padding', 'ColourTextHover' ].map( ( s ) => `prev${ s }` );
-export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding', ...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
+// The settings a frame takes from a box of the view (prefix success = the panel, successIcon = the icon's circle).
+const frameSettings = ( prefix ) => [ 'BorderWidth', 'BorderStyle', 'BorderColour', 'Shadow', 'ShadowColour' ].map( ( s ) => prefix + s );
+export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding',
+	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration',
+	...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
 
 const numberOf = ( key ) => String( key ).split( '/' ).pop().replace( /#\d+$/, '' );
 
@@ -60,7 +67,8 @@ function raiseSubmit( [ host, forms ] ) {
 // In-page: the parts of the sent view among the elements numbered `tpls`: { heading, paragraphs, reset, icon, panel }. The heading
 // and paragraphs are the view's h* and p elements; a view drawn in plain boxes gives the outermost elements holding words of
 // their own instead, the first being the heading when it is drawn larger than the next. The icon is a drawing (svg), or a box
-// holding only one character of `glyphs`. A text is
+// holding only one character of `glyphs`. Each part's look carries its layout box (turning aside) and `above`, the space between
+// it and the nearest thing drawn above it (null when nothing is). `rest` is the words of every other element and control. A text is
 // its pieces in order: a string, or { n, i } for the i-th value element n fills in (`value` what it shows).
 export function readView( [ host, tpls, glyphs = [] ] ) {
 	const here = ( el ) => el.closest( '.sc-host' )?.dataset.scName === host;
@@ -86,11 +94,26 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 		walk( root, root.getAttribute( 'data-dc-tpl' ) );
 		return out;
 	};
+	// An element's layout box: its own height about its centre, which turning leaves where it is.
+	const layout = ( el ) => {
+		const r = el.getBoundingClientRect();
+		const height = el.offsetHeight ?? r.height;
+		return { top: r.top + ( r.height - height ) / 2, height };
+	};
+	const above = ( el ) => {
+		const { top } = layout( el );
+		const ends = listed.filter( ( o ) => o !== el && ! o.contains( el ) && ! el.contains( o ) ).map( ( o ) => layout( o ) ).map( ( b ) => b.top + b.height ).filter( ( end ) => end <= top + 0.5 );
+		return ends.length ? Math.max( 0, Math.round( top - Math.max( ...ends ) ) ) : null;
+	};
+	const turned = ( s ) => {
+		const m = 'none' === s.transform ? null : new DOMMatrix( s.transform );
+		return Math.round( 10 * ( ( m ? Math.atan2( m.b, m.a ) * 180 / Math.PI : 0 ) + ( parseFloat( s.rotate ) || 0 ) ) ) / 10;
+	};
 	const look = ( el ) => {
 		const s = getComputedStyle( el );
 		const r = el.getBoundingClientRect();
 		const of = ( names ) => Object.fromEntries( names.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) );
-		return { width: r.width, ...of( [ 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align',
+		return { width: r.width, height: layout( el ).height, above: above( el ), turn: turned( s ), ...of( [ 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align', 'box-shadow', 'max-width', 'text-decoration-line',
 			...[ 'top', 'right', 'bottom', 'left' ].flatMap( ( d ) => [ `padding-${ d }`, `border-${ d }-width`, `border-${ d }-color`, `border-${ d }-style` ] ),
 			...[ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => `border-${ c }-radius` ) ] ) };
 	};
@@ -117,10 +140,14 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 	};
 	const first = heading || paragraphs[ 0 ];
 	const panel = first ? listed.find( ( el ) => el !== first && el.contains( first ) ) : null;
+	const reset = listed.find( ( el ) => 'BUTTON' === el.tagName );
+	const taken = [ heading, ...paragraphs, reset, drawing ?? typed ].filter( Boolean );
+	const rest = [ ...texts, ...listed.filter( ( el ) => isControl( el ) && el !== reset ) ].filter( ( el ) => ! taken.some( ( t ) => t.contains( el ) || el.contains( t ) ) );
 	return {
 		heading: part( heading ),
 		paragraphs: paragraphs.map( part ),
-		reset: part( listed.find( ( el ) => 'BUTTON' === el.tagName ) ),
+		reset: part( reset ),
+		rest: [ ...new Set( rest.map( ( el ) => el.textContent.replace( /\s+/g, ' ' ).trim() ).filter( Boolean ) ) ],
 		icon: icon(),
 		panel: panel ? { look: look( panel ) } : null,
 	};
@@ -190,7 +217,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readView_ );
-		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 2 }, read: readIt } ) : await readIt();
 		if ( ! seen?.views?.desktop || ! ( seen.views.desktop.heading || seen.views.desktop.paragraphs.length ) ) {
 			notes.push( `the sent view of ${ record.id } could not be shown (${ JSON.stringify( sent.st.state_keys ) }), so only the words the draft's source states are written` );
 			continue;
@@ -204,6 +231,22 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		log( `form sent view: ${ record.id } read in state ${ JSON.stringify( sent.st.state_keys ) }` );
 	}
 	return { views: out, notes };
+}
+
+// The id a sent view quotes: the hole `name` reads a value the draft's script makes up when it sends (from chance or the clock),
+// such as `'ABC-' + Math.random()`. Returns the fixed words before it ('' for none), or null when the hole is no such value.
+export function madeUpPrefix( idx, name ) {
+	const names = [ name, ...holeValue( idx, name ).names ];
+	const made = ( n ) => subtree( idx, n ).some( ( x ) => 'CallExpression' === x.type && [ 'random', 'now', 'randomUUID' ].includes( propName( x.callee ) ) );
+	const declared = ( idx?.all || [] ).find( ( n ) => 'VariableDeclarator' === n.type && names.includes( n.id?.name ) && n.init && made( n.init ) );
+	if ( ! declared ) {
+		return null;
+	}
+	let head = declared.init;
+	while ( 'BinaryExpression' === head.type && '+' === head.operator ) {
+		head = head.left;
+	}
+	return 'string' === typeof head.value ? head.value.replace( /[^A-Za-z0-9#_./ -]/g, '' ) : '';
 }
 
 // What the draft's script puts in the hole `name`: { names (the state names its expression reads), lower, fallback }.
@@ -282,6 +325,55 @@ function typeWrites( prefix, views, partOf, snapshot ) {
 	];
 }
 
+// The border and shadow of one box of the view as the settings named `prefix` hold them; nothing where the draft draws neither.
+function frameWrites( prefix, look, snapshot ) {
+	const bordered = SIDES.filter( ( s ) => px( look[ `border-${ s }-width` ] ) && 'none' !== look[ `border-${ s }-style` ] );
+	const shadow = shadowParts( look[ 'box-shadow' ] );
+	return [
+		...( bordered.length ? [
+			[ `${ prefix }BorderWidth`, { desktop: Object.fromEntries( SIDES.map( ( s ) => [ s, `${ bordered.includes( s ) ? px( look[ `border-${ s }-width` ] ) : 0 }px` ] ) ) } ],
+			[ `${ prefix }BorderStyle`, look[ `border-${ bordered[ 0 ] }-style` ] ],
+			[ `${ prefix }BorderColour`, colourValue( look[ `border-${ bordered[ 0 ] }-color` ], snapshot ) ],
+		] : [] ),
+		...( shadow ? [
+			[ `${ prefix }Shadow`, `${ shadow.inset ? 'inset ' : '' }${ shadow.x }px ${ shadow.y }px ${ shadow.blur }px ${ shadow.spread }px` ],
+			[ `${ prefix }ShadowColour`, colourValue( shadow.colour, snapshot ) ],
+		] : [] ),
+	];
+}
+
+// The panel's own frame: its fill, border, corners, shadow and width cap, each only where the draft draws one.
+function panelWrites( look, snapshot ) {
+	const round = Object.entries( CORNERS ).some( ( [ , c ] ) => px( look[ `border-${ c }-radius` ] ) );
+	const ground = look[ 'background-color' ];
+	return [
+		...( ground && ! [ 'rgba(0, 0, 0, 0)', 'transparent' ].includes( ground ) ? [ [ 'successBackground', colourValue( ground, snapshot ) ] ] : [] ),
+		...frameWrites( 'success', look, snapshot ),
+		...( round ? [ [ 'successBorderRadius', { desktop: box( look, ( c ) => `border-${ c }-radius`, Object.entries( CORNERS ) ) } ] ] : [] ),
+		...( look[ 'max-width' ] && 'none' !== look[ 'max-width' ] ? [ [ 'successMaxWidth', look[ 'max-width' ] ] ] : [] ),
+	];
+}
+
+// The space above one part of the view, at each width where it differs.
+const spaceWrite = ( attr, views, partOf ) => {
+	const value = tiered( views, ( v ) => ( 'number' === typeof partOf( v )?.look?.above ? `${ partOf( v ).look.above }px` : null ) );
+	return value ? [ [ attr, value ] ] : [];
+};
+
+// The reset button's own type and height. Its type is the step buttons' setting, so a form with a Back button keeps that one's.
+function resetTypeWrites( reset, views, hasBack ) {
+	const l = reset.look;
+	return [
+		...( hasBack ? [] : [
+			[ 'navButtonFontSize', tiered( views, ( v ) => ( v.reset ? px( v.reset.look[ 'font-size' ] ) : null ) ) ],
+			[ 'navButtonFontWeight', l[ 'font-weight' ] ],
+			[ 'navButtonTextDecoration', String( l[ 'text-decoration-line' ] || '' ).includes( 'underline' ) ? 'underline' : null ],
+		] ),
+		// The stylesheet holds buttons to 44px; a shorter draft button saves its own height.
+		...( l.height && l.height < 44 ? [ [ 'successResetMinHeight', Math.round( l.height ) ] ] : [] ),
+	];
+}
+
 // The reset button wears the Previous button's settings; written only for a form with no Previous button of its own.
 function resetWrites( reset, hover, snapshot ) {
 	const l = reset.look;
@@ -304,7 +396,8 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 	const out = { writes: [], unmapped: [], notes: [] };
 	const { views, words, replaces, hovers = {} } = view;
 	const at = views.desktop;
-	const token = ( name ) => tokenOf( name );
+	const lost = new Set();
+	const token = ( name ) => tokenOf( name ) ?? ( lost.add( name ), null );
 	const heading = sentText( at.heading, words, token );
 	const message = at.paragraphs.map( ( p ) => sentText( p, words, token ) ).filter( Boolean );
 	const want = [];
@@ -322,15 +415,26 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 			} else {
 				const background = colourValue( at.icon.look[ 'background-color' ], snapshot );
 				want.push( slug ? [ 'successIcon', slug ] : [ 'successIconSvg', svg ], [ 'successIconSize', tiered( views, ( v ) => ( v.icon ? Math.round( v.icon.look.width ) : null ) ) ], [ 'successIconColour', colourValue( at.icon.colour, snapshot ) ], [ 'successIconBackground', background ] );
+				want.push( ...frameWrites( 'successIcon', at.icon.look, snapshot ), ...( at.icon.look.turn ? [ [ 'successIconRotate', at.icon.look.turn ] ] : [] ) );
 			}
 		}
-		at.panel && want.push( [ 'successPadding', tiered( views, ( v ) => ( v.panel ? box( v.panel.look, ( s ) => `padding-${ s }`, sides ) : null ) ) ] );
+		at.panel && want.push( [ 'successPadding', tiered( views, ( v ) => ( v.panel ? box( v.panel.look, ( s ) => `padding-${ s }`, sides ) : null ) ) ], ...panelWrites( at.panel.look, snapshot ) );
+		heading && want.push( ...spaceWrite( 'successHeadingMarginTop', views, ( v ) => v.heading ) );
+		if ( message.length ) {
+			const cap = at.paragraphs[ 0 ].look[ 'max-width' ];
+			want.push( ...spaceWrite( 'successTextMarginTop', views, ( v ) => v.paragraphs[ 0 ] ) );
+			cap && want.push( [ 'successTextMaxWidth', cap ] );
+		}
 		const reset = sentText( at.reset, words, token );
 		if ( reset ) {
 			want.push( [ 'successResetLabel', reset ] );
 			hasBack ? out.notes.push( 'the reset button wears the look of the form\'s Previous button, which the draft\'s Back button gives' ) : want.push( ...resetWrites( at.reset, hovers[ at.reset.n ], snapshot ) );
+			want.push( ...spaceWrite( 'successResetMarginTop', views, ( v ) => v.reset ), ...resetTypeWrites( at.reset, views, hasBack ) );
 		}
 	}
+	const unbuilt = ( property, value, reason ) => out.unmapped.push( { property, value, slot: '', reason } );
+	( at.rest || [] ).forEach( ( text ) => unbuilt( 'sent view words', text.slice( 0, 80 ), `${ block }'s sent view holds a heading, one message and one button, so these words are not built` ) );
+	lost.forEach( ( name ) => unbuilt( 'sent view value', name, `no field or reference gives the value {{ ${ name } }}, so the sentence quoting it is left out` ) );
 	for ( const [ attr, value ] of want ) {
 		if ( null === value || undefined === value || ( '' === value && undefined === attributes[ attr ] && ! attr.endsWith( 'Unit' ) ) ) {
 			continue;

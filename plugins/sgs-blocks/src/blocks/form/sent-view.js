@@ -35,8 +35,12 @@ function typedValue( formEl, name ) {
  *
  * @param {HTMLElement}     formRoot The form wrapper element.
  * @param {HTMLFormElement} formEl   The form, still holding what was sent.
+ * @param {number}          [id]     The sent message's id; 0 when the form keeps no messages.
  */
-export function showSentView( formRoot, formEl ) {
+export function showSentView( formRoot, formEl, id = 0 ) {
+	formRoot.querySelectorAll( '.sgs-form__sent-reference' ).forEach( ( holder ) => {
+		holder.textContent = id ? `${ holder.dataset.sgsPrefix || '' }${ id }` : '';
+	} );
 	formRoot
 		.querySelectorAll( '.sgs-form__sent-value' )
 		.forEach( ( holder ) => {

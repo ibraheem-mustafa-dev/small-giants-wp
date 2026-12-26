@@ -36,7 +36,7 @@ import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites, questionPlacementWrites } from './fill-form-behaviour.mjs';
-import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
+import { sentViewWrites, holeValue, madeUpPrefix, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 import { isFormFieldBlock } from './db.mjs';
@@ -550,14 +550,16 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 }
 
 // The `{field:name}` token of a value the draft's sent view shows from a field of the form (the field's state name is one the
-// hole's expression reads), giving the field that submission name when it has none; null when no field is that value.
+// hole's expression reads), giving the field that submission name when it has none; the `{reference:PREFIX}` token of a value the
+// script makes up when it sends; null when it is neither.
 function fieldToken( { form, idx, name, has, write } ) {
 	const { names, lower, fallback } = holeValue( idx, name );
 	const held = names.find( ( n ) => form.standsFor.has( n ) || form.picks.has( n ) );
 	const field = held ? form.standsFor.get( held ) || form.picks.get( held ) : null;
 	const fieldName = field?.attributes?.fieldName || held;
 	if ( ! field || ( ! field.attributes?.fieldName && ! has( field.name, 'fieldName' ) ) ) {
-		return null;
+		const prefix = madeUpPrefix( idx, name );
+		return null === prefix ? null : `{reference:${ prefix }}`;
 	}
 	field.attributes?.fieldName || write( field, fieldName );
 	return `{field:${ submissionName( fieldName ) }${ lower ? ':lower' : '' }${ fallback ? `|${ fallback }` : '' }}`;

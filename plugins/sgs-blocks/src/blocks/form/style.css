@@ -658,8 +658,9 @@
 }
 
 :where(.sgs-form__sent) .sgs-form__button--reset {
+	display: block;
 	width: auto;
-	margin-top: 1.5rem;
+	margin: 1.5rem auto 0;
 }
 
 .sgs-form__message--error {

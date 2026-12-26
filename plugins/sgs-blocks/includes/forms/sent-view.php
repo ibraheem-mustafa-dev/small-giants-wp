@@ -11,7 +11,8 @@ defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'sgs_form_sent_tokens' ) ) {
 	/**
 	 * Turns `{field:name}`, `{field:name:lower}` and `{field:name|fallback}` in the text of kses'd HTML into empty
-	 * holders that view.js fills with what the visitor entered. Text inside a tag is left as it is.
+	 * holders that view.js fills with what the visitor entered, and `{reference:PREFIX}` into one it fills with the
+	 * prefix and the sent message's own id. Text inside a tag is left as it is.
 	 *
 	 * @param string $html Sanitised HTML.
 	 * @return string The HTML with a holder per token.
@@ -31,6 +32,11 @@ if ( ! function_exists( 'sgs_form_sent_tokens' ) ) {
 						. ' data-sgs-fallback="' . esc_attr( html_entity_decode( $fallback, ENT_QUOTES, 'UTF-8' ) ) . '">' . $fallback . '</span>';
 				},
 				$part
+			);
+			$parts[ $index ] = preg_replace_callback(
+				'/\{reference:([A-Za-z0-9#_.\/ -]*)\}/',
+				static fn( array $found ): string => '<span class="sgs-form__sent-reference" data-sgs-prefix="' . esc_attr( $found[1] ) . '"></span>',
+				$parts[ $index ]
 			);
 		}
 		return implode( '', $parts );
@@ -73,6 +79,34 @@ if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_form_sent_frame_css' ) ) {
+	/**
+	 * The border, corners and shadow of one box of the sent view: the panel (`success`) or the icon's circle
+	 * (`successIcon`). Unset prints nothing.
+	 *
+	 * @param array  $attributes Form block attributes.
+	 * @param string $prefix     The settings' prefix.
+	 * @param string $selector   The box.
+	 * @return string CSS.
+	 */
+	function sgs_form_sent_frame_css( array $attributes, string $prefix, string $selector ): string {
+		$border = sgs_border_element_decls( $attributes, $prefix, $selector, array( 'colour' => array( 'base' => $prefix . 'BorderColour' ) ) );
+		$base   = array_merge(
+			$border['base'],
+			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( $prefix . 'Shadow' ) )['normal']
+		);
+		$css    = $base ? $selector . '{box-sizing:border-box;' . implode( ';', $base ) . ';}' : '';
+		$css   .= sgs_emit_tier_decls(
+			$selector,
+			array(
+				'tablet' => $border['tablet'],
+				'mobile' => $border['mobile'],
+			)
+		);
+		return $css . implode( '', $border['rules'] );
+	}
+}
+
 if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 	/**
 	 * The scoped rules of the sent view's colours, icon size, padding and type. Each is opt-in: unset prints nothing.
@@ -104,6 +138,46 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 			}
 		}
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon', $tiers );
+		$css .= sgs_form_sent_frame_css( $attributes, 'successIcon', $scope . ' .sgs-form__sent-icon' );
+		$css .= sgs_form_sent_frame_css( $attributes, 'success', $scope . ' .sgs-form__sent' );
+		$turn = (float) ( $attributes['successIconRotate'] ?? 0 );
+		if ( 0.0 !== $turn ) {
+			$css .= $scope . ' .sgs-form__sent-icon{rotate:' . max( -360.0, min( 360.0, $turn ) ) . 'deg;}';
+		}
+		$ground = sgs_colour_value( (string) ( $attributes['successBackground'] ?? '' ) );
+		if ( '' !== $ground ) {
+			$css .= $scope . ' .sgs-form__sent{background-color:' . $ground . ';}';
+		}
+		$cap = sgs_css_single_length_value( (string) ( $attributes['successMaxWidth'] ?? '' ) );
+		if ( '' !== $cap ) {
+			$css .= $scope . ' .sgs-form__sent{max-width:' . $cap . ';margin-inline:auto;}';
+		}
+		// The message is capped at 460px by the stylesheet; `none` lifts the cap.
+		$text_cap = (string) ( $attributes['successTextMaxWidth'] ?? '' );
+		$text_cap = 'none' === $text_cap ? 'none' : sgs_css_single_length_value( $text_cap );
+		if ( '' !== $text_cap ) {
+			$css .= $scope . ' .sgs-form__message--success{max-width:' . $text_cap . ';}';
+		}
+		$height = absint( $attributes['successResetMinHeight'] ?? 0 );
+		if ( 0 !== $height ) {
+			$css .= $scope . ' .sgs-form__button--reset{min-height:' . $height . 'px;}';
+		}
+		foreach ( array(
+			'successHeadingMarginTop' => ' .sgs-form__sent-heading',
+			'successTextMarginTop'    => ' .sgs-form__message--success',
+			'successResetMarginTop'   => ' .sgs-form__button--reset',
+		) as $attribute => $part ) {
+			$css .= sgs_emit_responsive_css(
+				$scope . $part,
+				array(
+					array(
+						'value'        => $attributes[ $attribute ] ?? null,
+						'css'          => 'margin-top',
+						'unit_default' => 'px',
+					),
+				)
+			);
+		}
 		$css .= sgs_emit_responsive_css(
 			$scope . ' .sgs-form__sent',
 			array(
@@ -128,6 +202,7 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 		}
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent', $panel );
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon,' . $scope . ' .sgs-form__message--success', $boxes );
+		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__button--reset', $boxes );
 		return $css;
 	}
 }

@@ -55,11 +55,14 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 		{ name: 'sgs/button', attributes: {}, innerBlocks: [], ref: 'btn' },
 	];
 	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, targets: [ { id: `${ i }:`, slot: '', ...( 'sgs/button' === n.name ? { finder: { tpl: 'Apply/send' } } : {} ) } ] } ) );
+	// The review step's card, its heading and the draft's word for an unanswered question, as the step reader keeps them on the form.
+	Object.assign( nodes[ 0 ], { parts: { review: { 1440: { card: { box: {}, text: {} }, heading: { words: 'Check and submit', box: {}, text: {} } } } }, unanswered: 'Not given' } );
+	nodes[ 2 ].parent = 0;
 	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags, db, component: 'Apply', idxFor: () => null } );
 	const written = new Set( out.writes.map( ( w ) => `${ w.block }.${ w.attr }` ) );
 	// The sent view's settings (lib/fill-form-sent.mjs): a form with no steps whose draft shows a view in the form's place, once
 	// with a Lucide icon and once with an icon of its own.
-	const look = { width: 54, color: 'rgb(30, 42, 60)', 'background-color': 'rgb(216, 202, 80)', 'font-family': 'Inter, sans-serif', 'font-size': '28px', 'font-weight': '800', 'line-height': '42px', 'letter-spacing': '1px', 'text-align': 'left', 'border-bottom-width': '2px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(216, 202, 80)' };
+	const look = { width: 54, color: 'rgb(30, 42, 60)', 'background-color': 'rgb(216, 202, 80)', 'font-family': 'Inter, sans-serif', 'font-size': '28px', 'font-weight': '800', 'line-height': '42px', 'letter-spacing': '1px', 'text-align': 'left', 'border-bottom-width': '2px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(216, 202, 80)', above: 12, turn: -8, height: 40, 'max-width': '460px', 'box-shadow': 'rgb(30, 42, 60) 5px 5px 0px 0px', 'text-decoration-line': 'underline', ...Object.fromEntries( [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => [ `border-${ c }-radius`, '30px' ] ) ) };
 	const part = ( n, text ) => ( { n, pieces: [ text ], look } );
 	for ( const markup of [ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h7v9H3z"/></svg>' ] ) {
 		const read = { heading: part( '1', 'Sent' ), paragraphs: [ part( '2', 'Thank you.' ) ], reset: part( '3', 'Send another' ), icon: { markup, colour: look.color, look }, panel: { look } };
