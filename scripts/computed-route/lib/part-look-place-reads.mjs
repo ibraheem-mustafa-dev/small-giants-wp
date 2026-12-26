@@ -28,6 +28,8 @@
 //
 // A part whose copies disagree is a gap: the setting holds one value for all of them. Pure: the reads in, the answer out
 // ({ value, evidence } | { code } | { gap, evidence }).
+import { transformMatrix } from './css-matrix.mjs';
+
 const WIDTHS = [ 1440, 768, 375 ];
 const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
 const drawn = ( i ) => i?.box && i.box.w > 0 && i.box.h > 0;
@@ -52,8 +54,41 @@ function movedBy( styles ) {
 	return m && PX.test( x ) && PX.test( y ) ? { x: m[ 4 ] + parseFloat( x ), y: m[ 5 ] + parseFloat( y ) } : null;
 }
 
-// The move a draft element makes on hover, from its css-transition records that take `transform` to a translate: a map
-// `<component>|<template number>` -> { x, y, only }, `only` where the hover changes nothing else about it.
+// One `transform` value of a record as a 4x4 matrix, however it is spelled. A whole `{{ }}` placeholder is a resting value the record
+// cannot tell (read as no change) and `var(--x, fallback)` is its fallback; null where the value cannot be read.
+function spelled( text ) {
+	const t = String( text ?? 'none' ).trim().replace( /^\{\{[^}]*\}\}$/, 'none' );
+	return transformMatrix( t.replace( /var\(\s*--[\w-]+\s*,\s*((?:[^()]|\([^()]*\))*)\)/g, '$1' ) );
+}
+
+// The `translate` property's value as { x, y }, or null where it is no px length.
+function offsetOf( text ) {
+	const [ x = '0px', y = '0px' ] = String( text ?? 'none' ).trim().replace( /^none$/, '' ).split( /\s+/ ).filter( Boolean ).map( ( v ) => ( '0' === v ? '0px' : v ) );
+	return PX.test( x ) && PX.test( y ) ? { x: parseFloat( x ), y: parseFloat( y ) } : null;
+}
+
+// How far a hover's changed properties take an element from where it rests: `transform` and `translate` together, as { x, y }.
+// Null where they move nothing, cannot be read, or also turn or grow the element between the two.
+function hoverMoveOf( changed ) {
+	const find = ( name ) => changed.find( ( p ) => name === p.property );
+	if ( [ 'scale', 'rotate' ].some( ( name ) => find( name ) && String( find( name ).from ?? 'none' ) !== String( find( name ).to ) ) ) {
+		return null;
+	}
+	const [ rest, over ] = [ 'from', 'to' ].map( ( side ) => {
+		const t = find( 'transform' );
+		const m = spelled( t?.[ side ] );
+		const o = offsetOf( find( 'translate' )?.[ side ] );
+		return m && o ? { m, x: m[ 12 ] + o.x, y: m[ 13 ] + o.y } : null;
+	} );
+	if ( ! rest || ! over || rest.m.some( ( v, i ) => ( i < 12 || 15 === i ) && Math.abs( v - over.m[ i ] ) > 0.001 ) ) {
+		return null;
+	}
+	const [ x, y ] = [ over.x - rest.x, over.y - rest.y ].map( ( n ) => Math.round( n * 100 ) / 100 );
+	return x || y ? { x, y } : null;
+}
+
+// The move a draft element makes on hover, from its css-transition records: a map `<component>|<template number>` -> { x, y, only },
+// `only` where the hover changes nothing else about it.
 export function hoverShiftsOf( records ) {
 	const out = new Map();
 	for ( const r of records || [] ) {
@@ -62,9 +97,9 @@ export function hoverShiftsOf( records ) {
 		}
 		// A property the draft's logic sets (no `to`) or the press rule sets (`... :active`) is not the hover's.
 		const changed = ( r.properties || [] ).filter( ( p ) => p.to && ! /:active$/.test( p.property ) );
-		const to = /^translate\(\s*(-?\d*\.?\d+)(?:px)?\s*(?:,\s*(-?\d*\.?\d+)(?:px)?\s*)?\)$/.exec( String( changed.find( ( p ) => 'transform' === p.property )?.to ?? '' ) );
+		const move = hoverMoveOf( changed );
 		for ( const tpl of [ r.element?.template_tpl_id ].flat().filter( ( v ) => null !== v && undefined !== v ) ) {
-			to && out.set( `${ r.element.dc }|${ tpl }`, { x: Number( to[ 1 ] ), y: Number( to[ 2 ] ?? 0 ), only: 1 === changed.length } );
+			move && out.set( `${ r.element.dc }|${ tpl }`, { ...move, only: changed.every( ( p ) => 'transform' === p.property || 'translate' === p.property ) } );
 		}
 	}
 	return out;

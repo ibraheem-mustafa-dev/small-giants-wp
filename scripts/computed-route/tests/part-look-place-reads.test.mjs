@@ -268,3 +268,25 @@ test( 'MUST FAIL: a sentence that writes an option name in lower case sets the n
 	assert.deepEqual( read( 'All 20 mango', 'mango' ), [] );
 	assert.deepEqual( read( 'Choose a flavour', 'Strawberry' ), [] );
 } );
+
+test( 'hover: a move is the same however it is spelled, measured from where the part rests; a turn or a growth is not one', () => {
+	const moveOf = ( ...properties ) => {
+		const m = hoverShiftsOf( [ record( properties ) ] ).get( 'Product|7' );
+		return m ? [ m.x, m.y ] : null;
+	};
+	const t = ( to, from = null ) => ( { property: 'transform', from, to } );
+	assert.deepEqual( moveOf( t( 'translateY(-2px)' ) ), [ 0, -2 ] );
+	assert.deepEqual( moveOf( t( 'translateX(3px)' ) ), [ 3, 0 ] );
+	assert.deepEqual( moveOf( t( 'translate3d(0,-4px,0)' ) ), [ 0, -4 ] );
+	assert.deepEqual( moveOf( t( 'translate(-2px,-2px)', '{{ o.tf }}' ) ), [ -2, -2 ] );
+	assert.deepEqual( moveOf( t( 'translateX(4px)', 'translateX(var(--ax,0px))' ) ), [ 4, 0 ] );
+	assert.deepEqual( moveOf( t( 'translateY(-6px)', 'translateY(-2px)' ) ), [ 0, -4 ], 'from the resting place' );
+	assert.deepEqual( moveOf( t( 'rotate(3deg) translateY(0px)', 'rotate(3deg)' ) ), null, 'nothing moves' );
+	assert.deepEqual( moveOf( { property: 'translate', from: null, to: '0 -2px' } ), [ 0, -2 ] );
+	assert.equal( moveOf( t( 'rotate(0deg) translateY(-4px)', 'rotate({{ r.rot }})' ) ), null, 'it straightens as it moves' );
+	assert.equal( moveOf( t( 'translate(-4px,-4px) rotate(-.5deg)' ) ), null );
+	assert.equal( moveOf( t( 'scale(1.05) translateY(-2px)' ) ), null );
+	assert.equal( moveOf( t( 'scale(1)', 'scale(var(--pk,0))' ) ), null );
+	assert.equal( moveOf( t( 'translateY(-2px)' ), { property: 'scale', from: null, to: '1.05' } ), null );
+	assert.equal( moveOf( t( 'translateY(-50%)' ) ), null, 'a length that is not px is not read' );
+} );
