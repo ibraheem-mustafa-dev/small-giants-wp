@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { READ_PROPS, findPartsInPage, isChosenRow, lookRowsOf } from '../lib/fill-part-look.mjs';
+import { READ_PROPS, findPartsInPage, isChosenRow, lookRowsOf, primitive } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { modeWrites, nodePartsOf, partLookSurfacesFor } from '../lib/fill-part-look-modes.mjs';
 
@@ -66,4 +66,16 @@ test( 'MUST FAIL: Fill reads the filter wherever an accordion names its elements
 	assert.deepEqual( flat.map( ( n ) => n.attributes.filterChipBackground ), [ undefined, '#fff', undefined ] );
 	assert.deepEqual( out.lost, [] );
 	assert.match( out.notes.join( '\n' ), /accordion-filter: n2 draws the part too, and only n1 was read/ );
+} );
+
+test( 'MUST FAIL: the search icon\'s distance from its box\'s start edge is read, however the draft places it', async () => {
+	const distance = async ( box, icon ) => {
+		await page.setContent( `<!doctype html><body style="margin:0"><div data-sc-name="Root"><main><label data-dc-tpl="13" style="max-width:640px;${ box }"><span data-dc-tpl="14" style="${ icon }"><svg width="20" height="20"></svg></span><input data-dc-tpl="18" style="height:62px"></label></main></div></body>` );
+		const r = await page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts, rootName: 'Help', shopParts: SHOP }, names: [ 'searchicon' ], props: READ_PROPS, pages: {} } );
+		return primitive( 'inset-inline-start', r.searchicon[ 0 ].styles );
+	};
+	assert.equal( await distance( 'display:block;position:relative', 'position:absolute;left:20px;top:50%;transform:translateY(-50%)' ), 20 );
+	assert.equal( await distance( 'display:flex;border:2px solid;padding-left:18px', '' ), 20 );
+	assert.equal( await distance( 'display:block;position:relative', 'position:absolute;left:0;top:0' ), 0 );
+	assert.equal( await distance( 'display:flex;direction:rtl;padding-right:14px', '' ), 14 );
 } );

@@ -57,6 +57,7 @@ export const FAMILY = {
 	'border-radius': 'radius',
 	border: 'border', 'border-top': 'border', 'border-bottom': 'border', 'border-top-style': 'border',
 	'box-shadow': 'shadow',
+	'inset-inline-start': 'length',
 };
 const SIZES = new Set( [ 'width', 'height', 'min-width', 'min-height', 'max-width' ] );
 // The editor controls that store a bare number (a size in px with no unit).
@@ -371,6 +372,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				const flex = /flex|grid/.test( s( 'display' ) );
 				const side = s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' );
 				v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;
+			} else if ( 'inset-inline-start' === property ) {
+				// Measured in the page (`start:inset`): a draft places the part with an offset, or with its box's padding.
+				v = px( s( 'start:inset' ) );
 			} else if ( 'row-gap' === property ) {
 				// A row gap is the look only where the element draws more than one row (`rows:gap`): on one row it paints nothing, so
 				// the width states none (undefined), and a setting is written only for the widths that stack (tiersFor).
