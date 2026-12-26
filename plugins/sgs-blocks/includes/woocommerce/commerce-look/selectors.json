@@ -1682,10 +1682,12 @@
 			}
 		},
 		"shipping_free": {
-			"checkout": ".wc-block-checkout__shipping-option .wc-block-checkout__shipping-option--free",
+			"checkout": ".wc-block-checkout__shipping-option .wc-block-checkout__shipping-option--free, .sgs-delivery-card__price--free",
+			"root_repeat": 2,
 			"label": "Free shipping label",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -1904,8 +1906,22 @@
 				"action": "optional"
 			}
 		},
+		"login_line": {
+			"checkout": ".sgs-checkout-login-line",
+			"root_repeat": 2,
+			"label": "Sign in line below the account box",
+			"columns": [
+				"margin"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; guest; any width (only where the prompt sits below the create account box)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"login_link": {
-			"checkout": ".wc-block-checkout__login-prompt",
+			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-link",
 			"root_repeat": 2,
 			"label": "Sign in link",
 			"columns": [
@@ -1921,7 +1937,7 @@
 			}
 		},
 		"login_prefix": {
-			"checkout": ".sgs-checkout-login-prefix",
+			"checkout": ".sgs-checkout-login-prefix,.sgs-checkout-login-line",
 			"root_repeat": 2,
 			"label": "Words before the sign in link",
 			"columns": [
@@ -1946,6 +1962,14 @@
 				"basket": "filled",
 				"action": "optional"
 			}
+		},
+		"create_account_row": {
+			"checkout": ".wc-block-checkout__create-account label",
+			"label": "Create account tick row",
+			"columns": ["align_items"],
+			"root_repeat": 2,
+			"wc_version": "11.2.1",
+			"state": "checkout page; signed out, accounts offered; the tick box sits against the words and any line under them"
 		},
 		"create_account_label": {
 			"checkout": ".wc-block-checkout__create-account .wc-block-components-checkbox__label",

@@ -225,6 +225,12 @@ function atRest( cal, entry ) {
 	return carried ? { ...entry, state: null } : entry;
 }
 
+// Another plugin's block (WooCommerce's cart and checkout) pads its boxes and sets their gaps differently from one release to the next,
+// and the record holds the default look of one release: a site on another may draw a different one, so no captured padding or gap is a
+// baseline there and the draft's own is written.
+const RELEASE_BOUND = /^(?:row-gap|column-gap|padding-(?:top|right|bottom|left))$/;
+const releaseBound = ( block, prop ) => ! String( block ).startsWith( 'sgs/' ) && RELEASE_BOUND.test( prop );
+
 // Inherited properties whose computed value on the draft's element proves nothing: a box as narrow as its words inherits a
 // `text-align` that places nothing, and written onto a wider live box it would move them.
 const OWN_UNREAD = new Set( [ 'text-align' ] );
@@ -271,7 +277,7 @@ export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
 			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid,
 			// A property the block paints differently from copy to copy (`keep:varies`: WooCommerce spaces every field of a step but the
 			// first) has no one default to compare with.
-			baseline: ( slot, w ) => ( state || varies( stylesAt, row.css_property ) ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),
+			baseline: ( slot, w ) => ( state || varies( stylesAt, row.css_property ) || releaseBound( resolver.block, prop ) ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),
 		} );
 		answers.push( res );
 		for ( const w of 'written' === res.status ? res.writes || [] : [] ) {

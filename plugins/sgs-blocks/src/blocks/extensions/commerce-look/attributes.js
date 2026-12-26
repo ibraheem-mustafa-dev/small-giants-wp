@@ -35,6 +35,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsFieldLabelPosition: { type: 'string' },
 	sgsGuestNoticeHidden: { type: 'boolean' },
 	sgsCountryHidden: { type: 'boolean' },
+	sgsUseBillingHidden: { type: 'boolean' },
 	sgsAddressColumnsMobile: { type: 'number' },
 	sgsItemBackground: { type: 'string' },
 	sgsItemBorderWidth: { type: 'object' },

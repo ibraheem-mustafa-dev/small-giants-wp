@@ -400,9 +400,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			return null === v || ( isZero( v ) && /^(min-|max-)/.test( property ) ) ? null : v;
 		}
 		case 'box': {
-			const side = ( n ) => px( s( 'border-width' === property ? `border-${ n }-width` : `${ property }-${ n }` ) );
-			const box = Object.fromEntries( SIDES.map( ( n ) => [ n, side( n ) ] ) );
-			if ( SIDES.some( ( n ) => null === box[ n ] ) ) {
+			const key = ( n ) => ( 'border-width' === property ? `border-${ n }-width` : `${ property }-${ n }` );
+			// A stand-in read for some sides alone (a locator branch's `only`) states a box of those sides.
+			const box = Object.fromEntries( SIDES.filter( ( n ) => key( n ) in styles ).map( ( n ) => [ n, px( s( key( n ) ) ) ] ) );
+			if ( ! Object.keys( box ).length || Object.values( box ).includes( null ) ) {
 				return undefined;
 			}
 			// The space below a copy that its stack draws with a gap (checkout steps 40px apart) is the copy's bottom margin.

@@ -104,8 +104,8 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 				'sgsLoginPrefixColour'       => '#6B655E',
 			)
 		);
-		$link   = '.sgs-x.sgs-x .wc-block-checkout__login-prompt';
-		$prefix = '.sgs-x.sgs-x .sgs-checkout-login-prefix';
+		$link   = '.sgs-x.sgs-x .wc-block-checkout__login-prompt,.sgs-x.sgs-x .sgs-checkout-login-link';
+		$prefix = '.sgs-x.sgs-x .sgs-checkout-login-prefix,.sgs-x.sgs-x .sgs-checkout-login-line';
 		$this->assertStringContainsString( "{$link}{color:#141414;}", $css );
 		$this->assertStringContainsString( "{$link}{font-weight:700;text-decoration:underline;}", $css );
 		$this->assertStringContainsString( "{$link}{border-bottom-width:1px;border-bottom-style:solid;border-bottom-color:#141414;}", $css );
@@ -196,6 +196,45 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$field = '.wc-block-components-address-form__country';
 		$this->assertStringNotContainsString( $field, $this->css( array() ) );
 		$this->assertStringContainsString( $field . ':not(:has(option:not([disabled]) ~ option:not([disabled]))){display:none;}', $this->css( array( 'sgsCountryHidden' => true ) ) );
+	}
+
+	public function test_the_billing_tick_box_hides_only_while_ticked(): void {
+		$box = '.wc-block-checkout__use-address-for-billing';
+		$this->assertStringNotContainsString( $box, $this->css( array() ) );
+		$this->assertStringContainsString( $box . ':has(input:checked){display:none;}', $this->css( array( 'sgsUseBillingHidden' => true ) ) );
+	}
+
+	public function test_sign_in_looks_reach_the_line_below_the_account_box(): void {
+		$css = $this->css(
+			array(
+				'sgsLoginLinkBorderBottom' => array(
+					'desktop' => array(
+						'width'  => 1,
+						'style'  => 'solid',
+						'colour' => '#111111',
+					),
+				),
+				'sgsLoginPrefixColour'     => '#6B655E',
+				'sgsLoginLineMargin'       => array( 'desktop' => array( 'top' => '6px' ) ),
+				'sgsShippingFreeColour'    => '#6F6152',
+			)
+		);
+		$this->assertMatchesRegularExpression( '/\.sgs-checkout-login-link[^{]*\{[^}]*border-bottom/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-checkout-login-line[^{]*\{color:#6B655E/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-checkout-login-line[^{]*\{margin[^}]*6px/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-delivery-card__price--free[^{]*\{color:#6F6152/', $css );
+	}
+
+	public function test_a_coloured_label_drawn_as_placeholder_is_not_faded_again(): void {
+		$plain = $this->css( array( 'sgsFieldLabelPosition' => 'placeholder' ) );
+		$this->assertStringContainsString( 'opacity:0.75', $plain );
+		$set = $this->css(
+			array(
+				'sgsFieldLabelPosition' => 'placeholder',
+				'sgsFieldLabelColour'   => '#757575',
+			)
+		);
+		$this->assertStringNotContainsString( 'opacity:0.75', $set );
 	}
 
 	public function test_two_address_columns_on_phones_are_off_until_set(): void {

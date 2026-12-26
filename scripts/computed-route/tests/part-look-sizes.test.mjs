@@ -201,10 +201,10 @@ test( 'MUST FAIL: a part whose locator does not opt in reads no stack gap, so it
 	assert.deepEqual( found.card.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '', '' ] );
 	const out = run( [ row( 'headingSpaceBelow', 'margin-bottom', 'card', { attr_type: 'string', is_responsive: 0, tier_shape: null } ) ], { card: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found.card ] ) ) } );
 	assert.equal( writeOf( out, 'headingSpaceBelow' ).value, '0px' );
-	// The line items, the checkout steps (the step, the spaced step and the delivery, options and payment steps of their own), the fields in a step, the payment options, the summary's rows and the account form rows opt in (data/part-locators.json); no other part does.
+	// The line items, the checkout steps (the step, the spaced step and the delivery, options and payment steps of their own), the fields in a step, the payment options, the summary's rows, the account form rows and the wallet group's closing divider opt in (data/part-locators.json); no other part does.
 	const L = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
 	const opted = Object.entries( L.groups ).flatMap( ( [ g, grp ] ) => Object.entries( grp.parts ).filter( ( [ , p ] ) => p.stackGap ).map( ( [ k ] ) => `${ g }.${ k }` ) );
-	assert.deepEqual( opted.sort(), [ 'account.signInRows', 'wc.field-in-step', 'wc.line-item', 'wc.payment-method', 'wc.payment-option', 'wc.shipping-fields', 'wc.shipping-option', 'wc.step', 'wc.step-spaced', 'wc.totals-item' ] );
+	assert.deepEqual( opted.sort(), [ 'account.signInRows', 'wc.express-rule', 'wc.field-in-step', 'wc.line-item', 'wc.payment-method', 'wc.payment-option', 'wc.shipping-fields', 'wc.shipping-option', 'wc.step', 'wc.step-spaced', 'wc.totals-item' ] );
 } );
 
 test( 'MUST FAIL: a copy in a column stack reads the stack\'s gap, and a margin-bottom setting takes it as the space below the copy', async () => {

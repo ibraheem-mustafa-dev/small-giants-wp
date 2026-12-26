@@ -151,9 +151,10 @@ function sgs_commerce_look_visually_hidden_decls(): string {
  * @param string $block 'cart' or 'checkout'.
  * @param string $root  Scope selector, repeated as often as the rules need.
  * @param string $only  Compound selector narrowing the wrapper.
+ * @param bool   $faded Whether the words are faded to read as a placeholder; false when the label has a colour of its own.
  * @return string CSS text; '' when the row does not apply to the block.
  */
-function sgs_commerce_look_label_as_placeholder_css( string $row, string $block, string $root, string $only = '' ): string {
+function sgs_commerce_look_label_as_placeholder_css( string $row, string $block, string $root, string $only = '', bool $faded = true ): string {
 	$wrap = sgs_commerce_look_selector( $row, $block, $root, $only );
 	if ( '' === $wrap ) {
 		return '';
@@ -161,7 +162,7 @@ function sgs_commerce_look_label_as_placeholder_css( string $row, string $block,
 	return $wrap . '{display:grid;grid-template-columns:minmax(0,1fr);}'
 		. sgs_commerce_look_selector( $row, $block, $root, $only . ' > input' ) . '{grid-area:1/1;padding-top:0;padding-bottom:0;}'
 		. sgs_commerce_look_selector( $row, $block, $root, $only . ' > label' )
-		. '{grid-area:1/1;align-self:center;position:static;transform:none;margin:0;max-width:none;padding-inline:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;z-index:1;opacity:0.75;}'
+		. '{grid-area:1/1;align-self:center;position:static;transform:none;margin:0;max-width:none;padding-inline:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;z-index:1;opacity:' . ( $faded ? '0.75' : '1' ) . ';}'
 		. sgs_commerce_look_selector( $row, $block, $root, $only . ':has(> input:not([value=""])) > label' )
 		. '{' . sgs_commerce_look_visually_hidden_decls() . '}';
 }

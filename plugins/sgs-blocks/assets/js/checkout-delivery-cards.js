@@ -145,6 +145,8 @@
 			var rate = card[ 1 ];
 			var wrapper = option.querySelector( TITLE_WRAPPER ) || option;
 			setPart( option, PRICE, rate ? money( rate ) : '', wrapper, 'span' );
+			// A free rate's price is a word, which a draft may colour apart from an amount.
+			setClass( option.querySelector( '.' + PRICE ), PRICE + '--free', !! rate && 0 === Number( rate.price ) );
 			setPart( option, DESCRIPTION, rate ? describe( rate, card[ 2 ] ) : '', option, 'span' );
 		} );
 		var collecting = 'true' === options[ 1 ].getAttribute( 'aria-checked' );

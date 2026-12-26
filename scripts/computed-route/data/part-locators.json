@@ -581,7 +581,7 @@
 			"parts": {
 				"create-account-label": {
 					"_comment": "The create account tick box's own words: the first words in its box's label.",
-					"fromPart": "create-account-box",
+					"fromPart": "create-account-row",
 					"match": {
 						"ownText": true,
 						"text": "words",
@@ -598,7 +598,7 @@
 				},
 				"account-note": {
 					"_comment": "The helper line under the create account words, inside the same label.",
-					"fromPart": "create-account-box",
+					"fromPart": "create-account-row",
 					"match": {
 						"ownText": true,
 						"text": "words",
@@ -635,6 +635,15 @@
 					"match": { "tag": ["p", "div", "span", "small"], "ownText": true, "mentions": "guest", "lacks": { "tag": ["a"] } },
 					"blocks": ["woocommerce/checkout"]
 				},
+				"use-billing": {
+					"_comment": "A tick box for using one address for billing too.",
+					"any": [
+						{ "from": "page", "match": { "tag": ["label"], "mentions": "billing", "has": { "tag": ["input"], "inputType": ["checkbox"] } } },
+						{ "from": "page", "match": { "tag": ["label"], "mentions": "same address", "has": { "tag": ["input"], "inputType": ["checkbox"] } } }
+					],
+					"smallest": true,
+					"blocks": ["woocommerce/checkout"]
+				},
 				"country-field": {
 					"_comment": "A country field, told by its autocomplete or by words naming it.",
 					"any": [
@@ -659,6 +668,13 @@
 						{ "from": "page", "match": { "tag": ["input"], "mentions": "last name" } }
 					],
 					"pick": "first",
+					"blocks": ["woocommerce/checkout"]
+				},
+				"create-account-row": {
+					"_comment": "The tick box line asking for an account, with its words and any note under them.",
+					"from": "page",
+					"match": { "tag": ["label"], "mentions": "account", "has": { "tag": ["input"], "inputType": ["checkbox"] } },
+					"smallest": true,
 					"blocks": ["woocommerce/checkout"]
 				},
 				"create-account-box": {
@@ -1001,6 +1017,10 @@
 						]
 					}
 				},
+				"login-line": {
+					"sameAs": "login-prompt",
+					"stackGapBefore": true
+				},
 				"login-prefix": {
 					"sameAs": "login-prompt"
 				},
@@ -1178,13 +1198,14 @@
 					"sameAs": "couponRow"
 				},
 				"coupon-panel": {
-					"_comment": "The discount row. A draft that draws none still draws the summary's other rows, and WooCommerce's own discount row stands among them, so it takes their side room.",
+					"_comment": "The discount row. A draft that draws none still draws the summary's other rows, and WooCommerce's own discount row stands among them, so it takes their side room and nothing else: the room above and below stays WooCommerce's own, which keeps the row clear of the line above it.",
 					"any": [
 						{
 							"sameAs": "couponRow"
 						},
 						{
-							"sameAs": "totals-item"
+							"sameAs": "totals-item",
+							"only": [ "padding-left", "padding-right" ]
 						}
 					]
 				},
@@ -1854,7 +1875,8 @@
 					"sameAs": "expressGroup"
 				},
 				"express-rule": {
-					"sameAs": "expressRule"
+					"sameAs": "expressRule",
+					"stackGap": "group"
 				},
 				"express-divider": {
 					"sameAs": "expressRule"

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHECKOUT_MARKER, DESCRIPTIONS_OPTION, LINE2_OPTION, MOBILE_OPTION, PHONE_OPTION, PICKUP_LOCATIONS_OPTION, PICKUP_OPTION, SIGNUP_OPTION, WC, checkoutPlanFor, optionState, planCheckoutContent, runCheckoutOptions } from '../lib/site-build-checkout-content.mjs';
+import { CHECKOUT_MARKER, DESCRIPTIONS_OPTION, LINE2_OPTION, MOBILE_OPTION, PHONE_OPTION, PICKUP_LOCATIONS_OPTION, PICKUP_OPTION, SELL_TO_LIST_OPTION, SELL_TO_OPTION, SIGNUP_OPTION, WC, checkoutPlanFor, optionState, planCheckoutContent, runCheckoutOptions } from '../lib/site-build-checkout-content.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 const EC = 'eye-care-ward-end';
@@ -41,6 +41,29 @@ test( 'the mobile field takes the draft\'s label or placeholder; phone and line 
 test( 'a draft with no delivery cards, mobile field or address step plans none of them', () => {
 	const plan = planCheckoutContent( { steps: [], strings: {}, summaryNotes: [], notesBefore: [], notesAfter: [], orderNote: true, delivery: null, mobile: null, hidePhone: false, hideLine2: false } );
 	assert.deepEqual( plan.options, [] );
+} );
+
+test( 'MUST FAIL: an address step with no country field sells to the site\'s base country only', () => {
+	assert.equal( optionOf( planOf( EC ), SELL_TO_OPTION ), 'specific' );
+	const site = { marker: '0'.repeat( 64 ), options: { woocommerce_default_country: 'GB', woocommerce_allowed_countries: 'all' }, methods: [], payloads: [] };
+	const runPhp = ( php ) => {
+		if ( ! php.includes( 'update_post_meta' ) ) {
+			return JSON.stringify( { id: 8, marker: site.marker, options: site.options, methods: site.methods } );
+		}
+		const write = JSON.parse( Buffer.from( /base64_decode\( '([A-Za-z0-9+/=]+)' \)/.exec( php )[ 1 ], 'base64' ).toString( 'utf8' ) );
+		site.payloads.push( write );
+		site.options = { ...site.options, ...write.options };
+		return '{"ok":true}';
+	};
+	runCheckoutOptions( { repo: REPO, client: EC, runPhp, apply: true, log: () => {} } );
+	assert.equal( site.payloads[ 0 ].options[ SELL_TO_OPTION ], 'specific' );
+	assert.deepEqual( site.payloads[ 0 ].options[ SELL_TO_LIST_OPTION ], [ 'GB' ] );
+} );
+
+test( 'a shop that already chose its selling countries keeps them', () => {
+	assert.equal( optionState( { name: SELL_TO_OPTION, value: 'specific' }, { options: { [ SELL_TO_OPTION ]: 'all_except' } } ), 'held' );
+	assert.equal( optionState( { name: SELL_TO_LIST_OPTION, value: [ 'GB' ] }, { options: { [ SELL_TO_LIST_OPTION ]: [ 'GB', 'IE' ] } } ), 'held' );
+	assert.equal( optionState( { name: SELL_TO_OPTION, value: 'specific' }, { options: { [ SELL_TO_OPTION ]: 'all' } } ), 'write' );
 } );
 
 test( 'a site\'s own values are kept', () => {

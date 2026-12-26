@@ -35,7 +35,8 @@
 // The shop settings the draft implies (runCheckoutOptions): local pickup with one location (its details the collect card's line)
 // in place of the classic collection rate; the mobile field under Contact (`sgs_checkout_mobile_field`) from the contact step's
 // telephone field; WooCommerce's phone and second address line hidden where the draft's address step draws neither; each delivery
-// option's line as its shipping method's description (`sgs_description`).
+// option's line as its shipping method's description (`sgs_description`); selling to the site's base country only where the
+// address step draws no country field.
 // Parts the draft does not draw keep WooCommerce's default (Bean's D-6), except WooCommerce's stock terms sentence (the terms
 // block): it is removed whenever the draft draws no such sentence, whether it draws no terms line at all or words its own terms
 // as a note (Bean, 2026-12-13, R158 EC-214). The one case it stays is a terms line the draft draws whose words cannot be written
@@ -89,6 +90,10 @@ export const PICKUP_OPTION = 'woocommerce_pickup_location_settings';
 export const PICKUP_LOCATIONS_OPTION = 'pickup_location_pickup_locations';
 // Not an option of WordPress's: the name the step records the shipping methods' descriptions under.
 export const DESCRIPTIONS_OPTION = 'sgs_shipping_descriptions';
+export const SELL_TO_OPTION = 'woocommerce_allowed_countries';
+export const SELL_TO_LIST_OPTION = 'woocommerce_specific_allowed_countries';
+const BASE_COUNTRY_OPTION = 'woocommerce_default_country';
+const COUNTRY = /\bcountry\b/i;
 const WC_SEPARATOR = '·';
 
 const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -470,6 +475,9 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const addressTpl = addressStep ? templateOf( addressStep ) : null;
 	const tplLine2 = !! addressTpl && [ ...templateBelow( addressTpl ) ].some( ( t ) => 'input' === t.tag && Object.entries( t.attrs ).some( ( [ k, v ] ) => ( /auto-?complete$/i.test( k ) && 'address-line2' === v ) || ( /^(placeholder|name)$/i.test( k ) && LINE2.test( v ) ) ) );
 	const hideLine2 = !! addressStep && ! tplLine2 && ! fieldsIn( addressStep ).some( ( f ) => 'address-line2' === tokenOf( f ) || LINE2.test( fieldWords( f ) ) );
+	// An address step with no country field, in any state, is a shop that sells to one country.
+	const tplCountry = !! addressTpl && [ ...templateBelow( addressTpl ) ].some( ( t ) => [ 'input', 'select' ].includes( t.tag ) && Object.entries( t.attrs ).some( ( [ k, v ] ) => ( /auto-?complete$/i.test( k ) && /^country/.test( v ) ) || ( /^(placeholder|name)$/i.test( k ) && COUNTRY.test( v ) ) ) );
+	const oneCountry = !! addressStep && ! tplCountry && ! fieldsIn( addressStep ).some( ( f ) => /^country/.test( tokenOf( f ) ) || COUNTRY.test( fieldWords( f ) ) );
 
 	// The summary's delivery line, where the draft words it by whether the shopper collects.
 	if ( toggle && summary ) {
@@ -547,7 +555,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		options: delivery.options.map( ( { name, line, collect } ) => ( { name, line, collect } ) ),
 	} : null;
 
-	return { delivery: cards, mobile, hidePhone, hideLine2, steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
+	return { delivery: cards, mobile, hidePhone, hideLine2, oneCountry, steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
 }
 
 // The draft's two words for the summary's delivery line: `name: <x> === 'collect' ? 'Collection' : 'Delivery'` in its logic.
@@ -632,6 +640,11 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	draft.mobile && options.push( { name: MOBILE_OPTION, value: draft.mobile, why: 'the contact step draws a mobile field' } );
 	draft.hidePhone && options.push( { name: PHONE_OPTION, value: 'hidden', why: 'the draft\'s address step draws no telephone field' } );
 	draft.hideLine2 && options.push( { name: LINE2_OPTION, value: 'hidden', why: 'the draft draws no second address line' } );
+	// The list is the site's own base country, filled in when the step reads the site.
+	if ( draft.oneCountry ) {
+		const why = 'the draft\'s address step draws no country field';
+		options.push( { name: SELL_TO_OPTION, value: 'specific', why }, { name: SELL_TO_LIST_OPTION, value: [], why } );
+	}
 	return { sets, removes, moves, inserts, options };
 }
 
@@ -815,7 +828,7 @@ export function checkoutPlanFor( { repo, client } ) {
 // `_sgs_site_build_content`; scripts/local-wp/reset-shop-pages.php deletes it with the page's content. A setting not named there is
 // on its first run. A record holding a hash (no names) has handled the two account options.
 export const CHECKOUT_MARKER = '_sgs_checkout_content';
-const READ_OPTIONS = [ SIGNUP_OPTION, REMINDER_OPTION, MOBILE_OPTION, PHONE_OPTION, LINE2_OPTION, PICKUP_OPTION, PICKUP_LOCATIONS_OPTION ];
+const READ_OPTIONS = [ SIGNUP_OPTION, REMINDER_OPTION, MOBILE_OPTION, PHONE_OPTION, LINE2_OPTION, PICKUP_OPTION, PICKUP_LOCATIONS_OPTION, SELL_TO_OPTION, SELL_TO_LIST_OPTION, BASE_COUNTRY_OPTION ];
 const SHIPPING_METHODS = `$zones = class_exists( 'WC_Shipping_Zones' ) ? array_merge( array( 0 ), array_keys( WC_Shipping_Zones::get_zones() ) ) : array();`;
 const OPTIONS_READ = `$id = (int) get_option( 'woocommerce_checkout_page_id' ); $o = array(); foreach ( array( ${ READ_OPTIONS.map( ( n ) => `'${ n }'` ).join( ', ' ) } ) as $n ) { $o[ $n ] = get_option( $n, '' ); } $m = array(); ${ SHIPPING_METHODS } foreach ( $zones as $z ) { foreach ( ( new WC_Shipping_Zone( $z ) )->get_shipping_methods() as $s ) { $set = (array) get_option( 'woocommerce_' . $s->id . '_' . $s->instance_id . '_settings', array() ); $m[] = array( 'id' => $s->id, 'instance' => (int) $s->instance_id, 'title' => (string) $s->get_title(), 'description' => (string) ( $set['sgs_description'] ?? '' ) ); } } echo wp_json_encode( array( 'id' => $id, 'marker' => $id ? (string) get_post_meta( $id, '${ CHECKOUT_MARKER }', true ) : '', 'options' => $o, 'methods' => $m ) );`;
 // The write: every value travels as base64 JSON, so no draft word is ever PHP source. A pickup location takes the site's name and
@@ -873,6 +886,13 @@ export function optionState( o, site ) {
 	if ( PICKUP_LOCATIONS_OPTION === o.name ) {
 		return Array.isArray( held ) && held.length ? ( held[ 0 ].details === o.value[ 0 ].details ? 'done' : 'held' ) : 'write';
 	}
+	// WooCommerce's own default sells everywhere: any other choice is the shop's.
+	if ( SELL_TO_OPTION === o.name ) {
+		return held === o.value ? 'done' : ! held || 'all' === held ? 'write' : 'held';
+	}
+	if ( SELL_TO_LIST_OPTION === o.name ) {
+		return Array.isArray( held ) && held.length ? ( same( held, o.value ) ? 'done' : 'held' ) : 'write';
+	}
 	return held === o.value ? 'done' : 'write';
 }
 
@@ -889,8 +909,14 @@ export function runCheckoutOptions( { repo, client, runPhp, apply = false, log =
 		log( `checkout options: nothing to do (${ got.why })` );
 		return 0;
 	}
-	const { plan } = got;
 	const site = readCheckoutOptions( runPhp );
+	const base = String( site.options[ BASE_COUNTRY_OPTION ] ?? '' ).split( ':' )[ 0 ];
+	const plan = { ...got.plan, options: got.plan.options.flatMap( ( o ) => {
+		if ( SELL_TO_OPTION !== o.name && SELL_TO_LIST_OPTION !== o.name ) {
+			return [ o ];
+		}
+		return base ? [ SELL_TO_LIST_OPTION === o.name ? { ...o, value: [ base ] } : o ] : [];
+	} ) };
 	if ( ! site.id ) {
 		log( 'checkout options: the site has no checkout page (woocommerce_checkout_page_id), so nothing is written' );
 		return 0;

@@ -57,6 +57,13 @@ describe( 'checkout delivery cards', () => {
 		expect( collect.querySelector( '.sgs-delivery-card__description' ).textContent ).toBe( "I'll fit and adjust them to you in person." );
 	} );
 
+	it( 'marks a free price, and only a free one, for the Free price colour', () => {
+		mount( { rates: [ rate( 'flat_rate:1', 'flat_rate', '495' ), PICK ] } );
+		const [ ship, collect ] = opts();
+		expect( ship.querySelector( '.sgs-delivery-card__price' ).classList.contains( 'sgs-delivery-card__price--free' ) ).toBe( false );
+		expect( collect.querySelector( '.sgs-delivery-card__price' ).classList.contains( 'sgs-delivery-card__price--free' ) ).toBe( true );
+	} );
+
 	it( 'prints a priced rate with its currency and decimals', () => {
 		mount( { rates: [ rate( 'flat_rate:4', 'flat_rate', '495' ), PICK ] } );
 		expect( opts()[ 0 ].querySelector( '.sgs-delivery-card__price' ).textContent ).toBe( '£4.95' );

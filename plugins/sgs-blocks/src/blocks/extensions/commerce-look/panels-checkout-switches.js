@@ -154,8 +154,8 @@ export function SummaryPlacementControl( { attributes, setAttributes } ) {
 }
 
 /**
- * The checkout form's switches: the guest checkout line, the Country drop-down of a one-country shop and the address
- * columns on phones.
+ * The checkout form's switches: the guest checkout line, the Country drop-down of a one-country shop, the billing
+ * address tick box and the address columns on phones.
  *
  * @param {Object} props Block attributes and setter.
  * @return {JSX.Element} The controls.
@@ -176,6 +176,13 @@ export function FormSwitches( { attributes, setAttributes } ) {
 				help={ __( 'For a shop that sells to one country. The drop-down stays while the shop sells to more than one.', 'sgs-blocks' ) }
 				checked={ true === attributes.sgsCountryHidden }
 				onChange={ ( on ) => setAttributes( { sgsCountryHidden: on ? true : undefined } ) }
+			/>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Hide “Use same address for billing”', 'sgs-blocks' ) }
+				help={ __( 'The delivery address is then used for billing. The tick box still shows for a customer whose saved billing address differs.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsUseBillingHidden }
+				onChange={ ( on ) => setAttributes( { sgsUseBillingHidden: on ? true : undefined } ) }
 			/>
 			<SelectControl
 				label={ __( 'Address fields on phones', 'sgs-blocks' ) }

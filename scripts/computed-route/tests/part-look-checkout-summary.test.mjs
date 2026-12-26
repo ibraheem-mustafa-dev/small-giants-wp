@@ -37,8 +37,8 @@ ${ ROW( 'Subtotal', '£26.50', 'padding:12px 0 0;border-top:2px dashed #000;' ) 
 
 const row = ( attr_name, css_property, css_element, attr_type = 'object' ) => ( { attr_name, attr_type, css_property, css_element, css_state: null, css_tier: null, is_responsive: 'object' === attr_type ? 1 : 0, tier_shape: 'object' === attr_type ? 'tier_object' : null, enum_values: null, inspector_control_type: null } );
 const ROWS = [
-	row( 'card', 'padding', 'summary' ), row( 'wrap', 'padding', 'cart-items-wrap' ), row( 'inner', 'padding', 'summary-inner' ), row( 'rows', 'padding', 'summary-rows' ), row( 'titleRow', 'margin', 'summary-title-box' ), row( 'titleFlex', 'margin', 'summary-title-flex' ), row( 'titleText', 'margin', 'summary-title-text' ),
-	row( 'itemPad', 'padding', 'totals-item' ), row( 'coupon', 'padding', 'coupon-panel' ), row( 'itemGap', 'margin', 'totals-item' ), row( 'actions', 'margin', 'actions' ), row( 'terms', 'margin', 'terms' ), row( 'payment', 'margin', 'payment-method' ), row( 'label', 'width', 'place-order-label' ), row( 'free', 'text-transform', 'shipping-free', 'string' ), row( 'edit', 'font-size', 'summary-edit', 'number' ),
+	row( 'card', 'padding', 'summary' ), row( 'wallet', 'margin', 'express-rule' ), row( 'wrap', 'padding', 'cart-items-wrap' ), row( 'inner', 'padding', 'summary-inner' ), row( 'rows', 'padding', 'summary-rows' ), row( 'titleRow', 'margin', 'summary-title-box' ), row( 'titleFlex', 'margin', 'summary-title-flex' ), row( 'titleText', 'margin', 'summary-title-text' ),
+	row( 'itemPad', 'padding', 'totals-item' ), row( 'coupon', 'padding', 'coupon-panel' ), row( 'itemGap', 'margin', 'totals-item' ), row( 'actions', 'margin', 'actions' ), row( 'terms', 'margin', 'terms' ), row( 'payment', 'margin', 'payment-method' ), row( 'label', 'width', 'place-order-label' ), row( 'free', 'text-transform', 'shipping-free', 'string' ), row( 'edit', 'font-size', 'summary-edit', 'number' ), row( 'tick', 'align-items', 'create-account-row' ),
 ];
 
 let browser;
@@ -90,7 +90,7 @@ test( 'MUST FAIL: rows that agree on three sides write those three and report th
 } );
 
 test( 'MUST FAIL: the discount row of a draft that draws none lines up with the summary\'s rows; a draft that draws one gives its own', async () => {
-	assert.equal( ( await look( OPTICIAN ) ).got.coupon.desktop.left, '0px' );
+	assert.deepEqual( ( await look( OPTICIAN ) ).got.coupon, { desktop: { right: '0px', left: '0px' } } );
 	const drawn = BAKERY.replace( ROW( 'Subtotal', '£26.50', 'padding:12px 0 0;border-top:2px dashed #000;' ), `<div style="display:flex;gap:8px;padding:0 6px"><input type="text" placeholder="Discount code"><button type="button">Apply</button></div>${ ROW( 'Subtotal', '£26.50' ) }` );
 	assert.deepEqual( ( await look( drawn ) ).got.coupon, box( 0, 6, 0, 6 ) );
 } );
@@ -156,4 +156,26 @@ test( 'MUST FAIL: a space the block gives some copies and not others is compared
 	assert.deepEqual( asked, [ undefined, '0px' ], 'any other part is compared with the block\'s default' );
 	assert.deepEqual( G.parts[ 'field-in-step' ].varies, [ 'margin' ] );
 	assert.equal( G.probe, 'choose' );
+} );
+
+test( 'MUST FAIL: the discount row of a draft that draws none takes the side room of the summary rows alone, never their room above or below', async () => {
+	for ( const html of [ OPTICIAN, BAKERY ] ) {
+		const { got } = await look( html );
+		assert.deepEqual( got.coupon, { desktop: { right: '0px', left: '0px' } } );
+	}
+} );
+
+test( 'MUST FAIL: the divider that closes the wallet group takes the gap below the group, and the drop of the next box\'s line', async () => {
+	const walletDraft = ( next ) => `<!doctype html><body style="margin:0;font:16px sans-serif"><main><form style="display:flex;flex-direction:column;gap:22px;width:600px">
+<div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button type="button">Apple Pay</button><button type="button">Google Pay</button><button type="button">PayPal</button></div>
+<div style="display:flex;gap:12px;margin-top:18px"><span style="flex:1;border-top:2px dashed #000"></span>or pay by card<span style="flex:1;border-top:2px dashed #000"></span></div></div>${ next }</form></main></body>`;
+	const plain = await look( walletDraft( `<section><h2>Contact</h2>${ INPUT( 'autocomplete="email"' ) }</section>` ) );
+	assert.equal( plain.got.wallet?.desktop?.bottom, '22px' );
+	const cut = await look( walletDraft( `<fieldset style="margin:0;border:2px solid #000"><legend style="font-size:22px;line-height:29px">Your details</legend>${ INPUT( 'autocomplete="email"' ) }</fieldset>` ) );
+	assert.ok( parseFloat( cut.got.wallet?.desktop?.bottom ) > 30, cut.got.wallet?.desktop?.bottom );
+} );
+
+test( 'MUST FAIL: a tick box the draft centres against its words and the line under them is centred, not left at the top', async () => {
+	const { got } = await look( `<!doctype html><body style="margin:0;font:16px sans-serif"><main><form><label style="display:flex;align-items:center;gap:12px;min-height:52px"><input type="checkbox" style="width:24px;height:24px"><span style="display:flex;flex-direction:column"><span>Create an account</span><span style="font-size:14px">Reorder next time.</span></span></label></form></main></body>` );
+	assert.equal( got.tick?.desktop, 'center' );
 } );

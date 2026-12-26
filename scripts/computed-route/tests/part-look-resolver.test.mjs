@@ -111,3 +111,20 @@ test( 'MUST FAIL: a card body padding that narrows on a phone keeps the phone va
 	assert.deepEqual( write( out, 'cardPaddingTier' )?.value, { mobile: all( '12px' ) }, JSON.stringify( out.writes ) );
 	assert.deepEqual( write( out, 'cardPadding' )?.value, all( '16px' ) );
 } );
+
+// Another plugin's block spaces itself differently from one release to the next, so the gap one release draws is no baseline: the draft's
+// own is written even when it equals it. An SGS block's default is ours, so there the same value stays unwritten.
+const gapAnswer = ( block, attr ) => {
+	const at = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { 'column-gap': '48px' } ] ) );
+	const resolver = partResolver( { block, cal: { elements: { '': at }, settings: { [ attr ]: setting( 'column-gap', { forms: [ 'length' ] } ) } }, db, snapshot } );
+	const styles = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { ...BASE, 'column-gap': '48px' } ] ) );
+	return resolveRow( { resolver, row: { attr_name: attr, css_property: 'column-gap', attr_type: 'object' }, family: 'length', plainAt: { 1440: 48, 768: 48, 375: 48 }, stylesAt: styles } );
+};
+
+test( 'MUST FAIL: a draft gap equal to the one the captured release of another plugin\'s block draws is still written', () => {
+	assert.equal( gapAnswer( 'woocommerce/checkout', 'sgsColumnGap' ).status, 'written' );
+} );
+
+test( 'control: the same gap on an SGS block is what the block draws by default and is not written', () => {
+	assert.equal( gapAnswer( 'sgs/account', 'gap' ).status, 'equal' );
+} );
