@@ -339,6 +339,16 @@
 			"default": "",
 			"description": "Only read by displayType 'map' with mapAddressBar on. Background colour of the address bar. Empty leaves it see-through."
 		},
+		"mapDirectionsLineColour": {
+			"type": "string",
+			"default": "",
+			"description": "Line under the directions link in the map address bar. Empty follows the link text colour."
+		},
+		"mapDirectionsLineColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Directions line colour on hover and keyboard focus."
+		},
 		"mapBarBorderColour": {
 			"type": ["string","object"],
 			"default": "",
@@ -1284,7 +1294,15 @@
 						"css:font-style": "mapDirectionsFontStyle",
 						"css:line-height": "mapDirectionsLineHeight",
 						"css:letter-spacing": "mapDirectionsLetterSpacing",
-						"css:text-transform": "mapDirectionsTextTransform"
+						"css:text-transform": "mapDirectionsTextTransform",
+						"css:border-bottom-color": "mapDirectionsLineColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-bottom-color": "mapDirectionsLineColourHover"
+							}
+						}
 					},
 					"absentIn": [
 						"phone",

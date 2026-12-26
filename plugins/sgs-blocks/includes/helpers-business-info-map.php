@@ -88,6 +88,16 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 			$css .= sgs_hover_state_rules( $bar, implode( ';', $border['hover'] ), ':focus-within' );
 		}
 		$css .= implode( '', $border['rules'] );
+		// The line under the directions link, which the stylesheet draws in the link's own text colour.
+		$link = $root_sel . ' .sgs-business-map__directions';
+		$line = sgs_colour_value( (string) ( $attributes['mapDirectionsLineColour'] ?? '' ) );
+		if ( '' !== $line ) {
+			$css .= $link . '{border-bottom-color:' . $line . '}';
+		}
+		$line_hover = sgs_colour_value( (string) ( $attributes['mapDirectionsLineColourHover'] ?? '' ) );
+		if ( '' !== $line_hover ) {
+			$css .= sgs_hover_state_rules( $link, 'border-bottom-color:' . $line_hover );
+		}
 		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
 			if ( $border[ $tier ] ) {
 				$css .= sgs_emit_tier_decls( $bar, array( $tier => $border[ $tier ] ) );

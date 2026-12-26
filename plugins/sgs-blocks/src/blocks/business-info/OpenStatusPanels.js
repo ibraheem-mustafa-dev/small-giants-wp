@@ -323,6 +323,16 @@ export function mapBarColourRows( attributes, setAttributes ) {
 			setAttributes,
 		} ),
 		textRow( {
+			key: 'mapDirectionsLineColour',
+			label: __( 'Directions link line', 'sgs-blocks' ),
+			attrs: {
+				base: 'mapDirectionsLineColour',
+				hover: 'mapDirectionsLineColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
 			key: 'mapBarBorderColour',
 			label: __( 'Address bar top line', 'sgs-blocks' ),
 			attrs: {
