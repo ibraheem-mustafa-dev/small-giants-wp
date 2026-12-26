@@ -425,6 +425,11 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'margin' === property && px( s( 'stack:gap-before' ) ) ) {
 				box.top += px( s( 'stack:gap-before' ) );
 			}
+			// A checkout row under one that already brings a larger margin (rowAbove): the two collapse to the larger, so the space
+			// the draft draws is reached by the difference, a negative top margin.
+			if ( 'margin' === property && box.top < ( px( s( 'row:above' ) ) ?? 0 ) - PX_TOL ) {
+				box.top = Math.round( ( box.top - px( s( 'row:above' ) ) ) * 100 ) / 100;
+			}
 			// A heading the draft draws cut out of its box's top border (cutsBorder: a fieldset's legend): the live heading's box rides up the
 			// same distance, a negative top margin, so the box's line runs behind it.
 			if ( 'margin' === property && px( s( 'border:cut' ) ) < -PX_TOL ) {

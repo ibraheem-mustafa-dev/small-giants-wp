@@ -149,3 +149,22 @@ test( 'MUST FAIL: with nothing under the cards inside the step, the space is tha
 	const r = await read( DELIVERY( '' ) );
 	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'margin-bottom' ], '52px' );
 } );
+
+// The sign-in line under the contact fields: WooCommerce's row above it brings 16px, so a smaller drawn space is the difference.
+const loginMargin = async ( drawn ) => {
+	await page.setContent( `<!doctype html><body style="margin:0;font:16px sans-serif"><section><input type="email"><p style="margin:${ drawn }px 0 0"><a href="Account.html">Sign in</a> to check out faster</p></section></body>` );
+	const r = await page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: Object.keys( G.parts ), props: READ_PROPS, pages: { checkout: 'Checkout.html', account: 'Account.html' } } );
+	const styles = r[ 'login-line' ];
+	const out = buildLook( { block: 'woocommerce/checkout', rows: [ { attr_name: 'sgsLoginLineMargin', attr_type: 'object', css_property: 'margin', css_element: 'login-line', css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null } ], names: [ 'sgsLoginLineMargin' ], locators: { anchors: {}, parts: { 'login-line': G.parts[ 'login-line' ] } }, reads: { 'login-line': Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, styles ] ) ) } } );
+	return { out, styles };
+};
+
+test( 'MUST FAIL: a sign-in line closer than the row above it brings is saved as the difference', async () => {
+	const { out } = await loginMargin( 10 );
+	assert.equal( out.writes[ 0 ].value.desktop.top, '-6px' );
+} );
+
+test( 'a sign-in line further off than the row above brings keeps the drawn space', async () => {
+	const { out } = await loginMargin( 24 );
+	assert.equal( out.writes[ 0 ].value.desktop.top, '24px' );
+} );

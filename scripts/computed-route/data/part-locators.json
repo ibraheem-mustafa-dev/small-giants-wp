@@ -1026,7 +1026,8 @@
 				},
 				"login-line": {
 					"sameAs": "login-prompt",
-					"stackGapBefore": true
+					"stackGapBefore": true,
+					"rowAbove": 16
 				},
 				"login-prefix": {
 					"sameAs": "login-prompt"
