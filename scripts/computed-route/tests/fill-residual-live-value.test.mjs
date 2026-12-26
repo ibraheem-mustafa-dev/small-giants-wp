@@ -20,9 +20,9 @@ test( 'negative control: another property of the same part, and the width of ano
 	assert.equal( liveValue( BAR, '.sgs-free-delivery-bar__track', 'width' ), null );
 } );
 
-test( 'a custom property no script names is a look, and a value that only holds one inside a sum is not live', () => {
+test( 'a custom property no script names is a look; one inside a sum is live too', () => {
 	const rules = [ { selectors: [ '.a__fill' ], body: 'width: var(--sgs-a-pct, 0%);' }, { selectors: [ '.a__gap' ], body: 'width: calc(var(--sgs-a-pct) * 2);' } ];
 	assert.equal( liveValue( 'sgs/a', '.a__fill', 'width', { rules, script: 'el.style.setProperty( "--sgs-a-pct", v )' } ), '--sgs-a-pct' );
 	assert.equal( liveValue( 'sgs/a', '.a__fill', 'width', { rules, script: 'el.style.setProperty( "--sgs-a-pct-old", v )' } ), null );
-	assert.equal( liveValue( 'sgs/a', '.a__gap', 'width', { rules, script: '"--sgs-a-pct"' } ), null );
+	assert.equal( liveValue( 'sgs/a', '.a__gap', 'width', { rules, script: '"--sgs-a-pct"' } ), '--sgs-a-pct' );
 } );

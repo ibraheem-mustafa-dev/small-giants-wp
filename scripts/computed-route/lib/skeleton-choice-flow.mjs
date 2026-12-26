@@ -499,6 +499,11 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	const footer = pieces.next ?? pieces.add;
 	scroller && footer && ! above( footer ).includes( scroller ) && ( A.stickyFooter = true );
 	counts.length && ( A.stepCountLabel = counts[ 0 ] );
+	// A progress fill (an empty element whose width is a percentage the logic prints) already filled at the first question
+	// counts the question being answered, not only the finished ones.
+	const filled = has( 'sgs/choice-flow', 'progressCounts' ) && all.filter( ( k ) => ! t.desc( k ).length && ! loops.some( ( l ) => inLoop( l ).has( k ) ) && ! ( aside && t.desc( aside ).includes( k ) ) )
+		.flatMap( ( k ) => rec( k ).holes.filter( ( h ) => 'style:width' === h.where ).map( ( h ) => values( k, h )?.v[ 0 ] ?? '' ) ).find( ( v ) => /^[\d.]+%$/.test( v ) );
+	Number.parseFloat( filled || 0 ) > 0 && ( A.progressCounts = 'current' );
 	// Picking an option moves the flow on when every question before the last writes the field that says which question shows; a
 	// Continue button beside that is for a shopper who came back (`pick`).
 	shows && questions.slice( 0, -1 ).every( ( q ) => optionReader( { d: logic(), loop: q.loop, handler: handler( q.loop.button ), R } ).moves( shows.key ) ) && ( A.advanceMode = pieces.next ? 'pick' : 'tap' );

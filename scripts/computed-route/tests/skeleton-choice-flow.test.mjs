@@ -330,3 +330,10 @@ test( 'MUST FAIL: a summary line that puts a word before a short code names the 
 	assert.equal( attrs( line( '{{ colour }} · Size {{ size }} {{ more }}', [ [ 'colour', 'Gold' ], [ 'size', 'M' ] ] ) ).summaryNameCodes, undefined, 'a node whose values are not all read is not read' );
 	assert.equal( attrs( run( FLOW ) ).summaryNameCodes, undefined );
 } );
+
+test( 'MUST FAIL: a progress fill already filled at the first question counts the current question', () => {
+	const bar = ( v ) => [ ...FLOW, E( 90, 'div', 1, { fill: v, rendered: R0 } ) ];
+	assert.equal( run( bar( '25%' ) ).skeleton[ 0 ].attributes.progressCounts, 'current' );
+	assert.equal( run( bar( '0%' ) ).skeleton[ 0 ].attributes.progressCounts, undefined, 'an empty fill counts the finished questions, the block\'s own default' );
+	assert.equal( run( FLOW ).skeleton[ 0 ].attributes.progressCounts, undefined );
+} );

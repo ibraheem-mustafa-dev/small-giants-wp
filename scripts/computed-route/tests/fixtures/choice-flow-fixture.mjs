@@ -70,6 +70,10 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 		if ( x.paint ) {
 			holes.push( { id: 'style:background#9', where: 'style:background', expr: x.paint, path: x.paint, whole: true } );
 		}
+		if ( x.fill ) {
+			holes.push( { id: 'style:width#4', where: 'style:width', expr: 'filled', path: 'filled', whole: true } );
+			logic[ 'style:width#4' ] = { 1440: { v: [ { t: 'string', v: x.fill } ], n: 1, loop: false } };
+		}
 		if ( x.filter ) {
 			holes.push( { id: 'style:filter#2', where: 'style:filter', expr: x.filter, path: x.filter, whole: true } );
 		}
