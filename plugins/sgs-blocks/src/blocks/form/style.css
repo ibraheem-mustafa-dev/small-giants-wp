@@ -47,7 +47,9 @@
 	gap: var(--wp--preset--spacing--30, 1rem);
 }
 
-/* A form with its own Gap setting spaces its field rows by it too. */
+/* A form with its own Gap setting spaces its field rows by it too, through the
+   content-width wrapper where the form has one. */
+.sgs-form--has-gap > .sgs-container__inner,
 .sgs-form--has-gap .sgs-form__inner {
 	gap: inherit;
 }
