@@ -2,8 +2,9 @@
 // child above (an item whose name sits over its count with a 6px gap, where the block spaces the name from the line below with
 // `titleMarginBottom`): same look, different setting (lib/fill-equivalents.mjs's second kind). The row is the element's `row-gap`,
 // which no setting of the block paints on that element. Written only where every gap the render shows between the element's
-// consecutive children is the draft's gap at every width the draft read it at and each child above has a margin-bottom setting
-// of its own, so no gap is left unspaced and a gap the draft's own margins make is never doubled.
+// consecutive children is the draft's gap at every width the draft stacks them at (at least one) and each child above has a
+// margin-bottom setting of its own, so no gap is left unspaced and a gap the draft's own margins make is never doubled. A width
+// where the children sit side by side takes each child's own margin.
 import fs from 'fs';
 import { resolveProperty } from './fill-prop.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
@@ -131,17 +132,25 @@ export function gapAsChildMargin( st, rec, target, prop, draft, h ) {
 	if ( ! cal || ! widths.length || stacks.some( ( [ , s ] ) => ! s || s.length < 2 ) ) {
 		return null;
 	}
+	// The gap is judged only where the children sit one under the other: side by side (a date circle beside its text on a
+	// phone) a row gap spaces nothing, and each child's own margin is the value there.
+	const stacked = stacks.filter( ( [ , s ] ) => s.slice( 1 ).every( ( x, i ) => x.r.y >= s[ i ].r.y + s[ i ].r.h - PX_TOL ) );
+	if ( ! stacked.length ) {
+		return null;
+	}
 	// The children above another one: the same elements at every width.
-	const above = stacks[ 0 ][ 1 ].slice( 0, -1 ).map( ( x ) => x.t );
-	const spaced = stacks.every( ( [ w, s ] ) => {
+	const above = stacked[ 0 ][ 1 ].slice( 0, -1 ).map( ( x ) => x.t );
+	const spaced = stacked.every( ( [ w, s ] ) => {
 		const g = px( draft[ w ] );
 		return null !== g && s.slice( 0, -1 ).every( ( x, i ) => x.t.id === above[ i ]?.id && Math.abs( s[ i + 1 ].r.y - ( x.r.y + x.r.h ) - g ) <= PX_TOL );
 	} );
 	if ( ! spaced ) {
 		return null;
 	}
+	const gapWidths = new Set( stacked.map( ( [ w ] ) => w ) );
+	const marginDraft = ( t ) => Object.fromEntries( widths.map( ( w ) => [ w, gapWidths.has( w ) ? draft[ w ] : st.reads.widths[ w ]?.[ t.id ]?.styles?.[ 'margin-bottom' ] ] ).filter( ( [ , v ] ) => undefined !== v ) );
 	const results = above.map( ( t ) => {
-		const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'margin-bottom', draft, baseline: h.baselineFn( st, rec, cal, 'margin-bottom' ), slots: [ t.slot ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {}, siblings: {} } );
+		const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'margin-bottom', draft: marginDraft( t ), baseline: h.baselineFn( st, rec, cal, 'margin-bottom' ), slots: [ t.slot ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {}, siblings: {} } );
 		return { t, res };
 	} );
 	if ( results.some( ( { res } ) => 'written' !== res.status ) ) {
