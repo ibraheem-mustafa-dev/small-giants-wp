@@ -26,7 +26,7 @@ import { attrsFor, paintsCss } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
-import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
+import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, sharedBox, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext, staleInventoryProblem } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { logicReader } from './fill-list-content.mjs';
@@ -494,9 +494,15 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		r.filterParts && Object.assign( node, { draftFilter: r.filterParts, draftPieceParts: r.filterReads } );
 		// An option picker's chips (rules.optionSet.chipSlots): the chip part's settings are read at the draft's chips.
 		const chipCfg = R.optionSet?.chipSlots;
-		const chipRead = r.chips && chipCfg && db ? chipSlots( { db, block, part: chipCfg.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block, node ) } ) : null;
+		const chipEls = r.chips && chipCfg && db ? r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ) : null;
+		const chipRead = chipEls ? chipSlots( { db, block, part: chipCfg.part, chips: chipEls, finder, calibrated: calSettings( block, node ) } ) : null;
 		chipRead && Object.assign( slots, chipRead.slots );
 		chipRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...chipRead.notes ] );
+		// A choice field's row of options is the options' own shared box (rules.optionSetForm), whether or not words sit beside
+		// them. It is read where the block's gap is calibrated.
+		const rowSlot = r.optionKeys ? calSettings( block, node ).gap?.slot : null;
+		const rowBox = rowSlot ? sharedBox( m, r.optionKeys.map( ( k ) => m.byKey[ k ] ).filter( Boolean ) ) : null;
+		rowBox && ( slots[ rowSlot ] = finder( rowBox ) );
 		// Items the draft's code builds (no stamped element): the first item's element, at its child-index path from the
 		// draft element, is where the items' look is read (lib/skeleton-part-slots.mjs::codeItemSlots).
 		// A block whose items are the draft element's repeated children reads the item look at its first item

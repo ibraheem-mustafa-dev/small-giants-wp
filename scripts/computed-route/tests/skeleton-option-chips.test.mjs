@@ -50,3 +50,28 @@ test( 'a decisions entry naming a legend setting the block lacks is a problem; t
 	f.decisions.rules.optionSet.hideLabel.setting = 'noSuchSetting';
 	assert.match( decisionsProblems( f ).join( ' ' ), /rules\.optionSet\.hideLabel names noSuchSetting/ );
 } );
+
+const T = '.sgs-form-field__group > .sgs-container';
+const tileCal = ( slug ) => ( 'sgs/form-field-tiles' === slug ? { pillBgColour: { slot: `${ T } > .sgs-form-tile:nth-of-type(1)` }, gap: { slot: T } } : {} );
+const tiles = ( r ) => find( r.skeleton, ( x ) => 'sgs/form-field-tiles' === x.name )[ 0 ];
+const form = ( ...kids ) => N( 'section', {}, [ N( 'form', {}, kids ) ] );
+const ROW = { display: 'flex', columnGap: '12px' };
+
+test( 'MUST FAIL: a choice field reads its row at the chips\' shared box when the question sits in that box', () => {
+	const slots = tiles( run( form( N( 'div', { styles: ROW }, [ N( 'span', { words: 'Reply by' } ), chip( 'Email' ), chip( 'Phone' ) ] ) ), '', { calSettings: tileCal } ) ).draftSlots;
+	assert.ok( slots[ T ], 'the row has a finder' );
+	assert.notDeepEqual( slots[ T ], slots[ `${ T } > .sgs-form-tile:nth-of-type(1)` ] );
+} );
+
+test( 'MUST FAIL: a choice field reads its row, not its wrapper, when the question sits above the chips', () => {
+	const r = run( form( N( 'div', {}, [ N( 'span', { words: 'What is it about?' } ), N( 'div', { styles: ROW }, [ chip( 'An order' ), chip( 'Other' ) ] ) ] ) ), '', { calSettings: tileCal } );
+	const node = tiles( r );
+	assert.ok( node.draftSlots[ T ], 'the row has a finder' );
+	assert.deepEqual( node.draftSlots[ T ], { tpl: 'Root/5#0' }, 'the row is the chips\' box, not the wrapper with the question' );
+} );
+
+test( 'negative control: an option picker outside a form reads no choice-field row', () => {
+	const slots = picker( run( page(), '', { calSettings } ) ).draftSlots;
+	assert.equal( slots[ '.sgs-option-picker__options' ], undefined );
+} );
+

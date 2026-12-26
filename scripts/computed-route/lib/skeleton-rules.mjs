@@ -1953,7 +1953,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return null;
 			}
 			if ( tilesField( e ) ) {
-				return v( 'optionSetForm', { block: R.optionSetForm.block, attributes: fieldContent( e, R.optionSetForm.block ), absorb: true } );
+				return v( 'optionSetForm', { block: R.optionSetForm.block, attributes: fieldContent( e, R.optionSetForm.block ), absorb: true, optionKeys: tilesField( e ).map( ( k ) => k.key ) } );
 			}
 			const filter = R.optionSetFilter && narrowsList( chips[ 0 ] );
 			// Chips that narrow an accordion's own list are that accordion's built-in filter (rules.accordion.filter): absorbed into it.

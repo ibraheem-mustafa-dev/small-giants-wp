@@ -425,6 +425,26 @@ export function chipSlots( { db, block, part, chips = [], finder, calibrated = {
 	return out;
 }
 
+// The nearest element that holds every one of `els`: their parent where there is one element or they are siblings. m: the
+// inventory model.
+export function sharedBox( m, els ) {
+	const up = ( e ) => ( e ? m.byKey[ e.parentKey ] : null );
+	for ( let box = up( els[ 0 ] ); box; box = up( box ) ) {
+		const holds = ( e ) => {
+			for ( let p = up( e ); p; p = up( p ) ) {
+				if ( p === box ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		if ( els.every( holds ) ) {
+			return box;
+		}
+	}
+	return null;
+}
+
 // The inline SVG parts of a draft element that are a block's glyph slot: its child <svg> elements the block reads as a
 // part and the draft draws at some read width (a phone bar's icon is drawn only below the desktop width; an SVG drawn at
 // no width paints nothing to read). kids: the element's inventory children; isPart( kid ).
