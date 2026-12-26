@@ -1,8 +1,9 @@
 // Leftover Custom CSS that styles nothing: every rule scoped to a block instance (`.sgs-c-<key>`, written by
-// includes/custom-css.php) is tried against the pages that print it. A rule that matches no element on any of them is listed;
-// one naming a class that only a script of the page knows (a basket line) is counted, not failed: nothing has drawn it yet.
+// includes/custom-css.php) is tried against the pages that print it. A rule that matches no element on any of them is listed
+// with its block and page; one naming a class that only a script of the page knows (a basket line) is listed as not shown at
+// rest, not failed: nothing has drawn it yet.
 
-// Self-contained (runs in the page). [{ selector, found, scripted }] for each scoped selector of the page's style sheets.
+// Self-contained (runs in the page). [{ selector, block, found, scripted }] for each scoped selector of the page's style sheets.
 export async function scopedRulesInPage() {
 	// States a rule waits for: the element is there, the state is not.
 	const STATE = /::?(?:before|after|marker|placeholder|selection|backdrop|first-line|first-letter|details-content|-[a-z-]+)(?![\w-])(?:\([^()]*\))?|:(?:hover|focus-visible|focus-within|focus|active|visited|checked|target|open|popover-open|modal|autofill|user-valid|user-invalid)(?![\w-])/g;
@@ -49,7 +50,14 @@ export async function scopedRulesInPage() {
 			// Another host's sheet: the site's own rules are not in it.
 		}
 	}
-	const rows = [ ...out ].map( ( [ selector, found ] ) => ( { selector, found, scripted: false } ) );
+	// The block the rule is scoped to: the block class of the element that carries its scope class.
+	const blockOf = ( selector ) => {
+		const host = document.querySelector( selector.match( /^\.sgs-c-[a-z0-9-]+/ )?.[ 0 ] ?? ':not(*)' );
+		const names = [ ...( host?.classList ?? [] ) ];
+		const name = names.find( ( c ) => c.startsWith( 'wp-block-' ) )?.slice( 'wp-block-'.length ) ?? names.find( ( c ) => /^sgs-(?!c-)/.test( c ) );
+		return name ?? '';
+	};
+	const rows = [ ...out ].map( ( [ selector, found ] ) => ( { selector, block: blockOf( selector ), found, scripted: false } ) );
 	if ( rows.every( ( r ) => r.found ) ) {
 		return rows;
 	}
@@ -67,17 +75,16 @@ export async function scopedRulesInPage() {
 export function deadRuleItems( pages ) {
 	const seen = new Map();
 	for ( const p of pages ) {
-		for ( const { selector, found, scripted } of p.rules || [] ) {
-			const row = seen.get( selector ) || seen.set( selector, { found: false, scripted: false, key: p.key, url: p.url } ).get( selector );
+		for ( const { selector, block = '', found, scripted } of p.rules || [] ) {
+			const row = seen.get( selector ) || seen.set( selector, { found: false, scripted: false, block, key: p.key, url: p.url } ).get( selector );
 			row.found = row.found || found;
 			row.scripted = row.scripted || !! scripted;
 		}
 	}
 	const unmatched = [ ...seen ].filter( ( [ , r ] ) => ! r.found );
-	const items = unmatched.filter( ( [ , r ] ) => ! r.scripted ).map( ( [ selector, r ] ) => ( { status: 'fail', subject: r.key, url: r.url, selector, error: 'this Custom CSS rule matches nothing' } ) );
-	const waiting = unmatched.length - items.length;
-	if ( waiting ) {
-		items.push( { status: 'n-a', subject: 'custom CSS', detail: `${ waiting } rule(s) wait for something a script draws` } );
+	const items = unmatched.filter( ( [ , r ] ) => ! r.scripted ).map( ( [ selector, r ] ) => ( { status: 'fail', subject: r.key, url: r.url, block: r.block, selector, error: 'this Custom CSS rule matches nothing' } ) );
+	for ( const [ selector, r ] of unmatched.filter( ( [ , x ] ) => x.scripted ) ) {
+		items.push( { status: 'n-a', subject: r.key, url: r.url, block: r.block, selector, detail: 'not shown at rest: the rule waits for something a script draws' } );
 	}
 	if ( seen.size && ! unmatched.length ) {
 		items.push( { status: 'pass', subject: 'custom CSS', detail: `${ seen.size } rule(s), each matching an element` } );
