@@ -43,6 +43,19 @@ if ( ! function_exists( 'sgs_timeline_media_slot' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_timeline_media_width' ) ) {
+	/**
+	 * The media column's width as one CSS length, or `none`; '' for anything else. The value fills one track of the card's
+	 * grid template and the media slot's max-width, where a track list makes the whole template invalid.
+	 *
+	 * @param mixed $raw One device's stored value.
+	 * @return string
+	 */
+	function sgs_timeline_media_width( $raw ): string {
+		return 'none' === $raw ? 'none' : sgs_css_single_length_value( is_string( $raw ) ? $raw : '' );
+	}
+}
+
 if ( ! function_exists( 'sgs_timeline_device_tiers' ) ) {
 	/**
 	 * A responsive value's own `{desktop,tablet,mobile}` entries, empty ones left out; a plain value is the desktop one.

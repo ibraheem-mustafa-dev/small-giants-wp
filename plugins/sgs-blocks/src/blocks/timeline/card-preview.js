@@ -13,6 +13,7 @@ import {
 	tierBoxLonghands,
 	tierValueOf,
 } from '../../utils';
+import { cssSingleLengthValue } from '../../utils/css-length';
 
 const RATIO_RE = /^\s*(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?)\s*)?$/;
 
@@ -250,5 +251,7 @@ export function timelineMediaPreviewStyle( attributes, tier ) {
  * @return {string} A CSS length, or '' for the stylesheet's own default.
  */
 export function timelineMediaWidth( entryWidth, tier ) {
-	return lengthOf( tierValueOf( entryWidth, tier ) );
+	const value = lengthOf( tierValueOf( entryWidth, tier ) );
+	// One length only, as the page prints it (a track list would break the card's grid).
+	return 'none' === value ? value : cssSingleLengthValue( value ) || undefined;
 }

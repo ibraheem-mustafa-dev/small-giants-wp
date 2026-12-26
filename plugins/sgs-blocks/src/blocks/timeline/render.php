@@ -151,7 +151,8 @@ if ( 'pinned-horizontal' === $scroll_effect && 'horizontal' !== $orientation ) {
 // Milestone media width (the Width setting of the entry media, block-wide, not per entry): the desktop width sets the
 // media column's size; a narrower device's own width follows below. An unset width is the 180px thumbnail.
 $media_width_tiers = sgs_timeline_device_tiers( $attributes['entryWidth'] ?? null );
-$media_width       = sgs_css_length_value( is_string( $media_width_tiers['desktop'] ?? null ) ? $media_width_tiers['desktop'] : '180px' );
+$media_width       = sgs_timeline_media_width( $media_width_tiers['desktop'] ?? null );
+$media_width       = '' !== $media_width ? $media_width : '180px';
 
 // Task 3 (2026-08-30) — milestoneSize. Sanitised against the declared enum,
 // same idiom as $content_layout above: an out-of-enum stored value is
@@ -919,8 +920,9 @@ if ( $media_ratio ) {
 }
 // A narrower device's own media width moves the media column on that device.
 foreach ( array( 'tablet', 'mobile' ) as $sgs_tl_device ) {
-	if ( is_string( $media_width_tiers[ $sgs_tl_device ] ?? null ) && '' !== sgs_css_length_value( $media_width_tiers[ $sgs_tl_device ] ) ) {
-		$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( $sgs_tl_device => array( '--sgs-timeline-media-width:' . sgs_css_length_value( $media_width_tiers[ $sgs_tl_device ] ) ) ) );
+	$sgs_tl_media_width = sgs_timeline_media_width( $media_width_tiers[ $sgs_tl_device ] ?? null );
+	if ( '' !== $sgs_tl_media_width ) {
+		$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( $sgs_tl_device => array( '--sgs-timeline-media-width:' . $sgs_tl_media_width ) ) );
 	}
 }
 

@@ -185,6 +185,12 @@ function declaredTrackList( v ) {
 	return out.length ? out : null;
 }
 
+// The tracks a declared list lays out, as written (`repeat()` expanded); null when it is no list of tracks, or counts itself.
+export function listedTracks( declared ) {
+	const list = declaredTrackList( String( declared ?? '' ).trim().replace( /\s*!important$/, '' ).replace( /\s+/g, ' ' ) );
+	return Array.isArray( list ) ? list : null;
+}
+
 // The number of equal flexible tracks a declared column list lays out (`repeat(6, minmax(0, 1fr))`, `1fr 1fr 1fr`): a count
 // of columns sharing the row, which a column-count setting holds exactly. Null for any other list (unequal, fixed, content-sized,
 // auto-fit or not a list).

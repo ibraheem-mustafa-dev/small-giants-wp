@@ -326,4 +326,14 @@ class TimelineTest extends TestCase {
 		$this->assertStringContainsString( 'sgs-timeline--vertical', $html );
 		$this->assertStringNotContainsString( 'sgs-timeline--diagonal', $html );
 	}
+
+	/** A track list is never a media width: it would make the card's own grid template invalid. */
+	public function test_media_width_refuses_a_track_list(): void {
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-css-safety.php';
+		require_once $this->block_dir() . '/entry-media.php';
+		$this->assertSame( '', sgs_timeline_media_width( 'minmax(0px, 1.1fr) minmax(0px, 0.9fr)' ) );
+		$this->assertSame( '0.818fr', sgs_timeline_media_width( '0.818fr' ) );
+		$this->assertSame( '40%', sgs_timeline_media_width( '40%' ) );
+		$this->assertSame( 'none', sgs_timeline_media_width( 'none' ) );
+	}
 }

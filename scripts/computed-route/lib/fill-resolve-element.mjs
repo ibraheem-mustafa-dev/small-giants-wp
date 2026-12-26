@@ -19,6 +19,7 @@ import { gapAsChildMargin, gapUnheld, heldByGapMargin } from './fill-gap-margin.
 import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks, genericFamily } from './normalise.mjs';
+import { oneTrackWrite } from './fill-one-track.mjs';
 import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
@@ -536,6 +537,14 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 					continue;
 				}
 			}
+		}
+		// A setting that holds one track of the block's template takes that track's share, never the list (lib/fill-one-track.mjs).
+		const oneTrack = ! layer && 'grid-template-columns' === prop ? oneTrackWrite( { st, cal, rec, target, draft, declared: declaredAll } ) : null;
+		if ( oneTrack ) {
+			const { attr, value, widths, unheld } = oneTrack;
+			value && apply( st, rec, ref, target, prop, { writes: [ { attr, value } ], included: Object.fromEntries( widths.map( ( w ) => [ w, true ] ) ), how: 'one-track', readSlot: slot, answers: widths }, slot );
+			unheld.length && unmapped( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( unheld.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: unheld, reason: `${ attr } holds one track of the block's template, and no single track of this list is told as its own` } );
+			continue;
 		}
 		// A `normal` letter-spacing or line-height is written as the value it renders (lib/fill-normal-keywords.mjs), a line
 		// height with its unitless declared form.

@@ -642,6 +642,18 @@ export function pointLeavesOf( rows, prop ) {
 	return POSITION_PROPS.includes( prop ) && rows.every( ( r ) => [ prop ].join() === r.props.join() ) && leaves.length > 0 && leaves.every( isPoint );
 }
 
+// A setting the record tried on `grid-template-columns` with single lengths only holds ONE track of the block's own template (a
+// media or sidebar column), never a track list (lib/fill-one-track.mjs). A modifier row (`grid-template-columns:min`) is not one.
+const ONE_LENGTH = /^-?\d*\.?\d+(px|em|rem|%|vw|vh|ch)$/;
+const leavesOf = ( v ) => ( v && 'object' === typeof v ? Object.values( v ).flatMap( leavesOf ) : [ v ] );
+export function holdsOneTrack( rows, row ) {
+	if ( ! String( row?.css_property ?? '' ).split( ',' ).includes( 'grid-template-columns' ) ) {
+		return false;
+	}
+	const tried = rows.filter( ( r ) => 'value' === r.kind && r.props.includes( 'grid-template-columns' ) ).flatMap( ( r ) => leavesOf( json( r.setting_values, [] ) ) );
+	return tried.length > 0 && tried.every( ( v ) => ONE_LENGTH.test( String( v ) ) );
+}
+
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
 function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {}, same = ( a, b ) => a === b, rivalRows = () => [] ) {
@@ -684,6 +696,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		reachedAt: WIDTHS.filter( ( w ) => reached.has( w ) ),
 		effects,
 		tiers: main.map( ( r ) => r.tiers ),
+		...( holdsOneTrack( main, row ) ? { oneTrack: true } : {} ),
 		...( main.some( ( r ) => r.symbolic ) ? { symbolic: main.filter( ( r ) => r.symbolic ).map( ( r ) => ( { tiers: r.tiers, ...r.symbolic } ) ) } : {} ),
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
