@@ -153,3 +153,24 @@ test( 'the detector lists the background longhands on the root of a block with a
 	] );
 	assert.ok( rows.every( ( r ) => 'picture-box' === r.family ) );
 } );
+
+test( 'MUST FAIL: a part paired with its own background box takes the background size as its fit, not the box\'s own fill', () => {
+	const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: { 'background-color': 'rgb(255, 255, 255)' }, media: [] }, '0:.sgs-media-el': box( 'cover' ) } ] ) ), declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:.sgs-media-el': { 'background-size': 'cover', height: '100%' } } ] ) ) };
+	const nodes = nodesOf( 'sgs/media', { '.sgs-media-el': { tpl: 'Root/136#0/3#0' } } );
+	const changed = pictureBoxReads( reads, nodes, calFor );
+	assert.deepEqual( changed, [ { index: 0, slot: '.sgs-media-el', fits: { 375: 'cover', 768: 'cover', 1440: 'cover' } } ] );
+	assert.equal( nodes[ 0 ].targets.length, 2, 'the pairing is kept' );
+	const part = reads.widths[ 1440 ][ '0:.sgs-media-el' ].styles;
+	assert.equal( part[ 'object-fit' ], 'cover' );
+	assert.equal( part[ 'object-position' ], '50% 50%' );
+	assert.equal( part[ 'background-size' ], undefined );
+	assert.deepEqual( reads.declared[ 1440 ][ '0:.sgs-media-el' ], { 'object-fit': 'cover', height: '100%' } );
+	assert.deepEqual( reads.widths[ 1440 ][ '0:' ].styles, { 'background-color': 'rgb(255, 255, 255)' }, 'the root is another element' );
+} );
+
+test( 'a part paired with a real picture element keeps its own read', () => {
+	const img = { styles: { 'object-fit': 'contain', 'background-image': 'none' }, media: [ { tag: 'img', src: URL, alt: '' } ] };
+	const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: {}, media: [] }, '0:.sgs-media-el': structuredClone( img ) } ] ) ), declared: {} };
+	assert.deepEqual( pictureBoxReads( reads, nodesOf( 'sgs/media', { '.sgs-media-el': { tpl: 'Root/136#0/1#0' } } ), calFor ), [] );
+	assert.deepEqual( reads.widths[ 1440 ][ '0:.sgs-media-el' ], img );
+} );

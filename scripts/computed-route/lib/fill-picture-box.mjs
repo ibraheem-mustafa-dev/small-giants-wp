@@ -4,6 +4,9 @@
 // image); this pass makes the picture's look reach the settings of the part that draws it.
 //   - The part: the one element of the block's calibrated default paint that is a replaced picture (`_tag` img) and that a
 //     calibrated setting paints object-fit on (the part a fit setting holds). A block with none gains nothing.
+//   - A part paired with its own box: a part target whose draft element paints a picture as its own background (a photo
+//     drawn as a `<div>` inside the card) is read there the same way, so the part takes the box's background-size as its
+//     object-fit and never the box's own object-fit (`fill`, which stretches the block's photo).
 //   - The read: a node whose draft element is read at its root only, and paints exactly one url() picture there, gains a
 //     target at that part reading the same element, with the picture's fit and position as object-fit and object-position:
 //     background-size cover and contain are those fits, `100% 100%` is fill and `auto` is none; background-position is the
@@ -59,11 +62,12 @@ export function pictureSize( snap ) {
 	return still && ! padded && drawn > 0 && drawn < boxW ? { fit: 'contain', padX: +( ( boxW - drawn ) / 2 ).toFixed( 2 ) } : null;
 }
 
+const tagOf = ( cal, slot ) => Object.values( cal?.elements?.[ slot ] || {} ).find( ( v ) => v?._tag )?._tag ?? null;
+
 // The block's one replaced-picture part that a calibrated resting setting paints object-fit on, or null.
 export function picturePart( cal ) {
-	const tagOf = ( slot ) => Object.values( cal?.elements?.[ slot ] || {} ).find( ( v ) => v?._tag )?._tag ?? null;
 	const fitSlots = new Set( Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).includes( 'object-fit' ) && ! s.state ).flatMap( ( s ) => s.slots || [ s.slot ] ) );
-	const parts = [ ...fitSlots ].filter( ( slot ) => '' !== slot && PICTURE_TAGS.has( tagOf( slot ) ) );
+	const parts = [ ...fitSlots ].filter( ( slot ) => '' !== slot && PICTURE_TAGS.has( tagOf( cal, slot ) ) );
 	return 1 === parts.length ? parts[ 0 ] : null;
 }
 
@@ -114,6 +118,29 @@ function declaredAs( declared, fit, own, sized ) {
 	return out;
 }
 
+// A part target on its own draft box that paints the picture: its read, and what the draft declared, become the picture's
+// look. Returns the entry pictureBoxReads reports, or null.
+function partBoxRead( reads, rec, target ) {
+	const widths = READ_WIDTHS.filter( ( w ) => paintsOwnPicture( reads.widths?.[ w ]?.[ target.id ] ) );
+	const fits = {};
+	const sizes = {};
+	for ( const w of widths ) {
+		const snap = reads.widths[ w ][ target.id ];
+		const size = pictureSize( snap );
+		const fit = size ? size.fit : fitOfBackgroundSize( snap.styles[ 'background-size' ] );
+		fits[ w ] = fit;
+		size && ( sizes[ w ] = size.padX );
+		reads.widths[ w ][ target.id ] = asPicture( snap, fit, size );
+		const declared = reads.declared?.[ w ]?.[ target.id ];
+		declared && ( reads.declared[ w ][ target.id ] = declaredAs( declared, fit, false, !! size ) );
+	}
+	if ( ! widths.length ) {
+		return null;
+	}
+	const entry = { index: rec.index, slot: target.slot, fits };
+	return Object.keys( sizes ).length ? { ...entry, sizes } : entry;
+}
+
 /**
  * @param {Object}   reads  lib/fill-read.mjs::readDraft's result ({ widths, declared }).
  * @param {Object[]} nodes  lib/fill-skeleton.mjs::skeletonNodes.
@@ -127,7 +154,14 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 		if ( ! root ) {
 			continue;
 		}
-		const slot = picturePart( calFor( rec.name ) );
+		const cal = calFor( rec.name );
+		const slot = picturePart( cal );
+		// Parts the skeleton paired with boxes of their own; a part on the root's own element is the root's picture, read below.
+		for ( const t of rec.targets ) {
+			const own = '' !== t.slot && ! t.derived && PICTURE_TAGS.has( tagOf( cal, t.slot ) ) && JSON.stringify( t.finder ) !== JSON.stringify( root.finder );
+			const entry = own ? partBoxRead( reads, rec, t ) : null;
+			entry && changed.push( entry );
+		}
 		// A target already at the part stands unless it is the derived graphic target (lib/part-derive.mjs: a search inside the node's
 		// element for a drawing) and it stands for nothing: it sits on the root's own element, or the draft draws no picture element
 		// inside the box at any width it is read at (its read is missing there). A draft box that paints its picture as a background
