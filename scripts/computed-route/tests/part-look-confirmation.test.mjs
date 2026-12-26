@@ -42,10 +42,11 @@ const wide = ( list ) => ( { 1440: list || [] } );
 test( 'MUST FAIL: the confirmation surface names sgs/order-items on the order confirmation template, read from its template entry and never verified live', () => {
 	const s = LOC.surfaces.confirmation;
 	assert.deepEqual( [ s.block, s.group, s.template, s.entryOf, s.verify ], [ 'sgs/order-items', 'orderitems', 'order-confirmation', 'template-order-confirmation', false ] );
-	// Every css_element of the block's look rows has a locator, apart from the block's own wrapper (the card's box is its container's).
+	// Every css_element of the block's look rows has a locator, apart from the block's own wrapper (the card's box is its container's) and one
+	// totals row's padding, which the totalsRowPadding rules read.
 	const parts = Object.keys( LOC.groups.orderitems.parts );
 	const elements = [ ...new Set( blockRows( 'sgs/order-items' ).rows.filter( ( r ) => r.css_property ).map( ( r ) => r.css_element ).filter( Boolean ) ) ];
-	assert.deepEqual( elements.filter( ( e ) => ! parts.includes( e ) ), [ 'wrapper' ] );
+	assert.deepEqual( elements.filter( ( e ) => ! parts.includes( e ) ), [ 'wrapper', 'totalsRow' ] );
 } );
 
 test( 'MUST FAIL: the order lines card\'s parts are found and paired with the order items settings: name, options, price, the row gap, the totals row and the total', async () => {

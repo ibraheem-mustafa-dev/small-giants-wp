@@ -1,26 +1,26 @@
 [
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
-		"replace": "if ( false && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
+		"replace": "if ( false && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
 		"why": "own words beside inline children are a wrapper again and are lost"
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
-		"replace": "if ( IH && IT && textBlock && bk.length && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
+		"replace": "if ( IH && IT && textBlock && bk.length && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
 		"why": "a wrapper with no words of its own is claimed (over-broad)"
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
-		"replace": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
+		"replace": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
 		"why": "a tag with its own block (a quote, a link, a button) is claimed"
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
-		"replace": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"find": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
+		"replace": "if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) || flow.trailsInOwnType( k ) ) ) {",
 		"why": "an element holding a block child is claimed"
 	},
 	{

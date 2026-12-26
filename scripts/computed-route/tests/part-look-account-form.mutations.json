@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'label:gap': labelGap( el ), 'space:held'",
-		"replace": "'label:gap': '', 'space:held'",
+		"find": "'label:gap': labelGap( el ),",
+		"replace": "'label:gap': '',",
 		"why": "the page never reports the label's inner gap"
 	},
 	{

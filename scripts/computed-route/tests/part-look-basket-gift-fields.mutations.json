@@ -22,5 +22,17 @@
 		"find": "...( els.fallback ? { fallback: true } : {} ), tag:",
 		"replace": "tag:",
 		"why": "each read instance carries the stand-in flag"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "{ \"spaceAbove\": { \"part\": \"fields\", \"under\": \"switch\" } }",
+		"replace": "{ \"spaceAbove\": { \"part\": \"note\", \"under\": \"switch\" } }",
+		"why": "the space is measured to the note box, past a label above it"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 'string' === typeof value && 'tier_object' === rows.find( ( r ) => r.attr_name === rule.setting )?.tier_shape ) {",
+		"replace": "if ( false ) {",
+		"why": "a per-device setting is given a bare length"
 	}
 ]

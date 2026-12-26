@@ -200,7 +200,7 @@ test( 'MUST FAIL: the gift parts are read inside the closed panel, never the pag
 		assert.equal( found.help?.[ 0 ]?.text, 'We leave the prices off.' );
 		assert.equal( found.note?.length ?? 0, 0 );
 		const added = await readTick( { page, found, spec, names, props: READ_PROPS, pages: {} } );
-		assert.deepEqual( added.sort(), [ 'count', 'field', 'note' ] );
+		assert.deepEqual( added.sort(), [ 'count', 'field', 'fields', 'note' ] );
 		assert.equal( found.note[ 0 ].styles[ 'font-size' ], '22px' );
 		assert.equal( found.count[ 0 ].text, '200 characters left' );
 		assert.equal( found.count[ 0 ].styles[ 'text-align' ], 'right' );

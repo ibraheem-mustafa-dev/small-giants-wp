@@ -92,7 +92,7 @@ test( 'MUST FAIL: ticking the switch reads the note box it shows, and keeps the 
 	const found = await find( basket() );
 	const panel = found.panel[ 0 ];
 	const added = await readTick( { page, found, spec: SPEC, names: PARTS, props: READ_PROPS, pages: {} } );
-	assert.deepEqual( added.sort(), [ 'field', 'note' ] );
+	assert.deepEqual( added.sort(), [ 'field', 'fields', 'note' ] );
 	assert.equal( found.field[ 0 ].tag, 'textarea' );
 	assert.equal( style( found, 'field', 'border-top-left-radius' ), '14px' );
 	assert.equal( style( found, 'note', 'font-size' ), '24px' );

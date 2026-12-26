@@ -44,6 +44,8 @@
 				}
 			],
 			"boxFamilies": {
+				"totalsMargin": [ "totalsMargin" ],
+				"totalsRowPadding": [ "totalsRowPadding" ],
 				"padding": [
 					"padding"
 				],

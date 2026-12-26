@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import test, { after, before } from 'node:test';
 import { buildLook, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { evaluateModes } from '../lib/part-look-modes.mjs';
 
 const LOC = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups;
 let browser;
@@ -79,6 +80,30 @@ test( 'a text input that follows the note box is not the name box (the field fal
 	const r = await read( GIFT.replace( /(<label[^>]*>Her name<input[^>]*><\/label>)([\s\S]*?)(<label[^>]*>Your note[\s\S]*?<\/label>)/, '$3$2$1' ), 'gift', [ 'field', 'note' ] );
 	assert.equal( r.note?.[ 0 ]?.tag, 'textarea' );
 	assert.equal( r.field?.[ 0 ]?.tag, 'textarea' );
+} );
+
+// The space above what the gift switch shows (giftFieldGap): Mama's Basket.dc.html puts it in the note's own top margin.
+const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) );
+const SWITCH = '<label style="display:flex;align-items:center;min-height:52px"><input type="checkbox" checked> This is a gift</label>';
+const NOTE = ( margin = '0' ) => `<textarea rows="3" style="display:block;width:100%;box-sizing:border-box;margin:${ margin }"></textarea>`;
+const fieldGap = async ( inside, box = '' ) => {
+	const r = await read( `<!doctype html><body style="margin:0"><main style="width:600px"><div style="${ box }">${ inside }</div></main></body>`, 'gift', [ 'fields', 'switch' ] );
+	const reads = Object.fromEntries( Object.entries( r ).map( ( [ part, list ] ) => [ part, { 1440: list, 768: list, 375: list } ] ) );
+	const out = evaluateModes( { block: 'sgs/gift-order', rules: MODES.blocks[ 'sgs/gift-order' ].rules, rows: [ { attr_name: 'giftFieldGap', tier_shape: 'tier_object' } ], reads } );
+	return { tag: r.fields?.[ 0 ]?.tag, value: out.writes.find( ( w ) => 'giftFieldGap' === w.attr )?.value };
+};
+
+test( 'MUST FAIL: the space above the gift note is the drawn one, whether a margin or the box\'s gap makes it', async () => {
+	assert.deepEqual( await fieldGap( SWITCH + NOTE( '6px 0 4px' ) ), { tag: 'textarea', value: { desktop: '6px' } } );
+	assert.deepEqual( ( await fieldGap( SWITCH + NOTE(), 'display:flex;flex-direction:column;gap:14px' ) ).value, { desktop: '14px' } );
+} );
+
+test( 'a note under a label of its own: the space ends at the label, not at the box', async () => {
+	assert.deepEqual( await fieldGap( `${ SWITCH }<div style="margin-top:10px"><label style="display:block;height:24px">Your note</label>${ NOTE() }</div>` ), { tag: 'div', value: { desktop: '10px' } } );
+} );
+
+test( 'control: a page with no gift switch writes no space', async () => {
+	assert.equal( ( await fieldGap( NOTE( '6px 0 4px' ) ) ).value, undefined );
 } );
 
 // MM-191: the draft draws no "via" line under Delivery, so the shipping-via part (the shipping method line of the summary, which WooCommerce

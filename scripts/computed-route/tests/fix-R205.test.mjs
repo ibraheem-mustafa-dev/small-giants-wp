@@ -87,7 +87,7 @@ test( 'control: a headline alone fits two variants (pull-quote-editorial, review
 test( 'coveringVariant: the block\'s own declaration decides (real sgs/testimonial), a part a variant leaves out vetoes it', () => {
 	const spec = variantSpec( db, 'sgs/testimonial' );
 	assert.equal( spec.attr, 'variant' );
-	assert.deepEqual( spec.variants[ 'review-card' ].sort(), [ 'ratingStars', 'reviewDate', 'reviewFooterBorder', 'summaryPhrase' ] );
+	assert.deepEqual( spec.variants[ 'review-card' ].sort(), [ 'ratingStars', 'reviewDate', 'reviewFooterBorder', 'reviewFooterJustify', 'reviewFooterPadding', 'summaryPhrase' ] );
 	assert.equal( coveringVariant( { spec, written: { reviewDate: 'June 2026' }, held: 'classic-card' } ).value, undefined, 'a date alone fits rating-led and review-card' );
 	assert.equal( coveringVariant( { spec, written: { reviewDate: 'June 2026', sourcePlatform: 'Trustpilot' }, held: '' } ).value, 'rating-led' );
 	// The role is a part the review-card leaves out: a headline, a date and a role fit no variant, so nothing is written.

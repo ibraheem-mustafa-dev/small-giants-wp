@@ -32,7 +32,8 @@ test( 'MUST FAIL: a box with a <name>Tier partner holds a narrower width in the 
 } );
 
 test( 'MUST FAIL: every setting the database gives a <name>Tier partner holds a narrower value in it (the class, not one block)', () => {
-	const pairs = db.prepare( "SELECT a.block_slug AS block, a.attr_name AS attr, a.css_property AS property, a.box_family AS family FROM block_attributes a JOIN block_attributes b ON b.block_slug = a.block_slug AND b.attr_name = a.attr_name || 'Tier' AND b.tier_shape = 'tier_object' WHERE a.css_property IS NOT NULL" ).all();
+	// A share of two columns is no length: lib/fill-buybox-columns.mjs works it out from the columns' widths and writes the partner itself.
+	const pairs = db.prepare( "SELECT a.block_slug AS block, a.attr_name AS attr, a.css_property AS property, a.box_family AS family FROM block_attributes a JOIN block_attributes b ON b.block_slug = a.block_slug AND b.attr_name = a.attr_name || 'Tier' AND b.tier_shape = 'tier_object' WHERE a.css_property IS NOT NULL AND a.css_property <> 'grid-template-columns'" ).all();
 	assert.ok( pairs.length, 'no pair to check' );
 	for ( const p of pairs ) {
 		const prop = /^(padding|margin)$/.test( p.property ) ? `${ p.property }-top` : p.property;

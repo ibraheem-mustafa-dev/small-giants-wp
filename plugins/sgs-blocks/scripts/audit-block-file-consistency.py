@@ -319,6 +319,7 @@ PREFIXED_HELPER_SUFFIXES = {
         'LetterSpacing', 'LetterSpacingUnit', 'LetterSpacingTablet', 'LetterSpacingMobile',
         'TextAlign', 'TextWrap', 'TextColumns', 'TextIndent', 'WritingMode',
         'TextStrokeWidth', 'TextStrokeColour', 'TextStrokeColourHover',
+        'FontVariantNumeric', 'TextShadow', 'TextShadowColour', 'TextShadowColourHover',
     ],
     # The link underline family, read through sgs_typography_attr( $prefix, ... ) by
     # includes/helpers-link-underline.php::sgs_link_underline_css (the same list as

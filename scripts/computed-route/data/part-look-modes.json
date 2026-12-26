@@ -3,7 +3,8 @@
 	"blocks": {
 		"sgs/gift-order": {
 			"rules": [
-				{ "setting": "giftTileColumns", "from": { "columns": { "part": "tiles" } }, "whenFound": "tiles", "note": "the draft sets its two choices in grid columns at every width; the block unset stacks them in a narrow column" }
+				{ "setting": "giftTileColumns", "from": { "columns": { "part": "tiles" } }, "whenFound": "tiles", "note": "the draft sets its two choices in grid columns at every width; the block unset stacks them in a narrow column" },
+				{ "setting": "giftFieldGap", "from": { "spaceAbove": { "part": "fields", "under": "switch" } }, "whenFound": "switch", "note": "the space the draft leaves between the switch and what it shows under it, whichever of them makes it" }
 			]
 		},
 		"sgs/product-card": {

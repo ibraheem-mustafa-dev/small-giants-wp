@@ -79,14 +79,14 @@
 	},
 	{
 		"file": "data/part-look-modes.json",
-		"find": "\"padding-bottom\" }",
-		"replace": "\"padding-top\" }",
+		"find": "\"part\": \"price-row-rule\", \"property\": \"padding-bottom\" }",
+		"replace": "\"part\": \"price-row-rule\", \"property\": \"padding-top\" }",
 		"why": "the space above the rule is read from the row's top padding"
 	},
 	{
 		"file": "data/part-look-modes.json",
-		"find": "\"property\": \"margin-top\" }",
-		"replace": "\"property\": \"margin-bottom\" }",
+		"find": "\"part\": \"stock\", \"property\": \"margin-top\" }",
+		"replace": "\"part\": \"stock\", \"property\": \"margin-bottom\" }",
 		"why": "the space beneath the rule is read from the stock line's bottom margin"
 	},
 	{

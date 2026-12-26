@@ -248,6 +248,9 @@
 		]
 	},
 	"added": {
+		"orderitems sgs/order-items": {
+			"totalsRow": "one row's padding is read by the totalsRowPadding rules (data/part-look-modes.json): the first of several rows, or none where the draft draws one"
+		},
 		"shopprice woocommerce/product-filter-price-slider": {
 			"wrapper": "the slider's look (sgsShopSliderLook) is chosen by the site build's shop options from the draft's slider, and the block's show-or-hide switches are visitor-facing switches: no part reading writes them"
 		},

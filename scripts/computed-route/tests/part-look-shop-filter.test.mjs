@@ -209,9 +209,9 @@ test( 'MUST FAIL: the results count is the line whose first number is the number
 	const got = await read( COUNTED( '3 treats to choose from' ), 'shopcount', [ 'results-count' ] );
 	assert.deepEqual( ( got[ 'results-count' ] || [] ).map( ( i ) => i.text ), [ '3 treats to choose from' ] );
 	const rows = rowsOf( 'woocommerce/product-results-count' );
-	assert.deepEqual( rows.map( ( r ) => r.attr_name ).sort(), [ 'sgsCountFontSize', 'sgsCountFontWeight' ] );
+	assert.deepEqual( rows.map( ( r ) => r.attr_name ).sort(), [ 'sgsCountFontSize', 'sgsCountFontWeight', 'sgsCountMargin' ] );
 	const look = buildLook( { block: 'woocommerce/product-results-count', rows, names: rows.map( ( r ) => r.attr_name ), locators: LOC.groups.shopcount, reads: { 'results-count': wide( got[ 'results-count' ] ) } } );
-	assert.deepEqual( Object.fromEntries( look.writes.map( ( w ) => [ w.attr, w.value ] ) ), { sgsCountFontSize: '15px', sgsCountFontWeight: '700' } );
+	assert.deepEqual( Object.fromEntries( look.writes.map( ( w ) => [ w.attr, w.value ] ) ), { sgsCountFontSize: '15px', sgsCountFontWeight: '700', sgsCountMargin: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
 } );
 
 test( 'negative controls: a number that is not the card count, a page with no cards and a count inside a card are not the results count', async () => {

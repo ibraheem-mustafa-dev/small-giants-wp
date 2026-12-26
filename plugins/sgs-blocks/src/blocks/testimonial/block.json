@@ -473,6 +473,7 @@
 			},
 			"scalarStylingLift": true,
 			"boxFamilies": {
+				"reviewFooterPadding": [ "reviewFooterPadding" ],
 				"padding": [
 					"padding"
 				],

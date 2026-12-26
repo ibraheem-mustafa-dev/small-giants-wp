@@ -7539,7 +7539,7 @@
 			}
 		},
 		"gift": {
-			"_comment": "The basket's gift switch: the first tick box of the page (outside the header, footer and any fixed panel), the row holding it (switch: its height and alignment; the tick colour is an accent-color, which part-look does not read), the widest element around it holding no other control (panel: the box's fill, border, corners and padding, and the column's gap above it as its top margin), the row's second piece of words (help), and the note box the draft shows only once the switch is ticked (field and note: its fill, border, corners, padding, height and type). `probe: tick` ticks the tick box located as the `probePart` part after the first read and reads the page again, and each part the first read did not locate takes the second read (lib/part-look-tick.mjs).",
+			"_comment": "The basket's gift switch: the first tick box of the page (outside the header, footer and any fixed panel), the row holding it (switch: its height and alignment; the tick colour is an accent-color, which part-look does not read), the widest element around it holding no other control (panel: the box's fill, border, corners and padding, and the column's gap above it as its top margin), the row's second piece of words (help), and the note box the draft shows only once the switch is ticked (field and note: its fill, border, corners, padding, height and type; fields: all it shows under the switch, the outermost element holding the note and not the tick box). `probe: tick` ticks the tick box located as the `probePart` part after the first read and reads the page again, and each part the first read did not locate takes the second read (lib/part-look-tick.mjs).",
 			"probe": "tick",
 			"probePart": "switchTick",
 			"anchors": {
@@ -7610,6 +7610,22 @@
 					"pick": {
 						"index": 1
 					}
+				},
+				"fields": {
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"scope": "page",
+								"holdsAnchor": "giftNote",
+								"lacksAnchor": "tick"
+							},
+							"pick": "first"
+						},
+						{
+							"sameAs": "giftNote"
+						}
+					]
 				},
 				"field": {
 					"any": [

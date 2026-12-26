@@ -728,6 +728,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			value = got.value ?? value;
+			// A setting saved per device takes one length as its widest tier.
+			if ( 'string' === typeof value && 'tier_object' === rows.find( ( r ) => r.attr_name === rule.setting )?.tier_shape ) {
+				value = { desktop: value };
+			}
 			evidence = got.evidence;
 		} else if ( rule.from?.fills ) {
 			const own = instances( reads, rule.from.fills.part )[ 0 ]?.box?.w;

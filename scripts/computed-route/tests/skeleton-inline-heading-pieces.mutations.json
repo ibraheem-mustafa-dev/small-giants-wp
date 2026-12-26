@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/skeleton-inline-flow.mjs",
-		"find": "lead !== e || ! inLine( e ) ||",
-		"replace": "lead !== e ||",
+		"find": "!! parent && inLine( e ) && !! m.words( parent )",
+		"replace": "!! parent && !! m.words( parent )",
 		"why": "a block-line eyebrow is split off the heading instead of kept as its words and a handover row"
 	},
 	{
