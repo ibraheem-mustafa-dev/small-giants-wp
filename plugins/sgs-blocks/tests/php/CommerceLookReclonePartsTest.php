@@ -92,7 +92,19 @@ require ABSPATH . 'includes/render-helpers.php';
 	}
 
 	public function test_the_summary_bar_border_covers_its_open_state(): void {
-		$css = $this->css( array( 'sgsBarBorderStyle' => 'solid', 'sgsBarBorderWidth' => array( 'mobile' => array( 'top' => '2px', 'right' => '2px', 'bottom' => '2px', 'left' => '2px' ) ) ) );
+		$css = $this->css(
+			array(
+				'sgsBarBorderStyle' => 'solid',
+				'sgsBarBorderWidth' => array(
+					'mobile' => array(
+						'top'    => '2px',
+						'right'  => '2px',
+						'bottom' => '2px',
+						'left'   => '2px',
+					),
+				),
+			)
+		);
 		$this->assertStringContainsString( '.wc-block-components-checkout-order-summary__title.is-open', $css );
 	}
 
@@ -102,7 +114,14 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertStringContainsString( 'grid-row:1 / span 2', $css );
 		$this->assertStringContainsString( ':has(.wc-block-components-radio-control__secondary-label)', $css );
 		// A narrower device set back to the top takes the grid away again.
-		$back = $this->css( array( 'sgsRadioOptionLayoutPricePosition' => array( 'desktop' => 'center', 'mobile' => 'start' ) ) );
+		$back = $this->css(
+			array(
+				'sgsRadioOptionLayoutPricePosition' => array(
+					'desktop' => 'center',
+					'mobile'  => 'start',
+				),
+			)
+		);
 		$this->assertMatchesRegularExpression( '/@media[^{]+\{[^{}]+\{display:flex;?\}/', $back );
 		// Unset, at the top everywhere, or a word the column does not list: nothing prints.
 		foreach ( array( array(), array( 'desktop' => 'start' ), array( 'desktop' => 'x;}body{' ) ) as $value ) {
@@ -122,7 +141,12 @@ require ABSPATH . 'includes/render-helpers.php';
 	}
 
 	public function test_a_delivery_description_colour_outranks_the_colour_for_every_option(): void {
-		$css      = $this->css( array( 'sgsShippingDescriptionColour' => '#5e4a3d', 'sgsRadioDescriptionsColour' => '#3a2a22' ) );
+		$css      = $this->css(
+			array(
+				'sgsShippingDescriptionColour' => '#5e4a3d',
+				'sgsRadioDescriptionsColour'   => '#3a2a22',
+			)
+		);
 		$delivery = $this->selectors_of( $css, 'color:#5e4a3d' );
 		$every    = $this->selectors_of( $css, 'color:#3a2a22' );
 		$this->assertNotEmpty( $delivery );
@@ -133,5 +157,19 @@ require ABSPATH . 'includes/render-helpers.php';
 	public function test_the_totals_footer_line_takes_a_space(): void {
 		$css = $this->css( array( 'sgsTotalsFooterItemMargin' => array( 'desktop' => array( 'top' => '4px' ) ) ) );
 		$this->assertStringContainsString( 'wc-block-components-totals-footer-item', implode( ',', $this->selectors_of( $css, 'margin-top:4px' ) ) );
+	}
+
+	public function test_the_delivery_step_space_is_printed_after_the_rule_for_all_steps(): void {
+		$css  = $this->css(
+			array(
+				'sgsStepMargin'  => array( 'desktop' => array( 'bottom' => '40px' ) ),
+				'sgsDeliveryGap' => array( 'desktop' => '12px' ),
+			)
+		);
+		$all  = strpos( $css, '40px' );
+		$step = strpos( $css, 'margin-bottom:12px' );
+		$this->assertNotFalse( $all );
+		$this->assertNotFalse( $step );
+		$this->assertGreaterThan( $all, $step );
 	}
 }

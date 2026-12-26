@@ -16,6 +16,29 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/selectors.php';
 
 /**
+ * The space under the delivery options' step. It is one step's own margin, so the writer prints it after the table,
+ * whose row for every step sets the same property at the same weight.
+ *
+ * @param array<string, mixed> $attrs Block attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope class selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_delivery_step_css( array $attrs, string $block, string $root ): string {
+	$step = sgs_commerce_look_selector( 'delivery_step', $block, $root );
+	return '' === $step ? '' : sgs_emit_responsive_css(
+		$step,
+		array(
+			array(
+				'value'        => $attrs['sgsDeliveryGap'] ?? null,
+				'css'          => 'margin-bottom',
+				'unit_default' => 'px',
+			),
+		)
+	);
+}
+
+/**
  * The rules for the payment option group and the coupon panel.
  *
  * @param array<string, mixed> $attrs Set attributes.
@@ -40,10 +63,6 @@ function sgs_commerce_look_payment_coupon_css( array $attrs, string $block, stri
 		$css .= $list . '{display:flex;flex-direction:column;}';
 	}
 	$css .= sgs_commerce_look_express_rule_css( $attrs, $block, $root );
-	$step = sgs_commerce_look_selector( 'delivery_step', $block, $root );
-	if ( '' !== $step ) {
-		$css .= sgs_emit_responsive_css( $step, array( array( 'value' => $attrs['sgsDeliveryGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
-	}
 	// A box that opens with the page can drop the button that opens and closes it; while it is closed the button stays.
 	$toggle  = true === ( $attrs['sgsCouponOpen'] ?? false ) && true === ( $attrs['sgsCouponHideToggle'] ?? false )
 		? sgs_commerce_look_selector( 'coupon_panel', $block, $root, ' .wc-block-components-totals-coupon .wc-block-components-panel__button[aria-expanded="true"]' )

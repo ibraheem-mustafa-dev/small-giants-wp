@@ -888,6 +888,7 @@
 						],
 						"holdsAnchor": "radioCards"
 					},
+					"spaceBelow": "radioCards",
 					"smallest": true
 				},
 				"shipping-option": {

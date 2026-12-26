@@ -133,3 +133,19 @@ test( 'MUST FAIL: a label whose words sit above its field reads above, one besid
 	const labelRule = ( list ) => list.filter( ( r ) => 'sgsFieldLabelPosition' === r.setting );
 	assert.deepEqual( labelRule( MODES.blocks[ 'woocommerce/cart' ].rules ), labelRule( rules ) );
 } );
+
+// The space under a delivery step's option cards: what is drawn between the cards and the next thing, not the section's own margin.
+const DELIVERY = ( after ) => `<!doctype html><body style="margin:0;font:16px sans-serif"><main style="display:flex;flex-direction:column;gap:40px;width:700px">
+<section><h2 style="margin:0 0 16px">2 Delivery</h2><div style="display:grid;gap:8px;margin-bottom:12px"><button type="button"><span>Standard</span><span>three to five days</span></button><button type="button"><span>Express</span><span>next working day</span></button></div>${ after }</section>
+<section><h2>3 Payment</h2><input autocomplete="cc-number"></section></main></body>`;
+
+test( 'MUST FAIL: the delivery step\'s space below is what is drawn between its option cards and the address under them', async () => {
+	const r = await read( DELIVERY( '<div><input autocomplete="address-line1"></div>' ) );
+	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'margin-bottom' ], '12px' );
+	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'next:space' ], '' );
+} );
+
+test( 'MUST FAIL: with nothing under the cards inside the step, the space is that to the next step', async () => {
+	const r = await read( DELIVERY( '' ) );
+	assert.equal( r[ 'delivery-step' ][ 0 ].styles[ 'margin-bottom' ], '52px' );
+} );
