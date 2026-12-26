@@ -56,6 +56,43 @@ if ( ! function_exists( 'sgs_wishlist_panel_new_element_css' ) ) {
 			array( 'base' => 'shareFieldTextColour' )
 		);
 
+		// The saved-item card parts (cards layout). The photo backing and brand label follow the card's hover; the heart
+		// button has its own.
+		$card  = $root_sel . ' .sgs-wishlist-panel__card';
+		$heart = $root_sel . ' .sgs-wishlist-panel__card-heart';
+		foreach ( array(
+			array( $card, 'cardBackgroundColour', 'cardBorderColour', $card, ':focus-within', '' ),
+			array( $root_sel . ' .sgs-wishlist-panel__card-media', 'cardMediaBackgroundColour', '', $card, ':focus-within', ' .sgs-wishlist-panel__card-media' ),
+			array( $root_sel . ' .sgs-wishlist-panel__card-brand', 'cardBrandBackgroundColour', '', $card, ':focus-within', ' .sgs-wishlist-panel__card-brand' ),
+			array( $heart, 'cardHeartBackgroundColour', 'cardHeartBorderColour', $heart, ':focus-visible', '' ),
+		) as list( $selector, $fill_attr, $border_attr, $hover_source, $focus, $suffix ) ) {
+			$fill  = sgs_fill_decls(
+				$attributes,
+				array(
+					'base'  => $fill_attr,
+					'hover' => $fill_attr . 'Hover',
+				)
+			);
+			$rest  = $fill['normal'];
+			$hover = $fill['hover'];
+			if ( '' !== $border_attr ) {
+				$border       = sgs_colour_value( (string) ( $attributes[ $border_attr ] ?? '' ) );
+				$border_hover = sgs_colour_value( (string) ( $attributes[ $border_attr . 'Hover' ] ?? '' ) );
+				if ( '' !== $border ) {
+					$rest[] = 'border-color:' . $border;
+				}
+				if ( '' !== $border_hover ) {
+					$hover[] = 'border-color:' . $border_hover;
+				}
+			}
+			if ( $rest ) {
+				$css[] = $selector . '{' . implode( ';', $rest ) . '}';
+			}
+			if ( $hover ) {
+				$css[] = sgs_hover_state_rules( $hover_source, implode( ';', $hover ), $focus, $suffix );
+			}
+		}
+
 		return $css;
 	}
 }

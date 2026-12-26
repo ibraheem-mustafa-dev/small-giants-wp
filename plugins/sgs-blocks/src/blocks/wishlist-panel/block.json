@@ -144,6 +144,78 @@
 						}
 					}
 				},
+				"card": {
+					"selector": ".sgs-wishlist-panel__card",
+					"motion": false,
+					"label": "Saved-item card",
+					"order": 20,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "cardBackgroundColour",
+						"css:border-color": "cardBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "cardBackgroundColourHover",
+								"css:border-color": "cardBorderColourHover"
+							}
+						}
+					}
+				},
+				"card-media": {
+					"selector": ".sgs-wishlist-panel__card-media",
+					"motion": false,
+					"label": "Card photo backing",
+					"order": 21,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "cardMediaBackgroundColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "cardMediaBackgroundColourHover"
+							}
+						}
+					}
+				},
+				"card-brand": {
+					"selector": ".sgs-wishlist-panel__card-brand",
+					"motion": false,
+					"label": "Card brand label",
+					"order": 22,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "cardBrandBackgroundColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "cardBrandBackgroundColourHover"
+							}
+						}
+					}
+				},
+				"card-heart": {
+					"selector": ".sgs-wishlist-panel__card-heart",
+					"motion": false,
+					"label": "Card heart button",
+					"order": 23,
+					"clusters": [],
+					"attrMap": {
+						"css:background-color": "cardHeartBackgroundColour",
+						"css:border-color": "cardHeartBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "cardHeartBackgroundColourHover",
+								"css:border-color": "cardHeartBorderColourHover"
+							}
+						}
+					}
+				},
 				"priceDrop": {
 					"motion": false,
 					"label": "Price drop text",
@@ -456,6 +528,66 @@
 		"linkColourHover": {
 			"type": "string",
 			"default": ""
+		},
+		"cardBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of each saved-item card. Empty keeps the surface colour."
+		},
+		"cardBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Card fill while the card is hovered."
+		},
+		"cardBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Border colour of each card. Empty keeps the border colour."
+		},
+		"cardBorderColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Card border colour while the card is hovered or focused."
+		},
+		"cardMediaBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill behind each card photo."
+		},
+		"cardMediaBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Photo backing while the card is hovered."
+		},
+		"cardBrandBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the brand label on each card."
+		},
+		"cardBrandBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Brand label fill while the card is hovered."
+		},
+		"cardHeartBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the round remove (heart) button on each card."
+		},
+		"cardHeartBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Heart button fill on hover and keyboard focus."
+		},
+		"cardHeartBorderColour": {
+			"type": "string",
+			"default": "",
+			"description": "Ring colour of the heart button."
+		},
+		"cardHeartBorderColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Heart ring colour on hover and keyboard focus."
 		},
 		"priceDropColour": {
 			"type": "string",

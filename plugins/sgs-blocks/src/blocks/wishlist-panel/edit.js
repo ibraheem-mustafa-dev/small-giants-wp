@@ -196,6 +196,72 @@ export default function Edit( { attributes, setAttributes } ) {
 			attributes,
 			setAttributes,
 		} ),
+		'cards' === previewLayout &&
+			fillRow( {
+			key: 'cardBackground',
+			label: __( 'Saved-item card background', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardBackgroundColour',
+				hover: 'cardBackgroundColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		'cards' === previewLayout &&
+			textRow( {
+			key: 'cardBorder',
+			label: __( 'Saved-item card border', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardBorderColour',
+				hover: 'cardBorderColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		'cards' === previewLayout &&
+			fillRow( {
+			key: 'cardMediaBackground',
+			label: __( 'Card photo backing', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardMediaBackgroundColour',
+				hover: 'cardMediaBackgroundColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		'cards' === previewLayout &&
+			fillRow( {
+			key: 'cardBrandBackground',
+			label: __( 'Card brand label background', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardBrandBackgroundColour',
+				hover: 'cardBrandBackgroundColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		'cards' === previewLayout &&
+			fillRow( {
+			key: 'cardHeartBackground',
+			label: __( 'Heart button background', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardHeartBackgroundColour',
+				hover: 'cardHeartBackgroundColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		'cards' === previewLayout &&
+			textRow( {
+			key: 'cardHeartBorder',
+			label: __( 'Heart button ring', 'sgs-blocks' ),
+			attrs: {
+				base: 'cardHeartBorderColour',
+				hover: 'cardHeartBorderColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
 	];
 
 	return (
