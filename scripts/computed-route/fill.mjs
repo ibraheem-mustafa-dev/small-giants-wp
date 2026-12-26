@@ -77,7 +77,7 @@ import { inventoryModel } from './lib/skeleton-model.mjs';
 import { deriveTargets, dropSharedReads } from './lib/part-derive.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
-import { restRotateWrites, restTurnsUnplaced, unplacedMessage } from './lib/fill-rest-rotate.mjs';
+import { restRotateWrites, entranceOverRest, restTurnsUnplaced, unplacedMessage } from './lib/fill-rest-rotate.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
@@ -779,6 +779,10 @@ export async function fillSurface( o ) {
 		result.notes.push( ...tilted.notes );
 		result.settled.push( ...passSettled( result.unmapped, tilted.unmapped, 'motion', tilted.answered ) );
 		result.unmapped = tilted.unmapped;
+		// An entrance that lands on the resting turn is written relative to it, since the sheet adds the two.
+		const overRest = entranceOverRest( { nodes, flat, refOf, writes: [ ...motion.writes, ...tilted.writes ], schema: loadMotionSchema() } );
+		result.writes.push( ...overRest.writes );
+		result.notes.push( ...overRest.notes );
 		// The resting timing and rest-length rows a motion part's written hover state holds (lib/fill-motion-settle.mjs).
 		const moved = motionSettled( { unmapped: result.unmapped, writes: [ ...motion.writes, ...tilted.writes ], nodes, flat, refOf, mdb: motionDb( db ), db, calFor, reads, rawSnapshot } );
 		result.settled.push( ...passSettled( result.unmapped, moved.unmapped, 'motion', moved.answered ) );

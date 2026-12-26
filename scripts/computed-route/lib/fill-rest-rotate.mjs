@@ -358,6 +358,56 @@ export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, sc
 	return out;
 }
 
+// An entrance's angles count from the element's resting turn: the sheet adds the rest pose to the entrance's turn
+// (motion-triggers.css), while a draft's keyframes replace it. Where an entrance lands on the resting turn (its last
+// keyframe, or its end pose, is that angle) its angles are the element's own, so the rest turn is taken off each. One that
+// ends elsewhere is left as written.
+function relativeTurns( values, rest ) {
+	const last = Array.isArray( values?.keyframes ) ? values.keyframes[ values.keyframes.length - 1 ] : values?.to;
+	if ( 'number' !== typeof last?.rotate || Math.abs( last.rotate - rest ) > 0.5 ) {
+		return false;
+	}
+	for ( const pose of Array.isArray( values.keyframes ) ? values.keyframes : [ values.from, values.to ] ) {
+		if ( 'number' === typeof pose?.rotate ) {
+			pose.rotate = Math.round( ( pose.rotate - rest ) * 100 ) / 100;
+		}
+	}
+	return true;
+}
+
+// opts: { nodes, flat, refOf, writes (this run's motion and rest-turn writes: only a document written this run is changed),
+// schema }. Returns { writes (one per node whose entrance angles were made relative to its rest turn), notes }.
+export function entranceOverRest( { nodes, flat, refOf, writes, schema } ) {
+	const out = { writes: [], notes: [] };
+	const written = new Set( writes.filter( ( w ) => 'sgsMotion' === w.attr ).map( ( w ) => w.node ) );
+	for ( const n of nodes ) {
+		const ref = n && refOf( n );
+		const held = written.has( ref ) ? flat[ n.index ]?.attributes?.sgsMotion : null;
+		if ( ! held ) {
+			continue;
+		}
+		const doc = structuredClone( held );
+		const turned = [];
+		for ( const [ target, el ] of Object.entries( doc.elements ?? {} ) ) {
+			const rest = el.hover?.state?.values?.restRotate;
+			if ( 'number' !== typeof rest || 0 === rest ) {
+				continue;
+			}
+			for ( const layer of Object.values( el.entrance ?? {} ) ) {
+				relativeTurns( layer?.values, rest ) && turned.push( `${ target } (${ rest }deg)` );
+			}
+		}
+		if ( ! turned.length || ! validateMotionWrite( doc, schema ).valid ) {
+			continue;
+		}
+		const { before, after } = setAttr( flat[ n.index ], { attr: 'sgsMotion', value: doc } );
+		const note = `the entrance lands on the resting turn, so its angles count from it: ${ turned.join( ', ' ) }`;
+		out.writes.push( { node: ref, index: n.index, block: n.name, slot: '', prop: 'transform', attr: 'sgsMotion', before, after, widths: [], how: 'rest-rotate', note } );
+		out.notes.push( `${ ref }: ${ note }` );
+	}
+	return out;
+}
+
 // The pure resting turns refused as `no-setting` that are still raised once motionSettled has run, on the block's root or a part the
 // block declares a motion target for, whose draft element does not take its transform from a custom property, that is not the
 // root's own draft element and that restRotateWrites left with no note (`noted`): each { node, slot, value }. Fill stops on any

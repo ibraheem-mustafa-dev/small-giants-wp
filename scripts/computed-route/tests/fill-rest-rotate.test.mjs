@@ -4,7 +4,7 @@
 // Run: node tools/run-tests.mjs tests/fill-rest-rotate.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { restRotateWrites } from '../lib/fill-rest-rotate.mjs';
+import { restRotateWrites, entranceOverRest } from '../lib/fill-rest-rotate.mjs';
 import { motionSettled } from '../lib/fill-motion-settle.mjs';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
@@ -159,4 +159,31 @@ test( 'negative controls: copies following no list the schema allows, a copy wit
 	assert.match( old.out.notes.join( ' ' ), /holds no resting transform of its copies/ );
 	const first = loop( [ 2, -1 ], { value: turn( 3 ) } );
 	assert.equal( first.values.restRotate, undefined, 'a list whose first angle is not the turn the row read is not the same copies' );
+} );
+
+const entranceRun = ( { rest = -8, values, written = true } ) => {
+	const doc = { v: 1, elements: { root: { entrance: { base: { trigger: 'load', values: structuredClone( values ) } }, ...( null === rest ? {} : { hover: { state: { values: { restRotate: rest } } } } ) } } };
+	const node = { name: 'sgs/icon', attributes: { sgsMotion: doc } };
+	const nodes = [ { index: 0, name: 'sgs/icon' } ];
+	const out = entranceOverRest( { nodes, flat: [ node ], refOf: () => 'n1', writes: written ? [ { node: 'n1', attr: 'sgsMotion', after: doc } ] : [], schema } );
+	return { out, values: node.attributes.sgsMotion.elements.root.entrance.base.values };
+};
+const frames = ( ...turns ) => ( { keyframes: turns.map( ( rotate, i ) => ( { offset: i * ( 100 / ( turns.length - 1 ) ), rotate } ) ), duration: 800 } );
+const angles = ( r ) => r.values.keyframes.map( ( k ) => k.rotate );
+
+test( 'MUST FAIL: an entrance that lands on the resting turn counts its angles from it', () => {
+	const r = entranceRun( { values: frames( -40, 4, -8 ) } );
+	assert.deepEqual( angles( r ), [ -32, 12, 0 ] );
+	assert.equal( r.out.writes.length, 1 );
+	assert.deepEqual( angles( entranceRun( { rest: 5, values: frames( 0, 9, 5 ) } ) ), [ -5, 4, 0 ], 'a turn the other way' );
+	const pose = entranceRun( { values: { from: { rotate: -40 }, to: { rotate: -8 }, duration: 800 } } );
+	assert.deepEqual( [ pose.values.from.rotate, pose.values.to.rotate ], [ -32, 0 ] );
+} );
+
+test( 'negative controls: an entrance ending level, no rest turn and a document not written this run keep their angles', () => {
+	for ( const o of [ { values: frames( -40, 4, 0 ) }, { rest: null, values: frames( -40, 4, -8 ) }, { written: false, values: frames( -40, 4, -8 ) } ] ) {
+		const r = entranceRun( o );
+		assert.deepEqual( angles( r ), o.values.keyframes.map( ( k ) => k.rotate ), JSON.stringify( o ) );
+		assert.equal( r.out.writes.length, 0 );
+	}
 } );
