@@ -8,6 +8,8 @@
 //   mapTiers     a tier's computed keyword the list does not hold becomes the list's value that paints it at that tier's
 //                width (one value only: where several paint it the keyword goes on for the writer to judge; where none does it stays only if
 //                the writer's alignment rule maps it to a list member, else it is a shape gap). A setting with no `enumReads` is left as it was.
+// A length the draft states in a font unit (58ch) is matched by that statement, never by painted pixels, which change with
+// the font (statedMember).
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 
 const WIDTH_OF = { desktop: 1440, tablet: 768, mobile: 375 };
@@ -32,20 +34,53 @@ function valuesFor( enumReads, prop, width, raw ) {
 	return Object.keys( enumReads ).filter( ( v ) => undefined !== enumReads[ v ]?.[ prop ]?.[ width ] && same( enumReads[ v ][ prop ][ width ], raw ) );
 }
 
+const FONT_LENGTH = /^(\d*\.?\d+)(ch|ex|em)$/;
+
+// Whether a list's numbers are counted in a font unit: each paints a length in proportion to its number, and not as that
+// many pixels.
+function countsInFontUnits( list, reads, prop ) {
+	const per = list.filter( ( v ) => /^\d*\.?\d+$/.test( v ) ).map( ( v ) => parseFloat( reads[ v ]?.[ prop ]?.[ 1440 ] ) / Number( v ) ).filter( Number.isFinite );
+	return per.length > 1 && per.every( ( r ) => Math.abs( r - per[ 0 ] ) < per[ 0 ] * 0.02 ) && Math.abs( per[ 0 ] - 1 ) > 0.5;
+}
+
+// The list member the draft's stated length names: the value itself ("58ch"), or the number of a `ch` length where the
+// list counts in font units. null: the list counts in font units and holds no such number. undefined: the statement is no
+// font length, or the list is no font scale, so the painted value decides.
+function statedMember( list, reads, prop, stated ) {
+	const text = String( stated ?? '' ).trim();
+	const m = FONT_LENGTH.exec( text );
+	if ( ! m ) {
+		return undefined;
+	}
+	if ( list.includes( text ) ) {
+		return text;
+	}
+	if ( 'ch' !== m[ 2 ] || ! countsInFontUnits( list, reads, prop ) ) {
+		return undefined;
+	}
+	return list.includes( m[ 1 ] ) ? m[ 1 ] : null;
+}
+
 // Whether the setting can give `perWidth` (the draft's computed `prop` per read width): a setting with no list holds it; one
 // with a list holds a keyword the list names or a value of it is recorded to paint (a setting calibrated before `enumReads`
 // is judged by its names alone).
-export function holdsValue( row, def, calibrationSetting, prop, perWidth ) {
+export function holdsValue( row, def, calibrationSetting, prop, perWidth, stated = {} ) {
 	const list = enumValues( row, def );
 	const reads = calibrationSetting?.enumReads || {};
 	if ( ! list.length ) {
 		return true;
 	}
-	return Object.entries( perWidth ).every( ( [ w, raw ] ) => [ 375, 768, 1440 ].includes( Number( w ) ) ? list.includes( String( raw ) ) || valuesFor( reads, prop, Number( w ), raw ).length > 0 : true );
+	return Object.entries( perWidth ).every( ( [ w, raw ] ) => {
+		if ( ! [ 375, 768, 1440 ].includes( Number( w ) ) || list.includes( String( raw ) ) ) {
+			return true;
+		}
+		const member = statedMember( list, reads, prop, stated[ w ] );
+		return undefined === member ? valuesFor( reads, prop, Number( w ), raw ).length > 0 : null !== member;
+	} );
 }
 
 // The tiers with each computed keyword the list does not hold replaced by the value that paints it: { tiers } or { error }.
-export function mapTiers( row, def, calibrationSetting, prop, tiers, layoutAt = () => ( {} ) ) {
+export function mapTiers( row, def, calibrationSetting, prop, tiers, layoutAt = () => ( {} ), statedAt = () => undefined ) {
 	const list = enumValues( row, def );
 	const reads = calibrationSetting?.enumReads;
 	if ( ! list.length || ! reads ) {
@@ -55,6 +90,14 @@ export function mapTiers( row, def, calibrationSetting, prop, tiers, layoutAt = 
 	for ( const [ t, raw ] of Object.entries( tiers ) ) {
 		if ( list.includes( String( raw ) ) ) {
 			out[ t ] = raw;
+			continue;
+		}
+		const member = statedMember( list, reads, prop, statedAt( t ) );
+		if ( null === member ) {
+			return { error: `${ row.attr_name } holds ${ list.join( ', ' ) }; none is the ${ statedAt( t ) } the draft states at ${ WIDTH_OF[ t ] }px` };
+		}
+		if ( undefined !== member ) {
+			out[ t ] = member;
 			continue;
 		}
 		// One value that paints the keyword is the answer. Several paint it (a border style with no width paints none whatever its

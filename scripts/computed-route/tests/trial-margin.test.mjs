@@ -70,3 +70,9 @@ test( 'MUST FAIL WITHOUT POSITIONS: in the page, the trial rejects a margin that
 		await browser.close();
 	}
 } );
+
+test( 'MUST FAIL: a trial that compared no pair is not tried, never passed', () => {
+	const v = judgeTrial( { before: { 1440: {} }, after: { 1440: {} }, draft: { 1440: {} }, blockX: { 1440: { live: 0, draft: 0 } } } );
+	assert.equal( v.verdict, 'not-tried' );
+	assert.equal( v.keep, false );
+} );

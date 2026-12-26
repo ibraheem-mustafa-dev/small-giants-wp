@@ -132,7 +132,8 @@ export function anchorTops( { before, after, draft, anchors } ) {
 // for the draft; blockX: { [width]: { live, draft } }; anchorY: anchorTops' { [width]: { before, after, draft } }, so every
 // pair's position is judged, not only its size (a width with no anchor compares sizes and left offsets only). `keep` when the summed distance falls and no pair moves more than
 // tol px further from the draft; `reject` when a pair moves further or the sum rises; `no-box-change` when no box moved
-// (a colour, a border colour: boxes cannot judge it, so the rebuild and walk do, as before). The sum is judged against
+// (a colour, a border colour: boxes cannot judge it, so the rebuild and walk do, as before); `not-tried` when no pair could
+// be compared, which leaves the write to the rebuild and walk too. The sum is judged against
 // max( tol, 0.5 * sqrt( n ) ) over the n pair-widths compared: each pair carries about half a pixel of rounding, and
 // that noise grows with the square root of how many are summed. Returns { verdict, keep, delta, sumTol, worse: [ {
 // width, pair, by } ], pairs: [ { width, pair, before, after } ] } (each pair's distance to the draft).
@@ -154,7 +155,9 @@ export function judgeTrial( { before, after, draft, blockX, anchorY = {} }, tol 
 		}
 	}
 	const sumTol = Math.max( tol, PX_TOL * Math.sqrt( pairs.length ) );
-	const verdict = worse.length || delta > sumTol ? 'reject' : ( delta < -sumTol ? 'keep' : 'no-box-change' );
+	const moved = worse.length || delta > sumTol ? 'reject' : ( delta < -sumTol ? 'keep' : 'no-box-change' );
+	// A trial that compared no pair has judged nothing, so it is not tried rather than passed.
+	const verdict = pairs.length ? moved : 'not-tried';
 	return { verdict, keep: 'keep' === verdict, delta: +delta.toFixed( 1 ), sumTol: +sumTol.toFixed( 1 ), worse, pairs };
 }
 

@@ -1037,7 +1037,7 @@ function resolveUnowned( input, ctx ) {
 	};
 	// A tied setting whose value list cannot hold the draft's value is no candidate while another can (lib/resolve-enum.mjs).
 	if ( tied.length > 1 ) {
-		const holding = tied.filter( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth ) );
+		const holding = tied.filter( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth, input.stated ?? {} ) );
 		tied = holding.length ? holding : tied;
 	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
@@ -1131,7 +1131,7 @@ function resolveUnowned( input, ctx ) {
 	}
 	tiers = folded.tiers;
 	// A computed keyword the setting's value list does not hold is written as the value that paints it (lib/resolve-enum.mjs).
-	const listed = pinEdges( row, schema[ attr ], prop, tiers, input.siblings ) ?? mapTiers( row, schema[ attr ], ctx.calibration.settings?.[ row.attr_name ], prop, tiers, layoutAt );
+	const listed = pinEdges( row, schema[ attr ], prop, tiers, input.siblings ) ?? mapTiers( row, schema[ attr ], ctx.calibration.settings?.[ row.attr_name ], prop, tiers, layoutAt, ( t ) => input.stated?.[ { mobile: 375, tablet: 768, desktop: 1440 }[ t ] ] );
 	if ( listed.error ) {
 		return { gap: 'shape', detail: listed.error };
 	}

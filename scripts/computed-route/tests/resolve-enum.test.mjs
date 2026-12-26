@@ -88,3 +88,26 @@ test( 'NEGATIVE CONTROL: where the list holds a word that is no CSS value, sever
 	assert.deepEqual( mapTiers( row, undefined, s, 'text-decoration-line', { desktop: 'dotted' } ), { tiers: { desktop: 'dotted' } }, 'several paint dotted: it goes on and the writer judges it' );
 	assert.match( mapTiers( row, undefined, s, 'text-decoration-line', { desktop: 'wavy' } ).error, /none paints/ );
 } );
+
+// sgs/choice-flow-question introWidth counts in characters: its readings are pixels in the calibration font.
+const chReads = Object.fromEntries( [ [ '52', '403px' ], [ '56', '434px' ], [ '58', '449.5px' ], [ '60', '465px' ], [ 'none', 'none' ] ].map( ( [ v, px ] ) => [ v, paints( 'max-width', px ) ] ) );
+const intro = ( stated, perWidth = every( '589.744px' ) ) => resolve( { block: 'sgs/choice-flow-question', slot: '.sgs-choice-flow-question__intro', prop: 'max-width', perWidth, stated }, { db, snapshot, calibration: { settings: { introWidth: { slot: '.sgs-choice-flow-question__intro', slots: [ '.sgs-choice-flow-question__intro' ], property: 'max-width', enumReads: chReads } } } } );
+const written = ( r ) => ( r.writes ?? [] ).map( ( w ) => [ w.attr, String( w.value ) ] );
+
+test( 'MUST FAIL: a width counted in characters is matched by the ch value the draft states, whatever pixels its font gives', () => {
+	const r = intro( every( '58ch' ) );
+	assert.equal( r.gap, undefined, r.detail );
+	assert.deepEqual( written( r ), [ [ 'introWidth', '58' ] ] );
+} );
+
+test( 'a stated ch width the list lacks is a shape gap, never a value whose pixels happen to agree', () => {
+	const r = intro( every( '57ch' ), every( '449.5px' ) );
+	assert.equal( r.gap, 'shape' );
+	assert.match( r.detail, /none is the 57ch the draft states/ );
+} );
+
+test( 'NEGATIVE CONTROL: a width the draft states in pixels, and a keyword list, still match by what they paint', () => {
+	assert.deepEqual( written( intro( every( '434px' ), every( '434px' ) ) ), [ [ 'introWidth', '56' ] ] );
+	const sizes = { enumReads: { small: paints( 'max-width', '403px' ), big: paints( 'max-width', '465px' ) } };
+	assert.deepEqual( mapTiers( { attr_name: 'x', enum_values: '["small","big"]' }, undefined, sizes, 'max-width', { desktop: '465px' }, undefined, () => '60ch' ), { tiers: { desktop: 'big' } } );
+} );
