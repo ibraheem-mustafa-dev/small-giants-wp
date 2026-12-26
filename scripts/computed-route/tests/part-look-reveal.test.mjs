@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { readReveal } from '../lib/part-look-reveal.mjs';
+import { readReveal, shownAsOpened } from '../lib/part-look-reveal.mjs';
 import { findPartsInPage } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
@@ -49,4 +49,33 @@ test( 'a card the press unhides is read the same', async () => {
 test( 'negative control: what already follows a bar that opens nothing is not its card', async () => {
 	const { found } = await read( nothing );
 	assert.equal( found.panel.length, 0 );
+} );
+
+// A part the page as it opens takes nothing for (a heading inside the folded card, a box the draft draws as the card itself).
+const folding = {
+	parts: {
+		...spec.parts,
+		heading: { from: 'page', match: { tag: [ 'h3' ], scope: 'page' }, pick: 'first' },
+		summary: { from: 'page', match: { tag: [ 'aside' ], scope: 'page' }, pick: 'first', foldedAs: 'panel' },
+	},
+};
+const titled = inserted.replace( '>item</div>', '><h3 style=&quot;font-size: 22px&quot;>Your order</h3></div>' );
+
+test( 'MUST FAIL: a part only the press shows is read from it and marked, and the card stands for the part drawn as it', async () => {
+	const page = await browser.newPage();
+	await page.setContent( titled );
+	const ask = { spec: folding, names: [ 'bar', 'panel', 'heading', 'summary' ], props: [ 'font-size', 'padding-top' ], keyOf: tplKeyOf.toString() };
+	const found = await page.evaluate( findPartsInPage, { ...ask, pxTol: PX_TOL } );
+	await readReveal( { page, found, ...ask, settleMs: 50 } );
+	await page.close();
+	assert.equal( found.heading[ 0 ]?.styles[ 'font-size' ], '22px' );
+	assert.equal( found.heading[ 0 ].folded, true );
+	assert.equal( found.summary[ 0 ]?.styles[ 'padding-top' ], '16px' );
+	assert.equal( found.summary[ 0 ].folded, true );
+	assert.equal( found.panel[ 0 ].folded, undefined );
+} );
+
+test( 'the rules about what the page draws as it opens do not see what only a press shows', () => {
+	const reads = { summary: { 375: [ { key: 'a', folded: true } ], 1440: [ { key: 'b' } ] } };
+	assert.deepEqual( shownAsOpened( reads ), { summary: { 375: [], 1440: [ { key: 'b' } ] } } );
 } );

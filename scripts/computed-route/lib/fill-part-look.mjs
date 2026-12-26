@@ -841,11 +841,12 @@ function drawnByHolder( part, loc, property, reads, look ) {
 	return look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) && oneWithHolder( part, holder, reads );
 }
 
-// Whether the draft draws a part and the part its locator's `insideOf` names as one element, at every width either is read. Its box
+// Whether the draft draws a part and the part its locator's `insideOf` names as one element, at every width either is shown as the page
+// opens (a copy only a press shows, `folded`, says nothing about it). Its box
 // paint is then the holder's, a look no setting holds included (that is the holder's own Custom CSS row): the summary card's shadow, read
 // on the order lines' box because the draft puts the lines straight in the card, drew a second shadow inside the card.
 function oneWithHolder( part, holder, reads ) {
-	const keys = ( p ) => WIDTHS.map( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).map( ( i ) => i.key ).sort().join( '|' ) ).filter( Boolean );
+	const keys = ( p ) => WIDTHS.map( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).filter( ( i ) => ! i.folded ).map( ( i ) => i.key ).sort().join( '|' ) ).filter( Boolean );
 	const mine = keys( part );
 	const theirs = keys( holder );
 	return mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] );
@@ -970,7 +971,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		};
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );
@@ -1003,7 +1004,13 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				continue;
 			}
 			const asked = !! force?.has( row.attr_name ) || !! resolver?.paintsOwn?.( row, primitive, inst );
-			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, loc.instances || policy );
+			let { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, loc.instances || policy );
+			// What only a press shows does not unsettle what the page shows as it opens: a width read that way whose copies differ stays unread.
+			const unsettled = conflicts.filter( ( c ) => inst[ c.width ].every( ( i ) => i.folded ) ).map( ( c ) => c.width );
+			if ( unsettled.length ) {
+				inst = { ...inst, ...Object.fromEntries( unsettled.map( ( w ) => [ w, [] ] ) ) };
+				( { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, loc.instances || policy ) );
+			}
 			// A chosen look on a property the part's locator lists (`keepChosen`) is written even when it equals the resting one: the live
 			// block paints its chosen element its own way there (the selected thumbnail's border takes the primary colour), so the
 			// resting value on the chosen element is a look to set, not nothing.
@@ -1044,7 +1051,13 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
 			if ( ! converted && ! plainNumber && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
-				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
+				let res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
+				// One value for every width: what only a press shows does not unsettle what the page shows as it opens.
+				const folded = WIDTHS.filter( ( w ) => inst[ w ]?.length && inst[ w ].every( ( i ) => i.folded ) );
+				if ( 'gap' === res.status && 'shape' === res.gap && folded.length && folded.length < WIDTHS.length ) {
+					const shown = ( byWidth ) => Object.fromEntries( Object.entries( byWidth ).filter( ( [ w ] ) => ! folded.includes( Number( w ) ) ) );
+					res = resolveRow( { resolver, row, family: fam, plainAt: shown( perWidth ), stylesAt: shown( stylesAt ) } );
+				}
 				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Tier|Unit)$/, '' );
 				const mine = ( res.writes || [] ).filter( ( x ) => base( x.attr ) === base( row.attr_name ) );
 				const fault = faultOf( row.attr_name );

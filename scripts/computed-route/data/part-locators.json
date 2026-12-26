@@ -317,6 +317,20 @@
 						"notInAnchor": "couponRow"
 					}
 				},
+				"summaryBar": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"childText": [
+							"words",
+							"currency"
+						],
+						"beforeAnchor": "fields",
+						"scope": "page"
+					}
+				},
 				"legends": {
 					"any": [
 						{
@@ -1040,7 +1054,8 @@
 					}
 				},
 				"summary": {
-					"sameAs": "summary"
+					"sameAs": "summary",
+					"foldedAs": "summary-panel"
 				},
 				"summary-heading": {
 					"_comment": "WooCommerce pads the heading on wide layouts, so a draft that pads it by nothing is written too.",
@@ -1060,10 +1075,21 @@
 					"heldSpace": true
 				},
 				"layout": {
-					"from": "page",
-					"match": {
-						"parentOfAnchor": "summary"
-					}
+					"_comment": "The box that holds the columns; where the summary is folded behind a bar, the box that holds the bar.",
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"parentOfAnchor": "summary"
+							}
+						},
+						{
+							"from": "page",
+							"match": {
+								"parentOfAnchor": "summaryBar"
+							}
+						}
+					]
 				},
 				"shipping-via": {
 					"sameAs": "summary-item-metadata"
@@ -1443,7 +1469,8 @@
 					}
 				},
 				"summary-column": {
-					"sameAs": "summary"
+					"sameAs": "summary",
+					"foldedAs": "summary-panel"
 				},
 				"line-item-price": {
 					"from": "lines",
@@ -1589,7 +1616,8 @@
 					]
 				},
 				"sidebar": {
-					"sameAs": "summary"
+					"sameAs": "summary",
+					"foldedAs": "summary-panel"
 				},
 				"summary-sidebar": {
 					"any": [

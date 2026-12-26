@@ -46,6 +46,7 @@ import { recordRows, withEveryPart } from './lib/setting-record.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { layoutGaps } from './lib/part-look-layout-gaps.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
+import { shownAsOpened } from './lib/part-look-reveal.mjs';
 import { instancePlan } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
@@ -434,13 +435,14 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors, hoverSkip: builtin.map( ( b ) => b.part ), bodyLineHeight,
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
-		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, catalogueProducts: catalogueRead?.products ?? null, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), wordings: wordingsOf( path.resolve( repo, entry.draftDir ) ), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
+		const opened = shownAsOpened( reads );
+		readsOf[ surface ] = opened;
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads: opened, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, catalogueProducts: catalogueRead?.products ?? null, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), wordings: wordingsOf( path.resolve( repo, entry.draftDir ) ), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {
 			// The menu from each tab's own view, and the order status words from the draft's own status table (Bean's D-7).
-			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, errors: signedErrors, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {}, linkOf: ( href ) => linkWrite( resolveDraftLink( href, links, { file: mainFile } ), href ).value } );
+			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads: opened, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, errors: signedErrors, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {}, linkOf: ( href ) => linkWrite( resolveDraftLink( href, links, { file: mainFile } ), href ).value } );
 			modes.writes.push( ...account.writes );
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
@@ -453,13 +455,13 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		}
 		// Where the block's own parts stand (lib/fill-part-layout.mjs), with the switches that arrangement needs.
 		const arranged = readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ];
-		const partLayout = partLayouts( { layouts: arranged, reads, known: blockRowsOf.map( ( r ) => r.attr_name ), held: heldMargins( { db, block: loc.block, layouts: arranged, writes: [ ...build.writes, ...modes.writes ] } ) } );
+		const partLayout = partLayouts( { layouts: arranged, reads: opened, known: blockRowsOf.map( ( r ) => r.attr_name ), held: heldMargins( { db, block: loc.block, layouts: arranged, writes: [ ...build.writes, ...modes.writes ] } ) } );
 		for ( const [ attr, value ] of Object.entries( partLayout.settings ) ) {
 			modes.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence: 'the draft places the parts in these two columns on a wide screen', draft: { 1440: value } } );
 			modes.settings[ attr ] = { code: 'written' };
 		}
 		// A list whose rows the draft spaces and lines itself (lib/part-look-item-spacing.mjs).
-		const spaced = itemSpacing( { block: loc.block, spec: modesData.blocks?.[ loc.block ]?.itemList, reads, writes: build.writes, snapshot, db } );
+		const spaced = itemSpacing( { block: loc.block, spec: modesData.blocks?.[ loc.block ]?.itemList, reads: opened, writes: build.writes, snapshot, db } );
 		modes.writes.push( ...spaced.writes );
 		modes.gaps.push( ...spaced.gaps );
 		Object.assign( modes.settings, spaced.settings );

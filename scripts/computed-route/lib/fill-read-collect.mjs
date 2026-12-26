@@ -981,7 +981,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			const only = [ ...el.parentElement.childNodes ].every( ( n ) => n === el || ( 3 === n.nodeType ? ! /\S/.test( n.data ) : 1 !== n.nodeType || 'none' === getComputedStyle( n ).display ) );
 			const line = only && content > height - 1 && content < height * 1.5 ? { y: outer.y + window.scrollY + pad( 'Top' ), h: content } : { y: box.y + box.h / 2 - height / 2, h: height };
 			// Only a line taller than the piece's own line height differs from what the block prints.
-			if ( line.h > ( parseFloat( cs.lineHeight ) || box.h ) + 0.5 ) {
+			if ( Math.round( line.h ) > Math.round( parseFloat( cs.lineHeight ) || box.h ) ) {
 				out[ j.id ].lineBox = { y: Math.round( line.y * 1000 ) / 1000, h: Math.round( line.h * 1000 ) / 1000 };
 			}
 		}
