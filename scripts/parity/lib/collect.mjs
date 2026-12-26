@@ -415,6 +415,37 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 			styles[ 'text-align' ] = 'start';
 		}
 	}
+	// The starting flex-shrink that squeezes nothing in the draft (no flex row or column to squeeze it, or room for every item)
+	// paints nothing: the draft states none. Proved on the page, then put back exactly (`opts.idleShrink`).
+	if ( opts?.idleShrink && '1' === styles[ 'flex-shrink' ] ) {
+		const item = parts[ 'flex-shrink' ] || el;
+		let holder = item.parentElement;
+		while ( holder?.parentElement && 'contents' === getComputedStyle( holder ).display ) {
+			holder = holder.parentElement;
+		}
+		let squeezed = false;
+		if ( holder && /(^|-)flex$/.test( getComputedStyle( holder ).display ) ) {
+			const boxes = () => [ item, ...holder.children ].flatMap( ( e ) => {
+				const b = e.getBoundingClientRect();
+				return [ b.x, b.y, b.width, b.height ];
+			} );
+			const attr = item.getAttribute( 'style' );
+			const before = boxes();
+			item.style.setProperty( 'transition', 'none', 'important' );
+			item.style.setProperty( 'flex-shrink', '0', 'important' );
+			squeezed = boxes().some( ( v, i ) => Math.abs( v - before[ i ] ) > 0.5 );
+			item.style.setProperty( 'flex-shrink', '1', 'important' );
+			item.getBoundingClientRect();
+			if ( null === attr ) {
+				item.removeAttribute( 'style' );
+			} else {
+				item.setAttribute( 'style', attr );
+			}
+		}
+		if ( ! squeezed ) {
+			delete styles[ 'flex-shrink' ];
+		}
+	}
 	// An offset means something only on a box taken out of flow; in flow, the flow-position rows cover where it sits.
 	if ( ! [ 'absolute', 'fixed' ].includes( cs.position ) ) {
 		delete styles.left;
