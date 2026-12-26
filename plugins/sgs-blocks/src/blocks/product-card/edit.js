@@ -9,6 +9,8 @@ import {
 } from '@wordpress/block-editor';
 import ContainerWrapperControls from '../container/components/ContainerWrapperControls';
 import {
+	ShadowControl,
+	shadowAttrKeys,
 	TypographyControls,
 	LinkPopoverField,
 	DesignTokenPicker,
@@ -861,6 +863,8 @@ function ctaPresetSeed( slug ) {
 		ctaFontWeight: preset.fontWeight,
 	};
 }
+
+const TAG_SHADOW_KEYS = shadowAttrKeys( 'tagShadow' );
 
 export default function Edit( {
 	attributes,
@@ -3280,6 +3284,14 @@ export default function Edit( {
 									}
 								/>
 							</>
+						) }
+						{ ( isTrial || isBound ) && (
+							<ShadowControl
+								label={ __( 'Tag shadow', 'sgs-blocks' ) }
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								attrNames={ TAG_SHADOW_KEYS }
+							/>
 						) }
 					</PanelBody>
 				}

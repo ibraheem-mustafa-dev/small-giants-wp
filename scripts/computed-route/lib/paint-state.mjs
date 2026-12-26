@@ -124,7 +124,7 @@ function foldPartsOnly( raw ) {
 			states.forEach( ( s ) => Object.entries( s[ key ] || {} ).forEach( ( [ p, v ] ) => ! Object.hasOwn( out, p ) && ( out[ p ] = v ) ) );
 			return out;
 		};
-		folded.set( raw, { ...raw, elements: laid( raw.elements, 'elements' ), pathClasses: laid( raw.pathClasses, 'pathClasses' ), paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) ) } );
+		folded.set( raw, { ...raw, elements: laid( raw.elements, 'elements' ), secondPlaces: states.flatMap( ( s ) => Object.keys( s.elements || {} ) ), pathClasses: laid( raw.pathClasses, 'pathClasses' ), paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) ) } );
 	}
 	return folded.get( raw );
 }
@@ -188,4 +188,44 @@ function perWidthView( cal, node, modeAt, keys, schema ) {
 		byState.set( key, { ...cal, elements, modeAt, paintStateAt: at, ...( at[ 1440 ] ? { paintState: at[ 1440 ] } : {} ) } );
 	}
 	return byState.get( key );
+}
+
+// A part the block draws in more than one place (a card's badge in its text, or laid over its photo) is measured in each place
+// (a `partsOnly` state adds the second, listed in `secondPlaces`) and compared in the place the draft draws it: where the draft's
+// element is out of flow and the path its setting names was measured in flow, that path reads the paint of the second place.
+const OUT_OF_FLOW = /^(absolute|fixed)$/;
+const LEAF = ( path ) => String( path ).split( /\s*>\s*/ ).pop();
+const placedViews = new WeakMap();
+
+export function placedParts( cal, rec, reads ) {
+	if ( ! cal?.secondPlaces?.length || ! rec?.targets || ! reads?.widths ) {
+		return cal;
+	}
+	const moves = [];
+	rec.targets.forEach( ( target ) => {
+		const leaf = LEAF( target.slot );
+		if ( ! leaf.startsWith( '.sgs-' ) ) {
+			return;
+		}
+		MODE_WIDTHS.forEach( ( w ) => {
+			const own = cal.elements[ target.slot ]?.[ w ];
+			if ( ! OUT_OF_FLOW.test( reads.widths[ w ]?.[ target.id ]?.position ?? '' ) || ! own?._position || OUT_OF_FLOW.test( own._position ) ) {
+				return;
+			}
+			const other = cal.secondPlaces.find( ( path ) => path !== target.slot && LEAF( path ) === leaf && OUT_OF_FLOW.test( cal.elements[ path ]?.[ w ]?._position ?? '' ) );
+			other && moves.push( [ target.slot, w, other ] );
+		} );
+	} );
+	if ( ! moves.length ) {
+		return cal;
+	}
+	const byMoves = placedViews.get( cal ) || new Map();
+	placedViews.set( cal, byMoves );
+	const key = JSON.stringify( moves );
+	if ( ! byMoves.has( key ) ) {
+		const elements = { ...cal.elements };
+		moves.forEach( ( [ slot, w, other ] ) => ( elements[ slot ] = { ...elements[ slot ], [ w ]: cal.elements[ other ][ w ] } ) );
+		byMoves.set( key, { ...cal, elements } );
+	}
+	return byMoves.get( key );
 }

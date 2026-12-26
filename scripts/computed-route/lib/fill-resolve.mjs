@@ -53,7 +53,7 @@ import { partWideWrites } from './fill-ancestor.mjs';
 import { childHeld, childHeldWrites, rootApartWrites } from './fill-child-held.mjs';
 import { initialKeeps } from './fill-initial-keeps.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
-import { calibrationForNode } from './paint-state.mjs';
+import { calibrationForNode, placedParts } from './paint-state.mjs';
 import { withNamedParts } from './setting-record.mjs';
 
 const PSEUDO_LAYERS = [ '::before', '::after' ];
@@ -368,7 +368,9 @@ export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
 	// A band the default look draws no element for (`undrawnBand`) is named by no draftSlots finder: lib/part-derive.mjs reads it at
 	// the node's draft item holder, so the target names the part.
 	const named = ( cal, rec ) => [ ...Object.keys( rec?.node?.draftSlots || {} ), ...( cal?.undrawnBand && rec?.targets?.some( ( t ) => t.slot === cal.undrawnBand ) ? [ cal.undrawnBand ] : [] ) ];
-	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( withNamedParts( raw( block ), named( raw( block ), rec ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
+	// lib/paint-state.mjs::placedParts: a part drawn in two places is compared in the one the draft draws.
+	const view = ( block, rec ) => calibrationForNode( withNamedParts( raw( block ), named( raw( block ), rec ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } );
+	return ( block, rec = null ) => looks( withFamilies( placedParts( view( block, rec ), rec, draft?.reads ) ), rec );
 }
 
 // Fills the tree in place. tree: the cleaned skeleton (refs added, draft keys removed), nodes: skeletonNodes of the

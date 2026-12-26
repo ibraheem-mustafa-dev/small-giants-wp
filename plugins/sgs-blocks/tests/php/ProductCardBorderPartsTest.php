@@ -324,4 +324,11 @@ final class ProductCardBorderPartsTest extends TestCase {
 		);
 		$this->assertStringNotContainsString( 'Array', $out['html'] . $out['css'] );
 	}
+
+	public function test_the_tag_takes_its_own_shadow_and_none_removes_the_stylesheet_one(): void {
+		$shadows = static fn( string $css ) => array_values( array_filter( self::decls( $css, self::TAG ), static fn( $d ) => 0 === strpos( $d, 'box-shadow' ) ) );
+		$this->assertSame( array(), $shadows( $this->css( array( 'tagBorderRadius' => '8px' ) ) ), 'unset leaves the stylesheet shadow' );
+		$this->assertSame( array( 'box-shadow:none' ), $shadows( $this->css( array( 'tagShadow' => 'none' ) ) ) );
+		$this->assertSame( array( 'box-shadow:0px 2px 6px 0px #000000' ), $shadows( $this->css( array( 'tagShadow' => '0px 2px 6px 0px', 'tagShadowColour' => '#000000' ) ) ) );
+	}
 }

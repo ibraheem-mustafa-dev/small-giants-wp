@@ -26,6 +26,7 @@ import {
 } from '../../utils';
 import { resolveColourToken } from '../../components';
 import { borderPropertyList } from '../../utils/border-sides';
+import { composeShadow } from '../../utils/shadow-layers';
 
 const CSS_LENGTH =
 	/^(?:[\d.]+(?:%|px|em|rem|vw|vh|ch|ex|fr|cm|mm|in|pt|pc)|calc\([\d.\s+\-*/%a-z()]+\))$/i;
@@ -202,6 +203,15 @@ export function typedCardPreview( attrs, tier ) {
 				},
 				tier
 			),
+			// tagShadow and tagShadowColour; unset leaves the stylesheet's shadow.
+			...( attrs.tagShadow
+				? {
+						boxShadow: composeShadow(
+							attrs.tagShadow,
+							attrs.tagShadowColour
+						),
+				  }
+				: {} ),
 		},
 		brand: {
 			...typographyPreviewStyle( attrs, 'brand', tier ),

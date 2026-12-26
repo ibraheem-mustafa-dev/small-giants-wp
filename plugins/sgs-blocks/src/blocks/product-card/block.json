@@ -513,7 +513,9 @@
 						"css:color-gradient": "tagTextColourGradient",
 						"css:-webkit-text-stroke-width": "tagTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "tagTextStrokeColour",
-						"css:padding": "tagPadding"
+						"css:padding": "tagPadding",
+						"css:box-shadow": "tagShadow",
+						"css:box-shadow-color": "tagShadowColour"
 					},
 					"states": {
 						"hover": {
@@ -2853,6 +2855,15 @@
 				"string",
 				"object"
 			],
+			"default": ""
+		},
+		"tagShadow": {
+			"type": "string",
+			"default": "",
+			"description": "Shadow of the card's tag (the badge over the photo and the trial tag). Empty = the stylesheet's shadow; none = no shadow."
+		},
+		"tagShadowColour": {
+			"type": "string",
 			"default": ""
 		},
 		"tagFullWidth": {

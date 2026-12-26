@@ -248,6 +248,17 @@ if ( ! function_exists( 'sgs_product_card_tag_box_css' ) ) {
 				)
 			)
 		);
+		// Shadow: the chosen shape replaces the stylesheet's, and `none` removes it. Resting only: a tag is not a control.
+		$shadow = sgs_shadow_decls(
+			$attributes,
+			array(
+				'base'   => 'tagShadow',
+				'colour' => 'tagShadowColour',
+			)
+		)['normal'];
+		if ( $shadow ) {
+			$css .= $selector . '{' . implode( ';', $shadow ) . ';}';
+		}
 		// Text colour: the box helper prints the background, not the colour. A set, valid gradient wins over the flat colour.
 		$text = sgs_resolve_text_colour_or_gradient(
 			(string) ( $attributes['tagTextColour'] ?? '' ),

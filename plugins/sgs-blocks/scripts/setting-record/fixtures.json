@@ -4290,6 +4290,14 @@
 			"description": "A short description with a <a href=\"https://example.com/\">link</a>.",
 			"attributeTagTaxonomy": "pa_cr-feature"
 		},
+		"paintStates": [
+			{
+				"name": "photo-badge",
+				"when": {"has": ["featuredTag"]},
+				"attributes": {"overrideElements": ["description", "badge"], "variantStyle": "featured", "featuredTag": "New"},
+				"partsOnly": ["sgs-product-card__tag"]
+			}
+		],
 		"checkAttributes": {
 			"variantStyle": "featured",
 			"featuredTag": "New",
