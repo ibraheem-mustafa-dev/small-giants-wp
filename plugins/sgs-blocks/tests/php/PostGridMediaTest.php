@@ -111,6 +111,18 @@ final class PostGridMediaTest extends TestCase {
 		$this->assertSame( 1, substr_count( $css, 'border-top-left-radius:12px' ) );
 	}
 
+	public function test_a_fixed_height_keeps_the_picture_the_width_of_its_frame(): void {
+		$css = Post_Grid_Media::media_css(
+			'sgs-post-grid-abc12345',
+			array(
+				'imageRatio'  => array( 'desktop' => '3 / 2' ),
+				'imageHeight' => array( 'desktop' => '210px' ),
+			)
+		);
+		$this->assertStringContainsString( 'width:100%', $css );
+		$this->assertStringNotContainsString( 'width:auto', $css );
+	}
+
 	public function test_the_frame_ratio_defaults_to_16_9_and_a_fixed_height_replaces_it(): void {
 		$default = Post_Grid_Media::frame_css( array(), '.g .sgs-post-grid__image' );
 		$this->assertStringContainsString( '--sgs-pg-aspect:16 / 9', $default );

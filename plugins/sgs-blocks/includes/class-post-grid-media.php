@@ -110,6 +110,11 @@ class Post_Grid_Media {
 			),
 		) : null;
 		$attrs['imageAlt']    = $thumb_id > 0 ? (string) get_post_meta( $thumb_id, '_wp_attachment_image_alt', true ) : '';
+		// The picture fills its frame: with a fixed Height, the renderer would otherwise read Ratio plus Height as
+		// "width follows the ratio" and leave the card part empty.
+		if ( ! empty( array_filter( (array) ( $attrs['imageHeight'] ?? array() ) ) ) && empty( $attrs['imageWidth'] ) ) {
+			$attrs['imageWidth'] = array( 'desktop' => '100%' );
+		}
 		return $attrs;
 	}
 
