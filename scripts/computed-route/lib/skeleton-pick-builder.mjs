@@ -17,7 +17,8 @@
 //     the largest element holding them below the region that holds no other piece. An element outside every piece that holds
 //     no piece itself keeps its own blocks (the builder's heading and lead). With none, the region is the buy box; else the
 //     first piece is, and the other pieces are absorbed into it.
-// A group whose every option shows an amount beneath its own name takes the picker's tile look (rules.pickBuilder.styles).
+// A group whose every option shows an amount beneath its own name takes the picker's tile look (rules.pickBuilder.styles). A group
+// drawn as words only draws no colour dot (rules.pickBuilder.noSwatch).
 // A piece's literal words (outside its loop) are its group's heading and hint (rules.pickBuilder.headings); the add control's
 // literal words are the button's label; a builder that shows no picture hides the buy box's gallery. The groups' draft order
 // is the buy box's group order (rules.pickBuilder.order) where it differs from the box's own (the product's attributes, then
@@ -166,6 +167,10 @@ export function pickBuilders( { m, products, rule, add } ) {
 		} );
 		const styles = Object.fromEntries( pieces.filter( ( x ) => x.group && tiled( x ) ).map( ( x ) => [ `${ rule.taxonomyPrefix }${ x.group.slug }`, 'tile' ] ) );
 		rule.styles && Object.keys( styles ).length && ( attributes[ rule.styles ] = styles );
+		// A group drawn as words only (no option holds an element without letters or digits: a dot, a tick, a picture, an icon) draws no colour dot.
+		const marked = ( x ) => x.items.some( ( it ) => below( it ).some( ( d ) => ! /[\p{L}\p{N}]/u.test( d.words ?? '' ) && ! kids( d ).length ) );
+		const plain = pieces.filter( ( x ) => x.group && ! tiled( x ) && ! marked( x ) ).map( ( x ) => `${ rule.taxonomyPrefix }${ x.group.slug }` );
+		rule.noSwatch && plain.length && ( attributes[ rule.noSwatch ] = plain );
 		// The groups in the draft's order, written only where the box's own order (the product's attributes, then its pick
 		// groups) differs.
 		const key = ( g ) => `${ rule.taxonomyPrefix }${ g.slug }`;

@@ -52,6 +52,7 @@ const builder = ( x = {} ) => {
 		el( 'Root/13#0', 'Root/11#0', 'span', 'Pick up to 2', { depth: 3 } ),
 		el( 'Root/14#0', 'Root/11#0', 'div', '', { depth: 3 } ),
 		...flavours.map( ( w, i ) => el( `Root/16#${ i }`, 'Root/14#0', 'button', w, { depth: 4, loop: 15, click: 'o.pick', bound: true, box: place( i * 120, 300, 110, 48 ) } ) ),
+		...( x.dots ? flavours.map( ( w, i ) => el( `Root/26#${ i }`, `Root/16#${ i }`, 'span', '✓', { depth: 5, loop: 15 } ) ) : [] ),
 		el( 'Root/17#0', 'Root/2#0', 'div', '', { depth: 2 } ),
 		el( 'Root/18#0', 'Root/17#0', 'div', '', { depth: 3 } ),
 		...[ [ '6', '£5.00' ], [ '12', '£9.00' ] ].flatMap( ( [ n, price ], i ) => [
@@ -179,4 +180,10 @@ test( 'a group whose every option shows an amount beneath its own name is drawn 
 	const stacked = ( beneath ) => builder().map( ( e ) => ( /Root\/2[12]#/.test( e.key ) ? { ...e, box: place( beneath ? 0 : ( /\/22#/.test( e.key ) ? 60 : 0 ), /\/22#/.test( e.key ) && beneath ? 430 : 400, 50, 26 ) } : e ) );
 	assert.deepEqual( boxOf( stacked( true ) ).groupStyles, { 'pa_pack-size': 'tile' } );
 	assert.equal( boxOf( stacked( false ) ).groupStyles, undefined );
+} );
+
+test( 'MUST FAIL: a group drawn as words only draws no colour dot; one whose options hold a dot keeps it', () => {
+	const off = ( els ) => all( run( els ).skeleton, 'sgs/buybox' )[ 0 ].attributes.pickNoSwatchGroups;
+	assert.deepEqual( off( builder( { dots: true } ) ), [ 'pa_pack-size', 'pa_base' ] );
+	assert.deepEqual( off( builder() ), [ 'pa_pack-size', 'pa_base', 'pa_flavour' ] );
 } );

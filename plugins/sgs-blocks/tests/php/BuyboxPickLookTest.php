@@ -179,6 +179,20 @@ final class BuyboxPickLookTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-pick-dot-tick:#ffffff', $html );
 	}
 
+	public function test_the_dot_shape_reaches_the_option_pickers_chips(): void {
+		$round = self::html( array( 'pickerStyle' => 'outlined', 'pickerDotShape' => 'round' ) );
+		$this->assertMatchesRegularExpression( '/sgs-option-picker__swatch--colour\{border-radius:50%;/', $round );
+		$square = self::html( array( 'pickerStyle' => 'outlined', 'pickerDotShape' => 'square' ) );
+		$this->assertMatchesRegularExpression( '/sgs-option-picker__swatch--colour\{border-radius:0;/', $square );
+		$this->assertDoesNotMatchRegularExpression( '/sgs-option-picker__swatch--colour\{border-radius/', self::html( array( 'pickerStyle' => 'outlined' ) ) );
+	}
+
+	public function test_a_group_listed_as_wordless_draws_no_colour_dot_and_the_others_keep_theirs(): void {
+		$this->assertStringContainsString( 'data-sgs-swatch="flavour:vanilla" aria-hidden', self::html(), 'every group with a colour draws its dot by default' );
+		$this->assertStringNotContainsString( 'data-sgs-swatch="flavour:vanilla" aria-hidden', self::html( array( 'pickNoSwatchGroups' => array( 'flavour' ) ) ) );
+		$this->assertStringContainsString( 'data-sgs-swatch="flavour:vanilla" aria-hidden', self::html( array( 'pickNoSwatchGroups' => array( 'pa_size' ) ) ), 'another group named keeps this dot' );
+	}
+
 	public function test_the_option_text_weight_stays_off_tiles_and_the_tile_number_has_its_own(): void {
 		$html = self::html( array( 'pickerPillFontWeight' => '700', 'pickTileNumberWeight' => '400' ) );
 		$this->assertStringNotContainsString( 'pillFontWeight', $html );

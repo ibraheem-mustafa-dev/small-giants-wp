@@ -36,5 +36,17 @@
 	{"file": "lib/skeleton-pick-builder.mjs", "find": "const MONEY = /^[-−+]?\\s?(?:[£$€]\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?[£$€])$/;", "replace": "const MONEY = /[£$€]\\s?\\d|\\d\\s?[£$€]/;", "why": "an amount inside a sentence is a price"},
 	{"file": "data/skeleton-decisions.json", "find": "\"order\": \"pickGroupOrder\",", "replace": "", "why": "the rule names no setting for the group order"},
 	{"file": "lib/skeleton-pick-builder.mjs", "find": "b.box[ w ].y >= a.box[ w ].y + a.box[ w ].h - 1", "replace": "true", "why": "an amount beside the name is no tile"},
-	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.styles && Object.keys( styles ).length &&", "replace": "false &&", "why": "the tile look is written"}
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.styles && Object.keys( styles ).length &&", "replace": "false &&", "why": "the tile look is written"},
+	{
+		"file": "lib/skeleton-pick-builder.mjs",
+		"find": "! tiled( x ) && ! marked( x )",
+		"replace": "! tiled( x )",
+		"why": "a group whose options draw a dot is listed as drawing none"
+	},
+	{
+		"file": "lib/skeleton-pick-builder.mjs",
+		"find": "! /[\\p{L}\\p{N}]/u.test( d.words ?? '' )",
+		"replace": "! norm( d.words )",
+		"why": "a dot holding a tick is taken for words"
+	}
 ]

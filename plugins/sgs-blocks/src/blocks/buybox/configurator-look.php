@@ -229,7 +229,6 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 	function sgs_buybox_configurator_picker_attrs( array $picker_attrs, array $attributes, string $style, array $axis, array $manifest, array $price ): array {
 		$picker_attrs = sgs_buybox_pill_look_attrs( $picker_attrs, $attributes );
 		$map          = array(
-			'pickerDotShape'         => 'swatchShape',
 			'pickerDotRingThickness' => 'swatchRingWidth',
 			'pickerDotRingColour'    => 'swatchRingColour',
 			'pickerDotTickColour'    => 'swatchTickColour',
@@ -239,6 +238,15 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 			if ( '' !== $value ) {
 				$picker_attrs[ $to ] = $value;
 			}
+		}
+		// The picker's swatch shape is its media slot's per-device Shape: round is a circle, square keeps no rounding.
+		$dot_shapes = array(
+			'round'  => 'circle',
+			'square' => 'none',
+		);
+		$dot_shape  = (string) ( $attributes['pickerDotShape'] ?? '' );
+		if ( isset( $dot_shapes[ $dot_shape ] ) ) {
+			$picker_attrs['swatchShape'] = array( 'desktop' => array( 'shape' => $dot_shapes[ $dot_shape ] ) );
 		}
 		if ( ! empty( $attributes['pickerDotTickInside'] ) ) {
 			$picker_attrs['swatchTickInside'] = true;

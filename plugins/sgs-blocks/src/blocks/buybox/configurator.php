@@ -295,9 +295,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 	 * @param string               $uid      Block uid (makes the heading id unique per box).
 	 * @param int                  $pack_max Largest pack, for the counts steppers (0 when none).
 	 * @param array<string,string> $heading  Heading text and hint from sgs_buybox_configurator_heading_parts(); empty keeps the default heading.
+	 * @param bool                 $swatches Whether the options draw their colour dot or image (`pickNoSwatchGroups` names the groups that do not).
 	 * @return string Escaped markup.
 	 */
-	function sgs_buybox_configurator_group_html( array $group, string $style, string $form_id, string $uid, int $pack_max, array $heading = array() ): string {
+	function sgs_buybox_configurator_group_html( array $group, string $style, string $form_id, string $uid, int $pack_max, array $heading = array(), bool $swatches = true ): string {
 		$flags   = $group['flags'];
 		$key     = (string) $group['key'];
 		$label   = (string) $group['label'];
@@ -351,7 +352,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 			$out    .= '<label class="sgs-buybox-pick__option sgs-buybox__pick-option">';
 			$out    .= '<input class="sgs-buybox-pick__input" type="checkbox" form="' . esc_attr( $form_id ) . '" name="sgs_picks[' . esc_attr( $key ) . '][]" value="' . esc_attr( $slug ) . '" data-label="' . esc_attr( (string) $term['label'] ) . '" data-colour="' . esc_attr( (string) $term['colour'] ) . '"' . ( $term['image'] > 0 ? ' data-has-image="1"' : '' ) . ( $checked ? ' checked' : '' ) . ' />';
 			$out    .= '<span class="sgs-buybox-pick__option-body">';
-			if ( $has_dot || 'tile' === $style ) {
+			if ( $swatches && ( $has_dot || 'tile' === $style ) ) {
 				$out .= '<span class="sgs-buybox-pick__swatch' . ( '' !== $term['colour'] && '#ffffff' === strtolower( $term['colour'] ) ? ' sgs-buybox-pick__swatch--light' : '' ) . '" data-sgs-swatch="' . esc_attr( $key . ':' . $slug ) . '" aria-hidden="true"></span>';
 			}
 			$out .= '<span class="sgs-buybox-pick__option-name">' . esc_html( (string) $term['label'] ) . '</span>';
@@ -454,7 +455,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 			$place          = array() !== $order && in_array( (string) $key, $order, true ) ? (int) array_search( (string) $key, $order, true ) + 1 : $position;
 			$style          = sanitize_key( (string) ( $by_key[ $key ] ?? '' ) );
 			$style          = in_array( $style, $styles, true ) ? $style : ( in_array( $fallback, $styles, true ) ? $fallback : 'outlined' );
-			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ) );
+			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ), ! in_array( (string) $key, (array) ( $attributes['pickNoSwatchGroups'] ?? array() ), true ) );
 		}
 		if ( array() === $order ) {
 			$out .= implode( '', $groups );

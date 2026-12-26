@@ -233,6 +233,7 @@
 			"label": "addToCartLabel",
 			"showPrice": "addToCartShowPrice",
 			"headings": "pickGroupHeadings",
+			"noSwatch": "pickNoSwatchGroups",
 			"styles": "groupStyles",
 			"order": "pickGroupOrder",
 			"noPriceRow": {

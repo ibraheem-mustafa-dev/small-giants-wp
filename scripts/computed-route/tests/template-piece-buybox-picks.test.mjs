@@ -53,7 +53,7 @@ const builder = ( x = {} ) => {
 	];
 };
 
-const RULES = { pickBuilder: { attributes: { buyboxLayout: 'configurator' }, noPicture: { pickHideGallery: true }, label: 'addToCartLabel', showPrice: 'addToCartShowPrice', headings: 'pickGroupHeadings', order: 'pickGroupOrder', taxonomyPrefix: 'pa_', noPriceRow: { showPriceRow: false }, noLadder: { showLadder: false } }, choiceFlow: { addToBag: { handlers: { patterns: [ '^add$' ] }, words: { patterns: [ '^add to basket$' ] } } } };
+const RULES = { pickBuilder: { attributes: { buyboxLayout: 'configurator' }, noPicture: { pickHideGallery: true }, label: 'addToCartLabel', showPrice: 'addToCartShowPrice', headings: 'pickGroupHeadings', order: 'pickGroupOrder', taxonomyPrefix: 'pa_', noPriceRow: { showPriceRow: false }, noLadder: { showLadder: false }, noSwatch: 'pickNoSwatchGroups' }, choiceFlow: { addToBag: { handlers: { patterns: [ '^add$' ] }, words: { patterns: [ '^add to basket$' ] } } } };
 const CATALOGUE_T = { ...CATALOGUE };
 const ctxOf = ( elements, catalogue = CATALOGUE_T ) => ( { key: 'single-product', inventory: inv( elements ), catalogue } );
 // The buy box's run: the draft's information column holding the builder, as locateRun finds it.
@@ -78,8 +78,12 @@ const packFirst = () => {
 };
 
 test( 'MUST FAIL: only the layout, the headings and the groups\' order are taken: no hidden gallery, label, price row or ladder', () => {
-	assert.deepEqual( Object.keys( pick( builder() ).attrs ).sort(), [ 'buyboxLayout', 'pickGroupHeadings', 'pickGroupOrder' ] );
+	assert.deepEqual( Object.keys( pick( builder() ).attrs ).sort(), [ 'buyboxLayout', 'pickGroupHeadings', 'pickGroupOrder', 'pickNoSwatchGroups' ] );
 	assert.deepEqual( pick( builder() ).attrs.pickGroupOrder, [ 'pa_base', 'pa_flavour', 'pa_pack-size' ] );
+} );
+
+test( 'MUST FAIL: the groups drawn as words only are taken, so the template\'s buy box draws no colour dot on them', () => {
+	assert.ok( pick( builder() ).attrs.pickNoSwatchGroups.includes( 'pa_flavour' ) );
 } );
 
 test( 'negative: groups drawn in the product\'s own order write no group order', () => {

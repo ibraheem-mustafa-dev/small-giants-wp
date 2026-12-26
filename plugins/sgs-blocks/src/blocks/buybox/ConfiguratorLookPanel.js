@@ -177,6 +177,9 @@ export default function ConfiguratorLookPanel( {
 		}
 		setAttributes( { pickGroupHeadings: next } );
 	};
+	const plain = Array.isArray( attributes.pickNoSwatchGroups )
+		? attributes.pickNoSwatchGroups
+		: [];
 	const columns =
 		attributes.pickTileColumns &&
 		'object' === typeof attributes.pickTileColumns
@@ -299,6 +302,7 @@ export default function ConfiguratorLookPanel( {
 						setAttributes( {
 							pickGroupHeadings: {},
 							pickGroupNumbers: false,
+							pickNoSwatchGroups: [],
 							pickerLabelFontWeight: '',
 							pickTilePriceLine: false,
 							pickTileNumberWeight: '',
@@ -384,6 +388,36 @@ export default function ConfiguratorLookPanel( {
 									__next40pxDefaultSize
 								/>
 							</div>
+						) ) }
+					</Item>
+					<Item
+						label={ __( 'Colour dots per group', 'sgs-blocks' ) }
+						names={ [ 'pickNoSwatchGroups' ] }
+						fallback={ [] }
+						{ ...common }
+					>
+						{ groups.map( ( group ) => (
+							<ToggleControl
+								key={ group.key }
+								label={ sprintf(
+									/* translators: %s: option group name. */ __(
+										'%s: show colour dots',
+										'sgs-blocks'
+									),
+									group.label
+								) }
+								checked={ ! plain.includes( group.key ) }
+								onChange={ ( val ) =>
+									setAttributes( {
+										pickNoSwatchGroups: val
+											? plain.filter(
+													( key ) => key !== group.key
+											  )
+											: [ ...plain, group.key ],
+									} )
+								}
+								__nextHasNoMarginBottom
+							/>
 						) ) }
 					</Item>
 					<WeightItem

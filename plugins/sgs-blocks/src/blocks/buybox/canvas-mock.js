@@ -1376,10 +1376,16 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 								className="sgs-buybox-pick__option"
 							>
 								<span className="sgs-buybox-pick__option-body">
-									<span
-										className="sgs-buybox-pick__swatch"
-										aria-hidden="true"
-									/>
+									{ ! ( attributes.pickNoSwatchGroups || [] ).includes(
+										Object.keys(
+											attributes.pickGroupHeadings || {}
+										)[ 0 ]
+									) && (
+										<span
+											className="sgs-buybox-pick__swatch"
+											aria-hidden="true"
+										/>
+									) }
 									<span className="sgs-buybox-pick__option-name">
 										{ name }
 									</span>
