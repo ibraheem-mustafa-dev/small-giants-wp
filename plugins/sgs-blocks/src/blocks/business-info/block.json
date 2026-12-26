@@ -204,6 +204,11 @@
 			"default": "",
 			"description": "Only read by displayType 'open-status'. The word order of the opening line alone, for a site whose opening and closing lines read differently, e.g. '{lead} {when} at {time}' reads 'Opens tomorrow at 9:30am' while the closing line stays 'Closes at 5pm today'. Empty uses the line word order."
 		},
+		"openStatusOpensShowToday": {
+			"type": "boolean",
+			"default": true,
+			"description": "Only read by displayType 'open-status'. Whether the opening line says 'today' when the business opens later the same day. Off reads 'Opens at 9:30am'; tomorrow and weekday names still show."
+		},
 		"openStatusDotPulseDuration": {
 			"type": "number",
 			"default": 1600,

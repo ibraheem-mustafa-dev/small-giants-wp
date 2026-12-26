@@ -274,7 +274,8 @@ const DEFAULT_LINE_PATTERN = '{lead} {time} {when}';
  * `labels` carries the wording: closes, opens, reopens ("Closed until"), today, tomorrow,
  * days (seven weekday names, Monday first) and pattern, the word order of the
  * closes and opens lines with {lead}, {time} and {when} placeholders (default "{lead} {time} {when}");
- * opensPattern, when set, is the word order of the opens line alone.
+ * opensPattern, when set, is the word order of the opens line alone, and opensToday,
+ * when set (empty for none), is the opens line's word for the same day.
  *
  * @param {{kind:string,minutes:number,dayOffset:number,day:number}} change computeStatus().change.
  * @param {Object}                                                   labels Wording.
@@ -284,7 +285,10 @@ export function buildLine( change, labels ) {
 	const time = formatTime( change.minutes );
 	let when = '';
 	if ( 0 === change.dayOffset ) {
-		when = labels.today;
+		when =
+			'closes' === change.kind
+				? labels.today
+				: labels.opensToday ?? labels.today;
 	} else if ( 1 === change.dayOffset ) {
 		when = labels.tomorrow;
 	} else {

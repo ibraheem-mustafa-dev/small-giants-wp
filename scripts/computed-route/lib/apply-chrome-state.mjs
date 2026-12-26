@@ -83,6 +83,9 @@ function lineOrder( text ) {
 	return { lead: words[ 0 ], pattern: text.replace( words[ 0 ], '{lead}' ).replace( rest[ 0 ], '{when}' ).replace( time, '{time}' ) };
 }
 
+// Whether an opening line is its lead word, an optional 'at' and a clock time, with no day beside them.
+const namesNoDay = ( text ) => /^\S+(?:\s+at)?\s+\d{1,2}(?::\d{2})?\s?(?:am|pm)$/i.test( String( text ?? '' ).trim() );
+
 function openStatus( { saved, draft: open = {}, closed, aux = {}, target, snapshot } ) {
 	if ( 'open-status' !== saved.displayType ) {
 		return [];
@@ -120,6 +123,8 @@ function openStatus( { saved, draft: open = {}, closed, aux = {}, target, snapsh
 	const order = saved.openStatusShowLine === false ? null : lineOrder( draft.text );
 	// The closed clock reads the opening line only, so its word order and lead word go on the opening line's own settings.
 	order && writes.push( { attr: 'openStatusOpensPattern', value: order.pattern }, { attr: 'openStatusOpensLabel', value: order.lead } );
+	// Before that day's opening, a line that is a lead and a time alone names no day, so the draft leaves 'today' out.
+	saved.openStatusShowLine !== false && namesNoDay( closed.sameDay?.[ key ]?.text ) && saved.openStatusOpensShowToday !== false && writes.push( { attr: 'openStatusOpensShowToday', value: false } );
 	return writes.length ? [ settle( { prop: 'openStatusClosedDot', why: `${ target.tpl } closed state read from the draft under the closed clock`, saved, writes } ) ] : [];
 }
 

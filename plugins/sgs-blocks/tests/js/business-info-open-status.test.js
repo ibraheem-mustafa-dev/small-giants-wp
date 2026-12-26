@@ -172,6 +172,12 @@ describe( 'parseDay: hours typed without am/pm and closed days (session close co
 
 describe( 'buildLine word order', () => {
 	const change = ( kind, dayOffset ) => ( { kind, minutes: 570, dayOffset, day: 0 } );
+	test( 'an empty same-day word drops it from the opening line only', () => {
+		const labels = { ...LABELS, opens: 'Opens', opensPattern: '{lead} {when} at {time}', opensToday: '' };
+		expect( buildLine( change( 'opens', 0 ), labels ) ).toBe( 'Opens at 9:30am' );
+		expect( buildLine( change( 'opens', 1 ), labels ) ).toBe( 'Opens tomorrow at 9:30am' );
+		expect( buildLine( change( 'closes', 0 ), labels ) ).toBe( 'Closes at 9:30am today' );
+	} );
 	test( 'the opening line takes its own order and the closing line stays on the line order', () => {
 		const labels = { ...LABELS, opens: 'Opens', opensPattern: '{lead} {when} at {time}' };
 		expect( buildLine( change( 'opens', 1 ), labels ) ).toBe( 'Opens tomorrow at 9:30am' );

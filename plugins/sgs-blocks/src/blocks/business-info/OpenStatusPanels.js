@@ -129,6 +129,19 @@ export function OpenStatusPanel( { attributes, setAttributes } ) {
 				}
 				__nextHasNoMarginBottom
 			/>
+			{ false !== attributes.openStatusShowLine && (
+				<ToggleControl
+					label={ __(
+						'Say "today" when it opens later the same day',
+						'sgs-blocks'
+					) }
+					checked={ false !== attributes.openStatusOpensShowToday }
+					onChange={ ( val ) =>
+						setAttributes( { openStatusOpensShowToday: val } )
+					}
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<ToggleControl
 				label={ __( 'Show the Open now / Closed pill', 'sgs-blocks' ) }
 				help={ __(

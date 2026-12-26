@@ -186,6 +186,18 @@ test( 'chrome open status and burger: the closed-clock read gives dot, pulse and
 	assert.deepEqual( burger.writes, [ { attr: 'burgerBarThickness', value: { tablet: '2.5px', mobile: '2.5px' } } ] );
 } );
 
+test( 'chrome open status: a same-day line that names no day turns the word today off', () => {
+	const line = ( text ) => ( { 'cr-ref-x-1': { text, styles: {} } } );
+	const saved = { displayType: 'open-status' };
+	const wrote = ( sameDay, s = saved ) => chrome.decide( ctx( { block: 'sgs/business-info', saved: s, closed: { draft: line( 'Opens tomorrow at 9:30am' ), sameDay: line( sameDay ), animate: [] } } ) )
+		.flatMap( ( i ) => i.writes ?? [] ).filter( ( w ) => 'openStatusOpensShowToday' === w.attr ).map( ( w ) => w.value );
+	assert.deepEqual( wrote( 'Opens at 9:30am' ), [ false ] );
+	assert.deepEqual( wrote( 'Opens 9am' ), [ false ] );
+	assert.deepEqual( wrote( 'Opens today at 9:30am' ), [] );
+	assert.deepEqual( wrote( 'Opens tomorrow at 9:30am' ), [], 'a draft shut that day names the next one' );
+	assert.deepEqual( wrote( 'Opens at 9:30am', { ...saved, openStatusShowLine: false } ), [] );
+} );
+
 test( 'MUST FAIL: the open-status badge takes its text, ground and dot colours from the read of each state', () => {
 	const face = ( text, color, ground ) => ( { text, box: { w: 102, h: 32 }, styles: { display: 'flex', color, 'background-color': ground } } );
 	const dot = ( ground ) => ( { box: { w: 8, h: 8 }, styles: { display: 'block', 'background-color': ground } } );

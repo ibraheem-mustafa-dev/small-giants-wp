@@ -34,6 +34,8 @@ if ( ! function_exists( 'sgs_business_info_open_status_labels' ) ) {
 			'pattern'      => $pick( 'openStatusLinePattern', '{lead} {time} {when}' ),
 			'opensPattern' => $pick( 'openStatusOpensPattern', '' ),
 			'today'        => __( 'today', 'sgs-blocks' ),
+			// The word for the same day in the opening line alone; off leaves that line without one.
+			'opensToday'   => false === ( $attributes['openStatusOpensShowToday'] ?? true ) ? '' : __( 'today', 'sgs-blocks' ),
 			'tomorrow'     => __( 'tomorrow', 'sgs-blocks' ),
 			'days'         => array(
 				__( 'Monday', 'sgs-blocks' ),

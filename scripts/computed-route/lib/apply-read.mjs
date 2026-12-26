@@ -41,6 +41,10 @@ export function instrument( opts ) {
 // shows the draft's and the live page's closed state (the open-status dot, its pulse, the reopening line).
 export const CLOSED_CLOCK = Date.UTC( 2026, 10, 8, 12, 0, 0 );
 
+// The third clock: a Monday in the small hours, before any opening that day, so the draft's opening line reads as it does for
+// the same day.
+export const SAME_DAY_CLOCK = Date.UTC( 2026, 10, 9, 2, 0, 0 );
+
 // The live page's clock only: Date fixed, nothing else touched.
 export function clockOnly( { fixed } ) {
 	const RealDate = Date;

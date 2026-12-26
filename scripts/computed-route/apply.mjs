@@ -47,7 +47,7 @@ import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
 import { reachableIndex } from './lib/apply-reach.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
-import { CLOSED_CLOCK, bothSides, byWidth, readSurface } from './lib/apply-read.mjs';
+import { CLOSED_CLOCK, SAME_DAY_CLOCK, bothSides, byWidth, readSurface } from './lib/apply-read.mjs';
 import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
@@ -147,7 +147,8 @@ async function draftReads( { browser, surface, widths, props, extras, cache, fre
 const liveReads = ( { browser, surface, widths, props, extras } ) => byWidth( widths, ( width ) => readSurface( { browser, surface, side: 'live', width, props, extras } ) );
 
 // The surface read once more under the closed clock (lib/apply-read.mjs::CLOSED_CLOCK) at 1440, draft and live, for the families
-// that ask for it (`closedClock( { saved } )`): { draft: facts, live: facts, animate: the draft's Element.animate calls }.
+// that ask for it (`closedClock( { saved } )`): { draft: facts, live: facts, sameDay: the draft's facts under the clock before
+// that day's opening (SAME_DAY_CLOCK), animate: the draft's Element.animate calls }.
 async function closedReads( { browser, surface, props, wanted } ) {
 	if ( ! wanted ) {
 		return null;
@@ -156,7 +157,8 @@ async function closedReads( { browser, surface, props, wanted } ) {
 		() => readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: CLOSED_CLOCK } ),
 		() => readSurface( { browser, surface, side: 'live', width: 1440, props, clock: CLOSED_CLOCK } )
 	);
-	return { draft: draft.facts, live: live.facts, animate: draft.animate };
+	const sameDay = await readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: SAME_DAY_CLOCK } );
+	return { draft: draft.facts, live: live.facts, sameDay: sameDay.facts, animate: draft.animate };
 }
 
 // Each family's targets for saved blocks the origin holds by their parts alone and no pair reaches.
