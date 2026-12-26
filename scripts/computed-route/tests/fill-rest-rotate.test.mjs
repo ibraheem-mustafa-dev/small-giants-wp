@@ -10,6 +10,8 @@ import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
 import { revealMarkWrites } from '../lib/fill-reveal-marks.mjs';
+import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
+import { addRefs, walk, refOf } from '../lib/tree.mjs';
 
 const schema = loadMotionSchema();
 
@@ -163,9 +165,17 @@ test( 'negative controls: copies following no list the schema allows, a copy wit
 
 const entranceRun = ( { rest = -8, values, written = true } ) => {
 	const doc = { v: 1, elements: { root: { entrance: { base: { trigger: 'load', values: structuredClone( values ) } }, ...( null === rest ? {} : { hover: { state: { values: { restRotate: rest } } } } ) } } };
-	const node = { name: 'sgs/icon', attributes: { sgsMotion: doc } };
-	const nodes = [ { index: 0, name: 'sgs/icon' } ];
-	const out = entranceOverRest( { nodes, flat: [ node ], refOf: () => 'n1', writes: written ? [ { node: 'n1', attr: 'sgsMotion', after: doc } ] : [], schema } );
+	// The records and the tree are made by Fill's own functions and looked up with the real lookup, as fill.mjs does.
+	const skeleton = [ { name: 'sgs/icon', draftRef: { tpl: 'Root/4#0' }, attributes: { sgsMotion: doc } } ];
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'sample' );
+	const nodes = skeletonNodes( skeleton );
+	const flat = [];
+	walk( tree, ( n, i ) => {
+		flat[ i ] = n;
+	} );
+	const [ node ] = flat;
+	const out = entranceOverRest( { nodes, flat, refOf, writes: written ? [ { node: refOf( node ), attr: 'sgsMotion', after: doc } ] : [], schema } );
 	return { out, values: node.attributes.sgsMotion.elements.root.entrance.base.values };
 };
 const frames = ( ...turns ) => ( { keyframes: turns.map( ( rotate, i ) => ( { offset: i * ( 100 / ( turns.length - 1 ) ), rotate } ) ), duration: 800 } );

@@ -381,8 +381,10 @@ export function entranceOverRest( { nodes, flat, refOf, writes, schema } ) {
 	const out = { writes: [], notes: [] };
 	const written = new Set( writes.filter( ( w ) => 'sgsMotion' === w.attr ).map( ( w ) => w.node ) );
 	for ( const n of nodes ) {
-		const ref = n && refOf( n );
-		const held = written.has( ref ) ? flat[ n.index ]?.attributes?.sgsMotion : null;
+		// The ref is a class of the tree's node; Fill's record carries none.
+		const node = n ? flat[ n.index ] : null;
+		const ref = node && refOf( node );
+		const held = written.has( ref ) ? node.attributes?.sgsMotion : null;
 		if ( ! held ) {
 			continue;
 		}
