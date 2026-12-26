@@ -1046,6 +1046,7 @@ $sgs_bb_surface_typo_css  = sgs_typography_css_rule( $attributes, 'stock', $root
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'savingBadge', $root_sel . ' .sgs-buybox__saving-badge', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarPrice', $root_sel . ' .sgs-buybox__bar-price', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarVariant', $root_sel . ' .sgs-buybox__bar-variant', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'stickyBarButton', $root_sel . ' .sgs-buybox__bar .buybox__add-to-cart', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpPrice', $root_sel . ' .buybox__rrp-price', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_rrp_price_colour  = sgs_colour_value( (string) ( $attributes['rrpPriceColour'] ?? '' ) );
 if ( '' !== $sgs_bb_rrp_price_colour ) {

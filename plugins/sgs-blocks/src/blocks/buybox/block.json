@@ -546,7 +546,13 @@
 					],
 					"attrMap": {
 						"css:min-height": "stickyBarButtonMinHeight",
-						"css:padding": "stickyBarButtonPadding"
+						"css:padding": "stickyBarButtonPadding",
+						"css:font-size": "stickyBarButtonFontSize",
+						"css:font-weight": "stickyBarButtonFontWeight",
+						"css:font-family": "stickyBarButtonFontFamily",
+						"css:line-height": "stickyBarButtonLineHeight",
+						"css:letter-spacing": "stickyBarButtonLetterSpacing",
+						"css:text-transform": "stickyBarButtonTextTransform"
 					},
 					"_note": "The add-to-basket bar's button. Its colours, border and type are the Add to bag button's; these two set its own size."
 				},
@@ -2321,6 +2327,45 @@
 			"type": "object",
 			"default": {},
 			"description": "Padding of the add-to-basket bar's button, a {top, right, bottom, left} box. An unset side keeps the main button's padding."
+		},
+		"stickyBarButtonFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Text size of the add-to-basket bar's button, per device. Empty = inherited."
+		},
+		"stickyBarButtonFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"stickyBarButtonFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarButtonFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"stickyBarButtonLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"stickyBarButtonLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarButtonLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "Letter spacing of the add-to-basket bar's button, per device. Empty = inherited."
+		},
+		"stickyBarButtonLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"stickyBarButtonTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"default": ""
 		},
 		"stickyBarBorderColour": {
 			"type": [

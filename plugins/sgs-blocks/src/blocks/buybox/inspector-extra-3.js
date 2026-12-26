@@ -258,6 +258,16 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							showStyle: false,
 						},
 						{
+							key: 'stickyBarButton',
+							label: __( 'Basket bar button', 'sgs-blocks' ),
+							prefix: 'stickyBarButton',
+							fontSizePresets: true,
+							showFontFamily: true,
+							showLetterSpacing: true,
+							showTransform: true,
+							showStyle: false,
+						},
+						{
 							key: 'stock',
 							label: __( 'Stock line', 'sgs-blocks' ),
 							prefix: 'stock',

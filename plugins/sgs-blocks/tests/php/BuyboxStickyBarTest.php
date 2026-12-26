@@ -184,6 +184,8 @@ final class BuyboxStickyBarTest extends TestCase {
 				'stickyBarPriceFontFamily'   => 'heading',
 				'stickyBarVariantFontSize'   => array( 'desktop' => 13 ),
 				'stickyBarButtonMinHeight'   => '52px',
+				'stickyBarButtonFontSize'    => array( 'desktop' => 16, 'mobile' => 15 ),
+				'stickyBarButtonFontWeight'  => '700',
 				'stickyBarButtonPadding'     => array( 'top' => '0', 'right' => '22px', 'bottom' => '0', 'left' => '22px' ),
 			)
 		);
@@ -191,6 +193,8 @@ final class BuyboxStickyBarTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar-price\{[^{}]*font-family:/', $html );
 		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar-variant\{[^{}]*font-size:13px/', $html );
 		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar \.buybox__add-to-cart\{min-height:52px;[^{}]*padding-right:22px/', $html );
+		$this->assertMatchesRegularExpression( '/\.sgs-buybox__bar \.buybox__add-to-cart\{[^{}]*font-size:16px/', $html );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.sgs-buybox__bar \.buybox__add-to-cart\{[^{}]*font-size:15px/', $html );
 		$this->assertStringNotContainsString( 'style="', $html );
 	}
 
