@@ -55,6 +55,27 @@ test( 'a boxed row writes the card look, one tier where the widths agree', () =>
 	assert.equal( out.notes.length, 1, 'the box under 24px is raised and said' );
 } );
 
+const ROWS_PAGE = `<!doctype html><style>label{border:1px solid rgb(220,227,233);background:rgb(247,249,250)}label:has(input:checked){border-color:rgb(10,126,168);background:rgb(230,242,246)}</style>
+<body><div class="sc-host" data-sc-name="Root" id="h"><label><input type="checkbox" checked>Same address</label><label><input type="checkbox">I agree</label></div></body>`;
+
+test( 'MUST FAIL WITHOUT THE SECOND READ: each tick row of a one-step form is read ticked, however it rests', async () => {
+	const tick = ( label, index ) => ( { index, name: 'sgs/form-field-checkbox', node: { attributes: { options: [ { label } ] } }, children: [], targets: [ { id: `${ index }:`, slot: '' } ] } );
+	const nodes = [ tick( 'Same address', 0 ), tick( 'I agree', 1 ) ];
+	const url = `data:text/html;base64,${ Buffer.from( ROWS_PAGE ).toString( 'base64' ) }`;
+	await discoverFormSteps( { nodes, calFor: () => ( {} ), records: [], read: { url, headless: true } } );
+	const on = { 'background-color': 'rgb(230, 242, 246)', 'border-top-color': 'rgb(10, 126, 168)' };
+	assert.deepEqual( nodes.map( ( n ) => n.tickedRow ), [ on, on ] );
+} );
+
+test( 'a ticked row look that differs is written to the ticked settings, one that matches is not', () => {
+	const ticked = ( tickedRow ) => Object.fromEntries( optionCardWrites( { block: 'sgs/form-field-checkbox', rec: { ...rec, tickedRow }, reads: reads( CARD ), has: () => true } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+	const differs = ticked( { 'background-color': 'rgba(10, 126, 168, 0.06)', 'border-top-color': 'rgba(10, 126, 168, 0.35)' } );
+	assert.ok( differs.rowBackgroundChecked && differs.rowBorderColourChecked );
+	assert.notEqual( differs.rowBackgroundChecked, differs.rowBackground );
+	const same = ticked( { 'background-color': CARD[ 'background-color' ], 'border-top-color': CARD[ 'border-top-color' ] } );
+	assert.deepEqual( [ same.rowBackgroundChecked, same.rowBorderColourChecked ], [ undefined, undefined ] );
+} );
+
 test( 'MUST PASS: a bare row, and another block, write nothing', () => {
 	assert.deepEqual( run( 'sgs/form-field-checkbox', { ...CARD, 'border-top-style': 'none', 'background-color': 'rgba(0, 0, 0, 0)' } ).writes, [] );
 	assert.deepEqual( run( 'sgs/form-field-consent', CARD ).writes, [] );

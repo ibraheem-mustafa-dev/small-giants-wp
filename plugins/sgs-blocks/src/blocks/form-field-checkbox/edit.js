@@ -29,6 +29,7 @@ import {
 } from '../../components';
 import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import { resolveColourToken } from '../../components/DesignTokenPicker';
 import {
 	borderColourStates,
 	borderRadiusTiers,
@@ -122,6 +123,27 @@ export default function Edit( { attributes, setAttributes } ) {
 				colourPalette
 		  )
 		: {};
+	// A ticked row's own fill and border colour, as render.php paints them on the row holding a ticked box.
+	const tickedRowStyle = isCard
+		? {
+				...rowStyle,
+				...( attributes.rowBackgroundChecked
+					? backgroundPaintPreview(
+							attributes.rowBackgroundChecked,
+							'',
+							colourPalette
+					  )
+					: {} ),
+				...( attributes.rowBorderColourChecked
+					? {
+							borderColor: resolveColourToken(
+								attributes.rowBorderColourChecked,
+								colourPalette
+							),
+					  }
+					: {} ),
+		  }
+		: rowStyle;
 	const blockProps = useBlockProps( { className, style: boxVars } );
 
 	const updateOption = ( index, key, value ) => {
@@ -308,6 +330,8 @@ export default function Edit( { attributes, setAttributes } ) {
 							optionRowMinHeight: '',
 							optionPresentation: 'plain',
 							rowBackground: '',
+							rowBackgroundChecked: '',
+							rowBorderColourChecked: '',
 							rowBorderWidth: {},
 							rowBorderStyle: '',
 							rowBorderColour: '',
@@ -394,6 +418,62 @@ export default function Edit( { attributes, setAttributes } ) {
 									onChange={ ( val ) =>
 										setAttributes( {
 											rowBackground: val ?? '',
+										} )
+									}
+									linked
+								/>
+							</ToolsPanelItem>
+							<ToolsPanelItem
+								label={ __(
+									'Ticked row background',
+									'sgs-blocks'
+								) }
+								hasValue={ () =>
+									!! attributes.rowBackgroundChecked
+								}
+								onDeselect={ () =>
+									setAttributes( {
+										rowBackgroundChecked: '',
+									} )
+								}
+							>
+								<DesignTokenPicker
+									label={ __(
+										'Ticked row background',
+										'sgs-blocks'
+									) }
+									value={ attributes.rowBackgroundChecked }
+									onChange={ ( val ) =>
+										setAttributes( {
+											rowBackgroundChecked: val ?? '',
+										} )
+									}
+									linked
+								/>
+							</ToolsPanelItem>
+							<ToolsPanelItem
+								label={ __(
+									'Ticked row border colour',
+									'sgs-blocks'
+								) }
+								hasValue={ () =>
+									!! attributes.rowBorderColourChecked
+								}
+								onDeselect={ () =>
+									setAttributes( {
+										rowBorderColourChecked: '',
+									} )
+								}
+							>
+								<DesignTokenPicker
+									label={ __(
+										'Ticked row border colour',
+										'sgs-blocks'
+									) }
+									value={ attributes.rowBorderColourChecked }
+									onChange={ ( val ) =>
+										setAttributes( {
+											rowBorderColourChecked: val ?? '',
 										} )
 									}
 									linked
@@ -626,7 +706,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						<label
 							key={ index }
 							className="sgs-form-field__option"
-							style={ rowStyle }
+							style={ option.checked ? tickedRowStyle : rowStyle }
 						>
 							<input
 								type="checkbox"

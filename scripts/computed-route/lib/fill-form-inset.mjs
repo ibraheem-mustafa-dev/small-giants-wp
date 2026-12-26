@@ -380,7 +380,8 @@ const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bott
 const bare = ( colour ) => ! colour || 'transparent' === colour || /,\s*0\)$/.test( colour );
 
 // The card look of a tick box whose row the draft draws as a box (a border or a fill): the row's fill, border, corners,
-// padding and gap, and the drawn box's size and corners. The row is read unticked (lib/fill-form-steps-read.mjs).
+// padding and gap, and the drawn box's size and corners. The row is read unticked; `rec.tickedRow` is its fill and border colour
+// while ticked (lib/fill-form-steps-read.mjs), written where it differs.
 export function optionCardWrites( { block, rec, reads, snapshot = null, has } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const idOf = ( slot ) => ( rec.targets || [] ).find( ( t ) => t.slot === slot )?.id;
@@ -413,6 +414,10 @@ export function optionCardWrites( { block, rec, reads, snapshot = null, has } ) 
 		'solid' === row[ 'border-top-style' ] || put( 'rowBorderStyle', row[ 'border-top-style' ] );
 		put( 'rowBorderColour', colourValue( row[ 'border-top-color' ], snapshot ) );
 	}
+	const ticked = rec.tickedRow;
+	const own = ( prop, attr ) => ticked?.[ prop ] && ticked[ prop ] !== row[ prop ] && put( attr, colourValue( ticked[ prop ], snapshot ) );
+	own( 'background-color', 'rowBackgroundChecked' );
+	bordered && own( 'border-top-color', 'rowBorderColourChecked' );
 	const radius = perDevice( ( s ) => Object.fromEntries( Object.entries( CORNERS ).map( ( [ k, c ] ) => [ k, s[ `border-${ c }-radius` ] ?? '0px' ] ) ) );
 	Object.values( radius ).some( ( r ) => Object.values( r ).some( length ) ) && put( 'rowBorderRadius', radius );
 	put( 'rowPadding', perDevice( ( s ) => Object.fromEntries( SIDES.map( ( k ) => [ k, s[ `padding-${ k }` ] ?? '0px' ] ) ) ) );

@@ -62,6 +62,12 @@
                             "attrMap": {
                                 "css:border-color": "rowBorderColourHover"
                             }
+                        },
+                        "current": {
+                            "attrMap": {
+                                "css:background-color": "rowBackgroundChecked",
+                                "css:border-color": "rowBorderColourChecked"
+                            }
                         }
                     },
                     "_note": "Each entry in `options` renders as a repeated <label class=\"sgs-form-field__option\"><input type=\"checkbox\"><span> row. optionPresentation=card turns the row into a box (render.php prints a scoped rule on the field's uid class): background, border, radius, padding and gap on the row; boxSize, boxRadius and boxColourChecked on the custom tick box, which stays the real native input (appearance:none) with a visible focus ring. plain keeps the bare row."
@@ -191,6 +197,16 @@
         		"object"
         	],
         	"default": ""
+        },
+        "rowBackgroundChecked": {
+            "type": "string",
+            "default": "",
+            "description": "Card row background while its box is ticked: a palette slug or a custom colour. Empty = the row background."
+        },
+        "rowBorderColourChecked": {
+            "type": "string",
+            "default": "",
+            "description": "Card row border colour while its box is ticked: a palette slug or a custom colour. Empty = the row border colour."
         },
         "rowBorderRadius": {
             "type": "object",

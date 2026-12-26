@@ -80,6 +80,20 @@ final class FormDraftLooksTest extends TestCase {
 		$this->assertStringNotContainsString( 'flex-basis', $above['css'] );
 	}
 
+	public function test_a_ticked_card_row_takes_its_own_fill_and_border(): void {
+		$field = array(
+			'fieldName'              => 'same',
+			'optionPresentation'     => 'card',
+			'options'                => array( array( 'value' => 'y', 'label' => 'Same address' ) ),
+			'rowBackgroundChecked'   => '#e6f2f6',
+			'rowBorderColourChecked' => '#0a7ea8',
+		);
+		$css   = str_replace( ' ', '', $this->css( 'sgs/form-field-checkbox', $field ) );
+		$this->assertStringContainsString( '.sgs-form-field__option:has(input[type="checkbox"]:checked){background-color:#e6f2f6;border-color:#0a7ea8;}', $css );
+		unset( $field['rowBackgroundChecked'], $field['rowBorderColourChecked'] );
+		$this->assertStringNotContainsString( ':has(', $this->css( 'sgs/form-field-checkbox', $field ) );
+	}
+
 	public function test_a_textarea_height_left_blank_prints_no_minimum_rule(): void {
 		$this->assertStringNotContainsString( 'min-height', $this->css( 'sgs/form-field-textarea', array( 'fieldName' => 'note' ) ) );
 		$this->assertStringContainsString(

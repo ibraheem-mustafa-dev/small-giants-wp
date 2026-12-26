@@ -96,6 +96,15 @@ if ( 'card' === ( $attributes['optionPresentation'] ?? 'plain' ) ) {
 			)
 		);
 	}
+	// The ticked row's own fill and border colour, over the resting and hover ones.
+	$sgs_cb_ticked = sgs_fill_decls( $attributes, array( 'base' => 'rowBackgroundChecked' ) )['normal'];
+	$sgs_cb_edge   = (string) ( $attributes['rowBorderColourChecked'] ?? '' );
+	if ( '' !== $sgs_cb_edge ) {
+		$sgs_cb_ticked[] = 'border-color:' . sgs_colour_value( $sgs_cb_edge );
+	}
+	if ( $sgs_cb_ticked ) {
+		$sgs_cb_css .= $sgs_cb_row . ':has(input[type="checkbox"]:checked){' . implode( ';', $sgs_cb_ticked ) . ';}';
+	}
 	$sgs_cb_vars = array();
 	$sgs_cb_size = $sgs_cb_len( $attributes['boxSize'] ?? '' );
 	if ( '' !== $sgs_cb_size ) {
