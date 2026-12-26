@@ -820,7 +820,10 @@
 						"clusters": [
 							"text"
 						],
-						"prefix": "privacyText"
+						"prefix": "privacyText",
+						"attrMap": {
+							"css:display": "registerHidePrivacy"
+						}
 					},
 					"resetErrorLine": {
 						"selector": ".sgs-account__reset-error",
@@ -3919,6 +3922,10 @@
 			"resetHideIntro": {
 				"type": "boolean",
 				"description": "Hide WooCommerce's intro paragraph. Unset keeps the stylesheet."
+			},
+			"registerHidePrivacy": {
+				"type": "boolean",
+				"description": "Hide WooCommerce's privacy paragraph on the create-account form. Unset shows it."
 			},
 			"resetRowMargin": {
 				"type": "object",

@@ -73,6 +73,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'resetFormPadding', 'box', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding' ), '' ),
 		// WooCommerce's form is a plain block, which takes no gap: the setting lays it out as a column.
 		array( 'resetFormGap', 'col', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap' ), '' ),
+		array( 'registerHidePrivacy', 'tog', '@r form.register .woocommerce-privacy-policy-text', array( 'display:none' ), '' ),
 		array( 'resetHideIntro', 'tog', '@r form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)', array( 'display:none' ), '' ),
 		array( 'resetRowMargin', 'box', '@r form.lost_reset_password .form-row', array( 'margin' ), '' ),
 		array( 'resetRowPadding', 'box', '@r form.lost_reset_password .form-row', array( 'padding' ), '' ),

@@ -182,6 +182,8 @@ export function signedOutInPage( { action, tokens, kind = null, values = [], bef
 	const labels = form ? fieldsOf( form ).map( ( i ) => norm( [ ...( i.labels?.[ 0 ]?.childNodes || [] ) ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) || i.labels?.[ 0 ]?.textContent || i.getAttribute( 'aria-label' ) ) ) : [];
 	const submit = form ? [ ...form.querySelectorAll( 'button, input' ) ].find( submits ) : null;
 	const words = ( el ) => ( el ? norm( el.textContent ) : null );
+	// The paragraphs the form draws under its first field, besides its labels, controls and messages.
+	const notes = firstField ? lines().filter( ( el ) => form.contains( el ) && comesBefore( firstField, el ) && worded( el ) && ! controlOf( el ) && ! inField( el ) && ! headingOf( el ) && ! el.closest( ALERT ) ) : [];
 	return {
 		shows: !! form,
 		fields: form ? fieldsOf( form ).map( ( i, n ) => {
@@ -189,7 +191,7 @@ export function signedOutInPage( { action, tokens, kind = null, values = [], bef
 			return { token: token( i ).find( Boolean ) ?? null, label: labels[ n ], placeholder: norm( i.getAttribute( 'placeholder' ) ) || null, x: r.x, y: r.y, w: r.width };
 		} ) : [],
 		title: words( title ), eyebrow: words( eyebrow ), intro: words( intro ), message: words( said ), messageInForm: !! said && !! form?.contains( said ), mark: words( mark ),
-		markSize: mark ? { glyph: parseFloat( getComputedStyle( mark ).fontSize ), box: mark.offsetWidth } : null, controls: controlWords, labels,
+		markSize: mark ? { glyph: parseFloat( getComputedStyle( mark ).fontSize ), box: mark.offsetWidth } : null, controls: controlWords, labels, notes: notes.map( words ),
 		submit: submit ? norm( submit.textContent || submit.value ) : null,
 		band: headings.filter( ( el ) => el !== title ).map( words ), backAbove: !! title && !! controls[ 0 ] && comesBefore( controls[ 0 ], title ),
 		pins: Object.fromEntries( Object.entries( { viewForm: form, viewTitle: title, viewEyebrow: eyebrow, viewIntro: intro, viewError: said, viewMark: mark, viewBox: box, viewBack: controls[ 0 ], viewSameBack: sameBack, viewAgain: controls.length > 1 ? controls.at( -1 ) : null } ).map( ( [ k, el ] ) => [ k, stamp( el ) ] ).filter( ( [ , v ] ) => v ) ),

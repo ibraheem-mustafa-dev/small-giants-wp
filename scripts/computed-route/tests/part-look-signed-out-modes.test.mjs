@@ -124,3 +124,11 @@ test( 'the sent view\'s own way out takes the back link\'s place; with the way b
 	}
 	assert.equal( of( [ 'Go back', 'Open it' ] ).set.headerLostSentAgainLabel, undefined );
 } );
+
+test( 'MUST FAIL: a create-account form that draws no paragraph hides WooCommerce\'s privacy one; one that draws a paragraph, or was not read, keeps it', () => {
+	const at = ( notes, token = 'new-password' ) => run( { register: { 1440: { fields: [ person( token, 'Pick one', 0, 0 ) ], notes } } }, [ ...ROWS, { attr_name: 'registerHidePrivacy' } ], [ ...KEYS, 'registerPasswordLabel' ] ).set.registerHidePrivacy;
+	assert.equal( at( [] ), true );
+	assert.equal( at( [ 'We keep your details to yourself.' ] ), undefined );
+	assert.equal( at( undefined ), undefined );
+	assert.equal( at( [], 'email' ), undefined, 'a form that sets no password is not the create-account one' );
+} );

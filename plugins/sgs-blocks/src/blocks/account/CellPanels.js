@@ -190,6 +190,14 @@ const ROWS_AUTH = [
 		),
 	],
 	[
+		'registerHidePrivacy',
+		'tog',
+		__(
+			"Hide WooCommerce's privacy paragraph on the create-account form",
+			'sgs-blocks'
+		),
+	],
+	[
 		'privacyLinkTextDecoration',
 		'sel',
 		__( 'Privacy text link underline', 'sgs-blocks' ),

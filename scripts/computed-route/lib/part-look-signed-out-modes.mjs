@@ -124,4 +124,6 @@ function registerForm( { words, said, write, from } ) {
 		}
 	}
 	Object.values( row ).includes( true ) && write( 'registerNameRow', row, 'the draft draws the first and the last name side by side at these widths' );
+	// WooCommerce prints a privacy paragraph in this form; a draft whose form holds no paragraph has none to show.
+	field( said, 'new-password' ) && 0 === said.notes?.length && write( 'registerHidePrivacy', true, 'the draft\'s create-account form draws no paragraph besides its fields, labels and buttons' );
 }

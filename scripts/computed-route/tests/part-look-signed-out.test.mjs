@@ -101,6 +101,9 @@ test( 'MUST FAIL: a create-account form behind a tab is opened, read and left ag
 	assert.equal( said.register.fields.length, 3 );
 	assert.equal( reads.registerButton[ 0 ].text, 'Join' );
 	assert.equal( reads.registerOptIn[ 0 ].text, 'Write to me' );
+	assert.deepEqual( said.register.notes, [] );
+	const noted = await walk( { tabs, joinView: JOIN.replace( '</form>', '<p>We keep your <a href="#">details</a> to yourself.</p></form>' ) } );
+	assert.deepEqual( noted.said.register.notes, [ 'We keep your details to yourself.' ] );
 	const trapped = await walk( { tabs: ( on ) => ( 'join' === on ? '' : tabs( on ) ), joinView: JOIN } );
 	assert.deepEqual( trapped.order, [ 'register' ] );
 	assert.match( trapped.notes.join(), /does not lead back to the sign-in form/ );
