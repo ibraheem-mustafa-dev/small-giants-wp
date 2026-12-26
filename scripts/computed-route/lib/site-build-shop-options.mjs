@@ -140,8 +140,75 @@ export function shopEvidence( a ) {
 	// The listing's own loop: the first loop inside the listing element beyond the ones around it (a card's own loops come after).
 	const loops = ( e ) => ( e?.membership || [] ).filter( ( m ) => 'sc-for' === m.kind );
 	const listed = listing ? index.elements.filter( inListing ).map( ( e ) => loops( e )[ loops( listing ).length ] ).find( Boolean )?.list ?? null : null;
-	const ev = { ...a, index, proposal, L, template, listing, listed, inListing, rail, count };
+	const ev = { ...a, index, proposal, L, template, listing, listed, inListing, rail, count, ...openedStates( inventory, index, rail ) };
 	return { ...ev, toggle: proposal.filterRail?.toggle ? index.byKey.get( proposal.filterRail.toggle ) : toggleOf( ev ) };
+}
+
+// What the shop's own controls open, as the inventory saved it (`inventory.revealed`, each record with the state that shows it,
+// lib/skeleton-reveal.mjs): `drawer`, the rail's elements in the simplest state that shows a rail the phone page does not; `added`,
+// the elements no page as it opens has, each once, with `inRail` saying whether it sits in the filter rail.
+function openedStates( inventory, index, rail ) {
+	const states = new Map();
+	for ( const r of inventory.revealed || [] ) {
+		const k = JSON.stringify( r.reveal?.keys ?? null );
+		states.set( k, [ ...( states.get( k ) || [] ), r ] );
+	}
+	const added = new Map();
+	const opened = [];
+	for ( const [ state, list ] of states ) {
+		const own = new Map( list.map( ( r ) => [ r.key, r ] ) );
+		const chain = ( key, seen = [] ) => {
+			const e = own.get( key ) || index.byKey.get( key );
+			return e && ! seen.includes( key ) ? chain( e.parentKey, [ ...seen, key ] ) : seen;
+		};
+		const inRail = ( r ) => Boolean( rail ) && chain( r.key ).includes( rail.key );
+		list.filter( ( r ) => ! index.byKey.has( r.key ) && ! added.has( r.key ) ).forEach( ( r ) => added.set( r.key, { ...r, inRail: inRail( r ), chain: chain( r.key ) } ) );
+		if ( rail && ! shownAt( rail, PHONE ) && shownAt( own.get( rail.key ), PHONE ) ) {
+			opened.push( { keys: Object.keys( JSON.parse( state ) || {} ).length, records: list.filter( inRail ).map( ( r ) => ( { ...r, chain: chain( r.key ), pageHas: index.byKey.has( r.key ) } ) ) } );
+		}
+	}
+	opened.sort( ( a, b ) => a.keys - b.keys || a.records.length - b.records.length );
+	return { drawer: opened[ 0 ]?.records || [], added: [ ...added.values() ] };
+}
+
+// The words of the catalogue's terms and brands, lower case: what a filter row or a chosen filter is named by.
+const termNames = ( ev ) => new Set( [ ...( ev.catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => t.name ) ), ...( ev.catalogue?.products || [] ).map( ( p ) => p.brand ) ].filter( Boolean ).map( ( n ) => squash( n ).toLowerCase() ) );
+
+// The rows of the rail's tickable lists: a term's or brand's words in the rail, outside any button (the chips are buttons).
+function listRowsOf( ev ) {
+	const names = termNames( ev );
+	return ev.rail ? ev.index.elements.filter( ( e ) => shownAt( e, WIDE ) && ev.index.chain( e.key ).includes( ev.rail.key ) && names.has( squash( e.words ).toLowerCase() ) && ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) ) : [];
+}
+
+// One value read on each list row's own `<label>` (its count, its tick box), every row agreeing: { value, count } or { why }.
+function onListRows( ev, of, what ) {
+	const rows = listRowsOf( ev );
+	const values = rows.map( ( row ) => {
+		const label = ev.index.chain( row.key ).find( ( k ) => 'label' === ev.index.byKey.get( k )?.tag );
+		const inside = label ? ev.index.elements.filter( ( e ) => e.key !== row.key && shownAt( e, WIDE ) && ev.index.chain( e.key ).includes( label ) ) : [];
+		return of( inside );
+	} ).filter( ( v ) => null !== v && undefined !== v );
+	const found = [ ...new Set( values ) ];
+	if ( ! values.length ) {
+		return { why: `the rail's list rows (${ rows.length }) show no ${ what }` };
+	}
+	return 1 === found.length ? { value: found[ 0 ], count: values.length } : { why: `the rail's list rows differ in ${ what } (${ found.join( ', ' ) })` };
+}
+
+const listCountOf = ( inside ) => inside.find( ( e ) => /^\(?\d+\)?$/.test( squash( e.words ) ) ) || null;
+const onListRowsAs = ( of, what, say ) => ( ev ) => {
+	const r = onListRows( ev, of, what );
+	return r.why ? no( r.why ) : yes( r.value, `the ${ r.count } list rows' ${ what } ${ say( r.value ) }` );
+};
+
+// The chosen filters: the buttons only a picked filter adds, each named by a term, alone or behind its group's name.
+function chosenChips( ev ) {
+	const names = [ ...termNames( ev ) ];
+	return ( ev.added || [] ).filter( ( e ) => 'button' === e.tag && shown( e ) ).map( ( e ) => {
+		const words = squash( e.words ).toLowerCase();
+		const name = names.find( ( n ) => words === n || ( words.endsWith( n ) && /:\s*$/.test( words.slice( 0, -n.length ) ) ) );
+		return name ? { ...e, grouped: words !== name } : null;
+	} ).filter( Boolean );
 }
 
 // The draft's own filter button when the proposal names none (the rail rule finds it only from the drawer's revealed
@@ -645,14 +712,40 @@ export const READERS = {
 		if ( ! ev.rail ) {
 			return no( 'the draft has no filter rail' );
 		}
-		// The rows of the rail's tickable lists: the words of a catalogue term (or a brand) outside any button, as the chips are buttons.
-		const names = new Set( [ ...( ev.catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => t.name ) ), ...( ev.catalogue?.products || [] ).map( ( p ) => p.brand ) ].filter( Boolean ).map( ( n ) => squash( n ).toLowerCase() ) );
-		const rows = ev.index.elements.filter( ( e ) => shownAt( e, WIDE ) && ev.index.chain( e.key ).includes( ev.rail.key ) && names.has( squash( e.words ).toLowerCase() ) && ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) );
+		const rows = listRowsOf( ev );
 		const sizes = [ ...new Set( rows.map( ( e ) => px( e.resolved?.[ WIDE ]?.[ 'font-size' ] ) ) ) ];
 		if ( ! rows.length ) {
 			return no( 'the rail shows no list rows (a catalogue term\'s words outside a button) at the widest width' );
 		}
 		return 1 === sizes.length && null !== sizes[ 0 ] ? yes( sizes[ 0 ], `the rail's ${ rows.length } list rows read ${ sizes[ 0 ] }px at ${ WIDE }` ) : no( `the rail's list rows read different sizes (${ sizes.join( ', ' ) }) or none in px` );
+	},
+	listWeight: ( ev ) => {
+		const rows = listRowsOf( ev );
+		const weights = [ ...new Set( rows.map( ( e ) => String( e.resolved?.[ WIDE ]?.[ 'font-weight' ] ?? '' ) ).filter( Boolean ) ) ];
+		return 1 === weights.length ? yes( weights[ 0 ], `the rail's ${ rows.length } list rows' words are weight ${ weights[ 0 ] }` ) : no( rows.length ? `the rail's list rows are drawn at different weights (${ weights.map( ( x ) => `${ x } on ${ rows.filter( ( e ) => String( e.resolved?.[ WIDE ]?.[ 'font-weight' ] ) === x ).length }` ).join( ', ' ) }), which one setting for every row cannot hold` : 'the rail shows no list rows at the widest width' );
+	},
+	listCountSize: onListRowsAs( ( inside ) => px( listCountOf( inside )?.resolved?.[ WIDE ]?.[ 'font-size' ] ), 'count size', ( v ) => `is ${ v }px` ),
+	listCountColour: onListRowsAs( ( inside ) => literalColour( styleOf( listCountOf( inside ), 'color' ) ), 'count colour', ( v ) => `is ${ v }` ),
+	listBoxSize: onListRowsAs( ( inside ) => px( styleOf( inside.find( ( e ) => 'input' === e.tag && 'checkbox' === e.attrs?.type ), 'width' ) ), 'tick box width', ( v ) => `is ${ v }px` ),
+	drawerHeadingSize: ( ev ) => {
+		// The title of the drawer's own header: words the page as it opens does not have, beside a button it does not have either.
+		const only = ev.drawer.filter( ( e ) => ! e.pageHas && shownAt( e, PHONE ) );
+		const titles = only.filter( ( e ) => 'button' !== e.tag && squash( e.words ) && ! e.chain.slice( 1 ).some( ( k ) => only.some( ( o ) => o.key === k && 'button' === o.tag ) ) && only.some( ( o ) => 'button' === o.tag && o.parentKey === e.parentKey ) );
+		const size = 1 === titles.length ? px( titles[ 0 ].resolved?.[ PHONE ]?.[ 'font-size' ] ) : null;
+		return size ? yes( size, `the opened drawer's title "${ squash( titles[ 0 ].words ) }" is ${ size }px at ${ PHONE }` ) : no( ev.drawer.length ? 'the opened drawer has no one title beside its close button' : 'the draft opens no filter drawer at the phone width' );
+	},
+	activePlace: ( ev ) => {
+		const chips = chosenChips( ev ).filter( ( e ) => shownAt( e, WIDE ) );
+		if ( ! ev.rail || ! chips.length ) {
+			return no( 'no state the draft\'s own filters open showed a chosen filter' );
+		}
+		const out = chips.filter( ( e ) => ! e.inRail );
+		return yes( out.length ? 'bar' : 'panel', `a picked filter's chip sits ${ out.length ? 'outside' : 'inside' } the filter panel at ${ WIDE } ("${ squash( ( out[ 0 ] || chips[ 0 ] ).words ) }")` );
+	},
+	activePrefix: ( ev ) => {
+		const chips = chosenChips( ev );
+		const kinds = [ ...new Set( chips.map( ( e ) => e.grouped ) ) ];
+		return 1 === kinds.length ? yes( kinds[ 0 ], `a chosen filter reads "${ squash( chips[ 0 ].words ) }"` ) : no( chips.length ? 'the chosen filters are worded two ways' : 'no state the draft\'s own filters open showed a chosen filter' );
 	},
 	groupGap: ( ev ) => oneOfGroupHeads( ev, ( h ) => styleOf( h.wrap, 'gap' ), 'space between a group heading\'s count and arrow' ),
 	groupCountSize: ( ev ) => oneOfGroupHeads( ev, ( h ) => h.count?.resolved?.[ WIDE ]?.[ 'font-size' ], 'group count text size' ),
