@@ -55,3 +55,11 @@ test( 'MUST FAIL: each link of the run is named for its own text colours, rest a
 	assert.deepEqual( list.draftItemTexts, { 1: { tpl: 'Root/3#0' }, 2: { tpl: 'Root/4#0' }, 3: { tpl: 'Root/5#0' } } );
 } );
 
+
+test( 'a list with no wrapper names its last link, so Fill judges the space after the list to it', () => {
+	const inv = inventory( [ null, null, null ] );
+	inv.elements.push( el( 'Root/6#0', 'Root/2#0', 'span', 'Open weekdays', { depth: 2, box: boxAt( 132 ) } ) );
+	const got = nodes( proposeSkeleton( { inventory: inv, facts: facts(), surface: 'home', surfaceKind: 'page', surfaceName: 'Home', db, rootComponent: 'Site', openers: {} } ).skeleton ).find( ( n ) => n.draftItemTexts );
+	assert.equal( got.draftRef.tpl, 'Root/3#0' );
+	assert.deepEqual( got.draftRunEnd, { tpl: 'Root/5#0' } );
+} );

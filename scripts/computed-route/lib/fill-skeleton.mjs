@@ -44,6 +44,9 @@ export const SLOT_WRAPPER_SLOT = '>slot-wrapper:';
 // The slot name of the dissolved wrapper right after a block (`draftSpaceAfter`): read as a target of its own, its distance below
 // the block folded into the block's bottom margin before anything is resolved (lib/fill-space-after.mjs).
 export const SPACE_AFTER_SLOT = '>space-after';
+// The slot name of the last draft element of a run a block is drawn from with no wrapper of its own (`draftRunEnd`: a list made
+// of sibling links): read only for how far the block reaches when the space to its neighbours is judged (planSpacing).
+export const RUN_END_SLOT = '>run-end';
 // The slot names of a split hero's dissolved grid wrapper and media wrapper (`draftHostWrappers`): each read as a target of its own and
 // folded into the hero's own layout and media reads before anything is resolved (lib/fill-host-wrappers.mjs).
 export const HOST_GRID_SLOT = '>host-grid';
@@ -201,6 +204,7 @@ export function skeletonNodes( tree ) {
 			// The dissolved wrapper right after the block (`draftSpaceAfter`): read only for the space between the two
 			// (lib/fill-space-after.mjs). Its tpl finder names the element page-wide and marks no scope.
 			node.draftSpaceAfter && rec.targets.push( { id: `${ index }:${ SPACE_AFTER_SLOT }`, index, slot: SPACE_AFTER_SLOT, finder: node.draftSpaceAfter, scoped: true, state: null } );
+			node.draftRunEnd && rec.targets.push( { id: `${ index }:${ RUN_END_SLOT }`, index, slot: RUN_END_SLOT, finder: node.draftRunEnd, scoped: true, state: null } );
 			// The split hero's dissolved grid and media wrappers (`draftHostWrappers`): read for the layout the hero lays out itself
 			// (lib/fill-host-wrappers.mjs). Each tpl finder names its element page-wide and marks no scope.
 			node.draftHostWrappers?.grid && rec.targets.push( { id: `${ index }:${ HOST_GRID_SLOT }`, index, slot: HOST_GRID_SLOT, finder: node.draftHostWrappers.grid, scoped: true, state: null } );
@@ -360,6 +364,9 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
+		if ( undefined !== node.draftRunEnd && ( undefined === node.draftRef || finderProblem( node.draftRunEnd ) ) ) {
+			problems.push( `${ label } draftRunEnd must be one finder on a node with a draftRef` );
+		}
 		// `draftStage`: the held stage a pinned timeline unwrapped (lib/fill-pin-stage.mjs), one finder.
 		if ( undefined !== node.draftStage && ( undefined === node.draftRef || finderProblem( node.draftStage ) ) ) {
 			problems.push( `${ label } draftStage must be one finder on a node with a draftRef` );
@@ -477,7 +484,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftFormHeader', 'draftFieldGrid', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftRunEnd', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftFormHeader', 'draftFieldGrid', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

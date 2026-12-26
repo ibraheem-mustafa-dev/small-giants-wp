@@ -13,6 +13,7 @@ import { contentPartHomes, filledPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
 import { spacingOwnership } from './fill-spacing.mjs';
 import { carriedSpaces, drawnReach, gapItems, innerGap } from './fill-gap-items.mjs';
+import { RUN_END_SLOT } from './fill-skeleton.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext, settingPaints } from './equal-context.mjs';
@@ -577,6 +578,16 @@ export const draftOf = ( snaps, get ) => Object.fromEntries( Object.entries( sna
 // A child's own margins as read, in px per side (a side the read gives no px length is left out: the pair is then unknown).
 const ownMargin = ( styles ) => Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( k ) => [ k, /^-?[\d.]+px$/.test( String( styles?.[ `margin-${ k }` ] ?? '' ).trim() ) ? parseFloat( styles[ `margin-${ k }` ] ) : null ] ).filter( ( [ , v ] ) => null !== v ) );
 
+// A block's box out to the last element of the run it is drawn from (`draftRunEnd`); the box itself where it has none.
+const reaching = ( r, end ) => {
+	if ( ! end ) {
+		return r;
+	}
+	const x = Math.min( r.x, end.x );
+	const y = Math.min( r.y, end.y );
+	return { ...r, x, y, w: Math.max( r.x + r.w, end.x + end.w ) - x, h: Math.max( r.y + r.h, end.y + end.h ) - y };
+};
+
 export function planSpacing( st, rec ) {
 	const kids = rec.children;
 	if ( ! kids.length || ! rec.targets.length ) {
@@ -602,14 +613,17 @@ export function planSpacing( st, rec ) {
 		return { x, y, w: Math.max( ...boxes.map( ( b ) => b.x + b.w ) ) - x, h: Math.max( ...boxes.map( ( b ) => b.y + b.h ) ) - y, inFlow: true };
 	};
 	for ( const w of READ_WIDTHS ) {
-		const rects = measured.map( ( c ) => {
+		const ends = measured.map( ( c ) => st.reads.widths[ w ]?.[ `${ c }:${ RUN_END_SLOT }` ] );
+		const rects = measured.map( ( c, i ) => {
 			const s = st.reads.widths[ w ]?.[ `${ c }:` ];
-			return s && ! s.missing ? { ...( s.layoutRect || s.rect ), inFlow: s.inFlow } : standIn( c, w );
+			return s && ! s.missing ? reaching( { ...( s.layoutRect || s.rect ), inFlow: s.inFlow }, drawnBox( ends[ i ] ) ) : standIn( c, w );
 		} );
 		// Each measured child's own margins, which sit inside the rendered gaps beside the parent's gap (lib/fill-spacing.mjs::spacingOwnership).
 		measured.forEach( ( c, i ) => {
 			const s = st.reads.widths[ w ]?.[ `${ c }:` ];
-			rects[ i ] && s && ! s.missing && ( rects[ i ].margin = ownMargin( s.styles ) );
+			// A run's margin after it is its last element's.
+			const after = drawnBox( ends[ i ] ) ? ownMargin( ends[ i ].styles ) : {};
+			rects[ i ] && s && ! s.missing && ( rects[ i ].margin = { ...ownMargin( s.styles ), ...Object.fromEntries( Object.entries( after ).filter( ( [ k ] ) => 'right' === k || 'bottom' === k ) ) } );
 		} );
 		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
 		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );
@@ -631,7 +645,8 @@ export function planSpacing( st, rec ) {
 			const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 			const own = measured.map( ( c ) => {
 				const styles = st.reads.widths[ w ]?.[ `${ c }:` ]?.styles;
-				const bottom = styles ? px( styles[ 'margin-bottom' ] ) : null;
+				const last = st.reads.widths[ w ]?.[ `${ c }:${ RUN_END_SLOT }` ];
+				const bottom = styles ? px( ( drawnBox( last ) ? last.styles : styles )?.[ 'margin-bottom' ] ) : null;
 				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: null === bottom ? null : bottom + ( shared ? innerGap( { st, rec, child: c, held, holderId: holder?.id, width: w } ) : 0 ) } : null;
 			} );
 			// Each child's parts drawn at this width: every other element its block reads, and the boxes folded onto its root (lib/fill-pin-stage.mjs).

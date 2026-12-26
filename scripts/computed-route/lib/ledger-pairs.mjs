@@ -4,7 +4,7 @@
 // that path from the live block root (parity/lib/ref-trace.mjs::elementPath steps) with a draft element found inside the
 // node's own. Draft elements of the inventory no target reads are listed as unpaired, each with its proposal row.
 // Pure functions: no browser, no site, no file reads.
-import { skeletonNodes, expandSiteInfoRows, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT, SPACE_AFTER_SLOT, HOST_GRID_SLOT, HOST_MEDIA_SLOT, FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT, PIN_STAGE_SLOT, REVEAL_IMAGE_SLOT, ITEM_SLOT, ITEM_TEXT_SLOT } from './fill-skeleton.mjs';
+import { skeletonNodes, expandSiteInfoRows, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT, SPACE_AFTER_SLOT, HOST_GRID_SLOT, HOST_MEDIA_SLOT, FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT, PIN_STAGE_SLOT, REVEAL_IMAGE_SLOT, ITEM_SLOT, ITEM_TEXT_SLOT, RUN_END_SLOT } from './fill-skeleton.mjs';
 
 const tplOf = ( f ) => ( f && 'object' === typeof f && 'string' === typeof f.tpl ? f.tpl : null );
 
@@ -30,7 +30,7 @@ export function ledgerTargets( skeleton, surface ) {
 		for ( const t of rec.targets ) {
 			// A dissolved wrapper read only as evidence (the band's width, the space after a block) and the link a root is read through
 			// (folded into the root's read, lib/fill-link-root.mjs) have no live element of their own to pair.
-			if ( String( t.slot ).startsWith( BAND_WRAPPER_SLOT ) || String( t.slot ).startsWith( ITEM_SLOT ) || String( t.slot ).startsWith( ITEM_TEXT_SLOT ) || LINK_ROOT_SLOT === t.slot || SPACE_AFTER_SLOT === t.slot || HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot || FORM_INSET_SLOT === t.slot || FORM_HEADER_SLOT === t.slot || FORM_GRID_SLOT === t.slot || PIN_STAGE_SLOT === t.slot || REVEAL_IMAGE_SLOT === t.slot ) {
+			if ( String( t.slot ).startsWith( BAND_WRAPPER_SLOT ) || String( t.slot ).startsWith( ITEM_SLOT ) || String( t.slot ).startsWith( ITEM_TEXT_SLOT ) || LINK_ROOT_SLOT === t.slot || SPACE_AFTER_SLOT === t.slot || RUN_END_SLOT === t.slot || HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot || FORM_INSET_SLOT === t.slot || FORM_HEADER_SLOT === t.slot || FORM_GRID_SLOT === t.slot || PIN_STAGE_SLOT === t.slot || REVEAL_IMAGE_SLOT === t.slot ) {
 				continue;
 			}
 			const draftFinder = t.scoped ? scopeFinder( t.finder, scopeSelector( rec.index ) ) : t.finder;

@@ -400,6 +400,8 @@ export function makeUnits( ctx ) {
 		// own hover colour where it differs from the list's (lib/fill-item-hover.mjs).
 		const linked = els.filter( ( l ) => ! removedBy( l ) );
 		li?.textColourHover && ! rows && node.draftRef && ( node.draftItemTexts = Object.fromEntries( linked.map( ( l, i ) => [ i + 1, finder( l ) ] ) ) );
+		// With no wrapper the list reaches from its first link to its last, so the space to its neighbours is judged to both.
+		! host && node.draftRef && linked.length > 1 && ( node.draftRunEnd = finder( linked.at( -1 ) ) );
 		// Each item's own marker is read at the draft element that draws it, at that copy's marker part (lib/fill-list-marker.mjs).
 		const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ), host ?? first );
 		Object.keys( markers ).length && node.draftRef && ( node.draftSlots = { ...node.draftSlots, ...markers } );
