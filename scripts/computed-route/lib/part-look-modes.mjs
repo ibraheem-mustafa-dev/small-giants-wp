@@ -6,6 +6,8 @@
 //   neighbours              parts that must be found, so an absence is never read from a failed read
 //   unsure                  with whenAbsent: looser parts that find an element of the same kind the strict locator cannot place (a
 //                           view link drawn as a button, a quantity select); one found leaves the setting unwritten as a gap row
+//   whenRepeats             the draft draws two or more copies of the part at the widest width that draws it (a line under more than one
+//                           option card, where the block's default draws it under one)
 //   whenBelow               { part, of, width }: at that width the first drawn copy of `part` sits beneath the first drawn copy of `of`
 //                           (it starts where `of` ends); either undrawn, or any other place, writes nothing. With `stacked` { part, of } (a
 //                           from.stackBelow pair), the width is the widest one under that pair's stacking width where both are drawn
@@ -291,6 +293,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: has( reads, rule.whenDrawnEverywhere ) ? 'notEveryWidth' : 'notDrawn' };
 			continue;
 		}
+		if ( rule.whenRepeats && instances( reads, rule.whenRepeats ).filter( drawn ).length < 2 ) {
+			out.settings[ rule.setting ] = { code: has( reads, rule.whenRepeats ) ? 'notRepeated' : 'notDrawn' };
+			continue;
+		}
 		let penceEvidence = '';
 		// Sums that print a whole amount with its pence ("£5.00", never "£5"): the pennies a shop may drop from product prices.
 		if ( rule.whenPence ) {
@@ -401,7 +407,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenAbove ? aboveEvidence : rule.whenSameBox ? sameEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenAbove ? aboveEvidence : rule.whenSameBox ? sameEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : rule.whenRepeats ? `the draft draws ${ rule.whenRepeats } more than once` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;

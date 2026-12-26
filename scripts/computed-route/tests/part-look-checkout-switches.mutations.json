@@ -100,5 +100,17 @@
 		"find": "\"square\": true,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"checkedFrom\": \"option-mark-chosen\"",
 		"replace": "\"square\": false,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"checkedFrom\": \"option-mark-chosen\"",
 		"why": "a small square element is no longer read as a mark"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "instances( reads, rule.whenRepeats ).filter( drawn ).length < 2",
+		"replace": "instances( reads, rule.whenRepeats ).filter( drawn ).length < 1",
+		"why": "one description under the chosen card alone shows every description"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenRepeats\": \"shipping-description\",",
+		"replace": "\"whenRepeats\": \"shipping-label\",",
+		"why": "the rule counts the option titles instead of their descriptions"
 	}
 ]

@@ -688,6 +688,7 @@ return array(
 	'sgsRadioOptionLayoutWidth' => array( 'type' => 'object' ),
 	'sgsRowGap' => array( 'type' => 'object' ),
 	'sgsSameTermAs' => array( 'type' => 'string' ),
+	'sgsShippingDescriptionEveryOption' => array( 'type' => 'boolean' ),
 	'sgsShippingDescriptionFontFamily' => array( 'type' => 'string' ),
 	'sgsShippingDescriptionFontSize' => array( 'type' => 'number' ),
 	'sgsShippingDescriptionFontSizeMobile' => array( 'type' => 'number' ),

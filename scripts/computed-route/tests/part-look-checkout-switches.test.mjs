@@ -38,6 +38,20 @@ test( 'negative control: a card with a mark at any width keeps the dot, and an u
 	assert.equal( none.settings.sgsOptionHideDot.code, 'neighboursNotFound' );
 } );
 
+test( 'a description the draft draws under more than one option card shows under every delivery option', () => {
+	const lines = everywhere( [ el( 'a', BUTTON, 'Two days' ), el( 'b', BUTTON, 'Next day' ) ] );
+	const out = run( 'sgsShippingDescriptionEveryOption', { 'shipping-description': lines } );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsShippingDescriptionEveryOption', true ] ] );
+} );
+
+test( 'negative control: a description under one card only, or none, keeps WooCommerce showing the chosen one', () => {
+	for ( const [ reads, code ] of [ [ { 'shipping-description': everywhere( [ el( 'a', BUTTON, 'Two days' ) ] ) }, 'notRepeated' ], [ {}, 'notDrawn' ] ] ) {
+		const out = run( 'sgsShippingDescriptionEveryOption', reads );
+		assert.equal( out.writes.length, 0 );
+		assert.equal( out.settings.sgsShippingDescriptionEveryOption.code, code );
+	}
+} );
+
 test( 'the summary goes after the button where it sits beneath the button at the phone width', () => {
 	const out = run( 'sgsSummaryPlacement', { 'place-order': everywhere( [ el( 'pay', BUTTON ) ] ), summary: everywhere( [ el( 'sum', beneath ) ] ) } );
 	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsSummaryPlacement', 'after' ] ] );

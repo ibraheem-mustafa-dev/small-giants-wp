@@ -57,6 +57,33 @@ describe( 'checkout delivery cards', () => {
 		expect( collect.querySelector( '.sgs-delivery-card__description' ).textContent ).toBe( "I'll fit and adjust them to you in person." );
 	} );
 
+	const RATE_LIST = ( rates ) => rates.map( ( r ) => '<label class="wc-block-components-radio-control__option"><input type="radio" value="' + r.rate_id + '"><div class="wc-block-components-radio-control__option-layout"><div class="wc-block-components-radio-control__label-group">' + r.name + '</div></div></label>' ).join( '' );
+	const TWO = [ rate( 'flat_rate:1', 'flat_rate', '395', { description: 'Arrives in <b>two</b> days' } ), rate( 'flat_rate:2', 'flat_rate', '545', { description: 'Arrives the next day' } ) ];
+	const own = () => [ ...document.querySelectorAll( '.sgs-option-description' ) ].map( ( n ) => n.textContent );
+	function rateList( config ) {
+		window.sgsDeliveryCards = config;
+		const { notify } = mount( { rates: TWO } );
+		q( '.wp-block-woocommerce-checkout-shipping-methods-block' ).innerHTML = '<div class="wc-block-components-shipping-rates-control">' + RATE_LIST( TWO ) + '</div>';
+		notify();
+		return notify;
+	}
+
+	it( 'puts each rate description under its option while WooCommerce draws none there', () => {
+		const notify = rateList( { everyDescription: true } );
+		expect( own() ).toEqual( [ 'Arrives in two days', 'Arrives the next day' ] );
+		// WooCommerce draws its own under the option that becomes chosen: the added copy goes.
+		const chosen = document.querySelectorAll( '.wc-block-components-radio-control__option-layout' )[ 0 ];
+		chosen.insertAdjacentHTML( 'beforeend', '<div class="wc-block-components-radio-control__description-group">Arrives in two days</div>' );
+		notify();
+		expect( own() ).toEqual( [ 'Arrives the next day' ] );
+		expect( chosen.querySelectorAll( '.wc-block-components-radio-control__description-group' ).length ).toBe( 1 );
+	} );
+
+	it( 'leaves the options as WooCommerce draws them without the setting', () => {
+		rateList( {} );
+		expect( own() ).toEqual( [] );
+	} );
+
 	it( 'marks a free price, and only a free one, for the Free price colour', () => {
 		mount( { rates: [ rate( 'flat_rate:1', 'flat_rate', '495' ), PICK ] } );
 		const [ ship, collect ] = opts();

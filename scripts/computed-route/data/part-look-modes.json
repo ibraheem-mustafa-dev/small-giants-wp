@@ -1562,6 +1562,12 @@
 					"note": "WooCommerce pads the space under every order picture but the last"
 				},
 				{
+					"setting": "sgsShippingDescriptionEveryOption",
+					"value": true,
+					"whenRepeats": "shipping-description",
+					"note": "WooCommerce draws a delivery rate's description under the chosen option only; a draft that draws one under each option keeps them all shown"
+				},
+				{
 					"setting": "sgsDeliveryOptionsInAddressStep",
 					"value": true,
 					"whenSameBox": {

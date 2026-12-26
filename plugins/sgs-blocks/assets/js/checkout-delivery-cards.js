@@ -6,9 +6,12 @@
  * rate's price and description (read from the Store API cart in `wc/store/cart`), folds the second step when it holds
  * a single choice (one delivery rate while Ship is chosen, one pickup location while Collect is chosen), and prints the
  * pickup address under the cards while Collect is chosen. The theme stylesheet lays the toggle out as cards and hides a
- * folded step. Without the toggle, `wp.data` or the cart store it does nothing.
+ * folded step. Without the toggle the cards are left as they are; without `wp.data` or the cart store it does nothing.
  *
- * `window.sgsDeliveryCards`: { collectFrom: string, collectionLabel: string, deliveryLabel: string }; %s in `collectFrom` becomes the address, and
+ * With `everyDescription` set, each delivery rate option also carries its description while it is not chosen
+ * (WooCommerce draws it under the chosen one only), in WooCommerce's own classes so the same settings style it.
+ *
+ * `window.sgsDeliveryCards`: { collectFrom: string, collectionLabel: string, deliveryLabel: string, everyDescription?: boolean }; %s in `collectFrom` becomes the address, and
  * `collectionLabel` and `deliveryLabel` (when set) replace the order summary's delivery line while Collect or Ship is chosen.
  */
 ( function () {
@@ -23,6 +26,10 @@
 	var PRICE = 'sgs-delivery-card__price';
 	var DESCRIPTION = 'sgs-delivery-card__description';
 	var ADDRESS = 'sgs-delivery-address';
+	var RATE_OPTION = '.wc-block-components-shipping-rates-control .wc-block-components-radio-control__option';
+	var RATE_LAYOUT = '.wc-block-components-radio-control__option-layout';
+	var GROUP = 'wc-block-components-radio-control__description-group';
+	var ADDED = 'sgs-option-description';
 	var SUMMARY_LABEL = '.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-shipping .wc-block-components-totals-item__label';
 
 	if ( ! window.wp || ! window.wp.data || typeof window.wp.data.subscribe !== 'function' ) {
@@ -37,15 +44,22 @@
 		return i18n && typeof i18n.__ === 'function' ? i18n.__( text, 'woocommerce' ) : text;
 	}
 
-	function packageRates() {
+	function cartPackages() {
 		try {
 			var store = data.select( 'wc/store/cart' );
 			var cart = store && typeof store.getCartData === 'function' ? store.getCartData() : null;
-			var packages = cart && Array.isArray( cart.shippingRates ) ? cart.shippingRates : [];
-			return packages.length && Array.isArray( packages[ 0 ].shipping_rates ) ? packages[ 0 ].shipping_rates : [];
+			return cart && Array.isArray( cart.shippingRates ) ? cart.shippingRates : [];
 		} catch ( e ) {
 			return [];
 		}
+	}
+
+	function ratesOf( pack ) {
+		return pack && Array.isArray( pack.shipping_rates ) ? pack.shipping_rates : [];
+	}
+
+	function packageRates() {
+		return ratesOf( cartPackages()[ 0 ] );
 	}
 
 	function isPickup( rate ) {
@@ -176,6 +190,38 @@
 		}
 	}
 
+	// WooCommerce draws a rate's description under the chosen option only; the added copy goes while its own is there.
+	function describeEvery( root ) {
+		var texts = {};
+		cartPackages().forEach( function ( pack ) {
+			ratesOf( pack ).forEach( function ( rate ) {
+				texts[ rate.rate_id ] = plain( rate.description );
+			} );
+		} );
+		root.querySelectorAll( RATE_OPTION ).forEach( function ( option ) {
+			var input = option.querySelector( 'input[type="radio"]' );
+			var layout = option.querySelector( RATE_LAYOUT ) || option;
+			var added = layout.querySelector( '.' + ADDED );
+			var theirs = layout.querySelector( '.' + GROUP + ':not(.' + ADDED + ')' );
+			var text = ! theirs && input ? texts[ input.value ] || '' : '';
+			if ( ! text ) {
+				if ( added ) {
+					added.remove();
+				}
+				return;
+			}
+			if ( ! added ) {
+				added = document.createElement( 'div' );
+				added.className = GROUP + ' ' + GROUP + '--column ' + ADDED;
+				added.appendChild( document.createElement( 'span' ) ).className = 'wc-block-components-radio-control__secondary-description';
+				layout.appendChild( added );
+			}
+			if ( added.firstChild.textContent !== text ) {
+				added.firstChild.textContent = text;
+			}
+		} );
+	}
+
 	function apply() {
 		var root = document.querySelector( ROOT );
 		if ( ! root || applying ) {
@@ -184,6 +230,9 @@
 		applying = true;
 		try {
 			decorate( root );
+			if ( config.everyDescription ) {
+				describeEvery( root );
+			}
 		} finally {
 			applying = false;
 		}

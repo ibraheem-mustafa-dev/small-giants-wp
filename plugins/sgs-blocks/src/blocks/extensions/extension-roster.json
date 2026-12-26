@@ -672,6 +672,7 @@
 				"sgsSummaryPlacement": { "type": "string", "enum": [ "before", "after" ], "role": "layout", "css_property": "input:summary-placement", "css_element": "actions" },
 				"sgsSummaryOnPhone": { "type": "string", "enum": [ "top" ], "role": "layout", "css_property": "input:summary-on-phone", "css_element": "actions" },
 				"sgsDeliveryOptionsInAddressStep": { "type": "boolean", "role": "layout", "css_property": "input:join-step", "css_element": "shipping-option" },
+				"sgsShippingDescriptionEveryOption": { "type": "boolean", "role": "behaviour", "css_property": "input:every-option", "css_element": "shipping-option" },
 				"sgsLoginPromptPlacement": { "type": "string", "enum": [ "below" ], "role": "layout", "css_property": "input:placement", "css_element": "login-prompt" },
 				"sgsStepConnector": { "type": "string", "enum": [ "shown", "hidden" ], "role": "layout", "css_property": "input:connector", "css_element": "step-connector" },
 				"sgsStepConnectorColour": { "type": "string", "role": "visual", "css_property": "border-left-color", "css_element": "step-connector" },

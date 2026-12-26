@@ -149,6 +149,13 @@ export function SummaryPlacementControl( { attributes, setAttributes } ) {
 				onChange={ ( val ) => setAttributes( { sgsDeliveryOptionsInAddressStep: val || undefined } ) }
 				__nextHasNoMarginBottom
 			/>
+			<ToggleControl
+				label={ __( 'Description under every delivery option', 'sgs-blocks' ) }
+				help={ __( 'Shows each option its description, such as when it arrives. Otherwise only the chosen option shows it. Seen on the live checkout.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsShippingDescriptionEveryOption }
+				onChange={ ( val ) => setAttributes( { sgsShippingDescriptionEveryOption: val || undefined } ) }
+				__nextHasNoMarginBottom
+			/>
 		</>
 	);
 }

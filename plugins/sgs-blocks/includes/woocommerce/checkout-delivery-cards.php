@@ -6,7 +6,8 @@
  * option its price and description and folds the step that repeats it (see the script). Two optional wording keys of the
  * block's `sgsCheckoutStrings` attribute: `shipLabel` renames the toggle's "Ship" option (a client-side translation
  * filter, added before the block mounts) and `collectionLabel` and `deliveryLabel` are the order summary's delivery line while Collect or
- * Ship is chosen. A site without the toggle sees no change.
+ * Ship is chosen. A site without the toggle sees none of this. The block's `sgsShippingDescriptionEveryOption` switch
+ * adds each delivery rate's description under the options that are not chosen, with or without the toggle.
  *
  * @package SGS\Blocks
  */
@@ -72,6 +73,9 @@ function sgs_checkout_delivery_cards_inject( $block_content, $block ) {
 			'collectionLabel' => sgs_checkout_delivery_cards_text( $attrs, 'collectionLabel' ),
 			'deliveryLabel'   => sgs_checkout_delivery_cards_text( $attrs, 'deliveryLabel' ),
 		);
+		if ( true === ( $attrs['sgsShippingDescriptionEveryOption'] ?? false ) ) {
+			$config['everyDescription'] = true;
+		}
 		wp_add_inline_script(
 			'sgs-checkout-delivery-cards',
 			'window.sgsDeliveryCards = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . ';',
