@@ -1377,7 +1377,7 @@
 			"id": "accordion",
 			"block": "sgs/accordion",
 			"recordKind": "accordion",
-			"settings": { "several": "allowMultiple", "openAtRest": "defaultOpen", "itemOpen": "isOpen", "title": "title", "category": "category", "categoryShown": "showCategoryEyebrow", "categoryAlways": "categoryEyebrowAlways" },
+			"settings": { "several": "allowMultiple", "openAtRest": "defaultOpen", "itemOpen": "isOpen", "title": "title", "category": "category", "categoryShown": "showCategoryEyebrow", "categoryAlways": "categoryEyebrowAlways", "panelAtOnce": "panelDuration" },
 			"toggle": {
 				"settings": { "open": "openIcon", "close": "closeIcon" },
 				"turns": [ { "icon": "plus", "by": [ 45, 135, 225, 315 ], "is": "x" }, { "icon": "plus", "by": [ 90, 180, 270 ], "is": "plus" }, { "icon": "x", "by": [ 45, 135, 225, 315 ], "is": "plus" }, { "icon": "minus", "by": [ 180 ], "is": "minus" }, { "icon": "minus", "by": [ 90, 270 ], "is": "plus" }, { "icon": "chevron-down", "by": [ 180 ], "is": "chevron-up" }, { "icon": "chevron-up", "by": [ 180 ], "is": "chevron-down" }, { "icon": "chevron-right", "by": [ 90 ], "is": "chevron-down" }, { "icon": "chevron-right", "by": [ 270 ], "is": "chevron-up" } ],

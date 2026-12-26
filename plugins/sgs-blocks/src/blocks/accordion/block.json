@@ -276,8 +276,11 @@
           "motion": false,
           "label": "Accordion item",
           "order": 6,
-          "clusters": ["fill", "layout"],
+          "clusters": ["fill", "layout", "motion"],
           "attrMap": {
+            "css:transition-duration": "itemTransitionDuration",
+            "css:transition-timing-function": "itemTransitionEasing",
+            "input:easing-custom": "itemTransitionEasingCustom",
             "css:box-shadow": "itemShadow",
             "css:box-shadow-color": "itemShadowColour",
             "input:accordion-style": "accordionStyle"
@@ -1330,6 +1333,22 @@
       "type": "string",
       "default": "",
       "description": "A hand-typed cubic-bezier(x1, y1, x2, y2) curve, read only when panelEasing is 'custom'."
+    },
+    "itemTransitionDuration": {
+      "type": "number",
+      "default": 0,
+      "description": "Milliseconds (1 to 3000) an item's background, shadow and border take to change when it opens or closes. 0 changes them at once."
+    },
+    "itemTransitionEasing": {
+      "type": "string",
+      "default": "",
+      "enum": [ "", "ease", "ease-out", "ease-in-out", "default", "emphasised", "quart-out", "standard", "drafts", "ease-in", "spring", "linear", "custom" ],
+      "description": "Curve of an item's colour and shadow fade, from the shared motion easing list (includes/helpers-motion-easing.php). Empty keeps the theme's default curve."
+    },
+    "itemTransitionEasingCustom": {
+      "type": "string",
+      "default": "",
+      "description": "A hand-typed cubic-bezier(x1, y1, x2, y2) curve, read only when itemTransitionEasing is 'custom'."
     },
     "itemTitleFontWeight": {
       "type": "string",

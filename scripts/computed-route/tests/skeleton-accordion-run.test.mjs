@@ -19,16 +19,16 @@ const LOGIC = `class Component {
 	}
 }`;
 const ring = N( 'span', { attrs: { 'aria-hidden': 'true' }, box: [ 36, 36 ], words: '+', style: ( c ) => `width:36px;height:36px;transform:rotate(${ 0 === c ? 45 : 0 }deg)` } );
-const unit = N( 'div', { loop: { list: 'faqs', as: 'f', copies: 3 } }, [
+const unitWith = ( answer = {} ) => N( 'div', { loop: { list: 'faqs', as: 'f', copies: 3 } }, [
 	N( 'button', { click: 'f.toggle' }, [
 		N( 'span', { style: 'font-size:12px', words: ( c ) => [ 'Ordering', 'Allergens', 'Gifts' ][ c ], text: 'f.cat' } ),
 		N( 'span', { style: 'font-size:19px', words: ( c ) => [ 'When will it arrive?', 'What is in them?', 'Can I send one?' ][ c ], text: 'f.q' } ),
 		ring,
 	] ),
-	N( 'p', { ifOn: '{{ f.open }}', shownIn: [ 0 ], words: ( c ) => [ 'In three days.', 'Oats and milk.', 'Yes, with a note.' ][ c ], text: 'f.a' } ),
+	N( 'p', { ifOn: '{{ f.open }}', shownIn: [ 0 ], words: ( c ) => [ 'In three days.', 'Oats and milk.', 'Yes, with a note.' ][ c ], text: 'f.a', ...answer } ),
 ] );
 // The list's parent also holds a count line (so the items are a run, not a wrapper's whole content).
-const page = ( recordStyle = [] ) => N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column;gap:12px', recordStyle }, [ N( 'div', { words: '3 answers' } ), unit ] ) ] );
+const page = ( recordStyle = [], answer = {} ) => N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column;gap:12px', recordStyle }, [ N( 'div', { words: '3 answers' } ), unitWith( answer ) ] ) ] );
 const accordion = ( r ) => find( r.skeleton, ( x ) => 'sgs/accordion' === x.name )[ 0 ];
 const ONE = '.c:nth-of-type(1)';
 const TWO = '.c:nth-of-type(2)';
@@ -72,7 +72,7 @@ test( 'negative control: a padded parent is not read either', () => {
 } );
 
 test( 'negative control: an accordion with a wrapper of its own is unchanged: the wrapper is its draft element', () => {
-	const only = N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unit ] ) ] );
+	const only = N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unitWith() ] ) ] );
 	const acc = accordion( run( only, LOGIC, { calSettings } ) );
 	assert.equal( acc.draftRef.tpl, 'Root/2#0' );
 	assert.equal( acc.attributes.categoryEyebrowAlways, true );
@@ -129,4 +129,14 @@ test( 'MUST FAIL: the shared-box mark is a draft key: the tree Fill writes to th
 	assert.equal( JSON.stringify( cleanTree( r.skeleton ) ).includes( 'draftSharedBox' ), false );
 	assert.deepEqual( skeletonProblems( [ { name: 'sgs/container', draftSharedBox: true, innerBlocks: [] } ] ).filter( ( p ) => /draftSharedBox/.test( p ) ).length, 1, 'a mark with no draftRef is a problem' );
 	assert.equal( skeletonProblems( r.skeleton ).filter( ( p ) => /draftSharedBox/.test( p ) ).length, 0 );
+} );
+
+test( 'MUST FAIL: an answer the draft mounts with no motion of its own appears at once, so the slide takes 1ms', () => {
+	assert.equal( accordion( run( page(), LOGIC ) ).attributes.panelDuration, 1 );
+} );
+
+test( 'negative control: an answer that carries an animation keeps the block\'s own slide', () => {
+	const acc = accordion( run( page( [], { recordStyle: [ [ 'animation-name', 'fade' ], [ 'animation-duration', '.3s' ] ] } ), LOGIC ) );
+	assert.ok( acc, 'the unit still makes an accordion' );
+	assert.equal( acc.attributes.panelDuration, undefined );
 } );

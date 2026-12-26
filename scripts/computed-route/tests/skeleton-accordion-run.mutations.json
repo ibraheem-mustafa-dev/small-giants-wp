@@ -94,5 +94,17 @@
 		"find": "( true !== node.draftSharedBox || undefined === node.draftRef )",
 		"replace": "( true !== node.draftSharedBox )",
 		"why": "a shared-box mark on a node with no draft element is accepted"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "S.panelAtOnce && appearsAtOnce( md ) &&",
+		"replace": "false &&",
+		"why": "an answer the draft shows at once still slides open"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "! ( t.style?.static || [] ).some( ( [ p ] ) => /^animation/.test( p ) ) &&",
+		"replace": "",
+		"why": "an animated answer loses the block's slide"
 	}
 ]

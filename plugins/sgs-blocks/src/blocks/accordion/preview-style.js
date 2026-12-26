@@ -18,6 +18,7 @@ import {
 	typographyPreviewCss,
 } from '../../utils';
 import { resolveColourToken } from '../../components/DesignTokenPicker';
+import { motionEasingCss } from '../../components/motion/EasingAtom';
 
 /**
  * @param {Object} attributes Block attributes.
@@ -43,6 +44,22 @@ export function accordionWrapperPreview( attributes, tier, palette, scope ) {
 		scope && eyebrowColour && ! /[{};<>]/.test( eyebrowColour )
 			? `${ scope } .sgs-accordion-item__eyebrow{color:${ eyebrowColour }}`
 			: '';
+	// The items' fade on opening and closing, as render.php times it.
+	const fadeMs = Number( attributes.itemTransitionDuration ) || 0;
+	const fadeTime =
+		scope && fadeMs > 0
+			? `${ fadeMs }ms ${
+					motionEasingCss(
+						attributes.itemTransitionEasing ?? '',
+						attributes.itemTransitionEasingCustom ?? '',
+						''
+					) ||
+					'var(--wp--custom--easing--default, cubic-bezier(0.4, 0, 0.2, 1))'
+			  }`
+			: '';
+	const fadeCss = fadeTime
+		? `${ scope } .sgs-accordion-item{transition:background-color ${ fadeTime },box-shadow ${ fadeTime },border-color ${ fadeTime }}`
+		: '';
 	return {
 		...wrapper,
 		css: [
@@ -60,6 +77,7 @@ export function accordionWrapperPreview( attributes, tier, palette, scope ) {
 				tier
 			),
 			eyebrowColourCss,
+			fadeCss,
 		]
 			.filter( Boolean )
 			.join( '' ),

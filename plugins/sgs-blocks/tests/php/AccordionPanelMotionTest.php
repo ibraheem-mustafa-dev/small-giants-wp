@@ -58,4 +58,19 @@ final class AccordionPanelMotionTest extends TestCase {
 		$this->assertStringNotContainsString( '::details-content', $html );
 		$this->assertStringNotContainsString( 'evil', $html );
 	}
+
+	public function test_unset_prints_no_item_fade(): void {
+		$this->assertStringNotContainsString( '.sgs-accordion-item{transition', $this->render_accordion( array() ) );
+	}
+
+	public function test_item_fade_prints_the_transition_for_motion_lovers_only(): void {
+		$html = $this->render_accordion(
+			array(
+				'itemTransitionDuration' => 250,
+				'itemTransitionEasing'   => 'ease',
+			)
+		);
+		$this->assertStringContainsString( '.sgs-accordion-item{transition:background-color 250ms ease,box-shadow 250ms ease,border-color 250ms ease;}}', $html );
+		$this->assertStringContainsString( '@media (prefers-reduced-motion: no-preference){', $html );
+	}
 }

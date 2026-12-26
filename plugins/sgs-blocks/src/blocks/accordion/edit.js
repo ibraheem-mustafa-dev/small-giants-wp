@@ -524,6 +524,79 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 						/>
 					</SgsResetPanel>
+
+					<SgsResetPanel
+						title={ __( 'Item fade', 'sgs-blocks' ) }
+						items={ [
+							{
+								hasValue: () =>
+									0 !==
+									( attributes.itemTransitionDuration ?? 0 ),
+								onDeselect: () =>
+									setAttributes( {
+										itemTransitionDuration: 0,
+									} ),
+							},
+							{
+								hasValue: () =>
+									'' !==
+									( attributes.itemTransitionEasing ?? '' ),
+								onDeselect: () =>
+									setAttributes( {
+										itemTransitionEasing: '',
+										itemTransitionEasingCustom: '',
+									} ),
+							},
+						] }
+						resetAll={ () =>
+							setAttributes( {
+								itemTransitionDuration: 0,
+								itemTransitionEasing: '',
+								itemTransitionEasingCustom: '',
+							} )
+						}
+						nested
+					>
+						<RangeControl
+							label={ __(
+								'Fade speed (milliseconds)',
+								'sgs-blocks'
+							) }
+							help={ __(
+								'How long an item takes to change its colour and shadow when it opens or closes. 0 changes them at once.',
+								'sgs-blocks'
+							) }
+							value={ attributes.itemTransitionDuration ?? 0 }
+							min={ 0 }
+							max={ 3000 }
+							step={ 10 }
+							onChange={ ( value ) =>
+								setAttributes( {
+									itemTransitionDuration:
+										'number' === typeof value ? value : 0,
+								} )
+							}
+							allowReset
+							resetFallbackValue={ 0 }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+
+						<EasingAtom
+							vocab="nav"
+							label={ __( 'Fade curve', 'sgs-blocks' ) }
+							value={ attributes.itemTransitionEasing }
+							custom={ attributes.itemTransitionEasingCustom }
+							onChange={ ( value ) =>
+								setAttributes( { itemTransitionEasing: value } )
+							}
+							onCustomChange={ ( value ) =>
+								setAttributes( {
+									itemTransitionEasingCustom: value,
+								} )
+							}
+						/>
+					</SgsResetPanel>
 				</PanelBody>
 
 				<FilterPanel

@@ -1774,8 +1774,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const f = filterOf( md );
 		return f && [ f.search?.search, f.search?.box, f.search?.icon, f.count ].includes( e );
 	} ) ?? null : null );
+	// Whether the draft shows an answer the moment it opens: every panel is mounted by its condition (which is how a unit was found)
+	// and none carries an animation or a scroll reveal of its own. The block slides a panel open unless told to take 1ms.
+	const appearsAtOnce = ( md ) => md.units.every( ( u ) => u.panels.every( ( t ) => ! ( t.style?.static || [] ).some( ( [ p ] ) => /^animation/.test( p ) ) && undefined === t.attrs?.[ 'data-reveal' ] ) );
 	// An accordion's own settings: several open at once for a keyed map of open items, the one item open at rest, the items'
-	// category lines printed with no filter when a unit's control shows a category, and the toggle icon its units draw.
+	// category lines printed with no filter when a unit's control shows a category, an answer that appears at once, and the
+	// toggle icon its units draw.
 	const accordionSettings = ( md ) => {
 		const S = R.accordion.settings || {};
 		const lines = S.categoryShown && S.categoryAlways && md.units.some( ( u ) => S.category in widgets().itemWords( u ).attributes );
@@ -1794,7 +1798,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			...unless( 'countTemplate', filtered.count ? m.words( filtered.count ).trim().replace( new RegExp( `\\b${ md.units.length }\\b` ), '{count}' ) : '' ),
 		} : {};
 		const filter = filtered ? { [ F.enabled ]: true, [ F.search ]: !! filtered.search, ...( filtered.chips.length || ! F.chips ? {} : { [ F.chips ]: false } ), ...words, ...( all && all !== dflt && ! cats.has( all ) && filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) ) ? { [ F.allLabel ]: all } : {} ) } : {};
-		return { ...filter, ...( md.multiple && S.several ? { [ S.several ]: true } : {} ), ...( ! md.multiple && 1 === md.open.length && S.openAtRest ? { [ S.openAtRest ]: md.open[ 0 ] } : {} ), ...( lines ? { [ S.categoryAlways ]: true } : {} ), ...widgets().toggleIcon( md ).attributes };
+		return { ...filter, ...( md.multiple && S.several ? { [ S.several ]: true } : {} ), ...( ! md.multiple && 1 === md.open.length && S.openAtRest ? { [ S.openAtRest ]: md.open[ 0 ] } : {} ), ...( lines ? { [ S.categoryAlways ]: true } : {} ), ...( S.panelAtOnce && appearsAtOnce( md ) && facts.attr?.( R.accordion.block, S.panelAtOnce ) ? { [ S.panelAtOnce ]: 1 } : {} ), ...widgets().toggleIcon( md ).attributes };
 	};
 	// A form, or an element below one: the linked reference block (rules.formLink, a rule that runs after the structures) or the
 	// draft's own <form>. Walked from the element up to the hero, because the hero's own media and layout wrappers are never a

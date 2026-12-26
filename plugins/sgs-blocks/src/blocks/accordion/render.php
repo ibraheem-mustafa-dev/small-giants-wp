@@ -61,8 +61,8 @@ foreach ( array( 'filterBandBackground', 'filterBandPadding', 'filterBandBorderW
 		unset( $hash_attrs[ $hash_key ] );
 	}
 }
-// The answer slide timing stays out of the hash while unset, for the same reason.
-foreach ( array( 'panelDuration', 'panelEasing', 'panelEasingCustom' ) as $hash_key ) {
+// The answer slide and item fade timings stay out of the hash while unset, for the same reason.
+foreach ( array( 'panelDuration', 'panelEasing', 'panelEasingCustom', 'itemTransitionDuration', 'itemTransitionEasing', 'itemTransitionEasingCustom' ) as $hash_key ) {
 	if ( isset( $hash_attrs[ $hash_key ] ) && ( '' === $hash_attrs[ $hash_key ] || 0 === $hash_attrs[ $hash_key ] ) ) {
 		unset( $hash_attrs[ $hash_key ] );
 	}
@@ -160,6 +160,17 @@ if ( $panel_ms > 0 || '' !== $panel_ease ) {
 	$responsive_css .= '@supports (interpolate-size: allow-keywords){@supports selector(::details-content){'
 		. $root_sel . ' .sgs-accordion-item::details-content{transition:block-size ' . $panel_time . ' ' . $panel_ease
 		. ',content-visibility ' . $panel_time . ' allow-discrete;}}}';
+}
+
+// Item fade: each item's background, shadow and border change over this time when it opens or closes. Unset
+// prints nothing (they change at once), and a visitor who asks for reduced motion keeps that.
+$fade_ms = sgs_flat_duration_ms( $attributes['itemTransitionDuration'] ?? null, 0 );
+if ( $fade_ms > 0 ) {
+	$fade_curve = sgs_motion_easing_css( (string) ( $attributes['itemTransitionEasing'] ?? '' ), (string) ( $attributes['itemTransitionEasingCustom'] ?? '' ), '' );
+	$fade_time  = $fade_ms . 'ms ' . ( '' !== $fade_curve ? $fade_curve : 'var(--wp--custom--easing--default, cubic-bezier(0.4, 0, 0.2, 1))' );
+
+	$responsive_css .= '@media (prefers-reduced-motion: no-preference){' . $root_sel . ' .sgs-accordion-item{transition:background-color ' . $fade_time
+		. ',box-shadow ' . $fade_time . ',border-color ' . $fade_time . ';}}';
 }
 
 // ─── Inner HTML = $content (the accordion items) ────────────────────────────
