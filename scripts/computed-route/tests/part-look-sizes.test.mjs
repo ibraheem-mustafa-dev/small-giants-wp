@@ -296,3 +296,17 @@ test( 'MUST FAIL: a width the draft proves the card must not hold is not written
 	const stated = run( columnRows, { ...GRID_READS(), summary: keyed( 'body:0>main:0>aside:1', at( own ) ) }, { liveSelectors: LIVE } );
 	assert.notEqual( stated.settings.sgsSummaryWidth.code, 'notColumn' );
 } );
+
+const PILL = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.buybox.parts[ 'picker-pill' ];
+const pillRun = ( styles, parts = { 'picker-pill': PILL } ) => buildLook( { block: 'sgs/buybox', rows: [ row( 'pickerPillPadding', 'padding', 'picker-pill' ) ], names: [ 'pickerPillPadding' ], locators: { anchors: {}, parts }, reads: { 'picker-pill': { 1440: [ { ...el( styles ), tag: 'button' } ] } }, bodyLineHeight: null } );
+const vertical = ( out ) => writeOf( out, 'pickerPillPadding' )?.value?.desktop?.top;
+
+test( 'MUST FAIL: a two-line option pill the draft gives no padding keeps the browser\'s, since the block\'s own would make it taller than the draft\'s', () => {
+	const out = pillRun( { ...pad( '1px', '6px' ), 'decl:min-height': '50px', 'content:stacked': 'true', 'font-size': '13px' } );
+	assert.equal( vertical( out ), '1px' );
+} );
+
+test( 'negative control: a one-line option pill with a stated height is still padded to that height', () => {
+	const out = pillRun( { ...pad( '1px', '6px' ), 'decl:height': '50px', 'font-size': '14px', 'line-height': '20px' } );
+	assert.equal( vertical( out ), '15px' );
+} );

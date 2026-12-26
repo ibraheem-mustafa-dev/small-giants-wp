@@ -202,7 +202,8 @@ export function heightPadded( instances, lineHeight = null ) {
 }
 
 // A part whose locator marks its padding as drawn (`paddingDrawn`: the block pads it more than a browser pads a button, so
-// an unstated padding makes the box taller than the draft's) holds the padding it is read with as the draft's own.
+// an unstated padding makes the box taller than the draft's) holds the padding it is read with as the draft's own,
+// after any padding a stated height asks of it (heightPadded).
 const drawnPadding = ( instances ) => Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...Object.fromEntries( SIDES.map( ( n ) => [ `decl:padding-${ n }`, i.styles?.[ `padding-${ n }` ] ] ) ) } } ) ) ] ) );
 
 // One axis (0 across, 1 down) of how far an element is moved at rest, from its `translate` or from a `transform` that only
@@ -1013,7 +1014,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		};
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		const padded = ( r ) => ( loc.paddingDrawn ? drawnPadding( heightless ? heightPadded( readFrom( r ), bodyLineHeight ) : readFrom( r ) ) : heightPadded( instances, bodyLineHeight ) );
+		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, 'padding' === r.css_property && ( loc.paddingDrawn || heightless ) ? padded( r ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			if ( loc.noneWhenFolded && /^(margin|padding)/.test( stored.css_property ?? '' ) && ! stored.css_state ) {
 				inst = emptiedWhereFolded( inst, loc.noneWhenFolded, reads );
 			}

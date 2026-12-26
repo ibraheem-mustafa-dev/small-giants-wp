@@ -4091,6 +4091,7 @@
 				"picker-pill": {
 					"from": "pickButtons",
 					"self": true,
+					"paddingDrawn": true,
 					"match": {
 						"lacks": { "tag": [ "span" ], "text": "none" },
 						"notInAnchor": "packTiles"
