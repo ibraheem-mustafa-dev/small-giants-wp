@@ -497,6 +497,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return BLOCK_LEVEL.test( k.display ?? '' );
 	};
 	const typedArrowOf = ( k ) => ( ! m.blockKids( k ).length ? R.typedArrows?.icons?.[ m.words( k ).trim() ] ?? null : null );
+	// What a link or button prints in its icon place from an element of its own: a typed arrow, or a run of typed symbols
+	// (rules.typedSymbols: a rating's stars), each as its attributes.
+	const typedSymbolOf = ( k ) => typedArrowOf( k ) ?? ( ! m.blockKids( k ).length && ( R.typedSymbols?.runs || [] ).some( ( run ) => new RegExp( run, 'u' ).test( m.words( k ).trim() ) ) ? { iconCharacter: m.words( k ).trim() } : null );
 	// An element that holds words of its own and, besides them, only typed arrows and bare decorations: the call to action
 	// the arrow ends. It is no card link itself.
 	const ownsWordsBesideArrow = ( h, card ) => !! h && h !== card && 'a' !== h.tag && !! m.words( h ).trim() && m.blockKids( h ).every( ( k ) => !! typedArrowOf( k ) || bare( k ) );
@@ -1183,10 +1186,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// Words of its own with inline runs among them (`Shop <strong>now</strong> <em>today</em>`) are one label, however many runs.
 			const oneLabel = !! m.words( e ) && kidsB.every( ( k ) => hooks.runOfParent?.( k ) );
 			// Its own words beside a child holding letters of its own (a line under a small label) are a piece of text too; beside a
-			// count or a typed glyph (stars) they are the label.
-			// An arrow typed in a span of its own beside the words is the button's icon (rules.typedArrows), no piece of text. Words of its
-			// own beside only wordless icon spans (and that arrow) are one piece of text: the button's label, the spans its icon.
-			const arrowKid = kidsB.find( ( k ) => !! typedArrowOf( k ) ) ?? null;
+			// count they are the label.
+			// An arrow or a run of stars typed in a span of its own beside the words is the button's icon (rules.typedArrows,
+			// rules.typedSymbols), no piece of text. Words of its own beside only wordless icon spans (and that symbol) are one piece
+			// of text: the button's label, the spans its icon.
+			const arrowKid = kidsB.find( ( k ) => !! typedSymbolOf( k ) ) ?? null;
 			// A tile that stacks its icon above the words (a column flex box, or an icon span laid as a block of its own) is not that
 			// button: the button's icon sits before or after the label, so such a tile keeps the container it is drawn as.
 			const stacked = kidsB.some( ( k ) => ( k === arrowKid || bare( k ) ) && stacksAbove( e, k ) );
@@ -1226,14 +1230,15 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;
 			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( linkAttr(), e ) : opens ? { attributes: { [ linkAttr() ]: opens.href } } : { attributes: {} };
 			// The label is its words in the source's order, in the formats its setting holds; those it does not hold are named. A typed
-			// arrow is the icon, so the label is the words without it (the arrow sits first or last in the text).
+			// symbol is the icon, so the label is the words without it (it sits first or last in the text, and keeps that side).
 			const arrowWords = arrow ? m.words( arrow ).trim() : '';
 			const words = arrowWords && text.endsWith( arrowWords ) ? text.slice( 0, -arrowWords.length ).trim() : arrowWords && text.startsWith( arrowWords ) ? text.slice( arrowWords.length ).trim() : text;
+			const leads = !! arrowWords && ! text.endsWith( arrowWords ) && text.startsWith( arrowWords );
 			const bound = !! lk && wordsAreValue( e, lk.kind );
 			const said = bound ? null : hooks.settingText?.( e, { block: R.pillButton?.block, attr: 'label' }, ...( arrow ? [ ( k ) => k === arrow ] : [] ) ) ?? null;
 			const same = !! said && bareWords( said.html ) === bareWords( escText( words ) );
 			const handovers = [ ...( link.handover ? [ link.handover ] : [] ), ...( same ? said.handover : [] ) ];
-			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: same ? said.html : words, ...( arrow ? typedArrowOf( arrow ) : {} ), ...link.attributes, ...( bound ? { labelFromSiteInfo: true } : {} ) }, ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ), ...wordBound( lk ) } );
+			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: same ? said.html : words, ...( arrow ? typedSymbolOf( arrow ) : {} ), ...( leads ? { iconPosition: 'before' } : {} ), ...link.attributes, ...( bound ? { labelFromSiteInfo: true } : {} ) }, ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ), ...wordBound( lk ) } );
 		},
 		// A lone text link to a Site Info address (a phone number, an email address, a maps host) is a button whose link
 		// reads Site Info; credit and copyright lines stay business details.

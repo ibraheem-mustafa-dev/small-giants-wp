@@ -56,6 +56,10 @@ function partEntry( block, slot ) {
 // glyph; a block with no `source` setting (sgs/button) draws the saved svg where it has one, else its Lucide icon). A source that draws
 // no svg (an emoji, a dashicon font glyph), or a glyph the plugin does not ship, is null: the box stands.
 function selectedGlyphSvg( icon, attributes ) {
+	// A typed character is text, not a drawing: no ink is sized from it (lib/fill-typed-glyph.mjs sizes it as letters).
+	if ( icon.character && attributes[ icon.character ] ) {
+		return null;
+	}
 	const savedSvg = icon.custom && /<svg\b/i.test( String( attributes[ icon.custom ] ?? '' ) );
 	const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : savedSvg ? 'custom' : 'lucide';
 	if ( 'brand' === source && icon.brand ) {

@@ -189,6 +189,13 @@ $icon_svg_custom     = '' !== trim( $icon_svg_custom_raw ) ? wp_kses( $icon_svg_
 if ( '' !== $icon_svg_custom ) {
 	$icon = 'custom';
 }
+// A typed character (iconCharacter) is printed as text in the icon's place, in the button's own font: an arrow or a row of stars
+// keeps the letter shapes it was typed with. It takes the same position, colour, circle and size rules as a drawn icon, its size
+// being a letter size.
+$icon_character = '' === $icon_svg_custom ? trim( wp_strip_all_tags( (string) ( $attributes['iconCharacter'] ?? '' ) ) ) : '';
+if ( '' !== $icon_character ) {
+	$icon = 'character';
+}
 $icon_position = isset( $attributes['iconPosition'] ) ? sanitize_text_field( $attributes['iconPosition'] ) : 'after';
 // iconSize is a TIER OBJECT (Spec 35) — one attr holding {desktop,tablet,mobile}.
 // ⛔ There are no iconSizeTablet/iconSizeMobile attrs; reading them reads nothing.
@@ -880,11 +887,14 @@ $sgs_button_stroke_grad     = sgs_icon_gradient_states_css( 'lucide', $icon_colo
 
 $icon_html = '';
 if ( $icon ) {
-	$icon_svg = '' !== $icon_svg_custom ? $icon_svg_custom : sgs_get_lucide_icon( $icon );
-	$icon_svg = sgs_svg_inject_defs( $icon_svg, $sgs_button_stroke_grad['defs_base'] );
-	$icon_svg = sgs_svg_inject_defs( $icon_svg, $sgs_button_stroke_grad['defs_hover'] );
+	$icon_svg = '';
+	if ( '' === $icon_character ) {
+		$icon_svg = '' !== $icon_svg_custom ? $icon_svg_custom : sgs_get_lucide_icon( $icon );
+		$icon_svg = sgs_svg_inject_defs( $icon_svg, $sgs_button_stroke_grad['defs_base'] );
+		$icon_svg = sgs_svg_inject_defs( $icon_svg, $sgs_button_stroke_grad['defs_hover'] );
+	}
 
-	if ( $icon_svg ) {
+	if ( $icon_svg || '' !== $icon_character ) {
 		// For icon-only: inject a <title> into the SVG for screen readers.
 		if ( 'only' === $icon_position && $icon_title ) {
 			// Insert <title> as the first child of the SVG element.
@@ -906,10 +916,24 @@ if ( $icon ) {
 		// --sgs-btn-icon-size, which the per-device rule above sets on the root,
 		// so a tablet or mobile size repaints the icon at that width.
 		if ( $icon_size || $icon_size_tab || $icon_size_mob ) {
-			$scoped_css_parts[] = ".{$uid}.sgs-button .sgs-button__icon svg{width:var(--sgs-btn-icon-size,1em);height:var(--sgs-btn-icon-size,1em);}";
+			$scoped_css_parts[] = '' !== $icon_character
+				? ".{$uid}.sgs-button .sgs-button__icon-glyph{font-size:var(--sgs-btn-icon-size,1em);}"
+				: ".{$uid}.sgs-button .sgs-button__icon svg{width:var(--sgs-btn-icon-size,1em);height:var(--sgs-btn-icon-size,1em);}";
 		}
 		if ( $icon_colour ) {
 			$scoped_css_parts[] = ".{$uid}.sgs-button .sgs-button__icon{color:" . sgs_colour_value( $icon_colour ) . ';}';
+		}
+		if ( '' !== $icon_character ) {
+			$scoped_css_parts[] = sgs_emit_responsive_css(
+				".{$uid}.sgs-button .sgs-button__icon-glyph",
+				array(
+					array(
+						'value'        => $attributes['iconLetterSpacing'] ?? array(),
+						'css'          => 'letter-spacing',
+						'unit_default' => 'px',
+					),
+				)
+			);
 		}
 		// The optional filled circle behind the icon (iconBackground, iconBackgroundHover, iconShapeSize).
 		$scoped_css_parts = array_merge( $scoped_css_parts, sgs_button_icon_circle_css( $uid, $attributes ) );
@@ -923,7 +947,9 @@ if ( $icon ) {
 
 		$icon_html = sprintf(
 			'<span class="sgs-button__icon" aria-hidden="true">%s</span>',
-			wp_kses( $icon_svg, $allowed_svg )
+			'' !== $icon_character
+				? '<span class="sgs-button__icon-glyph">' . esc_html( $icon_character ) . '</span>'
+				: wp_kses( $icon_svg, $allowed_svg )
 		);
 	}
 }

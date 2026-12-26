@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...( arrow ? typedArrowOf( arrow ) : {} ), ...link.attributes,",
-		"replace": "...link.attributes,",
+		"find": "...( arrow ? typedSymbolOf( arrow ) : {} ), ...( leads ? { iconPosition: 'before' } : {} ), ...link.attributes,",
+		"replace": "...( leads ? { iconPosition: 'before' } : {} ), ...link.attributes,",
 		"why": "the typed arrow is dropped from the label but never becomes the button's icon"
 	},
 	{

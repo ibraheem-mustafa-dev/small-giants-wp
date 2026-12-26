@@ -17,7 +17,7 @@
 			"sgs-icon__glyph": { "icon": { "source": "iconSource", "sourceDefault": "lucide", "brand": "brandName", "lucide": "iconName", "lucideDefault": "star", "custom": "iconSvg" }, "renders": "sgs-icon__glyph sgs-icon__svg" }
 		},
 		"sgs/button": {
-			"sgs-button__icon": { "icon": { "lucide": "icon", "lucideDefault": "", "custom": "iconSvg" }, "renders": "sgs_get_lucide_icon( $icon )", "inset": { "slot": "" } }
+			"sgs-button__icon": { "icon": { "lucide": "icon", "lucideDefault": "", "custom": "iconSvg", "character": "iconCharacter" }, "renders": "sgs_get_lucide_icon( $icon )", "inset": { "slot": "" } }
 		},
 		"sgs/nav-drawer-menu": {
 			"sgs-nav-drawer-menu__trailing-icon": { "emBox": { "setting": "itemTrailingIconSize", "css": "height: 1em; width: 1em; font-size: var(--sgs-ndm-trail-size, 10px)" } }

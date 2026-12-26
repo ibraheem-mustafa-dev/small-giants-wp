@@ -118,6 +118,10 @@ if ( ! function_exists( 'sgs_button_icon_circle_css' ) ) {
 				. 'translate:calc(var(--sgs-me-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));'
 				. '--sgs-icon-glyph-x:var(--sgs-mh-tx);--sgs-icon-glyph-y:var(--sgs-mh-ty);}';
 			$css[] = $root . $icon . '[data-sgs-mc~="translate"] > svg{translate:var(--sgs-icon-glyph-x, 0px) var(--sgs-icon-glyph-y, 0px);}';
+			// The button's typed character (iconCharacter) is the glyph where it draws no svg.
+			if ( '' !== trim( (string) ( $attributes['iconCharacter'] ?? '' ) ) ) {
+				$css[] = $root . $icon . '[data-sgs-mc~="translate"] > .sgs-button__icon-glyph{translate:var(--sgs-icon-glyph-x, 0px) var(--sgs-icon-glyph-y, 0px);}';
+			}
 		}
 		if ( '' !== $fill_hover ) {
 			$css[] = sgs_hover_state_rules( $root, 'background-color:' . sgs_colour_value( $fill_hover ), ':focus-visible', $icon );

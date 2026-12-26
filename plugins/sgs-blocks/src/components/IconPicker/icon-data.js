@@ -122,6 +122,9 @@ export const ICON_SOURCES = [
 	// through allItems/useWindowed. Stored value shape differs too:
 	// { source: 'custom', svg } rather than { source, name }.
 	{ key: 'custom', label: __( 'Custom SVG', 'sgs-blocks' ) },
+	// Typed text drawn in the block's own font (an arrow, a row of stars): a text box, no grid. Stored as
+	// { source: 'character', name }. Opt-in: only a block whose render.php prints it (sgs/button) lists it.
+	{ key: 'character', label: __( 'Typed character', 'sgs-blocks' ), optIn: true },
 ];
 
 /**

@@ -516,6 +516,11 @@
 			"default": {},
 			"description": "Per-device label-to-icon gap while the button is hovered or focused (CSS length). Tier object {desktop,tablet,mobile}; empty keeps the resting gap. The button's own box widens with the gap, so a bottom-border underline stretches under the label and the icon; the gap eases over the style's hover duration."
 		},
+		"iconLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "Per-device letter spacing of the typed character (iconCharacter), a CSS length. Tier object {desktop,tablet,mobile}; empty follows the button's letter spacing."
+		},
 		"visualOnly": {
 			"type": "boolean",
 			"default": false,
@@ -539,6 +544,11 @@
 			"type": "string",
 			"default": "",
 			"description": "A client-pasted inline SVG used as the icon instead of a Lucide name (the IconPicker's Custom SVG source, the same shape as sgs/icon's iconSvg). Re-sanitised server-side with wp_kses() + sgs_svg_kses_allowed_tags()."
+		},
+		"iconCharacter": {
+			"type": "string",
+			"default": "",
+			"description": "A typed character (or a short run of them, an arrow or a row of stars) drawn in the icon's place in the button's own font. A custom SVG outranks it; it outranks the Lucide icon. Its size is iconSize as a letter size; unset follows the button's text."
 		},
 		"iconPosition": {
 			"type": "string",

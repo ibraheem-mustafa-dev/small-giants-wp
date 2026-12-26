@@ -186,6 +186,11 @@ export default function Edit( {
 	let iconPickerValue = null;
 	if ( attributes.iconSvg ) {
 		iconPickerValue = { source: 'custom', svg: attributes.iconSvg };
+	} else if ( attributes.iconCharacter ) {
+		iconPickerValue = {
+			source: 'character',
+			name: attributes.iconCharacter,
+		};
 	} else if ( icon ) {
 		iconPickerValue = { source: 'lucide', name: icon };
 	}
@@ -201,7 +206,10 @@ export default function Edit( {
 	// kept visible as a fallback the way the Site Info sources are.
 	const hidesUrlField = FIXED_DESTINATION_LINK_SOURCES.includes( linkSource );
 
-	const hasIcon = !! icon || !! attributes.iconSvg;
+	const hasIcon =
+		!! icon || !! attributes.iconSvg || !! attributes.iconCharacter;
+	// A typed character stands in the icon's place, unless a custom SVG outranks it (render.php).
+	const iconCharacter = attributes.iconSvg ? '' : attributes.iconCharacter;
 	// LINK contract popover (Spec 35 §2 row-opens-popover shape) — ONE
 	// popover (`LinkPopoverContent`, `../../components/LinkPopoverControl.js`),
 	// its anchor swapped between the toolbar link button and the sidebar's
@@ -339,7 +347,31 @@ export default function Edit( {
 		palette,
 		previewTier
 	);
-	const iconPlaceholder = (
+	const iconPlaceholder = iconCharacter ? (
+		<span
+			className="sgs-button__icon"
+			style={ {
+				display: 'inline-flex',
+				alignItems: 'center',
+				color: iconColour || 'currentColor',
+				...iconCircleStyle,
+			} }
+			aria-hidden="true"
+		>
+			<span
+				className="sgs-button__icon-glyph"
+				style={ {
+					fontSize: 'var(--sgs-btn-icon-size, 1em)',
+					letterSpacing:
+						attributes.iconLetterSpacing?.[ previewTier ] ||
+						attributes.iconLetterSpacing?.desktop ||
+						undefined,
+				} }
+			>
+				{ iconCharacter }
+			</span>
+		</span>
+	) : (
 		<span
 			className="sgs-button__icon"
 			style={ {
@@ -705,19 +737,29 @@ export default function Edit( {
 				>
 					<IconPicker
 						label={ __( 'Icon', 'sgs-blocks' ) }
-						sources={ [ 'lucide', 'custom' ] }
+						sources={ [ 'lucide', 'character', 'custom' ] }
 						value={ iconPickerValue }
 						onChange={ ( val ) => {
 							if ( val && 'custom' === val.source ) {
 								setAttributes( {
 									icon: '',
 									iconSvg: val.svg || '',
+									iconCharacter: '',
+								} );
+								return;
+							}
+							if ( val && 'character' === val.source ) {
+								setAttributes( {
+									icon: '',
+									iconSvg: '',
+									iconCharacter: val.name,
 								} );
 								return;
 							}
 							setAttributes( {
 								icon: val ? val.name : '',
 								iconSvg: '',
+								iconCharacter: '',
 							} );
 						} }
 					/>
@@ -869,6 +911,7 @@ export default function Edit( {
 									setAttributes( {
 										iconSize: {},
 										iconGap: {},
+										iconLetterSpacing: {},
 										iconGapHover: {},
 										iconShapeSize: {},
 										iconShapeBorderWidth: {},
@@ -974,6 +1017,53 @@ export default function Edit( {
 										) }
 									</ResponsiveOverride>
 								</ToolsPanelItem>
+								{ iconCharacter && (
+									<ToolsPanelItem
+										label={ __(
+											'Character letter spacing',
+											'sgs-blocks'
+										) }
+										hasValue={ () =>
+											!! attributes.iconLetterSpacing
+												?.desktop
+										}
+										onDeselect={ () =>
+											setAttributes( {
+												iconLetterSpacing: {},
+											} )
+										}
+									>
+										<ResponsiveOverride
+											label={ __(
+												'Character letter spacing',
+												'sgs-blocks'
+											) }
+											value={ attributes.iconLetterSpacing }
+											onChange={ ( obj ) =>
+												setAttributes( {
+													iconLetterSpacing: obj,
+												} )
+											}
+										>
+											{ ( {
+												ownValue,
+												effectiveValue,
+												inherited,
+												setOwnValue,
+											} ) => (
+												<SgsLengthControl
+													value={ ownValue }
+													placeholder={
+														inherited
+															? effectiveValue
+															: ''
+													}
+													onChange={ setOwnValue }
+												/>
+											) }
+										</ResponsiveOverride>
+									</ToolsPanelItem>
+								) }
 								{ /* iconGapHover is a TIER OBJECT — block.json attributes.iconGapHover +
 								   helpers-button-icon-gap-hover.php (gap on hover). */ }
 								<ToolsPanelItem

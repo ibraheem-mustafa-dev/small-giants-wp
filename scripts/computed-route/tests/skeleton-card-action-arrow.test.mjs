@@ -49,7 +49,7 @@ test( 'MUST FAIL: a call to action with a typed arrow beside its words is one bu
 	assert.equal( buttons.length, 1 );
 	assert.equal( buttons[ 0 ].draftRef?.tpl, 'Root/6#0' );
 	assert.equal( buttons[ 0 ].attributes.label, 'Shop gifts', 'the label is the words alone' );
-	assert.equal( buttons[ 0 ].attributes.icon, 'arrow-right' );
+	assert.equal( buttons[ 0 ].attributes.iconCharacter, '→' );
 	assert.equal( buttons[ 0 ].attributes.visualOnly, true, 'the button is the cue of the card' );
 	assert.ok( ! buttons[ 0 ].attributes.url, 'the link of the card is on the card, not the button' );
 	assert.equal( all( skeleton, 'sgs/container' ).find( ( c ) => 'Root/3#0' === c.draftRef?.tpl )?.attributes.sgsBlockLink, 'https://example.com/gifts/' );
@@ -60,13 +60,13 @@ test( 'MUST FAIL: a call to action with a typed arrow beside its words is one bu
 test( 'MUST FAIL: a left arrow sits before the words', () => {
 	const { skeleton } = run( page( { glyph: '←' } ) );
 	const [ button ] = all( skeleton, 'sgs/button' );
-	assert.equal( button?.attributes.icon, 'arrow-left' );
+	assert.equal( button?.attributes.iconCharacter, '←' );
 	assert.equal( button?.attributes.iconPosition, 'before' );
 } );
 
 test( 'negative control: a character that is not a listed arrow stays a text leaf and the call to action is not claimed by it', () => {
 	const { skeleton } = run( page( { glyph: '★' } ) );
-	assert.ok( ! all( skeleton, 'sgs/button' ).some( ( b ) => b.attributes.icon ), 'no icon is invented for an unlisted glyph' );
+	assert.ok( ! all( skeleton, 'sgs/button' ).some( ( b ) => b.attributes.icon || b.attributes.iconCharacter ), 'no icon is invented for an unlisted glyph' );
 } );
 
 test( 'a link of its own (no card) with words and an arrow is one pill button, the arrow its icon (rules.typedArrows, rules.pillButton)', () => {
@@ -81,5 +81,5 @@ test( 'a link of its own (no card) with words and an arrow is one pill button, t
 	const buttons = all( skeleton, 'sgs/button' );
 	assert.equal( buttons.length, 1, 'a lone link with its glyph is still one pill button' );
 	assert.equal( buttons[ 0 ].attributes.label, 'Shop gifts', 'the label is the words alone' );
-	assert.equal( buttons[ 0 ].attributes.icon, 'arrow-right' );
+	assert.equal( buttons[ 0 ].attributes.iconCharacter, '→' );
 } );

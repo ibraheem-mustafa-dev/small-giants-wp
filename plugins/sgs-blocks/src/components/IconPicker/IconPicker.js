@@ -34,6 +34,7 @@ import {
 	SearchControl,
 	Spinner,
 	TextareaControl,
+	TextControl,
 } from '@wordpress/components';
 import IconGrid from './IconGrid';
 import IconPreview, { withInlineFillStroke } from './IconPreview';
@@ -191,6 +192,7 @@ export default function IconPicker( {
 	// server-side; see that function's own docblock — this is a SECOND
 	// enforcement layer, never the only one).
 	const [ customSvgDraft, setCustomSvgDraft ] = useState( '' );
+	const [ characterDraft, setCharacterDraft ] = useState( '' );
 
 	const [ lucide, setLucide ] = useState( null );
 	const [ emoji, setEmoji ] = useState( null );
@@ -413,6 +415,9 @@ export default function IconPicker( {
 		setQuery( '' );
 		setActiveCategory( '__all__' );
 		setCustomSvgDraft( 'custom' === value.source ? value.svg || '' : '' );
+		setCharacterDraft(
+			'character' === value.source ? value.name || '' : ''
+		);
 		setIsOpen( true );
 	};
 
@@ -424,6 +429,18 @@ export default function IconPicker( {
 		onChange( { source: 'custom', svg: safe } );
 		setIsOpen( false );
 	};
+
+	const useCharacter = () => {
+		const name = characterDraft.trim();
+		if ( '' === name ) {
+			return;
+		}
+		onChange( { source: 'character', name } );
+		setIsOpen( false );
+	};
+
+	// The two sources with a form of their own instead of a searchable grid.
+	const hasGrid = 'custom' !== activeSource && 'character' !== activeSource;
 
 	return (
 		<BaseControl label={ label } __nextHasNoMarginBottom>
@@ -547,8 +564,32 @@ export default function IconPicker( {
 						</div>
 					) }
 
+					{ 'character' === activeSource && (
+						<div className="sgs-icon-picker__custom-svg">
+							<TextControl
+								label={ __( 'Type the character', 'sgs-blocks' ) }
+								help={ __(
+									'An arrow or symbol, drawn in the button\u2019s own font.',
+									'sgs-blocks'
+								) }
+								value={ characterDraft }
+								onChange={ setCharacterDraft }
+								maxLength={ 12 }
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+							<Button
+								variant="primary"
+								onClick={ useCharacter }
+								disabled={ '' === characterDraft.trim() }
+							>
+								{ __( 'Use this character', 'sgs-blocks' ) }
+							</Button>
+						</div>
+					) }
+
 					{ /* ── Search ───────────────────────────────────────────────── */ }
-					{ 'custom' !== activeSource && (
+					{ hasGrid && (
 						<SearchControl
 							value={ query }
 							onChange={ setQuery }
@@ -562,13 +603,13 @@ export default function IconPicker( {
 					) }
 
 					{ /* ── Loading / error ─────────────────────────────────────── */ }
-					{ 'custom' !== activeSource && isLoading && (
+					{ hasGrid && isLoading && (
 						<div className="sgs-icon-picker__status">
 							<Spinner /> { __( 'Loading icons…', 'sgs-blocks' ) }
 						</div>
 					) }
 
-					{ 'custom' !== activeSource && ! isLoading && error && (
+					{ hasGrid && ! isLoading && error && (
 						<div className="sgs-icon-picker__status">
 							{ __(
 								'Could not load icons. Try again.',
@@ -577,7 +618,7 @@ export default function IconPicker( {
 						</div>
 					) }
 
-					{ 'custom' !== activeSource && ! isLoading && ! error && (
+					{ hasGrid && ! isLoading && ! error && (
 						<div
 							className={ `sgs-icon-picker__body${
 								showCategoryPanel ? ' has-categories' : ''

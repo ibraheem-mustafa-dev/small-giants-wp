@@ -153,7 +153,7 @@ export default function IconPreview( {
 		flex: '0 0 auto',
 	};
 
-	if ( 'emoji' === source ) {
+	if ( 'emoji' === source || 'character' === source ) {
 		return (
 			<span
 				style={ {

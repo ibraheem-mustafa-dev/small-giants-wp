@@ -52,6 +52,7 @@ import { fillStates, targetSnap } from './lib/fill-state.mjs';
 import { lateFocusRests } from './lib/fill-state-focus.mjs';
 import { revealMarkWrites } from './lib/fill-reveal-marks.mjs';
 import { starRunWrites } from './lib/fill-star-runs.mjs';
+import { typedGlyphWrites } from './lib/fill-typed-glyph.mjs';
 import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
 import { logoSizeWrites } from './lib/fill-logo-size.mjs';
@@ -738,6 +739,8 @@ export async function fillSurface( o ) {
 		result.notes.push( ...revealed.notes );
 		// A rating the draft types as text stars sizes the block's own stars to the same row width (lib/fill-star-runs.mjs).
 		result.writes.push( ...starRunWrites( { nodes, flat, refOf, inventory, schemaOf: blockSchema, calFor } ).writes );
+		// A symbol printed as a typed character takes the draft's letter size, never its box's (lib/fill-typed-glyph.mjs).
+		result.writes = typedGlyphWrites( { nodes, flat, refOf, inventory, writes: result.writes } ).writes;
 		// A header the draft pins by its own CSS, or by the element that mounts it on the page, is sticky per tier (lib/fill-header-sticky.mjs).
 		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes, facts, rootComponent: intakeParts.rootComponent } );
 		result.writes.push( ...sticky.writes );

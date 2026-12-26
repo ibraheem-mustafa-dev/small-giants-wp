@@ -43,7 +43,8 @@ test( 'MUST FAIL: Mama\'s "Build your box →" in the footer and "All gifts →"
 		const b = nodeAt( r, key );
 		assert.equal( b?.name, 'sgs/button', key );
 		assert.equal( b.attributes.label, label, `${ key }: the arrow is the icon, not part of the label` );
-		assert.equal( b.attributes.icon, 'arrow-right', key );
+		assert.equal( b.attributes.iconCharacter, '→', key );
+		assert.equal( b.attributes.icon, undefined, key );
 		assert.equal( rowAt( r, key ).rule, 'pillButton', key );
 	}
 	assert.equal( rowAt( footer, 'Root>SiteFooter@250#0/25#0' ).action, 'absorbed' );
@@ -68,7 +69,7 @@ test( 'MUST FAIL: a leading arrow is the icon before the words; the label is the
 	const b = button( run( link( 'Back to shop', '←', { allText: '← Back to shop' } ) ) );
 	assert.equal( b.name, 'sgs/button' );
 	assert.equal( b.attributes.label, 'Back to shop' );
-	assert.equal( b.attributes.icon, 'arrow-left' );
+	assert.equal( b.attributes.iconCharacter, '←' );
 	assert.equal( b.attributes.iconPosition, 'before' );
 } );
 
@@ -83,11 +84,11 @@ test( 'MUST FAIL: words in a span of their own beside an arrow span are one pill
 	const r = run( elements );
 	assert.equal( rowAt( r, 'Root/3#0' ).rule, 'pillButton' );
 	assert.equal( button( r ).attributes.label, 'All gifts' );
-	assert.equal( button( r ).attributes.icon, 'arrow-right' );
+	assert.equal( button( r ).attributes.iconCharacter, '→' );
 } );
 
 test( 'control: a character that is no listed arrow stays in the label and no icon is invented', () => {
-	const b = button( run( link( 'Rate us', '★' ) ) );
+	const b = button( run( link( 'Rate us', '✦' ) ) );
 	assert.equal( b.name, 'sgs/button' );
 	assert.equal( b.attributes.icon, undefined );
 	assert.match( b.attributes.label, /Rate us/ );
@@ -149,7 +150,7 @@ test( 'a typed arrow span under the words of a column flex link is not the butto
 	elements.find( ( e ) => 'Root/3#0' === e.key ).flexDirection = 'column-reverse';
 	const r = run( elements );
 	const b = button( r );
-	assert.equal( b.attributes.icon, undefined, 'no arrow icon: the arrow is not beside the words' );
+	assert.equal( b.attributes.iconCharacter, undefined, 'no arrow icon: the arrow is not beside the words' );
 	assert.match( b.attributes.label, /Shop gifts\s*→/ );
 } );
 
@@ -272,4 +273,12 @@ test( 'control: a pill with its own form-opening handler keeps the rule that alr
 	assert.equal( nodeAt( own, 'Root/24#0' ).attributes.url, '?team=Warehouse%20%26%20logistics#careers' );
 	const off = runRows( {}, ( R ) => delete R.formPrefillOpener );
 	assert.equal( nodeAt( off, 'Root/24#0' ).attributes.url, undefined );
+} );
+
+test( 'MUST FAIL: typed stars in a span of their own before the words are the button\'s icon, printed before the label', () => {
+	const b = button( run( link( '4.3 on Trustpilot', '★★★★★', { allText: '★★★★★ 4.3 on Trustpilot' } ) ) );
+	assert.equal( b.name, 'sgs/button' );
+	assert.equal( b.attributes.iconCharacter, '★★★★★' );
+	assert.equal( b.attributes.iconPosition, 'before' );
+	assert.equal( b.attributes.label, '4.3 on Trustpilot' );
 } );

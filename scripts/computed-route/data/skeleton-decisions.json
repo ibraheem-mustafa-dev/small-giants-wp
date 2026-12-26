@@ -1017,14 +1017,18 @@
 		},
 		"typedArrows": {
 			"icons": {
-				"→": { "icon": "arrow-right" },
-				"➜": { "icon": "arrow-right" },
-				"›": { "icon": "chevron-right" },
-				"»": { "icon": "chevrons-right" },
-				"↗": { "icon": "arrow-up-right" },
-				"←": { "icon": "arrow-left", "iconPosition": "before" }
+				"→": { "iconCharacter": "→" },
+				"➜": { "iconCharacter": "➜" },
+				"›": { "iconCharacter": "›" },
+				"»": { "iconCharacter": "»" },
+				"↗": { "iconCharacter": "↗" },
+				"←": { "iconCharacter": "←", "iconPosition": "before" }
 			},
-			"reason": "an arrow typed as a character in a box of its own beside the words of a call to action (the hand-built reference shop's \"Shop gifts\" with its arrow in a filled circle, a footer link's \"Build your box\" with its arrow in a span) is that button's icon, not a text leaf: the call to action is the element holding the words, the arrow leaf is absorbed into it as its icon part, and the label is the words alone; an arrow typed inside the words stays in them (a card's call to action: rules.cardAction; a link or button that is one action: rules.pillButton)"
+			"reason": "an arrow typed as a character in a box of its own beside the words of a call to action (the hand-built reference shop's \"Shop gifts\" with its arrow in a filled circle, a footer link's \"Build your box\" with its arrow in a span) is that button's icon, printed as the typed character (iconCharacter), not a text leaf: the call to action is the element holding the words, the arrow leaf is absorbed into it as its icon part, and the label is the words alone; an arrow typed inside the words stays in them (a card's call to action: rules.cardAction; a link or button that is one action: rules.pillButton)"
+		},
+		"typedSymbols": {
+			"runs": [ "^[\\u2605\\u2606]+$" ],
+			"reason": "a run of stars typed in a box of its own at the start or end of a link or button that is one action (a rating line's five stars before its number) is that button's icon, printed as the typed characters at their own letter size, with the draft's gap beside the words (rules.pillButton)"
 		},
 		"cardAction": {
 			"block": "sgs/button",
