@@ -332,6 +332,15 @@ describe( 'FR-4-11 review cards', () => {
 		expect( cards[ 1 ].querySelector( '.sgs-form-review__detail' ).textContent ).toBe( 'More' );
 	} );
 
+	it( 'lists unanswered questions with the set word when one is given', () => {
+		const root = reviewForm( 'data-unanswered-text="-"' );
+		const { populateReview } = require( SRC( 'review-cards.js' ) );
+		populateReview( root, root.querySelector( '.sgs-form-review' ) );
+		const rows = [ ...root.querySelectorAll( '.sgs-form-review__row' ) ].map( ( r ) => [ r.querySelector( 'dt' ).textContent, r.querySelector( 'dd' ).textContent ] );
+		expect( rows ).toContainEqual( [ 'Name', 'Sam' ] );
+		expect( rows ).toContainEqual( [ 'Notes', '-' ] );
+	} );
+
 	it( 'Edit jumps to that step and focuses its heading', () => {
 		const root = reviewForm();
 		const { populateReview } = require( SRC( 'review-cards.js' ) );

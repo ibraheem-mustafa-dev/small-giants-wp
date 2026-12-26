@@ -74,7 +74,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export { isFormFieldBlock };
 export const FORM_FIELD_SETTINGS = [ 'counterPlacement', 'counterReserve', 'counterFontSize', 'counterColour', 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'uploadText', 'hintText', 'zoneLayout', 'zoneIcon', 'optionalTag', 'width' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden', 'stepNumberActiveBorderWidth' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'progressFill', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'validFieldLook', ...SENT_SETTINGS, 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign', 'stretchButtonsNarrow', 'nextButtonFill', 'stepCompletedIcon', 'stepNumberCompletedBackground', 'stepNumberCompletedColour', 'stepLabelColourCompleted', 'stepLabelColourActive', 'stepCounterNameSuffix', 'stepCounterNameHidden', 'stepNumberActiveBorderWidth' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel', 'unansweredText' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // What a field built from the schema takes from its drawn control (`seen`, the control's form read).
@@ -490,8 +490,10 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			submitTarget && take( submitIconWrites( { snap: widestFirst( reads ).map( ( w ) => reads.widths[ w ]?.[ submitTarget.id ] ).find( Boolean ), attributes: node.attributes || {}, def: defOf } ) );
 		} else if ( 'sgs/form-step' === rec.name && steps[ form.stepNo ] ) {
 			apply( out, node, ref, rec, { attr: 'label', value: steps[ form.stepNo++ ].label, merge: 'replace' } );
-		} else if ( 'sgs/form-review' === rec.name && review?.intro ) {
-			apply( out, node, ref, rec, { attr: 'intro', value: review.intro, merge: 'replace' } );
+		} else if ( 'sgs/form-review' === rec.name && schema ) {
+			const unanswered = formOwner( rec )?.unanswered;
+			unanswered && has( rec.name, 'unansweredText' ) && unanswered !== node.attributes?.unansweredText && apply( out, node, ref, rec, { attr: 'unansweredText', value: unanswered, merge: 'replace' } );
+			review?.intro && apply( out, node, ref, rec, { attr: 'intro', value: review.intro, merge: 'replace' } );
 			const edit = Object.values( facts?.elements || {} ).find( ( e ) => 'button' === e.template?.tag && e.template.membership?.scFor?.length && /^edit/i.test( e.template.words || '' ) && String( e.template.key ).startsWith( `${ schema.component }/` ) );
 			edit && edit.template.words !== 'Edit' && apply( out, node, ref, rec, { attr: 'editLabel', value: edit.template.words, merge: 'replace' } );
 		} else if ( ! isFormFieldBlock( rec.name ) && formOwner( rec ) && 'sgs/form' !== rec.name && schema ) {

@@ -264,19 +264,24 @@ function isStepSkipped( step ) {
 }
 
 /**
- * Label/value rows for the answered fields inside a container.
+ * Label/value rows for the answered fields inside a container. With a word for an unanswered question, each question a
+ * visitor could have answered is listed with it.
  *
- * @param {HTMLElement} scope Step or form element.
+ * @param {HTMLElement} scope      Step or form element.
+ * @param {string}      unanswered Word shown for an unanswered question; empty leaves such questions out.
  * @return {Array<{label: string, value: string}>} Rows.
  */
-function answeredRows( scope ) {
+function answeredRows( scope, unanswered ) {
 	const rows = [];
 	scope.querySelectorAll( '.sgs-form-field' ).forEach( ( field ) => {
 		if ( isFieldHidden( field ) ) {
 			return;
 		}
 		const label = fieldLabelText( field );
-		const value = label ? fieldValueText( field ) : '';
+		let value = label ? fieldValueText( field ) : '';
+		if ( ! value && field.querySelector( 'input:not([type="hidden"]), select, textarea' ) ) {
+			value = unanswered;
+		}
 		if ( label && value ) {
 			rows.push( { label, value } );
 		}
@@ -353,6 +358,7 @@ export function populateReview( formRoot, review ) {
 
 	const showEdit = review.getAttribute( 'data-show-edit' ) !== 'false';
 	const editLabel = review.getAttribute( 'data-edit-label' ) || 'Edit';
+	const unanswered = review.getAttribute( 'data-unanswered-text' ) || '';
 	const steps = Array.from( formRoot.querySelectorAll( '.sgs-form-step' ) );
 	const ownStep = review.closest( '.sgs-form-step' );
 	const ownIndex = ownStep ? steps.indexOf( ownStep ) : steps.length;
@@ -368,7 +374,7 @@ export function populateReview( formRoot, review ) {
 		if ( section.index >= 0 && isStepSkipped( section.step ) ) {
 			return;
 		}
-		const rows = answeredRows( section.step );
+		const rows = answeredRows( section.step, unanswered );
 		if ( ! rows.length ) {
 			return;
 		}

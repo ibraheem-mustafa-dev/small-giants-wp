@@ -207,6 +207,22 @@ export default function Edit( { attributes, setAttributes } ) {
 							__next40pxDefaultSize
 						/>
 					) }
+					<TextControl
+						label={ __(
+							'Word for an unanswered question',
+							'sgs-blocks'
+						) }
+						value={ attributes.unansweredText || '' }
+						onChange={ ( val ) =>
+							setAttributes( { unansweredText: val } )
+						}
+						help={ __(
+							'Empty leaves unanswered questions out.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 				</PanelBody>
 			</InspectorControls>
 

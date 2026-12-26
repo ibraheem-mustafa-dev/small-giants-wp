@@ -13,6 +13,7 @@ $heading           = $attributes['heading'] ?? __( 'Review your information', 's
 $intro              = trim( (string) ( $attributes['intro'] ?? __( 'Please check your details below before submitting.', 'sgs-blocks' ) ) );
 $edit_label         = trim( (string) ( $attributes['editLabel'] ?? '' ) );
 $edit_label         = '' !== $edit_label ? $edit_label : __( 'Edit', 'sgs-blocks' );
+$unanswered_text    = trim( (string) ( $attributes['unansweredText'] ?? '' ) );
 $show_edit          = ! isset( $attributes['showEditLinks'] ) || false !== $attributes['showEditLinks'];
 
 // The cards are built client-side inside this block, so their look is painted by one scoped <style> under a
@@ -195,7 +196,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		'class'           => 'sgs-form-review ' . $sgs_fr_uid,
 		'data-show-edit'  => $show_edit ? 'true' : 'false',
 		'data-edit-label' => $edit_label,
-	)
+	) + ( '' !== $unanswered_text ? array( 'data-unanswered-text' => $unanswered_text ) : array() )
 );
 
 // Heading level — an out-of-enum stored value is otherwise silently coerced

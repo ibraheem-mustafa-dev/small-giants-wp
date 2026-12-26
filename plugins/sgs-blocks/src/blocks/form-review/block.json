@@ -226,6 +226,11 @@
             "default": "Edit",
             "role": "content"
         },
+        "unansweredText": {
+            "type": "string",
+            "default": "",
+            "role": "content"
+        },
         "cardBackgroundColour": {
             "type": "string",
             "default": ""
