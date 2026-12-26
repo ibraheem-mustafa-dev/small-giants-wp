@@ -34,6 +34,10 @@ import {
 	ResponsiveOverride,
 	LinkUnderlineControl,
 	ResponsiveBoxControls,
+	SgsGapControl,
+	SgsBoxControl,
+	BOX_UNITS,
+	normaliseResponsiveBox,
 	QuoteMarkPanel,
 	QuoteMarkGlyph,
 	quoteMarkColourRow,
@@ -406,6 +410,9 @@ export default function Edit( {
 		ratingScaleMax,
 		reviewDate,
 		reviewFooterBorder,
+		reviewFooterPadding,
+		reviewFooterJustify,
+		gap,
 		verified,
 		sourcePlatform,
 		schemaEnabled,
@@ -537,6 +544,8 @@ export default function Edit( {
 	const className = [
 		'sgs-testimonial',
 		`sgs-testimonial--${ effectiveVariant }`,
+		Object.values( gap || {} ).some( ( tier ) => '' !== tier ) &&
+			'sgs-testimonial--gapped',
 		linkPreviewUid,
 	]
 		.filter( Boolean )
@@ -548,6 +557,7 @@ export default function Edit( {
 		style: {
 			...tierBoxLonghands( attributes.padding, previewTier, 'padding' ),
 			...tierBoxLonghands( attributes.margin, previewTier, 'margin' ),
+			gap: gapVar( resolveTier( gap, previewTier, '' ).value ),
 			...backgroundPaintPreview(
 				attributes.backgroundColour,
 				attributes.backgroundColourGradient
@@ -1057,11 +1067,29 @@ export default function Edit( {
 								onDeselect: () =>
 									setAttributes( { reviewFooterBorder: {} } ),
 							},
+							{
+								hasValue: () =>
+									Object.keys( reviewFooterPadding || {} )
+										.length > 0,
+								onDeselect: () =>
+									setAttributes( {
+										reviewFooterPadding: {},
+									} ),
+							},
+							{
+								hasValue: () => !! reviewFooterJustify,
+								onDeselect: () =>
+									setAttributes( {
+										reviewFooterJustify: '',
+									} ),
+							},
 						] }
 						resetAll={ () =>
 							setAttributes( {
 								reviewDate: '',
 								reviewFooterBorder: {},
+								reviewFooterPadding: {},
+								reviewFooterJustify: '',
 							} )
 						}
 						initialOpen={ false }
@@ -1083,6 +1111,78 @@ export default function Edit( {
 									reviewFooterBorder: next,
 								} )
 							}
+						/>
+
+						<ResponsiveOverride
+							label={ __( 'Review line padding', 'sgs-blocks' ) }
+							value={ reviewFooterPadding }
+							onChange={ ( obj ) =>
+								setAttributes( { reviewFooterPadding: obj } )
+							}
+						>
+							{ ( { ownValue, setOwnValue } ) => (
+								<SgsBoxControl
+									label={ __(
+										'Review line padding',
+										'sgs-blocks'
+									) }
+									values={
+										ownValue && 'object' === typeof ownValue
+											? ownValue
+											: {}
+									}
+									units={ BOX_UNITS }
+									presets
+									onChange={ ( next ) =>
+										setOwnValue(
+											normaliseResponsiveBox( next )
+										)
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+
+						<SelectControl
+							label={ __( 'Name and date layout', 'sgs-blocks' ) }
+							value={ reviewFooterJustify || '' }
+							options={ [
+								{
+									label: __(
+										'Default (side by side, with a dot)',
+										'sgs-blocks'
+									),
+									value: '',
+								},
+								{
+									label: __(
+										'Grouped at the start',
+										'sgs-blocks'
+									),
+									value: 'flex-start',
+								},
+								{
+									label: __( 'Centred', 'sgs-blocks' ),
+									value: 'center',
+								},
+								{
+									label: __(
+										'Grouped at the end',
+										'sgs-blocks'
+									),
+									value: 'flex-end',
+								},
+								{
+									label: __(
+										'Name left, date right',
+										'sgs-blocks'
+									),
+									value: 'space-between',
+								},
+							] }
+							onChange={ ( val ) =>
+								setAttributes( { reviewFooterJustify: val } )
+							}
+							__nextHasNoMarginBottom
 						/>
 					</SgsResetPanel>
 				) }
@@ -2317,6 +2417,29 @@ export default function Edit( {
 						presets={ false }
 					/>
 				</PanelBody>
+				<PanelBody
+					title={ __( 'Gap between parts', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<ResponsiveOverride
+						label={ __( 'Gap between parts', 'sgs-blocks' ) }
+						value={ gap }
+						onChange={ ( obj ) => setAttributes( { gap: obj } ) }
+					>
+						{ ( { ownValue, setOwnValue } ) => (
+							<SgsGapControl
+								label={ __(
+									'Gap between parts',
+									'sgs-blocks'
+								) }
+								hideLabelFromVision
+								presets
+								value={ ownValue }
+								onChange={ setOwnValue }
+							/>
+						) }
+					</ResponsiveOverride>
+				</PanelBody>
 				<ResponsiveBoxControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
@@ -2459,10 +2582,19 @@ export default function Edit( {
 						.join( ' ' ) }
 					style={
 						'review-card' === effectiveVariant
-							? reviewFooterRulePreview(
-									reviewFooterBorder,
-									previewTier
-							  )
+							? {
+									...reviewFooterRulePreview(
+										reviewFooterBorder,
+										previewTier
+									),
+									...tierBoxLonghands(
+										reviewFooterPadding,
+										previewTier,
+										'padding'
+									),
+									justifyContent:
+										reviewFooterJustify || undefined,
+							  }
 							: undefined
 					}
 				>
@@ -2492,7 +2624,15 @@ export default function Edit( {
 							) }
 						</div>
 					) }
-					<div className="sgs-testimonial__meta">
+					<div
+						className="sgs-testimonial__meta"
+						style={
+							'review-card' === effectiveVariant &&
+							reviewFooterJustify
+								? { display: 'contents' }
+								: undefined
+						}
+					>
 						<RichText
 							tagName="cite"
 							className="sgs-testimonial__name"
@@ -2504,31 +2644,42 @@ export default function Edit( {
 							placeholder={ __( 'Reviewer name', 'sgs-blocks' ) }
 							allowedFormats={ RICH_TEXT_PLAIN }
 						/>
-						<RichText
-							tagName="span"
-							className="sgs-testimonial__role"
-							style={ roleStyle }
-							value={ reviewerRole }
-							onChange={ ( val ) =>
-								setAttributes( { reviewerRole: val } )
-							}
-							placeholder={ __(
-								'Role / job title',
-								'sgs-blocks'
-							) }
-							allowedFormats={ RICH_TEXT_FREE_TEXT }
-						/>
-						<RichText
-							tagName="span"
-							className="sgs-testimonial__org"
-							style={ orgStyle }
-							value={ orgName }
-							onChange={ ( val ) =>
-								setAttributes( { orgName: val } )
-							}
-							placeholder={ __( 'Organisation', 'sgs-blocks' ) }
-							allowedFormats={ RICH_TEXT_FREE_TEXT }
-						/>
+						{ /* A chosen review-line layout spaces the name and date only, as the front end prints them. */ }
+						{ ! (
+							'review-card' === effectiveVariant &&
+							reviewFooterJustify
+						) && (
+							<>
+								<RichText
+									tagName="span"
+									className="sgs-testimonial__role"
+									style={ roleStyle }
+									value={ reviewerRole }
+									onChange={ ( val ) =>
+										setAttributes( { reviewerRole: val } )
+									}
+									placeholder={ __(
+										'Role / job title',
+										'sgs-blocks'
+									) }
+									allowedFormats={ RICH_TEXT_FREE_TEXT }
+								/>
+								<RichText
+									tagName="span"
+									className="sgs-testimonial__org"
+									style={ orgStyle }
+									value={ orgName }
+									onChange={ ( val ) =>
+										setAttributes( { orgName: val } )
+									}
+									placeholder={ __(
+										'Organisation',
+										'sgs-blocks'
+									) }
+									allowedFormats={ RICH_TEXT_FREE_TEXT }
+								/>
+							</>
+						) }
 						{ 'review-card' === effectiveVariant && reviewDate && (
 							<span
 								className="sgs-testimonial__date"

@@ -89,6 +89,7 @@
 					"isWrapper": true,
 					"attrMap": {
 						"css:background-color": "backgroundColour",
+						"css:gap": "gap",
 						"css:padding": "padding",
 						"css:margin": "margin",
 						"css:max-width": "maxWidth",
@@ -209,7 +210,9 @@
 					"attrMap": {
 						"css:border-top-width": "reviewFooterBorder",
 						"css:border-top-style": "reviewFooterBorder",
-						"css:border-top-color": "reviewFooterBorder"
+						"css:border-top-color": "reviewFooterBorder",
+						"css:padding": "reviewFooterPadding",
+						"css:justify-content": "reviewFooterJustify"
 					},
 					"absentIn": [ "avatar-spotlight", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial", "rating-led", "case-study-media", "rating-scale" ],
 					"absentWhy": "The name and date line prints only in the review-card layout."
@@ -450,7 +453,9 @@
 					"ratingStars",
 					"summaryPhrase",
 					"reviewDate",
-					"reviewFooterBorder"
+					"reviewFooterBorder",
+					"reviewFooterPadding",
+					"reviewFooterJustify"
 				],
 				"avatar-spotlight": [
 					"avatarSource",
@@ -621,6 +626,22 @@
 			"type": "object",
 			"default": {},
 			"description": "Rule above the name and date line of the review-card layout, per device: {desktop|tablet|mobile: {width, style, colour}}. Width is a CSS length, style is none, solid, dashed or dotted, colour is a palette slug or any colour. A member a device leaves empty takes the device above's. Unset draws no rule."
+		},
+		"reviewFooterPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Space inside the review-card layout's name and date line, per device ({desktop,tablet,mobile} tier object of {top,right,bottom,left}). Empty keeps the stylesheet's space above the line."
+		},
+		"reviewFooterJustify": {
+			"type": "string",
+			"enum": [ "", "flex-start", "center", "flex-end", "space-between" ],
+			"default": "",
+			"description": "How the name and date sit along the review-card layout's name line. space-between puts the name at the start and the date at the end, without the dot between. Empty keeps them side by side at the start."
+		},
+		"gap": {
+			"type": "object",
+			"default": {},
+			"description": "Space between the card's parts (stars, title, quote, name line), per device {desktop,tablet,mobile}: the shared gap setting (SgsGapControl), the same name and shape as sgs/container's gap. Set, the card lays its parts out in a column with this space, their own margins give way to it (a quote margin set on the card still applies) and the review card's name line sits at the foot. Empty keeps the stylesheet's margins."
 		},
 		"verified": {
 			"type": "boolean",

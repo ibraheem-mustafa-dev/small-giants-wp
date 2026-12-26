@@ -83,6 +83,21 @@
 	padding-top: var(--wp--preset--spacing--20, 0.75rem);
 }
 
+/* A card with a gap set: its parts' own margins give way to the gap, a card outside the grid layouts is a column,
+   and the review card's name line sits at the foot of a card stretched taller than its words. */
+.sgs-testimonial.sgs-testimonial--gapped > * {
+	margin-block: 0;
+}
+
+.sgs-testimonial.sgs-testimonial--gapped:not(.sgs-testimonial--avatar-spotlight, .sgs-testimonial--corporate-logo, .sgs-testimonial--case-study-media) {
+	display: flex;
+	flex-direction: column;
+}
+
+.sgs-testimonial.sgs-testimonial--gapped > .sgs-testimonial__footer--review {
+	margin-top: auto;
+}
+
 /* ===== Footer / attribution ===== */
 .sgs-testimonial__footer {
 	display: flex;

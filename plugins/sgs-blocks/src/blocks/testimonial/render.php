@@ -622,6 +622,28 @@ if ( $mobile_box_decls ) {
 // ── Wrapper classes ─────────────────────────────────────────────────────────
 $classes   = array( 'sgs-testimonial', $uid );
 $classes[] = 'sgs-testimonial--' . sanitize_html_class( $variant );
+
+// The space between the card's parts (`gap`, per device). Set, the card is a column (the grid layouts keep their grid) and its
+// parts' own margins give way to the gap: style.css holds those rules under --gapped. A gap of 0 is a gap.
+$sgs_tm_gap = array_filter(
+	sgs_responsive_normalise_object( $attributes['gap'] ?? null ),
+	static function ( $value ): bool {
+		return null !== $value && '' !== $value;
+	}
+);
+if ( $sgs_tm_gap ) {
+	$classes[]    = 'sgs-testimonial--gapped';
+	$scoped_css[] = sgs_emit_responsive_css(
+		$root_sel,
+		array(
+			array(
+				'value'     => $sgs_tm_gap,
+				'css'       => 'gap',
+				'transform' => 'sgs_container_gap_value',
+			),
+		)
+	);
+}
 if ( $hover_scale ) {
 	$classes[] = 'sgs-has-hover-scale';
 }
@@ -993,13 +1015,14 @@ switch ( $variant ) {
 		break;
 
 	case 'review-card':
-		// Stars, title, quote, then the name and date on one line under an optional rule.
+		// Stars, title, quote, then the name and date on one line under an optional rule. Spread to the two ends
+		// (`reviewFooterJustify`), the space parts them, so the dot between is not printed.
 		$review_line = array();
 		if ( '' !== $reviewer_name ) {
 			$review_line[] = '<cite class="sgs-testimonial__name">' . esc_html( $reviewer_name ) . '</cite>';
 		}
 		if ( '' !== $review_date ) {
-			if ( $review_line ) {
+			if ( $review_line && 'space-between' !== ( $attributes['reviewFooterJustify'] ?? '' ) ) {
 				$review_line[] = '<span class="sgs-testimonial__separator" aria-hidden="true">&middot;</span>';
 			}
 			$review_line[] = '<span class="sgs-testimonial__date">' . sgs_rich_text_kses( $review_date, false ) . '</span>';
@@ -1074,12 +1097,28 @@ if ( $border['base'] ) {
 	$scoped_css[] = $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
 }
 $scoped_css = array_merge( $scoped_css, $border['rules'] );
-// The rule above the review-card's name and date line.
+
+// The review-card's name and date line: the rule above it, its padding and how name and date sit along it.
 if ( 'review-card' === $variant ) {
-	$scoped_css[] = sgs_emit_responsive_css(
-		$root_sel . ' .sgs-testimonial__footer--review',
-		sgs_tiered_border_specs( $attributes['reviewFooterBorder'] ?? array(), 'border-top' )
+	$sgs_tm_line_sel = $root_sel . ' .sgs-testimonial__footer--review';
+	$scoped_css[]    = sgs_emit_responsive_css(
+		$sgs_tm_line_sel,
+		array_merge(
+			sgs_tiered_border_specs( $attributes['reviewFooterBorder'] ?? array(), 'border-top' ),
+			array(
+				array(
+					'value' => $attributes['reviewFooterPadding'] ?? null,
+					'css'   => 'padding',
+					'box'   => true,
+				),
+			)
+		)
 	);
+
+	$sgs_tm_line_justify = (string) ( $attributes['reviewFooterJustify'] ?? '' );
+	if ( in_array( $sgs_tm_line_justify, array( 'flex-start', 'center', 'flex-end', 'space-between' ), true ) ) {
+		$scoped_css[] = $sgs_tm_line_sel . '{justify-content:' . $sgs_tm_line_justify . ';}';
+	}
 }
 if ( $border['tablet'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'tablet' => $border['tablet'] ) );
