@@ -4701,6 +4701,48 @@
 					},
 					"perRoot": true
 				},
+				"swatchMore": {
+					"_comment": "The count of colours after the dots: a boxed link or span whose words are a plus sign and a number.",
+					"from": "cards",
+					"match": {
+						"tag": [
+							"a",
+							"span"
+						],
+						"text": "any",
+						"mentions": "+",
+						"boxed": true,
+						"lacks": {
+							"tag": [
+								"img",
+								"svg"
+							]
+						}
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"swatchMoreRing": {
+					"_comment": "The ring around that count: the same element.",
+					"from": "cards",
+					"match": {
+						"tag": [
+							"a",
+							"span"
+						],
+						"text": "any",
+						"mentions": "+",
+						"boxed": true,
+						"lacks": {
+							"tag": [
+								"img",
+								"svg"
+							]
+						}
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
 				"attributeTag": {
 					"_comment": "The small tag beside the title: a box of its own (fill or border) with words and no amount, in the title's row, that is no link or button and not on the photo.",
 					"from": "cards",
