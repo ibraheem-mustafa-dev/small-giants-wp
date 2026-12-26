@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3062 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3068 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1248 scripts
+#### `scripts/` — 1249 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1351,6 +1351,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-finder-tag.mjs` | manifest+script-call | A tpl finder names its draft element by position, so a finder written on one version of the draft can resolve to a neighbour on another. |
 | `computed-route/lib/fill-fixture.mjs` | manifest+script-call | A setting-record fixture's styling preconditions, as Fill sees them (Spec 48 §3.4). The site look renders a block's default instance with its… |
 | `computed-route/lib/fill-font-relative.mjs` | manifest+script-call | A calibrated default stated in the element's own font size (an icon drawn `width: 1em`) is that length only at the font size calibration read it at… |
+| `computed-route/lib/fill-foot-pin.mjs` | script-call | A growing item that pushes the next one to the foot of its card (Spec 48 FR-48-7): the block does that with a switch of its own… |
 | `computed-route/lib/fill-form-behaviour.mjs` | manifest+script-call | A cloned form keeps its behaviour (Spec 48 FR-48-100, FR-48-57), the parts Fill's form pass (lib/fill-form.mjs::formWrites) writes beside each… |
 | `computed-route/lib/fill-form-buttons.mjs` | manifest+script-call | The words of a multi-step form's own buttons (Spec 48 FR-48-57). The skeleton absorbs the draft's Next and Back buttons into the form block… |
 | `computed-route/lib/fill-form-inset.mjs` | manifest+script-call | The inner padding of a form card whose steps came out of a padded body wrapper (Spec 48 FR-48-57; the finished site pads the form itself: `sgs/form`… |

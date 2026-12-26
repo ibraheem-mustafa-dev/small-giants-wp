@@ -8,6 +8,7 @@
 //   node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --nav-current [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]
+//   node site-build.mjs <client> --site <site> --fields [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --checkout-options [--apply] [--repo <root>]
@@ -28,6 +29,7 @@
 // only WooCommerce's coming-soon switch (lib/site-build-store-visible.mjs): for a shop client on a site reading
 // `woocommerce_coming_soon` = `yes` it plans `no`, writes and reads it back with --apply, and touches nothing else (the
 // page map is read to tell a shop client and never written); a whole build plans the same change in its site phase.
+// --fields writes only the titles, slugs, parents and page templates the page map now gives posts already on the site (lib/site-build-fields.mjs).
 // --menus runs only the menus and their mega-menu bindings (lib/site-build-menus-step.mjs): the menu, item and theme-location steps, each
 // mega panel's section page, and the removal of an item a mega item took over, on a site that is already built; it
 // reads the page map and never writes it (it makes no post), and records the site's menu ids in menu-map.json.
@@ -67,6 +69,7 @@ import { runCatalogue } from './lib/site-build-catalogue.mjs';
 import { runNavCurrent } from './lib/site-build-nav-current.mjs';
 import { runStoreVisible } from './lib/site-build-store-visible.mjs';
 import { runAccountRegistration } from './lib/site-build-account-registration.mjs';
+import { runFields } from './lib/site-build-fields.mjs';
 import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
@@ -89,6 +92,7 @@ if ( ! client || ( ! site && ! promote ) ) {
 	console.error( '       node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --nav-current [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]' );
+	console.error( '       node site-build.mjs <client> --site <site> --fields [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --checkout-options [--apply] [--repo <root>]' );
@@ -207,6 +211,21 @@ if ( args.includes( '--menus' ) ) {
 		if ( 0 === code && apply ) {
 			writeMenuMap( path.join( repo, 'sites', client, 'build', 'menu-map.json' ), site, readState( runPhp, rows ).menus );
 		}
+		process.exit( code );
+	} catch ( e ) {
+		console.error( `FAILED: ${ e.message }` );
+		process.exit( 1 );
+	}
+}
+if ( args.includes( '--fields' ) ) {
+	try {
+		const rows = rowsForSite( readPageMap( mapFile ), readIdsSite( mapFile ), site, targets );
+		const provisionalIds = idsProvisional( readIdsSite( mapFile ), site, targets );
+		const runPhp = wpEvalRunner( target, site, repo, { readOnly: ! apply } );
+		const planFor = () => planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: readLinkTextReport( { repo, client } ).text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds } );
+		const { code, changed } = runFields( { planFor, apply, wp: wpCommand( target, site, repo, { readOnly: ! apply } ), applyPhase } );
+		// A changed slug or parent moves a page, so the addresses the link writers read are taken again (lib/site-addresses.mjs).
+		changed.some( ( f ) => 'post_title' !== f ) && recordAddresses( { mapFile, site, targets, runPhp } );
 		process.exit( code );
 	} catch ( e ) {
 		console.error( `FAILED: ${ e.message }` );

@@ -163,6 +163,9 @@ foreach ( $in as $p ) {
 		$texts = array();
 		foreach ( (array) ( $p['texts'] ?? array() ) as $k ) { if ( preg_match( '/^_sgs_(pt|opt)_[a-z0-9_]+$/', (string) $k ) ) { $texts[ (string) $k ] = (string) get_post_meta( $id, (string) $k, true ); } }
 		$row['texts'] = (object) $texts;
+		$wrote = (array) json_decode( (string) get_post_meta( $id, '_sgs_draft_texts', true ), true );
+		$row['textsRecorded'] = array_keys( $wrote );
+		$row['textsChanged'] = array_values( array_filter( array_keys( $texts ), static function ( $k ) use ( $wrote, $texts ) { return isset( $wrote[ $k ] ) && hash( 'sha256', $texts[ $k ] ) !== $wrote[ $k ]; } ) );
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -397,10 +400,19 @@ foreach ( $steps as $s ) {
 	foreach ( $ours ? (array) ( $p['card'] ?? array() ) : array() as $k => $v ) {
 		if ( isset( $sgs_card_keys[ $k ] ) && '' !== (string) $v && '' === (string) get_post_meta( $id, $sgs_card_keys[ $k ], true ) ) { update_post_meta( $id, $sgs_card_keys[ $k ], sanitize_text_field( (string) $v ) ); }
 	}
-	// The product page's per-product texts (the page binds each meta key), on a product the route made, written where they differ.
+	// The product page's per-product texts (the page binds each meta key), on a product the route made, written where they differ and the
+	// product still holds what this step last wrote (_sgs_draft_texts, a hash per key); a text a person changed is left.
+	$sgs_wrote = (array) json_decode( (string) get_post_meta( $id, '_sgs_draft_texts', true ), true );
 	foreach ( $ours ? (array) ( $p['texts'] ?? array() ) : array() as $k => $v ) {
-		if ( preg_match( '/^_sgs_(pt|opt)_[a-z0-9_]+$/', (string) $k ) && (string) $v !== (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k, sanitize_text_field( (string) $v ) ); }
+		if ( ! preg_match( '/^_sgs_(pt|opt)_[a-z0-9_]+$/', (string) $k ) ) { continue; }
+		$have = (string) get_post_meta( $id, $k, true );
+		if ( (string) $v !== $have ) {
+			if ( isset( $sgs_wrote[ $k ] ) && hash( 'sha256', $have ) !== $sgs_wrote[ $k ] ) { continue; }
+			update_post_meta( $id, $k, sanitize_text_field( (string) $v ) );
+		}
+		$sgs_wrote[ $k ] = hash( 'sha256', (string) get_post_meta( $id, $k, true ) );
 	}
+	if ( $sgs_wrote ) { update_post_meta( $id, '_sgs_draft_texts', wp_json_encode( $sgs_wrote ) ); }
 	if ( ! $ours ) {
 		$done[] = $p['draftId'] . ': adopted product ' . $id . ' (its name, price and choices left as they are)';
 	}

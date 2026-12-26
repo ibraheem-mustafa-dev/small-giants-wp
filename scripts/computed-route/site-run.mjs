@@ -110,7 +110,7 @@ import { checkRun, leftoverDetail, LEFTOVERS_FILE } from './lib/leftovers.mjs';
 import { builtReader } from './lib/leftovers-paint.mjs';
 import { inPool } from '../parity/lib/page-pool.mjs';
 import { openDb } from './lib/db.mjs';
-import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
+import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, templateUnchangedPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { recordAddresses } from './lib/site-addresses.mjs';
@@ -168,7 +168,9 @@ import { writeInPlace } from './lib/apply-hold.mjs';
 import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
 import { navCurrentReadStep, navCurrentSteps, navCurrentWriteStep } from './lib/site-run-nav-current.mjs';
+import { ownTemplateOf } from './lib/apply-template-surface.mjs';
 import { menusArgs, menusDetail, menusDue } from './lib/site-run-menus.mjs';
+import { refreshDetail, refreshSteps } from './lib/site-run-refresh.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 // The run-level stage names of R104's two steps in status.json.
@@ -1119,6 +1121,9 @@ async function siteRun( argv, openRecord ) {
 		}
 		return step( 'apply', async ( waits ) => {
 			const origin = new URL( ( await serverFor( entry ) ).url ).origin;
+			// The saved template copy the applier patches: its content marker is renewed when it still held what the site build saved.
+			const slug = ownTemplateOf( entry ) || ( 'home' === entry.shell ? 'home' : null );
+			const unchanged = slug && '1' === String( runPhp( templateUnchangedPhp( slug ) ) ).trim();
 			const said = await exec( 'apply', 'node', [ 'scripts/computed-route/apply.mjs', client, '--surfaces', key, '--draft', origin, '--site', site, '--write', ...allowMissingPaintArgs( allowMissingPaint ) ], undefined, ( child ) => writeInPlace( child, () => readsDone( waits ) ) );
 			const logFile = path.join( dir, `${ key }.apply.log` );
 			waits.ms += turnWaitIn( fs.readFileSync( logFile, 'utf8' ) );
@@ -1126,6 +1131,7 @@ async function siteRun( argv, openRecord ) {
 			await readsDone( waits );
 			// A template copy has no post to mark: the marker is a page's, kept over the content the applier leaves.
 			entry.target.postId && await withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } ) );
+			unchanged && runPhp( templateRecordPhp( slug ) );
 			// The applier's plan, as the run ledger's apply rows.
 			const planFile = path.join( build, 'qa', 'apply', `${ key }.plan.json` );
 			ctx.ledger && fs.existsSync( planFile ) && ctx.ledger.append( applyRunRows( { plan: readJson( planFile ), planFile: path.relative( build, planFile ).split( path.sep ).join( '/' ) } ) );
@@ -1183,6 +1189,16 @@ async function siteRun( argv, openRecord ) {
 		const t = Date.now();
 		const r = await refreshSiteInfo( { repo: REPO, client, site, run, logFile: path.join( dir, 'site-info.log' ) } );
 		r && note( 'run', 'site-info', r.ok, Date.now() - t, r.detail.slice( 0, 600 ) );
+	}
+
+	// A reclone's refresh of the values the pipeline wrote on a site already set up (lib/site-run-refresh.mjs).
+	async function refreshStage() {
+		for ( const { key, args } of refreshSteps( { script: path.join( REPO, 'scripts', 'computed-route', 'site-build.mjs' ), client, site, repo: REPO, stages } ) ) {
+			const t = Date.now();
+			const logFile = path.join( dir, `${ key }.log` );
+			const r = await run( process.execPath, args, { logFile } );
+			note( 'run', key, 0 === r.code, Date.now() - t, refreshDetail( fs.readFileSync( logFile, 'utf8' ) ) );
+		}
 	}
 
 	// The site's trail (lib/site-trail-site.mjs): recorded once from the Filled trees, under `run`.
@@ -1384,6 +1400,7 @@ async function siteRun( argv, openRecord ) {
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => siteInfoStage() ).catch( ( e ) => note( 'run', 'site-info', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
+				.then( () => refreshStage() ).catch( ( e ) => note( 'run', 'page-fields', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => siteTrailStage() ),
 			afterSolves: () => siteTrailAsks( startedAt ).catch( ( e ) => note( 'run', 'site-trail-solved', false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,

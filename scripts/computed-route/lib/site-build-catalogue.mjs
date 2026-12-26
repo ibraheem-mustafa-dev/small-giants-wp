@@ -157,8 +157,11 @@ function missing( p, s, state, catalogue ) {
 	const cardLack = ours ? Object.entries( p.card || {} ).filter( ( [ k ] ) => s.card && '' === s.card[ k ] ) : [];
 	cardLack.length && out.push( `its card ${ cardLack.map( ( [ k, v ] ) => `${ k } "${ v }"` ).join( ', ' ) }` );
 	// The product page's per-product texts (lib/catalogue-texts.mjs): a product the route made holds the catalogue's text under each meta key.
-	const textLack = ours ? Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v ) : [];
+	const textLack = ours ? Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v && ! ( s.textsChanged || [] ).includes( k ) ) : [];
 	textLack.length && out.push( `${ textLack.length } product page text${ 1 === textLack.length ? '' : 's' } (${ textLack.map( ( [ k ] ) => k ).join( ', ' ) })` );
+	// A text the product already holds with no record of it takes one, so a later change to it reads as a person's.
+	const unrecorded = ours ? Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] === v && ! ( s.textsRecorded || [] ).includes( k ) ) : [];
+	unrecorded.length && out.push( `a record of ${ unrecorded.length } product page text${ 1 === unrecorded.length ? '' : 's' }` );
 	if ( 'variable' === p.type && s.type === p.type && ( ours || ! s.variations.length ) ) {
 		const lack = p.variations.filter( ( v ) => ! s.variations.includes( v.sku ) );
 		lack.length && out.push( `${ lack.length } of ${ p.variations.length } variations` );
@@ -207,6 +210,8 @@ export function planCatalogue( catalogue, state ) {
 		const axes = axisChanges( p, s, filters );
 		notes.push( ...axisNotes( p, s, axes, route ) );
 		notes.push( ...pickNotes( p, s, route ) );
+		const kept = Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.textsChanged || [] ).includes( k ) && ( s.texts || {} )[ k ] !== v ).map( ( [ k ] ) => k );
+		kept.length && notes.push( `${ p.draftId }: product ${ s.id } page text ${ kept.join( ', ' ) } was changed on the site since the catalogue step wrote it, so it is left` );
 		// An old variation does not hold its SKU's place (the write skips it too).
 		const missed = route && axes ? new Set( [ ...axes.trash, ...axes.priv, ...axes.kept ].map( ( r ) => r.sku ) ) : null;
 		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...( route ? [ ...pickLacks( p, s ), ...packTileLacks( p, s ) ] : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];

@@ -70,6 +70,19 @@ if ( $t ) {
 `;
 }
 
+// The PHP echoing 1 when a template's saved copy still holds the content its marker records, so a step that patches it may renew the marker;
+// 0 when there is no marker or a person changed the copy.
+export function templateUnchangedPhp( slug ) {
+	if ( ! /^[a-z0-9_-]+$/.test( slug ) ) {
+		throw new Error( `template slug "${ slug }" is not plain` );
+	}
+	return `<?php
+$t = get_block_template( get_stylesheet() . '//${ slug }', 'wp_template' );
+$o = (array) get_option( '${ TEMPLATE_CONTENT_OPTION }', array() );
+echo $t && isset( $o['${ slug }'] ) && hash( 'sha256', (string) $t->content ) === $o['${ slug }'] ? '1' : '0';
+`;
+}
+
 // The PHP dropping a template's saved-content marker once its saved copy is deleted.
 export function templateForgetPhp( slug ) {
 	if ( ! /^[a-z0-9_-]+$/.test( slug ) ) {
