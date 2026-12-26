@@ -75,6 +75,19 @@ final class ChoiceFlowBandsTest extends TestCase {
 	}
 
 	/**
+	 * The showcase stylesheet insets the column on the stage, so the summary box's padding replaces that inset there
+	 * instead of adding a second one inside it; its fill and border stay on the box.
+	 */
+	public function test_showcase_padding_replaces_the_stage_inset(): void {
+		$css  = $this->render_block( 'sgs/choice-flow', array_merge( self::SET, array( 'flowLayout' => 'showcase' ) ) )['css'];
+		$root = '\.sgs-choice-flow-[0-9a-f]{8}\.wp-block-sgs-choice-flow ';
+
+		$this->assertMatchesRegularExpression( '/' . $root . '\.sgs-choice-flow__summary-toggle\{padding-top:24px;?\}/', $css );
+		$this->assertDoesNotMatchRegularExpression( '/' . $root . '\.sgs-choice-flow__summary-body\{[^}]*padding/', $css );
+		$this->assertMatchesRegularExpression( '/' . $root . '\.sgs-choice-flow__summary-body\{[^}]*border-width:1px[^}]*\}/', $css );
+	}
+
+	/**
 	 * Unset, none of the parts gains a rule.
 	 */
 	public function test_unset_prints_nothing(): void {

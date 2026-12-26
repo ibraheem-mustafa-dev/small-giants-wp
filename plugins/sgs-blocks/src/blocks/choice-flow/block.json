@@ -277,7 +277,7 @@
 						"css:padding": "summaryPadding"
 					},
 					"motion": false,
-					"_note": "The running total panel's body (printed while showPricePanel is on); summaryDividerColour colours the rules of .sgs-choice-flow__summary-lines and .sgs-choice-flow__summary-total inside it. Scoped CSS from includes/choice-flow-bands.php."
+					"_note": "The running total panel's body (printed while showPricePanel is on); summaryDividerColour colours the rules of .sgs-choice-flow__summary-lines and .sgs-choice-flow__summary-total inside it. Scoped CSS from includes/choice-flow-bands.php; in the showcase layout summaryPadding paints .sgs-choice-flow__summary-toggle, the column's inset."
 				},
 				"summary-divider": {
 					"selector": ".sgs-choice-flow__summary-lines",
@@ -563,7 +563,7 @@
 		},
 		"summaryPadding": {
 			"type": "object",
-			"description": "Padding inside the summary box, a {desktop,tablet,mobile} tier object of {top,right,bottom,left}. Empty keeps the stylesheet's."
+			"description": "Padding inside the summary box, a {desktop,tablet,mobile} tier object of {top,right,bottom,left}. Empty keeps the stylesheet's. In the showcase layout it is the summary column's inset."
 		},
 		"summaryDividerColour": {
 			"type": "string",

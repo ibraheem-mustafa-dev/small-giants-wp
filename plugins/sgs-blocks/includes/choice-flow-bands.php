@@ -7,7 +7,8 @@
  * Each rule sits under the instance's scoped root (`.{uid}.wp-block-sgs-choice-flow`, two classes), so it outranks the
  * stylesheet's compact and showcase rules for the same element (one or two classes) without a source-order tie. The
  * header's border is its bottom edge and the footer's its top edge, as the stylesheet draws them; the summary box's
- * border runs round it. Borders are `{desktop|tablet|mobile: {width, style, colour}}` (includes/helpers-tiered-border.php),
+ * border runs round it. In the showcase layout the summary box's padding is the column's inset, so it replaces the
+ * stage's (`.sgs-choice-flow__summary-toggle`) rather than adding to it. Borders are `{desktop|tablet|mobile: {width, style, colour}}` (includes/helpers-tiered-border.php),
  * paddings a `{top,right,bottom,left}` box per device.
  *
  * @package SGS\Blocks
@@ -23,13 +24,14 @@ if ( ! function_exists( 'sgs_choice_flow_band_css' ) ) {
 	/**
 	 * One part's fill, border and padding.
 	 *
-	 * @param array  $attributes    Root block attributes.
-	 * @param string $selector      The part's scoped selector.
-	 * @param string $prefix        Attribute prefix (`headerBand`, `footerBand`, `summary`).
-	 * @param string $border_prefix CSS border prefix (`border`, `border-top`, `border-bottom`).
+	 * @param array  $attributes       Root block attributes.
+	 * @param string $selector         The part's scoped selector.
+	 * @param string $prefix           Attribute prefix (`headerBand`, `footerBand`, `summary`).
+	 * @param string $border_prefix    CSS border prefix (`border`, `border-top`, `border-bottom`).
+	 * @param string $padding_selector The element the padding sits on; '' for the part's own.
 	 * @return string Scoped rules, '' when none of the part's settings is set.
 	 */
-	function sgs_choice_flow_band_css( array $attributes, string $selector, string $prefix, string $border_prefix ): string {
+	function sgs_choice_flow_band_css( array $attributes, string $selector, string $prefix, string $border_prefix, string $padding_selector = '' ): string {
 		$css  = '';
 		$fill = sgs_colour_value( (string) ( $attributes[ $prefix . 'Background' ] ?? '' ) );
 		if ( '' !== $fill ) {
@@ -37,7 +39,7 @@ if ( ! function_exists( 'sgs_choice_flow_band_css' ) ) {
 		}
 		$css .= sgs_emit_responsive_css( $selector, sgs_tiered_border_specs( $attributes[ $prefix . 'Border' ] ?? array(), $border_prefix ) );
 		$css .= sgs_emit_responsive_css(
-			$selector,
+			'' !== $padding_selector ? $padding_selector : $selector,
 			array(
 				array(
 					'value'        => $attributes[ $prefix . 'Padding' ] ?? null,
@@ -67,7 +69,9 @@ if ( ! function_exists( 'sgs_choice_flow_bands_css' ) ) {
 		}
 		$css .= sgs_choice_flow_band_css( $attributes, $root_sel . ' .sgs-choice-flow__chrome-header', 'headerBand', 'border-bottom' );
 		$css .= sgs_choice_flow_band_css( $attributes, $root_sel . ' .sgs-choice-flow__footer', 'footerBand', 'border-top' );
-		$css .= sgs_choice_flow_band_css( $attributes, $root_sel . ' .sgs-choice-flow__summary-body', 'summary', 'border' );
+		// The showcase stylesheet pads the stage and leaves the box inside it unpadded.
+		$stage  = 'showcase' === ( $attributes['flowLayout'] ?? '' ) ? $root_sel . ' .sgs-choice-flow__summary-toggle' : '';
+		$css   .= sgs_choice_flow_band_css( $attributes, $root_sel . ' .sgs-choice-flow__summary-body', 'summary', 'border', $stage );
 		// The rules between the summary's lines and above its total.
 		$divider = sgs_colour_value( (string) ( $attributes['summaryDividerColour'] ?? '' ) );
 		if ( '' !== $divider ) {
