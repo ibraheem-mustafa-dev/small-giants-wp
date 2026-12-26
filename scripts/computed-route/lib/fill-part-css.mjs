@@ -21,6 +21,7 @@ import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { reaches, sheetOf } from './block-sheet.mjs';
+import { onRootClass } from './fill-scoped-selector.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
 import { GLYPH, glyphRules } from './part-look-beyond.mjs';
@@ -632,7 +633,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ what ?? `a drawing beside the words of ${ block } ${ sel }` ] } );
 		}
-		const whole = css.join( ' ' );
+		const whole = onRootClass( css.join( ' ' ), block );
 		const all = out.bytes + Buffer.byteLength( whole ) > cap ? tight( whole ) : whole;
 		// The page's limit is a share of the bytes it may send, and rules that repeat each other are sent compressed: the looks of the parts of one block
 		// are a few words said many times.

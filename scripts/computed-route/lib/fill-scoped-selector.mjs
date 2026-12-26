@@ -1,4 +1,7 @@
 // The selector a Custom CSS rule names a block's part by, and the parts no rule can name.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { declaredAttr } from './fill-behaviour.mjs';
 import { openDb } from './db.mjs';
 
@@ -13,6 +16,29 @@ export function scopedSelector( slot = '', suffix = '' ) {
 		at = `:is(${ above ? `& ${ above }, & ${ above } > ${ wrapper }` : `&, & ${ wrapper }` }) > ${ below }`;
 	}
 	return `${ at }${ suffix }${ pseudo }`;
+}
+
+const BLOCKS_DIR = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
+const roots = new Map();
+// The classes a block can carry on its own root element: its name's (`sgs-<slug>`), WordPress's for the block, and the class of
+// an element its block.json declares as the surface with no selector of its own (a media element printed with no wrapper).
+export function rootClasses( block ) {
+	const name = String( block );
+	if ( ! roots.has( name ) ) {
+		const short = name.replace( /^sgs\//, '' );
+		const file = path.join( BLOCKS_DIR, short, 'block.json' );
+		const elements = name.startsWith( 'sgs/' ) && fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).supports?.sgs?.elements ?? {} : {};
+		const bare = Object.values( elements ).filter( ( e ) => e?.surface && ! e.selector ).map( ( e ) => /^\.([\w-]+)$/.exec( e.motionSelector ?? '' )?.[ 1 ] ).filter( Boolean );
+		roots.set( name, [ ...( name.startsWith( 'sgs/' ) ? [ `sgs-${ short }` ] : [] ), `wp-block-${ name.replace( /^core\//, '' ).replace( '/', '-' ) }`, ...bare ] );
+	}
+	return roots.get( name );
+}
+
+// A block's own root class as a selector's first step (with a modifier): the rule looks on the block's root itself, and also inside
+// it, where the block wraps itself in one of its modes. `selector` is one selector or a whole sheet of scoped rules.
+export function onRootClass( selector, block ) {
+	const root = rootClasses( block ).join( '|' );
+	return selector.replace( new RegExp( `(^|[{}]\\s*|:is\\(|, )& (\\.(?:${ root })(?:--[\\w-]+)?(?![\\w-])(?:\\.[\\w-]+|:(?!:)[\\w-]+(?:\\([^()]*\\))?|\\[[^\\]]*\\])*)`, 'g' ), ( found, lead, compound, at, whole ) => whole.slice( 0, at ).endsWith( `:is(&${ compound }` ) ? found : `${ lead }:is(&${ compound }, & ${ compound })` );
 }
 
 let attrsDb = null;

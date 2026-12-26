@@ -38,7 +38,7 @@ import { sameCanonical } from './css-equivalence/values.mjs';
 import { copyClassSlot, paintsPart } from './fill-loop-copy.mjs';
 import { tracksSetting } from './normalise.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
-import { scopedSelector } from './fill-scoped-selector.mjs';
+import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
 // tier-shaped setting's object shape cannot take ("shape: row cannot be held" on a per-device setting), and a property no
@@ -453,7 +453,7 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 		e && out.ledger.push( e );
 	}
 	const label = `Width ladder ${ prop }${ state ? ` (${ state })` : '' }: ${ css.ranges.map( ( s ) => `${ rangeText( s.range ) } ${ s.value }` ).join( ', ' ) }`;
-	const puts = scopedCssPuts( node, { css: css.css, index: rec.index, why: `width ladder (${ prop })`, label } );
+	const puts = scopedCssPuts( node, { css: onRootClass( css.css, rec.name ), index: rec.index, why: `width ladder (${ prop })`, label } );
 	for ( const x of puts ) {
 		const { before, after } = setAttr( node, { attr: x.attr, value: x.value } );
 		// `covers` and `readSlot` name the property and the element it was read on that the rule answers (`prop` is its label),

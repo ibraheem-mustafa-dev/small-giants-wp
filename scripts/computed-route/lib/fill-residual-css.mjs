@@ -59,7 +59,8 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
-import { scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
+import { onRootClass, scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
+export { onRootClass };
 import { reachesChildren } from './fill-parent-preset.mjs';
 import { stateDrafts } from './fill-state-reach.mjs';
 import { idOfTpl } from './apply-owned.mjs';
@@ -785,13 +786,6 @@ function ratioHeld( { rows, rec, node, cal, db, reads } ) {
 	}
 	kept.push( ...rows.filter( ( r ) => ! dropped.has( r ) ).map( ( r ) => swap.get( r ) ?? r ) );
 	return { rows: kept, answered };
-}
-
-// A block's own root class as a selector's first step (`.sgs-<slug>`, with a modifier): the class sits on the block's root itself in one
-// mode of the block and on an element inside the root where the block wraps itself, so the rule answers to both.
-export function onRootClass( selector, block ) {
-	const root = `sgs-${ String( block ).replace( /^sgs\//, '' ) }`;
-	return selector.replace( new RegExp( `(^|:is\\(|, )& (\\.${ root }(?:--[\\w-]+)?(?![\\w-])(?:\\.[\\w-]+|:(?!:)[\\w-]+(?:\\([^()]*\\))?|\\[[^\\]]*\\])*)`, 'g' ), '$1:is(&$2, & $2)' );
 }
 
 // The pass. Returns { writes, unmapped (the rows left), answered, notes, ledger, rules (one per written rule: node, block,
