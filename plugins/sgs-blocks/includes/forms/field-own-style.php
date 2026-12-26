@@ -57,7 +57,14 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 		return '';
 	}
 	$field_sel = '' !== $field_selector ? $field_selector : '.' . $uid . ' .sgs-form-field__input';
-	$decls     = sgs_fill_decls( $attributes, array( 'base' => 'fieldBackground' ) )['normal'];
+	$fill      = sgs_fill_decls(
+		$attributes,
+		array(
+			'base'  => 'fieldBackground',
+			'hover' => 'fieldBackgroundHover',
+		)
+	);
+	$decls     = $fill['normal'];
 	// The resting colour is the assembler's only when the caller's stylesheet does not read --sgs-field-edge-colour.
 	$border    = sgs_border_element_decls(
 		$paint_colour ? $attributes : without_field_edge_colour( $attributes ),
@@ -100,8 +107,10 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 		$css .= sgs_emit_tier_decls( $field_sel, array( 'mobile' => $border['mobile'] ) );
 	}
 	$css .= implode( '', $border['rules'] );
-	if ( $border['hover'] ) {
-		$css .= sgs_hover_state_rules( $field_sel, implode( ';', $border['hover'] ), ':focus-visible' );
+
+	$hover = array_merge( $fill['hover'], $border['hover'] );
+	if ( $hover ) {
+		$css .= sgs_hover_state_rules( $field_sel, implode( ';', $hover ), ':focus-visible' );
 	}
 
 	$edge = field_edge_colour( $paint_colour ? array() : $attributes );
@@ -119,4 +128,35 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 		$css .= '.' . $uid . ' .sgs-form-field__leading-icon{color:' . $icon_colour . ';}';
 	}
 	return $css;
+}
+
+/**
+ * The box fill of a text-like field that carries no other box setting: prints the scoped `<style>` and returns the uid
+ * class for the field wrapper. Prints nothing and returns '' when neither fill setting is set. The selector outranks a
+ * host layout's own input fill (a choice flow's), and leaves a form's error tint on an invalid field.
+ *
+ * @param array<string, mixed> $attributes Block attributes.
+ * @return string The uid class, no leading dot, or ''.
+ */
+function field_fill_only_style( array $attributes ): string {
+	$own = array_filter(
+		array_intersect_key(
+			$attributes,
+			array(
+				'fieldBackground'      => 1,
+				'fieldBackgroundHover' => 1,
+			)
+		),
+		static fn( $value ): bool => is_string( $value ) && '' !== $value
+	);
+	if ( array() === $own ) {
+		return '';
+	}
+	$uid = 'sgs-fo-' . substr( md5( wp_json_encode( $own ) ), 0, 8 );
+	$css = field_own_style_css( $own, $uid, '.' . $uid . ' .sgs-form-field__input:not(.sgs-form--error-tint [aria-invalid="true"])' );
+	if ( '' === $css ) {
+		return '';
+	}
+	echo '<style>' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- scoped CSS built from sanitised values.
+	return $uid;
 }

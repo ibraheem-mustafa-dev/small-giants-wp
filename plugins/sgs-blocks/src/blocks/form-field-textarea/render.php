@@ -23,6 +23,9 @@ use function SGS\Blocks\Forms\field_id;
 use function SGS\Blocks\Forms\field_input_attrs;
 use function SGS\Blocks\Forms\field_default_value;
 use function SGS\Blocks\Forms\field_counter;
+use function SGS\Blocks\Forms\field_fill_only_style;
+
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-own-style.php';
 
 $fid  = field_id( $attributes['fieldName'] ?? 'unnamed' );
 $rows = absint( $attributes['rows'] ?? 4 );
@@ -138,6 +141,10 @@ if ( $sgs_ta_inside ) {
 
 $sgs_ta_markup = '<textarea class="sgs-form-field__input" rows="' . $rows . '" ' . field_input_attrs( $fid, $attributes, false ) . '>' . esc_html( field_default_value( $attributes, true ) ) . '</textarea>';
 
+$sgs_box_uid = field_fill_only_style( $attributes );
+if ( '' !== $sgs_box_uid ) {
+	$sgs_ta_classes[] = $sgs_box_uid;
+}
 echo field_open( $attributes, 'textarea', implode( ' ', $sgs_ta_classes ) );
 echo field_label( $fid, $attributes );
 if ( $sgs_ta_inside ) {

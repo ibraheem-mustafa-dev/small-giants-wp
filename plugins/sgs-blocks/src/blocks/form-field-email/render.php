@@ -14,10 +14,13 @@ use function SGS\Blocks\Forms\field_error;
 use function SGS\Blocks\Forms\field_close;
 use function SGS\Blocks\Forms\field_id;
 use function SGS\Blocks\Forms\field_input_attrs;
+use function SGS\Blocks\Forms\field_fill_only_style;
+
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-own-style.php';
 
 $fid = field_id( $attributes['fieldName'] ?? 'unnamed' );
 
-echo field_open( $attributes, 'email' );
+echo field_open( $attributes, 'email', field_fill_only_style( $attributes ) );
 echo field_label( $fid, $attributes );
 echo '<input type="email" class="sgs-form-field__input" ' . field_input_attrs( $fid, $attributes ) . ' />';
 echo field_error( $fid );

@@ -66,16 +66,25 @@
                     "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::sgs_form_field_label_look_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
                 },
                 "input": {
+                    "prefix": "field",
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:background-color": "fieldBackgroundHover"
+                            }
+                        }
+                    },
                     "selector": "textarea.sgs-form-field__input",
                     "label": "Textarea input",
                     "order": 2,
-                    "clusters": [ "layout", "text" ],
+                    "clusters": [ "fill", "layout", "text" ],
                     "attrMap": {
+                        "css:background-color": "fieldBackground",
                         "css:min-height": "inputMinHeight",
                         "css:padding": "inputPadding",
                         "css:line-height": "inputLineHeight"
                     },
-                    "_note": "Renders as <textarea class=\"sgs-form-field__input\">. Border, background and typography come from the form-level field settings; minimum height, padding and line height are per field (render.php prints a scoped rule on the field's uid class). `rows` is a behavioural sizing config, not a style property."
+                    "_note": "Renders as <textarea class=\"sgs-form-field__input\">. The fill, normal and hover, is this field's own (includes/forms/field-own-style.php::field_fill_only_style, scoped to the field's uid class); border and typography come from the form-level field settings; minimum height, padding and line height are per field (render.php). `rows` is a behavioural sizing setting, not a style property."
                 },
                 "help": {
                     "label": "Help text",
@@ -110,6 +119,15 @@
         }
     },
     "attributes": {
+        "fieldBackground": {
+            "type": "string",
+            "default": "",
+            "description": "Fill of this field's box. Empty = the form's Field fill, or the stylesheet's surface colour."
+        },
+        "fieldBackgroundHover": {
+            "type": "string",
+            "default": ""
+        },
         "fieldName": {
             "type": "string",
             "default": ""

@@ -61,10 +61,22 @@
                     "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::sgs_form_field_label_look_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
                 },
                 "input": {
+                    "selector": ".sgs-form-field__input",
+                    "prefix": "field",
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:background-color": "fieldBackgroundHover"
+                            }
+                        }
+                    },
+                    "attrMap": {
+                        "css:background-color": "fieldBackground"
+                    },
                     "label": "Number input",
                     "order": 2,
-                    "clusters": [],
-                    "_note": "Renders as <input type=\"number\" class=\"sgs-form-field__input\"> — border/background/typography come entirely from shared framework CSS; min/max/step are HTML numeric constraints, not style attributes. No per-instance style attribute exists. clusters: [] is a genuine gap."
+                    "clusters": ["fill"],
+                    "_note": "Renders as <input type=\"number\" class=\"sgs-form-field__input\">. The fill, normal and hover, is this field's own (includes/forms/field-own-style.php::field_fill_only_style, scoped to the field's uid class); border and typography come from the form or the shared framework CSS. min/max/step are HTML numeric constraints, not style attributes."
                 },
                 "help": {
                     "label": "Help text",
@@ -82,6 +94,15 @@
         }
     },
     "attributes": {
+        "fieldBackground": {
+            "type": "string",
+            "default": "",
+            "description": "Fill of this field's box. Empty = the form's Field fill, or the stylesheet's surface colour."
+        },
+        "fieldBackgroundHover": {
+            "type": "string",
+            "default": ""
+        },
         "fieldName": {
             "type": "string",
             "default": ""

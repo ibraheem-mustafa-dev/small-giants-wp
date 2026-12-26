@@ -307,7 +307,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					fillRow( {
 						key: 'fieldBackground',
 						label: __( 'Input fill', 'sgs-blocks' ),
-						attrs: { base: 'fieldBackground' },
+						attrs: {
+							base: 'fieldBackground',
+							hover: 'fieldBackgroundHover',
+						},
 						attributes,
 						setAttributes,
 					} ),

@@ -81,6 +81,7 @@
                     "states": {
                         "hover": {
                             "attrMap": {
+                                "css:background-color": "fieldBackgroundHover",
                                 "css:border-color": "fieldBorderColourHover"
                             }
                         }
@@ -260,6 +261,10 @@
             "type": "string",
             "default": "",
             "description": "Fill of this field's input. Empty = the stylesheet's surface colour."
+        },
+        "fieldBackgroundHover": {
+            "type": "string",
+            "default": ""
         },
         "fieldBorderWidth": {
             "type": "object",

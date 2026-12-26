@@ -15,6 +15,9 @@ use function SGS\Blocks\Forms\field_error;
 use function SGS\Blocks\Forms\field_close;
 use function SGS\Blocks\Forms\field_id;
 use function SGS\Blocks\Forms\field_input_attrs;
+use function SGS\Blocks\Forms\field_fill_only_style;
+
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-own-style.php';
 
 $fid  = field_id( $attributes['fieldName'] ?? 'unnamed' );
 $min  = $attributes['min'] ?? '';
@@ -35,7 +38,7 @@ if ( ! empty( $step ) ) {
 	$extra_attrs[] = 'step="' . esc_attr( $step ) . '"';
 }
 
-echo field_open( $attributes, 'number' );
+echo field_open( $attributes, 'number', field_fill_only_style( $attributes ) );
 echo field_label( $fid, $attributes );
 echo field_headings( $attributes );
 echo '<input type="number" class="sgs-form-field__input" ' . field_input_attrs( $fid, $attributes ) . ' ' . implode( ' ', $extra_attrs ) . ' />';

@@ -15,6 +15,9 @@ use function SGS\Blocks\Forms\field_close;
 use function SGS\Blocks\Forms\field_id;
 use function SGS\Blocks\Forms\field_input_attrs;
 use function SGS\Blocks\Forms\field_select_default;
+use function SGS\Blocks\Forms\field_fill_only_style;
+
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-own-style.php';
 
 $fid     = field_id( $attributes['fieldName'] ?? 'unnamed' );
 $options = $attributes['options'] ?? array();
@@ -40,7 +43,7 @@ $normalise_option = function ( $option ): array {
 	);
 };
 
-echo field_open( $attributes, 'select' );
+echo field_open( $attributes, 'select', field_fill_only_style( $attributes ) );
 echo field_label( $fid, $attributes );
 // A default is kept only when it is one of the select's own options (Spec 04 FR-4-8).
 $default = field_select_default(

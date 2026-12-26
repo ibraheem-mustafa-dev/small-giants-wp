@@ -61,10 +61,22 @@
                     "_note": "This field's own label colour and typography (includes/forms/field-render-helpers.php::sgs_form_field_label_look_css, scoped to a uid class on the <label>); it outranks the parent form's Label settings, and unset prints nothing."
                 },
                 "input": {
+                    "selector": ".sgs-form-field__input",
+                    "prefix": "field",
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:background-color": "fieldBackgroundHover"
+                            }
+                        }
+                    },
+                    "attrMap": {
+                        "css:background-color": "fieldBackground"
+                    },
                     "label": "Address sub-inputs",
                     "order": 2,
-                    "clusters": [],
-                    "_note": "The compound address group (line1/line2/city/county/postcode/country, plus the postcode input) renders as repeated <input class=\"sgs-form-field__input sgs-form-field__address-{field}\"> inside a <div class=\"sgs-form-field__address-fields\">. Every sub-input shares the same framework-CSS `sgs-form-field__input` styling; there is no per-sub-field or per-instance style attribute (`fields` selects WHICH sub-fields render, not how they look), so one 'input' element honestly represents the whole group rather than fabricating a separate styleable element per sub-input. clusters: [] is a genuine gap."
+                    "clusters": ["fill"],
+                    "_note": "The address group (line1/line2/city/county/postcode/country) renders as repeated <input class=\"sgs-form-field__input sgs-form-field__address-{field}\"> inside a <div class=\"sgs-form-field__address-fields\">. The fill, normal and hover, is this field's own (includes/forms/field-own-style.php::field_fill_only_style, scoped to the field's uid class), shared by every sub-input; border and typography come from the form or the shared framework CSS. `fields` selects which sub-inputs print."
                 },
                 "help": {
                     "label": "Help text",
@@ -82,6 +94,15 @@
         }
     },
     "attributes": {
+        "fieldBackground": {
+            "type": "string",
+            "default": "",
+            "description": "Fill of this field's box. Empty = the form's Field fill, or the stylesheet's surface colour."
+        },
+        "fieldBackgroundHover": {
+            "type": "string",
+            "default": ""
+        },
         "fieldName": {
             "type": "string",
             "default": ""

@@ -11,6 +11,7 @@ import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
 import FormFieldLabelLook from '../../components/FormFieldLabelLook';
+import FormFieldBoxFill from '../../components/FormFieldBoxFill';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 const WIDTH_OPTIONS = [
@@ -239,6 +240,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }
 				/>
 			</InspectorControls>
+			<FormFieldBoxFill
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId={ clientId }
+			/>
 			<FormFieldLabelLook
 				attributes={ attributes }
 				setAttributes={ setAttributes }

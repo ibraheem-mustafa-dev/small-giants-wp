@@ -19,6 +19,9 @@ use function SGS\Blocks\Forms\field_close;
 use function SGS\Blocks\Forms\field_id;
 use function SGS\Blocks\Forms\field_submission_name;
 use function SGS\Blocks\Forms\field_name_suffix_reserve;
+use function SGS\Blocks\Forms\field_fill_only_style;
+
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-own-style.php';
 use const SGS\Blocks\Forms\ADDRESS_FIELD_PARTS;
 
 $base_fid  = field_id( $attributes['fieldName'] ?? 'unnamed' );
@@ -35,7 +38,7 @@ $field_labels = array(
 	'country'  => __( 'Country', 'sgs-blocks' ),
 );
 
-echo field_open( $attributes, 'address' );
+echo field_open( $attributes, 'address', field_fill_only_style( $attributes ) );
 echo field_label( $base_fid, $attributes );
 echo '<div class="sgs-form-field__address-fields">';
 
