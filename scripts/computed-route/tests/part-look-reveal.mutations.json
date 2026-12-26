@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/part-look-reveal.mjs",
+		"find": "revealed.forEach( ( name ) => ( found[ name ] = [] ) );",
+		"replace": "",
+		"why": "what follows the closed bar is read as its card"
+	},
+	{
+		"file": "lib/part-look-reveal.mjs",
+		"find": "!! el.sgsShownBefore",
+		"replace": "false",
+		"why": "an element already on show is taken as revealed"
+	},
+	{
+		"file": "lib/part-look-reveal.mjs",
+		"find": "\t\t\tawait page.locator( selector ).first().click( { timeout: ACTION_MS } );\n\t\t\tawait settleAfter( page, settleMs );\n\t\t} catch",
+		"replace": "\t\t} catch",
+		"why": "the page is left open for whatever reads it next"
+	}
+]

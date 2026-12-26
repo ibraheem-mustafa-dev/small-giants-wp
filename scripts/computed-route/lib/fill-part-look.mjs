@@ -216,7 +216,10 @@ function offsetAxis( axis, styles ) {
 
 // An offset setting pair (`…OffsetX` holds translate, its partner translate-y) takes one axis each.
 const isOffset = ( property, row ) => 'translate-y' === property || ( 'translate' === property && /OffsetX$/.test( row.attr_name ?? '' ) );
-const familyOf = ( row ) => ( isOffset( row.css_property, row ) ? 'length' : FAMILY[ row.css_property ] );
+// A shop look table's opacity (`sgs-ext`) is painted as the value it holds and has no measured record to resolve it against, so it
+// is converted as a named value: one of the panel's options, or not written.
+const isTableOpacity = ( row ) => 'sgs-ext' === row.source && 'opacity' === row.css_property;
+const familyOf = ( row ) => ( isOffset( row.css_property, row ) ? 'length' : isTableOpacity( row ) ? 'keyword' : FAMILY[ row.css_property ] );
 
 // A percentage a hovered or chosen element is scaled by (`…Scale`, a number): the draft's own `scale` and the scale of its
 // `transform`, 100 where it states neither (a transform that only moves it included), undefined where it turns, skews or

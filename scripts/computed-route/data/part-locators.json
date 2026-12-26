@@ -1229,6 +1229,20 @@
 						]
 					}
 				},
+				"coupon-placeholder": {
+					"_comment": "The words inside an empty code box: the box's placeholder, or its label where the draft shows one.",
+					"from": "couponRow",
+					"match": {
+						"tag": [
+							"input"
+						]
+					},
+					"rel": "label",
+					"placeholder": true,
+					"keepInitial": [
+						"opacity"
+					]
+				},
 				"coupon-apply": {
 					"_comment": "A button drawn with no shadow is a choice against the preset button's shadow.",
 					"keepInitial": ["box-shadow"],
@@ -1238,6 +1252,13 @@
 							"button"
 						]
 					}
+				},
+				"coupon-apply-empty": {
+					"_comment": "The Apply buttons as they look with nothing typed: a draft's button is read at rest with an empty box, and full strength is a choice against WooCommerce's faded disabled button.",
+					"sameAs": "coupon-apply",
+					"keepInitial": [
+						"opacity"
+					]
 				},
 				"primary-button": {
 					"any": [
@@ -1362,6 +1383,16 @@
 						"text": "currency"
 					},
 					"pick": "first"
+				},
+				"summary-panel": {
+					"_comment": "The card the folding summary bar opens: the block the draft shows below the bar once it is pressed.",
+					"fromPart": "summary-bar",
+					"self": true,
+					"match": {},
+					"rel": {
+						"sibling": 1
+					},
+					"revealedBy": "summary-bar"
 				},
 				"line-item-name": {
 					"from": "lines",

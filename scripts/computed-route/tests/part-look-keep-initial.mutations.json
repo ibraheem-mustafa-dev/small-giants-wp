@@ -82,5 +82,17 @@
 		"find": "if ( 'none' === value ) {\n\t\t\t\treturn { value };\n\t\t\t}",
 		"replace": "if ( false ) {\n\t\t\t\treturn { value };\n\t\t\t}",
 		"why": "no shadow is turned into lengths and a colour it has none of"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const isTableOpacity = ( row ) => 'sgs-ext' === row.source && 'opacity' === row.css_property;",
+		"replace": "const isTableOpacity = () => false;",
+		"why": "a shop look table's opacity is never written, so the faded empty button stays"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const isTableOpacity = ( row ) => 'sgs-ext' === row.source && 'opacity' === row.css_property;",
+		"replace": "const isTableOpacity = ( row ) => 'opacity' === row.css_property;",
+		"why": "a block's own opacity is read without its record"
 	}
 ]

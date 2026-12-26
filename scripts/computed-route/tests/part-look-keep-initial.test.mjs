@@ -99,3 +99,15 @@ test( 'MUST FAIL: a listed box shadow the draft draws none of is saved as none, 
 	assert.equal( primitive( 'box-shadow', styles( { 'box-shadow': 'none' } ) ), null );
 	assert.equal( primitive( 'box-shadow', styles( { 'box-shadow': 'rgb(20, 20, 20) 4px 4px 0px 0px', 'keep:initial': 'box-shadow' } ) ).x, 4 );
 } );
+
+test( 'MUST FAIL: a shop look table\'s opacity is written from the computed value, so WooCommerce\'s faded empty button is undone', () => {
+	assert.deepEqual( GROUP_WC.parts[ 'coupon-apply-empty' ].keepInitial, [ 'opacity' ] );
+	const options = '["1", "0.75", "0.6", "0.4"]';
+	const build = ( opacity, extra = {}, listed = 'opacity' ) => buildLook( { block: 'woocommerce/checkout', rows: [ row( 'sgsCouponApplyEmptyOpacity', 'opacity', 'go', { source: 'sgs-ext', enum_values: options, ...extra } ) ], names: [ 'sgsCouponApplyEmptyOpacity' ], locators: { anchors: {}, parts: { go: { from: 'page', match: {} } } }, reads: { go: all( styles( { opacity, 'keep:initial': listed } ) ) } } );
+	assert.deepEqual( writeOf( build( '1' ), 'sgsCouponApplyEmptyOpacity' )?.value, { desktop: '1' } );
+	// Negative controls: unlisted, a full opacity stays unwritten; a value the panel does not offer is not written; a block's own
+	// setting with no record is not read this way.
+	assert.equal( writeOf( build( '1', {}, '' ), 'sgsCouponApplyEmptyOpacity' ), undefined );
+	assert.equal( writeOf( build( '0.85' ), 'sgsCouponApplyEmptyOpacity' ), undefined );
+	assert.equal( writeOf( build( '0.6', { source: undefined } ), 'sgsCouponApplyEmptyOpacity' ), undefined );
+} );

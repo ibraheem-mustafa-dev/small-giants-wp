@@ -646,7 +646,7 @@ final class CommerceLookBorderPartsTest extends TestCase {
 	 */
 	public function test_every_table_row_with_a_radius_column_prints_its_corners(): void {
 		$rows = self::radius_rows();
-		$this->assertCount( 4, $rows, 'the four rows with a corner radius column: ' . json_encode( $rows ) );
+		$this->assertCount( 5, $rows, 'the five rows with a corner radius column: ' . json_encode( $rows ) );
 		$cases = array();
 		foreach ( $rows as list( $name, $block ) ) {
 			$cases[ $name ] = array( $block, array( $name => array( 'desktop' => self::corners( '5px' ) ) ) );

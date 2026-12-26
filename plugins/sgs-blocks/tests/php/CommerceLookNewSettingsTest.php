@@ -170,6 +170,16 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertStringNotContainsString( $icon, $this->css( $words, 'cart' ) );
 	}
 
+	public function test_email_example_address_is_held_back_under_a_floating_label(): void {
+		$set = array( 'sgsCheckoutStrings' => array( 'emailPlaceholder' => 'you@example.com' ) );
+		$out = $this->run_php( "echo json_encode( \\SGS\\Blocks\\sgs_commerce_look_summary_extras( array( 'sgsCheckoutStrings' => array( 'emailPlaceholder' => 'you@example.com' ) ), '/bag/' ) );\n" );
+		$this->assertSame( 'you@example.com', json_decode( trim( $out ), true )['emailPlaceholder'] ?? null, $out );
+		$hold = 'input#email::placeholder{color:transparent;}';
+		$this->assertStringContainsString( $hold, $this->css( $set, 'checkout' ) );
+		$this->assertStringNotContainsString( $hold, $this->css( $set + array( 'sgsFieldLabelPosition' => 'above' ), 'checkout' ), 'a label above its box leaves the box free' );
+		$this->assertStringNotContainsString( $hold, $this->css( array(), 'checkout' ) );
+	}
+
 	public function test_sign_in_words_below_the_contact_step(): void {
 		$set = array(
 			'sgsLoginPromptPlacement'       => 'below',
@@ -237,5 +247,17 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		foreach ( array( 'cart', 'checkout' ) as $block ) {
 			$this->assertSame( '', $this->css( array( 'sgsItemHideHeader' => false ), $block ) );
 		}
+	}
+
+	public function test_box_words_opacity_beats_the_faded_label_drawn_as_placeholder(): void {
+		$css = $this->css(
+			array(
+				'sgsCheckoutStrings'          => array( 'couponPlaceholder' => 'Discount code' ),
+				'sgsCouponPlaceholderOpacity' => array( 'desktop' => '1' ),
+			),
+			'checkout'
+		);
+		// The faded rule repeats the scope four times; the set opacity repeats it as often and prints after it.
+		$this->assertMatchesRegularExpression( '/opacity:0\.75;\}.*(\.sgs-x){4} [^{}]*:not\(\.is-active\) label[^{}]*\{opacity:1;\}/s', $css );
 	}
 }
