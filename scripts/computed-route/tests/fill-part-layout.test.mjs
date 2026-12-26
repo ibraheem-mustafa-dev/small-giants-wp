@@ -288,3 +288,15 @@ test( 'what is no pair of the block\'s columns is none', () => {
 	assert.equal( columnsOf( { columns, tree: { dir: 'col', kids: [ leaf( 'lines' ), leaf( 'address' ), leaf( 'total' ) ] } } ), null, 'a main part under a side one' );
 	assert.equal( columnsOf( { columns: undefined, tree: row( leaf( 'lines' ), leaf( 'address' ) ) } ), null );
 } );
+
+// A bag line: the draft's row stretches the brand's box to the price beside it, and the name stands 2px under that box.
+test( 'MUST FAIL: a line of words its row stretches is measured from the foot of its words, for the bag line\'s name under its brand', () => {
+	const { blocks } = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ) ) );
+	const layouts = blocks[ 'sgs/cart' ].filter( ( l ) => 'itemBrand' === l.stack?.[ 0 ] );
+	const r = ( h ) => ( { itemBrand: everyWidth( [ inst( 'row>b', 0, 0, 60, h, { 'line-height': '16.5px' } ) ] ), itemName: everyWidth( [ inst( 'n', 0, 23, 300, 22 ) ] ) } );
+	const [ rule ] = partLayouts( { layouts, reads: r( 21 ) } ).rules;
+	assert.equal( rule.sel, '.sgs-cart__item-top + .sgs-cart__item-name', 'a name with no brand above it keeps its place' );
+	assert.deepEqual( rule.css[ 1440 ], { 'margin-top': '5px' } );
+	assert.deepEqual( partLayouts( { layouts, reads: r( 33 ) } ).rules, [], 'two lines of words fill their box' );
+	assert.deepEqual( partLayouts( { layouts, reads: { itemName: r( 21 ).itemName } } ).rules, [], 'no brand drawn' );
+} );

@@ -286,7 +286,12 @@ function rowsOfEqual( { layout, reads } ) {
 
 // The space the draft keeps between the last copy of one part and the first copy of another under it. A part that holds the other (a card whose own words
 // stand over its button) keeps the gap of its column there. null where they stand side by side or one is not drawn.
-function spaceBetween( { pair, reads, w } ) {
+// One line of words in a box its row has stretched sits at the top of it, so what is seen under it starts at the foot of the line.
+function textHeight( { box, styles } ) {
+	const line = num( styles?.[ 'line-height' ] );
+	return line && box.h > line && box.h < 2 * line ? line : box.h;
+}
+function spaceBetween( { pair, reads, w, fromText = false } ) {
 	const b = at( reads, pair[ 1 ], w )[ 0 ];
 	const all = b?.box ? at( reads, pair[ 0 ], w ).filter( ( i ) => i.box ) : [];
 	const holder = all.find( ( i ) => i.key !== b.key && inside( i, b ) );
@@ -294,7 +299,7 @@ function spaceBetween( { pair, reads, w } ) {
 		return { space: num( holder.styles?.[ 'row-gap' ] ), margins: 0 };
 	}
 	const a = all.filter( ( i ) => b.box.y - i.box.y - i.box.h >= -TOL ).sort( ( x, y ) => y.box.y + y.box.h - x.box.y - x.box.h )[ 0 ];
-	return a ? { space: b.box.y - a.box.y - a.box.h, margins: num( a.styles?.[ 'margin-bottom' ] ) + num( b.styles?.[ 'margin-top' ] ) } : null;
+	return a ? { space: b.box.y - a.box.y - ( fromText ? textHeight( a ) : a.box.h ), margins: num( a.styles?.[ 'margin-bottom' ] ) + num( b.styles?.[ 'margin-top' ] ) } : null;
 }
 
 // Whether the draft draws the second part straight after the first in one box, so the space between their boxes is the draft's own.
@@ -314,7 +319,8 @@ function gapOf( { part, reads, w } ) {
 
 // The space between two parts that stand one under the other (a form's rows), where the block keeps another: the gap of their holder (less the margins,
 // which have settings of their own), or the margin of one of them (`as`), less the holder's gap (`base`: a number, a pair of parts the draft spaces
-// by it, or `{ gapOf: part }`, the gap of that part, which a setting of the block writes). `neighbours`: only where the draft draws the two parts
+// by it, or `{ gapOf: part }`, the gap of that part, which a setting of the block writes). `fromText`: the upper part is measured from the foot of
+// its line of words, not of a box its row stretches. `neighbours`: only where the draft draws the two parts
 // straight after each other. `tol`: the difference from the block's own that is left alone.
 function stackOf( { layout, reads } ) {
 	const css = new Map();
@@ -323,7 +329,7 @@ function stackOf( { layout, reads } ) {
 		if ( layout.neighbours && ! adjacent( { pair: layout.stack, reads, w } ) ) {
 			continue;
 		}
-		const got = spaceBetween( { pair: layout.stack, reads, w } );
+		const got = spaceBetween( { pair: layout.stack, reads, w, fromText: layout.fromText } );
 		// The boxes' places are read to the pixel: where the element holding the two (`holder`) states the gap they stand at, that is the space.
 		const held = layout.holder ? gapOf( { part: layout.holder, reads, w } ) : null;
 		if ( got && null !== held && Math.abs( got.space - got.margins - held ) <= 1 ) {
