@@ -35,5 +35,21 @@
   },
   "reason": "The draft draws its top brands heavier; Bean dropped that, so every brand keeps one weight.",
   "decided": "2026-12-27 Bean's ruling"
+ },
+ {
+  "id": "B-3",
+  "scope": "Home: the Google mark in the review heading",
+  "node": "*",
+  "block": "sgs/google-reviews",
+  "surfaces": [
+   "home"
+  ],
+  "state": "*",
+  "property": "content",
+  "expected": {
+   "rule": "bean-choice"
+  },
+  "reason": "The draft draws the round G; Bean ruled the full Google wordmark is required there and correct.",
+  "decided": "2026-12-15 Bean's ruling"
  }
 ]

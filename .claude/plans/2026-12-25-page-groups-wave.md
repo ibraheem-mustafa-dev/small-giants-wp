@@ -12,8 +12,20 @@ created: 2026-12-25
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **Reclones:** the first round (`f1`) is gone through on all three sites, and the sixteen faults of ours it showed are on `main` (`7e12d40b2`). The second round (`g1`, `fw21.db`, started 27 December 09:15: Mama's, then Eye Care, then Indus) proves them; go through each site as it finishes. Never reseed `fw21.db` or copy code into a run copy while it runs.
 - **All three `g1` clones** are finished and every saved difference has its place in the older-differences record. The unfinished parts of the 77 are on `main` (`1978e43c8`, and the last two, the instalments gap and the filter switch's width, `6239fb73f`), after the first two sites' code, so their clones do not show them. `fw22.db` is free again.
-- **Older faults** wait for Bean as one list: "Older differences for one list" below.
+- **Older faults:** Bean rejected the list of 60 on 27 December; it is being retraced ("The list of 60 is withdrawn" below). Do not build from it.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## The list of 60 is withdrawn (27 December, evening)
+
+Bean: "several of the registers were built solely by me reviewing and comparing the clones to the drafts and reviewed and marked solved after seeing the clone directly after the fixes were done so I'm not going to accept this". The checks since show Bean is right. "Older" and "never right" in `.claude/causes/2026-12-27-older-differences.json` rest on clones of 24 to 27 December only, all newer than the ones Bean reviewed.
+
+- **Clones to trace against:** the 1 December clones still run, read only: http://localhost:8131 (Mama's), 8133 (Eye Care), 8132 (Indus). Their full comparison is in `A:/sgs-tmp/m28/vc-mm-rc`, `vc-ec-rc`, `vc-in-rc`; `rcm.py -a` matches it to the 60, `then.mjs` measures single parts on both clones. "No difference" there can also mean the part was not paired. Saved trees of 19 to 22 December: `wt-mm2`, `wt-ec-base`, `wt-in3`.
+- **Bean's verdicts:** `git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json` (638 items; `note`, `r4.note` and `by` hold the rulings).
+- **Right on 1 December, broken since by our work:** F15 dots (25px then, 8 now, draft 24: `0fb645941`, 13 December, lets the clone write the dot's own box, and the 16px the 44px box added goes with it); F19 pills (8, now 10, draft 8); F24 reviewer line (37.1, now 39.1, draft 37.1: the line was a plain text block, the review card draws it now); F45 badge icons (19.8, now 18, draft 20). The commits behind F19 and F45 are not traced. "The block has no setting for that space" (F15) is wrong: `dotButtonSize` changes it.
+- **Not a fault:** F26. Bean, 15 December: "Google wordmark is required for the main bit so that's correct." Recorded as B-3 in Eye Care's `divergences.json`.
+- **Same on 1 December:** F5, F14, F22, F23, F30 (photo), F32, F35, F36, F38, F44, F64. F14 is also Bean's own point (MM-061 "wrong symbol", IN-079 "chevrons").
+- **Not settled:** the other 27 marked older. Trace each against the 1 December clone, Bean's verdict and the commits before it goes on a list again.
+- **Bean's view of the process:** git history holds the story, and only intended differences from a draft need a permanent mark (each site's `divergences.json`). So no list of approvals is kept.
 
 ## Older differences for one list (27 December)
 
