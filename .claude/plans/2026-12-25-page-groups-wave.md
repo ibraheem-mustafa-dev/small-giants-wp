@@ -11,8 +11,15 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here:** the rejected list is corrected in `.claude/causes/2026-12-27-older-differences.json` (58 faults, each with its value on dated checkpoints and Bean's own verdict). Verified, corrected twice and proposed on 27 December; it waits for Bean's yes. The next comparisons run against the last clone's (`--was`, see below). Nothing on it is built before a yes. Alongside, needing no yes: fill `after` for the 77 and close that record.
+- **Resume here:** Bean said yes on 27 December to building the 58 in `.claude/causes/2026-12-27-older-differences.json`, on one condition: that nothing else is left. So every screen and state the page comparison never read is being read first (next section). Nothing new: approve, open, build. Anything new: one complete list to Bean, once. Alongside: fill `after` for the 77 and close that record.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## Is anything else left? (27 December, night)
+
+- **Bean's words:** "Yes, build the list and leave those three as agreed but only if you are sure that these are all the remaining differences/gaps left. I don't want more dropped on me randomly again just like I have like a dozen times already. Also, make sure to follow the process and design universal but surgical (so they don't end up ruining other things getting cloned either) fixes for them and also to group the fixes and assign them to subagents with you as the main."
+- **The three agreed** (F6 Eye Care's Google review card 2px shorter, F20 tick boxes 2px off, F44 the pale ring round Mama's colour dots) go into each site's `divergences.json` and out of the faults: 55 to build.
+- **What the comparison had read:** main pages at rest at 1440, 768 and 375, and the trade form's steps. **What it had not:** menus and mega menus open, basket panels (empty and filled), lens steps, size guide, sent and error views, order confirmation, empty basket, questions and tabs opened, filters, blog posts, hover on Eye Care and Indus, movement. `A:/sgs-tmp/m28/st/open.mjs` opens each state on both sides (`full.sh <site>`, `sort.py <site> f-<site>` leaves out what a page at rest already shows).
+- **Build:** groups by shared code, one `cloning-builder` helper each in its own worktree; each fix is checked, joined and tested by the main session.
 
 ## The list of 60 is withdrawn (27 December, evening)
 
