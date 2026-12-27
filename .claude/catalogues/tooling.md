@@ -111,7 +111,7 @@ Every field below is extracted from the script's own executable code (regex over
 
 **`scripts/causes.py`** (commit)
 - Path constants: `HERE` = os.path.dirname(os.path.abspath(__file__))
-- Reads: `'scripts/computed-route/lib/x.mjs'`, `os.path.join(os.path.dirname(work_file('x'`, `os.path.join(transcripts(`
+- Reads: `'scripts/computed-route/lib/resolve.mjs'`, `os.path.join(os.path.dirname(work_file('x'`, `os.path.join(transcripts(`
 - Writes: `'A:/tmp/out.txt'`, `json.dump->fh`, `path + '.tmp'`
 - CLI flags read: `--other`, `--quote`, `--trial`, `do`, `record`
 - Env vars read: `CLAUDE_CODE_SESSION_ID`
