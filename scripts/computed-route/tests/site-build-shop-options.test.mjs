@@ -281,6 +281,18 @@ const SHOP_LAYOUT = () => [ node( 'sgs/container', { className: 'main' }, [ node
 const flat = ( list ) => list.flatMap( ( n ) => [ n, ...flat( n.innerBlocks || [] ) ] );
 const findNode = ( list, name ) => flat( list ).find( ( n ) => name === n.name );
 
+test( 'MUST FAIL: the on-off switch takes the width the draft draws it at, and keeps its own where the row holds no single wide box without words', () => {
+	const widthWith = ( ...boxes ) => {
+		const a = ARTEFACTS();
+		a.inventory.elements.push( ...boxes );
+		return findNode( planShopBlocks( a, SHOP_LAYOUT(), 'polarised' ).tree, 'sgs/filter-switch' ).attributes.trackWidth;
+	};
+	const track = el( 17, 15, 'span', '', { box: box( 280, 700, 42, 24 ) } );
+	assert.equal( widthWith( track, el( 18, 17, 'span', '', { box: box( 283, 703, 18, 18 ) } ) ), '42px', 'the knob inside is as wide as tall' );
+	assert.equal( widthWith( track, el( 19, 15, 'span', '', { box: box( 100, 700, 30, 12 ) } ) ), undefined, 'two such boxes name no switch' );
+	assert.equal( widthWith( el( 17, 11, 'span', '', { box: box( 280, 300, 42, 24 ) } ) ), undefined, 'a box of another row is no switch' );
+} );
+
 test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-switch block at the row place, the draft Filter button as an sgs/button with its kit, and the layout container as Fill left it; no shop option is left for a theme mod', () => {
 	const plan = planShopBlocks( ARTEFACTS(), SHOP_LAYOUT(), 'polarised' );
 	const panel = findNode( plan.tree, 'woocommerce/product-filters' );

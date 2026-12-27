@@ -347,7 +347,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	column-gap: var(--sgs-instalments-piece-gap, 0.25em);
+	gap: var(--sgs-instalments-piece-gap, 0) var(--sgs-instalments-piece-gap, 0.25em);
 }
 
 /* ── Add-to-cart hover lift (addToCartHoverLift) ─────────────

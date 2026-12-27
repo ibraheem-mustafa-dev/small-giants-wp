@@ -373,6 +373,14 @@ const oneOfGroupHeads = ( ev, read, what ) => {
 };
 const no = ( why ) => ( { why } );
 const yes = ( value, evidence ) => ( { value, evidence } );
+// The draft's on-off facet, its filter groups and the rows beside them that name the facet.
+const onOffRows = ( ev ) => {
+	const facet = ev.catalogue ? toggleFacet( ev.catalogue ).facet : null;
+	const groups = ev.proposal.filterRail?.groups || [];
+	const words = [ facet?.toggleLabel, facet?.label ].filter( Boolean ).map( squash );
+	const parent = groups.length ? ev.index.byKey.get( groups[ 0 ].key )?.parentKey : null;
+	return { facet, groups, rows: ev.index.elements.filter( ( e ) => null != parent && e.parentKey === parent && ! groups.some( ( g ) => g.key === e.key ) && words.some( ( w ) => squash( e.allText ).includes( w ) ) ) };
+};
 // How much a shape's stroke adds to its width where a line ends at 45 degrees, as an arrow's arms do: a shape's box is measured without its stroke.
 const strokeSpan = ( arrow ) => {
 	const box = arrow.box?.[ WIDE ];
@@ -641,14 +649,10 @@ export const READERS = {
 		return yes( pinned, pinned ? `the filter button is pinned at ${ PHONE }` : `the filter button stays in the flow at ${ PHONE }` );
 	},
 	booleanPosition: ( ev ) => {
-		const facet = ev.catalogue ? toggleFacet( ev.catalogue ).facet : null;
-		const groups = ev.proposal.filterRail?.groups || [];
+		const { facet, groups, rows } = onOffRows( ev );
 		if ( ! facet || ! ev.rail || ! groups.length ) {
 			return no( facet ? 'the draft has no filter rail with placed groups' : 'the catalogue has no on-off facet' );
 		}
-		const words = [ facet.toggleLabel, facet.label ].filter( Boolean ).map( squash );
-		const parent = ev.index.byKey.get( groups[ 0 ].key )?.parentKey;
-		const rows = ev.index.elements.filter( ( e ) => e.parentKey === parent && ! groups.some( ( g ) => g.key === e.key ) && words.some( ( w ) => squash( e.allText ).includes( w ) ) );
 		if ( 1 !== rows.length ) {
 			return no( `the rail holds ${ rows.length } rows naming the on-off facet "${ facet.label }"` );
 		}
@@ -893,6 +897,13 @@ const parse = ( text ) => JSON.parse( String( text ).slice( Math.max( 0, String(
 
 // The id that sets where the on-off filter sits in the filter panel: it has no block attribute, its place in the tree is the setting.
 const SWITCH_PLACE = 'sgs_shop_filter_boolean_position';
+// The width the draft draws its on-off switch at, at the widest width: the one wordless box of the on-off row that is wider than tall ('' when
+// the row, or one such box in it, is not found).
+const switchWidth = ( ev ) => {
+	const { rows } = onOffRows( ev );
+	const boxes = 1 === rows.length ? ev.index.elements.filter( ( e ) => e.key !== rows[ 0 ].key && ev.index.chain( e.key ).includes( rows[ 0 ].key ) && ! squash( e.allText ) && e.box?.[ WIDE ]?.h > 0 && e.box[ WIDE ].w > e.box[ WIDE ].h ) : [];
+	return 1 === boxes.length ? `${ Math.round( boxes[ 0 ].box[ WIDE ].w * 10 ) / 10 }px` : '';
+};
 const holeless = ( s ) => squash( String( s ?? '' ).replace( /\{\{[^}]*\}\}/g, '' ) );
 
 // The shop options as the template's tree takes them: { tree, placed, lines, notes, other } from the artefacts and the template's tree.
@@ -914,7 +925,7 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 		if ( ! termSlug ) {
 			notes.push( `shop options: the on-off filter "${ facet.label }" (pa_${ facet.slug }) has no term on the site yet, so the switch is not placed; the catalogue step makes it and the next build places the switch` );
 		} else {
-			const r = placeFilterSwitch( work, { attribute: facet.slug, term: termSlug, label: facet.toggleLabel || '' }, position );
+			const r = placeFilterSwitch( work, { attribute: facet.slug, term: termSlug, label: facet.toggleLabel || '', trackWidth: switchWidth( ev ) }, position );
 			r.placed && lines.push( `on-off filter -> sgs/filter-switch (attribute ${ facet.slug }, term ${ termSlug }) as the ${ 'bottom' === position ? 'last' : 'first' } block of the filter panel` );
 			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 		}
