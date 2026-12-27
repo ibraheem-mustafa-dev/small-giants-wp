@@ -11,7 +11,7 @@ created: 2026-12-25
 - **2026-12-27.** Everything planned is built, tested and on `main`; nothing is deployed. The three sites are being recloned to prove it.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **Reclones:** the first round (`f1`) is gone through on all three sites, and the sixteen faults of ours it showed are on `main` (`7e12d40b2`). The second round (`g1`, `fw21.db`, started 27 December 09:15: Mama's, then Eye Care, then Indus) proves them; go through each site as it finishes. Never reseed `fw21.db` or copy code into a run copy while it runs.
-- **Mama's `g1` clone** finished 27 December 10:30 and is being gone through; Eye Care's is running.
+- **Mama's `g1` clone** finished 27 December 10:30 and is gone through; Eye Care's is on its last stages.
 - **Older faults** wait for Bean as one list: "Older differences for one list" below.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
@@ -47,6 +47,17 @@ Not faults: Instagram's icon (the same on both sides), a width that only counts 
 Eleven differences found on the `f1` reclones and not caused by the build of the 77. Causes, twins, counts, trials and fixes are in `.claude/causes/2026-12-27-older-differences.json`; nothing on it is built before Bean's yes to that list. Next: the second verifier's corrections (F4, F5, F7, F11), `check`, `propose`, then one message to Bean.
 
 Seven come from our own earlier fixes (F1, F3, F4, F6, F9, F11 and, kept alive by `7e12d40b2`, F7); the rest are fixed looks in the blocks or a part never paired. The message box fix (F3) must keep `00d0322fa` right for drafts whose box sits in a stacked label. The Google card's logo fix (F6) reaches every site whose review logo is a link, so the finished Eye Care site is checked before its deploy.
+
+- **Mama's `g1` clone, rest of the pages traced (27 December, 11:30).** All nine pages read; each cause below was measured on draft and clone, cures tried in a browser tab where a number is given:
+  - **Tilted neighbours (ours, `4e423849b`):** the home page's gift card banner has its words 24px down for 36px, because `scripts/computed-route/lib/fill-band-stretch.mjs` compares drawn tops and the card beside it is tilted. Compare the boxes with transforms off (`layoutRect`), as eight other steps do; `fill-host-holds.mjs` and `fill-unnamed-gap.mjs` read the drawn top the same way. Cured in a tab: 38.6 for 38.7.
+  - **Slider arrows typed as characters:** chevrons for the draft's arrows; `fill-slider-arrow-row.mjs::arrowIconWrites` reads drawn arrows only. Needs a character per arrow through `fill-typed-glyph.mjs`.
+  - **Space above a slider's dots:** 8px for 24px at every width. The strip's own space below the cards is saved as the block's padding, which lies under the dots; the space above them is a fixed stylesheet value with no setting.
+  - **Rating beside the slider's arrows:** 6px low, because the slider draws the arrows and the row they left loses their height. The row should keep it.
+  - **Gift cards on the gifts page draw the picture's line twice (ours, 25 to 26 December):** one draft element is written as `imageBorderWidth` by the part look and as Custom CSS on the picture's link.
+  - **Delivery lines' icon gap, 6 for 10:** same cause as Eye Care's home steps: an element holding bare words is named as the item's text only, never also as the item.
+  - **Help page delivery rows, 34 for 38:** a word group after a line break becomes a block and takes its own 15px line instead of its parent's 19px. **Shop sort box, 163 for 183:** no room kept for the arrow. **Filter chips and review rows on phones** stop short of the screen edge (same as the "Cards slide to the screen edge" item).
+  - **Proved in a tab:** base and chips pills 12 for 10 with the gap setting at 8; placeholder grey with `fieldPlaceholderColour`.
+  - **No fault:** review card colours, hero highlight, recipe grounds, tablet thumbnails, "last bit, promise", basket contents, checkout offsets from the payment provider's row.
 
 ## The 77-fault build (26 December)
 

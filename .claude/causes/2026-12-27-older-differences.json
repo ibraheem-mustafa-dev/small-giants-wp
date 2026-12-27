@@ -65,58 +65,6 @@
    }
   },
   {
-   "id": "F11",
-   "points": [
-    "P1",
-    "P2",
-    "P3"
-   ],
-   "seen": "Indus trade form: Postcode, Email and Brands you stock have 8px too much space under them, with nothing beneath them in the draft",
-   "measured": {
-    "draft": "0px under each",
-    "clone": "8px under each",
-    "finished": "none: the finished form saves no such margin"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "49785993a",
-    "how": "My change of 25 December began reading later steps' fields; the e1 and f1 runs both have the margin"
-   },
-   "lastFix": "49785993a read each later field's look on its own step; the space beneath and the field's place in its row stayed on the one read taken while the first step shows",
-   "layer": "reading",
-   "faultPoint": "lib/fill-read.mjs: flexItemsInPage runs once at rest over every target, while readRevealed reads the later steps' targets in their own step",
-   "cause": "A later field is found by its count, such as the third box of its step. The count is right only while that step shows. With step one showing, the third box is VAT number and the second set of choices is Food hygiene rating, so Postcode, Email and Brands take what lies under those two",
-   "twin": {
-    "where": "Phone, Town or city and every other later field",
-    "difference": "Their count lands on a step-one box with nothing under it, so they take 0, which is right by luck"
-   },
-   "reach": {
-    "how": "q3.py for the margins; the form's saved tree for the fields on later steps",
-    "places": 26,
-    "right": 23,
-    "wrong": 3,
-    "rollback": "Later fields would have no place-in-row reading at all"
-   },
-   "fix": {
-    "rule": "What is measured around an element (space beneath, place in its row) is read in the same state as the element itself, for every target shown only in another state",
-    "reuses": "readRevealed already opens each state; flexItemsInPage takes any list of targets"
-   },
-   "tried": {
-    "reported": "tr15.mjs walks the draft: nothing under Postcode, Email or Brands on their own steps",
-    "second": "VAT number and Food hygiene are third box and second set on step one, the elements Postcode, Email and Brands were read at",
-    "opposite": "first-step fields are read at rest, where they show, and do not change",
-    "invented": "not tried: needs the rule in code"
-   },
-   "check": {
-    "run": "q3.py: later-step fields with no hint saving margin-bottom",
-    "today": "3"
-   },
-   "verifier": {
-    "verdict": "corrected",
-    "said": "found while checking the verifier's point on F1; traced in lib/fill-read.mjs and by walking the draft, not read by a second person"
-   }
-  },
-  {
    "id": "F2",
    "points": [
     "P1",
@@ -232,16 +180,16 @@
    },
    "since": {
     "who": "mine",
-    "commit": "9d09be1d9",
-    "how": "The card's own rule dates from 7 October (4fa8c204f). My change of 19 December made the part reader leave such values to the main reader; every kept run since has 18px"
+    "commit": "between 25 December 07:21 and 26 December 02:32",
+    "how": "The kept runs have 27px up to 25 December 07:21 and 18px from 26 December 02:32; every commit between is mine. Switching off the two likeliest did not bring it back, so no single commit is named"
    },
    "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
    "layer": "filling",
    "faultPoint": "Fill's settled list for the home page: line-height 27px marked equal, own-element, on sgs-product-card__price; the part reader had 1.5 and kept it back as main-reader",
-   "cause": "The main reader judges a setting against a sampled look of the block. The product card is sampled with typed-in words only, where the line height is already right. A card tied to a real product has its own rule, line-height 1, which was never sampled. The part reader does know what the stylesheet draws there, but it gives way whenever the main reader has paired the part",
+   "cause": "The block is judged against one sampled look per kind of product. The sample is a simple product, whose price has no line height of its own. The cards here are products with options, whose price line the block's stylesheet sets to 1, so the reader believes the block already draws the draft's 27px and writes nothing",
    "twin": {
     "where": "Eye Care's shop page, same card, 27px",
-    "difference": "The main reader does not run on the shop's product template, so the part reader's 1.5 is written as priceLineHeight"
+    "difference": "The main reader does not run on the shop's template, so the part reader's 1.5 is written as priceLineHeight"
    },
    "reach": {
     "how": "tr16.mjs: every product-card value kept back and left empty on Eye Care's home page, against the card on the page",
@@ -251,14 +199,14 @@
     "rollback": "The part reader would again overwrite values the main reader got right. 21 of the 27 belong to parts this page does not draw, so they show nothing here either way"
    },
    "fix": {
-    "rule": "The product card is sampled a second time tied to a real product, and a card in that mode is judged against that sample",
-    "reuses": "paintStates in plugins/sgs-blocks/scripts/setting-record/fixtures.json and lib/paint-state.mjs, which 12 blocks already use for looks of this kind"
+    "rule": "The product card is sampled once as a simple product and once as a product with options. Where the two draw a part differently and the page cannot say which kind it shows, the look counts as unknown and the draft's value is written",
+    "reuses": "paintStates in plugins/sgs-blocks/scripts/setting-record/fixtures.json and lib/paint-state.mjs, which 12 blocks already use"
    },
    "tried": {
     "reported": "line height 1.5 in the browser: 27px",
     "second": "second card: 27px",
     "opposite": "the other parts drawn on the card (old price, title, picture corners) match the draft and need no write",
-    "invented": "not tried: needs the second sample taken"
+    "invented": "sampled as a product with options in a throwaway copy: priceLineHeight 1.5 is written on all 8 cards"
    },
    "check": {
     "run": "tr3/tr4.mjs: price line on Eye Care home",
@@ -275,7 +223,7 @@
     "P1",
     "P2"
    ],
-   "seen": "Eye Care's home page steps (Pick a frame): the words sit 10px too close to the number",
+   "seen": "A list item whose words sit straight inside it loses its own spacing: Eye Care's home steps have 6px for 16px from number to words, Mama's product delivery lines 6px for 10px from icon to words",
    "measured": {
     "draft": "16px",
     "clone": "6px",
@@ -295,11 +243,11 @@
     "difference": "Their steps hold the words in a box, so step and title are two elements"
    },
    "reach": {
-    "how": "q2.py: every process-steps block on the three clones and whether numberGap is saved",
-    "places": 3,
-    "right": 2,
-    "wrong": 1,
-    "rollback": "Nothing: the pairing stays, only the choice of part for a gap changes"
+    "how": "refused.py and q2.py over the newest fills of the three sites: item spacing refused because it was read on the item's words",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: the words keep their own settings, only the item gains its own"
    },
    "fix": {
     "rule": "A repeated part whose draft elements the pairing already names is given them, even where a part inside it holds the same element's words; what lays out children is then asked of the outer part",
@@ -307,7 +255,7 @@
    },
    "tried": {
     "reported": "16px in the browser: 16.0 on both steps read",
-    "second": "Indus home: already written",
+    "second": "Mama's delivery lines: itemGap exists on the icon list and is refused with the reason 'read from the text'",
     "opposite": "a title with its own box keeps its own gap",
     "invented": "not tried: needs the rule in code"
    },
@@ -377,7 +325,7 @@
     "P1",
     "P2"
    ],
-   "seen": "Indus About and Our story on phones and tablets: the swipeable cards stop 20px (32px on tablets) short of the screen's edge",
+   "seen": "Rows that slide sideways stop short of the screen's edge: Indus About and Our story cards (20px on phones, 32px on tablets), Mama's shop filter chips and product reviews on phones (12px and 17px)",
    "measured": {
     "draft": "row runs from 0 to 375, first card at 20, 281.4px wide",
     "clone": "20 to 355",
@@ -397,15 +345,15 @@
     "difference": "That site saves no side space on the block and puts it on the row instead, which works there because its hint is spaced separately"
    },
    "reach": {
-    "how": "q2.py: timelines laid out as swipeable cards",
-    "places": 2,
+    "how": "q2.py for the timelines and scr.mjs for every sideways row on Mama's pages at 375",
+    "places": 4,
     "right": 0,
-    "wrong": 2,
+    "wrong": 4,
     "rollback": "Nothing: off by default"
    },
    "fix": {
-    "rule": "A switch on the swipe layout, Cards slide to the screen edge, off by default: the row reaches out by the block's own side space and pads itself back in. Fill turns it on where the draft's row has a negative side margin equal to its padding",
-    "reuses": "lib/fill-strip-card.mjs::stripListWrites, which already reads this row. Existing settings alone were tried: with the space moved to the row, the swipe hint goes to the screen's edge and the first card snaps to it"
+    "rule": "A switch, Cards slide to the screen edge, off by default: the row reaches out by the block's own side space at each device and pads itself back in, and rests where the draft rests. Fill turns it on where the draft's row has a negative side margin equal to its padding, and then leaves the row's side space alone",
+    "reuses": "lib/fill-strip-card.mjs::stripListWrites and stripCardWrites, which already read this row; the slider's slideBleed rule, which does the same for its track"
    },
    "tried": {
     "reported": "375: 0 to 375, card 20.0, 281.4px wide, exactly the draft",
@@ -474,57 +422,6 @@
    }
   },
   {
-   "id": "F9",
-   "points": [
-    "P1",
-    "P2"
-   ],
-   "seen": "Indus's careers and catalogue sent messages: the tick's tile is a circle where the draft has a square with 4px corners",
-   "measured": {
-    "draft": "54px square, 4px corners",
-    "clone": "54px circle",
-    "finished": "none: the finished site has no sent message in place of the form"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "c6ebcdd2b",
-    "how": "I built the sent message on 25 December from Mama's draft, whose tile is round; the e1 and f1 runs both draw circles"
-   },
-   "lastFix": "none: the 77 gave the tile its border, shadow and tilt (F27) after Mama's design and did not compare its corners on Indus",
-   "layer": "block",
-   "faultPoint": "sgs/form has no corner setting for the tile, so Fill has nothing to write; form/style.css draws border-radius 50%",
-   "cause": "The tile was built from the one draft that then had it, where it is round, and its corners were fixed in the stylesheet instead of being a setting",
-   "twin": {
-    "where": "Mama's sent message",
-    "difference": "Its draft tile is a circle, the shape the stylesheet draws"
-   },
-   "reach": {
-    "how": "q2.py: forms saving a tick tile on the three clones, against the draft's corners",
-    "places": 5,
-    "right": 3,
-    "wrong": 2,
-    "rollback": "Nothing: empty keeps the circle"
-   },
-   "fix": {
-    "rule": "A corner setting for the tile, per corner, empty keeping the circle, written with the tile's other looks",
-    "reuses": "The box-corner control and lib/fill-form-sent.mjs::sentViewWrites, which writes the tile's border already"
-   },
-   "tried": {
-    "reported": "careers, sent with the answer faked locally, 4px corners put on: 54x54, 4px, as the draft",
-    "second": "catalogue: the same, as the draft",
-    "opposite": "Mama's saves nothing and stays round",
-    "invented": "not tried: needs the setting built"
-   },
-   "check": {
-    "run": "m-sent.mjs: the tile's corner radius on careers",
-    "today": "circle for 4px corners"
-   },
-   "verifier": {
-    "verdict": "corrected",
-    "said": "cause holds, ours"
-   }
-  },
-  {
    "id": "F10",
    "points": [
     "P1",
@@ -574,6 +471,716 @@
     "verdict": "corrected",
     "said": "holds; count corrected"
    }
+  },
+  {
+   "id": "F11",
+   "points": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "seen": "Indus trade form: Postcode, Email and Brands you stock have 8px too much space under them, with nothing beneath them in the draft",
+   "measured": {
+    "draft": "0px under each",
+    "clone": "8px under each",
+    "finished": "none: the finished form saves no such margin"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "49785993a",
+    "how": "My change of 25 December began reading later steps' fields; the e1 and f1 runs both have the margin"
+   },
+   "lastFix": "49785993a read each later field's look on its own step; the space beneath and the field's place in its row stayed on the one read taken while the first step shows",
+   "layer": "reading",
+   "faultPoint": "lib/fill-read.mjs: flexItemsInPage runs once at rest over every target, while readRevealed reads the later steps' targets in their own step",
+   "cause": "A later field is found by its count, such as the third box of its step. The count is right only while that step shows. With step one showing, the third box is VAT number and the second set of choices is Food hygiene rating, so Postcode, Email and Brands take what lies under those two",
+   "twin": {
+    "where": "Phone, Town or city and every other later field",
+    "difference": "Their count lands on a step-one box with nothing under it, so they take 0, which is right by luck"
+   },
+   "reach": {
+    "how": "q3.py for the margins; the form's saved tree for the fields on later steps",
+    "places": 26,
+    "right": 23,
+    "wrong": 3,
+    "rollback": "Later fields would have no place-in-row reading at all"
+   },
+   "fix": {
+    "rule": "What is measured around an element (space beneath, place in its row, place among its neighbours) is read in the same state as the element itself, in all three places that read it at rest today",
+    "reuses": "readRevealed in lib/fill-read.mjs already opens each state; flexItemsInPage takes any list of targets"
+   },
+   "tried": {
+    "reported": "tr15.mjs walks the draft: nothing under Postcode, Email or Brands on their own steps",
+    "second": "VAT number and Food hygiene are third box and second set on step one, the elements Postcode, Email and Brands were read at",
+    "opposite": "first-step fields are read at rest, where they show, and do not change",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "q3.py: later-step fields with no hint saving margin-bottom",
+    "today": "3"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found while checking the verifier's point on F1; traced in lib/fill-read.mjs and by walking the draft, not read by a second person"
+   }
+  },
+  {
+   "id": "F12",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Values of one part of a block are lost once another part gets a setting for them: Mama's gift fields 13px for 16px, review stars without their 2px spacing and 27px line, Indus careers fields 15px and ink colour, space between review lines",
+   "measured": {
+    "draft": "16px gift fields",
+    "clone": "13px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9b1ab1429",
+    "how": "The gift fields were right until 26 December 09:26, when I gave the note's label its own size setting. Each new setting for one part did the same to its neighbours"
+   },
+   "lastFix": "F2 of 26 December cured the note's own size, and that new setting is what took the size from the other fields",
+   "layer": "filling",
+   "faultPoint": "Fill's refused list: unpaired-part rows, which lib/fill-residual-css.mjs::classifyRow returns as the settings' business, so they never reach the fallback",
+   "cause": "The fallback that writes scoped CSS takes only values the block has no setting for. A value refused because the block's setting paints a different part is counted as having a setting, though none paints it where it was read, so it is dropped without a word",
+   "twin": {
+    "where": "Parts of blocks with no setting at all for the property, for example most form captions",
+    "difference": "The refusal reads no-setting there, so the fallback writes the value"
+   },
+   "reach": {
+    "how": "count over the newest fills of the three sites, grouped by block, setting and property",
+    "places": 862,
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Values refused because they belong to another box stay out, by the fallback's own checks"
+   },
+   "fix": {
+    "rule": "A value refused because the setting paints another part goes through the fallback's own checks like one with no setting. A text style counts only where the part's own words show it, so an inherited colour never lands on a box without words",
+    "reuses": "classifyRow's existing checks, and lib/fill-read-collect.mjs::unshownText, extended from size and line height to the other text styles"
+   },
+   "tried": {
+    "reported": "gift fields 16px written in a throwaway run of Mama's gifts page",
+    "second": "careers form: all fields' 15px and ink colour written; product page stars' spacing and line written",
+    "opposite": "Eye Care home: review boxes with no words of their own must not take the star's gold; the first trial did that, which is why the second condition is in the rule",
+    "invented": "contact page, where nothing is refused this way: no change"
+   },
+   "check": {
+    "run": "A:/sgs-tmp/m28/un2.py mm gifts: refused values that the page does not draw",
+    "today": "3 field sizes on the gifts page"
+   }
+  },
+  {
+   "id": "F13",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Small text sits 1px to 2px high on Mama's pages: option titles, field labels, dates, and buttons whose words end in an arrow",
+   "measured": {
+    "draft": "17px line at 14px text",
+    "clone": "16.6px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "09d723a4f",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "filling",
+   "faultPoint": "lib/fill-normal-keywords.mjs::normalKeywords: the draft's normal line is saved as 1.188, measured as 19px over 16px",
+   "cause": "A draft that states no line height lets the font decide, in whole pixels, at each text size and for each symbol. The tool measures one size and saves the ratio, and the page passes that ratio on to smaller text, where the font would have chosen another number, and to arrows, which need a taller line",
+   "twin": {
+    "where": "Text whose draft states a line height, on all three sites",
+    "difference": "A stated ratio is the same number at every size"
+   },
+   "reach": {
+    "how": "nlh.py: line heights of the newest fills that come from a natural line",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Texts whose own size was measured stay as they are to within half a pixel"
+   },
+   "fix": {
+    "rule": "A line height can be set to Automatic, which prints line-height: normal, and a draft's natural line is saved as that",
+    "reuses": "LineHeightUnit in the shared font helper (sgs_typography_css_rule) and TypographyControls, so every block gets the choice with no new setting"
+   },
+   "tried": {
+    "reported": "normal line put back on the option title in a browser tab: 0.0px off, from 1px",
+    "second": "TO MEASURE",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a font with a very tall natural line"
+   },
+   "check": {
+    "run": "nrm.mjs mm product 1440: words' top against the draft",
+    "today": "1px high"
+   }
+  },
+  {
+   "id": "F14",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Mama's review slider shows chevrons where the draft has typed arrows",
+   "measured": {
+    "draft": "← and →",
+    "clone": "chevrons",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "5aa0ab272",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "F73 of 26 December gave buttons their typed arrows; sliders were not looked at",
+   "layer": "filling",
+   "faultPoint": "lib/fill-slider-arrow-row.mjs::arrowIconWrites: no drawing is read on either arrow, so it moves on with no note",
+   "cause": "The step names an arrow by its drawing. The draft types its arrows as characters, which have no drawing, so the block's default symbol stays",
+   "twin": {
+    "where": "Indus's home slider, and typed arrows on buttons since F73",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "sliders on the newest fills: Mama's home and product, Indus home",
+    "places": 3,
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: an empty character keeps today's icon"
+   },
+   "fix": {
+    "rule": "A slider arrow can hold a typed character, as a button can, and Fill writes the draft's",
+    "reuses": "iconCharacter on sgs/button and lib/fill-typed-glyph.mjs, through the shared arrow kit"
+   },
+   "tried": {
+    "reported": "not tried: needs the setting",
+    "second": "Mama's gifts buttons already print their typed arrow this way",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a typed word instead of an arrow"
+   },
+   "check": {
+    "run": "pair.mjs mm 1440: the two arrows beside 4.3",
+    "today": "chevrons"
+   }
+  },
+  {
+   "id": "F15",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The dots under Mama's review slider sit 16px too close to the cards at every width, and the space is under the dots instead",
+   "measured": {
+    "draft": "24px",
+    "clone": "8px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aebb879ca",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "block",
+   "faultPoint": "filled.tree.json of home: padding-bottom 24px on the block; .sgs-testimonial-slider__controls margin-top is a stylesheet constant",
+   "cause": "In the draft the 24px belongs to the strip of cards, so it lies between cards and dots. The block has no setting for that space, and the strip's padding is saved on the whole block, whose bottom edge is under the dots",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "sliders with dots on the newest fills",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: empty keeps the fixed value"
+   },
+   "fix": {
+    "rule": "A setting for the space between the cards and the controls under them, empty by default. The strip's bottom padding is written there when dots or arrows follow it, and on the block when nothing does",
+    "reuses": "lib/fill-slider-arrow-row.mjs, which already reads the strip, and the block's per-device spacing helper"
+   },
+   "tried": {
+    "reported": "browser: 7.9 to 23.9px at 1440, draft 25.7 measured on a tilted card",
+    "second": "375: 7.5 to 23.5px, draft 24.8",
+    "opposite": "a slider with no controls keeps the padding on the block",
+    "invented": "not tried: a strip with a negative bottom margin"
+   },
+   "check": {
+    "run": "cure2.mjs: dots under the review cards",
+    "today": "7.9px for 25.7px"
+   }
+  },
+  {
+   "id": "F16",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The 4.3 rating beside Mama's slider arrows sits 6px low",
+   "measured": {
+    "draft": "6px above the heading's foot",
+    "clone": "0px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ed047ac76",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "filling",
+   "faultPoint": "filled.tree.json of home: the row that held rating and arrows keeps only the rating and is 40px tall for 52px",
+   "cause": "The draft centres the rating against the 52px arrows in one row. The arrows are handed to the slider block, which draws them over that place, and the row left behind shrinks to the rating's own height",
+   "twin": {
+    "where": "Indus's home slider header",
+    "difference": "Its arrows stand alone, so nothing was centred against them"
+   },
+   "reach": {
+    "how": "sliders whose arrows sit in the heading row",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing where the arrows stand alone"
+   },
+   "fix": {
+    "rule": "The row the arrows leave keeps their height as its minimum height, where something else stays in it",
+    "reuses": "lib/fill-slider-arrow-row.mjs, which already knows the row and the arrows' size, and the container's minimum height"
+   },
+   "tried": {
+    "reported": "TO MEASURE",
+    "second": "TO MEASURE",
+    "opposite": "Indus's header row is left as it is",
+    "invented": "not tried: arrows smaller than the text beside them"
+   },
+   "check": {
+    "run": "cure.mjs rating",
+    "today": "0 for 6px"
+   }
+  },
+  {
+   "id": "F17",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The words on Mama's gift card banner sit 12px too high in their card on wide screens",
+   "measured": {
+    "draft": "35.6px",
+    "clone": "23.8px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "4e423849b",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "4e423849b, 26 December: gave stretched boxes this setting; measured on cards tilted alike",
+   "layer": "filling",
+   "faultPoint": "lib/fill-band-stretch.mjs: bandFillsBox written on eight cards of the page and not on this one, with no note",
+   "cause": "The step asks whether the card shares its row with a neighbour by comparing where their tops are drawn. The neighbour is tilted by 1 degree, so its drawn top is a few pixels off and the two count as different rows",
+   "twin": {
+    "where": "The four gift cards above it, all tilted",
+    "difference": "They tilt by nearly the same angle, so their drawn tops agree within 1px"
+   },
+   "reach": {
+    "how": "drafts' boxes stretched beside a neighbour, read at three widths",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: untilted boxes have the same place both ways"
+   },
+   "fix": {
+    "rule": "Whether two boxes share a row is judged from their place with every tilt and shift taken off",
+    "reuses": "layoutRect, which lib/fill-read-collect.mjs already saves and eight other steps use; the same swap in lib/fill-host-holds.mjs and lib/fill-unnamed-gap.mjs"
+   },
+   "tried": {
+    "reported": "browser: 26.8 to 38.6px, draft 38.7",
+    "second": "the four gift cards are already right and stay so",
+    "opposite": "two boxes really on different rows have different places both ways",
+    "invented": "not tried: a neighbour moved by an entrance"
+   },
+   "check": {
+    "run": "tilt.mjs: heading's top inside its card",
+    "today": "26.8 for 38.7px"
+   }
+  },
+  {
+   "id": "F18",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Gift cards on Mama's gifts page draw the line under the picture twice, so the words sit 2px low",
+   "measured": {
+    "draft": "287px picture",
+    "clone": "289px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "between 25 December 06:28 and 26 December 00:51",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: the build that brought it was checked on the shop page, not the gifts page",
+   "layer": "filling",
+   "faultPoint": "Custom CSS on .sgs-product-card__media-wrap > a beside the saved imageBorderWidth",
+   "cause": "One draft element, the picture's link, is both the card's picture part and the link inside it. The part reader saves its line as a setting. The fallback later writes the same line on the link, because its check for one element read as two parts looks only at values left over, not at settings already saved",
+   "twin": {
+    "where": "Mama's shop page, same card",
+    "difference": "The fallback writes nothing there: the page's template has no read of its own"
+   },
+   "reach": {
+    "how": "dup.py: values both saved as a setting and written as CSS for one draft element, newest fills",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: the setting stays and only the copy goes"
+   },
+   "fix": {
+    "rule": "A value read from a draft element is not written as CSS on one part when a setting of another part read from that same element already holds it",
+    "reuses": "the existing check for two parts reading one element, given the saved settings as well"
+   },
+   "tried": {
+    "reported": "TO MEASURE",
+    "second": "shop page already draws one line",
+    "opposite": "a link with a line of its own beside the picture's keeps both",
+    "invented": "not tried: three nested parts from one element"
+   },
+   "check": {
+    "run": "dup.py mm gifts",
+    "today": "1"
+   }
+  },
+  {
+   "id": "F19",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Base and chips pills on Mama's product page are 10px apart for 8px",
+   "measured": {
+    "draft": "8px",
+    "clone": "10px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "961166d84",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "filling",
+   "faultPoint": "writes of the product fill: pickTileGap 10px, and nothing for pickPricedGap",
+   "cause": "The pills' 8px equals what the block draws by itself, so nothing is written. The pack tiles' 10px is then written to a setting whose rule covers every row in the box, which changes the pills' starting value after it was compared",
+   "twin": {
+    "where": "The flavour pills in the same box",
+    "difference": "Their own 8px was not the default, so it was written and wins"
+   },
+   "reach": {
+    "how": "settings whose rule covers a part that has a narrower setting for the same property, in setting_placements",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: a value already held is written once more in its own setting"
+   },
+   "fix": {
+    "rule": "After a setting is written, every other part its rule also covers is compared again, and a part whose value has moved gets its own setting",
+    "reuses": "setting_placements, which lists each part a setting paints, and the part reader's own comparison"
+   },
+   "tried": {
+    "reported": "browser: 12 to 10px centre to centre, the draft's 10",
+    "second": "TO MEASURE",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a setting covering three parts"
+   },
+   "check": {
+    "run": "cure.mjs pill gap",
+    "today": "12 for 10"
+   }
+  },
+  {
+   "id": "F20",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The tick box row Send it as a gift has 10px from box to words for 12px, and sign-in's Remember me 2px too much",
+   "measured": {
+    "draft": "12px",
+    "clone": "10px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "4192dcf56",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "database",
+   "faultPoint": "Fill's settled list: the gap marked equal at 12px, while the page draws the shared look's 10px",
+   "cause": "The site's shared tick box look sets the space between box and words. The blocks are measured without it, so the tool believes the block draws its own 12px",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "tick.mjs: every tick row on Mama's pages",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Sites without the shared look are not touched"
+   },
+   "fix": {
+    "rule": "Blocks with tick boxes are measured with the site's shared tick look on, as the page draws them, and a draft's own space is saved where it differs",
+    "reuses": "the site-look measuring step, which already loads the site's tokens, and settings.custom.choiceControls"
+   },
+   "tried": {
+    "reported": "TO MEASURE",
+    "second": "TO MEASURE",
+    "opposite": "filter tick rows, whose draft space is the token's, need nothing",
+    "invented": "not tried: a site with a token of 0"
+   },
+   "check": {
+    "run": "tick.mjs mm 1440 product",
+    "today": "10 for 12px"
+   }
+  },
+  {
+   "id": "F21",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Example words in Mama's form fields are brown for the browser's grey",
+   "measured": {
+    "draft": "rgb(117, 117, 117)",
+    "clone": "rgb(94, 74, 61)",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "8ef327007",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "filling",
+   "faultPoint": "no record line at all: the colour of ::placeholder is never read when the draft does not state one",
+   "cause": "The draft leaves example words to the browser, which draws them grey. The theme colours them, and the reader looks only at colours a draft states, so nobody notices the two differ",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "forms on the three clones whose draft states no example colour",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: a stated colour wins as today"
+   },
+   "fix": {
+    "rule": "The colour an example is drawn in is read like any other colour, stated or not, and saved where the page would draw another",
+    "reuses": "fieldPlaceholderColour on sgs/form and the reader's existing pseudo-element reads"
+   },
+   "tried": {
+    "reported": "browser: rgb(117, 117, 117)",
+    "second": "TO MEASURE",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a dark field"
+   },
+   "check": {
+    "run": "cure.mjs placeholder",
+    "today": "brown for grey"
+   }
+  },
+  {
+   "id": "F22",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Delivery rows on Mama's help page are 34px tall for 38px",
+   "measured": {
+    "draft": "38px",
+    "clone": "34px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "41d796dfc",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "building",
+   "faultPoint": "the second line is a paragraph of its own with a natural 15px line",
+   "cause": "In the draft the small words after a line break are part of a larger line of text and take its 19px height. As a block of their own they take only their own 15px",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "drafts' small text groups that follow a line break inside larger text",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing where the two sizes are equal"
+   },
+   "fix": {
+    "rule": "A word group that becomes a block of its own is written the line height of the line it came from",
+    "reuses": "lib/fill-normal-keywords.mjs::inlineBoxLineHeight, which already does this for boxes with padding"
+   },
+   "tried": {
+    "reported": "browser: 34 to 38px",
+    "second": "TO MEASURE",
+    "opposite": "a paragraph of its own in the draft keeps its own line",
+    "invented": "not tried: a larger group after small words"
+   },
+   "check": {
+    "run": "cure2.mjs help row",
+    "today": "34 for 38px"
+   }
+  },
+  {
+   "id": "F23",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The sort box on Mama's shop is 163px wide for 183px",
+   "measured": {
+    "draft": "183px",
+    "clone": "163px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "4192dcf56",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "theme",
+   "faultPoint": "the box draws its own arrow over the right padding, which is the draft's 18px",
+   "cause": "A browser adds 20px beside a drop-down's words for its own arrow. Our box draws the arrow itself and keeps no room for it, so the same padding gives a narrower box",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "drop-downs sized by their words on the three clones",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Drop-downs with a set width do not change"
+   },
+   "fix": {
+    "rule": "A drop-down sized by its words keeps the arrow's room beside its padding",
+    "reuses": "the shop toolbar's existing arrow size and spacing"
+   },
+   "tried": {
+    "reported": "arithmetic: 163 + 20 = 183",
+    "second": "not tried",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a very long option"
+   },
+   "check": {
+    "run": "cure2.mjs sort",
+    "today": "163 for 183px"
+   }
+  },
+  {
+   "id": "F24",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The reviewer line on Mama's review cards is 2px too tall",
+   "measured": {
+    "draft": "37.1px",
+    "clone": "39.1px",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aebb879ca",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "block",
+   "faultPoint": "plugins/sgs-blocks/src/blocks/testimonial: the separator between name and date is drawn at the block's 16px",
+   "cause": "Name and date have their own 14px. The mark between them has no size, so it takes the card's 16px and makes the line taller",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "review cards that show both name and date on the three clones",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: the mark follows the date's size"
+   },
+   "fix": {
+    "rule": "The mark between name and date takes the date's own size",
+    "reuses": "the date's font settings, through the same shared rule"
+   },
+   "tried": {
+    "reported": "browser: 39.1 to 37.1px",
+    "second": "TO MEASURE",
+    "opposite": "cards without a date",
+    "invented": "not tried: a date larger than the name"
+   },
+   "check": {
+    "run": "cure2.mjs reviewer",
+    "today": "39.1 for 37.1px"
+   }
+  },
+  {
+   "id": "F25",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The current step's circle on Indus's trade form is not drawn slightly larger",
+   "measured": {
+    "draft": "TO MEASURE",
+    "clone": "TO MEASURE",
+    "finished": "TO MEASURE"
+   },
+   "since": {
+    "who": "older",
+    "commit": "effd682ca",
+    "how": "TO MEASURE"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "layer": "block",
+   "faultPoint": "the draft's scale(1.08) on the current circle ends as no-setting",
+   "cause": "The draft enlarges the current step's circle by 8 per cent. The form can colour and outline that circle but not enlarge it, and a scale is not something the fallback may write on a form's own parts",
+   "twin": {
+    "where": "TO MEASURE",
+    "difference": "TO MEASURE"
+   },
+   "reach": {
+    "how": "forms with a row of step circles on the three clones",
+    "places": "TO MEASURE",
+    "right": "TO MEASURE",
+    "wrong": "TO MEASURE",
+    "rollback": "Nothing: 100 per cent is the default"
+   },
+   "fix": {
+    "rule": "A setting for the current step's size as a percentage, 100 by default",
+    "reuses": "stepNumberActiveBorderWidth's place in the form's step settings"
+   },
+   "tried": {
+    "reported": "not tried: needs the setting",
+    "second": "only one such form",
+    "opposite": "TO MEASURE",
+    "invented": "not tried: a very large scale"
+   },
+   "check": {
+    "run": "chain.mjs in apply 1440",
+    "today": "32 for 34.6px"
+   }
   }
  ],
  "found": [
@@ -621,11 +1228,6 @@
    "what": "flavour line 2px for 10px",
    "where": "Mama's home, product",
    "to": "F8"
-  },
-  {
-   "what": "tick tile round for square",
-   "where": "Indus careers, catalogue, after sending",
-   "to": "F9"
   },
   {
    "what": "review date wraps as one piece",
