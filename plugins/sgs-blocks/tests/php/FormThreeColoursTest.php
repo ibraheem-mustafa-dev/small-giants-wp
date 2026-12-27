@@ -39,6 +39,9 @@ final class FormThreeColoursTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/sgs-fz-[0-9a-f]{8}/', $html );
 		$this->assertMatchesRegularExpression( '/\.sgs-form-field__file-zone\.sgs-fz-\w+\.sgs-form-field__file-label\{border-color:#c9c2b8/', $css );
 		$this->assertMatchesRegularExpression( '/:not\(\.sgs-form-field__file-zone--native\):hover\.sgs-form-field__file-label[^{]*\{border-color:#141414/', $css );
+		// A finger presses the input over the box, so the zone carries the pressed class, never the label.
+		$this->assertMatchesRegularExpression( '/file-zone--native\)\.sgs-pressed\.sgs-form-field__file-label[^{]*\{border-color:#141414/', $css );
+		$this->assertDoesNotMatchRegularExpression( '/file-label(\.sgs-pressed|:hover)/', $css );
 	}
 
 	public function test_a_native_look_upload_field_paints_the_input(): void {

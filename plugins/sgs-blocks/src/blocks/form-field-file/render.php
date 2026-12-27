@@ -63,16 +63,17 @@ $zone_target = $is_native
 $zone_css    = sgs_border_states_css(
 	$zone_target,
 	$attributes,
-	array(
-		'base'  => 'fileLabelBorderColour',
-		'hover' => 'fileLabelBorderColourHover',
-	)
+	$is_native
+		? array(
+			'base'  => 'fileLabelBorderColour',
+			'hover' => 'fileLabelBorderColourHover',
+		)
+		: array( 'base' => 'fileLabelBorderColour' )
 );
 if ( ! $is_native ) {
-	$zone_css = str_replace(
-		$zone_target . ':hover',
+	$zone_css .= sgs_hover_guarded_rule(
 		'.sgs-form-field--file .sgs-form-field__file-zone.' . $zone_uid . ':not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label',
-		$zone_css
+		implode( ';', sgs_border_colour_decls( $attributes['fileLabelBorderColourHover'] ?? '' ) )
 	);
 }
 
