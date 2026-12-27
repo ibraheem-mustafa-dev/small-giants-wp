@@ -67,5 +67,21 @@
   },
   "reason": "The draft drags a maximum price only; Bean prefers the shop's own slider, which has a minimum and a maximum handle, and accepts that it looks different.",
   "decided": "2026-12-27 Bean's ruling"
+ },
+ {
+  "id": "B-5",
+  "scope": "Home: the Google review card",
+  "node": "*",
+  "block": "sgs/google-reviews",
+  "surfaces": [
+   "home"
+  ],
+  "state": "*",
+  "property": "height",
+  "expected": {
+   "rule": "bean-choice"
+  },
+  "reason": "The card is 2px shorter than the draft's, because its name, details, logo and star line sit 2 to 4px differently.",
+  "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
  }
 ]

@@ -621,5 +621,53 @@
     },
     "reason": "the draft hard-codes a 2px press on the product card's button (ProductCard.dc.html style-active translate(2px,2px)), where its own Button component presses by --mm-press, 3px: a draft inconsistency, not a design choice, so live takes the button style's 3px press and the draft's 2px is not copied",
     "decided": "2026-12-21 (Bean left the choice to the session)"
+  },
+  {
+    "id": "D-38",
+    "scope": "Product: the tick box row \"Send it as a gift\"",
+    "node": "*",
+    "block": "sgs/buybox",
+    "surfaces": [
+      "product"
+    ],
+    "state": "*",
+    "property": "gap",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "10px from box to words for the draft's 12px, the finished shop's own figure.",
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+  },
+  {
+    "id": "D-39",
+    "scope": "Sign in: the tick box row \"Remember me\"",
+    "node": "*",
+    "block": "sgs/account",
+    "surfaces": [
+      "sign-in"
+    ],
+    "state": "*",
+    "property": "gap",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "2px more from box to words than the draft.",
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+  },
+  {
+    "id": "D-40",
+    "scope": "Product: the colour dots in the option buttons",
+    "node": "*",
+    "block": "sgs/option-picker",
+    "surfaces": [
+      "product"
+    ],
+    "state": "*",
+    "property": "box-shadow",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The dots keep the block's faint pale ring, which the draft does not draw.",
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
   }
 ]
