@@ -51,6 +51,7 @@ import {
 } from './gallery-sticker-preview';
 import { cartFormMock, instalmentsNoteMock } from './canvas-cart-form';
 import buttonKitStyle from '../../components/button-kit/button-kit-style';
+import { partColourPreviewCss } from './part-colour-preview';
 const PICKER_STYLES = [ 'outlined', 'filled', 'ghost', 'tile' ];
 const BADGE_POSITIONS = [
 	'top-right',
@@ -414,6 +415,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	};
 	const borderColourOf = ( value ) =>
 		borderPropertyList( value, tier, colourOf );
+	css += partColourPreviewCss( attributes, root, colourOf );
 	// A Corners value ({desktop: {topLeft, ...}} or a flat corner object) at this device, as a flat corner object.
 	const cornersAt = ( value ) => {
 		const own = value && ( value[ tier ] || value.desktop || value );
@@ -1444,6 +1446,15 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 					) }
 					<div
 						className={ `sgs-buybox-pick__options sgs-buybox-pick__options--${ style }` }
+						data-tick={
+							( attributes.pickNoTickGroups || [] ).includes(
+								Object.keys(
+									attributes.pickGroupHeadings || {}
+								)[ 0 ]
+							)
+								? 'none'
+								: undefined
+						}
 					>
 						{ [
 							__( 'Vanilla', 'sgs-blocks' ),
@@ -1472,6 +1483,31 @@ function SamplePickSet( { attributes, uid, cart = null } ) {
 							</span>
 						) ) }
 					</div>
+					{ /* The script draws these on the live page: the canvas draws one of each once a colour of theirs is set. */ }
+					{ ( attributes.pickStepBackgroundColour ||
+						attributes.pickStepTextColour ||
+						attributes.pickStepBorderColour ) && (
+						<span className="sgs-buybox-pick__stepper">
+							<span className="sgs-buybox-pick__step">
+								&minus;
+							</span>
+							<span className="sgs-buybox-pick__step">+</span>
+						</span>
+					) }
+					{ attributes.pickPerUnitColour && (
+						<p className="sgs-buybox-pick__per-unit">
+							{ __( 'Price per item', 'sgs-blocks' ) }
+						</p>
+					) }
+					{ ( attributes.pickUndoBackgroundColour ||
+						attributes.pickUndoTextColour ||
+						attributes.pickUndoBorderColour ) && (
+						<p className="sgs-buybox-pick__undo-row">
+							<span className="sgs-buybox-pick__undo">
+								{ __( 'Undo', 'sgs-blocks' ) }
+							</span>
+						</p>
+					) }
 					{ captionInBox && caption }
 				</div>
 			</div>
@@ -1726,6 +1762,11 @@ function SampleStickyBar( { attributes, palette, cartVariant, tier } ) {
 			<span
 				className={ `wp-element-button buybox__add-to-cart${ cartVariant }` }
 				style={ {
+					...typographyPreviewStyle(
+						attributes,
+						'stickyBarButton',
+						tier
+					),
 					...boxLonghands(
 						attributes.stickyBarButtonPadding,
 						'padding'

@@ -15,6 +15,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useSettings } from '@wordpress/block-editor';
 import {
+	colourVar,
 	textPaintPreview,
 	typographyPreviewCss,
 	usePreviewTier,
@@ -83,7 +84,7 @@ export default function QuestionPreview( { attributes } ) {
 }
 
 /**
- * The scoped canvas rule for the option description typography.
+ * The scoped canvas rules for the option description typography and the intro's colour.
  *
  * @param {Object} props
  * @param {Object} props.attributes Block attributes.
@@ -92,12 +93,19 @@ export default function QuestionPreview( { attributes } ) {
  */
 export function OptionDescriptionStyle( { attributes, clientId } ) {
 	const previewTier = usePreviewTier();
-	const css = typographyPreviewCss(
-		attributes,
-		'optionDescription',
-		`#block-${ clientId } .sgs-choice-flow-question__option-description`,
-		previewTier
-	);
+	const introColour = colourVar( attributes.introColour );
+	const css = [
+		typographyPreviewCss(
+			attributes,
+			'optionDescription',
+			`#block-${ clientId } .sgs-choice-flow-question__option-description`,
+			previewTier
+		),
+		introColour &&
+			`#block-${ clientId } .sgs-choice-flow-question__intro{color:${ introColour };}`,
+	]
+		.filter( Boolean )
+		.join( '' );
 	return css ? <style>{ css }</style> : null;
 }
 

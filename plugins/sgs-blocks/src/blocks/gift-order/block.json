@@ -362,7 +362,8 @@
 					"label": "Tick before the gift-only line",
 					"order": 14,
 					"clusters": [
-						"fill"
+						"fill",
+						"layout"
 					],
 					"attrMap": {
 						"css:background-color": "giftOnlyTickBackground",

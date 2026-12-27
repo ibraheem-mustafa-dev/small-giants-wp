@@ -326,8 +326,9 @@ $tabs_responsive_css .= sgs_typography_css_rule( $attributes, 'tab', "{$root_sel
 // The line along the tab strip: under it, or at its side where the tabs are stacked. Unset leaves style.css's own.
 $tab_strip_line = sgs_css_length_value( $attributes['tabStripLineThickness'] ?? '' );
 if ( '' !== $tab_strip_line ) {
-	$tab_strip_side       = 'vertical' === $orientation ? 'right' : 'bottom';
-	$tabs_responsive_css .= "{$root_sel} .sgs-tabs__nav{border-{$tab_strip_side}-width:{$tab_strip_line};}";
+	$tabs_responsive_css .= 'vertical' === $orientation
+		? "{$root_sel} .sgs-tabs__nav{border-right-width:{$tab_strip_line};}"
+		: "{$root_sel} .sgs-tabs__nav{border-bottom-width:{$tab_strip_line};}";
 }
 
 // Tab button padding — a real

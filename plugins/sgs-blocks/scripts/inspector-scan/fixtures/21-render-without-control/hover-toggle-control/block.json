@@ -1,0 +1,22 @@
+{
+	"name": "sgs/hover-toggle-control",
+	"title": "Fixture: a boolean the Hover panel's toggle row controls",
+	"supports": {
+		"sgs": {
+			"motion": {
+				"hoverToggle": [
+					{
+						"attribute": "builtInMovement",
+						"label": "Built-in movement"
+					}
+				]
+			}
+		}
+	},
+	"attributes": {
+		"builtInMovement": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

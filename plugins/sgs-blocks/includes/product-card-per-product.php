@@ -99,18 +99,24 @@ if ( ! function_exists( 'sgs_product_card_choice_look' ) ) {
 	function sgs_product_card_choice_look( array $attributes ): array {
 		$look  = array();
 		$saved = false;
-		foreach ( array( 'ColourBackground', 'ColourText', 'ColourBorder' ) as $base ) {
-			foreach ( array( '', 'Hover' ) as $state ) {
-				$choice = $attributes[ 'ctaChoice' . $base . $state ] ?? '';
-				if ( '' !== $choice && array() !== $choice ) {
-					$look[ 'cta' . $base . $state ] = $choice;
-					$saved                          = true;
-					continue;
-				}
-				foreach ( array( 'cta' . $base . $state, 'cta' . $base . $state . 'Gradient' ) as $key ) {
-					if ( isset( $attributes[ $key ] ) ) {
-						$look[ $key ] = $attributes[ $key ];
-					}
+		$pairs = array(
+			'ctaChoiceColourBackground'      => 'ctaColourBackground',
+			'ctaChoiceColourBackgroundHover' => 'ctaColourBackgroundHover',
+			'ctaChoiceColourText'            => 'ctaColourText',
+			'ctaChoiceColourTextHover'       => 'ctaColourTextHover',
+			'ctaChoiceColourBorder'          => 'ctaColourBorder',
+			'ctaChoiceColourBorderHover'     => 'ctaColourBorderHover',
+		);
+		foreach ( $pairs as $own => $key ) {
+			$choice = $attributes[ $own ] ?? '';
+			if ( '' !== $choice && array() !== $choice ) {
+				$look[ $key ] = $choice;
+				$saved        = true;
+				continue;
+			}
+			foreach ( array( $key, $key . 'Gradient' ) as $copy ) {
+				if ( isset( $attributes[ $copy ] ) ) {
+					$look[ $copy ] = $attributes[ $copy ];
 				}
 			}
 		}

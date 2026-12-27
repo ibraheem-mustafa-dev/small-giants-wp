@@ -52,7 +52,7 @@ final class PartColourAPartsTest extends TestCase {
 				'sgs/form',
 				array( 'formId' => 'contact' ),
 				array( 'fileButtonColour' => '#010101', 'fileButtonColourHover' => '#020202', 'fileButtonBorderColour' => '#030303', 'fileButtonBorderColourHover' => '#040404' ),
-				array( '.sgs-form-field__file-button{color:#010101;border-color:#030303;}', $zone . '{color:#020202;border-color:#040404;}' ),
+				array( '.sgs-form-field__file-button{color:#010101;}', '.sgs-form-field__file-button{border-color:#030303;}', $zone . '{color:#020202;border-color:#040404;}' ),
 			),
 			'pricing plan card'   => array(
 				'sgs/pricing-table',

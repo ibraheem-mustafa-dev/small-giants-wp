@@ -139,7 +139,7 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:color": "iconColour",
+						"css:color": "iconColour", "css:letter-spacing": "iconLetterSpacing",
 						"css:stroke": "iconColourGradient",
 						"css:background-color": "iconBackground",
 						"css:border-width": "iconShapeBorderWidth",

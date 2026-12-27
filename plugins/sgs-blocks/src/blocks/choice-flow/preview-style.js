@@ -118,6 +118,61 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 }
 
 /**
+ * The canvas rules for the parts whose colour the front end prints as a rule of its own, with no custom property:
+ * `includes/choice-flow-colour.php`. Unset prints nothing.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} root       The block's canvas selector.
+ * @return {string} CSS.
+ */
+export function flowPartCss( attributes, root ) {
+	const current = '.sgs-choice-flow__stepper-item.is-current';
+	const done = '.sgs-choice-flow__stepper-item.is-complete';
+	return [
+		[
+			'.sgs-choice-flow__stepper-circle',
+			'background-color',
+			attributes.stepperCircleBackground,
+		],
+		[
+			`${ current } .sgs-choice-flow__stepper-circle,${ root } ${ done } .sgs-choice-flow__stepper-circle`,
+			'background-color',
+			attributes.stepperActiveCircleBackground,
+		],
+		[
+			'.sgs-choice-flow__stepper-connector',
+			'background-color',
+			attributes.stepperConnectorColour,
+		],
+		[
+			'.sgs-choice-flow__continue-hint',
+			'color',
+			attributes.continueHintColour,
+		],
+		[
+			'.sgs-choice-flow__summary-total-label',
+			'color',
+			attributes.summaryTotalLabelColour,
+		],
+		[
+			'.sgs-choice-flow__summary-lines li:not(.is-muted)',
+			'color',
+			attributes.summaryLineColour,
+		],
+		[
+			'.sgs-choice-flow__summary-lines li.is-muted',
+			'color',
+			attributes.summaryMutedLineColour,
+		],
+	]
+		.map( ( [ part, property, token ] ) => {
+			const value = colourVar( token );
+			return value ? `${ root } ${ part }{${ property }:${ value };}` : '';
+		} )
+		.join( '' );
+}
+
+/**
  * The option-picture size custom properties for one device (the flow's or a
  * question's own `optionMediaSize`), the front end's 10 to 300 % range.
  *

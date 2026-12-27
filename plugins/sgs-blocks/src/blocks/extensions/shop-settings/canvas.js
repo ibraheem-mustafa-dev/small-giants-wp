@@ -31,12 +31,14 @@ const PREVIEWS = {
 			sgsShopGroupCountSize,
 			sgsShopGroupCountColour,
 			sgsShopGroupArrowSize,
+			sgsShopSegmentHeight,
 		} = attributes;
 		return rule( root, {
 			'--sgs-filter-group-gap': sgsShopGroupGap,
 			'--sgs-filter-group-arrow-side': sgsShopGroupArrowSize
 				? `calc(${ sgsShopGroupArrowSize } * 0.7071)`
 				: undefined,
+			'--sgs-filter-segment-height': sgsShopSegmentHeight,
 			'--sgs-filter-group-count-size': sgsShopGroupCountSize,
 			'--sgs-filter-group-count-colour': colourVar(
 				sgsShopGroupCountColour
@@ -53,6 +55,7 @@ const PREVIEWS = {
 			sgsShopSliderLabelColour,
 			sgsShopSliderBarSpaceAbove,
 			sgsShopSliderBarSpaceBelow,
+			sgsShopSliderSpaceUnder,
 		} = attributes;
 		const part = `${ root } .wc-block-product-filter-price-slider__`;
 		return (
@@ -63,6 +66,7 @@ const PREVIEWS = {
 			} ) +
 			rule( root, {
 				'padding-top': sgsShopSliderBarSpaceAbove ? '0' : undefined,
+				'padding-bottom': sgsShopSliderSpaceUnder,
 			} ) +
 			rule( `${ part }left,${ part }right`, {
 				color: colourVar( sgsShopSliderLabelColour ),

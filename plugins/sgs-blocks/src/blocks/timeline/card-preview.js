@@ -165,6 +165,13 @@ export function timelineStripPreviewStyle( attributes, tier ) {
 			gridAutoColumns: 'minmax(0, 1fr)',
 		} );
 	}
+	// The swipeable card row's own padding (_switch-groups.scss), a phone layout.
+	if ( 'mobile' === tier ) {
+		Object.assign(
+			style,
+			tierBoxLonghands( attributes.stripPadding, tier, 'padding' )
+		);
+	}
 	return style;
 }
 

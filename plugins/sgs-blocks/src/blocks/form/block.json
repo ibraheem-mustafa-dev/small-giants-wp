@@ -296,7 +296,7 @@
 					"motion": false,
 					"label": "Current step number ring",
 					"order": 39,
-					"clusters": [ "border" ],
+					"clusters": [ "border", "layout" ],
 					"attrMap": {
 						"css:border-width": "stepNumberActiveBorderWidth"
 					},
@@ -1159,7 +1159,8 @@
 					"label": "Sent message",
 					"order": 31.5,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "successText",
 					"_note": "The success message, under the form or in the sent view (successText* family and successTextColour, includes/forms/sent-view.php). A motion part: the motion panel gives it an entrance.",
@@ -1180,7 +1181,8 @@
 						"css:column-count": "successTextTextColumns",
 						"css:writing-mode": "successTextWritingMode",
 						"css:margin-top": "successTextMarginTop",
-						"css:max-width": "successTextMaxWidth"
+						"css:max-width": "successTextMaxWidth",
+						"css:align-self": "successMessagePlace"
 					},
 					"states": {
 						"hover": {
@@ -1196,7 +1198,8 @@
 					"label": "Sent view heading",
 					"order": 31.6,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "successHeading",
 					"attrMap": {
@@ -1240,6 +1243,7 @@
 						"css:border-width": "successBorderWidth",
 						"css:border-radius": "successBorderRadius",
 						"css:box-shadow": "successShadow",
+						"css:box-shadow-color": "successShadowColour",
 						"css:max-width": "successMaxWidth"
 					},
 					"_note": "The view that takes the form's place after a successful send (includes/forms/sent-view.php)."
@@ -1259,6 +1263,7 @@
 						"css:border-style": "successIconBorderStyle",
 						"css:border-width": "successIconBorderWidth",
 						"css:box-shadow": "successIconShadow",
+						"css:box-shadow-color": "successIconShadowColour",
 						"css:rotate": "successIconRotate"
 					},
 					"_note": "The circle and icon above the sent view's heading; the size sets width and height together."
@@ -1486,7 +1491,7 @@
 					"motion": false,
 					"label": "File upload button",
 					"order": 22,
-					"clusters": [ "text" ],
+					"clusters": [ "text", "layout" ],
 					"prefix": "fileButton",
 					"attrMap": {
 						"css:color": "fileButtonColour",

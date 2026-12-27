@@ -125,6 +125,18 @@ function extensionOwnedAttrs() {
 	return EXTENSION_ATTR_CACHE;
 }
 
+// ── Block-declared hover toggles ────────────────────────────────────────────
+// The shared Hover panel draws one boolean toggle per `supports.sgs.motion.hoverToggle` entry of the block's own block.json
+// (src/blocks/extensions/motion/hover/HoverToggleRow.js), so those names appear in no edit.js.
+function hoverToggleAttrs( blockJson ) {
+	return new Set(
+		[ blockJson.supports?.sgs?.motion?.hoverToggle ?? [] ]
+			.flat()
+			.map( ( toggle ) => toggle?.attribute )
+			.filter( ( attr ) => 'boolean' === blockJson.attributes?.[ attr ]?.type )
+	);
+}
+
 // ── The WORDPRESS-CORE control surface ──────────────────────────────────────
 // A SECOND structurally-invisible control surface, sibling to the extension
 // surface above and NOT covered by it (the contract's §"EXTENSION SURFACE axis"
@@ -1090,6 +1102,7 @@ module.exports = {
 		// Read from the extensions' OWN source, via the same parser that builds
 		// the server-side mirror — an ownership fact, not a name-shape guess.
 		const extensionOwned = extensionOwnedAttrs();
+		const hoverToggles = hoverToggleAttrs( blockJson.data );
 
 		const findings = [];
 		for ( const attr of Object.keys( blockJson.data.attributes || {} ) ) {
@@ -1097,6 +1110,7 @@ module.exports = {
 			if ( mediaSystemOwns( ctx.blocksDir, blockJson.data.name, attr ) ) continue; // the shared media panels control it and the shared renderer reads it by a computed key
 			if ( kitControls( ctx.blocksDir, blockJson.data.name, attr ) ) continue; // a kit's panel (BuiltinButtonPanel, CarouselDotsPanel) mounted for its prefix controls it; see core/kit-facts.js
 			if ( extensionOwned.has( attr ) ) continue; // extension surface — structurally invisible here
+			if ( hoverToggles.has( attr ) ) continue; // the Hover panel's own toggle row
 			if ( coreControlled.has( attr ) ) continue; // WordPress core surface — likewise invisible here
 			if ( helperControlled.has( attr ) ) continue; // resolved via a name-derivation helper call site
 			if ( resolves( attr, control.text, controlParts ) ) continue; // reachable by the client
@@ -1166,6 +1180,8 @@ module.exports = {
 			// this fixture also proves the over-broad half of that bug is closed.
 			// If the ownership lookup ever reverts to a prefix test, this fails.
 			'extension-lookalike-still-flags',
+			// A block declaring one hover toggle still flags its other rendered attribute that has no control.
+			'hover-toggle-other-attr-still-flags',
 		],
 		mustNotFlag: [
 			'rendered-with-control',
@@ -1201,6 +1217,8 @@ module.exports = {
 			// check-undeclared-attrs.py. Paired with
 			// `extension-lookalike-still-flags` above.
 			'extension-owned-attr',
+			// A boolean listed in `supports.sgs.motion.hoverToggle` is drawn by the shared Hover panel.
+			'hover-toggle-control',
 		],
 	},
 };

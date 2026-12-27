@@ -760,20 +760,30 @@ if ( ! empty( $sgs_note_text['normal'] ) ) {
 }
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'actionsNote', '.' . $sgs_form_uid . ' .sgs-form__actions-note', '', false, false, sgs_object_attr_keys( $block ) );
 // Grid column heading, saved-progress notice and uploading message text. Each is opt-in: unset prints nothing.
-foreach ( array(
-	'gridColHeadingColour' => '.sgs-form-field__column-heading',
-	'savedNoticeColour'    => '.sgs-form__saved-notice',
-	'fileProgressColour'   => '.sgs-form-file__progress',
-) as $sgs_part_key => $sgs_part_class ) {
-	$sgs_field_css .= sgs_text_states_css(
-		'.' . $sgs_form_uid . ' ' . $sgs_part_class,
-		$attributes,
-		array(
-			'base'  => $sgs_part_key,
-			'hover' => $sgs_part_key . 'Hover',
-		)
-	);
-}
+$sgs_field_css .= sgs_text_states_css(
+	'.' . $sgs_form_uid . ' .sgs-form-field__column-heading',
+	$attributes,
+	array(
+		'base'  => 'gridColHeadingColour',
+		'hover' => 'gridColHeadingColourHover',
+	)
+);
+$sgs_field_css .= sgs_text_states_css(
+	'.' . $sgs_form_uid . ' .sgs-form__saved-notice',
+	$attributes,
+	array(
+		'base'  => 'savedNoticeColour',
+		'hover' => 'savedNoticeColourHover',
+	)
+);
+$sgs_field_css .= sgs_text_states_css(
+	'.' . $sgs_form_uid . ' .sgs-form-file__progress',
+	$attributes,
+	array(
+		'base'  => 'fileProgressColour',
+		'hover' => 'fileProgressColourHover',
+	)
+);
 // The Choose file button sits inside the upload zone's click target, so its hover and focus colours follow the zone's.
 $sgs_choose = sgs_text_decls(
 	$attributes,
@@ -782,14 +792,10 @@ $sgs_choose = sgs_text_decls(
 		'hover' => 'fileButtonColourHover',
 	)
 );
-foreach ( array(
-	'normal' => 'fileButtonBorderColour',
-	'hover'  => 'fileButtonBorderColourHover',
-) as $sgs_choose_state => $sgs_choose_key ) {
-	$sgs_choose_border = sgs_colour_value( (string) ( $attributes[ $sgs_choose_key ] ?? '' ) );
-	if ( '' !== $sgs_choose_border ) {
-		$sgs_choose[ $sgs_choose_state ][] = 'border-color:' . $sgs_choose_border;
-	}
+$sgs_field_css     .= sgs_border_states_css( '.' . $sgs_form_uid . ' .sgs-form-field__file-button', $attributes, array( 'base' => 'fileButtonBorderColour' ) );
+$sgs_choose_border  = sgs_colour_value( (string) ( $attributes['fileButtonBorderColourHover'] ?? '' ) );
+if ( '' !== $sgs_choose_border ) {
+	$sgs_choose['hover'][] = 'border-color:' . $sgs_choose_border;
 }
 if ( ! empty( $sgs_choose['normal'] ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form-field__file-button{' . implode( ';', $sgs_choose['normal'] ) . ';}';

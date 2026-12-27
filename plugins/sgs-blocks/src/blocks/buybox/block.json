@@ -616,10 +616,12 @@
 					"label": "Value ladder",
 					"order": 7,
 					"clusters": [
-						"text"
+						"text",
+						"fill",
+						"layout"
 					],
 					"prefix": "valueLadder",
-					"_note": "The comparative per-pack price ladder wrapper (.buybox__value-ladder); its font settings cascade to the pack and per-unit text. No colour attribute exists for this element - an honest gap. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', $root_sel . ' .buybox__value-ladder' ).",
+					"_note": "The comparative per-pack price ladder wrapper (.buybox__value-ladder); its font settings cascade to the pack and per-unit text. Its band and top line colours are part-colours.php's. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', $root_sel . ' .buybox__value-ladder' ).",
 					"attrMap": {
 						"css:-webkit-text-stroke-width": "valueLadderTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour",
@@ -729,7 +731,9 @@
 					"label": "Notify email input",
 					"order": 12,
 					"clusters": [
-						"text"
+						"text",
+						"fill",
+						"layout"
 					],
 					"prefix": "notifyInput",
 					"attrMap": {
@@ -889,7 +893,8 @@
 					"label": "Gallery saving badge",
 					"order": 15,
 					"clusters": [
-						"text"
+						"text",
+						"fill"
 					],
 					"prefix": "savingBadge",
 					"attrMap": {
@@ -1702,7 +1707,8 @@
 					"label": "Notify-me box",
 					"order": 10,
 					"clusters": [
-						"fill"
+						"fill",
+						"layout"
 					],
 					"attrMap": {
 						"css:background-color": "notifyBackgroundColour",
@@ -1782,12 +1788,14 @@
 					}
 				},
 				"guidedBack": {
+					"prefix": "guidedBackNavBtn",
 					"selector": ".sgs-buybox-guided__nav-btn--back",
 					"label": "Guided Back button",
 					"order": 25,
 					"clusters": [
 						"fill",
-						"text"
+						"text",
+						"layout"
 					],
 					"attrMap": {
 						"css:background-color": "guidedBackBackgroundColour",

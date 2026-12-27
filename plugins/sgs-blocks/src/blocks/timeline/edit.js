@@ -1947,6 +1947,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 			{ /* ── Editor preview ── */ }
 			{ switchPreviewCss && <style>{ switchPreviewCss }</style> }
+			{ !! attributes.mediaBackgroundColour && (
+				<style>
+					{ `#block-${ clientId } .sgs-timeline__media-slot{background-color:${ colourVar(
+						attributes.mediaBackgroundColour
+					) };}` }
+				</style>
+			) }
 			{ hoverPreviewCss && <style>{ hoverPreviewCss }</style> }
 			<ol { ...blockProps }>
 				{ entries.map( ( entry, index ) => (

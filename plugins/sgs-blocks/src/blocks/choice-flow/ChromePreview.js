@@ -268,6 +268,12 @@ function SummaryPreview( { attributes, showcase, noteText } ) {
 					<span>{ baseLabel }</span>
 					<span>&mdash;</span>
 				</li>
+				{ !! attributes.summaryMutedLineColour && (
+					<li className="is-muted">
+						<span>{ __( 'Not chosen yet', 'sgs-blocks' ) }</span>
+						<span>&mdash;</span>
+					</li>
+				) }
 			</ul>
 			<div className="sgs-choice-flow__summary-total">
 				<span className="sgs-choice-flow__summary-total-label">

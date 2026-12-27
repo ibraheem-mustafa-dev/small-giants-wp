@@ -138,7 +138,8 @@
 					"label": "Thumbnail strip",
 					"order": 25,
 					"clusters": [
-						"layout"
+						"layout",
+						"fill"
 					],
 					"layer": "OUTER",
 					"attrMap": {
@@ -356,7 +357,8 @@
 					"order": 18,
 					"clusters": [
 						"fill",
-						"layout"
+						"layout",
+						"text"
 					],
 					"prefix": "wishlist",
 					"attrMap": {
@@ -893,10 +895,12 @@
 					"label": "Value ladder",
 					"order": 20,
 					"clusters": [
-						"text"
+						"text",
+						"fill",
+						"layout"
 					],
 					"prefix": "valueLadder",
-					"_note": "The comparative per-pack price ladder wrapper (.product-card__value-ladder); its font settings cascade to the pack and per-unit text. No colour attribute exists for this element - an honest gap. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', '.' . $sgs_card_uid . ' .product-card__value-ladder' ).",
+					"_note": "The comparative per-pack price ladder wrapper (.product-card__value-ladder); its font settings cascade to the pack and per-unit text. Its band and line colours are includes/product-card-card-parts.php's. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', '.' . $sgs_card_uid . ' .product-card__value-ladder' ).",
 					"attrMap": {
 						"css:-webkit-text-stroke-width": "valueLadderTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour",
@@ -923,7 +927,7 @@
 						"text"
 					],
 					"prefix": "valueLadderSaving",
-					"_note": "The per-row \"save X%\" text (.value-ladder__saving). style.css sizes it absolutely, so the wrapper setting cannot reach it - it has its own prefix. No colour attribute exists for this element - an honest gap.",
+					"_note": "The per-row \"save X%\" text (.value-ladder__saving). style.css sizes it absolutely, so the wrapper setting cannot reach it - it has its own prefix. Its band and line colours are includes/product-card-card-parts.php's.",
 					"attrMap": {
 						"css:-webkit-text-stroke-width": "valueLadderSavingTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "valueLadderSavingTextStrokeColour"
@@ -948,6 +952,35 @@
 						"css:column-gap": "priceRowGap"
 					},
 					"_note": "priceRowSpaceAbove: extra space above the price row (padding, so a shop layout's margin-top:auto still levels prices), over the card body's own gap between rows (includes/product-card-no-photo.php::sgs_product_card_no_photo_css)."
+				},
+				"ctaChoice": {
+					"selector": ".product-card--needs-choice .product-card__add-to-cart",
+					"label": "Button when the product needs a choice",
+					"prefix": "ctaChoice",
+					"clusters": [
+						"text",
+						"fill",
+						"layout"
+					],
+					"attrMap": {
+						"css:background-color": "ctaChoiceColourBackground",
+						"css:color": "ctaChoiceColourText",
+						"css:border-color": "ctaChoiceColourBorder"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "ctaChoiceColourBackgroundHover",
+								"css:color": "ctaChoiceColourTextHover",
+								"css:border-color": "ctaChoiceColourBorderHover"
+							}
+						}
+					},
+					"absentIn": [
+						"live-cpt"
+					],
+					"absentWhy": "An sgs_product card has no WooCommerce product to add or link to, so the bound card prints no button row (render.php prints it only when the WooCommerce product ID is above 0).",
+					"order": 11
 				},
 				"cta": {
 					"selector": ".sgs-product-card__cta--primary",

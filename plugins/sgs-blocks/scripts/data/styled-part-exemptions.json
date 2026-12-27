@@ -280,6 +280,7 @@
     "plugins/sgs-blocks/src/components/*": "Inspector and editor UI components (the block editor interface a site owner uses): not part of what a visitor sees."
   },
   "unmapped_exemptions": [
+    {"id": "buybox-dot-tick-pale-conditional", "block": "buybox", "attr": "^pickerDotTickPaleColour$", "reason": "A second tick colour that replaces pickerDotTickColour only on a dot the tick can hardly be seen on (contrast under 1.5 to 1, buybox/configurator.php). The pick-dot-tick element's css:color already holds pickerDotTickColour, and no element selector expresses the contrast condition, so the route cannot place it."},
     {
       "id": "brand-strip-item-border-hover-legacy",
       "block": "brand-strip",

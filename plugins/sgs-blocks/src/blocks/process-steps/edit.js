@@ -247,7 +247,7 @@ function tierValue( obj, tier ) {
 	return undefined;
 }
 
-export default function Edit( { attributes, setAttributes, name } ) {
+export default function Edit( { attributes, setAttributes, name, clientId } ) {
 	const {
 		steps,
 		headingLevel,
@@ -476,6 +476,20 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		textColourGradient,
 		colourVar
 	);
+
+	// Per-step connector colour, in whichever property the connector style draws with (render.php).
+	const stepConnectorColour = colourVar( attributes.stepConnectorColour );
+	let stepConnectorProp = 'color';
+	if ( 'line' === connectorStyle ) {
+		stepConnectorProp =
+			'solid' === connectorLineStyle
+				? 'background-color'
+				: 'border-color';
+	}
+	const stepConnectorCss =
+		stepConnectorColour && ! connectorLine && 'list' !== layout
+			? `#block-${ clientId } .sgs-process-steps__step:not(:last-child)::after{${ stepConnectorProp }:${ stepConnectorColour };}`
+			: '';
 
 	const blockProps = useBlockProps( {
 		className,
@@ -1813,6 +1827,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			</InspectorControls>
 
 			<div { ...blockProps }>
+				{ stepConnectorCss && <style>{ stepConnectorCss }</style> }
 				{ connectorLine &&
 					'list' !== layout &&
 					true !==

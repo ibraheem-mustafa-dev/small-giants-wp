@@ -33,6 +33,7 @@ import {
 	ListingRowsPanel,
 	ListingOverlaysPanel,
 } from './listing-panels';
+import { cardPartPreviewCss } from './card-part-preview';
 import { cardPartColourRows } from './card-part-rows';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
@@ -1313,7 +1314,8 @@ export default function Edit( {
 		? colourVar( attributes.priceFromLabelColour )
 		: undefined;
 	const boundPreviewCss = isBound
-		? typographyPreviewCss(
+		? cardPartPreviewCss( attributes, `#block-${ clientId }` ) +
+		  typographyPreviewCss(
 				attributes,
 				'priceFromLabel',
 				`#block-${ clientId } .price-from-label`,
@@ -3811,6 +3813,12 @@ export default function Edit( {
 				setAttributes={ setAttributes }
 				blockName="sgs/product-card"
 				prefix="cta2"
+			/>
+			<BuiltinButtonPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				blockName="sgs/product-card"
+				prefix="ctaChoice"
 			/>
 
 			{ isBound ? (

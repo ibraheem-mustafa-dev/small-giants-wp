@@ -23,48 +23,55 @@ if ( ! function_exists( 'sgs_buybox_part_colour_css' ) ) {
 	function sgs_buybox_part_colour_css( array $attributes, string $root_sel ): string {
 		$css = '';
 
-		// Fill, text and border of one part, normal and hover. A part takes only the names it has.
+		// Fill, text and border of one part, normal and hover. A part lists only the settings it has.
 		$parts = array(
-			' .sgs-buybox__saving-badge'         => array( 'savingBadgeBackgroundColour', 'savingBadgeTextColour', '' ),
-			' .sgs-buybox-guided__group-title'   => array( '', 'guidedGroupTitleColour', '' ),
-			' .buybox__value-ladder'             => array( 'valueLadderBackgroundColour', '', 'valueLadderBorderColour' ),
-			' .sgs-buybox__notify'               => array( 'notifyBackgroundColour', '', 'notifyBorderColour' ),
-			' .sgs-buybox-pick__per-unit'        => array( '', 'pickPerUnitColour', '' ),
-			' .sgs-buybox-pick__step'            => array( 'pickStepBackgroundColour', 'pickStepTextColour', 'pickStepBorderColour' ),
-			' .sgs-buybox-pick__undo'            => array( 'pickUndoBackgroundColour', 'pickUndoTextColour', 'pickUndoBorderColour' ),
-			' .sgs-buybox-guided__nav-btn--back' => array( 'guidedBackBackgroundColour', 'guidedBackTextColour', 'guidedBackBorderColour' ),
-			' .sgs-buybox-guided__nav-btn--next' => array( 'guidedNextBackgroundColour', 'guidedNextTextColour', '' ),
+			' .sgs-buybox__saving-badge' => array(
+				'fill' => array( 'base' => 'savingBadgeBackgroundColour', 'hover' => 'savingBadgeBackgroundColourHover' ),
+				'text' => array( 'base' => 'savingBadgeTextColour', 'hover' => 'savingBadgeTextColourHover' ),
+			),
+			' .sgs-buybox-guided__group-title' => array(
+				'text' => array( 'base' => 'guidedGroupTitleColour', 'hover' => 'guidedGroupTitleColourHover' ),
+			),
+			' .buybox__value-ladder' => array(
+				'fill' => array( 'base' => 'valueLadderBackgroundColour', 'hover' => 'valueLadderBackgroundColourHover' ),
+				'border' => array( 'base' => 'valueLadderBorderColour', 'hover' => 'valueLadderBorderColourHover' ),
+			),
+			' .sgs-buybox__notify' => array(
+				'fill' => array( 'base' => 'notifyBackgroundColour', 'hover' => 'notifyBackgroundColourHover' ),
+				'border' => array( 'base' => 'notifyBorderColour', 'hover' => 'notifyBorderColourHover' ),
+			),
+			' .sgs-buybox-pick__per-unit' => array(
+				'text' => array( 'base' => 'pickPerUnitColour', 'hover' => 'pickPerUnitColourHover' ),
+			),
+			' .sgs-buybox-pick__step' => array(
+				'fill' => array( 'base' => 'pickStepBackgroundColour', 'hover' => 'pickStepBackgroundColourHover' ),
+				'text' => array( 'base' => 'pickStepTextColour', 'hover' => 'pickStepTextColourHover' ),
+				'border' => array( 'base' => 'pickStepBorderColour', 'hover' => 'pickStepBorderColourHover' ),
+			),
+			' .sgs-buybox-pick__undo' => array(
+				'fill' => array( 'base' => 'pickUndoBackgroundColour', 'hover' => 'pickUndoBackgroundColourHover' ),
+				'text' => array( 'base' => 'pickUndoTextColour', 'hover' => 'pickUndoTextColourHover' ),
+				'border' => array( 'base' => 'pickUndoBorderColour', 'hover' => 'pickUndoBorderColourHover' ),
+			),
+			' .sgs-buybox-guided__nav-btn--back' => array(
+				'fill' => array( 'base' => 'guidedBackBackgroundColour', 'hover' => 'guidedBackBackgroundColourHover' ),
+				'text' => array( 'base' => 'guidedBackTextColour', 'hover' => 'guidedBackTextColourHover' ),
+				'border' => array( 'base' => 'guidedBackBorderColour', 'hover' => 'guidedBackBorderColourHover' ),
+			),
+			' .sgs-buybox-guided__nav-btn--next' => array(
+				'fill' => array( 'base' => 'guidedNextBackgroundColour', 'hover' => 'guidedNextBackgroundColourHover' ),
+				'text' => array( 'base' => 'guidedNextTextColour', 'hover' => 'guidedNextTextColourHover' ),
+			),
 		);
-		foreach ( $parts as $part => list( $fill, $text, $border ) ) {
-			if ( '' !== $fill ) {
-				$css .= sgs_fill_states_css(
-					$root_sel . $part,
-					$attributes,
-					array(
-						'base'  => $fill,
-						'hover' => $fill . 'Hover',
-					)
-				);
+		foreach ( $parts as $part => $settings ) {
+			if ( isset( $settings['fill'] ) ) {
+				$css .= sgs_fill_states_css( $root_sel . $part, $attributes, $settings['fill'] );
 			}
-			if ( '' !== $text ) {
-				$css .= sgs_text_states_css(
-					$root_sel . $part,
-					$attributes,
-					array(
-						'base'  => $text,
-						'hover' => $text . 'Hover',
-					)
-				);
+			if ( isset( $settings['text'] ) ) {
+				$css .= sgs_text_states_css( $root_sel . $part, $attributes, $settings['text'] );
 			}
-			if ( '' !== $border ) {
-				$css .= sgs_border_states_css(
-					$root_sel . $part,
-					$attributes,
-					array(
-						'base'  => $border,
-						'hover' => $border . 'Hover',
-					)
-				);
+			if ( isset( $settings['border'] ) ) {
+				$css .= sgs_border_states_css( $root_sel . $part, $attributes, $settings['border'] );
 			}
 		}
 
@@ -93,22 +100,22 @@ if ( ! function_exists( 'sgs_buybox_part_colour_css' ) ) {
 		// The two fields travel as the custom properties style.css reads, so its focus and error rules still win.
 		$fields = array(
 			' .sgs-buybox__notify-email' => array(
-				'--sgs-buybox-notify-input-bg'     => 'notifyInputBackgroundColour',
-				'--sgs-buybox-notify-input-border' => 'notifyInputBorderColour',
-				'--sgs-buybox-notify-input-colour' => 'notifyInputColour',
+				'--sgs-buybox-notify-input-bg' => array( 'base' => 'notifyInputBackgroundColour', 'hover' => 'notifyInputBackgroundColourHover' ),
+				'--sgs-buybox-notify-input-border' => array( 'base' => 'notifyInputBorderColour', 'hover' => 'notifyInputBorderColourHover' ),
+				'--sgs-buybox-notify-input-colour' => array( 'base' => 'notifyInputColour', 'hover' => 'notifyInputColourHover' ),
 			),
-			' .sgs-buybox__note-input'   => array(
-				'background-color'        => 'noteInputBackgroundColour',
-				'--sgs-field-edge-colour' => 'noteInputBorderColour',
-				'color'                   => 'noteInputColour',
+			' .sgs-buybox__note-input' => array(
+				'background-color' => array( 'base' => 'noteInputBackgroundColour', 'hover' => 'noteInputBackgroundColourHover' ),
+				'--sgs-field-edge-colour' => array( 'base' => 'noteInputBorderColour', 'hover' => 'noteInputBorderColourHover' ),
+				'color' => array( 'base' => 'noteInputColour', 'hover' => 'noteInputColourHover' ),
 			),
 		);
 		foreach ( $fields as $part => $map ) {
 			$states = array();
-			foreach ( array( '', 'Hover' ) as $state ) {
+			foreach ( array( 'base', 'hover' ) as $state ) {
 				$decls = array();
-				foreach ( $map as $property => $attr ) {
-					$value = sgs_colour_value( (string) ( $attributes[ $attr . $state ] ?? '' ) );
+				foreach ( $map as $property => $names ) {
+					$value = sgs_colour_value( (string) ( $attributes[ $names[ $state ] ] ?? '' ) );
 					if ( '' !== $value ) {
 						$decls[] = $property . ':' . $value;
 					}

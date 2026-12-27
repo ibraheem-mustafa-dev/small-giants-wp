@@ -72,9 +72,9 @@
                     "order": 5,
                     "selector": ".sgs-form-field__file-label",
                     "motion": false,
-                    "clusters": [],
+                    "clusters": ["layout"],
                     "attrMap": {
-                        "css:border-color": "fileLabelBorderColour"
+                        "css:border-color": "fileLabelBorderColour", "css:flex-direction": "zoneLayout"
                     },
                     "states": {
                         "hover": {

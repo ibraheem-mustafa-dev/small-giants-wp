@@ -21,6 +21,7 @@ import {
 import { usePreviewTier } from '../../utils';
 import {
 	buildWrapperStyle,
+	flowPartCss,
 	buildBackButtonPreviewStyle,
 	buttonPresetClass,
 } from './preview-style';
@@ -635,6 +636,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 			<div { ...blockProps }>
 				<BandsStyle attributes={ attributes } clientId={ clientId } />
+				<style>
+					{ flowPartCss( attributes, `#block-${ clientId }` ) }
+				</style>
 				<ChromePreview
 					attributes={ attributes }
 					questionTotal={ questionTotal }
@@ -689,6 +693,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				   clickable in the canvas — the real Back button only exists
 				   at runtime, shown/hidden by view.js. */ }
 				<div className="sgs-choice-flow__footer-preview">
+					{ !! attributes.continueHintColour && (
+						<p className="sgs-choice-flow__continue-hint">
+							{ __( 'Choose an option to continue', 'sgs-blocks' ) }
+						</p>
+					) }
 					<span
 						className={ `sgs-choice-flow__nav-back-preview ${ buttonPresetClass(
 							attributes,

@@ -42,6 +42,15 @@
 			"motion": true,
 			"iconPicker": true,
 			"elements": {
+				"question": {
+					"label": "Question",
+					"layer": "CONTENT",
+					"order": 1,
+					"selector": ".sgs-form-field__group > .sgs-form-field__label",
+					"motion": false,
+					"clusters": ["layout"],
+					"attrMap": { "css:flex-basis": "questionPlacement", "css:column-gap": "questionGap" }
+				},
 				"tile": {
 					"label": "Each tile",
 					"layer": "CONTENT",

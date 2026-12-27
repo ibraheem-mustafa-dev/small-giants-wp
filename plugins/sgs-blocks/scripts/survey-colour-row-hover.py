@@ -189,8 +189,9 @@ def classify(call: dict) -> str:
 
 
 def class_of(selector: str) -> str | None:
-    """The last class token of a selector (`.a .b:hover` gives `b`), or None."""
-    found = re.findall(r"\.([A-Za-z_][\w-]*)", selector or "")
+    """The last class token of a selector (`.a .b:hover` gives `b`), or None. A class named inside `:not()` is one the
+    part does not have, so it is not read."""
+    found = re.findall(r"\.([A-Za-z_][\w-]*)", re.sub(r":not\([^()]*\)", "", selector or ""))
     return found[-1] if found else None
 
 
@@ -440,6 +441,7 @@ def self_test() -> int:
     bj = {"supports": {"sgs": {"colourExemptions": {"a": {"rule": "states", "reason": real}, "g": {"rule": "gradient", "reason": real},
           "s": {"rule": "states", "reason": "short"}, "t": {"rule": "states", "reason": "seeded on 2026-12-05."}}}},
           "attributes": {"aColour": {}, "gColour": {}}}
+    check("a class inside :not() is not the part", "b" == class_of(".a .b li:not(.is-muted)"))
     check("a real states reason exempts the row", states_exempt(bj, "a", "aColour"))
     check("a gradient exemption does not exempt a hover", not states_exempt(bj, "g", "gColour"))
     check("a short reason does not exempt", not states_exempt(bj, "s", "sColour"))

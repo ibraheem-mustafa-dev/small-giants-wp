@@ -1,0 +1,26 @@
+{
+	"name": "sgs/hover-toggle-other-attr-still-flags",
+	"title": "Fixture: a boolean the Hover panel's toggle row controls",
+	"supports": {
+		"sgs": {
+			"motion": {
+				"hoverToggle": [
+					{
+						"attribute": "builtInMovement",
+						"label": "Built-in movement"
+					}
+				]
+			}
+		}
+	},
+	"attributes": {
+		"builtInMovement": {
+			"type": "boolean",
+			"default": true
+		},
+		"unlistedMovement": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

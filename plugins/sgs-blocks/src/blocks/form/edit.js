@@ -894,30 +894,43 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				Object.entries( style ).filter( ( [ , value ] ) => value )
 			)
 		);
-	const sentFrame = ( prefix ) =>
+	const sentFrame = ( { width, style, colour, radius, shadow, tint } ) =>
 		sentDecls( {
 			...sgsBorderPreview(
 				{
-					widthValues: borderWidthBox(
-						attributes[ `${ prefix }BorderWidth` ]
-					),
-					styleValue: attributes[ `${ prefix }BorderStyle` ],
-					colourValue: attributes[ `${ prefix }BorderColour` ],
-					radiusValues: attributes[ `${ prefix }BorderRadius` ],
+					widthValues: borderWidthBox( width ),
+					styleValue: style,
+					colourValue: colour,
+					radiusValues: radius,
 				},
 				previewTier,
 				palette
 			),
-			boxShadow: resolveShadowPreviewComposed(
-				attributes[ `${ prefix }Shadow` ],
-				attributes[ `${ prefix }ShadowColour` ]
-			),
+			boxShadow: resolveShadowPreviewComposed( shadow, tint ),
 		} );
-	const sentSpace = ( attr ) =>
-		tierLengthPreview( attributes[ attr ], previewTier );
+	const sentSpace = ( value ) => tierLengthPreview( value, previewTier );
 	const sentRules = [
-		[ 'sent', sentFrame( 'success' ) ],
-		[ 'sent-icon', sentFrame( 'successIcon' ) ],
+		[
+			'sent',
+			sentFrame( {
+				width: attributes.successBorderWidth,
+				style: attributes.successBorderStyle,
+				colour: attributes.successBorderColour,
+				radius: attributes.successBorderRadius,
+				shadow: attributes.successShadow,
+				tint: attributes.successShadowColour,
+			} ),
+		],
+		[
+			'sent-icon',
+			sentFrame( {
+				width: attributes.successIconBorderWidth,
+				style: attributes.successIconBorderStyle,
+				colour: attributes.successIconBorderColour,
+				shadow: attributes.successIconShadow,
+				tint: attributes.successIconShadowColour,
+			} ),
+		],
 		[
 			'sent',
 			sentDecls( {
@@ -938,13 +951,13 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		[
 			'sent-heading',
 			sentDecls( {
-				marginTop: sentSpace( 'successHeadingMarginTop' ),
+				marginTop: sentSpace( attributes.successHeadingMarginTop ),
 			} ),
 		],
 		[
 			'message--success',
 			sentDecls( {
-				marginTop: sentSpace( 'successTextMarginTop' ),
+				marginTop: sentSpace( attributes.successTextMarginTop ),
 				maxWidth:
 					'none' === attributes.successTextMaxWidth
 						? 'none'
@@ -954,7 +967,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		[
 			'button--reset',
 			sentDecls( {
-				marginTop: sentSpace( 'successResetMarginTop' ),
+				marginTop: sentSpace( attributes.successResetMarginTop ),
 				minHeight: attributes.successResetMinHeight
 					? `${ attributes.successResetMinHeight }px`
 					: undefined,
@@ -1114,16 +1127,21 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		consentColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__consent-text{color:${ consentColourValue };}`,
 		...[
-			[ 'sgs-form-field__column-heading', 'color', 'gridColHeadingColour' ],
-			[ 'sgs-form__saved-notice', 'color', 'savedNoticeColour' ],
-			[ 'sgs-form-field__file-button', 'color', 'fileButtonColour' ],
 			[
-				'sgs-form-field__file-button',
-				'border-color',
-				'fileButtonBorderColour',
-			],
-		].map( ( [ part, property, key ] ) => {
-			const value = resolveColourToken( attributes[ key ], palette );
+			'sgs-form-field__column-heading',
+			'color',
+			attributes.gridColHeadingColour,
+		],
+		[ 'sgs-form__saved-notice', 'color', attributes.savedNoticeColour ],
+		[ 'sgs-form-file__progress', 'color', attributes.fileProgressColour ],
+		[ 'sgs-form-field__file-button', 'color', attributes.fileButtonColour ],
+		[
+			'sgs-form-field__file-button',
+			'border-color',
+			attributes.fileButtonBorderColour,
+		],
+		].map( ( [ part, property, token ] ) => {
+			const value = resolveColourToken( token, palette );
 			return value
 				? `.${ formPreviewScope } .${ part }{${ property }:${ value };}`
 				: '';

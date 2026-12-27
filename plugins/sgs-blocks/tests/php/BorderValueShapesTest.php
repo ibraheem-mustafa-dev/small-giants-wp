@@ -12,6 +12,8 @@
  * one that is not listed there fails. The same file's `looks` holds the choices (a layout, a style preset) that bring out the
  * parts the block's fixture does not draw, `sides` the sides of a setting that draws fewer than four, and `desktop` the settings
  * whose control saves a desktop value only (the part exists only on desktop), which are not rendered per device.
+ * A product card's `ctaChoice` colours are unproven here because they paint only on a bound product that needs a choice
+ * first; ProductCardChoiceLookTest proves them.
  *
  * SGS_BORDER_DUMP=<file> writes every single-value render to a file, and SGS_BORDER_PLUGIN=<plugins/sgs-blocks of another
  * checkout> renders that checkout instead: two dumps compare what two versions print for a single value.
