@@ -11,6 +11,8 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import { NumberControl } from '../../components/primitives';
+import { SgsColourPanel, fillRow, textRow } from '../../components';
+import { colourVar } from '../../utils';
 import {
 	RICH_TEXT_BODY,
 	RICH_TEXT_FREE_TEXT,
@@ -51,8 +53,49 @@ export default function Edit( { attributes, setAttributes } ) {
 		setAttributes( { matchTags: nextTags } );
 	};
 
+	// The email form's colours, offered while the step captures an email.
+	const emailColourRows =
+		'email' === action
+			? [
+					fillRow( {
+						key: 'emailFieldBorder',
+						heading: __( 'Email form', 'sgs-blocks' ),
+						label: __( 'Email field border', 'sgs-blocks' ),
+						attrs: {
+							base: 'emailFieldBorderColour',
+							hover: 'emailFieldBorderColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					fillRow( {
+						key: 'emailButtonFill',
+						label: __( 'Submit button fill', 'sgs-blocks' ),
+						attrs: {
+							base: 'emailButtonBackground',
+							hover: 'emailButtonBackgroundHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'emailButtonText',
+						label: __( 'Submit button text', 'sgs-blocks' ),
+						attrs: {
+							base: 'emailButtonColour',
+							hover: 'emailButtonColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+			  ]
+			: [];
+
 	return (
 		<>
+			{ emailColourRows.length > 0 && (
+				<SgsColourPanel rows={ emailColourRows } />
+			) }
 			<InspectorControls>
 				<PanelBody initialOpen title={ __( 'Terminal action', 'sgs-blocks' ) }>
 					<SelectControl
@@ -302,6 +345,11 @@ export default function Edit( { attributes, setAttributes } ) {
 							type="email"
 							id="sgs-choice-flow-result-email-preview"
 							className="sgs-choice-flow-result__email-input"
+							style={ {
+								borderColor: colourVar(
+									attributes.emailFieldBorderColour
+								),
+							} }
 							disabled
 							placeholder="you@example.com"
 						/>
@@ -309,6 +357,12 @@ export default function Edit( { attributes, setAttributes } ) {
 							type="button"
 							disabled
 							className="sgs-choice-flow-result__email-submit"
+							style={ {
+								backgroundColor: colourVar(
+									attributes.emailButtonBackground
+								),
+								color: colourVar( attributes.emailButtonColour ),
+							} }
 						>
 							<AuthoredText
 								value={

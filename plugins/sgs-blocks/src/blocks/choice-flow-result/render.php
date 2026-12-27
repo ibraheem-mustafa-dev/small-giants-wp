@@ -42,10 +42,9 @@
  * taken (add-ons, resolved variation).
  *
  * NO-INLINE (Spec 32): this block emits zero inline `style` property
- * declarations. No per-instance colour/typography attribute exists on this
- * block this phase (task-scoped: "keep minimal, no colour panel needed this
- * phase") — heading/body are styled entirely by shared framework CSS, same
- * as sgs/form-review's heading/intro.
+ * declarations. The email field's border and the submit button's fill and text
+ * print as one scoped `<style>`, only while set; heading and body are styled by
+ * shared framework CSS, same as sgs/form-review's heading/intro.
  *
  * @var array $attributes Block attributes.
  *
@@ -53,6 +52,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 
 $heading       = isset( $attributes['heading'] ) ? (string) $attributes['heading'] : '';
 $body          = isset( $attributes['body'] ) ? (string) $attributes['body'] : '';
@@ -107,7 +108,45 @@ if ( 'add-to-bag' === $result_action ) {
 	\SGS\Blocks\Sgs_Toast::request();
 }
 
+// The email capture's colours, scoped to a class the wrapper carries only while one of them is set.
+$email_css = '';
+if ( 'email' === $result_action ) {
+	$scope_uid = 'sgs-cfr-' . substr( md5( (string) wp_json_encode( $attributes ) ), 0, 8 );
+	$scope     = '.' . $scope_uid . '.' . $scope_uid . '.sgs-choice-flow-result .sgs-choice-flow-result__email-';
+	$email_css = sgs_border_states_css(
+		$scope . 'input',
+		$attributes,
+		array(
+			'base'  => 'emailFieldBorderColour',
+			'hover' => 'emailFieldBorderColourHover',
+		)
+	)
+	. sgs_fill_states_css(
+		$scope . 'submit',
+		$attributes,
+		array(
+			'base'  => 'emailButtonBackground',
+			'hover' => 'emailButtonBackgroundHover',
+		)
+	)
+	. sgs_text_states_css(
+		$scope . 'submit',
+		$attributes,
+		array(
+			'base'  => 'emailButtonColour',
+			'hover' => 'emailButtonColourHover',
+		)
+	);
+	if ( '' !== $email_css ) {
+		$wrapper_args['class'] .= ' ' . $scope_uid;
+	}
+}
+
 $wrapper_attributes = get_block_wrapper_attributes( $wrapper_args );
+
+if ( '' !== $email_css ) {
+	echo '<style>' . wp_strip_all_tags( $email_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the shared colour helpers' rules, tags stripped.
+}
 
 echo '<div ' . $wrapper_attributes . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() pre-escapes.
 
