@@ -139,6 +139,7 @@ export function buildSteps( ctx ) {
 	const builderFiles = () => [
 		...filesIn( at( 'plugins', 'sgs-blocks', 'scripts', 'site-look' ), ( n ) => 'site_look.py' === n || 'props.json' === n, false ),
 		...filesIn( at( 'plugins', 'sgs-blocks', 'scripts', 'setting-record' ), ( n ) => n.endsWith( '.py' ) || 'fixtures.json' === n, false ),
+		at( 'plugins', 'sgs-blocks', 'includes', 'class-sgs-button-hover-parts.php' ),
 		...[ 'theme.json', 'functions.php' ].map( ( n ) => at( 'theme', 'sgs-theme', n ) ),
 		...filesIn( at( 'theme', 'sgs-theme', 'assets', 'css' ), ( n ) => n.endsWith( '.css' ) ),
 	];

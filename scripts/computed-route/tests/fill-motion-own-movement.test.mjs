@@ -42,7 +42,10 @@ test( 'MUST FAIL: kinds are judged apart, so a part the draft slides keeps its s
 	const slid = run( { [ icon( 1 ) ]: { transform: 'matrix(1, 0, 0, 1, 2, 0)' } } ).values;
 	assert.equal( slid.scale, 1 );
 	assert.equal( slid.translateX, 2 );
-	assert.deepEqual( run( { [ icon( 1 ) ]: PAINT }, cal( 'translateY(calc(-1 * 3px))' ) ).values, { translateY: 0 } );
+	// The icon list's stylesheet drops its effect for a held scale only, so a held move there is reported, never written.
+	const moved = run( { [ icon( 1 ) ]: PAINT }, cal( 'translateY(calc(-1 * 3px))' ) );
+	assert.equal( moved.values, undefined );
+	assert.deepEqual( moved.rows.map( ( r ) => r.property ), [ 'translate' ] );
 } );
 
 test( 'negative control: the draft grows it too, however spelled, or one element of the part does, or its hover was not read', () => {

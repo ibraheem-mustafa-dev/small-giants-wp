@@ -16,6 +16,25 @@ export function sheetOf( block, readFile = ( f ) => ( fs.existsSync( f ) ? fs.re
 	return sheets.get( block );
 }
 
+// Every rule's whole selector list split at the commas outside brackets.
+const selectorsIn = ( css ) => [ ...css.matchAll( /([^{}]+)\{/g ) ].flatMap( ( m ) => {
+	let depth = 0;
+	return m[ 1 ].trim().split( /(?<=[(),])|(?=[(),])/ ).reduce( ( out, piece ) => {
+		depth += '(' === piece ? 1 : ( ')' === piece ? -1 : 0 );
+		',' === piece && 0 === depth ? out.push( '' ) : ( out[ out.length - 1 ] += piece );
+		return out;
+	}, [ '' ] );
+} );
+
+// Whether the block's stylesheet keys a rule on `[<marker>` (a motion layer's hover marker) for the element that `elements`
+// name (the motion part's selector, the read slot's); where none carries a class, for any element of the block's own classes.
+export function switchesOff( block, marker, elements = [], readFile = ( f ) => ( fs.existsSync( f ) ? fs.readFileSync( f, 'utf8' ) : '' ) ) {
+	const css = readFile( path.join( BLOCKS_DIR, block.split( '/' ).pop(), 'style.css' ) ).replace( /\/\*[\s\S]*?\*\//g, '' );
+	const classes = elements.flatMap( ( e ) => wordsOf( lastOf( String( e ?? '' ).replace( /::?[\w-]+(\([^)]*\))?/g, '' ).trim() ) ).classes ).flatMap( ( c ) => [ c, c.split( '--' )[ 0 ] ] );
+	const named = new RegExp( `\\.(${ classes.length ? classes.join( '|' ) : `sgs-${ block.split( '/' ).pop() }(__[\\w-]+)?` })(?![\\w-])` );
+	return selectorsIn( css ).some( ( s ) => s.includes( `[${ marker }` ) && named.test( s ) );
+}
+
 const LAST = /(?:^|[\s>+~])([^\s>+~]+)$/;
 export const lastOf = ( sel ) => LAST.exec( sel )?.[ 1 ] ?? '';
 export const wordsOf = ( compound ) => ( { tag: /^[a-z][\w-]*/i.exec( compound )?.[ 0 ] ?? null, classes: [ ...compound.matchAll( /\.([\w-]+)/g ) ].map( ( m ) => m[ 1 ] ) } );

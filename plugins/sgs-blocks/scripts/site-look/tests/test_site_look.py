@@ -64,6 +64,13 @@ def test_snapshot_custom_css_reaches_the_part(tmp_path):
     assert look['elements']['.sgs-button__label']['375']['padding-top'] == '7px'
 
 
+def test_button_preset_hover_parts_reach_the_css():
+    """MUST FAIL with SITE_LOOK_MUTATE=hover-parts: the plugin publishes `hover-lift` from a preset's `hover-transform`, and a
+    block's stylesheet moves its buttons by that part."""
+    css = SL.site_css({'settings': {'custom': {'buttonPresets': {'default': {'hover-transform': 'matrix(1, 0, 0, 1, 0, -3)'}}}}})
+    assert '--wp--custom--button-presets--default--hover-lift:translate(0px, -3px)' in css
+
+
 # ---------------------------------------------------------------- the page around the block
 
 

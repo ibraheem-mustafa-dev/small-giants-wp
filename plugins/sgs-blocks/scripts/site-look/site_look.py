@@ -53,6 +53,7 @@ HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parents[1]
 REPO = PLUGIN.parents[1]
 SETREC = PLUGIN / 'scripts' / 'setting-record'
+HOVER_PARTS_FILE = PLUGIN / 'includes' / 'class-sgs-button-hover-parts.php'
 sys.path.insert(0, str(SETREC))
 sys.path.insert(0, str(PLUGIN / 'scripts' / 'lib'))
 
@@ -101,7 +102,7 @@ def builder_hash(files=None) -> str:
     """The hash of this builder and the record modules it reads (`files`, default those), so a change to the code of either
     rebuilds every site look; an edit to a comment or a docstring does not (setting-record/stamp.py::code_hash)."""
     h = hashlib.sha256()
-    for f in sorted(files if files is not None else [Path(__file__), PROPS_FILE, *SETREC.glob('*.py')]):
+    for f in sorted(files if files is not None else [Path(__file__), PROPS_FILE, HOVER_PARTS_FILE, *SETREC.glob('*.py')]):
         h.update(f.name.encode())
         h.update(ST.code_hash(f).encode())
     return h.hexdigest()[:16]
@@ -129,13 +130,25 @@ CORE_STYLES = {'elements': {'button': {
                    'textTransform': 'inherit', 'lineHeight': 'inherit', 'textDecoration': 'none'}}}}
 
 
+@functools.lru_cache(maxsize=None)
+def hover_parts(presets: str) -> str:
+    """The movement parts the plugin publishes from each button preset's `hover-transform` (`hover-lift`, `hover-scale`,
+    `hover-rotate`), which block stylesheets move their buttons by. PHP runs `Sgs_Button_Hover_Parts::derive`; JSON in and out."""
+    import subprocess
+    code = ("define('ABSPATH', 1); require $argv[1]; "
+            "echo json_encode(\\SGS\\Blocks\\Sgs_Button_Hover_Parts::derive(json_decode(file_get_contents('php://stdin'), true)));")
+    return subprocess.run(['php', '-r', code, '--', str(HOVER_PARTS_FILE)], input=presets, capture_output=True, encoding='utf-8', check=True).stdout
+
+
 def site_theme(snapshot: dict) -> dict:
     theme = json.loads((REPO / TH.THEME_REL / 'theme.json').read_text(encoding='utf-8'))
     if 'core-styles' not in MUTATE:
         theme = deep_merge({'styles': CORE_STYLES}, theme)
-    if 'snapshot' in MUTATE:
-        return theme
-    return deep_merge(theme, {k: snapshot[k] for k in ('settings', 'styles') if k in snapshot})
+    if 'snapshot' not in MUTATE:
+        theme = deep_merge(theme, {k: snapshot[k] for k in ('settings', 'styles') if k in snapshot})
+    presets = ((theme.get('settings') or {}).get('custom') or {}).get('buttonPresets')
+    parts = json.loads(hover_parts(json.dumps(presets))) if presets and 'hover-parts' not in MUTATE else None
+    return deep_merge(theme, {'settings': {'custom': {'buttonPresets': parts}}}) if parts else theme
 
 
 def site_css(snapshot: dict, woocommerce: bool = False) -> str:

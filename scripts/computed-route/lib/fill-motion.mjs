@@ -5,7 +5,6 @@
 // when lib/motion-validate.mjs passes the whole document. The entrances sampled at 375, 768 and 1440
 // (lib/fill-entrance.mjs) are the render check: a width whose measured delay or duration differs from the code by more
 // than one sampling step writes that tier's value, and the difference is reported.
-import { readFileSync } from 'node:fs';
 import { revealImageFor } from './fill-reveal-image.mjs';
 import { stateMotionRecords, withRestPadding, withStateHover } from './fill-state-motion.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
@@ -37,7 +36,8 @@ import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
-import { holdsStillOnHover, hoverLiftMove, hoverMovement, ownHoverMovement, siteLifts } from './fill-hover-cover.mjs';
+import { hoverLiftMove, hoverMovement, ownHoverMovement } from './fill-hover-cover.mjs';
+import { switchesOff } from './block-sheet.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
@@ -417,31 +417,18 @@ const discloses = ( n, nodes, mdb ) => {
 	return false;
 };
 
-const STILL_BY_MOVE = JSON.parse( readFileSync( new URL( '../data/still-by-move.json', import.meta.url ), 'utf-8' ) );
-
-// A zero hover move on each part that holds still: it joins the part's motion layers, whose paint and timing stay.
-function holdStill( doc, stills, pending ) {
-	for ( const part of stills ) {
-		const hover = doc.elements[ part ]?.hover;
-		if ( undefined === hover?.state?.values?.translateY ) {
-			doc.elements[ part ] = { ...doc.elements[ part ], hover: { ...hover, state: { ...hover?.state, values: { ...hover?.state?.values, translateY: 0 } } } };
-			pending.push( part );
-		}
-	}
-}
-
 // The motion value that holds one kind of movement still, and the values that already decide that kind.
 const HOLDS = {
-	grow: { key: 'scale', value: 1, decides: [ 'scale' ], property: 'scale' },
-	move: { key: 'translateY', value: 0, decides: [ 'translateX', 'translateY' ], property: 'translate' },
-	turn: { key: 'rotate', value: 0, decides: [ 'rotate' ], property: 'rotate' },
+	grow: { key: 'scale', value: 1, decides: [ 'scale' ], property: 'scale', marker: 'data-sgs-mh-scale' },
+	move: { key: 'translateY', value: 0, decides: [ 'translateX', 'translateY' ], property: 'translate', marker: 'data-sgs-mh-move' },
+	turn: { key: 'rotate', value: 0, decides: [ 'rotate' ], property: 'rotate', marker: 'data-sgs-mh-rotate' },
 };
 
-// Holds what a block moves by itself and the draft does not (`own`: { part, slot, kind, value }): the kind's zero value on the
-// motion part, which switches the block's own effect off. A part some element of which the draft does move that way (`moved`)
-// keeps it, and an element with no motion part is reported.
-function holdOwnMovement( doc, own, moved, pending, warn ) {
-	for ( const { part, slot, kind, value } of own ) {
+// Holds what a block moves by itself and the draft does not (`own`: { part, css, slot, kind, value }): the kind's zero value on the
+// motion part, whose marker switches the block's own effect off. A part some element of which the draft does move that way
+// (`moved`) keeps it; an element with no motion part, or whose stylesheet has no switch-off for the marker, is reported.
+function holdOwnMovement( block, doc, own, moved, pending, warn ) {
+	for ( const { part, css, slot, kind, value } of own ) {
 		const hold = HOLDS[ kind ];
 		if ( ! part ) {
 			warn( { slot, property: hold.property, state: 'hover', value, warnsOnly: true, reason: `the block ${ kind }s this element by itself on hover, the draft does not, and it has no motion part to hold it still` } );
@@ -449,6 +436,10 @@ function holdOwnMovement( doc, own, moved, pending, warn ) {
 		}
 		const hover = doc.elements[ part ]?.hover;
 		if ( moved.has( `${ part }|${ kind }` ) || hold.decides.some( ( k ) => undefined !== hover?.state?.values?.[ k ] ) ) {
+			continue;
+		}
+		if ( ! switchesOff( block, hold.marker, [ css, slot ] ) ) {
+			warn( { slot, property: hold.property, state: 'hover', value, warnsOnly: true, reason: `the block ${ kind }s this element by itself on hover, the draft does not, and its stylesheet has no switch-off for a held motion part` } );
 			continue;
 		}
 		doc.elements[ part ] = { ...doc.elements[ part ], hover: { ...hover, state: { ...hover?.state, values: { ...hover?.state?.values, [ hold.key ]: hold.value } } } };
@@ -523,7 +514,6 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 		const homes = homeTargets( n.targets, ( t ) => elementKey( t.finder, rootComponent ) );
 		const doc = { v: 1, elements: {} };
 		const pending = [];
-		const stills = new Set();
 		const ownMovement = [];
 		const draftMoves = new Set();
 		const boxes = [];
@@ -593,15 +583,11 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			if ( homes.has( key ) && homes.get( key ) !== t.id ) {
 				continue;
 			}
-			if ( reads && STILL_BY_MOVE[ n.name ] && siteLifts( rawSnapshot ) && holdsStillOnHover( reads, t.id ) ) {
-				const part = targetName( n, t, targets, home, flat[ n.index ].attributes );
-				STILL_BY_MOVE[ n.name ].includes( part ) && stills.add( part );
-			}
 			const moves = reads && cal ? hoverMovement( reads, t.id ) : null;
 			if ( moves ) {
 				const part = targetName( n, t, targets, home, flat[ n.index ].attributes );
 				part && moves.forEach( ( kind ) => draftMoves.add( `${ part }|${ kind }` ) );
-				ownMovement.push( ...Object.entries( ownHoverMovement( cal, t.slot ) ).filter( ( [ kind ] ) => ! moves.has( kind ) ).map( ( [ kind, value ] ) => ( { part, slot: t.slot, kind, value } ) ) );
+				ownMovement.push( ...Object.entries( ownHoverMovement( cal, t.slot ) ).filter( ( [ kind ] ) => ! moves.has( kind ) ).map( ( [ kind, value ] ) => ( { part, css: targets.find( ( x ) => x.target === part )?.cssElement, slot: t.slot, kind, value } ) ) );
 			}
 			// The box of a panel the header opens plays once: where the header menu's `panel` part plays it, this surface does not.
 			for ( const r of opened?.menuPlays ? own.filter( ( x ) => animatesBox( x, opened ) ) : [] ) {
@@ -798,8 +784,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 		if ( boxes.length ) {
 			writeLoopCss( n, boxes, { flat, ref, out } );
 		}
-		holdStill( doc, stills, pending );
-		holdOwnMovement( doc, ownMovement, draftMoves, pending, ( row ) => out.unmapped.push( { node: ref, block: n.name, ...row } ) );
+		holdOwnMovement( n.name, doc, ownMovement, draftMoves, pending, ( row ) => out.unmapped.push( { node: ref, block: n.name, ...row } ) );
 		if ( pending.length ) {
 			opened && statedCloses( doc, mdb );
 			deferred.push( () => writeNode( n, doc, [ ...new Set( pending ) ], { flat, ref, schema, out, reads } ) );
