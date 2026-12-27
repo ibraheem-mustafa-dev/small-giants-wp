@@ -94,7 +94,7 @@ if ( ! function_exists( 'sgs_product_card_choice_look' ) ) {
 	 * button's own. Empty when none is set, so such a card prints the same button as the rest.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array<string,mixed> Attributes under the `cta` prefix for sgs_button_kit_css(), or an empty array.
+	 * @return array<string,mixed> Attributes under the `ctaChoice` prefix for sgs_button_kit_css(), or an empty array.
 	 */
 	function sgs_product_card_choice_look( array $attributes ): array {
 		$look  = array();
@@ -110,13 +110,13 @@ if ( ! function_exists( 'sgs_product_card_choice_look' ) ) {
 		foreach ( $pairs as $own => $key ) {
 			$choice = $attributes[ $own ] ?? '';
 			if ( '' !== $choice && array() !== $choice ) {
-				$look[ $key ] = $choice;
+				$look[ $own ] = $choice;
 				$saved        = true;
 				continue;
 			}
-			foreach ( array( $key, $key . 'Gradient' ) as $copy ) {
-				if ( isset( $attributes[ $copy ] ) ) {
-					$look[ $copy ] = $attributes[ $copy ];
+			foreach ( array( '', 'Gradient' ) as $copy ) {
+				if ( isset( $attributes[ $key . $copy ] ) ) {
+					$look[ $own . $copy ] = $attributes[ $key . $copy ];
 				}
 			}
 		}

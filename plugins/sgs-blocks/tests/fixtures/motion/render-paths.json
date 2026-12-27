@@ -380,9 +380,6 @@
       "postId": 52
      },
      "unexercised": {
-      "per-unit": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
-      "step": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
-      "undo": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
       "guidedBack": "the guided steps' Back and Next buttons print only when buyboxLayout is guided (includes/buybox-guided.php); the guided path prints them",
       "guidedNext": "the guided steps' Back and Next buttons print only when buyboxLayout is guided (includes/buybox-guided.php); the guided path prints them"
      }
@@ -520,9 +517,6 @@
       "postId": 52
      },
      "unexercised": {
-      "per-unit": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
-      "step": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
-      "undo": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none"
      }
     },
     "core-fallback": {
@@ -877,7 +871,6 @@
      },
      "unexercised": {
       "termCheck": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone",
-      "termCheckMark": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone",
       "termCount": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone"
      }
     },

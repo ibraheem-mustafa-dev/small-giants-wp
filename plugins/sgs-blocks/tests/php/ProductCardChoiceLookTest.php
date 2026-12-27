@@ -126,9 +126,9 @@ final class ProductCardChoiceLookTest extends TestCase {
 		$this->assertSame( array(), sgs_product_card_choice_look( array( 'ctaColourBackground' => 'primary' ) ) );
 		$this->assertSame(
 			array(
-				'ctaColourBackground' => 'surface',
-				'ctaColourText'       => 'ink',
-				'ctaColourTextHover'  => 'accent',
+				'ctaChoiceColourBackground' => 'surface',
+				'ctaChoiceColourText'       => 'ink',
+				'ctaChoiceColourTextHover'  => 'accent',
 			),
 			sgs_product_card_choice_look(
 				array(

@@ -969,7 +969,7 @@ if ( array() !== $sgs_choice_look && sgs_product_card_per_product_read( (int) $p
 	$sgs_choice_card    = '.' . $sgs_card_uid . '.product-card--needs-choice ';
 	$sgs_card_typo_css .= sgs_button_kit_css(
 		$sgs_choice_look,
-		'cta',
+		'ctaChoice',
 		$sgs_choice_card . '.product-card__view, ' . $sgs_choice_card . '.product-card__add-to-cart',
 		array(
 			'preset'   => false,

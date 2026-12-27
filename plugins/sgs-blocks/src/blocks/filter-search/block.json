@@ -101,6 +101,7 @@
 				},
 				"termCheckMark": {
 					"selector": ".sgs-filter-search__term-check::after",
+					"motion": false,
 					"label": "List tick mark",
 					"order": 4,
 					"clusters": [
