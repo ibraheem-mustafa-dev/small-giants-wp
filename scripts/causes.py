@@ -53,6 +53,9 @@ LAYERS = ('draft', 'database', 'reading', 'filling', 'solving', 'building', 'com
 A_FAULT = re.compile(r"\b(fix\w*|issues?|problems?|(?:like|as in|match\w*) the draft|faults?|bugs?|wrong\w*|broken|regression\w*|mismatch\w*|does(?:n't| not) match)\b", re.I)
 ASKS_YES = re.compile(r"\b(happy (?:for me|with|to proceed)|shall I|should I|(?:do you )?want me to|may I|can I|OK to|okay to|(?:please|to|you) approve\?|say (?:the word|yes|go)|your (?:yes|go|approval)|go ahead\?|waiting for your)(?!\w)", re.I)
 SPEAKS_FIXES = re.compile(r"\b(root causes?|(?:the|its|each) causes?|(?:the|these|those|all) (?:\w+ )?fixes|cause and fix|(?:build|make) (?:the|this|these|them|it)\b)", re.I)
+# Where a fix's value lives, in the order they are tried.
+HOMES = ('none', 'existing', 'motion', 'custom-css', 'new')
+ADDS_SETTING = re.compile(r"\b(new|own|separate|extra) (\w+ ){0,4}(setting|control|option)s?\b|\b(setting|control|option)s? of (its|their) own\b|\badds? an? (\w+ ){0,4}(setting|control|option)\b|\bbecomes? an? (\w+ ){0,2}setting\b", re.I)
 SHALLOW = re.compile(r"\b(wrongly|incorrectly|fails? to|is broken|does(?:n't| not) work|overwrites)\b", re.I)
 REASON = re.compile(r"\b(because|since|so that|so the|as the|which|when|where|while)\b|:", re.I)
 
@@ -81,7 +84,10 @@ FORM = {
         'twin': {'where': 'a place where the same thing comes out right, on these sites', 'difference': 'exactly what differs, in the draft, the record or the branch taken'},
         'reach': {'how': 'the script or query that counted', 'places': 'number: how often the rule acts on every site', 'right': 'number', 'wrong': 'number',
                   'rollback': 'what would break if the rule were taken out'},
-        'fix': {'rule': 'the new rule, aimed at the difference above, in terms of the kind of input', 'reuses': 'the helper, setting or existing check it extends, or what was searched'},
+        'fix': {'rule': 'the new rule, aimed at the difference above, in terms of the kind of input', 'reuses': 'the helper, setting or existing check it extends, or what was searched',
+                'home': {'kind': ' | '.join(HOMES), 'name': 'the setting, the motion target or the part it lands on; none: the fix needs no setting',
+                         'tried': 'what the earlier homes in that order were tried with on the page, and what they drew',
+                         'whyNew': 'only for new: why no setting, motion value or Custom CSS rule can hold it, and the two or more places that need it'}},
         'tried': {'reported': 'what happened on the page', 'second': 'another real case', 'opposite': 'a case that properly does the opposite', 'invented': 'a made-up case; any of the four may be "not tried: why"'},
         'check': {'run': 'the check that fails today', 'today': 'what it says now'},
         'verifier': {'verdict': 'confirmed | corrected', 'said': 'what the verifier agent found'},
@@ -159,6 +165,22 @@ def fault_problems(f, closing=False):
         for p in ('after.onPage', 'after.newlyShown', 'after.newlyLost'):
             need(p)
     return bad
+
+
+def home_problems(f):
+    """A new setting is the last resort: an existing one, the motion panel and the block's Custom CSS come first."""
+    fix = f.get('fix') if isinstance(f.get('fix'), dict) else {}
+    home = fix.get('home') if isinstance(fix.get('home'), dict) else {}
+    kind = home.get('kind')
+    if kind not in HOMES:
+        return ['fix.home.kind: one of ' + ', '.join(HOMES) + ' (none: the fix needs no setting)']
+    if 'none' != kind and len(text(home.get('name'))) < 3:
+        return ['fix.home.name: which setting, motion target or part']
+    if 'new' == kind and (len(text(home.get('tried'))) < 30 or len(text(home.get('whyNew'))) < 30):
+        return ['fix.home: a new setting needs what the existing settings, the motion panel and Custom CSS drew when tried, and why none of them can hold it']
+    if 'new' != kind and ADDS_SETTING.search(text(fix.get('rule'))):
+        return [f'fix.home: the rule adds a setting ("{ADDS_SETTING.search(text(fix["rule"])).group(0)}") but its home is not "new"']
+    return []
 
 
 def found_problems(found, ids):
@@ -277,7 +299,7 @@ def problems(rec, closing=False):
         out += [f"{f.get('id')} {p}" for p in fault_problems(f, closing)]
         # A list Bean has said yes to is held to the rule it was approved under.
         if not (rec.get('approval') or {}).get('quote'):
-            out += [f"{f.get('id')} {p}" for p in history_problems(f)]
+            out += [f"{f.get('id')} {p}" for p in history_problems(f) + home_problems(f)]
     out += found_problems(rec.get('found'), ids)
     # A list already put to Bean is held to the rule it was put under.
     if not rec.get('proposed'):
@@ -604,6 +626,7 @@ def self_test():
                                         'kept': [{'on': before, 'value': '12px', 'right': True}, {'on': today, 'value': '4px', 'right': False}]}, 'layer': 'filling',
                               'reach': {'how': 'a count over three sites', 'places': 9, 'right': 7, 'wrong': 2, 'rollback': 'seven right places'},
                               'verifier': {'verdict': 'confirmed', 'said': 'checked against the records'}})
+    good['faults'][0]['fix']['home'] = {'kind': 'none'}
     good['found'] = [{'what': 'the title sits low', 'where': 'home, 375, at rest', 'to': 'F1'}]
     good['compared'] = 'none: a made-up record compares no page'
     expect('a full record passes', [] == problems(good))
@@ -628,12 +651,16 @@ def self_test():
     broken('a commit made before the part was last right', lambda r, f: f['since'].update(kept=[{'on': before, 'value': '4px', 'right': False}, {'on': '9999-01-01', 'value': '12px', 'right': True}]), 'still right on')
     unasked = copy.deepcopy(good)
     [unasked['faults'][0]['since'].pop(k) for k in ('verdict', 'kept')]
+    unasked['faults'][0]['fix'].pop('home')
     expect('a list Bean approved before the dates were asked still passes', [] == problems({**unasked, 'proposed': now(), 'approval': {'quote': 'go'}}))
     expect('a list proposed but not approved is asked for them', any('since.kept' in p for p in problems({**unasked, 'proposed': now()})))
     broken('no count of the rule', lambda r, f: f['reach'].update(places='many'), 'reach')
     broken('a cause that repeats the fault point', lambda r, f: f.update(cause=f['faultPoint'] + '.'), 'repeats')
     broken('"fails to" with no reason', lambda r, f: f.update(cause='The reader fails to take the label on every one of these fields'), 'no reason')
     broken('a fix that names a client', lambda r, f: f['fix'].update(rule=f'On the {client} product page the title takes no height'), 'spot fix')
+    broken('no word on where the value lives', lambda r, f: f['fix'].pop('home'), 'fix.home.kind')
+    broken('a new setting with nothing tried before it', lambda r, f: f['fix'].update(home={'kind': 'new', 'name': 'tileHoverOffsetY'}), 'Custom CSS drew when tried')
+    broken('a rule that adds a setting and does not say so', lambda r, f: f['fix'].update(rule='The tiles get their own hover movement setting, empty by default'), 'adds a setting')
     broken('a bare "not tried"', lambda r, f: f['tried'].update(second='not tried'), 'needs its reason')
     broken('the reported case not tried', lambda r, f: f['tried'].update(reported='not tried: will be checked after the build'), 'always tried')
     broken('no list of what was found', lambda r, f: r.pop('found'), 'record: found')
