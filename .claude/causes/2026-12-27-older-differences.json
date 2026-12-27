@@ -596,8 +596,8 @@
     "rollback": "Nothing: empty by default"
    },
    "fix": {
-    "rule": "Space above and below the chosen-flavours line, per device, empty keeping today's; the part reader writes it as it does the pay-later line",
-    "reuses": "instalmentsLineMargin in buybox/spacing.php, inspector-spacing.js and part-locators.json"
+    "rule": "The hint's 1.4px goes into the setting that exists for it, pickHintGap, which the reader never writes. The chosen-flavours line gets a space above and below of its own, per device, empty keeping today's; the part reader writes it as it does the pay-later line",
+    "reuses": "pickHintGap on sgs/buybox, and instalmentsLineMargin in buybox/spacing.php, inspector-spacing.js and part-locators.json as the pattern for the line"
    },
    "tried": {
     "reported": "home with 8px more: 10.0",
@@ -1006,7 +1006,7 @@
    "lastFix": "0fb645941, mine, 13 December: gave the dots the draft's own 12px press box. The space above them was not compared afterwards",
    "layer": "block",
    "faultPoint": "filled.tree.json of home: dotButtonSize 12px (lib/fill's dots reading) leaves nothing above the dots, and padding-bottom 24px is saved on the block; the controls' margin-top is a stylesheet constant",
-   "cause": "The space between the cards and the dots was never a setting: it was what was left over inside each dot's press box, because the box is larger than the dot. The one setting that moves it, the dots' press size, does so only as a side effect, so giving the dots the draft's own 12px box closed the space. The draft's 24px belongs to the strip of cards, and the tool saves it on the whole block, whose bottom edge is under the dots",
+   "cause": "The space between the cards and the dots was never a setting: it was what was left over inside each dot's press box, because the box is larger than the dot. The block's Gap setting does not reach it (40px in a browser tab left the space at 8px, because that part is not a flex row). The one setting that moves it, the dots' press size, does so only as a side effect, so giving the dots the draft's own 12px box closed the space. The draft's 24px belongs to the strip of cards, and the tool saves it on the whole block, whose bottom edge is under the dots",
    "twin": {
     "where": "Indus's home slider",
     "difference": "It has no dots, so the padding under the cards is the space the draft has"
@@ -1020,7 +1020,7 @@
    },
    "fix": {
     "rule": "The space between the cards and the controls under them becomes a setting of its own in the shared slider dots kit, empty by default. The strip's bottom space is written there when dots or arrows follow it, and on the block when nothing does. The dots keep the draft's own press size",
-    "reuses": "The shared slider dots kit that holds dotButtonSize, lib/fill-slider-arrow-row.mjs, which already reads the strip, and the block's per-device spacing helper. Every setting that can move this space was checked with what-paints.py: dotButtonSize alone, as a side effect"
+    "reuses": "The shared slider dots kit that holds dotButtonSize, lib/fill-slider-arrow-row.mjs, which already reads the strip, and the block's per-device spacing helper. Every setting that can move this space was checked with what-paints.py: gap paints the block's root and leaves this space alone; dotButtonSize moves it as a side effect"
    },
    "tried": {
     "reported": "browser: 7.9 to 23.9px at 1440, draft 25.7 measured on a tilted card",
@@ -1122,34 +1122,29 @@
     "finished": "35.6px, set by hand"
    },
    "since": {
-    "who": "mine",
+    "who": "older",
     "commit": "4e423849b",
-    "how": "Right in the runs up to 25 December, wrong from 26 December, the day of my change",
+    "how": "Never right in a kept run: 27px in the page records of 19 to 25 December, 26 to 27px since. My change of 26 December was built to cure cards like this one and passes this card by",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
+      "on": "2026-12-01",
+      "value": "28.8px, draft 38.6px",
+      "right": false
+     },
+     {
       "on": "2026-12-22",
-      "value": "as the draft in that day's build",
-      "right": true
-     },
-     {
-      "on": "2026-12-25",
-      "value": "as the draft in that day's build",
-      "right": true
-     },
-     {
-      "on": "2026-12-26",
-      "value": "12px high",
+      "value": "27px, draft 39px",
       "right": false
      },
      {
       "on": "2026-12-27",
-      "value": "12px high",
+      "value": "26.8px, draft 38.6px",
       "right": false
      }
     ]
    },
-   "lastFix": "4e423849b, 26 December: gave stretched boxes this setting; measured on cards tilted alike",
+   "lastFix": "4e423849b, mine, 26 December: built to stretch short cards to their row. Tried on cards tilted alike; this card's neighbour is tilted by another amount, so it never acted here",
    "layer": "filling",
    "faultPoint": "lib/fill-band-stretch.mjs: bandFillsBox written on eight cards of the page and not on this one, with no note",
    "cause": "The step asks whether the card shares its row with a neighbour by comparing where their tops are drawn. The neighbour is tilted by 1 degree, so its drawn top is a few pixels off and the two count as different rows",
@@ -1199,8 +1194,8 @@
    },
    "since": {
     "who": "mine",
-    "commit": "54d6c5470",
-    "how": "Right on the 1 December clone. First seen in the run of 26 December 02:31, made at this change: the line is saved as a setting and as Custom CSS",
+    "commit": "881a7e78f",
+    "how": "Single on 1 December and in every build up to the morning of 25 December. That evening my change made the card's picture part answer for the photo, so the line is saved at that part; the next build, 26 December 00:51, holds the line twice",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
@@ -1209,8 +1204,13 @@
       "right": true
      },
      {
+      "on": "2026-12-25",
+      "value": "the line held once in the 06:28 build",
+      "right": true
+     },
+     {
       "on": "2026-12-26",
-      "value": "drawn twice, 2px each",
+      "value": "held twice in the 00:51 build, 2px each",
       "right": false
      },
      {
@@ -1220,7 +1220,7 @@
      }
     ]
    },
-   "lastFix": "none: the build that brought it was checked on the shop page, not the gifts page",
+   "lastFix": "881a7e78f, mine, 25 December: made what the draft plays on a product photo reach the card's picture part. Checked on the shop page; the gifts page's outlined photos were not looked at",
    "layer": "filling",
    "faultPoint": "lib/fill-residual-css.mjs::heldAlongside looks for the setting at .sgs-product-card__image; the setting record files it at .sgs-media-el",
    "cause": "One draft element, the picture's link, is both the card's picture part and the link inside it. The fallback does ask whether a saved setting of the other part already draws the line, and the 2px is saved. But the picture carries two class names. The setting record files it under the shared picture's name, Fill knows the part by the card's name, and the check compares the two names as text, so it finds no holder and writes the line again",
@@ -1270,7 +1270,7 @@
    "since": {
     "who": "mine",
     "commit": "d20da75c7",
-    "how": "Right on the 1 December clone. The rule that lets the tile space reach every option group is from 3 November (454c546fb), harmless until my change of 19 December began to write a tile space of 10px",
+    "how": "8px on the 1 December clone. My change of 19 December taught the reader where the pack tiles' grid is, so their 10px began to be saved; the rule that lets that space reach every option group is from 3 November (454c546fb)",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
@@ -1279,8 +1279,8 @@
       "right": true
      },
      {
-      "on": "2026-12-24",
-      "value": "10px in all three groups",
+      "on": "2026-12-22",
+      "value": "a tile space of 10px saved, which reaches all three groups",
       "right": false
      },
      {
@@ -1341,7 +1341,7 @@
     "who": "older",
     "commit": "4192dcf56",
     "how": "10px on the 1 December clone, in the build of 22 December and now",
-    "verdict": "The gift row: none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part. Sign-in's Remember me: Bean passed that page by eye, \"this set is perfectly cloned\", 20 December",
+    "verdict": "The gift row: none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part. Sign-in's Remember me: Bean marked the row fixed on 15 December (EC-188) and passed the page by eye on 20 December, \"this set is perfectly cloned\"",
     "kept": [
      {
       "on": "2026-12-01",
@@ -1478,9 +1478,9 @@
     "finished": "180px on Mama's, 152px on Eye Care: right"
    },
    "since": {
-    "who": "older",
-    "commit": "88e4133ac",
-    "how": "163px on the 1 December clone and now",
+    "who": "mine",
+    "commit": "7396f8d7e",
+    "how": "Narrow on 1 December, the draft's own width on 18 and 22 December, narrow again from the first build after my change of 23 December, which made the tool place WooCommerce's sort box and save the draft's side space on it",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
@@ -1489,18 +1489,28 @@
       "right": false
      },
      {
+      "on": "2026-12-18",
+      "value": "the draft's width, 220px, on Eye Care",
+      "right": true
+     },
+     {
       "on": "2026-12-22",
-      "value": "163px (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
+      "value": "the draft's width: 183px Mama's, 220px Eye Care",
+      "right": true
+     },
+     {
+      "on": "2026-12-24",
+      "value": "163px Mama's, 200px Eye Care",
       "right": false
      },
      {
       "on": "2026-12-27",
-      "value": "163px",
+      "value": "163px, draft 183px",
       "right": false
      }
     ]
    },
-   "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
+   "lastFix": "7396f8d7e, mine, 23 December: put WooCommerce's own count and sort box back in a built shop. The box's width was not compared afterwards",
    "layer": "reading",
    "faultPoint": "scripts/computed-route/data/shop-options.json marks the shop's Menu arrow setting as not read",
    "cause": "The draft uses the browser's own drop-down, which adds 20px beside the words for its arrow. The shop already has a setting, Menu arrow, that offers that same browser drop-down. Fill's table of shop settings says not to read it, so the clone keeps the theme's drawn arrow, which has no room of its own once the draft's 18px replaces the theme's side space",
@@ -2332,7 +2342,7 @@
     "who": "older",
     "commit": "8ecdad513",
     "how": "The row's text size is saved as 16px, the size no word there uses, in every build of the page since 20 December",
-    "verdict": "Bean passed this page by eye: \"this set is perfectly cloned\", 20 December (EC-185). The 5px on phones was there then",
+    "verdict": "Bean passed this row: EC-188, \"Forgotten password link is supposed to be on the same line as keep me signed in tick box\", marked fixed on 15 December; EC-185 point 3, \"They're on the same row but are not vertically aligned.\", closed after; and the page by eye on 20 December, \"this set is perfectly cloned\". The 5px on phones was there then",
     "kept": [
      {
       "on": "2026-12-01",
@@ -3099,7 +3109,7 @@
     "who": "older",
     "commit": "2d806a2aa",
     "how": "The veil, shadow and glow have been fixed in the block since that commit; the 1 December clone has the same effect on the same cards",
-    "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
+    "verdict": "IN-113, \"The hover reveal effect on ingredients cards is missing.\", closed as fixed by Bean on 15 December. It is about the glow being there at all; no item names the shade of the veil or the shadow",
     "kept": [
      {
       "on": "2026-12-01",
@@ -3517,7 +3527,7 @@
     "who": "mine",
     "commit": "64047bf83",
     "how": "Right on the 1 December clone. My change of 13 December made room above for circles that grow on hover, and the line did not move with them",
-    "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
+    "verdict": "Bean raised this line twice, for other things: IN-074 (still open), \"The timeline progress line is supposed to draw for left to right on entrance. Also, it's supposed to have a gradient colour\", and IN-075 (closed 18 December), \"The timeline progress line is hidden on tablet and mobile.\" Neither is about its height",
     "kept": [
      {
       "on": "2026-12-01",
@@ -4085,7 +4095,7 @@
     "who": "older",
     "commit": "6f3d09beb",
     "how": "The same number of cards carry it on the 1 December clone and now, page by page",
-    "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
+    "verdict": "IN-113, \"The hover reveal effect on ingredients cards is missing.\", closed as fixed by Bean on 15 December. It is about the glow on the cards that should have it; no item names the empty circle on the cards that should not",
     "kept": [
      {
       "on": "2026-12-01",
@@ -39582,5 +39592,6 @@
   "A:/sgs-tmp/m28/vc-mm-g1",
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
- ]
+ ],
+ "proposed": "2026-12-27T19:32:04.000Z"
 }
