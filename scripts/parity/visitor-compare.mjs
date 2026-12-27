@@ -1,0 +1,110 @@
+// What a visitor could see differ between a design draft and its clone: every word, field, picture, icon, painted box, sliding
+// row and cut-off edge, at each width, on every step of a form. Saves EVERY difference to one JSON file per page, width and step;
+// the only slack is the browser's own rounding (lib/visitor-diff.mjs::DRAWN_PX). A page that could not be read is an error row and
+// exit 1, never a silent pass. `python scripts/causes.py check` reads the folder: a record cannot call itself complete while a
+// saved difference has no place in it.
+//
+// Usage: node scripts/parity/visitor-compare.mjs --open <module.mjs> --pages home,shop --out <folder> [--widths 1440,768,375]
+//        [--jobs 2] [--no-steps]
+//   <module.mjs> exports opener( browser, 'draft'|'clone', page, width ) => an opened Playwright page.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { playwrightIndex } from './lib/playwright-path.mjs';
+import { readVisitor } from './lib/visitor-read.mjs';
+import { diffReadings, groupRows, DRAWN_PX } from './lib/visitor-diff.mjs';
+import { holdPosts, nextStep } from './lib/visitor-steps.mjs';
+
+const { chromium } = await import( pathToFileURL( playwrightIndex( { here: path.dirname( fileURLToPath( import.meta.url ) ) } ) ) );
+const args = process.argv.slice( 2 );
+const opt = ( name, or ) => ( args.includes( `--${ name }` ) ? args[ args.indexOf( `--${ name }` ) + 1 ] : or );
+const out = opt( 'out' );
+if ( ! opt( 'open' ) || ! opt( 'pages' ) || ! out ) {
+	console.error( 'visitor-compare: --open <module>, --pages <a,b> and --out <folder> are needed' );
+	process.exit( 2 );
+}
+const { opener } = await import( pathToFileURL( path.resolve( opt( 'open' ) ) ) );
+fs.mkdirSync( out, { recursive: true } );
+
+async function settle( page ) {
+	await page.evaluate( async () => {
+		await Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) );
+		for ( let y = 0; y < document.documentElement.scrollHeight; y += 500 ) {
+			window.scrollTo( { top: y, behavior: 'instant' } );
+			await new Promise( ( r ) => setTimeout( r, 80 ) );
+		}
+		window.scrollTo( { top: 0, behavior: 'instant' } );
+	} );
+	await page.mouse.move( 0, 0 );
+	await page.waitForTimeout( 700 );
+}
+// Reads until two readings agree; what still moves after that (a moving strip) is marked, and its place is not compared.
+async function read( page ) {
+	let was = await page.evaluate( readVisitor );
+	for ( let i = 0; ; i++ ) {
+		await page.waitForTimeout( 350 );
+		const now = await page.evaluate( readVisitor );
+		const level = was.items.length === now.items.length;
+		const moving = level ? now.items.filter( ( n, k ) => [ 'x', 'y', 'w', 'h' ].some( ( p ) => Math.abs( n[ p ] - was.items[ k ][ p ] ) > DRAWN_PX / 4 ) ) : now.items;
+		if ( level && ( ! moving.length || i >= 6 ) || i >= 9 ) {
+			if ( level ) {
+				moving.forEach( ( n ) => ( n.moving = true ) );
+				now.moving = moving.length;
+			}
+			return now;
+		}
+		was = now;
+	}
+}
+
+const jobs = opt( 'pages' ).split( ',' ).flatMap( ( page ) => opt( 'widths', '1440,768,375' ).split( ',' ).map( ( w ) => ( { page, width: +w } ) ) );
+const browser = await chromium.launch();
+let failed = 0;
+const save = ( job, step, body ) => fs.writeFileSync( path.join( out, `${ job.page }-${ job.width }${ step > 1 ? `-step${ step }` : '' }.json` ), JSON.stringify( { ...job, step, ...body }, null, '\t' ) );
+async function one( job ) {
+	const pages = [];
+	try {
+		for ( const side of [ 'draft', 'clone' ] ) {
+			const p = await opener( browser, side, job.page, job.width );
+			pages.push( p );
+			await holdPosts( p );
+		}
+		for ( let step = 1; step <= 8; step++ ) {
+			const got = await Promise.all( pages.map( async ( p ) => {
+				await settle( p );
+				return read( p );
+			} ) );
+			const { rows, paired } = diffReadings( ...got );
+			if ( ! paired ) {
+				throw new Error( 'no word is on both sides: the two pages are not the same page' );
+			}
+			save( job, step, { paired, height: got.map( ( g ) => g.height ), moving: got.map( ( g ) => g.moving ), rows } );
+			console.log( `${ job.page } ${ job.width }${ step > 1 ? ` step ${ step }` : '' }: ${ paired } words paired, ${ rows.length } differences in ${ groupRows( rows ).length } kinds` );
+			if ( args.includes( '--no-steps' ) ) {
+				break;
+			}
+			const moved = await Promise.all( pages.map( nextStep ) );
+			if ( ! moved[ 0 ] && ! moved[ 1 ] ) {
+				break;
+			}
+			if ( moved[ 0 ] !== moved[ 1 ] ) {
+				save( job, step + 1, { paired: 0, rows: [ { kind: 'page', region: 'page', name: job.page, at: 0, what: 'next step opens', draft: moved[ 0 ], clone: moved[ 1 ] } ] } );
+				console.log( `${ job.page } ${ job.width } step ${ step + 1 }: only the ${ moved[ 0 ] ? 'draft' : 'clone' } moved on` );
+				break;
+			}
+		}
+	} catch ( e ) {
+		failed++;
+		save( job, 1, { error: String( e.message ).slice( 0, 300 ), rows: [] } );
+		console.log( `${ job.page } ${ job.width }: NOT READ, ${ String( e.message ).slice( 0, 160 ) }` );
+	} finally {
+		await Promise.all( pages.map( ( p ) => p.context().close().catch( () => {} ) ) );
+	}
+}
+await Promise.all( Array.from( { length: Math.min( 4, +opt( 'jobs', 2 ) ) }, async () => {
+	while ( jobs.length ) {
+		await one( jobs.shift() );
+	}
+} ) );
+await browser.close();
+process.exit( failed ? 1 : 0 );

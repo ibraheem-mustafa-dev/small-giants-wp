@@ -16,6 +16,16 @@ created: 2026-12-25
 
 ## Older differences for one list (27 December)
 
+**Bean, 27 December, about 09:45:** "Ok, investigate fully and make sure you follow the steps of the method carefully" (after asking why older differences were still appearing). It orders the investigation, not the building: the list still waits for a yes.
+
+**Why the list of 77 was not whole:** the comparison printed at most 40 lines a page, ignored gaps of 3px or less, read words only, and only a form's first step. Promised to Bean before the second round is reported:
+- `scripts/parity/visitor-compare.mjs` (rules in `scripts/parity/lib/visitor-read.mjs`, `scripts/parity/lib/visitor-diff.mjs`, `scripts/parity/lib/visitor-steps.mjs`) saves every difference past 0.75px: words, fields, pictures, icons, boxes, decorative marks, sliding rows, cut edges, later form steps. One JSON per page, width and step. Built.
+- `scripts/causes.py` refuses a list until every saved difference is answered by a `rows` pattern in `found` (`compared` names the folders). Built.
+- Next: read all three sites on the `g1` clones, give every row its place, trace each new one by the thirteen questions, then `propose` and one short message to Bean. On Indus's trade form the draft needs a chip picked before Continue moves on.
+
+**Corrections to the eleven, from the second verifier and the retrace:** the square tick (F9) was already approved in the 77 as part of F27 and is unfinished: build it without asking (`successIconBorderRadius` on `sgs/form`). F4 (Eye Care price line): the measured sample card is a simple product, whose price has no line height of its own; the shop's cards are products with options, whose price rule sets line height 1. A sample drawn as a product with options reads it. It was right until 25 December 07:21 and wrong from 26 December 02:32, when every line height on the card began to count as "already shown". F5's fix belongs in `lib/part-derive.mjs::deriveSlotTargets` (`item-text`); F7 must stop `lib/fill-strip-card.mjs::stripCardWrites` writing 0 for the row's side space and hold two sizes; F11's fix is one rule, "read in the target's own state", in three places of `lib/fill-read.mjs`.
+
+
 Eleven differences found on the `f1` reclones and not caused by the build of the 77. Causes, twins, counts, trials and fixes are in `.claude/causes/2026-12-27-older-differences.json`; nothing on it is built before Bean's yes to that list. Next: the second verifier's corrections (F4, F5, F7, F11), `check`, `propose`, then one message to Bean.
 
 Seven come from our own earlier fixes (F1, F3, F4, F6, F9, F11 and, kept alive by `7e12d40b2`, F7); the rest are fixed looks in the blocks or a part never paired. The message box fix (F3) must keep `00d0322fa` right for drafts whose box sits in a stacked label. The Google card's logo fix (F6) reaches every site whose review logo is a link, so the finished Eye Care site is checked before its deploy.

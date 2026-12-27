@@ -35,6 +35,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import sys
 
 GUARDED = re.compile(r"""(?:scripts[/\\]computed-route[/\\](?!tests[/\\]|site-look[/\\]|README)|scripts[/\\]parity[/\\]lib[/\\]|(?<!\.claude[/\\])(?<!wp-content[/\\])plugins[/\\][\w-]+[/\\](?:src|includes|assets|scripts[/\\]dbschema)[/\\]|theme[/\\]sgs-theme[/\\](?!CLAUDE))[^\s"'<>|;]*""")
@@ -59,7 +60,9 @@ FORM = {
     'title': 'What this list is, and which run it reads',
     'bean': ["Bean's words, in full, one entry per message"],
     'points': {'P1': 'each point, value and question in those words'},
-    'found': [{'what': 'every difference that was found, however small, one entry each', 'where': 'page, width and state', 'to': 'F1 | cured | not a fault', 'proof': 'for cured and not a fault: the numbers on both sides now, or the ruling'}],
+    'found': [{'what': 'every difference that was found, however small, one entry each', 'where': 'page, width and state', 'to': 'F1 | cured | not a fault', 'proof': 'for cured and not a fault: the numbers on both sides now, or the ruling',
+               'rows': [{'what': 'the saved comparison rows this entry answers: each field given (page, width, step, region, kind, what, name, draft, clone) is a pattern the whole value must match'}]}],
+    'compared': ['every folder scripts/parity/visitor-compare.mjs wrote for this list, or "none: why no page was compared"'],
     'notFaults': [{'points': ['P2'], 'what': 'what looked wrong', 'why': 'the proof that it is right, a ruling, or a mistake of our own tool'}],
     'faults': [{
         'id': 'F1',
@@ -172,6 +175,57 @@ def found_problems(found, ids):
     return out + [f'{i}: no difference in found leads to it' for i in ids if i and i not in {d.get('to') for d in found}]
 
 
+ROW_FIELDS = ('page', 'width', 'step', 'region', 'kind', 'what', 'name', 'draft', 'clone')
+
+
+def compared_problems(compared, found):
+    """Every difference the page comparison saved has a place in `found`: a list cannot be called whole while one is unanswered."""
+    if isinstance(compared, str) and re.match(r'none: .{12,}', compared):
+        return []
+    if not isinstance(compared, list) or not compared:
+        return ['record: compared, the folders the page comparison saved, or "none: why"']
+    out, rows = [], []
+    for folder in compared:
+        files = sorted(glob.glob(os.path.join(folder, '*.json')))
+        if not files:
+            out.append(f'compared {folder}: no saved comparison there')
+        for path in files:
+            try:
+                page = load(path)
+            except (OSError, ValueError):
+                page = {'error': 'the file cannot be read'}
+            if page.get('error'):
+                out.append(f"compared {os.path.basename(path)}: the page was not read ({text(page['error'])[:80]})")
+            rows += [{**row, **{k: page.get(k) for k in ('page', 'width', 'step')}} for row in page.get('rows') or []]
+    answered = [False] * len(rows)
+    for n, entry in enumerate(found if isinstance(found, list) else [], 1):
+        for p in entry.get('rows') or []:
+            name = f"found {n} ({text(entry.get('what'))[:40]})"
+            if set(p) - set(ROW_FIELDS):
+                out.append(f"{name}: rows takes only {', '.join(ROW_FIELDS)}")
+                continue
+            if not p.get('what') or not any(p.get(k) for k in ('name', 'draft', 'clone')):
+                out.append(f'{name}: a rows pattern names what differs and the thing or the values, so it cannot swallow other differences')
+                continue
+            try:
+                hits = [i for i, row in enumerate(rows) if all(re.fullmatch(str(v), str(row.get(k, '')), re.S) for k, v in p.items())]
+            except re.error as e:
+                out.append(f'{name}: a rows pattern that is no pattern ({e})')
+                continue
+            if not hits:
+                out.append(f'{name}: a rows pattern no saved difference matches')
+            for i in hits:
+                answered[i] = True
+    left = {}
+    for row, done in zip(rows, answered):
+        if not done:
+            left.setdefault((row.get('kind'), row.get('what'), str(row.get('draft'))[:40], str(row.get('clone'))[:40]), []).append(row)
+    if left:
+        out.append(f'compared: {sum(map(len, left.values()))} saved difference(s) of {len(left)} kinds have no place in found')
+        out += [f"  {k[0]} {k[1]}: {k[2]} > {k[3]} ({len(v)}x, {v[0]['page']} {v[0]['width']} '{text(v[0].get('name'))[:30]}')" for k, v in sorted(left.items(), key=lambda x: -len(x[1]))]
+    return out
+
+
 def problems(rec, closing=False):
     out = []
     if not rec.get('points'):
@@ -189,6 +243,9 @@ def problems(rec, closing=False):
             out.append(f"{f.get('id')} points: which of Bean's points this answers")
         out += [f"{f.get('id')} {p}" for p in fault_problems(f, closing)]
     out += found_problems(rec.get('found'), ids)
+    # A list already put to Bean is held to the rule it was put under.
+    if not rec.get('proposed'):
+        out += compared_problems(rec.get('compared'), rec.get('found'))
     said = {p for f in faults for p in f.get('points') or []} | {p for n in rec.get('notFaults') or [] for p in n.get('points') or []}
     out += [f'point {p}: in no fault and not among notFaults' for p in rec.get('points') or {} if p not in said]
     out += [f"notFaults {n.get('what')}: no proof" for n in rec.get('notFaults') or [] if len(text(n.get('why'))) < 12]
@@ -509,6 +566,7 @@ def self_test():
                               'reach': {'how': 'a count over three sites', 'places': 9, 'right': 7, 'wrong': 2, 'rollback': 'seven right places'},
                               'verifier': {'verdict': 'confirmed', 'said': 'checked against the records'}})
     good['found'] = [{'what': 'the title sits low', 'where': 'home, 375, at rest', 'to': 'F1'}]
+    good['compared'] = 'none: a made-up record compares no page'
     expect('a full record passes', [] == problems(good))
 
     client = next(n for n in (os.path.basename(d).replace('-', ' ').title() for d in sorted(glob.glob(os.path.join(HERE, '..', 'sites', '*')))) if clients_in(n))
@@ -531,6 +589,24 @@ def self_test():
     broken('no list of what was found', lambda r, f: r.pop('found'), 'record: found')
     broken('a small difference left without an answer', lambda r, f: r['found'].append({'what': 'an icon 2px low', 'where': 'help, 375', 'to': 'later'}), 'goes to a fault')
     broken('a difference called cured without numbers', lambda r, f: r['found'].append({'what': 'an icon 2px low', 'where': 'help, 375', 'to': 'cured'}), 'no proof')
+    broken('no word on what was compared', lambda r, f: r.pop('compared'), 'record: compared')
+    with tempfile.TemporaryDirectory() as seen:
+        row = {'kind': 'words', 'region': 'page', 'name': 'Our story', 'at': 40, 'what': 'space above', 'draft': 27, 'clone': 18}
+        save(os.path.join(seen, 'home-375.json'), {'page': 'home', 'width': 375, 'step': 1, 'rows': [row, {**row, 'name': 'Basket', 'what': 'x', 'draft': 1, 'clone': 2}]})
+        title, basket = {'what': 'space above', 'name': 'Our story'}, {'what': 'x', 'name': 'Basket', 'page': 'home'}
+
+        def compared(rows, folder=seen):
+            return lambda r, f: (r.update(compared=[folder]), r['found'][0].update(rows=rows))
+
+        broken('a saved difference with no place', compared([title]), 'have no place in found')
+        broken('a pattern that would swallow every difference', compared([title, {'what': '.*'}]), 'cannot swallow')
+        broken('a pattern nothing matches', compared([title, basket, {'what': 'gone', 'name': 'x'}]), 'no saved difference matches')
+        broken('an empty comparison folder', compared([title], os.path.join(seen, 'none')), 'no saved comparison')
+        whole = copy.deepcopy(good)
+        compared([title, basket])(whole, None)
+        expect('a record that answers every saved difference passes', [] == problems(whole))
+        save(os.path.join(seen, 'shop-375.json'), {'page': 'shop', 'width': 375, 'step': 1, 'error': 'timed out', 'rows': []})
+        broken('a page that could not be read', compared([title, basket]), 'was not read')
     broken('no points', lambda r, f: r.pop('points'), 'points')
     broken('a count that is not made', lambda r, f: f['reach'].update(how='not counted yet, later'), 'reach.how')
     broken('no verifier', lambda r, f: f.update(verifier={}), 'verifier')
