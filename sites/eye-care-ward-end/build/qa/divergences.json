@@ -51,5 +51,21 @@
   },
   "reason": "The draft draws the round G; Bean ruled the full Google wordmark is required there and correct.",
   "decided": "2026-12-15 Bean's ruling"
+ },
+ {
+  "id": "B-4",
+  "scope": "Shop: the price slider in the filters",
+  "node": "*",
+  "block": "woocommerce/product-filter-price-slider",
+  "surfaces": [
+   "shop"
+  ],
+  "state": "*",
+  "property": "*",
+  "expected": {
+   "rule": "bean-choice"
+  },
+  "reason": "The draft drags a maximum price only; Bean prefers the shop's own slider, which has a minimum and a maximum handle, and accepts that it looks different.",
+  "decided": "2026-12-27 Bean's ruling"
  }
 ]

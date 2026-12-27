@@ -4,8 +4,12 @@
 // exit 1, never a silent pass. `python scripts/causes.py check` reads the folder: a record cannot call itself complete while a
 // saved difference has no place in it.
 //
-// Usage: node scripts/parity/visitor-compare.mjs --open <module.mjs> --pages home,shop --out <folder> [--widths 1440,768,375]
-//        [--jobs 2] [--no-steps]
+// --was names the folder the clone before this one was saved in. What matched the draft there and no longer does is printed and
+// saved to <out>.lost.json (lib/visitor-lost.mjs), and the exit code is 3. The comparison does not start without it: a site with
+// no earlier comparison says so, `--was "none: <why>"`. Both read pages at rest: a hover is not in them.
+//
+// Usage: node scripts/parity/visitor-compare.mjs --open <module.mjs> --pages home,shop --out <folder> --was <folder>
+//        [--widths 1440,768,375] [--jobs 2] [--no-steps]
 //   <module.mjs> exports opener( browser, 'draft'|'clone', page, width ) => an opened Playwright page.
 import fs from 'fs';
 import path from 'path';
@@ -14,6 +18,7 @@ import { playwrightIndex } from './lib/playwright-path.mjs';
 import { readVisitor } from './lib/visitor-read.mjs';
 import { diffReadings, groupRows, DRAWN_PX } from './lib/visitor-diff.mjs';
 import { holdPosts, nextStep } from './lib/visitor-steps.mjs';
+import { lostSince, savedPages } from './lib/visitor-lost.mjs';
 
 const { chromium } = await import( pathToFileURL( playwrightIndex( { here: path.dirname( fileURLToPath( import.meta.url ) ) } ) ) );
 const args = process.argv.slice( 2 );
@@ -21,6 +26,16 @@ const opt = ( name, or ) => ( args.includes( `--${ name }` ) ? args[ args.indexO
 const out = opt( 'out' );
 if ( ! opt( 'open' ) || ! opt( 'pages' ) || ! out ) {
 	console.error( 'visitor-compare: --open <module>, --pages <a,b> and --out <folder> are needed' );
+	process.exit( 2 );
+}
+const was = opt( 'was', '' );
+const first = /^none: \S/.test( was );
+if ( ! first && ! ( fs.existsSync( was ) && fs.statSync( was ).isDirectory() ) ) {
+	console.error( 'visitor-compare: --was <folder of the clone before this one> is needed, or --was "none: <why there is no earlier comparison>"' );
+	process.exit( 2 );
+}
+if ( ! first && path.resolve( was ) === path.resolve( out ) ) {
+	console.error( 'visitor-compare: --was and --out are the same folder, so there would be nothing to compare with' );
 	process.exit( 2 );
 }
 const { opener } = await import( pathToFileURL( path.resolve( opt( 'open' ) ) ) );
@@ -107,4 +122,14 @@ await Promise.all( Array.from( { length: Math.min( 4, +opt( 'jobs', 2 ) ) }, asy
 	}
 } ) );
 await browser.close();
-process.exit( failed ? 1 : 0 );
+let lost = 0;
+if ( ! first ) {
+	const found = lostSince( savedPages( was ), savedPages( out ) );
+	fs.writeFileSync( `${ out.replace( /[\\/]+$/, '' ) }.lost.json`, JSON.stringify( { was, out, ...found }, null, 1 ) );
+	lost = found.lost.length + found.further.length;
+	const say = ( title, rows ) => groupRows( rows ).sort( ( a, b ) => b.count - a.count ).slice( 0, 20 ).forEach( ( g ) => console.log( `${ title }: ${ g.of[ 0 ].page } ${ g.of[ 0 ].width } "${ String( g.of[ 0 ].name ).slice( 0, 40 ) }" ${ g.key } (${ g.count })` ) );
+	say( 'MATCHED BEFORE', found.lost );
+	say( 'FURTHER OFF', found.further );
+	console.log( `against ${ was }: ${ found.lost.length } details matched before and do not now, ${ found.further.length } are further off, ${ found.unread.length } pages had no earlier reading` );
+}
+process.exit( failed ? 1 : lost ? 3 : 0 );

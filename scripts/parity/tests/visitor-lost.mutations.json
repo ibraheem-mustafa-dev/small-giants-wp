@@ -1,0 +1,7 @@
+[
+	{"file": "lib/visitor-lost.mjs", "find": "if ( ! same?.length ) {", "replace": "if ( false ) {", "why": "nothing that matched before is ever listed"},
+	{"file": "lib/visitor-lost.mjs", "find": "to - from > DRAWN_PX", "replace": "from - to > DRAWN_PX", "why": "what got better is listed in place of what got worse"},
+	{"file": "lib/visitor-lost.mjs", "find": "if ( ! r.name || ! absent.has( partKey( r ) ) ) {", "replace": "if ( true ) {", "why": "a part the earlier clone lacked is called lost"},
+	{"file": "lib/visitor-lost.mjs", "find": "r.name ? '' : r.draft ]", "replace": "'' ]", "why": "boxes with no words answer for one another"},
+	{"file": "lib/visitor-lost.mjs", "find": "out.unread.push( pageOf( p ) );", "replace": "", "why": "a page with no earlier reading passes in silence"}
+]

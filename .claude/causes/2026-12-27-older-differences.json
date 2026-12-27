@@ -5,7 +5,8 @@
   "Btw, how many items are remaining across the 3 sites and why haven't you done the same level of investigation for the older faults or small faults? You even mentioned that one of them hadn't even been traced yet",
   "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it.",
   "Don't even try to double down on this BS, several of the registers were built solely by me reviewing and comparing the clones to the drafts and reviewed and marked solved after seeing the clone directly after the fixes were done so I'm not going to accept this. You've even claimed that the testimonial slider has no setting for the spacing between the cards and dots which is a definite lie and you also only bothered addressing the issues I raised as clear examples and not some exhaustive list",
-  "Is December 1st our only checkpoint we can check on before the 24th? We did so much work between then and the 24th!"
+  "Is December 1st our only checkpoint we can check on before the 24th? We did so much work between then and the 24th!",
+  "Some of these 23 are definitely new, like item 2, 3 (this 100% worked consistently worked for a while via the background panel's per device SVG controls), 10, 14, 15, 18, 10, 21, 22 - Also, the weirdly off text sizes seem like the clone has got the fluid setting on and that could likely be the cause. 4 - It doesn't just do a white circle, it reveals an image hidden behind. 8 - Wouldn't this be caused by the same thing as the indus item I raised that is the same as it? 5- Isn't this dependent on the sorting options label length? 12- We did full scale contact form fixes relatively recently, was defo fixed. 9 - Slider for price is accepted different in some ways as the SGS version is superior with a min and max option to drag rather than just a max price choice."
  ],
  "points": {
   "P1": "Report any new ones, with why each was not solved",
@@ -42,6 +43,13 @@
    ],
    "what": "Eye Care's review heading shows the word Google where the draft has the round G",
    "why": "Bean, 15 December (EC-076): \"Google wordmark is required for the main bit so that's correct.\" Recorded as B-3 in the site's divergences.json"
+  },
+  {
+   "points": [
+    "P2"
+   ],
+   "what": "Eye Care's price filter: the bar starts 12px in for 2px and its handles have a faint ring",
+   "why": "Bean, 27 December: \"Slider for price is accepted different in some ways as the SGS version is superior with a min and max option to drag rather than just a max price choice.\""
   }
  ],
  "faults": [
@@ -203,22 +211,22 @@
    "since": {
     "who": "mine",
     "commit": "00d0322fa",
-    "how": "Before 20 November the clone drew the space on every form. My change took it off every form, to cure those whose draft has none, and named Indus's enquiry and Eye Care's contact form among them by mistake. A line height that was too tall hid it on Indus until the f1 run",
+    "how": "Right on these two forms before 20 November. My change of that day took the space off every form, to cure the forms whose draft has none",
     "verdict": "Bean reported this kind of space on Eye Care's sign-in: \"2. Above the character limit line\" (EC-185), and passed that page on 20 December. No item names the contact and enquiry forms",
     "kept": [
      {
-      "on": "2026-12-01",
-      "value": "0px under the message box, draft 6px",
-      "right": false
+      "on": "2026-11-19",
+      "value": "the space was drawn on every form: a 100px box in a field of 133.4px (the commit's own note)",
+      "right": true
      },
      {
-      "on": "2026-12-22",
-      "value": "0px",
+      "on": "2026-12-01",
+      "value": "Send button 14px under the box, draft 20px",
       "right": false
      },
      {
       "on": "2026-12-27",
-      "value": "0px on both forms",
+      "value": "14px, draft 20px",
       "right": false
      }
     ]
@@ -913,7 +921,7 @@
     "who": "older",
     "commit": "396dc42f8",
     "how": "The 1 December clone has the same drawn arrows, and no build could hold a typed one",
-    "verdict": "Bean raised this on the same kind of slider on Indus, 15 December, and it is still open (IN-079): \"The only differences now are the shape of the arrows in the clone are chevrons and not actual arrows like the draft\"",
+    "verdict": "Bean, 27 December: \"Wouldn't this be caused by the same thing as the indus item I raised that is the same as it?\" Yes: IN-079, \"The only differences now are the shape of the arrows in the clone are chevrons and not actual arrows like the draft\". Indus's is cured on today's clone (5aa0ab272, 25 December), which reads drawn arrows; Mama's arrows are typed characters, which it cannot read",
     "kept": [
      {
       "on": "2026-12-01",
@@ -1480,7 +1488,7 @@
    "since": {
     "who": "mine",
     "commit": "7396f8d7e",
-    "how": "Narrow on 1 December, the draft's own width on 18 and 22 December, narrow again from the first build after my change of 23 December, which made the tool place WooCommerce's sort box and save the draft's side space on it",
+    "how": "Narrow on 1 December, the draft's own width on 18 and 22 December, narrow again from the first build after my change of 23 December, which made the tool place WooCommerce's sort box and save the draft's side space on it. The choices in the list have the same words on both sides, so the label length is not the cause: the draft's own drop-down adds 20px for its arrow",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
@@ -1698,29 +1706,29 @@
     "finished": "11px, in the block's Custom CSS"
    },
    "since": {
-    "who": "older",
-    "commit": "ccdec9cd1",
-    "how": "On 1 December the second line had another size again, 9.5px. The block sets its look and no build could hold one",
+    "who": "mine",
+    "commit": "3d02b71cd",
+    "how": "The measurement line on the size buttons was built on 13 December at the block's own share of the button's size, 80% of 13.5px. It is 10.8px at 800, 1100, 1440 and 1800 wide, so no fluid size is involved",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "9.5px, draft 11px",
-      "right": false
+      "value": "the part was missing: no second line on the buttons",
+      "right": null
      },
      {
-      "on": "2026-12-22",
-      "value": "10.8px and slightly spaced (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
+      "on": "2026-12-13",
+      "value": "built at 80% of the button's size",
       "right": false
      },
      {
       "on": "2026-12-27",
-      "value": "10.8px and slightly spaced",
+      "value": "10.8px and slightly spaced, draft 11px",
       "right": false
      }
     ]
    },
-   "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
+   "lastFix": "3d02b71cd, mine, 13 December: put each size's own measurements on the buttons. The size of that line was not compared",
    "layer": "reading",
    "faultPoint": "The part reader knows the second line only as something to switch on, so its look is never read",
    "cause": "The line is chosen by where its words come from, and no part with a text look is named for it. The block draws its own share of the button's size",
@@ -2129,19 +2137,19 @@
     "finished": "16px, 0px"
    },
    "since": {
-    "who": "older",
-    "commit": "861fedb1b",
-    "how": "WooCommerce's own spaces, which nothing in any kept build sets",
+    "who": "mine",
+    "commit": "0368d3723",
+    "how": "The note under the tick box was built on 25 December and came 2px too close to it",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "not measured: the note under the box could not be matched on that clone",
+      "value": "the part was missing: no note under the tick box",
       "right": null
      },
      {
-      "on": "2026-12-22",
-      "value": "16px above, 0px between (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
+      "on": "2026-12-25",
+      "value": "built that afternoon with no space of its own",
       "right": false
      },
      {
@@ -2151,7 +2159,7 @@
      }
     ]
    },
-   "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
+   "lastFix": "0368d3723, mine, 25 December: built the note. Its distance from the tick box was not compared",
    "layer": "block",
    "faultPoint": "shop look table: no setting for the space above this row or inside it",
    "cause": "WooCommerce draws the row and we only colour it. Its spaces are WooCommerce's own",
@@ -2341,13 +2349,13 @@
    "since": {
     "who": "older",
     "commit": "8ecdad513",
-    "how": "The row's text size is saved as 16px, the size no word there uses, in every build of the page since 20 December",
+    "how": "24px on the 1 December clone's phone sign-in, in the saved builds and now, in a page Bean passed",
     "verdict": "Bean passed this row: EC-188, \"Forgotten password link is supposed to be on the same line as keep me signed in tick box\", marked fixed on 15 December; EC-185 point 3, \"They're on the same row but are not vertically aligned.\", closed after; and the page by eye on 20 December, \"this set is perfectly cloned\". The 5px on phones was there then",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "not measured: the account page was rebuilt between 18 and 20 December",
-      "right": null
+      "value": "24px line, draft 19px",
+      "right": false
      },
      {
       "on": "2026-12-20",
@@ -2463,76 +2471,6 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "only the width of the switch can be set"
-   }
-  },
-  {
-   "id": "F38",
-   "points": [
-    "P1",
-    "P2",
-    "P4"
-   ],
-   "seen": "Eye Care's price bar starts 12px in for 2px, and its handle has a faint ring",
-   "measured": {
-    "draft": "2px, no ring",
-    "clone": "12px, ring",
-    "finished": "12px, ring"
-   },
-   "since": {
-    "who": "older",
-    "commit": "fa9b36976",
-    "how": "The same bar on the 1 December clone and now",
-    "verdict": "Bean raised the prices under the ends of this bar (EC-085, 15 December); no item names where the bar ends",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "the bar starts 12px in, draft 2px",
-      "right": false
-     },
-     {
-      "on": "2026-12-22",
-      "value": "12px (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
-      "right": false
-     },
-     {
-      "on": "2026-12-27",
-      "value": "12px",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
-   "layer": "theme",
-   "faultPoint": "woocommerce.css: the bar's side margin is 12px, half the end handle's 24px press area",
-   "cause": "The theme ends the bar at the middle of the end handles, so the bar is as long as the prices it can reach. The draft's bar runs on past both handles to 2px from the edge. Where the bar ends was fixed in the stylesheet and never offered as a setting, so the draft's could not be read",
-   "twin": {
-    "where": "The bar's height and colours, right since the 77",
-    "difference": "They have their own settings"
-   },
-   "reach": {
-    "how": "Price filters on the three clones",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "Nothing: empty keeps today's look"
-   },
-   "fix": {
-    "rule": "Where the bar ends is part of the slider's look and is read from the draft; empty keeps today's",
-    "reuses": "sgsShopSliderLook, where the site already chose its bar"
-   },
-   "tried": {
-    "reported": "Browser: 12 to 2px with the press area reaching past both ends",
-    "second": "Mama's shop has no price filter",
-    "opposite": "The press area stays 24px",
-    "invented": "not tried: both handles at one end"
-   },
-   "check": {
-    "run": "visitor-compare shop, price bar",
-    "today": "12px"
-   },
-   "verifier": {
-    "verdict": "corrected",
-    "said": "the first cause named the wrong middle: the bar ends at the handle itself; the draft simply runs on past it"
    }
   },
   {
@@ -2759,9 +2697,9 @@
     "finished": "not on that page"
    },
    "since": {
-    "who": "older",
-    "commit": "41768f371",
-    "how": "On 1 December the tape was not turned at all. It has turned with the photo since the photo's tilt was cured (MM-027); its own turn is refused in every kept run of the page",
+    "who": "mine",
+    "commit": "aee95b20c",
+    "how": "Nearer on 1 December: straight, for a draft turned by 1 degree. Since my change of 9 December the photo it sits on is turned by 4 and carries the tape round with it",
     "verdict": "Bean: \"Gallery items are missing the tilt pattern\" (MM-027, closed); no item names the tape",
     "kept": [
      {
@@ -2770,8 +2708,8 @@
       "right": false
      },
      {
-      "on": "2026-12-22",
-      "value": "4 degrees, its own turn refused",
+      "on": "2026-12-17",
+      "value": "4 degrees",
       "right": false
      },
      {
@@ -2781,7 +2719,7 @@
      }
     ]
    },
-   "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
+   "lastFix": "aee95b20c, mine, 9 December: turned photos the draft turns. The tape on them was not compared afterwards",
    "layer": "reading",
    "faultPoint": "fill-report gifts: shape: matrix(0.99863, -0.052336, …, -42, 0) cannot be held",
    "cause": "The draft centres the strip with a move and turns it, and the browser reports both as one shape. The tool takes a shape that only turns and refuses any other whole",
@@ -3099,26 +3037,26 @@
     "P2",
     "P4"
    ],
-   "seen": "The round photo that follows the pointer on Indus's brand range cards has an even pale veil, a blacker ring shadow and no white glow behind the words",
+   "seen": "Indus brand range cards: the hidden photo is revealed as in the draft, but without the fade over it and the white glow behind the words, so the words are harder to read",
    "measured": {
     "draft": "veil 50% fading to 30%; soft blue-grey shadow; white glow",
     "clone": "veil 30% all over; black shadow; no glow",
     "finished": "the clone's look"
    },
    "since": {
-    "who": "older",
-    "commit": "2d806a2aa",
-    "how": "The veil, shadow and glow have been fixed in the block since that commit; the 1 December clone has the same effect on the same cards",
+    "who": "mine",
+    "commit": "8f8213522",
+    "how": "The hidden photo first showed on the clone with my change of 12 December; the fade over it, the shadow and the glow behind the words came without the draft's look",
     "verdict": "IN-113, \"The hover reveal effect on ingredients cards is missing.\", closed as fixed by Bean on 15 December. It is about the glow being there at all; no item names the shade of the veil or the shadow",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "the block's own even veil and black shadow",
-      "right": false
+      "value": "the part was missing: no photo under the pointer",
+      "right": null
      },
      {
-      "on": "2026-12-22",
-      "value": "the same (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
+      "on": "2026-12-18",
+      "value": "the photo shows, with one even veil and no glow",
       "right": false
      },
      {
@@ -3128,7 +3066,7 @@
      }
     ]
    },
-   "lastFix": "none: not on the list of 77, whose comparison stopped at 40 differences a page (kept runs and the 26 December record searched for it)",
+   "lastFix": "8f8213522, mine, 12 December: put the draft's hidden photo under the pointer. Bean passed the effect on 15 December; the readability of the words over it was not raised",
    "layer": "block",
    "faultPoint": "fx-cursor-field.php: the two veil strengths are used as resting and hovered",
    "cause": "The spec asks for a veil that is a fade over the photo. The code took its two strengths as before and during the hover, so the photo always shows one even strength. The ring's shadow got only an on and off switch, and a card's words have no glow setting",
@@ -3743,7 +3681,7 @@
    "since": {
     "who": "older",
     "commit": "ef5a24d12",
-    "how": "The 1 December clone drew the desktop drawing on phones too, and two drawings on desktop",
+    "how": "The per-device drawings work: the finished Indus site shows all three through the background panel. No kept clone (1 December, 19 December to now) was given more than the desktop one",
     "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
     "kept": [
      {
@@ -4092,29 +4030,29 @@
     "finished": "the same empty circle on the same cards"
    },
    "since": {
-    "who": "older",
-    "commit": "6f3d09beb",
-    "how": "The same number of cards carry it on the 1 December clone and now, page by page",
+    "who": "mine",
+    "commit": "c7ea6688e",
+    "how": "On the 1 December clone the effect was attached to these cards and drew nothing: no ring, no fill, a white veil on a white card. My changes of 12 December (c7ea6688e, the ring) and 13 December (9bf5322cc, the pale fill) made it show",
     "verdict": "IN-113, \"The hover reveal effect on ingredients cards is missing.\", closed as fixed by Bean on 15 December. It is about the glow on the cards that should have it; no item names the empty circle on the cards that should not",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "the empty circle on the cards with no photo",
-      "right": false
+      "value": "nothing to see under the pointer",
+      "right": true
      },
      {
-      "on": "2026-12-22",
-      "value": "the same",
+      "on": "2026-12-18",
+      "value": "a pale circle with a white ring",
       "right": false
      },
      {
       "on": "2026-12-27",
-      "value": "the same 41 cards",
+      "value": "the same on 41 cards",
       "right": false
      }
     ]
    },
-   "lastFix": "none: the comparison listed the circle as a box seen only on the clone, and I took it for one that hides at rest on both sides",
+   "lastFix": "c7ea6688e and 9bf5322cc, mine, 12 and 13 December: gave the pointer effect the draft's ring and fill. Checked on cards with a photo; cards without one were not hovered",
    "layer": "filling",
    "faultPoint": "motion-behaviours.mjs::hostsFromTemplate answers the card template for the marker data-peek, and Fill writes the effect on every card made from it",
    "cause": "The draft draws all these cards from one template whose marker is filled in per card, and leaves the marker off a card with no photo. Our reader asks only whether the template has the marker, never whether the drawn card kept it, so every card counts",
@@ -26279,8 +26217,8 @@
   {
    "what": "Eye Care: Price bar",
    "where": "Eye Care, shop, 375, 768 and 1440",
-   "to": "F38",
-   "proof": "bar inset 12px at the left, handle ringed",
+   "to": "not a fault",
+   "proof": "Bean, 27 December: \"Slider for price is accepted different in some ways as the SGS version is superior with a min and max option to drag rather than just a max price choice.\"",
    "rows": [
     {
      "kind": "field",
@@ -39593,5 +39531,5 @@
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
  ],
- "proposed": "2026-12-27T19:32:04.000Z"
+ "proposed": "2026-12-27T19:45:29.000Z"
 }
