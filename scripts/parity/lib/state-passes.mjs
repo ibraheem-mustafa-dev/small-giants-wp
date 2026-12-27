@@ -64,12 +64,23 @@ export function stampDeclaredPath( d, l ) {
 // walk and the parts (`others`, named in the same order in `names`); those that read text properties (`propsOf`, the walk's property list for a pair; a group
 // finder reads none) own their text (`textOthers`); paint properties are read where they paint. A generated
 // pair's `liveAt` (the part each property's setting paints on) goes to its live read only: the draft has no such part.
+// A part the draft does draw is in `draftAt` ({ property: finder }): its draft read takes the property there.
 // Its `draftLayoutAt` (the draft wrapper whose layout the block draws itself) goes to its draft read only, as `layoutAt`.
 export const readOpts = ( pairs, p, side, propsOf = ( q ) => q.props || DEFAULT_PROPS ) => {
 	const others = pairs.filter( ( q ) => q !== p && q[ side ] );
 	const readsText = ( q ) => ! q[ side ].group && propsOf( q ).some( ( x ) => TEXT_CARRIED.includes( x ) );
-	return { others: others.map( ( q ) => q[ side ] ), names: others.map( ( q ) => q.name ), textOthers: others.filter( readsText ).map( ( q ) => q[ side ] ), paintPart: true, idleCentre: true, ...( 'live' === side && p.liveAt ? { liveAt: p.liveAt } : {} ), ...( 'draft' === side && p.draftLayoutAt ? { layoutAt: p.draftLayoutAt } : {} ) };
+	return { others: others.map( ( q ) => q[ side ] ), names: others.map( ( q ) => q.name ), textOthers: others.filter( readsText ).map( ( q ) => q[ side ] ), paintPart: true, idleCentre: true, ...( 'live' === side && p.liveAt ? { liveAt: p.liveAt } : {} ), ...( 'draft' === side && p.draftLayoutAt ? { layoutAt: p.draftLayoutAt } : {} ), ...( 'draft' === side && p.draftAt ? { draftAt: p.draftAt } : {} ) };
 };
+
+// Where the live block did not print the part a property is read on (`offPart`), the live value is the root's, so the draft's is too
+// (`rootStyles`, collect.mjs::collectPair): a part against a whole block is never compared.
+export function samePlace( d, l ) {
+	for ( const p of l?.offPart ?? [] ) {
+		if ( d?.rootStyles && p in d.rootStyles ) {
+			d.styles[ p ] = d.rootStyles[ p ];
+		}
+	}
+}
 
 // Scroll-in pairs: the animations started ~60ms after each is scrolled to, and its pose once settled
 // (`scrollWait`, default 1500ms). The pre-scroll pose is read by the caller before anything scrolls.

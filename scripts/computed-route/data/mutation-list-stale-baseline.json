@@ -1,8 +1,4 @@
 {
-	"tests/fill-entrance-opener.mutations.json": [
-		"opener?.state && await openWith( page, opener );",
-		"opener?.state && await openWith( page, opener );"
-	],
 	"tests/fill-motion-reporting.mutations.json": [
 		"( 'string' === typeof r ? r : r.text )"
 	],

@@ -1,0 +1,102 @@
+{
+ "title": "The lens chooser's intro lines: the clone lets the first one run the full column where the draft stops it at 56 characters (Eye Care reclone e1)",
+ "bean": [
+  "Can you share a comparison screenshot pair for the other new item?",
+  "For the lens flow, did you check how the fit settings work on the lens flow? (Can check the test site). I feel like we made some settings for it that set it up so it would fit its parts nicely above the fold. Also, it can kind of make sense for us to make it capable of cloning it so we can make sure we can clone anything fix but that setting in the draft doesn't make sense to me. It seems worse visually to me.",
+  "Yes to all 3 and also setting the fit to screen option should be the default on the clone too"
+ ],
+ "points": {
+  "P1": "The intro line's width differs between draft and clone",
+  "P2": "How do the fit settings work on the lens flow",
+  "P3": "The narrow intro looks worse: Eye Care keeps the full width",
+  "P4": "Fit to screen is the default on the clone too"
+ },
+ "found": [
+  {
+   "what": "Step 1 intro has no width limit on the clone",
+   "where": "Eye Care lens chooser step 1, 1440 and 1920",
+   "to": "F1"
+  },
+  {
+   "what": "Steps 4 and 8 intro about 20px narrower on the clone (569.4px against 589.7px)",
+   "where": "Eye Care lens chooser, 1440",
+   "to": "F1"
+  },
+  {
+   "what": "The step scrolls on the clone and on the draft, and does not on the finished site",
+   "where": "Eye Care lens chooser step 1, 1440x900",
+   "to": "not a fault",
+   "proof": "draft scrolls 127px, clone 128px, finished 0px: the clone copied the draft (lib/skeleton-choice-flow.mjs wrote fitToScreen false for a draft whose questions scroll). Bean ruled on 27 December that a clone keeps the block's own default, fit on."
+  }
+ ],
+ "notFaults": [
+  {
+   "points": [
+    "P2",
+    "P4"
+   ],
+   "what": "Fit to screen is off on the clone",
+   "why": "It copied the draft faithfully. Bean's ruling (27 December) replaces that: the clone leaves the block's default, on. Tried on the clone in a browser tab: steps 1 to 4 need no scrolling at 1440x900, nor does step 1 at 1440x700, 1920x1080 and 768x1024."
+  },
+  {
+   "points": [
+    "P3"
+   ],
+   "what": "Eye Care's intro differs from the draft's 56 characters",
+   "why": "Bean's taste ruling (27 December): Eye Care keeps the full width. It is written as a ruling in the client's divergences.json, not as a rule of the tool."
+  }
+ ],
+ "faults": [
+  {
+   "id": "F1",
+   "points": [
+    "P1"
+   ],
+   "seen": "On Eye Care's lens chooser the first step's intro runs on one line across the whole column; in the draft it stops at 56 characters and takes two lines. Two later steps' intros are about 20px narrower than the draft's.",
+   "measured": {
+    "draft": "569.4px (step 1), 589.7px (steps 4 and 8)",
+    "clone": "861.8px (step 1, max-width none), 569.4px (steps 4 and 8)",
+    "finished": "569.4px on step 1: the block's own 56ch default, no introWidth saved"
+   },
+   "since": {
+    "who": "older",
+    "commit": "fc0d7f3f4",
+    "how": "The rule that names the part was written for the notes Fill keeps (691241bdf, 21 November 2026). The comparison first used it on 8 December (fc0d7f3f4), which moved the live side to the part and left the draft side on the whole block. Every kept lens run that wrote introWidth has it; no block or draft change made it appear."
+   },
+   "lastFix": "F44 in 2026-12-26-reclone-faults.json: its first half matches a width stated in characters by its stated value, and that is built. This half was found while building it: Solve still removes the limit afterwards, because it compares two different elements.",
+   "layer": "comparison",
+   "faultPoint": "The solved lens tree holds introWidth: none on step 1; solve.mjs wrote it from a max-width row of the question's root pair, whose live side was read on the intro (lib/fill-config.mjs::liveReads puts liveAt max-width on it, from lib/ledger-paint.mjs::paintSlots) and whose draft side was read on the question's box.",
+   "cause": "paintSlots names, for a block-root pair, the part that holds the block's default look, so that a container's padding is compared with the padding its inner band paints. That assumes the draft has no element of its own for that part, which was true of the bands it was written for. Its branch for written settings leaves out a part the draft does draw (targetSlots); its default-look branch has no such test, so the live side moves to the intro while the draft side stays on the question box, whose max-width is none.",
+   "twin": {
+    "where": "Step 6 of the same flow, equal on both sides, and every container whose padding is read on its inner band",
+    "difference": "In those the draft side and the live side name the same thing: the band has no draft element of its own, and step 6's stated width resolves to the same width. On step 1 the intro has its own draft element and the draft side is not read there."
+   },
+   "reach": {
+    "how": "Script over the saved pairs of the three clones: 1057 moved parts are also targets, 223 of them share the root's draft element (right by definition), 834 have their own. 227 of those were visited in a browser on 14 surfaces at 1440; 69 could be measured, 158 could not (not drawn at rest). The figures below are the 69; the one wrong place is the intro width, seen on three lens steps.",
+    "places": 69,
+    "right": 68,
+    "wrong": 1,
+    "rollback": "Taking the rule out would compare a container's padding with its outer box again and report a false 0px on every padded container."
+   },
+   "fix": {
+    "rule": "When a block-root pair reads a property on a part of the block because that part holds the block's default look, and the draft has an element of its own for that part, the draft side reads the property on that element; where the live block did not print the part, both sides keep the root. A property Fill itself wrote keeps the place Fill read it, and text, layout and paint properties, which are never read on a part, are left alone.",
+    "reuses": "The node's own list of draft elements per part, taken in its own loop copy (lib/origin-pairs.mjs::ownPartFinder beside ownCopyKey), and the read options that carry draftLayoutAt (parity/lib/state-passes.mjs::readOpts)."
+   },
+   "tried": {
+    "reported": "Lens flow: the intro reads 56ch against 56ch and the write to none goes",
+    "second": "Not tried on a second page: the lens steps are the only place in the three clones where the rule was measured to be wrong. An earlier trial on Mama's and Indus (46 reads agree, 7 differ) covered properties the comparison never reads on a part, so it proves nothing here. The three reclones are the test: each run's differences are compared with the last.",
+    "opposite": "A container whose padding is painted by its inner band, which the draft has no element for: unchanged, still read on the band against the draft's box",
+    "invented": "tests/walker-draft-part.test.mjs: invented pages with the same limit, a lost limit, a live part not printed, a draft part not drawn and three loop copies"
+   },
+   "check": {
+    "run": "read introWidth in the solved lens tree after a clone, or measure the intro at 1440",
+    "today": "fails: introWidth none, 861.8px against 569.4px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The cause is confirmed in the code, in Solve's report (introWidth written as none, draft none against live 569.408px) and in the solved tree. Corrected: the commit that made it act is fc0d7f3f4, not 691241bdf; the fix must be limited to default looks and take the draft element from the node's own targets, since the pair list has no pair for the intro; the earlier second-case trial did not test the fix. All three are in the record and the build."
+   }
+  }
+ ],
+ "proposed": "2026-12-27T01:29:22.000Z"
+}

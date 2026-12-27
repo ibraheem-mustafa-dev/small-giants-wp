@@ -13,7 +13,7 @@ import { glyphContrastRows } from './glyph-contrast.mjs';
 import { stampRefs, dropUnmatched, markMispaired } from './ref-trace.mjs';
 import { judgeDivergence } from './divergences.mjs';
 import { partEffects } from './parts.mjs';
-import { stampDeclaredPath } from './state-passes.mjs';
+import { samePlace, stampDeclaredPath } from './state-passes.mjs';
 
 // Where each pair sits in the page's flow (ref-traced walks): pairs with no configured anchor, in draft reading
 // order, are measured from the pair before them (top to top), and the first from the top of <main>. A shift is then
@@ -101,6 +101,7 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 	run.pairs[ '(state)' ] = { draft: d.log, live: l.log, diffs: judge( '(state)', driveDiffs( d.log, l.log ) ) };
 	const flow = cfg.refPrefix ? flowOffsets( pairsFor( state ), d.snap, l.snap, { draft: d.mainY, live: l.mainY }, tol ) : {};
 	for ( const p of pairsFor( state ) ) {
+		samePlace( d.snap[ p.name ], l.snap[ p.name ] );
 		// A presence row bareWrapper drops is recorded on the pair as `dropped` (rule `bare-wrapper`, with the nested pairs
 		// it rests on), so a wrong drop shows in report.json.
 		const raw = comparePair( p, d.snap[ p.name ], l.snap[ p.name ], { ...tol, ...( p.tolerance || {} ) }, everyState[ p.name ] ?? null );

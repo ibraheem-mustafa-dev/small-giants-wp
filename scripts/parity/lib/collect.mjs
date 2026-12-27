@@ -126,7 +126,9 @@ export function resolveFinder( finder ) {
 // never reads an inner pair's label, paint.mjs::textCarrier; every other pair where absent); `paintPart`, read the paint properties from the
 // element that paints them (paint.mjs::paintElement); `liveAt` ({ property: slot }, the live side of a generated pair), the
 // part of the block each property's setting paints on (paint.mjs::partElement): a container's padding is read on its inner
-// band. The text, layout and paint properties keep their own element, and a part the block does not print keeps the root's read. `layoutAt` (a finder,
+// band. The text, layout and paint properties keep their own element, and a part the block does not print keeps the root's read
+// (named in the result's `offPart`). `draftAt` ({ property: finder }, the draft side): the draft's own element for that part; the root's own
+// values of those properties are in `rootStyles`. `layoutAt` (a finder,
 // the draft side of a generated pair): the draft wrapper whose layout the block draws itself, where the layout properties are read.
 export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, pathSrc, paintSrc, pseudoProps = null, opts = null ] ) {
 	// eslint-disable-next-line no-new-func
@@ -370,9 +372,11 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		}
 		return f;
 	};
-	const parts = Object.fromEntries( Object.entries( run ? {} : opts?.liveAt || {} )
+	const onPart = Object.entries( run ? {} : opts?.liveAt || opts?.draftAt || {} )
 		.filter( ( [ p ] ) => props.includes( p ) && ! [ ...TEXT_PROPS, ...LAYOUT, ...PAINT ].includes( p ) )
-		.map( ( [ p, slot ] ) => [ p, partElement( el, slot, refPrefix ) ] ).filter( ( [ , e ] ) => e ) );
+		.map( ( [ p, at ] ) => [ p, opts.liveAt ? partElement( el, at, refPrefix ) : resolve( at ) ] );
+	const parts = Object.fromEntries( onPart.filter( ( [ , e ] ) => e ) );
+	const offPart = opts?.liveAt ? onPart.filter( ( [ , e ] ) => ! e ).map( ( [ p ] ) => p ) : [];
 	const styles = {};
 	for ( const p of run ? props.filter( ( x ) => ! finder.group && TEXT_PROPS.includes( x ) ) : props ) {
 		const src = TEXT_PROPS.includes( p ) ? ccs : ( LAYOUT.includes( p ) ? lcs : ( PAINT.includes( p ) ? pcs : ( parts[ p ] ? getComputedStyle( parts[ p ] ) : cs ) ) );
@@ -726,6 +730,8 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	const imgEl = el.matches( 'img' ) ? el : ( 1 === el.querySelectorAll( 'img' ).length ? el.querySelector( 'img' ) : null );
 	return {
 		trace,
+		...( offPart.length ? { offPart } : {} ),
+		...( opts?.draftAt && Object.keys( parts ).length ? { rootStyles: Object.fromEntries( Object.keys( parts ).map( ( p ) => [ p, cs.getPropertyValue( p ).trim() ] ) ) } : {} ),
 		...( Object.keys( marginShows ).length ? { marginShows } : {} ),
 		// Words cut with "…", or a button label shrunk to fit them (text-shrink.mjs).
 		...( 'ellipsis' === ccs?.textOverflow && carrier.scrollWidth > carrier.clientWidth ? { cut: true } : {} ),

@@ -15530,25 +15530,6 @@
     },
     {
       "slug": "sgs/filter-search",
-      "attr": "termCheckMarkColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "termCheckMark"
-      }
-    },
-    {
-      "slug": "sgs/filter-search",
-      "attr": "termCheckMarkColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "termCheckMark",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/filter-search",
       "attr": "termCountColour",
       "fields": {
         "css_property": "color",
@@ -19910,6 +19891,25 @@
     },
     {
       "slug": "sgs/gallery",
+      "attr": "lightboxButtonBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "lightbox-button"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxButtonBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "lightbox-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -19981,32 +19981,11 @@
     },
     {
       "slug": "sgs/gallery",
-      "attr": "tileColour",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "GRID_AREA",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
       "attr": "tileColourGradient",
       "fields": {
         "css_property": "background-image",
         "css_layer": "GRID_AREA",
         "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
-      "attr": "tileColourHover",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "GRID_AREA",
-        "css_element": "item",
-        "css_state": "hover"
       }
     },
     {
@@ -33194,7 +33173,8 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "toggle-label-selected"
+        "css_element": "toggle-label-selected",
+        "css_state": "checked"
       }
     },
     {
@@ -33231,7 +33211,8 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "toggle-label-selected"
+        "css_element": "toggle-label-selected",
+        "css_state": "checked"
       }
     },
     {
@@ -36919,25 +36900,6 @@
     },
     {
       "slug": "sgs/product-search",
-      "attr": "iconButtonColourText",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "icon-toggle"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "iconButtonColourTextHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "icon-toggle",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -39771,6 +39733,25 @@
       "attr": "scaleHover",
       "fields": {
         "css_property": "transform",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "social"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "social",
         "css_state": "hover"
       }
     },
@@ -52043,6 +52024,25 @@
       }
     },
     {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckMarkColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheckMark"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckMarkColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheckMark",
+        "css_state": "hover"
+      }
+    },
+    {
       "slug": "sgs/filter-switch",
       "attr": "trackWidth",
       "fields": {
@@ -56181,25 +56181,6 @@
     },
     {
       "slug": "sgs/gallery",
-      "attr": "lightboxButtonBackgroundColour",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "lightbox-button"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
-      "attr": "lightboxButtonBackgroundColourHover",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "lightbox-button",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
       "attr": "lightboxButtonColour",
       "fields": {
         "css_property": "color",
@@ -56355,6 +56336,27 @@
         "css_property": "border-width",
         "css_layer": "GRID_AREA",
         "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "tileColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "GRID_AREA",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "tileColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "GRID_AREA",
+        "css_element": "item",
+        "css_state": "hover"
       }
     },
     {
@@ -64594,6 +64596,25 @@
     },
     {
       "slug": "sgs/product-search",
+      "attr": "iconButtonColourText",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "icon-toggle"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourTextHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "icon-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
       "attr": "iconButtonColourTextOpen",
       "fields": {
         "css_property": "color",
@@ -66667,25 +66688,6 @@
       "attr": "socialLinkBorderColourHover",
       "fields": {
         "css_property": "border-color",
-        "role": "color",
-        "css_element": "social",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/team-member",
-      "attr": "socialLinkColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "social"
-      }
-    },
-    {
-      "slug": "sgs/team-member",
-      "attr": "socialLinkColourHover",
-      "fields": {
-        "css_property": "color",
         "role": "color",
         "css_element": "social",
         "css_state": "hover"

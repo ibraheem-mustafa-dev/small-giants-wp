@@ -33,7 +33,7 @@ test( 'a part target is left alone, and a select goes to its own declared part',
 
 test( 'a gradient border\'s masked ring holds none of the part\'s own ground, padding or radius', () => {
 	const held = placedBy( openDb(), 'sgs/filter-search', [ 'input' ] );
-	for ( const prop of [ 'background-color', 'padding', 'border-radius' ] ) {
+	for ( const prop of [ 'background-image', 'padding', 'border-radius' ] ) {
 		assert.equal( held.has( prop ), false, prop );
 	}
 	assert.equal( held.has( 'border-color' ), true );

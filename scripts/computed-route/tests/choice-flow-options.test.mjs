@@ -159,7 +159,7 @@ test( 'MUST FAIL: the summary names each answer in the draft\'s words, and a pic
 test( 'MUST FAIL: a summary with no title, a flow that scrolls and a flow with no Buy now button say so; one with them keeps them', () => {
 	const { flow, steps } = flowOf();
 	assert.equal( flow.attributes.pricePanelTitle, '' );
-	assert.equal( flow.attributes.fitToScreen, false );
+	assert.equal( flow.attributes.fitToScreen, undefined, 'a flow that scrolls keeps the block\'s own fit to screen' );
 	assert.equal( steps.at( -1 ).innerBlocks[ 0 ].attributes.showBuyNow, false );
 	const titled = flowOf( { list: changed( 7, { words: 'Your hamper' } ) } );
 	assert.equal( titled.flow.attributes.pricePanelTitle, 'Your hamper' );

@@ -228,7 +228,7 @@
 				"sgsShopHeaderPaddingBlock": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-top,padding-bottom", "css_element": "filter-header" },
 				"sgsShopHeaderPaddingInline": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-left,padding-right", "css_element": "filter-header" },
 				"sgsShopDrawerFrameWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-width,border-right-width,border-bottom-width,border-left-width", "css_element": "filter-drawer" },
-				"sgsShopDrawerPaddingInline": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-left,padding-right", "css_element": "filter-drawer" },
+				"sgsShopDrawerPaddingInline": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding-left,padding-right", "css_element": "filter-body" },
 				"sgsShopSegmentHeight": { "type": "string", "role": "layout", "css_property": "min-height", "css_element": "segment" },
 				"sgsShopGroupGap": { "type": "string", "role": "layout", "css_property": "gap", "css_element": "group-summary" },
 				"sgsShopGroupCountSize": { "type": "string", "role": "typography", "css_property": "font-size", "css_element": "group-count" },

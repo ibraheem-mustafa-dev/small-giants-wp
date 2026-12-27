@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/origin-pairs.mjs", "find": "|| JSON.stringify( part ) === JSON.stringify( root )", "replace": "", "why": "a part sharing the block's own element is named" },
+	{ "file": "lib/origin-pairs.mjs", "find": "return undefined === own ? null : ( own ? { ...part, tpl: own } : part );", "replace": "return part;", "why": "another copy's part is read" },
+	{ "file": "lib/fill-config.mjs", "find": "...( Object.keys( draftAt ).length ? { draftAt } : {} )", "replace": "", "why": "the pair names no draft part" },
+	{ "file": "lib/pairs.mjs", "find": "${ p.draftAt ? `, draftAt: ${ JSON.stringify( p.draftAt ) }` : '' }", "replace": "", "why": "the config text drops draftAt" },
+	{ "file": "../parity/lib/state-passes.mjs", "find": "...( 'draft' === side && p.draftAt ? { draftAt: p.draftAt } : {} )", "replace": "", "why": "draftAt never reaches the read" },
+	{ "file": "../parity/lib/state-passes.mjs", "find": "d.styles[ p ] = d.rootStyles[ p ];", "replace": "", "why": "a draft part is compared with the whole live block" },
+	{ "file": "../parity/lib/collect.mjs", "find": "opts.liveAt ? partElement( el, at, refPrefix ) : resolve( at )", "replace": "opts.liveAt ? partElement( el, at, refPrefix ) : null", "why": "the draft read stays on the root" },
+	{ "file": "../parity/lib/collect.mjs", "find": "onPart.filter( ( [ , e ] ) => ! e ).map( ( [ p ] ) => p )", "replace": "[]", "why": "a part the block did not print is not named" }
+]

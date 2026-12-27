@@ -490,11 +490,10 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	// The flow's own settings.
 	const A = out.attributes;
 	A.flowLayout = ( R.showcaseKinds || [] ).includes( surfaceKind ) ? 'showcase' : 'compact';
-	// A draft whose questions sit in a scrolling box keeps its pictures' size and scrolls; the block's own default shrinks them.
+	// The box the draft's questions scroll in, for the footer below. The flow keeps the block's own Fit to screen default (on).
 	const scrolls = ( k ) => rec( k ).style.static.some( ( [ p, v ] ) => 'overflow-y' === p && /^(?:auto|scroll)$/.test( v ) );
 	const above = ( k ) => ( k && k !== rootKey ? [ k, ...above( t.parent( k ) ) ] : [] );
 	const scroller = 'showcase' === A.flowLayout && boxes.length ? above( boxes[ 0 ] ).find( scrolls ) ?? null : null;
-	scroller && ( A.fitToScreen = false );
 	// The footer bar stays in view while the step scrolls when it sits outside the box that scrolls.
 	const footer = pieces.next ?? pieces.add;
 	scroller && footer && ! above( footer ).includes( scroller ) && ( A.stickyFooter = true );

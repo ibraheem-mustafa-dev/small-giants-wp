@@ -1,1 +1,39 @@
-[]
+[
+ {
+  "id": "B-1",
+  "scope": "Lens chooser: each step's intro line",
+  "node": "sgs/choice-flow-question",
+  "block": "sgs/choice-flow-question",
+  "surfaces": [
+   "flow-choice-flow-add-prescription-lenses"
+  ],
+  "state": "*",
+  "property": "max-width",
+  "expected": {
+   "rule": "bean-choice"
+  },
+  "reason": "The draft stops the intro at 56 characters; Bean chose the full width, which reads better and leaves the pictures more room.",
+  "decided": "2026-12-27 Bean's ruling",
+  "apply": {
+   "set": {
+    "introWidth": "none"
+   }
+  }
+ },
+ {
+  "id": "B-2",
+  "scope": "Shop: the brand list in the filters",
+  "node": "*",
+  "block": "sgs/filter-search",
+  "surfaces": [
+   "shop"
+  ],
+  "state": "*",
+  "property": "style:font-weight \"ray-ban\"",
+  "expected": {
+   "rule": "bean-choice"
+  },
+  "reason": "The draft draws its top brands heavier; Bean dropped that, so every brand keeps one weight.",
+  "decided": "2026-12-27 Bean's ruling"
+ }
+]

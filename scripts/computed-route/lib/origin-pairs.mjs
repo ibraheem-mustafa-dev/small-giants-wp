@@ -96,6 +96,24 @@ function ownCopyKey( key, base, parentOf ) {
 // from inside the block's own element.
 const SPECIAL_SLOT = /^>|::/;
 
+// The draft element a node (lib/fill-skeleton.mjs::skeletonNodes) has for one part of its block, as a finder, in the node's own loop copy; null where the
+// part has none, shares the block's own element or is not drawn in this copy.
+export function ownPartFinder( n, slot, inventory = null ) {
+	const of = ( s ) => n.targets.find( ( t ) => t.slot === s )?.finder ?? null;
+	const part = SPECIAL_SLOT.test( slot ) ? null : of( slot );
+	const root = of( '' ) ?? n.node?.draftRef ?? null;
+	if ( ! part || JSON.stringify( part ) === JSON.stringify( root ) ) {
+		return null;
+	}
+	const key = keyOf( part );
+	const base = keyOf( root );
+	if ( ! key || ! base || ! inventory?.elements?.length ) {
+		return part;
+	}
+	const own = ownCopyKey( key, base, new Map( inventory.elements.map( ( e ) => [ e.key, e.parentKey ?? null ] ) ) );
+	return undefined === own ? null : ( own ? { ...part, tpl: own } : part );
+}
+
 // Whether the draft element `key` is one copy of a loop: another copy of its template sits under the same parent.
 function inLoop( key, parentOf ) {
 	return [ ...parentOf.keys() ].some( ( k ) => k !== key && parentOf.get( k ) === parentOf.get( key ) && copylessKey( k ) === copylessKey( key ) );

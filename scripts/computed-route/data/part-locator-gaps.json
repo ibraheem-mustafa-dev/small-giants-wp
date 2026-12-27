@@ -281,10 +281,15 @@
 		},
 		"filtersearch sgs/filter-search": {
 			"term-name": "the brand search block's term-name hover colour paints the suggestion rows the block draws once a visitor types: the draft draws no suggestion row to read, so there is nothing to locate (R118)",
-			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)"
+			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)",
+			"termCheck": "the block draws its list rows only once a visitor types: the draft draws no such row to read",
+			"termCheckMark": "the block draws its list rows only once a visitor types: the draft draws no such row to read",
+			"termCount": "the block draws its list rows only once a visitor types: the draft draws no such row to read"
 		},
 		"shopfilter woocommerce/product-filters": {
-			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width",
+			"segment": "the one-choice buttons' least height (sgsShopSegmentHeight) is chosen by the site build's shop options from the draft's row of buttons (lib/site-build-shop-options.mjs)",
+			"filter-body": "the drawer's side space (sgsShopDrawerPaddingInline) is chosen by the site build's shop options from the draft's own rail (lib/site-build-shop-options.mjs)"
 		},
 		"shopchips woocommerce/product-filter-chips": {
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
@@ -313,7 +318,8 @@
 			"help": "the line of help under the note: no draft draws one in the checkout step",
 			"panel": "the box the block draws around the gift fields: a draft draws the fields straight in the step, so no one element stands for it",
 			"switch": "the tick box that turns a gift on in the basket; the checkout step draws two tiles instead",
-			"wrapper": "the block's own margin and device-visibility settings: the step around the tiles is the checkout's step, not the block's root"
+			"wrapper": "the block's own margin and device-visibility settings: the step around the tiles is the checkout's step, not the block's root",
+			"switchText": "the words beside the tick box that turns a gift on in the basket; the checkout step draws two tiles instead"
 		},
 		"drawer-gift sgs/gift-order": {
 			"label": "the note box's own label: the note-only shape a basket panel takes hides it from sight",
@@ -328,6 +334,18 @@
 		"gift sgs/gift-order": {
 			"giftOnly": "the line standing in for the gift tiles belongs to the checkout's gift step, where the giftstep group locates it; the basket's gift box draws a tick box",
 			"giftOnlyTick": "the line standing in for the gift tiles belongs to the checkout's gift step, where the giftstep group locates it; the basket's gift box draws a tick box"
+		},
+		"buybox sgs/buybox": {
+			"guidedBack": "printed only in the guided layout, a one-question-at-a-time set builder: no draft product page draws one",
+			"guidedNext": "printed only in the guided layout, a one-question-at-a-time set builder: no draft product page draws one",
+			"note-input": "the box's optional note field, off by default: no draft product page draws one",
+			"notify": "the back-in-stock box, shown only for a sold-out choice: no draft product page draws one",
+			"per-unit": "printed hidden until a shopper has picked items one by one: no draft product page draws it when it opens",
+			"step": "the plus and minus buttons of a set picked by number of each item: no draft product page outside a custom build draws them",
+			"undo": "printed hidden until a shopper has picked items one by one: no draft product page draws it when it opens"
+		},
+		"productcard sgs/product-card": {
+			"ratingEmpty": "the words a card shows in place of stars while a product has no review: a draft card always draws its stars"
 		}
 	}
 }

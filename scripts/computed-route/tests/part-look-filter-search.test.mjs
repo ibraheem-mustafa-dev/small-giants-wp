@@ -55,9 +55,9 @@ test( 'MUST FAIL: the shop-filter-search surface names sgs/filter-search on the 
 	assert.deepEqual( [ s?.block, s?.group, s?.template, s?.entryOf, s?.pageRole ], [ 'sgs/filter-search', 'filtersearch', 'archive-product', 'shop', 'shop' ] );
 	assert.ok( LOC.groups.filtersearch?.parts?.input, 'the input part has a locator' );
 	assert.match( PART_LOOK, /const SURFACES = \[[^\]]*'shop-filter-search'/ );
-	// Every css_element the block's look rows name, bar the block's own wrapper and the term name's hover colour, has a locator.
+	// Every css_element the block's look rows name, bar the block's own wrapper and the parts of the list rows it draws once a visitor types, has a locator.
 	const elements = [ ...new Set( blockRows( 'sgs/filter-search' ).rows.filter( ( r ) => r.css_property ).map( ( r ) => r.css_element ).filter( Boolean ) ) ];
-	assert.deepEqual( elements.filter( ( e ) => ! Object.keys( LOC.groups.filtersearch?.parts || {} ).includes( e ) ).sort(), [ 'term-name', 'wrapper' ] );
+	assert.deepEqual( elements.filter( ( e ) => ! Object.keys( LOC.groups.filtersearch?.parts || {} ).includes( e ) ).sort(), [ 'term-name', 'termCheck', 'termCheckMark', 'termCount', 'wrapper' ] );
 } );
 
 test( 'MUST FAIL: the brand search input in the filter panel is found, and its 14px size, weight and family are written to inputFont*; the tick box and the price range are not it', async () => {

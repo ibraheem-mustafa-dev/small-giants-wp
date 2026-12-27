@@ -7,6 +7,7 @@ import { skeletonPairs, tplSelector } from './origin-pairs.mjs';
 import { refOf, REF_PREFIX } from './tree.mjs';
 import { openerSource, liveOpenerSource } from './fill-open.mjs';
 import { paintSlots } from './ledger-paint.mjs';
+import { ownPartFinder } from './origin-pairs.mjs';
 import { gapMarginOf } from './fill-gap-margin.mjs';
 import { stateDraftSource, stateLiveSource } from './walker-states.mjs';
 
@@ -32,6 +33,8 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // rule (lib/ledger-paint.mjs::paintSlots: the part the written setting paints, else the one part holding the block's default
 // look). A container's padding sits on its inner band, so read on the wrapper a written 12px is a false 0px row. writes: Fill's
 // write rows; calFor( block, node ): the node's setting record and look. A pair on a part of the block already measures that part.
+// Where the draft has an element of its own for a part whose look is the block's default, `draftAt` ({ property: finder }) names it and
+// the draft side is read there: a question's intro compared with the draft's intro, never with the draft's whole question box.
 // A block-root pair also carries `held` ({ property: why }): each property Fill settled `parent-held` on that block's root (a
 // block above draws it: the accordion's answer padding round the answer's text, lib/fill-shared-element.mjs), which Solve
 // leaves to that block instead of writing it again on this one (solve.mjs::writeRound). settled: Fill's settled rows.
@@ -40,7 +43,7 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // A block whose margin stands in for its draft parent's gap (lib/fill-gap-margin.mjs::gapMarginOf) carries `gapSpace`, that space per width, which
 // the walker accepts over the draft's own margin, and holds `margin-bottom` from Solve.
 // Where the width is in the items' padding instead (`slots`, `prop`), each item pair holds that property and the setting's tiers.
-export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {} } ) {
+export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {}, inventory = null } ) {
 	const flat = [];
 	const go = ( list ) => list.forEach( ( n ) => {
 		flat.push( n );
@@ -53,7 +56,8 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const cal = n ? calFor( n.name, n ) : null;
 		const moves = cal ? paintSlots( { slot: '' }, writes.filter( ( w ) => w.node === p.ref ), cal, { paint: cal, targetSlots: new Set( [ '', ...n.targets.map( ( t ) => t.slot ) ] ) } ) : new Map();
 		const held = p.slot ? [] : settled.filter( ( r ) => r.node === p.ref && '' === ( r.slot ?? '' ) && 'parent-held' === r.reason && ! r.state );
-		const moved = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
+		const draftAt = Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, 'default paint' === m.from ? ownPartFinder( n, m.slot, inventory ) : null ] ).filter( ( [ , f ] ) => f ) );
+		const moved = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ), ...( Object.keys( draftAt ).length ? { draftAt } : {} ) } : p;
 		// A split hero lays out the grid its draft wrapper held (lib/fill-host-wrappers.mjs): the walker reads the draft's layout on it.
 		const grid = n?.node?.draftHostWrappers?.grid;
 		const out = grid ? { ...moved, draftLayoutAt: grid } : moved;
@@ -187,6 +191,6 @@ export function walkerConfigs( { surface, nodes, tree, inventory = null, draftUr
 		baseFile,
 		baseText: baseConfigText( { surface, draftUrl, liveUrl, open, opener, notApplicable, divergences, state, walk, prime, roots: surfaceRoots( nodes, tree, inventory ) } ),
 		fullFile: `${ surface }.fill.mjs`,
-		fullText: configText( baseFile, surface, liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled, linePitches } ) ),
+		fullText: configText( baseFile, surface, liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled, linePitches, inventory } ) ),
 	};
 }

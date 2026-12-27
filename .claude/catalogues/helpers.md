@@ -1313,6 +1313,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
 | `CloseIconControls.js` | `CloseIconControls (default)`, `CloseIconSizeControl`, `CloseIconStrokeControl`… | CloseIconControls: the inspector controls for the shared close-button set (includes/helpers-close-icon.php). |
 | `CloseOffsetControl.js` | `CloseOffsetControl (default)`, `closeOffsetAt`, `closeOffsetTransform` | CloseOffsetControl: the inspector control for the shared close-offset shape (includes/helpers-close-offset.php). |
+| `colourRulesCss.js` | `colourRulesCss (default)` | Editor-canvas CSS for flat colour settings: one rule per selector, holding the values that are set. |
 | `ColumnShapePicker.js` | `ColumnShapePicker (default)`, `weightsToTrack`, `activeShapeKey`, `ColumnShapePicker` | ColumnShapePicker — pick a column SHAPE by clicking a diagram (FR-37-42). |
 | `ControlLabelContext.js` | `ControlLabelContext` | The visible label of the wrapper a control sits in (`ResponsiveOverride`). A control mounted without its own label takes this as… |
 | `DateTimePickerField.js` | `DateTimePickerField (default)` | DateTimePickerField — the SGS standard DATE control (golden-controls.json goldens/input.json `date` row, Bean-approved live… |
@@ -1389,7 +1390,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**86 files.**
+**87 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 
