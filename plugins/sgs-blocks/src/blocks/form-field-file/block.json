@@ -67,6 +67,24 @@
                     "clusters": [],
                     "_note": "Renders as <input type=\"file\" class=\"sgs-form-field__file-input\"> inside a <div class=\"sgs-form-field__file-zone\"> (drop-zone label, progress bar, preview — all shared framework CSS, no per-instance style attribute). allowedTypes/maxSize/uploadText are content/behaviour attributes (accept types, size limit, drop-zone copy), not style properties. clusters: [] is a genuine gap."
                 },
+                "zone": {
+                    "label": "Upload box",
+                    "order": 5,
+                    "selector": ".sgs-form-field__file-label",
+                    "motion": false,
+                    "clusters": [],
+                    "attrMap": {
+                        "css:border-color": "fileLabelBorderColour"
+                    },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:border-color": "fileLabelBorderColourHover"
+                            }
+                        }
+                    },
+                    "_note": "This field's own upload box border colour (the file input itself in the native look), wherever the field stands; it outranks the parent form's Upload zone box colour, and unset prints nothing."
+                },
                 "help": {
                     "label": "Help text",
                     "order": 3,
@@ -92,6 +110,8 @@
             "default": "",
             "role": "content"
         },
+        "fileLabelBorderColour": {"type": "string", "default": "", "description": "Border colour of this field's upload box: a palette slug or a colour value. Empty = the form's upload box colour, or the stylesheet's."},
+        "fileLabelBorderColourHover": {"type": "string", "default": "", "description": "Border colour of this field's upload box while the pointer is on it. Empty = as the box already hovers."},
         "labelColour": {"type": "string", "default": "", "description": "Colour of this field's label: a palette slug or a colour value. Empty = the form's Label colour, or the stylesheet's."},
         "labelFontSize": {"type": "object", "default": {}},
         "labelFontSizeUnit": {"type": "string", "default": "px"},

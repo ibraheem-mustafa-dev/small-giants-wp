@@ -386,6 +386,33 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			// The label that names the control: inside its box (floating) or outside it (static); and a live "n / max" counter beside it.
 			if ( control ) {
 				const lab = ( el.labels && el.labels[ 0 ] ) || ( f.id ? document.querySelector( `label[for="${ CSS.escape( f.id ) }"]` ) : null );
+				// A file control is drawn by its drop area: the area's border colour at rest, and what the draft's hover rule turns it to.
+				const zone = 'file' === f.type && ( el.closest( 'label' ) || lab );
+				const drawn = zone ? getComputedStyle( zone ) : null;
+				if ( drawn && parseFloat( drawn.borderTopWidth ) && 'none' !== drawn.borderTopStyle ) {
+					let hover = null;
+					const look = ( rules ) => [ ...rules ].forEach( ( r ) => {
+						if ( ! r.selectorText ) {
+							r.cssRules && look( r.cssRules );
+							return;
+						}
+						try {
+							if ( r.selectorText.includes( ':hover' ) && zone.matches( r.selectorText.replaceAll( ':hover', '' ) ) ) {
+								hover = r.style.borderTopColor || hover;
+							}
+						} catch {
+							// A selector that is nothing without its :hover.
+						}
+					} );
+					[ ...document.styleSheets ].forEach( ( sheet ) => {
+						try {
+							look( sheet.cssRules );
+						} catch {
+							// Another origin's sheet cannot be read.
+						}
+					} );
+					f.zoneEdge = { base: drawn.borderTopColor, hover };
+				}
 				const box = el.getBoundingClientRect();
 				const lr = lab ? lab.getBoundingClientRect() : null;
 				f.labelInside = lr ? lr.top >= box.top - 1 && lr.bottom <= box.bottom + 1 && lr.height > 0 : null;

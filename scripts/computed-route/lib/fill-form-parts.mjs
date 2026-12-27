@@ -6,8 +6,8 @@ import { colourValue } from './apply-probe-items.mjs';
 
 export const PART_WIDTHS = [ 1440, 768, 375 ];
 const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
-// The parts with a hover look of their own, each named in the page so it can be pointed at (`data-sgs-part`).
-export const HOVERED_PARTS = { upload: 'zone', review: 'edit' };
+// The parts of each group with a hover look of their own, each named in the page so it can be pointed at (`data-sgs-part`).
+export const HOVERED_PARTS = { upload: [ 'zone' ], review: [ 'edit', 'intro' ], hint: [ 'line' ] };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
 
@@ -65,12 +65,13 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			icon = icon === zone ? null : icon;
 			const prompt = [ zone, ...zone.querySelectorAll( '*' ) ].find( ownWords );
 			// The text is read at the words; the part's element may be the one round them.
-			zone.setAttribute( 'data-sgs-part', 'upload' );
+			zone.setAttribute( 'data-sgs-part', 'upload-zone' );
 			out.upload = { zone: part( 'upload box', zone ), prompt: prompt && part( 'upload prompt', prompt, prompt ), icon: icon && part( 'upload icon', icon, icon ), glyph: svg && icon ? { box: pick( svg, BOX ), text: pick( svg, TEXT ), size: window.getComputedStyle( svg ).width } : undefined };
 		}
 	}
 	if ( want.hint ) {
 		const line = [ ...document.querySelectorAll( '.sc-host *' ) ].find( ( el ) => shown( el ) && ownWords( el ) && want.hint.includes( words( el ) ) && ! el.closest( 'button' ) );
+		line?.setAttribute( 'data-sgs-part', 'hint-line' );
 		out.hint = { line: line && part( 'field hint', line, line ) };
 	}
 	if ( want.review ) {
@@ -98,9 +99,14 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			const headings = [ ...document.querySelectorAll( '.sc-host h1, .sc-host h2, .sc-host h3, .sc-host h4' ) ].filter( ( el ) => shown( el ) && ! card?.parentElement?.contains( el ) && el.compareDocumentPosition( terms[ 0 ] ) & Node.DOCUMENT_POSITION_FOLLOWING );
 			const heading = headings.pop();
 			const value = mine[ 0 ]?.nextElementSibling;
-			edit?.setAttribute( 'data-sgs-part', 'review' );
+			// The words between the heading and the first card introduce the review.
+			const cards = card?.parentElement;
+			const intro = heading && cards && [ ...document.querySelectorAll( '.sc-host *' ) ].find( ( el ) => shown( el ) && ownWords( el ) && ! el.closest( 'button' ) && ! heading.contains( el ) && ! cards.contains( el ) && heading.compareDocumentPosition( el ) & Node.DOCUMENT_POSITION_FOLLOWING && el.compareDocumentPosition( card ) & Node.DOCUMENT_POSITION_FOLLOWING );
+			intro?.setAttribute( 'data-sgs-part', 'review-intro' );
+			edit?.setAttribute( 'data-sgs-part', 'review-edit' );
 			out.review = {
 				heading: part( 'review heading', heading ),
+				intro: intro ? part( 'review introduction', intro, intro ) : undefined,
 				cards: part( 'review cards', card?.parentElement ),
 				card: part( 'review card', card ),
 				title: title && part( 'review card title', title, title ),
@@ -185,7 +191,12 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 	// A hover colour is written only where pointing at the part changes it.
 	const hovered = ( attr, group, name, prop ) => {
 		const read = first( group, name );
-		read?.hover && read.hover[ prop ] !== read.box[ prop ] && colour( attr, read.hover[ prop ] );
+		read?.hover && read.hover[ prop ] !== ( read.box[ prop ] ?? read.text[ prop ] ) && colour( attr, read.hover[ prop ] );
+	};
+	// A part's text colour at rest and on hover.
+	const inked = ( attr, group, name ) => {
+		colour( attr, first( group, name )?.text.color );
+		hovered( `${ attr }Hover`, group, name, 'color' );
 	};
 
 	if ( 'sgs/form' === block ) {
@@ -198,6 +209,7 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 		}
 		type( 'filePrompt', 'upload', 'prompt' );
 		type( 'helpText', 'hint', 'line' );
+		inked( 'helpTextColour', 'hint', 'line' );
 		const icon = first( 'upload', 'icon' );
 		if ( icon ) {
 			colour( 'fileIconBackground', icon.box[ 'background-color' ] );
@@ -216,6 +228,7 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 	}
 	if ( 'sgs/form-review' === block && first( 'review', 'card' ) ) {
 		put( 'heading', first( 'review', 'heading' )?.words );
+		inked( 'introColour', 'review', 'intro' );
 		frame( 'card', 'review', 'card' );
 		put( 'cardPadding', shorthand( first( 'review', 'card' ).box ) );
 		type( 'cardTitle', 'review', 'title' );
@@ -236,6 +249,14 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 			tiered( 'editButtonPadding', 'review', 'edit', padding );
 			type( 'editButton', 'review', 'edit' );
 		}
+	}
+	// A field's own drop area (`parts.edge`, read with its control, lib/fill-read-collect.mjs): its border colour where the
+	// form's shared upload zone does not give it, as for a choice flow's upload, which has no form.
+	if ( 'sgs/form-field-file' === block && parts?.edge ) {
+		const { base, hover } = parts.edge;
+		const shared = first( 'upload', 'zone' );
+		shared?.box[ 'border-top-color' ] !== base && colour( 'fileLabelBorderColour', base );
+		hover && hover !== base && hover !== shared?.hover?.[ 'border-top-color' ] && colour( 'fileLabelBorderColourHover', hover );
 	}
 	return out;
 }

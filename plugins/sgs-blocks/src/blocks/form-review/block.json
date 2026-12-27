@@ -128,6 +128,25 @@
                     },
                     "_note": "The card's title line, <p class=\"sgs-form-review__card-title\">, typography through sgs_typography_css_rule()."
                 },
+                "intro": {
+                    "label": "Introduction",
+                    "order": 2,
+                    "clusters": [
+                        "text"
+                    ],
+                    "prefix": "intro",
+                    "attrMap": {
+                        "css:color": "introColour"
+                    },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:color": "introColourHover"
+                            }
+                        }
+                    },
+                    "_note": "The review step's line under its heading, <p class=\"sgs-form-review__intro\">, printed when the block has an introduction."
+                },
                 "term": {
                     "label": "Row label",
                     "order": 6,
@@ -270,6 +289,14 @@
             }
         },
         "cardPadding": {
+            "type": "string",
+            "default": ""
+        },
+        "introColour": {
+            "type": "string",
+            "default": ""
+        },
+        "introColourHover": {
             "type": "string",
             "default": ""
         },

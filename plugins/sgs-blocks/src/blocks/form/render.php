@@ -688,6 +688,17 @@ $sgs_field_css .= sgs_typography_css_rule( $attributes, 'navButton', '.' . $sgs_
 $sgs_actions_note = trim( (string) ( $attributes['actionsNote'] ?? '' ) );
 // The actions note reuses the help-text typography; its selector joins the rule only when a note exists.
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'helpText', '.' . $sgs_form_uid . ' .sgs-form-field__help, .' . $sgs_form_uid . ' .sgs-form-field__file-hint' . ( '' !== $sgs_actions_note ? ', .' . $sgs_form_uid . ' .sgs-form__actions-note' : '' ), '', false, false, sgs_object_attr_keys( $block ) );
+// Help lines and the upload hint share one colour with a hover, beside their shared typography; unset prints nothing.
+foreach ( array( '.sgs-form-field__help', '.sgs-form-field__file-hint' ) as $sgs_help_target ) {
+	$sgs_field_css .= sgs_text_states_css(
+		'.' . $sgs_form_uid . ' ' . $sgs_help_target,
+		$attributes,
+		array(
+			'base'  => 'helpTextColour',
+			'hover' => 'helpTextColourHover',
+		)
+	);
+}
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'errorText', '.' . $sgs_form_uid . ' .sgs-form-field__error, .' . $sgs_form_uid . ' .sgs-form-field__error-message', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'fileStatus', '.' . $sgs_form_uid . ' .sgs-form-file__preview, .' . $sgs_form_uid . ' .sgs-form-file__progress', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'fileButton', '.' . $sgs_form_uid . ' .sgs-form-field__file-button', '', false, false, sgs_object_attr_keys( $block ) );

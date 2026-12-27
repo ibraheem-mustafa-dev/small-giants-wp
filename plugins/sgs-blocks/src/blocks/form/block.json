@@ -906,6 +906,7 @@
 					"clusters": [ "text" ],
 					"prefix": "helpText",
 					"attrMap": {
+						"css:color": "helpTextColour",
 						"css:font-size": "helpTextFontSize",
 						"css:font-weight": "helpTextFontWeight",
 						"css:font-style": "helpTextFontStyle",
@@ -921,10 +922,11 @@
 						"css:column-count": "helpTextTextColumns",
 						"css:writing-mode": "helpTextWritingMode"
 					},
-					"_note": "Typography only (helpText* family, render.php sgs_typography_css_rule on .{uid} .sgs-form-field__help and .{uid} .sgs-form-field__file-hint). The help paragraph is emitted by field_label/field_help in field-render-helpers.php and the file size hint by sgs/form-field-file; neither child declares typography attributes.",
+					"_note": "Colour with a hover (helpTextColour*, render.php sgs_text_states_css) and typography (helpText* family, render.php sgs_typography_css_rule on .{uid} .sgs-form-field__help and .{uid} .sgs-form-field__file-hint). The help paragraph is emitted by field_label/field_help in field-render-helpers.php and the file size hint by sgs/form-field-file; neither child declares typography attributes.",
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "helpTextColourHover",
 								"css:-webkit-text-stroke-color": "helpTextTextStrokeColourHover"
 							}
 						}
@@ -3746,6 +3748,15 @@
 		"navButtonWritingMode": {
 			"type": "string",
 			"enum": [ "", "horizontal-tb", "vertical-rl", "vertical-lr" ],
+			"default": ""
+		},
+		"helpTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the help lines and the upload hint. Empty = the stylesheet's."
+		},
+		"helpTextColourHover": {
+			"type": "string",
 			"default": ""
 		},
 		"helpTextFontSize": {

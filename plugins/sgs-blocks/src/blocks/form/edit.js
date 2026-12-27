@@ -535,6 +535,20 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.actionsNoteColour,
 		palette
 	);
+	const helpTextColourCss = [
+		[ attributes.helpTextColour, '' ],
+		[ attributes.helpTextColourHover, ':hover' ],
+	]
+		.filter( ( [ colour ] ) => colour )
+		.map( ( [ colour, state ] ) =>
+			[ '.sgs-form-field__help', '.sgs-form-field__file-hint' ]
+				.map(
+					( target ) => `.${ formPreviewScope } ${ target }${ state }`
+				)
+				.join( ',' )
+				.concat( `{color:${ resolveColourToken( colour, palette ) };}` )
+		)
+		.join( '' );
 	const actionsNoteMarginValue = tierLengthPreview(
 		attributes.actionsNoteMarginRight,
 		previewTier
@@ -1076,6 +1090,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		),
 		actionsNoteColourValue &&
 			`.${ formPreviewScope } .sgs-form__actions-note{color:${ actionsNoteColourValue };}`,
+		helpTextColourCss,
 		typographyPreviewCss(
 			attributes,
 			'actionsNote',
@@ -1761,6 +1776,16 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						key: 'step-counter',
 						label: __( 'Step counter colour', 'sgs-blocks' ),
 						attrs: { base: 'stepCounterColour' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'help-text',
+						label: __( 'Help text colour', 'sgs-blocks' ),
+						attrs: {
+							base: 'helpTextColour',
+							hover: 'helpTextColourHover',
+						},
 						attributes,
 						setAttributes,
 					} ),

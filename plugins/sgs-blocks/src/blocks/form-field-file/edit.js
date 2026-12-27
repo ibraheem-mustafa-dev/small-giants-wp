@@ -1,5 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import {
+	useBlockProps,
+	useSettings,
+	InspectorControls,
+} from '@wordpress/block-editor';
 import {
 	TextControl,
 	ToggleControl,
@@ -9,7 +13,9 @@ import {
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import FieldLabelLayoutPanel from '../../components/FieldLabelLayoutPanel';
 import ZonePanel from './ZonePanel';
-import { IconPreview } from '../../components';
+import { IconPreview, SgsColourPanel } from '../../components';
+import { resolveColourToken } from '../../components/DesignTokenPicker';
+import { borderColourStates } from '../../utils/border-control-props';
 
 import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -71,6 +77,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// The row layout belongs to the dashed look, as in render.php.
 	const isRow = 'row' === attributes.zoneLayout && ! isPanel;
 	const blockProps = useBlockProps( { className } );
+	const [ palette ] = useSettings( 'color.palette' );
+	// The upload box's own border colour on the canvas, on the element render.php paints.
+	const scope = `[data-block="${ clientId }"] .sgs-form-field__file-zone`;
+	const zoneCss = [
+		[ attributes.fileLabelBorderColour, '' ],
+		[ attributes.fileLabelBorderColourHover, ':hover' ],
+	]
+		.filter( ( [ colour ] ) => colour )
+		.map(
+			( [ colour, state ] ) =>
+				`${ scope }${ state } ${
+					isNative
+						? '.sgs-form-field__file-input'
+						: '.sgs-form-field__file-label'
+				}{border-color:${ resolveColourToken( colour, palette ) };}`
+		)
+		.join( '' );
 
 	return (
 		<>
@@ -258,6 +281,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				setAttributes={ setAttributes }
 				clientId={ clientId }
 			/>
+			<SgsColourPanel
+				rows={ [
+					{
+						key: 'upload-box-border',
+						label: __( 'Upload box border colour', 'sgs-blocks' ),
+						states: borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'fileLabelBorderColour',
+								hover: 'fileLabelBorderColourHover',
+							},
+						} ),
+					},
+				] }
+			/>
+			{ zoneCss && <style>{ zoneCss }</style> }
 
 			<div { ...blockProps }>
 				{ label && (

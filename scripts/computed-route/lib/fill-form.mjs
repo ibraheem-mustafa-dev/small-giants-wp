@@ -444,6 +444,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			const widths = [ 1440, 768, 375 ].map( ( w ) => questionLine( reads.widths[ w ]?.[ question?.id ]?.rect, choices.map( ( t ) => reads.widths[ w ]?.[ t.id ]?.rect ), parseFloat( reads.widths[ w ]?.[ question?.id ]?.styles?.[ 'margin-right' ] ) || 0 ) );
 			questionPlacementWrites( { widths, attributes: node.attributes || {} } ).forEach( ( w ) => apply( out, node, ref, rec, w ) );
 		}
+		'sgs/form-field-file' === rec.name && el?.zoneEdge && take( formPartWrites( { block: rec.name, parts: { edge: el.zoneEdge, upload: formOwner( rec )?.parts?.upload }, snapshot, has } ) );
 		if ( isFormFieldBlock( rec.name ) && control ) {
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );

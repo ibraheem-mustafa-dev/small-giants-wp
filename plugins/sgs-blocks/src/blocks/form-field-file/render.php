@@ -54,9 +54,34 @@ if ( '' !== $zone_icon_slug ) {
 }
 $is_row = 'row' === ( $attributes['zoneLayout'] ?? 'column' ) && ! $is_panel;
 
+// The upload box's own border colour, at rest and on hover, under a uid class on the zone; unset prints nothing. It
+// outranks the form's upload zone colour, and the hover keys on the zone because the file input covers the box.
+$zone_uid    = 'sgs-fz-' . substr( md5( wp_json_encode( $attributes ) . $fid ), 0, 8 );
+$zone_target = $is_native
+	? '.sgs-form-field--file .sgs-form-field__file-zone--native.' . $zone_uid . ' .sgs-form-field__file-input'
+	: '.sgs-form-field__file-zone.' . $zone_uid . ' .sgs-form-field__file-label';
+$zone_css    = sgs_border_states_css(
+	$zone_target,
+	$attributes,
+	array(
+		'base'  => 'fileLabelBorderColour',
+		'hover' => 'fileLabelBorderColourHover',
+	)
+);
+if ( ! $is_native ) {
+	$zone_css = str_replace(
+		$zone_target . ':hover',
+		'.sgs-form-field--file .sgs-form-field__file-zone.' . $zone_uid . ':not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label',
+		$zone_css
+	);
+}
+
 echo field_open( $attributes, 'file' );
 echo field_label( $fid, $attributes );
-echo '<div class="sgs-form-field__file-zone' . ( $is_panel ? ' sgs-form-field__file-zone--panel' : '' ) . ( $is_native ? ' sgs-form-field__file-zone--native' : '' ) . '">';
+if ( '' !== $zone_css ) {
+	echo '<style>' . wp_strip_all_tags( $zone_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- colour values from sgs_colour_value().
+}
+echo '<div class="sgs-form-field__file-zone' . ( $is_panel ? ' sgs-form-field__file-zone--panel' : '' ) . ( $is_native ? ' sgs-form-field__file-zone--native' : '' ) . ( '' !== $zone_css ? ' ' . esc_attr( $zone_uid ) : '' ) . '">';
 
 // aria-describedby wires the error span and help text (when present) so that
 // screen readers announce inline validation messages for this field.

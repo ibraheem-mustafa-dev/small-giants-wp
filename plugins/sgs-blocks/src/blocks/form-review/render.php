@@ -190,6 +190,15 @@ foreach ( array(
 	}
 }
 
+$sgs_fr_css .= sgs_text_states_css(
+	$sgs_fr_scope . ' .sgs-form-review__intro',
+	$attributes,
+	array(
+		'base'  => 'introColour',
+		'hover' => 'introColourHover',
+	)
+);
+
 // view.js reads these to build one card per section: whether each card has an Edit button, and its wording.
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(

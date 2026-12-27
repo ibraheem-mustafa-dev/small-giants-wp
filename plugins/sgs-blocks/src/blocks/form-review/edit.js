@@ -34,6 +34,7 @@ import {
 } from '../../utils';
 
 import AuthoredText from '../../components/AuthoredText';
+import { resolveColourToken } from '../../components/DesignTokenPicker';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 // no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
@@ -46,7 +47,7 @@ const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Paragraph (not a heading)', 'sgs-blocks' ), value: 'p' },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { heading, headingLevel, intro, showEditLinks, editLabel } =
 		attributes;
 	const tier = usePreviewTier();
@@ -141,6 +142,19 @@ export default function Edit( { attributes, setAttributes } ) {
 	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
+	const introCss = [
+		[ attributes.introColour, '' ],
+		[ attributes.introColourHover, ':hover' ],
+	]
+		.filter( ( [ colour ] ) => colour )
+		.map(
+			( [ colour, state ] ) =>
+				`[data-block="${ clientId }"] .sgs-form-review__intro${ state }{color:${ resolveColourToken(
+					colour,
+					colourPalette
+				) };}`
+		)
+		.join( '' );
 
 	return (
 		<>
@@ -235,6 +249,16 @@ export default function Edit( { attributes, setAttributes } ) {
 							attrs: {
 								base: 'cardBackgroundColour',
 								gradient: 'cardBackgroundColourGradient',
+							},
+							attributes,
+							setAttributes,
+						} ),
+						textRow( {
+							key: 'intro',
+							label: __( 'Introduction', 'sgs-blocks' ),
+							attrs: {
+								base: 'introColour',
+								hover: 'introColourHover',
 							},
 							attributes,
 							setAttributes,
@@ -656,6 +680,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					className="sgs-form-review__heading"
 					value={ heading }
 				/>
+				{ introCss && <style>{ introCss }</style> }
 				{ intro && (
 					<AuthoredText
 						as="p"

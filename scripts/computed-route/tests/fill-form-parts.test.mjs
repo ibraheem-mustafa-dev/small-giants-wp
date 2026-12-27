@@ -40,7 +40,7 @@ function draw() {
 	host.innerHTML = [
 		'<label data-dc-tpl="53" for="a">Name</label><input data-dc-tpl="39" id="a">',
 		'<div data-dc-tpl="40" style="grid-column:1/-1;display:flex;flex-direction:column"><div data-dc-tpl="41" style="padding-top:10px;border-top:1px solid rgb(238,242,245);margin-top:4px;display:flex"><span data-dc-tpl="42" style="padding-top:14px">' + b('Owner or director') + '</span></div></div><label data-dc-tpl="44" for="f">Your certificate</label>' + ${ JSON.stringify( upload ) },
-		'<h2 data-dc-tpl="60" style="font-size:34px">' + b('Check and submit') + '</h2><div data-dc-tpl="61" style="display:flex;flex-direction:column;gap:14px;margin-top:26px">'
+		'<h2 data-dc-tpl="60" style="font-size:34px">' + b('Check and submit') + '</h2><p data-dc-tpl="67" style="color:rgb(74,85,99)">' + b('Read it over before you send it.') + '</p><div data-dc-tpl="61" style="display:flex;flex-direction:column;gap:14px;margin-top:26px">'
 			+ '<div data-dc-tpl="62" style="border:1px solid rgb(228,234,239);border-radius:20px;padding:20px 22px;background:rgb(250,251,252)">'
 			+ '<div data-dc-tpl="63"><span data-dc-tpl="64" style="font-size:18px;font-weight:700">' + b('About you') + '</span><button data-dc-tpl="65" style="border:1px solid rgb(213,222,229);border-radius:999px;padding:7px 16px;background:transparent">Edit</button></div>'
 			+ '<div data-dc-tpl="66" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:14px">' + row('Name', 'None') + row('Your certificate', 'None') + '</div></div></div>',
@@ -84,6 +84,28 @@ test( 'MUST FAIL WITHOUT THE HOVER READ: the border a drop area and an Edit butt
 	assert.match( String( block.fileLabelBorderColourHover ), /10,\s*126,\s*168|#0a7ea8/i );
 	assert.match( String( block.fileLabelBackgroundColourHover ), /255,\s*255,\s*255|#fff/i );
 	assert.match( String( writesOf( 'sgs/form-review', form.parts ).editButtonBorderColourHover ), /10,\s*126,\s*168|#0a7ea8/i );
+} );
+
+test( 'MUST FAIL WITHOUT THE COLOUR READS: the help line and the review introduction give their colour, a hover one only when it changes', async () => {
+	const nodes = build( [ [ NAME ], [ HEAD, [ 'sgs/form-field-file', { label: 'Your certificate', helpText: 'PDF or photo.' } ] ], [ REVIEW ] ] );
+	const hint = '<span data-dc-tpl="55" style="color:rgb(94,104,115)"><span>PDF or photo.</span></span>';
+	const html = page( { upload: ZONE + hint } ).replace( '<body>', '<body><style>[data-dc-tpl="67"]:hover{color:rgb(10,126,168)!important}</style>' );
+	await discoverFormSteps( { nodes, calFor: () => ( { settings: {} } ), records: RECORDS, rootComponent: 'Apply', read: { url: urlOf( html ), headless: true } } );
+	const form = writesOf( 'sgs/form', nodes[ 0 ].parts );
+	const review = writesOf( 'sgs/form-review', nodes[ 0 ].parts );
+	assert.match( String( form.helpTextColour ), /94,\s*104,\s*115|#5e6873/i );
+	assert.equal( form.helpTextColourHover, undefined );
+	assert.match( String( review.introColour ), /74,\s*85,\s*99|#4a5563/i );
+	assert.match( String( review.introColourHover ), /10,\s*126,\s*168|#0a7ea8/i );
+} );
+
+test( 'a field\'s own drop area border is written only where the form\'s shared upload zone does not give it', () => {
+	const edge = { base: 'rgb(201, 194, 184)', hover: 'rgb(20, 20, 20)' };
+	const own = writesOf( 'sgs/form-field-file', { edge } );
+	assert.match( String( own.fileLabelBorderColour ), /201,\s*194,\s*184|#c9c2b8/i );
+	assert.match( String( own.fileLabelBorderColourHover ), /20,\s*20,\s*20|#141414/i );
+	const shared = { 1440: { zone: { box: { 'border-top-color': edge.base }, hover: { 'border-top-color': edge.hover } } } };
+	assert.deepEqual( writesOf( 'sgs/form-field-file', { edge, upload: shared } ), {} );
 } );
 
 test( 'MUST PASS: a plain file control is the browser\'s own, so no drop area is written', async () => {
