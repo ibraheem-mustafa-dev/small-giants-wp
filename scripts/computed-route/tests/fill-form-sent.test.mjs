@@ -112,6 +112,18 @@ test( 'MUST FAIL: the icon\'s frame and tilt, the panel, the space above each pa
 	}
 } );
 
+test( 'the icon\'s box keeps the draft\'s square or rounded corners; a circle and a bare tick write none', () => {
+	const corners = ( extra, r ) => Object.fromEntries( sent( { view: { replaces: true, views: { desktop: { ...read, icon: { n: '3', glyph: '✓', pieces: [], colour: 'rgb(58, 42, 34)',
+		look: look( { width: 96, 'border-bottom-width': '0px', ...extra, ...Object.fromEntries( [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => [ `border-${ c }-radius`, r ] ) ) } ) } } }, words } } )
+		.map( ( w ) => [ w.attr, w.value ] ) ).successIconBorderRadius;
+	const filled = { 'background-color': 'rgb(27, 127, 100)' };
+	assert.deepEqual( Object.values( corners( filled, '0px' ).desktop ), [ '0px', '0px', '0px', '0px' ] );
+	assert.deepEqual( Object.values( corners( { 'border-top-width': '2px' }, '12px' ).desktop ), [ '12px', '12px', '12px', '12px' ] );
+	assert.equal( corners( filled, '50%' ), undefined );
+	assert.equal( corners( filled, '999px' ), undefined );
+	assert.equal( corners( {}, '0px' ), undefined );
+} );
+
 test( 'MUST FAIL: words the view cannot hold, and a value nothing gives, are reported', () => {
 	const view = { replaces: true, views: { desktop: { ...read, rest: [ 'Step one: we call you' ] } }, words };
 	const { unmapped } = sentViewWrites( { block: 'sgs/form', view, tokenOf: () => null, has: () => true } );

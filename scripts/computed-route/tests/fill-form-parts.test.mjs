@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { discoverFormSteps } from '../lib/fill-form-steps-read.mjs';
 import { formPartWrites } from '../lib/fill-form-parts.mjs';
+import { readFileSync } from 'node:fs';
 
 const RECORDS = [ 0, 1, 2 ].map( ( step ) => ( { kind: 'form-step', dc: 'Apply', states: [ { name: 'active', state_keys: { step } } ] } ) );
 
@@ -130,4 +131,44 @@ test( 'a field\'s line of help on a later step is read there and saved as the fo
 test( 'a form whose fields have no line of help gets no help type', async () => {
 	const nodes = await run( page( { upload: ZONE } ) );
 	assert.equal( writesOf( 'sgs/form', nodes[ 0 ].parts ).helpTextFontSize, undefined );
+} );
+
+// The review step as a draft that stacks each answer under its question draws it.
+const STACKED = ( html ) => html.replace( '<body>', '<body style="font-family:\'Source Sans 3\',sans-serif"><style>[data-dc-tpl="70"],[data-dc-tpl="71"]{display:block}[data-dc-tpl="64"]{font-family:Montserrat,sans-serif;letter-spacing:.5px}[data-dc-tpl="65"]{height:37px;font-family:inherit}</style>' ).replace( /border:1px solid rgb\(213,222,229\)/, 'border:1.5px solid rgb(213,222,229)' );
+
+test( 'MUST FAIL WITHOUT THE REVIEW READS: answers under their questions, the card title\'s font, the Edit button\'s height and its 1.5px border', async () => {
+	const [ form ] = await run( STACKED( page( { upload: ZONE } ) ) );
+	const review = writesOf( 'sgs/form-review', form.parts );
+	assert.equal( review.rowLayout, 'stacked' );
+	assert.match( review.cardTitleFontFamily, /^Montserrat/ );
+	assert.deepEqual( review.editButtonMinHeight, { desktop: '37px' } );
+	assert.equal( review.editButtonBorderWidth.top, '1.5px' );
+	assert.equal( review.editButtonFontFamily, undefined, 'the page\'s own font needs no setting' );
+} );
+
+test( 'MUST PASS: answers beside their questions and a button of 44px or more keep the block\'s own layout and height', async () => {
+	const [ form ] = await run( page( { upload: ZONE } ).replace( '<body>', '<body><style>[data-dc-tpl="65"]{height:48px}</style>' ) );
+	const review = writesOf( 'sgs/form-review', form.parts );
+	assert.equal( review.rowLayout, undefined );
+	assert.equal( review.editButtonMinHeight, undefined );
+} );
+
+test( 'MUST FAIL WITHOUT THE STEP OUT OF THE RUNTIME\'S WRAPPER: the word an unanswered question shows is read beside the question', async () => {
+	const [ form ] = await run( page( { upload: ZONE } ) );
+	assert.equal( form.unanswered, 'None' );
+} );
+
+// The review step's settings no draft look is read for, each with its reason.
+const NOT_READ = [
+	[ /^(?:term|value)ColourGradient$/, 'gradient words: the parts reader reads a solid ink' ],
+	[ /^sgs(?:ChildSizing|ChildWidth|FocusRests|HideOn(?:Desktop|Tablet|Mobile))$/, 'the framework\'s own settings, on every block' ],
+];
+
+test( 'every setting of the review step that paints a look is written from a draft that draws it, or named here with its reason', async () => {
+	const all = '<style>[data-dc-tpl="62"]{background-image:linear-gradient(rgb(1,2,3),rgb(4,5,6))!important}[data-dc-tpl="62"]:hover{border-color:rgb(9,9,9)!important}[data-dc-tpl="64"],[data-dc-tpl="65"]{font-family:Montserrat,sans-serif!important;font-style:italic;text-transform:uppercase;letter-spacing:.5px;line-height:20px}[data-dc-tpl="65"]{background:rgb(240,240,240)!important}[data-dc-tpl="65"]:hover{background:rgb(1,1,1)!important;color:rgb(2,2,2)!important;border-color:rgb(3,3,3)!important}[data-dc-tpl="67"]:hover{color:rgb(10,126,168)!important}</style>';
+	const [ form ] = await run( STACKED( page( { upload: ZONE } ) ).replace( /<div class="sc-host"/, `${ all }<div class="sc-host"` ) );
+	const written = new Set( Object.keys( writesOf( 'sgs/form-review', form.parts ) ) );
+	const record = JSON.parse( readFileSync( new URL( '../../../plugins/sgs-blocks/scripts/data/setting-records/form-review.json', import.meta.url ), 'utf8' ) );
+	const unread = [ ...new Set( record.entries.map( ( e ) => e.setting ) ) ].filter( ( s ) => ! written.has( s ) && ! NOT_READ.some( ( [ rule ] ) => rule.test( s ) ) );
+	assert.deepEqual( unread, [] );
 } );

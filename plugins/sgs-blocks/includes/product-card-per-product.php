@@ -81,7 +81,9 @@ if ( ! function_exists( 'sgs_product_card_per_product_read' ) ) {
 		if ( function_exists( 'wc_get_product' ) ) {
 			$product = wc_get_product( $product_id );
 			if ( $product ) {
-				$out['needs_choices'] = $product->is_type( array( 'variable', 'grouped', 'variable-subscription' ) ) || ! $product->is_purchasable();
+				// WooCommerce's own answer to whether a card can add the product as it stands: options, a group or a gift card's
+				// amount are chosen on its page.
+				$out['needs_choices'] = ! $product->is_purchasable() || ! $product->supports( 'ajax_add_to_cart' );
 			}
 		}
 		return $out;

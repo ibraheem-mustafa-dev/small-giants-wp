@@ -927,6 +927,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				width: attributes.successIconBorderWidth,
 				style: attributes.successIconBorderStyle,
 				colour: attributes.successIconBorderColour,
+				radius: attributes.successIconBorderRadius,
 				shadow: attributes.successIconShadow,
 				tint: attributes.successIconShadowColour,
 			} ),

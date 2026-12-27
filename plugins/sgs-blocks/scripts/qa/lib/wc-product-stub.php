@@ -125,6 +125,10 @@ if ( ! class_exists( 'WC_Product' ) ) {
 		public function is_purchasable() {
 			return (bool) ( $this->data['purchasable'] ?? true );
 		}
+		/** What WooCommerce's own simple product answers: a card can add it as it stands, and only a simple one. */
+		public function supports( $feature ) {
+			return 'ajax_add_to_cart' === $feature && $this->is_type( 'simple' );
+		}
 		public function is_in_stock() {
 			return (bool) ( $this->data['in_stock'] ?? true );
 		}

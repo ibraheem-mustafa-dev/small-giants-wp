@@ -17105,7 +17105,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "c32db6f17e835cf0",
+  "check": "0e37bdfbd86438ad",
   "inputs": {
    "includes/accordion-default-open.php": "c8d797e6d2253cc1",
    "includes/accordion-filter.php": "9cd01ef8725e7ca9",

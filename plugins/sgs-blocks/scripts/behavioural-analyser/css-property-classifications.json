@@ -53124,6 +53124,14 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "successIconBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "successIconBorderWidth",
       "fields": {
         "css_property": "border-width",

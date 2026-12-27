@@ -3,25 +3,32 @@
 // innermost element holding them, the box and its spacing at the outermost element holding only that part. A part found
 // without a draft element stops Fill. The looks are read at three widths and saved to the settings that paint them.
 import { colourValue } from './apply-probe-items.mjs';
+import { MIN_TARGET } from './fill-dimensions.mjs';
+import { firstFamily } from './fill-confirm.mjs';
+import { snapFontFamily } from './normalise.mjs';
 
 export const PART_WIDTHS = [ 1440, 768, 375 ];
 const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 // The parts of each group with a hover look of their own, each named in the page so it can be pointed at (`data-sgs-part`).
-export const HOVERED_PARTS = { upload: [ 'zone' ], review: [ 'edit', 'intro' ], hint: [ 'line' ] };
+export const HOVERED_PARTS = { upload: [ 'zone' ], review: [ 'card', 'edit', 'intro' ], hint: [ 'line' ] };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
 
 // In-page: the parts of one step as it is shown. `want`: { upload: a file field's label } and or { review: the questions' own
 // words, hint: a step's lines of help }. Returns { upload?: { zone, prompt, icon, glyph }, hint?: { line }, review?: { heading, cards, card, title, edit, list, term, value },
-// bare: [ parts found with no draft element ] }, each part { key, words, box: {...}, text: {...} }.
-export function formPartStyles( [ paintSrc, want ] ) {
+// bare: [ parts found with no draft element ] }, each part { key, words, height, box: {...}, text: {...} }; `plain` is the page's own font and
+// `stacked` whether an answer sits under its question. linesSrc: { line, styles }, the source of lib/fill-declared.mjs's `declaredLine` and
+// `lineStylesInPage` (a 1.5px border computes to 1px).
+export function formPartStyles( [ paintSrc, want, linesSrc ] ) {
 	// eslint-disable-next-line no-new-func
 	const { tplKeyOf } = new Function( `${ paintSrc }; return { tplKeyOf };` )();
+	// eslint-disable-next-line no-new-func
+	const withLines = new Function( `return (${ linesSrc.styles });` )();
 	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 	const stamped = ( el ) => el?.hasAttribute?.( 'data-dc-tpl' ) && !! el.closest( '.sc-host' );
 	const shown = ( el ) => el.getBoundingClientRect().width > 1;
-	const BOX = [ 'background-color', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-style', 'border-top-color', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'row-gap', 'column-gap', 'display', 'grid-template-columns', 'width' ];
-	const TEXT = [ 'color', 'font-size', 'font-weight', 'line-height', 'letter-spacing' ];
+	const BOX = [ 'background-color', 'background-image', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-style', 'border-top-color', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'row-gap', 'column-gap', 'display', 'grid-template-columns', 'width' ];
+	const TEXT = [ 'color', 'font-family', 'font-style', 'text-transform', 'font-size', 'font-weight', 'line-height', 'letter-spacing' ];
 	const pick = ( el, props ) => Object.fromEntries( props.map( ( p ) => [ p, window.getComputedStyle( el ).getPropertyValue( p ) ] ) );
 	const ownWords = ( el ) => [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && c.textContent.trim() );
 	// The innermost element holding words of its own, at or under `el`.
@@ -45,11 +52,11 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			return undefined;
 		}
 		const at = textAt || inner( outer );
-		return { key: tplKeyOf( outer ), words: words( at ), box: pick( outer, BOX ), text: pick( at, TEXT ) };
+		return { key: tplKeyOf( outer ), words: words( at ), height: outer.getBoundingClientRect().height, box: withLines( outer, pick( outer, BOX ), linesSrc.line ), text: pick( at, TEXT ) };
 	};
 	const drawsBox = ( el ) => {
 		const s = window.getComputedStyle( el );
-		return ( parseFloat( s.borderTopWidth ) > 0 && 'none' !== s.borderTopStyle ) || ! /^transparent$|,\s*0\)$/.test( s.backgroundColor );
+		return ( parseFloat( s.borderTopWidth ) > 0 && 'none' !== s.borderTopStyle ) || ! /^transparent$|^rgba\([^)]*,\s*0\)$/.test( s.backgroundColor );
 	};
 	const out = {};
 	if ( want.upload ) {
@@ -104,6 +111,7 @@ export function formPartStyles( [ paintSrc, want ] ) {
 			const intro = heading && cards && [ ...document.querySelectorAll( '.sc-host *' ) ].find( ( el ) => shown( el ) && ownWords( el ) && ! el.closest( 'button' ) && ! heading.contains( el ) && ! cards.contains( el ) && heading.compareDocumentPosition( el ) & Node.DOCUMENT_POSITION_FOLLOWING && el.compareDocumentPosition( card ) & Node.DOCUMENT_POSITION_FOLLOWING );
 			intro?.setAttribute( 'data-sgs-part', 'review-intro' );
 			edit?.setAttribute( 'data-sgs-part', 'review-edit' );
+			card?.setAttribute( 'data-sgs-part', 'review-card' );
 			out.review = {
 				heading: part( 'review heading', heading ),
 				intro: intro ? part( 'review introduction', intro, intro ) : undefined,
@@ -114,15 +122,19 @@ export function formPartStyles( [ paintSrc, want ] ) {
 				list: list !== card ? part( 'review list', list ) : undefined,
 				term: part( 'review question', mine[ 0 ], mine[ 0 ] ),
 				value: part( 'review answer', value, value ),
+				stacked: !! value && value.getBoundingClientRect().top >= mine[ 0 ].getBoundingClientRect().bottom - 1,
 			};
 		}
+	}
+	for ( const group of Object.values( out ) ) {
+		group.plain = window.getComputedStyle( document.body ).fontFamily;
 	}
 	out.bare = bare;
 	return out;
 }
 
 const px = ( v ) => parseFloat( v ) || 0;
-const clear = ( colour ) => ! colour || 'transparent' === colour || /,\s*0\)$/.test( colour );
+const clear = ( colour ) => ! colour || 'transparent' === colour || /^rgba\([^)]*,\s*0\)$/.test( colour );
 const sides = ( box, of ) => Object.fromEntries( SIDES.map( ( s ) => [ s, box[ of( s ) ] ] ) );
 const corners = ( box ) => Object.fromEntries( Object.entries( CORNERS ).map( ( [ k, c ] ) => [ k, box[ `border-${ c }-radius` ] ] ) );
 const shorthand = ( box ) => {
@@ -161,6 +173,13 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 		}
 		tiered( `${ prefix }FontSize`, group, name, ( p ) => px( p.text[ 'font-size' ] ) || undefined );
 		put( `${ prefix }FontWeight`, look[ 'font-weight' ] );
+		'italic' === look[ 'font-style' ] && put( `${ prefix }FontStyle`, 'italic' );
+		look[ 'text-transform' ] && 'none' !== look[ 'text-transform' ] && put( `${ prefix }TextTransform`, look[ 'text-transform' ] );
+		// The page's own font reaches a part by itself; a heading's comes from the theme's heading style.
+		const family = look[ 'font-family' ];
+		if ( family && ( 'reviewHeading' === prefix || firstFamily( family ) !== firstFamily( parts[ group ][ widths( group, name )[ 0 ] ].plain ) ) ) {
+			put( `${ prefix }FontFamily`, ( snapshot && snapFontFamily( family, snapshot ) ) || family );
+		}
 		const ratio = ( v, of ) => Math.round( ( px( v ) / px( of ) ) * 1000 ) / 1000;
 		for ( const [ css, attr ] of [ [ 'line-height', 'LineHeight' ], [ 'letter-spacing', 'LetterSpacing' ] ] ) {
 			if ( has( block, `${ prefix }${ attr }` ) && /px$/.test( look[ css ] ) && px( look[ 'font-size' ] ) ) {
@@ -177,6 +196,7 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 			return;
 		}
 		colour( fill, box[ 'background-color' ] );
+		/gradient\(/.test( box[ 'background-image' ] ) && put( `${ fill }Gradient`, box[ 'background-image' ] );
 		if ( bordered( box ) ) {
 			put( `${ prefix }BorderWidth`, sides( box, ( s ) => `border-${ s }-width` ) );
 			put( `${ prefix }BorderStyle`, box[ 'border-top-style' ] );
@@ -230,8 +250,10 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 		put( 'heading', first( 'review', 'heading' )?.words );
 		inked( 'introColour', 'review', 'intro' );
 		frame( 'card', 'review', 'card' );
+		hovered( 'cardBorderColourHover', 'review', 'card', 'border-top-color' );
 		put( 'cardPadding', shorthand( first( 'review', 'card' ).box ) );
 		type( 'cardTitle', 'review', 'title' );
+		put( 'rowLayout', first( 'review', 'stacked' ) ? 'stacked' : undefined );
 		colour( 'termColour', first( 'review', 'term' )?.text.color );
 		colour( 'valueColour', first( 'review', 'value' )?.text.color );
 		tiered( 'cardsGap', 'review', 'cards', gap( 'row-gap' ) );
@@ -245,9 +267,12 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 		if ( edit ) {
 			frame( 'editButton', 'review', 'edit' );
 			hovered( 'editButtonBorderColourHover', 'review', 'edit', 'border-top-color' );
-			colour( 'editButtonColour', edit.text.color );
+			hovered( 'editButtonBackgroundColourHover', 'review', 'edit', 'background-color' );
+			inked( 'editButtonColour', 'review', 'edit' );
 			tiered( 'editButtonPadding', 'review', 'edit', padding );
 			type( 'editButton', 'review', 'edit' );
+			// The block gives its button the 44px tap floor; a draft that draws it lower is followed down to the 24px minimum.
+			edit.height < 44 && tiered( 'editButtonMinHeight', 'review', 'edit', ( p ) => `${ Math.max( MIN_TARGET, Math.round( p.height ) ) }px` );
 		}
 	}
 	// A field's own drop area (`parts.edge`, read with its control, lib/fill-read-collect.mjs): its border colour where the

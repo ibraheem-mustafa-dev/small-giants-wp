@@ -311,6 +311,7 @@
   "tagBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
   "tileRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
   "writeReviewBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
-  "successBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides"
+  "successBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
+  "successIconBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides"
  }
 }

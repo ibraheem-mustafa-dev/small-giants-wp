@@ -123,6 +123,7 @@ export default function SentViewLookPanel( { attributes, setAttributes } ) {
 					'Sent view icon circle border colour',
 					'sgs-blocks'
 				) }
+				radius
 			/>
 			<ShadowControl
 				label={ __( 'Sent view icon circle shadow', 'sgs-blocks' ) }

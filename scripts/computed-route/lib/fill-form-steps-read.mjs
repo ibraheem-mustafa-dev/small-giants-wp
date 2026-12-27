@@ -29,6 +29,7 @@ import { LOOSE } from './slot-key.mjs';
 import { navButtons } from './fill-form-buttons.mjs';
 import { formSources } from './fill-form.mjs';
 import { formSchemaOf, conditionsFromSource } from './fill-form-schema.mjs';
+import { declaredLine, lineStylesInPage } from './fill-declared.mjs';
 import { formPartStyles, HOVERED_PARTS, PART_WIDTHS } from './fill-form-parts.mjs';
 
 const SLOT = 'form-step-read';
@@ -261,7 +262,12 @@ export function reviewValues( asks ) {
 		if ( el.children.length || ! el.getClientRects().length || ! asks.includes( squash( el ) ) ) {
 			continue;
 		}
-		const next = el.nextElementSibling;
+		// The draft runtime wraps a bound value in an element of its own: the answer is beside the element round the words.
+		let asked = el;
+		while ( ! asked.nextElementSibling && asked.parentElement && squash( asked.parentElement ) === squash( el ) ) {
+			asked = asked.parentElement;
+		}
+		const next = asked.nextElementSibling;
 		next && ! next.matches( 'input, select, textarea, button' ) && ! next.querySelector( 'input, select, textarea, button' ) && out.push( squash( next ) );
 	}
 	return out;
@@ -361,7 +367,7 @@ async function readFormParts( page, component, partSteps ) {
 			for ( const width of PART_WIDTHS ) {
 				await page.setViewportSize( { width, height: size.height } );
 				await settleAnimations( page, { floor: 300, cap: 3000 } );
-				const found = await page.evaluate( formPartStyles, [ PAINT_SRC, step.want ] );
+				const found = await page.evaluate( formPartStyles, [ PAINT_SRC, step.want, { line: String( declaredLine ), styles: String( lineStylesInPage ) } ] );
 				out[ step.group ][ width ] = { ...found[ step.group ], bare: found.bare };
 				for ( const name of width === PART_WIDTHS[ 0 ] ? HOVERED_PARTS[ step.group ] : [] ) {
 					const part = out[ step.group ][ width ][ name ];
@@ -545,14 +551,14 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		if ( partSteps.length ) {
 			const readParts = ( page ) => readFormParts( page, component, partSteps.filter( ( p ) => p.shown ) );
 			const lookIt = () => withDraftPage( read, readParts );
-			form.parts = cache ? await cache.run( 'form parts', { inputs: { ...pageInputs( read ), component, partSteps, parts: 5 }, read: lookIt } ) : await lookIt();
+			form.parts = cache ? await cache.run( 'form parts', { inputs: { ...pageInputs( read ), component, partSteps, parts: 6 }, read: lookIt } ) : await lookIt();
 			const bare = Object.values( form.parts ).flatMap( ( widths ) => Object.values( widths ).flatMap( ( w ) => w.bare ?? [] ) );
 			if ( bare.length ) {
 				throw new Error( `form parts of ${ name }: no draft element for the ${ [ ...new Set( bare ) ].join( ', ' ) }` );
 			}
 		}
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 5, upload: 1, counter: 1, ring: 1, named, asks, reviewKeys }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 5, upload: 1, counter: 1, ring: 1, named, asks, answers: 2, reviewKeys }, read: readIt } ) : await readIt();
 		form.unanswered = reviewKeys ? unansweredWord( seen.pop() ) : null;
 		const hits = new Map();
 		const seenMarks = [];

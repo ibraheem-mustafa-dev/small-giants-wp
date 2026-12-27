@@ -377,7 +377,7 @@ export function consentRowWrites( { block, node, target, reads, has } ) {
 export const OPTION_ROW_SLOT = '.sgs-form-field__option';
 export const OPTION_BOX_SLOT = `${ OPTION_ROW_SLOT } input[type="checkbox"]`;
 const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
-const bare = ( colour ) => ! colour || 'transparent' === colour || /,\s*0\)$/.test( colour );
+const bare = ( colour ) => ! colour || 'transparent' === colour || /^rgba\([^)]*,\s*0\)$/.test( colour );
 
 // The card look of a tick box whose row the draft draws as a box (a border or a fill): the row's fill, border, corners,
 // padding and gap, and the drawn box's size and corners. The row is read unticked; `rec.tickedRow` is its fill and border colour

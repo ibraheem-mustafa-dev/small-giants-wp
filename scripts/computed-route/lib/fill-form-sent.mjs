@@ -37,7 +37,7 @@ const RESET_SETTINGS = [ 'ColourText', 'ColourBackground', 'BorderWidth', 'Borde
 // The settings a frame takes from a box of the view (prefix success = the panel, successIcon = the icon's circle).
 const frameSettings = ( prefix ) => [ 'BorderWidth', 'BorderStyle', 'BorderColour', 'Shadow', 'ShadowColour' ].map( ( s ) => prefix + s );
 export const SENT_SETTINGS = [ ...RESET_SETTINGS,  'successDisplay', 'successHeading', 'successMessage', 'successResetLabel', 'successIcon', 'successIconSvg', 'successIconSize', 'successIconColour', 'successIconBackground', 'successPadding',
-	...frameSettings( 'successIcon' ), 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMessagePlace', 'successHidesBeside', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration', 'navButtonLineHeight', 'navButtonLineHeightUnit',
+	...frameSettings( 'successIcon' ), 'successIconBorderRadius', 'successIconRotate', ...frameSettings( 'success' ), 'successBackground', 'successBorderRadius', 'successMessagePlace', 'successHidesBeside', 'successMaxWidth', 'successHeadingMarginTop', 'successTextMarginTop', 'successTextMaxWidth', 'successResetMarginTop', 'successResetMinHeight', 'navButtonFontSize', 'navButtonFontWeight', 'navButtonTextDecoration', 'navButtonLineHeight', 'navButtonLineHeightUnit',
 	...[ 'successHeading', 'successText' ].flatMap( ( p ) => [ 'Colour', 'FontFamily', 'FontSize', 'FontWeight', 'LineHeight', 'LineHeightUnit', 'LetterSpacing', 'LetterSpacingUnit', 'TextAlign' ].map( ( s ) => p + s ) ) ];
 
 const numberOf = ( key ) => String( key ).split( '/' ).pop().replace( /#\d+$/, '' );
@@ -408,6 +408,14 @@ function frameWrites( prefix, look, snapshot ) {
 	];
 }
 
+// The icon box's corners, where the draft draws a box that is not a circle (the block's own shape).
+function iconCorners( look ) {
+	const drawn = ! [ undefined, ...CLEAR ].includes( look[ 'background-color' ] ) || Object.keys( look ).some( ( k ) => /^border-\w+-width$/.test( k ) && px( look[ k ] ) );
+	const radii = Object.values( CORNERS ).map( ( c ) => look[ `border-${ c }-radius` ] );
+	const circle = radii.every( ( r ) => ( /%$/.test( r ) ? parseFloat( r ) >= 50 : px( r ) >= look.width / 2 ) );
+	return ! drawn || circle ? [] : [ [ 'successIconBorderRadius', { desktop: box( look, ( c ) => `border-${ c }-radius`, Object.entries( CORNERS ) ) } ] ];
+}
+
 // The panel's own frame: its fill, border, corners, shadow and width cap, each only where the draft draws one.
 function panelWrites( look, snapshot ) {
 	const round = Object.entries( CORNERS ).some( ( [ , c ] ) => px( look[ `border-${ c }-radius` ] ) );
@@ -554,7 +562,7 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 			} else {
 				const background = colourValue( at.icon.look[ 'background-color' ], snapshot );
 				want.push( slug ? [ 'successIcon', slug ] : [ 'successIconSvg', svg ], [ 'successIconSize', tiered( views, ( v ) => ( v.icon ? Math.round( v.icon.look.width ) : null ) ) ], [ 'successIconColour', colourValue( at.icon.colour, snapshot ) ], [ 'successIconBackground', background ] );
-				want.push( ...frameWrites( 'successIcon', at.icon.look, snapshot ), ...( at.icon.look.turn ? [ [ 'successIconRotate', at.icon.look.turn ] ] : [] ) );
+				want.push( ...frameWrites( 'successIcon', at.icon.look, snapshot ), ...iconCorners( at.icon.look ), ...( at.icon.look.turn ? [ [ 'successIconRotate', at.icon.look.turn ] ] : [] ) );
 			}
 		}
 		at.panel && want.push( [ 'successPadding', tiered( views, ( v ) => ( v.panel ? box( v.panel.look, ( s ) => `padding-${ s }`, sides ) : null ) ) ], ...panelWrites( at.panel.look, snapshot ) );

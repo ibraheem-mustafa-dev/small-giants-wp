@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17231,
+    "row_count": 17232,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -7131,6 +7131,7 @@
     "sgs/form::successIconBackground": "color",
     "sgs/form::successIconBorderColour": "color",
     "sgs/form::successIconBorderColourHover": "color",
+    "sgs/form::successIconBorderRadius": "visual",
     "sgs/form::successIconBorderStyle": "visual",
     "sgs/form::successIconBorderWidth": "visual",
     "sgs/form::successIconColour": "color",

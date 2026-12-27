@@ -40,6 +40,24 @@ final class ProductCardPerProductTest extends TestCase {
 		);
 	}
 
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_a_product_the_card_cannot_add_as_it_stands_needs_a_choice(): void {
+		self::load();
+		eval( 'function get_post_meta() { return ""; }
+			function wc_get_product( $id ) {
+				return new class( $id ) {
+					public function __construct( private int $id ) {}
+					public function is_purchasable() { return 3 !== $this->id; }
+					public function supports( $feature ) { return "ajax_add_to_cart" === $feature && 2 !== $this->id; }
+				};
+			}' );
+		$needs = static fn( int $id ): bool => sgs_product_card_per_product_read( $id, array() )['needs_choices'];
+		$this->assertFalse( $needs( 1 ), 'a plain product goes straight to the basket' );
+		$this->assertTrue( $needs( 2 ), 'options or an amount are chosen on the product page' );
+		$this->assertTrue( $needs( 3 ), 'a product that is not for sale has nothing to add' );
+	}
+
 	public function test_typed_mode_leaves_every_attribute_untouched(): void {
 		self::load();
 		$attrs = array( 'featuredTag' => 'Typed', 'ctaText' => 'Typed button', 'priceNote' => 'typed note', 'overrideElements' => array( 'cta' ) );

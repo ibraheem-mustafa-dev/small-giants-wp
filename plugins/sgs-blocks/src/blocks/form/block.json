@@ -120,6 +120,7 @@
 				"successBorderWidth": [ "successBorderWidth" ],
 				"successBorderRadius": [ "successBorderRadius" ],
 				"successIconBorderWidth": [ "successIconBorderWidth" ],
+				"successIconBorderRadius": [ "successIconBorderRadius" ],
 				"fileLabelPadding": [ "fileLabelPadding" ]
 			},
 			"spacingDefaults": {
@@ -1269,6 +1270,7 @@
 						"css:border-color": "successIconBorderColour",
 						"css:border-style": "successIconBorderStyle",
 						"css:border-width": "successIconBorderWidth",
+						"css:border-radius": "successIconBorderRadius",
 						"css:box-shadow": "successIconShadow",
 						"css:box-shadow-color": "successIconShadowColour",
 						"css:rotate": "successIconRotate"
@@ -1926,6 +1928,10 @@
 		"successIconBorderColourHover": {
 			"type": [ "string", "object" ],
 			"description": "Border colour of the sent view's icon circle when hovered. Empty = no change."
+		},
+		"successIconBorderRadius": {
+			"type": "object",
+			"description": "Corner rounding of the sent view's icon box. Empty = a circle."
 		},
 		"successIconShadow": {
 			"type": "string",
