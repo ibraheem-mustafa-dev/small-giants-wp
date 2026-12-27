@@ -245,6 +245,9 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 	return [];
 }
 
+// The writes that carry a value: a unit written beside its value (xUnit with x) follows that value and is not judged alone.
+const valueWrites = ( writes ) => ( writes ?? [] ).filter( ( w ) => ! ( /Unit$/.test( w.attr ) && writes.some( ( o ) => o.attr + 'Unit' === w.attr ) ) );
+
 // The slots a read is asked of again once the parts of refused writes are left out, or null when asking again changes nothing.
 // writes: the resolved writes; at: the slot they were answered at; refuses(write): whether the pairing rule (unpairedPart) refuses it.
 // Only a read whose every write is refused is asked again (a write that is not refused is the pairing rule's to judge); the element's own
@@ -252,8 +255,9 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 // only reaches (calibration's `reaches`: a menu link's text, which the link colour setting answers for), except a slot another setting of the
 // block paints itself; the slot it was answered at goes too, so a refusal never comes back from the slot it was answered at.
 export function slotsWithoutRefused( { slots, writes, at = null, cal, refuses } ) {
-	const refused = ( writes ?? [] ).filter( refuses );
-	if ( ! refused.length || refused.length < writes.length ) {
+	const values = valueWrites( writes );
+	const refused = values.filter( refuses );
+	if ( ! refused.length || refused.length < values.length ) {
 		return null;
 	}
 	const own = ( s ) => ( s?.slots ?? [ s?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE );
@@ -281,7 +285,7 @@ export function reaskWithoutRefused( { res, slots, cal, refuses, ask } ) {
 		asked = left;
 	}
 	// Every other slot's setting refused: the read's own slot, asked alone, may hold the value already.
-	if ( 'written' === now.status && now.writes.every( ( w ) => refuses( w ) ) ) {
+	if ( 'written' === now.status && valueWrites( now.writes ).every( ( w ) => refuses( w ) ) ) {
 		const own = ask( slots.slice( 0, 1 ) );
 		return 'equal' === own.status ? own : now;
 	}

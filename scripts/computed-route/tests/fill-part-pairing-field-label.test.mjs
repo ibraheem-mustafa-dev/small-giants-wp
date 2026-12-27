@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
-import { unpairedPart } from '../lib/fill-part-pairing.mjs';
+import { reaskWithoutRefused, unpairedPart } from '../lib/fill-part-pairing.mjs';
 
 const db = openDb();
 const LABEL = '.sgs-form-field__label';
@@ -37,4 +37,14 @@ test( 'invented: an element the skeleton names as the field and its label at onc
 test( 'opposite: a button\'s own element still carries its words\' setting', () => {
 	const cal = { block: 'sgs/button', elements: { '': paint(), '.sgs-button__label': paint() }, settings: { labelFontSize: at( '.sgs-button__label', 'font-size' ) }, discovered: {} };
 	assert.equal( unpairedPart( { db, block: 'sgs/button', cal, attr: 'labelFontSize', readSlot: '', prop: 'font-size', value: '16px', targets: [ { id: '0:', slot: '' } ] } ), null );
+} );
+
+test( "a field control's line height goes to the control's own setting when the label's is refused, its unit beside it or not", () => {
+	const slots = [ '', '.sgs-form-field__label', '.sgs-form-field__input' ];
+	const cal = { settings: {} };
+	const label = { status: 'written', slot: '.sgs-form-field__label', writes: [ { attr: 'labelLineHeight', value: { desktop: 1.2 } }, { attr: 'labelLineHeightUnit', value: '' } ] };
+	const input = { status: 'written', slot: '.sgs-form-field__input', writes: [ { attr: 'inputLineHeight', value: '1.2' } ] };
+	const ask = ( left ) => ( left.includes( '.sgs-form-field__label' ) ? label : input );
+	const res = reaskWithoutRefused( { res: label, slots, cal, refuses: ( w ) => 'labelLineHeight' === w.attr, ask } );
+	assert.deepEqual( res, input );
 } );
