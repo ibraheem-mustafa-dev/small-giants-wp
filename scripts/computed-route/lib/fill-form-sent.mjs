@@ -21,6 +21,7 @@ import { colourValue } from './apply-probe-items.mjs';
 import { snapFontFamily } from './normalise.mjs';
 import { normalLineBox } from './fill-normal-keywords.mjs';
 import { shadowParts } from './motion-shadow.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
 
@@ -95,7 +96,7 @@ function besideForm( [ host, tpls ] ) {
 // holding only one character of `glyphs`. Each part's look carries its layout box (turning aside) and `above`, the space between
 // it and the nearest thing drawn above it (null when nothing is). `rest` is the words of every other element and control. A text is
 // its pieces in order: a string, or { n, i } for the i-th value element n fills in (`value` what it shows).
-export function readView( [ host, tpls, glyphs = [] ] ) {
+export function readView( [ host, tpls, glyphs, tol ] ) {
 	const here = ( el ) => el.closest( '.sc-host' )?.dataset.scName === host;
 	const shown = ( el ) => el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height > 1;
 	const listed = [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].filter( ( el ) => tpls.includes( el.getAttribute( 'data-dc-tpl' ) ) && here( el ) && shown( el ) );
@@ -127,7 +128,7 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 	};
 	const above = ( el ) => {
 		const { top } = layout( el );
-		const ends = listed.filter( ( o ) => o !== el && ! o.contains( el ) && ! el.contains( o ) ).map( ( o ) => layout( o ) ).map( ( b ) => b.top + b.height ).filter( ( end ) => end <= top + 0.5 );
+		const ends = listed.filter( ( o ) => o !== el && ! o.contains( el ) && ! el.contains( o ) ).map( ( o ) => layout( o ) ).map( ( b ) => b.top + b.height ).filter( ( end ) => end <= top + tol );
 		return ends.length ? Math.max( 0, Math.round( top - Math.max( ...ends ) ) ) : null;
 	};
 	const turned = ( s ) => {
@@ -201,7 +202,7 @@ export function readView( [ host, tpls, glyphs = [] ] ) {
 	const beside = !! first && [ ...( first.parentElement?.children || [] ) ].some( ( c ) => {
 		const b = c.getBoundingClientRect();
 		const m = first.getBoundingClientRect();
-		return 'BUTTON' === c.tagName && c !== first && shown( c ) && b.right <= m.left + 0.5 && b.top < m.bottom && b.bottom > m.top;
+		return 'BUTTON' === c.tagName && c !== first && shown( c ) && b.right <= m.left + tol && b.top < m.bottom && b.bottom > m.top;
 	} );
 	return {
 		heading: part( heading ),
@@ -271,7 +272,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 				for ( const w of WIDTHS ) {
 					await page.setViewportSize( { width: w, height: size?.height || 900 } );
 					await settleAnimations( page, { floor: 200, cap: 3000 } );
-					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls, Object.keys( GLYPHS ) ] );
+					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls, Object.keys( GLYPHS ), PX_TOL ] );
 				}
 				return { replaces, views, hidesBeside };
 			} finally {

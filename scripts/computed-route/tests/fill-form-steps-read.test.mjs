@@ -159,8 +159,6 @@ test( 'only a condition one press can meet is pressed', () => {
 	assert.equal( conditionPress( 'More', schema, conditions ), null );
 	assert.equal( conditionPress( 'No such heading', schema, conditions ), null );
 } );
-} );
-
 
 // A draft whose last step reviews the answers: each question, then what it holds.
 const REVIEW_PAGE = `<!doctype html><body><div class="sc-host" data-sc-name="Root" id="h"></div><script>

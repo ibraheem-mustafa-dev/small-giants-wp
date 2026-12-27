@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { readView, sentViewWrites } from '../lib/fill-form-sent.mjs';
+import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 
 // The parts read from `html`, every element numbered by its data-dc-tpl: each part named by its numbers.
 async function parts( html ) {
@@ -12,7 +13,7 @@ async function parts( html ) {
 		const page = await browser.newPage();
 		await page.setContent( `<div class="sc-host" data-sc-name="Page">${ html }</div>` );
 		const tpls = Array.from( { length: 30 }, ( _, i ) => String( i ) );
-		const at = await page.evaluate( readView, [ 'Page', tpls, [ '✓', '✉' ] ] );
+		const at = await page.evaluate( readView, [ 'Page', tpls, [ '✓', '✉' ], PX_TOL ] );
 		return { at, heading: at.heading?.n ?? null, paragraphs: at.paragraphs.map( ( p ) => p.n ), reset: at.reset?.n ?? null, icon: at.icon?.glyph ?? ( at.icon ? 'svg' : null ), panel: !! at.panel };
 	} finally {
 		await browser.close();
