@@ -61,7 +61,20 @@
    "since": {
     "who": "older",
     "commit": "fc0d7f3f4",
-    "how": "The rule that names the part was written for the notes Fill keeps (691241bdf, 21 November 2026). The comparison first used it on 8 December (fc0d7f3f4), which moved the live side to the part and left the draft side on the whole block. Every kept lens run that wrote introWidth has it; no block or draft change made it appear."
+    "how": "The rule that names the part was written for the notes Fill keeps (691241bdf, 21 November 2026). The comparison first used it on 8 December (fc0d7f3f4), which moved the live side to the part and left the draft side on the whole block. Every kept lens run that wrote introWidth has it; no block or draft change made it appear.",
+    "verdict": "Bean, 27 December, after seeing both widths: \"Yes to all 3 and also setting the fit to screen option should be the default on the clone too\"",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the comparison rule behind it was first used on 8 December",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "861.8px, draft 569.4px",
+      "right": false
+     }
+    ]
    },
    "lastFix": "F44 in 2026-12-26-reclone-faults.json: its first half matches a width stated in characters by its stated value, and that is built. This half was found while building it: Solve still removes the limit afterwards, because it compares two different elements.",
    "layer": "comparison",

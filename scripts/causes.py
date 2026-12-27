@@ -70,7 +70,10 @@ FORM = {
         'seen': 'what a visitor sees, on which pages and sites',
         'measured': {'draft': 'number', 'clone': 'number', 'finished': 'number on the finished site, or "none: why"'},
         'since': {'who': 'mine | older | draft', 'commit': 'the commit that made it show (mine), or that wrote the rule (older); "" for a draft slip',
-                  'how': 'which kept runs have it and which do not; whether the wrong value was there all along and something hid it'},
+                  'how': 'which kept runs have it and which do not; whether the wrong value was there all along and something hid it',
+                  'verdict': "Bean's own words on this part, with the item's id and date (each site's divergences.json, then the reviewed register in git); or \"none: where that was looked up\"",
+                  'kept': [{'on': '2026-12-01', 'value': 'the value on the oldest clone that still runs, and in the page records and saved builds dated between it and now: two dates at least; "the part was missing" or "not measured: why" where there is none', 'right': False},
+                           {'on': '2026-12-20', 'value': 'the value in the records of that date', 'right': 'true | false, or null where there is no value'}]},
         'lastFix': 'the fix it was given last time, why that was chosen and why it missed; or "none: how that was checked"',
         'layer': ' | '.join(LAYERS),
         'faultPoint': 'the first record line where the value is wrong, and the function that wrote it',
@@ -226,6 +229,36 @@ def compared_problems(compared, found):
     return out
 
 
+def committed(commit):
+    return git('show', '-s', '--format=%ad', '--date=format:%Y-%m-%d', commit)
+
+
+def history_problems(f):
+    """When the part was last right: a fault is called old, or new, only on Bean's verdict and on dated values, and the commit
+    that is blamed lies between the last right date and the first wrong one after it."""
+    since = f.get('since') if isinstance(f.get('since'), dict) else {}
+    bad = []
+    if len(text(since.get('verdict'))) < 12:
+        bad.append("since.verdict: no answer; Bean's own words on this part, or \"none: where that was looked up\"")
+    kept = since.get('kept') if isinstance(since.get('kept'), list) else []
+    kept = [k for k in kept if isinstance(k, dict) and re.fullmatch(r'\d{4}-\d\d-\d\d', text(k.get('on'))) and text(k.get('value')) and k.get('right') in (True, False, None)]
+    if len({k['on'] for k in kept}) < 2:
+        bad.append('since.kept: the value on two dates at least, the oldest clone that still runs and a record between it and now, each right true, false or null')
+        return bad
+    bad += [f"since.kept {k['on']}: right is null, so say why there is no value" for k in kept if k['right'] is None and len(text(k['value'])) < 12]
+    right = max((k['on'] for k in kept if k['right'] is True), default=None)
+    if right is None:
+        return bad
+    if 'older' == since.get('who'):
+        bad.append(f'since.who: it was right on {right}, so it is not older: name the change after that date')
+        return bad
+    wrong = min((k['on'] for k in kept if k['right'] is False and k['on'] >= right), default=None)
+    day = committed(text(since.get('commit'))) if text(since.get('commit')) else None
+    if day and (day < right or wrong and day > wrong):
+        bad.append(f"since.commit: made on {day}, but the part was still right on {right}" + (f' and already wrong on {wrong}' if wrong else ''))
+    return bad
+
+
 def problems(rec, closing=False):
     out = []
     if not rec.get('points'):
@@ -242,6 +275,9 @@ def problems(rec, closing=False):
         if not f.get('points'):
             out.append(f"{f.get('id')} points: which of Bean's points this answers")
         out += [f"{f.get('id')} {p}" for p in fault_problems(f, closing)]
+        # A list Bean has said yes to is held to the rule it was approved under.
+        if not (rec.get('approval') or {}).get('quote'):
+            out += [f"{f.get('id')} {p}" for p in history_problems(f)]
     out += found_problems(rec.get('found'), ids)
     # A list already put to Bean is held to the rule it was put under.
     if not rec.get('proposed'):
@@ -443,12 +479,13 @@ def save(path, data):
 def table(rec):
     cell = lambda s: str(s).replace('|', '/').replace('\n', ' ')
     who = {'mine': 'My work', 'older': 'Older', 'draft': 'Draft mistake'}
-    rows = ['| # | What you see | Whose | Where it goes wrong, and why | Why here and not elsewhere | How often the rule is right; what undoing it breaks | The fix | Tried |', '|---|---|---|---|---|---|---|---|']
+    dates = lambda s: '; '.join(f"{k['on']}: {k['value']}" + {True: ' (right)', False: ' (wrong)'}.get(k['right'], '') for k in s.get('kept') or [])
+    rows = ['| # | What you see | Whose; when it was right | Where it goes wrong, and why | Why here and not elsewhere | How often the rule is right; what undoing it breaks | The fix | Tried |', '|---|---|---|---|---|---|---|---|']
     for f in rec['faults']:
         r, t = f['reach'], f['tried']
         tried = [k for k, v in t.items() if not v.lower().startswith('not tried')]
         rows.append('| ' + ' | '.join(cell(x) for x in (
-            f['id'], f['seen'], who[f['since']['who']], f"{f['layer'].capitalize()}: {f['cause']}", f"{f['twin']['where']}: {f['twin']['difference']}",
+            f['id'], f['seen'], ' '.join(x for x in (who[f['since']['who']] + '.', dates(f['since'])) if x), f"{f['layer'].capitalize()}: {f['cause']}", f"{f['twin']['where']}: {f['twin']['difference']}",
             f"{r['places']} places, {r['right']} right, {r['wrong']} wrong. {r['rollback']}", f['fix']['rule'], ', '.join(tried) or 'not tried')) + ' |')
     for n in rec.get('notFaults') or []:
         rows.append(f"\nNot a fault: {cell(n['what'])}. {cell(n['why'])}")
@@ -562,7 +599,9 @@ def self_test():
     head = git('rev-parse', 'HEAD')
     good = copy.deepcopy(FORM)
     good.pop('notFaults')
-    good['faults'][0].update({'since': {'who': 'mine', 'commit': head[:9], 'how': 'absent on two runs, there on the third'}, 'layer': 'filling',
+    today, before = committed(head), '2026-01-01'
+    good['faults'][0].update({'since': {'who': 'mine', 'commit': head[:9], 'how': 'absent on two runs, there on the third', 'verdict': 'none: no ruling and no register item names the title',
+                                        'kept': [{'on': before, 'value': '12px', 'right': True}, {'on': today, 'value': '4px', 'right': False}]}, 'layer': 'filling',
                               'reach': {'how': 'a count over three sites', 'places': 9, 'right': 7, 'wrong': 2, 'rollback': 'seven right places'},
                               'verifier': {'verdict': 'confirmed', 'said': 'checked against the records'}})
     good['found'] = [{'what': 'the title sits low', 'where': 'home, 375, at rest', 'to': 'F1'}]
@@ -580,6 +619,17 @@ def self_test():
     broken('no working twin', lambda r, f: f.pop('twin'), 'twin.where')
     broken('no word on who caused it', lambda r, f: f['since'].update(who='unknown'), 'since.who')
     broken('a commit that does not exist', lambda r, f: f['since'].update(commit='deadbeef1'), 'since.commit')
+    broken('no word on what Bean said of the part', lambda r, f: f['since'].pop('verdict'), 'since.verdict')
+    broken('no dated values', lambda r, f: f['since'].pop('kept'), 'since.kept')
+    broken('one date only', lambda r, f: f['since'].update(kept=f['since']['kept'][:1]), 'two dates')
+    broken('a date with no value and no reason', lambda r, f: f['since']['kept'][0].update(value='none', right=None), 'say why')
+    broken('called older though it was right once', lambda r, f: f['since'].update(who='older'), 'not older')
+    broken('a commit made after the part was already wrong', lambda r, f: f['since']['kept'][1].update(on='2026-01-02'), 'already wrong on 2026-01-02')
+    broken('a commit made before the part was last right', lambda r, f: f['since'].update(kept=[{'on': before, 'value': '4px', 'right': False}, {'on': '9999-01-01', 'value': '12px', 'right': True}]), 'still right on')
+    unasked = copy.deepcopy(good)
+    [unasked['faults'][0]['since'].pop(k) for k in ('verdict', 'kept')]
+    expect('a list Bean approved before the dates were asked still passes', [] == problems({**unasked, 'proposed': now(), 'approval': {'quote': 'go'}}))
+    expect('a list proposed but not approved is asked for them', any('since.kept' in p for p in problems({**unasked, 'proposed': now()})))
     broken('no count of the rule', lambda r, f: f['reach'].update(places='many'), 'reach')
     broken('a cause that repeats the fault point', lambda r, f: f.update(cause=f['faultPoint'] + '.'), 'repeats')
     broken('"fails to" with no reason', lambda r, f: f.update(cause='The reader fails to take the label on every one of these fields'), 'no reason')
@@ -708,6 +758,8 @@ def main():
     if 'table' == o.do:
         print(table(rec))
         return 0
+    if 'propose' == o.do:
+        rec.pop('approval', None)
     bad = problems(rec, closing='close' == o.do)
     if bad:
         print('\n'.join(bad) + f'\n{o.record}: {len(bad)} problem(s)', file=sys.stderr)
@@ -717,7 +769,6 @@ def main():
             print(f'no verifier agent was given {os.path.basename(o.record)} in this session: name the file in its brief', file=sys.stderr)
             return 1
         rec['proposed'] = now()
-        rec.pop('approval', None)
         save(o.record, rec)
     elif 'approve' == o.do:
         yes = rec.get('proposed') and find_yes(o.quote or '', rec['proposed'], bean_messages(transcripts()))
