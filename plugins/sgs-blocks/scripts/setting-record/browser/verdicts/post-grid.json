@@ -1,8 +1,488 @@
 {
  "block": "sgs/post-grid",
- "scriptHash": "88bbd05ba3703350",
- "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "eeea8d20d4446452",
+ "measured": "2026-12-27, on the local scratch site local-mediatest-verdicts running the plugin build of 24240987e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
+  {
+   "setting": "pageButtonBackgroundColour",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "background-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBackgroundColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBackgroundColourCurrent",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "background-color"
+   ],
+   "state": "current",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBackgroundColourCurrent-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBackgroundColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "background-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBackgroundColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBackgroundColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "background-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBackgroundColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBorderColour",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBorderColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBorderColourCurrent",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "border-color"
+   ],
+   "state": "current",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBorderColourCurrent-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBorderColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonBorderColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(249, 207, 110)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonColour",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonColourCurrent",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "color"
+   ],
+   "state": "current",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonColourCurrent-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "pageButtonColourHover",
+   "part": "sgs-post-grid__page-btn",
+   "props": [
+    "color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "pageButtonColourHover-hex-v0"
+   ]
+  },
   {
    "setting": "pageButtonFontFamily",
    "part": "sgs-post-grid__page-btn",

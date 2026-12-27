@@ -1,7 +1,7 @@
 {
  "block": "sgs/choice-flow",
- "scriptHash": "4ec47816f402da5d",
- "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "964356f87aec6f7b",
+ "measured": "2026-12-27, on the local scratch site local-mediatest-verdicts running the plugin build of 24240987e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "flowLayout",
@@ -598,6 +598,71 @@
    ]
   },
   {
+   "setting": "stepperActiveCircleBackground",
+   "part": "sgs-choice-flow__stepper-circle",
+   "props": [
+    "background-color"
+   ],
+   "state": ".is-complete",
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "stepperActiveCircleBackground",
+   "part": "sgs-choice-flow__stepper-circle",
+   "props": [
+    "background-color"
+   ],
+   "state": "current",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "stepperActiveCircleBackground-hex-v0"
+   ]
+  },
+  {
    "setting": "stepperActiveColour",
    "part": "sgs-choice-flow__stepper-circle",
    "props": [
@@ -838,6 +903,46 @@
    ]
   },
   {
+   "setting": "stepperCircleBackground",
+   "part": "sgs-choice-flow__stepper-circle",
+   "props": [
+    "background-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "stepperCircleBackground-hex-v0"
+   ]
+  },
+  {
    "setting": "stepperColour",
    "part": "sgs-choice-flow__stepper-circle",
    "props": [
@@ -915,6 +1020,46 @@
    },
    "tested": [
     "stepperColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "stepperConnectorColour",
+   "part": "sgs-choice-flow__stepper-connector",
+   "props": [
+    "background-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "stepperConnectorColour-hex-v0"
    ]
   }
  ]

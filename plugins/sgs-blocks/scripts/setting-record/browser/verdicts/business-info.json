@@ -1,7 +1,7 @@
 {
  "block": "sgs/business-info",
- "scriptHash": "2a40270d70c9c472",
- "measured": "2026-12-26, on the local scratch site local-mediatest-verdicts running the plugin build of 3ed1a8968, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "65c6ca806e54a29b",
+ "measured": "2026-12-27, on the local scratch site local-mediatest-verdicts running the plugin build of 24240987e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "hoursTodayBackground",
