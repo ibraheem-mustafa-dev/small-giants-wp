@@ -255,6 +255,9 @@ export function applyPhase( actions, phase, { wp, build, onId, log = () => {}, r
 	} );
 	// WordPress ignores an empty page_template, so clearing one sends `default` (get_page_template_slug reads it as '').
 	const fieldArgs = ( fields ) => Object.entries( fields ).map( ( [ k, v ] ) => `--${ k }=${ 'page_template' === k && '' === v ? 'default' : val( v ) }` );
+	// WordPress checks a saved page's template again on every update, and WooCommerce answers the shop page's with `archive-product`,
+	// no page template of a block theme, so WordPress refuses the update. The shop page's update therefore names the default.
+	const updateArgs = ( key, fields ) => fieldArgs( String( key ).startsWith( 'shop:' ) ? { page_template: '', ...fields } : fields );
 	// A bookkeeping write after a save is tried three times: a dropped connection must not leave a saved post unrecorded.
 	const again = ( fn ) => {
 		let last;
@@ -304,7 +307,7 @@ export function applyPhase( actions, phase, { wp, build, onId, log = () => {}, r
 			again( () => wp( [ 'post', 'meta', 'update', String( id ), TREE_META, a.hash ] ) );
 			markContent( id );
 			if ( Object.keys( a.fields ).length ) {
-				wp( [ 'post', 'update', String( id ), ...fieldArgs( a.fields ) ] );
+				wp( [ 'post', 'update', String( id ), ...updateArgs( a.key, a.fields ) ] );
 			}
 			recordFields( id, saved( id ), { post_title: a.title, post_name: a.slug, post_parent: a.fields.post_parent ?? 0 } );
 		} else if ( 'build' === a.type ) {
@@ -348,7 +351,7 @@ export function applyPhase( actions, phase, { wp, build, onId, log = () => {}, r
 		} else if ( 'section' === a.type ) {
 			wp( [ 'post', 'meta', 'update', String( val( a.id ) ), SECTION_META, String( val( a.page ) ) ] );
 		} else if ( 'update' === a.type ) {
-			wp( [ 'post', 'update', String( a.id ), ...fieldArgs( a.fields ) ] );
+			wp( [ 'post', 'update', String( a.id ), ...updateArgs( a.key, a.fields ) ] );
 			// What the update changed is read back; the fields it left alone keep the record the planner carried.
 			if ( a.record ) {
 				const { asked = {}, ...kept } = a.record;

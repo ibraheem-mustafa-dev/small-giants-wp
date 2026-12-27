@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return styles.length < 3 ? '' : props",
+		"replace": "return styles.length < 9 ? '' : props",
+		"why": "a group of four copies is never compared, so the first copy's own colour is written on all"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return styles.length < 3 ? '' : props",
+		"replace": "return styles.length < 2 ? '' : props.filter( ( p ) => styles.some( ( s ) => s.getPropertyValue( p ) !== mine.getPropertyValue( p ) ) ).join( ' ' ) || props",
+		"why": "one odd copy, or one of two, makes the shared look unwritable"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "group.filter( ( el ) => tpl === el.getAttribute( 'data-dc-tpl' ) && shown( el ) )",
+		"replace": "group.filter( ( el ) => shown( el ) )",
+		"why": "elements the template draws for other jobs are compared as copies"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "...( unlike.length ? { conflicts: unlike } : {} )",
+		"replace": "...( conflicts.length ? { conflicts } : {} )",
+		"why": "copies that differ are not listed, so the first one's value is written on every copy"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( end ? p.endsWith( `-${ end }` ) : SHORTHANDS.includes( stem ) )",
+		"replace": "true",
+		"why": "any border property that differs blocks every other border look"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( end ? p.endsWith( `-${ end }` ) : SHORTHANDS.includes( stem ) )",
+		"replace": "Boolean( end ) && p.endsWith( `-${ end }` )",
+		"why": "padding that differs on one side counts as shared"
+	}
+]

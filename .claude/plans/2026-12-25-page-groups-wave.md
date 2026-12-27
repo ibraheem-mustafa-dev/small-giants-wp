@@ -8,13 +8,10 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-27.** The two rounds (232 fixes), the clean-up round and Mama's seven packages are built, joined, tested and pushed (`83e84235e`). The three reclones `e1` are finished. Nothing is deployed.
-- **Now:** every difference left on `e1`, large or small, is in one record, `.claude/causes/2026-12-26-reclone-faults.json`: 77 faults (33 from our own recent work, 44 older), 184 differences found, each ending in a fault, cured, or not a fault with its proof. Never regenerate it: `mkrec.py` would drop the approval, and so would changing any cause or fix.
-- **Bean's answer (26 December): "1. Check it via /second-opinion and then go ahead. 2. Yes".** Checked, approved, all built and joined; the framework checks pass. The lens intro width and Fit to screen (approved 27 December) went in under F44, since Bean's yes came before that record's stamp (Bean told).
-- **Reclones `f1` (27 December):** all code is on main and every suite passes. Mama's, then Eye Care, then Indus, Mama's reported first; each compared with `e1` (`e1` pages read in `A:/sgs-tmp/m26/vis-e1`). Bean also asked for the form's upload box colours to show under a finger; built and proved with a real touch.
-- **Then:** `close` needs each fault's `after`.
-- **Later lists:** once these reclones come back clean, faults are fixed and reported without waiting; until then every new fault still waits for a yes.
-- `scripts/causes.py` refuses a list that drops a difference that was found.
+- **2026-12-27.** Everything planned is built, tested and on `main`; nothing is deployed. The three sites are being recloned to prove it.
+- **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
+- **Reclones `f1`:** Mama's finished 04:30. Most of its faults are cured, but the fixes brought new ones, ours, fixed as part of the same build: a Send button at 44px for 60, the shop page's title refused, every flavour dot in the first one's colour, a yellow edge on a chosen Base or Chips pill, the header saying "All Zookies" for "Shop". Smaller spacing differences are still being judged (`A:/sgs-tmp/m26/reports-f1`). Eye Care runs next, then Indus, then a second round with every fix in.
+- **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
 ## The 77-fault build (26 December)
 

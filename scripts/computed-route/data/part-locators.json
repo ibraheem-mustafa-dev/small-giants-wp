@@ -4126,13 +4126,13 @@
 					"sameAs": "pickerBox"
 				},
 				"pick-option": {
-					"_comment": "An option at rest is one not pressed; its chosen look is the pressed one's (`checkedFrom`). The block gives a chosen one a text colour of its own, so the draft's is written even where it equals the resting one (`keepChosen`).",
+					"_comment": "An option at rest is one not pressed; its chosen look is the pressed one's (`checkedFrom`). The block gives a chosen one a text and a border colour of its own, so the draft's are written even where they equal the resting ones (`keepChosen`).",
 					"any": [
 						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "inAnchor": "pickMulti" } },
 						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "notInAnchor": "packTiles", "inAnchor": "pickerBox" } }
 					],
 					"checkedFrom": "pick-option-chosen",
-					"keepChosen": [ "color" ]
+					"keepChosen": [ "color", "border-color" ]
 				},
 				"pick-option-chosen": {
 					"any": [

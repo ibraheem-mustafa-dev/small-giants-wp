@@ -343,11 +343,12 @@ function compoundHolds( text, path, look ) {
 
 // A rule whose subject names a modifier of the part (`.sgs-breadcrumbs__item--current`, the current crumb) paints only the
 // part's elements that carry the modifier: of the part's paths, those whose element carries every such modifier class, when
-// the look draws one; else the part's paths, as before (a modifier the default look draws on no element).
-function modifierPaths( own, part, subject, look ) {
+// the look draws one; else the part's paths (a modifier the default look draws on no element), or none where only the elements in
+// the rule's place are asked for (`inPlace`).
+function modifierPaths( own, part, subject, look, inPlace = false ) {
 	const mods = ownClasses( subject ).filter( ( k ) => k.startsWith( `${ part }--` ) );
 	const carry = mods.length ? own.filter( ( p ) => mods.every( ( k ) => ( look?.pathClasses?.[ p ] || [] ).includes( k ) ) ) : [];
-	return carry.length ? carry : own;
+	return carry.length ? carry : inPlace && mods.length ? [] : own;
 }
 
 // The part's elements that sit where a rule's selector places it (`.sgs-buybox__bar .buybox__add-to-cart`, the button of the basket
@@ -392,7 +393,8 @@ function taggedPaths( own, subject, look ) {
 // `input` rule, paints the drop-downs too). An element outside the row's place, or of another tag than it names, is left out only
 // when a rival row paints it: the same class, property and state, for a setting block_attributes files under another
 // part (the buy box's own button beside the basket bar's). A rival whose rule names a class the look draws nowhere (a featured
-// item's hover) paints none of these elements.
+// item's hover) paints none of these elements. So a rule on a modifier no element of the look carries (a form's "send another" button,
+// drawn only once the form is sent) leaves the elements a drawn rival paints (the Send button) to that rival.
 export function rowPaths( row, look, block, rivals = [] ) {
 	const all = subjectPaths( row, look, block, false );
 	const here = rivals.length ? subjectPaths( row, look, block, true ) : all;
@@ -417,7 +419,7 @@ function subjectPaths( row, look, block, inPlace ) {
 	const names = ( c ) => ( 'ROOT' === part ? ownClasses( c.text ).some( ( k ) => k === `sgs-${ short }` || k === `wp-block-sgs-${ short }` || k.startsWith( `sgs-${ short }--` ) || k === `wp-block-woocommerce-${ short.replace( /^wc-/, '' ) }` ) : ownClasses( c.text ).includes( part ) );
 	const at = comps.map( names ).lastIndexOf( true );
 	if ( at < 0 ) {
-		return modifierPaths( own, part, comps.at( -1 ).text, look );
+		return modifierPaths( own, part, comps.at( -1 ).text, look, inPlace );
 	}
 	const placed = inPlace ? taggedPaths( placedPaths( own, comps.slice( 0, at ), look ), comps[ at ].text, look ) : own;
 	if ( at === comps.length - 1 ) {

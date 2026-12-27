@@ -259,7 +259,7 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "return modifierPaths( own, part, comps.at( -1 ).text, look );",
+		"find": "return modifierPaths( own, part, comps.at( -1 ).text, look, inPlace );",
 		"replace": "return own;",
 		"why": "a rule naming the part's modifier paints every element of the part"
 	},
@@ -271,9 +271,21 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "return carry.length ? carry : own;",
+		"find": "return carry.length ? carry : inPlace && mods.length ? [] : own;",
 		"replace": "return carry;",
 		"why": "a modifier no element carries places nothing"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return carry.length ? carry : inPlace && mods.length ? [] : own;",
+		"replace": "return carry.length ? carry : own;",
+		"why": "a rule on a modifier the look draws nowhere ties with the setting that paints the element"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return carry.length ? carry : inPlace && mods.length ? [] : own;",
+		"replace": "return carry.length ? carry : inPlace ? [] : own;",
+		"why": "a rule naming no modifier of the part gives its elements to the other setting"
 	},
 	{
 		"file": "lib/setting-record.mjs",

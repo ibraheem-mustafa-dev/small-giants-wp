@@ -1193,9 +1193,9 @@ async function siteRun( argv, openRecord ) {
 		r && note( 'run', 'site-info', r.ok, Date.now() - t, r.detail.slice( 0, 600 ) );
 	}
 
-	// A reclone's refresh of the values the pipeline wrote on a site already set up (lib/site-run-refresh.mjs).
-	async function refreshStage() {
-		for ( const { key, args } of refreshSteps( { script: path.join( REPO, 'scripts', 'computed-route', 'site-build.mjs' ), client, site, repo: REPO, stages } ) ) {
+	// A reclone's refresh of the values the pipeline wrote on a site already set up (lib/site-run-refresh.mjs): the steps due at `when`.
+	async function refreshStage( when ) {
+		for ( const { key, args } of refreshSteps( { when, script: path.join( REPO, 'scripts', 'computed-route', 'site-build.mjs' ), client, site, repo: REPO, stages } ) ) {
 			const t = Date.now();
 			const logFile = path.join( dir, `${ key }.log` );
 			const r = await run( process.execPath, args, { logFile } );
@@ -1313,6 +1313,8 @@ async function siteRun( argv, openRecord ) {
 		console.log( reply.error ? `test order: none (${ reply.error }); the order confirmation is not read` : `test order ${ reply.id }: ${ shown[ 'order-confirmation' ] }` );
 	}
 	try {
+		// The pages' titles first: a menu item without words of its own shows its page's title.
+		await refreshStage( 'before-menus' ).catch( ( e ) => note( 'run', 'page-fields', false, 0, String( e.message || e ).slice( 0, 400 ) ) );
 		// The menus a header, footer or drawer shows are brought up to date before the surfaces are proposed (lib/site-run-menus.mjs).
 		if ( menusDue( { stages, kinds: keys.map( ( k ) => intake.skeletons?.[ surfaces[ k ]?.intakeSurface ]?.kind ) } ) ) {
 			const t = Date.now();
@@ -1402,7 +1404,7 @@ async function siteRun( argv, openRecord ) {
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => siteInfoStage() ).catch( ( e ) => note( 'run', 'site-info', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
-				.then( () => refreshStage() ).catch( ( e ) => note( 'run', 'page-fields', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
+				.then( () => refreshStage( 'built' ) ).catch( ( e ) => note( 'run', 'catalogue', false, 0, String( e.message || e ).slice( 0, 400 ) ) )
 				.then( () => siteTrailStage() ),
 			afterSolves: () => siteTrailAsks( startedAt ).catch( ( e ) => note( 'run', 'site-trail-solved', false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,

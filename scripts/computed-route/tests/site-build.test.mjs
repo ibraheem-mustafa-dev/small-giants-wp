@@ -274,6 +274,14 @@ test( 'clearing a page template sends "default", which WordPress stores, never a
 	const calls = [];
 	applyPhase( [ { phase: 'posts', type: 'update', key: 'page:x', id: 7, fields: { page_template: '' }, say: '' } ], 'posts', { wp: ( a ) => calls.push( a.join( ' ' ) ), build: () => 0, onId: () => {} } );
 	assert.deepEqual( calls, [ 'post update 7 --page_template=default' ] );
+	// Real case: the shop page's title was refused as "Invalid page template", the template WooCommerce answers for that page.
+	const titled = ( key ) => {
+		calls.length = 0;
+		applyPhase( [ { phase: 'posts', type: 'update', key, id: 7, fields: { post_title: 'Every bake' }, say: '' } ], 'posts', { wp: ( a ) => calls.push( a.join( ' ' ) ), build: () => 0, onId: () => {}, log: () => {} } );
+		return calls[ 0 ];
+	};
+	assert.equal( titled( 'shop:shop' ), 'post update 7 --page_template=default --post_title=Every bake' );
+	assert.equal( titled( 'page:x' ), 'post update 7 --post_title=Every bake', 'negative control: any other page keeps the template it has' );
 } );
 
 test( 'a mega panel\'s section page is the page on its menu slot; a second run leaves it, and a hand change is put back', () => {

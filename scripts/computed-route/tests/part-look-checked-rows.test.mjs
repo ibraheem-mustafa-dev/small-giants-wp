@@ -110,8 +110,8 @@ test( 'the shipped locators list the gallery thumbnail\'s chosen border colour, 
 	assert.equal( group.parts[ 'gallery-thumb' ].checkedFrom, 'gallery-thumb-chosen' );
 } );
 
-test( 'MUST FAIL: the shipped option locators keep the chosen text colour, which the block otherwise picks as black or white', () => {
+test( 'MUST FAIL: the shipped option locators keep the chosen text colour, which the block otherwise picks as black or white, and the chosen edge, which it paints in the primary colour', () => {
 	const group = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.buybox;
-	assert.deepEqual( group.parts[ 'pick-option' ].keepChosen, [ 'color' ] );
+	assert.deepEqual( group.parts[ 'pick-option' ].keepChosen, [ 'color', 'border-color' ] );
 	assert.deepEqual( group.parts[ 'pick-pill-look' ].keepChosen, [ 'color' ] );
 } );

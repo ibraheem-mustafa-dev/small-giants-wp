@@ -180,6 +180,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	};
 	// Fields read through their placeholder (a locator's `placeholder`): their look is the placeholder's, their words its text.
 	const standIns = new Set();
+	// An element picked as the first of its group -> the group's copies of it: the same template element, drawn once per item.
+	const copiesOf = new Map();
 	const box = ( el ) => el.getBoundingClientRect();
 	const shown = ( el ) => {
 		const r = box( el );
@@ -765,7 +767,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return out;
 	}
 
-	function pickFrom( hits, loc ) {
+	function narrowed( hits, loc ) {
 		let out = hits;
 		if ( loc.smallest ) {
 			// Words the draft's logic fills in sit in an element the template does not name (a bare span): where the template's element round it
@@ -779,6 +781,12 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( loc.largest ) {
 			out = out.filter( ( a ) => ! out.some( ( b ) => b !== a && b.contains( a ) ) );
 		}
+		return out;
+	}
+
+	function pickFrom( hits, loc ) {
+		let out = narrowed( hits, loc );
+		const group = out;
 		for ( const pick of Array.isArray( loc.pick ) ? loc.pick : [ loc.pick ] ) {
 			if ( 'first' === pick ) {
 				out = out.slice( 0, 1 );
@@ -792,6 +800,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 				out = out.slice( pick.index, pick.index + 1 );
 			}
 		}
+		const tpl = 'first' === loc.pick && out[ 0 ]?.getAttribute( 'data-dc-tpl' );
+		tpl && copiesOf.set( out[ 0 ], group.filter( ( el ) => tpl === el.getAttribute( 'data-dc-tpl' ) && shown( el ) ) );
 		return out;
 	}
 
@@ -858,6 +868,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 				const rel = related( el, loc.rel );
 				if ( rel && ! out.includes( rel ) && 'BODY' !== rel.tagName && shown( rel ) ) {
 					out.push( rel );
+					rel !== el && copiesOf.has( el ) && copiesOf.set( rel, copiesOf.get( el ).map( ( c ) => related( c, loc.rel ) ).filter( Boolean ) );
 				} else if ( loc.placeholder && 'label' === loc.rel && norm( el.getAttribute( 'placeholder' ) ) && shown( el ) && ! out.includes( el ) ) {
 					// A field the draft draws with words inside it and no label shown: the placeholder stands for the label.
 					standIns.add( el );
@@ -898,6 +909,13 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	// Every asked property's computed value, a line width that is a fraction of a px read as the draft states it.
 	// eslint-disable-next-line no-new-func
 	const lineStyles = lines ? new Function( `return ( ${ lines.styles } )` )() : null;
+	// The properties whose value on this element fewer than half of its copies share: a value of the item (a flavour's own colour), not a look of
+	// the part. Two copies alone say nothing about which of them is the odd one.
+	const copiesDiffer = ( el ) => {
+		const styles = ( copiesOf.get( el ) || [] ).map( ( c ) => getComputedStyle( c ) );
+		const mine = getComputedStyle( el );
+		return styles.length < 3 ? '' : props.filter( ( p ) => 2 * styles.filter( ( s ) => s.getPropertyValue( p ) === mine.getPropertyValue( p ) ).length < styles.length ).join( ' ' );
+	};
 	const ownStyles = ( el, s ) => {
 		const styles = Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) );
 		return lineStyles ? lineStyles( el, styles, lines.line ) : styles;
@@ -1479,13 +1497,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const found = locate( loc, `p:${ name }` );
 		const els = Object.assign( found.map( lift ), found.fallback ? { fallback: true } : {}, found.only ? { only: found.only } : {} );
 		found.forEach( ( el ) => standIns.has( el ) && standIns.add( lift( el ) ) );
+		found.forEach( ( el ) => copiesOf.has( el ) && copiesOf.set( lift( el ), copiesOf.get( el ).map( lift ) ) );
 		out[ name ] = els.map( ( el ) => {
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
 			const pitch = loc.linePitch ? linePitch( el, els ) : '';
 			const hint = 'LABEL' === el.tagName ? norm( el.control?.getAttribute( 'placeholder' ) ) : '';
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: readOnly( els.only, { ...painted( el, ownStyles( el, s ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'group' === loc.stackGap ? groupStackGap( el ) : 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'row:above': loc.rowAbove ? `${ loc.rowAbove }px` : '', 'start:inset': startInset( el ), 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:placeholder': stand ? 'true' : '', 'tick:size': tickOf( el ).size, 'tick:gap': tickOf( el ).gap, 'tick:margin': tickOf( el ).margin, 'label:gap': labelGap( el ), 'content:stacked': contentStacked( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', ...( loc.wordCase ? { 'text-transform': wordCase( el, s ) } : {} ), ...( loc.rowsMiddle && middleOfRows( el ) ? { 'align-self': 'center' } : {} ), ...( loc.spaceBelow && null !== spaceBelow( el, loc.spaceBelow ) ? { 'margin-bottom': spaceBelow( el, loc.spaceBelow ), 'next:space': '', 'next:key': '' } : {} ), 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphDrawn ? drawnInk( el ).w : loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphDrawn ? drawnInk( el ).h : loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphDrawn ? '1' : loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } ) };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: readOnly( els.only, { ...painted( el, ownStyles( el, s ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'group' === loc.stackGap ? groupStackGap( el ) : 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'row:above': loc.rowAbove ? `${ loc.rowAbove }px` : '', 'start:inset': startInset( el ), 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:placeholder': stand ? 'true' : '', 'tick:size': tickOf( el ).size, 'tick:gap': tickOf( el ).gap, 'tick:margin': tickOf( el ).margin, 'label:gap': labelGap( el ), 'content:stacked': contentStacked( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'copies:differ': copiesDiffer( el ), ...( loc.wordCase ? { 'text-transform': wordCase( el, s ) } : {} ), ...( loc.rowsMiddle && middleOfRows( el ) ? { 'align-self': 'center' } : {} ), ...( loc.spaceBelow && null !== spaceBelow( el, loc.spaceBelow ) ? { 'margin-bottom': spaceBelow( el, loc.spaceBelow ), 'next:space': '', 'next:key': '' } : {} ), 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphDrawn ? drawnInk( el ).w : loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphDrawn ? drawnInk( el ).h : loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphDrawn ? '1' : loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } ) };
 		} );
 	}
 	return out;

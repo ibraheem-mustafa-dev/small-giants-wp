@@ -37,16 +37,21 @@ test( 'a dry run writes nothing, and a page map problem stops the step before an
 	assert.equal( stopped.code, 1 );
 } );
 
-test( 'a run that builds takes the page fields step, and the catalogue step only where it made this site\'s products', () => {
+test( 'a run that builds takes the page fields step before the menus, and once built the catalogue step only where it made this site\'s products', () => {
 	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'refresh-' ) );
 	const build = path.join( repo, 'sites', 'demo', 'build' );
 	fs.mkdirSync( build, { recursive: true } );
-	const keys = ( stages, site = 'local-demo' ) => refreshSteps( { script: 'site-build.mjs', client: 'demo', site, repo, stages } ).map( ( s ) => s.key );
-	assert.deepEqual( keys( [ 'fill' ] ), [] );
-	assert.deepEqual( keys( [ 'build' ] ), [ 'page-fields' ] );
+	const keys = ( stages, when, site = 'local-demo' ) => refreshSteps( { script: 'site-build.mjs', client: 'demo', site, repo, stages, when } ).map( ( s ) => s.key );
+	assert.deepEqual( keys( [ 'fill' ], 'before-menus' ), [] );
+	assert.deepEqual( keys( [ 'fill' ], 'built' ), [] );
+	assert.deepEqual( keys( [ 'build' ], 'before-menus' ), [ 'page-fields' ] );
+	assert.deepEqual( keys( [ 'build' ], 'built' ), [] );
 	fs.writeFileSync( path.join( build, 'catalogue.json' ), JSON.stringify( { sites: { 'local-demo': {} } } ) );
-	assert.deepEqual( keys( [ 'build' ] ), [ 'page-fields', 'catalogue' ] );
-	assert.deepEqual( keys( [ 'build' ], 'local-other' ), [ 'page-fields' ] );
+	assert.deepEqual( keys( [ 'build' ], 'before-menus' ), [ 'page-fields' ] );
+	assert.deepEqual( keys( [ 'build' ], 'built' ), [ 'catalogue' ] );
+	assert.deepEqual( keys( [ 'build' ], 'built', 'local-other' ), [] );
+	const source = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	assert.ok( source.indexOf( "refreshStage( 'before-menus' )" ) > 0 && source.indexOf( "refreshStage( 'before-menus' )" ) < source.indexOf( 'menusArgs( { script' ), 'a page takes its title before the menus are compared with it' );
 	assert.match( refreshDetail( 'note: jar: product 50 page text x was changed on the site, so it is left\n2 product step(s) run; a fresh read plans 0' ), /^2 product step\(s\).*changed on the site/ );
 	assert.equal( refreshDetail( 'STOP bad\nFAILED: 1 problem(s)' ), 'STOP bad | FAILED: 1 problem(s)' );
 	fs.rmSync( repo, { recursive: true, force: true } );

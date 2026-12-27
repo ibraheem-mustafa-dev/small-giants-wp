@@ -589,3 +589,22 @@ test( 'MUST FAIL: a rule naming the part\'s tag leaves the part\'s other element
 	assert.deepEqual( of( '.sgs-demo .demo__label' ), [ LEGEND, LABEL ], 'negative control: no tag named' );
 	assert.deepEqual( of( '.sgs-demo caption.demo__label' ), [ LEGEND, LABEL ], 'negative control: a tag the look draws nowhere' );
 } );
+
+// Real case: the form's "send another" button (`.sgs-form__button--reset`, drawn once the form is sent) tied with the Send button's minimum height.
+test( 'MUST FAIL: a rule on a modifier the look draws nowhere leaves the part\'s elements to the setting that paints them', () => {
+	const NEXT = '.sgs-demo__actions > .demo__button:nth-of-type(1)';
+	const SEND = '.sgs-demo__actions > .demo__button:nth-of-type(2)';
+	const look = {
+		elements: { '': at( { _tag: 'div' } ), '.sgs-demo__actions': at( { _tag: 'div' } ), [ NEXT ]: at( { _tag: 'button' } ), [ SEND ]: at( { _tag: 'button' } ) },
+		pathClasses: { '': [ 'sgs-demo' ], '.sgs-demo__actions': [ 'sgs-demo__actions' ], [ NEXT ]: [ 'demo__button', 'demo__button--next' ], [ SEND ]: [ 'demo__button', 'demo__button--send' ] },
+	};
+	const of = ( selector, rivals ) => rowPaths( { part: 'demo__button', selector }, look, BLOCK, rivals.map( ( r ) => ( { part: 'demo__button', selector: r } ) ) );
+	const send = '.sgs-demo .demo__button--send';
+	const reset = '.sgs-demo .demo__button--reset';
+	assert.deepEqual( of( reset, [ send ] ), [ NEXT ], 'the Send button is the send setting\'s' );
+	assert.deepEqual( of( send, [ reset ] ), [ SEND ], 'and the send setting keeps it' );
+	assert.deepEqual( of( reset, [] ), [ NEXT, SEND ], 'negative control: no other setting paints the part' );
+	assert.deepEqual( of( reset, [ '.sgs-demo .demo__button--back' ] ), [ NEXT, SEND ], 'negative control: the other setting\'s modifier is drawn nowhere either' );
+	assert.deepEqual( of( '.sgs-demo .demo__button', [ send ] ), [ NEXT, SEND ], 'negative control: a rule naming no modifier' );
+	assert.deepEqual( of( '.sgs-demo .sgs-demo__other', [ send ] ), [ NEXT, SEND ], 'negative control: a rule that names neither the part nor a modifier of it' );
+} );

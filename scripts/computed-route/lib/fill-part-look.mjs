@@ -1272,6 +1272,13 @@ export function iconMarkOf( byWidth ) {
 	}
 }
 
+// Whether the draft's copies of an element read from its first one each state a value of their own for `property` (`copies:differ`, lib/fill-part-look-page.mjs).
+const copiesDiffer = ( instance, property ) => {
+	const [ stem, end ] = /^(border)-(\w+)$/.exec( property )?.slice( 1 ) || [ property, '' ];
+	return clean( instance.styles?.[ 'copies:differ' ] ).split( ' ' ).some( ( p ) => p === property || ( p.startsWith( `${ stem }-` ) && ( end ? p.endsWith( `-${ end }` ) : SHORTHANDS.includes( stem ) ) ) );
+};
+const SHORTHANDS = [ 'padding', 'margin', 'text-decoration' ];
+
 export function noSettingFor( { block, part, partRows, instances, selector } ) {
 	// (verify.mjs reads the live page for each of these and drops the ones that already match)
 	const held = new Set( partRows.flatMap( ( r ) => String( r.css_property ).split( ',' ) ) );
@@ -1295,7 +1302,8 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 		if ( 'border-width' === property && ( instances[ 1440 ] || [] ).every( ( i ) => /^(none|hidden)$/.test( clean( i.styles[ 'border-top-style' ] ) ) ) ) {
 			continue;
 		}
-		out.push( { block, part, selector, property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), ...( conflicts.length ? { conflicts } : {} ), state: 'rest' } );
+		const unlike = conflicts.length ? conflicts : WIDTHS.filter( ( w ) => ( instances[ w ] || [] ).some( ( i ) => copiesDiffer( i, property ) ) ).map( ( width ) => ( { width, copies: true } ) );
+		out.push( { block, part, selector, property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), ...( unlike.length ? { conflicts: unlike } : {} ), state: 'rest' } );
 	}
 	return out;
 }

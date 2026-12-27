@@ -4,15 +4,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The steps this run takes: [ { key, args } ], none for a run that does not build.
-export function refreshSteps( { script, client, site, repo, stages } ) {
+// The steps this run takes at `when`: [ { key, args } ], none for a run that does not build. 'before-menus': the page fields. The menus step
+// compares an item's draft words with its page's title, and WordPress saves words equal to that title as none, so a page renamed after the
+// menus would rename its items too. 'built': the products' page text.
+export function refreshSteps( { script, client, site, repo, stages, when } ) {
 	if ( ! stages.includes( 'build' ) ) {
 		return [];
 	}
 	const args = ( mode ) => [ script, client, '--site', site, mode, '--apply', '--repo', repo ];
 	const file = path.join( repo, 'sites', client, 'build', 'catalogue.json' );
 	const made = fs.existsSync( file ) && JSON.parse( fs.readFileSync( file, 'utf8' ) ).sites?.[ site ];
-	return [ { key: 'page-fields', args: args( '--fields' ) }, ...( made ? [ { key: 'catalogue', args: args( '--catalogue' ) } ] : [] ) ];
+	if ( 'before-menus' === when ) {
+		return [ { key: 'page-fields', args: args( '--fields' ) } ];
+	}
+	return made ? [ { key: 'catalogue', args: args( '--catalogue' ) } ] : [];
 }
 
 // What a step's log says, for the run's status line: why it stopped, or what a person changed and its closing count.
