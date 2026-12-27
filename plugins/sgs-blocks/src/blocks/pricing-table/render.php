@@ -647,9 +647,9 @@ if ( '' !== $pt_toggle_label_hover_decl ) {
 // inside a card takes its hover from the card.
 $pt_card_sel = $root_sel . ' .sgs-pricing-table__grid .sgs-pricing-table__plan';
 foreach ( array(
-	''                               => array( '', 'planCardBackgroundColour', 'planCardBorderColour' ),
-	' .sgs-pricing-table__period'    => array( 'periodColour', '', '' ),
-	' .sgs-pricing-table__ribbon'    => array( 'ribbonTextColour', '', '' ),
+	''                                   => array( '', 'planCardBackgroundColour', 'planCardBorderColour' ),
+	' .sgs-pricing-table__period'        => array( 'periodColour', '', '' ),
+	' .sgs-pricing-table__ribbon'        => array( 'ribbonTextColour', '', '' ),
 	' .sgs-pricing-table__savings-badge' => array( 'savingsBadgeColour', 'savingsBadgeBackgroundColour', '' ),
 	' .sgs-pricing-table__feature-icon'  => array( 'featureIconColour', '', '' ),
 ) as $pt_part => $pt_keys ) {
