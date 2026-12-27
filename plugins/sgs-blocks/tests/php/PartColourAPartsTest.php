@@ -117,6 +117,20 @@ final class PartColourAPartsTest extends TestCase {
 				),
 				array( '.sgs-testimonial__verified{color:#010101;}', ':hover .sgs-testimonial__verified{color:#020202}' ),
 			),
+			'team member parts'    => array(
+				'sgs/team-member',
+				array(
+					'name'         => 'N',
+					'overlayHover' => true,
+					'bio'          => 'B',
+				),
+				array(
+					'socialLinkColour'            => '#010101',
+					'socialLinkBorderColourHover' => '#020202',
+					'overlayBioColour'            => '#030303',
+				),
+				array( '.sgs-team-member__social-link{color:#010101}', '.sgs-team-member__social-link:hover{border-color:#020202}', '.sgs-team-member__overlay-bio{color:#030303;}' ),
+			),
 		);
 	}
 

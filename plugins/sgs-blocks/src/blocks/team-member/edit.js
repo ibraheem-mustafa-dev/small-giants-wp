@@ -72,7 +72,11 @@ import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 } from '../../components/primitives';
-import { usePreviewTier, typographyPreviewStyle } from '../../utils';
+import {
+	usePreviewTier,
+	typographyPreviewStyle,
+	resolveTextColourPreviewStyle,
+} from '../../utils';
 import { buildWrapperStyle, textSurfaceStyle } from './preview-style';
 import { CSS_EASING_OPTIONS_IN_OUT_FIRST as EASING_OPTIONS } from '../../components/motion/easing-master-list';
 import { RICH_TEXT_BODY } from '../../utils/rich-text-formats';
@@ -415,6 +419,41 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							},
 						],
 					},
+					! isCompact &&
+						socialLinks.length > 0 &&
+						textRow( {
+							key: 'social-link-text',
+							label: __( 'Social link colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'socialLinkColour',
+								hover: 'socialLinkColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					! isCompact &&
+						socialLinks.length > 0 &&
+						textRow( {
+							key: 'social-link-border',
+							label: __( 'Social link border colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'socialLinkBorderColour',
+								hover: 'socialLinkBorderColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+					! isCompact &&
+						overlayHover &&
+						textRow( {
+							key: 'overlay-bio',
+							label: __( 'Bio over the photo: text colour', 'sgs-blocks' ),
+							attrs: {
+								base: 'overlayBioColour',
+							},
+							attributes,
+							setAttributes,
+						} ),
 				] }
 			/>
 			<MediaElementPanel
@@ -949,11 +988,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										className="sgs-team-member__social-preview"
 										title={ link.url }
 										aria-hidden="true"
-										style={ typographyPreviewStyle(
-											attributes,
-											'socialLink',
-											previewTier
-										) }
+										style={ {
+											...typographyPreviewStyle(
+												attributes,
+												'socialLink',
+												previewTier
+											),
+											...resolveTextColourPreviewStyle(
+												attributes.socialLinkColour
+											),
+										} }
 									>
 										{ link.platform || 'website' }
 									</span>

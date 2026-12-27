@@ -53,6 +53,21 @@
 				"childSizing"
 			],
 			"elements": {
+				"overlay-bio": {
+					"selector": ".sgs-team-member__overlay-bio",
+					"motion": false,
+					"label": "Bio over the photo",
+					"order": 5.5,
+					"clusters": [],
+					"prefix": "overlayBio",
+					"absentIn": [
+						"compact"
+					],
+					"absentWhy": "The compact display drops the bio and the social links.",
+					"attrMap": {
+						"css:color": "overlayBioColour"
+					}
+				},
 				"card": {
 					"restingShadow": true,
 					"label": "Card",
@@ -217,6 +232,8 @@
 					],
 					"prefix": "socialLink",
 					"attrMap": {
+						"css:color": "socialLinkColour",
+						"css:border-color": "socialLinkBorderColour",
 						"css:flex-wrap": "flexWrap",
 						"css:font-size": "socialLinkFontSize",
 						"css:font-weight": "socialLinkFontWeight",
@@ -239,6 +256,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "socialLinkColourHover",
+								"css:border-color": "socialLinkBorderColourHover",
 								"css:-webkit-text-stroke-color": "socialLinkTextStrokeColourHover"
 							}
 						}
@@ -932,6 +951,26 @@
 			"default": ""
 		},
 		"socialLinkTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"socialLinkColour": {
+			"type": "string",
+			"default": ""
+		},
+		"socialLinkColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"socialLinkBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"socialLinkBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"overlayBioColour": {
 			"type": "string",
 			"default": ""
 		},

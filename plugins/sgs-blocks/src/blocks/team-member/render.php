@@ -582,6 +582,32 @@ if ( '' !== ( $attributes['roleColourHover'] ?? '' ) ) {
 	$scoped_css[] = sgs_hover_state_rules( "{$role_colour_sel}", "color:" . sgs_colour_value( $attributes['roleColourHover'] ), ':focus-visible' );
 }
 
+// Social links and the bio shown over the photo: opt-in colours, unset prints nothing. The overlay bio has no hover
+// colour: it is only visible while the photo is hovered or focused.
+$sgs_social_decls = array(
+	''      => array(),
+	'Hover' => array(),
+);
+foreach ( array_keys( $sgs_social_decls ) as $sgs_social_state ) {
+	foreach (
+		array(
+			'color'        => 'socialLinkColour',
+			'border-color' => 'socialLinkBorderColour',
+		) as $sgs_social_property => $sgs_social_key
+	) {
+		$sgs_social_value = sgs_colour_value( (string) ( $attributes[ $sgs_social_key . $sgs_social_state ] ?? '' ) );
+		if ( '' !== $sgs_social_value ) {
+			$sgs_social_decls[ $sgs_social_state ][] = $sgs_social_property . ':' . $sgs_social_value;
+		}
+	}
+}
+$scoped_css[] = sgs_emit_state_colour_css( $root_sel . ' .sgs-team-member__social-link', $sgs_social_decls[''], $sgs_social_decls['Hover'] );
+
+$sgs_overlay_bio_colour = sgs_colour_value( (string) ( $attributes['overlayBioColour'] ?? '' ) );
+if ( '' !== $sgs_overlay_bio_colour ) {
+	$scoped_css[] = $root_sel . ' .sgs-team-member__overlay-bio{color:' . $sgs_overlay_bio_colour . ';}';
+}
+
 // --- Photo: the shared media renderer prints the picture and its scoped rules; the wrapper keeps the block's own
 // size, the circle clip and the bio overlay. ---
 if ( class_exists( 'SGS_Media_Element' ) && array() !== array_filter( $photo_source ) ) {
