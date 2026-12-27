@@ -3502,7 +3502,7 @@ Status: partly built (2026-12-21); the parked items above are not built.
 
 ### FR-48-121 -- Settings for the looks the clone writes as Custom CSS
 
-The looks `lib/fill-part-css.mjs::partCssWrites` writes (FR-48-109, "Part looks no setting holds") are Custom CSS, so a client cannot recolour or resize them from the block's controls, which conflicts with "every customisable property has a block-editor inspector control". The choice: keep them as Custom CSS, or give real settings to the parts a client may want to change (recommended for the order page's status badge, progress bar and chat panel; plain Custom CSS for the rest). Look at it only once cloning works fully on Mama's, Eye Care and Indus (Bean, 19 December 2026).
+The looks `lib/fill-part-css.mjs::partCssWrites` writes (FR-48-109, "Part looks no setting holds") are Custom CSS, so a client cannot recolour or resize them from the block's controls, which conflicts with "every customisable property has a block-editor inspector control". The choice: keep them as Custom CSS, or give real settings to the parts a client may want to change (recommended for the order page's status badge, progress bar and chat panel; plain Custom CSS for the rest). Look at it only once cloning works fully on Mama's, Eye Care and Indus (Bean, 19 December 2026). Only these settings wait: the signed-in account pages are cloned and compared like any other page, and Bean passed them on 20 December 2026.
 
 Status: not built (parked; trigger: the pipeline clones Mama's, Eye Care and Indus and Bean has signed them off). Plan item: `.claude/plans/2026-11-25-land-fixes-and-editor-cleanup.md`, "Parked and later".
 
