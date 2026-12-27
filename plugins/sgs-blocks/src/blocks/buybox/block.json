@@ -573,14 +573,16 @@
 						"css:border-color": "thumbBorderColour",
 						"css:border-color-gradient": "thumbBorderColourGradient",
 						"css:box-shadow": "thumbBoxShadow",
-						"css:box-shadow-color": "thumbBoxShadowColour"
+						"css:box-shadow-color": "thumbBoxShadowColour",
+						"css:background-color": "galleryThumbBackgroundColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "thumbBorderColourHover",
 								"css:border-color-gradient": "thumbBorderColourHoverGradient",
-								"css:box-shadow-color": "thumbBoxShadowColourHover"
+								"css:box-shadow-color": "thumbBoxShadowColourHover",
+								"css:background-color": "galleryThumbBackgroundColourHover"
 							}
 						},
 						"current": {
@@ -590,7 +592,8 @@
 								"css:box-shadow-color": "galleryThumbSelectedShadowColour",
 								"css:transform": "thumbSelectedScale",
 								"css:translate": "thumbSelectedOffsetX",
-								"css:translate-y": "thumbSelectedOffsetY"
+								"css:translate-y": "thumbSelectedOffsetY",
+								"css:background-color": "galleryThumbBackgroundColourCurrent"
 							},
 							"noBaseByDesign": [
 								"css:translate",
@@ -619,12 +622,16 @@
 					"_note": "The comparative per-pack price ladder wrapper (.buybox__value-ladder); its font settings cascade to the pack and per-unit text. No colour attribute exists for this element - an honest gap. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', $root_sel . ' .buybox__value-ladder' ).",
 					"attrMap": {
 						"css:-webkit-text-stroke-width": "valueLadderTextStrokeWidth",
-						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour"
+						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour",
+						"css:background-color": "valueLadderBackgroundColour",
+						"css:border-color": "valueLadderBorderColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "valueLadderTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "valueLadderTextStrokeColourHover",
+								"css:background-color": "valueLadderBackgroundColourHover",
+								"css:border-color": "valueLadderBorderColourHover"
 							}
 						}
 					}
@@ -739,13 +746,19 @@
 						"css:-webkit-text-stroke-width": "notifyInputTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "notifyInputTextStrokeColour",
 						"css:column-count": "notifyInputTextColumns",
-						"css:writing-mode": "notifyInputWritingMode"
+						"css:writing-mode": "notifyInputWritingMode",
+						"css:background-color": "notifyInputBackgroundColour",
+						"css:color": "notifyInputColour",
+						"css:border-color": "notifyInputBorderColour"
 					},
 					"_note": "The typed text and placeholder of the back-in-stock email field (.sgs-buybox__notify-email).",
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "notifyInputTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "notifyInputTextStrokeColourHover",
+								"css:background-color": "notifyInputBackgroundColourHover",
+								"css:color": "notifyInputColourHover",
+								"css:border-color": "notifyInputBorderColourHover"
 							}
 						}
 					}
@@ -893,13 +906,17 @@
 						"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColour",
 						"css:column-count": "savingBadgeTextColumns",
 						"css:writing-mode": "savingBadgeWritingMode",
-						"input:position": "gallerySavingBadgePosition"
+						"input:position": "gallerySavingBadgePosition",
+						"css:background-color": "savingBadgeBackgroundColour",
+						"css:color": "savingBadgeTextColour"
 					},
 					"_note": "The saving badge over the gallery photo (.sgs-buybox__saving-badge).",
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColourHover",
+								"css:background-color": "savingBadgeBackgroundColourHover",
+								"css:color": "savingBadgeTextColourHover"
 							}
 						}
 					}
@@ -1065,7 +1082,8 @@
 						"css:-webkit-text-stroke-width": "guidedGroupTitleTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "guidedGroupTitleTextStrokeColour",
 						"css:column-count": "guidedGroupTitleTextColumns",
-						"css:writing-mode": "guidedGroupTitleWritingMode"
+						"css:writing-mode": "guidedGroupTitleWritingMode",
+						"css:color": "guidedGroupTitleColour"
 					},
 					"_note": "Guided layout: the heading above each question (.sgs-buybox-guided__group-title).",
 					"absentIn": [
@@ -1075,7 +1093,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "guidedGroupTitleTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "guidedGroupTitleTextStrokeColourHover",
+								"css:color": "guidedGroupTitleColourHover"
 							}
 						}
 					}
@@ -1677,6 +1696,157 @@
 							}
 						}
 					}
+				},
+				"notify": {
+					"selector": ".sgs-buybox__notify",
+					"label": "Notify-me box",
+					"order": 10,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "notifyBackgroundColour",
+						"css:border-color": "notifyBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "notifyBackgroundColourHover",
+								"css:border-color": "notifyBorderColourHover"
+							}
+						}
+					}
+				},
+				"per-unit": {
+					"selector": ".sgs-buybox-pick__per-unit",
+					"label": "Pick a set: price per item line",
+					"order": 30,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "pickPerUnitColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "pickPerUnitColourHover"
+							}
+						}
+					}
+				},
+				"step": {
+					"selector": ".sgs-buybox-pick__step",
+					"label": "Pick a set: plus and minus buttons",
+					"order": 31,
+					"clusters": [
+						"fill",
+						"text"
+					],
+					"attrMap": {
+						"css:background-color": "pickStepBackgroundColour",
+						"css:color": "pickStepTextColour",
+						"css:border-color": "pickStepBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "pickStepBackgroundColourHover",
+								"css:color": "pickStepTextColourHover",
+								"css:border-color": "pickStepBorderColourHover"
+							}
+						}
+					}
+				},
+				"undo": {
+					"selector": ".sgs-buybox-pick__undo",
+					"label": "Pick a set: undo button",
+					"order": 32,
+					"clusters": [
+						"fill",
+						"text"
+					],
+					"attrMap": {
+						"css:background-color": "pickUndoBackgroundColour",
+						"css:color": "pickUndoTextColour",
+						"css:border-color": "pickUndoBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "pickUndoBackgroundColourHover",
+								"css:color": "pickUndoTextColourHover",
+								"css:border-color": "pickUndoBorderColourHover"
+							}
+						}
+					}
+				},
+				"guidedBack": {
+					"selector": ".sgs-buybox-guided__nav-btn--back",
+					"label": "Guided Back button",
+					"order": 25,
+					"clusters": [
+						"fill",
+						"text"
+					],
+					"attrMap": {
+						"css:background-color": "guidedBackBackgroundColour",
+						"css:color": "guidedBackTextColour",
+						"css:border-color": "guidedBackBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "guidedBackBackgroundColourHover",
+								"css:color": "guidedBackTextColourHover",
+								"css:border-color": "guidedBackBorderColourHover"
+							}
+						}
+					}
+				},
+				"guidedNext": {
+					"selector": ".sgs-buybox-guided__nav-btn--next",
+					"label": "Guided Next button",
+					"order": 26,
+					"clusters": [
+						"fill",
+						"text"
+					],
+					"attrMap": {
+						"css:background-color": "guidedNextBackgroundColour",
+						"css:color": "guidedNextTextColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "guidedNextBackgroundColourHover",
+								"css:color": "guidedNextTextColourHover"
+							}
+						}
+					}
+				},
+				"note-input": {
+					"selector": ".sgs-buybox__note-input",
+					"label": "Note field",
+					"order": 33,
+					"clusters": [
+						"fill",
+						"text"
+					],
+					"attrMap": {
+						"css:background-color": "noteInputBackgroundColour",
+						"css:color": "noteInputColour",
+						"css:border-color": "noteInputBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "noteInputBackgroundColourHover",
+								"css:color": "noteInputColourHover",
+								"css:border-color": "noteInputBorderColourHover"
+							}
+						}
+					}
 				}
 			},
 			"fx": {
@@ -1784,6 +1954,30 @@
 			"maximum": 1000,
 			"description": "The most characters the note may hold (1 to 1000)."
 		},
+		"noteInputBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"noteInputBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"noteInputBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"noteInputBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"noteInputColour": {
+			"type": "string",
+			"default": ""
+		},
+		"noteInputColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"addToCartLabel": {
 			"type": "string",
 			"default": "",
@@ -1876,6 +2070,46 @@
 			"type": "string",
 			"default": "",
 			"description": "Guided layout only: the meter's done/current colour. Empty = the theme's primary preset colour."
+		},
+		"guidedBackBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedBackBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedBackTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedBackTextColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedBackBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedBackBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedNextBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedNextBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedNextTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedNextTextColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"perUnitDenomination": {
 			"type": "string",
@@ -1974,6 +2208,22 @@
 			"default": ""
 		},
 		"valueLadderTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBorderColourHover": {
 			"type": "string",
 			"default": ""
 		},
@@ -2485,6 +2735,18 @@
 			"type": "string",
 			"default": "",
 			"description": "Border colour of the selected gallery thumbnail, the one carrying aria-current=true (palette slug or colour). Empty keeps the primary-token colour."
+		},
+		"galleryThumbBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryThumbBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryThumbBackgroundColourCurrent": {
+			"type": "string",
+			"default": ""
 		},
 		"galleryThumbSelectedShadow": {
 			"type": "string",
@@ -3256,6 +3518,22 @@
 			"type": "string",
 			"default": ""
 		},
+		"notifyBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"notifyHeadingTextColumns": {
 			"type": "number"
 		},
@@ -3459,6 +3737,30 @@
 			"default": ""
 		},
 		"notifyInputTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputColour": {
+			"type": "string",
+			"default": ""
+		},
+		"notifyInputColourHover": {
 			"type": "string",
 			"default": ""
 		},
@@ -3764,6 +4066,22 @@
 			"default": ""
 		},
 		"savingBadgeTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"savingBadgeBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"savingBadgeBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"savingBadgeTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"savingBadgeTextColourHover": {
 			"type": "string",
 			"default": ""
 		},
@@ -4073,6 +4391,14 @@
 			"default": ""
 		},
 		"guidedGroupTitleTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedGroupTitleColour": {
+			"type": "string",
+			"default": ""
+		},
+		"guidedGroupTitleColourHover": {
 			"type": "string",
 			"default": ""
 		},
@@ -4631,6 +4957,62 @@
 			"type": "string",
 			"default": "",
 			"description": "Pick a set only: colour of the one-line summary under the preview."
+		},
+		"pickPerUnitColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickPerUnitColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepTextColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickStepBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoTextColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"pickUndoBorderColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"pickSelectedBackgroundColour": {
 			"type": "string",

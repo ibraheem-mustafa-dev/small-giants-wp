@@ -60,6 +60,7 @@ require_once __DIR__ . '/gallery-sticker.php';
 require_once __DIR__ . '/border-parts.php';
 require_once __DIR__ . '/spacing.php';
 require_once __DIR__ . '/gallery-width.php';
+require_once __DIR__ . '/part-colours.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
 
@@ -872,6 +873,9 @@ $scoped_css = array_merge(
 // `main` slot's border, corners, shadow and ground print on the box, which also carries the sticker; gallery-col.php
 // hands the photo to the renderer without them. All empty prints nothing.
 $scoped_css[] = sgs_pcm_chrome_css( $attributes, 'main', $uid . '-frame' );
+
+// Colours of the badge, thumbnails, ladder band, fields and buttons (part-colours.php). All empty prints nothing.
+$scoped_css[] = sgs_buybox_part_colour_css( $attributes, $root_sel );
 
 // Price row gap, and the saving pill's corner radius.
 $sgs_bb_row_gap = sgs_css_length_value( (string) ( $attributes['priceRowGap'] ?? '' ) );

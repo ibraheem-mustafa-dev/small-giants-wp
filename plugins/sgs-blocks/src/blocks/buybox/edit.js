@@ -49,6 +49,7 @@ import {
 } from './inspector-instalments';
 import ButtonActionPanel from './ButtonActionPanel';
 import GuidedPanel, { guidedColourRows } from './GuidedPanel';
+import { partColourRows } from './PartColourRows';
 import NotePanel from './NotePanel';
 import ConfiguratorPanel, { configuratorColourRows } from './ConfiguratorPanel';
 
@@ -128,6 +129,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		...guidedColourRows( { attributes, setAttributes } ),
 		...configuratorColourRows( { attributes, setAttributes } ),
 		...instalmentsColourRows( { attributes, setAttributes } ),
+		...partColourRows( { attributes, setAttributes } ),
 	];
 
 	// Contrast check for border colour against the buybox's own background.
