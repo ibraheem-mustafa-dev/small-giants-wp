@@ -3,5 +3,5 @@
 	{"file": "lib/visitor-diff.mjs", "find": "const shows = ( i ) => 'all' !== i.cut;", "replace": "const shows = () => true;", "why": "words kept for a screen reader are called extra"},
 	{"file": "lib/visitor-diff.mjs", "find": "const y = d.y + drift( d );", "replace": "const y = d.y;", "why": "a box that moved down with its page is called missing"},
 	{"file": "lib/visitor-diff.mjs", "find": "return ( item ) => {\n\t\tconst cx", "replace": "return ( item ) => {\n\t\treturn 0;\n\t\tconst cx", "why": "the page's own movement is not taken out"},
-	{"file": "lib/visitor-diff.mjs", "find": "d.around && c.around &&", "replace": "! d.around ||", "why": "a place in one box is compared with a place in another"}
+	{"file": "lib/visitor-diff.mjs", "find": "0.25 * v + 2", "replace": "9e9", "why": "a place in one box is compared with a place in another"}
 ]

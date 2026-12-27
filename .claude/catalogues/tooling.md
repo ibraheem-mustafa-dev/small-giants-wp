@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1254 scripts
+#### `scripts/` — 1258 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -2295,7 +2295,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/text-shrink.mjs` | script-call | The one deliberate text size difference (Spec 48 FR-48-134): a button label the draft cuts with "…" is shrunk on the clone to fit instead (sgs/button… |
 | `parity/lib/transform.mjs` | manifest+script-call+skill+test-import | One element's effective 2D transform: the individual translate, rotate and scale properties and transform composed in the CSS Transforms 2 order… |
 | `parity/lib/transitions.mjs` | manifest+script-call | Transitions matched by the property they animate, read from the computed `transition` shorthand |
+| `parity/lib/visitor-diff.mjs` | manifest+script-call | Compares two readings of a page (lib/visitor-read.mjs): pairs what is the same thing on both sides, and returns every difference between the pairs… |
+| `parity/lib/visitor-read.mjs` | script-call | What a visitor sees on a page, read in the page itself: every drawn word, control, picture, icon and painted box, with its place, its look, the box… |
+| `parity/lib/visitor-steps.mjs` | script-call | Walks a form that shows one step at a time: fills what is empty, presses its forward button, and says whether the page moved on. |
 | `parity/lib/width-lanes.mjs` | manifest+script-call | How draft-live-walk.mjs goes through its widths. Each width has its own browser contexts, so on a site on this machine they are walked side by side.… |
+| `parity/visitor-compare.mjs` | script-call | What a visitor could see differ between a design draft and its clone: every word, field, picture, icon, painted box, sliding row and cut-off edge, at… |
 | `render-check/capture.mjs` | script-call | The render check's browser pass, run by render-check.py on the two copies of a run (side a: before, side b: after). |
 | `render-check/census/build-emit-map.py` | script-call | Build emit-map.json: for each block type that carries Custom CSS, which selector and property each of its settings really prints. |
 | `render-check/census/census_common.py` | script-call | Shared helpers for the Custom CSS census scripts: site and output-folder arguments, and running a PHP helper through WP-CLI in WSL. |
