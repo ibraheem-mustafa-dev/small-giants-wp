@@ -90,7 +90,7 @@ test( 'the data file lists the narrow layout with its reader, the close icon opt
 	assert.ok( by.sgs_shop_narrow_layout.evidence );
 	for ( const option of [ 'sgs_shop_filter_close_size', 'sgs_shop_filter_close_stroke' ] ) {
 		assert.equal( by[ option ]?.read, null, option );
-		assert.match( by[ option ].why, /drawer-open read/ );
+		assert.match( by[ option ].why, /not a drawn icon/ );
 	}
 	assert.match( by.sgs_shop_columns_wide.why, /written per device by Fill/ );
 	assert.equal( SHOP_OPTIONS.length, new Set( SHOP_OPTIONS.map( ( o ) => o.option ) ).size, 'no option is listed twice' );

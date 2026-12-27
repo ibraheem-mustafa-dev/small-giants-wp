@@ -13,6 +13,7 @@ import { snapsOf } from './fill-resolve-state.mjs';
 import { LOOSE } from './resolve.mjs';
 import { paintedProps, longhandsOf } from './css-families.mjs';
 import { refOf } from './tree.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 export const BOX_LOOK = /^(?:background(?:-(?:color|image|clip|origin|position|repeat|size))?|border(?:-(?:top|right|bottom|left)(?:-(?:left|right))?)?(?:-(?:width|style|color|radius))?|padding(?:-(?:top|right|bottom|left))?|clip-path|box-shadow)$/;
 
@@ -180,7 +181,7 @@ export function capInsideHeld( st, rec, target, snaps, draft ) {
 	for ( const [ w, value ] of Object.entries( draft ) ) {
 		const styles = snaps[ w ]?.styles || {};
 		// The used width is the layout box's only where the box is sized by its border box (a content box's is narrower).
-		const borderBox = Math.abs( ( snaps[ w ]?.layoutRect?.w ?? NaN ) - parseFloat( styles.width ) ) < 0.5;
+		const borderBox = Math.abs( ( snaps[ w ]?.layoutRect?.w ?? NaN ) - parseFloat( styles.width ) ) < PX_TOL;
 		const px = borderBox && /^[\d.]+px$/.test( String( value ) ) ? [ ...sides ].reduce( ( sum, p ) => sum + ( parseFloat( styles[ p ] ) || 0 ), 0 ) : 0;
 		if ( px > 0 && parseFloat( value ) > px ) {
 			cut[ w ] = px;

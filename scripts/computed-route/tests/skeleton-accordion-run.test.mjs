@@ -132,11 +132,11 @@ test( 'MUST FAIL: the shared-box mark is a draft key: the tree Fill writes to th
 } );
 
 test( 'MUST FAIL: an answer the draft mounts with no motion of its own appears at once, so the slide takes 1ms', () => {
-	assert.equal( accordion( run( page(), LOGIC ) ).attributes.panelDuration, 1 );
+	assert.equal( accordion( run( page(), LOGIC ) ).decided.panelDuration, 1 );
 } );
 
 test( 'negative control: an answer that carries an animation keeps the block\'s own slide', () => {
 	const acc = accordion( run( page( [], { recordStyle: [ [ 'animation-name', 'fade' ], [ 'animation-duration', '.3s' ] ] } ), LOGIC ) );
 	assert.ok( acc, 'the unit still makes an accordion' );
-	assert.equal( acc.attributes.panelDuration, undefined );
+	assert.equal( { ...acc.attributes, ...acc.decided }.panelDuration, undefined );
 } );

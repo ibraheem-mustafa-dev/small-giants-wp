@@ -78,6 +78,7 @@ test( 'MUST FAIL: no reader takes a hole\'s values from the resting answers alon
 		'motion-behaviour-settings.mjs': 'compares the resting value with each state',
 		'fill-header-sticky.mjs': 'the header\'s own position, outside any list',
 		'fill-form-buttons.mjs': 'a form button outside any list',
+		'fill-buybox-tick.mjs': 'the colour shown at rest, taken away from every colour the logic can give',
 		'skeleton-data-branches.mjs': 'which data a branch lacks at rest',
 	};
 	const lib = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'lib' );
