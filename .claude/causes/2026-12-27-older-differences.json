@@ -2952,6 +2952,19 @@
  ],
  "found": [
   {
+   "what": "Mama's: Gift card button yellow",
+   "where": "Mama's shop, 768 and 1440",
+   "to": "cured",
+   "proof": "1978e43c8, 27 December 11:37, after this clone's code of 09:10: a card asks WooCommerce whether the product can be added as it stands, and a gift card cannot, so it takes the cream button (ProductCardPerProductTest); the clone shows it from its next run",
+   "rows": [
+    {
+     "what": "ground",
+     "name": "Choose amount",
+     "page": "shop"
+    }
+   ]
+  },
+  {
    "what": "8px margin under two fields with a hint",
    "where": "Indus /apply/, all widths",
    "to": "F1"
@@ -25036,8 +25049,8 @@
   {
    "what": "Indus: Pale blue card grounds",
    "where": "Indus, every numbered or link card, 375, 768 and 1440",
-   "to": "not a fault",
-   "proof": "the clone's pale blue is the hover fill, a layer clipped to circle(0px) at rest (grd.mjs careers \"Family culture\"); pictures in7, in8 white on both sides",
+   "to": "F63",
+   "proof": "the reading took the fill of the circle under the pointer for the card's own ground; at rest both sides are white. On cards with no photo that circle should not exist",
    "rows": [
     {
      "what": "ground",
