@@ -238,7 +238,26 @@
   "upsellImageBorderWidth": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
   "upsellPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
   "writeReviewBorderWidth": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
-  "writeReviewPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule"
+  "writeReviewPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "categoryPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "dialogPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "editButtonPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "fileLabelPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "hoursRowPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "mapBarPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "openStatusPillPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "optionBadgePadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "optionCardPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "pickMargin": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "pickOptionMargin": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "pickPricedDotPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "pickerOptionPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "reviewFooterPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "successBorderWidth": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "successIconBorderWidth": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "totalsMargin": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "totalsPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule",
+  "totalsRowPadding": "the reader builds sides from the four keys top, right, bottom, left through sgs_box_object_shorthand or sgs_box_object_longhand_list (includes/helpers-box.php), which take an array only; a string yields no rule"
  },
  "exclude": {
   "addToBasketBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
@@ -290,6 +309,7 @@
   "submitBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
   "tagBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
   "tileRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
-  "writeReviewBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides"
+  "writeReviewBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides",
+  "successBorderRadius": "corner keys (topLeft, topRight, bottomRight, bottomLeft) read by sgs_corner_object_shorthand, not the four sides"
  }
 }
