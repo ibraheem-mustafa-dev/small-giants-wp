@@ -595,14 +595,17 @@
    "check": {
     "run": "A:/sgs-tmp/m28/un2.py mm gifts: refused values that the page does not draw",
     "today": "3 field sizes on the gifts page"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "refused values of an unpaired part go to the route list and never reach the fallback"
    }
   },
   {
    "id": "F13",
    "points": [
     "P1",
-    "P2",
-    "P3"
+    "P2"
    ],
    "seen": "Small text sits 1px to 2px high on Mama's pages: option titles, field labels, dates, and buttons whose words end in an arrow",
    "measured": {
@@ -611,20 +614,20 @@
     "finished": "The finished shop has the same 1 to 2px"
    },
    "since": {
-    "who": "mine",
+    "who": "older",
     "commit": "09d723a4f",
     "how": "Six kept runs, 24 to 27 December all save a ratio; the commit names the writer"
    },
    "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
    "layer": "filling",
    "faultPoint": "lib/fill-normal-keywords.mjs::normalKeywords: the draft's normal line is saved as 1.188, measured as 19px over 16px",
-   "cause": "A draft that states no line height lets the font decide, in whole pixels, at each text size and for each symbol. The tool measures one size and saves the ratio, and the page passes that ratio on to smaller text, where the font would have chosen another number, and to arrows, which need a taller line",
+   "cause": "A draft that states no line height lets the font decide, in whole pixels, at each text size and for each symbol. The tool measures one size and saves the ratio, and the page passes that ratio on to smaller text, where the font would have chosen another number",
    "twin": {
     "where": "Text whose draft states a line height, on all three sites",
     "difference": "A stated ratio is the same number at every size"
    },
    "reach": {
-    "how": "nlh.py: line heights of the newest fills that come from a natural line. 240 texts: 191 Mama's, 28 Eye Care, 21 Indus; 0 are better for the ratio: none got worse when it went; 482 saved differences on seven of Mama's pages",
+    "how": "nlh.py: line heights of the newest fills that come from a natural line, 240 texts. The 191 on Mama's draw a line the font would not; the 28 on Eye Care and 21 on Indus come out the same either way. With the ratio gone 482 saved differences on seven of Mama's pages went and none appeared",
     "places": 240,
     "right": 49,
     "wrong": 191,
@@ -643,6 +646,10 @@
    "check": {
     "run": "nrm.mjs mm product 1440: words' top against the draft",
     "today": "1px high"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause and cure right; the commit is of 19 November, so older; arrows are read on their own words since e0c550b5a and left the cause; the count explained"
    }
   },
   {
@@ -659,7 +666,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "5aa0ab272",
+    "commit": "396dc42f8",
     "how": "Six kept runs, 24 to 27 December all have chevrons; the writer of 25 December reads drawn arrows only"
    },
    "lastFix": "F73 of 26 December gave buttons their typed arrows; sliders were not looked at",
@@ -690,6 +697,10 @@
    "check": {
     "run": "pair.mjs mm 1440: the two arrows beside 4.3",
     "today": "chevrons"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the block has had its own arrow settings since 396dc42f8, which the first commit named did not bring"
    }
   },
   {
@@ -737,6 +748,10 @@
    "check": {
     "run": "cure2.mjs: dots under the review cards",
     "today": "7.9px for 25.7px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the row of dots has one fixed top space and no setting"
    }
   },
   {
@@ -784,6 +799,10 @@
    "check": {
     "run": "cure.mjs rating",
     "today": "0 for 6px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "only left and right margins are given back"
    }
   },
   {
@@ -821,7 +840,7 @@
    },
    "fix": {
     "rule": "Whether two boxes share a row is judged from their place with every tilt and shift taken off",
-    "reuses": "layoutRect, which lib/fill-read-collect.mjs already saves and eight other steps use; the same swap in lib/fill-host-holds.mjs and lib/fill-unnamed-gap.mjs"
+    "reuses": "layoutRect, which lib/fill-read-collect.mjs already saves and at least twelve other steps read; the same swap in lib/fill-host-holds.mjs and lib/fill-unnamed-gap.mjs"
    },
    "tried": {
     "reported": "browser: 26.8 to 38.6px, draft 38.7",
@@ -832,6 +851,10 @@
    "check": {
     "run": "tilt.mjs: heading's top inside its card",
     "today": "26.8 for 38.7px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the count of steps that already use the untilted place corrected"
    }
   },
   {
@@ -854,8 +877,8 @@
    },
    "lastFix": "none: the build that brought it was checked on the shop page, not the gifts page",
    "layer": "filling",
-   "faultPoint": "Custom CSS on .sgs-product-card__media-wrap > a beside the saved imageBorderWidth",
-   "cause": "One draft element, the picture's link, is both the card's picture part and the link inside it. The part reader saves its line as a setting. The fallback later writes the same line on the link, because its check for one element read as two parts looks only at values left over, not at settings already saved",
+   "faultPoint": "lib/fill-residual-css.mjs::heldAlongside looks for the setting at .sgs-product-card__image; the setting record files it at .sgs-media-el",
+   "cause": "One draft element, the picture's link, is both the card's picture part and the link inside it. The fallback does ask whether a saved setting of the other part already draws the line, and the 2px is saved. But the picture carries two class names. The setting record files it under the shared picture's name, Fill knows the part by the card's name, and the check compares the two names as text, so it finds no holder and writes the line again",
    "twin": {
     "where": "Mama's shop page, same card",
     "difference": "The fallback writes nothing there: the page's template has no read of its own"
@@ -868,18 +891,22 @@
     "rollback": "Nothing: the setting stays and only the copy goes"
    },
    "fix": {
-    "rule": "A value read from a draft element is not written as CSS on one part when a setting of another part read from that same element already holds it",
-    "reuses": "the existing check for two parts reading one element, given the saved settings as well"
+    "rule": "A part is the same element when any class the record lists for that place is the part's own name, not only when the two names are spelled alike",
+    "reuses": "pathClasses, the list of every class at each place, which the setting record already gives and other steps already read"
    },
    "tried": {
-    "reported": "Browser: with one line left the card name moves from 304.8 to 302.8px",
-    "second": "shop page already draws one line",
-    "opposite": "a link with a line of its own beside the picture's keeps both",
+    "reported": "Trial Fill of the gifts page: the second line, and the ground and shape copied with it, are gone from all four cards; in the browser the name moves from 304.8 to 302.8px",
+    "second": "Trial Fill of the shop page: nothing written before or after",
+    "opposite": "Every other rule on both pages is the same, 42 and 5",
     "invented": "not tried: three nested parts from one element"
    },
    "check": {
     "run": "dup.py mm gifts",
     "today": "1"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first cause was wrong: the check does look at saved settings, as a debug run showed; it misses this one because the picture has two names"
    }
   },
   {
@@ -896,13 +923,13 @@
    },
    "since": {
     "who": "older",
-    "commit": "961166d84",
+    "commit": "454c546fb",
     "how": "Six kept runs, 24 to 27 December all have 10px in all three groups"
    },
    "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
-   "layer": "filling",
-   "faultPoint": "writes of the product fill: pickTileGap 10px, and nothing for pickPricedGap",
-   "cause": "The pills' 8px equals what the block draws by itself, so nothing is written. The pack tiles' 10px is then written to a setting whose rule covers every row in the box, which changes the pills' starting value after it was compared",
+   "layer": "block",
+   "faultPoint": "buybox/configurator.php prints pickTileGap on the option rows of every group",
+   "cause": "The setting is named and described for the pack tiles, but its rule names every group of options in the box. When the tiles' 10px is saved, the pills, whose own 8px equals the default and so was rightly not written, take 10px too",
    "twin": {
     "where": "The flavour pills in the same box",
     "difference": "Their own 8px was not the default, so it was written and wins"
@@ -912,14 +939,14 @@
     "places": 3,
     "right": 1,
     "wrong": 2,
-    "rollback": "Nothing: a value already held is written once more in its own setting"
+    "rollback": "A site that saved this setting and has pills would see them return to 8px: checked before its deploy"
    },
    "fix": {
-    "rule": "After a setting is written, every other part its rule also covers is compared again, and a part whose value has moved gets its own setting",
-    "reuses": "setting_placements, which lists each part a setting paints, and the part reader's own comparison"
+    "rule": "The tile space applies to tile groups only, as the other tile settings beside it already do",
+    "reuses": "The .sgs-option-picker--tile class the block already prints and the other tile settings already name"
    },
    "tried": {
-    "reported": "browser: 12 to 10px centre to centre, the draft's 10",
+    "reported": "Browser: tiles stay 10px, both groups of pills go from 10 to 8px, the draft exactly",
     "second": "Browser: 12 to 10px between the words of the chips pills too",
     "opposite": "Pack sizes keep 10px",
     "invented": "not tried: a setting covering three parts"
@@ -927,6 +954,10 @@
    "check": {
     "run": "cure.mjs pill gap",
     "today": "12 for 10"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first cause blamed the order of writing; the setting itself reaches past the tiles it is declared for"
    }
   },
   {
@@ -955,7 +986,7 @@
     "difference": "The basket's gift row is a named part, so its 12px is written as the row's own --sgs-checkbox-gap; the product page's is not named"
    },
    "reach": {
-    "how": "Every tick row on Mama's and Eye Care's clones read in the browser, with the rule that sets its space. 46 tick rows",
+    "how": "Every tick row on Mama's and Eye Care's clones read in the browser, with the rule that sets its space. 45 tick rows",
     "places": 45,
     "right": 43,
     "wrong": 2,
@@ -974,6 +1005,10 @@
    "check": {
     "run": "tick.mjs mm 1440 product",
     "today": "10 for 12px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; 45 rows, not 46"
    }
   },
   {
@@ -990,13 +1025,13 @@
    },
    "since": {
     "who": "older",
-    "commit": "41d796dfc",
-    "how": "Six kept runs, 24 to 27 December all have 34px"
+    "commit": "8a72cfc14",
+    "how": "Every kept run has 34px; this commit of 26 December writes a line back for such words and skipped this case"
    },
    "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
-   "layer": "building",
-   "faultPoint": "the second line is a paragraph of its own with a natural 15px line",
-   "cause": "In the draft the small words after a line break are part of a larger line of text and take its 19px height. As a block of their own they take only their own 15px",
+   "layer": "filling",
+   "faultPoint": "lib/fill-inline-line.mjs::foldInlineLine: both line heights are natural and are read as 0, so nothing is taller",
+   "cause": "In the draft the small words after a line break are part of a larger line and take its 19px height. As a block of their own they take their own 15px. The step that writes the larger line back compares the two line heights as numbers, and a natural line height is a word, not a number, so it is read as 0",
    "twin": {
     "where": "Eye Care's help page delivery rows",
     "difference": "Their words have no line break, so they stay inside the taller line"
@@ -1009,8 +1044,8 @@
     "rollback": "Nothing where the two sizes are equal"
    },
    "fix": {
-    "rule": "A word group that becomes a block of its own is written the line height of the line it came from",
-    "reuses": "lib/fill-normal-keywords.mjs::inlineBoxLineHeight, which already does this for boxes with padding"
+    "rule": "A natural line height is compared by the height the browser drew, so the words that become a block of their own keep the line they came from",
+    "reuses": "lib/fill-inline-line.mjs::foldInlineLine and lib/fill-read-collect.mjs, which already do this for stated line heights"
    },
    "tried": {
     "reported": "browser: 34 to 38px",
@@ -1021,6 +1056,10 @@
    "check": {
     "run": "cure2.mjs help row",
     "today": "34 for 38px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first helper named needs padding or a border; the step of 26 December is the right one and skips natural lines"
    }
   },
   {
@@ -1037,13 +1076,13 @@
    },
    "since": {
     "who": "older",
-    "commit": "4192dcf56",
+    "commit": "88e4133ac",
     "how": "Six kept runs, 24 to 27 December all are 20px short"
    },
    "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
-   "layer": "theme",
-   "faultPoint": "the box draws its own arrow over the right padding, which is the draft's 18px",
-   "cause": "A browser adds 20px beside a drop-down's words for its own arrow. Our box draws the arrow itself and keeps no room for it, so the same padding gives a narrower box",
+   "layer": "reading",
+   "faultPoint": "scripts/computed-route/data/shop-options.json marks the shop's Menu arrow setting as not read",
+   "cause": "The draft uses the browser's own drop-down, which adds 20px beside the words for its arrow. The shop already has a setting, Menu arrow, that offers that same browser drop-down. Fill's table of shop settings says not to read it, so the clone keeps the theme's drawn arrow, which has no room of its own once the draft's 18px replaces the theme's side space",
    "twin": {
     "where": "Eye Care's contact form drop-down",
     "difference": "It has a set width, so no room for the arrow is needed"
@@ -1056,18 +1095,22 @@
     "rollback": "Drop-downs with a set width do not change"
    },
    "fix": {
-    "rule": "A drop-down sized by its words keeps the arrow's room beside its padding",
-    "reuses": "the shop toolbar's existing arrow size and spacing"
+    "rule": "Fill reads whether the draft's drop-down is the browser's own and sets Menu arrow to match",
+    "reuses": "sgs_shop_sort_arrow, the setting that exists"
    },
    "tried": {
-    "reported": "arithmetic: 163 + 20 = 183",
-    "second": "Eye Care's sort box is short by the same 20px: 132 for 152",
+    "reported": "Browser, with the setting on: Mama's 163 to 183px, the draft exactly",
+    "second": "Eye Care 132 to 152px, the draft exactly",
     "opposite": "The contact form's drop-down has a set width and does not change",
     "invented": "not tried: a very long option"
    },
    "check": {
     "run": "cure2.mjs sort",
     "today": "163 for 183px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a setting for this exists and was never read; the first fix would have added a second way"
    }
   },
   {
@@ -1084,7 +1127,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "aebb879ca",
+    "commit": "d93a4eab2",
     "how": "Six kept runs, 24 to 27 December all have 39.1px"
    },
    "lastFix": "none: not among the 77 faults of 26 December; the comparison used then did not save it",
@@ -1115,6 +1158,10 @@
    "check": {
     "run": "cure2.mjs reviewer",
     "today": "39.1 for 37.1px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the mark came in d93a4eab2 of 4 November"
    }
   },
   {
@@ -1162,6 +1209,10 @@
    "check": {
     "run": "chain.mjs in apply 1440",
     "today": "32 for 34.6px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "no size setting for the current step"
    }
   },
   {
@@ -1178,13 +1229,13 @@
    },
    "since": {
     "who": "older",
-    "commit": "2ddc41343",
+    "commit": "d1bc73352",
     "how": "Fixed look in the block since that commit; no clone run ever wrote it"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
    "faultPoint": "google-reviews/render.php, the logo it prints",
-   "cause": "The block prints one fixed picture of the word, and Google's own rules allow either form. No setting offers the G, so nothing could be saved",
+   "cause": "The block prints one fixed picture of the word by a recorded choice in Spec 02, which allows the round G as well. No setting offers the G, so nothing could be saved",
    "twin": {
     "where": "The G on each review card",
     "difference": "The cards draw the G by the card layout, which the heading does not share"
@@ -1210,7 +1261,10 @@
     "run": "visitor-compare home at 1440, picture row under the review heading",
     "today": "53px word for a 30px G"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the word was a recorded choice, not an oversight, so the fix adds an option and keeps the default"
+   }
   },
   {
    "id": "F27",
@@ -1258,7 +1312,10 @@
     "run": "visitor-compare product at 1440",
     "today": "10.8px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the switch turns the second line on; its size setting exists only in the other mode"
+   }
   },
   {
    "id": "F28",
@@ -1306,7 +1363,10 @@
     "run": "visitor-compare product at 1440",
     "today": "0px for 2px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the tab row has a fixed 2px space and the gap setting paints the content"
+   }
   },
   {
    "id": "F29",
@@ -1322,7 +1382,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "17ee951ae",
+    "commit": "665364658",
     "how": "Fixed look in the block since that commit; no clone run ever wrote it"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
@@ -1342,7 +1402,7 @@
    },
    "fix": {
     "rule": "The row's alignment becomes a setting, read from the draft",
-    "reuses": "The alignment setting other rows of the buy box have"
+    "reuses": "The shared alignment control; no row of the buy box has an alignment setting today"
    },
    "tried": {
     "reported": "Arithmetic: 19.5px is the row's own line",
@@ -1354,7 +1414,10 @@
     "run": "visitor-compare product at 768",
     "today": "18px for 19.5px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; no neighbouring row has the setting, and the commit corrected"
+   }
   },
   {
    "id": "F30",
@@ -1376,16 +1439,16 @@
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "reading",
    "faultPoint": "fill-report home: ambiguous: splitFocal, backgroundFocal all paint object-position",
-   "cause": "Two settings can set the same look on the same picture, one for each layout of the block. The measured rules look alike, and the tool compares only what they set, not where, so it refuses to guess",
+   "cause": "Two settings can set the same look on the same picture, one for each layout of the block. The tool settles some ties by place, but only by how near a named part is and by what a rule sets. Here both rules name the same part and set the same thing, and only the layout named further out tells them apart, which neither step reads, so it refuses to guess",
    "twin": {
     "where": "The picture block, whose focus is written",
     "difference": "It has one focus setting, so there is no tie"
    },
    "reach": {
-    "how": "Ties in the newest fills of the three clones. 66 ties; 55 that name no place either way stay refused; 11: focus, fit, two bag counts, four button sizes, two card grounds",
-    "places": 66,
-    "right": 55,
-    "wrong": 11,
+    "how": "Ties in the newest fills of the three clones, recounted: 63. 53 name no place either way and stay refused; 10: focus, fit, two bag counts, four button sizes, two card grounds",
+    "places": 63,
+    "right": 53,
+    "wrong": 10,
     "rollback": "A tie with no place named stays refused"
    },
    "fix": {
@@ -1402,7 +1465,10 @@
     "run": "visitor-compare home, hero picture",
     "today": "50% 50%"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "recounted; two steps already settle some ties by place, and why they miss these is now stated"
+   }
   },
   {
    "id": "F31",
@@ -1451,7 +1517,10 @@
     "run": "scrollhero.mjs on Eye Care home",
     "today": "0px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the hero lost the slide when more blocks got a band; the scroll slide is no longer read there"
+   }
   },
   {
    "id": "F32",
@@ -1467,12 +1536,12 @@
    },
    "since": {
     "who": "older",
-    "commit": "2ddc41343",
+    "commit": "4f07a72a4",
     "how": "Fixed look in the block since that commit; no clone run ever wrote it"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
-   "faultPoint": "google-reviews/render.php prints its own arrow",
+   "faultPoint": "includes/helpers-slider-nav.php::sgs_slider_nav_arrow_html, which the review block calls with no drawing of its own",
    "cause": "The review block draws one fixed arrow and never got the arrow settings the other slider has",
    "twin": {
     "where": "Mama's and Indus's sliders",
@@ -1499,7 +1568,10 @@
     "run": "visitor-compare home, icon rows of the review slider",
     "today": "20px filled for 18px outline"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the arrow is printed by the shared helper since 2 August"
+   }
   },
   {
    "id": "F33",
@@ -1547,7 +1619,10 @@
     "run": "visitor-compare checkout at 1440",
     "today": "16px and 0px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the row has only alignment and height in the shop look table"
+   }
   },
   {
    "id": "F34",
@@ -1563,7 +1638,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "0a6a0fbc2",
+    "commit": "1b27fbe99",
     "how": "Fixed look in the block since that commit; no clone run ever wrote it"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
@@ -1582,20 +1657,23 @@
     "rollback": "The press area stays 44px on one line"
    },
    "fix": {
-    "rule": "The margin takes back exactly the padding that was added, whatever the number of lines",
-    "reuses": "The padding the rule already sets"
+    "rule": "The 44px press area is laid over the link and takes no room, so nothing has to be taken back, whatever the number of lines",
+    "reuses": "The same overlay the menu button already has in nav-bar-menu/style.css"
    },
    "tried": {
-    "reported": "Browser: 40.3 to 46.8px, draft 46.8",
-    "second": "Eye Care's line: same rule, 1px",
-    "opposite": "One-line links keep their height",
+    "reported": "Browser: Mama's email card on tablets 40.3 to 46.8px, the draft exactly",
+    "second": "Eye Care's and Indus's links: press area still 44px and the line keeps the height of its words",
+    "opposite": "One-line links on five sites at three widths keep their room",
     "invented": "not tried: three lines"
    },
    "check": {
-    "run": "visitor-compare contact at 768",
+    "run": "ver2.mjs: height of the email line at 768",
     "today": "40.3px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "a margin equal to the padding would break links that get their size from a minimum height; the overlay cures both, tried on five sites"
+   }
   },
   {
    "id": "F35",
@@ -1643,7 +1721,10 @@
     "run": "visitor-compare product, picture frame",
     "today": "black at 8 per cent"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the colour is passed on only when a width is saved"
+   }
   },
   {
    "id": "F36",
@@ -1691,7 +1772,10 @@
     "run": "visitor-compare my-account at 375",
     "today": "24px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the commit that named the parts gave this one no size"
+   }
   },
   {
    "id": "F37",
@@ -1739,7 +1823,10 @@
     "run": "visitor-compare shop, switch row",
     "today": "#E6E1DA, 20px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "only the width of the switch can be set"
+   }
   },
   {
    "id": "F38",
@@ -1760,8 +1847,8 @@
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "theme",
-   "faultPoint": "woocommerce.css: the bar's side margin is half the handle's press area",
-   "cause": "The handle's press area is 24px for a 16px handle, for accessibility. The bar is drawn from the middle of that area, not of the handle, so it loses 4px a side more than it needs, and the thin ring stands in for a border the draft lacks",
+   "faultPoint": "woocommerce.css: the bar's side margin is 12px, half the end handle's 24px press area",
+   "cause": "The theme ends the bar at the middle of the end handles, so the bar is as long as the prices it can reach. The draft's bar runs on past both handles to 2px from the edge. Where the bar ends was fixed in the stylesheet and never offered as a setting, so the draft's could not be read",
    "twin": {
     "where": "The bar's height and colours, right since the 77",
     "difference": "They have their own settings"
@@ -1774,7 +1861,7 @@
     "rollback": "Nothing: empty keeps today's look"
    },
    "fix": {
-    "rule": "The press area may reach past the bar's ends, and the bar runs from the handle's own middle; the ring follows the saved border",
+    "rule": "Where the bar ends is part of the slider's look and is read from the draft; empty keeps today's",
     "reuses": "sgsShopSliderLook, where the site already chose its bar"
    },
    "tried": {
@@ -1787,7 +1874,10 @@
     "run": "visitor-compare shop, price bar",
     "today": "12px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the first cause named the wrong middle: the bar ends at the handle itself; the draft simply runs on past it"
+   }
   },
   {
    "id": "F39",
@@ -1803,12 +1893,12 @@
    },
    "since": {
     "who": "older",
-    "commit": "7391218a2",
+    "commit": "003ecb352",
     "how": "Fixed look in the block since that commit; no clone run ever wrote it"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
-   "faultPoint": "icon-list/style.css: the line under a row is drawn outside it",
+   "faultPoint": "includes/helpers-separators-line-css.php: lines after or before each row are drawn over the row",
    "cause": "Lines are drawn over the gap or the row, so they take no room. In the draft each line belongs to a row and adds its 1px; the one at the end of a list falls outside it",
    "twin": {
     "where": "Mama's lists",
@@ -1823,7 +1913,7 @@
    },
    "fix": {
     "rule": "A list's line takes its own room, at the start or the end of a row, wherever the draft's row holds it",
-    "reuses": "The width setting the lines already have"
+    "reuses": "The shared Separators helper, given a choice for lines that take their own room; menus and the brand strip use it too and keep today's look"
    },
    "tried": {
     "reported": "Browser: 194.5 to 195.5px",
@@ -1835,7 +1925,10 @@
     "run": "visitor-compare product, list height",
     "today": "114px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the line comes from the shared helper, so the fix belongs there and stays off elsewhere"
+   }
   },
   {
    "id": "F40",
@@ -1851,7 +1944,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "35f28c2b7",
+    "commit": "acec202b6",
     "how": "The draft's 8px is copied since the count got its settings on 25 December"
    },
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
@@ -1883,7 +1976,10 @@
     "run": "visitor-compare checkout at 1440",
     "today": "2px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; the place came in acec202b6 of 22 November"
+   }
   },
   {
    "id": "F41",
@@ -1931,7 +2027,10 @@
     "run": "visitor-compare signin, tick rows",
     "today": "2px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "no class is printed for start and the icon is centred by itself"
+   }
   },
   {
    "id": "F42",
@@ -1979,7 +2078,10 @@
     "run": "visitor-compare gifts, tape strip",
     "today": "1 degree off"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "a turn joined to a move is left raised; the loop reader already strips the move"
+   }
   },
   {
    "id": "F44",
@@ -2027,7 +2129,10 @@
     "run": "visitor-compare product, dot shadow",
     "today": "ring"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the ring is a fixed line"
+   }
   },
   {
    "id": "F45",
@@ -2075,7 +2180,10 @@
     "run": "visitor-compare home, badge icons",
     "today": "18px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the drawing is a fixed 45% of the circle"
+   }
   },
   {
    "id": "F46",
@@ -2124,7 +2232,10 @@
     "run": "visitor-compare checkout, email field",
     "today": "#757575"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "my commit set no colour for the example words"
+   }
   },
   {
    "id": "F47",
@@ -2173,7 +2284,10 @@
     "run": "the footer's first address line on any Indus page",
     "today": "ends without its comma"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "one value is handled by two scripts that trim it differently"
+   }
   },
   {
    "id": "F48",
@@ -2221,7 +2335,10 @@
     "run": "hover the Rice card on the Sanam page",
     "today": "even 30% veil, black shadow"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: fx-cursor-field.php: the two veil strengths are used as resting and hovered"
+   }
   },
   {
    "id": "F49",
@@ -2269,7 +2386,10 @@
     "run": "visitor-compare apply step 1, step names",
     "today": "702.97 for 706.97px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: form/style.css: .sgs-form__progress-steps has a fixed 12px above it"
+   }
   },
   {
    "id": "F50",
@@ -2289,9 +2409,9 @@
     "how": "Six kept Indus runs, 24 to 27 December all have it"
    },
    "lastFix": "none: not on the list of 77, whose comparison stopped at 40 differences a page (kept runs and the 26 December record searched for it)",
-   "layer": "block",
-   "faultPoint": "form-step: one gap serves the questions and the space after the introduction",
-   "cause": "The step spaces everything in it by one value. The draft uses 20px between questions and 28px after the introduction, so one setting cannot hold both",
+   "layer": "filling",
+   "faultPoint": "lib/fill-gap-margin.mjs writes a gap as margins only when every gap in the box is held that way",
+   "cause": "The step spaces everything in it by one value. The draft uses 20px between questions and 28px after the introduction. The introduction's own bottom margin can hold the 8px between them, but Fill writes a margin for a space only where no single gap fits any of the children",
    "twin": {
     "where": "The careers form's first question, 28px",
     "difference": "There the questions are in a box of their own, which has its own space above"
@@ -2304,8 +2424,8 @@
     "rollback": "Nothing: empty follows the gap"
    },
    "fix": {
-    "rule": "A setting for the space between a step's introduction and its first question",
-    "reuses": "The margin setting the introduction's text block already has: Fill writes the difference there"
+    "rule": "Where one gap fits all children but one, the gap is kept and the odd one's own margin holds the difference",
+    "reuses": "The margin setting of sgs/text and lib/fill-gap-margin.mjs"
    },
    "tried": {
     "reported": "Arithmetic with the step row cured: 8 of the 10px still missing above Continue on step 1",
@@ -2317,7 +2437,10 @@
     "run": "visitor-compare apply, first question of each step",
     "today": "8px high"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "no new setting is needed: the text block margin holds it"
+   }
   },
   {
    "id": "F51",
@@ -2334,8 +2457,8 @@
    },
    "since": {
     "who": "mine",
-    "commit": "51b54e1c3",
-    "how": "Every kept run has the 8px; it began to show with the one-column answers I built on 26 December"
+    "commit": "1978e43c8",
+    "how": "The setting dates from 5 November; Fill first used it in my commit of 27 December 11:37"
    },
    "lastFix": "The last step's one-column layout was built among the 77 (its own fault was the two columns); the gap inside a row was never measured",
    "layer": "block",
@@ -2353,7 +2476,7 @@
     "rollback": "Nothing where question and answer stand side by side"
    },
    "fix": {
-    "rule": "The space between a question and its answer is a setting, and the Edit button and card heading take their line height and space from the draft",
+    "rule": "The space between a question and its answer is a setting at every width, the extra half-letter space on small phones included, and the Edit button and card heading take their line height and space from the draft",
     "reuses": "listRowGap and listColumnGap, the settings beside it"
    },
    "tried": {
@@ -2366,7 +2489,10 @@
     "run": "visitor-compare apply step 5, card heights",
     "today": "334.5 for 303px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; my commit first used the stacked answers, and a second space on small phones must follow the setting too"
+   }
   },
   {
    "id": "F52",
@@ -2414,7 +2540,10 @@
     "run": "visitor-compare apply step 2",
     "today": "17px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: fill-report form-trade-application: form-field-checkbox has no size setting for its words"
+   }
   },
   {
    "id": "F53",
@@ -2463,7 +2592,10 @@
     "run": "visitor-compare faqs and apply",
     "today": "2px and 3px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: fill-inline-line.mjs: the number takes the line's height; the heading's space is measured from its letters"
+   }
   },
   {
    "id": "F54",
@@ -2512,7 +2644,10 @@
     "run": "pixel check of home, 768 and wider",
     "today": "66px high"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: timeline: the list's extra room pulls the whole block up while the line is placed from the block's top"
+   }
   },
   {
    "id": "F55",
@@ -2561,7 +2696,10 @@
     "run": "count of layers with no size, 32 Indus pages",
     "today": "31"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the layer is returned without its stylesheet"
+   }
   },
   {
    "id": "F56",
@@ -2610,7 +2748,10 @@
     "run": "pixel check above the footer",
     "today": "pale blue"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "a clip beside a gradient ring is refused and the footer has no setting for it"
+   }
   },
   {
    "id": "F57",
@@ -2658,7 +2799,10 @@
     "run": "scale and shift of the drawing, 3 widths",
     "today": "one drawing, 32.8px low"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: media/index.mjs::slotFromReads sees three equal entries; tier-svg.php centres every drawing"
+   }
   },
   {
    "id": "F58",
@@ -2706,7 +2850,10 @@
     "run": "visitor-compare blog, first post",
     "today": "734.77 for 736.77px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: post-grid/style.css: .sgs-post-grid__filters has a fixed 32px under it"
+   }
   },
   {
    "id": "F59",
@@ -2755,55 +2902,10 @@
     "run": "fill form-trade-application, lines of the notes box",
     "today": "nothing written"
    },
-   "verifier": null
-  },
-  {
-   "id": "F60",
-   "points": [
-    "P1",
-    "P2"
-   ],
-   "seen": "The star on Indus's required questions stands 0.7px further right",
-   "measured": {
-    "draft": "one space",
-    "clone": "3.4px",
-    "finished": "not measured"
-   },
-   "since": {
-    "who": "older",
-    "commit": "bb5d06336",
-    "how": "Every kept run: a fixed value"
-   },
-   "lastFix": "none: not on the list of 77, whose comparison stopped at 40 differences a page (kept runs and the 26 December record searched for it)",
-   "layer": "block",
-   "faultPoint": "form/style.css: the star has a fixed quarter-letter space before it",
-   "cause": "The draft types a space before the star, the block draws a margin, and the two differ by a fraction of a pixel",
-   "twin": {
-    "where": "Stars on Mama's and Eye Care's forms",
-    "difference": "Their drafts have no typed star read beside the clone's"
-   },
-   "reach": {
-    "how": "Required stars on Indus",
-    "places": 28,
-    "right": 0,
-    "wrong": 28,
-    "rollback": "Nothing is lost: labels with no star do not change, and the star would only go back to its fixed space"
-   },
-   "fix": {
-    "rule": "The star's space is that of a typed space in the label's own letters",
-    "reuses": "The label's own font, already set"
-   },
-   "tried": {
-    "reported": "Browser: the first star moves 0.66px left, 214.49 to 213.83px, which is the difference saved by the comparison",
-    "second": "All 28 stars share the rule",
-    "opposite": "Labels without a star do not change",
-    "invented": "not tried: a bold label, because no draft has one"
-   },
-   "check": {
-    "run": "visitor-compare careers, star",
-    "today": "0.7px"
-   },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: fill-form.mjs::drawnOnStep copies three named facts"
+   }
   },
   {
    "id": "F61",
@@ -2819,7 +2921,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "e383cdef6",
+    "commit": "f9b3981a4",
     "how": "Six kept Indus runs, 24 to 27 December all write 10px for phones"
    },
    "lastFix": "none: not on the list of 77, whose comparison stopped at 40 differences a page (kept runs and the 26 December record searched for it)",
@@ -2851,7 +2953,10 @@
     "run": "fill form-trade-application, phone gap",
     "today": "10px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause right; f9b3981a4 took out the line that kept the reader on the row"
+   }
   },
   {
    "id": "F62",
@@ -2899,7 +3004,10 @@
     "run": "visitor-compare apply step 4, upload box",
     "today": "86.5 for 84.5px"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "cause and commit hold in the code: form/style.css: the two lines of the upload box have a fixed 2px between them"
+   }
   },
   {
    "id": "F63",
@@ -2947,10 +3055,91 @@
     "run": "count of cards with the effect on careers",
     "today": "4 for 0"
    },
-   "verifier": null
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "the hook name sits on the template of the card list, and Fill gives it to every card; the drawn cards without a photo do not carry it"
+   }
+  },
+  {
+   "id": "F64",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "The logo on Mama's home card for baby showers is bigger than in the draft and sits under its badge",
+   "measured": {
+    "draft": "183px wide on a computer, 212px on a tablet, 157px on a phone",
+    "clone": "295px, 342px and 253px",
+    "finished": "the same as the clone"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ae701a534",
+    "how": "Wrong in every kept run: up to 25 December the space was refused, since 26 December it is saved and does nothing. The rule that cancels it is from 16 May"
+   },
+   "lastFix": "4e423849b, mine, 26 December: it made a filled picture's box a grid so its padding insets the picture. It never acted on this block and I did not measure the page",
+   "layer": "block",
+   "faultPoint": "media/style.css: .wp-block-sgs-media sets display: block after the shared media-base.css has set grid",
+   "cause": "A filled picture is laid over its box, and only a grid box makes it respect the box's space. The shared stylesheet makes it a grid. The picture block's own stylesheet, older than that rule, says block for every picture, loads later and is as strong, so the grid never happens and the saved space has nothing to act on",
+   "twin": {
+    "where": "The shared rule itself, on the same card with only the block's own display line out of the way",
+    "difference": "The box is a grid there and the picture stands 56px in; with display: block it fills the box again"
+   },
+   "reach": {
+    "how": "gl7.mjs: every filled picture on every page of the three clones and three finished sites at three widths. The rule is harmless where no space is saved; the 3 are the one logo at three widths",
+    "places": 2235,
+    "right": 2232,
+    "wrong": 3,
+    "rollback": "Nothing: no other picture changed size with the rule gone"
+   },
+   "fix": {
+    "rule": "The picture block says block only for pictures that do not fill their box, so the shared rule holds and the saved space insets the picture",
+    "reuses": "The shared rule in media-base.css and the padding setting, both there already"
+   },
+   "tried": {
+    "reported": "Browser: 295 to 183px, 342 to 212px and 253 to 157px, as the draft",
+    "second": "not tried: no second picture on the drafts fills its box and has its own space, because this logo is the only one",
+    "opposite": "The 2,232 pictures with no space did not change",
+    "invented": "An Indus picture given 40px a side: with block it stays 125px wide, with grid it stands inside the space at 48px"
+   },
+   "check": {
+    "run": "gl7.mjs: width of the logo at 1440",
+    "today": "295px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "an independent check found it: I had filed the logo as no fault"
+   }
   }
  ],
  "found": [
+  {
+   "what": "Mama's: Logo on the baby shower card",
+   "where": "Mama's, home, 375, 768 and 1440",
+   "to": "F64",
+   "rows": [
+    {
+     "kind": "picture",
+     "page": "home",
+     "what": "fit",
+     "clone": "contain"
+    }
+   ]
+  },
+  {
+   "what": "Mama's: Shop filter chips cut on phones",
+   "where": "Mama's, shop, 375",
+   "to": "F7",
+   "rows": [
+    {
+     "kind": "sliding row",
+     "page": "shop",
+     "width": "375",
+     "what": "w",
+     "name": "All.*"
+    }
+   ]
+  },
   {
    "what": "Mama's: Gift card button yellow",
    "where": "Mama's shop, 768 and 1440",
@@ -12258,7 +12447,7 @@
    "what": "Mama's: Cards: the shop's own words",
    "where": "Mama's, product, gifts, shop, 375, 768 and 1440",
    "to": "not a fault",
-   "proof": "approved wording and shop amounts: \"Pick flavours\", \"Choose an option\", £10 to £100, the hampers' longer descriptions; the button and one more line are what they need",
+   "proof": "approved wording and shop amounts: \"Pick flavours\", \"Choose an option\", £10 to £100, the hampers' longer descriptions; the button and one more line are what they need. The cream button follows from Pick flavours: a product that needs a choice, Bean's choice of 17 November",
    "rows": [
     {
      "kind": "words",
@@ -18828,7 +19017,7 @@
    "what": "Eye Care: Star lines, review blocks and scores",
    "where": "Eye Care, home, shop, product, 375, 768 and 1440",
    "to": "not a fault",
-   "proof": "Reviews are switched off for this shop (Spec 27), so the star line, the review block and their words are left out; cards are shorter by that line and what follows moves up",
+   "proof": "Reviews are switched off for this shop (Spec 27), so the star line, the review block and their words are left out; cards are shorter by that line and what follows moves up. The Original Wayfarer price on phones moves with the tag under the name, ruling b503570ed",
    "rows": [
     {
      "what": "only in the draft",
@@ -28133,7 +28322,7 @@
    "what": "Indus: Brand tiles and photo grounds",
    "where": "Indus, brands and brand pages, 375, 768 and 1440",
    "to": "not a fault",
-   "proof": "the draft's empty photo slots: the clone shows the brand's name in the slot's tint until the real logo is uploaded",
+   "proof": "the draft shows its empty photo slot (grey dashed tile, icon, small name); the clone shows a white tile with the brand's name until the real logo is uploaded",
    "rows": [
     {
      "what": "ground",
@@ -34128,8 +34317,8 @@
   {
    "what": "Indus: Required star",
    "where": "Indus, careers, catalogue, contact and trade forms, 375, 768 and 1440",
-   "to": "F60",
-   "proof": "",
+   "to": "not a fault",
+   "proof": "0.66px, inside the 0.75px the star's own setting (requiredMarkGap) is allowed to differ by, set in skeleton-decisions.json formMarks.gap",
    "rows": [
     {
      "what": "w|x|inX",
@@ -34616,7 +34805,7 @@
    "what": "Indus: Trusted-by names",
    "where": "Indus, home, 375, 768 and 1440",
    "to": "not a fault",
-   "proof": "words held for screen readers or for empty photo slots",
+   "proof": "the same quote and roles on both sides, held in another order; the only thing seen is the draft's empty logo slot beside a blank white circle",
    "rows": [
     {
      "what": "only on the clone",
@@ -38296,5 +38485,6 @@
   "A:/sgs-tmp/m28/vc-mm-g1",
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
- ]
+ ],
+ "proposed": "2026-12-27T15:34:31.000Z"
 }
