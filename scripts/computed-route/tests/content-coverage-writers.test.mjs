@@ -70,6 +70,11 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 		const sent = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, view ] ] ) } );
 		sent.writes.forEach( ( w ) => written.add( `${ w.block }.${ w.attr }` ) );
 	}
+	// A view that hides what sat beside the form, and a kept form whose message shares its button's line.
+	for ( const view of [ { replaces: true, hidesBeside: true, views: { desktop: { heading: part( '1', 'Sent' ), paragraphs: [] } } }, { replaces: false, views: { desktop: { paragraphs: [ part( '2', 'Thank you.' ) ], beside: true } } } ] ) {
+		const sent = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, { words: {}, hovers: {}, ...view } ] ] ) } );
+		sent.writes.forEach( ( w ) => written.add( `${ w.block }.${ w.attr }` ) );
+	}
 	// The form's button words come from the draft's Next and Back buttons (lib/fill-form-buttons.mjs::stepButtonLabels).
 	const str = ( v ) => ( { 1440: { v: [ { t: 'string', v } ] } } );
 	const button = ( key, words, onClick, holes = {} ) => ( {
