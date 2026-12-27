@@ -8,6 +8,7 @@ import { LEADING_LAYER } from './skeleton-conserve-slots.mjs';
 import { blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr, refOf } from './tree.mjs';
 import { knownPaths, OWNED, VETOED } from './fill-prop.mjs';
+import { variantOf, withoutAbsent } from './fill-item-variant.mjs';
 import { hidingValues, presenceDecisions, textDecisions, linkDecisions } from './fill-presence.mjs';
 import { partPresenceDecisions } from './fill-appearing.mjs';
 import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
@@ -363,14 +364,16 @@ function withFamilies( cal ) {
 // Fill's own passes and every later pass that asks the resolver again (the width ladder, the size pass) take their
 // calibration through this, so a node is never judged at one width against the paint of another width's mode. `draft`
 // ({ nodes, reads }) leaves out the look-switching values the node's draft rules out (lib/fill-look-values.mjs::lookValues).
-export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
+export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null, db = null } ) {
 	const looks = draft ? lookValues( draft ) : ( cal ) => cal;
 	// A band the default look draws no element for (`undrawnBand`) is named by no draftSlots finder: lib/part-derive.mjs reads it at
 	// the node's draft item holder, so the target names the part.
 	const named = ( cal, rec ) => [ ...Object.keys( rec?.node?.draftSlots || {} ), ...( cal?.undrawnBand && rec?.targets?.some( ( t ) => t.slot === cal.undrawnBand ) ? [ cal.undrawnBand ] : [] ) ];
 	// lib/paint-state.mjs::placedParts: a part drawn in two places is compared in the one the draft draws.
 	const view = ( block, rec ) => calibrationForNode( withNamedParts( raw( block ), named( raw( block ), rec ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } );
-	return ( block, rec = null ) => looks( withFamilies( placedParts( view( block, rec ), rec, draft?.reads ) ), rec );
+	// The settings of a part the node's variant leaves out are no setting of the node (lib/fill-item-variant.mjs::withoutAbsent).
+	const drawn = ( cal, block, rec ) => ( db && rec && draft?.nodes ? withoutAbsent( cal, db, block, variantOf( db, rec, flatOf(), draft.nodes ) ) : cal );
+	return ( block, rec = null ) => looks( drawn( withFamilies( placedParts( view( block, rec ), rec, draft?.reads ) ), block, rec ), rec );
 }
 
 // Fills the tree in place. tree: the cleaned skeleton (refs added, draft keys removed), nodes: skeletonNodes of the
@@ -383,7 +386,7 @@ export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
 // every row of result.unmapped whose value the element already renders (lib/fill-held.mjs) into result.alreadyHeld, for the
 // caller to run once all its writers have added their rows and writes.
 export function fillTree( opts ) {
-	const st = makeState( { ledger: [], ledgerStates: [], origin: '', fixtures: null, ...opts, calFor: nodeCalFor( { raw: opts.calFor, flatOf: () => st.flat, fixtures: opts.fixtures, draft: { nodes: opts.nodes, reads: opts.reads } } ), snaps: [] } );
+	const st = makeState( { ledger: [], ledgerStates: [], origin: '', fixtures: null, ...opts, calFor: nodeCalFor( { raw: opts.calFor, flatOf: () => st.flat, fixtures: opts.fixtures, draft: { nodes: opts.nodes, reads: opts.reads }, db: opts.db } ), snaps: [] } );
 	const settle = makeSettle( st );
 	// A node Fill reads: it has targets, a calibration and a visible draftRef element (each refusal is reported once).
 	const readable = new Set();

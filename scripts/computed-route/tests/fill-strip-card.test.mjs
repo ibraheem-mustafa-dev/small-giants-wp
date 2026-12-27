@@ -163,11 +163,24 @@ test( 'MUST FAIL: a swipe row takes the draft track\'s top and bottom padding an
 	const s = swipeRow( { attrs: { padding: { desktop: { top: '0px', bottom: '10px' }, tablet: { top: '6px', right: '32px', bottom: '20px', left: '32px' } } } } );
 	const r = runRow( s );
 	const a = s.flat[ 0 ].attributes;
-	assert.deepEqual( a.stripPadding, { tablet: { top: '6px', bottom: '20px' }, mobile: { top: '6px', bottom: '20px' } } );
+	assert.deepEqual( a.stripPadding, { tablet: { top: '6px', bottom: '20px', right: '0px', left: '0px' }, mobile: { top: '6px', bottom: '20px', right: '0px', left: '0px' } } );
 	assert.deepEqual( a.panelHintSpacing, { tablet: 14, mobile: 14 } );
 	assert.deepEqual( a.padding, { desktop: { top: '0px', bottom: '10px' }, tablet: { top: '0px', right: '32px', bottom: '0px', left: '32px' }, mobile: { top: '0px', bottom: '0px' } } );
-	assert.deepEqual( r.ledger.map( ( e ) => [ e.path, e.property, e.widths, e.expected.value ] ), [ [ '', 'padding-top', [ 375, 768 ], '0px' ], [ '', 'padding-bottom', [ 375, 768 ], '0px' ] ] );
+	assert.deepEqual( r.ledger.map( ( e ) => [ e.path, e.property, e.widths, e.expected.value ] ), [ [ '', 'padding-top', [ 375, 768 ], '0px' ], [ '', 'padding-bottom', [ 375, 768 ], '0px' ], [ SLOT.list, 'padding-left', [ 375, 768 ], '0px' ], [ SLOT.list, 'padding-right', [ 375, 768 ], '0px' ] ] );
 	assert.equal( validate( r.ledger ), true );
+} );
+
+// Real case: the generic reading wrote the track's 20px and 32px sides onto the root and the list, so every card came out 34px
+// (375) and 36px (768) narrower than the draft's.
+test( 'MUST FAIL: side padding the generic reading put on both the root and the list stays on the root alone', () => {
+	const s = swipeRow( { attrs: { padding: { tablet: { right: '32px', left: '32px' }, mobile: { right: '20px', left: '20px' } }, stripPadding: { tablet: { right: '32px', left: '32px' }, mobile: { right: '20px', left: '20px' } } } } );
+	runRow( s );
+	const { padding, stripPadding } = s.flat[ 0 ].attributes;
+	assert.deepEqual( [ stripPadding.mobile.left, stripPadding.mobile.right, stripPadding.tablet.left, stripPadding.tablet.right ], [ '0px', '0px', '0px', '0px' ] );
+	assert.deepEqual( [ padding.mobile.left, padding.tablet.right ], [ '20px', '32px' ] );
+	const own = swipeRow( { share: false, attrs: { stripPadding: { mobile: { right: '20px', left: '20px' } } } } );
+	runRow( own );
+	assert.equal( own.flat[ 0 ].attributes.stripPadding.mobile.left, '20px', 'a list read at its own element keeps the sides it was read with' );
 } );
 
 test( 'a row that does not scroll sideways, or a block without the swipe layout, is left alone; a root read at another element keeps its padding', () => {

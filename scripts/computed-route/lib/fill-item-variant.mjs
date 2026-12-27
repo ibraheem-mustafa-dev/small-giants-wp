@@ -7,6 +7,7 @@
 // (`supports.sgs.elements.<part>.absentIn`, the part named like the setting: `reviewerRole` is `reviewer-role`), so the variant
 // covering every owned setting the items write, and hiding none of the others, is read from the block, never from a table here.
 import { variantInfo } from './db.mjs';
+import { absentPart } from './resolve.mjs';
 
 const kebab = ( name ) => String( name ).replace( /([a-z0-9])([A-Z])/g, '$1-$2' ).toLowerCase();
 const filled = ( v ) => ( 'string' === typeof v ? '' !== v.trim() : 'number' === typeof v ? 0 !== v : true === v );
@@ -30,6 +31,33 @@ export function variantSpec( db, block ) {
 		return null;
 	}
 	return { attr, variants: sgs.variants, absentIn: Object.fromEntries( Object.entries( sgs.elements || {} ).filter( ( [ , e ] ) => Array.isArray( e?.absentIn ) ).map( ( [ part, e ] ) => [ part, e.absentIn ] ) ) };
+}
+
+// The variant the node prints in: its own, its parent's (a slider hands it down), else the block's first listed.
+export function variantOf( db, rec, flat, nodes ) {
+	const spec = variantSpec( db, rec.name );
+	if ( ! spec ) {
+		return null;
+	}
+	const above = nodes[ rec.parent ];
+	return flat[ rec.index ].attributes?.[ spec.attr ] || ( above && flat[ above.index ].attributes?.[ spec.attr ] ) || Object.keys( spec.variants )[ 0 ];
+}
+
+// The node's calibration without the settings of the parts its variant leaves out (lib/resolve.mjs::absentPart). The
+// resolver and every other pass read a setting through this view and take none it does not hold, so none writes one that prints a rule
+// matching nothing. Built once per calibration and variant.
+const present = new WeakMap();
+export function withoutAbsent( cal, db, block, variant ) {
+	if ( ! cal?.settings || ! variant ) {
+		return cal;
+	}
+	const byVariant = present.get( cal ) || new Map();
+	present.set( cal, byVariant );
+	if ( ! byVariant.has( variant ) ) {
+		const absent = new Set( db.prepare( 'SELECT attr_name, css_element FROM block_attributes WHERE block_slug = ?' ).all( block ).filter( ( r ) => absentPart( block, r.css_element, variant ) ).map( ( r ) => r.attr_name ) );
+		byVariant.set( variant, absent.size ? { ...cal, settings: Object.fromEntries( Object.entries( cal.settings ).filter( ( [ a ] ) => ! absent.has( a ) ) ) } : cal );
+	}
+	return byVariant.get( variant );
 }
 
 // The variant to write: { value } when the held variant leaves a drawn setting unprinted and exactly one variant prints all of them,

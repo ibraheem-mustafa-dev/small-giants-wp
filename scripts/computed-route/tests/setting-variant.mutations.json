@@ -28,5 +28,23 @@
 		"find": "return renderContexts[ slug ]?.[ element ] ?? null;",
 		"replace": "return renderContexts[ slug ] ? 'drawer' : null;",
 		"why": "every setting of a block with such a copy is limited to the copy, the panel's own included"
+	},
+	{
+		"file": "lib/fill-item-variant.mjs",
+		"find": "Object.fromEntries( Object.entries( cal.settings ).filter( ( [ a ] ) => ! absent.has( a ) ) )",
+		"replace": "cal.settings",
+		"why": "a pass that looks settings up in the calibration (the width ladder) still writes the absent line's gap"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": " && /__[A-Za-z0-9-]+?--[A-Za-z0-9-]+$/.test( e.selector ?? '' )",
+		"replace": "",
+		"why": "a split hero loses its band settings and a bare trust icon its colour, which other parts of those layouts use"
+	},
+	{
+		"file": "lib/fill-item-variant.mjs",
+		"find": " || ( above && flat[ above.index ].attributes?.[ spec.attr ] )",
+		"replace": "",
+		"why": "a review in a slider that names the layout is read as the default card"
 	}
 ]

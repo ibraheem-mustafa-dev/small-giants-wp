@@ -5,7 +5,7 @@
 // selector, and a separator the paired part's words lead with is the line's, not the words'.
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { rowWidthValues } from './fill-row-widths.mjs';
-import { variantSpec } from './fill-item-variant.mjs';
+import { variantOf } from './fill-item-variant.mjs';
 import { setAttr } from './tree.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
@@ -22,16 +22,6 @@ function blockElements( db, block ) {
 		}
 		throw e;
 	}
-}
-
-// The variant the node prints in: its own, its parent's (a slider hands it down), else the block's first listed.
-function variantOf( db, rec, flat, nodes ) {
-	const spec = variantSpec( db, rec.name );
-	if ( ! spec ) {
-		return null;
-	}
-	const above = nodes[ rec.parent ];
-	return flat[ rec.index ].attributes?.[ spec.attr ] || ( above && flat[ above.index ].attributes?.[ spec.attr ] ) || Object.keys( spec.variants )[ 0 ];
 }
 
 // The row's per-width values as a tiered object's members: desktop, and each narrower tier only where it differs.

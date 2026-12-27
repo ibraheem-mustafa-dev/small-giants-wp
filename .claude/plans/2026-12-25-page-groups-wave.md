@@ -10,8 +10,23 @@ created: 2026-12-25
 
 - **2026-12-27.** Everything planned is built, tested and on `main`; nothing is deployed. The three sites are being recloned to prove it.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
-- **Reclones `f1`:** Mama's (04:30) and Eye Care (06:10) are done, most faults cured; Indus started 06:10 at `14d78a164`. The build's own new faults are fixed as part of it: nine on Mama's (on `main`); on Eye Care four (built, being tested, uncommitted at 07:25): black heart, initials white on hover, checkout Total's 4px (its margin moves to the box that draws the line), lens summary's brand word off centre. Then a second round of all three. Older faults for one list to Bean: `A:/sgs-tmp/m28/older-list.md` (seven so far). False readings: Mama's "Choose amount", Eye Care's Google logo and Wayfarer photo. Reports: `A:/sgs-tmp/m26/reports-f1`.
+- **Reclones `f1` (done 27 December):** every page of the three sites gone through. Mama's nine and Eye Care's four new faults of ours are on `main`; Indus's three (timeline side space, a review's gap saved to a part its layout does not print, focused form boxes staying grey) are built and proved in trial reads or tests. Next: a second round (`g1`, `fw21.db`) of all three.
+- **Older faults** wait for Bean as one list: "Older differences for one list" below.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## Older differences for one list (27 December)
+
+Found on the `f1` reclones and not caused by the build of the 77. Each needs its full cause record, stamped with `propose`, before Bean sees the list; working notes in `A:/sgs-tmp/m28/older-list.md`.
+
+1. Mama's home and shop: "All 20 strawberry" 10px too close to the buttons above (the pick summary has no margin setting).
+2. Mama's product page on tablets: a review's name and date wrap as whole pieces.
+3. Message boxes: the draft's box is inline, and the 6 to 8.5px its text line leaves below it is not read, so Send sits high (Eye Care contact, Indus enquiry; Mama's contact perhaps).
+4. Eye Care home cards: price line 18px for 27 (known to the part look, left to the main reader, which judged it equal).
+5. Eye Care home steps: number to text 6px for 16 (the gap is asked on the title).
+6. Eye Care home Google card: header row gap 2px for 0, logo at the top for centred, stars line 18.8 for 22.5.
+7. Indus About and Our story on phones and tablets: the row of timeline cards is cut at the side space for reaching the screen edge.
+8. Indus trade form, any field with a hint: label to box 6px for 8, box to hint 4 for 8, and the draft's 8px saved as a margin under the field.
+9. Indus careers and catalogue sent message: the tick's tile is always round, the draft's is a square with 4px corners (no corner setting).
 
 ## The 77-fault build (26 December)
 

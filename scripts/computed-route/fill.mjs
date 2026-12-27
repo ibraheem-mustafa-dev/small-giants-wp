@@ -480,7 +480,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...columns.notes );
 		// A per-width difference no single setting holds, then a block's built-in size against the draft's (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs); their divergence-ledger entries are added to the client's ledger.
 		// The passes that ask the resolver again judge each node against its own per-width view (lib/fill-resolve.mjs::nodeCalFor), as the main pass does.
-		const nodeCal = nodeCalFor( { raw: calFor, flatOf: () => flat, fixtures, draft: { nodes, reads } } );
+		const nodeCal = nodeCalFor( { raw: calFor, flatOf: () => flat, fixtures, draft: { nodes, reads }, db } );
 		// A panel the header opens leaves its offset below the header to the header's menu (lib/fill-panel-gap.mjs).
 		const gap = panelGapSettled( { unmapped: result.unmapped, nodes, flat, refOf, opened: headerOpens( handoffRecord, handoffRecords ) } );
 		result.settled.push( ...passSettled( result.unmapped, gap.unmapped, 'panel-gap', gap.answered ) );

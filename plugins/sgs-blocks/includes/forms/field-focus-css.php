@@ -41,7 +41,9 @@ function field_focus_css( array $attributes, string $uid, array $floated_colour 
 	$ring     = sgs_colour_value( (string) ( $attributes['fieldFocusRingColour'] ?? '' ) );
 	// The focused border width (a box, or one per device) goes through the assembler for its sides and devices. A focus rule
 	// does not set a style (the field's own border style stays), so the style the assembler adds for a partial box is dropped.
-	$focus_sel = $field . ':focus';
+	// The class is repeated so the focused look outranks a field's own ground and hover (field-own-style.php::field_fill_only_style,
+	// up to five classes): a focused field shows the form's focused look whatever the field holds at rest.
+	$focus_sel = $field . str_repeat( '.sgs-form-field__input', 3 ) . ':focus';
 	$width     = sgs_border_element_decls( $attributes, 'fieldFocus', $focus_sel, array( 'radius' => false ) );
 	$width_set = array_values( array_filter( $width['base'], static fn( $decl ) => ! str_starts_with( (string) $decl, 'border-style:' ) ) );
 	$ring_px  = is_numeric( $attributes['fieldFocusRingWidth'] ?? null ) && (float) $attributes['fieldFocusRingWidth'] > 0 ? (float) $attributes['fieldFocusRingWidth'] : 2.0;

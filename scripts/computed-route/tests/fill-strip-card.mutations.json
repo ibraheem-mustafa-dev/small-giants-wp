@@ -103,12 +103,6 @@
  },
  {
   "file": "lib/fill-strip-card.mjs",
-  "find": ": ${ path || 'the root' } ${ property } is ${ value } at ${ widths.join( ', ' ) }`",
-  "replace": "`",
-  "why": "the list's padding would be dropped from the ledger file as a repeat of the year's"
- },
- {
-  "file": "lib/fill-strip-card.mjs",
   "find": "if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) {\n\t\t\t\tcontinue;",
   "replace": "if ( ! l ) {\n\t\t\t\tcontinue;",
   "why": "a row that wraps or stacks would take a swipe row's padding"
@@ -118,5 +112,17 @@
   "find": "if ( shared ) {",
   "replace": "if ( true ) {",
   "why": "a root read at its own element would lose its padding"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "...( shared ? { right: '0px', left: '0px' } : {} )",
+  "replace": "",
+  "why": "the track's side padding is applied on the root and again on the list, so every card is narrower than the draft's"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "...( shared ? { right: '0px', left: '0px' } : {} )",
+  "replace": "right: '0px', left: '0px'",
+  "why": "a list read at its own element loses the sides it was read with"
  }
 ]

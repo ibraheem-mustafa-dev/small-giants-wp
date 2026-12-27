@@ -13,8 +13,10 @@ import { openDb } from '../lib/db.mjs';
 import { recordRows, compounds, readRecordFixture, loadRecord } from '../lib/setting-record.mjs';
 import { variantOnlyOf, variantHeld, rowHoldsVariant } from '../lib/setting-variant.mjs';
 import { coversSlot } from '../lib/resolve-layer.mjs';
-import { resolve, elementContext } from '../lib/resolve.mjs';
+import { resolve, elementContext, absentPart } from '../lib/resolve.mjs';
 import { resolveProperty } from '../lib/fill-prop.mjs';
+import { nodeCalFor } from '../lib/fill-resolve.mjs';
+import { variantOf as drawnVariant } from '../lib/fill-item-variant.mjs';
 import { parseColour } from '../lib/normalise.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -122,4 +124,43 @@ test( 'MUST FAIL: an open menu\'s own ground, corners and padding land on the pa
 		const r = onPanel( prop, value );
 		assert.deepEqual( [ ...new Set( r.writes?.map( ( w ) => w.attr ) ) ], [ attr ], `${ prop }: ${ JSON.stringify( r ) }` );
 	}
+} );
+
+// Real case: a home review printed in the block's default card took the gap and centring of the review-card layout's name line, which
+// that card does not print, so its picture and name drew the stylesheet's 10px and sat at the left.
+const quoteLook = { elements: { '.sgs-testimonial__footer': { 375: { _tag: 'footer', display: 'flex' }, 768: { _tag: 'footer', display: 'flex' }, 1440: { _tag: 'footer', display: 'flex' } } }, settings: Object.fromEntries( [ [ 'reviewFooterJustify', 'justify-content' ], [ 'reviewFooterGap', 'column-gap' ] ].map( ( [ a, property ] ) => [ a, { slot: '.sgs-testimonial__footer', slots: [ '.sgs-testimonial__footer' ], property, state: null, effects: [], reachedAt: [ 375, 768, 1440 ] } ] ) ) };
+const nameLine = ( variant, prop, value ) => {
+	const node = { attributes: { variant } };
+	const rec = { index: 0, name: 'sgs/testimonial', parent: null };
+	const calibration = nodeCalFor( { raw: () => quoteLook, flatOf: () => [ node ], draft: { nodes: [ rec ], reads: { widths: {} } }, db } )( rec.name, rec );
+	const same = ( v ) => ( { 375: v, 768: v, 1440: v } );
+	return resolveProperty( { node, block: 'sgs/testimonial', prop, draft: same( value ), baseline: () => undefined, slots: [ '.sgs-testimonial__footer' ], calibration, db, snapshot, log: [], siblings: { display: same( 'flex' ) } } );
+};
+for ( const [ prop, value, attr ] of [ [ 'justify-content', 'center', 'reviewFooterJustify' ], [ 'column-gap', '14px', 'reviewFooterGap' ] ] ) {
+	test( `MUST FAIL: ${ prop } of a review's footer goes to ${ attr } in the review-card layout only`, () => {
+		assert.deepEqual( nameLine( 'review-card', prop, value ).writes?.map( ( w ) => w.attr ), [ attr ] );
+		for ( const other of [ '', 'classic-card', 'rating-led' ] ) {
+			assert.ok( ! nameLine( other, prop, value ).writes?.length, `${ other || 'the default layout' } takes no ${ attr }` );
+		}
+	} );
+}
+
+test( 'absentPart: only an element told from the variant\'s own by its modifier class is absent; a variant it is drawn in, and an unknown one, keep it', () => {
+	assert.equal( absentPart( 'sgs/testimonial', 'review-footer', 'classic-card' ), true );
+	assert.equal( absentPart( 'sgs/testimonial', 'review-footer', 'review-card' ), false );
+	assert.equal( absentPart( 'sgs/testimonial', 'review-footer', null ), false );
+	assert.equal( absentPart( 'sgs/hero', 'content-band', 'split' ), false, 'the split hero writes its band settings to its own inner row' );
+	assert.equal( absentPart( 'sgs/trust-bar', 'icon-badge', 'icon-bare' ), false, 'the bare icon takes the same colour setting' );
+} );
+
+test( 'variantOf: a review inside a slider that names a layout prints in it', () => {
+	const flat = [ { attributes: { variant: 'review-card' } }, { attributes: {} } ];
+	assert.equal( drawnVariant( db, { index: 1, name: 'sgs/testimonial', parent: 0 }, flat, [ { index: 0 }, { index: 1 } ] ), 'review-card' );
+} );
+
+test( 'MUST FAIL: a pass that looks a setting up in the node\'s calibration finds none of a part its layout leaves out', () => {
+	const view = ( variant ) => nodeCalFor( { raw: () => quoteLook, flatOf: () => [ { attributes: { variant } } ], draft: { nodes: [ { index: 0, parent: null } ], reads: { widths: {} } }, db } )( 'sgs/testimonial', { index: 0, name: 'sgs/testimonial', parent: null } );
+	assert.deepEqual( Object.keys( view( 'review-card' ).settings ).sort(), [ 'reviewFooterGap', 'reviewFooterJustify' ] );
+	assert.deepEqual( Object.keys( view( 'classic-card' ).settings ), [] );
+	assert.ok( Object.keys( quoteLook.settings ).length, 'the block\'s own calibration keeps them' );
 } );

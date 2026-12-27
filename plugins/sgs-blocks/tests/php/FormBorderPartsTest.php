@@ -24,6 +24,9 @@ require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 
 final class FormBorderPartsTest extends TestCase {
 
+	// The focused field: the class repeated, so the look outranks a field's own (field-focus-css.php).
+	private const FOCUSED = '.UID .sgs-form-field__input.sgs-form-field__input.sgs-form-field__input.sgs-form-field__input:focus';
+
 	use BlockHarnessRenderTrait;
 
 	private const SIDES = array( 'top', 'right', 'bottom', 'left' );
@@ -775,7 +778,7 @@ final class FormBorderPartsTest extends TestCase {
 
 	public function test_form_field_focus_width_prints_what_it_printed_before(): void {
 		$css = $this->css( 'sgs/form', array( 'fieldFocusBorderWidth' => self::box( '2px' ) ) );
-		$this->assertSame( array( 'border-width:2px 2px 2px 2px' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus' ) );
+		$this->assertSame( array( 'border-width:2px 2px 2px 2px' ), self::decls_at( $css, self::FOCUSED ) );
 	}
 
 	/**
@@ -925,8 +928,8 @@ final class FormBorderPartsTest extends TestCase {
 				),
 			)
 		);
-		$this->assertSame( array( 'border-width:1px 0 0 0' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus' ) );
-		$this->assertSame( array( 'border-width:4px 0 2px 0' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus', '@media(max-width:767.98px)' ) );
+		$this->assertSame( array( 'border-width:1px 0 0 0' ), self::decls_at( $css, self::FOCUSED ) );
+		$this->assertSame( array( 'border-width:4px 0 2px 0' ), self::decls_at( $css, self::FOCUSED, '@media(max-width:767.98px)' ) );
 	}
 
 	public function test_form_actions_divider_per_side_and_per_device_prints_per_side_and_device(): void {

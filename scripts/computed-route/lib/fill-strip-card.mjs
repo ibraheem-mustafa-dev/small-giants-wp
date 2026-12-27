@@ -15,7 +15,8 @@
 // Solve and the walker compare the card with the draft's, which is a block, the year with the draft's unpadded year and the list
 // with the draft's track, so the values Fill writes (the live ones) are named in the divergence ledger at the strip's widths.
 // `stripListWrites` reads the swipe row itself: where the draft's track scrolls sideways at a narrow width, its top and bottom
-// padding are the list's (stripPadding) and not the root's, which also holds the hint above the row, and the space the draft
+// padding are the list's (stripPadding) and not the root's, which also holds the hint above the row, its side padding is the root's
+// alone where both are read at that track, and the space the draft
 // leaves between the hint and the track is the hint's (panelHintSpacing).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,7 +78,7 @@ function insets( b ) {
 
 const WALKED = { 375: [ 375 ], 768: [ 768 ] };
 const CARD_WHY = "the draft's swipe card is a block holding the picture over a padded text block, and its track pads the strip; the timeline's card is a one-column grid whose year and text areas take the padding, and its root takes the track's";
-const ROW_WHY = "the draft's swipe track pads its own cards at the top and bottom; the timeline's list takes that padding (stripPadding), so the root, which also holds the hint above the list, takes none";
+const ROW_WHY = "the draft's swipe track pads its own cards; the timeline's list takes its top and bottom padding (stripPadding) and the root, which also holds the hint above the list, its side padding, so neither pads a side twice";
 
 function ledgerRows( { node, rows, scope, entries, date, why = CARD_WHY } ) {
 	const out = [];
@@ -175,7 +176,9 @@ export function stripListWrites( { nodes, flat, refOf, reads, rule, scope = '', 
 			if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) {
 				continue;
 			}
-			pad[ w ] = { top: `${ px( l.styles[ 'padding-top' ] ) }px`, bottom: `${ px( l.styles[ 'padding-bottom' ] ) }px` };
+			// Read at the root's own draft element, the track's side padding is the root's, which insets the hint and the row alike; the
+			// generic reading put it on the list as well, and a side the list pads again narrows every card.
+			pad[ w ] = { top: `${ px( l.styles[ 'padding-top' ] ) }px`, bottom: `${ px( l.styles[ 'padding-bottom' ] ) }px`, ...( shared ? { right: '0px', left: '0px' } : {} ) };
 			// The boxes drawn in the block beside its track (the swipe hint), as `foldPinStage` puts them on the root's reading.
 			const above = ( reads.widths?.[ w ]?.[ root.id ]?.insideBoxes || [] ).filter( ( b ) => b.h > 0 && b.y + b.h <= l.y + PX_TOL );
 			above.length && ( gap[ w ] = round( l.y - Math.max( ...above.map( ( b ) => b.y + b.h ) ) ) );
@@ -203,7 +206,8 @@ export function stripListWrites( { nodes, flat, refOf, reads, rule, scope = '', 
 		set( strip.hintSpacing, 'margin-bottom', '', gap );
 		if ( shared ) {
 			set( strip.rootPadding, 'padding', '', Object.fromEntries( at.map( ( w ) => [ w, { top: '0px', bottom: '0px' } ] ) ) );
-			const rows = [ 'top', 'bottom' ].map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: Object.fromEntries( at.map( ( w ) => [ w, '0px' ] ) ) } ) );
+			const zero = Object.fromEntries( at.map( ( w ) => [ w, '0px' ] ) );
+			const rows = [ ...[ 'top', 'bottom' ].map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: zero } ) ), ...[ 'left', 'right' ].map( ( s ) => ( { path: list.slot, property: `padding-${ s }`, byWidth: zero } ) ) ];
 			out.ledger.push( ...ledgerRows( { node: ref, rows, scope, entries: [ ...entries, ...out.ledger ], date, why: ROW_WHY } ) );
 		}
 		out.notes.push( `${ ref } ${ rec.name }: at ${ at.join( ', ' ) } the draft's track scrolls sideways, so the list takes its top and bottom padding` );

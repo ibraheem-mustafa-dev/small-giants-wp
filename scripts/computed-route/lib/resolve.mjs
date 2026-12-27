@@ -158,6 +158,28 @@ export function elementContext( slug, element ) {
 	return renderContexts[ slug ]?.[ element ] ?? null;
 }
 
+let variantParts = null;
+// Whether a block printing in a variant leaves an element out (`absentIn`) that only its modifier class tells from the element the
+// variant does print (`.sgs-testimonial__footer--review` beside every other variant's `__footer`): the draft element read at the
+// shared class then belongs to the plain one, and the absent one's setting would print a rule that matches nothing. An element with
+// a class of its own cannot be mistaken so, and its setting may serve another part (a split hero's band settings), so it stays.
+export function absentPart( slug, element, variant ) {
+	if ( ! element || ! variant ) {
+		return false;
+	}
+	if ( ! variantParts ) {
+		variantParts = {};
+		for ( const dir of fs.readdirSync( BLOCKS_DIR ) ) {
+			const f = path.join( BLOCKS_DIR, dir, 'block.json' );
+			if ( fs.existsSync( f ) ) {
+				const j = JSON.parse( fs.readFileSync( f, 'utf8' ) );
+				variantParts[ j.name ] = Object.fromEntries( Object.entries( j.supports?.sgs?.elements || {} ).filter( ( [ , e ] ) => Array.isArray( e?.absentIn ) && /__[A-Za-z0-9-]+?--[A-Za-z0-9-]+$/.test( e.selector ?? '' ) ).map( ( [ k, e ] ) => [ k, e.absentIn ] ) );
+			}
+		}
+	}
+	return !! variantParts[ slug ]?.[ element ]?.includes( variant );
+}
+
 // A path with its :nth-of-type steps dropped (lib/slot-key.mjs): an enclosing block's calibration fixture repeats the child at other
 // positions, so paths from two different trees compare without their indices (the same rule `resolve`'s own `loose`
 // applies under anyIndex). An element is looked up in a record with keyOfSlot, which takes the path's own element first.
