@@ -159,3 +159,33 @@ test( 'only a condition one press can meet is pressed', () => {
 	assert.equal( conditionPress( 'More', schema, conditions ), null );
 	assert.equal( conditionPress( 'No such heading', schema, conditions ), null );
 } );
+} );
+
+
+// A draft whose last step reviews the answers: each question, then what it holds.
+const REVIEW_PAGE = `<!doctype html><body><div class="sc-host" data-sc-name="Root" id="h"></div><script>
+const host = document.getElementById('h');
+const logic = { state: { step: 0 }, setState(next) { Object.assign(this.state, next); draw(); } };
+host['__reactFiber$x'] = { stateNode: { logic, __name: 'Root' }, return: null };
+function draw() {
+	const row = (l, v) => '<div><span data-dc-tpl="70">' + l + '</span><span data-dc-tpl="71">' + v + '</span></div>';
+	host.innerHTML = logic.state.step === 2 ? row('Name', 'EMPTY') + row('Town', 'EMPTY') + row('Same address', 'Yes')
+		: '<label data-dc-tpl="53" for="a">' + (logic.state.step ? 'Town' : 'Name') + '</label><input data-dc-tpl="39" id="a"><button data-dc-tpl="81">Back</button>';
+}
+draw();
+</script></body>`;
+
+test( 'MUST FAIL: the word the draft\'s review shows for an unanswered question is read on the review step', async () => {
+	const records = [ 0, 1, 2 ].map( ( step ) => ( { kind: 'form-step', dc: 'Apply', states: [ { name: 'active', state_keys: { step } } ] } ) );
+	const read = async ( word ) => {
+		const nodes = build( [ [ field( 'text', 'Name', 'Root/39#0' ) ], [ field( 'text', 'Town' ) ], [] ] );
+		const review = { index: nodes.length, name: 'sgs/form-review', node: {}, parent: nodes[ 0 ].children[ 2 ], children: [], targets: [] };
+		nodes.push( review );
+		nodes[ nodes[ 0 ].children[ 2 ] ].children.push( review.index );
+		const url = `data:text/html;base64,${ Buffer.from( REVIEW_PAGE.replaceAll( 'EMPTY', word ), 'utf8' ).toString( 'base64' ) }`;
+		await discoverFormSteps( { nodes, calFor: () => ( { settings: {} } ), records, rootComponent: 'Apply', read: { url, headless: true } } );
+		return nodes[ 0 ].unanswered;
+	};
+	assert.equal( await read( 'None' ), 'None' );
+	assert.equal( await read( '' ), null, 'a review showing nothing for an empty answer names no word' );
+} );

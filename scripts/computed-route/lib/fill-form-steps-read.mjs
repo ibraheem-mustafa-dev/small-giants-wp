@@ -29,6 +29,7 @@ import { LOOSE } from './slot-key.mjs';
 import { navButtons } from './fill-form-buttons.mjs';
 import { formSources } from './fill-form.mjs';
 import { formSchemaOf, conditionsFromSource } from './fill-form-schema.mjs';
+import { formPartStyles, HOVERED_PARTS, PART_WIDTHS } from './fill-form-parts.mjs';
 
 const SLOT = 'form-step-read';
 // The setting whose calibrated place is the form's Previous button.
@@ -65,7 +66,7 @@ export function steppedForms( nodes ) {
 	const under = ( rec ) => rec.children.flatMap( ( i ) => [ nodes[ i ], ...under( nodes[ i ] ) ] );
 	return nodes.filter( ( r ) => 'sgs/form' === r.name && r.node.draftRef?.tpl ).map( ( form ) => {
 		const inSteps = form.children.map( ( i ) => nodes[ i ] ).filter( ( r ) => 'sgs/form-step' === r.name ).map( under );
-		return { form, steps: inSteps.map( ( list ) => list.filter( ( r ) => isField( r.name ) ) ), heads: inSteps.map( ( list ) => list.filter( ( r ) => 'sgs/heading' === r.name ) ) };
+		return { form, review: inSteps.findIndex( ( list ) => list.some( ( r ) => 'sgs/form-review' === r.name ) ), steps: inSteps.map( ( list ) => list.filter( ( r ) => isField( r.name ) ) ), heads: inSteps.map( ( list ) => list.filter( ( r ) => 'sgs/heading' === r.name ) ) };
 	} ).filter( ( f ) => f.steps.length > 1 );
 }
 
@@ -96,9 +97,27 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 	wanted.forEach( ( w, n ) => {
 		let control = null;
 		const found = [];
+		const padded = [];
 		if ( w.head ) {
 			// A sub-heading is the element holding its words, never a label or a button that says the same.
 			control = [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => ! el.closest( 'label, button, select' ) && stamped( el ) && shown( el ) && words( el ) === w.head && ! [ ...el.querySelectorAll( '[data-dc-tpl]' ) ].some( ( c ) => words( c ) === w.head ) ) || null;
+			// Its text is read at the innermost element; its box and spacing from the outermost element holding only those
+			// words that draws a border, fill, shadow or spacing (a bare wrapper is the grid's cell, not the heading).
+			const boxed = ( el ) => {
+				const s = getComputedStyle( el );
+				return s.backgroundImage !== 'none' || ! /^(transparent|rgba\(.*,\s*0\))$/.test( s.backgroundColor ) || s.boxShadow !== 'none' ||
+					[ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( s[ `padding${ side }` ] ) || parseFloat( s[ `margin${ side }` ] ) ||
+						( s[ `border${ side }Style` ] !== 'none' && parseFloat( s[ `border${ side }Width` ] ) ) );
+			};
+			const textAt = control;
+			for ( let el = control?.parentElement; stamped( el ) && words( el ) === w.head; el = el.parentElement ) {
+				control = boxed( el ) ? el : control;
+			}
+			// The elements from the words up to that box that pad them too.
+			for ( let el = textAt; el && el !== control; el = el.parentElement ) {
+				const s = getComputedStyle( el );
+				stamped( el ) && [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( s[ `padding${ side }` ] ) ) && padded.push( tplKeyOf( el ) );
+			}
 		} else if ( w.tick ) {
 			control = [ ...document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ]
 				.find( ( el ) => words( el.matches( 'input' ) ? el.closest( 'label' ) || el : el ) === w.tick ) || null;
@@ -144,7 +163,7 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 			const key = tplKeyOf( el );
 			inside[ key.replace( /#\d+$/, '' ) ] ??= key;
 		}
-		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found, ...( w.tick ? { tick: true, box: box && tplKeyOf( box ) } : {} ) };
+		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found, ...( padded.length ? { padded } : {} ), ...( w.tick ? { tick: true, box: box && tplKeyOf( box ) } : {} ) };
 	} );
 	// `Root>Apply@9#0/81#0` is the fact record's `Apply/81`.
 	const factKey = ( key ) => `${ key.split( '/' )[ 0 ].split( '>' ).pop().split( /[@#]/ )[ 0 ] }/${ key.split( '/' ).pop().replace( /#\d+$/, '' ) }`;
@@ -197,8 +216,8 @@ export function conditionPress( words, schema, conditions = {} ) {
 	return 'equals' === c.op && field.label && squash( c.value ) ? { label: squash( field.label ), value: squash( c.value ) } : null;
 }
 
-// In-page: makes each press (see conditionPress) on the draft's controls, never on a submit button; returns the draft's
-// storage as it was before.
+// In-page: makes each press (see conditionPress) on the draft's controls, never on a submit button; `{ tick, on: true }` ticks
+// a box that rests unticked. Returns the draft's storage as it was before.
 export function pressControls( presses ) {
 	const stored = () => {
 		try {
@@ -210,11 +229,11 @@ export function pressControls( presses ) {
 	const before = stored();
 	const words = ( el ) => ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 	const isOn = ( el ) => true === el.checked || 'true' === el.getAttribute( 'aria-checked' ) || 'true' === el.getAttribute( 'aria-pressed' );
-	for ( const { tick, label, value } of presses ) {
+	for ( const { tick, on = false, label, value } of presses ) {
 		if ( tick ) {
 			for ( const el of document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ) {
 				const row = el.matches( 'input' ) ? el.closest( 'label' ) || el : el;
-				isOn( el ) && words( row ) === tick && el.click();
+				isOn( el ) !== on && words( row ) === tick && el.click();
 			}
 			continue;
 		}
@@ -234,6 +253,57 @@ export function pressControls( presses ) {
 	return before;
 }
 
+// In-page: what the draft's review writes after each of these questions (`asks`, the questions' own words), none answered.
+export function reviewValues( asks ) {
+	const squash = ( n ) => ( n.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+	const out = [];
+	for ( const el of document.querySelectorAll( 'body *' ) ) {
+		if ( el.children.length || ! el.getClientRects().length || ! asks.includes( squash( el ) ) ) {
+			continue;
+		}
+		const next = el.nextElementSibling;
+		next && ! next.matches( 'input, select, textarea, button' ) && ! next.querySelector( 'input, select, textarea, button' ) && out.push( squash( next ) );
+	}
+	return out;
+}
+
+// The word the draft's review shows for an unanswered question: the one word every unanswered question it lists has; null when
+// it lists none or they differ.
+export const unansweredWord = ( values ) => ( values?.length && values[ 0 ] && values.every( ( v ) => v === values[ 0 ] ) ? values[ 0 ] : null );
+
+// In-page: the fill and border colour of each of these tick rows that is drawn ticked, by the row's words.
+export function tickedRowPaint( words ) {
+	const out = {};
+	for ( const el of document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ) {
+		const row = el.matches( 'input' ) ? el.closest( 'label' ) || el : el;
+		const said = ( row.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+		if ( words.includes( said ) && ( true === el.checked || 'true' === el.getAttribute( 'aria-checked' ) ) ) {
+			const style = window.getComputedStyle( row );
+			out[ said ] = { 'background-color': style.backgroundColor, 'border-top-color': style.borderTopColor };
+		}
+	}
+	return out;
+}
+
+// Ticks the rows that rest unticked and reads how each is then drawn. The caller restores the draft's state.
+export async function readPressedTicks( page, words ) {
+	if ( ! words.length ) {
+		return {};
+	}
+	const before = await page.evaluate( pressControls, words.map( ( tick ) => ( { tick, on: true } ) ) );
+	await settleAnimations( page, { floor: 300, cap: 3000 } );
+	const paint = await page.evaluate( tickedRowPaint, words );
+	await page.evaluate( restoreStorage, before );
+	return paint;
+}
+
+const restoreStorage = ( entries ) => {
+	if ( entries ) {
+		window.localStorage.clear();
+		entries.forEach( ( [ k, v ] ) => window.localStorage.setItem( k, v ) );
+	}
+};
+
 // Makes the presses, reads the step again, and puts the draft's storage back: { again, keys }, `keys` the state keys that
 // show what is read (null when nothing changed, and `again` is then empty).
 async function readPressed( page, { component, presses, args } ) {
@@ -241,10 +311,7 @@ async function readPressed( page, { component, presses, args } ) {
 	await settleAnimations( page, { floor: 300, cap: 3000 } );
 	const [ keys ] = await draftStateChanges( page, { component, slot: SLOT } );
 	const again = keys ? await page.evaluate( stepControls, args ) : {};
-	before && await page.evaluate( ( entries ) => {
-		window.localStorage.clear();
-		entries.forEach( ( [ k, v ] ) => window.localStorage.setItem( k, v ) );
-	}, before );
+	await page.evaluate( restoreStorage, before );
 	return { again, keys };
 }
 
@@ -262,6 +329,53 @@ async function readUnshown( page, { component, ticked = [], found, args } ) {
 	await take( ticked, ticked.map( ( n ) => ( { tick: wanted[ n ].tick } ) ) );
 	const waiting = wanted.map( ( w, n ) => n ).filter( ( n ) => wanted[ n ].press && ! found[ n ] );
 	await take( waiting, waiting.map( ( n ) => wanted[ n ].press ) );
+	return out;
+}
+
+// The border and fill colours of the part named `name` while the pointer is on it; the pointer is put away after.
+async function hoveredBox( page, name ) {
+	const at = page.locator( `[data-sgs-part="${ name }"]` ).first();
+	await at.evaluate( ( el ) => el.scrollIntoView( { block: 'center' } ) );
+	await at.hover( { force: true } );
+	await settleAnimations( page, { floor: 300, cap: 3000 } );
+	const read = await at.evaluate( ( el ) => {
+		const s = window.getComputedStyle( el );
+		return { 'border-top-color': s.borderTopColor, 'background-color': s.backgroundColor, color: s.color };
+	} );
+	await page.mouse.move( 0, 0 );
+	return read;
+}
+
+// Each of these steps' parts at each width, the draft's state and size put back: { upload: { 1440: {...} }, review: {...} }.
+async function readFormParts( page, component, partSteps ) {
+	const out = {};
+	const size = page.viewportSize();
+	for ( const step of partSteps ) {
+		await snapshotDraftState( page, SLOT );
+		try {
+			const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
+			if ( ! set ) {
+				continue;
+			}
+			out[ step.group ] = {};
+			for ( const width of PART_WIDTHS ) {
+				await page.setViewportSize( { width, height: size.height } );
+				await settleAnimations( page, { floor: 300, cap: 3000 } );
+				const found = await page.evaluate( formPartStyles, [ PAINT_SRC, step.want ] );
+				out[ step.group ][ width ] = { ...found[ step.group ], bare: found.bare };
+				for ( const name of width === PART_WIDTHS[ 0 ] ? HOVERED_PARTS[ step.group ] : [] ) {
+					const part = out[ step.group ][ width ][ name ];
+					if ( part ) {
+						part.hover = await hoveredBox( page, `${ step.group }-${ name }` );
+					}
+				}
+			}
+		} finally {
+			await page.setViewportSize( size );
+			await restoreDraftState( page, SLOT );
+			await settleAnimations( page, { floor: 60, cap: 3000 } );
+		}
+	}
 	return out;
 }
 
@@ -330,7 +444,7 @@ export function addStepMarks( form, seen, cal, rules = markRules() ) {
 // The whole step for Fill. Returns { notes }.
 export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, folder = null, opener = null, read, cache = null, log = () => {} } ) {
 	const notes = [];
-	for ( const { form, steps, heads } of opener ? [] : steppedForms( nodes ) ) {
+	for ( const { form, steps, heads, review } of opener ? [] : steppedForms( nodes ) ) {
 		const name = componentOfKey( form.node.draftRef.tpl );
 		const keys = stepKeys( records, name );
 		const fields = steps.flat();
@@ -350,7 +464,16 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const next = final ? templates( nav.next ) : [];
 		// The opening step's sub-headings not on screen that one press shows.
 		const conditional = heads[ 0 ].filter( ( r ) => ! r.targets.length && r.node.attributes?.content );
-		if ( ! later.length && ! back.length && ! row && ! next.length && ! conditional.length ) {
+		// The review step, asked what it writes for a question nobody answered (a tick box answers yes or no, a preset one its value).
+		const asks = fields.filter( ( r ) => ! /checkbox|consent|hidden/.test( r.name ) && ! r.node.attributes?.defaultValue ).map( ( r ) => squash( r.node.attributes?.label ) ).filter( Boolean );
+		const reviewKeys = review >= 0 && asks.length ? keys[ review ] || null : null;
+		// The parts no field node stands for: a file field's drop area and the review step (lib/fill-form-parts.mjs).
+		const partSteps = steps.flatMap( ( list, i ) => list.filter( ( r ) => 'sgs/form-field-file' === r.name ).slice( 0, 1 ).map( ( r ) => ( { group: 'upload', keys: i ? keys[ i ] : null, want: { upload: fieldWords( r.node ).label }, shown: ! i || !! keys[ i ] } ) ) ).slice( 0, 1 );
+		reviewKeys && partSteps.push( { group: 'review', keys: reviewKeys, want: { review: asks }, shown: true } );
+		const helpOf = ( list ) => list.map( ( r ) => squash( r.node.attributes?.helpText ) ).filter( Boolean );
+		const hinted = steps.findIndex( ( list ) => helpOf( list ).length );
+		hinted >= 0 && partSteps.push( { group: 'hint', keys: hinted ? keys[ hinted ] : null, want: { hint: helpOf( steps[ hinted ] ) }, shown: ! hinted || !! keys[ hinted ] } );
+		if ( ! later.length && ! back.length && ! row && ! next.length && ! conditional.length && ! reviewKeys && ! partSteps.length ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
@@ -376,8 +499,15 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
 					const args = [ PAINT_SRC, step.wanted, marks, back, next, step.keys === keys[ 1 ] ? named : null ];
 					const found = set ? await page.evaluate( stepControls, args ) : null;
+					// Both looks of each tick row: the ticked paint beside the hit that reads the row unticked.
+					const words = step.wanted.map( ( w ) => w.tick ).filter( Boolean );
+					const shown = found && words.length ? await page.evaluate( tickedRowPaint, words ) : {};
 					found && Object.assign( found, await readUnshown( page, { component, ticked: step.keys ? found.ticked : [], found, args } ) );
 					delete found?.ticked;
+					if ( found && words.length ) {
+						Object.assign( shown, await readPressedTicks( page, words.filter( ( w ) => ! shown[ w ] ) ) );
+						found.on = Object.fromEntries( step.wanted.map( ( w, n ) => [ n, shown[ w.tick ] ] ).filter( ( [ , paint ] ) => paint ) );
+					}
 					out.push( found );
 				} finally {
 					await restoreDraftState( page, SLOT );
@@ -398,11 +528,32 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					await settleAnimations( page, { floor: 60, cap: 3000 } );
 				}
 			}
+			if ( reviewKeys ) {
+				await snapshotDraftState( page, SLOT );
+				try {
+					const set = await setDraftState( page, { component, keys: reviewKeys } ).catch( () => 0 );
+					set && await settleAnimations( page, { floor: 300, cap: 3000 } );
+					out.push( set ? await page.evaluate( reviewValues, asks ) : null );
+				} finally {
+					await restoreDraftState( page, SLOT );
+					await settleAnimations( page, { floor: 60, cap: 3000 } );
+				}
+			}
 			return out;
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
+		if ( partSteps.length ) {
+			const readParts = ( page ) => readFormParts( page, component, partSteps.filter( ( p ) => p.shown ) );
+			const lookIt = () => withDraftPage( read, readParts );
+			form.parts = cache ? await cache.run( 'form parts', { inputs: { ...pageInputs( read ), component, partSteps, parts: 5 }, read: lookIt } ) : await lookIt();
+			const bare = Object.values( form.parts ).flatMap( ( widths ) => Object.values( widths ).flatMap( ( w ) => w.bare ?? [] ) );
+			if ( bare.length ) {
+				throw new Error( `form parts of ${ name }: no draft element for the ${ [ ...new Set( bare ) ].join( ', ' ) }` );
+			}
+		}
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'card', heads: 3, upload: 1, counter: 1, ring: 1, named }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 5, upload: 1, counter: 1, ring: 1, named, asks, reviewKeys }, read: readIt } ) : await readIt();
+		form.unanswered = reviewKeys ? unansweredWord( seen.pop() ) : null;
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = row ? seen.slice( 0, -1 ) : seen;
@@ -414,10 +565,17 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		narrow?.count && second?.count && ( form.counter = { wide: second.count, narrow: narrow.count, name: named?.[ 1 ] } );
 		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks?.map( ( m ) => m.name ) ?? [] ) );
 		// A sub-heading found only after its press is read in the state the press made.
-		const headTarget = ( rec, hit, reveal ) => rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
+		const headTarget = ( rec, hit, reveal ) => {
+			const shown = hit.keys ? { component, keys: hit.keys } : reveal;
+			rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal: shown } );
+			( hit.padded ?? [] ).forEach( ( key, i ) => rec.targets.push( { id: `${ rec.index }:inner-${ i }`, index: rec.index, slot: `inner-${ i }`, finder: { tpl: key }, scoped: true, state: null, lookOnly: true, innerPadding: true, reveal: shown } ) );
+		};
 		opening.forEach( ( rec, f ) => {
 			const hit = first?.[ steps[ 0 ].length + f ];
 			hit?.keys && headTarget( rec, hit, null );
+		} );
+		steps[ 0 ].forEach( ( rec, f ) => {
+			first?.on?.[ f ] && ( rec.tickedRow = first.on[ f ] );
 		} );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };
@@ -426,6 +584,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 				return;
 			}
 			s.list.forEach( ( rec, f ) => {
+				rest[ n ].on?.[ f ] && ( rec.tickedRow = rest[ n ].on[ f ] );
 				const hit = rest[ n ][ f ];
 				if ( hit?.upload ) {
 					rec.upload = hit.upload;
@@ -447,6 +606,28 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		addStepMarks( form, seenMarks.filter( ( m ) => ! drawnFirst.has( m.name ) ), calFor( form.name, form ) );
 		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read on later steps; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
 		log( notes[ notes.length - 1 ] );
+	}
+	// A tick row no step above read (a form with one step) has its ticked look read on the page as it opens.
+	const rows = opener ? [] : nodes.filter( ( r ) => 'sgs/form-field-checkbox' === r.name && ! r.tickedRow && r.targets?.length );
+	const words = rows.map( ( r ) => fieldWords( r.node ).tick ).filter( Boolean );
+	if ( words.length ) {
+		const readRows = async ( page ) => {
+			await snapshotDraftState( page, SLOT );
+			try {
+				const shown = await page.evaluate( tickedRowPaint, words );
+				return Object.assign( shown, await readPressedTicks( page, words.filter( ( w ) => ! shown[ w ] ) ) );
+			} finally {
+				await restoreDraftState( page, SLOT );
+				await settleAnimations( page, { floor: 60, cap: 3000 } );
+			}
+		};
+		const { withDraftPage } = await import( './fill-read.mjs' );
+		const readIt = () => withDraftPage( read, readRows );
+		const paint = cache ? await cache.run( 'tick rows', { inputs: { ...pageInputs( read ), words }, read: readIt } ) : await readIt();
+		rows.forEach( ( r ) => {
+			const on = paint?.[ fieldWords( r.node ).tick ];
+			on && ( r.tickedRow = on );
+		} );
 	}
 	return { notes };
 }
