@@ -164,6 +164,74 @@ if ( $input_border['mobile'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( "{$root_sel} .sgs-filter-search__input", array( 'mobile' => $input_border['mobile'] ) );
 }
 
+// The search box's fill, and the term list's tick box, tick mark and count. The tick box and its count belong to the
+// term's row, so pointing at (or focusing) the row shows their hover colours. Ticked rows take the Current colours, and
+// the resting colours are limited to unticked rows so they never paint over the ticked look.
+$scoped_css[] = sgs_fill_states_css(
+	"{$root_sel} .sgs-filter-search__input",
+	$attributes,
+	array(
+		'base'  => 'inputBackgroundColour',
+		'hover' => 'inputBackgroundColourHover',
+	)
+);
+
+$sgs_fs_link     = "{$root_sel} .sgs-filter-search__term-link";
+$sgs_fs_unticked = $sgs_fs_link . ':not([aria-pressed="true"])';
+$sgs_fs_ticked   = $sgs_fs_link . '[aria-pressed="true"]';
+
+$sgs_fs_check = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'    => 'termCheckBackgroundColour',
+		'hover'   => 'termCheckBackgroundColourHover',
+		'current' => 'termCheckBackgroundColourCurrent',
+	)
+);
+foreach ( array(
+	'normal'  => 'termCheckBorderColour',
+	'hover'   => 'termCheckBorderColourHover',
+	'current' => 'termCheckBorderColourCurrent',
+) as $sgs_fs_state => $sgs_fs_attr ) {
+	$sgs_fs_line = sgs_colour_value( (string) ( $attributes[ $sgs_fs_attr ] ?? '' ) );
+	if ( '' !== $sgs_fs_line ) {
+		$sgs_fs_check[ $sgs_fs_state ][] = 'border-color:' . $sgs_fs_line;
+	}
+}
+if ( $sgs_fs_check['normal'] ) {
+	$scoped_css[] = "{$sgs_fs_unticked} .sgs-filter-search__term-check{" . implode( ';', $sgs_fs_check['normal'] ) . '}';
+}
+if ( $sgs_fs_check['current'] ) {
+	$scoped_css[] = "{$sgs_fs_ticked} .sgs-filter-search__term-check{" . implode( ';', $sgs_fs_check['current'] ) . '}';
+}
+if ( $sgs_fs_check['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_fs_unticked, implode( ';', $sgs_fs_check['hover'] ), ':focus-visible', ' .sgs-filter-search__term-check' );
+}
+
+// The tick mark is drawn with the box's ::after border and shows on ticked rows only.
+$sgs_fs_mark = sgs_colour_value( (string) ( $attributes['termCheckMarkColour'] ?? '' ) );
+if ( '' !== $sgs_fs_mark ) {
+	$scoped_css[] = "{$sgs_fs_ticked} .sgs-filter-search__term-check::after{border-color:{$sgs_fs_mark}}";
+}
+$sgs_fs_mark_hover = sgs_colour_value( (string) ( $attributes['termCheckMarkColourHover'] ?? '' ) );
+if ( '' !== $sgs_fs_mark_hover ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_fs_ticked, 'border-color:' . $sgs_fs_mark_hover, ':focus-visible', ' .sgs-filter-search__term-check::after' );
+}
+
+$sgs_fs_count = sgs_text_decls(
+	$attributes,
+	array(
+		'base'  => 'termCountColour',
+		'hover' => 'termCountColourHover',
+	)
+);
+if ( $sgs_fs_count['normal'] ) {
+	$scoped_css[] = "{$root_sel} .sgs-filter-search__term-count{" . implode( ';', $sgs_fs_count['normal'] ) . '}';
+}
+if ( $sgs_fs_count['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_fs_link, implode( ';', $sgs_fs_count['hover'] ), ':focus-visible', ' .sgs-filter-search__term-count' );
+}
+
 // The input's minimum height, per device. A set height is the height, even below the stylesheet's 44px.
 $sgs_fs_heights = array();
 foreach ( sgs_responsive_normalise_object( $attributes['inputMinHeight'] ?? null ) as $sgs_fs_tier => $sgs_fs_raw ) {

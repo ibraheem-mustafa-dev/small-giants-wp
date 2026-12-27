@@ -19,6 +19,8 @@ import {
 	ResponsiveBoxControls,
 	SgsBorderControl,
 	SgsColourPanel,
+	fillRow,
+	textRow,
 	resolveColourToken,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -152,6 +154,62 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							},
 						],
 					},
+					fillRow( {
+						key: 'inputFill',
+						label: __( 'Search box fill', 'sgs-blocks' ),
+						attrs: {
+							base: 'inputBackgroundColour',
+							hover: 'inputBackgroundColourHover',
+						},
+						attributes,
+						setAttributes,
+					} ),
+					...( isTermsMode
+						? [
+								fillRow( {
+									key: 'termCheckFill',
+									label: __( 'List tick box fill', 'sgs-blocks' ),
+									attrs: {
+										base: 'termCheckBackgroundColour',
+										hover: 'termCheckBackgroundColourHover',
+										current: 'termCheckBackgroundColourCurrent',
+									},
+									attributes,
+									setAttributes,
+								} ),
+								fillRow( {
+									key: 'termCheckLine',
+									label: __( 'List tick box border', 'sgs-blocks' ),
+									attrs: {
+										base: 'termCheckBorderColour',
+										hover: 'termCheckBorderColourHover',
+										current: 'termCheckBorderColourCurrent',
+									},
+									attributes,
+									setAttributes,
+								} ),
+								textRow( {
+									key: 'termCheckMark',
+									label: __( 'List tick mark', 'sgs-blocks' ),
+									attrs: {
+										base: 'termCheckMarkColour',
+										hover: 'termCheckMarkColourHover',
+									},
+									attributes,
+									setAttributes,
+								} ),
+								textRow( {
+									key: 'termCount',
+									label: __( 'List count text', 'sgs-blocks' ),
+									attrs: {
+										base: 'termCountColour',
+										hover: 'termCountColourHover',
+									},
+									attributes,
+									setAttributes,
+								} ),
+						  ]
+						: [] ),
 				] }
 			/>
 			<InspectorControls>

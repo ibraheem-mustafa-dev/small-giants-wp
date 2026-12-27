@@ -58,13 +58,80 @@
 						"css:letter-spacing": "inputLetterSpacing",
 						"css:min-height": "inputMinHeight",
 						"css:border-color": "inputBorderColour",
-						"css:border-color-gradient": "inputBorderColourGradient"
+						"css:border-color-gradient": "inputBorderColourGradient",
+						"css:background-color": "inputBackgroundColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "inputBorderColourHover",
-								"css:border-color-gradient": "inputBorderColourHoverGradient"
+								"css:border-color-gradient": "inputBorderColourHoverGradient",
+								"css:background-color": "inputBackgroundColourHover"
+							}
+						}
+					}
+				},
+				"termCheck": {
+					"selector": ".sgs-filter-search__term-check",
+					"label": "List tick box",
+					"order": 3,
+					"clusters": [
+						"fill"
+					],
+					"prefix": "termCheck",
+					"attrMap": {
+						"css:background-color": "termCheckBackgroundColour",
+						"css:border-color": "termCheckBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "termCheckBackgroundColourHover",
+								"css:border-color": "termCheckBorderColourHover"
+							}
+						},
+						"current": {
+							"attrMap": {
+								"css:background-color": "termCheckBackgroundColourCurrent",
+								"css:border-color": "termCheckBorderColourCurrent"
+							}
+						}
+					}
+				},
+				"termCheckMark": {
+					"selector": ".sgs-filter-search__term-check::after",
+					"label": "List tick mark",
+					"order": 4,
+					"clusters": [
+						"fill"
+					],
+					"prefix": "termCheckMark",
+					"attrMap": {
+						"css:border-color": "termCheckMarkColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "termCheckMarkColourHover"
+							}
+						}
+					}
+				},
+				"termCount": {
+					"selector": ".sgs-filter-search__term-count",
+					"label": "List count",
+					"order": 5,
+					"clusters": [
+						"text"
+					],
+					"prefix": "termCount",
+					"attrMap": {
+						"css:color": "termCountColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "termCountColourHover"
 							}
 						}
 					}
@@ -159,11 +226,59 @@
 			"default": "",
 			"description": "CSS gradient string painting the search input's border on hover instead of a flat colour. Non-empty wins over inputBorderColourHover at render time."
 		},
+		"inputBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"inputBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"textColour": {
 			"type": "string",
 			"default": ""
 		},
 		"textColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBackgroundColourCurrent": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckBorderColourCurrent": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckMarkColour": {
+			"type": "string",
+			"default": ""
+		},
+		"termCheckMarkColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"termCountColour": {
+			"type": "string",
+			"default": ""
+		},
+		"termCountColourHover": {
 			"type": "string",
 			"default": ""
 		},
