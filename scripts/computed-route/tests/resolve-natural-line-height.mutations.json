@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "oneLine ? [ out.desktop ] : Object.values( out )",
+		"replace": "Object.values( out )",
+		"why": "a natural line rounded to whole pixels at two text sizes is read as two values and neither is written"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "* tierPx( t ) < PX_TOL )",
+		"replace": "* tierPx( t ) < 5 )",
+		"why": "line heights that really differ by device are flattened to the widest device's"
+	}
+]

@@ -85,6 +85,7 @@ final class BuyboxDraftLookTest extends TestCase {
 		$html = BuyboxSnapshotTest::render_fixture( 'standard', array( 'pickerOptionPadding' => array( 'top' => '6px', 'right' => '4px', 'bottom' => '6px', 'left' => '4px' ) ), null, array(), true );
 		$this->assertMatchesRegularExpression( '/\.sgs-option-picker__pill-label\{[^}]*padding-top:6px;[^}]*padding-left:4px/', $html );
 		$this->assertStringContainsString( $strip, $html );
-		$this->assertStringContainsString( '.sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill{padding-block:0;}', $html );
+		$this->assertStringContainsString( '.sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill:is(.sgs-option-picker__pill--has-image,.sgs-option-picker__pill--has-colour){padding-block:0;}', $html );
+		$this->assertStringNotContainsString( '.sgs-option-picker__pill{padding-block:0;}', $html, 'a tile with no picture or colour, a pack size with its price, keeps its own padding' );
 	}
 }

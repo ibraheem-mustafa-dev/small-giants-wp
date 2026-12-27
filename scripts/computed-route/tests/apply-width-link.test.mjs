@@ -33,6 +33,15 @@ test( 'width: a different max-width writes the tier object, keeping saved tiers'
 	assert.deepEqual( item.checks, [ { width: 1440, prop: 'max-width', want: '1240px' } ] );
 } );
 
+test( 'width: a cap cut by the side padding a box above holds is the same look (Fill\'s 660px stays, not the draft box\'s 700px)', () => {
+	const pad = ( cap, side, sizing = 'border-box' ) => at( f( { styles: { 'max-width': cap, 'padding-left': side, 'padding-right': side, 'box-sizing': sizing } } ) );
+	const caps = ( draft, live ) => width.decide( { target, draft, live, saved: { maxWidth: { desktop: '660px' } }, block: 'sgs/text', db } ).filter( ( i ) => 'max-width' === i.prop );
+	assert.deepEqual( caps( pad( '700px', '20px' ), pad( '660px', '0px' ) ).map( ( i ) => i.status ), [ 'equal' ] );
+	assert.deepEqual( caps( pad( '700px', '20px' ), pad( '640px', '0px' ) ).map( ( i ) => i.status ), [ 'op' ], 'another room is a difference' );
+	assert.deepEqual( caps( pad( '700px', '20px', 'content-box' ), pad( '660px', '0px' ) ).map( ( i ) => i.status ), [ 'op' ], 'a content box\'s cap holds no padding' );
+	assert.deepEqual( caps( pad( '700px', '20px' ), pad( 'none', '0px' ) ).map( ( i ) => i.status ), [ 'op' ], 'no cap at all is a difference' );
+} );
+
 test( 'width: equal max-width writes nothing', () => {
 	const same = at( f( { styles: { 'max-width': '1240px' } } ) );
 	assert.deepEqual( width.decide( { target, draft: same, live: same, saved: {}, block: 'sgs/container', db } ), [] );

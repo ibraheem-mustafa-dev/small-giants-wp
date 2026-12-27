@@ -1024,10 +1024,11 @@ $sgs_bb_option_padding_css = sgs_label_box_css_rule(
 	$sgs_bb_option_sel
 );
 if ( '' !== $sgs_bb_option_padding_css ) {
-	// The name's own padding is the whole space around it, so the tile's gap under its picture and under the name go.
+	// The name's own padding is the whole space around it, so a tile's gap under its picture or colour and under the name go. A tile that
+	// draws neither (a pack size with its price) keeps the padding of its box.
 	$scoped_css[] = $sgs_bb_option_padding_css;
 	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__swatch{margin-bottom:0;}';
-	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill{padding-block:0;}';
+	$scoped_css[] = $root_sel . ' .sgs-option-picker--tile .sgs-option-picker__option .sgs-option-picker__pill:is(.sgs-option-picker__pill--has-image,.sgs-option-picker__pill--has-colour){padding-block:0;}';
 }
 
 // Value-ladder typography — the wrapper ('valueLadder') and the per-row saving

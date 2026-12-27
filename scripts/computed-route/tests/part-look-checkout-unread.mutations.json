@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "\t\t\t\tif ( rel && ! out.includes( rel ) && 'BODY' !== rel.tagName && shown( rel ) ) {\n\t\t\t\t\tout.push( rel );\n\t\t\t\t} else if ( loc.placeholder",
+		"find": "\t\t\t\tif ( rel && ! out.includes( rel ) && 'BODY' !== rel.tagName && shown( rel ) ) {\n\t\t\t\t\tout.push( rel );\n\t\t\t\t\trel !== el && copiesOf.has( el ) && copiesOf.set( rel, copiesOf.get( el ).map( ( c ) => related( c, loc.rel ) ).filter( Boolean ) );\n\t\t\t\t} else if ( loc.placeholder",
 		"replace": "\t\t\t\tif ( false ) {\n\t\t\t\t\tout.push( rel );\n\t\t\t\t} else if ( loc.placeholder",
 		"why": "the placeholder wins over a shown label"
 	},

@@ -3,6 +3,7 @@
 // (transform-free): an entrance's held scale shrinks a bounding box without moving the layout, so it is not a gutter
 // difference. A width that differs only because an ancestor differs is a cascade, so it writes nothing of its own.
 import { candidates, attrRow } from './db.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { TIER_WIDTHS } from './fill-prop.mjs';
 
 const TIER_OF = { [ TIER_WIDTHS[ 0 ] ]: 'desktop', [ TIER_WIDTHS[ 1 ] ]: 'tablet', [ TIER_WIDTHS[ 2 ] ]: 'mobile' };
@@ -42,10 +43,16 @@ const tierSetting = ( db, block, prop ) => {
 	return rows.find( ( r ) => 'wrapper' === r.css_element ) ?? rows[ 0 ] ?? null;
 };
 
+// The room a width cap leaves for a box's content: the cap itself, or less its side padding where the cap is the border box's.
+const roomOf = ( styles ) => ( px( styles[ 'max-width' ] ) ? parseFloat( styles[ 'max-width' ] ) - ( 'border-box' === styles[ 'box-sizing' ] ? ( parseFloat( styles[ 'padding-left' ] ) || 0 ) + ( parseFloat( styles[ 'padding-right' ] ) || 0 ) : 0 ) : null );
+
 function maxWidth( { target, draft, live, saved, block, db, widths } ) {
-	const apart = widths.filter( ( w ) => px( draft[ w ].styles[ 'max-width' ] ) && draft[ w ].styles[ 'max-width' ] !== live[ w ].styles[ 'max-width' ] );
+	const differs = widths.filter( ( w ) => px( draft[ w ].styles[ 'max-width' ] ) && draft[ w ].styles[ 'max-width' ] !== live[ w ].styles[ 'max-width' ] );
+	// The draft's one box can hold the cap and its side padding where a block above holds that padding on the clone (lib/fill-shared-element.mjs::
+	// capInsideHeld cuts the cap by it): caps that leave the content the same room are the same look.
+	const apart = differs.filter( ( w ) => null === roomOf( live[ w ].styles ) || Math.abs( roomOf( draft[ w ].styles ) - roomOf( live[ w ].styles ) ) >= PX_TOL );
 	if ( ! apart.length ) {
-		return [];
+		return differs.length ? [ { status: 'equal', prop: 'max-width', why: `${ target.tpl } leaves its content the same room: a box above holds the side padding` } ] : [];
 	}
 	// A pair can read the draft's content band where the block has a band of its own: a full-width row with a capped inner band.
 	// The limit then belongs to `contentWidth`, and capping the root would cut its background short.
@@ -253,7 +260,7 @@ function panelRow( { target, draft, live, saved, block, widths } ) {
 
 export const width = {
 	name: 'width',
-	props: [ 'max-width', 'grid-template-columns', 'padding-left', 'grid-auto-flow' ],
+	props: [ 'max-width', 'grid-template-columns', 'padding-left', 'padding-right', 'box-sizing', 'grid-auto-flow' ],
 	decide( ctx ) {
 		const widths = Object.keys( ctx.draft ).filter( ( w ) => ctx.draft[ w ] && ctx.live[ w ] && TIER_OF[ w ] );
 		if ( ! widths.length ) {

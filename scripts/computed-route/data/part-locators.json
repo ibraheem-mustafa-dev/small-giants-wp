@@ -4455,7 +4455,10 @@
 					},
 					"perRoot": true,
 					"pick": "first",
-					"_comment": "The badge on the photo: a span holding words inside the picture link. A label drawn over the photo with no fill and no border is the brand wordmark (the brand part), and an amount or a percent over it is the saving badge."
+					"keepInitial": [
+						"box-shadow"
+					],
+					"_comment": "The block gives a badge on the photo a shadow of its own, so a draft badge with none says so. The badge on the photo: a span holding words inside the picture link. A label drawn over the photo with no fill and no border is the brand wordmark (the brand part), and an amount or a percent over it is the saving badge."
 				},
 				"title": {
 					"from": "cards",

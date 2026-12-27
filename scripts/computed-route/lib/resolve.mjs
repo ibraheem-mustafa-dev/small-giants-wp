@@ -1255,7 +1255,10 @@ function resolveUnowned( input, ctx ) {
 		}
 		Object.keys( narrower ).length && writes.push( { attr: tier, value: narrower, merge: 'deep' } );
 	} else {
-		const vals = [ ...new Set( Object.values( out ).map( ( v ) => JSON.stringify( v ) ) ) ];
+		// A browser draws a natural line in whole pixels, so one font's line height reads 1.444 at 18px (26px) and 1.429 at 21px (30px). Unitless line
+		// heights that draw every device's line within half a pixel of the widest device's are that one value.
+		const oneLine = 'line-height' === short && [ undefined, null, '', 'unitless' ].includes( unit ) && Object.entries( out ).every( ( [ t, v ] ) => Math.abs( Number( v ) - Number( out.desktop ) ) * tierPx( t ) < PX_TOL );
+		const vals = [ ...new Set( ( oneLine ? [ out.desktop ] : Object.values( out ) ).map( ( v ) => JSON.stringify( v ) ) ) ];
 		if ( 1 !== vals.length || undefined === vals[ 0 ] ) {
 			return vals.length > 1
 				? { gap: 'shape', code: ONE_VALUE_EVERY_WIDTH, detail: `${ attr } holds one value for every width; draft has ${ vals.join( ', ' ) }` }

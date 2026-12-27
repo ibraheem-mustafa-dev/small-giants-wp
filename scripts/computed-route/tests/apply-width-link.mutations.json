@@ -64,5 +64,17 @@
 		"find": "share( w ) < 100 &&",
 		"replace": "",
 		"why": "a card as wide as its row would still be written"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "const apart = differs.filter( ( w ) => null === roomOf( live[ w ].styles ) || Math.abs( roomOf( draft[ w ].styles ) - roomOf( live[ w ].styles ) ) >= PX_TOL );",
+		"replace": "const apart = differs;",
+		"why": "the last step puts back the draft box's cap where the padding sits on a box above, so the words run wider"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "'border-box' === styles[ 'box-sizing' ] ?",
+		"replace": "true ?",
+		"why": "a content box's cap is cut by padding it never held"
 	}
 ]
