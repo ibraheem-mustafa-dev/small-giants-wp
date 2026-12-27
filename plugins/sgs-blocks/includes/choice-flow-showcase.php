@@ -37,6 +37,24 @@ if ( ! function_exists( 'sgs_choice_flow_question_intro_html' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_choice_flow_question_intro_css' ) ) {
+	/**
+	 * The scoped `<style>` element for the intro paragraph's colour.
+	 *
+	 * @param array  $attributes This block's own attributes.
+	 * @param string $uid        The block's uid class (without the dot).
+	 * @return string The `<style>` element, or '' when nothing is set.
+	 */
+	function sgs_choice_flow_question_intro_css( array $attributes, string $uid ): string {
+		$css = sgs_text_states_css(
+			'.' . $uid . '.' . $uid . '.sgs-choice-flow-question .sgs-choice-flow-question__intro',
+			$attributes,
+			array( 'base' => 'introColour' )
+		);
+		return '' === $css ? '' : '<style>' . wp_strip_all_tags( $css ) . '</style>';
+	}
+}
+
 if ( ! function_exists( 'sgs_choice_flow_question_data_attrs' ) ) {
 	/**
 	 * The question wrapper's data attributes the flow's scripts read:

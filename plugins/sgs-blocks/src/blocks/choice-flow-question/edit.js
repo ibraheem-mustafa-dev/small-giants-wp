@@ -32,7 +32,7 @@ import OptionPolishFields, {
 	optionDescriptionColourRows,
 	optionBadgeColourRows,
 } from './OptionPolishFields';
-import { SgsColourPanel } from '../../components';
+import { SgsColourPanel, textRow } from '../../components';
 import {
 	OptionCardPanel,
 	OptionBadgeBoxPanel,
@@ -185,6 +185,17 @@ export default function Edit( {
 		<>
 			<SgsColourPanel
 				rows={ [
+					...( attributes.intro
+						? [
+								textRow( {
+									key: 'intro',
+									label: __( 'Intro text', 'sgs-blocks' ),
+									attrs: { base: 'introColour' },
+									attributes,
+									setAttributes,
+								} ),
+						  ]
+						: [] ),
 					...optionDescriptionColourRows( {
 						attributes,
 						setAttributes,

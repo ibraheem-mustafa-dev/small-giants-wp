@@ -201,9 +201,11 @@
 					"layer": "CONTENT",
 					"order": 4,
 					"clusters": [
+						"text",
 						"layout"
 					],
 					"attrMap": {
+						"css:color": "introColour",
 						"css:max-width": "introWidth"
 					},
 					"_note": "introWidth: the intro's width in ch as a class (sgs-choice-flow-question__intro--w{n}, includes/choice-flow-showcase.php), never an inline style."
@@ -322,6 +324,11 @@
 			"enum": [ "", "52", "56", "58", "60", "64", "none" ],
 			"default": "",
 			"description": "How wide the intro paragraph runs, in characters (ch), in the showcase layout. Empty = the layout's 56. 'none' = the full column."
+		},
+		"introColour": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the intro paragraph under the question title. Empty = the muted text colour."
 		},
 		"showNextStepInline": {
 			"type": "boolean",
