@@ -1,0 +1,678 @@
+{
+ "title": "Older differences on the three clones, found on the f1 reclones of 26 and 27 December and not caused by the build of the 77",
+ "bean": [
+  "Shouldn't you have reported any new ones to me in case they were not included for a reason or you/the parity tool made a mistake and directly investigated why each item wasn't solved by its assigned fix and solved the rest from there in one wave?",
+  "Btw, how many items are remaining across the 3 sites and why haven't you done the same level of investigation for the older faults or small faults? You even mentioned that one of them hadn't even been traced yet",
+  "I'm not really happy with your proposal because I need to know if your work is the cause of some of these issue or not and what actually causes these issues in the db, stages of the pipeline, framework/block code or even if the draft has mistakes that cause it."
+ ],
+ "points": {
+  "P1": "Report any new ones, with why each was not solved",
+  "P2": "The same level of investigation for older and small faults",
+  "P3": "Say whether my work caused it"
+ },
+ "notFaults": [],
+ "faults": [
+  {
+   "id": "F1",
+   "points": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "seen": "Indus trade form: VAT number and Food hygiene rating, the two fields with a hint, have 8px too much space under them, so later rows sit low",
+   "measured": {
+    "draft": "no margin under the field; the 8px sits between its own parts",
+    "clone": "8px margin under both fields",
+    "finished": "none: the finished form's fields save no such margin"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "3ce559ec2",
+    "how": "The rule was written on 25 December, the wave before the 77. The e1 and f1 runs both have the margin"
+   },
+   "lastFix": "3ce559ec2 made a field's lost space its own margin, checked on Mama's gift fields only, which carry no hint",
+   "layer": "filling",
+   "faultPoint": "Fill's leftover styles for form-trade-application: margin-bottom spacing 10 on nodes 10 and 12, written by lib/fill-gap-margin.mjs::gapUnheld",
+   "cause": "The rule gives an element the space its draft parent puts below it, and assumes whatever follows is the next field. A form field is read at its input box, because its wrapper names no element, so what follows is the field's own hint and the field's inner gap is taken for the space after the field",
+   "twin": {
+    "where": "Mama's gift fields To and Your message, and every trade form field with nothing under its box",
+    "difference": "Nothing of the field's own follows the input there, so the next element really is the next field"
+   },
+   "reach": {
+    "how": "q3.py over the last filled trees of all three clones: form fields saving margin-bottom, less the three F11 explains",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "Mama's two gift fields would lose the space between them again"
+   },
+   "fix": {
+    "rule": "The space below counts only when the next draft element belongs to another block; an element that is one of the node's own parts (hint, error, label) is stepped over",
+    "reuses": "gapBelow in lib/fill-read.mjs::flexItemsInPage and gapUnheld, which already walk the later siblings; the node's targets already say which parts are its own"
+   },
+   "tried": {
+    "reported": "margin taken off in the browser: the space under the field goes, rows still need F2 to line up",
+    "second": "Food hygiene rating: same",
+    "opposite": "Mama's gift fields keep theirs, as nothing of their own follows",
+    "invented": "not tried: needs the rule in code, run on saved records"
+   },
+   "check": {
+    "run": "q3.py: fields with a hint whose Custom CSS holds margin-bottom",
+    "today": "2"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause and commit right; shown for two of the five fields only, so the other three were traced into F11"
+   }
+  },
+  {
+   "id": "F11",
+   "points": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "seen": "Indus trade form: Postcode, Email and Brands you stock have 8px too much space under them, with nothing beneath them in the draft",
+   "measured": {
+    "draft": "0px under each",
+    "clone": "8px under each",
+    "finished": "none: the finished form saves no such margin"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "49785993a",
+    "how": "My change of 25 December began reading later steps' fields; the e1 and f1 runs both have the margin"
+   },
+   "lastFix": "49785993a read each later field's look on its own step; the space beneath and the field's place in its row stayed on the one read taken while the first step shows",
+   "layer": "reading",
+   "faultPoint": "lib/fill-read.mjs: flexItemsInPage runs once at rest over every target, while readRevealed reads the later steps' targets in their own step",
+   "cause": "A later field is found by its count, such as the third box of its step. The count is right only while that step shows. With step one showing, the third box is VAT number and the second set of choices is Food hygiene rating, so Postcode, Email and Brands take what lies under those two",
+   "twin": {
+    "where": "Phone, Town or city and every other later field",
+    "difference": "Their count lands on a step-one box with nothing under it, so they take 0, which is right by luck"
+   },
+   "reach": {
+    "how": "q3.py for the margins; the form's saved tree for the fields on later steps",
+    "places": 26,
+    "right": 23,
+    "wrong": 3,
+    "rollback": "Later fields would have no place-in-row reading at all"
+   },
+   "fix": {
+    "rule": "What is measured around an element (space beneath, place in its row) is read in the same state as the element itself, for every target shown only in another state",
+    "reuses": "readRevealed already opens each state; flexItemsInPage takes any list of targets"
+   },
+   "tried": {
+    "reported": "tr15.mjs walks the draft: nothing under Postcode, Email or Brands on their own steps",
+    "second": "VAT number and Food hygiene are third box and second set on step one, the elements Postcode, Email and Brands were read at",
+    "opposite": "first-step fields are read at rest, where they show, and do not change",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "q3.py: later-step fields with no hint saving margin-bottom",
+    "today": "3"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "found while checking the verifier's point on F1; traced in lib/fill-read.mjs and by walking the draft, not read by a second person"
+   }
+  },
+  {
+   "id": "F2",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Every field on Indus's trade, careers and catalogue forms has its label 2px too close to its box, and hints on the trade form sit 4px too close",
+   "measured": {
+    "draft": "label to box 8px, box to hint 8px",
+    "clone": "6px and 4px",
+    "finished": "6px label to box on the finished trade form"
+   },
+   "since": {
+    "who": "older",
+    "commit": "effd682ca",
+    "how": "The form's stylesheet has set 0.375rem under every label since February; no kept run differs"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "block",
+   "faultPoint": "sgs/form has no setting for either space, so the 8px has nowhere to go; plugins/sgs-blocks/src/blocks/form/field-sheet/style.css label margin-bottom 0.375rem draws instead",
+   "cause": "The form was built with one fixed space under labels, and its settings cover the space between fields (gap) but not inside one. The draft spaces a field's parts with one gap on a wrapper that names no element, so nothing reported it as unwritten either",
+   "twin": {
+    "where": "Mama's contact and gift forms, 6px in the draft and in the stylesheet",
+    "difference": "The draft asks for the number the stylesheet happens to hold"
+   },
+   "reach": {
+    "how": "tr6.mjs and tr12.mjs, label to box on every form with labels above the box",
+    "places": 5,
+    "right": 2,
+    "wrong": 3,
+    "rollback": "Labels would touch their boxes on every site that saves no space"
+   },
+   "fix": {
+    "rule": "Two settings on the form, space under a label and space above a hint, per device, empty keeps today's; Fill writes them from the measured distance between the field's own parts",
+    "reuses": "sgs_emit_responsive_css and ResponsiveControl, as fileLabelGap and requiredMarkGap on the same block; searched setting_placements for margin and gap on every sgs/form block"
+   },
+   "tried": {
+    "reported": "trade form with 8px and 8px: label 8.0, hint 8.0, as the draft",
+    "second": "careers with 8px: 7.9",
+    "opposite": "Mama's contact form saves nothing and stays at 6px",
+    "invented": "not tried: a form whose hint sits above its box"
+   },
+   "check": {
+    "run": "tr6.mjs: label to box on the three Indus forms",
+    "today": "6px for 8px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "file and commit corrected; cause, twin and need for settings hold"
+   }
+  },
+  {
+   "id": "F3",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "What follows a message box (the counter or the Send button) sits 6 to 8.5px high",
+   "measured": {
+    "draft": "8.5px under the box on Indus's enquiry form, 6px on Eye Care's contact form",
+    "clone": "0px on both",
+    "finished": "0px on both finished sites"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "00d0322fa",
+    "how": "Before 20 November the clone drew the space on every form. My change took it off every form, to cure those whose draft has none, and named Indus's enquiry and Eye Care's contact form among them by mistake. A line height that was too tall hid it on Indus until the f1 run"
+   },
+   "lastFix": "00d0322fa, 20 November: made every message box a block, measured on Mama's form, whose draft has no space there; the two drafts that do have it were not measured",
+   "layer": "reading",
+   "faultPoint": "The read of the message box holds its own margin (0) and no space below, so no record line carries the 8.5px",
+   "cause": "A browser places a plain message box on a line of text, which leaves room under it for letters that hang below the line. A draft keeps that room in a plain wrapper and loses it in a stacked one. My change treated the room as always wrong, and the reader asks only for margins and gaps, so nothing reports the two drafts that have it",
+   "twin": {
+    "where": "The message boxes on Indus's careers and catalogue forms and Mama's contact and gift forms",
+    "difference": "Their draft puts the box straight inside a stacked (flex) label, where a browser draws it as a block; the two wrong ones sit in a plain wrapper or in the form itself"
+   },
+   "reach": {
+    "how": "q2.py: message boxes on the filled trees; each one's draft measured in tr2.mjs and tr11.mjs",
+    "places": 7,
+    "right": 5,
+    "wrong": 2,
+    "rollback": "Drawing every box the browser's way would add 4 to 8px under message boxes on all finished sites"
+   },
+   "fix": {
+    "rule": "The space under a field's box is read as the distance measured to the end of the draft's own wrapper, and whatever no margin or gap explains is written as the field's space below",
+    "reuses": "The measured boxes Fill already keeps (rect), and the same path F1 writes through"
+   },
+   "tried": {
+    "reported": "Indus enquiry drawn the draft's way: 167.5 at the entrance's 0.96 scale, which is 174.5",
+    "second": "Eye Care contact: 6.0 under the box",
+    "opposite": "careers, catalogue and Mama's contact: 0px under the box in the draft, so nothing is written",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "tr2.mjs: space under the box, Indus enquiry",
+    "today": "0px for 8.5px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "commit corrected to 00d0322fa, our own change"
+   }
+  },
+  {
+   "id": "F4",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Eye Care's home page: the price line on the product cards is 9px shorter than the draft, so the cards are too",
+   "measured": {
+    "draft": "27px",
+    "clone": "18px",
+    "finished": "27px"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9d09be1d9",
+    "how": "The card's own rule dates from 7 October (4fa8c204f). My change of 19 December made the part reader leave such values to the main reader; every kept run since has 18px"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "filling",
+   "faultPoint": "Fill's settled list for the home page: line-height 27px marked equal, own-element, on sgs-product-card__price; the part reader had 1.5 and kept it back as main-reader",
+   "cause": "The main reader judges a setting against a sampled look of the block. The product card is sampled with typed-in words only, where the line height is already right. A card tied to a real product has its own rule, line-height 1, which was never sampled. The part reader does know what the stylesheet draws there, but it gives way whenever the main reader has paired the part",
+   "twin": {
+    "where": "Eye Care's shop page, same card, 27px",
+    "difference": "The main reader does not run on the shop's product template, so the part reader's 1.5 is written as priceLineHeight"
+   },
+   "reach": {
+    "how": "tr16.mjs: every product-card value kept back and left empty on Eye Care's home page, against the card on the page",
+    "places": 28,
+    "right": 27,
+    "wrong": 1,
+    "rollback": "The part reader would again overwrite values the main reader got right. 21 of the 27 belong to parts this page does not draw, so they show nothing here either way"
+   },
+   "fix": {
+    "rule": "The product card is sampled a second time tied to a real product, and a card in that mode is judged against that sample",
+    "reuses": "paintStates in plugins/sgs-blocks/scripts/setting-record/fixtures.json and lib/paint-state.mjs, which 12 blocks already use for looks of this kind"
+   },
+   "tried": {
+    "reported": "line height 1.5 in the browser: 27px",
+    "second": "second card: 27px",
+    "opposite": "the other parts drawn on the card (old price, title, picture corners) match the draft and need no write",
+    "invented": "not tried: needs the second sample taken"
+   },
+   "check": {
+    "run": "tr3/tr4.mjs: price line on Eye Care home",
+    "today": "18px for 27px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the part reader measures no live card, so the fix was redrawn; checked again against paint-state.mjs"
+   }
+  },
+  {
+   "id": "F5",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Eye Care's home page steps (Pick a frame): the words sit 10px too close to the number",
+   "measured": {
+    "draft": "16px",
+    "clone": "6px",
+    "finished": "16px"
+   },
+   "since": {
+    "who": "older",
+    "commit": "7391218a2",
+    "how": "All five kept runs of the home page have 6px; it was never right on a clone"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/home.proposal.json partPairing: .sgs-process-steps__step listed as unpaired, though its three draft elements are named beside it; Fill then asks the 16px on the title, which has no gap setting",
+   "cause": "The draft writes the step's words straight into the step with no box of their own. The title is read at that element because it holds the words, and the step itself is left unpaired and never read, so its gap is asked of the title",
+   "twin": {
+    "where": "Eye Care's prescription lenses page (16px) and Indus's home page (18px on phones)",
+    "difference": "Their steps hold the words in a box, so step and title are two elements"
+   },
+   "reach": {
+    "how": "q2.py: every process-steps block on the three clones and whether numberGap is saved",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "Nothing: the pairing stays, only the choice of part for a gap changes"
+   },
+   "fix": {
+    "rule": "A repeated part whose draft elements the pairing already names is given them, even where a part inside it holds the same element's words; what lays out children is then asked of the outer part",
+    "reuses": "draftSlots for __step:nth-of-type(n), as both twins have, and the unpaired list the proposal already writes"
+   },
+   "tried": {
+    "reported": "16px in the browser: 16.0 on both steps read",
+    "second": "Indus home: already written",
+    "opposite": "a title with its own box keeps its own gap",
+    "invented": "not tried: needs the rule in code"
+   },
+   "check": {
+    "run": "tr.mjs price: number to text on Eye Care home",
+    "today": "6px for 16px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the step is never paired, so the fix was redrawn"
+   }
+  },
+  {
+   "id": "F6",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Eye Care's Google review card is 2px shorter: the name and its details are 2px apart, the Google logo sits at the top of the row, and the star line is lower than its words",
+   "measured": {
+    "draft": "details 0px under the name, logo centred at 32.5, star line 22.5px, card 344.3px",
+    "clone": "2px, 23.0, 18.8px, 342.3px",
+    "finished": "header 40px, card 344.9px"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "4aa477507",
+    "how": "The logo's link came on 7 October and the 2px between name and details on 23 September (ec1e28dd4), both while matching this card; every kept run has them"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "block",
+   "faultPoint": "plugins/sgs-blocks/src/blocks/google-reviews/render-interior.php wraps the logo in card-logo-link, and no rule places that link; the 2px gap and the star line's height end in no-setting",
+   "cause": "The header is a grid that centres the logo across both lines by a rule on the picture. When I wrapped the picture in a link, the link became the grid's item and the rule stayed on the picture inside it, so the logo fell into the first line. The 2px and the star line are fixed in the stylesheet with no control",
+   "twin": {
+    "where": "The same card drawn with no link on its logo",
+    "difference": "There the picture itself is the grid's item, so the rule that centres it acts"
+   },
+   "reach": {
+    "how": "q2.py: google-reviews blocks on the three clones",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Finished Eye Care would lose its 2px if the default changed; it does not"
+   },
+   "fix": {
+    "rule": "The rule that places the logo acts on whichever element is the grid's item, link or picture. Two settings, empty keeping today's look: space between name and details, and height of the star line",
+    "reuses": "the logo's own rule in google-reviews/style.css; cardGap and headerGap for the two settings; the block's other settings searched for gap, align and line-height"
+   },
+   "tried": {
+    "reported": "link placed, 0px and 22.5px: logo 32.5, header 40.0, card 344.25, exactly the draft",
+    "second": "every card in the row shares the rule",
+    "opposite": "with only the link placed the card's height does not change",
+    "invented": "not tried: a card whose name wraps"
+   },
+   "check": {
+    "run": "tr13.mjs: logo's distance from the card's top",
+    "today": "23.0 for 32.5"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "logo is a stylesheet fault, no setting; re-measured, exact"
+   }
+  },
+  {
+   "id": "F7",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Indus About and Our story on phones and tablets: the swipeable cards stop 20px (32px on tablets) short of the screen's edge",
+   "measured": {
+    "draft": "row runs from 0 to 375, first card at 20, 281.4px wide",
+    "clone": "20 to 355",
+    "finished": "0 to 375"
+   },
+   "since": {
+    "who": "older",
+    "commit": "f01b7446f",
+    "how": "No kept run differs. My fix of this morning (7e12d40b2) made the cards the right width but kept the side space on the block, so the row is still cut"
+   },
+   "lastFix": "1f525878b moved the row's own top and bottom space on to it; its negative side margin was not looked at",
+   "layer": "block",
+   "faultPoint": "filled.tree.json of about and our-story: the block saves margin -20px and padding 20px on itself; in the draft both belong to the row of cards",
+   "cause": "The draft pulls the row of cards out to the screen's edges and pads it back in, so cards slide off the edge. The block and its row are read at that same draft element, so the pull and the padding both land on the block, where they cancel out, and the row inside starts at the padding",
+   "twin": {
+    "where": "Finished Indus, same block, row from 0 to 375",
+    "difference": "That site saves no side space on the block and puts it on the row instead, which works there because its hint is spaced separately"
+   },
+   "reach": {
+    "how": "q2.py: timelines laid out as swipeable cards",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Nothing: off by default"
+   },
+   "fix": {
+    "rule": "A switch on the swipe layout, Cards slide to the screen edge, off by default: the row reaches out by the block's own side space and pads itself back in. Fill turns it on where the draft's row has a negative side margin equal to its padding",
+    "reuses": "lib/fill-strip-card.mjs::stripListWrites, which already reads this row. Existing settings alone were tried: with the space moved to the row, the swipe hint goes to the screen's edge and the first card snaps to it"
+   },
+   "tried": {
+    "reported": "375: 0 to 375, card 20.0, 281.4px wide, exactly the draft",
+    "second": "768: 0 to 768, card 32.0, 394.2px wide, exactly the draft",
+    "opposite": "home timeline is not swipeable and does not change",
+    "invented": "not tried: a block with no side space"
+   },
+   "check": {
+    "run": "tr.mjs edge: left and right of the row at 375",
+    "today": "20 to 355 for 0 to 375"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "the margins are saved on the block; existing settings then tried and found short"
+   }
+  },
+  {
+   "id": "F8",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Mama's home and product pages: the line naming the chosen flavours sits 8px too close to what is above it",
+   "measured": {
+    "draft": "10px",
+    "clone": "2px",
+    "finished": "14px, by a line of that site's own CSS"
+   },
+   "since": {
+    "who": "older",
+    "commit": "04f9e9d3a",
+    "how": "The line has had no space setting since November; every kept run has 2px"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "block",
+   "faultPoint": "Fill's part report for the home and product pages lists the line's font, colour and height but no margin, as sgs/buybox has no setting for it",
+   "cause": "The line takes whatever gap its group has, and that gap is the site's smallest spacing step, 2px on this design. The draft gives the line a margin of its own, and the block never had a place to keep one",
+   "twin": {
+    "where": "The pay-later line in the same block",
+    "difference": "It has instalmentsLineMargin, so its draft margin is saved"
+   },
+   "reach": {
+    "how": "tr7.mjs and tr10.mjs on Mama's pages that show the line",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Nothing: empty by default"
+   },
+   "fix": {
+    "rule": "Space above and below the chosen-flavours line, per device, empty keeping today's; the part reader writes it as it does the pay-later line",
+    "reuses": "instalmentsLineMargin in buybox/spacing.php, inspector-spacing.js and part-locators.json"
+   },
+   "tried": {
+    "reported": "home with 8px more: 10.0",
+    "second": "product page with 8px more: 10.0",
+    "opposite": "finished Mama's saves nothing new and stays at 14px",
+    "invented": "not tried: a line with nothing above it"
+   },
+   "check": {
+    "run": "tr10.mjs: space above the line",
+    "today": "2px for 10px"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "confirmed against the buybox stylesheet and block.json"
+   }
+  },
+  {
+   "id": "F9",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Indus's careers and catalogue sent messages: the tick's tile is a circle where the draft has a square with 4px corners",
+   "measured": {
+    "draft": "54px square, 4px corners",
+    "clone": "54px circle",
+    "finished": "none: the finished site has no sent message in place of the form"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c6ebcdd2b",
+    "how": "I built the sent message on 25 December from Mama's draft, whose tile is round; the e1 and f1 runs both draw circles"
+   },
+   "lastFix": "none: the 77 gave the tile its border, shadow and tilt (F27) after Mama's design and did not compare its corners on Indus",
+   "layer": "block",
+   "faultPoint": "sgs/form has no corner setting for the tile, so Fill has nothing to write; form/style.css draws border-radius 50%",
+   "cause": "The tile was built from the one draft that then had it, where it is round, and its corners were fixed in the stylesheet instead of being a setting",
+   "twin": {
+    "where": "Mama's sent message",
+    "difference": "Its draft tile is a circle, the shape the stylesheet draws"
+   },
+   "reach": {
+    "how": "q2.py: forms saving a tick tile on the three clones, against the draft's corners",
+    "places": 5,
+    "right": 3,
+    "wrong": 2,
+    "rollback": "Nothing: empty keeps the circle"
+   },
+   "fix": {
+    "rule": "A corner setting for the tile, per corner, empty keeping the circle, written with the tile's other looks",
+    "reuses": "The box-corner control and lib/fill-form-sent.mjs::sentViewWrites, which writes the tile's border already"
+   },
+   "tried": {
+    "reported": "careers, sent with the answer faked locally, 4px corners put on: 54x54, 4px, as the draft",
+    "second": "catalogue: the same, as the draft",
+    "opposite": "Mama's saves nothing and stays round",
+    "invented": "not tried: needs the setting built"
+   },
+   "check": {
+    "run": "m-sent.mjs: the tile's corner radius on careers",
+    "today": "circle for 4px corners"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "cause holds, ours"
+   }
+  },
+  {
+   "id": "F10",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Mama's product page on tablets: a review's date drops to its own line as one piece, making the card up to 25px taller",
+   "measured": {
+    "draft": "name, dot and date run on as one line of words: 33px",
+    "clone": "58.9px on the longest name",
+    "finished": "not the same layout: the date has its own line by design"
+   },
+   "since": {
+    "who": "older",
+    "commit": "d93a4eab2",
+    "how": "The review card's bottom line has been laid out as separate pieces since 4 November; no kept run differs"
+   },
+   "lastFix": "none: not among the 77 faults of 26 December; checked in that record's found list",
+   "layer": "block",
+   "faultPoint": "testimonial/style.css .sgs-testimonial__footer--review, display flex with wrap; the draft's line is plain text",
+   "cause": "The block lays the name, dot and date side by side as three pieces, so a narrow card moves a whole piece down. The draft writes them as one sentence, which breaks between words",
+   "twin": {
+    "where": "The same reviews at 1440",
+    "difference": "The card is wide enough for all three pieces on one line, so nothing wraps"
+   },
+   "reach": {
+    "how": "q2.py for the review cards, tr6.mjs for which wrap at 768",
+    "places": 9,
+    "right": 8,
+    "wrong": 1,
+    "rollback": "Sites that want the date on its own line would lose it"
+   },
+   "fix": {
+    "rule": "An option for the review card's bottom line, Run on as one sentence, off by default; Fill chooses it where the draft's name and date share one line of text",
+    "reuses": "reviewFooterJustify's group of settings on the same block"
+   },
+   "tried": {
+    "reported": "run on as a sentence at 768: 35.1px for 33",
+    "second": "the two shorter names: unchanged at 36.0 and 34.5",
+    "opposite": "at 1440 the line grows 2px (39 to 41), so the option must keep the line's own height",
+    "invented": "not tried: a review with no date"
+   },
+   "check": {
+    "run": "tr6.mjs rev: height of the longest name's line at 768",
+    "today": "58.9 for 33"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "holds; count corrected"
+   }
+  }
+ ],
+ "found": [
+  {
+   "what": "8px margin under two fields with a hint",
+   "where": "Indus /apply/, all widths",
+   "to": "F1"
+  },
+  {
+   "what": "8px margin under three later-step fields",
+   "where": "Indus /apply/, all widths",
+   "to": "F11"
+  },
+  {
+   "what": "label 2px and hint 4px too close",
+   "where": "Indus /apply/, careers, catalogue",
+   "to": "F2"
+  },
+  {
+   "what": "counter or Send 6 to 8.5px high under a message box",
+   "where": "Indus enquiry, Eye Care contact",
+   "to": "F3"
+  },
+  {
+   "what": "price line 18px for 27px",
+   "where": "Eye Care home, all widths",
+   "to": "F4"
+  },
+  {
+   "what": "number to words 6px for 16px",
+   "where": "Eye Care home steps",
+   "to": "F5"
+  },
+  {
+   "what": "Google card 342.3 for 344.3, logo at the top",
+   "where": "Eye Care home, 1440",
+   "to": "F6"
+  },
+  {
+   "what": "card row cut at the side space",
+   "where": "Indus About, Our story, 375 and 768",
+   "to": "F7"
+  },
+  {
+   "what": "flavour line 2px for 10px",
+   "where": "Mama's home, product",
+   "to": "F8"
+  },
+  {
+   "what": "tick tile round for square",
+   "where": "Indus careers, catalogue, after sending",
+   "to": "F9"
+  },
+  {
+   "what": "review date wraps as one piece",
+   "where": "Mama's product, 768",
+   "to": "F10"
+  },
+  {
+   "what": "dashed border #d5ccbd for #d0c8ba",
+   "where": "Eye Care home, clinic photo",
+   "to": "not a fault",
+   "proof": "Close colours take the nearest palette colour by rule (lib/normalise.mjs::snapColour)"
+  },
+  {
+   "what": "message box 159.4 for 166 high",
+   "where": "Indus enquiry",
+   "to": "not a fault",
+   "proof": "Measured while the form's entrance was at 0.96 scale: 166 times 0.96 is 159.4"
+  },
+  {
+   "what": "outlined buttons' speed curve list differs",
+   "where": "Indus, all pages",
+   "to": "not a fault",
+   "proof": "Only the --sgs-mh entries differ; the button's own curve is the same"
+  },
+  {
+   "what": "brand names listed as missing",
+   "where": "Indus home strip",
+   "to": "not a fault",
+   "proof": "The strip moves, so the tool reads names at other places; all names are there"
+  },
+  {
+   "what": "star rating row missing on cards",
+   "where": "Eye Care home and shop",
+   "to": "not a fault",
+   "proof": "Reviews are switched off on the clone, as told to Bean"
+  },
+  {
+   "what": "black heart, initials on hover, Total 4px, brand word off centre",
+   "where": "Eye Care, f1 run",
+   "to": "cured",
+   "proof": "3b0690a94, part of the build of the 77; second round measures them"
+  },
+  {
+   "what": "timeline cards 34px narrow, review name gap, grey focused boxes",
+   "where": "Indus, f1 run",
+   "to": "cured",
+   "proof": "7e12d40b2, part of the build of the 77; second round measures them"
+  }
+ ]
+}
