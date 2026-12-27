@@ -1333,6 +1333,30 @@
 				]
 			},
 			{
+				"selector": ".sgs-choice-flow__summary-no-photo",
+				"attrs": {
+					"summaryNoPhotoColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-choice-flow__summary-no-photo a",
+				"attrs": {
+					"summaryNoPhotoColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
 				"selector": ".sgs-choice-flow__summary-note",
 				"attrs": {
 					"stageNoteBorderColourHover": {

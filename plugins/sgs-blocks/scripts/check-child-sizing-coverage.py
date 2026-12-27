@@ -55,6 +55,7 @@ EXEMPT = {
     'sgs/product-faq-item': ('parent', 'only inside sgs/product-faq, which stacks its items in a column', ['sgs/product-faq']),
     'sgs/tab': ('parent', 'only inside sgs/tabs, which shows one panel at a time', ['sgs/tabs']),
     'sgs/form-step': ('parent', 'only inside sgs/form or sgs/choice-flow, which show one step at a time', ['sgs/form', 'sgs/choice-flow']),
+    'sgs/form-sent': ('parent', 'only inside sgs/form, which shows it as one full-width block under the sent message', ['sgs/form']),
     'sgs/site-header-row': ('parent', 'only inside sgs/site-header, which stacks its rows in a column', ['sgs/site-header']),
     'sgs/site-footer-row': ('parent', 'only inside sgs/site-footer, which stacks its rows in a column', ['sgs/site-footer']),
     'sgs/diagram-dimension': ('parent', 'only inside sgs/measured-diagram, which places each measurement absolutely over its picture', ['sgs/measured-diagram']),

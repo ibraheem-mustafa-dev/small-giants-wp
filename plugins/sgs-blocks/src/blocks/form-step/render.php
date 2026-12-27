@@ -155,11 +155,26 @@ if ( '' !== $sgs_fs_preset_bg ) {
 	$sgs_fs_supports_classes[] = 'has-' . $sgs_fs_preset_bg . '-background-color';
 }
 
+// ── Border (width, style, colour, gradient ring, none override, radius at
+// three tiers) through the shared assembler. The base rule prints before the
+// tier rules so a tablet or mobile radius (same specificity) wins in its query.
+$border = sgs_border_element_decls(
+	$attributes,
+	'',
+	$sgs_fs_sel,
+	array(
+		'facts'  => true,
+		'colour' => array(
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
+		),
+	)
+);
+
 // A step that draws its own box (a background or a border) says so, and a card inside it drops its own.
-$sgs_fs_border_box = sgs_border_width_box_for_tier( sgs_border_width_boxes( $attributes['borderWidth'] ?? null ), 'desktop' );
-$sgs_fs_has_border = ! sgs_border_style_is_none( $attributes['borderStyle'] ?? '' )
-	&& (bool) array_filter( (array) $sgs_fs_border_box, static fn( $side ): bool => (float) $side > 0 );
-if ( $sgs_fs_has_border || '' !== $sgs_fs_preset_bg || '' !== ( $attributes['backgroundColour'] ?? '' ) || '' !== ( $attributes['backgroundColourGradient'] ?? '' ) ) {
+if ( '' !== $border['facts']['edge'] || '' !== $sgs_fs_preset_bg || '' !== ( $attributes['backgroundColour'] ?? '' ) || '' !== ( $attributes['backgroundColourGradient'] ?? '' ) ) {
 	$sgs_fs_supports_classes[] = 'sgs-form-step--boxed';
 }
 
@@ -189,23 +204,6 @@ $sgs_fs_output = SGS_Container_Wrapper::render(
 	)
 );
 
-
-// ── Border (width, style, colour, gradient ring, none override, radius at
-// three tiers) through the shared assembler. The base rule prints before the
-// tier rules so a tablet or mobile radius (same specificity) wins in its query.
-$border = sgs_border_element_decls(
-	$attributes,
-	'',
-	$sgs_fs_sel,
-	array(
-		'colour' => array(
-			'base'           => 'borderColour',
-			'hover'          => 'borderColourHover',
-			'gradient'       => 'borderColourGradient',
-			'hover_gradient' => 'borderColourHoverGradient',
-		),
-	)
-);
 if ( $border['base'] ) {
 	$sgs_fs_supports_css .= $sgs_fs_sel . '{' . implode( ';', $border['base'] ) . ';}';
 }

@@ -505,7 +505,6 @@ return array(
 	'sgsItemQtyInputTextTransform' => array( 'type' => 'string' ),
 	'sgsItemQtyInputWidth' => array( 'type' => 'object' ),
 	'sgsItemQuantityBackground' => array( 'type' => 'string' ),
-	'sgsItemQuantityColour' => array( 'type' => 'string' ),
 	'sgsItemQuantityFontFamily' => array( 'type' => 'string' ),
 	'sgsItemQuantityFontSize' => array( 'type' => 'number' ),
 	'sgsItemQuantityFontSizeMobile' => array( 'type' => 'number' ),

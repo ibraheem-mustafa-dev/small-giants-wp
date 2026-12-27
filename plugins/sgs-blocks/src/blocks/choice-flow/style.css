@@ -913,7 +913,6 @@
 	align-items: center;
 	justify-content: center;
 	aspect-ratio: 1 / 1;
-	padding: 8px;
 	text-align: center;
 	text-transform: uppercase;
 	letter-spacing: 0.28em;
@@ -922,9 +921,16 @@
 	overflow-wrap: anywhere;
 }
 
+:where(.sgs-choice-flow__summary-no-photo) {
+	padding: 8px;
+}
+
+:where(.sgs-choice-flow__summary-summary-media .sgs-choice-flow__summary-no-photo) {
+	padding: 4px;
+}
+
 .sgs-choice-flow__summary-summary-media .sgs-choice-flow__summary-no-photo {
 	height: 100%;
-	padding: 4px;
 	font-size: 0.625rem;
 	letter-spacing: 0.08em;
 }

@@ -21,7 +21,10 @@
 		"reusable": false,
 		"anchor": false,
 		"align": false,
-		"multiple": false
+		"multiple": false,
+		"sgs": {
+			"elements": {}
+		}
 	},
 	"editorScript": "file:./index.js",
 	"render": "file:./render.php"

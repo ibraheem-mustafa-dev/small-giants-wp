@@ -510,8 +510,10 @@ function isBemSubElementMismatch( attrName, bemElements, blockSlug = '' ) {
 		return false; // root selector — apply full checking
 	}
 	const lowerAttr = attrName.toLowerCase();
+	const words = attrName.split( /(?=[A-Z])/ ).map( ( w ) => w.toLowerCase() );
 	for ( const token of bemElements ) {
-		if ( lowerAttr.includes( token ) ) {
+		// A token of one or two letters (the `no` of `__no-image`) names a part only as a whole word, never inside `note`.
+		if ( token.length < 3 ? words.includes( token ) : lowerAttr.includes( token ) ) {
 			return false; // attr DOES map to this element → not exempt
 		}
 	}

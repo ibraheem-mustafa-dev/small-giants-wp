@@ -436,6 +436,28 @@
 					},
 					"motion": false
 				},
+				"no-photo": {
+					"selector": ".sgs-choice-flow__summary-no-photo",
+					"label": "Brand in place of a photo",
+					"layer": "CONTENT",
+					"order": 4.96,
+					"text": true,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "summaryNoPhotoColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "summaryNoPhotoColourHover"
+							}
+						}
+					},
+					"motion": false,
+					"_note": "The brand (else the name) printed where the photo goes when the flow's product has no real photo (includes/choice-flow-summary.php)."
+				},
 				"note-icon": {
 					"absentIn": [
 						"compact"
@@ -768,6 +790,16 @@
 			"type": "string",
 			"default": "",
 			"description": "The text colour of the help note's second line on hover and keyboard focus, when the note is a link. Empty = the help note's hover colour (summaryNoteColourHover)."
+		},
+		"summaryNoPhotoColour": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the brand shown in the summary's picture area when the product has no photo. Empty = the text colour around it."
+		},
+		"summaryNoPhotoColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the brand in the picture area on hover. Empty keeps the resting colour (summaryNoPhotoColour)."
 		},
 		"showHeader": {
 			"type": "boolean",

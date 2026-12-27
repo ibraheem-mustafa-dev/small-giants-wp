@@ -246,7 +246,8 @@
     "instalmentsNote": "Or 3 payments of %s",
     "rrpMetaKey": "_sgs_rrp",
     "showLadder": true,
-    "gallerySavingBadge": true
+    "gallerySavingBadge": true,
+    "noteField": true
    },
    "paths": {
     "main": {
@@ -377,6 +378,13 @@
      },
      "context": {
       "postId": 52
+     },
+     "unexercised": {
+      "per-unit": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
+      "step": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
+      "undo": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
+      "guidedBack": "the guided steps' Back and Next buttons print only when buyboxLayout is guided (includes/buybox-guided.php); the guided path prints them",
+      "guidedNext": "the guided steps' Back and Next buttons print only when buyboxLayout is guided (includes/buybox-guided.php); the guided path prints them"
      }
     },
     "guided": {
@@ -510,6 +518,11 @@
      },
      "context": {
       "postId": 52
+     },
+     "unexercised": {
+      "per-unit": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
+      "step": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none",
+      "undo": "prints only in the pick-a-set configurator (src/blocks/buybox/configurator.php), which needs a product with a saved set configuration; the harness's product has none"
      }
     },
     "core-fallback": {
@@ -861,6 +874,11 @@
         }
        ]
       }
+     },
+     "unexercised": {
+      "termCheck": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone",
+      "termCheckMark": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone",
+      "termCount": "the rows of the linked term list (searchMode taxonomy-terms) print it (src/blocks/filter-search/resolve-taxonomy-terms.php); attribute-chips prints the search input alone"
      }
     },
     "terms-list": {
@@ -1558,8 +1576,21 @@
    "base": {
     "group": "note",
     "fields": [
-     {"key": "to", "label": "To", "fieldType": "text", "defaultValue": "Aisha", "maxLength": 30},
-     {"key": "message", "label": "Your message", "fieldType": "textarea", "rows": 3, "defaultValue": "Well done", "maxLength": 200}
+     {
+      "key": "to",
+      "label": "To",
+      "fieldType": "text",
+      "defaultValue": "Aisha",
+      "maxLength": 30
+     },
+     {
+      "key": "message",
+      "label": "Your message",
+      "fieldType": "textarea",
+      "rows": 3,
+      "defaultValue": "Well done",
+      "maxLength": 200
+     }
     ]
    },
    "paths": {
@@ -2289,6 +2320,9 @@
         "height": 800
        }
       }
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     },
     "live-wc-simple": {
@@ -2318,6 +2352,9 @@
       "meta": {
        "_sgs_rrp": "150"
       }
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     },
     "live-wc-no-photo": {
@@ -2348,6 +2385,9 @@
       "meta": {
        "_sgs_rrp": "150"
       }
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     },
     "live-cpt": {
@@ -2376,6 +2416,9 @@
      },
      "attachments": {
       "31": "https://example.test/a.jpg"
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     },
     "readonly-variable": {
@@ -2407,6 +2450,9 @@
       "meta": {
        "_sgs_rrp": "150"
       }
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     },
     "interactive-variable": {
@@ -2545,6 +2591,9 @@
       "defaultAxes": {
        "pa_pack-size": "single"
       }
+     },
+     "unexercised": {
+      "ratingEmpty": "prints only for a product with no reviews when the no-reviews wording is set (sgs_product_card_rating_markup); this path's product has 3 reviews, which the star row and count parts need"
      }
     }
    }
@@ -3212,7 +3261,7 @@
      "desktop": "640px"
     },
     "bgSvgContent": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>",
-    "textBadgeSeparator": "\u2726",
+    "textBadgeSeparator": "✦",
     "title": "Trusted by",
     "items": [
      {

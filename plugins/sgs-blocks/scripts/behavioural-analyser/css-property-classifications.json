@@ -13105,6 +13105,27 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "summaryNoPhotoColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "no-photo"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryNoPhotoColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "no-photo",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "summaryNoteColour",
       "fields": {
         "css_property": "color",
@@ -53276,7 +53297,8 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "tick-box"
+        "css_element": "tick-box",
+        "css_state": "current"
       }
     },
     {

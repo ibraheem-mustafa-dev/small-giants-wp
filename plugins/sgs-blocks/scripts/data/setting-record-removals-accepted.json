@@ -5396,6 +5396,15 @@
       ],
       "state": null,
       "why": "The rule still prints (fields.php::sgs_commerce_look_select_above_css). With the placeholder value added, the recorder lists this property on the text field alone, as it lists display and grid-row for this setting on one part though the rules print them on three. Nothing is resolved from it: the label's position is chosen by comparing where label and field sit, never from a column list."
+    },
+    {
+      "setting": "sgsItemQuantityColour",
+      "part": "wc-block-components-order-summary-item__quantity",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "The setting is gone: sgsItemQuantityTextColour already paints the same badge number."
     }
   ],
   "sgs/pricing-table": [

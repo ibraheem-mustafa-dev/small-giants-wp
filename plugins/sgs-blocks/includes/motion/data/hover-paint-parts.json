@@ -878,6 +878,16 @@
 				}
 			},
 			"entries": []
+		},
+		"no-photo": {
+			"selector": ".sgs-choice-flow__summary-no-photo",
+			"attrs": {
+				"summaryNoPhotoColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
 		}
 	},
 	"sgs/choice-flow-question": {

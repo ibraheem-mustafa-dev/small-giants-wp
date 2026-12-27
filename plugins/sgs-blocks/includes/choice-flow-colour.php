@@ -72,6 +72,14 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			$css .= sgs_emit_state_colour_css( $note_link, array(), $sub_hover, array(), ' .sgs-choice-flow__summary-note-sub' );
 		}
 		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-choice-flow__summary-no-photo',
+			$attributes,
+			array(
+				'base'  => 'summaryNoPhotoColour',
+				'hover' => 'summaryNoPhotoColourHover',
+			)
+		);
+		$css .= sgs_text_states_css(
 			$showcase . ' .sgs-choice-flow__chrome-eyebrow',
 			$attributes,
 			array( 'base' => 'headerEyebrowColour' )

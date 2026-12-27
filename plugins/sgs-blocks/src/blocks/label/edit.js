@@ -296,10 +296,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	const wordsProps = {
 		tagName: 'span',
-		value: text,
 		onChange: ( val ) => setAttributes( { text: val } ),
 		placeholder: __( 'Label text…', 'sgs-blocks' ),
-		allowedFormats: RICH_TEXT_LINK_ONLY,
 	};
 
 	return (
@@ -633,11 +631,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				<span { ...blockProps }>
 					<RichText
 						{ ...wordsProps }
+						value={ text }
+						allowedFormats={ RICH_TEXT_LINK_ONLY }
 						className="sgs-label__words"
 					/>
 				</span>
 			) : (
-				<RichText { ...blockProps } { ...wordsProps } />
+				<RichText
+					{ ...blockProps }
+					{ ...wordsProps }
+					value={ text }
+					allowedFormats={ RICH_TEXT_LINK_ONLY }
+				/>
 			) }
 		</>
 	);

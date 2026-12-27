@@ -162,6 +162,14 @@ ALLOW_RUNTIME = {
         ("the route writes `<setting>Unit` beside a font size it reads from the draft, and its `set` drops a name the block's "
          "schema does not declare (a typography unit)",
          ('set( `${ setting }Unit`, ',)),
+    'scripts/computed-route/lib/fill-form-parts.mjs':
+        ("the route writes the unit beside a line height or letter spacing only after `has` finds that typography setting in the "
+         "block's own schema (a typography unit)",
+         ('put( `${ prefix }${ attr }Unit`, ',)),
+    'scripts/computed-route/lib/fill-part-pairing.mjs':
+        ("the route compares the names of writes already made: a `<setting>Unit` write is judged with its value's write, and "
+         "nothing is read from a block",
+         ("o.attr + 'Unit' === w.attr",)),
     'scripts/computed-route/lib/resolve.mjs':
         ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it; "
          "for a line height it also asks the framework DB for the extension's `<attr>Unit` row, a typography unit "

@@ -1168,6 +1168,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
+   "selector": ".sgs-choice-flow__summary-no-photo[hidden]",
+   "reason": "hides the stand-in box while the product has a photo; not a look a setting owns"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
    "selector": ".sgs-choice-flow__summary-toggle[open] > summary::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },

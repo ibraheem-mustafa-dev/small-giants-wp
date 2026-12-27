@@ -1435,8 +1435,7 @@
 				"top",
 				"right",
 				"fill",
-				"text",
-				"colour"
+				"text"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; any user; any width (WooCommerce draws it on the picture's top right corner, moved half its size out with a transform)",

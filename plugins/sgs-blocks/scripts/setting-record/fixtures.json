@@ -2406,6 +2406,27 @@
 		],
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23)."
 	},
+	"sgs/form-sent": {
+		"attributes": {},
+		"inner": [
+			{
+				"name": "sgs/text",
+				"attributes": {
+					"text": "We reply within one working day."
+				}
+			}
+		],
+		"parents": [
+			{
+				"name": "sgs/form",
+				"attributes": {
+					"formId": "cr-calibration",
+					"submitLabel": "Send"
+				}
+			}
+		],
+		"notes": "The blocks a form shows once it is sent; with none inside it prints nothing."
+	},
 	"sgs/form-step": {
 		"attributes": {
 			"label": "What they're for"

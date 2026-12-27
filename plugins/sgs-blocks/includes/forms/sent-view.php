@@ -82,22 +82,18 @@ if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 
 if ( ! function_exists( 'sgs_form_sent_frame_css' ) ) {
 	/**
-	 * The border, corners and shadow of one box of the sent view: the panel (`success`) or the icon's circle
-	 * (`successIcon`). Unset prints nothing.
+	 * The border, corners and shadow of one box of the sent view: the panel (or the message box of a form kept in place)
+	 * or the icon's circle. Unset prints nothing.
 	 *
-	 * @param array  $attributes Form block attributes.
-	 * @param string $prefix     The settings' prefix.
-	 * @param string $selector   The box.
+	 * @param array  $border   The box's border, from sgs_border_element_decls().
+	 * @param array  $shadow   The box's shadow declarations.
+	 * @param string $selector The box.
 	 * @return string CSS.
 	 */
-	function sgs_form_sent_frame_css( array $attributes, string $prefix, string $selector ): string {
-		$border = sgs_border_element_decls( $attributes, $prefix, $selector, array( 'colour' => array( 'base' => $prefix . 'BorderColour' ) ) );
-		$base   = array_merge(
-			$border['base'],
-			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( $prefix . 'Shadow' ) )['normal']
-		);
-		$css    = $base ? $selector . '{box-sizing:border-box;' . implode( ';', $base ) . ';}' : '';
-		$css   .= sgs_emit_tier_decls(
+	function sgs_form_sent_frame_css( array $border, array $shadow, string $selector ): string {
+		$base = array_merge( $border['base'], $shadow );
+		$css  = $base ? $selector . '{box-sizing:border-box;' . implode( ';', $base ) . ';}' : '';
+		$css .= sgs_emit_tier_decls(
 			$selector,
 			array(
 				'tablet' => $border['tablet'],
@@ -139,10 +135,19 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 			}
 		}
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon', $tiers );
-		$css .= sgs_form_sent_frame_css( $attributes, 'successIcon', $scope . ' .sgs-form__sent-icon' );
+		$icon_box = $scope . ' .sgs-form__sent-icon';
+		$css     .= sgs_form_sent_frame_css(
+			sgs_border_element_decls( $attributes, 'successIcon', $icon_box, array( 'colour' => array( 'base' => 'successIconBorderColour' ) ) ),
+			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( 'successIconShadow' ) )['normal'],
+			$icon_box
+		);
 		// The panel's fill, frame and padding go to the sent view; with the form kept in place, to the message box.
 		$panel_box = $scope . ( 'replace' === ( $attributes['successDisplay'] ?? '' ) ? ' .sgs-form__sent' : ' .sgs-form__message--success' );
-		$css      .= sgs_form_sent_frame_css( $attributes, 'success', $panel_box );
+		$css      .= sgs_form_sent_frame_css(
+			sgs_border_element_decls( $attributes, 'success', $panel_box, array( 'colour' => array( 'base' => 'successBorderColour' ) ) ),
+			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( 'successShadow' ) )['normal'],
+			$panel_box
+		);
 		$turn      = (float) ( $attributes['successIconRotate'] ?? 0 );
 		if ( 0.0 !== $turn ) {
 			$css .= $scope . ' .sgs-form__sent-icon{rotate:' . max( -360.0, min( 360.0, $turn ) ) . 'deg;}';

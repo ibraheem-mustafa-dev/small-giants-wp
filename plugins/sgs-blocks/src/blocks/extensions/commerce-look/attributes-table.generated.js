@@ -202,7 +202,6 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsItemQuantityTextTransform: { type: 'string' },
 	sgsItemQuantityTextDecoration: { type: 'string' },
 	sgsItemQuantityTextAlign: { type: 'string' },
-	sgsItemQuantityColour: { type: 'string' },
 	sgsItemQuantityTextColour: { type: 'string' },
 	sgsButtonTextDecoration: { type: 'string' },
 	sgsCouponSectionMargin: { type: 'object' },

@@ -167,6 +167,17 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 				attributes,
 				setAttributes,
 			} ),
+		!! attributes.showPricePanel &&
+			textRow( {
+				key: 'summary-no-photo',
+				label: __( 'Brand in place of a photo', 'sgs-blocks' ),
+				attrs: {
+					base: 'summaryNoPhotoColour',
+					hover: 'summaryNoPhotoColourHover',
+				},
+				attributes,
+				setAttributes,
+			} ),
 		// The '?' toggle paints its own disc under the glyph, so the glyph and the border take a hover colour only (a clipped
 		// text gradient would hide the disc, and a border gradient ring would pull the absolutely placed toggle out of its
 		// corner); the ground takes the full set.

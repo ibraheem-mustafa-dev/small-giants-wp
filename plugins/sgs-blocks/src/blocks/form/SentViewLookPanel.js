@@ -8,7 +8,7 @@
 import { __ } from '@wordpress/i18n';
 import { RangeControl, ToggleControl } from '@wordpress/components';
 import {
-	ResponsiveOverride,
+	ResponsiveLengthControl,
 	SgsBorderControl,
 	SgsLengthControl,
 	ShadowControl,
@@ -82,37 +82,6 @@ function Frame( { attributes, setAttributes, prefix, colourLabel, radius } ) {
 }
 
 /**
- * A length that may differ per device.
- *
- * @param {Object}   props             Props.
- * @param {string}   props.label       Control label.
- * @param {Object}   props.value       The stored tier object.
- * @param {string}   props.placeholder What an unset value looks like.
- * @param {Function} props.onChange    Receives the next tier object.
- * @return {JSX.Element} The control.
- */
-function TierLength( { label, value, placeholder, onChange } ) {
-	return (
-		<ResponsiveOverride
-			label={ label }
-			value={ value }
-			onChange={ onChange }
-		>
-			{ ( { ownValue, effectiveValue, inherited, setOwnValue } ) => (
-				<SgsLengthControl
-					presets={ false }
-					label={ label }
-					hideLabelFromVision
-					value={ ownValue ?? '' }
-					placeholder={ inherited ? effectiveValue : placeholder }
-					onChange={ ( val ) => setOwnValue( val || undefined ) }
-				/>
-			) }
-		</ResponsiveOverride>
-	);
-}
-
-/**
  * The message box's frame and shadow, for a form that stays once sent.
  *
  * @param {Object}   props               Props.
@@ -159,6 +128,7 @@ export default function SentViewLookPanel( { attributes, setAttributes } ) {
 				attrNames={ shadowAttrKeys( 'successIconShadow' ) }
 			/>
 			<RangeControl
+				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				label={ __( 'Sent view icon circle tilt', 'sgs-blocks' ) }
 				value={ attributes.successIconRotate ?? 0 }
@@ -190,7 +160,7 @@ export default function SentViewLookPanel( { attributes, setAttributes } ) {
 				}
 			/>
 			{ SPACES.map( ( [ attr, label, placeholder ] ) => (
-				<TierLength
+				<ResponsiveLengthControl
 					key={ attr }
 					label={ label }
 					placeholder={ placeholder }
@@ -218,6 +188,7 @@ export default function SentViewLookPanel( { attributes, setAttributes } ) {
 				/>
 			) }
 			<RangeControl
+				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				label={ __( 'Button minimum height (px)', 'sgs-blocks' ) }
 				help={ __( '0 keeps the usual 44px.', 'sgs-blocks' ) }
