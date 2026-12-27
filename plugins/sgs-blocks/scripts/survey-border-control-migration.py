@@ -187,8 +187,21 @@ CEILING = {
     # prefixed families too) out of this bucket. The remaining 4
     # (filter-search/label/mega-aside/whatsapp-cta) are genuine partial-border
     # anomalies, unaffected by this fix.
-    'ANOMALY': 3,  # lowered 2026-09-24: whatsapp-cta and cart migrated to SgsBorderControl (Wave B)
+    'ANOMALY': 2,  # filter-search and mega-aside: a border colour (and corners) with no width or style setting
 }
+
+
+_ONE_PART = None
+
+
+def _is_one_part(slug, attr):
+    """True for a setting border-settings/exceptions.json lists under `one_part`: it sets only the colour (or only the
+    width) of a line the block draws itself, so there is no full border set for it to be part of."""
+    global _ONE_PART
+    if _ONE_PART is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'border-settings', 'exceptions.json')
+        _ONE_PART = {(e['block'], e['prefix']) for e in _load_json(path).get('one_part', [])}
+    return any(slug.replace('sgs/', '') == b and attr.startswith(p + 'Border') for b, p in _ONE_PART)
 
 
 def _load_json(path):
@@ -290,7 +303,7 @@ def classify_block(block_dir):
             return 'PRIVATE_DONE', detail
         return 'PRIVATE_NEEDS_SWAP', detail
 
-    if private_border_attr_names:
+    if [a for a in private_border_attr_names if not _is_one_part(slug, a)]:
         # Some border-shaped attrs exist (e.g. mega-panel: borderColour + borderRadius,
         # no borderWidth/borderStyle at all) but not the full colour+width+style set.
         return 'ANOMALY', detail

@@ -4,18 +4,32 @@
  * The canvas draws these parts through the server render, so each rule repaints
  * that markup from the current attributes. An empty setting adds nothing.
  */
+import {
+	BORDER_SIDES,
+	borderSidedBoxForTier,
+	borderUniformForTier,
+} from '../../utils/border-sides';
 import { colourVar } from '../../utils/tokens';
 
 /**
  * @param {Object} attributes Block attributes.
  * @param {string} root       The instance's own selector.
+ * @param {string} tier       The device being previewed.
  * @return {string} CSS text.
  */
-export function cardPartPreviewCss( attributes, root ) {
+export function cardPartPreviewCss( attributes, root, tier = 'desktop' ) {
 	const card = '.product-card--needs-choice';
 	const view = `${ card } .product-card__view`;
 	const add = `${ card } .product-card__add-to-cart`;
 	const buttons = ( state ) => `${ view }${ state },${ root } ${ add }${ state }`;
+	// A border colour is one colour, a box of sides or a value per device.
+	const edge = ( part, stored ) => {
+		const shared = borderUniformForTier( stored, tier );
+		const sides = null === shared ? borderSidedBoxForTier( stored, tier ) : {};
+		return null === shared
+			? BORDER_SIDES.map( ( side ) => [ part, `border-${ side }-color`, sides[ side ] ] )
+			: [ [ part, 'border-color', shared ] ];
+	};
 	// [ selector, CSS property, stored value ].
 	const rules = [
 		[ '.product-card__thumbs', 'background-color', attributes.thumbsBackgroundColour ],
@@ -40,14 +54,12 @@ export function cardPartPreviewCss( attributes, root ) {
 		[ buttons( ':hover' ), 'background-color', attributes.ctaChoiceColourBackgroundHover ],
 		[ buttons( '' ), 'color', attributes.ctaChoiceColourText ],
 		[ buttons( ':hover' ), 'color', attributes.ctaChoiceColourTextHover ],
-		[ buttons( '' ), 'border-color', attributes.ctaChoiceColourBorder ],
-		[ buttons( ':hover' ), 'border-color', attributes.ctaChoiceColourBorderHover ],
+		...edge( buttons( '' ), attributes.ctaChoiceColourBorder ),
+		...edge( buttons( ':hover' ), attributes.ctaChoiceColourBorderHover ),
 	];
 	return rules
 		.map( ( [ part, property, stored ] ) => {
-			// A border colour can be a per-side object: the server render draws that.
-			const colour =
-				'string' === typeof stored ? colourVar( stored ) : undefined;
+			const colour = stored ? colourVar( stored ) : undefined;
 			return colour && ! /[;{}<>]/.test( colour )
 				? `${ root } ${ part }{${ property }:${ colour };}`
 				: '';

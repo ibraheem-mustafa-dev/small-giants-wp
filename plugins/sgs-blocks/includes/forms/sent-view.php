@@ -82,10 +82,10 @@ if ( ! function_exists( 'sgs_form_sent_view' ) ) {
 
 if ( ! function_exists( 'sgs_form_sent_frame_css' ) ) {
 	/**
-	 * The border, corners and shadow of one box of the sent view: the panel (or the message box of a form kept in place)
-	 * or the icon's circle. Unset prints nothing.
+	 * The border, corners and shadow of one box of the sent view: the panel or the icon's circle. Unset prints
+	 * nothing.
 	 *
-	 * @param array  $border   The box's border, from sgs_border_element_decls().
+	 * @param array  $border   The box's sgs_border_element_decls() result.
 	 * @param array  $shadow   The box's shadow declarations.
 	 * @param string $selector The box.
 	 * @return string CSS.
@@ -93,13 +93,16 @@ if ( ! function_exists( 'sgs_form_sent_frame_css' ) ) {
 	function sgs_form_sent_frame_css( array $border, array $shadow, string $selector ): string {
 		$base = array_merge( $border['base'], $shadow );
 		$css  = $base ? $selector . '{box-sizing:border-box;' . implode( ';', $base ) . ';}' : '';
-		$css .= sgs_emit_tier_decls(
+		$css   .= sgs_emit_tier_decls(
 			$selector,
 			array(
 				'tablet' => $border['tablet'],
 				'mobile' => $border['mobile'],
 			)
 		);
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_guarded_rule( $selector . ':hover', implode( ';', $border['hover'] ) . ';' );
+		}
 		return $css . implode( '', $border['rules'] );
 	}
 }
@@ -137,15 +140,37 @@ if ( ! function_exists( 'sgs_form_sent_css' ) ) {
 		$css .= sgs_emit_tier_decls( $scope . ' .sgs-form__sent-icon', $tiers );
 		$icon_box = $scope . ' .sgs-form__sent-icon';
 		$css     .= sgs_form_sent_frame_css(
-			sgs_border_element_decls( $attributes, 'successIcon', $icon_box, array( 'colour' => array( 'base' => 'successIconBorderColour' ) ) ),
-			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( 'successIconShadow' ) )['normal'],
+			sgs_border_element_decls( $attributes, 'successIcon', $icon_box, array(
+					'colour' => array(
+						'base'  => 'successIconBorderColour',
+						'hover' => 'successIconBorderColourHover',
+					),
+				) ),
+			sgs_shadow_decls(
+				$attributes,
+				array(
+					'base'   => 'successIconShadow',
+					'colour' => 'successIconShadowColour',
+				)
+			)['normal'],
 			$icon_box
 		);
 		// The panel's fill, frame and padding go to the sent view; with the form kept in place, to the message box.
 		$panel_box = $scope . ( 'replace' === ( $attributes['successDisplay'] ?? '' ) ? ' .sgs-form__sent' : ' .sgs-form__message--success' );
 		$css      .= sgs_form_sent_frame_css(
-			sgs_border_element_decls( $attributes, 'success', $panel_box, array( 'colour' => array( 'base' => 'successBorderColour' ) ) ),
-			sgs_shadow_decls( $attributes, sgs_shadow_attr_map( 'successShadow' ) )['normal'],
+			sgs_border_element_decls( $attributes, 'success', $panel_box, array(
+					'colour' => array(
+						'base'  => 'successBorderColour',
+						'hover' => 'successBorderColourHover',
+					),
+				) ),
+			sgs_shadow_decls(
+				$attributes,
+				array(
+					'base'   => 'successShadow',
+					'colour' => 'successShadowColour',
+				)
+			)['normal'],
 			$panel_box
 		);
 		$turn      = (float) ( $attributes['successIconRotate'] ?? 0 );

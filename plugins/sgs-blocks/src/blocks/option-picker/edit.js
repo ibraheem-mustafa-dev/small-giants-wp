@@ -738,14 +738,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						__nextHasNoMarginBottom
 					/>
-					<ToggleControl
-						label={ __( 'Show colour dot or picture', 'sgs-blocks' ) }
-						checked={ false !== showSwatch }
-						onChange={ ( val ) =>
-							setAttributes( { showSwatch: val } )
-						}
-						__nextHasNoMarginBottom
-					/>
 					{ duplicateKeysExist && (
 						<Notice status="warning" isDismissible={ false }>
 							{ __(
@@ -1061,6 +1053,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
+					/>
+					<ToggleControl
+						label={ __( 'Show colour dot or picture', 'sgs-blocks' ) }
+						checked={ false !== showSwatch }
+						onChange={ ( val ) =>
+							setAttributes( { showSwatch: val } )
+						}
+						__nextHasNoMarginBottom
 					/>
 					{ 'tile' !== pillStyle && (
 						<FlexWrapControl

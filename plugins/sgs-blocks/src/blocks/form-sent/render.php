@@ -13,5 +13,5 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( '' !== trim( (string) $content ) ) {
-	echo '<!--sgs-form-sent--><div class="sgs-form__sent-blocks">' . $content . '</div><!--/sgs-form-sent-->'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- InnerBlocks output, pre-rendered and escaped by WordPress.
+	echo '<!--sgs-form-sent--><div class="sgs-form-sent sgs-form__sent-blocks">' . $content . '</div><!--/sgs-form-sent-->'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- InnerBlocks output, pre-rendered and escaped by WordPress.
 }

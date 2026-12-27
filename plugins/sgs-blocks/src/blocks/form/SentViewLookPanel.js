@@ -68,7 +68,10 @@ function Frame( { attributes, setAttributes, prefix, colourLabel, radius } ) {
 			colourStates={ borderColourStates( {
 				attributes,
 				setAttributes,
-				names: { colour: `${ prefix }BorderColour` },
+				names: {
+					colour: `${ prefix }BorderColour`,
+					hover: `${ prefix }BorderColourHover`,
+				},
 			} ) }
 			{ ...( radius
 				? borderRadiusProps(

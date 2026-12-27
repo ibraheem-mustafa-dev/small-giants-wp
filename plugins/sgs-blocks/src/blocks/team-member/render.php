@@ -592,13 +592,10 @@ $sgs_social_text     = sgs_text_decls(
 		'hover' => 'socialLinkColourHover',
 	)
 );
-$sgs_social_ring     = array(
-	'colour' => array(
-		'base'  => 'socialLinkBorderColour',
-		'hover' => 'socialLinkBorderColourHover',
-	),
+$sgs_social_edge = array(
+	'base'  => sgs_border_colour_decls( $attributes['socialLinkBorderColour'] ?? '' ),
+	'hover' => sgs_border_colour_decls( $attributes['socialLinkBorderColourHover'] ?? '' ),
 );
-$sgs_social_edge     = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_social_ring['colour'] ) ), '', $sgs_social_link_sel, $sgs_social_ring );
 $scoped_css[]        = sgs_emit_state_colour_css( $sgs_social_link_sel, array_merge( $sgs_social_text['normal'], $sgs_social_edge['base'] ), array_merge( $sgs_social_text['hover'], $sgs_social_edge['hover'] ) );
 
 $sgs_overlay_bio_colour = sgs_colour_value( (string) ( $attributes['overlayBioColour'] ?? '' ) );

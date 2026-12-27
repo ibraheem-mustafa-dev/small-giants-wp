@@ -416,6 +416,20 @@ function detectCurrentShape( php, attr, blockJson ) {
 		}
 	}
 
+	// 3b — sgs_border_colour_decls( $attributes['x'] ): the colour of a line the block draws itself. Complete when the
+	//      Hover sibling, where the block has one, goes through the helper too.
+	const passesBorderColour = ( name ) =>
+		extractCallArgLists( php, 'sgs_border_colour_decls' ).some( ( args ) =>
+			new RegExp( 'attributes\\[\\s*[\'"]' + name + '[\'"]' ).test( args )
+		);
+	if ( passesBorderColour( attr ) ) {
+		const hoverAttr = attr + 'Hover';
+		const hasHover = !! blockJson?.attributes?.[ hoverAttr ];
+		if ( ! hasHover || passesBorderColour( hoverAttr ) ) {
+			return { shape: END_SHAPES.BORDER_FLAT.key, evidence: "sgs_border_colour_decls(...'" + attr + "'...)", complete: true };
+		}
+	}
+
 	// 4 — sgs_button_element_style_css( $attrs, '<prefix>', ... ).
 	const GRADIENT_SUFFIXES = [ 'ColourBackground', 'ColourText', 'ColourBorder' ];
 	const btnRe = /sgs_button_element_style_css\(\s*\$\w+\s*,\s*['"]([A-Za-z0-9_]+)['"]/g;

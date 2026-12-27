@@ -37,7 +37,7 @@
   },
   {
    "setting": "sgsHideOnDesktop",
-   "part": "sgs-form__sent-blocks",
+   "part": "ROOT",
    "props": [
     "display"
    ],
@@ -53,7 +53,7 @@
   },
   {
    "setting": "sgsHideOnMobile",
-   "part": "sgs-form__sent-blocks",
+   "part": "ROOT",
    "props": [
     "display"
    ],
@@ -69,7 +69,7 @@
   },
   {
    "setting": "sgsHideOnTablet",
-   "part": "sgs-form__sent-blocks",
+   "part": "ROOT",
    "props": [
     "display"
    ],
@@ -105,7 +105,7 @@
   ],
   [
    "sgsHideOnDesktop",
-   "sgs-form__sent-blocks",
+   "ROOT",
    [
     "display"
    ],
@@ -116,7 +116,7 @@
   ],
   [
    "sgsHideOnMobile",
-   "sgs-form__sent-blocks",
+   "ROOT",
    [
     "display"
    ],
@@ -127,7 +127,7 @@
   ],
   [
    "sgsHideOnTablet",
-   "sgs-form__sent-blocks",
+   "ROOT",
    [
     "display"
    ],
@@ -139,29 +139,29 @@
  ],
  "proofCache": [
   {
-   "fp": "76fb96e405491372",
+   "fp": "62e729d07fe47140",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "54397835776283a4",
+   "fp": "da5c417f2cb72cf7",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "79fc6859decc8cd9",
+   "fp": "ffe932118bb907e1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "86e854ad7ae92344",
+   "fp": "659228015b617bc0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "29650b2cc69d170a",
+   "fp": "405e0433b8c97e7e",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -241,7 +241,7 @@
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
    "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/forms/file-zone-native-border.php": "f8fad4b2c6a9c9fa",
-   "includes/forms/sent-view.php": "805b363d12f0c35e",
+   "includes/forms/sent-view.php": "1d8dc4362daa7b59",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
    "includes/fx-generative-background.php": "0eed6d8e16bfdb2b",
@@ -440,8 +440,8 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "src/blocks/form-sent/block.json": "8929cabf86db2d4f",
-   "src/blocks/form-sent/render.php": "5ef1dd04dc20987d",
-   "src/blocks/form/render.php": "640f3cd86ad5ec12",
+   "src/blocks/form-sent/render.php": "e21b4c8624251759",
+   "src/blocks/form/render.php": "ca8a40c47a3de33c",
    "src/blocks/text/render.php": "5ca23fec3bc767f9",
    "shipped:src/blocks/form/field-features/style.css": "54e997f0ca1fade8",
    "shipped:src/blocks/form/field-sheet/style.css": "3a5dca266ca129dc",
@@ -495,10 +495,11 @@
    "fixture-entry": "5e86656d4e5c804c",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "bf3f9b513d4bbcf6",
+  "outputs": "e2932aa36f1ab295",
   "theme": "c6c0b5057f85963c",
   "classes": [
    "sgs-focus-rests",
+   "sgs-form-sent",
    "sgs-form__sent-blocks",
    "sgs-hide-desktop",
    "sgs-hide-mobile",

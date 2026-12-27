@@ -1650,6 +1650,18 @@
 				]
 			},
 			{
+				"selector": ".sgs-form__message",
+				"attrs": {
+					"successBorderColourHover": {
+						"properties": [
+							"border-color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
 				"selector": ".sgs-form__progress-bar",
 				"attrs": {
 					"progressBarColourHover": {
@@ -1681,6 +1693,18 @@
 					"savedNoticeColourHover": {
 						"properties": [
 							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-form__sent-icon",
+				"attrs": {
+					"successIconBorderColourHover": {
+						"properties": [
+							"border-color"
 						],
 						"always": false
 					}

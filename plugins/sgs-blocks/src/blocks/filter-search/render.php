@@ -188,17 +188,13 @@ $sgs_fs_check = sgs_fill_decls(
 		'current' => 'termCheckBackgroundColourCurrent',
 	)
 );
-$sgs_fs_check_ring = array(
-	'colour' => array(
-		'base'  => 'termCheckBorderColour',
-		'hover' => 'termCheckBorderColourHover',
-	),
+$sgs_fs_check_edge = array(
+	'base'  => sgs_border_colour_decls( $attributes['termCheckBorderColour'] ?? '' ),
+	'hover' => sgs_border_colour_decls( $attributes['termCheckBorderColourHover'] ?? '' ),
 );
-$sgs_fs_tick_ring  = array(
-	'colour' => array( 'base' => 'termCheckBorderColourCurrent' ),
+$sgs_fs_tick_edge = array(
+	'base' => sgs_border_colour_decls( $attributes['termCheckBorderColourCurrent'] ?? '' ),
 );
-$sgs_fs_check_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_check_ring['colour'] ) ), '', $sgs_fs_unticked, $sgs_fs_check_ring );
-$sgs_fs_tick_edge  = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_tick_ring['colour'] ) ), '', $sgs_fs_ticked, $sgs_fs_tick_ring );
 $sgs_fs_check['normal']  = array_merge( $sgs_fs_check['normal'], $sgs_fs_check_edge['base'] );
 $sgs_fs_check['hover']   = array_merge( $sgs_fs_check['hover'], $sgs_fs_check_edge['hover'] );
 $sgs_fs_check['current'] = array_merge( $sgs_fs_check['current'], $sgs_fs_tick_edge['base'] );
@@ -213,13 +209,10 @@ if ( $sgs_fs_check['hover'] ) {
 }
 
 // The tick mark is drawn with the box's ::after border and shows on ticked rows only.
-$sgs_fs_mark_ring = array(
-	'colour' => array(
-		'base'  => 'termCheckMarkColour',
-		'hover' => 'termCheckMarkColourHover',
-	),
+$sgs_fs_mark_edge = array(
+	'base'  => sgs_border_colour_decls( $attributes['termCheckMarkColour'] ?? '' ),
+	'hover' => sgs_border_colour_decls( $attributes['termCheckMarkColourHover'] ?? '' ),
 );
-$sgs_fs_mark_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_mark_ring['colour'] ) ), '', $sgs_fs_ticked, $sgs_fs_mark_ring );
 if ( $sgs_fs_mark_edge['base'] ) {
 	$scoped_css[] = "{$sgs_fs_ticked} .sgs-filter-search__term-check::after{" . implode( ';', $sgs_fs_mark_edge['base'] ) . '}';
 }

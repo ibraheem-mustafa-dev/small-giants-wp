@@ -77,6 +77,7 @@ from names import (
     load_extension_attrs,
     read,
     exception_problems,
+    one_part_apply,
     shape_misses,
 )
 from render import RenderIndex, render_misses, render_path
@@ -166,6 +167,10 @@ def census():
         g['irregular_names'] = sorted([d['name'] for d in g['roles'].values() if not is_regular(d['name'])]
                                       + g['extras'] + g['composites'])
 
+    ui, one_part_problems = one_part_apply(exceptions, all_groups, ui)
+    for g in all_groups:
+        g['on_target'] = not g['misses']
+
     db_findings = []
     for block, data in blocks.items():
         dn = db_names(block)
@@ -176,7 +181,7 @@ def census():
         if dn != disk:
             db_findings.append('%s: only in block.json %s; only in DB %s' % (block, sorted(disk - dn), sorted(dn - disk)))
     return {
-        'exception_problems': exception_problems(exceptions, all_groups) + ui_problems,
+        'exception_problems': exception_problems(exceptions, all_groups) + ui_problems + one_part_problems,
         'blocks': blocks, 'groups': all_groups, 'sites': sites, 'unrecognised': sorted(unrecognised),
         'excluded_missing': excluded_missing, 'db_findings': db_findings, 'extension_attrs': len(ext), 'ui': ui,
         'extras_only': ['%s.%s (%s)' % (g['block'], g['prefix'], ', '.join(g['extras'])) for g in orphans],

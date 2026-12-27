@@ -646,13 +646,10 @@ if ( '' !== $pt_toggle_label_hover_decl ) {
 // Plan card, billing period, ribbon text, savings badge and feature icons. Each is opt-in: unset prints nothing. A part
 // inside a card takes its hover from the card.
 $pt_card_sel = $root_sel . ' .sgs-pricing-table__grid .sgs-pricing-table__plan';
-$pt_card_ring = array(
-	'colour' => array(
-		'base'  => 'planCardBorderColour',
-		'hover' => 'planCardBorderColourHover',
-	),
+$pt_card_edge = array(
+	'base'  => sgs_border_colour_decls( $attributes['planCardBorderColour'] ?? '' ),
+	'hover' => sgs_border_colour_decls( $attributes['planCardBorderColourHover'] ?? '' ),
 );
-$pt_card_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $pt_card_ring['colour'] ) ), '', $pt_card_sel, $pt_card_ring );
 $pt_card_fill = sgs_fill_decls(
 	$attributes,
 	array(

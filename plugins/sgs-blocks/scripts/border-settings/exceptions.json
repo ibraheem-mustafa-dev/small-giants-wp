@@ -1,5 +1,5 @@
 {
-	"_doc": "Reasoned exceptions read by survey.py. composite_border: a {prefix}Border object or edge border attribute that is not yet split into the group shape; each entry is {block, attr, reason}, the reason says why it stays and names every reader to move together. render_path: groups painted by hand or another helper on purpose ({block, prefix}).",
+	"_doc": "Reasoned exceptions read by survey.py. composite_border: a {prefix}Border object or edge border attribute that is not yet split into the group shape; each entry is {block, attr, reason}, the reason says why it stays and names every reader to move together. render_path: groups painted by hand or another helper on purpose ({block, prefix}). one_part: a group that sets one thing about a line the block draws itself, only its colour (with Hover) or only its width ({block, prefix, reason}); it stops holding as soon as the group gains a style, a radius or a second part.",
 	"composite_border": [
 		{
 			"block": "(extensions)",
@@ -189,6 +189,128 @@
 			"kind": "a",
 			"file": "src/blocks/timeline/edit.js",
 			"reason": "The picker edits connectorLineStyle, the solid, dashed or dotted style of the timeline's connector rail. Solid is a filled bar that can take a gradient; dashed and dotted are a one-side border on a zero-size box. Colour and thickness are separate connector settings, so this is a line style, not a box border."
+		}
+	],
+	"one_part": [
+		{
+			"block": "buybox",
+			"prefix": "guidedBack",
+			"reason": "The setting only recolours a line the block draws itself: the guided steps' Back button (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "noteInput",
+			"reason": "The setting only recolours a line the block draws itself: the note box (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "notify",
+			"reason": "The setting only recolours a line the block draws itself: the back in stock panel (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "notifyInput",
+			"reason": "The setting only recolours a line the block draws itself: the back in stock email box (2px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "pickStep",
+			"reason": "The setting only recolours a line the block draws itself: the plus and minus buttons (2px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "pickUndo",
+			"reason": "The setting only recolours a line the block draws itself: the undo button (2px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "buybox",
+			"prefix": "valueLadder",
+			"reason": "The setting only recolours a line the block draws itself: the price ladder's top edge (1px solid, one side). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "card-grid",
+			"prefix": "pageButton",
+			"reason": "The setting only recolours a line the block draws itself: a page number button (2px solid, 3px on the current page). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "choice-flow-result",
+			"prefix": "emailField",
+			"reason": "The setting only recolours a line the block draws itself: the email box (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "filter-search",
+			"prefix": "termCheck",
+			"reason": "The setting only recolours a line the block draws itself: a filter's tick box (1px solid; the site-wide tick box look owns its width). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "form-field-file",
+			"prefix": "fileLabel",
+			"reason": "The setting only recolours a line the block draws itself: the upload area (2px dashed). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "form",
+			"prefix": "fileButton",
+			"reason": "The setting only recolours a line the block draws itself: the upload button (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "gift-order",
+			"prefix": "giftFields",
+			"reason": "The setting only recolours a line the block draws itself: the box round the gift fields, which has no line until a colour is set and then draws 1px solid. Nothing here sets a width, style or side."
+		},
+		{
+			"block": "gift-order",
+			"prefix": "giftOnlyTick",
+			"reason": "The setting only recolours a line the block draws itself: the tick box glyph (2px solid; no hover, since the whole row is the control and has its own). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "post-grid",
+			"prefix": "loadMore",
+			"reason": "The setting only recolours a line the block draws itself: the Load more button (2px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "post-grid",
+			"prefix": "pageButton",
+			"reason": "The setting only recolours a line the block draws itself: a page number button (2px solid, 3px on the current page). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "pricing-table",
+			"prefix": "planCard",
+			"reason": "The setting only recolours a line the block draws itself: a plan's card; the card style picks whether and how thick the line is. Nothing here sets a width, style or side."
+		},
+		{
+			"block": "pricing-table",
+			"prefix": "toggle",
+			"reason": "The setting only recolours a line the block draws itself: the billing switch (2px solid in both switch styles). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "product-card",
+			"prefix": "thumbs",
+			"reason": "The setting only recolours a line the block draws itself: the thumbnail row's top edge (1px solid, one side). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "product-card",
+			"prefix": "valueLadder",
+			"reason": "The setting only recolours a line the block draws itself: the price ladder's top edge (1px solid, one side). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "team-member",
+			"prefix": "socialLink",
+			"reason": "The setting only recolours a line the block draws itself: a social link's circle (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "wishlist-panel",
+			"prefix": "card",
+			"reason": "The setting only recolours a line the block draws itself: a saved product's card (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "wishlist-panel",
+			"prefix": "cardHeart",
+			"reason": "The setting only recolours a line the block draws itself: the heart button (1px solid). Nothing here sets a width, style or side."
+		},
+		{
+			"block": "form",
+			"prefix": "stepNumberActive",
+			"reason": "One length for the ring round the current and passed step numbers, which is the same on every side; its style is the stylesheet's and its colour is the step's own setting."
 		}
 	]
 }

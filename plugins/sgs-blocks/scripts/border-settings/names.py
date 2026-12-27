@@ -226,6 +226,41 @@ def composite_exceptions(exceptions):
     return out
 
 
+ONE_PART_RULES = {'width-shape', 'colour-shape', 'colour-hover-shape', 'colour-hover-missing', 'render-not-assembler'}
+
+
+def one_part(group):
+    """True when a group sets one thing about a line the block draws itself: only its colour (with Hover), or only its width."""
+    roles = set(group['roles'])
+    return not group['composites'] and (roles in ({'colour'}, {'colour', 'colourHover'}, {'width'}))
+
+
+def one_part_apply(exceptions, groups, ui):
+    """(kept ui findings, [problem]) after the reasoned entries of exceptions['one_part'] ({block, prefix, reason}) clear
+    their group's shape and render misses (group['misses'] is edited) and the editor findings that name only its settings.
+
+    An entry holds only while its group stays one part: a group that gains a style, a radius or a second part is a
+    border and must meet the full shape. An entry with no reason, or whose group misses nothing, is a problem."""
+    problems, cleared = [], set()
+    by_key = {(g['block'], g['prefix']): g for g in groups}
+    for e in (exceptions or {}).get('one_part', []):
+        key = (e.get('block'), e.get('prefix'))
+        g = by_key.get(key)
+        if not str(e.get('reason', '')).strip():
+            problems.append('one_part exception %s.%s has no reason' % key)
+        elif g is None:
+            problems.append('one_part exception %s.%s names no group (stale: remove it)' % key)
+        elif not one_part(g):
+            problems.append('one_part exception %s.%s: the group sets more than one part of its line now, so it needs the full border shape' % key)
+        elif not any(m['rule'] in ONE_PART_RULES for m in g['misses']):
+            problems.append('one_part exception %s.%s clears nothing (stale: remove it)' % key)
+        else:
+            g['misses'] = [m for m in g['misses'] if m['rule'] not in ONE_PART_RULES]
+            cleared |= {(g['block'], d['name']) for d in g['roles'].values()}
+    kept = [f for f in ui if not (f['kind'] == 'd' and f['attrs'] and all((f['block'], a) in cleared for a in f['attrs']))]
+    return kept, problems
+
+
 def exception_problems(exceptions, groups):
     """[str] for composite_border entries that lack a reason or no longer name a composite attribute of their block."""
     live = {(g['block'], name) for g in groups for name in g['composites']}

@@ -1246,6 +1246,13 @@
 						"css:box-shadow-color": "successShadowColour",
 						"css:max-width": "successMaxWidth"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "successBorderColourHover"
+							}
+						}
+					},
 					"_note": "The view that takes the form's place after a successful send (includes/forms/sent-view.php)."
 				},
 				"sent-icon": {
@@ -1265,6 +1272,13 @@
 						"css:box-shadow": "successIconShadow",
 						"css:box-shadow-color": "successIconShadowColour",
 						"css:rotate": "successIconRotate"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "successIconBorderColourHover"
+							}
+						}
 					},
 					"_note": "The circle and icon above the sent view's heading; the size sets width and height together."
 				},
@@ -1902,12 +1916,16 @@
 			"description": "Border width of the sent view's icon circle. Empty = no border."
 		},
 		"successIconBorderStyle": {
-			"type": "string",
+			"type": [ "string", "object" ],
 			"description": "Border style of the sent view's icon circle."
 		},
 		"successIconBorderColour": {
-			"type": "string",
+			"type": [ "string", "object" ],
 			"description": "Border colour of the sent view's icon circle."
+		},
+		"successIconBorderColourHover": {
+			"type": [ "string", "object" ],
+			"description": "Border colour of the sent view's icon circle when hovered. Empty = no change."
 		},
 		"successIconShadow": {
 			"type": "string",
@@ -1930,12 +1948,16 @@
 			"description": "Border width of the sent view's panel. Empty = no border."
 		},
 		"successBorderStyle": {
-			"type": "string",
+			"type": [ "string", "object" ],
 			"description": "Border style of the sent view's panel."
 		},
 		"successBorderColour": {
-			"type": "string",
+			"type": [ "string", "object" ],
 			"description": "Border colour of the sent view's panel."
+		},
+		"successBorderColourHover": {
+			"type": [ "string", "object" ],
+			"description": "Border colour of the sent view's panel when hovered. Empty = no change."
 		},
 		"successBorderRadius": {
 			"type": "object",

@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17229,
+    "row_count": 17231,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -7100,6 +7100,7 @@
     "sgs/form::submitWritingMode": "select-from-enum",
     "sgs/form::successBackground": "color",
     "sgs/form::successBorderColour": "color",
+    "sgs/form::successBorderColourHover": "color",
     "sgs/form::successBorderRadius": "visual",
     "sgs/form::successBorderStyle": "visual",
     "sgs/form::successBorderWidth": "visual",
@@ -7129,6 +7130,7 @@
     "sgs/form::successIcon": "enum-class-probe",
     "sgs/form::successIconBackground": "color",
     "sgs/form::successIconBorderColour": "color",
+    "sgs/form::successIconBorderColourHover": "color",
     "sgs/form::successIconBorderStyle": "visual",
     "sgs/form::successIconBorderWidth": "visual",
     "sgs/form::successIconColour": "color",

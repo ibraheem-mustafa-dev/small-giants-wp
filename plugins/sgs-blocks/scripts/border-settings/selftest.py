@@ -3,7 +3,7 @@ passes. survey.py passes in the census-level `problems` function it owns.
 """
 
 import os
-from names import PLUGIN, EXCLUDED, EXT_BLOCK, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, load_extension_attrs, shape_misses
+from names import PLUGIN, EXCLUDED, EXT_BLOCK, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, load_extension_attrs, one_part_apply, shape_misses
 from render import BE, RenderIndex, assembler_calls, render_misses, render_path
 from calls import (
     call_site_misses,
@@ -87,6 +87,18 @@ def self_test(problems):
     expect('an exception that names no composite attribute is reported as stale',
            len(exception_problems({'composite_border': [{'block': 'b', 'attr': 'gone', 'reason': 'x'}]}, comp_groups)) == 1)
     expect('a valid exception is not reported', exception_problems(reasoned, comp_groups) == [])
+    def line(attrs, entry):
+        g = build_groups('b', attrs)[0][0]
+        g['misses'] = shape_misses(g)
+        found = [{'kind': 'd', 'block': 'b', 'attrs': ['tickBorderColour']}, {'kind': 'd', 'block': 'b', 'attrs': ['tickBorderColour', 'xBorderColour']}]
+        kept, probs = one_part_apply({'one_part': [entry]}, [g], found)
+        return len(g['misses']), len(kept), len(probs)
+    why = {'block': 'b', 'prefix': 'tick', 'reason': 'recolours the line the block draws'}
+    expect('a one_part entry clears a colour-only group and the editor finding that names only its settings', line({'tickBorderColour': _d('string')}, why) == (0, 1, 0))
+    expect('a one_part entry with no reason clears nothing', line({'tickBorderColour': _d('string')}, dict(why, reason='')) == (2, 2, 1))
+    expect('a one_part entry stops holding once the group gains a style',
+           line({'tickBorderColour': _d('string'), 'tickBorderStyle': _d('string')}, why)[1:] == (2, 1))
+    expect('a one_part entry for a missing group is stale', line({'tickBorderColour': _d('string')}, dict(why, prefix='gone'))[2] == 1)
     expect('radius-shape fails on a bare scalar Radius', _misses({'cardRadius': _d('string')})[0] == ['radius-shape'])
 
     # names: each irregular spelling in use lands in the group it belongs to

@@ -1314,7 +1314,7 @@ export default function Edit( {
 		? colourVar( attributes.priceFromLabelColour )
 		: undefined;
 	const boundPreviewCss = isBound
-		? cardPartPreviewCss( attributes, `#block-${ clientId }` ) +
+		? cardPartPreviewCss( attributes, `#block-${ clientId }`, cardTier ) +
 		  typographyPreviewCss(
 				attributes,
 				'priceFromLabel',

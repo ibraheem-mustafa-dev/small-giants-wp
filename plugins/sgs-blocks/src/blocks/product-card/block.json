@@ -954,8 +954,10 @@
 					"_note": "priceRowSpaceAbove: extra space above the price row (padding, so a shop layout's margin-top:auto still levels prices), over the card body's own gap between rows (includes/product-card-no-photo.php::sgs_product_card_no_photo_css)."
 				},
 				"ctaChoice": {
-					"selector": ".product-card--needs-choice .product-card__add-to-cart",
+					"selector": ".product-card--needs-choice .sgs-product-card__cta--primary",
+					"motion": false,
 					"label": "Button when the product needs a choice",
+					"_note": "The primary button in its second colours; motion is set on the primary button itself (cta).",
 					"prefix": "ctaChoice",
 					"clusters": [
 						"text",
@@ -976,10 +978,6 @@
 							}
 						}
 					},
-					"absentIn": [
-						"live-cpt"
-					],
-					"absentWhy": "An sgs_product card has no WooCommerce product to add or link to, so the bound card prints no button row (render.php prints it only when the WooCommerce product ID is above 0).",
 					"order": 11
 				},
 				"cta": {

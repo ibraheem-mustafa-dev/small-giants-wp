@@ -146,7 +146,7 @@ final class Grid_Pagination {
 	 * @return string CSS, or ''.
 	 */
 	public static function colour_css( string $selector, array $attributes, string $prefix, bool $has_current = false ): string {
-		$decls = self::colour_decls( $selector, $attributes, $prefix );
+		$decls = self::colour_decls( $attributes, $prefix );
 
 		$resting = $has_current ? $selector . ':not([aria-current="page"])' : $selector;
 		$css     = '';
@@ -163,17 +163,18 @@ final class Grid_Pagination {
 	/**
 	 * One paging control's declarations by state: text colour, fill, then border colour.
 	 *
-	 * @param string $selector   The block's scoped button selector.
 	 * @param array  $attributes Block attributes.
 	 * @param string $prefix     'pageButton' or 'loadMore'.
 	 * @return array{normal: string[], hover: string[], current: string[]}
 	 */
-	private static function colour_decls( string $selector, array $attributes, string $prefix ): array {
+	private static function colour_decls( array $attributes, string $prefix ): array {
 		if ( 'loadMore' === $prefix ) {
 			$text   = \sgs_text_decls( $attributes, array( 'base' => 'loadMoreColour', 'hover' => 'loadMoreColourHover' ) );
 			$fill   = \sgs_fill_decls( $attributes, array( 'base' => 'loadMoreBackgroundColour', 'hover' => 'loadMoreBackgroundColourHover' ) );
-			$load_ring = array( 'colour' => array( 'base' => 'loadMoreBorderColour', 'hover' => 'loadMoreBorderColourHover' ) );
-			$border = \sgs_border_element_decls( \array_intersect_key( $attributes, \array_flip( $load_ring['colour'] ) ), '', $selector, $load_ring );
+			$border = array(
+				'base'  => \sgs_border_colour_decls( $attributes['loadMoreBorderColour'] ?? '' ),
+				'hover' => \sgs_border_colour_decls( $attributes['loadMoreBorderColourHover'] ?? '' ),
+			);
 
 			return array(
 				'normal'  => \array_merge( $text['normal'], $fill['normal'], $border['base'] ),
@@ -184,10 +185,13 @@ final class Grid_Pagination {
 
 		$text    = \sgs_text_decls( $attributes, array( 'base' => 'pageButtonColour', 'hover' => 'pageButtonColourHover', 'current' => 'pageButtonColourCurrent' ) );
 		$fill    = \sgs_fill_decls( $attributes, array( 'base' => 'pageButtonBackgroundColour', 'hover' => 'pageButtonBackgroundColourHover', 'current' => 'pageButtonBackgroundColourCurrent' ) );
-		$page_ring = array( 'colour' => array( 'base' => 'pageButtonBorderColour', 'hover' => 'pageButtonBorderColourHover' ) );
-		$border  = \sgs_border_element_decls( \array_intersect_key( $attributes, \array_flip( $page_ring['colour'] ) ), '', $selector, $page_ring );
-		$now_ring  = array( 'colour' => array( 'base' => 'pageButtonBorderColourCurrent' ) );
-		$marked  = \sgs_border_element_decls( \array_intersect_key( $attributes, \array_flip( $now_ring['colour'] ) ), '', $selector, $now_ring );
+		$border = array(
+			'base'  => \sgs_border_colour_decls( $attributes['pageButtonBorderColour'] ?? '' ),
+			'hover' => \sgs_border_colour_decls( $attributes['pageButtonBorderColourHover'] ?? '' ),
+		);
+		$marked = array(
+			'base' => \sgs_border_colour_decls( $attributes['pageButtonBorderColourCurrent'] ?? '' ),
+		);
 
 		return array(
 			'normal'  => \array_merge( $text['normal'], $fill['normal'], $border['base'] ),

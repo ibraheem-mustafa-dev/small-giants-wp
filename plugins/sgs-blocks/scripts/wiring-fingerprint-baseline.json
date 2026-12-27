@@ -1,7 +1,7 @@
 {
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
-  "L3": 341,
+  "L3": 342,
   "L5": 23,
   "C1": 5,
   "L7": 5,
@@ -138,6 +138,7 @@
   "sgs/choice-flow::skipTextTransform::L3",
   "sgs/choice-flow::skipWidthType::L3",
   "sgs/choice-flow::stickyFooter::L3",
+  "sgs/choice-flow::summaryNoPhotoColour::L3",
   "sgs/choice-flow::summaryPosition::L3",
   "sgs/container::arrowBorderRadius::L3",
   "sgs/container::arrowBorderStyle::L3",

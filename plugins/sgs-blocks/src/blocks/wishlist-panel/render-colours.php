@@ -60,20 +60,14 @@ if ( ! function_exists( 'sgs_wishlist_panel_new_element_css' ) ) {
 		// button has its own.
 		$card  = $root_sel . ' .sgs-wishlist-panel__card';
 		$heart = $root_sel . ' .sgs-wishlist-panel__card-heart';
-		$sgs_wl_card_ring  = array(
-			'colour' => array(
-				'base'  => 'cardBorderColour',
-				'hover' => 'cardBorderColourHover',
-			),
+		$sgs_wl_card_edge = array(
+			'base'  => sgs_border_colour_decls( $attributes['cardBorderColour'] ?? '' ),
+			'hover' => sgs_border_colour_decls( $attributes['cardBorderColourHover'] ?? '' ),
 		);
-		$sgs_wl_heart_ring = array(
-			'colour' => array(
-				'base'  => 'cardHeartBorderColour',
-				'hover' => 'cardHeartBorderColourHover',
-			),
+		$sgs_wl_heart_edge = array(
+			'base'  => sgs_border_colour_decls( $attributes['cardHeartBorderColour'] ?? '' ),
+			'hover' => sgs_border_colour_decls( $attributes['cardHeartBorderColourHover'] ?? '' ),
 		);
-		$sgs_wl_card_edge  = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_wl_card_ring['colour'] ) ), '', $card, $sgs_wl_card_ring );
-		$sgs_wl_heart_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_wl_heart_ring['colour'] ) ), '', $heart, $sgs_wl_heart_ring );
 		$sgs_wl_no_edge    = array(
 			'base'  => array(),
 			'hover' => array(),

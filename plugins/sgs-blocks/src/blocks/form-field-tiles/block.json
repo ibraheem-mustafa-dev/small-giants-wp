@@ -46,10 +46,10 @@
 					"label": "Question",
 					"layer": "CONTENT",
 					"order": 1,
-					"selector": ".sgs-form-field__group > .sgs-form-field__label",
+					"selector": ".sgs-form-field__group",
 					"motion": false,
 					"clusters": ["layout"],
-					"attrMap": { "css:flex-basis": "questionPlacement", "css:column-gap": "questionGap" }
+					"attrMap": { "input:question-placement": "questionPlacement", "css:column-gap": "questionGap" }
 				},
 				"tile": {
 					"label": "Each tile",

@@ -10,7 +10,8 @@ created: 2026-12-25
 
 - **2026-12-27.** The two rounds (232 fixes), the clean-up round and Mama's seven packages are built, joined, tested and pushed (`83e84235e`). The three reclones `e1` are finished. Nothing is deployed.
 - **Now:** every difference left on `e1`, large or small, is in one record, `.claude/causes/2026-12-26-reclone-faults.json`: 77 faults (33 from our own recent work, 44 older), 184 differences found, each ending in a fault, cured, or not a fault with its proof. Never regenerate it: `mkrec.py` would drop the approval, and so would changing any cause or fix.
-- **Bean's answer (26 December, evening): "1. Check it via /second-opinion and then go ahead. 2. Yes".** The check is done and its corrections are in the record, which is approved and open. **All built and joined on 27 December, not yet pushed;** the state and what is left before the reclones: "The 77-fault build" below. The lens chooser intro width was approved on 27 December and is being built.
+- **Bean's answer (26 December): "1. Check it via /second-opinion and then go ahead. 2. Yes".** Checked, approved, all built and joined; the framework checks pass. The lens intro width and Fit to screen (approved 27 December) went in under F44, since Bean's yes came before that record's stamp (Bean told).
+- **Left before the reclones:** full test runs and the push; detail in "The 77-fault build". Then Mama's, Eye Care, Indus one after the other, Mama's reported first.
 - **Then:** one build, one set of reclones (over three hours), compared with `e1` for anything new; `close` needs each fault's `after`.
 - **Later lists:** once these reclones come back clean, faults are fixed and reported without waiting; until then every new fault still waits for a yes.
 - `scripts/causes.py` refuses a list that drops a difference that was found.

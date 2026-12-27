@@ -106,10 +106,37 @@ def strip_js_comments(text):
     return ''.join(out)
 
 
+def closing_brace(s, i):
+    """The index of the brace that closes the one at `i`, strings skipped; the text's length when none does."""
+    depth, j, n, quote = 0, i, len(s), None
+    while j < n:
+        c = s[j]
+        if quote:
+            if c == '\\':
+                j += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in '"\'`':
+            quote = c
+        elif c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    return j
+
+
 def parse_props(s):
     """{prop: expression text} from the text between the tag name and the closing '>'."""
     props, i, n = {}, 0, len(s)
     while i < n:
+        spread = re.compile(r'\s*(?=\{)').match(s, i)
+        if spread:  # {...props}: what it holds is not named here; the props after it are read
+            i = closing_brace(s, spread.end()) + 1
+            continue
         m = re.compile(r'\s*([A-Za-z_][\w-]*)').match(s, i)
         if not m:
             break
@@ -117,24 +144,7 @@ def parse_props(s):
         if i < n and s[i] == '=':
             i += 1
             if s[i] == '{':
-                depth, j, quote = 0, i, None
-                while j < n:
-                    c = s[j]
-                    if quote:
-                        if c == '\\':
-                            j += 2
-                            continue
-                        if c == quote:
-                            quote = None
-                    elif c in '"\'`':
-                        quote = c
-                    elif c == '{':
-                        depth += 1
-                    elif c == '}':
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    j += 1
+                j = closing_brace(s, i)
                 props[name] = s[i + 1:j]
                 i = j + 1
             else:
