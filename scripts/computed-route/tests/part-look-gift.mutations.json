@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '',",
+		"find": "'stack:gap-before': loc.stackGapBefore && ( 'own' !== loc.stackGapBefore || parseFloat( styleOf( el ).marginTop ) > 0 ) ? gapBefore( el ) : '',",
 		"replace": "'stack:gap-before': '',",
 		"why": "the gap above the box is never read"
 	},
@@ -88,5 +88,6 @@
 		"find": "\"switchTick\": \".sgs-gift-order__checkbox\"",
 		"replace": "\"switchTick\": \".sgs-gift-order__tick\"",
 		"why": "the live tick selector names a class the block never prints, so nothing is ticked"
-	}
+	},
+	{"file": "lib/fill-part-look-page.mjs", "find": "( 'own' !== loc.stackGapBefore || parseFloat( styleOf( el ).marginTop ) > 0 )", "replace": "true", "why": "a part with no top margin of its own reads the gap though it asks for it only beside one"}
 ]

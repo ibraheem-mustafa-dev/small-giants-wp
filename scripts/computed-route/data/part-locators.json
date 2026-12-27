@@ -1200,7 +1200,8 @@
 							"dl"
 						]
 					},
-					"pick": "last"
+					"pick": "last",
+					"stackGapBefore": "own"
 				},
 				"totals-footer-item": {
 					"sameAs": "total-row"

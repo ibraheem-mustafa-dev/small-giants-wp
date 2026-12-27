@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "snap.ownColour = srgb( getComputedStyle( el ).color );",
+		"find": "snap.ownColour = drawnColour ?? srgb( getComputedStyle( el ).color );",
 		"replace": "snap.ownColour = snap.styles.color;",
 		"why": "the page read keeps the carrier's colour as the element's own"
 	}

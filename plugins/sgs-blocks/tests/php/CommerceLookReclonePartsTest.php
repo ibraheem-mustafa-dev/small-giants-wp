@@ -156,9 +156,11 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertGreaterThan( substr_count( explode( ',', $every[0] )[0], '.sgs-x' ), substr_count( explode( ',', $delivery[0] )[0], '.sgs-x' ) );
 	}
 
-	public function test_the_totals_footer_line_takes_a_space(): void {
+	public function test_the_total_rows_space_sits_above_the_line_its_wrapper_draws(): void {
 		$css = $this->css( array( 'sgsTotalsFooterItemMargin' => array( 'desktop' => array( 'top' => '4px' ) ) ) );
-		$this->assertStringContainsString( 'wc-block-components-totals-footer-item', implode( ',', $this->selectors_of( $css, 'margin-top:4px' ) ) );
+		$this->assertStringContainsString( '.wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)', implode( ',', $this->selectors_of( $css, 'margin-top:4px' ) ) );
+		$line = $this->css( array( 'sgsTotalDivider' => array( 'desktop' => array( 'width' => '1px', 'style' => 'solid' ) ) ) );
+		$this->assertStringContainsString( '.wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)', $line, 'the wrapper that draws the line' );
 	}
 
 	public function test_the_delivery_step_space_is_printed_after_the_rule_for_all_steps(): void {

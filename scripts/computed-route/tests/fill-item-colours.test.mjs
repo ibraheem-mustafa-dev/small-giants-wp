@@ -3,7 +3,7 @@
 // (lib/fill-item-colours.mjs). The item key is found by its framework DB role, never by name. Contacts no site (tools/run-tests.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemOwnColourWrites, itemTextColourWrites } from '../lib/fill-item-colours.mjs';
+import { itemOwnColourWrites, itemTextColourWrites, sharedItemGrounds } from '../lib/fill-item-colours.mjs';
 
 // The `array_item_schema` rows this pass reads: sgs/icon-list holds a `textColour` item key of role colour-text.
 const ROWS = [ { block_slug: 'sgs/icon-list', array_attr: 'items', field_key: 'textColour', role: 'colour-text' } ];
@@ -75,4 +75,30 @@ test( 'negative control: a conflict at some widths only, another block\'s row, a
 	}
 	assert.equal( own( [ clash( 2, 'yellow' ) ], { role: 'text-content' } ).r.writes.length, 0 );
 	assert.equal( own( [ clash( 2, 'yellow' ) ], { items: [ { text: 'a' }, { text: 'b', iconBackgroundColour: 'ink' } ] } ).items[ 1 ].iconBackgroundColour, 'ink' );
+} );
+
+// A reviewer's initials stand on that reviewer's own colour (`reviews[].avatarColour`): it is no colour of every reviewer.
+const REVIEW_ROWS = [ { block_slug: 'sgs/google-reviews', array_attr: 'reviews', field_key: 'avatarColour', role: 'colour-background' } ];
+function grounds( colours, over = {} ) {
+	ROWS.length = 0;
+	ROWS.push( ...REVIEW_ROWS );
+	const w = { node: 'n0', slot: '.x__review:nth-of-type(1) > .x__initials', prop: 'background-color', attr: 'avatarBackgroundColour', before: null, after: '#E8710A', ...over };
+	const node = { name: 'sgs/google-reviews', ref: 'n0', attributes: { reviews: colours.map( ( c ) => ( { avatarColour: c } ) ), [ w.attr ]: w.after } };
+	const r = sharedItemGrounds( { nodes: [ { index: 0, name: node.name } ], flat: [ node ], refOf: ( n ) => n.ref, db, writes: [ w ] } );
+	return { taken: r.dropped.length, notes: r.notes.length, left: node.attributes[ w.attr ] };
+}
+
+test( "MUST FAIL: one item's own ground is no setting for every item, where the items' grounds differ", () => {
+	assert.deepEqual( grounds( [ 'rgb(232, 113, 10)', '#1a73e8' ] ), { taken: 1, notes: 1, left: undefined } );
+	assert.deepEqual( grounds( [ '#e8710a', '#1a73e8' ], { before: 'ink' } ), { taken: 1, notes: 1, left: 'ink' }, 'the value before it is put back' );
+} );
+
+test( 'negative controls: a ground every item shares, another value, another property and a hover write all stay', () => {
+	const kept = { taken: 0, notes: 0, left: '#E8710A' };
+	assert.deepEqual( grounds( [ '#e8710a', '#e8710a' ] ), kept, 'the one ground every reviewer has is the block\'s' );
+	assert.deepEqual( grounds( [ '#123456', '#1a73e8' ] ), kept, 'a value that is not this item\'s own' );
+	assert.deepEqual( grounds( [ '#1a73e8', '#e8710a' ] ), kept, 'another item\'s value' );
+	assert.deepEqual( grounds( [ '#e8710a', '#1a73e8' ], { prop: 'color' } ), kept );
+	assert.deepEqual( grounds( [ '#e8710a', '#1a73e8' ], { state: 'hover' } ), kept );
+	assert.deepEqual( grounds( [ '#e8710a', '#1a73e8' ], { node: 'n1' } ), kept, 'another block\'s write' );
 } );

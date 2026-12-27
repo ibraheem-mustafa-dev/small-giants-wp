@@ -39,9 +39,9 @@ after( async () => {
 const LINE = '<div style="display:grid;grid-template-columns:72px 1fr auto"><span>Zookies</span><button>−</button><button>+</button><span>£12.00</span></div>';
 // A basket column: an order line with its controls, then the gift box, whose note box the page's own script adds once the tick box is
 // ticked (`reveals`: false adds nothing).
-const basket = ( { reveals = true, tick = true, boxFirst = false } = {} ) => `<div id="col" style="display:flex;flex-direction:column;gap:16px">
+const basket = ( { reveals = true, tick = true, boxFirst = false, boxMargin = 0 } = {} ) => `<div id="col" style="display:flex;flex-direction:column;gap:16px">
 	${ boxFirst ? '' : LINE }
-	<div id="box" style="background:#FFFAF0;border:2px dashed #3A2A22;border-radius:24px;padding:14px 20px">
+	<div id="box" style="background:#FFFAF0;border:2px dashed #3A2A22;border-radius:24px;padding:14px 20px;margin-top:${ boxMargin }px">
 		<label style="display:flex;align-items:center;gap:12px;min-height:52px">${ tick ? '<input id="t" type="checkbox" style="width:24px;height:24px">' : '' }<span style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:16px">This is a gift</span><span style="font-size:14px;color:#5E4A3D">Add a note.</span></span></label>
 	</div>
 	${ boxFirst ? LINE : '' }
@@ -53,9 +53,9 @@ document.getElementById( 't' )?.addEventListener( 'change', ( e ) => {
 	}
 } );
 </script>`;
-const find = async ( html ) => {
+const find = async ( html, over = {} ) => {
 	await page.setContent( `<!doctype html><body><main>${ html }</main></body>` );
-	return page.evaluate( findPartsInPage, { spec: SPEC, names: PARTS, props: READ_PROPS, pages: {} } );
+	return page.evaluate( findPartsInPage, { spec: { ...SPEC, parts: { ...SPEC.parts, panel: { ...SPEC.parts.panel, ...over } } }, names: PARTS, props: READ_PROPS, pages: {} } );
 };
 const style = ( found, part, prop ) => found[ part ]?.[ 0 ]?.styles?.[ prop ];
 
@@ -84,6 +84,10 @@ test( "MUST FAIL: the column's gap above the gift box is read as the box's top m
 	// A row lays its children side by side: its gap is no space above.
 	const row = await find( basket().replace( 'flex-direction:column', 'flex-direction:row' ) );
 	assert.equal( style( row, 'panel', 'stack:gap-before' ), '' );
+	// 'own': only where the part has a top margin of its own (the summary's Total row, whose live row above already keeps the gap).
+	const own = { stackGapBefore: 'own' };
+	assert.equal( style( await find( basket(), own ), 'panel', 'stack:gap-before' ), '', 'the gap alone needs no setting' );
+	assert.equal( style( await find( basket( { boxMargin: 4 } ), own ), 'panel', 'stack:gap-before' ), '16px' );
 	// A part that does not ask for it reads nothing.
 	assert.equal( style( found, 'help', 'stack:gap-before' ), '' );
 } );

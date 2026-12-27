@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "return 1 === seen.size && ! seen.has( 'other' ) ? [ ...seen ][ 0 ] : null;", "replace": "return null;", "why": "the drawing's colour is never read"},
+	{"file": "lib/fill-read-collect.mjs", "find": "return 1 === seen.size && ! seen.has( 'other' ) ? [ ...seen ][ 0 ] : null;", "replace": "return seen.has( 'other' ) ? null : [ ...seen ][ 0 ] ?? null;", "why": "a drawing in two colours is read as its first"},
+	{"file": "lib/fill-read-collect.mjs", "find": "return 1 === seen.size && ! seen.has( 'other' ) ? [ ...seen ][ 0 ] : null;", "replace": "return 1 === seen.size ? [ ...seen ][ 0 ] : null;", "why": "a gradient is read as a colour"},
+	{"file": "lib/fill-read-collect.mjs", "find": " || 'hidden' === g.visibility ) {", "replace": " ) {", "why": "a hidden shape is read as drawn"},
+	{"file": "lib/fill-read-collect.mjs", "find": "0 === parseFloat( g.strokeWidth ) ? 'none' : g.stroke", "replace": "g.stroke", "why": "a line of no width is read as drawn"},
+	{"file": "lib/fill-read-collect.mjs", "find": "if ( ! x.getClientRects().length || 'hidden' === g.visibility ) {", "replace": "if ( 'hidden' === g.visibility ) {", "why": "a shape held for reuse is read as drawn"}
+]

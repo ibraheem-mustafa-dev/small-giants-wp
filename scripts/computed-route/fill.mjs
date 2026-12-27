@@ -126,7 +126,7 @@ import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren, itemVariantsFirst, draftSheet } from './lib/fill-list-content.mjs';
 import { linePartWrites } from './lib/fill-line-part.mjs';
-import { itemOwnColourWrites, itemTextColourWrites } from './lib/fill-item-colours.mjs';
+import { itemOwnColourWrites, itemTextColourWrites, sharedItemGrounds } from './lib/fill-item-colours.mjs';
 import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
@@ -637,6 +637,10 @@ export async function fillSurface( o ) {
 		result.writes.push( ...itemOwn.writes );
 		result.unmapped = result.unmapped.filter( ( r ) => ! itemOwn.answered.includes( r ) );
 		result.notes.push( ...itemOwn.notes );
+		// A setting for every item that took one item's own ground is taken back (same module).
+		const itemGrounds = sharedItemGrounds( { nodes, flat, refOf, db, writes: result.writes } );
+		result.writes = result.writes.filter( ( w ) => ! itemGrounds.dropped.includes( w ) );
+		result.notes.push( ...itemGrounds.notes );
 		// RC12: the SVG the draft's code injects into an element (the skeleton inventory's per-width read), through the
 		// block's SVG content or inline SVG setting (lib/fill-injected-svg.mjs).
 		const injected = injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent: intakeParts.rootComponent, records: intakeParts.records } );

@@ -93,3 +93,37 @@ export function itemOwnColourWrites( { nodes, flat, refOf, db, unmapped = [] } )
 	}
 	return out;
 }
+
+// An item's own ground, saved in the item (a reviewer's initials on their own colour: a field of role `colour-background`), is no colour of
+// the setting that paints every item: where the items' grounds differ and the block's setting was written from one item with that item's own
+// value, the write is taken back, so the next item added starts from the block's own colour. One ground every item shares is the block's.
+// Returns { dropped: [ the write rows taken back ], notes }.
+const NTH = /:nth-of-type\((\d+)\)/g;
+
+export function sharedItemGrounds( { nodes, flat, refOf, db, writes = [] } ) {
+	const out = { dropped: [], notes: [] };
+	const same = ( a, b ) => {
+		const [ x, y ] = [ parseColour( String( a ) ), parseColour( String( b ) ) ];
+		return x && y ? toHex( x ).toLowerCase() === toHex( y ).toLowerCase() : String( a ) === String( b );
+	};
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		for ( const { array_attr: attr, field_key: key } of db.prepare( 'SELECT array_attr, field_key FROM array_item_schema WHERE block_slug = ? AND role = ?' ).all( rec.name, 'colour-background' ) ) {
+			const items = node?.attributes?.[ attr ];
+			const own = ( Array.isArray( items ) ? items : [] ).map( ( it ) => String( it?.[ key ] ?? '' ).trim() );
+			if ( new Set( own.filter( Boolean ) ).size < 2 ) {
+				continue;
+			}
+			for ( const w of writes ) {
+				const at = [ ...String( w.slot ?? '' ).matchAll( NTH ) ].map( ( m ) => own[ Number( m[ 1 ] ) - 1 ] );
+				if ( w.node !== refOf( node ) || 'background-color' !== w.prop || w.state || 'string' !== typeof w.after || ! at.some( ( v ) => v && same( v, w.after ) ) ) {
+					continue;
+				}
+				w.before ? setAttr( node, { attr: w.attr, value: w.before, merge: 'replace' } ) : delete node.attributes[ w.attr ];
+				out.dropped.push( w );
+				out.notes.push( `${ refOf( node ) } ${ rec.name }: ${ w.attr } left unset, ${ JSON.stringify( w.after ) } is one item's own ground (${ attr }[].${ key })` );
+			}
+		}
+	}
+	return out;
+}

@@ -13,6 +13,24 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	let decorated = null;
 	let lineReaders = null;
 	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
+	// The one colour every visible shape of an element's inline drawings is painted in (fill and stroke), or null where it holds no drawing,
+	// a paint is no plain colour (a gradient) or the shapes use two or more.
+	const oneDrawnColour = ( el ) => {
+		const seen = new Set();
+		for ( const x of el.querySelectorAll( 'path, circle, rect, ellipse, line, polyline, polygon, text' ) ) {
+			const g = getComputedStyle( x );
+			// A shape held for reuse (defs, a clip path, a mask, a symbol) draws no box of its own.
+			if ( ! x.getClientRects().length || 'hidden' === g.visibility ) {
+				continue;
+			}
+			for ( const v of [ g.fill, 0 === parseFloat( g.strokeWidth ) ? 'none' : g.stroke ] ) {
+				if ( 'none' !== v && ! /^rgba\([^)]*,\s*0\)$/.test( v ) ) {
+					seen.add( /^(?:rgb|color|oklch|oklab|lab|lch)/.test( v ) ? srgb( v ) : 'other' );
+				}
+			}
+		}
+		return 1 === seen.size && ! seen.has( 'other' ) ? [ ...seen ][ 0 ] : null;
+	};
 	const srgb = ( v ) => {
 		if ( ! /^(oklab|oklch|lab|lch|color)\(/.test( v ) ) {
 			return v;
@@ -957,15 +975,18 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			}
 		}
 		// collectPair reads a text colour off the paint carrying most of its text (parity/lib/paint.mjs::textCarrier); an element with no text (an icon-only link)
-		// keeps its own, which a glyph drawn in currentColor paints and lib/fill-state.mjs::holdDefaults holds with its ground.
+		// keeps its own, which a glyph drawn in currentColor paints and lib/fill-state.mjs::holdDefaults holds with its ground. A drawing with one
+		// colour of its own (an svg stroked `#141414` in a button whose text colour is the browser's black) shows that colour, and nothing shows
+		// the element's: the drawing's is the colour read. A drawing in two or more colours has no one colour to read.
+		const drawnColour = props.includes( 'color' ) && ! snap.styles.color ? oneDrawnColour( el ) : null;
 		if ( props.includes( 'color' ) && ! snap.styles.color ) {
-			snap.styles.color = srgb( getComputedStyle( el ).color );
+			snap.styles.color = drawnColour ?? srgb( getComputedStyle( el ).color );
 		}
 		// The element's own colour, beside the carrier's: an element with no words of its own (a timeline's list of entries) reads the colour of
 		// its first text, a part's (an outlined date: transparent), while `currentcolor`, its hover colour and the colour it hands down are its own
 		// (lib/fill-state.mjs::holdDefaults holds that one).
 		if ( props.includes( 'color' ) ) {
-			snap.ownColour = srgb( getComputedStyle( el ).color );
+			snap.ownColour = drawnColour ?? srgb( getComputedStyle( el ).color );
 		}
 		const spaced = props.includes( 'column-gap' ) && snap.styles ? separatorSpace( el ) : null;
 		null !== spaced && ( snap.styles[ 'column-gap' ] = `${ spaced }px` );

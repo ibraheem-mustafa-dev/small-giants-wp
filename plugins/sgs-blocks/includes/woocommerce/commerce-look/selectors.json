@@ -1323,10 +1323,16 @@
 			"cart": ".wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)",
 			"checkout": ".wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)",
 			"wc_version": "11.2.1",
-			"state": "basket filled; any user; any width; the total row has its own totals wrapper",
+			"state": "basket filled; any user; any width; the total row has its own totals wrapper, which draws its line and its padding, so the space above the row is this wrapper's margin (the row above keeps a bottom margin that collapses with it: the larger of the two is the space above the line)",
 			"needs": {
 				"basket": "filled"
-			}
+			},
+			"prefix": "sgsTotalsFooterItem",
+			"element": "total-row",
+			"columns": [
+				"margin"
+			],
+			"label": "Total row"
 		},
 		"item_variant": {
 			"cart": ".wc-block-cart-items__row .wc-block-components-product-metadata, .wc-block-cart-items__row .wc-block-components-product-metadata__description > p, .wc-block-cart-items__row .wc-block-components-product-metadata__variation-data, .wc-block-cart-items__row .wc-block-components-product-details",
@@ -2661,8 +2667,7 @@
 			},
 			"columns": [
 				"align_items",
-				"justify_content",
-				"margin"
+				"justify_content"
 			],
 			"label": "Total row"
 		},

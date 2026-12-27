@@ -295,12 +295,12 @@ const nested = ( a, b ) => {
 	const [ x, y ] = [ LOOSE( String( a ?? '' ) ), LOOSE( String( b ?? '' ) ) ];
 	return '' === x || '' === y || x === y || x.startsWith( `${ y } > ` ) || y.startsWith( `${ x } > ` );
 };
-// A setting written for an element of a block inside this one (lib/fill-ancestor.mjs: a form's field look, owned by a part no target
-// of the node reads) is not the target's own, so its slots are not carried.
-function holdSlots( cal, node, slot, prop, rest, apart = new Set(), targets = [] ) {
+// A setting written from another element (a reviewer's initials on their own ground, or a form's field look written from a block inside it,
+// lib/fill-ancestor.mjs) is that element's in every slot it paints, one no target reads included: the target's value is never carried to it.
+function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
 	const owned = ownedParts( cal, node, slot, prop );
-	const ofInner = ( attr ) => ( ( o ) => !! o && targets.length > 0 && ! targets.some( ( t ) => LOOSE( t.slot ) === LOOSE( o.from ) ) )( ownerOf( node, attr ) );
-	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && ! ofInner( attr ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
+	const ofOther = ( attr ) => ( ( o ) => !! o && LOOSE( o.from ) !== LOOSE( slot ) )( ownerOf( node, attr ) );
+	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && ! ofOther( attr ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
 	return [ ...new Set( [ slot, ...[ ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ].filter( ( p ) => ! owned.has( partOf( p ) ) ) ] ) ];
 }
 
@@ -431,7 +431,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			// A link or button inside an element that is neither, drawn in another resting value, holds its own: the wrapper's value never
 			// reaches that control's hover setting.
 			const controls = new Set( isControl( target ) ? [] : ( rec.targets || [] ).filter( ( t ) => t !== target && isControl( t ) && ( ( theirs ) => READ_WIDTHS.some( ( w ) => undefined !== theirs?.[ w ] && undefined !== rest[ prop ]?.[ w ] && theirs[ w ] !== rest[ prop ][ w ] ) )( restingOf( reads, t.id )[ prop ] ) ).map( ( t ) => LOOSE( t.slot ) ) );
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart, rec.targets ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db } ) );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db } ) );
 			if ( declared( state, prop ) || ( composed && longhands( prop ).some( ( p ) => declared( state, p ) ) ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
@@ -476,7 +476,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				if ( ! calSameBox( cal, target.slot, at ) ) {
 					continue;
 				}
-				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart, rec.targets ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
+				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
 				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
 		}

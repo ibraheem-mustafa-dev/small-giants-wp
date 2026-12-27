@@ -5371,6 +5371,15 @@
   ],
   "woocommerce/checkout": [
     {
+      "setting": "sgsTotalsFooterItemMargin",
+      "part": "wc-block-components-totals-footer-item",
+      "props": [
+        "margin"
+      ],
+      "state": null,
+      "why": "The Total row's margin moved to the totals wrapper that draws the row's line and padding (sgsTotalDivider, sgsTotalPadding), so the space above the row sits above its line instead of between the line and the words; the new record places it there."
+    },
+    {
       "setting": "sgsSummaryPlacement",
       "part": "wc-block-checkout__actions",
       "props": [
@@ -5664,6 +5673,17 @@
       ],
       "state": null,
       "why": "The rule could never match: the upload box's label holds no control and the file input covers it, so the label is never focused or pressed. The hover colour prints on the zone, for the mouse and for a finger."
+    }
+  ],
+  "woocommerce/cart": [
+    {
+      "setting": "sgsTotalsFooterItemMargin",
+      "part": "wc-block-components-totals-footer-item",
+      "props": [
+        "margin"
+      ],
+      "state": null,
+      "why": "The Total row's margin moved to the totals wrapper that draws the row's line and padding (sgsTotalDivider, sgsTotalPadding), so the space above the row sits above its line instead of between the line and the words; the new record places it there."
     }
   ]
 }

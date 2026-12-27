@@ -6,5 +6,11 @@
 	{"file": "lib/fill-item-colours.mjs", "find": "next[ key.array_attr ] = items.map( ( it, n ) => ( n === i ? { ...it, [ attr ]: value } : it ) );", "replace": "next[ key.array_attr ] = items;", "why": "the later item keeps the first item's colour"},
 	{"file": "lib/fill-item-colours.mjs", "find": " .* at every tier;/;", "replace": "/;", "why": "a difference at one width is written for every width"},
 	{"file": "lib/fill-item-colours.mjs", "find": "|| ( row.state && 'default' !== row.state ) ) {", "replace": ") {", "why": "a hover colour is written as the resting one"},
-	{"file": "lib/fill-item-colours.mjs", "find": "|| '' !== String( items[ i ][ attr ] ?? '' ) ) {", "replace": ") {", "why": "an item's held colour is overwritten"}
+	{"file": "lib/fill-item-colours.mjs", "find": "|| '' !== String( items[ i ][ attr ] ?? '' ) ) {", "replace": ") {", "why": "an item's held colour is overwritten"},
+	{"file": "lib/fill-item-colours.mjs", "find": "if ( new Set( own.filter( Boolean ) ).size < 2 ) {", "replace": "if ( false ) {", "why": "a ground every item shares is taken back"},
+	{"file": "lib/fill-item-colours.mjs", "find": "'background-color' !== w.prop || w.state", "replace": "w.state", "why": "another property of the item is taken back"},
+	{"file": "lib/fill-item-colours.mjs", "find": "|| w.state || 'string' !== typeof w.after", "replace": "|| 'string' !== typeof w.after", "why": "a hover ground is taken back"},
+	{"file": "lib/fill-item-colours.mjs", "find": "|| ! at.some( ( v ) => v && same( v, w.after ) ) ) {", "replace": ") {", "why": "a value that is not the item's own is taken back"},
+	{"file": "lib/fill-item-colours.mjs", "find": "w.before ? setAttr( node, { attr: w.attr, value: w.before, merge: 'replace' } ) : delete node.attributes[ w.attr ];", "replace": "delete node.attributes[ w.attr ];", "why": "the value before the write is lost"},
+	{"file": "lib/fill-item-colours.mjs", "find": "\t\t\t\tout.dropped.push( w );\n", "replace": "", "why": "the write is left in the report"}
 ]

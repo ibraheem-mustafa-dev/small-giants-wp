@@ -26,7 +26,7 @@ body { margin: 0 } .bar { position: sticky; top: 0; height: 40px } @media (max-w
 a { display: inline-flex; width: 34px; height: 34px; background: rgb(200, 0, 0) } .icon { color: rgb(10, 20, 30) }
 .word { color: rgb(1, 2, 3) } .word span { color: rgb(0, 0, 255) } .gone { display: block; width: 20px; height: 20px }
 </style></head><body>
-<header class="bar"><a class="icon" href="/x"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M0 0h16v16z" fill="#fff"/></svg></a><a class="word" href="/y"><span>Hi</span></a></header>
+<header class="bar"><a class="icon" href="/x"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M0 0h16v16z" fill="currentColor"/></svg></a><a class="word" href="/y"><span>Hi</span></a></header>
 <div class="gone"></div>
 <script>new MutationObserver( () => document.querySelector( '.gone[data-fill-owner]' )?.remove() ).observe( document.body, { attributes: true, subtree: true, attributeFilter: [ 'data-fill-owner' ] } );</script>
 </body></html>`;
@@ -43,7 +43,7 @@ before( async () => {
 } );
 after( () => served?.close() );
 
-test( 'MUST FAIL (R1): an element with no text reads its own colour, so a hold can pair it with its ground', () => {
+test( 'MUST FAIL (R1): an element with no text, whose drawing takes its colour, reads its own colour, so a hold can pair it with its ground', () => {
 	for ( const w of [ 375, 768, 1440 ] ) {
 		assert.equal( read.widths[ w ][ '1:' ].styles.color, 'rgb(10, 20, 30)', `the icon link's colour at ${ w }px` );
 	}
