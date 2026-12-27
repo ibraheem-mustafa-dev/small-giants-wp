@@ -53,6 +53,192 @@
   },
   {
    "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT li",
+   "props": [
+    "width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "container"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set )",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
    "part": "ROOT",
    "props": [
     "padding"
@@ -80,6 +266,256 @@
    ]
   },
   {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceAbove",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT li",
+   "props": [
+    "width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "container"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set )",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
    "setting": "sgsShopSliderBarSpaceBelow",
    "part": "wc-block-product-filter-price-slider__range",
    "props": [
@@ -91,6 +527,256 @@
    "kind": "value",
    "values": [
     "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderBarSpaceBelow",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT li",
+   "props": [
+    "width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "container"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set )",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
    ]
   },
   {
@@ -108,6 +794,520 @@
    ]
   },
   {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderLabelColour",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT li",
+   "props": [
+    "width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "container"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set )",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "ROOT",
+   "props": [
+    "padding"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-set.sgs-wc-product-filter-price-slider.sgs-wc-product-filter-price-slider",
+   "kind": "value",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderSpaceUnder",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT li",
+   "props": [
+    "max-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT li",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT li",
+   "props": [
+    "width"
+   ],
+   "state": ".is-flex-container",
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set.is-flex-container.is-flex-container.is-flex-container > li",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "container"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wp-block-woocommerce-product-collection:has( > .wc-block-product-template.sgs-shop-set )",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".wc-block-product-template.sgs-shop-set",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
    "setting": "sgsShopSliderTrackSize",
    "part": "wc-block-product-filter-price-slider__range",
    "props": [
@@ -118,6 +1318,70 @@
    "selector": ".sgs-shop-filters .wc-block-product-filter-price-slider__range",
    "kind": "value",
    "unproved": "rule-needs-absent-markup",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media ( max-width: 767.98px )"
+   ],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
+   "values": [
+    "37px"
+   ]
+  },
+  {
+   "setting": "sgsShopSliderTrackSize",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-shop-narrow-grid .sgs-shop-layout .wc-block-product-template",
+   "kind": "value",
+   "unproved": "part-printed-elsewhere",
    "values": [
     "37px"
    ]
@@ -159,6 +1423,120 @@
   ],
   [
    "sgsShopSliderBarSpaceAbove",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "container"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
    "ROOT",
    [
     "padding"
@@ -176,10 +1554,318 @@
    []
   ],
   [
+   "sgsShopSliderBarSpaceAbove",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceAbove",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "container"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
    "sgsShopSliderBarSpaceBelow",
    "wc-block-product-filter-price-slider__range",
    [
     "margin"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderBarSpaceBelow",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "container"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ]
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "ROOT",
+   [
+    "grid-template-columns"
    ],
    null,
    []
@@ -194,6 +1880,323 @@
    []
   ],
   [
+   "sgsShopSliderLabelColour",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderLabelColour",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "container"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ]
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "ROOT",
+   [
+    "padding"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderSpaceUnder",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "container"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@container sgs-shop-grid (min-width: 1280px)"
+   ]
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
    "sgsShopSliderTrackSize",
    "wc-block-product-filter-price-slider__range",
    [
@@ -201,49 +2204,574 @@
    ],
    null,
    []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media ( max-width: 767.98px )"
+   ]
+  ],
+  [
+   "sgsShopSliderTrackSize",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
   ]
  ],
  "proofCache": [
   {
-   "fp": "c517e7fa1d7e1d92",
+   "fp": "082911f6ad3cb67c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "91a79d92793eed15",
+   "fp": "1821c048cdb0a0ff",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "faededc7d04a2406",
+   "fp": "cc75a5fd96eccb51",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4841a818e377460b",
-   "v": "proved",
-   "kind": "switched-on"
+   "fp": "111a85721e58e1ce",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
   },
   {
-   "fp": "4b0ff0b8104be1c9",
-   "v": "proved",
-   "kind": "value"
+   "fp": "7e1155a376ddf4c8",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
   },
   {
-   "fp": "8d0584ba8cc570ba",
-   "v": "proved",
-   "kind": "value"
+   "fp": "0509718cd060f759",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
   },
   {
-   "fp": "47047d615935f176",
-   "v": "proved",
-   "kind": "value"
+   "fp": "4aba3e9986771a6d",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
   },
   {
-   "fp": "e99c62c2f7ff1bbc",
+   "fp": "7de9722c0166cdad",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "218d7b45b115b75d",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "4decc2664053d80c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "36d6dfadea4178d4",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "924f9b6115551b20",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "1cadcda20d5e9b3f",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "02dbf3d7027b0182",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "44c988a294cc44b2",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "6e391ea75f3eb098",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "8bad49038e2075ff",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "4ee1bc1292c2298b",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "2407d3d79129f3e0",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "029d9547b7c81a71",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "4571a73381a5a5c0",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "15edb9fdc6c95455",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "b0d16699034a2331",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "8ce21b09d74cd02c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "e696cb10c09be2a2",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "c4e8c603454200f1",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "872965a3b4342039",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "ea3644084799ee66",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "5088aaa46e35bdbd",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "1bd74f7edd7bbd9a",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "164aeefb42b46a74",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "b5eb2acb39164f7a",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "24c99bb3e18670e4",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "fdab51f7c273994e",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "7526894f10750bd8",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "9923ba3e15c385d9",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "1294e5d406fbd13a",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "b3cee991cf3c1b84",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "c8913c5c1b6f398e",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "a0e1f9225e14769c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "3283aefba3c6fcdf",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "8949e48926c23e84",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "67c098918ddae899",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "3cb0e522479364cf",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "fc33ac2baac27b66",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "7458292a194e5419",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "fa6e634a5fbde302",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "1fa33798ddb76ab2",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "e7f5a140ebec7591",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "09c9e2b724448586",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "3e39c552f6d3406d",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "a15897179766a5ce",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "f3757aba36a541cc",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "a337e7519b30137f",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "50694028ec095cdc",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "2e092f2ea1032967",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "ef4768bbf95304a8",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "2865ada1cf7110e1",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "7a1e7e22dc8eaed2",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "de54b8ab0737a3e5",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "0d8a0a46f42f7434",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "9ea6538eacf0c5bd",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "452f9a78c3ee073d",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "2943e9336b1bc42f",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "ab0d13126c9e1cdc",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "ad4137463fde515c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "c15e6c687028a06e",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "4c8fb3e964328fdd",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "95875d9641158626",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "70c5adbac78e4049",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "173e4f4da4746157",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "81575cc6f40a18fe",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "e5a99f4327f4973e",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "f6004a4303324915",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "cc606ceaf60df5aa",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "6491ae61390404f5",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "7987f1f5af9c2615",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "109f982f40a58f39",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "4e5aba35bbf4b2f5",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "4b04f18d2d798237",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "013c0cf2dcdbc472",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "722f246bf81942a4",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "c999d28e047e6b0c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "5575f52563cb6cfa",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "11b96bf17ba93f47",
+   "v": "blind",
+   "kind": "value",
+   "cause": "rule-needs-absent-markup"
+  },
+  {
+   "fp": "b2a019da3890a167",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "b2535da88c020134",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "9e8ef20121380468",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
+  },
+  {
+   "fp": "607ca24e1d8d15e8",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-printed-elsewhere"
   }
  ],
  "accounted": {
@@ -320,7 +2848,7 @@
    "includes/forms/field-edge-colour.php": "9a37018038e3b89b",
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
-   "includes/forms/field-own-style.php": "1048ebfee96c072f",
+   "includes/forms/field-own-style.php": "3703a05662254e13",
    "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
@@ -344,7 +2872,7 @@
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
@@ -518,13 +3046,13 @@
    "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
-   "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
+   "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
    "includes/woocommerce/commerce-look/summary.php": "f39756ae5cccf817",
-   "includes/woocommerce/commerce-look/table.php": "6fa3f434bd04cdd9",
+   "includes/woocommerce/commerce-look/table.php": "b205191f8b93a7e9",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
-   "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
+   "includes/woocommerce/commerce-look/writer.php": "f9633845d171f2eb",
+   "includes/woocommerce/shop-settings/css.php": "6c07620af70595c1",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
    "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
    "reach:assets/css/extensions.css": "87295fd65d43571f",
@@ -571,7 +3099,7 @@
    "fixture-entry": "01a7b3ba7be0289d",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "1c795122265c1a77",
+  "outputs": "ea3e455d9bd88412",
   "theme": "78045793764dd7f7",
   "classes": [
    "max",
@@ -583,6 +3111,7 @@
    "sgs-shop-set",
    "sgs-shop-set-5b361cf2",
    "sgs-shop-set-9e4602b5",
+   "sgs-shop-set-a5b74c6f",
    "sgs-shop-set-d0236eaa",
    "sgs-shop-set-f9028bfc",
    "sgs-wc-product-filter-price-slider",

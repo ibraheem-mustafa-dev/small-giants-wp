@@ -502,97 +502,97 @@
  ],
  "proofCache": [
   {
-   "fp": "c5ce612c56ff1724",
+   "fp": "b2a38e4ef0e50c0e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c440d3ffb013054d",
+   "fp": "6d33f35094204fda",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cb3e387d9caae009",
+   "fp": "c7f38d3e2dfa92ed",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "18658c3e5b7e349f",
+   "fp": "ff52167877a9248a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c72d5a04fae9a4ad",
+   "fp": "a98ca1f650ef8868",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "30a9fb45054dcd74",
+   "fp": "d3120947bd5c245b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "be2f4206418ca1ba",
+   "fp": "04538bc63770a69a",
    "v": "removed"
   },
   {
-   "fp": "8fc5bd773d49b39e",
+   "fp": "35b08adbcd7db747",
    "v": "removed"
   },
   {
-   "fp": "261217431a3ce69e",
+   "fp": "8ceb4e94a8a372e9",
    "v": "removed"
   },
   {
-   "fp": "1fbf8bcecb022588",
+   "fp": "328794f3e746d0e1",
    "v": "removed"
   },
   {
-   "fp": "f4c1997aa17c0671",
+   "fp": "f6a3712769961619",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9552b7dea652e3de",
+   "fp": "08336c4551cdfe11",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "48af3226579b68f7",
+   "fp": "48acb2db88df6310",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "ce2d6d9d69cd333d",
+   "fp": "b349ef594e3b196f",
    "v": "removed"
   },
   {
-   "fp": "b86630cee40c4ebb",
+   "fp": "f9da2e7db9afeef4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d4ce646f3d9b0c92",
+   "fp": "03d32b406ca03bd8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9b71eb02957b936f",
+   "fp": "b06ee2a79278b07a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "43f250c1fd874488",
+   "fp": "ef65c56bd0c1dab8",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a03a7b4c96d29085",
+   "fp": "e723b5770ef367d5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "258148ddbdb4fc7d",
+   "fp": "3ab5e806f772cb03",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -683,7 +683,7 @@
    "includes/forms/field-edge-colour.php": "9a37018038e3b89b",
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
-   "includes/forms/field-own-style.php": "1048ebfee96c072f",
+   "includes/forms/field-own-style.php": "3703a05662254e13",
    "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
@@ -707,7 +707,7 @@
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
@@ -889,13 +889,13 @@
    "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
-   "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
+   "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
    "includes/woocommerce/commerce-look/summary.php": "f39756ae5cccf817",
-   "includes/woocommerce/commerce-look/table.php": "6fa3f434bd04cdd9",
+   "includes/woocommerce/commerce-look/table.php": "b205191f8b93a7e9",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
-   "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
+   "includes/woocommerce/commerce-look/writer.php": "f9633845d171f2eb",
+   "includes/woocommerce/shop-settings/css.php": "6c07620af70595c1",
    "src/blocks/container/render.php": "f3a1310780a20873",
    "shipped:src/blocks/container/style.css": "34941b3abad1f0e6",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",

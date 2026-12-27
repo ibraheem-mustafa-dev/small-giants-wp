@@ -1999,12 +1999,12 @@
  ],
  "proofCache": [
   {
-   "fp": "fe977009e920b78f",
+   "fp": "1d98354ebd262c46",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c7ba97f8c98fff5a",
+   "fp": "663cda463eff0ba1",
    "v": "proved",
    "kind": "value"
   },
@@ -2249,13 +2249,13 @@
    "kind": "switched-on"
   },
   {
-   "fp": "fd23d9853a4fae72",
+   "fp": "7bbce8fdf79abb73",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d0924f3f37a198ea",
+   "fp": "d79fe295e3c04414",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
@@ -2276,12 +2276,12 @@
    "kind": "switched-on"
   },
   {
-   "fp": "7bb79d18c85f37d9",
+   "fp": "81e44fc8bea2c525",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a0fbadef0bcb75d6",
+   "fp": "42287d00b28bcc9d",
    "v": "proved",
    "kind": "value"
   },
@@ -2291,20 +2291,20 @@
    "kind": "switched-on"
   },
   {
-   "fp": "08dc4c1838692dec",
+   "fp": "a0e1a144dda877b9",
    "v": "removed"
   },
   {
-   "fp": "d33721e352287c5b",
+   "fp": "e838ea2aa4e0c279",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "88ddfe3b45835281",
+   "fp": "3fd8d3b746a3be32",
    "v": "removed"
   },
   {
-   "fp": "432d578265decd56",
+   "fp": "67222f18f1f4e682",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -2314,20 +2314,20 @@
    "kind": "switched-on"
   },
   {
-   "fp": "fa3dc721c366d74c",
+   "fp": "ce769f6f9db03f45",
    "v": "removed"
   },
   {
-   "fp": "5ed68c207ed6fccd",
+   "fp": "aba041af5d378782",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "feb36706266b1ac0",
+   "fp": "a22ca581f599aa47",
    "v": "removed"
   },
   {
-   "fp": "74089dde56b176c2",
+   "fp": "cf45626ef76637e6",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -2425,7 +2425,7 @@
    "includes/helpers-button-inner-kses.php": "6529a7214b03915c",
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",

@@ -240,6 +240,15 @@
       ],
       "state": null,
       "why": "The hover gradient was tried without its resting gradient, so switching the ring on moved the photo's box; with the two paired by the part's element map, the hover gradient paints the ring (sgs-media-box::before) and the resting gradient holds the box's width."
+    },
+    {
+      "setting": "collapsePoint",
+      "part": "ROOT::before",
+      "props": [
+        "mask-image"
+      ],
+      "state": null,
+      "why": "The line's drawing mask belongs to connectorDrawIn, which still holds it. collapsePoint was listed only while its probe page also drew the line; the probe page now carries entry images, and the setting itself never chooses a mask."
     }
   ],
   "sgs/icon-list": [
@@ -5587,6 +5596,17 @@
       ],
       "state": null,
       "why": "No plan ever printed an element of this class: the plan title is .sgs-pricing-table__name, which holds the same placements. The rules that named the unused class are gone."
+    }
+  ],
+  "sgs/form": [
+    {
+      "setting": "successPadding",
+      "part": "sgs-form__sent",
+      "props": [
+        "padding"
+      ],
+      "state": null,
+      "why": "The panel's fill, frame and padding follow successDisplay: a form kept in place (the default, which the record draws) pads its message box, and only `replace` pads the sent view (includes/forms/sent-view.php::sgs_form_sent_css). The new record places it on the message box."
     }
   ]
 }

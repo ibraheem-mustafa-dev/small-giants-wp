@@ -2,7 +2,7 @@
   "_meta": {
     "purpose": "Spec 35 UNIT A0 roster \u2014 the audit denominator. DB-first, regenerate after /sgs-update.",
     "source": "sgs-framework.db blocks(source=sgs,status=built,is_stale=0)",
-    "count": 106,
+    "count": 107,
     "generator": "scripts/consistency/build-roster.py"
   },
   "blocks": [
@@ -333,7 +333,7 @@
       "has_render_php": true,
       "surfaces": {
         "styling": false,
-        "colour": false,
+        "colour": true,
         "link": false,
         "media": false,
         "animation": false
@@ -844,6 +844,25 @@
         "styling": false,
         "colour": true,
         "link": true,
+        "media": false,
+        "animation": false
+      },
+      "qualifies": {
+        "paintDeclarations": 0,
+        "replacedCoreSupports": []
+      }
+    },
+    {
+      "slug": "sgs/form-sent",
+      "title": "SGS Form: after sending",
+      "category": "sgs-forms",
+      "tier": "block",
+      "replaces": null,
+      "has_render_php": true,
+      "surfaces": {
+        "styling": false,
+        "colour": false,
+        "link": false,
         "media": false,
         "animation": false
       },
@@ -2162,7 +2181,7 @@
         "styling": true,
         "colour": true,
         "link": true,
-        "media": false,
+        "media": true,
         "animation": false
       },
       "qualifies": {

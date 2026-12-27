@@ -1376,6 +1376,12 @@
       null,
       "content-block",
       null
+    ],
+    [
+      "sgs/form-sent",
+      null,
+      "content-block",
+      null
     ]
   ]
 }

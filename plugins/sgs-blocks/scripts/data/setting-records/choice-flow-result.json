@@ -1672,17 +1672,17 @@
  ],
  "proofCache": [
   {
-   "fp": "9aa1316dce8cbafe",
+   "fp": "d9f9f2516a08f7f3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e1de6d8dea190921",
+   "fp": "f36b34643638fea1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "94745666275dc121",
+   "fp": "478c35e624ba4a08",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -1709,12 +1709,12 @@
    "kind": "switched-on"
   },
   {
-   "fp": "7e495a2ed867c71d",
+   "fp": "59bf36be2954769d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f8fa017ebe85e330",
+   "fp": "a055ab6c032b3cd8",
    "v": "proved",
    "kind": "value"
   },
@@ -1724,22 +1724,22 @@
    "kind": "value"
   },
   {
-   "fp": "59705301cc6ab3e3",
+   "fp": "ec386279bac2a929",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "04f4605ce827cfb7",
+   "fp": "d3ef02c5042ea44c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "20d0487aea069371",
+   "fp": "7c00a0105a3d09ce",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1e72f791174b19ae",
+   "fp": "330d9481470e0a2d",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -1769,12 +1769,12 @@
    "kind": "switched-on"
   },
   {
-   "fp": "076dec9c87d410ed",
+   "fp": "23b03be9e58ac605",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "caaf75f45c44c417",
+   "fp": "95e1e956db79fa24",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -1784,7 +1784,7 @@
    "kind": "switched-on"
   },
   {
-   "fp": "47362bb6741e66b6",
+   "fp": "a2c44f3ddd3838df",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -1909,29 +1909,29 @@
    "kind": "switched-on"
   },
   {
-   "fp": "1753aed54492dece",
+   "fp": "b529eac4b3557591",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "ec03c6acb268e0ec",
+   "fp": "ca47ed46fec7a9a1",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "bbc664f5d2df01af",
+   "fp": "68a190108f49226d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "084d27ecd81a7c92",
+   "fp": "c62989a733ad6650",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "00d8e9341ff96466",
+   "fp": "85df215906941450",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -1943,6 +1943,12 @@
    "body",
    "buttonShowsTotal",
    "buyNowLabel",
+   "emailButtonBackground",
+   "emailButtonBackgroundHover",
+   "emailButtonColour",
+   "emailButtonColourHover",
+   "emailFieldBorderColour",
+   "emailFieldBorderColourHover",
    "emailLabel",
    "heading",
    "rateLimit",
@@ -1995,13 +2001,13 @@
    "includes/choice-flow-bands.php": "8f1ba7a1dae0857b",
    "includes/choice-flow-buttons.php": "2810212f0af999e9",
    "includes/choice-flow-chrome.php": "f400e09346605b60",
-   "includes/choice-flow-colour.php": "e789aec15d2b17d2",
+   "includes/choice-flow-colour.php": "a03e7267ed47b2cb",
    "includes/choice-flow-footer.php": "2fb3fce728d13f45",
    "includes/choice-flow-product-attribute-step.php": "ded5c2cd30309e8b",
-   "includes/choice-flow-showcase.php": "b892c5feef0c51e0",
-   "includes/choice-flow-summary.php": "568fb4bd1162c628",
+   "includes/choice-flow-showcase.php": "3eeb524488efd684",
+   "includes/choice-flow-summary.php": "7528da5863ddf634",
    "includes/choice-flow-term-details.php": "996ded889b0e0d2d",
-   "includes/choice-flow-variation-seed.php": "49571a6442834a8b",
+   "includes/choice-flow-variation-seed.php": "1f431fafec6573f6",
    "includes/class-card-grid-template.php": "5d8e13453a51384d",
    "includes/class-configurator-meta.php": "aa73c17b1680d211",
    "includes/class-custom-css-scoper.php": "fb234bd671cb9c7b",
@@ -2058,7 +2064,7 @@
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-press.php": "896e87743067f17b",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
@@ -2234,13 +2240,13 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "src/blocks/choice-flow-question/helpers-addon-pricing.php": "3d55fc5170fef92a",
-   "src/blocks/choice-flow-result/block.json": "aed77591aa559269",
-   "src/blocks/choice-flow-result/render.php": "0293980737e25874",
+   "src/blocks/choice-flow-result/block.json": "f6978d6a34dda739",
+   "src/blocks/choice-flow-result/render.php": "62c2c07c7300170f",
    "src/blocks/choice-flow-result/style.css": "62288788200f7a90",
    "src/blocks/choice-flow/render.php": "42150aedd02815df",
-   "src/blocks/form-step/render.php": "1bb70bee26747ce2",
+   "src/blocks/form-step/render.php": "203ed9d070b4ae9e",
    "shipped:src/blocks/choice-flow-result/style.css": "c184aa233af7fab8",
-   "shipped:src/blocks/choice-flow/style.css": "bb856935a6691690",
+   "shipped:src/blocks/choice-flow/style.css": "948cefdcc7c458f9",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
    "reach:assets/css/device-toggle.css": "f2dd78af2e58cb19",
    "reach:assets/css/extensions.css": "8b760677a7249ffc",
@@ -2286,7 +2292,7 @@
    "fixture-entry": "f339fc262ada3e48",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "e0a65a810fff126b",
+  "outputs": "d40f55a3685d944a",
   "theme": "5e07398ffd09f654",
   "classes": [
    "sgs-child-sizing",

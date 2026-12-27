@@ -237,47 +237,47 @@
  ],
  "proofCache": [
   {
-   "fp": "2d3d65a09fe25c8d",
+   "fp": "0faaa1e4033a0145",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4652b0f93af45b00",
+   "fp": "49894bba8a8eb7a7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c4d6daa2b50205ce",
+   "fp": "7cf853c4dad759fb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0521068dce093189",
+   "fp": "0db11775ef3cc4eb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c58d136bccf67e37",
+   "fp": "3b521d072617e3e0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4dfb85e004225b12",
+   "fp": "23286ca91373de12",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cc9dd1b42e41e97a",
+   "fp": "34b479732dd6ab6c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b0a720ddf85bf58b",
+   "fp": "e49fd123a70289fd",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "fd530d026d544b1a",
+   "fp": "cc796c2500f4e13c",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -397,7 +397,7 @@
    "includes/forms/field-edge-colour.php": "9a37018038e3b89b",
    "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
-   "includes/forms/field-own-style.php": "1048ebfee96c072f",
+   "includes/forms/field-own-style.php": "3703a05662254e13",
    "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/fx-cursor-field.php": "8d64c9811e0c51f3",
    "includes/fx-flip-woocommerce.php": "daf0d7bc59fcc53d",
@@ -421,7 +421,7 @@
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-preset.php": "3a22089e296e6291",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
@@ -595,13 +595,13 @@
    "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
-   "includes/woocommerce/commerce-look/payment-coupon.php": "4a2a6337b66c2c27",
+   "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "841f8e081c35c146",
    "includes/woocommerce/commerce-look/summary.php": "f39756ae5cccf817",
-   "includes/woocommerce/commerce-look/table.php": "6fa3f434bd04cdd9",
+   "includes/woocommerce/commerce-look/table.php": "b205191f8b93a7e9",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
-   "includes/woocommerce/commerce-look/writer.php": "b811ee04e1b54482",
-   "includes/woocommerce/shop-settings/css.php": "6f59262e3fc60bf5",
+   "includes/woocommerce/commerce-look/writer.php": "f9633845d171f2eb",
+   "includes/woocommerce/shop-settings/css.php": "6c07620af70595c1",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
    "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
    "reach:assets/css/extensions.css": "a8229a03de82061b",

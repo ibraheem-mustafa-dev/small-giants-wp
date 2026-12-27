@@ -3634,16 +3634,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "ordersRowBackgroundHover",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "ordersRows",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "ordersRowBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -6456,25 +6446,6 @@
     },
     {
       "slug": "sgs/business-info",
-      "attr": "textColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/business-info",
-      "attr": "textColourHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "text",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/business-info",
       "attr": "textColumns",
       "fields": {
         "css_property": "column-count",
@@ -6713,6 +6684,14 @@
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/button",
+      "attr": "iconLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "icon"
       }
     },
     {
@@ -8862,6 +8841,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerOptionPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "picker-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerOptionTextTransform",
       "fields": {
         "css_property": "text-transform",
@@ -9324,6 +9311,46 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "stickyBarButtonFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarButtonFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarButtonFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarButtonLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarButtonLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stickyBarButtonMinHeight",
       "fields": {
         "css_property": "min-height",
@@ -9335,6 +9362,14 @@
       "attr": "stickyBarButtonPadding",
       "fields": {
         "css_property": "padding",
+        "css_element": "sticky-bar-button"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarButtonTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "sticky-bar-button"
       }
     },
@@ -12825,6 +12860,16 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "continueHintColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "continue-hint"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "footerBandBackground",
       "fields": {
         "css_property": "background-color",
@@ -12919,16 +12964,6 @@
     },
     {
       "slug": "sgs/choice-flow",
-      "attr": "infoToggleColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "info-toggle"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
       "attr": "maxWidth",
       "fields": {
         "css_property": "max-width",
@@ -12982,9 +13017,31 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "stepperActiveCircleBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "stepper-circle",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "stepperActiveColour",
       "fields": {
         "css_property": "border-color,color",
+        "css_layer": "CONTENT",
+        "css_element": "stepper-circle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stepperCircleBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
         "css_element": "stepper-circle"
       }
     },
@@ -12993,7 +13050,18 @@
       "attr": "stepperColour",
       "fields": {
         "css_property": "color",
+        "css_layer": "CONTENT",
         "css_element": "stepper-circle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stepperConnectorColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "stepper-connector"
       }
     },
     {
@@ -13017,6 +13085,26 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "summaryLineColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "summary-line"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryMutedLineColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "summary-line-muted"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "summaryNoteColour",
       "fields": {
         "css_property": "color",
@@ -13032,6 +13120,26 @@
         "css_property": "padding",
         "css_layer": "CONTENT",
         "css_element": "summary-box"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryTotalLabelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "summary-total-label"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "introColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "intro"
       }
     },
     {
@@ -13281,6 +13389,69 @@
       "fields": {
         "css_property": "width",
         "css_element": "option-photo"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailButtonBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-submit"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailButtonBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-submit",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-submit"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-submit",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailFieldBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-input"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-result",
+      "attr": "emailFieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "email-input",
+        "css_state": "hover"
       }
     },
     {
@@ -13546,6 +13717,25 @@
       "fields": {
         "css_property": "writing-mode",
         "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/commerce-note",
+      "attr": "commerceNoteColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/commerce-note",
+      "attr": "commerceNoteColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
       }
     },
     {
@@ -15225,6 +15415,25 @@
     },
     {
       "slug": "sgs/filter-search",
+      "attr": "inputBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "inputBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
       "attr": "inputFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -15277,6 +15486,63 @@
       "fields": {
         "css_property": "margin",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "termCheck"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "termCheck",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckMarkColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheckMark"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckMarkColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheckMark",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCountColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "termCount"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCountColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "termCount",
+        "css_state": "hover"
       }
     },
     {
@@ -18291,6 +18557,15 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "stepNumberActiveBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "step-number-ring",
+        "css_state": "active"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "stepNumberCompletedBackground",
       "fields": {
         "css_property": "background-color",
@@ -18635,6 +18910,23 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "successBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "successHeadingColour",
       "fields": {
         "css_property": "color",
@@ -18776,6 +19068,14 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "successIconBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "successIconColour",
       "fields": {
         "css_property": "color",
@@ -18785,10 +19085,34 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "successIconRotate",
+      "fields": {
+        "css_property": "rotate",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "successPadding",
       "fields": {
         "css_property": "padding",
         "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successResetMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "sent-reset"
       }
     },
     {
@@ -18845,6 +19169,14 @@
       "attr": "successTextLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "success-message"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successTextMaxWidth",
+      "fields": {
+        "css_property": "max-width",
         "css_element": "success-message"
       }
     },
@@ -19686,15 +20018,6 @@
     },
     {
       "slug": "sgs/gift-order",
-      "attr": "fieldBackground",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "field"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
       "attr": "fieldBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -19771,6 +20094,25 @@
       "fields": {
         "css_property": "padding",
         "css_element": "field"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftFieldsBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "fields"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftFieldsBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "fields",
+        "css_state": "hover"
       }
     },
     {
@@ -20033,6 +20375,15 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "giftOnlyTickBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "giftOnlyTick"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftPanelBackground",
       "fields": {
         "css_property": "background-color",
@@ -20079,6 +20430,16 @@
       "fields": {
         "css_property": "min-height",
         "css_element": "switch"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftSwitchTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "switchText",
+        "css_state": "hover"
       }
     },
     {
@@ -21072,27 +21433,6 @@
         "css_property": "transform",
         "css_layer": "OUTER",
         "css_element": "see-all",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "cardBackground",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "cardBackgroundHover",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "review",
         "css_state": "hover"
       }
     },
@@ -25599,6 +25939,15 @@
       "fields": {
         "css_property": "stroke-width",
         "css_element": "line"
+      }
+    },
+    {
+      "slug": "sgs/measured-diagram",
+      "attr": "markerBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "marker"
       }
     },
     {
@@ -30224,6 +30573,11 @@
     },
     {
       "slug": "sgs/option-picker",
+      "attr": "showSwatch",
+      "fields": {}
+    },
+    {
+      "slug": "sgs/option-picker",
       "attr": "swatchRingColour",
       "fields": {
         "css_property": "border-color",
@@ -31338,6 +31692,25 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "imageBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "imageBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "justifyContent",
       "fields": {
         "css_property": "justify-content",
@@ -31904,7 +32277,7 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "read-more",
+        "css_element": "card",
         "css_state": "hover"
       }
     },
@@ -32796,6 +33169,62 @@
     },
     {
       "slug": "sgs/pricing-table",
+      "attr": "toggleActiveBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "toggle-label-selected"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "toggleBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "toggle-track"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "toggleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "toggle-track",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "toggleLabelColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "toggle-label"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "toggleLabelColourActive",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "toggle-label-selected"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "toggleLabelColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "toggle-label",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
       "attr": "toggleLabelHoverColour",
       "fields": {
         "css_property": "background-color",
@@ -33410,6 +33839,15 @@
         "css_property": "align-items",
         "css_layer": "GRID",
         "css_element": "step"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "stepConnectorColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "step-connector"
       }
     },
     {
@@ -34203,6 +34641,14 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "ctaMargin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "ctaMinHeight",
       "fields": {
         "css_property": "min-height",
@@ -34871,6 +35317,25 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "ratingEmptyColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "ratingEmpty"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "ratingEmptyColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "ratingEmpty",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "ratingFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -35373,6 +35838,25 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "swatchMoreColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "swatchMore"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchMoreColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "swatchMore",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "swatchMoreFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -35658,6 +36142,16 @@
       "fields": {
         "css_property": "color",
         "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "titleColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "title",
+        "css_state": "hover"
       }
     },
     {
@@ -36036,12 +36530,22 @@
       }
     },
     {
-      "slug": "sgs/product-faq",
-      "attr": "backgroundColour",
+      "slug": "sgs/product-card",
+      "attr": "wishlistIconColour",
       "fields": {
-        "css_property": "background-color",
+        "css_property": "color",
         "role": "color",
-        "css_element": "wrapper"
+        "css_element": "wishlist"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistIconColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "wishlist",
+        "css_state": "hover"
       }
     },
     {
@@ -36371,6 +36875,44 @@
       "fields": {
         "css_property": "border-style",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "icon-toggle"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "icon-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourText",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "icon-toggle"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourTextHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "icon-toggle",
+        "css_state": "hover"
       }
     },
     {
@@ -39047,6 +39589,15 @@
     },
     {
       "slug": "sgs/team-member",
+      "attr": "overlayBioColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "overlay-bio"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
       "attr": "padding",
       "fields": {
         "css_property": "padding",
@@ -40204,6 +40755,15 @@
       "attr": "transitionEasing",
       "fields": {
         "css_property": "transition,transition-timing-function"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "verifiedColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "verified"
       }
     },
     {
@@ -41535,6 +42095,25 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "mediaBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "mediaBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "padding",
       "fields": {
         "css_property": "padding",
@@ -41581,6 +42160,14 @@
       "fields": {
         "css_property": "padding",
         "css_element": "panelContent"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "panelHintSpacing",
+      "fields": {
+        "css_property": "margin-bottom",
+        "css_element": "hint"
       }
     },
     {
@@ -45365,6 +45952,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "ordersRowBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "ordersRows",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "ordersRowBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -45478,6 +46075,14 @@
       "attr": "registerHidePrivacy",
       "fields": {
         "css_element": "privacyText"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "registerHintMarginBottom",
+      "fields": {
+        "css_property": "margin-bottom",
+        "css_element": "registerHint"
       }
     },
     {
@@ -46704,6 +47309,25 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "mapAddressColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "map-address"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "mapAddressColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "map-address",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "mapBarBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -46739,6 +47363,23 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "mapDirectionsLineColour",
+      "fields": {
+        "css_property": "border-bottom-color",
+        "css_element": "map-directions"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "mapDirectionsLineColourHover",
+      "fields": {
+        "css_property": "border-bottom-color",
+        "css_element": "map-directions",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "mapFilterPreset",
       "fields": {
         "css_property": "filter",
@@ -46764,10 +47405,29 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "textColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "textColourGradient",
       "fields": {
         "css_property": "background-image",
         "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "textColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "text",
+        "css_state": "hover"
       }
     },
     {
@@ -47276,6 +47936,35 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "galleryThumbBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryThumbBackgroundColourCurrent",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "gallery-thumb",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryThumbBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "gallery-thumb",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryThumbBorderColourCurrent",
       "fields": {
         "css_property": "border-color",
@@ -47308,6 +47997,120 @@
       "fields": {
         "css_property": "width",
         "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "guidedBack"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "guidedBack",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "guidedBack"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "guidedBack",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedBack"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedBackTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedBack",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedGroupTitleColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedGroupTitle"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedGroupTitleColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedGroupTitle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedNextBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "guidedNext"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedNextBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "guidedNext",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedNextTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedNext"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "guidedNextTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "guidedNext",
+        "css_state": "hover"
       }
     },
     {
@@ -47504,6 +48307,158 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "noteInputBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "note-input"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "noteInputBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "note-input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "noteInputBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "note-input"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "noteInputBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "note-input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "noteInputColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "note-input"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "noteInputColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "note-input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "notify"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "notify",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "notify"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "notify",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "notifyInput"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "notifyInput",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "notifyInput"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "notifyInput",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "notifyInput"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "notifyInputColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "notifyInput",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickBadgeBackgroundColour",
       "fields": {
         "css_property": "background-color",
@@ -47551,6 +48506,25 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickPerUnitColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "per-unit"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickPerUnitColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "per-unit",
+        "css_state": "hover"
       }
     },
     {
@@ -47604,6 +48578,63 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickStepBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "step"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickStepBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "step",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickStepBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "step"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickStepBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "step",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickStepTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "step"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickStepTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "step",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickTileColumns",
       "fields": {
         "css_property": "grid-template-columns",
@@ -47641,6 +48672,63 @@
       "fields": {
         "css_property": "font-size",
         "css_element": "pick-tile-price"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "undo"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "undo",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "undo"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "undo",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "undo"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickUndoTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "undo",
+        "css_state": "hover"
       }
     },
     {
@@ -47709,7 +48797,7 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "pick-dot"
+        "css_element": "pick-dot-tick"
       }
     },
     {
@@ -47717,7 +48805,7 @@
       "attr": "pickerGroupDotSize",
       "fields": {
         "css_property": "height",
-        "css_element": "pick-dot"
+        "css_element": "pick-group-dot"
       }
     },
     {
@@ -48020,6 +49108,44 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "savingBadgeBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "savingBadge"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "savingBadgeBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "savingBadge",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "savingBadgeTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "savingBadge"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "savingBadgeTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "savingBadge",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "showPriceRow",
       "fields": {
         "css_element": "price-row"
@@ -48283,6 +49409,44 @@
       }
     },
     {
+      "slug": "sgs/buybox",
+      "attr": "valueLadderBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "valueLadder"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "valueLadderBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "valueLadder",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "valueLadderBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "valueLadder"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "valueLadderBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "valueLadder",
+        "css_state": "hover"
+      }
+    },
+    {
       "slug": "sgs/card-grid",
       "attr": "borderColour",
       "fields": {
@@ -48532,6 +49696,93 @@
       "fields": {
         "css_property": "background-image",
         "css_element": "imageOverlay"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBackgroundColourCurrent",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonColourCurrent",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "pageButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
       }
     },
     {
@@ -49591,6 +50842,16 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "infoToggleColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "infoToggleColourHover",
       "fields": {
         "css_property": "color",
@@ -49695,6 +50956,27 @@
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "note",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryNoteSubColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note-sub"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryNoteSubColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note-sub",
         "css_state": "hover"
       }
     },
@@ -50701,6 +51983,53 @@
       }
     },
     {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBackgroundColourCurrent",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "termCheck",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheck"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheck",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "termCheckBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "termCheck",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/filter-switch",
+      "attr": "trackWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "track"
+      }
+    },
+    {
       "slug": "sgs/form",
       "attr": "actionsBorderTopColour",
       "fields": {
@@ -50974,6 +52303,44 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "fileButtonBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "file-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileButtonBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "file-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "file-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "file-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "fileIconBackground",
       "fields": {
         "css_property": "background-color",
@@ -51121,11 +52488,68 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "fileProgressColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "file-progress"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileProgressColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "file-progress",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "gridColHeadingColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "grid-column-heading"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "gridColHeadingColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "grid-column-heading",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "gridTemplateColumns",
       "fields": {
         "css_property": "grid-template-columns",
         "css_layer": "GRID",
         "css_element": "inner"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "helpTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "help-text"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "helpTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "help-text",
+        "css_state": "hover"
       }
     },
     {
@@ -51376,6 +52800,25 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "savedNoticeColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "saved-notice"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "savedNoticeColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "saved-notice",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "statusRowWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -51552,10 +52995,92 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "successBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successHeadingMarginTop",
+      "fields": {
+        "css_property": "margin-top",
+        "css_element": "success-heading"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successIconBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successIconBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successIconShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "successIconSize",
       "fields": {
         "css_property": "width",
         "css_element": "sent-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successResetMarginTop",
+      "fields": {
+        "css_property": "margin-top",
+        "css_element": "sent-reset"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "sent"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "successTextMarginTop",
+      "fields": {
+        "css_property": "margin-top",
+        "css_element": "success-message"
       }
     },
     {
@@ -51591,6 +53116,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-address",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
         "css_state": "hover"
       }
     },
@@ -51754,11 +53298,31 @@
     },
     {
       "slug": "sgs/form-field-checkbox",
+      "attr": "rowBackgroundChecked",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "option",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
       "attr": "rowBorderColour",
       "fields": {
         "css_property": "border-color",
         "role": "color",
         "css_element": "option"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
+      "attr": "rowBorderColourChecked",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "option",
+        "css_state": "current"
       }
     },
     {
@@ -51822,6 +53386,25 @@
     },
     {
       "slug": "sgs/form-field-date",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-date",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -51954,6 +53537,25 @@
     },
     {
       "slug": "sgs/form-field-email",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-email",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -52086,6 +53688,25 @@
     },
     {
       "slug": "sgs/form-field-file",
+      "attr": "fileLabelBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "zone"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
+      "attr": "fileLabelBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "zone",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-file",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -52218,6 +53839,25 @@
     },
     {
       "slug": "sgs/form-field-number",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-number",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -52350,6 +53990,25 @@
     },
     {
       "slug": "sgs/form-field-phone",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-phone",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -52478,6 +54137,25 @@
       "fields": {
         "css_property": "writing-mode",
         "css_element": "label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-select",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -52619,6 +54297,16 @@
         "css_property": "background-color",
         "role": "color",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -52901,6 +54589,25 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "counter"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-textarea",
+      "attr": "fieldBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -54021,6 +55728,25 @@
     },
     {
       "slug": "sgs/form-review",
+      "attr": "introColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "intro"
+      }
+    },
+    {
+      "slug": "sgs/form-review",
+      "attr": "introColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "intro",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-review",
       "attr": "listColumnGap",
       "fields": {
         "css_property": "column-gap",
@@ -54433,6 +56159,82 @@
     },
     {
       "slug": "sgs/gallery",
+      "attr": "lightboxButtonBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "lightbox-button"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxButtonBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "lightbox-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-button"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxCaptionColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-caption"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxCaptionColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-caption",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxCounterColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-counter"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "lightboxCounterColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "lightbox-counter",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
       "attr": "overlayColourHover",
       "fields": {
         "css_property": "background-color",
@@ -54544,6 +56346,15 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "fieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "field"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "fieldBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -54622,6 +56433,25 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "giftFieldsBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "fields"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftFieldsBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "fields",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftHelpColour",
       "fields": {
         "css_property": "color",
@@ -54670,6 +56500,15 @@
       "fields": {
         "css_property": "box-shadow-color",
         "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftSwitchTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "switchText"
       }
     },
     {
@@ -54930,6 +56769,27 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "avatarBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "avatar"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "avatarBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "avatar",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "avatarBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -55012,6 +56872,27 @@
         "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "cardBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "cardBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review",
+        "css_state": "hover"
       }
     },
     {
@@ -60579,6 +62460,16 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "excerptColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "excerpt",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "excerptMargin",
       "fields": {
         "css_property": "margin",
@@ -60621,6 +62512,16 @@
         "css_property": "background-color",
         "role": "color",
         "css_element": "filter"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "filterBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "filter",
+        "css_state": "hover"
       }
     },
     {
@@ -60677,6 +62578,16 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "filterTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "filter",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "gridTemplateColumns",
       "fields": {
         "css_property": "grid-template-columns",
@@ -60710,6 +62621,63 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "loadMoreBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "load-more"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "loadMoreBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "load-more",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "loadMoreBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "load-more"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "loadMoreBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "load-more",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "loadMoreColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "load-more"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "loadMoreColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "load-more",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "metaColour",
       "fields": {
         "css_property": "color",
@@ -60727,10 +62695,107 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "metaColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "meta",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "metaMargin",
       "fields": {
         "css_property": "margin",
         "css_element": "meta"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBackgroundColourCurrent",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonColourCurrent",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "pageButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "page-button",
+        "css_state": "hover"
       }
     },
     {
@@ -60748,6 +62813,16 @@
       "fields": {
         "css_property": "color-gradient",
         "css_element": "read-more"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "readMoreColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "read-more",
+        "css_state": "hover"
       }
     },
     {
@@ -60790,6 +62865,16 @@
       "fields": {
         "css_property": "color-gradient",
         "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "titleColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "title",
+        "css_state": "hover"
       }
     },
     {
@@ -60876,6 +62961,25 @@
     },
     {
       "slug": "sgs/pricing-table",
+      "attr": "featureIconColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "feature-icon"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "featureIconColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "feature-icon",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
       "attr": "featureSeparators",
       "fields": {
         "css_property": "input:separators",
@@ -60901,6 +63005,63 @@
     },
     {
       "slug": "sgs/pricing-table",
+      "attr": "periodColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "period"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "periodColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "period",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "planCardBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "plan-card"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "planCardBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "plan-card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "planCardBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "plan-card"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "planCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "plan-card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
       "attr": "popularBadgeColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -60913,6 +63074,63 @@
       "fields": {
         "css_property": "background-image",
         "css_element": "price"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "ribbonTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "ribbon"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "ribbonTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "ribbon",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "savingsBadgeBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "savings-badge"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "savingsBadgeBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "savings-badge",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "savingsBadgeColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "savings-badge"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "savingsBadgeColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "savings-badge",
+        "css_state": "hover"
       }
     },
     {
@@ -61083,6 +63301,16 @@
       "fields": {
         "css_property": "box-shadow-color",
         "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "stepConnectorColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "step-connector",
+        "css_state": "hover"
       }
     },
     {
@@ -61797,6 +64025,22 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "tagShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "tag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "tagShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "tag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "tagTextColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -61841,6 +64085,48 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "thumbsBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "thumbsBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "thumbs",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "thumbsBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "thumbsBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "thumbs",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "thumbsFlexWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -61850,10 +64136,77 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "valueLadderBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "valueLadder"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "valueLadderBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "valueLadder",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "valueLadderBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "valueLadder"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "valueLadderBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "valueLadder",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "variantStyle",
       "fields": {
         "css_property": "input:variant-style",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "wishlist"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "wishlist",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistBackgroundColourSaved",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "wishlist",
+        "css_state": "current"
       }
     },
     {
@@ -61873,6 +64226,25 @@
         "role": "color",
         "css_element": "wishlist",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistIconColourSaved",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "wishlist",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "backgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "wrapper"
       }
     },
     {
@@ -61925,6 +64297,93 @@
       "fields": {
         "css_property": "border-width",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "chevronColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chevron"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "chevronColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chevron",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "chevronColourOpen",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chevron",
+        "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "question"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "question",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionBackgroundColourOpen",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "question",
+        "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "question"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "question",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "questionColourOpen",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "question",
+        "css_state": "open"
       }
     },
     {
@@ -62103,6 +64562,26 @@
     },
     {
       "slug": "sgs/product-search",
+      "attr": "iconButtonColourBackgroundOpen",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "icon-toggle",
+        "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "iconButtonColourTextOpen",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "icon-toggle",
+        "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
       "attr": "inputBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -62207,6 +64686,44 @@
         "css_property": "background-color-gradient",
         "css_element": "results",
         "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "resultPriceColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "result-price"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "resultPriceColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "result-price",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "resultStockColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "result-stock"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "resultStockColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "result-stock",
+        "css_state": "hover"
       }
     },
     {
@@ -63884,6 +66401,14 @@
     },
     {
       "slug": "sgs/tabs",
+      "attr": "tabStripLineThickness",
+      "fields": {
+        "css_property": "border-bottom-width",
+        "css_element": "nav"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
       "attr": "tabTextColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -64104,6 +66629,44 @@
       "fields": {
         "css_property": "background-image",
         "css_element": "role"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "social"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "social",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "social"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "socialLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "social",
+        "css_state": "hover"
       }
     },
     {
@@ -64385,6 +66948,15 @@
     },
     {
       "slug": "sgs/testimonial",
+      "attr": "reviewFooterGap",
+      "fields": {
+        "css_property": "column-gap",
+        "css_layer": "GRID",
+        "css_element": "review-footer"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
       "attr": "roleColourHover",
       "fields": {
         "css_property": "color",
@@ -64436,6 +67008,16 @@
       "fields": {
         "css_property": "color-gradient",
         "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "verifiedColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "verified",
         "css_state": "hover"
       }
     },
@@ -65600,6 +68182,14 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "stripPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "strip"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "textColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -66148,6 +68738,120 @@
         "css_property": "stroke",
         "role": "color",
         "css_element": "icon",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBrandBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-brand"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardBrandBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-brand",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardHeartBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-heart"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardHeartBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-heart",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardHeartBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card-heart"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardHeartBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card-heart",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardMediaBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-media"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "cardMediaBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "card-media",
         "css_state": "hover"
       }
     },

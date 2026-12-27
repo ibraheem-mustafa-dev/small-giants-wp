@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3068 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3102 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1249 scripts
+#### `scripts/` — 1254 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1316,6 +1316,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-builtin-button.mjs` | manifest+script-call | The look of a built-in button, read from the draft (template-rework, the button kit: plugins/sgs-blocks/src/components/button-kit). |
 | `computed-route/lib/fill-burger-trigger.mjs` | manifest+script-call | The header menu's button face (Spec 48 FR-48-8; sgs/nav-bar-menu `triggerMode` and `triggerLabel`, Spec 36) from the draft. A draft menu button draws… |
 | `computed-route/lib/fill-buybox-columns.mjs` | manifest+script-call | Fill's writer of the buy box's two-column layout (F-50, FR-48-60): a placed `sgs/buybox` read at the draft's grid holding the gallery and the… |
+| `computed-route/lib/fill-buybox-tick.mjs` | script-call | The buy box's second tick colour. A draft's logic may draw the tick of a ticked dot in one colour on some options and another on the rest; the look… |
 | `computed-route/lib/fill-capped-place.mjs` | manifest+script-call | Where a width-capped box sits in its parent (Spec 48 FR-48-8, R-47-5). A block's width cap can switch side margins on (the setting record's… |
 | `computed-route/lib/fill-caret-stroke.mjs` | manifest+script-call | The width of the line a block's drawn glyph is painted with, from the draft's glyph: a menu's caret (sgs/nav-bar-menu and sgs/nav-drawer-menu… |
 | `computed-route/lib/fill-carousel-track.mjs` | manifest+script-call | A carousel that draws its own sliding track (Spec 48 FR-48-1 declared forms): a block whose settings tie the room round its `track` part to padding… |
@@ -1355,6 +1356,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-form-behaviour.mjs` | manifest+script-call | A cloned form keeps its behaviour (Spec 48 FR-48-100, FR-48-57), the parts Fill's form pass (lib/fill-form.mjs::formWrites) writes beside each… |
 | `computed-route/lib/fill-form-buttons.mjs` | manifest+script-call | The words of a multi-step form's own buttons (Spec 48 FR-48-57). The skeleton absorbs the draft's Next and Back buttons into the form block… |
 | `computed-route/lib/fill-form-inset.mjs` | manifest+script-call | The inner padding of a form card whose steps came out of a padded body wrapper (Spec 48 FR-48-57; the finished site pads the form itself: `sgs/form`… |
+| `computed-route/lib/fill-form-parts.mjs` | script-call | The look of the form parts the draft draws and no field node stands for: a file field's drop area, a field's line of help and the review step's… |
 | `computed-route/lib/fill-form-prompt.mjs` | manifest+script-call | The prompt option of a draft select (Spec 48 FR-48-57): the first option that asks the visitor to choose instead of being a choice. |
 | `computed-route/lib/fill-form-schema.mjs` | manifest+script-call | What the draft's logic says about a form (Spec 48 FR-48-57; the logic half of the form writer in lib/fill-form.mjs). |
 | `computed-route/lib/fill-form-sent.mjs` | manifest+script-call | What a cloned form shows once it is sent (Spec 48 FR-48-100): the draft's sent view, read in a browser with the draft put in its sent state… |
@@ -1515,7 +1517,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-state.mjs` | manifest+script-call | Fill's state pass (Spec 48 FR-48-81): writes each target's state looks (lib/fill-state-read.mjs::readStates, read into readDraft's `states`) into the… |
 | `computed-route/lib/fill-step-rungs.mjs` | manifest+script-call | A step between the read widths that the written setting cannot hold (Spec 48 FR-48-50, FR-48-8) for Fill. A setting written per device holds the… |
 | `computed-route/lib/fill-stretched-width.mjs` | manifest+script-call | A box the draft stretches across its parent where the clone's block sizes itself to its content (Spec 48 FR-48-8, EC-017). |
-| `computed-route/lib/fill-strip-card.mjs` | manifest+script-call | A pinned timeline's swipe cards (Spec 48 FR-48-8; `rules.pinnedPanelRow.strip` in data/skeleton-decisions.json). |
+| `computed-route/lib/fill-strip-card.mjs` | manifest+script-call | A pinned timeline's swipe cards and swipe row (Spec 48 FR-48-8; `rules.pinnedPanelRow.strip` in data/skeleton-decisions.json). |
 | `computed-route/lib/fill-switch-held.mjs` | manifest+script-call | A block setting that draws one part's look onto another part (data/part-switches.json: the nav drawer menu's `caretBoxOnTrailingIcon` draws the… |
 | `computed-route/lib/fill-text-home.mjs` | manifest+script-call | A block whose words are printed by its parts takes a text property on the part, not on its root or on a part that only holds them. A draft states… |
 | `computed-route/lib/fill-text-shrink.mjs` | script-call | A label the draft keeps on one line and cuts with "…" (`cutLine` of its read, lib/fill-read-collect.mjs) switches on the block's shrink-to-fit… |
@@ -1523,6 +1525,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81): what the draft's code declares as `transition-duration` and `transition-timing-function`… |
 | `computed-route/lib/fill-token-ref.mjs` | script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
 | `computed-route/lib/fill-twin-reaim.mjs` | manifest+script-call | A property the root reads that belongs to the part sharing its draft element (lib/fill-shared-element.mjs::rootTwinProps): the part's own target… |
+| `computed-route/lib/fill-typed-glyph.mjs` | script-call | A symbol the draft types as characters (an arrow, a run of stars) that a block prints in its icon place (`iconCharacter`) is drawn by the font, so… |
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
 | `computed-route/lib/fill-unnamed-gap.mjs` | manifest+script-call | The gap of a node with no draft element of its own (Spec 48 FR-48-8): a row a block requires round the draft's sections. |
 | `computed-route/lib/fill-unread.mjs` | manifest+script-call | What Fill leaves unjudged on one measured node (FR-47-4 step 5): every setting the block's setting record or the framework database knows that no… |
@@ -1875,6 +1878,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-catalogue-toggle.mjs` | manifest+script-call | The shop's on-off filter (Spec 48 FR-48-61): a catalogue facet whose field is true or false (`kind: boolean`, Polarised on a frame) is a one-switch… |
 | `computed-route/lib/site-build-catalogue.mjs` | manifest+script-call | The catalogue step of the site build (Spec 48 FR-48-55, FR-48-92): every product of sites/<client>/build/catalogue.json made on one site as a… |
 | `computed-route/lib/site-build-checkout-content.mjs` | manifest+script-call | The checkout's own words, steps and extra blocks (Spec 48 FR-48-55, FR-48-87; MERGED F-24). WooCommerce's Checkout block keeps them in the markup of… |
+| `computed-route/lib/site-build-fields.mjs` | script-call | The site build's page fields step on its own (`site-build.mjs --fields`, Spec 48 FR-48-55): the title, slug, parent and page template the page map… |
 | `computed-route/lib/site-build-flow-links.mjs` | script-call | The product flow links (Spec 48 FR-48-55, Spec 43 FR-43-25): a page-map `product` row naming the choice flow its page opens (`opensFlow`… |
 | `computed-route/lib/site-build-flow-opener-label.mjs` | manifest+script-call | The words of a flow's opener button and its note (Spec 43 FR-43-25, the button kit's flow opener): the buy box shows the linked choice flow's… |
 | `computed-route/lib/site-build-flow-product.mjs` | manifest+script-call | The catalogue product a choice flow adds to the basket (Spec 48 FR-48-100, Spec 43 FR-43-25): the site build sets the saved flow's own… |
@@ -1914,6 +1918,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-opener-row.mjs` | manifest+script-call | Where the site run reads a modal or choice-flow surface live (Spec 48 FR-48-30, FR-48-95). Such a surface has no page of its own, so it is read at a… |
 | `computed-route/lib/site-run-order.mjs` | manifest+script-call | The order a site run builds its surfaces in (Spec 48 FR-48-57, FR-48-55): template copies first, so a page never shows its post inside the theme's… |
 | `computed-route/lib/site-run-rank.mjs` | script-call | Ranks a site run's open walker rows (PF11). A clone run leaves thousands of open rows per page and a real gap is one row in about two thousand, so… |
+| `computed-route/lib/site-run-refresh.mjs` | script-call | A reclone's refresh (Spec 48 FR-48-55): a run that builds brings the values the pipeline wrote up to date on a site already set up, with the site… |
 | `computed-route/lib/site-run-settings.mjs` | manifest+script-call | The site-wide settings a run read, applied to the clone's own site (Spec 48 FR-48-63, FR-48-87). A stage that reads a value belonging to the whole… |
 | `computed-route/lib/site-run-shop-settings.mjs` | manifest+script-call | The shop settings of the site a run writes (Spec 48 FR-48-55): the options the shop and checkout drafts call for, set by the site build's own steps… |
 | `computed-route/lib/site-run-site-info.mjs` | script-call | The site's own details (Site Info, the site title and tagline) on a run of a site already set up: the set-up step's command |

@@ -266,7 +266,7 @@
         { "of": "sgs/whatsapp-cta.variant", "label": "Form", "say": { "inline": "a button in the page", "floating": "a button floating in a corner", "banner": "a banner", "card": "a card" } }
       ] },
 
-    { "group": "Forms", "name": "Form", "blocks": ["sgs/form", "sgs/form-step", "sgs/form-review", "sgs/form-field-text", "sgs/form-field-email", "sgs/form-field-phone", "sgs/form-field-number", "sgs/form-field-date", "sgs/form-field-textarea", "sgs/form-field-select", "sgs/form-field-radio", "sgs/form-field-checkbox", "sgs/form-field-consent", "sgs/form-field-tiles", "sgs/form-field-file", "sgs/form-field-address", "sgs/form-field-hidden"],
+    { "group": "Forms", "name": "Form", "blocks": ["sgs/form", "sgs/form-step", "sgs/form-review", "sgs/form-sent", "sgs/form-field-text", "sgs/form-field-email", "sgs/form-field-phone", "sgs/form-field-number", "sgs/form-field-date", "sgs/form-field-textarea", "sgs/form-field-select", "sgs/form-field-radio", "sgs/form-field-checkbox", "sgs/form-field-consent", "sgs/form-field-tiles", "sgs/form-field-file", "sgs/form-field-address", "sgs/form-field-hidden"],
       "is": "A form in one page or several steps, with a sent message, error messages and emails to the owner and the sender. Fields: short text, email, phone, number, date, long text with a character count, dropdown, a pick-one group, a tick-box group, a consent tick, picture tiles, file upload and address.",
       "versions": [
         { "of": "sgs/form-field-text.width", "label": "Field width", "say": { "full": "full", "half": "half", "third": "a third", "auto": "as wide as its content" } },

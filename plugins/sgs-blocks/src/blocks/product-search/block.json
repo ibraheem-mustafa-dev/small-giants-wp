@@ -388,7 +388,6 @@
 			"type": "object",
 			"default": {}
 		},
-		"submitStyle": {"type":"string","_generated":"button-kit"},
 		"resultPriceColour": {
 			"type": "string",
 			"default": "",
@@ -439,6 +438,7 @@
 			"default": "",
 			"description": "Search icon colour while the search is open."
 		},
+		"submitStyle": {"type":"string","_generated":"button-kit"},
 		"submitColourBackground": {"type":"string","_generated":"button-kit"},
 		"submitColourText": {"type":"string","_generated":"button-kit"},
 		"submitColourBorder": {"type":["string","object"],"_generated":"button-kit"},

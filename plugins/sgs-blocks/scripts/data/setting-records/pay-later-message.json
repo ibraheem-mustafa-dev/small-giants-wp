@@ -139,13 +139,13 @@
  ],
  "proofCache": [
   {
-   "fp": "38772b0b2ae20cfb",
+   "fp": "48027d32cc7b1402",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "40e546973022760d",
+   "fp": "e394a90c1a57c813",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
@@ -261,7 +261,7 @@
    "includes/helpers-button-inner-kses.php": "6529a7214b03915c",
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
-   "includes/helpers-button-style.php": "207b97250d3a15e0",
+   "includes/helpers-button-style.php": "762eb64915f8efa3",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",

@@ -565,6 +565,7 @@
 					],
 					"attrMap": {
 						"css:width": "galleryThumbSize",
+						"css:background-color": "galleryThumbBackgroundColour",
 						"css:object-fit": "thumbFit",
 						"css:mask-image": "thumbShape",
 						"css:border-radius": "thumbRadius",
@@ -573,16 +574,15 @@
 						"css:border-color": "thumbBorderColour",
 						"css:border-color-gradient": "thumbBorderColourGradient",
 						"css:box-shadow": "thumbBoxShadow",
-						"css:box-shadow-color": "thumbBoxShadowColour",
-						"css:background-color": "galleryThumbBackgroundColour"
+						"css:box-shadow-color": "thumbBoxShadowColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "galleryThumbBackgroundColourHover",
 								"css:border-color": "thumbBorderColourHover",
 								"css:border-color-gradient": "thumbBorderColourHoverGradient",
-								"css:box-shadow-color": "thumbBoxShadowColourHover",
-								"css:background-color": "galleryThumbBackgroundColourHover"
+								"css:box-shadow-color": "thumbBoxShadowColourHover"
 							}
 						},
 						"current": {
