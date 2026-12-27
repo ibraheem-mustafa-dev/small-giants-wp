@@ -129,7 +129,7 @@
 					"motion": false,
 					"label": "Numbered marker",
 					"order": 9,
-					"clusters": [],
+					"clusters": ["fill"],
 					"attrMap": {
 						"css:background-color": "markerBackgroundColour"
 					}

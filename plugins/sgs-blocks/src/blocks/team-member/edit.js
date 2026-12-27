@@ -997,6 +997,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											...resolveTextColourPreviewStyle(
 												attributes.socialLinkColour
 											),
+											borderColor: resolveColourToken(
+												attributes.socialLinkBorderColour,
+												colourPalette
+											),
 										} }
 									>
 										{ link.platform || 'website' }

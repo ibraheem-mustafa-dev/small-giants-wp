@@ -82,6 +82,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ defaultBorder: true }
 		),
 		...textPaintPreview( textColour, '', colourPalette ),
+		backgroundColor: resolveColourToken(
+			attributes.inputBackgroundColour,
+			colourPalette
+		),
 		minHeight: minHeightPreview,
 		...typographyPreviewStyle( attributes, 'input', previewTier ),
 	};

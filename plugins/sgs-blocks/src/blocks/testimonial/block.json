@@ -82,7 +82,7 @@
 					"motion": false,
 					"label": "Verified badge",
 					"order": 9.5,
-					"clusters": [],
+					"clusters": ["text"],
 					"prefix": "verified",
 					"attrMap": {
 						"css:color": "verifiedColour"

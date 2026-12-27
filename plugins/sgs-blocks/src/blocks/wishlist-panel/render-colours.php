@@ -60,31 +60,85 @@ if ( ! function_exists( 'sgs_wishlist_panel_new_element_css' ) ) {
 		// button has its own.
 		$card  = $root_sel . ' .sgs-wishlist-panel__card';
 		$heart = $root_sel . ' .sgs-wishlist-panel__card-heart';
+		$sgs_wl_card_ring  = array(
+			'colour' => array(
+				'base'  => 'cardBorderColour',
+				'hover' => 'cardBorderColourHover',
+			),
+		);
+		$sgs_wl_heart_ring = array(
+			'colour' => array(
+				'base'  => 'cardHeartBorderColour',
+				'hover' => 'cardHeartBorderColourHover',
+			),
+		);
+		$sgs_wl_card_edge  = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_wl_card_ring['colour'] ) ), '', $card, $sgs_wl_card_ring );
+		$sgs_wl_heart_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_wl_heart_ring['colour'] ) ), '', $heart, $sgs_wl_heart_ring );
+		$sgs_wl_no_edge    = array(
+			'base'  => array(),
+			'hover' => array(),
+		);
+
 		foreach ( array(
-			array( $card, 'cardBackgroundColour', 'cardBorderColour', $card, ':focus-within', '' ),
-			array( $root_sel . ' .sgs-wishlist-panel__card-media', 'cardMediaBackgroundColour', '', $card, ':focus-within', ' .sgs-wishlist-panel__card-media' ),
-			array( $root_sel . ' .sgs-wishlist-panel__card-brand', 'cardBrandBackgroundColour', '', $card, ':focus-within', ' .sgs-wishlist-panel__card-brand' ),
-			array( $heart, 'cardHeartBackgroundColour', 'cardHeartBorderColour', $heart, ':focus-visible', '' ),
-		) as list( $selector, $fill_attr, $border_attr, $hover_source, $focus, $suffix ) ) {
-			$fill  = sgs_fill_decls(
-				$attributes,
-				array(
-					'base'  => $fill_attr,
-					'hover' => $fill_attr . 'Hover',
-				)
-			);
-			$rest  = $fill['normal'];
-			$hover = $fill['hover'];
-			if ( '' !== $border_attr ) {
-				$border       = sgs_colour_value( (string) ( $attributes[ $border_attr ] ?? '' ) );
-				$border_hover = sgs_colour_value( (string) ( $attributes[ $border_attr . 'Hover' ] ?? '' ) );
-				if ( '' !== $border ) {
-					$rest[] = 'border-color:' . $border;
-				}
-				if ( '' !== $border_hover ) {
-					$hover[] = 'border-color:' . $border_hover;
-				}
-			}
+			array(
+				$card,
+				sgs_fill_decls(
+					$attributes,
+					array(
+						'base'  => 'cardBackgroundColour',
+						'hover' => 'cardBackgroundColourHover',
+					)
+				),
+				$sgs_wl_card_edge,
+				$card,
+				':focus-within',
+				'',
+			),
+			array(
+				$root_sel . ' .sgs-wishlist-panel__card-media',
+				sgs_fill_decls(
+					$attributes,
+					array(
+						'base'  => 'cardMediaBackgroundColour',
+						'hover' => 'cardMediaBackgroundColourHover',
+					)
+				),
+				$sgs_wl_no_edge,
+				$card,
+				':focus-within',
+				' .sgs-wishlist-panel__card-media',
+			),
+			array(
+				$root_sel . ' .sgs-wishlist-panel__card-brand',
+				sgs_fill_decls(
+					$attributes,
+					array(
+						'base'  => 'cardBrandBackgroundColour',
+						'hover' => 'cardBrandBackgroundColourHover',
+					)
+				),
+				$sgs_wl_no_edge,
+				$card,
+				':focus-within',
+				' .sgs-wishlist-panel__card-brand',
+			),
+			array(
+				$heart,
+				sgs_fill_decls(
+					$attributes,
+					array(
+						'base'  => 'cardHeartBackgroundColour',
+						'hover' => 'cardHeartBackgroundColourHover',
+					)
+				),
+				$sgs_wl_heart_edge,
+				$heart,
+				':focus-visible',
+				'',
+			),
+		) as list( $selector, $fill, $edge, $hover_source, $focus, $suffix ) ) {
+			$rest  = array_merge( $fill['normal'], $edge['base'] );
+			$hover = array_merge( $fill['hover'], $edge['hover'] );
 			if ( $rest ) {
 				$css[] = $selector . '{' . implode( ';', $rest ) . '}';
 			}

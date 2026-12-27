@@ -100,7 +100,9 @@
           "label": "Pagination page button",
           "order": 10,
           "clusters": [
-            "text"
+            "text",
+            "fill",
+            "layout"
           ],
           "prefix": "pageButton",
           "attrMap": {

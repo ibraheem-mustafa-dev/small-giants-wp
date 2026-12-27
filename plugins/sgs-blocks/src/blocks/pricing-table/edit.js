@@ -23,6 +23,7 @@ import { DesignTokenPicker, IconPicker, LinkPopoverField, SgsColourPanel, resolv
 	fillRow,
 	textRow,
 	ResponsiveBoxControls,
+	colourRulesCss,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { LINK_SOURCES_ALL } from '../../shared/link-source-options';
@@ -223,24 +224,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	} ).css;
 
 	// Canvas preview of the part colours render.php prints.
-	const partColourCss = [
-		[ '__plan', 'background-color', 'planCardBackgroundColour' ],
-		[ '__plan', 'border-color', 'planCardBorderColour' ],
-		[ '__period', 'color', 'periodColour' ],
-		[ '__ribbon', 'color', 'ribbonTextColour' ],
-		[ '__savings-badge', 'color', 'savingsBadgeColour' ],
-		[ '__savings-badge', 'background-color', 'savingsBadgeBackgroundColour' ],
-		[ '__feature-icon', 'color', 'featureIconColour' ],
-		[ '__toggle-label', 'color', 'toggleLabelColour' ],
-		[ '__toggle-track', 'border-color', 'toggleBorderColour' ],
-	]
-		.map( ( [ part, property, key ] ) => {
-			const value = resolveColourToken( attributes[ key ], palette );
-			return value
-				? `.sgs-ed-sep-${ clientId } .sgs-pricing-table${ part }{${ property }:${ value };}`
-				: '';
-		} )
-		.join( '' );
+	const partSel = `.sgs-ed-sep-${ clientId } .sgs-pricing-table`;
+	const partColourCss = colourRulesCss( palette, [
+		[
+			`${ partSel }__plan`,
+			{
+				'background-color': attributes.planCardBackgroundColour,
+				'border-color': attributes.planCardBorderColour,
+			},
+		],
+		[ `${ partSel }__period`, { color: attributes.periodColour } ],
+		[ `${ partSel }__ribbon`, { color: attributes.ribbonTextColour } ],
+		[
+			`${ partSel }__savings-badge`,
+			{
+				color: attributes.savingsBadgeColour,
+				'background-color': attributes.savingsBadgeBackgroundColour,
+			},
+		],
+		[ `${ partSel }__feature-icon`, { color: attributes.featureIconColour } ],
+		[ `${ partSel }__toggle-label`, { color: attributes.toggleLabelColour } ],
+		[
+			`${ partSel }__toggle-track`,
+			{ 'border-color': attributes.toggleBorderColour },
+		],
+	] );
 
 	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.

@@ -588,6 +588,26 @@ function findOrphans( elementKeys, elements, blockJson, claimedAttrs, roleMap ) 
 	return orphans;
 }
 
+/**
+ * Claim every attribute an attrMap names against a CSS property that no cluster
+ * member models (a single side's border colour, for one). No `clusters` entry
+ * can ever claim such a property, so the explicit attrMap entry is its
+ * placement. A property a cluster does model still needs that cluster declared.
+ */
+function claimUnownedProperties( elementKeys, elements, memberIndex, claimedAttrs ) {
+	for ( const elementKey of elementKeys ) {
+		const element = elements[ elementKey ];
+		const maps = [ element.attrMap, ...Object.values( element.states || {} ).map( ( state ) => state && state.attrMap ) ];
+		for ( const attrMap of maps ) {
+			for ( const [ property, attr ] of Object.entries( attrMap || {} ) ) {
+				if ( property.startsWith( 'css:' ) && ! memberIndex[ property ] && ! String( attr ).startsWith( 'native:' ) ) {
+					claimedAttrs.add( attr );
+				}
+			}
+		}
+	}
+}
+
 // ---------------------------------------------------------------------------
 // PER-BLOCK ANALYSIS
 // ---------------------------------------------------------------------------
@@ -646,6 +666,7 @@ function analyseBlock( blockSlug, blockJson, clusterSets, findings, roleMap ) {
 	// BEFORE orphan-scanning (a resolved state attribute is CLAIMED, FR-35-5 rule 4).
 	const memberIndex = buildMemberIndex( clusterSets );
 	analyseStates( elementKeys, elements, blockJson, memberIndex, claimedAttrs, findings );
+	claimUnownedProperties( elementKeys, elements, memberIndex, claimedAttrs );
 
 	const orphans = findOrphans( elementKeys, elements, blockJson, claimedAttrs, roleMap );
 	for ( const orphan of orphans ) findings.push( orphan );
@@ -950,4 +971,8 @@ function main() {
 	process.exitCode = 0; // survey mode stays advisory by design
 }
 
-main();
+if ( require.main === module ) {
+	main();
+} else {
+	module.exports = { analyseBlock };
+}

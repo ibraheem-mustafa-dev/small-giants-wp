@@ -12,6 +12,7 @@ import { PanelBody, Button, SelectControl } from '@wordpress/components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import ResponsiveBoxControls from '../../components/ResponsiveBoxControls';
 import {
+	colourRulesCss,
 	fillRow,
 	resolveColourToken,
 	SgsColourPanel,
@@ -177,19 +178,51 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		.join( ' ' );
 
 	const previewTier = usePreviewTier();
+	const [ palette ] = useSettings( 'color.palette' );
 	// Collection mode shows render.php's own output, whose page-button rule
 	// refreshes only when the server render does. This scoped rule paints the real
 	// page buttons from the current attributes at once; #block-{clientId} keeps it
 	// to this instance and outranks the server render's .{uid} rule while editing.
+	const pageBtn = `#block-${ clientId } .sgs-card-grid__page-btn`;
+	const restingBtn = `${ pageBtn }:not([aria-current="page"])`;
 	const pageButtonPreviewCss = isCptCollectionMode
 		? typographyPreviewCss(
 				attributes,
 				'pageButton',
-				`#block-${ clientId } .sgs-card-grid__page-btn`,
+				pageBtn,
 				previewTier
-		  )
+		  ) +
+		  colourRulesCss( palette, [
+				[
+					restingBtn,
+					{
+						color: attributes.pageButtonColour,
+						'background-color':
+							attributes.pageButtonBackgroundColour,
+						'border-color': attributes.pageButtonBorderColour,
+					},
+				],
+				[
+					`${ restingBtn }:hover`,
+					{
+						color: attributes.pageButtonColourHover,
+						'background-color':
+							attributes.pageButtonBackgroundColourHover,
+						'border-color': attributes.pageButtonBorderColourHover,
+					},
+				],
+				[
+					`${ pageBtn }[aria-current="page"]`,
+					{
+						color: attributes.pageButtonColourCurrent,
+						'background-color':
+							attributes.pageButtonBackgroundColourCurrent,
+						'border-color':
+							attributes.pageButtonBorderColourCurrent,
+					},
+				],
+		  ] )
 		: '';
-	const [ palette ] = useSettings( 'color.palette' );
 	const wrapper = wrapperPreview( attributes, previewTier, palette );
 	const cardPreview = cardGridPreview( attributes, previewTier, palette );
 	// The card's hover border (render.php's `.sgs-card-grid__item:hover` rule): the card's own hover attribute, or the

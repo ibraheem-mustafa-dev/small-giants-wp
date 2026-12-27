@@ -646,28 +646,65 @@ if ( '' !== $pt_toggle_label_hover_decl ) {
 // Plan card, billing period, ribbon text, savings badge and feature icons. Each is opt-in: unset prints nothing. A part
 // inside a card takes its hover from the card.
 $pt_card_sel = $root_sel . ' .sgs-pricing-table__grid .sgs-pricing-table__plan';
+$pt_card_ring = array(
+	'colour' => array(
+		'base'  => 'planCardBorderColour',
+		'hover' => 'planCardBorderColourHover',
+	),
+);
+$pt_card_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $pt_card_ring['colour'] ) ), '', $pt_card_sel, $pt_card_ring );
+$pt_card_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'planCardBackgroundColour',
+		'hover' => 'planCardBackgroundColourHover',
+	)
+);
+$pt_badge_text = sgs_text_decls(
+	$attributes,
+	array(
+		'base'  => 'savingsBadgeColour',
+		'hover' => 'savingsBadgeColourHover',
+	)
+);
+$pt_badge_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'savingsBadgeBackgroundColour',
+		'hover' => 'savingsBadgeBackgroundColourHover',
+	)
+);
 foreach ( array(
-	''                                   => array( '', 'planCardBackgroundColour', 'planCardBorderColour' ),
-	' .sgs-pricing-table__period'        => array( 'periodColour', '', '' ),
-	' .sgs-pricing-table__ribbon'        => array( 'ribbonTextColour', '', '' ),
-	' .sgs-pricing-table__savings-badge' => array( 'savingsBadgeColour', 'savingsBadgeBackgroundColour', '' ),
-	' .sgs-pricing-table__feature-icon'  => array( 'featureIconColour', '', '' ),
-) as $pt_part => $pt_keys ) {
-	$pt_decls = array(
-		'normal' => array(),
-		'hover'  => array(),
-	);
-	foreach ( array(
-		'normal' => '',
-		'hover'  => 'Hover',
-	) as $pt_state => $pt_suffix ) {
-		foreach ( array_combine( array( 'color', 'background-color', 'border-color' ), $pt_keys ) as $pt_property => $pt_key ) {
-			$pt_value = '' === $pt_key ? '' : sgs_colour_value( (string) ( $attributes[ $pt_key . $pt_suffix ] ?? '' ) );
-			if ( '' !== $pt_value ) {
-				$pt_decls[ $pt_state ][] = $pt_property . ':' . $pt_value;
-			}
-		}
-	}
+	''                                   => array(
+		'normal' => array_merge( $pt_card_fill['normal'], $pt_card_edge['base'] ),
+		'hover'  => array_merge( $pt_card_fill['hover'], $pt_card_edge['hover'] ),
+	),
+	' .sgs-pricing-table__period'        => sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => 'periodColour',
+			'hover' => 'periodColourHover',
+		)
+	),
+	' .sgs-pricing-table__ribbon'        => sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => 'ribbonTextColour',
+			'hover' => 'ribbonTextColourHover',
+		)
+	),
+	' .sgs-pricing-table__savings-badge' => array(
+		'normal' => array_merge( $pt_badge_text['normal'], $pt_badge_fill['normal'] ),
+		'hover'  => array_merge( $pt_badge_text['hover'], $pt_badge_fill['hover'] ),
+	),
+	' .sgs-pricing-table__feature-icon'  => sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => 'featureIconColour',
+			'hover' => 'featureIconColourHover',
+		)
+	),
+) as $pt_part => $pt_decls ) {
 	if ( $pt_decls['normal'] ) {
 		$responsive_css .= $pt_card_sel . $pt_part . '{' . implode( ';', $pt_decls['normal'] ) . ';}';
 	}

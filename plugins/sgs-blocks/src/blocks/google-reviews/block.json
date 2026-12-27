@@ -390,7 +390,8 @@
 					"layer": "OUTER",
 					"clusters": [
 						"text",
-						"layout"
+						"layout",
+						"fill"
 					],
 					"prefix": "avatar",
 					"attrMap": {

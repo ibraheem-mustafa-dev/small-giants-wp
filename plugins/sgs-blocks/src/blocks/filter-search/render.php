@@ -188,16 +188,20 @@ $sgs_fs_check = sgs_fill_decls(
 		'current' => 'termCheckBackgroundColourCurrent',
 	)
 );
-foreach ( array(
-	'normal'  => 'termCheckBorderColour',
-	'hover'   => 'termCheckBorderColourHover',
-	'current' => 'termCheckBorderColourCurrent',
-) as $sgs_fs_state => $sgs_fs_attr ) {
-	$sgs_fs_line = sgs_colour_value( (string) ( $attributes[ $sgs_fs_attr ] ?? '' ) );
-	if ( '' !== $sgs_fs_line ) {
-		$sgs_fs_check[ $sgs_fs_state ][] = 'border-color:' . $sgs_fs_line;
-	}
-}
+$sgs_fs_check_ring = array(
+	'colour' => array(
+		'base'  => 'termCheckBorderColour',
+		'hover' => 'termCheckBorderColourHover',
+	),
+);
+$sgs_fs_tick_ring  = array(
+	'colour' => array( 'base' => 'termCheckBorderColourCurrent' ),
+);
+$sgs_fs_check_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_check_ring['colour'] ) ), '', $sgs_fs_unticked, $sgs_fs_check_ring );
+$sgs_fs_tick_edge  = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_tick_ring['colour'] ) ), '', $sgs_fs_ticked, $sgs_fs_tick_ring );
+$sgs_fs_check['normal']  = array_merge( $sgs_fs_check['normal'], $sgs_fs_check_edge['base'] );
+$sgs_fs_check['hover']   = array_merge( $sgs_fs_check['hover'], $sgs_fs_check_edge['hover'] );
+$sgs_fs_check['current'] = array_merge( $sgs_fs_check['current'], $sgs_fs_tick_edge['base'] );
 if ( $sgs_fs_check['normal'] ) {
 	$scoped_css[] = "{$sgs_fs_unticked} .sgs-filter-search__term-check{" . implode( ';', $sgs_fs_check['normal'] ) . '}';
 }
@@ -209,13 +213,18 @@ if ( $sgs_fs_check['hover'] ) {
 }
 
 // The tick mark is drawn with the box's ::after border and shows on ticked rows only.
-$sgs_fs_mark = sgs_colour_value( (string) ( $attributes['termCheckMarkColour'] ?? '' ) );
-if ( '' !== $sgs_fs_mark ) {
-	$scoped_css[] = "{$sgs_fs_ticked} .sgs-filter-search__term-check::after{border-color:{$sgs_fs_mark}}";
+$sgs_fs_mark_ring = array(
+	'colour' => array(
+		'base'  => 'termCheckMarkColour',
+		'hover' => 'termCheckMarkColourHover',
+	),
+);
+$sgs_fs_mark_edge = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_fs_mark_ring['colour'] ) ), '', $sgs_fs_ticked, $sgs_fs_mark_ring );
+if ( $sgs_fs_mark_edge['base'] ) {
+	$scoped_css[] = "{$sgs_fs_ticked} .sgs-filter-search__term-check::after{" . implode( ';', $sgs_fs_mark_edge['base'] ) . '}';
 }
-$sgs_fs_mark_hover = sgs_colour_value( (string) ( $attributes['termCheckMarkColourHover'] ?? '' ) );
-if ( '' !== $sgs_fs_mark_hover ) {
-	$scoped_css[] = sgs_hover_state_rules( $sgs_fs_ticked, 'border-color:' . $sgs_fs_mark_hover, ':focus-visible', ' .sgs-filter-search__term-check::after' );
+if ( $sgs_fs_mark_edge['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $sgs_fs_ticked, implode( ';', $sgs_fs_mark_edge['hover'] ), ':focus-visible', ' .sgs-filter-search__term-check::after' );
 }
 
 $sgs_fs_count = sgs_text_decls(

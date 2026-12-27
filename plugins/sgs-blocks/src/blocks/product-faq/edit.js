@@ -34,6 +34,7 @@ import {
 	resolveColourToken,
 	TypographyControls,
 	ResponsiveBoxControls,
+	colourRulesCss,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
@@ -156,6 +157,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		previewTier
 	);
 	const [ palette ] = useSettings( 'color.palette' );
+	const itemSel = `#block-${ clientId } .sgs-product-faq-item`;
+	const questionColourPreviewCss = colourRulesCss( palette, [
+		[
+			`${ itemSel }__question`,
+			{
+				color: attributes.questionColour,
+				'background-color': attributes.questionBackgroundColour,
+			},
+		],
+		[ `${ itemSel }__chevron`, { color: attributes.chevronColour } ],
+	] );
 	const blockProps = useBlockProps( {
 		className: 'sgs-product-faq',
 		style: buildWrapperStyle( attributes, previewTier, palette ),
@@ -465,6 +477,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<section { ...blockProps }>
 				{ indentPreviewCss && <style>{ indentPreviewCss }</style> }
 				{ questionPreviewCss && <style>{ questionPreviewCss }</style> }
+				{ questionColourPreviewCss && (
+					<style>{ questionColourPreviewCss }</style>
+				) }
 				<RichText
 					tagName={ HeadingTag }
 					className="sgs-product-faq__heading"

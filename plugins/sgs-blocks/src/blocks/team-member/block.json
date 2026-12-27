@@ -58,7 +58,7 @@
 					"motion": false,
 					"label": "Bio over the photo",
 					"order": 5.5,
-					"clusters": [],
+					"clusters": ["text"],
 					"prefix": "overlayBio",
 					"absentIn": [
 						"compact"
@@ -228,7 +228,8 @@
 					"label": "Social links",
 					"order": 6,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "socialLink",
 					"attrMap": {

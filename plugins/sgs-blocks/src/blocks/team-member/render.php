@@ -584,24 +584,22 @@ if ( '' !== ( $attributes['roleColourHover'] ?? '' ) ) {
 
 // Social links and the bio shown over the photo: opt-in colours, unset prints nothing. The overlay bio has no hover
 // colour: it is only visible while the photo is hovered or focused.
-$sgs_social_decls = array(
-	''      => array(),
-	'Hover' => array(),
+$sgs_social_link_sel = $root_sel . ' .sgs-team-member__social-link';
+$sgs_social_text     = sgs_text_decls(
+	$attributes,
+	array(
+		'base'  => 'socialLinkColour',
+		'hover' => 'socialLinkColourHover',
+	)
 );
-foreach ( array_keys( $sgs_social_decls ) as $sgs_social_state ) {
-	foreach (
-		array(
-			'color'        => 'socialLinkColour',
-			'border-color' => 'socialLinkBorderColour',
-		) as $sgs_social_property => $sgs_social_key
-	) {
-		$sgs_social_value = sgs_colour_value( (string) ( $attributes[ $sgs_social_key . $sgs_social_state ] ?? '' ) );
-		if ( '' !== $sgs_social_value ) {
-			$sgs_social_decls[ $sgs_social_state ][] = $sgs_social_property . ':' . $sgs_social_value;
-		}
-	}
-}
-$scoped_css[] = sgs_emit_state_colour_css( $root_sel . ' .sgs-team-member__social-link', $sgs_social_decls[''], $sgs_social_decls['Hover'] );
+$sgs_social_ring     = array(
+	'colour' => array(
+		'base'  => 'socialLinkBorderColour',
+		'hover' => 'socialLinkBorderColourHover',
+	),
+);
+$sgs_social_edge     = sgs_border_element_decls( array_intersect_key( $attributes, array_flip( $sgs_social_ring['colour'] ) ), '', $sgs_social_link_sel, $sgs_social_ring );
+$scoped_css[]        = sgs_emit_state_colour_css( $sgs_social_link_sel, array_merge( $sgs_social_text['normal'], $sgs_social_edge['base'] ), array_merge( $sgs_social_text['hover'], $sgs_social_edge['hover'] ) );
 
 $sgs_overlay_bio_colour = sgs_colour_value( (string) ( $attributes['overlayBioColour'] ?? '' ) );
 if ( '' !== $sgs_overlay_bio_colour ) {

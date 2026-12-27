@@ -78,6 +78,7 @@
 					}
 				},
 				"toggle-label-selected": {
+					"state": "checked",
 					"selector": ".sgs-pricing-table__toggle-input:checked + .sgs-pricing-table__toggle-label",
 					"motion": false,
 					"label": "Selected billing label",
@@ -110,7 +111,7 @@
 					"motion": false,
 					"label": "Feature tick and cross",
 					"order": 13,
-					"clusters": [],
+					"clusters": ["text"],
 					"attrMap": {
 						"css:color": "featureIconColour"
 					},
@@ -146,7 +147,7 @@
 					"motion": false,
 					"label": "Billing period",
 					"order": 11,
-					"clusters": [],
+					"clusters": ["text"],
 					"attrMap": {
 						"css:color": "periodColour"
 					},
@@ -362,7 +363,7 @@
 					},
 					"label": "Per-plan ribbon",
 					"order": 8,
-					"clusters": [],
+					"clusters": ["text"],
 					"_note": "`ribbonColour`/`ribbonText` vary PER PLAN INSTANCE inside the `plans` repeater array (not flat block attributes), so they cannot resolve via the block-attribute convention this manifest checks. Rendered per-instance as a `--sgs-pt-ribbon-bg` CSS custom-property VALUE (no-inline contract compliant), consumed by a single static scoped rule."
 				},
 				"plan-card": {

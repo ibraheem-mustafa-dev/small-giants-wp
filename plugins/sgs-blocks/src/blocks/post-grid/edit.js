@@ -45,7 +45,11 @@ import {
 	orderFilterTerms,
 } from './preview-style';
 import ContainerWrapperControls from '../container/components/ContainerWrapperControls';
-import { resolveColourToken, ResponsiveBoxControls } from '../../components';
+import {
+	colourRulesCss,
+	resolveColourToken,
+	ResponsiveBoxControls,
+} from '../../components';
 import PreviewCard from './components/PreviewCard';
 import QueryPanel from './components/QueryPanel';
 import PostGridLayoutPanel from './components/PostGridLayoutPanel';
@@ -318,27 +322,87 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		.filter( Boolean )
 		.join( '' );
 
-	// Paging button colours in the canvas, as Grid_Pagination::colour_css prints them on the page.
-	const pagingColourCss = [
-		[ '__page-btn:not(.sgs-post-grid__page-btn--current)', 'pageButton', '' ],
-		[ '__page-btn--current', 'pageButton', 'Current' ],
-		[ '__load-more', 'loadMore', '' ],
+	// Paging button and image fill colours in the canvas, as render-scoped-css.php and Grid_Pagination::colour_css print
+	// them on the page.
+	const pageBtn = `.${ postGridPreviewScope } .sgs-post-grid__page-btn`;
+	const restingBtn = `${ pageBtn }:not(.sgs-post-grid__page-btn--current)`;
+	const loadMoreBtn = `.${ postGridPreviewScope } .sgs-post-grid__load-more`;
+	const imageFrame = `.${ postGridPreviewScope } .sgs-post-grid__card`;
+	const pagingColourCss = colourRulesCss( colourPalette, [
+		[
+			restingBtn,
+			{
+				color: attributes.pageButtonColour,
+				'background-color': attributes.pageButtonBackgroundColour,
+				'border-color': attributes.pageButtonBorderColour,
+			},
+		],
+		[
+			`${ restingBtn }:hover`,
+			{
+				color: attributes.pageButtonColourHover,
+				'background-color': attributes.pageButtonBackgroundColourHover,
+				'border-color': attributes.pageButtonBorderColourHover,
+			},
+		],
+		[
+			`${ pageBtn }--current`,
+			{
+				color: attributes.pageButtonColourCurrent,
+				'background-color': attributes.pageButtonBackgroundColourCurrent,
+				'border-color': attributes.pageButtonBorderColourCurrent,
+			},
+		],
+		[
+			loadMoreBtn,
+			{
+				color: attributes.loadMoreColour,
+				'background-color': attributes.loadMoreBackgroundColour,
+				'border-color': attributes.loadMoreBorderColour,
+			},
+		],
+		[
+			`${ loadMoreBtn }:hover`,
+			{
+				color: attributes.loadMoreColourHover,
+				'background-color': attributes.loadMoreBackgroundColourHover,
+				'border-color': attributes.loadMoreBorderColourHover,
+			},
+		],
+		[
+			`${ imageFrame } .sgs-post-grid__image,${ imageFrame } .sgs-post-grid__image-placeholder`,
+			{ 'background-color': attributes.imageBackgroundColour },
+		],
+		[
+			`${ imageFrame }:hover .sgs-post-grid__image,${ imageFrame }:hover .sgs-post-grid__image-placeholder`,
+			{ 'background-color': attributes.imageBackgroundColourHover },
+		],
+	] );
+
+	// Card text hover colours in the canvas: a part's own hover colour wins over the shared text hover colour (or its
+	// gradient), as render-scoped-css.php prints them. `!important` beats PreviewCard's inline resting colour.
+	const sharedTextHover = isCssGradient( textColourHoverGradient )
+		? textColourHoverGradient
+		: textColourHover;
+	const textHoverPreviewCss = [
+		[ '.sgs-post-grid__title a', titleColourHover ],
+		[ '.sgs-post-grid__excerpt', excerptColourHover ],
+		[ '.sgs-post-grid__meta', metaColourHover ],
+		[ '.sgs-post-grid__readmore', readMoreColourHover ],
 	]
-		.flatMap( ( [ part, prefix, state ] ) =>
-			[
-				[ 'color', 'Colour' ],
-				[ 'background-color', 'BackgroundColour' ],
-				[ 'border-color', 'BorderColour' ],
-			].map( ( [ property, name ] ) => {
-				const value = resolveColourToken(
-					attributes[ prefix + name + state ],
-					colourPalette
-				);
-				return value
-					? `.${ postGridPreviewScope } .sgs-post-grid${ part }{${ property }:${ value };}`
-					: '';
-			} )
-		)
+		.map( ( [ part, own ] ) => {
+			const value = own || sharedTextHover;
+			if ( ! value ) {
+				return '';
+			}
+			const decl = isCssGradient( value )
+				? `background-image:${ value } !important;-webkit-background-clip:text;background-clip:text;color:transparent !important;`
+				: `color:${ resolveColourToken(
+						value,
+						colourPalette
+				  ) } !important;`;
+			return `${ imageFrame }:hover ${ part },${ imageFrame }:focus-within ${ part }{${ decl }}`;
+		} )
 		.join( '' );
 
 	const previewTier = usePreviewTier();
@@ -902,6 +966,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ postGridHoverPreviewCss && (
 					<style>{ postGridHoverPreviewCss }</style>
 				) }
+				{ textHoverPreviewCss && <style>{ textHoverPreviewCss }</style> }
 				<CarouselArrowsRowPreview
 					attributes={ attributes }
 					tier={ previewTier }

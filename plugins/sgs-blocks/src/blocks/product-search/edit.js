@@ -21,6 +21,7 @@ import {
 	scrimColourRow,
 	ResponsiveBoxControls,
 	textRow,
+	resolveTextColourPreviewStyle,
 } from '../../components';
 import { ToolsPanel } from '../../components/primitives';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -656,7 +657,18 @@ export default function Edit( { attributes, setAttributes } ) {
 								authoredTextPlain( buttonLabel ) ||
 								__( 'Search products', 'sgs-blocks' )
 							}
-							style={ { minWidth: '44px', minHeight: '44px' } }
+							style={ {
+								minWidth: '44px',
+								minHeight: '44px',
+								...resolveTextColourPreviewStyle(
+									attributes.iconButtonColourText
+								),
+								...backgroundPaintPreview(
+									attributes.iconButtonColourBackground,
+									'',
+									colourPalette
+								),
+							} }
 						>
 							<svg
 								aria-hidden="true"
@@ -760,6 +772,22 @@ export default function Edit( { attributes, setAttributes } ) {
 									<span className="sgs-product-search__result-title">
 										<mark style={ markBgPreview }>Ex</mark>
 										ample Product
+									</span>
+									<span
+										className="sgs-product-search__result-price"
+										style={ resolveTextColourPreviewStyle(
+											attributes.resultPriceColour
+										) }
+									>
+										{ __( '£24.00', 'sgs-blocks' ) }
+									</span>
+									<span
+										className="sgs-product-search__result-stock sgs-product-search__result-stock--out"
+										style={ resolveTextColourPreviewStyle(
+											attributes.resultStockColour
+										) }
+									>
+										{ __( 'Out of stock', 'sgs-blocks' ) }
 									</span>
 								</div>
 							</li>

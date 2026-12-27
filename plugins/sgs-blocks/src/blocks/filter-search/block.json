@@ -50,7 +50,7 @@
 					"label": "Search input",
 					"selector": ".sgs-filter-search__input",
 					"order": 2,
-					"clusters": [ "layout", "text" ],
+					"clusters": [ "layout", "text", "fill" ],
 					"prefix": "input",
 					"attrMap": {
 						"css:text-transform": "inputTextTransform",
@@ -76,7 +76,8 @@
 					"label": "List tick box",
 					"order": 3,
 					"clusters": [
-						"fill"
+						"fill",
+						"layout"
 					],
 					"prefix": "termCheck",
 					"attrMap": {
@@ -103,7 +104,8 @@
 					"label": "List tick mark",
 					"order": 4,
 					"clusters": [
-						"fill"
+						"fill",
+						"layout"
 					],
 					"prefix": "termCheckMark",
 					"attrMap": {

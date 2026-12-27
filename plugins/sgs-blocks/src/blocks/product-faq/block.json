@@ -95,7 +95,8 @@
 					"motion": false,
 					"label": "FAQ arrow",
 					"order": 3,
-					"clusters": [],
+					"prefix": "chevron",
+					"clusters": ["text"],
 					"attrMap": {
 						"css:color": "chevronColour"
 					},
@@ -118,7 +119,8 @@
 					"label": "FAQ question",
 					"order": 2,
 					"clusters": [
-						"text"
+						"text",
+						"fill"
 					],
 					"prefix": "question",
 					"attrMap": {

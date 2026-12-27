@@ -149,7 +149,8 @@
 					"motion": false,
 					"label": "Saved-item card",
 					"order": 20,
-					"clusters": [],
+					"prefix": "card",
+					"clusters": ["fill", "layout"],
 					"attrMap": {
 						"css:background-color": "cardBackgroundColour",
 						"css:border-color": "cardBorderColour"
@@ -168,7 +169,7 @@
 					"motion": false,
 					"label": "Card photo backing",
 					"order": 21,
-					"clusters": [],
+					"clusters": ["fill"],
 					"attrMap": {
 						"css:background-color": "cardMediaBackgroundColour"
 					},
@@ -185,7 +186,7 @@
 					"motion": false,
 					"label": "Card brand label",
 					"order": 22,
-					"clusters": [],
+					"clusters": ["fill"],
 					"attrMap": {
 						"css:background-color": "cardBrandBackgroundColour"
 					},
@@ -202,7 +203,7 @@
 					"motion": false,
 					"label": "Card heart button",
 					"order": 23,
-					"clusters": [],
+					"clusters": ["fill", "layout"],
 					"attrMap": {
 						"css:background-color": "cardHeartBackgroundColour",
 						"css:border-color": "cardHeartBorderColour"

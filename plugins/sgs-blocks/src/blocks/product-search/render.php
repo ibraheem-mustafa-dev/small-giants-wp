@@ -612,16 +612,21 @@ if ( $sgs_ps_is_dialog_mode ) {
 // Result price and out-of-stock text: hover follows the whole result row, both
 // under the pointer and as the keyboard selection (.is-active, set by view.js).
 foreach ( array(
-	'resultPriceColour' => '.sgs-product-search__result-price',
-	'resultStockColour' => '.sgs-product-search__result-stock--out',
-) as $sgs_ps_key => $sgs_ps_part ) {
-	$sgs_ps_text = sgs_text_decls(
+	'.sgs-product-search__result-price'      => sgs_text_decls(
 		$attributes,
 		array(
-			'base'  => $sgs_ps_key,
-			'hover' => $sgs_ps_key . 'Hover',
+			'base'  => 'resultPriceColour',
+			'hover' => 'resultPriceColourHover',
 		)
-	);
+	),
+	'.sgs-product-search__result-stock--out' => sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => 'resultStockColour',
+			'hover' => 'resultStockColourHover',
+		)
+	),
+) as $sgs_ps_part => $sgs_ps_text ) {
 	if ( $sgs_ps_text['normal'] ) {
 		$sgs_scoped_css[] = '.' . $sgs_style_uid . ' ' . $sgs_ps_part . '{' . implode( ';', $sgs_ps_text['normal'] ) . '}';
 	}

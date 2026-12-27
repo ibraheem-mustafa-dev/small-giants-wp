@@ -274,6 +274,12 @@ export function diagramPreviewCss( {
 			);
 		}
 	}
+	const markerFill = colour( attributes.markerBackgroundColour );
+	if ( markerFill ) {
+		rules.push(
+			`${ scope } .sgs-diagram-dimension__marker{background-color:${ markerFill };}`
+		);
+	}
 	const captionPaint = textPaint(
 		attributes.captionColour,
 		attributes.captionColourGradient

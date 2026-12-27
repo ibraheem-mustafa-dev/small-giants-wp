@@ -26,6 +26,12 @@
 		"html": false,
 		"reusable": false,
 		"inserter": true,
+		"color": {
+			"background": false,
+			"text": false,
+			"gradients": false,
+			"__experimentalSkipSerialization": true
+		},
 		"sgs": {
 			"specRef": "30",
 			"spacingDefaults": {
