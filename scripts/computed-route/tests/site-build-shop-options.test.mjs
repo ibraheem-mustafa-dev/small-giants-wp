@@ -395,6 +395,16 @@ const PRICE_RAIL = ( { words = 'up to £340', range = { y: 145.8, h: 16 }, rowSt
 const priceRail = ( elements, source = '' ) => Object.fromEntries( Object.entries( decideShopOptions( { inventory: { elements }, proposal: { filterRail: { key: 'Root/1#0' } }, source: source || null },
 	SHOP_OPTIONS.filter( ( o ) => /^sgs_shop_(price_(track|bar|heading)|filter_group_arrow|filter_list_row)/.test( o.option ) ) ).set ).map( ( [ k, v ] ) => [ k, v.value ] ) );
 
+test( 'MUST FAIL: an arrow\'s width counts its stroke, scaled as its svg is; without a stroke or a view box it is the drawing alone', () => {
+	const rail = ( svg ) => PRICE_RAIL( { arrow: 7.58 } ).map( ( e ) => ( 'svg' === e.tag ? { ...e, ...svg, attrs: { ...e.attrs, ...svg.attrs } } : e ) );
+	const width = ( svg ) => priceRail( rail( svg ) ).sgs_shop_filter_group_arrow_size;
+	const box = { 1440: { x: 257, y: 103, w: 13, h: 13 } };
+	assert.equal( width( { box, attrs: { viewBox: '0 0 24 24' }, svg: '<svg stroke-width="2">' } ), '8.3px' );
+	assert.equal( width( { box, attrs: { viewBox: '0 0 24 24' }, svg: '<svg stroke-width="6">' } ), '9.9px' );
+	assert.equal( width( { box, attrs: { viewBox: '0 0 24 24' }, svg: '<svg>' } ), '7.6px' );
+	assert.equal( width( { box, svg: '<svg stroke-width="2">' } ), '7.6px' );
+} );
+
 test( 'MUST FAIL: the price bar\'s thickness and spacing, the heading\'s price words, the arrow width and the tickable rows\' height are read off the rail', () => {
 	assert.deepEqual( priceRail( PRICE_RAIL() ), {
 		sgs_shop_price_track: '8px', sgs_shop_price_bar_above: '6px', sgs_shop_price_bar_below: '10px', sgs_shop_price_heading_value: 'up to %s',

@@ -373,10 +373,17 @@ const oneOfGroupHeads = ( ev, read, what ) => {
 };
 const no = ( why ) => ( { why } );
 const yes = ( value, evidence ) => ( { value, evidence } );
-// The width the arrow's drawing spans at the widest width, from the boxes of the shapes inside its svg ('' when none is measured).
+// How much a shape's stroke adds to its width where a line ends at 45 degrees, as an arrow's arms do: a shape's box is measured without its stroke.
+const strokeSpan = ( arrow ) => {
+	const box = arrow.box?.[ WIDE ];
+	const view = Number( String( arrow.attrs?.viewBox ?? '' ).trim().split( /[\s,]+/ )[ 2 ] );
+	const stroke = parseFloat( /\sstroke-width="([\d.]+)/.exec( arrow.svg || '' )?.[ 1 ] );
+	return box?.w > 0 && view > 0 && stroke > 0 ? stroke * box.w / view * Math.SQRT1_2 : 0;
+};
+// The width the arrow is drawn at, point to point, at the widest width: the boxes of the shapes inside its svg and their stroke ('' when none is measured).
 const arrowWidth = ( ev, arrow ) => {
 	const boxes = arrow ? ev.index.elements.filter( ( e ) => e.parentKey === arrow.key ).map( ( e ) => e.box?.[ WIDE ] ).filter( ( b ) => b?.w > 0 ) : [];
-	return boxes.length ? `${ Math.round( ( Math.max( ...boxes.map( ( b ) => b.x + b.w ) ) - Math.min( ...boxes.map( ( b ) => b.x ) ) ) * 10 ) / 10 }px` : '';
+	return boxes.length ? `${ Math.round( ( Math.max( ...boxes.map( ( b ) => b.x + b.w ) ) - Math.min( ...boxes.map( ( b ) => b.x ) ) + strokeSpan( arrow ) ) * 10 ) / 10 }px` : '';
 };
 
 // ── The rail's price range and tickable rows ──

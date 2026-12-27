@@ -2243,12 +2243,12 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	margin-right: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;
-	transform: rotate(45deg) translate(-0.085em, -0.085em);
+	transform: rotate(45deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25));
 	transition: transform 0.18s ease;
 }
 
 .sgs-shop-filters__group[open] > .sgs-shop-filters__group-summary::after {
-	transform: rotate(-135deg) translate(-0.136em, -0.136em);
+	transform: rotate(-135deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.544em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.544em) * -0.25));
 }
 
 @media ( prefers-reduced-motion: reduce ) {
@@ -3455,11 +3455,11 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	margin-right: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;
-	transform: rotate(45deg) translate(-0.085em, -0.085em);
+	transform: rotate(45deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25));
 }
 
 :is( .sgs-shop-filters .wc-block-product-filters__overlay-content:has( > .sgs-filter-open ) > .sgs-shop-filters__group-heading.sgs-filter-open, .sgs-shop-filters .wc-block-product-filters__overlay-content:not( :has( > .sgs-filter-open ) ) > .sgs-shop-filters__group-heading:not( .sgs-shop-filters__group-heading ~ .sgs-shop-filters__group-heading ) )::after {
-	transform: rotate(-135deg) translate(-0.136em, -0.136em);
+	transform: rotate(-135deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.544em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.544em) * -0.25));
 }
 
 /* sgs-filter-count: the number of options, right-aligned before the chevron. */
