@@ -226,6 +226,18 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							__( 'Panel background', 'sgs-blocks' ),
 							'giftPanelBackground'
 						),
+						fill(
+							'fields-fill',
+							__( 'Opened fields fill', 'sgs-blocks' ),
+							'giftFieldsBackground',
+							'giftFieldsBackgroundHover'
+						),
+						fill(
+							'fields-line',
+							__( 'Opened fields border colour', 'sgs-blocks' ),
+							'giftFieldsBorderColour',
+							'giftFieldsBorderColourHover'
+						),
 					] }
 				/>
 				<BorderRows
@@ -524,6 +536,16 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							setAttributes,
 						} ),
 						textRow( {
+							key: 'switch-text',
+							label: __( 'Switch text', 'sgs-blocks' ),
+							attrs: {
+								base: 'giftSwitchTextColour',
+								hover: 'giftSwitchTextColourHover',
+							},
+							attributes,
+							setAttributes,
+						} ),
+						textRow( {
 							key: 'help',
 							label: __( 'Hint text', 'sgs-blocks' ),
 							attrs: { base: 'giftHelpColour' },
@@ -541,6 +563,13 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							key: 'gift-only-tick',
 							label: __( 'Gift-only line tick fill', 'sgs-blocks' ),
 							attrs: { base: 'giftOnlyTickBackground' },
+							attributes,
+							setAttributes,
+						} ),
+						textRow( {
+							key: 'gift-only-tick-line',
+							label: __( 'Gift-only line tick border', 'sgs-blocks' ),
+							attrs: { base: 'giftOnlyTickBorderColour' },
 							attributes,
 							setAttributes,
 						} ),

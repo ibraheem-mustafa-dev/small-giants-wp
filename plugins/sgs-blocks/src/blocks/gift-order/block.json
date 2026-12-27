@@ -286,7 +286,17 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:gap": "giftFieldGap"
+						"css:gap": "giftFieldGap",
+						"css:background-color": "giftFieldsBackground",
+						"css:border-color": "giftFieldsBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "giftFieldsBackgroundHover",
+								"css:border-color": "giftFieldsBorderColourHover"
+							}
+						}
 					}
 				},
 				"tileLabel": {
@@ -355,7 +365,27 @@
 						"fill"
 					],
 					"attrMap": {
-						"css:background-color": "giftOnlyTickBackground"
+						"css:background-color": "giftOnlyTickBackground",
+						"css:border-color": "giftOnlyTickBorderColour"
+					}
+				},
+				"switchText": {
+					"selector": ".sgs-gift-order__switch-text",
+					"label": "Switch text",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"prefix": "giftSwitchText",
+					"attrMap": {
+						"css:color": "giftSwitchTextColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "giftSwitchTextColourHover"
+							}
+						}
 					}
 				}
 			}
@@ -422,6 +452,10 @@
 			"type": "string",
 			"default": "",
 			"description": "Fill of the tick before the gift-only line: a palette slug or any CSS colour."
+		},
+		"giftOnlyTickBorderColour": {
+			"type": "string",
+			"default": ""
 		},
 		"giftOnlyFontSize": {
 			"type": "object",
@@ -505,6 +539,22 @@
 			"type": "string",
 			"default": "",
 			"description": "Ground of the gift panel: a palette slug or any CSS colour."
+		},
+		"giftFieldsBackground": {
+			"type": "string",
+			"default": ""
+		},
+		"giftFieldsBackgroundHover": {
+			"type": "string",
+			"default": ""
+		},
+		"giftFieldsBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"giftFieldsBorderColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"giftPanelBorderWidth": {
 			"type": "object",
@@ -714,6 +764,14 @@
 			"type": "string",
 			"default": "",
 			"description": "Colour of the ticked box (the browser accent colour): a palette slug or any CSS colour."
+		},
+		"giftSwitchTextColour": {
+			"type": "string",
+			"default": ""
+		},
+		"giftSwitchTextColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"giftTileLabelFontSize": {
 			"type": "object",

@@ -356,6 +356,41 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		// The line shown only for a gift, and the fill of its tick.
 		$css .= sgs_typography_css_rule( $attributes, 'giftOnly', $root . ' .sgs-gift-order__gift-only', '', false, false, sgs_gift_order_tiered_keys() );
 		$css .= sgs_fill_states_css( $root . ' .sgs-gift-order__tick', $attributes, array( 'base' => 'giftOnlyTickBackground' ) );
+		$css .= sgs_border_states_css( $root . ' .sgs-gift-order__tick', $attributes, array( 'base' => 'giftOnlyTickBorderColour' ) );
+
+		// The switch's words: hovering or focusing anywhere on the switch row shows the hover colour.
+		$switch_text = sgs_text_decls(
+			$attributes,
+			array(
+				'base'  => 'giftSwitchTextColour',
+				'hover' => 'giftSwitchTextColourHover',
+			)
+		);
+		if ( $switch_text['normal'] ) {
+			$css .= $root . ' .sgs-gift-order__switch-text{' . implode( ';', $switch_text['normal'] ) . '}';
+		}
+		if ( $switch_text['hover'] ) {
+			$css .= sgs_hover_state_rules( $root . ' .sgs-gift-order__switch', implode( ';', $switch_text['hover'] ), ':focus-within', ' .sgs-gift-order__switch-text' );
+		}
+
+		// The opened fields: a fill and a 1px line round them, each drawn only when its colour is set.
+		$fields_sel = $root . ' .sgs-gift-order__fields';
+		$css       .= sgs_fill_states_css(
+			$fields_sel,
+			$attributes,
+			array(
+				'base'  => 'giftFieldsBackground',
+				'hover' => 'giftFieldsBackgroundHover',
+			)
+		);
+		$line       = sgs_colour_value( (string) ( $attributes['giftFieldsBorderColour'] ?? '' ) );
+		$line_hover = sgs_colour_value( (string) ( $attributes['giftFieldsBorderColourHover'] ?? '' ) );
+		if ( '' !== $line || '' !== $line_hover ) {
+			$css .= $fields_sel . '{border:1px solid ' . ( '' !== $line ? $line : 'transparent' ) . '}';
+		}
+		if ( '' !== $line_hover ) {
+			$css .= sgs_hover_state_rules( $fields_sel, 'border-color:' . $line_hover, ':focus-within' );
+		}
 
 		$css .= sgs_emit_responsive_css(
 			$root . ' .sgs-gift-order__tiles',
