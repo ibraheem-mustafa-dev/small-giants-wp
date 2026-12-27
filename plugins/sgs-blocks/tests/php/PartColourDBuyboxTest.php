@@ -1,6 +1,6 @@
 <?php
 /**
- * sgs/buybox part colour settings: the saving badge, thumbnails, guided heading and buttons, price ladder band, notify-me
+ * Buy box part colour settings: the saving badge, thumbnails, guided heading and buttons, price ladder band, notify-me
  * box and field, pick-a-set buttons and per-item line, and the note field.
  *
  * Nothing saved prints no rule for any of them (BuyboxSnapshotTest holds the whole render byte for byte); a saved value
