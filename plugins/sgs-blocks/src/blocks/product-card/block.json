@@ -142,9 +142,19 @@
 					],
 					"layer": "OUTER",
 					"attrMap": {
-						"css:flex-wrap": "thumbsFlexWrap"
+						"css:flex-wrap": "thumbsFlexWrap",
+						"css:background-color": "thumbsBackgroundColour",
+						"css:border-color": "thumbsBorderColour"
 					},
-					"_note": "The thumbnail strip: a flex row; the wrap setting chooses between one line and wrapping onto further rows."
+					"_note": "The thumbnail strip: a flex row; the wrap setting chooses between one line and wrapping onto further rows.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "thumbsBackgroundColourHover",
+								"css:border-color": "thumbsBorderColourHover"
+							}
+						}
+					}
 				},
 				"swatches": {
 					"selector": ".sgs-product-card__swatches",
@@ -350,16 +360,26 @@
 					],
 					"prefix": "wishlist",
 					"attrMap": {
-						"css:border-color": "wishlistBorderColour"
+						"css:border-color": "wishlistBorderColour",
+						"css:background-color": "wishlistBackgroundColour",
+						"css:color": "wishlistIconColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:border-color": "wishlistBorderColourHover"
+								"css:border-color": "wishlistBorderColourHover",
+								"css:background-color": "wishlistBackgroundColourHover",
+								"css:color": "wishlistIconColourHover"
+							}
+						},
+						"current": {
+							"attrMap": {
+								"css:background-color": "wishlistBackgroundColourSaved",
+								"css:color": "wishlistIconColourSaved"
 							}
 						}
 					},
-					"_note": "The round wishlist button on the photo's top-right corner (showWishlist, .sgs-product-card__wishlist). Its fill is the card fill (surface-alt) in style.css; the ring colour is wishlistBorderColour, emitted by includes/product-card-card-parts.php::sgs_product_card_parts_css."
+					"_note": "The round wishlist button on the photo's top-right corner (showWishlist, .sgs-product-card__wishlist). The fill and icon colours (rest, hover, saved) and the ring colour are emitted by includes/product-card-card-parts.php::sgs_product_card_parts_css."
 				},
 				"rrp": {
 					"selector": ".sgs-product-card__rrp",
@@ -782,13 +802,15 @@
 						"css:-webkit-text-stroke-width": "swatchMoreTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "swatchMoreTextStrokeColour",
 						"css:column-count": "swatchMoreTextColumns",
-						"css:writing-mode": "swatchMoreWritingMode"
+						"css:writing-mode": "swatchMoreWritingMode",
+						"css:color": "swatchMoreColour"
 					},
 					"_note": "The \"+N\" count after the colour dots (.sgs-product-card__swatch-more), emitted by includes/product-card-swatches.php::sgs_product_card_swatches_markup and mirrored in typed-canvas.js::TypedSwatches. A count, not a control: it owns a typography surface only.",
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "swatchMoreTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "swatchMoreTextStrokeColourHover",
+								"css:color": "swatchMoreColourHover"
 							}
 						}
 					}
@@ -877,12 +899,16 @@
 					"_note": "The comparative per-pack price ladder wrapper (.product-card__value-ladder); its font settings cascade to the pack and per-unit text. No colour attribute exists for this element - an honest gap. Emitted by render.php sgs_typography_css_rule( $attributes, 'valueLadder', '.' . $sgs_card_uid . ' .product-card__value-ladder' ).",
 					"attrMap": {
 						"css:-webkit-text-stroke-width": "valueLadderTextStrokeWidth",
-						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour"
+						"css:-webkit-text-stroke-color": "valueLadderTextStrokeColour",
+						"css:background-color": "valueLadderBackgroundColour",
+						"css:border-color": "valueLadderBorderColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "valueLadderTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "valueLadderTextStrokeColourHover",
+								"css:background-color": "valueLadderBackgroundColourHover",
+								"css:border-color": "valueLadderBorderColourHover"
 							}
 						}
 					}
@@ -965,6 +991,25 @@
 						}
 					},
 					"_note": "css:padding maps to the single ctaPadding box-object attr {top,right,bottom,left} — migrated from the ctaPaddingX/ctaPaddingY axis-pair scalars to the universal box-object standard (mirrors sgs/button's padding box family + the tagPadding attr already on this block). Resolves the prior converter AmbiguousLayerAttrError collision and the elementless-ctaPaddingX misroute onto the card root. ctaColourTextGradient/ctaColourTextHoverGradient added 2026-09-04 (helpers-button-style.php gate) — keyed css:color-gradient since ctaColourBackground already claims css:background-color; sgs_button_element_style_css() only paints the text gradient per-state when that state's own background attr is unset. ctaColourBackgroundGradient/ctaColourBackgroundHoverGradient added 2026-09-06 (colour-conformance FILL surface, Case E) — sgs_button_element_style_css() already read these keys via its generic ColourBackground(Hover)Gradient closure (mirrors sgs/button's own colourBackgroundGradient), they were simply never declared as attributes here; keyed css:background-image to match sgs/button's own DB row (sgs_background_paint_decl() emits background-image for a gradient, never background-color)."
+				},
+				"ratingEmpty": {
+					"selector": ".sgs-product-card__rating-empty-text",
+					"label": "No-reviews line",
+					"order": 13,
+					"clusters": [
+						"text"
+					],
+					"prefix": "ratingEmpty",
+					"attrMap": {
+						"css:color": "ratingEmptyColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "ratingEmptyColourHover"
+							}
+						}
+					}
 				}
 			},
 			"spacingDefaults": {
@@ -1014,6 +1059,22 @@
 				"wrap"
 			],
 			"description": "Whether the thumbnails under the card photo wrap onto further rows when they overrun the row. Empty keeps the stylesheet's own behaviour."
+		},
+		"thumbsBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"thumbsBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"thumbsBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"thumbsBorderColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"swatchesFlexWrap": {
 			"type": "string",
@@ -1585,6 +1646,22 @@
 			"type": "string",
 			"default": ""
 		},
+		"valueLadderBackgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"valueLadderBorderColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"valueLadderTextColumns": {
 			"type": "number"
 		},
@@ -1911,6 +1988,14 @@
 			],
 			"default": ""
 		},
+		"swatchMoreColour": {
+			"type": "string",
+			"default": ""
+		},
+		"swatchMoreColourHover": {
+			"type": "string",
+			"default": ""
+		},
 		"cardShadowHover": {
 			"type": "string",
 			"description": "Shadow shape of the card on hover or keyboard focus within it, such as \"0 18px 44px\". Empty = no hover shadow."
@@ -1953,6 +2038,34 @@
 				"object"
 			],
 			"default": ""
+		},
+		"wishlistBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the wishlist heart button. Empty = the card fill."
+		},
+		"wishlistBackgroundColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"wishlistBackgroundColourSaved": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the heart while the product is saved."
+		},
+		"wishlistIconColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the heart icon. Empty = the palette's text colour."
+		},
+		"wishlistIconColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"wishlistIconColourSaved": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the heart while the product is saved."
 		},
 		"descFontSize": {
 			"type": "object",
@@ -3149,6 +3262,14 @@
 			"type": "string",
 			"default": "",
 			"description": "Colour for the filled star glyphs + the rating/review text. Theme token slug or raw CSS colour. Empty = theme default."
+		},
+		"ratingEmptyColour": {
+			"type": "string",
+			"default": ""
+		},
+		"ratingEmptyColourHover": {
+			"type": "string",
+			"default": ""
 		},
 		"showBrandOverlay": {
 			"type": "boolean",

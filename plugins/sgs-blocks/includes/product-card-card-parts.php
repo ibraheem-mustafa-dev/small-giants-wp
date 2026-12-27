@@ -4,7 +4,7 @@
  * inspector controls outside the shared typography and colour emitters —
  * the RRP colour, the colour dots' size, ring (border colour and its hover) and
  * hover growth, the photo's fill, the brand overlay's padding and the
- * wishlist heart's ring; plus the helpers the render uses to place each part's
+ * wishlist heart's ring, fill and icon colour; the thumbnail strip, value ladder band, "+N" count text and no-reviews line colours; plus the helpers the render uses to place each part's
  * border from the shared assembler (sgs_product_card_border_css()), to read a
  * corner radius saved as one length (sgs_product_card_radius_attr()) and to
  * forward a border value to the in-card option pickers.
@@ -193,6 +193,75 @@ if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 				)
 			),
 			':focus-visible'
+		);
+
+		// The heart's fill and icon colour: rest, hover or keyboard focus, and while the product is saved (aria-pressed).
+		$wishlist_fill = sgs_fill_decls(
+			$attributes,
+			array(
+				'base'    => 'wishlistBackgroundColour',
+				'hover'   => 'wishlistBackgroundColourHover',
+				'current' => 'wishlistBackgroundColourSaved',
+			)
+		);
+		$wishlist_ink  = sgs_text_decls(
+			$attributes,
+			array(
+				'base'    => 'wishlistIconColour',
+				'hover'   => 'wishlistIconColourHover',
+				'current' => 'wishlistIconColourSaved',
+			)
+		);
+		$css          .= sgs_emit_state_colour_css(
+			$wishlist_sel,
+			array_merge( $wishlist_fill['normal'], $wishlist_ink['normal'] ),
+			array_merge( $wishlist_fill['hover'], $wishlist_ink['hover'] ),
+			array(
+				'saved' => array(
+					'suffix' => '[aria-pressed="true"]',
+					'decls'  => array_merge( $wishlist_fill['current'], $wishlist_ink['current'] ),
+				),
+			)
+		);
+
+		// Parts only the stylesheet coloured: the thumbnail strip, the value ladder band, the "+N" count text and the no-reviews line.
+		foreach ( array(
+			'.product-card__thumbs'       => 'thumbs',
+			'.product-card__value-ladder' => 'valueLadder',
+		) as $band_part => $band_prefix ) {
+			$band_sel = $root_sel . ' ' . $band_part;
+			$css     .= sgs_fill_states_css(
+				$band_sel,
+				$attributes,
+				array(
+					'base'  => $band_prefix . 'BackgroundColour',
+					'hover' => $band_prefix . 'BackgroundColourHover',
+				)
+			);
+			$css     .= sgs_border_states_css(
+				$band_sel,
+				$attributes,
+				array(
+					'base'  => $band_prefix . 'BorderColour',
+					'hover' => $band_prefix . 'BorderColourHover',
+				)
+			);
+		}
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-product-card__swatch-more',
+			$attributes,
+			array(
+				'base'  => 'swatchMoreColour',
+				'hover' => 'swatchMoreColourHover',
+			)
+		);
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-product-card__rating-empty-text',
+			$attributes,
+			array(
+				'base'  => 'ratingEmptyColour',
+				'hover' => 'ratingEmptyColourHover',
+			)
 		);
 
 		// Brand overlay padding: the same box helper as the saving badge.

@@ -7,6 +7,7 @@
  * emits them from the shared, pre-branch section of render.php).
  */
 import { __ } from '@wordpress/i18n';
+import { fillRow, textRow } from '../../components';
 
 /**
  * @param {Object}   attributes    Block attributes.
@@ -24,6 +25,21 @@ export function cardPartColourRows( attributes, setAttributes ) {
 		wishlistBorderColour,
 		wishlistBorderColourHover,
 	} = attributes;
+	const statesRow = ( key, label, names, third ) => ( {
+		key,
+		label,
+		states: [
+			[ 'normal', __( 'Normal', 'sgs-blocks' ), names[ 0 ] ],
+			[ 'hover', __( 'Hover', 'sgs-blocks' ), names[ 1 ] ],
+			[ 'current', third, names[ 2 ] ],
+		].map( ( [ stateKey, stateLabel, attr ] ) => ( {
+			key: stateKey,
+			label: stateLabel,
+			value: attributes[ attr ],
+			onChange: ( val ) => setAttributes( { [ attr ]: val ?? '' } ),
+			linked: true,
+		} ) ),
+	} );
 
 	return [
 		{
@@ -124,5 +140,67 @@ export function cardPartColourRows( attributes, setAttributes ) {
 				},
 			],
 		},
+		statesRow(
+			'wishlistFill',
+			__( 'Wishlist heart fill', 'sgs-blocks' ),
+			[
+				'wishlistBackgroundColour',
+				'wishlistBackgroundColourHover',
+				'wishlistBackgroundColourSaved',
+			],
+			__( 'Saved', 'sgs-blocks' )
+		),
+		statesRow(
+			'wishlistIcon',
+			__( 'Wishlist heart icon colour', 'sgs-blocks' ),
+			[
+				'wishlistIconColour',
+				'wishlistIconColourHover',
+				'wishlistIconColourSaved',
+			],
+			__( 'Saved', 'sgs-blocks' )
+		),
+		fillRow( {
+			key: 'thumbsFill',
+			label: __( 'Thumbnail strip fill', 'sgs-blocks' ),
+			attrs: { base: 'thumbsBackgroundColour', hover: 'thumbsBackgroundColourHover' },
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
+			key: 'thumbsLine',
+			label: __( 'Thumbnail strip line colour', 'sgs-blocks' ),
+			attrs: { base: 'thumbsBorderColour', hover: 'thumbsBorderColourHover' },
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
+			key: 'valueLadderFill',
+			label: __( 'Value ladder fill', 'sgs-blocks' ),
+			attrs: { base: 'valueLadderBackgroundColour', hover: 'valueLadderBackgroundColourHover' },
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
+			key: 'valueLadderLine',
+			label: __( 'Value ladder line colour', 'sgs-blocks' ),
+			attrs: { base: 'valueLadderBorderColour', hover: 'valueLadderBorderColourHover' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'swatchMoreText',
+			label: __( 'Colour count chip text', 'sgs-blocks' ),
+			attrs: { base: 'swatchMoreColour', hover: 'swatchMoreColourHover' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'ratingEmptyText',
+			label: __( 'No-reviews line text', 'sgs-blocks' ),
+			attrs: { base: 'ratingEmptyColour', hover: 'ratingEmptyColourHover' },
+			attributes,
+			setAttributes,
+		} ),
 	];
 }
