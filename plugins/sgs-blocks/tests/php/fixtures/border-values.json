@@ -194,6 +194,8 @@
 		"sgs/nav-drawer-menu featuredRadius",
 		"sgs/nav-drawer-menu itemBorderRadius",
 		"sgs/post-grid borderColourHoverGradient",
+		"sgs/product-card ctaChoiceColourBorder",
+		"sgs/product-card ctaChoiceColourBorderHover",
 		"sgs/product-card pickerPillBorderColour",
 		"sgs/product-card pickerPillBorderColourHover",
 		"sgs/product-card pickerPillBorderRadius",

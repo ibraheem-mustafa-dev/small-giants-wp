@@ -62,8 +62,8 @@ describe( 'switcherParts', () => {
 			supportsSgs,
 		} );
 		expect( values( shadow ) ).toEqual( [ 'item' ] );
-		// The card image carries its own border settings (card-grid block.json elements.image), so it is a third border part.
-		expect( values( border ).sort() ).toEqual( [ 'grid', 'image', 'item' ] );
+		// The card image carries its own border settings (card-grid block.json elements.image), so it is a third border part; its "Load more" button is the fourth.
+		expect( values( border ).sort() ).toEqual( [ 'grid', 'image', 'item', 'page-button' ] );
 		for ( const part of shadow ) {
 			expect(
 				familyAttributes( elements[ part.value ], 'shadow' ).length
@@ -213,7 +213,7 @@ describe( 'ElementSwitcher', () => {
 			</ElementSwitcher>
 		);
 		const select = out.querySelector( '[data-switcher]' );
-		expect( [ ...select.options ].map( ( option ) => option.value ) ).toEqual( [ 'grid', 'item', 'image' ] );
+		expect( [ ...select.options ].map( ( option ) => option.value ) ).toEqual( [ 'grid', 'item', 'image', 'page-button' ] );
 		expect( out.querySelector( '[data-part]' ).getAttribute( 'data-part' ) ).toBe( 'grid' );
 		act( () => {
 			select.value = 'item';

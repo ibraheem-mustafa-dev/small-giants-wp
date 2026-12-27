@@ -21,7 +21,6 @@ import {
 	scrimColourRow,
 	ResponsiveBoxControls,
 	textRow,
-	resolveTextColourPreviewStyle,
 } from '../../components';
 import { ToolsPanel } from '../../components/primitives';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -36,6 +35,7 @@ import {
 	usePreviewTier,
 	tierBoxLonghands,
 	sgsBorderPreview,
+	resolveTextColourPreviewStyle,
 } from '../../utils';
 
 import { authoredTextPlain } from '../../utils/authored-text';

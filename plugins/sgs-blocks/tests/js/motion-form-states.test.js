@@ -195,7 +195,8 @@ describe( 'sgs/form motion states', () => {
 		root.querySelector( '#f0' ).value = 'filled';
 		const gen = def.actions.submitForm( event );
 		gen.next();
-		gen.next( { ok: true } );
+		gen.next( { ok: true, json: () => Promise.resolve( { submissionId: 7 } ) } );
+		gen.next( { submissionId: 7 } );
 		await settle();
 
 		expect( root.getAttribute( ATTR ) ).toBe( 'success' );

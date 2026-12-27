@@ -133,7 +133,9 @@ require ABSPATH . 'includes/render-helpers.php';
 		$rows    = json_decode( (string) file_get_contents( $this->root() . 'includes/woocommerce/commerce-look/selectors.json' ), true )['rows'];
 		$missing = array();
 		foreach ( $rows as $id => $row ) {
-			if ( in_array( 'text', $row['columns'] ?? array(), true ) && ! in_array( 'colour', $row['columns'], true ) ) {
+			// A part whose words have a row of their own (`<id>_text`) takes its colour there.
+			$words = $rows[ $id . '_text' ]['columns'] ?? array();
+			if ( in_array( 'text', $row['columns'] ?? array(), true ) && ! in_array( 'colour', array_merge( $row['columns'], $words ), true ) ) {
 				$missing[] = $id;
 			}
 		}

@@ -34,7 +34,7 @@ final class BlockDefaultsJsonShapeTest extends TestCase {
 	private function schema( string $slug ): array {
 		$file = dirname( __DIR__, 2 ) . "/src/blocks/{$slug}/block.json";
 		$json = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local block.json.
-		return $json['attributes'];
+		return $json['attributes'] ?? array();
 	}
 
 	/**
