@@ -1647,31 +1647,31 @@
    "kind": "switched-on"
   },
   {
-   "fp": "4a870f502d549b4b",
+   "fp": "493492cf36368c21",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "10b6113efde59859",
+   "fp": "70892e252e2c8fc8",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "46805647aa987974",
+   "fp": "83f88fbdea0bef20",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "cdf424775a5d3b70",
+   "fp": "eb2f98447fd50a9d",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "04d0d7a9bdbae1b4",
+   "fp": "1417bb1fbc7cfc24",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
@@ -1743,7 +1743,7 @@
    "includes/class-configurator-meta.php": "aa73c17b1680d211",
    "includes/class-cpt-collection-query.php": "f09687b71a5c23a9",
    "includes/class-custom-css-scoper.php": "fb234bd671cb9c7b",
-   "includes/class-grid-pagination.php": "64b204908fcd1007",
+   "includes/class-grid-pagination.php": "f44a142ec67c14e7",
    "includes/class-page-breadcrumbs.php": "833e5b12a36a0f2b",
    "includes/class-product-bindings.php": "dbfb163cf5be236f",
    "includes/class-product-field-variations.php": "97b175d93c3c85c5",

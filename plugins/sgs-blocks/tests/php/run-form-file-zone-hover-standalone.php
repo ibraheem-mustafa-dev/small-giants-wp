@@ -85,6 +85,10 @@ $zone = ' \.sgs-form-field__file-zone:not\(\.sgs-form-field__file-zone--native\)
 $set = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'fileLabelBorderColourHover' => '#112233', 'fileLabelBackgroundColourHover' => '#445566' ) );
 check( 'border hover keys on the zone', 1 === preg_match( '/' . $uid . $zone . '[^{]*\{[^}]*#112233/', $set['css'] ) );
 check( 'fill hover keys on the zone', 1 === preg_match( '/' . $uid . $zone . '[^{]*\{[^}]*#445566/', $set['css'] ) );
+$pressed = str_replace( ':hover', '\.sgs-pressed', $zone );
+check( 'border pressed by a finger keys on the zone', 1 === preg_match( '/' . $uid . $pressed . '[^{]*\{[^}]*#112233/', $set['css'] ) );
+check( 'fill pressed by a finger keys on the zone', 1 === preg_match( '/' . $uid . $pressed . '[^{]*\{[^}]*#445566/', $set['css'] ) );
+check( 'no pressed rule on the label alone', false === strpos( $set['css'], 'file-label.sgs-pressed' ) );
 check( 'no hover rule on the label alone', 1 !== preg_match( '/' . $uid . ' \.sgs-form-field__file-label:hover/', $set['css'] ) );
 
 $unset = render_block_case( 'sgs/form', array( 'formId' => 'f1' ) );

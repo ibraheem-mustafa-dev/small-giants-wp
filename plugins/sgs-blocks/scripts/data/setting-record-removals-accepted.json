@@ -5616,6 +5616,34 @@
       ],
       "state": null,
       "why": "The panel's fill, frame and padding follow successDisplay: a form kept in place (the default, which the record draws) pads its message box, and only `replace` pads the sent view (includes/forms/sent-view.php::sgs_form_sent_css). The new record places it on the message box."
+    },
+    {
+      "setting": "fileLabelBackgroundColourHoverGradient",
+      "part": "sgs-pressed",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "The pressed half of the rule sat on the upload box's label, which the file input covers, so no finger ever pressed it. Both halves now key on the zone and paint the label, where the new record places them."
+    },
+    {
+      "setting": "fileLabelBorderColourHoverGradient",
+      "part": "sgs-pressed",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "The pressed half of the rule sat on the upload box's label, which the file input covers, so no finger ever pressed it. Both halves now key on the zone and paint the label, where the new record places them."
+    },
+    {
+      "setting": "fileLabelBorderColourHoverGradient",
+      "part": "sgs-pressed::before",
+      "props": [
+        "background-color",
+        "background-image"
+      ],
+      "state": null,
+      "why": "The pressed half of the rule sat on the upload box's label, which the file input covers, so no finger ever pressed it. Both halves now key on the zone and paint the label, where the new record places them."
     }
   ],
   "sgs/form-field-file": [
