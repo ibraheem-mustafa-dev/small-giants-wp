@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/fill-prop.mjs",
-		"find": "&& ! writtenAbove &&",
-		"replace": "&&",
+		"find": "if ( INHERITED.includes( prop ) && ! writtenAbove ) {",
+		"replace": "if ( INHERITED.includes( prop ) ) {",
 		"why": "an element equal through the part written above it is asked of another slot that differs"
 	}
 ]

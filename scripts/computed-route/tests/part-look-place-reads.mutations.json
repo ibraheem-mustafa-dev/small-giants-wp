@@ -11,7 +11,7 @@
 	{"file": "lib/part-look-place-reads.mjs", "find": "return '0px' === lengths[ 0 ] ? { code: 'still' } :", "replace": "return false ? { code: 'still' } :", "why": "an unmoved part is not written"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "'css-transition' !== r.mechanism || 'hover' !== r.trigger?.type", "replace": "'css-transition' !== r.mechanism", "why": "a scroll move is not a hover"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "p.to && ! /:active$/.test( p.property )", "replace": "p.to", "why": "a press is not the hover's change"},
-	{"file": "lib/part-look-place-reads.mjs", "find": "only: 1 === changed.length", "replace": "only: true", "why": "a hover that also fills is not still"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "only: changed.every( ( p ) => 'transform' === p.property || 'translate' === p.property )", "replace": "only: true", "why": "a hover that also fills is not still"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "moves.every( ( m ) => m?.only )", "replace": "moves.some( ( m ) => m?.only )", "why": "every copy has the hover"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "/grid/.test( String( i.styles?.display ) ) &&", "replace": "", "why": "only a drawn grid has columns"},
 	{"file": "lib/part-look-place-reads.mjs", "find": "counts[ 0 ] !== above &&", "replace": "true &&", "why": "a device is written only where it differs"},

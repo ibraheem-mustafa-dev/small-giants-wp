@@ -7,8 +7,8 @@
  },
  {
   "file": "lib/intake-inventory-csstext.mjs",
-  "find": "return isArithmetic( init ) ? init : null;",
-  "replace": "return init;",
+  "find": "return ! reassigned && isArithmetic( init ) ? init : null;",
+  "replace": "return ! reassigned ? init : null;",
   "why": "a call result or non-arithmetic definition is substituted"
  },
  {

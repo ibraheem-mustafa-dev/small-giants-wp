@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "../parity/lib/paint.mjs",
-		"find": "iconShape, partElement, tplKeyOf ]",
-		"replace": "iconShape, partElement ]",
+		"find": "partElement, idleCentring, tplKeyOf ]",
+		"replace": "partElement, idleCentring ]",
 		"why": "the in-page helper source leaves tplKeyOf out, so the read cannot name the element"
 	}
 ]

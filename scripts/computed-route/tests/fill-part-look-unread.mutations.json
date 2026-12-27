@@ -73,20 +73,20 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const p = r.property ?? r.prop;",
-		"replace": "const p = r.property;",
+		"find": "const p = ( r.property ?? r.prop )?.replace( STATE_SUFFIX, '' );",
+		"replace": "const p = r.property?.replace( STATE_SUFFIX, '' );",
 		"why": "a held row answers for nothing, so a value the ledger holds stops Fill"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "&& ( readComputed( entry ) || answered( w ) )",
+		"find": "&& ( ( readComputed( entry ) && null === stateOf( w ) ) || answered( w ) )",
 		"replace": "",
 		"why": "a setting of a property Fill never reads is left to it and lost"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "( readComputed( entry ) || answered( w ) )",
-		"replace": "readComputed( entry )",
+		"find": "( ( readComputed( entry ) && null === stateOf( w ) ) || answered( w ) )",
+		"replace": "( ( readComputed( entry ) && null === stateOf( w ) ) )",
 		"why": "a declared position Fill answered is written a second time"
 	},
 	{

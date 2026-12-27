@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "{ textOthers: [ ...others, ...pinned, ...symbols ] }",
-		"replace": "{ textOthers: [ ...others, ...pinned ] }",
+		"find": "{ textOthers: [ ...others, ...pinned, ...symbols ]",
+		"replace": "{ textOthers: [ ...others, ...pinned ]",
 		"why": "a symbol-only part's text is still the row's first text"
 	},
 	{

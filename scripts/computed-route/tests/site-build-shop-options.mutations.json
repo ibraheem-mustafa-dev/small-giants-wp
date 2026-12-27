@@ -247,8 +247,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "&& ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) );\n\t\tconst sizes",
-		"replace": "&& true );\n\t\tconst sizes",
+		"find": "&& ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) ) : [];",
+		"replace": "&& true ) : [];",
 		"why": "a chip inside a button is read as a list row"
 	},
 	{

@@ -12,5 +12,5 @@
 	{ "file": "lib/site-build-apply.mjs", "find": "\t\t\tagain( () => wp( [ 'post', 'delete', String( a.id ), '--force' ] ) );", "replace": "\t\t\tagain( () => wp( [ 'post', 'delete', String( a.id ) ] ) );", "why": "the saved template goes to the bin, where WordPress still serves it" },
 	{ "file": "lib/site-build-apply.mjs", "find": "\t\t\tif ( ! Number.isInteger( a.id ) || a.id < 1 ) {", "replace": "\t\t\tif ( false ) {", "why": "a removal with no post id deletes post undefined" },
 	{ "file": "lib/site-build-apply.mjs", "find": "\t\t\tagain( () => wp( [ 'eval-file', '-' ], templateForgetPhp( a.template ) ) );\n", "replace": "", "why": "the saved-content marker of a removed template stays" },
-	{ "file": "lib/site-build-apply.mjs", "find": "\tif ( ! /^[a-z0-9_-]+$/.test( slug ) ) {\n\t\tthrow new Error( `template slug \"${ slug }\" is not plain` );", "replace": "\tif ( false ) {\n\t\tthrow new Error( `template slug \"${ slug }\" is not plain` );", "why": "a slug that can leave the PHP string is written into it" }
+	{ "file": "lib/site-build-apply.mjs", "find": "export function templateForgetPhp( slug ) {\n\tif ( ! /^[a-z0-9_-]+$/.test( slug ) ) {", "replace": "export function templateForgetPhp( slug ) {\n\tif ( false ) {", "why": "a slug that can leave the PHP string is written into it" }
 ]

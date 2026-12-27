@@ -61,8 +61,8 @@
  },
  {
   "file": "lib/fill-strip-card.mjs",
-  "find": "next[ TIER[ w ] ] = isObj( v ) ? { ...( next[ TIER[ w ] ] || {} ), ...v } : v;",
-  "replace": "next[ TIER[ w ] ] = v;",
+  "find": "const v = make( got[ w ] );\n\t\t\t\tnext[ TIER[ w ] ] = isObj( v ) ? { ...( next[ TIER[ w ] ] || {} ), ...v } : v;",
+  "replace": "const v = make( got[ w ] );\n\t\t\t\tnext[ TIER[ w ] ] = v;",
   "why": "a tier's sides the generic passes wrote would be lost"
  },
  {
@@ -109,8 +109,8 @@
  },
  {
   "file": "lib/fill-strip-card.mjs",
-  "find": "if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) { continue; }",
-  "replace": "if ( ! l ) { continue; }",
+  "find": "if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) {\n\t\t\t\tcontinue;",
+  "replace": "if ( ! l ) {\n\t\t\t\tcontinue;",
   "why": "a row that wraps or stacks would take a swipe row's padding"
  },
  {

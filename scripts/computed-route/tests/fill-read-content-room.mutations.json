@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "! [ 'absolute', 'fixed' ].includes( cs.position ) )",
-		"replace": "true )",
+		"find": "else if ( 'none' !== cs.display && ! [ 'absolute', 'fixed' ].includes( cs.position ) )",
+		"replace": "else if ( 'none' !== cs.display && true )",
 		"why": "the badge's own box counts as content"
 	},
 	{

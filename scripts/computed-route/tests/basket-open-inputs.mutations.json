@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "heightless && 'padding' === r.css_property",
-		"replace": "'padding' === r.css_property && false",
+		"find": "( loc.paddingDrawn || heightless )",
+		"replace": "loc.paddingDrawn",
 		"why": "a stated height is not padding"
 	},
 	{

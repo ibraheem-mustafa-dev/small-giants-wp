@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border' };",
-		"replace": "const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border', 'border-radius': 'border', padding: 'border', 'background-color': 'border' };",
+		"find": "'border-width': 'border', 'border-style': 'border' };",
+		"replace": "'border-width': 'border', 'border-style': 'border', 'border-radius': 'border', padding: 'border', 'background-color': 'border' };",
 		"why": "the family swallows corners, padding and ground: a holder's border holds the band's padding"
 	},
 	{

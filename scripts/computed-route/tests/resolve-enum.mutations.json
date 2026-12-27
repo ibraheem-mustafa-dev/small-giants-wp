@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/resolve-enum.mjs",
-		"find": "list.includes( String( raw ) ) || valuesFor( reads, prop, Number( w ), raw ).length > 0",
-		"replace": "true",
+		"find": "return undefined === member ? valuesFor( reads, prop, Number( w ), raw ).length > 0 : null !== member;",
+		"replace": "return true;",
 		"why": "every setting holds every value"
 	},
 	{
@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/resolve-enum.mjs",
-		"find": "list.includes( String( raw ) ) || valuesFor( reads, prop, Number( w ), raw ).length > 0 : true );\n}",
-		"replace": "valuesFor( reads, prop, Number( w ), raw ).length > 0 : true );\n}",
+		"find": "|| list.includes( String( raw ) ) ) {\n\t\t\treturn true;",
+		"replace": ") {\n\t\t\treturn true;",
 		"why": "a keyword the list names is held only if a reading says so"
 	},
 	{
@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/resolve-enum.mjs",
-		"find": "return { error: `${ row.attr_name } holds",
-		"replace": "return { tiers }; const x = { error: `${ row.attr_name } holds",
+		"find": "return { error: `${ row.attr_name } holds ${ list.join( ', ' ) }; none paints",
+		"replace": "return { tiers }; const x = { error: `${ row.attr_name } holds ${ list.join( ', ' ) }; none paints",
 		"why": "a keyword no value paints is written out of the list instead of refused"
 	}
 ]

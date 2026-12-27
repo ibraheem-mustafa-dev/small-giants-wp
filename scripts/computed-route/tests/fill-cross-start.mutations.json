@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "if ( ! own ) {\n\t\t\treturn false;",
-		"replace": "if ( ! own ) {\n\t\t\tcontinue;",
+		"find": "if ( ! own ) {\n\t\t\treturn false;\n\t\t}\n\t\tif ( false === snap.inFlow || own.w <= 0 ) {",
+		"replace": "if ( ! own ) {\n\t\t\tcontinue;\n\t\t}\n\t\tif ( false === snap.inFlow || own.w <= 0 ) {",
 		"why": "a sibling the draft did not read is passed over"
 	},
 	{
@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "&& '' !== ( w.slot ?? '' ) );",
-		"replace": ");",
+		"find": "'width' === w.prop && '' === w.readSlot && '' !== ( w.slot ?? '' ) );",
+		"replace": "'width' === w.prop && '' === w.readSlot );",
 		"why": "a width the clone holds at the root counts as carried away"
 	},
 	{
@@ -115,14 +115,14 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "return kept > 0;",
-		"replace": "return true;",
+		"find": "return kept > 0;\n}\n\n// Whether node `index` had its root's declared height",
+		"replace": "return true;\n}\n\n// Whether node `index` had its root's declared height",
 		"why": "a column keeping no child narrow is started"
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "! widths.every( ( w ) => keepsAtStart( st, rec, w ) )",
-		"replace": "! widths.some( ( w ) => keepsAtStart( st, rec, w ) )",
+		"find": "widths.every( ( w ) => keepsAtStart( st, rec, w ) )",
+		"replace": "widths.some( ( w ) => keepsAtStart( st, rec, w ) )",
 		"why": "one width decides for all"
 	},
 	{

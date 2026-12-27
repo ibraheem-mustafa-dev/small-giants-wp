@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "if ( ! refused.length || refused.length < writes.length ) {",
+		"find": "if ( ! refused.length || refused.length < values.length ) {",
 		"replace": "if ( ! refused.length ) {",
 		"why": "a read with one refused write and one paired write is asked again"
 	},

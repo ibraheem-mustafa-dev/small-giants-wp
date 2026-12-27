@@ -25,20 +25,20 @@
 	},
 	{
 		"file": "lib/fill-shared-element.mjs",
-		"find": "'' !== x.slot && readsSame( x, target, child )",
-		"replace": "'' !== x.slot",
+		"find": "up.targets.filter( ( x ) => '' !== x.slot && readsSame( x, target, child ) )",
+		"replace": "up.targets.filter( ( x ) => '' !== x.slot )",
 		"why": "any part of an ancestor holds the node's padding, wherever it reads"
 	},
 	{
 		"file": "lib/fill-shared-element.mjs",
-		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot",
-		"replace": "( x.readSlot ?? x.slot ) === t.slot",
+		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot && SUMS.test",
+		"replace": "( x.readSlot ?? x.slot ) === t.slot && SUMS.test",
 		"why": "another node's write at the same slot name counts"
 	},
 	{
 		"file": "lib/fill-shared-element.mjs",
-		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot",
-		"replace": "x.node === ref && x.slot === t.slot",
+		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot && SUMS.test",
+		"replace": "x.node === ref && x.slot === t.slot && SUMS.test",
 		"why": "a value read at the part and written on a setting sitting elsewhere is missed"
 	},
 	{

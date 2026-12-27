@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ( COVERS[ property ] || [ property ] ).some( ( p ) => held.has( p ) ) ) {",
+		"find": "if ( ( COVERS[ property ] || [ property ] ).some( ( p ) => held.has( p ) ) || ( 'border-color' === property && sidesHold ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a look a setting holds is also reported as no setting"
 	},

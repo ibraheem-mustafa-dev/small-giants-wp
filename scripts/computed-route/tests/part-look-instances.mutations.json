@@ -122,13 +122,13 @@
 	{
 		"file": "lib/part-look-instances.mjs",
 		"find": "if ( chosen.length && rest.length ) {",
-		"replace": "if ( chosen.length ) {"
+		"replace": "if ( chosen.length ) {",
 		"why": "a draft of choice cards only loses the button's own look"
 	},
 	{
 		"file": "lib/part-look-instances.mjs",
 		"find": "base[ width ] = rest;",
-		"replace": "base[ width ] = instances;"
+		"replace": "base[ width ] = instances;",
 		"why": "the choice cards are counted in the button's majority"
 	}
 ]

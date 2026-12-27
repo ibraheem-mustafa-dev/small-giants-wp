@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "if ( self?.finder && targets.some(",
-		"replace": "if ( false && targets.some(",
+		"find": "if ( namedAsBoth( targets, readSlot, home ) ) {",
+		"replace": "if ( false ) {",
 		"why": "one draft element standing for the root and the part is refused"
 	},
 	{

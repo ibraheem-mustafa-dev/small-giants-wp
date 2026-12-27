@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const chipRead = r.chips && chipCfg && db ?",
+		"find": "const chipRead = chipEls ?",
 		"replace": "const chipRead = false ?",
 		"why": "the picker's chips are never read"
 	},

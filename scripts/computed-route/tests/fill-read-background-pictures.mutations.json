@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "r.width > 0 && r.height > 0 ?",
-		"replace": "true ?",
+		"find": "return r.width > 0 && r.height > 0 ? /^url",
+		"replace": "return true ? /^url",
 		"why": "a hidden element counts as a picture"
 	},
 	{

@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "property: 'width', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
-		"replace": "property: 'height', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
+		"find": "slot: target.slot, property: 'width', reason: 'used-value' }",
+		"replace": "slot: target.slot, property: 'height', reason: 'used-value' }",
 		"why": "the scan names the wrong property"
 	},
 	{

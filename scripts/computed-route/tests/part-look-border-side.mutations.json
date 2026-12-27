@@ -1,20 +1,20 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"find": "SIDES.find( ( d ) => drawsSide( s, d ) )",
 		"replace": "'top'",
 		"why": "the top side only: a rule on another side is read as no border"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
-		"replace": "SIDES.find( ( d ) => ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"find": "! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) );",
+		"replace": "! isZero( px( s( `border-${ d }-width` ) ) );",
 		"why": "a side with a width and no style counts as drawn"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
-		"replace": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) )",
+		"find": "! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) );",
+		"replace": "! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) );",
 		"why": "a side with a style and no width counts as drawn"
 	},
 	{

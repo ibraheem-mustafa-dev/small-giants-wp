@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue.mjs",
-		"find": "filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v )",
-		"replace": "filter( ( [ k, v ] ) => ! ( k in ( s.texts || {} ) ) )",
+		"find": "filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v && ! ( s.textsChanged || [] ).includes( k ) )",
+		"replace": "filter( ( [ k, v ] ) => ! ( k in ( s.texts || {} ) ) && ! ( s.textsChanged || [] ).includes( k ) )",
 		"why": "a text that differs from the one held is not planned"
 	},
 	{
@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-php.mjs",
-		"find": "&& (string) $v !== (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k,",
-		"replace": "&& '' === (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k,",
+		"find": "if ( (string) $v !== $have ) {",
+		"replace": "if ( '' === $have ) {",
 		"why": "a changed text is never written again"
 	},
 	{

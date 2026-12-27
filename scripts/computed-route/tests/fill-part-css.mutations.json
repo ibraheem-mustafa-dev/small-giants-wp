@@ -199,8 +199,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "look.shares?.length && ! boxed( [ look.part ] ) &&",
-		"replace": "false &&",
+		"find": "if ( ! look.beyond && BOX_LOOK.test( look.property ) && sameBox.length && ! boxed( [ look.part ] ) &&",
+		"replace": "if ( false &&",
 		"why": "a card's border is written on the words inside it"
 	},
 	{
