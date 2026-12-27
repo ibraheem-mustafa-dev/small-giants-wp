@@ -110,6 +110,44 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			$attributes,
 			array( 'base' => 'stepperActiveColour' )
 		);
+		// The numbered steps' circle fill (not yet reached, then current and done) and the line joining the circles.
+		$css .= sgs_fill_states_css(
+			$rest . ' .sgs-choice-flow__stepper-circle',
+			$attributes,
+			array( 'base' => 'stepperCircleBackground' )
+		);
+		$css .= sgs_fill_states_css(
+			$step . '.is-current .sgs-choice-flow__stepper-circle,' . $step . '.is-complete .sgs-choice-flow__stepper-circle',
+			$attributes,
+			array( 'base' => 'stepperActiveCircleBackground' )
+		);
+		$css .= sgs_fill_states_css(
+			$root_sel . ' .sgs-choice-flow__stepper-connector',
+			$attributes,
+			array( 'base' => 'stepperConnectorColour' )
+		);
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-choice-flow__continue-hint',
+			$attributes,
+			array( 'base' => 'continueHintColour' )
+		);
+		// The word "Total", in the summary and in its narrow-screen copy.
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-choice-flow__summary-total-label,' . $root_sel . ' .sgs-choice-flow__summary-summary-total-label',
+			$attributes,
+			array( 'base' => 'summaryTotalLabelColour' )
+		);
+		// The summary's lines, and apart from them the quieter ones (no price, or nothing chosen yet).
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-choice-flow__summary-lines li:not(.is-muted)',
+			$attributes,
+			array( 'base' => 'summaryLineColour' )
+		);
+		$css .= sgs_text_states_css(
+			$root_sel . ' .sgs-choice-flow__summary-lines li.is-muted',
+			$attributes,
+			array( 'base' => 'summaryMutedLineColour' )
+		);
 		$css .= sgs_text_states_css(
 			$root_sel . ' .sgs-choice-flow__progress-badge',
 			$attributes,

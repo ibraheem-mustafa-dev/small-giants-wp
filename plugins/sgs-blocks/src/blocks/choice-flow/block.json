@@ -279,6 +279,97 @@
 					"motion": false,
 					"_note": "The running total panel's body (printed while showPricePanel is on); summaryDividerColour colours the rules of .sgs-choice-flow__summary-lines and .sgs-choice-flow__summary-total inside it. Scoped CSS from includes/choice-flow-bands.php; in the showcase layout summaryPadding paints .sgs-choice-flow__summary-toggle, the column's inset."
 				},
+				"stepper-circle": {
+					"selector": ".sgs-choice-flow__stepper-circle",
+					"label": "Numbered step circle",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "stepperCircleBackground"
+					},
+					"motion": false,
+					"_note": "Built by flow-progress.js in the numbered-circles progress style; scoped CSS from includes/choice-flow-colour.php. Current covers the current and completed steps.",
+					"states": {
+						"current": {
+							"attrMap": {
+								"css:background-color": "stepperActiveCircleBackground"
+							}
+						}
+					}
+				},
+				"stepper-connector": {
+					"selector": ".sgs-choice-flow__stepper-connector",
+					"label": "Line between numbered steps",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "stepperConnectorColour"
+					},
+					"motion": false,
+					"_note": "Built by flow-progress.js in the numbered-circles progress style."
+				},
+				"continue-hint": {
+					"selector": ".sgs-choice-flow__continue-hint",
+					"label": "Choose-an-option hint",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "continueHintColour"
+					},
+					"motion": false,
+					"_note": "The status line under the footer buttons (includes/choice-flow-footer.php)."
+				},
+				"summary-total-label": {
+					"selector": ".sgs-choice-flow__summary-total-label",
+					"label": "Summary total label",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "summaryTotalLabelColour"
+					},
+					"motion": false,
+					"_note": "Also paints .sgs-choice-flow__summary-summary-total-label, the same word in the narrow-screen summary."
+				},
+				"summary-line": {
+					"selector": ".sgs-choice-flow__summary-lines li",
+					"label": "Summary lines",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "summaryLineColour"
+					},
+					"motion": false,
+					"_note": "The lines summary.js builds for chosen items (every line without is-muted)."
+				},
+				"summary-line-muted": {
+					"selector": ".sgs-choice-flow__summary-lines li.is-muted",
+					"label": "Summary lines (no price)",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "summaryMutedLineColour"
+					},
+					"motion": false,
+					"_note": "The quieter lines: answers with no price and the nothing-chosen-yet line."
+				},
 				"summary-divider": {
 					"selector": ".sgs-choice-flow__summary-lines",
 					"label": "Summary dividers",
@@ -617,6 +708,41 @@
 			"type": "string",
 			"default": "",
 			"description": "The numbered-circles progress style: the colour of the current and completed steps' number, ring and name. Empty = the primary colour."
+		},
+		"stepperCircleBackground": {
+			"type": "string",
+			"default": "",
+			"description": "The numbered-circles progress style: the fill of a step's circle before it is reached. Empty = the surface colour."
+		},
+		"stepperActiveCircleBackground": {
+			"type": "string",
+			"default": "",
+			"description": "The numbered-circles progress style: the fill of the current and completed steps' circles. Empty = the surface colour."
+		},
+		"stepperConnectorColour": {
+			"type": "string",
+			"default": "",
+			"description": "The numbered-circles progress style: the colour of the line joining the circles. Empty = the border colour."
+		},
+		"continueHintColour": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the line that asks the visitor to choose an option before continuing. Empty = the error colour."
+		},
+		"summaryTotalLabelColour": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the word \"Total\" in the running summary. Empty = the muted text colour."
+		},
+		"summaryLineColour": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the running summary's lines for chosen, priced items. Empty = the surrounding text colour."
+		},
+		"summaryMutedLineColour": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the running summary's quieter lines: answers with no price and the nothing-chosen-yet line. Empty = the muted text colour in the showcase layout, the surrounding text colour otherwise."
 		},
 		"progressBadgeColour": {
 			"type": "string",
