@@ -41,7 +41,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'menuItemPadding', 'box', '@r nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link > a', array( 'padding' ), '' ),
 		array( 'menuItemGap', 'len', '@r nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link:not(.woocommerce-MyAccount-navigation-link--customer-logout) > a', array( 'gap' ), '' ),
 		array( 'menuListGap', 'len', '@r nav.woocommerce-MyAccount-navigation ul', array( 'gap' ), '' ),
-		array( 'menuListPadding', 'box', '@r nav.woocommerce-MyAccount-navigation ul', array( 'padding' ), '' ),
+		array( 'menuListPadding', 'box', '@r nav.woocommerce-MyAccount-navigation ul', array( 'padding', 'scroll-padding' ), '' ),
 		// Page header: spacing.
 		array( 'headerEyebrowMarginBottom', 'len', '@r .sgs-account__header-eyebrow', array( 'margin-bottom' ), '' ),
 		array( 'headerAccountEyebrowMarginBottom', 'len', '@r .sgs-account__header--account .sgs-account__header-eyebrow', array( 'margin-bottom' ), '' ),
@@ -141,6 +141,23 @@ if ( ! function_exists( 'sgs_account_cell_line' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_account_inline_sides' ) ) {
+	/**
+	 * The left and right sides of a per-device box: a sideways scroller's snap edge follows them, so it rests unscrolled.
+	 *
+	 * @param array $value Box per device tier.
+	 * @return array
+	 */
+	function sgs_account_inline_sides( array $value ): array {
+		return array_map(
+			static function ( $tier ) {
+				return is_array( $tier ) ? array_intersect_key( $tier, array_flip( array( 'left', 'right' ) ) ) : array();
+			},
+			$value
+		);
+	}
+}
+
 if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 	/**
 	 * One setting row as CSS.
@@ -182,7 +199,7 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 		foreach ( $props as $prop ) {
 			if ( 'box' === $kind ) {
 				$specs[] = array(
-					'value' => $value,
+					'value' => 'scroll-padding' === $prop ? sgs_account_inline_sides( $value ) : $value,
 					'css'   => $prop,
 					'box'   => true,
 				);

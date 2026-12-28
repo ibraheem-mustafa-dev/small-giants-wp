@@ -141,6 +141,8 @@ body:not(:has([data-sgs-auth-tab="register"][aria-selected="true"])) .sgs-with-r
 		/* Room for the focus ring inside the scroller, which clips overflow. Its scrollbar is the block's
 		   scrollbarStyle (render.php, includes/helpers-scrollbar.php). */
 		padding: 0.25rem;
+		/* A snapped row rests at its padding edge, not scrolled past it. */
+		scroll-padding-inline: 0.25rem;
 	}
 	.sgs-account--tablet-tabs nav.woocommerce-MyAccount-navigation li,
 	.sgs-account--mobile-tabs nav.woocommerce-MyAccount-navigation li {
@@ -175,6 +177,7 @@ body:not(:has([data-sgs-auth-tab="register"][aria-selected="true"])) .sgs-with-r
 		scroll-snap-type: x proximity;
 		/* Room for the focus ring inside the scroller, which clips overflow. */
 		padding: 0.25rem;
+		scroll-padding-inline: 0.25rem;
 	}
 	.sgs-account--mobile-tabs nav.woocommerce-MyAccount-navigation li {
 		flex: 0 0 auto;
