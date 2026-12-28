@@ -29,7 +29,7 @@ export function otherCarrierWidths( report, g, keys ) {
 }
 
 // The text properties the walker reads from the paint carrying most of a pair's visible text (parity/lib/collect.mjs::collectPair).
-const TEXT_PROPS = [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color', 'text-shadow' ];
+const TEXT_PROPS = [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color', 'text-shadow', 'text-wrap' ];
 
 // The widths at which group `g`, a text row, was read from a draft text carrier that is not the part's own: the pair's draft element
 // is an outer one (a field wrapper holding a legend and the pills), whose first text is the legend's, while the live path is the

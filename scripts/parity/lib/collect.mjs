@@ -148,7 +148,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	const cs = getComputedStyle( el );
 	const r = el.getBoundingClientRect();
 	// Text properties come from the paint carrying most of the visible text (paint.mjs::textCarrier: a button's label span, not the button; a paragraph, not the bold words it opens with).
-	const TEXT_PROPS = [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color', 'text-shadow' ];
+	const TEXT_PROPS = [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color', 'text-shadow', 'text-wrap' ];
 	// A text-run finder ({ textRun: { within, direct } }) measures the block's rendered text only: its extent and its paint.
 	// A group finder ({ group: { paths } }) measures the union box of its elements only (no styles).
 	const run = finder.textRun ? textRun( el, !! finder.textRun.direct, finder.textRun.match || null ) : ( finder.group ? groupBox( finder.group.paths ) : null );
@@ -377,9 +377,24 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		.map( ( [ p, at ] ) => [ p, opts.liveAt ? partElement( el, at, refPrefix ) : resolve( at ) ] );
 	const parts = Object.fromEntries( onPart.filter( ( [ , e ] ) => e ) );
 	const offPart = opts?.liveAt ? onPart.filter( ( [ , e ] ) => ! e ).map( ( [ p ] ) => p ) : [];
+	// `text-wrap` is inherited by every word inside the element it is set on, and a setting holds it on the whole element: the
+	// words' value stands for the element only where every word drawn in it wraps alike (a row of cards whose one label never
+	// breaks is not a row that never breaks). Symbols (a tick before a line) wrap nothing.
+	const wrapsAlike = () => {
+		const seen = new Set();
+		const walker = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		const range = document.createRange();
+		for ( let n = walker.nextNode(); n; n = walker.nextNode() ) {
+			if ( /[\p{L}\p{N}]/u.test( n.data ) ) {
+				range.selectNodeContents( n );
+				range.getClientRects().length && seen.add( getComputedStyle( n.parentElement ).getPropertyValue( 'text-wrap' ) );
+			}
+		}
+		return seen.size < 2;
+	};
 	const styles = {};
 	for ( const p of run ? props.filter( ( x ) => ! finder.group && TEXT_PROPS.includes( x ) ) : props ) {
-		const src = TEXT_PROPS.includes( p ) ? ccs : ( LAYOUT.includes( p ) ? lcs : ( PAINT.includes( p ) ? pcs : ( parts[ p ] ? getComputedStyle( parts[ p ] ) : cs ) ) );
+		const src = TEXT_PROPS.includes( p ) ? ( 'text-wrap' === p && ! run && ! wrapsAlike() ? cs : ccs ) : ( LAYOUT.includes( p ) ? lcs : ( PAINT.includes( p ) ? pcs : ( parts[ p ] ? getComputedStyle( parts[ p ] ) : cs ) ) );
 		if ( src && ! /^icon-/.test( p ) ) {
 			const v = src.getPropertyValue( p ).trim();
 			styles[ p ] = /color$/.test( p ) ? srgb( v ) : ( /gap$/.test( p ) && ( 'normal' === v || ! /(^|-)(flex|grid)$/.test( lcs.display ) ) ? '0px' : v );
