@@ -58,7 +58,7 @@ import { leadFinder } from './skeleton-drawn-lead.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
 import { pairAbsorbed, besideHost, pairingNotes, unpairedRecords, isSummaryRow, drawsSummaryPart } from './skeleton-part-pairing.mjs';
 import { printedField } from './skeleton-part-content.mjs';
-import { partCensus, surfacePairing } from './skeleton-part-census.mjs';
+import { repeatedItemSlots, partCensus, surfacePairing } from './skeleton-part-census.mjs';
 import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
@@ -1133,6 +1133,14 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		}
 		const said = pairingNotes( { ambiguous: pairing.ambiguous.filter( ( a ) => a.candidates.length > 1 ) }, node.name ).notes;
 		said.size && rowOf[ hostKey ] && ( rowOf[ hostKey ].slotNotes = [ ...( rowOf[ hostKey ].slotNotes || [] ), ...said.values() ] );
+	}
+	// The items of a repeated part whose inner parts are read (lib/skeleton-part-census.mjs::repeatedItemSlots).
+	for ( const [ hostKey, node ] of refNodes ) {
+		const items = repeatedItemSlots( { host: m.byKey[ hostKey ], byKey: m.byKey, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name, node ), slots: node.draftSlots, finder } );
+		if ( Object.keys( items ).length ) {
+			node.draftSlots = { ...node.draftSlots, ...items };
+			rowOf[ hostKey ] && ( rowOf[ hostKey ].slots = { ...rowOf[ hostKey ].slots, ...items } );
+		}
 	}
 	// A loop's copies the draft shows in a state at rest (a picked pill): the resting slot reads a copy in no state and the
 	// state's own slot the copy in it (lib/skeleton-state-copies.mjs).

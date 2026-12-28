@@ -51,6 +51,45 @@ export function partCensus( { host, kids, isNode = () => false, own: drawnBy = (
 	return out;
 }
 
+// A repeated part whose inner parts are read is the draft element round each of them: the item of one position is the child, on the
+// way to that position's elements, of the box holding every position's. It takes the part's slot even where a text part already reads
+// the same element, so what lays out its children (a gap) is asked of it and not of the words. One position alone names no item.
+// byKey: the draft elements by key; finder( element ): the slot value. Returns { <slot>: finder }.
+export function repeatedItemSlots( { host, byKey, isNode = () => false, calibration, slots = {}, finder } ) {
+	const calibrated = new Set( Object.values( calibration?.settings || {} ).filter( ( s ) => s && ( ! s.state || 'current' === s.state ) ).flatMap( ( s ) => [ s.slot, ...( s.slots || [] ) ] ).filter( Boolean ) );
+	const lists = new Map();
+	for ( const [ slot, f ] of Object.entries( slots ) ) {
+		const e = byKey[ f?.tpl ];
+		for ( const step of e ? slot.matchAll( /:nth-of-type\((\d+)\)(?= > )/g ) : [] ) {
+			const head = slot.slice( 0, step.index );
+			const list = lists.get( head ) ?? lists.set( head, new Map() ).get( head );
+			( list.get( step[ 1 ] ) ?? list.set( step[ 1 ], [] ).get( step[ 1 ] ) ).push( e );
+		}
+	}
+	const chain = ( e ) => {
+		const up = [];
+		for ( let x = e; x && x !== host; x = byKey[ x.parentKey ] ) {
+			up.unshift( x );
+		}
+		return [ host, ...up ];
+	};
+	const common = ( elements ) => elements.map( chain ).reduce( ( a, b ) => a.slice( 0, a.findIndex( ( x, i ) => x !== b[ i ] ) >>> 0 ) ).at( -1 );
+	const out = {};
+	for ( const [ head, list ] of lists ) {
+		const at = [ ...list ].map( ( [ n, elements ] ) => ( { slot: `${ head }:nth-of-type(${ n })`, elements, box: common( elements ) } ) );
+		const holder = at.length > 1 && common( at.map( ( x ) => x.box ) );
+		if ( ! holder ) {
+			continue;
+		}
+		const items = at.map( ( x ) => chain( x.box )[ chain( holder ).length ] );
+		if ( new Set( items ).size !== at.length || items.some( ( item, i ) => ! item || isNode( item ) || at[ i ].elements.includes( item ) ) ) {
+			continue;
+		}
+		at.forEach( ( x, i ) => calibrated.has( x.slot ) && ! slots[ x.slot ] && ( out[ x.slot ] = finder( items[ i ] ) ) );
+	}
+	return out;
+}
+
 // A surface's record from its nodes' ([ { node, block, census } ]): { paired, absent, unpaired: [ { node, block, part, elements } ] }.
 export const surfacePairing = ( nodes ) => ( {
 	paired: nodes.reduce( ( n, x ) => n + x.census.paired, 0 ), absent: nodes.reduce( ( n, x ) => n + x.census.absent, 0 ),
