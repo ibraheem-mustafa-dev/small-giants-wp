@@ -19,8 +19,10 @@
 	position: relative;
 }
 
-/* A root the script found growing once it runs (its size follows its content) stays inside its container. */
+/* A root the script found growing once it runs (its size follows its content) takes its container's room instead: a
+   content-sized strip in a grid column sized from its content feeds its own width back. */
 [data-sgs-fx~="marquee"][data-sgs-marquee="on"][data-sgs-marquee-capped] {
+	width: auto;
 	max-width: 100%;
 }
 
