@@ -1134,9 +1134,18 @@ function resolveUnowned( input, ctx ) {
 	// list is written per tier from 375, 768 and 1440, and the row is instrument debt (R-48-4).
 	const declaredRaw = input.declared && 'object' === typeof input.declared ? input.declared[ 1440 ] ?? input.declared[ 1920 ] : input.declared;
 	const form = fluidForm( declaredRaw );
-	const fluid = form ? { declared: String( declaredRaw ).trim(), form, accepted: !! forms?.includes( form ) || viewportCalcHeld( form, isBoxRow( row, ctx.calibration.settings[ row.attr_name ] ), schema[ attr ], ctx.calibration.settings[ row.attr_name ] ) } : null;
+	const takes = ( f ) => !! forms?.includes( f ) || viewportCalcHeld( f, isBoxRow( row, ctx.calibration.settings[ row.attr_name ] ), schema[ attr ], ctx.calibration.settings[ row.attr_name ] );
+	// input.declaredTiers ({ desktop: statement, ... }): the devices that keep their own statement where the widths do not all
+	// state one. Only a setting with a value per device holds it beside the other devices' px.
+	const perDevice = !! input.declaredTiers && ( [ 'tier_object', 'flat_sibling' ].includes( row.tier_shape ) || !! narrowerTiersOf( ctx.db, block, attr ) );
+	const kept = perDevice ? Object.entries( input.declaredTiers ).filter( ( [ t, s ] ) => undefined !== tiers[ t ] && ( fluidForm( s ) ? takes( fluidForm( s ) ) : ! unitAttr && holdsString( schema[ attr ] ) && 'number' !== ctx.calibration.settings[ row.attr_name ]?.leaves ) ) : [];
+	let fluid = form ? { declared: String( declaredRaw ).trim(), form, accepted: takes( form ) } : null;
 	if ( fluid?.accepted && undefined !== tiers.desktop ) {
 		tiers = { desktop: tiers.desktop };
+	}
+	if ( kept.length && ! fluid ) {
+		const [ , s ] = kept.find( ( [ t ] ) => 'desktop' === t ) || kept[ 0 ];
+		fluid = { declared: s, form: fluidForm( s ), accepted: true, tiers: kept.map( ( [ t ] ) => t ) };
 	}
 	// FR-48-74: a 1440/1920 difference is never a shape gap. Explained by an accepted fluid form, it is that form;
 	// otherwise the desktop tier keeps the 1440 value and the row carries an I-calibration note with both readings.
@@ -1222,6 +1231,9 @@ function resolveUnowned( input, ctx ) {
 		}
 		out[ t ] = percent ? inPercent( f.value ) : f.value;
 	}
+	for ( const [ t, s ] of kept ) {
+		out[ t ] = s;
+	}
 	// Padding and margin boxes print only their set sides (sgs_box_object_longhands), so writing one side leaves the
 	// others to the stylesheet or a wider tier, and nothing is seeded. A border width prints 0 for every unset side
 	// (an unset width must be 0), so the first side written into an empty width box brings the other sides at their
@@ -1297,7 +1309,7 @@ function resolveUnowned( input, ctx ) {
 	if ( null !== unitTo ) {
 		writes.push( { attr: unitAttr, value: unitTo, merge: 'replace', unit: true } );
 	}
-	return done( { writes: fluid?.accepted ? applyClamp( writes, fluid.declared, side ) : writes } );
+	return done( { writes: fluid?.accepted && ! fluid.tiers ? applyClamp( writes, fluid.declared, side ) : writes } );
 }
 
 // Whether a setting's tablet and mobile values are held by a `<name>Tier` object beside it (sgs/product-card cardPadding and

@@ -20,8 +20,9 @@ import { autoTrackRanges } from './fill-auto-tracks.mjs';
 import { tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
 
-// The writes whose value a read width stands for: a per-device or single value written from the tier reads.
-const READ_HOW = [ 'tiers', 'single' ];
+// The writes whose value a read width stands for: a per-device or single value written from the tier reads, or a value per
+// device where some devices hold the draft's own statement.
+const READ_HOW = [ 'tiers', 'single', 'declared-device' ];
 const TIER_READ = { mobile: 375, tablet: 768, desktop: 1440 };
 
 // A value that is the draft's own fluid expression: repeat(auto-fill | auto-fit, ...), clamp(), min(), max(), calc() or a vw length.
@@ -87,6 +88,32 @@ function trackSnaps( s, series, tierValue ) {
 	} );
 }
 
+// The devices each written property holds as the draft's own statement: a fluid value on that device, or a width in the
+// text's own units (ch, em) beside a font size held so. The sweep on such a device is that statement's result, not a step.
+const TEXT_UNIT = /^\s*-?[\d.]+(?:ch|em)\s*$/;
+function heldDevices( writes ) {
+	const found = ( test ) => writes.flatMap( ( w ) => {
+		const tiers = w.after && 'object' === typeof w.after && Object.keys( w.after ).some( ( k ) => k in TIER_RANGES ) ? Object.entries( w.after ) : [ [ /Mobile$/.test( w.attr ) ? 'mobile' : /Tablet$/.test( w.attr ) ? 'tablet' : 'desktop', w.after ] ];
+		// A box holds every side per device: the write of one side is judged by that side's value.
+		const side = /^(?:padding|margin)-(top|right|bottom|left)$/.exec( w.prop )?.[ 1 ];
+		return tiers.map( ( [ tier, v ] ) => [ tier, side && v && 'object' === typeof v ? v[ side ] : v ] ).filter( ( [ , v ] ) => test( w, v ) ).map( ( [ tier ] ) => ( { key: `${ w.node }|${ w.slot ?? '' }|${ w.prop }`, part: `${ w.node }|${ w.slot ?? '' }`, tier } ) );
+	} );
+	const fluid = found( ( w, v ) => leaves( v ).filter( held ).length > 0 && leaves( v ).filter( held ).every( ( x ) => 'string' === typeof x && FLUID.test( x ) ) );
+	const sized = new Set( fluid.filter( ( f ) => f.key.endsWith( '|font-size' ) ).map( ( f ) => `${ f.part }|${ f.tier }` ) );
+	const relative = found( ( w, v ) => 'string' === typeof v && TEXT_UNIT.test( v ) ).filter( ( f ) => sized.has( `${ f.part }|${ f.tier }` ) );
+	const out = new Map();
+	for ( const { key, tier } of [ ...fluid, ...relative ] ) {
+		out.set( key, ( out.get( key ) || new Set() ).add( tier ) );
+	}
+	return out;
+}
+
+// A stretch with the held devices' widths cut out of it.
+const cutStretch = ( s, devices ) => [ ...( devices || [] ) ].reduce( ( parts, tier ) => {
+	const [ a, b ] = TIER_RANGES[ tier ];
+	return parts.flatMap( ( p ) => [ [ p.range[ 0 ], Math.min( p.range[ 1 ], a ) ], [ Math.max( p.range[ 0 ], b ), p.range[ 1 ] ] ].filter( ( [ lo, hi ] ) => lo < hi ).map( ( range ) => ( { ...p, range } ) ) );
+}, [ s ] );
+
 // The writes of a Fill run grouped by node, slot and property: [ { node, slot, prop, attrs (the settings written) } ].
 function written( writes ) {
 	const out = new Map();
@@ -122,6 +149,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 	const out = { writes: [], notes: [], ledger: [], gaps: [] };
 	const rules = new Map();
 	const sets = new Map();
+	const devices = heldDevices( writes );
 	for ( const g of written( writes ) ) {
 		if ( g.fluid ) {
 			continue;
@@ -142,7 +170,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 		// declares another list on another device, each list is one rule over that device's widths.
 		const stepped = stepStretches( g.prop, sampled, tierValue );
 		const auto = tracks && stepped.length ? autoTrackRanges( { reads, target: hit.target } ) : null;
-		const stretches = ( auto && auto.every( ( a ) => SAFE_VALUE.test( a.list ) ) ? auto.map( ( a ) => ( { range: a.range, value: a.list, auto: true } ) ) : stepped ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
+		const stretches = ( auto && auto.every( ( a ) => SAFE_VALUE.test( a.list ) ) ? auto.map( ( a ) => ( { range: a.range, value: a.list, auto: true } ) ) : stepped ).flatMap( ( s ) => cutStretch( s, devices.get( `${ g.node }|${ g.slot }|${ g.prop }` ) ) ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
 			.map( ( s ) => ( { ...s, snaps: s.auto ? [ null, null ] : tracks ? trackSnaps( s, sampled, tierValue ) : s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
 		// The rule goes where the property paints (a menu item's box, not its link), so items measured through different wrappers are one set.

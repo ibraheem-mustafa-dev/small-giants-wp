@@ -582,7 +582,7 @@ export const ownColourPart = ( calibration, slot, next, prop, state = null ) => 
 };
 
 function resolveOne( ctx ) {
-	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = null, declaredFluid = null, contextAt = () => ( {} ), drawnAt = null, rootPart = null, rest, look = null } = ctx;
+	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = null, declaredFluid = null, declaredTiers = null, contextAt = () => ( {} ), drawnAt = null, rootPart = null, rest, look = null } = ctx;
 	// The skeleton's content selectors (Site Info's displayType) stay as written: a look never changes which parts a block renders.
 	const selectors = contentSelectors( { db, block, attributes: node.attributes, calibration } );
 	const owned = Object.keys( selectors ).length ? { ...selectors, ...( given || {} ) } : given;
@@ -668,7 +668,7 @@ function resolveOne( ctx ) {
 		const call = ( perWidth ) => {
 			sink.length = 0;
 			const declaredForm = declared ? Object.fromEntries( Object.keys( perWidth ).filter( ( w ) => undefined !== declared[ w ] ).map( ( w ) => [ w, declared[ w ] ] ) ) : undefined;
-			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( look ? { look } : {} ), ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( placed( slot, perWidth ) ? { placed: placed( slot, perWidth ) } : {} ), ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ), ...( ctx.natural ? { natural: true } : {} ) }, { db, snapshot, calibration, log: sink } );
+			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( look ? { look } : {} ), ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( placed( slot, perWidth ) ? { placed: placed( slot, perWidth ) } : {} ), ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ), ...( declaredTiers ? { declaredTiers } : {} ), ...( ctx.natural ? { natural: true } : {} ) }, { db, snapshot, calibration, log: sink } );
 		};
 		let r = call( included );
 		const split = 'no-setting' === r.gap ? byMode( { calibration, included, draft, call, sink, log, slot } ) : null;
@@ -683,6 +683,13 @@ function resolveOne( ctx ) {
 			return { status: 'gap', ...firstGap };
 		}
 		let how = 'tiers';
+		// A statement kept on one device is inherited by the narrower ones, so every device the draft is read at is written.
+		if ( r.fluid?.tiers ) {
+			r = call( pick( draft, TIER_WIDTHS.filter( ( w ) => undefined !== draft[ w ] ) ) );
+			if ( r.gap ) {
+				return { status: 'gap', ...r, slot };
+			}
+		}
 		if ( untiered( r.writes ) ) {
 			// One value for every width: the draft must hold it at every tier, not only where it differs.
 			// A mode none of the differing widths is drawn in, where no setting written is in force (a pill's capitals on a phone that draws
@@ -703,7 +710,7 @@ function resolveOne( ctx ) {
 		// A fluid value the draft's code declares (one clamp(), min() or max() at every width) is written whole when the setting
 		// takes it (lib/resolve.mjs, FR-48-1 row 8): it is held as that one value, never refitted from the rendered samples.
 		if ( r.fluid?.accepted ) {
-			return { status: 'written', slot, writes, included, how: 'declared-fluid', fluid: { clamp: r.fluid.declared, accepted: true, declared: true } };
+			return { status: 'written', slot, writes, included, how: r.fluid.tiers ? 'declared-device' : 'declared-fluid', fluid: { clamp: r.fluid.declared, accepted: true, declared: true } };
 		}
 		if ( fluid && LENGTH_PROPS.includes( prop ) && ( fit = fitFluid( fluid ) ) ) {
 			const ok = clampOk( calibration, writes );

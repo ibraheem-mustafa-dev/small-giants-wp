@@ -8,7 +8,9 @@ import { PROPS, READ_WIDTHS, TIE_PROPS } from './fill-read.mjs';
 import { belowBreakpointReads } from './fill-width-gate.mjs';
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
-import { FLUID_WIDTHS } from './fill-values.mjs';
+import { FLUID_WIDTHS, SWEEP_WIDTHS } from './fill-values.mjs';
+import { SGS_TIERS } from './sgs-breakpoints.mjs';
+import { evaluateLength } from './length-expression.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
 import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, reaskWithoutRefused, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
@@ -119,7 +121,7 @@ const chainAt = ( w ) => ( w < 768 ? [ 'mobile', 'tablet', 'desktop' ] : w < 102
 // tier; any other plain value holds every width. A fluid value answers every width it was fitted to.
 export function answeredWidths( prop, draft, res ) {
 	const widths = Object.keys( draft ).map( Number );
-	if ( [ 'clamp', 'declared-fluid' ].includes( res.how ) ) {
+	if ( [ 'clamp', 'declared-fluid', 'declared-device' ].includes( res.how ) ) {
 		return widths;
 	}
 	const held = new Set();
@@ -600,7 +602,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
 		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets, mixed } ) : null;
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only && ! target.sharedWith ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declared: layer ? null : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, stated: layer ? null : Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declaredAll[ w ]?.[ target.id ]?.[ prop ] ] ) ), natural, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only && ! target.sharedWith ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declaredTiers: layer ? null : declaredFluidTiers( st, target, prop, draft, declaredAll ), declared: layer ? null : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, stated: layer ? null : Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declaredAll[ w ]?.[ target.id ]?.[ prop ] ] ) ), natural, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
@@ -822,6 +824,40 @@ export function declaredFluid( st, target, prop, draft, declared = st.reads.decl
 	const by = Object.keys( draft ).map( ( w ) => String( declared?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim() );
 	const form = fluidForm( by[ 0 ] );
 	return form && by.every( ( v ) => v === by[ 0 ] ) ? Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, by[ 0 ] ] ) ) : null;
+}
+
+// Each device's read width and the sweep widths it is judged at (the first and last inside it).
+const DEVICES = [ [ 'mobile', 375 ], [ 'tablet', 768 ], [ 'desktop', 1440 ] ].map( ( [ tier, read ], i ) => {
+	const inside = SWEEP_WIDTHS.filter( ( w ) => w >= ( SGS_TIERS[ i - 1 ] ?? 0 ) && w < ( SGS_TIERS[ i ] ?? Infinity ) );
+	return { tier, read, widths: [ inside[ 0 ], inside.at( -1 ) ] };
+} );
+const WIDTH_PROPS = [ 'width', 'max-width', 'min-width' ];
+const TEXT_UNIT = /^-?(\d+(\.\d+)?|\.\d+)(ch|em)$/;
+
+// The devices whose own statement is kept, where the widths do not all state one expression ({ desktop: statement, ... }), else
+// null. A fluid statement is a device's own when it draws the rendered size at that device's widths. A width in the text's own
+// units (ch, em) is kept on each device where the part's font size is kept fluid.
+export function declaredFluidTiers( st, target, prop, draft, declared = st.reads.declared ) {
+	const whole = declaredFluid( st, target, prop, draft, declared );
+	if ( whole ) {
+		return null;
+	}
+	const stated = ( read, p = prop ) => String( declared?.[ read ]?.[ target.id ]?.[ p ] ?? '' ).trim();
+	const held = {};
+	if ( WIDTH_PROPS.includes( prop ) ) {
+		const fluidSize = declaredFluid( st, target, 'font-size', draft, declared ) ? DEVICES.map( ( d ) => d.tier ) : Object.keys( declaredFluidTiers( st, target, 'font-size', draft, declared ) || {} );
+		for ( const { tier, read } of DEVICES ) {
+			fluidSize.includes( tier ) && TEXT_UNIT.test( stated( read ) ) && ( held[ tier ] = stated( read ) );
+		}
+	}
+	const series = st.reads.sweep?.[ target.id ]?.[ prop ] || [];
+	for ( const { tier, read, widths } of DEVICES ) {
+		const text = stated( read );
+		const draws = ( [ width, value ] ) => /px$/.test( value ?? '' ) && Math.abs( ( evaluateLength( text, width ).px ?? NaN ) - parseFloat( value ) ) <= 0.5;
+		const rendered = [ [ read, st.reads.widths?.[ read ]?.[ target.id ]?.styles?.[ prop ] ], ...widths.map( ( w ) => [ w, series.find( ( s ) => s.width === w )?.value ] ) ];
+		fluidForm( text ) && rendered.every( draws ) && ( held[ tier ] = text );
+	}
+	return Object.keys( held ).length ? held : null;
 }
 
 // The samples of a fluid candidate at the five widths ({ width: value }), or null when any is missing.
