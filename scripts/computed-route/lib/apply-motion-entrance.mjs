@@ -3,6 +3,9 @@
 // preset-named as a build writes it, so an equal entrance compares equal.
 import { elementMotion } from './fill-motion-element.mjs';
 import { callRecord, TIER } from './apply-motion-calls.mjs';
+import { draftId } from './apply-records.mjs';
+import { attrRow } from './db.mjs';
+import { templateKey } from './fact-key.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
 const canon = ( v ) => JSON.stringify( v, ( k, x ) => ( x && 'object' === typeof x && ! Array.isArray( x ) ? Object.fromEntries( Object.entries( x ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ) : x ) );
@@ -11,9 +14,25 @@ const bare = ( layer ) => {
 	return rest;
 };
 
+// True where a draft's state animation changes what is already on screen, so no scroll entrance may replay it: the element is
+// drawn before the state moves, or a block around it shows its own changes (`changeTransition`).
+export function changesInPlace( { target, surface, blocks, template, draft, db } ) {
+	const { box, styles } = draft[ 1440 ] ?? {};
+	if ( box?.w > 0 && box.h > 0 && box.x < 1440 && box.x + box.w > 0 && 'hidden' !== styles?.visibility && '0' !== styles?.opacity ) {
+		return true;
+	}
+	const main = String( surface.draftIndex ?? '' ).split( '/' ).pop().replace( /\.dc\.html$/, '' );
+	const keyOf = ( tpl ) => {
+		const at = draftId( tpl );
+		return at && templateKey( { dc: 'Root' === at.dc ? main : at.dc, tpl: at.id } );
+	};
+	const around = new Set( template?.elements?.[ keyOf( target.tpl ) ]?.parentChain ?? [] );
+	return ( surface.pairs ?? [] ).some( ( p ) => p.ref !== target.ref && around.has( keyOf( p.tpl ) ) && blocks[ p.ref ] && attrRow( db, blocks[ p.ref ].block, 'changeTransition' ) );
+}
+
 // { layer, why } or { reason }: the entrance layer the draft plays, with a device override where a narrower width times it
 // differently, and allowLcpFade where the first screen fades in from transparent.
-export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = null, held = null } ) {
+export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = null, held = null, inPlace = false } ) {
 	const layers = {};
 	for ( const w of WIDTHS ) {
 		const call = calls[ w ]?.one[ 0 ];
@@ -26,8 +45,11 @@ export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = 
 		}
 		let m = elementMotion( [ record ], { mdb, ctx, sampled: null, target, offers } );
 		// A state the block publishes no open or named state for: the values are still the draft's, played on the trigger the
-		// block's entrance already has (scroll where it has none).
+		// block's entrance already has (scroll where it has none). A change of what is already on screen is no arrival.
 		if ( ! m.element.entrance && 'state' === trig.type ) {
+			if ( inPlace ) {
+				return { reason: 'the draft animates a change of what is already on screen, which no scroll entrance replays' };
+			}
 			m = elementMotion( [ { ...record, trigger: { type: 'scroll-into-view' } } ], { mdb, ctx, sampled: null, target, offers } );
 			m.element.entrance && ( m.element.entrance.base.trigger = held?.trigger ?? 'scroll' );
 		}

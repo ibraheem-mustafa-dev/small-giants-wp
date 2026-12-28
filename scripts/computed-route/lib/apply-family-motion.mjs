@@ -18,7 +18,7 @@ import { stateRows } from './state-vocab.mjs';
 import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
 import { callsAt, recordsOf, triggerFor } from './apply-motion-calls.mjs';
 import { behaviourWrites } from './apply-motion-behaviours.mjs';
-import { draftEntrance, sameEntrance } from './apply-motion-entrance.mjs';
+import { changesInPlace, draftEntrance, sameEntrance } from './apply-motion-entrance.mjs';
 import { overRest } from './fill-rest-rotate.mjs';
 import { ENTRANCE_PROPS, reconcileDefault } from './apply-motion-default.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
@@ -158,7 +158,8 @@ export const motion = {
 			const opened = recs.some( ( r ) => isOpenRecord( r, words(), records ) ) || 'open' === el.entrance?.base?.trigger;
 			if ( first && ! opened ) {
 				const t = triggerFor( { call: first, recs, draft } );
-				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, draft, mdb, ctx, target: name, offers, held: el.entrance?.base } );
+				const inPlace = 'state' === t.trigger.type && changesInPlace( { target, surface: input.surface, blocks: input.all?.blocks ?? {}, template: input.template, draft, db } );
+				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, draft, mdb, ctx, target: name, offers, held: el.entrance?.base, inPlace } );
 				e.layer && ( e.layer = overRest( e.layer, el ) );
 				if ( e.reason ) {
 					items.push( { status: 'no-setting', prop: `${ name } entrance`, why: e.reason } );

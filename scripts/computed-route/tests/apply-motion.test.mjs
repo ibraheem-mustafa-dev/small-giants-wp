@@ -214,3 +214,20 @@ test( 'judge: a removal whose re-read shows another rule, or nothing, is rolled 
 	assert.equal( j( [ 'data-sgs-me' ], { ...full, '--sgs-me-delay': '160ms' } ).ok, false, 'an index delay: rolled back' );
 	assert.equal( j( [], {} ).ok, false, 'no read: rolled back, not left unchecked' );
 } );
+
+test( 'a state animation on what is already drawn, or inside a block that shows its own changes, is not replayed as a scroll entrance', () => {
+	const rec = { id: 'A-01', trigger: { type: 'state', state_keys: [ 'tIdx' ] }, duration_ms: 520, element: { template_tpl_id: '274' } };
+	const call = { key: 'card', own: true, tpl: 'Root/274#0', frames: [ { opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' } ], options: { duration: 520 } };
+	const target = { ref: 'card', tpl: 'Root/274#0' };
+	const around = { ref: 'slider', tpl: 'Root/270#0' };
+	const template = { elements: { 'Home/274': { parentChain: [ 'Home/271', 'Home/270' ] } } };
+	const surface = { pairs: [ target, around ], draftIndex: 'handoff/Home.dc.html' };
+	const run = ( facts, blocks ) => motion.decide( { target, block: 'sgs/testimonial', saved: {}, draft: at( facts ), animate: at( [ call ] ), recordsIndex: new Map( [ [ 'Root/274', [ rec ] ] ] ), records: [ rec ], db, rawSnapshot, surface, template, all: { blocks, drafts: {} } } );
+	const written = ( items ) => Boolean( items.find( ( i ) => 'op' === i.status && i.writes.some( ( w ) => 'sgsMotion' === w.attr && w.value?.elements?.root?.entrance ) ) );
+	const shown = { box: { x: 40, y: 1200, w: 400, h: 260 } };
+	const hidden = { box: { x: 0, y: 0, w: 0, h: 0 } };
+
+	assert.equal( written( run( shown, {} ) ), false, 'drawn before the state moves' );
+	assert.equal( written( run( hidden, { slider: { block: 'sgs/testimonial-slider', attrs: {} } } ) ), false, 'the slider around it shows the change' );
+	assert.equal( written( run( hidden, { slider: { block: 'sgs/container', attrs: {} } } ) ), true, 'hidden content keeps its replayed entrance' );
+} );
