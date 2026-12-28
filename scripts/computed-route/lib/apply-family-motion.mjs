@@ -19,6 +19,7 @@ import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
 import { callsAt, recordsOf, triggerFor } from './apply-motion-calls.mjs';
 import { behaviourWrites } from './apply-motion-behaviours.mjs';
 import { draftEntrance, sameEntrance } from './apply-motion-entrance.mjs';
+import { overRest } from './fill-rest-rotate.mjs';
 import { ENTRANCE_PROPS, reconcileDefault } from './apply-motion-default.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
 import { splitParts } from './apply-motion-parts.mjs';
@@ -156,6 +157,7 @@ export const motion = {
 			if ( first && ! opened ) {
 				const t = triggerFor( { call: first, recs, draft } );
 				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, draft, mdb, ctx, target: name, offers, held: el.entrance?.base } );
+				e.layer && ( e.layer = overRest( e.layer, el ) );
 				if ( e.reason ) {
 					items.push( { status: 'no-setting', prop: `${ name } entrance`, why: e.reason } );
 				} else if ( 'root' === name && reconcileDefault( { el, layer: e.layer, rawSnapshot, live: input.live, items, whys, checks } ) ) {

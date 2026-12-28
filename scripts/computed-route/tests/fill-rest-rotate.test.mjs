@@ -4,7 +4,7 @@
 // Run: node tools/run-tests.mjs tests/fill-rest-rotate.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { restRotateWrites, entranceOverRest } from '../lib/fill-rest-rotate.mjs';
+import { restRotateWrites, entranceOverRest, overRest } from '../lib/fill-rest-rotate.mjs';
 import { motionSettled } from '../lib/fill-motion-settle.mjs';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
@@ -196,4 +196,16 @@ test( 'negative controls: an entrance ending level, no rest turn and a document 
 		assert.deepEqual( angles( r ), o.values.keyframes.map( ( k ) => k.rotate ), JSON.stringify( o ) );
 		assert.equal( r.out.writes.length, 0 );
 	}
+} );
+
+test( 'overRest: an entrance that lands on the resting turn counts its angles from it; MUST FAIL for one that ends elsewhere or with no rest', () => {
+	const swing = { trigger: 'load', values: { keyframes: [ { rotate: -40 }, { rotate: 4 }, { rotate: -8 } ] } };
+	const rest = ( deg ) => ( { hover: { state: { values: { restRotate: deg } } } } );
+	assert.deepEqual( overRest( swing, rest( -8 ) ).values.keyframes.map( ( k ) => k.rotate ), [ -32, 12, 0 ] );
+	assert.deepEqual( swing.values.keyframes.map( ( k ) => k.rotate ), [ -40, 4, -8 ] );
+	assert.deepEqual( overRest( { values: { from: { rotate: 30 }, to: { rotate: 5 } } }, rest( 5 ) ).values, { from: { rotate: 25 }, to: { rotate: 0 } } );
+	const flat = { values: { from: { rotate: -40 }, to: { rotate: 0 } } };
+	assert.equal( overRest( flat, rest( -8 ) ), flat );
+	assert.equal( overRest( swing, undefined ), swing );
+	assert.equal( overRest( swing, rest( 0 ) ), swing );
 } );

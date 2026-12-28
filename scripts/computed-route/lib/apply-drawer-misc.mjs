@@ -6,6 +6,7 @@ import { callsAt } from './apply-motion-calls.mjs';
 import { draftId } from './apply-records.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
 import { idsOfRecord, motionItem, openLayer, playedOnMenuPanel, sameEntrance, withClose } from './apply-drawer-core.mjs';
+import { overRest } from './fill-rest-rotate.mjs';
 
 const stem = ( w ) => w.replace( /(?:ed|es|s|d)$/, '' );
 const wordsOf = ( t ) => String( t ?? '' ).replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean ).map( stem );
@@ -96,7 +97,7 @@ export function formItems( { c, saved, target, block, records } ) {
 			continue;
 		}
 		const m = elementMotion( [ { ...r, trigger: { type: 'state', state_keys: [], detail: named.s } } ], { mdb, ctx: tctx, sampled: null, target: part, offers: { names: states, opens: [], openWords: open } } );
-		const layer = m.element.entrance?.base;
+		const layer = m.element.entrance?.base && overRest( m.element.entrance.base, saved.sgsMotion?.elements?.[ part ] );
 		const held = saved.sgsMotion?.elements?.[ part ]?.entrance?.base;
 		if ( ! layer ) {
 			items.push( { status: 'no-setting', prop: r.id, why: m.unmapped.map( ( u ) => u.reason ).join( '; ' ) || `${ r.id } gave no entrance layer` } );
@@ -123,7 +124,7 @@ export function panelItems( { c, saved, block, reach, owns, reachRecs, records }
 	for ( const r of ( reachRecs || [] ).filter( ( x ) => playedOnMenuPanel( x, open, records || [] ) && idsOfRecord( x ).some( ( id ) => reach.has( id ) || owns.has( id ) ) ) ) {
 		const o = openLayer( r, { part: 'panel', mdb, ctx: tctx, open } );
 		const held = saved.sgsMotion?.elements?.panel?.entrance?.base;
-		const layer = o.layer && withClose( o.layer, held );
+		const layer = o.layer && withClose( overRest( o.layer, saved.sgsMotion?.elements?.panel ), held );
 		if ( o.reason ) {
 			items.push( { status: 'no-setting', prop: r.id, why: o.reason } );
 		} else if ( held && sameEntrance( held, layer ) ) {

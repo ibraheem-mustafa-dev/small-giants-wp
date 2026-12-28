@@ -3,7 +3,7 @@
 // Run: node tools/run-tests.mjs tests/fill-layer-rotation.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { layerRotationWrites } from '../lib/fill-layer-rotation.mjs';
+import { centredTurn, layerRotationWrites } from '../lib/fill-layer-rotation.mjs';
 import { rotationOf } from '../lib/layer-box.mjs';
 import { openDb } from '../lib/db.mjs';
 
@@ -12,11 +12,11 @@ const turn = ( deg, e = 0, f = 0 ) => {
 	const r = ( deg * Math.PI ) / 180;
 	return `matrix(${ [ Math.cos( r ), Math.sin( r ), -Math.sin( r ), Math.cos( r ), e, f ].map( ( n ) => Number( n.toFixed( 6 ) ) ).join( ', ' ) })`;
 };
-const run = ( { block = 'sgs/decorative-image', slot = '', value = turn( 12 ), state = null, motion = [], held = undefined } = {} ) => {
-	const node = { name: block, attributes: held ? { sgsMotion: held } : {} };
+const run = ( { block = 'sgs/decorative-image', slot = '', value = turn( 12 ), state = null, motion = [], held = undefined, declared = undefined, attributes = {} } = {} ) => {
+	const node = { name: block, attributes: { ...attributes, ...( held ? { sgsMotion: held } : {} ) } };
 	const nodes = [ { index: 0, name: block, targets: [ { id: 't', slot: '' }, { id: 't2', slot: '.sgs-x' } ] } ];
 	const row = { property: 'transform', value, node: 'n1', block, slot, state, reason: 'no-setting' };
-	const reads = { widths: {} };
+	const reads = { widths: {}, ...( declared ? { declared: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { t: { transform: declared } } ] ) ) } : {} ) };
 	const out = layerRotationWrites( { nodes, flat: [ node ], refOf: () => 'n1', reads, db, unmapped: [ row ], motionWrites: motion } );
 	return { out, node };
 };
@@ -59,4 +59,21 @@ test( 'MUST FAIL: a rest turn the node holds (written by the rest-turn pass afte
 	assert.equal( r.out.writes.length, 0 );
 	assert.equal( r.node.attributes.rotation, undefined );
 	assert.equal( run( { motion } ).out.writes.length, 1, 'negative control: a node with no rest turn takes the rotation' );
+} );
+
+test( 'a turn joined to a centring move is written as the turn alone; MUST FAIL when the move is not the layer\'s own centring', () => {
+	const tape = 'translateX(-50%) rotate(-3deg)';
+	const moved = turn( -3, -42, 0 );
+	assert.equal( centredTurn( moved, tape, {} ), -3 );
+	assert.equal( centredTurn( turn( 2, -45, -12 ), 'translate(-50%, -50%) rotate(2deg)' ), 2 );
+	// A move in pixels, a move from an edge the layer is anchored to, and a centre that is not 50% are not held by the place.
+	assert.equal( centredTurn( moved, 'translateX(-42px) rotate(-3deg)' ), null );
+	assert.equal( centredTurn( moved, tape, { positionLeft: '50%' } ), null );
+	assert.equal( centredTurn( moved, tape, { positionX: { desktop: 30 } } ), null );
+	assert.equal( centredTurn( moved, undefined ), null );
+	assert.equal( centredTurn( 'matrix(2, 0, 0, 2, -42, 0)', 'translateX(-50%) rotate(0deg)' ), null );
+	const r = run( { value: moved, declared: tape, attributes: { positionTop: '-12px' } } );
+	assert.deepEqual( r.node.attributes.rotation, { desktop: -3 } );
+	assert.equal( r.out.unmapped.length, 0 );
+	assert.equal( run( { value: moved } ).out.unmapped.length, 1 );
 } );

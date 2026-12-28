@@ -12,6 +12,7 @@ import { LIMITS } from './list-delay.mjs';
 import { draftId } from './apply-records.mjs';
 import { callsAt } from './apply-motion-calls.mjs';
 import { delayAt, idsOfRecord, innerIdsOf, isOpenRecord, isPanelRecord, motionItem, neutralise, openLayer, positionOf, recordsIn, sameEntrance, staggerOf, withClose } from './apply-drawer-core.mjs';
+import { overRest } from './fill-rest-rotate.mjs';
 
 const BODY = /-body$/;
 
@@ -49,7 +50,7 @@ export function entranceItems( { c, target, block, saved, aux, records, animate,
 	const ids = [];
 	const place = ( part, written, why, rec ) => {
 		const savedBase = saved.sgsMotion?.elements?.[ part ]?.entrance?.base;
-		const layer = withClose( written, savedBase );
+		const layer = withClose( overRest( written, saved.sgsMotion?.elements?.[ part ] ), savedBase );
 		if ( sameEntrance( savedBase, layer ) && ( ! stagger || JSON.stringify( saved.sgsMotion?.stagger ) === JSON.stringify( stagger ) ) ) {
 			items.push( { status: 'equal', prop: `${ part } open entrance`, why: `the saved ${ part } entrance holds ${ rec.id }` } );
 			return;

@@ -362,7 +362,10 @@ export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, sc
 // (motion-triggers.css), while a draft's keyframes replace it. Where an entrance lands on the resting turn (its last
 // keyframe, or its end pose, is that angle) its angles are the element's own, so the rest turn is taken off each. One that
 // ends elsewhere is left as written.
-function relativeTurns( values, rest ) {
+export function relativeTurns( values, rest ) {
+	if ( 'number' !== typeof rest || 0 === rest ) {
+		return false;
+	}
 	const last = Array.isArray( values?.keyframes ) ? values.keyframes[ values.keyframes.length - 1 ] : values?.to;
 	if ( 'number' !== typeof last?.rotate || Math.abs( last.rotate - rest ) > 0.5 ) {
 		return false;
@@ -373,6 +376,13 @@ function relativeTurns( values, rest ) {
 		}
 	}
 	return true;
+}
+
+// The entrance layer `element` (its part of an sgsMotion document) should hold: `layer` with the element's resting turn taken
+// off where the entrance lands on it, else `layer` itself. Apply's writers ask it before they compare or write.
+export function overRest( layer, element ) {
+	const out = structuredClone( layer );
+	return relativeTurns( out?.values, element?.hover?.state?.values?.restRotate ) ? out : layer;
 }
 
 // opts: { nodes, flat, refOf, writes (this run's motion and rest-turn writes: only a document written this run is changed),
@@ -392,9 +402,6 @@ export function entranceOverRest( { nodes, flat, refOf, writes, schema } ) {
 		const turned = [];
 		for ( const [ target, el ] of Object.entries( doc.elements ?? {} ) ) {
 			const rest = el.hover?.state?.values?.restRotate;
-			if ( 'number' !== typeof rest || 0 === rest ) {
-				continue;
-			}
 			for ( const layer of Object.values( el.entrance ?? {} ) ) {
 				relativeTurns( layer?.values, rest ) && turned.push( `${ target } (${ rest }deg)` );
 			}
