@@ -46,6 +46,9 @@ const propsOf = ( d, c ) => {
 	return [ ...LOOKS[ c.kind ], ...( control ? CONTROL : [] ) ].filter( ( p ) => ( lined || ! /^border-(color|style)$/.test( p ) ) && ( scaled || 'transform' !== p ) );
 };
 
+// A value that shows only through the box it draws is no difference where both boxes are drawn alike.
+const unseen = ( prop, d, c ) => ( 'line-height' === prop && Math.abs( d.lh - c.lh ) <= 0.75 ) || ( 'min-height' === prop && Math.abs( d.h - c.h ) <= 1 );
+
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
 export function pairParts( draft, clone ) {
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) );
@@ -67,7 +70,7 @@ export function lookDiffs( draft, clone ) {
 		for ( const prop of propsOf( d, c ) ) {
 			const [ want, has ] = [ valueOf( d, prop ), valueOf( c, prop ) ];
 			const id = `${ c.i }:${ prop }`;
-			off[ id ] = apart( prop, want, has );
+			off[ id ] = unseen( prop, d, c ) ? 0 : apart( prop, want, has );
 			off[ id ] && fix.push( { id, item: c, prop, value: want, from: has } );
 		}
 	}

@@ -133,7 +133,8 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 					return [ ...range.getClientRects() ];
 				} ).filter( ( q ) => q.width > 1 );
 				if ( rects.length ) {
-					const lh = px( c.lineHeight ) || 1.2 * px( c.fontSize );
+					// `normal` draws the text's own box: the height read is the line height.
+					const lh = px( c.lineHeight ) || rects[ 0 ].height;
 					const lead = ( lh - rects[ 0 ].height ) / 2;
 					const top = Math.min( ...rects.map( ( q ) => q.top ) ) - lead;
 					const left = Math.min( ...rects.map( ( q ) => q.left ) );
