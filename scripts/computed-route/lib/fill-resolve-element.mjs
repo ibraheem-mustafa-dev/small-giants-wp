@@ -56,8 +56,8 @@ const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.wri
 // root carried to a setting on an inner element), kept on the row as `readSlot` so the read stays answered. A row's
 // `widths` are the tiers it changes; `res.answers`, every read width the result leaves showing the draft's value (a
 // A unit companion with no value to qualify: the pass writes no value setting and the node holds none, so the unit alone
-// prints nothing and is not written.
-export const loneUnit = ( w, writes, attributes ) => !! w.unit && ! writes.some( ( v ) => ! v.unit ) && undefined === attributes?.[ w.attr.replace( /Unit$/, '' ) ];
+// prints nothing and is not written; `normal` (the Automatic line height) is a value by itself.
+export const loneUnit = ( w, writes, attributes ) => !! w.unit && 'normal' !== w.value && ! writes.some( ( v ) => ! v.unit ) && undefined === attributes?.[ w.attr.replace( /Unit$/, '' ) ];
 
 // width the resolver left out already shows it, or takes it from a wider tier), kept on the row as `answers`.
 export function apply( st, rec, ref, target, prop, res, slot ) {
@@ -565,8 +565,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		// A `normal` letter-spacing or line-height is written as the value it renders (lib/fill-normal-keywords.mjs), a line
 		// height with its unitless declared form.
 		let normalDeclared = {};
+		let natural = false;
 		if ( ! layer ) {
 			const base = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] );
+			// A line the draft leaves to its font at every read width: written as Automatic where the setting has a unit beside it.
+			natural = 'line-height' === prop && Object.values( draft ).every( ( v ) => 'normal' === String( v ).trim() );
 			const nk = normalKeywords( prop, draft, { snaps, base: ( w ) => base( slot, w ) } );
 			draft = nk.draft;
 			normalDeclared = nk.declared;
@@ -575,6 +578,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			if ( box?.changed.length ) {
 				draft = box.draft;
 				normalDeclared = { ...normalDeclared, ...box.declared };
+				natural = false;
 			}
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
@@ -596,7 +600,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
 		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets, mixed } ) : null;
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only && ! target.sharedWith ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declared: layer ? null : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, stated: layer ? null : Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declaredAll[ w ]?.[ target.id ]?.[ prop ] ] ) ), contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only && ! target.sharedWith ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declared: layer ? null : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, stated: layer ? null : Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declaredAll[ w ]?.[ target.id ]?.[ prop ] ] ) ), natural, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open

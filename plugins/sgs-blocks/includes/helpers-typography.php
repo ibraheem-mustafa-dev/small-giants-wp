@@ -338,7 +338,9 @@ if ( ! function_exists( 'sgs_typography_css_rule' ) ) {
 		$size_unit_set = isset( $attributes[ $k_size_unit ] ) && '' !== $attributes[ $k_size_unit ];
 		$size_unit     = $size_unit_set ? sgs_responsive_sanitise_unit( $attributes[ $k_size_unit ] ) : 'px';
 
+		// 'normal' is the Automatic line height: the font's own, one keyword for every device, whatever number is held.
 		$line_unit_raw = isset( $attributes[ $k_line_unit ] ) ? (string) $attributes[ $k_line_unit ] : '';
+		$line_natural  = 'normal' === $line_unit_raw;
 		$line_unit     = ( '' === $line_unit_raw || 'unitless' === $line_unit_raw )
 			? ''
 			: sgs_responsive_sanitise_unit( $line_unit_raw );
@@ -391,7 +393,16 @@ if ( ! function_exists( 'sgs_typography_css_rule' ) ) {
 			);
 		}
 
-		if ( $line_is_tiered ) {
+		if ( $line_natural ) {
+			$tiered_specs[] = array(
+				'value'        => array( 'desktop' => 'normal' ),
+				'css'          => 'line-height',
+				'unit_default' => '',
+				'transform'    => static function (): string {
+					return 'normal';
+				},
+			);
+		} elseif ( $line_is_tiered ) {
 			$tiered_specs[] = array(
 				'value'        => $attributes[ $k_line ],
 				'css'          => 'line-height',

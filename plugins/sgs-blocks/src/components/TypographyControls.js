@@ -72,7 +72,7 @@ import { useState } from '@wordpress/element';
 import { useInstanceId } from '@wordpress/compose';
 import { useSettings, useBlockEditContext } from '@wordpress/block-editor';
 import { getBlockType } from '@wordpress/blocks';
-import { BaseControl, Button, Flex, FlexItem, RangeControl, SelectControl } from '@wordpress/components';
+import { BaseControl, Button, Flex, FlexItem, RangeControl, SelectControl, ToggleControl } from '@wordpress/components';
 // The same four icons core's own TextAlignmentControl imports — see the
 // reimplementation note at its render site for why it is rebuilt, not imported.
 // formatUppercase/Lowercase/Capitalize are the same three icons core's own
@@ -1026,6 +1026,15 @@ function TypographyControlsFields( {
 									__unstableInputWidth="100%"
 								/>
 							) }
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'Automatic line height', 'sgs-blocks' ) }
+								help={ __( 'The font sets the line height at every size.', 'sgs-blocks' ) }
+								checked={ 'normal' === attributes[ k.lineHeightUnit ] }
+								onChange={ ( on ) =>
+									setAttributes( { [ k.lineHeightUnit ]: on ? 'normal' : '' } )
+								}
+							/>
 						</FlexItem>
 					) }
 					{ showLetterSpacing && (

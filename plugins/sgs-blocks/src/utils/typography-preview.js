@@ -223,7 +223,9 @@ export function typographyPreviewStyle( attributes, prefix = '', tier = 'desktop
 	}
 
 	const lineHeight = valueAtTier( attributes, attrKey, 'LineHeight', tier );
-	if ( isNumericLike( lineHeight ) ) {
+	if ( 'normal' === attributes[ attrKey( 'LineHeightUnit' ) ] ) {
+		style.lineHeight = 'normal';
+	} else if ( isNumericLike( lineHeight ) ) {
 		const unit = attributes[ attrKey( 'LineHeightUnit' ) ];
 		style.lineHeight = `${ Number( lineHeight ) }${ ! unit || 'unitless' === unit ? '' : unit }`;
 	} else if ( hasOwnUnit( lineHeight ) ) {

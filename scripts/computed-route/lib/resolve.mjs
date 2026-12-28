@@ -1123,6 +1123,10 @@ function resolveUnowned( input, ctx ) {
 	const unitAttr = schema[ `${ attr }Unit` ] ? `${ attr }Unit` : null;
 	const unitHeld = unitAttr ? current[ unitAttr ] ?? schema[ unitAttr ].default ?? '' : undefined;
 	const unit = '' === unitHeld ? emptyUnit( short ) : unitHeld;
+	// The draft's line is its font's own (input.natural): the unit says so alone (Automatic), and each text takes its own font's line.
+	if ( input.natural && unitAttr && 'line-height' === short ) {
+		return { writes: [ { attr: unitAttr, value: 'normal', merge: 'replace', unit: true } ] };
+	}
 	const forms = ctx.calibration.settings[ row.attr_name ]?.forms;
 	// A declared fluid value (input.declared: the draft code's value for prop, a string or { width: value }, read at
 	// 1440) is written whole where calibration lists its form among the setting's forms (FR-48-1, row 8); the per-tier

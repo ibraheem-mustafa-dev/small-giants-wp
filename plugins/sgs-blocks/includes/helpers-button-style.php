@@ -171,7 +171,7 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		$colour_text_hover_gradient = (string) $read( 'ColourTextHoverGradient' );
 
 		$font_weight = (string) $read( 'FontWeight' );
-		$line_height = sgs_button_element_line_height( $read( 'LineHeight' ) );
+		$line_height = 'normal' === $read( 'LineHeightUnit' ) ? 'normal' : sgs_button_element_line_height( $read( 'LineHeight' ) );
 		$width_type  = (string) $read( 'WidthType' );
 
 		// The border (width, style, colour, gradient ring, hover and radius) is one sgs_border_element_decls() call per selector
