@@ -11,7 +11,7 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28):** the reworked list (153 faults: 106 noticeable, 47 tiny; 9 build groups, see "Who builds what") in `.claude/causes/2026-12-27-older-differences.json` is read by three checkers, proposed and put to Bean. Nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one helper per group, the main session joining and testing.
+- **Resume here (2026-12-28, evening):** Bean said "Go" to the 153 faults (106 noticeable, 47 tiny); `.claude/causes/2026-12-27-older-differences.json` is approved and open. Eight helpers build groups 1 to 8 in `A:/sgs-tmp/m29/<name>` ("Who builds what"); the main session checks each fix against the record, joins, tests, then sends group 9 and reclones.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
 ## The 145 are reworked (28 December)
@@ -91,6 +91,8 @@ Bean asked for the best grouping, for overlapping fixes to be combined, and that
 | 9 | The look of parts, built on group 1 | F5 F36 F40 F46 GB9 GB11 GB12 GB14 GB16 GC4 GE1 GE7 GE11 GF11 GG1 GG3 GG5 GG10 HA12 |
 
 **Built as one change each:** F2 F8 F33 F49 F58 F62 GB10 GC7 GD10 GF1 GF6 GG16; F25 F27 F37 F45 F52 GB2 GC8 GF4 GG11; F7 GE3; GE1 GE7; GE5 GE6; F63 GC1; F42 GF10; GA1 GG12; F22 F53; F14 F16; GE4 GG17; F1 F3; F12 F18 F28. The recorded causes and fixes are unchanged: these already state the same rule or share one function.
+
+**Where each group works:** 1 `rulings`, 2 `reading`, 3 `widths`, 4 `movement`, 5 `building`, 6 `blocks`, 7 `forms`, 8 `sheet`, 9 `looks`: checkout `A:/sgs-tmp/m29/<name>` from `c35b8fc32`, own database `A:/sgs-tmp/m29/<name>.db`, brief `A:/sgs-tmp/m29/BRIEF.md` with `briefs/<name>.json`, report in `A:/sgs-tmp/m29/tmp-<name>/report.md`.
 
 **Order and clashes:**
 
