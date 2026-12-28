@@ -286,17 +286,19 @@ test( 'NEGATIVE: inside the copy, an attribute printing the item path is no valu
 	assert.deepEqual( [ 0, 1, 2 ].map( ( i ) => buttonOf( r, 24, i ).attributes.url ), EXPECTED );
 } );
 
-test( 'MUST FAIL: the saved form\'s root carries the anchor its page links to, from the slug the page\'s linked block references', () => {
+test( 'MUST FAIL: a linked saved form\'s root takes the ring its opener draws; the anchor is the page box\'s', () => {
 	const formInventory = { generated: 'x', source: 'planted', root: 'form', keyFormat: 'x', checks: { duplicateKeys: 0 }, elements: [ el( 6, 0, null, 'form', '', { depth: 0 } ), el( 7, 0, [ 6, 0 ], 'input', '', { attrs: { type: 'text' } } ) ] };
-	const d = draft();
+	const d = draft( SCRIPT.replace( 'window.scrollTo({ top: form.getBoundingClientRect().top });', "window.scrollTo({ top: form.getBoundingClientRect().top }); form.animate([{ boxShadow: '0 0 0 8px rgb(1, 2, 3)' }], { duration: 900 });" ) );
 	const f = loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, siteName: 'Planted' } );
 	const record = { ...RECORD(), sources: d.record.sources };
 	const of = ( links ) => proposeSkeleton( { inventory: formInventory, facts: { ...f, repo: d.repo }, surface: 'apply', surfaceKind: 'form', surfaceName: 'Apply', db, rootComponent: 'Site', factRecord: record, formLinks: links, refs: REFS, openers: {}, surfaceId: 'S-2' } );
 	const root = of( LINKS ).skeleton[ 0 ];
 	assert.equal( root.name, 'sgs/form' );
-	assert.equal( root.attributes.anchor, 'careers' );
-	assert.equal( of( [] ).skeleton[ 0 ].attributes.anchor, undefined, 'a form no page links to has no anchor' );
-	assert.equal( of( [ { recordId: 'S-9', slug: 'other', block: 'sgs/form' } ] ).skeleton[ 0 ].attributes.anchor, undefined, 'another form\'s link names another record' );
+	assert.equal( root.attributes.anchor, undefined );
+	assert.equal( root.attributes.arrivalRingColour, 'rgb(1, 2, 3)' );
+	assert.equal( root.attributes.arrivalRingDuration, 900 );
+	assert.equal( of( [] ).skeleton[ 0 ].attributes.arrivalRingColour, undefined, 'a form no page links to has no ring' );
+	assert.equal( of( [ { recordId: 'S-9', slug: 'other', block: 'sgs/form' } ] ).skeleton[ 0 ].attributes.arrivalRingColour, undefined, 'another form\'s link names another record' );
 } );
 
 test( 'MUST FAIL: a select whose name a form opener sets carries valueFromParam; a field no opener sets, and a run with no draft folder, do not', () => {

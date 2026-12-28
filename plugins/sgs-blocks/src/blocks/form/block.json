@@ -78,7 +78,8 @@
 				"states": [
 					"invalid",
 					"step-changed",
-					"success"
+					"success",
+					"arrived"
 				]
 			},
 			"containerKind": "layout",
@@ -1846,6 +1847,26 @@
 		"submitLabel": {
 			"type": "string",
 			"default": "Submit"
+		},
+		"arrivalRingColour": {
+			"type": "string",
+			"default": ""
+		},
+		"arrivalRingWidth": {
+			"type": "number",
+			"default": 8
+		},
+		"arrivalRingDelay": {
+			"type": "number",
+			"default": 650
+		},
+		"arrivalRingDuration": {
+			"type": "number",
+			"default": 1600
+		},
+		"arrivalRingEasing": {
+			"type": "string",
+			"default": "ease-out"
 		},
 		"sendingLabel": {
 			"type": "string",

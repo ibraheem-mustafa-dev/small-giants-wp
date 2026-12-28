@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-write-units.mjs",
-		"find": "const boxed = bareBox( md.parent );",
-		"replace": "const boxed = true;",
+		"find": "const boxed = bareBox( md.parent ) && md.units.length > 1;",
+		"replace": "const boxed = md.units.length > 1;",
 		"why": "a painted parent is read as the accordion's own box too, so its paint is drawn twice"
 	},
 	{

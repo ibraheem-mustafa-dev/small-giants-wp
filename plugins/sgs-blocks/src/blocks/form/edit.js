@@ -60,6 +60,7 @@ import EmailSettingsPanel from './EmailSettingsPanel';
 import SubmitMotionControls from './SubmitMotionControls';
 import FormButtonShapeControls from './FormButtonShapeControls';
 import SavedProgressPanel from './SavedProgressPanel';
+import ArrivalRingPanel from './ArrivalRingPanel';
 import StepSettingsPanel from './StepSettingsPanel';
 import AddFieldControl, { FORM_FIELDS } from './AddFieldControl';
 import metadata from './block.json';
@@ -2383,6 +2384,11 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 					setAttributes={ setAttributes }
 				/>
 				<SavedProgressPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+
+				<ArrivalRingPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>

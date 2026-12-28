@@ -1,19 +1,19 @@
 [
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "const other = nodes.find( ( n ) => n.block !== first.block && ! share( first, n ) );",
-  "replace": "const other = nodes.find( ( n ) => n !== first && ! share( first, n ) );",
+  "find": "const other = nodes.find( ( n ) => n.block !== first.block && ! share( first, n ) && ! apart( first, n ) );",
+  "replace": "const other = nodes.find( ( n ) => n !== first && ! share( first, n ) && ! apart( first, n ) );",
   "why": "copies of one block and a width variant are flagged as double claims"
  },
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "const other = nodes.find( ( n ) => n.block !== first.block && ! share( first, n ) );",
+  "find": "const other = nodes.find( ( n ) => n.block !== first.block && ! share( first, n ) && ! apart( first, n ) );",
   "replace": "const other = null;",
   "why": "no double claim is ever reported"
  },
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "\t\twalk( n?.innerBlocks, at, n );\n",
+  "find": "\t\twalk( n?.innerBlocks, at, n, shown );\n",
   "replace": "",
   "why": "nodes below the top level are not read"
  },

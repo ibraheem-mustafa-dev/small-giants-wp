@@ -61,7 +61,7 @@ function focusFirstWrong( formRoot, firstWrong ) {
 		firstWrong.focus();
 	}
 }
-import { applyLinkValues } from './field-from-link.js';
+import { applyLinkValues, linkLandsOn } from './field-from-link.js';
 import { populateReview } from './review-cards.js';
 import {
 	initSavedProgress,
@@ -676,6 +676,17 @@ function initForms() {
 
 	forms.forEach( ( formRoot ) => {
 		preloadMotionState( formRoot );
+		// A link that lands on this form, on load or on a press later, plays its `arrived` state.
+		const arrive = () =>
+			linkLandsOn( formRoot, window.location.hash ) &&
+			pulseState( formRoot, 'arrived' );
+		arrive();
+		window.addEventListener( 'hashchange', arrive );
+		document.addEventListener( 'click', ( event ) => {
+			// A second press of the same link changes no address, so no hashchange follows.
+			const link = event.target.closest?.( 'a[href]' );
+			link && link.href === window.location.href && arrive();
+		} );
 		const steps = formRoot.querySelectorAll( '.sgs-form-step' );
 
 		const startStep = initSavedProgress( formRoot, steps.length );

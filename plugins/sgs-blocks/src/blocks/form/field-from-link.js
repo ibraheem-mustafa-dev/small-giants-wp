@@ -127,3 +127,22 @@ export function applyLinkValues( formRoot, search ) {
 		} );
 	} );
 }
+
+/**
+ * Whether the address's fragment names this form or the box that holds it: a link has landed the reader here.
+ *
+ * @param {HTMLElement} formRoot Form wrapper.
+ * @param {string}      hash     Fragment, e.g. window.location.hash.
+ * @return {boolean} True when it does.
+ */
+export function linkLandsOn( formRoot, hash ) {
+	const box = formRoot.parentElement;
+	const holder = box?.classList.contains( 'sgs-container__inner' )
+		? box.parentElement
+		: box;
+	const id = String( hash ).slice( 1 );
+	return (
+		'' !== id && [ formRoot.id, holder?.id ].some( ( own ) => own === id )
+	);
+}
+

@@ -9,12 +9,15 @@
 //                   prints that path in the same copy).
 // The control becomes an `sgs/button` linking `?<field>=<value>…#<form anchor>` (the query comes BEFORE the hash: a form field's
 // `valueFromParam` reads the query string), and each prefilled field of the saved form carries `valueFromParam` (lib/fill-form.mjs).
+// The opener also says where the reader lands: the anchor goes on the box that holds the form (`anchorFormBoxes`), with the gap the
+// opener leaves under the header, and the ring it animates on that box becomes the form's arrival ring (`formArrivalOf`).
 import { draftLogicOf } from './skeleton-narrowing.mjs';
+import { scopedCssPuts } from './fill-width-gate.mjs';
 import { keyName, isThisMember, isFn, subtree, propName } from './intake-ast.mjs';
 
 const SCROLLS = new Set( [ 'scrollTo', 'scrollIntoView', 'scroll' ] );
 
-// The names of the class methods of a draft that open a form: they look a `form` up and scroll to it. { name -> sets (whether the method assigns a `.value`) }.
+// The class methods of a draft that open a form: they look a `form` up and scroll to it. { name -> { sets (whether the method assigns a `.value`), nodes } }.
 function formOpeners( idx ) {
 	const out = new Map();
 	for ( const m of idx.all.filter( ( n ) => 'ClassMethod' === n.type || ( 'ClassProperty' === n.type && isFn( n.value ) ) ) ) {
@@ -23,7 +26,7 @@ function formOpeners( idx ) {
 		const finds = nodes.some( ( n ) => 'CallExpression' === n.type && 'querySelector' === propName( n.callee ) && 'StringLiteral' === n.arguments[ 0 ]?.type && 'form' === n.arguments[ 0 ].value.trim() );
 		const scrolls = nodes.some( ( n ) => 'CallExpression' === n.type && SCROLLS.has( propName( n.callee ) ) );
 		if ( finds && scrolls ) {
-			out.set( name, nodes.some( ( n ) => 'AssignmentExpression' === n.type && 'value' === propName( n.left ) ) );
+			out.set( name, { sets: nodes.some( ( n ) => 'AssignmentExpression' === n.type && 'value' === propName( n.left ) ), nodes } );
 		}
 	}
 	return out;
@@ -95,7 +98,7 @@ export function formOpenerOf( { folder, record, component, handler } ) {
 	if ( dot < 0 ) {
 		const value = d.values.get( handler );
 		const call = value ? callsIn( value )[ 0 ] : null;
-		return call ? { fields: openers.get( call.callee.property.name ) ? fieldsOf( call, null ) : [], loop: false } : null;
+		return call ? { fields: openers.get( call.callee.property.name ).sets ? fieldsOf( call, null ) : [], loop: false } : null;
 	}
 	const prop = handler.slice( dot + 1 );
 	const hits = d.idx.all.filter( ( n ) => 'ObjectProperty' === n.type && ! n.computed && prop === keyName( n ) && 'ObjectExpression' === d.idx.parent.get( n )?.type && callsIn( n.value ).length );
@@ -103,7 +106,80 @@ export function formOpenerOf( { folder, record, component, handler } ) {
 		return null;
 	}
 	const call = callsIn( hits[ 0 ].value )[ 0 ];
-	return { fields: openers.get( call.callee.property.name ) ? fieldsOf( call, spreadItem( d.idx, d.idx.parent.get( hits[ 0 ] ) ) ) : [], loop: true };
+	return { fields: openers.get( call.callee.property.name ).sets ? fieldsOf( call, spreadItem( d.idx, d.idx.parent.get( hits[ 0 ] ) ) ) : [], loop: true };
+}
+
+// The number a method adds to the header's height when it works out where to scroll (`header.offsetHeight + 24`), or null.
+function gapIn( idx, nodes ) {
+	for ( const n of nodes ) {
+		if ( 'BinaryExpression' !== n.type || '+' !== n.operator ) {
+			continue;
+		}
+		const [ number, other ] = 'NumericLiteral' === n.right.type ? [ n.right, n.left ] : [ n.left, n.right ];
+		if ( 'NumericLiteral' === number.type && subtree( idx, other ).some( ( x ) => 'offsetHeight' === propName( x ) ) ) {
+			return number.value;
+		}
+	}
+	return null;
+}
+
+const literalOf = ( object, key ) => object?.properties?.find( ( p ) => 'ObjectProperty' === p.type && key === keyName( p ) )?.value?.value ?? null;
+
+// The ring a method animates with `.animate([ … { boxShadow: '0 0 0 8px <colour>' } … ], { duration, delay, easing })`, or null:
+// the widest spread of its frames gives the width and colour.
+function ringIn( nodes ) {
+	for ( const n of nodes ) {
+		if ( 'CallExpression' !== n.type || 'animate' !== propName( n.callee ) || 'ArrayExpression' !== n.arguments[ 0 ]?.type ) {
+			continue;
+		}
+		const peak = n.arguments[ 0 ].elements
+			.map( ( frame ) => /^0(?:px)? 0(?:px)? 0(?:px)? ([\d.]+)px (\S.*)$/.exec( String( literalOf( frame, 'boxShadow' ) ?? '' ).trim() ) )
+			.filter( ( hit ) => hit && Number( hit[ 1 ] ) > 0 )
+			.sort( ( a, b ) => Number( b[ 1 ] ) - Number( a[ 1 ] ) )[ 0 ];
+		const options = n.arguments[ 1 ];
+		const duration = 'NumericLiteral' === options?.type ? options.value : literalOf( options, 'duration' );
+		if ( peak && duration ) {
+			return { colour: peak[ 2 ], width: Number( peak[ 1 ] ), duration, delay: literalOf( options, 'delay' ) ?? 0, easing: literalOf( options, 'easing' ) ?? 'linear' };
+		}
+	}
+	return null;
+}
+
+// Where `component`'s form openers land the reader: { gap, ring }, each null when the draft draws none.
+export function formArrivalOf( { folder, record, component } ) {
+	const d = component ? draftLogicOf( { folder, record, component } ) : null;
+	const openers = d ? [ ...formOpeners( d.idx ).values() ] : [];
+	return {
+		gap: openers.map( ( o ) => gapIn( d.idx, o.nodes ) ).find( ( x ) => null !== x ) ?? null,
+		ring: openers.map( ( o ) => ringIn( o.nodes ) ).find( Boolean ) ?? null,
+	};
+}
+
+// A linked form is reached at the box that holds it (the draft scrolls `form.parentElement`): that box takes the form's anchor,
+// with `gapOf( formNode )` as its scroll margin under the header. A box already anchored keeps its id, and the links to the form
+// follow it. Changes `tree` in place.
+export function anchorFormBoxes( tree, { gapOf } ) {
+	const links = [];
+	const renamed = new Map();
+	const walk = ( node, box ) => {
+		'sgs/button' === node.name && links.push( node );
+		const slug = 'sgs/form' === node.name && node.attributes?.formIsLinked ? node.attributes.formId : null;
+		if ( slug && box ) {
+			const own = ( box.attributes ||= {} ).anchor;
+			own && own !== slug ? renamed.set( slug, own ) : ( box.attributes.anchor = slug );
+			const gap = gapOf( node );
+			const puts = gap ? scopedCssPuts( box, { css: `& { scroll-margin-top: ${ gap }px; }`, label: 'gap under the header when a link lands here', index: slug.replace( /[^a-z0-9]/g, '' ), why: 'form arrival' } ) : [];
+			puts.forEach( ( w ) => ( box.attributes[ w.attr ] = w.value ) );
+		}
+		( node.innerBlocks || [] ).forEach( ( child ) => walk( child, 'sgs/container' === node.name ? node : box ) );
+	};
+	tree.forEach( ( node ) => walk( node, null ) );
+	for ( const button of links ) {
+		const url = String( button.attributes?.url ?? '' );
+		for ( const [ slug, anchor ] of renamed ) {
+			url.endsWith( `#${ slug }` ) && ( button.attributes.url = `${ url.slice( 0, -slug.length ) }${ anchor }` );
+		}
+	}
 }
 
 // The query-string names the form openers of `component` hand to a form (`role`, `team`): the component whose page holds the form
@@ -115,7 +191,7 @@ export function prefillParams( { folder, record, component } ) {
 		const d = draftLogicOf( { folder, record, component: file.slice( 0, -'.dc.html'.length ) } );
 		const openers = d ? formOpeners( d.idx ) : new Map();
 		for ( const n of d ? d.idx.all : [] ) {
-			if ( 'CallExpression' === n.type && [ ...openers ].some( ( [ name, sets ] ) => sets && isThisMember( n.callee, name ) ) ) {
+			if ( 'CallExpression' === n.type && [ ...openers ].some( ( [ name, { sets } ] ) => sets && isThisMember( n.callee, name ) ) ) {
 				const arg = n.arguments[ 0 ];
 				( 'ObjectExpression' === arg?.type ? arg.properties : [] ).filter( ( p ) => 'ObjectProperty' === p.type && ! p.computed && keyName( p ) ).forEach( ( p ) => names.add( keyName( p ) ) );
 			}

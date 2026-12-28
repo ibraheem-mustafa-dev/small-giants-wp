@@ -11,13 +11,15 @@
  * the specifier ever failed to resolve; this way a failed load is caught and the block works without state motion.
  *
  * Nothing is loaded or published unless the host or a descendant carries the matching entrance (`data-sgs-me~="state"`,
- * or `~="open"` for `setOpenState`), so a block with no such motion costs nothing. `data-sgs-dir` is written next to `step-changed`
+ * or `~="open"` for `setOpenState`) or `data-sgs-state-paint` (the block's own CSS paints the state), so a block with
+ * neither costs nothing. `data-sgs-dir` is written next to `step-changed`
  * (`assets/css/motion-triggers.css` mirrors a step's horizontal travel under `back`). No inline style is written.
  *
  * @package
  */
 
-const STATE_TARGETS = '[data-sgs-me~="state"]';
+// A state is heard by an entrance (`data-sgs-me~="state"`) or by the block's own CSS (`data-sgs-state-paint`).
+const STATE_TARGETS = '[data-sgs-me~="state"], [data-sgs-state-paint]';
 const OPEN_TARGETS = '[data-sgs-me~="open"]';
 const DIR_ATTRIBUTE = 'data-sgs-dir';
 const DIRECTIONS = [ 'forward', 'back' ];

@@ -12,7 +12,7 @@ import { countsList, narrowedLists, narrowsRenderedList, choiceKeyOfList } from 
 import { specHit } from './skeleton-facts.mjs';
 import { deliveredKind } from './decoration-layers.mjs';
 import { formElement } from './skeleton-form-element.mjs';
-import { formOpenerOf, prefillHref } from './skeleton-form-prefill.mjs';
+import { formArrivalOf, formOpenerOf, prefillHref } from './skeleton-form-prefill.mjs';
 import { templateKey } from './fact-key.mjs';
 import { recordView } from './skeleton-record.mjs';
 import { pxOf, everyWidth, someWidth } from './element-facts.mjs';
@@ -345,9 +345,15 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// The form element of a form surface's root, found once (lib/skeleton-form-element.mjs).
 	let surfaceForm;
 	const formOfSurface = () => ( undefined === surfaceForm ? ( surfaceForm = 'form' === surface.kind ? formElement( m, m.root ) : null ) : surfaceForm );
-	// The anchor a saved form is reached by (lib/skeleton-form-prefill.mjs): the slug a page's linked form block references it by
-	// (lib/skeleton-form-link.mjs), set on the form block that roots the form's own post, so a link `…#<slug>` on any page lands on it.
-	const formAnchor = 'form' === surface.kind && scope?.id ? ( surface.formLinks || [] ).find( ( l ) => l.recordId === scope.id )?.slug ?? null : null;
+	// The arrival ring of a form a page links (lib/skeleton-form-prefill.mjs::formArrivalOf), on the block that roots the form's own
+	// post: the ring the draft's opener animates round the box holding the form. The page's box takes the anchor (anchorFormBoxes).
+	const arrivalRing = ( e ) => {
+		if ( 'form' !== surface.kind || ! scope?.id || ! facts.repo || ! facts.client || ! ( surface.formLinks || [] ).some( ( l ) => l.recordId === scope.id ) ) {
+			return {};
+		}
+		const { ring } = formArrivalOf( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component } );
+		return ring ? { arrivalRingColour: ring.colour, arrivalRingWidth: ring.width, arrivalRingDuration: ring.duration, arrivalRingDelay: ring.delay, arrivalRingEasing: ring.easing } : {};
+	};
 	// The form a page shows, by the slug of the saved form its linked block references: the first element the form-link rule turns
 	// into the linked form block.
 	let formSlug;
@@ -1005,7 +1011,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const inside = ( a, x ) => x === a || ( !! x && inside( a, m.byKey[ x.parentKey ] ) );
 			return inside( e, form ) ? v( 'formHost', { action: 'unwrap', reason: R.formHost?.layoutReason } ) : inside( form, e ) ? null : v( 'formHost', { action: 'remove', reason: R.formHost?.besideReason } );
 		},
-		( { e } ) => ( R.formHost && ( view.realTag( e ) === R.formHost.tag || ( 'form' === surface.kind && e === formOfSurface() ) ) && holdsEntry( e ) ? v( 'formHost', { block: R.formHost.block, attributes: formAnchor ? { anchor: formAnchor } : {} } ) : null ),
+		( { e } ) => ( R.formHost && ( view.realTag( e ) === R.formHost.tag || ( 'form' === surface.kind && e === formOfSurface() ) ) && holdsEntry( e ) ? v( 'formHost', { block: R.formHost.block, attributes: arrivalRing( e ) } ) : null ),
 		// A form control is the field block for its type; the field's label, required marker and hint are that block's own
 		// settings, and a <label> wrapped around the control goes so the field takes its place. A radio or checkbox group in a
 		// form is one field: its group element is the radio or checkbox field, holding the options, absorbing its controls.

@@ -31,26 +31,26 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;",
-		"replace": "return row && handlerOf( row ) ? opensForm( e, row ) : null;",
+		"find": "return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? row : null;",
+		"replace": "return row && handlerOf( row ) ? row : null;",
 		"why": "a row holding another control hands its handler's link to the pill"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;",
-		"replace": "return null;",
+		"find": "return own ?? ( row ? opensForm( e, row ) : null );",
+		"replace": "return own;",
 		"why": "a pill inside a form-opening row takes no link from the row"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
+		"find": "const opens = ! cue && ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
 		"replace": "const opens = null;",
 		"why": "no pill takes the form link at all, its own handler's included"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
-		"replace": "const opens = ! lk && ! goesTo( e ) ? opensForm( e ) : null;",
+		"find": "const opens = ! cue && ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
+		"replace": "const opens = ! cue && ! lk && ! goesTo( e ) ? opensForm( e ) : null;",
 		"why": "only a pill's own handler links the form, never the row's"
 	},
 	{
