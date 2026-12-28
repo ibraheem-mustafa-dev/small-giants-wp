@@ -11,7 +11,7 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28):** the reworked list (153 faults: 106 noticeable, 47 tiny; 13 groups) in `.claude/causes/2026-12-27-older-differences.json` is read by three checkers, proposed and put to Bean. Nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one helper per group, the main session joining and testing.
+- **Resume here (2026-12-28):** the reworked list (153 faults: 106 noticeable, 47 tiny; 9 build groups, see "Who builds what") in `.claude/causes/2026-12-27-older-differences.json` is read by three checkers, proposed and put to Bean. Nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one helper per group, the main session joining and testing.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
 ## The 145 are reworked (28 December)
@@ -73,6 +73,34 @@ The record holds 153 entries, read by three checkers and proposed. The register 
 - **The shared space step** extends the space helpers that exist, keeps Spec 48 FR-48-101 (a gap stays a gap) and changes FR-48-135 openly. **The unread-parts step** extends `part-live-selectors.json`, `fill-part-css.mjs`, `part-look-layout-gaps.mjs::readHolders` and `fill-part-pairing.mjs`.
 - **Rulings the list had wrong:** Mama's shop filter buttons wrap (Bean, 16 December), so they leave F7 and join HA11 (`sgsChipWrap` written nowrap; wrapped by trial: 351px in 351, 230px high). F8 and F13 lose the home builder. F14 prints the draft's typed arrow. GE10 keeps "scroll when it does not fit" and lets the still row's words wrap (tried: still at 1024, four 236px columns, 40px high, as the draft). GF3 stays: the draft's grey is copied and its low contrast told to Bean.
 - **Three wrongly set aside, now faults:** (1) Eye Care's flat colour tiles (Bean, EC-111: "Flat colour swatches point is legit"): the draft shades each from its colour to #EFEAE2; tried with the block's Custom CSS on the variable the tile already carries, exact. (2) Indus trade form step numbers 2 to 5, #68727C for #8793A0: a block default, no setting paints a waiting number's colour. (3) **Indus form boxes and contact labels, right on 1 December and wrong now:** boxes #F2F5F7 for #F7F9FA (contact, trade) and white for #FBFCFD (careers, catalogue); contact labels #68727C for #6B7784. "The grey is Bean's ruling" has no source. Apply does save the draft's colours, reads the page again, finds some fields unchanged and takes the whole write back (`apply/no-effect.json`; the "no effect" lines in the runs' apply logs). **Traced:** the boxes are 1.25 and 1.56 colour steps off, inside the palette rule (R-47-7), so no fault. The label is one (HA13): a wrong value of its own on each box (`9b1ab1429`, cured by `6417e0ba9`) hid the right one in the run of 26 December, the right one was remembered as having no effect, and the memory is only dropped when motion code changes. Before the next reclones, `apply/no-effect.json` in the run copies holds these entries.
+
+## Who builds what (28 December)
+
+Bean asked for the best grouping, for overlapping fixes to be combined, and that helpers never share a file. The earlier 13 groups were sorted by what a visitor sees and would have shared 21 files. These 9 are sorted by the code each fix changes, 122 separate jobs in all; `python A:/sgs-tmp/m28/nf/own.py` checks that every fault has one group and that no file its record names is changed by two groups at the same time. 26 faults name no file in their record and were placed by reading their fix. Groups 1 to 8 run side by side; group 9 starts from the joined result of the eight.
+
+| Group | What it covers | Faults |
+|---|---|---|
+| 1 | Rulings asked first; the shared space step; the shared unread-parts step | HA11 HA13 F2 F8 F33 F49 F51 F58 F62 GB10 GC7 GD10 GF1 GF6 GG16 F25 F27 F37 F45 F52 GB2 GC8 GF4 GG11 |
+| 2 | Reading the draft, and styles no setting holds | F1 F3 F11 F12 F17 F18 F22 F28 F50 F53 F56 F61 GE8 GF7 HA2 HA3 HA5 HA9 |
+| 3 | Columns, widths and which size wins | F7 GE2 GE3 GE5 GE6 GE14 GE16 GH1 F4 F30 F13 GD9 |
+| 4 | Movement | F42 F48 F63 GC1 GC2 GC6 GC11 GD3 GD5 GE10 GF8 GF10 GH2 |
+| 5 | Which block each draft part becomes | F23 F31 F59 GA2 GA3 GA7 GA8 GA9 GB1 GC3 GD1 GD4 GD6 GD7 GD8 GE13 GE17 GF2 GF5 HA4 HA6 |
+| 6 | Shop, picture and slider blocks | F10 F14 F15 F16 F19 F24 F29 F34 F35 F39 F41 F54 F55 F57 F64 GA5 GB8 GB15 GE9 GE12 GF3 GF9 HA8 |
+| 7 | Forms, question lists and account blocks | GA1 GA10 GB3 GB4 GB19 GG2 GG4 GG6 GG8 GG9 GG12 GG14 GH3 HA7 HA14 |
+| 8 | The site stylesheet, pop-up messages and the checking tools | F47 GB17 GB18 GC9 GE4 GG17 GH4 HA1 |
+| 9 | The look of parts, built on group 1 | F5 F36 F40 F46 GB9 GB11 GB12 GB14 GB16 GC4 GE1 GE7 GE11 GF11 GG1 GG3 GG5 GG10 HA12 |
+
+**Built as one change each:** F2 F8 F33 F49 F58 F62 GB10 GC7 GD10 GF1 GF6 GG16; F25 F27 F37 F45 F52 GB2 GC8 GF4 GG11; F7 GE3; GE1 GE7; GE5 GE6; F63 GC1; F42 GF10; GA1 GG12; F22 F53; F14 F16; GE4 GG17; F1 F3; F12 F18 F28. The recorded causes and fixes are unchanged: these already state the same rule or share one function.
+
+**Order and clashes:**
+
+- In group 1, HA11 (ask the rulings first) comes before the two shared steps.
+- The shared space step runs last, on the page as the other fixes left it, so F1, F3, F15, F50 and GB11 are never added twice.
+- The unread-parts step takes only spacing from a borrowed element (GF11), and leaves item-to-item colour differences to HA12.
+- GE2 and GE4 keep one rule: a size range exists only where the draft writes one.
+- GG17 has two halves: group 8 does the theme side, group 2 does `lib/fill-residual-css.mjs::tokenised`.
+
+**How sharing is stopped:** each helper has its own worktree and a written list of its files. Before a join, `python A:/sgs-tmp/m28/nf/joincheck.py <group>=<worktree> ...` refuses a file another group owns, a file two helpers changed, and any file only the main session changes (framework database, setting records, fixtures, generated data, `gates.json`, catalogues, `divergences.json`, specs, plans). `data/part-layouts.json`, `part-live-selectors.json` and `part-locators.json` belong to groups 1 and 9. A helper that needs a file outside its list reports it and the main session makes that edit. Joined one at a time, tests between: 1, 2, 3, 5, 4, 6, 7, 8, then 9.
 
 ## Is anything else left? (27 December, night)
 
