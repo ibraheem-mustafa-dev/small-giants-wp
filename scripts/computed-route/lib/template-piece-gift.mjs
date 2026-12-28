@@ -20,6 +20,7 @@ import { locateRun } from './template-piece-buybox.mjs';
 import { draftLogic, treeNodes } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { effectOf, valuesOf } from './shop-parts-logic.mjs';
+import { SERVED_ROOT } from './key-space.mjs';
 
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
 const last = ( v ) => bare( v ).split( '.' ).pop();
@@ -259,7 +260,7 @@ export function place( ctx, piece ) {
 		}
 		node.draftSlots = { ...node.draftSlots, [ slot ]: { tpl: `Root/${ drawn.tpl }#0` } };
 		if ( ancestors( drawn ).includes( shows ) ) {
-			node.draftSlotReveals = { ...node.draftSlotReveals, [ slot ]: { component: ctx.rootComponent, keys: { [ gifts[ 0 ].key ]: true } } };
+			node.draftSlotReveals = { ...node.draftSlotReveals, [ slot ]: { component: SERVED_ROOT, keys: { [ gifts[ 0 ].key ]: true } } };
 		}
 	}
 	const box = boxes[ 0 ];

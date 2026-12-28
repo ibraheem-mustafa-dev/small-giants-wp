@@ -492,6 +492,21 @@ export function skeletonProblems( tree ) {
 	return problems;
 }
 
+// Fill's unread rows with a row for each target whose reveal state reached nothing at any width: its settings are kept, and the
+// reason names the state. nodes: skeletonNodes; widths: the read's { width: { id: snapshot } }; blockOf( index ): { node, block }.
+export function unreachedReveals( { nodes, widths, unread, blockOf } ) {
+	const reads = Object.values( widths || {} );
+	const rows = [ ...unread ];
+	for ( const t of nodes.flatMap( ( n ) => n.targets ).filter( ( x ) => x.reveal && reads.every( ( w ) => ! w[ x.id ] || w[ x.id ].missing ) ) ) {
+		const at = blockOf( t.index );
+		const same = rows.findIndex( ( u ) => u.node === at.node && u.slot === t.slot );
+		const reason = `the state that shows it (${ t.reveal.component } ${ JSON.stringify( t.reveal.keys ?? t.reveal.calls ) }) reached no element at any width, so it was not read`;
+		const row = { kind: 'element', settings: [], ...( same < 0 ? {} : rows[ same ] ), ...at, slot: t.slot, reason };
+		rows.splice( same < 0 ? rows.length : same, same < 0 ? 0 : 1, row );
+	}
+	return rows;
+}
+
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
 const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftRunEnd', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftFormHeader', 'draftFieldGrid', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];

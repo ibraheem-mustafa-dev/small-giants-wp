@@ -26,7 +26,7 @@ import { endRoomWrites } from './lib/fill-item-lines.mjs';
 import { lintSkeleton } from './lint.mjs';
 import { fillLedger } from './lib/ledger.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
-import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap } from './lib/fill-skeleton.mjs';
+import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap, unreachedReveals } from './lib/fill-skeleton.mjs';
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { glyphMarkWrites, floorHeld } from './lib/fill-glyph-mark.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
@@ -437,6 +437,7 @@ export async function fillSurface( o ) {
 		} );
 		// A list's own padding takes the line its gap leaves outside the items (lib/fill-item-lines.mjs::endRoom).
 		endRoomWrites( { writes: result.writes, linePitches: result.linePitches, flat } );
+		result.unread = unreachedReveals( { nodes, widths: reads.widths, unread: result.unread, blockOf: ( i ) => ( { node: refOf( flat[ i ] ), block: flat[ i ].name } ) } );
 		// The parts of the surface's draft file that only a data state shows and no surface's inventory holds, each with what forces it.
 		const draftIndex = o.draftIndex || entry.draftIndex;
 		const conditionsFile = draftIndex ? path.join( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ), draftIndex ) : null;

@@ -10,7 +10,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { unreadOf, unshownConditions } from '../lib/fill-unread.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
 import { below } from '../lib/template-piece-gift.mjs';
-import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
+import { skeletonNodes, cleanTree, unreachedReveals } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
 import { contentRowsFor } from '../lib/calibrate-content.mjs';
@@ -121,4 +121,14 @@ test( 'the run ends by listing the parts never read, one line per block and part
 	assert.match( line, /^parts never read: 1, the whole list in .*\n {2}sgs\/form \.sgs-form-field__help \(1 settings, a, b\)$/ );
 	assert.match( fsx.readFileSync( px.join( dir, 'list.txt' ), 'utf8' ), /helpTextFontSize \| a b/ );
 	assert.equal( unreadParts( { runs: [ run( 'c', [] ) ] } ).line, null );
+} );
+
+test( 'MUST FAIL: a reveal that reaches nothing at any width is a row naming the state, and one that reaches its element is not', () => {
+	const reveal = { component: 'Product', keys: { on: true } };
+	const nodes = [ { targets: [ { id: '0:a', index: 0, slot: 'a', reveal }, { id: '0:b', index: 0, slot: 'b', reveal }, { id: '0:c', index: 0, slot: 'c' } ] } ];
+	const widths = { 1440: { '0:a': { missing: true }, '0:b': { styles: {} }, '0:c': { missing: true } }, 375: { '0:a': { missing: true }, '0:b': { missing: true } } };
+	const rows = unreachedReveals( { nodes, widths, unread: [ { node: 'r', block: 'x/y', kind: 'element', slot: 'a', settings: [ 's' ], reason: 'no finder' } ], blockOf: () => ( { node: 'r', block: 'x/y' } ) } );
+	assert.equal( rows.length, 1 );
+	assert.deepEqual( rows[ 0 ].settings, [ 's' ] );
+	assert.match( rows[ 0 ].reason, /Product \{"on":true\}/ );
 } );

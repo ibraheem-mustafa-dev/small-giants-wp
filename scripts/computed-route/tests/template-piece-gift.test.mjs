@@ -68,7 +68,7 @@ test( 'MUST FAIL: each part of the switch is read at the draft element drawing i
 	const node = place( ctx( { rootComponent: 'P' } ), piece ).tree[ 0 ].innerBlocks[ 2 ];
 	// No counter line in this draft: no count slot.
 	assert.deepEqual( node.draftSlots, { sw: { tpl: 'Root/4#0' }, 'sw > box': { tpl: 'Root/5#0' }, 'sw > label': { tpl: 'Root/7#0' }, 'sw > help': { tpl: 'Root/8#0' }, note: { tpl: 'Root/10#0' } } );
-	assert.deepEqual( node.draftSlotReveals, { note: { component: 'P', keys: { giftOn: true } } } );
+	assert.deepEqual( node.draftSlotReveals, { note: { component: 'Root', keys: { giftOn: true } } } );
 } );
 
 test( 'MUST FAIL: a tick box the add button sends no note for is no gift choice (the newsletter tick), and stays a note', () => {
