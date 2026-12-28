@@ -101,7 +101,7 @@
   },
   {
     "id": "B-7",
-    "scope": "Product: the photo tiles and colour tint",
+    "scope": "Product: the colour tint on a photo",
     "node": "*",
     "surfaces": [
       "product"
@@ -111,7 +111,7 @@
     "expected": {
       "rule": "real-data"
     },
-    "reason": "The draft tints its one photo per colour and fades a tile with no photo; real photos per colour replace both.",
+    "reason": "The draft tints its one photo per colour; real photos per colour replace that. A tile with no photo is not covered: it is shaded as the draft shades it (Bean, 15 December, EC-111).",
     "decided": "2026-12-11 Bean's ruling (EC-110)"
   },
   {

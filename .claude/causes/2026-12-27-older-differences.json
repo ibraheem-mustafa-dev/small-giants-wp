@@ -49,7 +49,7 @@
     "P2"
    ],
    "what": "Gift card price on Mama's shop reads £10 to £100 for \"from £15\"",
-   "why": "The shop's own amounts; the finished shop shows the same"
+   "why": "The shop's own gift card amounts, £10 to £100, against the draft's example price"
   },
   {
    "points": [
@@ -309,13 +309,6 @@
    ],
    "what": "\"Clear all\" underline and colour",
    "why": "Draft: 1px bottom border 2px under the words, colour #000 because the draft gives the button none. Clone: 1px underline offset 5px, #141414. Both lines fall 5-6px under the baseline; the black is the draft's own omission"
-  },
-  {
-   "points": [
-    "P6"
-   ],
-   "what": "Product page colour tiles fade in the draft and are flat on the clone",
-   "why": "Draft code: a tile shows the product photo when there is one, else a colour-to-cream fade (hasImg false for Aviator). Both are the stand-ins its note describes. Clone and finished site both show the flat colour, 100x75, same hex"
   },
   {
    "points": [
@@ -715,6 +708,13 @@
    ],
    "what": "Mama's sign-in box is a text box, not an email box",
    "why": "WooCommerce accepts a user name or an email there; an email box would refuse the name"
+  },
+  {
+   "points": [
+    "P11"
+   ],
+   "what": "Indus form boxes: #F2F5F7 for the draft's #F7F9FA on contact and trade, white for #FBFCFD on careers and catalogue",
+   "why": "Colour steps of 1.56 and 1.25: the rule saves a colour within 2 steps of a palette colour as that palette colour (Spec 48 R-47-7), so the client can change it in one place"
   }
  ],
  "faults": [
@@ -1106,7 +1106,7 @@
     "P4",
     "P8"
    ],
-   "seen": "Rows that slide sideways stop short of the screen's edge: Indus About and Our story cards (20px on phones, 32px on tablets), Mama's shop filter chips and product reviews on phones (12px and 17px)",
+   "seen": "Rows that slide sideways stop short of the screen's edge: Indus About and Our story cards (20px on phones, 32px on tablets), Mama's product reviews on phones (17px)",
    "measured": {
     "draft": "row runs from 0 to 375, first card at 20, 281.4px wide",
     "clone": "20 to 355",
@@ -1151,7 +1151,7 @@
     "rollback": "Nothing: off by default"
    },
    "fix": {
-    "rule": "Where the draft's sideways row pulls itself out and pads itself back in, the pull and the padding belong to the row, never both to the block. The reviews save slideBleed; the timeline saves no side space on the block and the padding as panelContentGutter. Only what these cannot hold (a tablet's own padding on the timeline, a chip row inside a container) goes to that block's Custom CSS.",
+    "rule": "Where the draft's sideways row pulls itself out and pads itself back in, the pull and the padding belong to the row, never both to the block. The reviews save slideBleed; the timeline saves no side space on the block and the padding as panelContentGutter. Only what these cannot hold (a tablet's own padding on the timeline) goes to that block's Custom CSS.",
     "reuses": "sgs/testimonial-slider slideBleed; sgs/timeline panelContentGutter; lib/fill-residual-css.mjs",
     "home": {
      "kind": "existing",
@@ -1161,7 +1161,7 @@
    },
    "tried": {
     "reported": "timeline at 375: row 20..355 to 0..375, first card stays at 20",
-    "second": "768: row 0..768, card at 32; shop chips at 375 run 0..375",
+    "second": "768: row 0..768, card at 32",
     "opposite": "slider, gallery and card row with their own settings are not touched",
     "invented": "five more timeline cards: row 0..375, first card still at 20, no page overflow"
    },
@@ -1171,7 +1171,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Two existing settings do most of this: slideBleed for the reviews, and the timeline's panelContentGutter with no side space on the block, which is how the finished Indus site does it."
+    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
    }
   },
   {
@@ -1182,7 +1182,7 @@
     "P4",
     "P8"
    ],
-   "seen": "Mama's home and product pages: the line naming the chosen flavours sits 8px too close to what is above it, and the hint beside the heading \"4 · Flavours\" 1.4px too far right",
+   "seen": "Mama's Zookies product page: the line naming the chosen flavours sits 8px too close to what is above it, and the hint beside the heading \"4 · Flavours\" 1.4px too far right",
    "measured": {
     "draft": "10px",
     "clone": "2px",
@@ -1246,8 +1246,8 @@
     "today": "2px for 10px"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "confirmed against the buybox stylesheet and block.json"
+    "verdict": "corrected",
+    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
    }
   },
   {
@@ -1602,16 +1602,15 @@
     "rollback": "Nothing: an empty character keeps today's icon"
    },
    "fix": {
-    "rule": "Where the draft's slider arrow is a typed arrow, Fill saves the matching arrow from our icon sets in the arrow settings the slider has, at the draft's size, as it already does for a drawn one. Where the icon's line is heavier than the draft's, the line width goes to the slider's Custom CSS.",
-    "reuses": "sgs/testimonial-slider arrowIconPrev, arrowIconNext and arrowIconSize; lib/fill-slider-arrow-row.mjs::arrowIconWrites; the typed-character reading of lib/fill-typed-glyph.mjs",
+    "rule": "The slider's arrow settings take a typed character as well as an icon's name, as our button does, and the route saves the draft's own typed arrow there at the draft's size; an icon name is saved only where the draft draws that icon",
+    "reuses": "sgs/testimonial-slider arrowIconPrev, arrowIconNext and arrowIconSize; the typed-character printing of sgs/button iconCharacter; lib/fill-typed-glyph.mjs",
     "home": {
      "kind": "existing",
-     "name": "sgs/testimonial-slider arrowIconPrev and arrowIconNext",
-     "tried": "the clone's slider with arrow-left and arrow-right: the draft's arrows, a little heavier in line; the finished sites save the same two"
+     "name": "sgs/testimonial-slider arrowIconPrev and arrowIconNext, which also accept a typed arrow"
     }
    },
    "tried": {
-    "reported": "cropped pair at 1440: identical to the drawn arrow",
+    "reported": "the draft's ← and → typed into the clone's arrow buttons: drawn in the same font, 17.3px wide at the draft's 20px",
     "second": "375: typed arrows at 20px, button 52x52",
     "opposite": "button size unchanged; arrows with no typed character are not matched by the rule",
     "invented": "another character typed in (a single chevron, 28px): takes, button size unchanged"
@@ -1622,7 +1621,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "The slider already has a setting for each arrow, and both finished sites that show sliders save the arrow there."
+    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
    }
   },
   {
@@ -1679,17 +1678,17 @@
     "rollback": "Nothing: empty keeps the fixed value"
    },
    "fix": {
-    "rule": "The slider's Gap setting is made to act: the outer box stacks its cards and its dots with that gap between them, and the dots row drops its own fixed 16px of space above. The route then saves the draft's distance in it. The live shop saves a Gap too, so its dots move by up to that much: it is looked at before its deploy",
-    "reuses": "the gap setting sgs/testimonial-slider already has and saves",
+    "rule": "The space goes on the dots row alone, as the space above it, and the route gets a writer for it: the draft's distance from the cards to the dots, less what the press boxes take. The outer box and the row of arrows are left as they are, so no finished site moves",
+    "reuses": "the dots row .sgs-testimonial-slider__controls and its own space above",
     "home": {
      "kind": "existing",
-     "name": "sgs/testimonial-slider gap"
+     "name": "sgs/testimonial-slider gap, printed on the dots row"
     }
    },
    "tried": {
-    "reported": "Mama's home and three other pages: as a stacking box with a 24px gap the space becomes 32px (the dots row's own 8 on top), so that must go too",
-    "second": "the Gap at 40px today: the space stays 8px",
-    "opposite": "sliders with no Gap saved keep the block default",
+    "reported": "Mama's home at 1440: 16px more above the dots row takes the space from 4 to 20px between the boxes, and the block grows from 367 to 383px",
+    "second": "the Gap setting at 40px today: the space stays 8px, so it acts nowhere now",
+    "opposite": "sliders whose arrows sit above the cards: nothing is added there",
     "invented": "14 more dots: the space holds"
    },
    "check": {
@@ -1698,7 +1697,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -2401,7 +2400,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "b71842f35",
+    "commit": "05be3e325",
     "how": "On 1 December these were an accordion. They are tabs since, and the block fixes the space between them",
     "verdict": "Bean raised how these tabs work and how the chosen one looks (EC-122, open); no item names the space between them",
     "kept": [
@@ -2442,7 +2441,7 @@
     "reuses": "fill-residual-css.mjs layout check and sgs/tabs sgsCustomCss",
     "home": {
      "kind": "step",
-     "name": "the layout check asks the tabs block as saved; the gap lands on the tab strip"
+     "name": "a fixture of the tabs block with its phone row layout in setting-record/fixtures.json, so the setting that paints this space is known in that layout"
     }
    },
    "tried": {
@@ -2457,7 +2456,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -2767,8 +2766,8 @@
     "today": "20px filled for 18px outline"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -2899,7 +2898,7 @@
     "rollback": "The press area stays 44px on one line"
    },
    "fix": {
-    "rule": "The route saves the link's existing minimum height as nothing where the draft's link has no floor; the link keeps its padding, so the press area is still 40 to 62px on these links and fits its words",
+    "rule": "The route saves the link's existing minimum height as 0px where the draft's link has no floor, on links that show words only; the link keeps its padding, so the press area is still 40 to 62px on these links and fits its words",
     "reuses": "linkMinHeight on sgs/business-info, which already feeds the margin sum",
     "home": {
      "kind": "existing",
@@ -2918,7 +2917,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -3555,7 +3554,7 @@
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
    "faultPoint": "commerce-look/line-items.php: the example has words and a rule to hide it, no colour",
-   "cause": "The draft colours the example words with a page-wide style rule on its checkout file (input::placeholder), and page-wide rules are read for no look at all: the part reader measures the box itself, never its example words",
+   "cause": "The route does read example words, but the list that says which checkout look is which has a row for the discount box's example words only, so the other boxes' colour is read and has nowhere to go",
    "twin": {
     "where": "The form blocks, whose examples have a colour setting",
     "difference": "fieldPlaceholderColour is there and is read"
@@ -3568,8 +3567,8 @@
     "rollback": "Shops with nothing saved keep the browser's grey"
    },
    "fix": {
-    "rule": "The part reader also reads the look of a box's example words, so a colour the draft states there, by a style on the box or a page-wide rule, is written; a colour it does not state is left to the site",
-    "reuses": "woocommerce/checkout sgsCustomCss",
+    "rule": "The list of checkout looks gains a row for the boxes' example words beside the discount box's, and a colour the draft states there is saved; a colour it does not state is left to the site",
+    "reuses": "commerce-look/selectors.json and its sgsCouponPlaceholderColour row, lib/fill-state-pseudo.mjs, lib/fill-part-look-page.mjs",
     "home": {
      "kind": "step",
      "name": "checkout input::placeholder{color:#8A7666}",
@@ -3588,7 +3587,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -5809,7 +5808,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Finished Mama's keeps the answer open too; no setting holds this behaviour."
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -5882,7 +5881,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Finished Mama's returns to All on a second press too; no setting holds this behaviour."
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -6312,7 +6311,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "register_last_name_field hard-codes required and validate_last_name enforces it; no required setting exists."
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -6593,8 +6592,8 @@
     "today": "circle plus tick"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "The tick is printed by class-sgs-toast.php::render, not by the toast script."
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -6664,8 +6663,8 @@
     "today": "293x72"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -8241,7 +8240,7 @@
    "lastFix": "18f37c5c7 made an inherited property compare with what the held heading level paints (an address's line height); this side effect was not looked at",
    "layer": "reading",
    "faultPoint": "theme-snapshot.json of Eye Care, styles.elements.h1 font size: clamp(34px, 29.0704px + 1.3146vw, 48px), written by theme-extractor/declared_tokens.py::fluid_size from --size-h1-mobile 34px and --size-h1 48px",
-   "cause": "The draft's token file states two fixed title sizes, 34px on phones and 48px above. fluid_size turns a phone and a desktop size into one sliding size, because the site file's heading entry holds one value and has no place for a size per device. It was written on 24 October; Bean ruled on 9 November that separate sizes stay per device (Spec 32 section 14.2) and this function was never changed to it. The slide is right at 1440 only, so the title block, right there, saves nothing for computers",
+   "cause": "The draft's token file states two fixed title sizes, 34px on phones and 48px above. fluid_size turns a phone and a desktop size into one range, as agreed on 11 October and written on 24 October. The same agreement says a range that misses the draft at a width we read falls back to a size per device, and that check was never built into this function. The range is right at 375 and 1440 only",
    "twin": {
     "where": "the same title at 1440 and at 768",
     "difference": "there the theme paint (48 at 1440) or the saved tablet 48 give the draft's size"
@@ -8254,7 +8253,7 @@
     "rollback": "the address line height 18f37c5c7 fixed must still be written"
    },
    "fix": {
-    "rule": "The site file keeps a heading's sizes per device, as the draft's tokens state them, and the theme prints them at our device widths; only a size the draft itself writes as sliding stays sliding. Headings that follow the site then need no size of their own. A spacing the draft states relative to its text (Indus -0.02em) is kept in that form in the same file",
+    "rule": "A range is kept wherever it lands on the draft's sizes at every width we read, the draft's own ranges always; where a range our tool made up misses a size the draft states, the site file keeps the draft's sizes per device and the theme prints them at our device widths. A letter spacing the draft states relative to its text is kept in that form in the same file",
     "reuses": "the three sizes declared_tokens.py already reads, settings.custom in the site file, and the theme's own size printer theme/sgs-theme/inc/type-scale-ranges.php::type_scale_ranges_css",
     "home": {
      "kind": "stylesheet",
@@ -8273,7 +8272,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
+    "said": "Bean corrected the history on 28 December: ranges are agreed and stay; the commits of 11 October to 10 November bear it out"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
@@ -8677,7 +8676,7 @@
    "lastFix": "22746656d (EC-002) made a narrow-only marquee wider than the screen run wherever it overflows",
    "layer": "filling",
    "faultPoint": "saved sgsMotion belowBreakpoint overflow; motion-loops.mjs::limitedBelow",
-   "cause": "limitedBelow picks 'overflow' when the moving box is wider than the screen. A running marquee holds its items twice, and one set with phone padding is wider than 768 too, so it is chosen although the draft keeps every item in a still row from 1024.",
+   "cause": "Two things of mine meet. The words of the strip are held on one line, which is right while it moves and wrong when it stands still, where the draft lets them take two lines; and the strip moves whenever its content is wider than the screen, so with words on one line four 236px columns count as too narrow at 1024",
    "twin": {
     "where": "a narrow-only marquee whose box fits the screen",
     "difference": "it gets 'tablet' or 'mobile' and stops at the tier edge"
@@ -8690,27 +8689,26 @@
     "rollback": "EC-002's case (items dropped on wide screens) must keep 'overflow'"
    },
    "fix": {
-    "rule": "Choose 'overflow' only when the draft's still layout at wider widths holds fewer items or does not fit; where it shows every item in a still row from a tier edge, write that tier.",
-    "reuses": "limitedBelow and the reading of the wider width",
+    "rule": "The rule that a strip moves as soon as its contents do not fit stays (Bean, 21 December). A strip the draft draws still from a width up, with every item in it, is still from that width when the contents fit as the draft lays them, words on two lines where the draft has two; it still moves there when a client's own words do not fit",
+    "reuses": "limitedBelow, the marquee range setting, labelTextWrap on sgs/trust-bar, assets/js/marquee-ready-gate.js",
     "home": {
      "kind": "motion",
-     "name": "sgsMotion belowBreakpoint: 'tablet' for 'overflow'",
-     "tried": "value changed in the served page: still at 1024, four badges"
+     "name": "marquee below-breakpoint tablet that also moves on overflow, and labelTextWrap for the still row"
     }
    },
    "tried": {
-    "reported": "value changed to tablet in the served page: still at 1024, four badges",
-    "second": "768 and 1023 still scroll",
-    "opposite": "1040 and 1440 unchanged",
-    "invented": "not tried: no invented case was run; only the cases measured on the three drafts"
+    "reported": "Mama's home at 1024: still, four 236px columns, 40px high words, the draft's",
+    "second": "1100 and 1440: still, unchanged",
+    "opposite": "768 and 1023 still move",
+    "invented": "not tried: a fifth badge at 1024"
    },
    "check": {
     "run": "x of the first badge at 1024",
     "today": "-1032 (scrolling) for 33"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "motion-loops.mjs::limitedBelow chooses overflow when the box is wider than the anchor (22746656d), which a doubled marquee track always is."
+    "verdict": "corrected",
+    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
@@ -10434,8 +10432,8 @@
     "today": "2"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "The mapping is from 539553286 (26 September, sgs_account_map_order_status_to_step); 210b8549e only added orderCompletedStep, and it showed from d20da75c7."
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -11385,8 +11383,8 @@
     "today": "/my-account/"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "The finished sites use WooCommerce's default, so the first answer was to leave it. Bean asked for the destination to be ours to choose; the hook was tried on both clones on 28 December."
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -11458,8 +11456,8 @@
     "today": "sign-in form with a notice"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "The live shop returns to the plain sign-in page, so the first answer was to leave it. Bean asked for a plain page; the hop was tried on both clones on 28 December."
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -11478,7 +11476,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "aecc10346",
+    "commit": "850fea4d1",
     "how": "The reader was built on 19 November for named tokens only, and Eye Care never had one",
     "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
     "kept": [
@@ -11510,8 +11508,8 @@
     "rollback": "Indus's gold would go"
    },
    "fix": {
-    "rule": "The site stylesheet's reader takes the selection colours from the draft's page-wide ::selection rule as well as from tokens, resolving the variables it names; a token wins where both exist",
-    "reuses": "token_extras.py::selection_pair and apply, settings.custom.selection, theme/sgs-theme/assets/css/selection.css (Spec 32 FR-32-27)",
+    "rule": "The step that already reads the draft's page-wide rules for the focus look reads ::selection there as well, resolving the variables it names; a token named for selection wins where both exist",
+    "reuses": "declared_tokens.py::apply, which reads page-wide rules; token_map.resolve_value; settings.custom.selection (Spec 32 FR-32-27)",
     "home": {
      "kind": "stylesheet",
      "name": "settings.custom.selection.background and .colour in the site snapshot"
@@ -11528,8 +11526,8 @@
     "today": "transparent, so the browser colour shows"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -11598,8 +11596,8 @@
     "today": "rgb(20, 20, 20)"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -11668,8 +11666,8 @@
     "today": "0 to 0"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -11688,7 +11686,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "b72d46510",
+    "commit": "3505f8b93",
     "how": "The rule for whole-card links dates from 13 October and never covered this shape",
     "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
     "kept": [
@@ -11706,8 +11704,8 @@
    },
    "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
    "layer": "reading",
-   "faultPoint": "data/skeleton-decisions.json::rules.cardAction: no match for the careers cards, so filled.tree.json has no sgsBlockLink on them",
-   "cause": "cardAction follows Bean's ruling that the draft decides, but it recognises a whole-card link only as an anchor round the card. This draft gives the card a press handler and puts the same handler's link inside, so the rule sees an ordinary box with a button",
+   "faultPoint": "lib/skeleton-rules.mjs::opensFormByRow gives the address to the inner button only, so filled.tree.json has no sgsBlockLink on the careers cards",
+   "cause": "opensFormByRow already reads the press handler of the row round a button, but only to learn where the button leads: when it was written the button was the only thing thought pressable. The card itself keeps no link, although Bean's ruling is that the draft decides",
    "twin": {
     "where": "Indus home's Our Story, Certifications and Community cards",
     "difference": "The draft draws each of them as one anchor; the careers cards are boxes with a press handler"
@@ -11720,8 +11718,8 @@
     "rollback": "the home cards would lose their link"
    },
    "fix": {
-    "rule": "A box whose own press handler does what its one inner button does is a whole-card link too: it takes that button's address. A box whose handler differs from its button, or that holds two links, stays as it is",
-    "reuses": "rules.cardAction, lib/apply-family-link.mjs, the sgsBlockLink setting every container has",
+    "rule": "When a box's own press handler does what its one inner button does, the box takes the link and the button is drawn as its cue, so there is one link and not two. A box whose handler differs from its button, or that holds two links, stays as it is",
+    "reuses": "lib/skeleton-rules.mjs::opensFormByRow, lib/apply-family-link.mjs, the sgsBlockLink setting every container has and the visual-only button",
     "home": {
      "kind": "existing",
      "name": "sgs/container sgsBlockLink"
@@ -11738,8 +11736,8 @@
     "today": "nothing happens"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -11790,11 +11788,13 @@
     "rollback": "the rule on the outer box does nothing, so nothing would change"
    },
    "fix": {
-    "rule": "Styles that act only on a box that scrolls (scrollbar, snapping, scroll padding, overscroll) are written on the element of the block that scrolls at that width, found by measuring the clone; a style handed to a part is written by the part step or reported as left out",
-    "reuses": "lib/fill-residual-css.mjs, lib/fill-part-css.mjs, the scrolling-box test already in blind.mjs",
+    "rule": "The two blocks take the scrollbar choice their siblings have (site, thin or hidden), and the route saves hidden where the draft hides the bar. The choice acts on the element that scrolls. Empty keeps today's bar",
+    "reuses": "scrollbarStyle and includes/helpers-scrollbar.php, which seven sliding blocks use already (Spec 02 FR-2-35)",
     "home": {
-     "kind": "step",
-     "name": "the leftover-styles step, on the row that scrolls"
+     "kind": "new",
+     "name": "the shared scrollbarStyle choice on sgs/container and sgs/timeline",
+     "tried": "the choice exists on seven sliding blocks and not on these two; Custom CSS on the outer box does nothing (tried) and a rule for the inner box would hide a choice clients have elsewhere",
+     "whyNew": "The shared setting was left off two blocks that slide; both sites need it"
     }
    },
    "tried": {
@@ -11808,8 +11808,8 @@
     "today": "2 show one"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -11860,13 +11860,12 @@
     "rollback": "question lists would become fixed boxes"
    },
    "fix": {
-    "rule": "One button that opens one panel is an accordion of one item, on the same proof the rule already uses (the button's handler writes the key the panel's condition reads). Where the draft keeps the panel open from a width up with no button to press, the accordion saves that width as 'always open from'",
-    "reuses": "sgs/accordion with one item, the proof in lib/skeleton-widgets.mjs, the shared per-device setting",
+    "rule": "One button that opens one panel is an accordion of one item, on the same proof the rule already uses. Where the draft keeps the panel open from a width up with no button, the fold is hidden from that width and the panel's content is shown as an ordinary box there and hidden below it",
+    "reuses": "sgs/accordion with one item, the proof in lib/skeleton-widgets.mjs, sgsHideOnDesktop, sgsHideOnTablet and sgsHideOnMobile",
     "home": {
-     "kind": "new",
-     "name": "sgs/accordion 'always open from', per device, off by default",
-     "tried": "defaultOpen opens it at every width and leaves the button on computers; hide-on-device settings on two copies double the list for screen readers; Custom CSS can show a closed panel but leaves a button that still closes it; no motion setting opens anything",
-     "whyNew": "A closed-or-fixed state by screen width is behaviour. Two places need it: this list and Mama's blog 'In this post'"
+     "kind": "existing",
+     "name": "sgs/accordion of one item and the hide-on-device settings",
+     "tried": "the finished Indus form is built this way: sites/indus-foods/build/qa/fix-catalogue.md, R2-24"
     }
    },
    "tried": {
@@ -11880,8 +11879,8 @@
     "today": "58 and 58"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -11950,8 +11949,8 @@
     "today": "3 controls without a proper name"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -12019,8 +12018,8 @@
     "today": "none"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -12071,8 +12070,8 @@
     "rollback": "a hand would show over words that cannot be pressed"
    },
    "fix": {
-    "rule": "An inherited style is written on the box when every inner element of the draft shows that same value; the pointer is read for parts as well as blocks",
-    "reuses": "the leak guard in lib/fill-residual-css.mjs and the part reader",
+    "rule": "The pointer's shape joins the list of styles read for blocks and parts, and an inherited style is written on the box when every inner element of the draft shows that same value",
+    "reuses": "lib/fill-read.mjs::PROPS, the leak guard in lib/fill-residual-css.mjs",
     "home": {
      "kind": "step",
      "name": "cursor, on the box or part that shows it"
@@ -12089,8 +12088,8 @@
     "today": "51"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
    }
   },
   {
@@ -12109,7 +12108,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "850fea4d1",
+    "commit": "3431a98e6",
     "how": "The title attribute has never been read",
     "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
     "kept": [
@@ -12161,8 +12160,8 @@
     "today": "0 of the 4"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -12173,33 +12172,33 @@
     "P10",
     "P11"
    ],
-   "seen": "Mama's help page on phones: the topic buttons slide off the edge in one row. You chose for them to wrap onto a new line, and the finished shop does",
+   "seen": "Mama's help topic buttons and shop filter buttons slide off the edge in one row on phones. You chose for them to wrap onto a new line",
    "measured": {
     "draft": "one sliding row, which Bean ruled out",
-    "clone": "one row 838px long in a 335px space",
+    "clone": "help 838px in a 335px space; shop 891px in 351px",
     "finished": "wraps"
    },
    "since": {
     "who": "mine",
     "commit": "5e1945b6b",
-    "how": "Bean passed the wrapped buttons on 16 and 19 December and the ruling was saved that day as D-35. The same day's change began reading the buttons one by one, and that later step writes the draft's value back",
+    "how": "Bean passed the wrapped buttons on 16 and 19 December and the ruling was saved as D-35. The shop's wrapped on 1 December (335px in 335, 151px high). My change of 19 December began reading the buttons one by one and writes the draft's value back on the help page; on 25 December I built the same for the shop (F-210, e14354b45), against the ruling of 16 December",
     "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "no topic row yet",
-      "right": null
+      "value": "shop buttons wrapped, 151px high; no topic row yet on help",
+      "right": true
      },
      {
       "on": "2026-12-27",
-      "value": "one sliding row",
+      "value": "one sliding row on both pages",
       "right": false
      }
     ]
    },
    "lastFix": "D-35 in Mama's divergences.json, 19 December: 'the topic buttons wrap onto a new line'. It acted on the block's outer box in every run and never on the buttons' row",
    "layer": "filling",
-   "faultPoint": "the help page's fill-report.json: write node cr-ref-help-7, slot chips, prop flex-wrap, attr filterChipsWrap, after desktop nowrap, how part-look-look; the same report lists D-35 as applied to the same node, slot empty",
+   "faultPoint": "fill-report.json of help and shop: cr-ref-help-7 filterChipsWrap nowrap (how part-look-look) and cr-ref-shop-13 sgsChipWrap nowrap (how part-look-mode); the help report lists D-35 as applied to the same node, slot empty",
    "cause": "Agreed differences are looked up by one function, lib/fill-resolve-state.mjs::ledgerView, which only the step for a block's own box calls. The step that writes the parts inside a block (lib/fill-part-look-modes.mjs) was built separately for shop pages, had no agreed differences to keep then, and never asks. An agreed difference can name a place on the page, which the part step does not know, and cannot name a part, so nothing reports that it missed",
    "twin": {
     "where": "Eye Care's lens intro width, B-1: kept",
@@ -12213,15 +12212,15 @@
     "rollback": "D-35 would stop acting on the block itself too"
    },
    "fix": {
-    "rule": "Every step that writes a look asks the agreed differences first, with the block, the part and the property. An agreed difference can name its part; one that names none keeps covering the block's own box only, as today, so a ruling about one gap never stops the other gaps of the block. One that names a part nothing matches is reported, and the run fails as it does for a stale one",
-    "reuses": "lib/fill-resolve-state.mjs::ledgerView, lib/ledger.mjs::match, validate and stale; the setting filterChipsWrap that already exists",
+    "rule": "Every step that writes a look asks the agreed differences first, with the block, the part and the property, by the one reader the correction step already uses for parts. An agreed difference that names no part keeps covering the block's own box only; one that names a part nothing matches is reported and the run fails, as it does for a stale one. D-35, D-38, D-39, D-40 and D-41 each gain their part",
+    "reuses": "lib/ledger.mjs::match, validate and stale; lib/apply-ledger.mjs::placeHit, which reads the part already; filterChipsWrap and sgsChipWrap",
     "home": {
      "kind": "step",
      "name": "the agreed-differences check, asked by the part step as well; D-35 gains its part, and so do D-38, D-39 and D-40"
     }
    },
    "tried": {
-    "reported": "Mama's help at 375 with the row set to wrap: 335px wide in four lines, nothing past the edge",
+    "reported": "Mama's help at 375 set to wrap: four lines, nothing past the edge; the shop: 351px in 351, 230px high",
     "second": "D-38 on the product page: asked without a part it would stop 7 correct gaps, so the part is needed",
     "opposite": "the shop filter buttons and Indus question topics, with no ruling, keep what the draft does",
     "invented": "not tried: a ruling with a value for one device"
@@ -12229,6 +12228,218 @@
    "check": {
     "run": "computed flex-wrap of .sgs-accordion__chips on Mama's help page at 375",
     "today": "nowrap"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. Its correction is written in"
+   }
+  },
+  {
+   "id": "HA12",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Eye Care's product page: the colour tiles of a frame with no photo are flat blocks; the draft shades each from its colour to cream",
+   "measured": {
+    "draft": "linear-gradient(135deg, the colour, #EFEAE2)",
+    "clone": "the flat colour",
+    "finished": "the flat colour"
+   },
+   "since": {
+    "who": "older",
+    "commit": "dd92c08a1",
+    "how": "Flat since the tiles were first drawn; I set it aside on 27 December because the draft calls them stand-ins and the finished site is flat too, although Bean had called the point legitimate",
+    "verdict": "register EC-111, reviewed 15 December, Bean: 'Flat colour swatches point is legit'; never fixed",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "flat",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "flat",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "EC-111, open since 11 December: no fix was ever built for this half of it",
+   "layer": "filling",
+   "faultPoint": "build/qa/fill/product report: no row for background-image on .sgs-option-picker__swatch--colour; option-picker/style.css paints it var(--sgs-op-swatch-bg)",
+   "cause": "Each tile's paint comes from the draft's script, one gradient per colour, so no two tiles share a value and the part reader, which saves one value per part, finds none to save and says nothing. The block prints the colour itself as a variable on each tile and draws it flat, because that is all a colour term holds",
+   "twin": {
+    "where": "the tiles' size, corner and ring on the same page",
+    "difference": "Those are the same on every tile, so one value covers them; the paint differs by the tile’s own colour"
+   },
+   "reach": {
+    "how": "every part printed once per item whose paint differs between items in the three drafts and follows the item's own colour, by script",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "the small round dots on the cards, flat in the draft, must stay flat"
+   },
+   "fix": {
+    "rule": "Where a repeated part's paint differs from item to item only by the item's own colour, the item's colour variable stands in for that colour and the one shared rule is saved in the block's Custom CSS. A paint that differs in anything else is reported and left",
+    "reuses": "sgsCustomCss on sgs/option-picker, the --sgs-op-swatch-bg variable each tile already carries, lib/fill-part-css.mjs",
+    "home": {
+     "kind": "custom-css",
+     "name": "sgs/option-picker .sgs-option-picker__swatch--colour background, on --sgs-op-swatch-bg"
+    }
+   },
+   "tried": {
+    "reported": "the rule put in the clone's product page: both tiles read print the draft's gradient to the digit, rgb(198,164,105) and rgb(27,27,27) to rgb(239,234,226)",
+    "second": "not tried: no other draft has a shaded tile",
+    "opposite": "the round dots on the shop cards take nothing: the rule is for tiles only",
+    "invented": "not tried: a tile whose shade differs by angle"
+   },
+   "check": {
+    "run": "background-image of the first colour tile on Eye Care's clone",
+    "today": "none"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA13",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Indus contact form: the five words inside the boxes (Your name, Email ...) are a slightly darker grey than the draft's. They were right on 1 December",
+   "measured": {
+    "draft": "rgb(107,119,132)",
+    "clone": "rgb(104,114,124)",
+    "finished": "rgb(104,114,124)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9b1ab1429",
+    "how": "My change of 26 December, 09:26, let each box save a label colour of its own and saved a wrong one; 6417e0ba9 cured that the same day, but the run between them had left its mark in the memory of taken-back corrections, which is mine of 7 November (08a4e188f)",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "rgb(107,119,132)",
+      "right": true
+     },
+     {
+      "on": "2026-12-27",
+      "value": "rgb(104,114,124)",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "6417e0ba9 of 26 December stopped the wrong value being saved on each box, but not the memory that the right one 'does nothing', so the right one has stayed out since",
+   "layer": "filling",
+   "faultPoint": "build/qa/apply/no-effect.json of run-in: cr-ref-form-enquiry-0|form|labelColour; form-enquiry.plan.json: 'rolled back by an earlier run: labelColour rest rgb(107, 119, 132)'",
+   "cause": "The correction step saves a value, reads the page again and takes it back if nothing moved, then remembers it so later runs do not try for ever. The memory is dropped only when the drawing code of movements changes, because it was written for entrances. In the run of 26 December each box held a wrong colour of its own that stood over the form's, so the right colour moved nothing and was remembered; the wrong ones went that same day, and the memory did not. I then called the grey Bean's ruling, which has no source",
+   "twin": {
+    "where": "Indus careers and catalogue: label colour right",
+    "difference": "Their labels stand above the box and are saved by the step before, so the correction step never had to try"
+   },
+   "reach": {
+    "how": "no-effect.json of the three clones: remembered corrections, against what the page shows today",
+    "places": 19,
+    "right": 17,
+    "wrong": 2,
+    "rollback": "a run would try the 17 useless ones again each time and never settle"
+   },
+   "fix": {
+    "rule": "A correction that is taken back is remembered together with the saved values of the block and of the blocks inside it that it was checked on; when any of those changes, it is tried again",
+    "reuses": "lib/apply-run-files.mjs::undoneOf and recordChecks, which already drop an entry when its stamp differs",
+    "home": {
+     "kind": "step",
+     "name": "the memory of taken-back corrections"
+    }
+   },
+   "tried": {
+    "reported": "the draft's colour given to the form's label setting in the page: all six labels read rgb(107,119,132), and the one in use turns the draft's blue",
+    "second": "the label weight, remembered in the same run and right today by another step",
+    "opposite": "the floated label's 149px offset stays remembered: nothing around it changed",
+    "invented": "not tried: a changed value that still leaves the correction without effect"
+   },
+   "check": {
+    "run": "colour of the Email label on Indus's contact form",
+    "today": "rgb(104, 114, 124)"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA14",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Indus trade form: the numbers 2 to 5 of the steps still to come are darker than the draft's",
+   "measured": {
+    "draft": "rgb(135,147,160)",
+    "clone": "rgb(104,114,124)",
+    "finished": "rgb(104,114,124)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ceafd7941",
+    "how": "The waiting number's colour has been the block's own since the step row was built; the words beside it got a setting and the number did not",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the form was at another address",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "rgb(104,114,124)",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: I set it aside as a ruling of Bean's, which has no source",
+   "layer": "block",
+   "faultPoint": "src/blocks/form/style.css: .sgs-form__progress-step-number color var(--wp--preset--color--text-muted); Fill's trade form report lists color rgb(135,147,160) as unmapped",
+   "cause": "The number of a waiting step has a setting for its ground (stepNumberInactiveBackground) and none for its words, because the first design had white numbers on a filled circle in the other two states and one site grey here. The reader reads the draft's colour and finds no setting to save it in",
+   "twin": {
+    "where": "the words beside each number, the draft's grey on the clone",
+    "difference": "They have stepLabelColour"
+   },
+   "reach": {
+    "how": "what-paints.py on the step number, colour: placements for done and for ground only; step rows on the three sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "none: nothing is written today"
+   },
+   "fix": {
+    "rule": "The waiting number's colour becomes a setting beside its ground, through the shared colour helper, empty by default; the route saves the draft's colour there",
+    "reuses": "stepNumberInactiveBackground and stepNumberCompletedColour of sgs/form, sgs_text_decls, DesignTokenPicker",
+    "home": {
+     "kind": "new",
+     "name": "sgs/form stepNumberInactiveColour; empty keeps the site grey",
+     "tried": "the settings of this part paint its ground, its outline and the done state; Custom CSS would hold it but a client could not change it where every neighbour has a control",
+     "whyNew": "It completes a set of four of which three exist"
+    }
+   },
+   "tried": {
+    "reported": "the draft's colour on the waiting numbers in the page: 2 to 5 read rgb(135,147,160), 1 stays white",
+    "second": "not tried: one form has steps",
+    "opposite": "the current and done numbers keep theirs",
+    "invented": "not tried: a form with seven steps"
+   },
+   "check": {
+    "run": "colour of step number 3 on Indus's trade form",
+    "today": "rgb(104, 114, 124)"
    },
    "verifier": {
     "verdict": "not run",
@@ -18786,7 +18997,7 @@
    "what": "Mama's: Example words in form boxes",
    "where": "Mama's, contact, gifts, 375, 768 and 1440",
    "to": "not a fault",
-   "proof": "the draft leaves them to the browser; the site's own muted brown reads darker, and the finished shop shows the same colour",
+   "proof": "The draft states no colour there; the browser's grey measures 4.43 to 1 on Mama's cream, under the 4.5 minimum for reading",
    "rows": [
     {
      "what": "hint",
@@ -39195,8 +39406,7 @@
   {
    "what": "Indus: Contact labels and field grounds",
    "where": "Indus, contact and forms, 375, 768 and 1440",
-   "to": "not a fault",
-   "proof": "the nearest colour of the palette by rule (Spec 48 R-47-7); the grey on forms is Bean's ruling",
+   "to": "HA13",
    "rows": [
     {
      "what": "colour",
@@ -48074,8 +48284,7 @@
   {
    "what": "Product page colour tiles fade in the draft and are flat on the clone",
    "where": "as described",
-   "to": "not a fault",
-   "proof": "Draft code: a tile shows the product photo when there is one, else a colour-to-cream fade (hasImg false for Aviator). Both are the stand-ins its note describes. Clone and finished site both show the flat colour, 100x75, same hex"
+   "to": "HA12"
   },
   {
    "what": "Sunglasses mega menu photo focus point",
@@ -48736,6 +48945,21 @@
    "what": "Mama's help page on phones: the topic buttons slide off the edge in one row. You chose for them to wrap onto a new line, and the finished shop does",
    "where": "pages and widths named in the line; read by script on 28 December",
    "to": "HA11"
+  },
+  {
+   "what": "Eye Care's product page: the colour tiles of a frame with no photo are flat blocks; the draft shades each from its colour to cream",
+   "where": "the page named in the line, at 1440; read by script on 28 December",
+   "to": "HA12"
+  },
+  {
+   "what": "Indus contact form: the five words inside the boxes (Your name, Email ...) are a slightly darker grey than the draft's. They were right on 1 December",
+   "where": "the page named in the line, at 1440; read by script on 28 December",
+   "to": "HA13"
+  },
+  {
+   "what": "Indus trade form: the numbers 2 to 5 of the steps still to come are darker than the draft's",
+   "where": "the page named in the line, at 1440; read by script on 28 December",
+   "to": "HA14"
   }
  ],
  "compared": [

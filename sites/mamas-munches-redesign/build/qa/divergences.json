@@ -683,7 +683,7 @@
       "rule": "bean-choice"
     },
     "reason": "The filter options wrap onto a new line instead of sliding off the screen.",
-    "decided": "2026-12-16 Bean's ruling (\"the filter options wrapping to a fresh line instead of being in that sliding off screen format was a choice i made\")"
+    "decided": "2026-12-16 Bean's ruling (\"how we already use them across the site on like the shop and help pages where they wrap to another line when there's not enough space\"); repeated for the help page on 2026-12-19 (D-35)"
   },
   {
     "id": "D-42",
