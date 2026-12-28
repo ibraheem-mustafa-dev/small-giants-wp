@@ -577,7 +577,7 @@ def main(argv=None) -> int:
 
     pages = Pages()
     jobs = jobs_for(pairs, pages, site)
-    created = site.make_pages(pages.by_slug, out)
+    created = site.make_pages(pages.by_slug, out) if pages.by_slug else {}
     bad = {k: v for k, v in created.items() if not isinstance(v, int)}
     if bad:
         raise SystemExit(f'page creation failed: {bad}')

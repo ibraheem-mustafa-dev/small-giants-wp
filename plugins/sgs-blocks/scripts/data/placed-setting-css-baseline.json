@@ -13,6 +13,7 @@
 		{"rule": "property", "block": "sgs/card-grid", "setting": "overlayBlendMode"},
 		{"rule": "property", "block": "sgs/card-grid", "setting": "overlayOpacity"},
 		{"rule": "property", "block": "sgs/cart", "setting": "panelEmptyPlacement"},
+		{"rule": "property", "block": "sgs/cart", "setting": "separators", "reason": "The setting draws a whole border on the row's ::before; the row's own position is only its anchor, and it is the one part of the line the browser pass can reach."},
 		{"rule": "property", "block": "sgs/cart", "setting": "panelShadowColour"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColour"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColourHover"},

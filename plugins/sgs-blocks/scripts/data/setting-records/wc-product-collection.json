@@ -502,45 +502,45 @@
  ],
  "proofCache": [
   {
-   "fp": "900a90f2c8ae9501",
+   "fp": "0993828858d77974",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4c76dba0c9671a0a",
+   "fp": "f0791940b0279cf0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "12d7a0849035a653",
+   "fp": "35f9a464d138cb95",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5b8925124ec74c33",
+   "fp": "59e6c2293d3d5cd0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "04dabd5ef3a39a50",
+   "fp": "4d915a5d81c82361",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6d0c232f28be2970",
+   "fp": "8d764ef78f48f30d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cc819bc631af490b",
+   "fp": "0c74ad8cbf171dee",
    "v": "removed"
   },
   {
-   "fp": "e57bb5bee847db76",
+   "fp": "46f853bed32dede6",
    "v": "removed"
   },
   {
-   "fp": "b96eda2fe4860054",
+   "fp": "b47b90028c51f472",
    "v": "removed"
   },
   {
@@ -669,7 +669,7 @@
    "includes/class-sgs-site-info-binding.php": "d9aef124b2599356",
    "includes/class-sgs-site-info-logo.php": "64237aabca32207e",
    "includes/class-sgs-site-info.php": "affa95f5508ff2df",
-   "includes/class-sgs-toast.php": "0152af8fbcdbf9d4",
+   "includes/class-sgs-toast.php": "9cd6d3f8e10d6a7e",
    "includes/class-turnstile.php": "0e8098400173a2e1",
    "includes/conditional-field.php": "0acd117346adc18e",
    "includes/conditional-visibility.php": "b02a83ca42ecb1b2",
@@ -888,7 +888,7 @@
    "includes/woocommerce/commerce-look/cards.php": "bfe0f87f6405db63",
    "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
-   "includes/woocommerce/commerce-look/line-items.php": "8ccef23fab05efd3",
+   "includes/woocommerce/commerce-look/line-items.php": "54b588be0d4e04b7",
    "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "bb461965ca264d89",
    "includes/woocommerce/commerce-look/summary.php": "b0a8bc644120ad4d",

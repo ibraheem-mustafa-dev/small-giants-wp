@@ -1,7 +1,7 @@
 {
  "block": "sgs/testimonial",
- "scriptHash": "4c7f18f3ee961e41",
- "measured": "2026-12-27, on the local scratch site local-mediatest-verdicts running the plugin build of 24240987e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "ed8c15f5e6901373",
+ "measured": "2026-12-28, on the local scratch site local-mediatest-verdicts running the plugin build of aa235bca8, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "workFit",
