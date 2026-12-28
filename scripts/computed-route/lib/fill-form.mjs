@@ -80,13 +80,8 @@ export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIEL
 
 // What a field built from the schema takes from its drawn control (`seen`, the control's form read).
 export function drawnOnStep( seen ) {
-	const got = {};
-	if ( ! seen ) {
-		return got;
-	}
-	[ 'labelInside', 'placeholder' ].forEach( ( k ) => null !== seen[ k ] && undefined !== seen[ k ] && ( got[ k ] = seen[ k ] ) );
-	'select' === seen.tag && seen.options?.length && ( got.options = seen.options );
-	return got;
+	// Every fact the drawn box gives; null is one it does not give, and a select drawn with no option keeps the schema's.
+	return Object.fromEntries( Object.entries( seen || {} ).filter( ( [ key, value ] ) => null !== value && undefined !== value && ! ( 'options' === key && ! value.length ) ) );
 }
 
 // The attribute definition of a block by framework-DB query: { default, enum } (enum only for a setting with listed values) or null when the block holds no such attribute.
