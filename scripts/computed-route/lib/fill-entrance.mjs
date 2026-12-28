@@ -60,7 +60,7 @@ export async function sampleWidths( { jobs, ...opts } ) {
 }
 
 // Entrances and loops from the same page loads: { entrances (as sampleWidths), loops: { '<job id>': { 375, 768, 1440:
-// { loops, box, marquee, smil } } } }, a job and width present in `loops` only when the element runs an endless
+// { loops, box, marquee, smil, words } } } }, a job and width present in `loops` only when the element runs an endless
 // animation, is a <marquee> or holds SVG animation elements there. `opened` is the opener's verdict at each width where
 // the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing.
 export async function sampleMotion( { jobs, ...opts } ) {
@@ -83,7 +83,7 @@ export async function sampleMotion( { jobs, ...opts } ) {
 	// render shows none is visible (`loops: []`).
 	for ( const [ id, byWidth ] of Object.entries( found ) ) {
 		if ( Object.values( byWidth ).some( ( r ) => r.loops?.length || r.marquee || r.smil?.length ) ) {
-			loops[ id ] = Object.fromEntries( Object.entries( byWidth ).map( ( [ width, r ] ) => [ width, { loops: r.loops || [], box: r.box, marquee: r.marquee, smil: r.smil || [] } ] ) );
+			loops[ id ] = Object.fromEntries( Object.entries( byWidth ).map( ( [ width, r ] ) => [ width, { loops: r.loops || [], box: r.box, marquee: r.marquee, smil: r.smil || [], words: r.words || [] } ] ) );
 		}
 	}
 	return { entrances, loops, opened };

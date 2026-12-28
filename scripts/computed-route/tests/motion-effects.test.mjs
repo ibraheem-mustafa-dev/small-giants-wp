@@ -430,3 +430,17 @@ test( 'an element that exists at desktop and runs only below it keeps its width 
 	const limited = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: still( { width: 768, height: 20 } ), 375: cssLoop( 'ticker', { width: 360, height: 20 } ) } } );
 	assert.equal( limited.effects[ 0 ].values.belowBreakpoint, 'mobile' );
 } );
+
+test( 'MUST FAIL: a strip the draft stands still with every word on wider screens keeps its width range', () => {
+	const say = ( entry, words ) => ( { ...entry, words } );
+	const moving = say( cssLoop( 'ticker', { width: 2000, height: 20 } ), [ 'Baked fresh', 'Handmade' ] );
+	const row = ( width, words ) => say( still( { width, height: 70 } ), words );
+	const range = ( at768, at1440 ) => elementEffects( [ TICKER ], { mdb, loops: { 375: moving, 768: moving, 1440: at1440, ...( at768 ? { 768: at768 } : {} ) } } ).effects[ 0 ].values.belowBreakpoint;
+	assert.equal( range( null, row( 1440, [ 'Handmade', 'Baked fresh' ] ) ), 'tablet' );
+	assert.equal( range( null, row( 1440, [ 'Handmade' ] ) ), 'overflow', 'the draft drops a claim to fit, so the clone keeps every item moving where it overflows' );
+	assert.equal( range( null, still( { width: 1440, height: 70 } ) ), 'overflow', 'no words read: nothing shows the row stands still' );
+	const phone = ( wide ) => elementEffects( [ TICKER ], { mdb, loops: { 375: moving, 768: wide, 1440: row( 1440, [ 'Baked fresh', 'Handmade' ] ) } } ).effects[ 0 ].values.belowBreakpoint;
+	assert.equal( phone( row( 768, [ 'Baked fresh', 'Handmade' ] ) ), 'mobile' );
+	assert.equal( phone( row( 768, [ 'Handmade' ] ) ), 'overflow' );
+} );
+

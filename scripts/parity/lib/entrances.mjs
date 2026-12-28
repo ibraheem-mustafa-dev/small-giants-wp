@@ -221,7 +221,20 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 				return [ ...el.querySelectorAll( '*' ) ].filter( ( x ) => ! x.hasAttribute( 'data-dc-tpl' ) && x.parentElement.closest( '[data-dc-tpl]' ) === el ).flatMap( ( x ) => endless( x ).map( ( l ) => ( { ...l, box: { width: x.offsetWidth, height: x.offsetHeight } } ) ) );
 			};
 			const ATTRS = [ 'attributeName', 'type', 'values', 'from', 'to', 'by', 'dur', 'repeatCount', 'keyTimes', 'calcMode', 'begin', 'end', 'fill' ];
+			// The distinct words an element draws: the trimmed text of every text node that has a box and is not hidden.
+			const wordsOf = ( el ) => {
+				const out = new Set();
+				const walk = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+				for ( let n = walk.nextNode(); n && out.size < 100; n = walk.nextNode() ) {
+					const text = n.textContent.replace( /\s+/g, ' ' ).trim();
+					if ( text && n.parentElement.getClientRects().length && 'hidden' !== getComputedStyle( n.parentElement ).visibility ) {
+						out.add( text.slice( 0, 200 ) );
+					}
+				}
+				return [ ...out ];
+			};
 			const mediaOf = ( el ) => ( {
+				words: wordsOf( el ),
 				box: { width: el.offsetWidth, height: el.offsetHeight, surface: 'IMG' === el.tagName || 'none' !== getComputedStyle( el ).backgroundImage },
 				marquee: 'MARQUEE' === el.tagName ? Object.fromEntries( [ 'direction', 'scrollamount', 'scrolldelay', 'truespeed', 'behavior' ].map( ( k ) => [ k, el.getAttribute( k ) ] ) ) : null,
 				smil: [ ...el.querySelectorAll( 'animate, animateTransform, set' ) ].map( ( a ) => Object.fromEntries( [ [ 'tag', a.localName ], ...ATTRS.map( ( k ) => [ k, a.getAttribute( k ) ] ), [ 'base', a.parentElement?.getAttribute( a.getAttribute( 'attributeName' ) || '' ) ?? null ] ] ) ),

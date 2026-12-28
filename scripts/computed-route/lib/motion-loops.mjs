@@ -339,19 +339,27 @@ export function loopEffect( record, measuredByWidth, { mdb, anchor = 1440 } ) {
 const BELOW = { path: 'values.belowBreakpoint', 768: 'tablet', 375: 'mobile' };
 const OVERFLOW = 'overflow';
 
+// Every word the element draws at `anchor`, where it moves, stands still at each wider sampled width: the element is
+// found there, runs no loop and draws them all.
+export function standsStillAbove( loops, anchor ) {
+	const moving = loops?.[ anchor ]?.words;
+	return !! moving?.length && [ 768, 1440 ].filter( ( w ) => w > anchor ).every( ( w ) => loops[ w ] && ! loops[ w ].loops?.length && moving.every( ( word ) => loops[ w ].words?.includes( word ) ) );
+}
+
 // An effect for a loop the render shows running only at `anchor` and narrower: limited to those widths through the
 // effect's own range field, or { unmapped } when the effect has none (written as it is, it would run at every width).
 // `box` is the moving element's measured box at `anchor`. A loop whose moving content is wider than the width it runs at
 // moves because the content does not fit there, so where the field offers OVERFLOW it runs wherever the content overflows:
 // the clone keeps every item at every width, and a width where the draft's code drops items to fit (a static row) would
-// otherwise overflow with nothing moving. A loop whose content fits, or whose box is unknown, keeps the width range.
-export function limitedBelow( e, anchor, { mdb, box = null } ) {
+// otherwise overflow with nothing moving. A loop whose content fits, or whose box is unknown, keeps the width range, and so
+// does one the draft stands still with every word at each wider width (`still`, standsStillAbove).
+export function limitedBelow( e, anchor, { mdb, box = null, still = false } ) {
 	const field = mdb.field( 'effects', BELOW.path, e.effect );
 	if ( ! field ) {
 		return { unmapped: `the render shows this loop running only at ${ anchor }px and below, and ${ e.effect } has no width range to hold it to those widths: a Spec 38 gap` };
 	}
 	const key = BELOW.path.split( '.' ).pop();
-	if ( Array.isArray( field.choices ) && field.choices.includes( OVERFLOW ) && Number( box?.width ) > anchor ) {
+	if ( Array.isArray( field.choices ) && field.choices.includes( OVERFLOW ) && Number( box?.width ) > anchor && ! still ) {
 		return { ...e, values: { ...e.values, [ key ]: OVERFLOW }, notes: [ ...e.notes, `the render shows this loop running at ${ anchor }px and below only, where its content (${ Math.round( box.width ) }px) is wider than the screen, so it runs wherever the content does not fit` ] };
 	}
 	return { ...e, values: { ...e.values, [ key ]: BELOW[ anchor ] }, notes: [ ...e.notes, `the render shows this loop running at ${ anchor }px and below only, so it is limited to ${ BELOW[ anchor ] } widths` ] };

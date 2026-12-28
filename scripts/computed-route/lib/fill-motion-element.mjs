@@ -5,7 +5,7 @@
 import { hoverDevices } from './fill-state-motion.mjs';
 import { classify, entranceLayer, stateTransitionLayer, hoverLayer, matchByPose } from './motion-layers.mjs';
 import { snapToken, presetFor, intensityPresetFor, tokenises, easingOf } from './motion-tokens.mjs';
-import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow, existsAt } from './motion-loops.mjs';
+import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow, standsStillAbove, existsAt } from './motion-loops.mjs';
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
 import { entranceCheck, timingDisagreements } from './motion-check.mjs';
 import { stateTrigger, mountTrigger, openedTrigger } from './motion-states.mjs';
@@ -269,7 +269,7 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 		const built = loopEffect( r, loops, { mdb, anchor } );
 		// Read below desktop, the effect is held to those widths through its own range field. An effect with no such field is
 		// written as it is only where the element exists at no wider width.
-		const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );
+		const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box, still: standsStillAbove( loops, anchor ) } );
 		const e = limited.unmapped && reference === anchor ? built : limited;
 		const boxed = e.unmapped && reference === anchor && isLoopRecord( r ) ? loopKeyframesCss( r, loopName( r ) ) : null;
 		if ( boxed?.css ) {
