@@ -106,3 +106,28 @@ test( 'MUST FAIL: blocks above the price spaced as the column spaces its own chi
 	assert.equal( grouped( { textY: 284, wrapperHeight: 116 } ).flat[ 0 ].attributes.configBeforeGap, undefined );
 } );
 
+
+// A ratio is a share against the column's 1fr and holds no floor: a stated list with one goes to Custom CSS, without the ratio.
+const stated = ( list, tablet = 'minmax(0px, 1fr)' ) => ( { declared: { 768: { '0:': { 'grid-template-columns': tablet } }, 1440: { '0:': { 'grid-template-columns': list } } } } );
+const floored = ( reads, over = {} ) => {
+	const flat = [ { name: 'sgs/buybox', attributes: { ...( over.attributes || {} ) } } ];
+	const looked = { node: 'cr-ref-1', index: 0, block: 'sgs/buybox', slot: '', prop: 'grid-template-columns', attr: 'galleryColumnRatio', before: null, after: 'minmax(0, 1.35fr) minmax(0, 1fr)', widths: [ 1440 ], how: 'single' };
+	if ( over.looked ) {
+		flat[ 0 ].attributes.galleryColumnRatio = looked.after;
+	}
+	return { flat, looked, out: buyboxColumnWrites( { nodes: [ rec( 0, 'Root/2#0' ) ], flat, refOf: () => 'cr-ref-1', inventory: INVENTORY, attrExists: () => true, writes: over.looked ? [ looked ] : [], unmapped: ROWS(), reads } ) };
+};
+
+test( 'MUST FAIL: a stated column list with a floor is written as Custom CSS for the widths the columns sit side by side, and no ratio beside it', () => {
+	const LIST = 'minmax(0px, 1.15fr) minmax(380px, 0.85fr)';
+	const { flat, out, looked } = floored( stated( LIST ), { looked: true } );
+	assert.equal( flat[ 0 ].attributes.galleryColumnRatio, undefined );
+	assert.deepEqual( out.dropped, [ looked ], 'the look read of the ratio leaves the run' );
+	assert.match( flat[ 0 ].attributes.sgsCustomCss, /^@media \(min-width: 1024px\) \{ &\.sgs-buybox \{ grid-template-columns: minmax\(0px, 1\.15fr\) minmax\(380px, 0\.85fr\); \} \}$/ );
+	assert.ok( out.answered.some( ( a ) => 'grid-template-columns' === a.property && /the Custom CSS holds/.test( a.settledDetail ) ) );
+	const plain = floored( stated( 'minmax(0px, 1.35fr) minmax(0px, 1fr)' ) );
+	assert.equal( typeof plain.flat[ 0 ].attributes.galleryColumnRatio, 'number', 'no floor: the ratio holds the list' );
+	assert.equal( plain.flat[ 0 ].attributes.sgsCustomCss, undefined );
+	assert.match( floored( stated( LIST, LIST ) ).flat[ 0 ].attributes.sgsCustomCss, /min-width: 768px/, 'the tablet states the same list' );
+	assert.equal( floored( null ).flat[ 0 ].attributes.sgsCustomCss, undefined, 'no stated list read' );
+} );

@@ -11,10 +11,14 @@
 // Two more settings, each written only where the two above would not draw the draft: `galleryColumnRatioTier` where the one ratio
 // draws the tablet gallery more than RATIO_PX off (tabletRatio), and `configBeforeGap` where the blocks above the price sit in a
 // wrapper of their own inside the column, spaced otherwise than the column's own children (beforeGap).
+// The ratio holds a share of the grid and no floor: where the draft states a column list with one (`minmax(380px,.85fr)`), the
+// list itself is written as the block's Custom CSS for the widths where the columns sit side by side, and no ratio beside it
+// (flooredList).
 import { columnLayout } from './template-piece-buybox.mjs';
 import { inventoryIndex, refKey } from './template-piece-draft.mjs';
 import { answer } from './fill-regap.mjs';
 import { setAttr } from './tree.mjs';
+import { mediaRule, scopedCssPuts } from './fill-width-gate.mjs';
 
 const BLOCK = 'sgs/buybox';
 const ATTRS = [ 'galleryColumnRatio', 'galleryColumnGap' ];
@@ -27,6 +31,20 @@ const RATIO_PX = 2;
 const json = ( v ) => JSON.stringify( v ?? null );
 // A write the look pass made from a draft value (its prop a CSS property), not a decision of the skeleton or a content writer.
 const lookWrite = ( w ) => !! w && ! String( w.prop ?? '' ).startsWith( '(' ) && 'buybox-columns' !== w.how;
+
+// The least width the columns sit side by side at, by the block's `stackBelow` setting (render.php's own two breakpoints).
+const SIDE_BY_SIDE_FROM = { mobile: 768, tablet: 1024 };
+// The column list the draft states at desktop, where one of its tracks has a floor above nothing: { list, from } (the CSS and the
+// width its rule starts at, 768 only where the tablet states the same list), else null.
+function flooredList( reads, id, layout ) {
+	const stated = ( w ) => String( reads?.declared?.[ w ]?.[ id ]?.[ 'grid-template-columns' ] ?? '' ).trim();
+	const list = stated( 1440 );
+	if ( ! /minmax\(\s*(?!0(?:px|%)?\s*,)\d*\.?\d+[a-z%]*\s*,/.test( list ) || ! /^[a-z0-9().,%\s-]+$/i.test( list ) ) {
+		return null;
+	}
+	const start = SIDE_BY_SIDE_FROM[ layout.attrs.stackBelow ?? 'mobile' ] ?? 1024;
+	return { list, from: 768 === start && stated( 768 ) !== list ? 1024 : start };
+}
 
 const px = ( e, prop ) => parseFloat( e?.resolved?.[ 1440 ]?.[ prop ] ) || 0;
 
@@ -75,7 +93,7 @@ function beforeGap( index, node, column, keyOf ) {
 // surface's skeleton inventory; attrExists( block, attr ); writes: the writes Fill made so far; unmapped: the rows still open.
 // Returns { writes, unmapped (conflict and missing-setting rows), notes, dropped (earlier writes this one replaces), remaining
 // (the open rows it leaves), answered (the rows it holds, lib/fill-report.mjs::passSettled) }.
-export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists, writes = [], unmapped = [] } ) {
+export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists, writes = [], unmapped = [], reads = null } ) {
 	const out = { writes: [], unmapped: [], notes: [], dropped: [], remaining: [ ...unmapped ], answered: [] };
 	const index = inventoryIndex( inventory );
 	for ( const rec of nodes.filter( ( r ) => BLOCK === r.name ) ) {
@@ -92,13 +110,28 @@ export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists,
 			continue;
 		}
 		const holds = {};
-		const tablet = tabletRatio( index, layout );
+		const floored = flooredList( reads, rec.targets.find( ( t ) => '' === t.slot ).id, layout );
+		const tablet = floored && floored.from < 1024 ? null : tabletRatio( index, layout );
 		// An inner block is read at its record's element; a node with no record at its draftRef.
 		const keyOf = ( child ) => nodes.find( ( r ) => r.index === flat.indexOf( child ) )?.targets?.find( ( t ) => '' === t.slot )?.finder?.tpl ?? refKey( child );
 		const above = beforeGap( index, node, layout.column, keyOf );
 		const extra = { ...( tablet ? { galleryColumnRatioTier: tablet } : {} ), ...( above ? { configBeforeGap: above } : {} ) };
 		const values = { ...layout.attrs, ...extra };
-		for ( const attr of [ ...ATTRS, ...Object.keys( extra ) ] ) {
+		if ( floored ) {
+			// The list in Custom CSS overrides the ratio, so a ratio a look read put on the block goes with its write.
+			const looked = writes.filter( ( w ) => w.index === rec.index && 'galleryColumnRatio' === w.attr && lookWrite( w ) );
+			if ( looked.length ) {
+				out.dropped.push( ...looked );
+				delete node.attributes.galleryColumnRatio;
+			}
+			const css = mediaRule( [ floored.from, Infinity ], `&.sgs-buybox { grid-template-columns: ${ floored.list }; }` );
+			for ( const x of scopedCssPuts( node, { css, index: rec.index, why: 'buybox columns', label: 'Buy box columns: the stated list, whose floor the column ratio cannot hold' } ) ) {
+				const { before, after } = setAttr( node, { attr: x.attr, value: x.value } );
+				out.writes.push( { node: ref, index: rec.index, block: BLOCK, slot: '', prop: `(buybox columns css) ${ x.prop }`, covers: 'grid-template-columns', attr: x.attr, before, after, widths: [ 1440 ], how: 'buybox-columns' } );
+			}
+			holds.galleryColumnRatio = true;
+		}
+		for ( const attr of [ ...ATTRS, ...Object.keys( extra ) ].filter( ( a ) => ! floored || 'galleryColumnRatio' !== a ) ) {
 			const value = values[ attr ];
 			const row = { node: ref, block: BLOCK, slot: '', property: attr.startsWith( 'galleryColumnRatio' ) ? 'grid-template-columns' : 'gap', value: json( value ), state: null };
 			if ( ! attrExists( BLOCK, attr ) ) {
@@ -128,10 +161,10 @@ export function buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists,
 		const ratio = layout.attrs.galleryColumnRatio;
 		const oneRatio = Object.entries( layout.ratios || {} ).every( ( [ w, r ] ) => ( holds.galleryColumnRatioTier && '768' === w ) || Math.abs( r - ratio ) <= RATIO_TOL * ratio );
 		const stacksAsDrawn = ! ( layout.sideBySide || [] ).includes( 375 );
-		const settles = ( prop ) => holds[ HELD[ prop ] ] && ( 'column-gap' === prop || ( oneRatio && stacksAsDrawn ) );
+		const settles = ( prop ) => holds[ HELD[ prop ] ] && ( 'column-gap' === prop || ( ( !! floored || oneRatio ) && stacksAsDrawn ) );
 		out.remaining = out.remaining.filter( ( u ) => {
 			const mine = ( u.node === ref || ( u.nodes || [] ).includes( ref ) ) && '' === ( u.slot ?? '' ) && ! u.state && HELD[ u.property ] && settles( u.property );
-			mine && out.answered.push( { ...answer( u, u.widths || layout.sideBySide || [] ), settledDetail: `lib/fill-buybox-columns.mjs: ${ HELD[ u.property ] } holds the draft's two columns of the grid ${ grid }` } );
+			mine && out.answered.push( { ...answer( u, u.widths || layout.sideBySide || [] ), settledDetail: `lib/fill-buybox-columns.mjs: ${ floored && 'grid-template-columns' === u.property ? 'the Custom CSS' : HELD[ u.property ] } holds the draft's two columns of the grid ${ grid }` } );
 			return ! mine;
 		} );
 	}

@@ -473,7 +473,7 @@ export async function fillSurface( o ) {
 		// F-50, FR-48-60: the buy box read at the draft's grid takes its gallery ratio and gap from the grid's two columns, replacing a
 		// one-width look read of them and holding the grid's column rows, before the width ladder could turn those into Custom CSS
 		// (lib/fill-buybox-columns.mjs).
-		const columns = buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes, unmapped: result.unmapped } );
+		const columns = buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes, unmapped: result.unmapped, reads } );
 		result.writes = [ ...result.writes.filter( ( w ) => ! columns.dropped.includes( w ) ), ...columns.writes ];
 		result.settled.push( ...passSettled( result.unmapped, columns.remaining, 'buybox-columns', columns.answered ) );
 		result.unmapped = [ ...columns.remaining, ...columns.unmapped ];

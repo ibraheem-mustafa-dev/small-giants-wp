@@ -94,5 +94,11 @@
 		"find": "- px( prev, 'margin-bottom' ) - px( next, 'margin-top' )",
 		"replace": "",
 		"why": "the elements' own margins are read as the wrapper's gap"
+	},
+	{
+		"file": "lib/fill-buybox-columns.mjs",
+		"find": "[ ...ATTRS, ...Object.keys( extra ) ].filter( ( a ) => ! floored || 'galleryColumnRatio' !== a )",
+		"replace": "[ ...ATTRS, ...Object.keys( extra ) ]",
+		"why": "a ratio is written beside the list that overrides it"
 	}
 ]
