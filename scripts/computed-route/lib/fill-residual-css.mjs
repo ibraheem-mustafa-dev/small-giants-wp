@@ -740,6 +740,27 @@ function widthSetting( { db, cal, rec, node } ) {
 	return null;
 }
 
+// A band whose coloured edge is a mask ring takes no `overflow` (lib/fill-residual-owned.mjs::paintedByHeld). Where the draft cuts
+// what runs past it both ways, `clip-path` cuts at the border box, which the ring stays inside; a band with a shadow is left, since
+// that would cut the shadow too. Returns the rows to write and the answers of the rows replaced.
+function ringCut( { rows, rec, node, cal, reads } ) {
+	const out = [ ...rows ];
+	const answered = [];
+	const cuts = ( r ) => ! r.row.state && Object.values( statedValues( r.row ) ).every( ( v ) => /^(hidden|clip)$/.test( String( v ).trim() ) );
+	for ( const t of rec.targets ) {
+		const both = [ 'overflow-x', 'overflow-y' ].map( ( p ) => out.find( ( r ) => r.target.id === t.id && canonicalName( r.row.property ) === p && cuts( r ) ) );
+		if ( ! both.every( Boolean ) || ! paintedByHeld( { block: rec.name, attributes: node.attributes, cal, slot: t.slot, prop: 'overflow', stated: [ 'hidden' ] } )?.ring
+			|| WIDTHS.some( ( w ) => ! [ undefined, 'none' ].includes( reads.widths?.[ w ]?.[ t.id ]?.styles?.[ 'box-shadow' ] ) ) ) {
+			continue;
+		}
+		const [ x, y ] = both.map( ( r ) => Object.keys( statedValues( r.row ) ).map( Number ) );
+		out.splice( out.indexOf( both[ 0 ] ), 1, { ...both[ 0 ], row: { ...both[ 0 ].row, property: 'clip-path', value: 'inset(0)', widths: x.filter( ( w ) => y.includes( w ) ) } } );
+		out.splice( out.indexOf( both[ 1 ] ), 1 );
+		both.forEach( ( r ) => answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `a mask ring round ${ t.slot || 'the root' } rules out overflow; clip-path cuts what runs past it` } ) );
+	}
+	return { rows: out, answered };
+}
+
 // A draft element pinned by a px height beside an aspect ratio of the same shape (a logo drawn 48 by 22 with `aspect-ratio: auto 48 / 22`),
 // where the instance holds the box's width in a setting: the height follows the width (a width a state rewrites, such as the header's
 // shrunk logo, or one that changes per device, brings its own height), so the ratio is written without its `auto` and the px height,
@@ -879,8 +900,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 	for ( const { rec, rows: found } of [ ...byNode.values() ].sort( ( a, b ) => a.rec.index - b.rec.index ) ) {
 		const node = flat[ rec.index ];
 		const ratio = ratioHeld( { rows: found, rec, node, cal: calFor( rec.name, rec ), db, reads } );
-		const rows = ratio.rows;
-		out.answered.push( ...ratio.answered );
+		const cut = ringCut( { rows: ratio.rows, rec, node, cal: calFor( rec.name, rec ), reads } );
+		const rows = cut.rows;
+		out.answered.push( ...ratio.answered, ...cut.answered );
 		if ( ! holdsAttr( db, rec.name, 'sgsCustomCss' ) ) {
 			rows.forEach( ( r ) => refuse( r, `${ rec.name } has no Custom CSS setting (sgsCustomCss, framework DB)` ) );
 			continue;

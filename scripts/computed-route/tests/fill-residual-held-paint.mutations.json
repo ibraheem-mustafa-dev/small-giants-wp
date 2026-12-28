@@ -7,5 +7,11 @@
 	{"file": "lib/fill-residual-owned.mjs", "find": "'effect' === h.via && switchesOn( attributes?.[ h.attr ], cal?.settings?.[ h.attr ] )", "replace": "'effect' === h.via && holds( attributes?.[ h.attr ] )", "why": "any held setting that touches the property owns it again: the label's offsets, the cart badge's offsets and the tab's margins are dropped"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "const home = state ? null : measuredHomes(", "replace": "const home = measuredHomes(", "why": "a state setting is refused for its effect: the write-review hover background-clip is dropped"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "( setting?.forms || [] ).some( ( f ) => 'hex' === f || 'slug' === f )", "replace": "true", "why": "an enum string such as a position counts as a switch"},
-	{"file": "lib/fill-residual-owned.mjs", "find": "if ( ! SIZE.test( canon ) && ! SPACING.test( canon ) ) {", "replace": "if ( ! SIZE.test( canon ) ) {", "why": "a padding or margin is refused beside a flag such as stickyFooter, so the choice flow footer's own padding is lost"}
+	{"file": "lib/fill-residual-owned.mjs", "find": "if ( ! SIZE.test( canon ) && ! SPACING.test( canon ) ) {", "replace": "if ( ! SIZE.test( canon ) ) {", "why": "a padding or margin is refused beside a flag such as stickyFooter, so the choice flow footer's own padding is lost"},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const rows = cut.rows;",
+		"replace": "const rows = ratio.rows;",
+		"why": "a ringed band's spill is cut by nothing"
+	}
 ]

@@ -56,6 +56,26 @@ test( 'control: an overflow rule is written where the ring is absent, and a visi
 	assert.ok( ! refusedProps( out ).includes( 'overflow-x' ) || ! /borderColourGradient/.test( out.refused[ 0 ].reason ), 'visible clips nothing, so the ring is no reason to refuse it' );
 } );
 
+test( 'a ringed root the draft cuts both ways is cut by clip-path instead of overflow', () => {
+	const both = ( w, value = 'hidden' ) => [ row( w, '', 'overflow-x', value ), row( w, '', 'overflow-y', value ) ];
+	const w = world( { block: 'sgs/site-footer', attrs: INDUS_FOOTER_ROOT } );
+	const out = run( w, both( w ) );
+	assert.match( written( w ), /clip-path: inset\(0\)/ );
+	assert.doesNotMatch( written( w ), /overflow/ );
+	assert.deepEqual( refusedProps( out ), [] );
+	const scroller = world( { block: 'sgs/site-footer', attrs: INDUS_FOOTER_ROOT } );
+	run( scroller, both( scroller, 'auto' ) );
+	assert.equal( css( scroller ), undefined, 'NEGATIVE: a box that scrolls is not cut' );
+	const shadowed = world( { block: 'sgs/site-footer', attrs: INDUS_FOOTER_ROOT } );
+	const rows = both( shadowed );
+	W.forEach( ( x ) => { const read = shadowed.reads.widths[ x ][ '0:' ]; read.styles = { ...read.styles, 'box-shadow': 'rgba(0, 0, 0, 0.2) 0px 4px 12px 0px' }; } );
+	run( shadowed, rows );
+	assert.equal( css( shadowed ), undefined, 'NEGATIVE: clip-path would cut the band\'s own shadow' );
+	const flat = world( { block: 'sgs/site-footer', attrs: { borderWidth: { top: '5px' }, borderColour: 'brand' } } );
+	run( flat, both( flat ) );
+	assert.doesNotMatch( written( flat ), /clip-path/, 'NEGATIVE: with no ring the draft\'s own overflow is written' );
+} );
+
 // Mama's arrow button (cr-ref-home-10, build/qa/fill/home fill report): iconBackground draws the circle; the residual rule repeated
 // its radius, centring and shrink and also sized it at the draft's 40px.
 const MAMAS_ARROW = { iconBackground: 'mm-cocoa', iconBackgroundHover: 'mm-cocoa', iconColour: 'mm-yellow', iconGap: { desktop: '14px' } };

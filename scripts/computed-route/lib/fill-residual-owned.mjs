@@ -110,7 +110,7 @@ export function paintedByHeld( { block, attributes, cal, slot, prop, state = nul
 				return /::(before|after)$/.test( part ) && bare( part.replace( /::(before|after)$/, '' ) ) === bare( slot ) && MASKED_LAYER.test( prop2 );
 			} );
 			if ( ring ) {
-				return { attr, why: `${ attr } draws a masked ring on this element, which ${ canon } other than visible clips to a sliver` };
+				return { attr, ring: true, why: `${ attr } draws a masked ring on this element, which ${ canon } other than visible clips to a sliver` };
 			}
 		}
 	}
