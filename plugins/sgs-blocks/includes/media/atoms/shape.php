@@ -284,7 +284,8 @@ if ( ! function_exists( 'sgs_media_atom_shape_border' ) ) {
 	/**
 	 * Add the border and the corners through the shared assembler: widths per side and per device, a style (solid unless set), a
 	 * colour with its hover colour and a gradient ring with its hover gradient, and the corners the slot sets at devices that
-	 * have no shape. A slot with no width above zero prints no border, and one with a mask prints none.
+	 * have no shape. A slot with no width above zero prints no border, except that a colour saved with no width at all
+	 * is printed alone; one with a mask prints none.
 	 *
 	 * @param array  $rules    Rule set, by reference.
 	 * @param array  $hover    Hover list, by reference.
@@ -305,6 +306,8 @@ if ( ! function_exists( 'sgs_media_atom_shape_border' ) ) {
 		$read  = static function ( string $base, callable $check ) use ( $raw, $paint ) {
 			return $paint ? sgs_media_border_leaves( $raw( $base ), $check ) : null;
 		};
+		// A colour with no width saved at all, not even zero.
+		$alone    = $border && in_array( $raw( 'BorderWidth' ), array( null, '', array() ), true );
 		$colour   = static fn( $v ): string => sgs_media_colour( $v );
 		$gradient = static fn( $v ): string => sgs_media_gradient( $v );
 		$radius   = array();
@@ -315,8 +318,9 @@ if ( ! function_exists( 'sgs_media_atom_shape_border' ) ) {
 			array(
 				'borderWidth'               => $width,
 				'borderStyle'               => $paint ? $raw( 'BorderStyle' ) : null,
-				'borderColour'              => $read( 'BorderColour', $colour ),
-				'borderColourHover'         => $read( 'BorderColourHover', $colour ),
+				// A colour saved on its own is printed as the colour alone: a line the block draws itself takes it.
+				'borderColour'              => $alone || $paint ? sgs_media_border_leaves( $raw( 'BorderColour' ), $colour ) : null,
+				'borderColourHover'         => $alone || $paint ? sgs_media_border_leaves( $raw( 'BorderColourHover' ), $colour ) : null,
 				'borderColourGradient'      => $read( 'BorderColourGradient', $gradient ),
 				'borderColourHoverGradient' => $read( 'BorderColourHoverGradient', $gradient ),
 				'borderRadius'              => array_filter( $radius ),
