@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { dropGapTwins, gapMarginOf, gapUnheld, stepBlocks } from '../lib/fill-gap-margin.mjs';
 import { liveReads } from '../lib/fill-config.mjs';
 import { configText } from '../lib/pairs.mjs';
-import { flexItemsInPage, applyFlexItems } from '../lib/fill-read.mjs';
+import { flexItemsInPage, applyFlexItems, jobsFor } from '../lib/fill-read.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 
@@ -141,4 +141,55 @@ test( 'MUST FAIL: a margin standing in for a gap is held from Solve and its spac
 	assert.deepEqual( note.gapSpace, { 375: 22, 768: 22, 1440: 22 } );
 	const text = configText( 'x.fill-base.mjs', 'x', [ note ] );
 	assert.match( text, /gapSpace: \{"375":22,"768":22,"1440":22\}/ );
+} );
+
+// The reads of a field's root, its job built from the tree node (its content words with it).
+async function fieldSpace( html, attributes = {} ) {
+	const page = await ( await browser() ).newPage();
+	try {
+		await page.setContent( `<!doctype html>${ html }` );
+		const jobs = jobsFor( [ { index: 0, children: [], targets: [ { id: '0:', finder: '.one', slot: '' } ], node: { attributes } } ] );
+		const items = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] );
+		const widths = { '0:': { styles: { 'flex-shrink': '1' } } };
+		applyFlexItems( widths, jobs, items );
+		return { gap: widths[ '0:' ].gapBelow ?? 0, room: widths[ '0:' ].roomBelow ?? 0 };
+	} finally {
+		await page.close();
+	}
+}
+
+const column = ( inside ) => `<div style="display:flex;flex-direction:column;gap:8px">${ inside }</div>`;
+
+test( 'MUST FAIL: the space below a field is read only when the next element is another block, never its own hint', async () => {
+	const hinted = column( '<input class="one" data-fill-owner="0"><span>Only if you have one</span>' );
+	assert.equal( ( await fieldSpace( hinted, { helpText: 'Only if you have one' } ) ).gap, 0 );
+	assert.equal( ( await fieldSpace( column( '<input class="one"><span data-fill-owner="0">9 digits</span>' ) ) ).gap, 0, 'a part read as the node\'s own' );
+	assert.equal( ( await fieldSpace( column( '<input class="one"><span>Only if you have one</span><textarea data-fill-owner="3"></textarea>' ), { helpText: 'Only if you have one' } ) ).gap, 8, 'the next block follows the hint' );
+	assert.equal( ( await fieldSpace( column( '<input class="one"><textarea data-fill-owner="1"></textarea>' ), { label: 'To' } ) ).gap, 8 );
+	assert.equal( ( await fieldSpace( column( '<input class="one"><span>Delivered in three days</span>' ), { label: 'To' } ) ).gap, 8, 'words the node does not hold' );
+} );
+
+test( 'MUST FAIL: the room a line leaves under a text box is read; a box straight inside a flex label has none', async () => {
+	const font = 'font-family:Arial;font-size:16px;line-height:1.6';
+	const plain = await fieldSpace( `<div style="${ font }"><textarea class="one" style="height:120px;margin:0"></textarea></div>` );
+	assert.ok( plain.room >= 4 && plain.room <= 12, `room ${ plain.room }` );
+	const scaled = await fieldSpace( `<div style="${ font };transform:scale(0.96)"><textarea class="one" style="height:120px;margin:0"></textarea></div>` );
+	assert.ok( Math.abs( scaled.room - plain.room ) < 0.6, `scaled ${ scaled.room } for ${ plain.room }` );
+	assert.equal( ( await fieldSpace( `<label style="${ font };display:flex;flex-direction:column"><textarea class="one" style="margin:0"></textarea></label>` ) ).room, 0 );
+	assert.equal( ( await fieldSpace( `<div style="${ font }"><textarea class="one" style="display:block;margin:0"></textarea></div>` ) ).room, 0 );
+} );
+
+test( 'MUST FAIL: the room below is added to the margin, under a paired parent too, and never on top of a parent gap that takes it', () => {
+	const st = ( margins ) => ( {
+		flat: [ { name: 'sgs/container' }, { name: 'sgs/form-field-textarea' } ],
+		reads: { widths: { 1440: { '0:': { styles: {} }, '1:': { roomBelow: 8.5, gapBelow: 22 } } } },
+		db: { prepare: () => ( { get: () => ( { 1: 1 } ) } ) },
+		margins,
+	} );
+	const run2 = ( s, v = '0px' ) => gapUnheld( s, rec, target, 'margin-bottom', { 1440: v } )[ 1440 ];
+	const held = st( new Map() );
+	assert.equal( run2( held ), '8.5px' );
+	assert.deepEqual( gapMarginOf( held.flat[ 1 ] ), { 1440: 8.5 } );
+	assert.equal( run2( st( new Map() ), '6px' ), '14.5px' );
+	assert.equal( run2( st( new Map( [ [ 1, { 1440: [ 'margin-bottom' ] } ] ] ) ) ), '0px' );
 } );

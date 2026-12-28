@@ -12,11 +12,11 @@ import { refOf } from './tree.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { LOOSE } from './slot-key.mjs';
 
-// The tree nodes `gapUnheld` gave a margin in place of their zero one, each with that space per width ({ width: px }).
+// The tree nodes `gapUnheld` gave a margin for space beneath their draft box, each with that margin per width ({ width: px }).
 const stoodIn = new WeakMap();
 
-// The space below a node that stands in for the draft parent's gap ({ width: px }), or null. The draft's own margin there is 0, so
-// lib/fill-config.mjs::liveReads holds the clone's from Solve, which would write the draft's 0 back.
+// The bottom margin a node takes for space its draft element's margin does not state ({ width: px }), or null:
+// lib/fill-config.mjs::liveReads holds the clone's from Solve, which would write the draft's own margin back.
 export const gapMarginOf = ( node ) => stoodIn.get( node ) ?? null;
 
 // The column parts whose own gap spaces the blocks placed inside them (data/skeleton-decisions.json).
@@ -54,27 +54,32 @@ export function heldByGapMargin( st, rec, target, writes ) {
 	return writes?.length && writes.every( held ) ? writes.map( ( w ) => w.attr ) : null;
 }
 
-// A zero bottom margin on a node whose draft parent spaces it by gap (`gapBelow`, lib/fill-read.mjs::flexItemsInPage), where the
-// block's parent in the tree is paired with no draft element and has no gap setting of its own (a placed block inside another
-// plugin's wrapper, such as a shop template's): nothing writes that parent's gap, so the margin is the gap. Returns the draft's
-// per-width values with each such zero replaced.
+// Whether the block's parent in the tree is paired with no draft element and has no gap setting of its own (a placed block inside
+// another plugin's wrapper, such as a shop template's): nothing writes that parent's gap.
+const gapUnwritten = ( st, rec ) => null !== rec.parent && undefined !== rec.parent
+	&& ! Object.values( st.reads.widths ).some( ( at ) => at?.[ `${ rec.parent }:` ] && ! at[ `${ rec.parent }:` ].missing )
+	&& ! st.db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_property IN ( 'gap', 'row-gap' )" ).get( st.flat[ rec.parent ]?.name ?? '' );
+
+// The space a draft puts below a node's box that no setting reads from its element, added to its bottom margin: the draft parent's
+// row gap on a zero margin where nothing writes that gap (`gapBelow`), and the room of the line the box sits on (`roomBelow`,
+// both read by lib/fill-read.mjs::flexItemsInPage) unless the parent's gap already takes that margin's place (`st.margins`).
+// Returns the draft's per-width values.
 export function gapUnheld( st, rec, target, prop, draft ) {
-	if ( 'margin-bottom' !== prop || '' !== target.slot || null === rec.parent || undefined === rec.parent ) {
+	if ( 'margin-bottom' !== prop || '' !== target.slot ) {
 		return draft;
 	}
-	const parent = st.flat[ rec.parent ];
-	const paired = Object.values( st.reads.widths ).some( ( at ) => at?.[ `${ rec.parent }:` ] && ! at[ `${ rec.parent }:` ].missing );
-	if ( paired || st.db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_property IN ( 'gap', 'row-gap' )" ).get( parent?.name ?? '' ) ) {
-		return draft;
-	}
+	const unwritten = gapUnwritten( st, rec );
 	return Object.fromEntries( Object.entries( draft ).map( ( [ w, v ] ) => {
-		const gap = st.reads.widths[ w ]?.[ target.id ]?.gapBelow;
-		if ( ! gap || 0 !== px( v ) ) {
+		const read = st.reads.widths[ w ]?.[ target.id ];
+		const own = px( v );
+		const room = st.margins?.get( rec.index )?.[ w ]?.includes( 'margin-bottom' ) ? 0 : read?.roomBelow ?? 0;
+		const space = ( unwritten && 0 === own ? read?.gapBelow ?? 0 : 0 ) + room;
+		if ( ! space || null === own ) {
 			return [ w, v ];
 		}
 		const node = st.flat[ rec.index ];
-		stoodIn.set( node, { ...stoodIn.get( node ), [ w ]: gap } );
-		return [ w, `${ gap }px` ];
+		stoodIn.set( node, { ...stoodIn.get( node ), [ w ]: own + space } );
+		return [ w, `${ own + space }px` ];
 	} ) );
 }
 

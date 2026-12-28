@@ -139,6 +139,9 @@ export function jobsFor( nodes ) {
 		owner: n.index,
 		root: '' === ( t.slot ?? '' ),
 		slot: t.slot ?? '',
+		// The node's own content words (a field's hint): an element after the node's box holding one of them is a part of the node
+		// (flexItemsInPage, the space below).
+		...( '' === ( t.slot ?? '' ) ? { words: Object.values( n.node?.attributes ?? {} ).filter( ( v ) => 'string' === typeof v && v.trim() ).map( ( v ) => v.replace( /\s+/g, ' ' ).trim() ) } : {} ),
 		own: ownsText( nodes, n, t.slot ?? '' ),
 		// The state the draft element is drawn in at load (draftSlotStates): the target reads that state's look.
 		...( t.state ? { state: t.state } : {} ),
@@ -214,8 +217,8 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 // In-page. For each root job, the flex item its element is: the outermost of the element and the wrappers above it that
 // sits in a flex container, a wrapper counting only while it holds just the one below and paints nothing (no background,
 // border, padding, shadow, outline or text of its own) and is no other node's element. Returns { id: { shrink, w, h,
-// depth (wrappers climbed), held (only when true: a nowrap item its content holds at its width, `shrink` then '0') } | null
-// (no flex item) }; a job whose element is not found is left out.
+// depth (wrappers climbed), held (only when true: a nowrap item its content holds at its width, `shrink` then '0'), gapBelow,
+// roomBelow (the space beneath, lib/fill-gap-margin.mjs::gapUnheld) } | null (neither); a job whose element is not found is left out.
 export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
@@ -227,6 +230,27 @@ export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 		return 1 === el.children.length && ! [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && n.textContent.trim() ) && ( null === own || own === owner )
 			&& 'rgba(0, 0, 0, 0)' === cs.backgroundColor && 'none' === cs.backgroundImage && 'none' === cs.boxShadow && ( 'none' === cs.outlineStyle || 0 === parseFloat( cs.outlineWidth ) )
 			&& SIDES.every( ( s ) => 0 === parseFloat( cs[ `border${ s }Width` ] ) && 0 === parseFloat( cs[ `padding${ s }` ] ) );
+	};
+	// Whether an element is a part of the job's own node: stamped as that node's and no other's, or, unstamped, holding one of the
+	// node's content words.
+	const partOfNode = ( e, j ) => {
+		const owners = [ e, ...e.querySelectorAll( '[data-fill-owner]' ) ].map( ( x ) => x.getAttribute( 'data-fill-owner' ) ).filter( ( o ) => null !== o );
+		return owners.length ? owners.every( ( o ) => o === String( j.owner ) ) : !! j.words?.includes( e.textContent.replace( /\s+/g, ' ' ).trim() );
+	};
+	// The room a form control drawn on a line of text leaves beneath it (the line reaches below the box for letters that hang
+	// down), in the control's own px; 0 where the line ends at the box. Measured to a mark set at the foot of that line.
+	const roomUnder = ( el ) => {
+		if ( ! /^(INPUT|TEXTAREA|SELECT)$/.test( el.tagName ) || ! /^inline/.test( getComputedStyle( el ).display ) || ! /^(block|flow-root|list-item)$/.test( getComputedStyle( el.parentElement ).display ) ) {
+			return 0;
+		}
+		const mark = document.createElement( 'sgs-line-probe' );
+		mark.setAttribute( 'style', 'display:inline-block!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;vertical-align:bottom!important' );
+		el.after( mark );
+		const box = el.getBoundingClientRect();
+		const scale = el.offsetHeight && Math.abs( box.height / el.offsetHeight - 1 ) > 0.01 ? box.height / el.offsetHeight : 1;
+		const room = ( mark.getBoundingClientRect().bottom - box.bottom ) / scale - parseFloat( getComputedStyle( el ).marginBottom );
+		mark.remove();
+		return room >= 1 ? Math.round( room * 100 ) / 100 : 0;
 	};
 	const out = {};
 	for ( const j of jobs.filter( ( x ) => x.root ) ) {
@@ -266,6 +290,7 @@ export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 			}
 			return Math.abs( probe - r.width ) < pxTol;
 		} )();
+		const room = roomUnder( el );
 		// The row gap the draft parent puts below this box before a later sibling (lib/fill-gap-margin.mjs::gapUnheld): a flex column
 		// or a grid, read above any `display: contents` wrapper. 0 for the last box drawn and for a parent laying out in a row.
 		const gap = ( () => {
@@ -280,15 +305,16 @@ export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 			const bottom = chain[ 0 ].getBoundingClientRect().bottom;
 			for ( let next = chain[ 0 ].nextElementSibling; next; next = next.nextElementSibling ) {
 				const b = next.getBoundingClientRect();
-				if ( b.height > 0 && b.top >= bottom - pxTol ) {
+				if ( b.height > 0 && b.top >= bottom - pxTol && ! partOfNode( next, j ) ) {
 					return parseFloat( cs.rowGap ) || 0;
 				}
 			}
 			return 0;
 		} )();
-		out[ j.id ] = item || gap ? {
+		out[ j.id ] = item || gap || room ? {
 			...( item ? { shrink: held ? '0' : getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ), ...( held ? { held: true } : {} ) } : {} ),
 			...( gap ? { gapBelow: gap } : {} ),
+			...( room ? { roomBelow: room } : {} ),
 		} : null;
 	}
 	return out;
@@ -303,8 +329,8 @@ export function applyFlexItems( widths, jobs, items ) {
 		if ( ! item || ! snap || snap.missing || ! snap.styles ) {
 			continue;
 		}
-		if ( item.gapBelow ) {
-			snap.gapBelow = item.gapBelow;
+		for ( const key of [ 'gapBelow', 'roomBelow' ] ) {
+			item[ key ] && ( snap[ key ] = item[ key ] );
 		}
 		if ( undefined === item.shrink ) {
 			continue;

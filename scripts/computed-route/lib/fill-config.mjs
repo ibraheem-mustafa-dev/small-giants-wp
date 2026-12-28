@@ -69,7 +69,7 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = pitch.why ?? "the gap keeps the draft line's width between the rows" ) );
 		padded && [ 'padding', ...( padded.props ?? [ padded.prop ] ) ].forEach( ( prop ) => ( why[ prop ] = padded.why ?? "the item padding keeps the draft line's width" ) );
 		const gapSpace = n ? gapMarginOf( flat[ n.index ] ) : null;
-		gapSpace && ( why[ 'margin-bottom' ] = 'the margin stands in for the gap the draft parent puts below this box' );
+		gapSpace && ( why[ 'margin-bottom' ] = 'the margin stands in for space the draft puts below this box (its parent\'s gap, or the line the box sits on)' );
 		const tiers = pitch || padded;
 		return Object.keys( why ).length ? { ...out, held: why, ...( gapSpace ? { gapSpace } : {} ), ...( pitch ? { lineSpace: pitch.widths } : {} ), ...( tiers ? { heldTiers: { ref: p.ref, attr: tiers.attr, widths: Object.keys( tiers.widths ).map( Number ) } } : {} ) } : out;
 	} );
