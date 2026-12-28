@@ -107,6 +107,7 @@ import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
 import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { linkFloorWrites } from './lib/fill-link-attrs.mjs';
+import { runningLineWrites } from './lib/fill-running-line.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
@@ -899,6 +900,8 @@ export async function fillSurface( o ) {
 		result.unmapped = laid.unmapped;
 		result.notes.push( ...partCss.notes, ...signedWidth.notes );
 		result.customCssGaps.push( ...partCss.gaps, ...signedWidth.gaps );
+		// A part the draft writes as one running line of words, which the block prints as a wrapping row (lib/fill-running-line.mjs).
+		result.writes.push( ...runningLineWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } ).writes );
 		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).
 		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes, reads } ) : null;
 		grids && ( result.writes.push( ...grids.writes ), result.unmapped.push( ...grids.unmapped ), result.notes.push( ...grids.notes ) );
