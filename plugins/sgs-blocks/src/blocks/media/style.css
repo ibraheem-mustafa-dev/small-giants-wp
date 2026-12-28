@@ -1,6 +1,11 @@
 /* sgs/media: block defaults only. Every per-instance setting is a scoped rule printed by the media renderer. */
 .wp-block-sgs-media {
 	margin: 0;
+}
+
+/* A picture that fills its box keeps the display assets/css/media-base.css gives it: its padding insets the picture
+   only inside that grid. */
+.wp-block-sgs-media:where(:not(.sgs-media-box--fill, .sgs-fill-wrap)) {
 	display: block;
 }
 
