@@ -554,7 +554,7 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	canvas.title && ( A.title = literal( canvas.title ), cover( canvas.titleGroup, 'the flow title (sgs/choice-flow title)' ) );
 	canvas.canvas.forEach( ( c ) => cover( c.key, `a block of the flow post ${ c.at } sgs/choice-flow (Spec 48 R-47-12)` ) );
 	out.canvas = canvas.canvas;
-	out.pieces = flowPieces( x, { pieces, head: pieces.close ? bar( pieces.close ) : null, aside, note: out.noteKey ?? null, copies: out.copies, lines } );
+	out.pieces = flowPieces( x, { pieces, head: pieces.close ? bar( pieces.close ) : null, aside, note: out.noteKey ?? null, copies: out.copies, lines, footer: [ pieces.next, pieces.skip, pieces.back ].filter( Boolean ).map( ( k ) => ( bar( k ) === k ? null : bar( k ) ) ).find( Boolean ) ?? null } );
 	delete out.noteKey;
 	// The header line names each step by the words the draft keeps for it, not by its question.
 	const named = shows && out.pieces.eyebrow ? textHoles( [ out.pieces.eyebrow ] ).map( ( h ) => wordsByField( logic(), h.path, shows.key ) ).find( Boolean ) : null;

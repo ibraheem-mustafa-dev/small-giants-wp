@@ -23,8 +23,10 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 // controls by role: close, skip, add, next, back), head (the bar holding Close), aside, note (the stage note's element),
 // copies (the model's copies: the note's words shown again), lines (the loop printing the summary's running lines) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy,
 // noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc), lines (the
-// box drawing the running lines: its rule is the summary's divider) }.
-export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [], lines = null } ) {
+// box drawing the running lines: its rule is the summary's divider), line and mutedLine (the first drawn row with a price, and
+// the first with none), footer (the bar holding the flow's buttons), totalLabel (the fixed word beside the total's value, below the lines), noteSub (the note's second
+// line: words inside its worded element), skip (the skip button) }.
+export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [], lines = null, footer = null } ) {
 	const { t, rec, real, literal, rootKey } = x;
 	const within = ( k ) => ( k ? new Set( [ k, ...t.desc( k ) ] ) : new Set() );
 	const close = within( pieces.close );
@@ -50,7 +52,23 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	const drawing = inNote.find( ( k ) => real( k ) && [ 'img', 'svg' ].includes( rec( k ).realTag ) ) ?? null;
 	const worded = ( k ) => [ k, ...t.desc( k ) ].some( ( d ) => flat( rec( d ).words ) );
 	const noteIcon = drawing ? up( drawing ).filter( ( k ) => inNote.includes( k ) && ! worded( k ) ).pop() ?? drawing : null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: lines ? up( lines )[ 0 ] ?? null : null };
+	const box = lines ? up( lines )[ 0 ] ?? null : null;
+	// The loop's drawn rows, and the fixed word of the total below them.
+	const rows = box ? t.desc( box ).filter( ( k ) => real( k ) && up( k )[ 0 ] === box ) : [];
+	// One entry for each copy the loop prints of a row (`<key>~<copy>` past the first: lib/skeleton-choice-flow-tree.mjs reads
+	// that copy), priced when its own words or bound values name a price.
+	const printed = rows.flatMap( ( k ) => {
+		const all = [ k, ...t.desc( k ) ];
+		const bound = x.textHoles( all ).map( ( h ) => h.vals ).filter( Boolean );
+		const count = Math.max( 1, ...bound.map( ( v ) => ( v.loop ? v.v.length : 0 ) ) );
+		return Array.from( { length: count }, ( _, i ) => ( { key: i ? `${ k }~${ i }` : k, priced: [ ...all.map( literal ), ...bound.map( ( v ) => v.v[ v.loop ? i : 0 ] ?? '' ) ].some( ( w ) => x.price( w ) ) } ) );
+	} );
+	const noteSet = within( note );
+	const below = box ? t.desc( aside ?? rootKey ).filter( ( k ) => real( k ) && t.num( k ) > t.num( box ) && ! within( box ).has( k ) && ! noteSet.has( k ) ) : [];
+	const valued = ( k ) => BOUND.test( rec( k ).words || '' ) || x.price( literal( k ) );
+	const totalLabel = below.find( ( k ) => literal( k ) && ! x.price( literal( k ) ) && below.some( ( o ) => o !== k && up( o )[ 0 ] === up( k )[ 0 ] && valued( o ) ) ) ?? null;
+	const noteSub = inNote.find( ( k ) => real( k ) && literal( k ) && up( k )[ 0 ] && inNote.includes( up( k )[ 0 ] ) && literal( up( k )[ 0 ] ) ) ?? null;
+	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, footer };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

@@ -77,7 +77,14 @@ export function canvasSiblings( { model, m, view, rows, rowOf, build } ) {
 export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {} ), inputSlot = () => null } ) {
 	const rendered = renderedByKey( m, view );
 	const onlyInState = revealedByKey( m, view );
-	const at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) );
+	// A piece key, or `<key>~<copy>` for a later copy of a loop's row.
+	const at = ( k ) => {
+		if ( null == k ) {
+			return undefined;
+		}
+		const [ , key, copy ] = /^(.*)~(\d+)$/.exec( k ) || [];
+		return key ? [ m.els, m.revealed || [] ].map( ( list ) => list.filter( ( e ) => view.entry( e )?.template.key === key )[ copy ] ).find( Boolean ) : rendered.get( k ) ?? onlyInState.get( k );
+	};
 	const notes = [];
 	// A node read at a draft element: its draftRef and fingerprint, the state that shows the element when only a state does
 	// (`draftReveal`), and the draftSlots its pieces give (`draftSlotReveals`: the state of each slot's element that only a state shows).

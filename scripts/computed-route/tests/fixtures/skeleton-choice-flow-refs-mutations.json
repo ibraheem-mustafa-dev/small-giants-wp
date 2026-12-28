@@ -43,8 +43,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-tree.mjs",
-  "find": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) );",
-  "replace": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) ?? m.els[ 0 ] );",
+  "find": ": rendered.get( k ) ?? onlyInState.get( k );",
+  "replace": ": rendered.get( k ) ?? onlyInState.get( k ) ?? m.els[ 0 ];",
   "why": "an unrendered element is given another element"
  },
  {
