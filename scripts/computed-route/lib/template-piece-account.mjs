@@ -36,7 +36,7 @@ import { hasPost, isAccountRow } from './site-build-map.mjs';
 import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { applySignedOutBand } from './template-piece-account-band.mjs';
-import { applyModeBand, modeBandPlan } from './template-piece-account-mode-band.mjs';
+import { applyModeBand, doneScreen, modeBandPlan, placeDoneScreen } from './template-piece-account-mode-band.mjs';
 import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from './template-piece-account-greeting.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
 import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree } from './template-piece-account-read.mjs';
@@ -248,8 +248,17 @@ export function place( ctx, piece ) {
 	const modeBand = [];
 	if ( 'form' === mode && ctx.draftFile && ctx.handoffDir && fs.existsSync( path.join( ctx.handoffDir, ctx.draftFile ) ) ) {
 		const text = fs.readFileSync( path.join( ctx.handoffDir, ctx.draftFile ), 'utf8' );
-		const plan = modeBandPlan( { els: ctx.inventory?.elements || [], root: templateTree( parseTemplate( text ) ), idx: logicOf( text ), tokens: parts.tokens } );
-		const applied = applyModeBand( { tree, plan: plan.plan, db: ctx.db || openDb(), supported: supportedAttributesOf( fs.readFileSync( SUPPORT_FILE, 'utf8' ) ) } );
+		const root = templateTree( parseTemplate( text ) );
+		const idx = logicOf( text );
+		const db = ctx.db || openDb();
+		const supported = supportedAttributesOf( fs.readFileSync( SUPPORT_FILE, 'utf8' ) );
+		// The screen after a new password, where the draft draws one (the account block stands its forms down at that moment).
+		const screen = doneScreen( { root, idx, tokens: parts.tokens, db } );
+		const placedScreen = Boolean( screen.node ) && placeDoneScreen( tree, node, screen.node );
+		placedScreen && modeBand.push( { id: piece.id, block: 'sgs/container', at: 'beside the account block: the screen after a new password', settings: screen.node.innerBlocks.map( ( b ) => b.name ) } );
+		gaps.push( ...screen.notes );
+		const plan = modeBandPlan( { els: ctx.inventory?.elements || [], root, idx, tokens: parts.tokens, done: placedScreen } );
+		const applied = applyModeBand( { tree, plan: plan.plan, db, supported } );
 		modeBand.push( ...applied.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) );
 		gaps.push( ...plan.notes, ...applied.notes );
 	}

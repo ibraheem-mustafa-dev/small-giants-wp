@@ -100,6 +100,10 @@ if ( $show_menu_icons ) {
 $sgs_buffer_level = ob_get_level();
 $wc_output        = '';
 $sgs_view         = sgs_account_current_view();
+// Just after a new password the page's own blocks are the screen (Show to), so the forms and their header stand down.
+if ( 'password-saved' === $sgs_view ) {
+	return;
+}
 $sgs_error_words  = '';
 try {
 	\SGS\Blocks\Account_Endpoints::$active = $attributes;

@@ -87,6 +87,10 @@ const ACCOUNT_VIEW_WORDS = {
 	),
 	'account-lost-sent': __( 'the reset-link-sent screen only', 'sgs-blocks' ),
 	'account-lost-reset': __( 'the new-password form only', 'sgs-blocks' ),
+	'account-password-saved': __(
+		'the moment a new password is saved only',
+		'sgs-blocks'
+	),
 };
 
 /**
@@ -132,7 +136,7 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 			...settings,
 			attributes: {
 				...settings.attributes,
-				/** 'none' | 'logged-in' | 'logged-out' | 'order-owner' | 'order-has-gift' | 'order-no-gift' | 'order-guest' | 'order-viewable' | 'order-not-viewable' | 'order-account-created' | 'order-account-existing' | 'order-collect' | 'order-delivery' | 'account-sign-in' | 'account-tab-sign-in' | 'account-tab-register' | 'account-lost' | 'account-lost-request' | 'account-lost-sent' | 'account-lost-reset' */
+				/** 'none' | 'logged-in' | 'logged-out' | 'order-owner' | 'order-has-gift' | 'order-no-gift' | 'order-guest' | 'order-viewable' | 'order-not-viewable' | 'order-account-created' | 'order-account-existing' | 'order-collect' | 'order-delivery' | 'account-sign-in' | 'account-tab-sign-in' | 'account-tab-register' | 'account-lost' | 'account-lost-request' | 'account-lost-sent' | 'account-lost-reset' | 'account-password-saved' */
 				sgsConditionLoggedIn: { type: 'string', default: 'none' },
 				/** Array of WordPress role slugs, e.g. ['administrator','editor'] */
 				sgsConditionUserRole: {
@@ -706,6 +710,13 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 												'sgs-blocks'
 											),
 											value: 'account-lost-reset',
+										},
+										{
+											label: __(
+												'Just after a new password is saved (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-password-saved',
 										},
 									] }
 									onChange={ ( val ) =>

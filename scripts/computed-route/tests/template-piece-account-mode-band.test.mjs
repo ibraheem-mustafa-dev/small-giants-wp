@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { openDb } from '../lib/db.mjs';
 import { logicOf } from '../lib/template-piece-account-logic.mjs';
-import { applyModeBand, modeBandPlan, rulesFor, viewModes } from '../lib/template-piece-account-mode-band.mjs';
+import { applyModeBand, doneScreen, modeBandPlan, placeDoneScreen, rulesFor, viewModes } from '../lib/template-piece-account-mode-band.mjs';
 import { templateTree } from '../lib/template-piece-account-read.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from '../lib/template-piece-order-plugin.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
@@ -18,12 +18,13 @@ const panel = ( flag, inner ) => `<sc-if value="{{ ${ flag } }}">${ inner }</sc-
 const PW = ( token ) => `<label>P<input type="password" autocomplete="${ token }"></label>`;
 
 // Modes named so that no name tells the view: a = sign in, b = create account, c = the request, d = the link sent, e = the new password, f = saved.
-const draft = ( { table = "{ a: [ 'hello', 'Sign in' ], b: [ 'hello', 'Join' ], c: [ 'oops', 'Reset' ], d: [ 'oops', 'Reset' ], e: [ 'oops', 'Reset' ], f: [ 'done', 'Sorted' ] }[mode]", secondAsk = false, sets = "{ mode: 'd' }" } = {} ) => `<!DOCTYPE html><html><body><x-dc><main><section><div>{{ over }}</div><h1>{{ head }}</h1></section>
+const draft = ( { table = "{ a: [ 'hello', 'Sign in' ], b: [ 'hello', 'Join' ], c: [ 'oops', 'Reset' ], d: [ 'oops', 'Reset' ], e: [ 'oops', 'Reset' ], f: [ 'done', 'Sorted' ] }[mode]", secondAsk = false, sets = "{ mode: 'd' }", saved = null } = {} ) => `<!DOCTYPE html><html><body><x-dc><main><section><div>{{ over }}</div><h1>{{ head }}</h1></section>
 ${ panel( 'isA', `<form><label>E<input type="email" autocomplete="email"></label>${ PW( 'current-password' ) }</form>` ) }
 ${ panel( 'isB', `<form><label>N<input autocomplete="given-name"></label><label>E<input type="email" autocomplete="email"></label>${ PW( 'new-password' ) }</form>` ) }
 ${ panel( 'isC', '<form onSubmit="{{ ask }}"><label>E<input type="email" autocomplete="email"></label></form>' ) }
 ${ panel( 'isD', secondAsk ? '<form><label>E<input type="email" autocomplete="email"></label></form>' : '<p>Sent</p>' ) }
-${ panel( 'isE', `<form>${ PW( 'new-password' ) }${ PW( 'new-password' ) }</form>` ) }</main></x-dc><script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { const S = this.state, mode = S.mode; const copy = ${ table }; return { over: copy[0], head: copy[1], isA: mode === 'a', isB: mode === 'b', isC: mode === 'c', isD: mode === 'd', isE: mode === 'e', ask: () => this.setState( ${ sets } ) }; } }</script></body></html>`;
+${ panel( 'isE', `<form${ saved ? ' onSubmit="{{ save }}"' : '' }>${ PW( 'new-password' ) }${ PW( 'new-password' ) }</form>` ) }
+${ saved ? panel( 'isF', saved ) : '' }</main></x-dc><script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { const S = this.state, mode = S.mode; const copy = ${ table }; return { over: copy[0], head: copy[1], isA: mode === 'a', isB: mode === 'b', isC: mode === 'c', isD: mode === 'd', isE: mode === 'e', isF: mode === 'f', ask: () => this.setState( ${ sets } ), save: () => this.setState( { mode: 'f' } ) }; } }</script></body></html>`;
 const ELS = [ { key: 'Root/2#0', srcOwnText: '{{ over }}', words: 'hello' }, { key: 'Root/3#0', srcOwnText: '{{ head }}', words: 'Sign in' }, { key: 'Root/4#0', srcOwnText: 'Plain', words: 'Plain' } ];
 const read = ( options ) => {
 	const source = draft( options );
@@ -89,3 +90,41 @@ test( 'negative control: a block with no Show-to setting keeps the sign-in view\
 	assert.equal( tree.length, 1 );
 	assert.match( notes[ 0 ], /keeps the sign-in view's words on every view/ );
 } );
+
+// The framework database holds the new Show-to value only once it is reseeded from the block: this stand-in adds it where it is not there yet.
+const seeded = { prepare: ( sql ) => {
+	const q = db.prepare( sql );
+	return { get: ( ...a ) => q.get( ...a ), all: ( ...a ) => q.all( ...a ).map( ( r ) => ( String( r.enum_values ).includes( '"account-lost-reset"' ) && ! r.enum_values.includes( 'account-password-saved' ) ? { ...r, enum_values: r.enum_values.replace( '"account-lost-reset"', '"account-lost-reset","account-password-saved"' ) } : r ) ) };
+} };
+const SCREEN = `<div style="display:flex;flex-direction:column;gap:14px"><div style="width:84px;height:84px">✓</div><div style="color:#8E3444">all sorted</div><h2 style="margin:0;font-size:{{ big }}">Updated</h2><button onClick="{{ back }}" style="height:60px;transition:transform .2s" style-hover="background:#FFF">Sign in →</button></div>`;
+const screenOf = ( saved, over = seeded ) => doneScreen( { ...read( { saved } ), tokens: TOKENS, db: over } );
+
+test( 'MUST FAIL: the screen after a new password becomes ordinary blocks shown at that moment, with the draft\'s literal styles', () => {
+	const { node, notes } = screenOf( SCREEN );
+	assert.deepEqual( notes, [] );
+	assert.equal( node.attributes.sgsConditionLoggedIn, 'account-password-saved' );
+	assert.deepEqual( node.innerBlocks.map( ( b ) => b.name ), [ 'sgs/icon', 'sgs/text', 'sgs/heading', 'sgs/button' ] );
+	const [ mark, line, heading, button ] = node.innerBlocks.map( ( b ) => b.attributes );
+	assert.deepEqual( [ mark.iconSource, mark.emojiChar, line.text, heading.content, heading.level, button.label, button.url ], [ 'emoji', '✓', 'all sorted', 'Updated', 'h2', 'Sign in →', '?' ] );
+	assert.match( heading.sgsCustomCss, /^&\{margin:0\}$/, 'a value the draft fills in is left to the block' );
+	assert.match( button.sgsCustomCss, /& \.sgs-button\{height:60px\} & \.sgs-button:hover\{background:#FFF\}/ );
+	assert.equal( new Set( [ node, ...node.innerBlocks ].map( ( b ) => b.attributes.sgsCustomCssId ) ).size, 5, 'each block has its own scope' );
+} );
+
+test( 'negative controls: a saved line with no heading, a draft with no such panel and a framework without the value make no screen', () => {
+	assert.deepEqual( screenOf( '<div><p>Saved. Sign in.</p></div>' ), { node: null, notes: [] } );
+	assert.deepEqual( screenOf( null ), { node: null, notes: [] } );
+	const without = { prepare: () => ( { get: () => undefined, all: () => [] } ) };
+	assert.match( screenOf( SCREEN, without ).notes[ 0 ], /^gap: / );
+} );
+
+test( 'MUST FAIL: the screen stands beside the account block, and the band words that moment only where the screen is', () => {
+	const account = { name: 'sgs/account', attributes: {}, innerBlocks: [] };
+	const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [ { name: 'sgs/container', attributes: {}, innerBlocks: [ account ] } ] } ];
+	assert.equal( placeDoneScreen( tree, account, { name: 'sgs/container' } ), true );
+	assert.deepEqual( tree[ 0 ].innerBlocks[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/account', 'sgs/container' ] );
+	const words = ( done ) => modeBandPlan( { els: ELS, tokens: TOKENS, ...read( { saved: SCREEN } ), done } ).plan[ 0 ].shown.map( ( s ) => [ s.words, s.rules ] );
+	assert.deepEqual( words( true ), [ [ 'hello', [ 'account-sign-in' ] ], [ 'oops', [ 'account-lost' ] ], [ 'done', [ 'account-password-saved' ] ] ] );
+	assert.deepEqual( words( false ), [ [ 'hello', [ 'account-sign-in' ] ], [ 'oops', [ 'account-lost' ] ] ] );
+} );
+

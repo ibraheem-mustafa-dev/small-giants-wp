@@ -21,7 +21,8 @@ if ( ! function_exists( 'sgs_account_current_view' ) ) {
 	/**
 	 * Which view the block is showing: 'account' (signed in), 'lost' (the lost-password request form), 'lost-sent'
 	 * (its confirmation, WooCommerce's `reset-link-sent` query var), 'lost-reset' (the choose-a-new-password form,
-	 * `show-reset-form`) or 'signin'.
+	 * `show-reset-form`), 'password-saved' (just after a new password, WooCommerce's `password-reset` flag, on a page
+	 * with blocks for that moment) or 'signin'.
 	 *
 	 * @return string
 	 */
@@ -30,7 +31,8 @@ if ( ! function_exists( 'sgs_account_current_view' ) ) {
 			return 'account';
 		}
 		if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'lost-password' ) ) {
-			return 'signin';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: WooCommerce's own flag chooses the view.
+			return ! empty( $_GET['password-reset'] ) && sgs_account_page_has_done_screen() ? 'password-saved' : 'signin';
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only: WooCommerce's own flags choose which view to word.
 		if ( isset( $_GET['reset-link-sent'] ) ) {
@@ -41,6 +43,19 @@ if ( ! function_exists( 'sgs_account_current_view' ) ) {
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		return 'lost';
+	}
+}
+
+if ( ! function_exists( 'sgs_account_page_has_done_screen' ) ) {
+	/**
+	 * Whether the page being shown holds blocks for the moment after a new password (Show to:
+	 * `account-password-saved`). A page without them keeps the sign-in form and its notice.
+	 *
+	 * @return bool
+	 */
+	function sgs_account_page_has_done_screen(): bool {
+		$page = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		return $page instanceof \WP_Post && false !== strpos( (string) $page->post_content, '"sgsConditionLoggedIn":"account-password-saved"' );
 	}
 }
 

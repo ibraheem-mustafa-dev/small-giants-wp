@@ -31,7 +31,8 @@
  *   The account rules read which signed-out view the account page is showing (sgs_account_current_view()):
  *   'account-sign-in' (the sign-in and create-account forms) | 'account-lost' (any lost-password screen) |
  *   'account-lost-request' (the form asking for the email) | 'account-lost-sent' (its confirmation) |
- *   'account-lost-reset' (the new-password form). 'account-tab-sign-in' and 'account-tab-register' follow the account
+ *   'account-lost-reset' (the new-password form) |
+ *   'account-password-saved' (just after a new password is saved). 'account-tab-sign-in' and 'account-tab-register' follow the account
  *   block's two form tabs: the visitor switches those in the browser, so the block renders with a class and the account
  *   block's stylesheet hides it while the other tab is open.
  * - sgsConditionUserRole   : string[] — restrict to specific WP roles
@@ -66,7 +67,7 @@ require_once __DIR__ . '/helpers-order-pickup.php';
 const ORDER_RULES = array( 'order-has-gift', 'order-no-gift', 'order-guest', 'order-viewable', 'order-not-viewable', 'order-account-created', 'order-account-existing', 'order-collect', 'order-delivery' );
 
 /** The account-page Show-to rules account_rule_passes() decides. */
-const ACCOUNT_RULES = array( 'account-sign-in', 'account-tab-sign-in', 'account-tab-register', 'account-lost', 'account-lost-request', 'account-lost-sent', 'account-lost-reset' );
+const ACCOUNT_RULES = array( 'account-sign-in', 'account-tab-sign-in', 'account-tab-register', 'account-lost', 'account-lost-request', 'account-lost-sent', 'account-lost-reset', 'account-password-saved' );
 
 add_filter( 'render_block', __NAMESPACE__ . '\\check_conditional_visibility', 9, 3 );
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\\enqueue_product_reviews_editor_flag' );
@@ -240,9 +241,10 @@ function account_rule_passes( string $rule ): bool {
 		return 0 === strpos( $view, 'lost' );
 	}
 	$views = array(
-		'account-lost-request' => 'lost',
-		'account-lost-sent'    => 'lost-sent',
-		'account-lost-reset'   => 'lost-reset',
+		'account-lost-request'   => 'lost',
+		'account-lost-sent'      => 'lost-sent',
+		'account-lost-reset'     => 'lost-reset',
+		'account-password-saved' => 'password-saved',
 	);
 	return $view === ( $views[ $rule ] ?? 'signin' );
 }

@@ -7,17 +7,20 @@
 //   - the panel holding the sign-in form, and the one holding the create-account form;
 //   - the panel holding a form that asks for an address and no password: the reset-link request;
 //   - the panel holding a form of new-password fields only: the new-password view;
-//   - the mode the request form's own submit handler sets: the link-sent view.
-// A mode that is none of these (signed in already; the new password saved) has no view on the site and is left out, with a note where its
-// words are its own. The site's two form tabs switch in the page, so their wordings use the tab rules.
+//   - the mode the request form's own submit handler sets: the link-sent view;
+//   - the mode the new-password form's own submit handler sets: the new password saved. Where its panel draws a heading it is a screen of its
+//     own, made of ordinary blocks shown at that moment (doneScreen); otherwise the site says it on the sign-in form and the mode is left out.
+// A mode that is none of these (signed in already) has no view on the site and is left out, with a note where its words are its own. The site's two form tabs switch in the page, so their wordings use the tab rules.
 // Pure over its inputs; `db` is read only for which setting holds the rule.
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
-import { boundAttr, ruleAttr } from './template-piece-order-plugin.mjs';
+import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
+import { scopedCssPuts } from './fill-width-gate.mjs';
+import { setAttr } from './tree.mjs';
 
 const SIGN_IN = [ 'signin', 'register' ];
 const LOST = [ 'request', 'sent', 'reset' ];
-const RULES = { signin: 'account-tab-sign-in', register: 'account-tab-register', request: 'account-lost-request', sent: 'account-lost-sent', reset: 'account-lost-reset' };
+const RULES = { signin: 'account-tab-sign-in', register: 'account-tab-register', request: 'account-lost-request', sent: 'account-lost-sent', reset: 'account-lost-reset', done: 'account-password-saved' };
 
 const fieldsOf = ( form ) => below( form ).filter( ( n ) => 'input' === n.tag );
 const tokenOf = ( n ) => String( n.attrs.autocomplete ?? '' ).toLowerCase().trim();
@@ -51,8 +54,83 @@ export function viewModes( root, idx, tokens ) {
 		const sent = m ? modeSetBy( idx, holeKey( asks[ 0 ].attrs.onsubmit ), m.modeVar ) : null;
 		sent && sent !== m.mode && ( out.sent = sent );
 	}
-	1 === renews.length && take( 'reset', renews[ 0 ] );
+	if ( 1 === renews.length ) {
+		const m = take( 'reset', renews[ 0 ] );
+		const saved = m ? modeSetBy( idx, holeKey( renews[ 0 ].attrs.onsubmit ), m.modeVar ) : null;
+		saved && saved !== m.mode && ( out.done = saved );
+	}
 	return out;
+}
+
+// A draft element's own literal declarations: a value filled by the draft's logic and a transition are left to the block.
+const literalCss = ( style ) => String( style ?? '' ).split( ';' ).map( ( d ) => d.trim() ).filter( ( d ) => d.includes( ':' ) && ! d.includes( '{{' ) && ! d.startsWith( 'transition' ) ).join( ';' );
+const HEADING = /^h[1-6]$/;
+
+// The screen the draft shows once a new password is saved, as a container of ordinary blocks shown at that moment (Show to), each carrying
+// its draft element's own literal styles as Custom CSS: { node, notes }. No node where the draft draws no heading for that moment, or the
+// framework holds no such Show-to value.
+export function doneScreen( { root, idx, tokens, db } ) {
+	const none = ( note = null ) => ( { node: null, notes: note ? [ note ] : [] } );
+	const mode = idx ? viewModes( root, idx, tokens ).done : null;
+	const panel = mode ? below( root ).find( ( n ) => [ 'sc-if', 'sc-else' ].includes( n.tag ) && modeOf( idx, n )?.mode === mode ) : null;
+	const wrap = 1 === panel?.children.length ? panel.children[ 0 ] : panel;
+	if ( ! wrap?.children.some( ( n ) => HEADING.test( n.tag ) ) ) {
+		return none();
+	}
+	const rule = ruleAttr( db, 'sgs/container', RULES.done );
+	if ( ! rule ) {
+		return none( 'gap: the draft follows a new password with a screen of its own, and sgs/container has no Show-to value for that moment' );
+	}
+	const notes = [];
+	let at = 0;
+	const styled = ( node, sheets ) => {
+		const css = sheets.filter( ( [ , style ] ) => literalCss( style ) ).map( ( [ selector, style ] ) => `${ selector }{${ literalCss( style ) }}` ).join( ' ' );
+		for ( const put of css ? scopedCssPuts( node, { css, label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } ) : [] ) {
+			setAttr( node, { attr: put.attr, value: put.value, merge: 'replace' } );
+		}
+		return node;
+	};
+	const attrOf = ( name, role ) => db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND attr_type = ? ORDER BY id' ).all( name, role, 'string' )[ 0 ]?.attr_name ?? null;
+	const blockOf = ( name, role, words, extra = {} ) => {
+		const attr = attrOf( name, role );
+		return attr ? { name, attributes: { [ attr ]: words, ...extra }, innerBlocks: [] } : null;
+	};
+	const blocks = wrap.children.map( ( el ) => {
+		const words = el.text;
+		let node = null;
+		if ( HEADING.test( el.tag ) ) {
+			const level = settingEnum( db, 'sgs/heading', 'level' ).find( ( v ) => v === el.tag );
+			node = blockOf( 'sgs/heading', 'text-content', words, level ? { level } : {} );
+			node && styled( node, [ [ '&', el.attrs.style ] ] );
+		} else if ( [ 'button', 'a' ].includes( el.tag ) ) {
+			// `?` is the page itself without WooCommerce's flag, so it opens on the sign-in form.
+			node = blockOf( 'sgs/button', 'text-content', words );
+			const href = node && attrOf( 'sgs/button', 'link-href' );
+			href && ( node.attributes[ href ] = '?' );
+			node && styled( node, [ [ '& .sgs-button', el.attrs.style ], [ '& .sgs-button:hover', el.attrs[ 'style-hover' ] ] ] );
+		} else if ( words && ! el.children.length && ! /[\p{L}\p{N}]/u.test( words ) ) {
+			node = blockOf( 'sgs/icon', 'icon-emoji', words, { iconSource: 'emoji' } );
+			node && styled( node, [ [ '&', el.attrs.style ], [ '& .sgs-icon__emoji', 'font-size:inherit;line-height:1' ] ] );
+		} else if ( words && ! el.children.length ) {
+			node = blockOf( 'sgs/text', 'text-content', words );
+			node && styled( node, [ [ '&', el.attrs.style ] ] );
+		}
+		node || notes.push( `gap: the new-password-saved screen has a part no block takes (${ el.tag }${ words ? `, ${ JSON.stringify( words ) }` : '' })` );
+		return node;
+	} ).filter( Boolean );
+	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, [ [ '&', wrap.attrs.style ] ] );
+	return { node: screen, notes };
+}
+
+// Puts the screen beside the account block, in the card the forms stand in: whether it found it.
+export function placeDoneScreen( tree, account, screen ) {
+	const list = tree || [];
+	const i = list.indexOf( account );
+	if ( i >= 0 ) {
+		list.splice( i + 1, 0, screen );
+		return true;
+	}
+	return list.some( ( n ) => placeDoneScreen( n.innerBlocks, account, screen ) );
 }
 
 // The Show-to rules that cover exactly these views: the whole sign-in pair or every lost-password view the draft draws as one rule.
@@ -71,10 +149,12 @@ export function rulesFor( views, drawn ) {
 
 // What each band text says per view: [ { tpl, shown: [ { words, rules } ] } ] and notes. `els` are the surface's inventory elements
 // ({ key, srcOwnText, words }). A text with one wording on every view is left alone.
-export function modeBandPlan( { els, root, idx, tokens } ) {
+export function modeBandPlan( { els, root, idx, tokens, done = false } ) {
 	const plan = [];
 	const notes = [];
 	const modes = viewModes( root, idx, tokens );
+	// The band words the saved screen only where that screen is on the page.
+	done || delete modes.done;
 	const drawn = Object.keys( modes );
 	if ( ! idx || ! modes.signin || drawn.length < 2 ) {
 		return { plan, notes };
