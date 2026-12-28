@@ -8,6 +8,7 @@
 // a box or pads above or below is left as read, since a taller box would stretch what it draws. Solve and the walker compare the
 // block with the draft's own element, so the values written that differ from it are named in the divergence ledger. Mutates
 // `reads`; returns { lines, ledger }.
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { paintsNoBox } from './fill-cross-start.mjs';
 import { nextId } from './ledger.mjs';
 
@@ -34,7 +35,7 @@ export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries
 			snap.layoutRect = { ...snap.layoutRect, ...box };
 			snap.rect = { ...snap.rect, ...box };
 			const set = { 'margin-top': '0px', 'margin-bottom': '0px' };
-			Math.abs( h - own ) >= 0.5 && ( set[ 'line-height' ] = `${ h }px` );
+			Math.abs( h - own ) >= PX_TOL && ( set[ 'line-height' ] = `${ h }px` );
 			if ( room ) {
 				const [ pad, margin ] = move > 0 ? [ 'padding-top', 'margin-bottom' ] : [ 'padding-bottom', 'margin-top' ];
 				set[ pad ] = `${ room }px`;
