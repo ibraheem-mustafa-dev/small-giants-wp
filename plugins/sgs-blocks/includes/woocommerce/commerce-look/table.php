@@ -104,6 +104,7 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 			continue;
 		}
 		$prefix = sgs_commerce_look_table_prefix( (string) $row_id, $row );
+		$start  = strlen( $css );
 		foreach ( $list as $column ) {
 			$def = $columns[ $column ] ?? array();
 			// A field row's padding keeps the room its floating label needs (helpers.php::sgs_commerce_look_field_padding_css).
@@ -118,8 +119,30 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 				$css .= empty( $row['stack']['hide'] ) ? '' : $selector . ' > ' . $row['stack']['hide'] . '{display:none;}';
 			}
 		}
+		// A row's `joins` names the part WooCommerce draws straight after this one that belongs inside its box (the password under
+		// the create-account tick): the box carries on round it, and the edge the two share is taken off both.
+		if ( ! empty( $row['joins'] ) && strlen( $css ) > $start ) {
+			$css .= sgs_commerce_look_table_joined_css( substr( $css, $start ), $selector, (string) $row['joins'] );
+		}
 	}
 	return $css;
+}
+
+/**
+ * One box drawn round a part and the part that follows it, while that part is on the page.
+ *
+ * @param string $box      The CSS already printed for the box; every rule in it names `$selector`.
+ * @param string $selector Scoped selector of the box (one selector).
+ * @param string $joins    Selector of the following sibling the box carries on round.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_table_joined_css( string $box, string $selector, string $joins ): string {
+	$next = $selector . ' + ' . $joins;
+	return str_replace( $selector, $next, $box )
+		. $next . '{margin-top:0;padding-top:0;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0;}'
+		// A floating label starts where the wrapper's padding does, not at the wrapper's edge.
+		. $next . ' > label{left:auto;}'
+		. $selector . ':has(+ ' . $joins . '){margin-bottom:0;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;}';
 }
 
 /**

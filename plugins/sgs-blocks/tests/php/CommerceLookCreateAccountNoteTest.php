@@ -80,4 +80,22 @@ final class CommerceLookCreateAccountNoteTest extends TestCase {
 		$this->assertStringContainsString( self::SEL . '{color:#123456;}', $css );
 		$this->assertLessThan( strpos( $css, '{color:#123456;}' ), strpos( $css, 'content:"x"' ) );
 	}
+
+	/**
+	 * The box carries on round the password field WooCommerce draws after the tick, and the shared edge comes off both.
+	 */
+	public function test_the_box_carries_on_round_the_password_field(): void {
+		$box  = '.sgs-x.sgs-x .wc-block-checkout__create-account';
+		$join = ' + .wc-block-components-address-form__password';
+		$css  = $this->css(
+			array(
+				'sgsCreateAccountBoxBorderWidth' => array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), '2px' ),
+				'sgsCreateAccountBoxBorderStyle' => 'dashed',
+			)
+		);
+		$this->assertStringContainsString( $box . $join . '{border-style:dashed', $css );
+		$this->assertStringContainsString( $box . $join . '{margin-top:0;padding-top:0;border-top-width:0;', $css );
+		$this->assertStringContainsString( $box . ':has(+ .wc-block-components-address-form__password){margin-bottom:0;border-bottom-width:0;', $css );
+		$this->assertStringNotContainsString( 'address-form__password', $this->css( array() ) );
+	}
 }

@@ -608,6 +608,7 @@
 			"checkout": ".wc-block-checkout__create-account",
 			"root_repeat": 2,
 			"label": "Create account box",
+			"joins": ".wc-block-components-address-form__password",
 			"columns": ["border", "radius", "padding"],
 			"wc_version": "11.2.1",
 			"state": "checkout page; signed out, accounts offered"
