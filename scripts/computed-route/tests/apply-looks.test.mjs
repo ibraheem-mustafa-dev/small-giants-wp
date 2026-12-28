@@ -134,3 +134,10 @@ test( 'a form sent panel that replaces the draft element is paired by its words'
 	} );
 	assert.deepEqual( rules, [ '.sgs-form__button--reset{font-size:13px}' ] );
 } );
+
+test( 'the gap between two lines is closed although the icon centred beside them moves', async () => {
+	const css = '.box{display:flex;align-items:center;gap:16px;padding:18px}.sgs-form-field__file-text{display:flex;flex-direction:column}.ico{width:22px;height:22px;background:#336}';
+	const body = '<div class="root"><p>Supporting document</p><div class="box"><span class="ico"></span><span class="sgs-form-field__file-text"><span>Choose a file</span><span>PDF or PNG</span></span></div><p>Optional certificate</p></div>';
+	const { rules } = await run( { draft: css, clone: `${ css }.sgs-form-field__file-text{gap:2px}`, body } );
+	assert.deepEqual( rules, [ '.sgs-form-field__file-text{row-gap:0}' ] );
+} );

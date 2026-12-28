@@ -220,7 +220,8 @@ export function spaceDiffs( from, to ) {
 		const inside = before.slice( 1 ).filter( ( o ) => o !== outer && holds( outer[ 0 ], o[ 0 ] ) && holds( outer[ 1 ], o[ 1 ] ) && ! holds( o[ 0 ], d ) && ! holds( d, o[ 0 ] ) && ! holds( o[ 1 ], c ) && ! holds( c, o[ 1 ] ) );
 		const near = [ ...inside ].reverse().find( ( [ e, a ], n, list ) => ! list.some( ( [ o, q ] ) => o !== e && holds( o, e ) && holds( q, a ) && ! holds( e, o ) ) );
 		// With no neighbour above it in its box, the space over a part is that box's own inside space.
-		if ( ( ! near || 'y' !== beside( near[ 0 ], d ) ) && ! ( outer === top && draft.wide ) ) {
+		// A part beside another in the block's own box is placed by that neighbour: its own distance from the top adds up every space above it.
+		if ( ( ! near || 'y' !== beside( near[ 0 ], d ) ) && ! ( outer === top && ( draft.wide || ( near && 'x' === beside( near[ 0 ], d ) ) ) ) ) {
 			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', draft: d.y - outer[ 0 ].y, clone: c.y - outer[ 1 ].y, guard: sized( B, 'y' ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
 		}
 		const axis = near ? beside( near[ 0 ], d ) : null;
@@ -235,12 +236,13 @@ export function spaceDiffs( from, to ) {
 		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ).sort( ( p, q ) => p.art - q.art ),
 		off: { ...sizes, ...Object.fromEntries( list.map( ( s ) => [ s.id, Math.abs( s.delta ) ] ) ) },
 		delta: Object.fromEntries( list.map( ( s ) => [ s.id, s.delta ] ) ),
+		art: new Set( list.filter( ( s ) => s.art ).map( ( s ) => s.id ) ),
 	};
 }
 
 // Whether a try is kept: the space moved towards the draft and nothing else (a space or a part's size) moved away from it.
 export function better( was, now, id ) {
-	return undefined !== now.off[ id ] && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
+	return undefined !== now.off[ id ] && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
 }
 
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
