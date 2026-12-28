@@ -267,8 +267,8 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		}
 		if ( steps.length ) {
 			write( 'orderDetailProgress', true, `the draft draws ${ steps.length } steps: ${ JSON.stringify( steps ) }` );
-			stepWords();
 			const posted = steps.findIndex( ( s, i ) => 2 === stageOf( i ) && s.toLowerCase() === statusTable[ 1 ]?.label.toLowerCase() );
+			stepWords( posted >= 0 );
 			posted >= 0 && write( 'orderCompletedStep', 'dispatched', `the draft's completed status and its step ${ posted + 1 } of ${ steps.length } both say ${ JSON.stringify( steps[ posted ] ) }` );
 		}
 		if ( first( 'orderItem' ) ) {
@@ -327,7 +327,8 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 
 	// Each step's words go to WooCommerce's four stages: the first is the order placed, the last the order delivered, the one before it the order
 	// posted, and with four the second is the order being prepared. More steps than stages leave the ones between as a gap.
-	function stepWords() {
+	// Where a finished order stands on the posted step, no order reaches the step after it: that step is saved empty, which leaves it off the page.
+	function stepWords( endsPosted ) {
 		const KEYS = [ 'orderStepPlaced', 'orderStepProcessing', 'orderStepDispatched', 'orderStepDelivered' ];
 		if ( steps.length < 3 ) {
 			gap( 'orderStepPlaced', 'the draft draws fewer steps than an order passes through, so which stage each names is not shown', JSON.stringify( steps ) );
@@ -338,6 +339,10 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 				return;
 			}
 			const key = KEYS[ stageOf( i ) ];
+			if ( endsPosted && 3 === stageOf( i ) ) {
+				write( key, '', `a finished order stands on ${ JSON.stringify( steps[ i - 1 ] ) }, so no order reaches ${ JSON.stringify( steps[ i ] ) }` );
+				return;
+			}
 			write( key, steps[ i ], `the draft's step ${ i + 1 } of ${ steps.length } says ${ JSON.stringify( steps[ i ] ) }` );
 			const note = text( at( 'orderStepNote' ).find( ( n ) => inside( step, n ) ) );
 			const date = DATE.exec( note );

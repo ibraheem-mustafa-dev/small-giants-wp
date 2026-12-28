@@ -128,7 +128,22 @@ test( 'MUST FAIL: with the draft\'s own status table, its colours paint the two 
 	assert.equal( v.ordersPillProcessingBackground, '#F9CF6E' );
 	assert.equal( v.ordersPillCompletedBackground, '#FCEBBE' );
 	assert.equal( v.orderCompletedStep, 'dispatched' );
-	assert.equal( values( run( { orderStepLabel }, { statusTable: [ table[ 0 ], { label: 'With you' } ] } ) ).orderCompletedStep, undefined, 'a completed order on the last step is the block\'s default' );
+	const last = values( run( { orderStepLabel }, { statusTable: [ table[ 0 ], { label: 'With you' } ] } ) );
+	assert.equal( last.orderCompletedStep, undefined, 'a completed order on the last step is the block\'s default' );
+} );
+
+test( 'MUST FAIL: a step no order can reach is saved empty, and a shop whose finished orders stand on the last step keeps it', () => {
+	const step = ( i ) => el( '', { key: `s${ i }` } );
+	const inStep = ( i, text ) => el( text, { key: `s${ i }>x:${ text }` } );
+	const parts = { orderStep: [ 0, 1, 2, 3 ].map( step ), orderStepLabel: [ inStep( 0, 'Placed' ), inStep( 1, 'Baking' ), inStep( 2, 'Posted' ), inStep( 3, 'With you' ) ], orderStepNote: [ inStep( 2, 'Link by email' ), inStep( 3, 'Delivered' ) ] };
+	const posted = values( run( parts, { statusTable: [ { label: 'Baking', colour: '#F9CF6E' }, { label: 'Posted', colour: '#FCEBBE' } ] } ) );
+	assert.equal( posted.orderStepDelivered, '' );
+	assert.equal( posted.orderStepDeliveredNote, undefined );
+	assert.equal( posted.orderStepDispatched, 'Posted' );
+	assert.equal( posted.orderStepDispatchedNote, 'Link by email' );
+	const reached = values( run( parts, { statusTable: [ { label: 'Baking', colour: '#F9CF6E' }, { label: 'With you', colour: '#FCEBBE' } ] } ) );
+	assert.equal( reached.orderStepDelivered, 'With you' );
+	assert.equal( reached.orderStepDeliveredNote, 'Delivered' );
 } );
 
 test( 'MUST FAIL: each step\'s words go to its stage; more steps than stages leave the middle as a gap; a date of its own is a gap', () => {
