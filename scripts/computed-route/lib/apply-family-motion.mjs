@@ -105,6 +105,7 @@ export const motion = {
 		const placed = new Set();
 		const handedOver = new Set();
 		const stagger = {};
+		const itemParts = new Set();
 		if ( ! heroParts ) {
 			const auxKeys = new Set( ( target.aux || [] ).map( ( a ) => a.key ) );
 			const groups = groupsOf( animate, ( c ) => c.key === key || auxKeys.has( c.key ) || ( c.key !== key && null !== c.tpl && ownsGroup( target, { tpl: c.tpl } ) ), auxKeys ).map( ( g ) => ( { ...g, at: siblingTpl( target.tpl, g.tpl ) } ) );
@@ -138,6 +139,7 @@ export const motion = {
 				} else {
 					'items' === place.kind && ( stagger[ place.part ] = rows );
 				}
+				'items' === place.kind && itemParts.add( place.part );
 				parts[ place.part ] = pc;
 				placed.add( group.tpl );
 			}
@@ -217,6 +219,13 @@ export const motion = {
 			ids.push( ...b.ids );
 			settings.push( ...b.settings );
 			'root' === name && fx.push( ...b.fx );
+		}
+		// A root entrance saved with a stagger only carried the items' entrance: once the items part holds its own, and the draft
+		// animates nothing on the block itself, the root's would play the list a second time.
+		const rootCalled = Object.values( parts.root?.calls ?? {} ).some( ( c ) => c.one.length );
+		if ( saved.sgsMotion?.stagger && ! rootCalled && doc.elements.root?.entrance && [ ...itemParts ].some( ( p ) => doc.elements[ p ]?.entrance ) ) {
+			delete doc.elements.root.entrance;
+			whys.push( 'root entrance removed: the items part holds the list entrance' );
 		}
 		const ownCalls = Object.values( calls ).some( ( c ) => c.one.length || c.loops.length );
 		const reached = recordsIn( recordsIndex, [ ...( target.reach || [] ), ...innerIdsOf( calls ) ], target.tpl ).some( ( r ) => isOpenRecord( r, words(), records ) );

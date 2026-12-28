@@ -166,3 +166,13 @@ el.animate( [ { opacity: 0 }, { opacity: 0.4, offset: 0.2 }, { opacity: 0.8 }, {
 	assert.deepEqual( pop.properties[ 0 ].keyframes.map( ( k ) => k.offset ), [ 0, 0.6, 1 ] );
 	assert.deepEqual( list.properties[ 0 ].keyframes.map( ( k ) => k.offset ), [ 0, 0.2, 0.6, 1 ], 'an omitted offset is spaced between the given ones' );
 } );
+
+test( 'a selector keeps its + and > ties: only the paragraph beside or under the named element', async () => {
+	const { matchSelector } = await import( '../lib/intake-inventory-css.mjs' );
+	const el = ( n, tag, parent = null ) => ( { n, tag, parent, attrs: [] } );
+	const elements = [ el( '1', 'section' ), el( '2', 'h2', '1' ), el( '3', 'p', '1' ), el( '4', 'h3', '1' ), el( '5', 'sc-if', '1' ), el( '6', 'p', '5' ) ];
+	assert.deepEqual( matchSelector( elements, 'h2, h2 + p' ).tpl, [ '2', '3' ] );
+	assert.deepEqual( matchSelector( elements, 'h3 + p' ).tpl, [ '6' ] );
+	assert.deepEqual( matchSelector( elements, 'section > p' ).tpl, [ '3', '6' ] );
+	assert.deepEqual( matchSelector( elements, 'div > p' ).tpl, [] );
+} );

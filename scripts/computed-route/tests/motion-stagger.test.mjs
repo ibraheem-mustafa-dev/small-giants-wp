@@ -186,3 +186,14 @@ test( 'MUST FAIL: the delay the browser\'s own animation states wins over the ti
 	assert.equal( delayOf( list, at( null, 119 ) ), 115, 'none stated: timed' );
 	assert.equal( delayOf( { delay_ms: 'wait' }, at( 73 ) ), 73, 'no list to check against: as stated' );
 } );
+
+test( 'an element inside one item of a list is not one of the block\'s items; the loop\'s own child is', () => {
+	const at = ( tag, chain ) => ( { tag, parentChain: chain.map( ( k ) => `Site/${ k }` ) } );
+	const tpl = { elements: {
+		'Site/200': at( 'div', [] ), 'Site/201': at( 'sc-for', [ '200' ] ), 'Site/202': at( 'sc-if', [ '201', '200' ] ),
+		'Site/203': at( 'div', [ '202', '201', '200' ] ), 'Site/204': at( 'p', [ '203', '202', '201', '200' ] ),
+	} };
+	const stagger = ( item ) => run( [ node( 0, 'sgs/nav-drawer-menu', '200' ) ], [ rec( 'A-30', [ item ], '140 + i * 55' ) ], tpl ).flat[ 0 ].attributes.sgsMotion?.stagger;
+	assert.equal( stagger( '204' ), undefined );
+	assert.equal( stagger( '203' )?.step, 55 );
+} );

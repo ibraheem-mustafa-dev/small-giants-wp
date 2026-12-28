@@ -26,6 +26,16 @@ function holderKeyOf( items, template ) {
 	return chains[ 0 ].find( ( k ) => ! items.includes( k ) && chains.every( ( c ) => c.includes( k ) ) ) ?? null;
 }
 
+// Whether an element below a block is one of the block's own list items: the first loop met walking up to the block holds
+// it directly (only a condition may sit between), or no loop lies on the way. An element deeper inside an item is not.
+function isOwnItem( key, above, template ) {
+	const chain = template?.elements?.[ key ]?.parentChain || [];
+	const below = chain.slice( 0, chain.indexOf( above ) );
+	const tagOf = ( k ) => template.elements[ k ]?.tag;
+	const loop = below.findIndex( ( k ) => 'sc-for' === tagOf( k ) );
+	return loop < 0 || below.slice( 0, loop ).every( ( k ) => /^sc-(?:if|helmet)$/.test( tagOf( k ) ?? '' ) );
+}
+
 // The delay the draft gave the first item a block prints, from the samples of the block's own targets that are items: the
 // list's start offset when none was sampled.
 function firstDelay( { r, stagger, own, sampled } ) {
@@ -63,7 +73,7 @@ export function staggerPlans( { records, template, nodes, keyOf, itemsPart = () 
 		for ( const k of items.filter( ( x ) => ! rootAt( x ) ) ) {
 			const above = chainOf( k ).find( rootAt );
 			const at = above && rootAt( above );
-			if ( at && itemsPart( at.n.name ) ) {
+			if ( at && itemsPart( at.n.name ) && isOwnItem( k, above, template ) ) {
 				printed.set( at, { key: above, items: [ ...( printed.get( at )?.items || [] ), k ] } );
 			} else {
 				loose.push( k );

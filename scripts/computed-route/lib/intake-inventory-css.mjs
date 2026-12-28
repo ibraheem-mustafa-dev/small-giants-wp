@@ -195,11 +195,13 @@ function compound( sel ) {
 
 const attrOf = ( e, name ) => e.attrs.find( ( [ a ] ) => a === name )?.[ 1 ] ?? null;
 
-// A selector's compounds, split at combinators outside `[...]` and `(...)`.
+// A selector's compounds, split at combinators outside `[...]` and `(...)`, each with the combinator that ties it to the
+// one before it (`>`, `+`, `~` or a space).
 function splitCompounds( sel ) {
 	const parts = [];
 	let depth = 0;
 	let cur = '';
+	let rel = '';
 	for ( const ch of sel ) {
 		if ( '[('.includes( ch ) ) {
 			depth++;
@@ -207,31 +209,89 @@ function splitCompounds( sel ) {
 			depth = Math.max( 0, depth - 1 );
 		}
 		if ( ! depth && /[\s>+~]/.test( ch ) ) {
-			parts.push( cur );
+			cur && parts.push( { text: cur, rel } );
+			rel = ! /\s/.test( ch ) ? ch : ( cur || ! rel ? ' ' : rel );
 			cur = '';
 		} else {
 			cur += ch;
 		}
 	}
-	return [ ...parts, cur ].filter( Boolean );
+	cur && parts.push( { text: cur, rel } );
+	return parts.map( ( p, i ) => ( { text: p.text, rel: i ? p.rel : '' } ) );
 }
 
-// The stamped elements a selector list matches: { tpl: [n], rule? }. Each selector is matched on its last compound
-// only (a descendant or pseudo part is kept as `rule`); a selector with an unsupported part matches nothing.
+const WRAPPER = /^sc-(if|for|helmet)$/;
+const bare = ( text ) => text.replace( /::?[a-z-]+(\(.*\))?$/i, '' );
+
+// The parent and earlier siblings of the stamped elements as the page draws them: `sc-if` and `sc-for` draw no element.
+function family( elements ) {
+	const byN = new Map( elements.map( ( e ) => [ e.n, e ] ) );
+	const parentOf = ( e ) => {
+		let p = byN.get( e.parent );
+		let conditional = false;
+		for ( ; p && WRAPPER.test( p.tag ); p = byN.get( p.parent ) ) {
+			conditional = true;
+		}
+		return { parent: p ?? null, conditional };
+	};
+	const rows = new Map();
+	const at = new Map();
+	for ( const e of elements.filter( ( x ) => ! x.inHelmet && ! WRAPPER.test( x.tag ) ) ) {
+		const { parent, conditional } = parentOf( e );
+		const row = rows.get( parent?.n ?? null ) ?? [];
+		rows.set( parent?.n ?? null, row );
+		at.set( e.n, { row, i: row.length, parent } );
+		row.push( { e, conditional } );
+	}
+	// The elements a `+` can meet: the one just before, and the ones before it while what was passed over is conditional.
+	const before = ( e ) => {
+		const { row, i } = at.get( e.n );
+		const out = [];
+		for ( let k = i - 1; k >= 0; k-- ) {
+			out.push( row[ k ].e );
+			if ( ! row[ k ].conditional ) {
+				break;
+			}
+		}
+		return out;
+	};
+	return { parentOf: ( e ) => at.get( e.n ).parent, before };
+}
+
+// Whether `e`, matched on `parts[ i ]`, also holds the `>` and `+` ties to the compounds before it. A descendant or `~`
+// tie, a compound this matcher cannot read, and a parent outside the template end the check.
+function holds( e, parts, i, kin ) {
+	const rel = parts[ i ].rel;
+	const tests = ( '>' === rel || '+' === rel ) && compound( bare( parts[ i - 1 ].text ) );
+	if ( ! tests ) {
+		return true;
+	}
+	const parent = '>' === rel ? kin.parentOf( e ) : null;
+	if ( '>' === rel && ! parent ) {
+		return true;
+	}
+	return ( parent ? [ parent ] : kin.before( e ) ).some( ( c ) => tests.every( ( t ) => t( c ) ) && holds( c, parts, i - 1, kin ) );
+}
+
+// The stamped elements a selector list matches: { tpl: [n], rule? }. Each selector is matched on its last compound and
+// its `>` and `+` ties (a descendant or pseudo part is kept as `rule`); a selector with an unsupported part matches nothing.
 export function matchSelector( elements, selector ) {
 	const tpl = new Set();
 	let rule = null;
+	let kin = null;
 	for ( const sel of splitTop( selector ) ) {
 		const parts = splitCompounds( sel );
-		const last = parts[ parts.length - 1 ].replace( /::?[a-z-]+(\(.*\))?$/i, '' );
-		if ( parts.length > 1 || last !== parts[ parts.length - 1 ] ) {
+		const end = parts.length - 1;
+		const last = bare( parts[ end ].text );
+		if ( parts.some( ( p ) => ' ' === p.rel || '~' === p.rel ) || last !== parts[ end ].text ) {
 			rule = `matched on the last compound of ${ selector }`;
 		}
 		const tests = compound( last );
 		if ( ! tests ) {
 			continue;
 		}
-		elements.filter( ( e ) => ! e.inHelmet && ! /^sc-(if|for|helmet)$/.test( e.tag ) && tests.every( ( t ) => t( e ) ) ).forEach( ( e ) => tpl.add( e.n ) );
+		const found = elements.filter( ( e ) => ! e.inHelmet && ! WRAPPER.test( e.tag ) && tests.every( ( t ) => t( e ) ) );
+		found.filter( ( e ) => ! end || holds( e, parts, end, ( kin ??= family( elements ) ) ) ).forEach( ( e ) => tpl.add( e.n ) );
 	}
 	return { tpl: [ ...tpl ], ...( rule ? { rule } : {} ) };
 }

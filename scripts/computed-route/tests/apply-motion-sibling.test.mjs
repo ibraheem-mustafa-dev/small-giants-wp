@@ -71,3 +71,16 @@ test( 'the real A-09 and TR-090 record shapes still hand the chip row to the pos
 	assert.deepEqual( real( [ chip ] ), { ref: 'grid', part: 'filter' } );
 	assert.equal( real( [ stat ] ), null );
 } );
+
+test( 'a root entrance that only carried a saved stagger is removed once the items part holds its own', () => {
+	const own = { entrance: { base: { preset: 'entrance-fade-up', trigger: 'scroll', values: { from: { opacity: 0, translateY: 40 }, duration: 800 } } } };
+	const saved = { sgsMotion: { v: 1, elements: { root: own }, stagger: { apply: true, offset: 0, step: 80 } } };
+	const decide = ( held, list ) => motion.decide( {
+		target: { key: 'grid', ref: 'grid', tpl: 'Root/604#0' }, block: 'sgs/post-grid', saved: held, surface, all, draft: { 1440: { box: { y: 1500 } } },
+		animate: at( list ), recordsIndex: recordIndex( [ record( 'Cards, stats, logo tiles, steps, chips, form fields' ) ], 'D' ), records: [], db, rawSnapshot,
+	} ).find( ( i ) => 'op' === i.status ).writes[ 0 ].value.elements;
+	assert.equal( decide( saved, cards ).root, undefined );
+	// Controls: with no saved stagger the root's entrance is its own, and a call on the root keeps the root's entrance.
+	assert.ok( decide( { sgsMotion: { v: 1, elements: { root: own } } }, cards ).root?.entrance );
+	assert.ok( decide( saved, [ ...cards, { key: 'grid', own: true, tpl: '604', frames, options: { duration: 800, delay: 0, fill: 'backwards' } } ] ).root?.entrance );
+} );
