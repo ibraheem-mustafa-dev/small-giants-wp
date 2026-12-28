@@ -1,5 +1,11 @@
 [
 	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "? [ 'letter-spacing' ] : [] )",
+		"replace": "? [] : [] )",
+		"why": "a heading keeps the site's letter spacing where the draft draws none"
+	},
+	{
 		"file": "lib/fill-part-look.mjs",
 		"find": "const keep = keepAsked || s( 'keep:initial' ).split( ' ' ).includes( property );",
 		"replace": "const keep = keepAsked;",
@@ -31,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'keep:initial': ( loc.keepInitial || [] ).join( ' ' )",
+		"find": "'keep:initial': [ ...( loc.keepInitial || [] ), ...( /^H[1-6]$/.test( el.tagName ) ? [ 'letter-spacing' ] : [] ) ].join( ' ' )",
 		"replace": "'keep:initial': ''",
 		"why": "the page read never carries the list"
 	},

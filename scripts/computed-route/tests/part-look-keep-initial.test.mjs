@@ -67,6 +67,17 @@ test( 'MUST FAIL: the page read carries the locator\'s keepInitial list on each 
 	assert.equal( primitive( 'border-style', found.listed[ 0 ].styles ), 'solid', 'the real computed styles of the ruled button' );
 } );
 
+test( 'MUST FAIL: a part drawn as a heading has its `normal` letter spacing written, since the live heading takes the site\'s', async () => {
+	await page.setContent( '<!doctype html><body><h2 id="a">Reset your password</h2><p id="b">Words</p><p id="c" style="letter-spacing:2px">Spaced</p><h3 id="d" style="letter-spacing:1px">Spaced</h3></body>' );
+	const part = ( tag, pick = 'first' ) => ( { from: 'page', match: { tag: [ tag ] }, pick } );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { title: part( 'h2' ), words: part( 'p' ), spaced: part( 'p', 'last' ), spacedTitle: part( 'h3' ) } }, names: [ 'title', 'words', 'spaced', 'spacedTitle' ], props: READ_PROPS, pages: {} } );
+	assert.equal( primitive( 'letter-spacing', found.title[ 0 ].styles ), 0 );
+	// Opposite: words that are no heading keep the block's own, and a stated spacing is read as it is.
+	assert.equal( primitive( 'letter-spacing', found.words[ 0 ].styles ), null );
+	assert.equal( primitive( 'letter-spacing', found.spaced[ 0 ].styles ), 2 );
+	assert.equal( primitive( 'letter-spacing', found.spacedTitle[ 0 ].styles ), 1 );
+} );
+
 test( 'a draft\'s `normal` line height is the ratio of one line box of its font where the reader read one, and stays unwritten where it read none', () => {
 	const normal = { 'line-height': 'normal', 'font-size': '22px', 'normal:ratio': '1.273' };
 	assert.equal( primitive( 'line-height', styles( { ...normal, 'keep:initial': 'line-height' } ) ), 1.273, 'the block\'s own 1.2 is replaced by the draft\'s normal' );
