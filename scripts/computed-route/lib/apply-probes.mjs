@@ -328,6 +328,11 @@ async function aimAt( page, { finder, resolveSrc, index } ) {
 		return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 	}, [ finder, resolveSrc, index ] );
 	let at = await where();
+	// An entrance still to play or playing moves the tile after it is found: it ends before the tile is aimed at.
+	if ( at ) {
+		await settleAfter( page, 300 );
+		at = await where();
+	}
 	for ( let i = 0; at && i < 8; i++ ) {
 		// A poll interval, not a wait for something: the tile's position is read again until two reads agree (the loop's own condition, at most 8 reads).
 		await page.waitForTimeout( 300 );
@@ -360,6 +365,53 @@ async function multiRead( page, { finder, resolveSrc, selected, chosen, other } 
 	return after?.tile?.[ 'background-color' ] === ground;
 }
 
+// In page: tile `index` of the field, or null.
+function tileAt( finder, resolveSrc, index ) {
+	// eslint-disable-next-line no-new-func
+	const root = new Function( `return (${ resolveSrc });` )()( finder );
+	const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
+	return [ ...( first?.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName )[ index ] ?? null;
+}
+const tileAtSrc = tileAt.toString();
+
+// In page: notes on the window whether the next click reaches tile `index`.
+function watchClick( [ atSrc, finder, resolveSrc, index ] ) {
+	// eslint-disable-next-line no-new-func
+	const tile = new Function( `return (${ atSrc });` )()( finder, resolveSrc, index );
+	window.sgsTileClicked = false;
+	tile?.addEventListener( 'click', () => ( window.sgsTileClicked = true ), { capture: true, once: true } );
+}
+
+// In page: whether tile `index` was picked by the click. A tile with a state to say it by (an ARIA state of the vocabulary, a
+// radio or a tick box) says so; a plain button says nothing, so the click reaching it is the proof.
+function tilePicked( [ atSrc, finder, resolveSrc, matchers, index ] ) {
+	// eslint-disable-next-line no-new-func
+	const tile = new Function( `return (${ atSrc });` )()( finder, resolveSrc, index );
+	if ( ! tile ) {
+		return false;
+	}
+	const on = matchers.some( ( m ) => tile.hasAttribute( m.attr ) && ( null === m.value ? 'false' !== tile.getAttribute( m.attr ) : tile.getAttribute( m.attr ) === m.value ) ) || !! tile.querySelector( 'input:checked' );
+	const says = matchers.some( ( m ) => tile.hasAttribute( m.attr ) ) || !! tile.querySelector( 'input[type=radio], input[type=checkbox]' );
+	return on || ( ! says && true === window.sgsTileClicked );
+}
+
+// Clicks tile `index` and reads it picked. A tile still moving in when aimed at is aimed at once more; a second miss fails the
+// read, so an unpicked look is never recorded as the picked one.
+async function pickTile( page, { finder, resolveSrc, matchers, index, at, args } ) {
+	let aim = at;
+	for ( let attempt = 0; attempt < 2; attempt++ ) {
+		await page.evaluate( watchClick, [ tileAtSrc, finder, resolveSrc, index ] );
+		await page.mouse.click( aim.x, aim.y );
+		await page.mouse.move( 1, 1 );
+		await settleAfter( page, 700 );
+		if ( await page.evaluate( tilePicked, [ tileAtSrc, finder, resolveSrc, matchers, index ] ) ) {
+			return page.evaluate( tileFacts, args( index ) );
+		}
+		aim = ( await aimAt( page, { finder, resolveSrc, index } ) ) ?? aim;
+	}
+	throw new Error( `tile probe: tile ${ index + 1 } of ${ finder } not read, two clicks left it unpicked` );
+}
+
 // The resting tile (the first in no ARIA state at load) read at rest and hovered; the selected look is the tile the page draws picked,
 // read as it stands, or with none picked the resting tile clicked and read. Multi: choosing another tile (the resting one where a tile
 // is drawn picked, else the one after it) leaves the chosen tile chosen or not.
@@ -381,12 +433,11 @@ async function tileProbe( page, { finder, resolveSrc, matchers } ) {
 		hover = await page.evaluate( tileFacts, args( plan.rest ) );
 	}
 	const chosen = null === plan.picked ? plan.rest : plan.picked;
-	if ( null === plan.picked ) {
-		await page.mouse.click( at.x, at.y );
-	}
 	await page.mouse.move( 1, 1 );
 	await settleAfter( page, 700 );
-	const selected = await page.evaluate( tileFacts, args( chosen ) );
+	const selected = null === plan.picked
+		? await pickTile( page, { finder, resolveSrc, matchers, index: chosen, at: ( await aimAt( page, { finder, resolveSrc, index: chosen } ) ) ?? at, args } )
+		: await page.evaluate( tileFacts, args( chosen ) );
 	const other = null === plan.picked ? plan.rest + 1 : plan.rest;
 	return { rest, hover: hover?.hovered ? hover : null, selected, multi: await multiRead( page, { finder, resolveSrc, selected, chosen, other } ) };
 }

@@ -141,3 +141,38 @@ test( 'control: Indus\'s header menu buttons carry no ARIA state, so the first c
 	assert.deepEqual( node.draftSlots[ SLOT ], { tpl: 'Root/50#0' } );
 	assert.equal( node.draftSlotStates, undefined );
 } );
+
+// A field whose tiles arrive late: `script` moves them after the probe first looks, `dead` tiles answer no click.
+async function readMoving( html ) {
+	const p = await browser.newPage( { viewport: { width: 900, height: 600 } } );
+	try {
+		await p.setContent( html );
+		return ( await probeRead( p, { keys: [ 'k' ], finderOf: () => '#f', resolveSrc: RESOLVE, tpls: { k: 't' }, blocks: { k: 'sgs/form-field-tiles' }, side: 'clone', matchers: VOCAB } ) ).k;
+	} finally {
+		await p.close();
+	}
+}
+const unpicked = () => page( [ 'false', 'false', 'false' ] );
+
+test( 'MUST FAIL: tiles still arriving (a delayed entrance) are aimed at where they end up: the picked look is the picked tile', async () => {
+	const t = await readMoving( `${ unpicked() }<style>@keyframes arrive{from{translate:0 220px}to{translate:0 0}}.row{animation:arrive .4s .9s both}</style>` );
+	assert.equal( t.selected.tile[ 'background-color' ], PICKED );
+	assert.equal( t.hover?.hovered, true );
+} );
+
+test( 'MUST FAIL: a click that misses because the tiles moved is aimed again', async () => {
+	// The tiles move away once the pointer first reaches them, before the click.
+	const t = await readMoving( `${ unpicked() }<script>document.getElementById('f').addEventListener('mouseover',()=>{setTimeout(()=>{document.getElementById('f').style.marginTop='220px';},100);},{once:true});</script>` );
+	assert.equal( t.selected.tile[ 'background-color' ], PICKED );
+} );
+
+test( 'MUST FAIL: a tile no click picks is reported as not read, never given a picked look', async () => {
+	const html = unpicked().replace( /<script>[\s\S]*<\/script>/, '' );
+	await assert.rejects( readMoving( html ), /not read/ );
+} );
+
+test( 'plain buttons that say nothing are read picked from their paint', async () => {
+	const html = `<!doctype html><style>${ css( 'data-none' ) }.t.on{background:${ PICKED }}</style><div id="f" class="row"><button type="button" class="t">A</button><button type="button" class="t">B</button></div><script>document.querySelectorAll('.t').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.t').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));</script>`;
+	const t = await readMoving( html );
+	assert.equal( t.selected.tile[ 'background-color' ], PICKED );
+} );
