@@ -11,8 +11,21 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28):** `.claude/causes/2026-12-27-older-differences.json` holds the complete list: 145 differences (102 noticeable, 43 tiny) in 12 build groups, every one checked by a verifier. It is with Bean; nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one `cloning-builder` helper per group, the main session checking each. The groups are the headings of `.claude/reports/2026-12-28-complete-difference-list.md` (not in git). Then fill `after` for the 77 and close that record.
+- **Resume here (2026-12-28):** Bean refused the list of 145 in `.claude/causes/2026-12-27-older-differences.json`; nothing on it is approved, opened or built. Its differences stand, its fixes do not: rework it by "The 145 are reworked" below, then put one new list to Bean.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## The 145 are reworked (28 December)
+
+Bean's words: the fixes "ignore that loads of this 'missing' stuff usually comes from the handoff token/schema files to live in the stylesheet"; "actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing"; "if the clone looks like the test or live site, that doesn't mean that it's what I want"; "look properly for accepted differences, because there are some points that we have marked as accepted differences recently that you have forgotten about"; some points Bean asked to match the draft instead of the finished site, and those stay. Bean's remarks are clues to investigate, never the whole answer.
+
+What went wrong: each fault was compared page against page and given a block setting or Custom CSS. Nobody asked which stage of the route should have carried the value (Spec 48 FR-48-7, FR-48-8, FR-48-41, FR-48-47, FR-48-109; Spec 48A section 3), so a fix could bypass the reader, token or setting that exists.
+
+Steps, in order:
+1. **Rulings.** One list of what Bean has accepted or refused since 3 December, from Bean's own messages, the reviewed register, the plans and memory. Bean emptied every site's `divergences.json` on 3 December because the older rulings were made to get the sites finished (`divergences-record-2026-12-03.md` in each site's `build/qa/`), so those do not count; the later ones were mostly never written into the files. Write the ones still in force into `divergences.json`. A finished site looking like the clone is evidence of nothing: the draft decides unless a later ruling says otherwise. The latest ruling on a point wins.
+2. **Trace each fault through the route:** handoff file and its reader, fact record, stylesheet (`theme-snapshot.json`), database setting (`setting_placements`), Fill's outcome for that element and property (written, unmapped, settled, Custom CSS), Solve and Apply. The fix goes to the first stage that lost the value.
+3. **Regroup** by the stage and rule at fault, drop accepted differences, check with a verifier, propose again.
+
+Found so far: title sizes are stated per device in Eye Care's and Mama's tokens, and `theme-extractor/declared_tokens.py::fluid_size` turns them into a sliding size (Spec 48 FR-33-1 describes that, Spec 32 section 14.2 rules the opposite on 9 November); Eye Care's "toggle track off" colour, the hero title size and the "Added to bag" note's look are already in its stylesheet; animations.json is read by Fill but no movement fault named its record. Working files: `A:/sgs-tmp/m28/rh/`.
 
 ## Is anything else left? (27 December, night)
 
