@@ -1124,7 +1124,10 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			const unfloored = !! resolver?.switchedOffBy?.( row ).some( ( e ) => found( e ) );
 			// A setting the record places is written through the main road's resolver (lib/part-look-resolve.mjs): baseline, equivalence,
 			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
-			if ( ! converted && ! plainNumber && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
+			// A part drawn only after a press (`revealedBy`) was never painted in the block's site look, so the resolver has no effect to
+			// match: its value is written directly, as a border is. A property read as text has no other writer.
+			const unpainted = !! loc.revealedBy && ! raw;
+			if ( ! converted && ! plainNumber && ! unfloored && ! unpainted && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
 				let res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
 				// One value for every width: what only a press shows does not unsettle what the page shows as it opens.
