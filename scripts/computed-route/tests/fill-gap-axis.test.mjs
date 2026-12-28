@@ -57,9 +57,10 @@ test( 'wrapping flex rows of Indus and Mama\'s keep both gaps wherever the read 
 	} );
 } );
 
-test( 'a wrapping flex row\'s row gap paints from the second line, not on the first alone', () => {
+test( 'a wrapping flex row\'s row gap is kept on one line too, since it wraps between the widths read', () => {
 	const r = at( REAL.indusAboutButtons, 1440 );
-	assert.match( judge( 'row-gap', r, { layoutLines: 1 } ), /single-line flex row/, 'one line: the 14px row gap paints nothing' );
+	assert.equal( judge( 'row-gap', r, { layoutLines: 1 } ), null, 'one line here: the 14px row gap still paints once it wraps' );
+	assert.match( judge( 'row-gap', r, { layoutChildren: 1 } ), /rendering 1 child/, 'one child: there is never a second line' );
 	assert.equal( judge( 'row-gap', r, { layoutLines: 2 } ), null, 'two lines: it paints' );
 	assert.equal( judge( 'column-gap', r, { layoutLines: 1 } ), null, 'the column gap separates the items on the line: it paints' );
 } );
@@ -70,7 +71,7 @@ test( 'a flex column: the column gap is the cross-axis gap, the row gap the main
 	assert.equal( judge( 'row-gap', col ), null );
 	const wrapped = { ...col, styles: { 'flex-direction': 'column', 'flex-wrap': 'wrap' } };
 	assert.equal( judge( 'column-gap', wrapped, { layoutLines: 2 } ), null, 'a wrapping column of two columns: the column gap paints' );
-	assert.match( judge( 'column-gap', wrapped, { layoutLines: 1 } ), /single-line flex column/ );
+	assert.equal( judge( 'column-gap', wrapped, { layoutLines: 1 } ), null, 'one column here: a shorter box wraps it, so the gap is kept' );
 	assert.equal( judge( 'column-gap', wrapped ), null, 'no line count read: judged as painting' );
 } );
 
@@ -116,7 +117,7 @@ test( 'the read counts one flex line for a button pair that fits and two when it
 	const narrow = await read( pair( 200 ) );
 	assert.equal( wide.layoutLines, 1 );
 	assert.equal( narrow.layoutLines, 2 );
-	assert.match( gapPaintsNothing( 'row-gap', wide.styles, wide ), /single-line flex row/, 'one line: the 14px row gap paints nothing' );
+	assert.equal( gapPaintsNothing( 'row-gap', wide.styles, wide ), null, 'one line at this width: a narrower one wraps it, so the gap is kept' );
 	assert.equal( gapPaintsNothing( 'row-gap', narrow.styles, narrow ), null, 'two lines: it paints' );
 	assert.equal( gapPaintsNothing( 'column-gap', narrow.styles, narrow ), null );
 } );

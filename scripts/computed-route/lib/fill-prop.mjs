@@ -256,14 +256,13 @@ export function gapPaintsNothing( prop, styles, snap ) {
 	}
 	// A flex container's main-axis gap separates its items wherever there are two or more, and is left to Fill's spacing
 	// ownership (lib/fill-spacing.mjs, which reads the rendered gaps between the children). Its cross-axis gap (the row gap of a
-	// row, the column gap of a column) separates flex lines, so it paints nothing while the items sit on one line: always for
-	// nowrap, and for a wrapping container where the read counted a single line (`layoutLines`, parity/lib/collect.mjs; a
-	// reading without the count is judged as painting).
+	// row, the column gap of a column) separates flex lines, so it paints nothing on a nowrap container, which never holds a second
+	// line. A wrapping container on one line at the widths read wraps between them, so its cross-axis gap is kept (one with
+	// fewer than two children is settled below).
 	if ( ! grid && ( 'row-gap' === prop || 'column-gap' === prop ) && undefined !== styles[ 'flex-direction' ] && undefined !== styles[ 'flex-wrap' ] ) {
 		const column = /^column/.test( styles[ 'flex-direction' ] );
 		const cross = column ? 'column-gap' === prop : 'row-gap' === prop;
-		const oneLine = 'nowrap' === styles[ 'flex-wrap' ] || 1 >= ( snap?.layoutLines ?? Infinity );
-		if ( cross && oneLine ) {
+		if ( cross && 'nowrap' === styles[ 'flex-wrap' ] ) {
 			return `${ prop } on a single-line flex ${ column ? 'column' : 'row' }, where it is the cross-axis gap between flex lines and there is only one line`;
 		}
 	}
