@@ -1602,11 +1602,13 @@
     "rollback": "Nothing: an empty character keeps today's icon"
    },
    "fix": {
-    "rule": "The slider's arrow settings take a typed character as well as an icon's name, as our button does, and the route saves the draft's own typed arrow there at the draft's size; an icon name is saved only where the draft draws that icon",
-    "reuses": "sgs/testimonial-slider arrowIconPrev, arrowIconNext and arrowIconSize; the typed-character printing of sgs/button iconCharacter; lib/fill-typed-glyph.mjs",
+    "rule": "The slider takes a typed arrow as well as a drawn one, in the same way as our button: a character box beside each icon, empty by default, drawn at the arrow's size. The route saves the draft's own typed arrow there, and an icon only where the draft draws one",
+    "reuses": "the iconCharacter setting of sgs/button and its printing and control; lib/fill-typed-glyph.mjs; arrowIconSize",
     "home": {
-     "kind": "existing",
-     "name": "sgs/testimonial-slider arrowIconPrev and arrowIconNext, which also accept a typed arrow"
+     "kind": "new",
+     "name": "sgs/testimonial-slider typed arrow, one box per arrow, as the button has",
+     "tried": "arrowIconPrev and arrowIconNext accept only the name of a library drawing: a typed arrow is stripped to nothing and the chevron returns (sanitize_key in render.php)",
+     "whyNew": "Bean ruled on 21 December that a typed arrow is printed as the draft types it; the button can and this slider cannot"
     }
    },
    "tried": {
@@ -1621,7 +1623,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    }
   },
   {
@@ -1675,11 +1677,11 @@
     "places": 2,
     "right": 1,
     "wrong": 1,
-    "rollback": "Nothing: empty keeps the fixed value"
+    "rollback": "The live Mama's shop saves a Gap on three sliders (22px on the home page, 20/20/14px on two product layouts) that has never acted. It will: the dots there move 6 to 14px lower, on the home page from about 14px to 28px under the cards for the draft's 24px. Looked at before that shop's next deploy"
    },
    "fix": {
-    "rule": "The space goes on the dots row alone, as the space above it, and the route gets a writer for it: the draft's distance from the cards to the dots, less what the press boxes take. The outer box and the row of arrows are left as they are, so no finished site moves",
-    "reuses": "the dots row .sgs-testimonial-slider__controls and its own space above",
+    "rule": "The Gap setting is printed where it can act: as the space between the cards and the dots or arrows row beneath them. The route saves there the draft's distance from the cards to the dots, less what the press boxes take. Where the row stands above the cards nothing is added",
+    "reuses": "the gap setting the block has had all along, and the row .sgs-testimonial-slider__controls",
     "home": {
      "kind": "existing",
      "name": "sgs/testimonial-slider gap, printed on the dots row"
@@ -1697,7 +1699,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read by the cause checker on 28 December. Its correction is written in"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    }
   },
   {
@@ -8240,21 +8242,21 @@
    "lastFix": "18f37c5c7 made an inherited property compare with what the held heading level paints (an address's line height); this side effect was not looked at",
    "layer": "reading",
    "faultPoint": "theme-snapshot.json of Eye Care, styles.elements.h1 font size: clamp(34px, 29.0704px + 1.3146vw, 48px), written by theme-extractor/declared_tokens.py::fluid_size from --size-h1-mobile 34px and --size-h1 48px",
-   "cause": "The draft's token file states two fixed title sizes, 34px on phones and 48px above. fluid_size turns a phone and a desktop size into one range, as agreed on 11 October and written on 24 October. The same agreement says a range that misses the draft at a width we read falls back to a size per device, and that check was never built into this function. The range is right at 375 and 1440 only",
+   "cause": "The draft's token file states two fixed title sizes, 34px on phones and 48px above. fluid_size turns a phone and a desktop size into one sliding range, as chosen on 11 October. On 9 November Bean settled it another way (Spec 32 section 14.2, 17f2b7115): a range the draft writes is copied as written, and separate phone, tablet and desktop sizes stay separate sizes. Spec 48 and this function were never brought in line, so our tool still invents a range, right at 375 and 1440 only",
    "twin": {
     "where": "the same title at 1440 and at 768",
     "difference": "there the theme paint (48 at 1440) or the saved tablet 48 give the draft's size"
    },
    "reach": {
-    "how": "saved heading sizes across the dated Eye Care runs; the 1024 comparison of every Indus page",
-    "places": 2,
-    "right": 0,
-    "wrong": 2,
+    "how": "sliding heading sizes in the three site files: 5 made up by our tool (Mama's 3, Eye Care's 2), 2 written by the draft (Indus)",
+    "places": 7,
+    "right": 2,
+    "wrong": 5,
     "rollback": "the address line height 18f37c5c7 fixed must still be written"
    },
    "fix": {
-    "rule": "A range is kept wherever it lands on the draft's sizes at every width we read, the draft's own ranges always; where a range our tool made up misses a size the draft states, the site file keeps the draft's sizes per device and the theme prints them at our device widths. A letter spacing the draft states relative to its text is kept in that form in the same file",
-    "reuses": "the three sizes declared_tokens.py already reads, settings.custom in the site file, and the theme's own size printer theme/sgs-theme/inc/type-scale-ranges.php::type_scale_ranges_css",
+    "rule": "A range the draft writes is kept word for word. Sizes the draft gives per device stay per device: the site file holds them and the theme prints them at our device widths, and no range is made up from them. A letter spacing the draft states relative to its text is kept in that form in the same file",
+    "reuses": "the three sizes declared_tokens.py already reads; settings.custom in the site file (Spec 32 section 14.3); theme/sgs-theme/inc/type-scale-ranges.php, which prints the per-device preset sizes today and gains the headings. WordPress's own per-device styles reach blocks and not headings: tried on 7.1.3, the heading's phone size is dropped",
     "home": {
      "kind": "stylesheet",
      "name": "the heading sizes per device in the site file, printed by the theme"
@@ -8272,7 +8274,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Bean corrected the history on 28 December: ranges are agreed and stay; the commits of 11 October to 10 November bear it out"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
@@ -8682,18 +8684,18 @@
     "difference": "it gets 'tablet' or 'mobile' and stops at the tier edge"
    },
    "reach": {
-    "how": "belowBreakpoint values in this run's trees",
-    "places": 1,
-    "right": 0,
+    "how": "strips that save a limit in this run's trees: Mama's home, header and checkout header, Eye Care's header. The three headers' strips have no moving twin in the draft and keep the default",
+    "places": 4,
+    "right": 3,
     "wrong": 1,
     "rollback": "EC-002's case (items dropped on wide screens) must keep 'overflow'"
    },
    "fix": {
-    "rule": "The rule that a strip moves as soon as its contents do not fit stays (Bean, 21 December). A strip the draft draws still from a width up, with every item in it, is still from that width when the contents fit as the draft lays them, words on two lines where the draft has two; it still moves there when a client's own words do not fit",
-    "reuses": "limitedBelow, the marquee range setting, labelTextWrap on sgs/trust-bar, assets/js/marquee-ready-gate.js",
+    "rule": "A strip whose every item stands still in the draft from one of our device widths up takes that width as its limit, and its words may take two lines there as the draft's do, so everything stays on screen. Bean's rule that a strip moves as soon as its contents do not fit is kept: it stays the default, and it stays for a strip that drops items or that the draft does not draw still from a device width",
+    "reuses": "limitedBelow in lib/motion-loops.mjs; the marquee limit setting, value tablet; labelTextWrap on sgs/trust-bar",
     "home": {
      "kind": "motion",
-     "name": "marquee below-breakpoint tablet that also moves on overflow, and labelTextWrap for the still row"
+     "name": "the marquee limit set to tablet, and labelTextWrap"
     }
    },
    "tried": {
@@ -8708,7 +8710,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
@@ -11853,14 +11855,14 @@
     "difference": "They repeat; this is a single unit"
    },
    "reach": {
-    "how": "Every button with aria-expanded in the 80 saved inventories that no loop repeats",
+    "how": "Every button with aria-expanded in the 80 saved inventories that no loop repeats: Indus's papers panel, and Mama's blog contents list, which sgs/table-of-contents draws and folds itself",
     "places": 2,
-    "right": 0,
-    "wrong": 2,
+    "right": 1,
+    "wrong": 1,
     "rollback": "question lists would become fixed boxes"
    },
    "fix": {
-    "rule": "One button that opens one panel is an accordion of one item, on the same proof the rule already uses. Where the draft keeps the panel open from a width up with no button, the fold is hidden from that width and the panel's content is shown as an ordinary box there and hidden below it",
+    "rule": "One button that opens one panel is an accordion of one item, on the same proof the rule already uses, unless another block draws that panel itself (the blog's contents list does). Where the draft keeps the panel open from a width up with no button, the fold is hidden from that width and the panel's content is shown as an ordinary box there and hidden below it",
     "reuses": "sgs/accordion with one item, the proof in lib/skeleton-widgets.mjs, sgsHideOnDesktop, sgsHideOnTablet and sgsHideOnMobile",
     "home": {
      "kind": "existing",
@@ -11880,7 +11882,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read by the cause checker on 28 December. Its correction is written in"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    }
   },
   {
@@ -12212,7 +12214,7 @@
     "rollback": "D-35 would stop acting on the block itself too"
    },
    "fix": {
-    "rule": "Every step that writes a look asks the agreed differences first, with the block, the part and the property, by the one reader the correction step already uses for parts. An agreed difference that names no part keeps covering the block's own box only; one that names a part nothing matches is reported and the run fails, as it does for a stale one. D-35, D-38, D-39, D-40 and D-41 each gain their part",
+    "rule": "Every step that writes a look asks the agreed differences first, with the block, the part and the property, through one reader. That reader learns to compare the block and the part, which today only the correction step does: a difference that names no part covers the block's own box only, one that names a part covers that part only, and one that matches nothing on the page is reported and fails the run. D-35, D-38, D-39, D-40 and D-41 each gain their part, and D-41 its property (flex-wrap)",
     "reuses": "lib/ledger.mjs::match, validate and stale; lib/apply-ledger.mjs::placeHit, which reads the part already; filterChipsWrap and sgsChipWrap",
     "home": {
      "kind": "step",
@@ -12222,7 +12224,7 @@
    "tried": {
     "reported": "Mama's help at 375 set to wrap: four lines, nothing past the edge; the shop: 351px in 351, 230px high",
     "second": "D-38 on the product page: asked without a part it would stop 7 correct gaps, so the part is needed",
-    "opposite": "the shop filter buttons and Indus question topics, with no ruling, keep what the draft does",
+    "opposite": "Indus's question topics, which no ruling covers, keep what the draft does; D-38 and D-40, asked as they stand, also match a plain container's gap and shadow, so the part and the block are both needed",
     "invented": "not tried: a ruling with a value for one device"
    },
    "check": {
@@ -12231,7 +12233,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read by the cause checker on 28 December. Its correction is written in"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    }
   },
   {
@@ -12300,8 +12302,8 @@
     "today": "none"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the third checker on 28 December. No gradient setting exists for these tiles, and a rule in Custom CSS can use the colour each tile carries"
    }
   },
   {
@@ -12352,8 +12354,8 @@
     "rollback": "a run would try the 17 useless ones again each time and never settle"
    },
    "fix": {
-    "rule": "A correction that is taken back is remembered together with the saved values of the block and of the blocks inside it that it was checked on; when any of those changes, it is tried again",
-    "reuses": "lib/apply-run-files.mjs::undoneOf and recordChecks, which already drop an entry when its stamp differs",
+    "rule": "A correction that is taken back is remembered together with what it was judged on: the saved values of the block and of the blocks inside it as they stood before it was tried, the block's own drawing code, and the site stylesheet. When any of those changes, it is tried again",
+    "reuses": "lib/apply-run-files.mjs::undoneOf and recordChecks, which already drop an entry when its stamp differs; apply.mjs::renderStamp, which covers movements only today",
     "home": {
      "kind": "step",
      "name": "the memory of taken-back corrections"
@@ -12370,8 +12372,8 @@
     "today": "rgb(104, 114, 124)"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "corrected",
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    }
   },
   {
@@ -12390,7 +12392,7 @@
    },
    "since": {
     "who": "older",
-    "commit": "ceafd7941",
+    "commit": "effd682ca",
     "how": "The waiting number's colour has been the block's own since the step row was built; the words beside it got a setting and the number did not",
     "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
     "kept": [
@@ -12442,8 +12444,8 @@
     "today": "rgb(104, 114, 124)"
    },
    "verifier": {
-    "verdict": "not run",
-    "said": "no verifier has read this entry yet"
+    "verdict": "confirmed",
+    "said": "Read by the third checker on 28 December. No waiting-number colour exists in either settings table; the date of the step row is corrected"
    }
   }
  ],
@@ -48966,5 +48968,6 @@
   "A:/sgs-tmp/m28/vc-mm-g1",
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
- ]
+ ],
+ "proposed": "2026-12-28T16:48:13.000Z"
 }
