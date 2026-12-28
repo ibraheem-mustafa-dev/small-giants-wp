@@ -51,7 +51,7 @@ export function accountedAt( { usedAt, written, out } ) {
 // is not a target. nodes: skeletonNodes(); keyOf( finder ): the inventory key of a target's element; idx:
 // lib/fill-behaviour.mjs::behaviourIndex; drawn: the template keys the surface's skeleton inventory holds
 // (lib/fill-motion.mjs::drawnKeys), null when there is none.
-export function makeHomeOf( { records, nodes, keyOf, idx, template = null, drawn = null } ) {
+export function makeHomeOf( { records, nodes, keyOf, idx, template = null, drawn = null, carries = () => true } ) {
 	const homes = new Map();
 	for ( const n of nodes ) {
 		for ( const t of n.targets ) {
@@ -66,9 +66,10 @@ export function makeHomeOf( { records, nodes, keyOf, idx, template = null, drawn
 				return h;
 			}
 		}
-		for ( const [ key, h ] of homes ) {
-			if ( idx.hostedFor( key ).some( ( x ) => x.r === r ) ) {
-				return h;
+		for ( const n of nodes ) {
+			const t = n.targets.find( ( x ) => keyOf( x.finder ) && idx.hostedFor( keyOf( x.finder ) ).some( ( h ) => h.r === r && carries( n, x.finder, h.b.host ) ) );
+			if ( t ) {
+				return { n, slot: t.slot };
 			}
 		}
 		return null;

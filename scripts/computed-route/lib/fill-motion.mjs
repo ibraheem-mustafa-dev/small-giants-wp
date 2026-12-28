@@ -35,6 +35,7 @@ import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
+import { drawnCarries } from './fill-reveal-marks.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { hoverLiftMove, hoverMovement, ownHoverMovement } from './fill-hover-cover.mjs';
 import { switchesOff } from './block-sheet.mjs';
@@ -487,6 +488,20 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 	rehomeParts( split.parts, { targetKeys, template } );
 	const refused = [];
 	const drawn = drawnKeys( inventory, rootComponent );
+	// A behaviour a script finds by a marker plays only on a node whose drawn element carries it (lib/fill-reveal-marks.mjs).
+	const carries = ( n, finder, selector ) => drawnCarries( inventory, finder?.tpl, selector, !! ( n.node?.itemTemplate || n.node?.eachRecord ) );
+	const markers = new Map( idx.found.filter( ( x ) => x.b.host ).map( ( x ) => [ x.r, x.b.host ] ) );
+	const unmarked = new Map();
+	// Whether `r` plays on this node at the template element `key`: a marker the template puts on that element must be on the drawn one.
+	const playsAt = ( n, finder, key ) => ( r ) => {
+		const selector = markers.get( r );
+		const name = /^\[(data-[a-z0-9-]+)\]$/i.exec( selector ?? '' )?.[ 1 ];
+		if ( ! name || ! ( name in ( template?.elements?.[ key ]?.attrs || {} ) ) || carries( n, finder, selector ) ) {
+			return true;
+		}
+		unmarked.set( r.id, { name, at: ( unmarked.get( r.id )?.at || new Set() ).add( finder.tpl ) } );
+		return false;
+	};
 	const backgroundOf = backgroundWrappers( { nodes, mdb, template, targetKeys, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
 	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused, backgroundOf } );
 	refused.forEach( ( x ) => x.records.forEach( ( r ) => out.unmapped.push( { node: '', block: '', slot: '', property: 'motion', value: r.id, reason: `${ r.id } acts on ${ x.key }, which no block of this surface draws as its own element; the block at ${ x.at } would hold it, but no skeleton inventory says the surface draws ${ x.key }, so it is not adopted` } ) ) );
@@ -530,7 +545,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			// Its records, hosted behaviours, parts and placed behaviours are read at the cell as at the card: the cell is among the target keys,
 			// so nothing moves them up past it.
 			const keys = cell ? [ key, cell ] : [ key ];
-			let own = [ ...keys.flatMap( ( k ) => byElement.get( k ) || [] ), ...keys.flatMap( ( k ) => idx.hostedFor( k ) ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
+			const finders = cell ? [ t.finder, n.node.loopCell ] : [ t.finder ];
+			let own = [ ...keys.flatMap( ( k, i ) => ( byElement.get( k ) || [] ).filter( playsAt( n, finders[ i ], k ) ) ), ...keys.flatMap( ( k, i ) => idx.hostedFor( k ).map( ( x ) => x.r ).filter( playsAt( n, finders[ i ], k ) ) ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
 			const where = { node: ref, block: n.name, slot: t.slot };
 			const partList = keys.flatMap( ( k ) => split.parts.get( k ) || [] );
 			if ( partList.length && ! targets.length ) {
@@ -799,7 +815,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 		b.notes.forEach( ( text ) => out.notes.push( { node: 'site', block: '', slot: '', text: `${ r.id }: ${ text }` } ) );
 	}
 	// A record on this surface that nothing above wrote, reported or noted is named, never left silent.
-	const homeOf = makeHomeOf( { records: all, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ), idx, template, drawn } );
+	const homeOf = makeHomeOf( { records: all, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ), idx, template, drawn, carries } );
+	unmarked.forEach( ( { name, at }, id ) => out.notes.push( { text: `${ id }: its script finds elements by ${ name }, which ${ at.size } drawn element(s) of this surface do not carry, so nothing is written on them` } ) );
 	out.unmapped.push( ...silentRows( { records: all, accounted: new Set( [ ...accountedIds( { used, written, out } ), ...styleSourceIds( { written, records: all } ) ] ), accountedAt: accountedAt( { usedAt, written, out } ), expected, refOf: ( n ) => refOf( flat[ n.index ] ), homeOf } ) );
 	out.handover.push( ...readingProgressHandover( { found: idx.found, homeOf } ) );
 	deferred.forEach( ( write ) => write() );

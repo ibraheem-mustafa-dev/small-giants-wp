@@ -2,7 +2,7 @@
 // none, and a block that already holds a root entrance keeps it (lib/fill-reveal-marks.mjs, FR-48-102).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { revealMarkWrites, isRevealed, REVEAL_PRESET } from '../lib/fill-reveal-marks.mjs';
+import { revealMarkWrites, isRevealed, markIsRead, drawnCarries, REVEAL_PRESET } from '../lib/fill-reveal-marks.mjs';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
@@ -59,4 +59,31 @@ test( 'a marked block with no motion target is reported, not written', () => {
 	const r = run( [ { name: 'sgs/not-a-block', tpl: 'Root/10#0' } ] );
 	assert.equal( r.writes.length, 0 );
 	assert.match( r.unmapped[ 0 ].reason, /no motion target/ );
+} );
+
+test( 'a mark counts only when a script, a stylesheet or a motion record reads it, not when the markup writes it', () => {
+	const marked = [ { name: 'sgs/container', tpl: 'Root/10#0' } ];
+	const with_ = ( reads ) => {
+		const flat = marked.map( () => ( { name: 'sgs/container', attributes: {}, innerBlocks: [], ref: 'r0' } ) );
+		const nodes = [ { index: 0, name: 'sgs/container', parent: null, node: { draftRef: { tpl: 'Root/10#0' } }, children: [], targets: [] } ];
+		return revealMarkWrites( { nodes, flat, refOf: ( n ) => n.ref, inventory, mdb, schema, reads } );
+	};
+	const unread = with_( { sources: [ '<div data-reveal="">x</div>' ], records: [] } );
+	assert.equal( unread.writes.length, 0, 'markup alone plays nothing' );
+	assert.match( unread.notes[ 0 ], /none of its scripts/ );
+	assert.equal( with_( { sources: [ "root.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));" ] } ).writes.length, 1, 'a selector reads it' );
+	assert.equal( with_( { sources: [ 'if (el.hasAttribute("data-reveal")) show(el);' ] } ).writes.length, 1 );
+	assert.equal( with_( { sources: [ '[data-reveal] { opacity: 0; }' ] } ).writes.length, 1, 'a stylesheet reads it' );
+	assert.equal( with_( { sources: [], records: [ { element: { selector: '[data-reveal]' } } ] } ).writes.length, 1, 'a record names it' );
+	assert.equal( markIsRead( 'scroll-reveal', { sources: [ 'el.dataset.scrollReveal' ] } ), true );
+	assert.equal( markIsRead( 'reveal', { sources: [ "querySelectorAll('[data-reveal-image]')" ] } ), false, 'a longer name is another mark' );
+} );
+
+test( 'a behaviour a script finds by a marker plays only on a drawn element that carries it; a loop card reads its whole list', () => {
+	const inv = { elements: [ { key: 'Root/481#0', data: { peek: 'a.jpg' } }, { key: 'Root/481#1' }, { key: 'Root/7#0' }, { key: 'Root/7#1', data: { mag: '' } } ] };
+	assert.equal( drawnCarries( inv, 'Root/481#0', '[data-peek]' ), true );
+	assert.equal( drawnCarries( inv, 'Root/481#1', '[data-peek]' ), false, 'the card with no photo' );
+	assert.equal( drawnCarries( inv, 'Root/7#0', '[data-mag]', true ), true, 'a loop card: any copy of its list' );
+	assert.equal( drawnCarries( inv, 'Root/900#0', '[data-peek]' ), true, 'an element the inventory does not hold is left as it was' );
+	assert.equal( drawnCarries( null, 'Root/481#1', '[data-peek]' ), true );
 } );
