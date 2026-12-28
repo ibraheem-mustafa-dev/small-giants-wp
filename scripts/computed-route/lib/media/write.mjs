@@ -93,7 +93,8 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 			continue;
 		}
 		const visible = Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ][ 0 ] || null ] ) );
-		const composed = slotFromReads( { reads: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { visible: visible[ w ], element: visible[ w ]?.element?.declared ? visible[ w ].element : undefined } ] ) ), schema: slotSchema() } );
+		const drawn = ( v ) => ( v?.markup ? { ...v, markup: drawnMarkup( v.markup ) } : v );
+		const composed = slotFromReads( { reads: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { visible: drawn( visible[ w ] ), element: visible[ w ]?.element?.declared ? visible[ w ].element : undefined } ] ) ), schema: slotSchema() } );
 		out.notes.push( ...composed.notes );
 		const source = {};
 		const tierWidth = Object.fromEntries( WIDTHS.map( ( w ) => [ TIER[ w ], w ] ) );

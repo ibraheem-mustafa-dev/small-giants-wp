@@ -59,9 +59,10 @@ if ( ! function_exists( 'sgs_media_svg_element' ) ) {
 	 * @param string $label      Accessible name; ignored when `$decorative`.
 	 * @param bool   $decorative True to hide the SVG from assistive technology.
 	 * @param string $fit        `cover`, `contain` or '' for the viewBox default.
+	 * @param mixed  $focal      The saved focal point `{x, y}` (0 to 1); without one the drawing keeps the alignment it states.
 	 * @return string The `<svg>` markup, or '' when the sanitiser refuses it.
 	 */
-	function sgs_media_svg_element( string $markup, string $classes, string $id_prefix, string $label, bool $decorative, string $fit ): string {
+	function sgs_media_svg_element( string $markup, string $classes, string $id_prefix, string $label, bool $decorative, string $fit, $focal = null ): string {
 		$markup = trim( $markup );
 		if ( '' === $markup || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			return '';
@@ -86,7 +87,13 @@ if ( ! function_exists( 'sgs_media_svg_element' ) ) {
 			}
 		}
 		if ( 'cover' === $fit || 'contain' === $fit ) {
-			$tags->set_attribute( 'preserveAspectRatio', 'cover' === $fit ? 'xMidYMid slice' : 'xMidYMid meet' );
+			$align = preg_match( '/^\s*(none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max))\b/', (string) $tags->get_attribute( 'preserveAspectRatio' ), $own ) ? $own[1] : 'xMidYMid';
+			if ( is_array( $focal ) && ( isset( $focal['x'] ) || isset( $focal['y'] ) ) ) {
+				// A drawing places by thirds: the near edge, the middle or the far edge on each axis.
+				$third = static fn( $at ) => array( 'Min', 'Mid', 'Max' )[ (int) min( 2, max( 0, floor( (float) ( is_numeric( $at ) ? $at : 0.5 ) * 3 ) ) ) ];
+				$align = 'x' . $third( $focal['x'] ?? null ) . 'Y' . $third( $focal['y'] ?? null );
+			}
+			$tags->set_attribute( 'preserveAspectRatio', 'none' === $align ? $align : $align . ( 'cover' === $fit ? ' slice' : ' meet' ) );
 		}
 		if ( $decorative || '' === $label ) {
 			$tags->set_attribute( 'aria-hidden', 'true' );

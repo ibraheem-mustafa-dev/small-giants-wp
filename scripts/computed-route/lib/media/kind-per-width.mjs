@@ -2,7 +2,8 @@
 // height and mime; Decorative for `alt=""`). Pure; not wired until Stage B.
 //
 // Reads: { 375: visible, 768: visible, 1440: visible }; `visible` is the element showing at that width, or null:
-//   { tag, src, poster, alt, natural: { w, h } | null }   (`picture` reads as the image it resolves to)
+//   { tag, src, poster, alt, natural: { w, h } | null, markup? }   (`picture` reads as the image it resolves to; an inline <svg>
+//   carries its `markup`, which is what tells one drawing from another)
 export const WIDTH_TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const ORDER = [ [ 1440, 'desktop', null ], [ 768, 'tablet', 'desktop' ], [ 375, 'mobile', 'tablet' ] ];
 const KIND_OF_TAG = { img: 'image', picture: 'image', video: 'video', iframe: 'embed', svg: 'svg', 'image-slot': 'image' };
@@ -25,6 +26,9 @@ function sourceOf( v ) {
 	const out = { kind };
 	if ( v.src ) {
 		out.url = v.src;
+	}
+	if ( 'svg' === kind && v.markup ) {
+		out.markup = v.markup;
 	}
 	if ( 'image' === kind || 'video' === kind ) {
 		const mime = mimeOf( v.src );

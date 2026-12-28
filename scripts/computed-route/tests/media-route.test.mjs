@@ -123,3 +123,11 @@ test( 'parity: an identical clone agrees at all widths; a changed kind, ratio or
 	const differs = bad.rows.filter( ( r ) => 'differs' === r.verdict ).map( ( r ) => `${ r.width }:${ r.property }` );
 	assert.deepEqual( differs.sort(), [ '1440:border-radius', '1440:object-fit', '375:kind', '768:ratio' ] );
 } );
+
+test( 'MUST FAIL: a drawing is compared by what it draws: one per device where they differ, one where they are the same', () => {
+	const at = ( markup ) => ( { visible: { tag: 'svg', markup } } );
+	const three = slotFromReads( { reads: { 1440: at( '<svg viewBox="0 0 9 3"/>' ), 768: at( '<svg viewBox="0 0 6 3"/>' ), 375: at( '<svg viewBox="0 0 3 3"/>' ) }, schema: {} } );
+	assert.deepEqual( Object.keys( three.slot.source ), [ 'desktop', 'tablet', 'mobile' ] );
+	const one = slotFromReads( { reads: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, at( '<svg viewBox="0 0 9 3"/>' ) ] ) ), schema: {} } );
+	assert.deepEqual( Object.keys( one.slot.source ), [ 'desktop' ] );
+} );

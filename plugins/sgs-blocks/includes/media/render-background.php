@@ -369,7 +369,8 @@ if ( ! function_exists( 'sgs_bg_media_html' ) ) {
 				'sgs-bg-s' . $n . '-' . substr( md5( $entry['source']['markup'] ), 0, 6 ) . '-',
 				$label,
 				'' === $label,
-				$fit
+				$fit,
+				sgs_media_resolved( $attrs, $slot, 'Focal', $entry['devices'][0] )
 			);
 			if ( '' === $svg ) {
 				continue;

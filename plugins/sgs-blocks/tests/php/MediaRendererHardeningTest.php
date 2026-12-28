@@ -310,6 +310,17 @@ class MediaRendererHardeningTest extends TestCase {
 		$this->assertTrue( sgs_media_needs_helper( '', array(), array( 'effects' => array( 'surface-treatment' ) ) ) );
 	}
 
+	public function test_a_drawing_keeps_its_own_placing_unless_a_focal_point_is_saved(): void {
+		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$this->markTestSkipped( 'SVG slots need WP_HTML_Tag_Processor.' );
+		}
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/media/tier-svg.php';
+		$drawing = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 4" preserveAspectRatio="xMidYMax slice"><path d="M0 0h1"/></svg>';
+		$this->assertStringContainsString( 'preserveAspectRatio="xMidYMax meet"', sgs_media_svg_element( $drawing, 'a', '', '', true, 'contain' ) );
+		$this->assertStringContainsString( 'preserveAspectRatio="xMinYMid slice"', sgs_media_svg_element( $drawing, 'a', '', '', true, 'cover', array( 'x' => 0.1, 'y' => 0.5 ) ) );
+		$this->assertStringContainsString( 'preserveAspectRatio="xMidYMid slice"', sgs_media_svg_element( str_replace( ' preserveAspectRatio="xMidYMax slice"', '', $drawing ), 'a', '', '', true, 'cover' ) );
+	}
+
 	// R6.
 	public function test_r6_inline_svg_keeps_class_styles_and_refuses_off_site_references(): void {
 		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
