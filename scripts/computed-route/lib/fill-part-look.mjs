@@ -185,7 +185,11 @@ export function spacedBelow( instances, unheld ) {
 // the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
 // A control already padded that tall, one that is not a button or link, or one that holds one piece of content above another
 // (`content:stacked`, lib/fill-part-look-page.mjs: more than one line) is as read.
-export function heightPadded( instances, lineHeight = null ) {
+//
+// With `stretched` (a locator's `stretchPadded`), a button that states no height and is drawn taller than its line, padding and
+// borders was stretched by its row: a button centres its content, so half the spare height goes above it (to the whole px) and the
+// rest below.
+export function heightPadded( instances, lineHeight = null, stretched = false ) {
 	const padded = ( i ) => {
 		const s = i.styles || {};
 		const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => /^([\d.]+)px$/.exec( String( s[ p ] ?? '' ).trim() )?.[ 1 ] ).find( Boolean );
@@ -193,6 +197,14 @@ export function heightPadded( instances, lineHeight = null ) {
 		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
 		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
 		const space = Math.floor( ( Number( stated ) - line - border ) / 2 );
+		if ( stretched && ! stated && 'button' === i.tag && line && 'true' !== s[ 'content:stacked' ] ) {
+			const [ above, below ] = [ parseFloat( s[ 'padding-top' ] ) || 0, parseFloat( s[ 'padding-bottom' ] ) || 0 ];
+			const spare = ( parseFloat( s.height ) || 0 ) - line - border - above - below;
+			if ( spare >= 0.5 ) {
+				const top = Math.round( above + spare / 2 );
+				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.round( ( above + below + spare - top ) * 2 ) / 2 }px` } };
+			}
+		}
 		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || 'true' === s[ 'content:stacked' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
 			return i;
 		}
@@ -1014,7 +1026,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		};
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		const padded = ( r ) => ( loc.paddingDrawn ? drawnPadding( heightless ? heightPadded( readFrom( r ), bodyLineHeight ) : readFrom( r ) ) : heightPadded( instances, bodyLineHeight ) );
+		const padded = ( r ) => ( loc.paddingDrawn ? drawnPadding( heightless ? heightPadded( readFrom( r ), bodyLineHeight ) : readFrom( r ) ) : heightPadded( instances, bodyLineHeight, loc.stretchPadded ) );
 		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, 'padding' === r.css_property && ( loc.paddingDrawn || heightless ) ? padded( r ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			if ( loc.noneWhenFolded && /^(margin|padding)/.test( stored.css_property ?? '' ) && ! stored.css_state ) {
 				inst = emptiedWhereFolded( inst, loc.noneWhenFolded, reads );

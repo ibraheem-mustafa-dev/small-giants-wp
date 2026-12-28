@@ -3952,6 +3952,7 @@
 					"pick": "first"
 				},
 				"picker-label-link": {
+					"stretchPadded": true,
 					"from": "pickerLabelRow",
 					"match": {
 						"control": true,

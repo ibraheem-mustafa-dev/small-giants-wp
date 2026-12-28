@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { READ_PROPS, buildLook, findPartsInPage, holdsColumn, widthOnlyFromTrack } from '../lib/fill-part-look.mjs';
+import { READ_PROPS, buildLook, findPartsInPage, heightPadded, holdsColumn, widthOnlyFromTrack } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );
@@ -309,4 +309,17 @@ test( 'MUST FAIL: a two-line option pill the draft gives no padding keeps the br
 test( 'negative control: a one-line option pill with a stated height is still padded to that height', () => {
 	const out = pillRun( { ...pad( '1px', '6px' ), 'decl:height': '50px', 'font-size': '14px', 'line-height': '20px' } );
 	assert.equal( vertical( out ), '15px' );
+} );
+
+// A button its row stretches: the spare height is split into its padding, the top to the whole px.
+test( 'MUST FAIL: a button drawn taller than its line with no stated height takes the spare height as padding; a link does not', () => {
+	const copy = ( tag, styles = {} ) => ( { 1440: [ { tag, styles: { height: '19.5px', 'font-size': '13px', 'line-height': 'normal', 'padding-top': '0px', 'padding-bottom': '1px', 'border-bottom-width': '1px', ...styles } } ] } );
+	const padding = ( instances, stretched ) => {
+		const s = heightPadded( instances, 16 / 13, stretched )[ 1440 ][ 0 ].styles;
+		return [ s[ 'padding-top' ], s[ 'padding-bottom' ] ];
+	};
+	assert.deepEqual( padding( copy( 'button' ), true ), [ '1px', '1.5px' ] );
+	assert.deepEqual( padding( copy( 'button' ), false ), [ '0px', '1px' ] );
+	assert.deepEqual( padding( copy( 'a' ), true ), [ '0px', '1px' ] );
+	assert.deepEqual( padding( copy( 'button', { height: '18px' } ), true ), [ '0px', '1px' ] );
 } );
