@@ -72,6 +72,7 @@
 			"menuCount": ".sgs-account__menu-count",
 			"menuActive": "nav.woocommerce-MyAccount-navigation li.is-active > a",
 			"orderDetailBackLink": ".sgs-account__od-back",
+			"headerBack": ".sgs-account__header-back",
 			"orderDetailPlacedLine": ".sgs-account__od-placed",
 			"od-row": ".sgs-account__od-row--total > span:last-child",
 			"orderDetailText": ".sgs-account__od-text"

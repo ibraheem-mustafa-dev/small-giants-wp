@@ -2599,6 +2599,7 @@
 					"from": "viewBack",
 					"self": true,
 					"match": {},
+					"padInMargin": true,
 					"stackGapBelow": true,
 					"keepInitial": [
 						"margin"
