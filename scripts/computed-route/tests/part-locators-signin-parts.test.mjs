@@ -39,6 +39,15 @@ test( 'the lost-password row is the smallest row holding the keep-me tick and th
 	assert.equal( r.lostPasswordRow[ 0 ].tag, 'div', 'the row, not the form that holds it' );
 } );
 
+test( 'MUST FAIL: the lost-password row takes the type of its link, since WooCommerce wraps the link alone in that line', async () => {
+	const html = ( link ) => `<main><form><label>Password<input type="password"></label><div style="display:flex;font-size:16px;line-height:1.5"><label style="font-size:13px"><input type="checkbox">Keep me signed in</label><a href="#" style="${ link }">Forgotten your password?</a></div><button type="submit">Sign in</button></form></main>`;
+	const small = ( await read( html( 'font-size:12.5px' ) ) ).lostPasswordRow[ 0 ];
+	assert.deepEqual( [ small.styles[ 'font-size' ], small.styles[ 'line-height' ] ], [ '12.5px', '18.75px' ] );
+	// Opposite: a link at the row's own size reads as the row did.
+	assert.equal( ( await read( html( '' ) ) ).lostPasswordRow[ 0 ].styles[ 'font-size' ], '16px' );
+	assert.equal( small.styles[ 'padding-top' ], '0px', 'its box stays the row\'s' );
+} );
+
 test( 'each form\'s heading (Sign in, New here?) is found at 28px', async () => {
 	const r = await read( HTML );
 	assert.deepEqual( words( r, 'authHeading' ), [ 'Sign in', 'New here?' ] );
