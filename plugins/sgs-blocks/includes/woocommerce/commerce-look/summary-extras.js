@@ -204,6 +204,12 @@
 				var note = doc.createElement( 'p' );
 				note.className = 'sgs-checkout-signed-in';
 				note.textContent = config.signedInLine;
+				if ( config.signedInLink && config.signedInLink.url ) {
+					var account = doc.createElement( 'a' );
+					account.href = config.signedInLink.url;
+					account.textContent = config.signedInLink.label;
+					note.append( ' ', account );
+				}
 				contact.appendChild( note );
 			}
 		}

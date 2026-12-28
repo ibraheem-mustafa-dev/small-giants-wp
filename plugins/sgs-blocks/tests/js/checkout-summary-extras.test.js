@@ -213,6 +213,13 @@ describe( 'checkout signed-in line', () => {
 		expect( lines[ 0 ].parentElement.lastElementChild ).toBe( lines[ 0 ] );
 	} );
 
+	test( 'follows the line with the account link when one is configured', () => {
+		run( { editLabel: '', editUrl: '', brand: false, signedInLine: 'Signed in as Sam', signedInLink: { label: 'My account', url: 'https://example.test/my-account/' } } );
+		const line = document.querySelector( '.sgs-checkout-signed-in' );
+		expect( line.textContent ).toBe( 'Signed in as Sam My account' );
+		expect( line.querySelector( 'a' ).getAttribute( 'href' ) ).toBe( 'https://example.test/my-account/' );
+	} );
+
 	test( 'adds nothing without the text', () => {
 		run( { editLabel: 'Edit', editUrl: 'https://example.test/bag/', brand: false, signedInLine: '' } );
 		expect( document.querySelector( '.sgs-checkout-signed-in' ) ).toBeNull();

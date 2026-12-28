@@ -34,7 +34,8 @@ function wp_register_script( $h, $src = false, $deps = array(), $v = false, $f =
 function wp_enqueue_script( $h ) { $GLOBALS['enqueued'][] = $h; }
 function wp_add_inline_script( $h, $js, $pos = 'after' ) { $GLOBALS['inline'][] = array( $h, $js ); return true; }
 function is_user_logged_in() { return ! empty( $GLOBALS['user_email'] ); }
-function wp_get_current_user() { return (object) array( 'user_email' => $GLOBALS['user_email'] ?? '' ); }
+function wp_get_current_user() { return (object) array( 'user_email' => $GLOBALS['user_email'] ?? '', 'first_name' => $GLOBALS['first_name'] ?? '', 'last_name' => '' ); }
+function wc_get_page_permalink( $page ) { return "https://example.test/$page/"; }
 function nocache_headers() { $GLOBALS['nocache'] = ( $GLOBALS['nocache'] ?? 0 ) + 1; }
 function wc_get_cart_url() { return 'https://example.test/bag/'; }
 function woocommerce_register_additional_checkout_field( $args ) { $GLOBALS['fields'][] = $args; }
@@ -210,6 +211,14 @@ if ( function_exists( 'SGS\Blocks\sgs_commerce_look_summary_extras' ) ) {
 	$c = SGS\Blocks\sgs_commerce_look_summary_extras( $sl, 'https://example.test/bag/' );
 	ok( 'Signed in as bean@example.test. This order will be saved to your account.' === ( $c['signedInLine'] ?? null ), 'signedInLine puts the signed-in customer email where %s stands' );
 	ok( 1 === ( $GLOBALS['nocache'] ?? 0 ), 'building the signed-in line (customer email in the page source) marks the response uncacheable' );
+	ok( ! isset( $c['signedInLink'] ), 'no account link without its words' );
+	$named = array( 'sgsCheckoutStrings' => array( 'signedInLine' => 'Signed in as {name}', 'signedInLinkLabel' => 'My account' ) );
+	ok( 'Signed in as bean@example.test' === SGS\Blocks\sgs_commerce_look_summary_extras( $named, '' )['signedInLine'], '{name} falls back to the email of a customer with no name' );
+	$GLOBALS['first_name'] = 'Sam';
+	$n = SGS\Blocks\sgs_commerce_look_summary_extras( $named, '' );
+	ok( 'Signed in as Sam' === $n['signedInLine'] && array( 'label' => 'My account', 'url' => 'https://example.test/myaccount/' ) === ( $n['signedInLink'] ?? null ), '{name} becomes the customer name and the account link is configured' );
+	$GLOBALS['first_name'] = '';
+	$GLOBALS['nocache']    = 1;
 	$GLOBALS['user_email'] = '';
 	$before = $GLOBALS['nocache'];
 	ok( array() === SGS\Blocks\sgs_commerce_look_summary_extras( $sl, 'https://example.test/bag/' ), 'a guest gets no signed-in line and no extras config' );

@@ -207,6 +207,55 @@ function* templateBelow( t ) {
 	}
 }
 
+const SIGNED_IN = /^\s*\{\{\s*[\w.]*?(signed_?in|logged_?in)\s*\}\}\s*$/i;
+
+// The line the contact step shows a signed-in shopper (a box the template shows only while a sign-in value holds), as the
+// checkout's words: `signedInLine` with `%s` for the email and `{name}` for the customer's name, and `signedInLinkLabel` for
+// the link it draws to the account. {} where the step draws none.
+export function signedInLine( source, gaps = [] ) {
+	const attr = ( t, name ) => Object.entries( t.attrs || {} ).find( ( [ key ] ) => key.toLowerCase() === name )?.[ 1 ] ?? '';
+	const stepOf = ( t ) => {
+		let a = t.parent;
+		while ( a && ! STEP_TAGS.includes( a.tag ) ) {
+			a = a.parent;
+		}
+		return a;
+	};
+	const isEmail = ( t ) => 'input' === t.tag && ( 'email' === String( attr( t, 'type' ) || '' ).toLowerCase() || 'email' === String( attr( t, 'autocomplete' ) || '' ).toLowerCase() );
+	const boxes = templateElements( source ).filter( ( t ) => 'sc-if' === t.tag && SIGNED_IN.test( String( attr( t, 'value' ) || '' ) ) && stepOf( t ) && [ ...templateBelow( stepOf( t ) ) ].some( isEmail ) );
+	if ( 1 !== boxes.length ) {
+		boxes.length && gaps.push( `the contact step shows ${ boxes.length } boxes to a signed-in shopper, so no signed-in line is read` );
+		return {};
+	}
+	let link = '';
+	const read = ( t ) => ( t.children || [] ).map( ( c ) => {
+		if ( ! c.tag ) {
+			return c.text;
+		}
+		if ( 'a' === c.tag || 'button' === c.tag ) {
+			link = ws( read( c ) );
+			return '';
+		}
+		return read( c );
+	} ).join( '' );
+	const unknown = [];
+	const line = ws( read( boxes[ 0 ] ).replace( /\{\{\s*([^}]*?)\s*\}\}/g, ( all, name ) => {
+		if ( /e-?mail/i.test( name ) ) {
+			return '%s';
+		}
+		if ( /name|first/i.test( name ) ) {
+			return '{name}';
+		}
+		unknown.push( name );
+		return '';
+	} ) );
+	if ( unknown.length || ! line ) {
+		unknown.length && gaps.push( `the signed-in line prints ${ unknown.join( ', ' ) }, which the checkout has no token for, so it is not written` );
+		return {};
+	}
+	return { signedInLine: line, ...( link ? { signedInLinkLabel: link } : {} ) };
+}
+
 // The words of the password box a template shows only while `ticked` (the account box's `{{ value }}`) holds: its label's own
 // words, else its placeholder. '' when the draft draws no such box.
 function hiddenPasswordLabel( tpl, ticked ) {
@@ -474,6 +523,8 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const newPassword = shownBox ? fieldName( shownBox ) : hiddenPasswordLabel( tpl, tick ? srcAttrs( tick ).checked : null );
 		newPassword && ( strings.newPasswordLabel = newPassword );
 	}
+
+	Object.assign( strings, signedInLine( source, gaps ) );
 
 	// The mobile field the contact step draws, and what the address step (the one asking for a postcode) leaves out.
 	const isTel = ( f ) => 'tel' === typeOf( f ) || /^tel/.test( tokenOf( f ) );

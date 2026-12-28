@@ -271,8 +271,9 @@ function sgs_commerce_look_mark_uncacheable(): void {
  * the order summary, and the text before the Log in link (`sgsCheckoutStrings.loginPrefix`, kept with its trailing
  * space). All are Checkout-only; Cart has its own summary.
  *
- * The signed-in line (`sgsCheckoutStrings.signedInLine`, `%s` standing for the customer's email) is resolved here for
- * the signed-in customer and shown at the end of the Contact step; guests get none. `sgsCouponOpen` opens the coupon
+ * The signed-in line (`sgsCheckoutStrings.signedInLine`, `%s` standing for the customer's email and `{name}` for their
+ * name) is resolved here for the signed-in customer and shown at the end of the Contact step, followed by a link to their
+ * account where `sgsCheckoutStrings.signedInLinkLabel` is set; guests get none. `sgsCouponOpen` opens the coupon
  * panel once when the summary first draws it (`couponOpen`). `sgsCheckoutStrings.summaryShowLabel` and
  * `summaryHideLabel` are the words of the folding summary bar, closed (`barShow`) and open (`barHide`, the closed
  * words when unset).
@@ -291,7 +292,15 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 	$signed = '';
 	$line   = is_array( $attrs['sgsCheckoutStrings'] ?? null ) ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['signedInLine'] ?? '' ) ) ) : '';
 	if ( '' !== $line && function_exists( 'is_user_logged_in' ) && is_user_logged_in() ) {
-		$signed = str_replace( '%s', (string) wp_get_current_user()->user_email, $line );
+		$user   = wp_get_current_user();
+		$name   = trim( ( $user->first_name ?? '' ) . ' ' . ( $user->last_name ?? '' ) );
+		$signed = strtr(
+			$line,
+			array(
+				'%s'     => (string) $user->user_email,
+				'{name}' => '' !== $name ? $name : (string) $user->user_email,
+			)
+		);
 		// The config holds the signed-in customer's email in the page source, so no cache may keep this page. WooCommerce
 		// marks its own checkout page uncacheable, but a Checkout block can sit on any page, so say it here as well.
 		sgs_commerce_look_mark_uncacheable();
@@ -309,6 +318,13 @@ function sgs_commerce_look_summary_extras( array $attrs, string $bag ): array {
 		'signedInLine' => $signed,
 	);
 	// Each key is present only when its switch is on, so the config of a block without it is unchanged.
+	$link = '' !== $signed ? trim( sanitize_text_field( (string) ( $attrs['sgsCheckoutStrings']['signedInLinkLabel'] ?? '' ) ) ) : '';
+	if ( '' !== $link && function_exists( 'wc_get_page_permalink' ) ) {
+		$config['signedInLink'] = array(
+			'label' => $link,
+			'url'   => esc_url_raw( wc_get_page_permalink( 'myaccount' ) ),
+		);
+	}
 	if ( $coupon ) {
 		$config['couponOpen'] = true;
 	}

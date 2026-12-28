@@ -256,7 +256,7 @@ export function CheckoutWordingPanel( { attributes, setAttributes } ) {
 			) ) }
 			<TextControl
 				label={ __(
-					'Signed-in line under Contact (%s becomes the customer email)',
+					'Signed-in line under Contact (%s becomes the customer email, {name} their name)',
 					'sgs-blocks'
 				) }
 				help={ __(
@@ -265,6 +265,19 @@ export function CheckoutWordingPanel( { attributes, setAttributes } ) {
 				) }
 				value={ strings.signedInLine || '' }
 				onChange={ ( value ) => setString( 'signedInLine', value ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			<TextControl
+				label={ __( 'Account link after the signed-in line', 'sgs-blocks' ) }
+				help={ __(
+					'The words of a link to the customer’s account, for example: My account. Leave empty for none.',
+					'sgs-blocks'
+				) }
+				value={ strings.signedInLinkLabel || '' }
+				onChange={ ( value ) =>
+					setString( 'signedInLinkLabel', value )
+				}
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
