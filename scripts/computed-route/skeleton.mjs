@@ -56,7 +56,9 @@ import { tileProducts } from './lib/skeleton-product-tile.mjs';
 import { builderProducts } from './lib/skeleton-pick-builder.mjs';
 import { piecesPass } from './lib/template-pieces-context.mjs';
 import { railPass } from './lib/skeleton-filter-rail.mjs';
-import { panelGiftPass } from './lib/skeleton-panel-gift.mjs';
+import { panelGiftPass, panelUpsellPass } from './lib/skeleton-panel-gift.mjs';
+import { catalogueProducts } from './lib/site-build-cart-content.mjs';
+import { readTargets, recordSites } from './lib/site-targets.mjs';
 
 const FINALISER_PROMPT = 'scripts/computed-route/prompts/skeleton-finaliser.md';
 
@@ -204,6 +206,10 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	r.skeleton = panelGift.tree;
 	r.proposal.templatePieces.placed.push( ...panelGift.placed );
 	r.proposal.templatePieces.notes.push( ...panelGift.notes.map( ( n ) => `${ surface }: ${ n }` ) );
+	// The panel's one-product offer is the basket blocks' own upsell settings, its product the site's (the catalogue's recorded ids).
+	const panelUpsell = panelUpsellPass( { tree: r.skeleton, records: handoffRecords( { repo, client } ), draftDir: p.draftDir, mainFile: p.draftIndex, products: () => catalogueProducts( catalogue, site ? recordSites( site, readTargets() ) : [] ) } );
+	r.proposal.templatePieces.placed.push( ...panelUpsell.placed );
+	r.proposal.templatePieces.notes.push( ...panelUpsell.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 	markSiteTrailOf( { r, repo, client, surface, inventory, facts } );
 	const withoutLook = assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton propose ${ surface }`, cache, allow: allowMissingPaint } );
 	// The draft hashes the inventory was read from: Fill refuses a skeleton whose records do not match the draft (lib/freshness.mjs).

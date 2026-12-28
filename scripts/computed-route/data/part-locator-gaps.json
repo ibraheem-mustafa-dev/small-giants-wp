@@ -208,11 +208,6 @@
 			"iconGlyph",
 			"item-actions",
 			"panel-actions",
-			"upsell",
-			"upsellButton",
-			"upsellImage",
-			"upsellText",
-			"upsellTitle",
 			"wrapper"
 		],
 		"buybox sgs/buybox": [

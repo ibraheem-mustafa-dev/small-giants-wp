@@ -2872,9 +2872,87 @@
 					},
 					"pick": "first",
 					"rel": "wrapper"
+				},
+				"upsell": {
+					"from": "drawer",
+					"match": {
+						"tag": [
+							"div",
+							"aside",
+							"section"
+						],
+						"notInAnchor": "lines",
+						"hasAll": [
+							{
+								"tag": [
+									"img"
+								]
+							},
+							{
+								"tag": [
+									"button",
+									"a"
+								]
+							},
+							{
+								"ownText": true,
+								"text": "words",
+								"control": false
+							}
+						],
+						"not": {
+							"has": {
+								"repeats": true,
+								"has": {
+									"text": "currency"
+								}
+							}
+						}
+					},
+					"smallest": true
 				}
 			},
 			"parts": {
+				"upsell": {
+					"sameAs": "upsell"
+				},
+				"upsellImage": {
+					"from": "upsell",
+					"match": {
+						"tag": [
+							"img"
+						]
+					},
+					"pick": "first"
+				},
+				"upsellTitle": {
+					"from": "upsell",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false
+					},
+					"pick": "first"
+				},
+				"upsellText": {
+					"from": "upsell",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false
+					},
+					"pick": "last"
+				},
+				"upsellButton": {
+					"from": "upsell",
+					"match": {
+						"tag": [
+							"button",
+							"a"
+						]
+					},
+					"pick": "first"
+				},
 				"panel": {
 					"sameAs": "drawer"
 				},

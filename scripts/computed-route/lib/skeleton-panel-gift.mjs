@@ -13,7 +13,7 @@ import path from 'node:path';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
 import { ancestors, below, noteSwitches, switchWords } from './template-piece-gift.mjs';
-import { giftSettings, sideOfLines } from './site-build-cart-content.mjs';
+import { giftSettings, offerBox, offerDraft, sideOfLines } from './site-build-cart-content.mjs';
 import { GIFT } from './site-build-checkout-content.mjs';
 import { treeNodes } from './template-piece-draft.mjs';
 
@@ -26,6 +26,13 @@ const standsOver = ( el ) => [ 'aside', 'dialog' ].includes( el.tag ) || /^(dial
 const checkoutControl = ( el ) => ( 'a' === el.tag || 'button' === el.tag ) && ( /check-?out/i.test( `${ attrOf( el, 'href' ) } ${ attrOf( el, 'onclick' ) }` ) || ( el.children || [] ).some( ( c ) => ! c.tag && /check\s?-?out/i.test( c.text ) ) );
 const inLoop = ( el ) => ancestors( el ).some( ( a ) => 'sc-for' === a.tag );
 
+// A basket panel: an element over the page that draws the order's lines in a loop and leads to the checkout. `apart`: an element
+// whose own loop does not count.
+const basketPanel = ( el, apart = null ) => {
+	const inside = [ ...below( el ) ];
+	return inside.some( ( c ) => 'sc-for' === c.tag && ! ( apart && ancestors( c ).includes( apart ) ) ) && inside.some( checkoutControl );
+};
+
 // The basket panel's gift switches in one component's source: [ { tick, area, box, panel, L } ].
 export function panelSwitches( source ) {
 	const all = [ ...below( parseTemplate( source ) ) ];
@@ -34,10 +41,21 @@ export function panelSwitches( source ) {
 	const L = found.length ? logicOf( source ) : null;
 	return found.flatMap( ( s ) => {
 		const panel = ancestors( s.box ).find( ( a ) => a.tag && standsOver( a ) );
-		const inside = panel ? [ ...below( panel ) ] : [];
-		const lines = inside.some( ( el ) => 'sc-for' === el.tag && ! ancestors( el ).includes( s.box ) );
-		return lines && inside.some( checkoutControl ) ? [ { ...s, panel, L } ] : [];
+		return panel && basketPanel( panel, s.box ) ? [ { ...s, panel, L } ] : [];
 	} );
+}
+
+// The one-product offers the basket panels of one component's source draw, each read as the basket page's is
+// (lib/site-build-cart-content.mjs::offerBox): [ { offer, gaps } ].
+export function panelOffers( source ) {
+	const panels = [ ...below( parseTemplate( source ) ) ].filter( ( el ) => el.tag && standsOver( el ) && basketPanel( el ) );
+	if ( ! panels.length ) {
+		return [];
+	}
+	const L = logicOf( source );
+	const gaps = [];
+	const offer = offerBox( { all: [ ...new Set( panels.flatMap( ( el ) => [ ...below( el ) ] ) ) ], L, gaps } );
+	return offer || gaps.length ? [ { offer, gaps } ] : [];
 }
 
 // Where the block's inner blocks sit for a switch the draft draws at `box`: with the order's lines where it shares their container,
@@ -62,20 +80,52 @@ const componentOf = ( ref ) => {
 	return trail.split( '>' ).pop().split( '@' )[ 0 ] || null;
 };
 
-// Adds the gift block to every panel basket of the tree. { tree, placed: [ { block, at, settings } ], notes }. `records`: the
-// handoff's surface records; `draftDir`, `mainFile`: the draft's folder and the served page's file.
-export function panelGiftPass( { tree, records = [], draftDir, mainFile, settings = giftSettings() } ) {
-	const out = { tree, placed: [], notes: [] };
-	const carts = treeNodes( tree ).map( ( r ) => r.node ).filter( ( n ) => CART === n.name && PANEL_MODES.includes( n.attributes?.displayMode ?? 'drawer' ) && ! ( n.innerBlocks || [] ).some( ( c ) => GIFT === c.name ) );
-	if ( ! carts.length || ! draftDir || ! mainFile ) {
-		return out;
-	}
+const panelCarts = ( tree ) => treeNodes( tree ).map( ( r ) => r.node ).filter( ( n ) => CART === n.name && PANEL_MODES.includes( n.attributes?.displayMode ?? 'drawer' ) );
+
+// The draft files a basket panel may be drawn in: the trigger's component and each drawer, panel or modal drawn on every page.
+function panelFiles( { carts, records, draftDir, mainFile } ) {
 	const components = new Set( [
 		...carts.map( ( n ) => componentOf( n.draftRef ) ),
 		...records.filter( ( r ) => OVERLAYS.includes( r.kind ) && '*' === r.route ).map( ( r ) => r.dc ),
 	].filter( Boolean ) );
 	const files = new Set( [ ...components ].map( ( c ) => ( 'Root' === c ? mainFile : `${ c }.dc.html` ) ) );
-	const found = [ ...files ].map( ( f ) => path.join( draftDir, f ) ).filter( ( f ) => fs.existsSync( f ) ).flatMap( ( f ) => panelSwitches( fs.readFileSync( f, 'utf8' ) ).map( ( s ) => ( { ...s, file: path.basename( f ) } ) ) );
+	return [ ...files ].map( ( f ) => path.join( draftDir, f ) ).filter( ( f ) => fs.existsSync( f ) );
+}
+
+// Writes the draft panel's one-product offer as the upsell settings of every panel basket. Same result shape as panelGiftPass.
+// `products`: the site's products (lib/site-build-cart-content.mjs::productFor's list, or a function giving it).
+export function panelUpsellPass( { tree, records = [], draftDir, mainFile, products = null } ) {
+	const out = { tree, placed: [], notes: [] };
+	const carts = panelCarts( tree ).filter( ( n ) => ! n.attributes?.upsellProductId );
+	if ( ! carts.length || ! draftDir || ! mainFile ) {
+		return out;
+	}
+	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelOffers( fs.readFileSync( f, 'utf8' ) ).map( ( x ) => ( { ...x, file: path.basename( f ) } ) ) );
+	out.notes.push( ...found.flatMap( ( x ) => x.gaps ) );
+	const offers = found.filter( ( x ) => x.offer );
+	if ( 1 !== offers.length ) {
+		offers.length && out.notes.push( `${ offers.length } basket panels offer a product (${ offers.map( ( x ) => x.file ).join( ', ' ) }), so none is placed as the panel's offer` );
+		return out;
+	}
+	const offer = offerDraft( { offer: offers[ 0 ].offer, products, component: '', gaps: out.notes } );
+	if ( offer ) {
+		for ( const cart of carts ) {
+			cart.attributes = { ...( cart.attributes || {} ), ...offer.attrs };
+		}
+		out.placed.push( { block: CART, at: `the offer of ${ CART } (${ carts.length }), read in ${ offers[ 0 ].file }`, settings: Object.keys( offer.attrs ) } );
+	}
+	return out;
+}
+
+// Adds the gift block to every panel basket of the tree. { tree, placed: [ { block, at, settings } ], notes }. `records`: the
+// handoff's surface records; `draftDir`, `mainFile`: the draft's folder and the served page's file.
+export function panelGiftPass( { tree, records = [], draftDir, mainFile, settings = giftSettings() } ) {
+	const out = { tree, placed: [], notes: [] };
+	const carts = panelCarts( tree ).filter( ( n ) => ! ( n.innerBlocks || [] ).some( ( c ) => GIFT === c.name ) );
+	if ( ! carts.length || ! draftDir || ! mainFile ) {
+		return out;
+	}
+	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelSwitches( fs.readFileSync( f, 'utf8' ) ).map( ( s ) => ( { ...s, file: path.basename( f ) } ) ) );
 	if ( 1 !== found.length ) {
 		found.length && out.notes.push( `${ found.length } tick boxes in the basket panel each show a note box (${ found.map( ( s ) => s.file ).join( ', ' ) }), so none is placed as the gift switch` );
 		return out;

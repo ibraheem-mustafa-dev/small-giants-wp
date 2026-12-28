@@ -270,8 +270,14 @@
 				}
 			],
 			"home": {
-				"type": "missing",
-				"reason": "drawer content beyond sgs/cart's settings needs the extras slot (Spec 27 hand-off, spec 48 section 16)"
+				"type": "setting",
+				"block": "sgs/cart",
+				"part": "upsell",
+				"settings": [
+					"^upsellTitle$",
+					"^upsellText$",
+					"^upsellButtonLabel$"
+				]
 			}
 		},
 		{

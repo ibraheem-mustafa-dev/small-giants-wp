@@ -220,7 +220,7 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 
 // A picture an element draws: an `img`, or a box whose own style paints an image and holds no words.
 const isPicture = ( el ) => 'img' === el.tag || ( /background(-image)?\s*:[^;]*url\(/i.test( el.attrs?.style ?? '' ) && ! wordsOf( el ) );
-const AMOUNT = /[£$€]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?[£$€]/g;
+const AMOUNT = /[£$€]\s?\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:,\d{3})*(?:\.\d+)?\s?[£$€]/g;
 
 // The one-product offer the basket draft draws beside its lines: { key, box, value, picture, title, body, add, texts, label, added }
 // or null. It is an `<sc-if>` outside the lines loop and the empty box, holding one card with a picture, words and one button or
@@ -260,7 +260,7 @@ export function offerBox( { all, L = null, empty = null, gaps = [] } ) {
 }
 
 // The offer with the site's product id, or null with a gap: a product the site does not hold, or a site that was not read.
-function offerDraft( { offer, products, component, gaps } ) {
+export function offerDraft( { offer, products, component, gaps } ) {
 	if ( ! offer ) {
 		return null;
 	}
