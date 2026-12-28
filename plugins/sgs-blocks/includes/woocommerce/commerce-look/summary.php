@@ -278,5 +278,26 @@ function sgs_commerce_look_stack_below_css( array $attrs, string $block, string 
 	if ( '' === $layout || '' === $parts ) {
 		return '';
 	}
-	return '@media (width < ' . $below . '){' . $layout . '{flex-direction:column;}' . $parts . '{width:100%;max-width:none;flex:0 0 auto;padding-left:0;padding-right:0;}}';
+	$css = '@media (width < ' . $below . '){' . $layout . '{flex-direction:column;}' . $parts . '{width:100%;max-width:none;flex:0 0 auto;padding-left:0;padding-right:0;}}';
+
+	// The reset above takes WooCommerce's own side padding. A side column that is the summary card keeps the card's:
+	// restated at the reset's strength and after it.
+	if ( true === ( $attrs['sgsSummaryWrapsButton'] ?? false ) ) {
+		$sides = array_map(
+			static fn( $box ) => array_intersect_key( (array) $box, array_flip( array( 'left', 'right' ) ) ),
+			(array) ( $attrs['sgsSummaryPadding'] ?? array() )
+		);
+		$css  .= sgs_emit_responsive_css(
+			sgs_commerce_look_selector( 'summary_sidebar_holding', $block, $scope . $root ),
+			array(
+				array(
+					'value'        => $sides,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
+	}
+	return $css;
 }

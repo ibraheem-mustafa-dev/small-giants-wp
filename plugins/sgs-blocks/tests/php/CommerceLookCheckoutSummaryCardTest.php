@@ -128,4 +128,15 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 		$this->assertSame( '.wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block', $rows['summary_in_sidebar']['checkout'] );
 		$this->assertSame( $rows['summary']['cart'], $rows['summary_in_sidebar']['cart'], 'the cart row is the one it always used' );
 	}
+
+	public function test_the_stacking_reset_leaves_a_card_column_its_side_padding(): void {
+		$css  = $this->css( self::CARD + array( 'sgsSummaryWrapsButton' => true, 'sgsStackBelow' => '1024px' ), 'checkout' );
+		$tail = substr( $css, (int) strpos( $css, 'padding-left:0;padding-right:0;}}' ) );
+		$this->assertStringContainsString( 'padding-right:24px;', $tail );
+		$this->assertStringContainsString( 'padding-left:24px;', $tail );
+		$this->assertStringNotContainsString( 'padding-top', $tail );
+
+		$off = $this->css( self::CARD + array( 'sgsStackBelow' => '1024px' ), 'checkout' );
+		$this->assertStringNotContainsString( '.sgs-x.sgs-x.sgs-x.sgs-x', $off );
+	}
 }
