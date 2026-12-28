@@ -45,8 +45,13 @@
 .sgs-icon {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	vertical-align: middle;
+}
+
+/* A shape never shrinks, so the icon round it does not either. */
+.sgs-icon:has(.sgs-icon__shape) {
+	flex-shrink: 0;
 }
 
 /* Icon alignment places the whole icon (link and shape together) along the inline axis. */
