@@ -61,6 +61,32 @@ function viewShown( [ host, tpls ] ) {
 	return [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].some( ( el ) => tpls.includes( el.getAttribute( 'data-dc-tpl' ) ) && el.closest( '.sc-host' )?.dataset.scName === host && el.getBoundingClientRect().height > 1 );
 }
 
+// In-page: the space the draft draws between the items of the row holding the submit button of the form with the fields `tpls`,
+// as the page stands: the column gap where they sit side by side, the row gap where they stack. Null where the button shares no
+// flex row.
+export function buttonRowGap( [ host, tpls ] ) {
+	const fields = [ ...document.querySelectorAll( 'input, select, textarea' ) ].filter( ( el ) => el.closest( '.sc-host' )?.dataset.scName === host && tpls.some( ( t ) => el.closest( `[data-dc-tpl="${ t }"]` ) ) );
+	const shown = ( el ) => el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height > 1;
+	let form = fields[ 0 ];
+	const submits = ( el ) => [ ...el.querySelectorAll( 'button:not([type="button"]):not([type="reset"]), input[type="submit"]' ) ].filter( shown );
+	while ( form && ! ( fields.every( ( f ) => form.contains( f ) ) && submits( form ).length ) ) {
+		form = form.parentElement;
+	}
+	for ( let row = form && submits( form ).at( -1 ).parentElement; row && ! fields.some( ( f ) => row.contains( f ) ); row = row.parentElement ) {
+		const items = [ ...row.children ].filter( shown );
+		if ( items.length < 2 ) {
+			continue;
+		}
+		const s = getComputedStyle( row );
+		if ( ! s.display.endsWith( 'flex' ) ) {
+			return null;
+		}
+		const [ a, b ] = items.map( ( el ) => el.getBoundingClientRect() );
+		return parseFloat( b.top >= a.bottom - 1 ? s.rowGap : s.columnGap ) || null;
+	}
+	return null;
+}
+
 // In-page: raises the draft form's own submit event, for a handler whose state key is worked out when the page renders (a record
 // names it from the source). The draft's handler cancels the event; nothing leaves the page.
 function raiseSubmit( [ host, forms ] ) {
@@ -269,12 +295,14 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 				const replaces = ( await page.evaluate( shownFields, [ component, fields ] ) ) < before;
 				const hidesBeside = sharing.length > 0 && ! await page.evaluate( viewShown, [ component, sharing ] );
 				const views = {};
+				const rowGaps = {};
 				for ( const w of WIDTHS ) {
 					await page.setViewportSize( { width: w, height: size?.height || 900 } );
 					await settleAnimations( page, { floor: 200, cap: 3000 } );
 					views[ TIER[ w ] ] = await page.evaluate( readView, [ component, tpls, Object.keys( GLYPHS ), PX_TOL ] );
+					rowGaps[ TIER[ w ] ] = replaces ? null : await page.evaluate( buttonRowGap, [ component, fields ] );
 				}
-				return { replaces, views, hidesBeside };
+				return { replaces, views, hidesBeside, rowGaps };
 			} finally {
 				size && await page.setViewportSize( size );
 				await restoreDraftState( page, SLOT );
@@ -283,7 +311,7 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readView_ );
-		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 5 }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form sent view', { inputs: { ...pageInputs( read ), component, keys: sent.st.state_keys, tpls, fields, read: 6 }, read: readIt } ) : await readIt();
 		if ( ! seen?.views?.desktop || ! ( seen.views.desktop.heading || seen.views.desktop.paragraphs.length ) ) {
 			notes.push( `the sent view of ${ record.id } could not be shown (${ JSON.stringify( sent.st.state_keys ) }), so only the words the draft's source states are written` );
 			continue;
@@ -533,6 +561,10 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 	const { views, words, replaces, hovers = {} } = view;
 	const at = views.desktop;
 	const lost = new Set();
+	// A row holding one button as the form loads gets its space between items from the sent view, where the draft's row holds two;
+	// a gap the form already holds stays.
+	const gaps = Object.fromEntries( Object.entries( view.rowGaps || {} ).filter( ( [ , gap ] ) => gap ) );
+	const actionsGap = Object.keys( attributes.actionsGap || {} ).length ? null : tiered( gaps, ( gap ) => `${ gap }px` );
 	const token = ( name ) => tokenOf( name ) ?? ( lost.add( name ), null );
 	const heading = sentText( at.heading, words, token );
 	const message = at.paragraphs.map( ( p ) => sentText( p, words, token ) ).filter( Boolean );
@@ -583,6 +615,7 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 		}
 	}
 	view.hidesBeside && want.push( [ 'successHidesBeside', true ] );
+	actionsGap && want.push( [ 'actionsGap', actionsGap ] );
 	const unbuilt = ( property, value, reason ) => out.unmapped.push( { property, value, slot: '', reason } );
 	( at.rest || [] ).forEach( ( text ) => unbuilt( 'sent view words', text.slice( 0, 80 ), `${ block }'s sent view holds a heading, one message and one button, so these words are not built` ) );
 	lost.forEach( ( name ) => unbuilt( 'sent view value', name, `no field or reference gives the value {{ ${ name } }}, so the sentence quoting it is left out` ) );

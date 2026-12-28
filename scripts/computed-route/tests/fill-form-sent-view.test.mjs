@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { readView, sentViewWrites } from '../lib/fill-form-sent.mjs';
+import { buttonRowGap, readView, sentViewWrites } from '../lib/fill-form-sent.mjs';
 import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 
 // The parts read from `html`, every element numbered by its data-dc-tpl: each part named by its numbers.
@@ -72,4 +72,23 @@ test( 'a message on a button\'s line is read as beside it', async () => {
 	assert.equal( row.at.beside, true );
 	const under = await parts( '<div><button data-dc-tpl="20">Send</button><p data-dc-tpl="1">Thanks, I will come back to you shortly.</p></div>' );
 	assert.equal( under.at.beside, false );
+} );
+
+test( 'the space in the submit button row is read once the sent line stands beside the button, and written as the row gap', async () => {
+	const browser = await ( await loadChromium() ).chromium.launch();
+	let gap;
+	try {
+		const page = await browser.newPage();
+		await page.setContent( '<div class="sc-host" data-sc-name="Page"><div data-dc-tpl="1"><input><div style="display:flex;flex-wrap:wrap;gap:14px;width:400px"><button style="width:120px">Send</button><p id="sent" hidden style="margin:0;width:200px">Thank you.</p></div></div></div>' );
+		assert.equal( await page.evaluate( buttonRowGap, [ 'Page', [ '1' ] ] ), null, 'one item: nothing to separate' );
+		await page.evaluate( () => { document.querySelector( '#sent' ).hidden = false; } );
+		gap = await page.evaluate( buttonRowGap, [ 'Page', [ '1' ] ] );
+	} finally {
+		await browser.close();
+	}
+	assert.equal( gap, 14 );
+	const view = { replaces: false, views: { desktop: { heading: null, paragraphs: [], rest: [] } }, words: {}, rowGaps: { desktop: gap, tablet: gap, mobile: gap } };
+	const writes = ( attributes ) => sentViewWrites( { block: 'sgs/form', attributes, view, tokenOf: () => null, has: () => true } ).writes.filter( ( w ) => 'actionsGap' === w.attr );
+	assert.deepEqual( writes( {} ).map( ( w ) => w.value ), [ { desktop: '14px' } ] );
+	assert.deepEqual( writes( { actionsGap: { desktop: '8px' } } ), [] );
 } );
