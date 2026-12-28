@@ -337,6 +337,8 @@ if ( 'horizontal' === $orientation && $sgs_tl_ring_hover > 1.0 ) {
 	$sgs_tl_ring_room = 'calc(var(--sgs-date-ring-size,3rem) * ' . rtrim( rtrim( number_format( ( $sgs_tl_ring_hover - 1.0 ) / 2, 4, '.', '' ), '0' ), '.' ) . ' + 2px)';
 	$scoped_css[]     = $root_sel . ' .sgs-timeline__list{' . sgs_gallery_scroll_bleed_declarations( true )
 		. 'padding-inline:' . $sgs_tl_ring_room . ';margin-inline:calc(-1 * ' . $sgs_tl_ring_room . ');scroll-padding-inline:' . $sgs_tl_ring_room . ';}';
+	// The block holds its own edges, so the list's negative margin cannot pass through them and move it.
+	$scoped_css[] = ':where(' . $root_sel . '){display:flow-root;}';
 }
 
 // Connector line style (connectorLineStyle) through the shared emitter: a dashed or dotted rail is a zero-width (vertical)

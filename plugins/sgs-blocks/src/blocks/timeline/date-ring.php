@@ -106,5 +106,19 @@ if ( ! empty( $attributes['dateRingSize'] ) && is_array( $attributes['dateRingSi
 	if ( '' !== $dr_size ) {
 		$scoped_css[]           = $dr_size;
 		$wrapper_args['class'] .= ' sgs-timeline--date-ring';
+		// The connecting line is placed from the block's space at the top: its saved padding, else the stylesheet's.
+		require_once dirname( __DIR__, 3 ) . '/includes/container-scroll-row-css.php';
+		$scoped_css[] = sgs_emit_responsive_css(
+			$root_sel,
+			array(
+				array(
+					'value'        => $attributes['padding'] ?? null,
+					'css'          => '--sgs-tl-space',
+					'box'          => true,
+					'unit_default' => 'px',
+					'transform'    => 'sgs_container_scroll_row_length',
+				),
+			)
+		);
 	}
 }

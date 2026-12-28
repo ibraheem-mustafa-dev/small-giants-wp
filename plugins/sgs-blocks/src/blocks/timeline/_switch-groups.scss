@@ -138,7 +138,7 @@ $static-max: 767.98px;
 @mixin group-4($g: $static-guard, $min: $static-min, $max: $static-max) {
 	@media (min-width: #{$min}) {
 		.sgs-timeline--horizontal#{$g}.sgs-timeline--date-ring:not(.sgs-timeline--content-same-side) {
-			--sgs-timeline-h-line-top: calc(var(--wp--preset--spacing--30, 1.5rem) + var(--sgs-date-ring-size, 3rem) / 2);
+			--sgs-timeline-h-line-top: calc(var(--sgs-tl-space-top, var(--wp--preset--spacing--30, 1.5rem)) + var(--sgs-date-ring-size, 3rem) / 2);
 		}
 	}
 }
