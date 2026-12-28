@@ -772,8 +772,9 @@ test( 'formControl fieldIcon: a mark drawn inside a text field box is the field 
 	const r = run( section( [ search() ] ) );
 	assert.deepEqual( settled( byTag( r, 'span' ) ), { block: null, action: 'remove', rule: 'formControl' } );
 	assert.equal( byTag( r, 'input' ).block, 'sgs/form-field-text' );
-	const field = JSON.stringify( r.skeleton ).match( /"name":"sgs\/form-field-text","attributes":(\{[^}]*\})/ );
-	assert.equal( JSON.parse( field[ 1 ] ).leadingIcon, 'search' );
+	const flat = ( list ) => [ list ].flat().flatMap( ( n ) => [ n, ...flat( n.innerBlocks || [] ) ] );
+	const field = flat( r.skeleton ).find( ( n ) => 'sgs/form-field-text' === n.name );
+	assert.equal( field.attributes.leadingIcon, 'search' );
 	assert.ok( ! r.proposal.rows.some( ( x ) => 'sgs/icon' === x.block ) );
 	// The drawing is read at the field's icon part, so its colour and size follow it.
 	assert.ok( /"\.sgs-form-field__control > \.sgs-form-field__leading-icon":\{/.test( JSON.stringify( r.skeleton ) ) );
@@ -886,7 +887,8 @@ test( 'formControl reads each field\'s text in its own wrapper, never in an elem
 	// takes none of their words.
 	const tickRow = ( w, y ) => E( 'label', { y }, [ E( 'span', {}, [ E( 'input', { attrs: { type: 'checkbox' } } ), E( 'span', { words: w } ) ] ), E( 'span', { words: '12' } ) ] );
 	const panel = run( section( [ E( 'div', {}, [ E( 'input', { attrs: { 'aria-label': 'Search brands' } } ), E( 'div', { y: 40 }, [ tickRow( 'Acme', 40 ), tickRow( 'Bolt', 80 ) ] ) ] ) ] ) );
-	assert.deepEqual( said( at( panel, 'input', 0 ) ), [ undefined, undefined ] );
+	// Its own aria-label is its name (kept for screen readers), never a tick's words.
+	assert.deepEqual( said( at( panel, 'input', 0 ) ), [ 'Search brands', undefined ] );
 	assert.deepEqual( [ 1, 2 ].map( ( i ) => [ at( panel, 'input', i ).block, at( panel, 'input', i ).attributes?.label ] ), [ [ 'sgs/form-field-checkbox', 'Acme' ], [ 'sgs/form-field-checkbox', 'Bolt' ] ] );
 	// Negative control: a wrapper holding one control still gives it the label and the hint beside it.
 	const one = run( section( [ E( 'form', {}, [ E( 'div', {}, [ E( 'label', { words: 'Trading name' } ), E( 'input', { attrs: { type: 'text' } } ), E( 'span', { words: 'As on your invoices', y: 40 } ) ] ), E( 'input', { attrs: { type: 'email' }, y: 80 } ) ] ) ] ) );

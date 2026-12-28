@@ -1041,6 +1041,20 @@
 			"reason": "a card the draft draws as one link (its anchor wraps the whole card) is one whole-card link, whether or not a short call to action (a glyph beside it, or below two other pieces of text) ends it (Bean, 2026-11-22: it is completely dependent on what the draft does); the call to action is the card's button drawn as a cue (visualOnly: a plain span, no link inside a link), its icon and look kept; a card whose draft links only its button (a div card holding one link) keeps the button as the link"
 		},
 		"formControl": {
+			"unseenLabel": {
+				"note": "The draft names this box without drawing the name: kept for screen readers",
+				"css": ".sgs-form-field__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }",
+				"floating": {
+					"why": "A box whose label floats keeps room above for it and hides its placeholder; with no drawn label it needs neither (field-sheet/style.css, .sgs-form-field--no-label)",
+					"blocks": [
+						"sgs/form-field-text",
+						"sgs/form-field-email",
+						"sgs/form-field-phone",
+						"sgs/form-field-textarea"
+					],
+					"css": "& { padding-top: 0; } .sgs-form-field__input::placeholder { color: var(--sgs-field-placeholder-colour, var(--wp--preset--color--text-muted, #555)); }"
+				}
+			},
 			"tags": [
 				"input",
 				"select",

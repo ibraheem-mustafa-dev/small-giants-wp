@@ -780,6 +780,19 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		} else if ( label && has( 'label' ) ) {
 			out.label = label;
 		}
+		// A box the draft names without drawing the name: the name is its label, kept for screen readers only (the field's own setting
+		// where the block has one, else its Additional CSS; rules.formControl.unseenLabel).
+		const unseen = label || out[ wordsAttr ] ? '' : String( e.attrs?.[ 'aria-label' ] ?? view.attr( e, 'aria-label' ) ?? '' ).trim();
+		if ( unseen && has( 'label' ) && ! ( wordsAttr && has( wordsAttr ) ) ) {
+			out.label = unseen;
+			const hide = R.formControl?.unseenLabel;
+			if ( has( 'labelStyle' ) ) {
+				out.labelStyle = 'hidden';
+			} else if ( hide && has( 'sgsCustomCss' ) ) {
+				out.sgsCustomCss = [ hide.css, hide.floating.blocks.includes( block ) ? hide.floating.css : '' ].filter( Boolean ).join( ' ' );
+				out.sgsCustomCssNote = hide.note;
+			}
+		}
 		if ( has( 'required' ) && ( marked || ( group ? group.members : [ e ] ).some( required ) ) ) {
 			out.required = true;
 		}
