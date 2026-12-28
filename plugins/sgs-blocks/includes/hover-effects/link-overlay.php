@@ -149,8 +149,9 @@ function block_link_first_heading_text( string $html ): string {
 /**
  * The accessible name an unlabelled overlay takes when the block has no heading.
  *
- * A tel: or mailto: link has no host, so the number or address itself is the name. A back-to-top link says so. Any other
- * link keeps its host; a link with no host (a fragment, a relative path) takes the first words of the card, then the href.
+ * The card's own words name it (its first 80 characters; text hidden from screen readers is left out). A card with no
+ * word or number is named by its address: a tel: or mailto: link by the number or address itself, a back-to-top link says
+ * so, any other link by its host, else the href.
  *
  * @param string $block_link   Block-link URL.
  * @param string $html         The block's rendered root.
@@ -158,6 +159,12 @@ function block_link_first_heading_text( string $html ): string {
  * @return string A non-empty name.
  */
 function block_link_fallback_label( string $block_link, string $html, string $source_attrs ): string {
+	$words = (string) preg_replace( array( '#<(script|style)\b.*?</\1>#is', '#<([a-z0-9]+)\b[^>]*\baria-hidden="true"[^>]*>[^<]*</\1>#i', '#</(?:p|div|li|h[1-6]|span)>|<br\b[^>]*>#i' ), array( '', '', '$0 ' ), $html );
+	$words = trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $words ), ENT_QUOTES ) ) );
+	if ( 1 === preg_match( '/[\p{L}\p{N}]/u', $words ) ) {
+		return mb_strlen( $words ) > 80 ? (string) preg_replace( '/\s+\S*$/u', '', mb_substr( $words, 0, 80 ) ) : $words;
+	}
+
 	if ( 1 === preg_match( '/^(?:tel|mailto):(.*?)(?:\?.*)?$/i', trim( $block_link ), $contact ) ) {
 		$value = trim( rawurldecode( $contact[1] ) );
 		if ( '' !== $value ) {
@@ -170,16 +177,8 @@ function block_link_fallback_label( string $block_link, string $html, string $so
 	}
 
 	$host = wp_parse_url( $block_link, PHP_URL_HOST );
-	if ( $host ) {
-		return (string) $host;
-	}
 
-	$text = trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( (string) preg_replace( '#<(script|style)\b.*?</\1>#is', '', $html ) ), ENT_QUOTES ) ) );
-	if ( '' !== $text ) {
-		return mb_strlen( $text ) > 80 ? (string) preg_replace( '/\s+\S*$/u', '', mb_substr( $text, 0, 80 ) ) : $text;
-	}
-
-	return $block_link;
+	return $host ? (string) $host : $block_link;
 }
 
 /**

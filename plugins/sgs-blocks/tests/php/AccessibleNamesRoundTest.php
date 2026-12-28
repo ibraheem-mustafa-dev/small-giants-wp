@@ -143,4 +143,14 @@ final class AccessibleNamesRoundTest extends TestCase {
 		$this->assertStringContainsString( 'class="t sgs-block-link-source"', $out );
 		$this->assertStringContainsString( 'class="b" tabindex="-1" aria-hidden="true"', $out );
 	}
+
+	/** A card with no heading is named by its own words, and by its address only when it has none. */
+	public function test_a_card_with_no_heading_is_named_by_its_words(): void {
+		$out = $this->overlay( '<div><span>Instagram</span><p>@the.handle</p><span aria-hidden="true">&rarr;</span></div>' );
+		$this->assertStringContainsString( 'aria-label="Instagram @the.handle"', $out );
+		$joined = $this->overlay( '<div><span>Google</span><p>Reviews &amp; hours</p></div>' );
+		$this->assertStringContainsString( 'aria-label="Google Reviews &amp; hours"', $joined );
+		$picture = $this->overlay( '<div><img src="x.png" alt=""><span aria-hidden="true">&#9733;</span></div>' );
+		$this->assertStringContainsString( 'aria-label="example.test"', $picture );
+	}
 }
