@@ -1282,12 +1282,16 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		}
 		return at ? styleOf( at ).backgroundColor : '';
 	};
-	// Where an absolutely placed mark's centre sits from its box's top and right edges: the offsets of a live mark that WooCommerce
-	// places by its centre (the summary's quantity badge, moved half its own size out of the corner). '' for a mark in flow.
+	// Where an absolutely placed mark's centre sits from the top and right edges of the box that holds it, as that box is drawn: the offsets of
+	// a live mark that WooCommerce places by its centre (the summary's quantity badge, moved half its own size out of the corner). A browser
+	// states the offset from inside the holding box's line, and the live page may draw the line on the picture instead, so the line is added.
+	// '' for a mark in flow.
 	const centreFrom = ( el, side ) => {
 		const s = styleOf( el );
 		const at = parseFloat( s[ side ] );
-		return 'absolute' === s.position && Number.isFinite( at ) ? `${ Math.round( ( at + ( 'top' === side ? box( el ).height : box( el ).width ) / 2 ) * 100 ) / 100 }px` : '';
+		const holder = el.offsetParent;
+		const line = holder ? parseFloat( styleOf( holder )[ `border${ 'top' === side ? 'Top' : 'Right' }Width` ] ) || 0 : 0;
+		return 'absolute' === s.position && Number.isFinite( at ) ? `${ Math.round( ( at + line + ( 'top' === side ? box( el ).height : box( el ).width ) / 2 ) * 100 ) / 100 }px` : '';
 	};
 	// Whether an element stands halfway down a neighbour beside it that is at least half as tall again (a price beside a name
 	// with a line under it), whatever lays the two out.

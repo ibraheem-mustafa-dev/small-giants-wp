@@ -90,12 +90,20 @@ test( 'MUST FAIL: a field read in a stack that has no gap below it keeps 0; only
 	assert.deepEqual( bottom( { ...styles, 'stack:read': '' } ), [ 6, 6 ] );
 } );
 
-// WooCommerce places the quantity mark by its centre (moved half its own size out of the picture's corner).
-test( 'MUST FAIL: the quantity mark\'s offsets are where its centre sits from the picture\'s corner', async () => {
+// WooCommerce places the quantity mark by its centre (moved half its own size out of the picture's corner). The draft's picture carries a
+// 2px line, so its -8px is 6px outside the picture as drawn: the live picture draws the line itself, and the offset is measured from it.
+test( 'MUST FAIL: the quantity mark\'s offsets are where its centre sits from the picture\'s corner as drawn, its line included', async () => {
 	const { reads } = await look( PAGE() );
 	const styles = reads[ 'item-quantity-badge' ][ 0 ].styles;
 	assert.equal( styles.top, '-8px' );
+	assert.equal( primitive( 'top', styles ), '5px' );
+	assert.equal( primitive( 'right', styles ), '5px' );
+	assert.equal( primitive( 'top', { ...styles, 'centre:top': '' } ), '-8px' );
+} );
+
+test( 'a mark on a picture with no line keeps its own offset plus half its size', async () => {
+	const { reads } = await look( PAGE().replaceAll( 'border:2px solid #000;', '' ) );
+	const styles = reads[ 'item-quantity-badge' ][ 0 ].styles;
 	assert.equal( primitive( 'top', styles ), '3px' );
 	assert.equal( primitive( 'right', styles ), '3px' );
-	assert.equal( primitive( 'top', { ...styles, 'centre:top': '' } ), '-8px' );
 } );
