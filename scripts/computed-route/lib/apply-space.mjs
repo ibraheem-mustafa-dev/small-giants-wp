@@ -79,7 +79,7 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 	const out = {};
 	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
 	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
-	for ( const { key, finder, want = [], as, most = Infinity, swapped } of roots ) {
+	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [] } of roots ) {
 		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
 		const held = ( e ) => {
 			const left = said( e );
@@ -102,7 +102,8 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 		}
 		// What another measured block draws is that block's to close; a block nobody measures is closed by the one holding it.
 		const theirs = new Set( inner.map( resolve ).filter( ( e ) => e && e !== paired ) );
-		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length && x.getBoundingClientRect().height <= 1.5 * most + 100; x = x.parentElement ) {
+		// Widened within about the block's height; further only to take in a field of the block's that it lacks (a search box drawn beside its list).
+		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length && ( x.getBoundingClientRect().height <= 1.5 * most + 100 || fields.some( ( f ) => said( x ).includes( f ) && ! said( root ).includes( f ) ) ); x = x.parentElement ) {
 			root = held( x ) > held( root ) ? x : root;
 		}
 		const items = [];
@@ -346,7 +347,7 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = 
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	const lives = await readLive( roots );
-	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
+	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	for ( const root of roots ) {

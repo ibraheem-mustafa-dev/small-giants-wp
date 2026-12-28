@@ -98,6 +98,22 @@ test( 'invented case: the rows of a grid a block draws are spaced as the draft h
 	assert.ok( worst <= 0.75 );
 } );
 
+test( 'a search box the draft draws beside its block, in a far taller box, is still measured', async () => {
+	const search = '<input class="sgs-accordion__search" placeholder="Search questions">';
+	const chips = '<p>All</p><p>Gifting</p>';
+	const rows = '<p>Ordering</p>';
+	const rest = '<div style="height:1500px"></div>';
+	const css = ( gap ) => `.sgs-accordion__search{display:block;margin-bottom:${ gap }px}`;
+	const { rules, worst } = await run( {
+		draft: css( 12 ),
+		clone: css( 4 ),
+		body: `<div>${ search }${ chips }<div class="root">${ rows }</div>${ rest }</div>`,
+		cloneBody: `<div><div class="root">${ search }${ chips }${ rows }</div>${ rest }</div>`,
+	} );
+	assert.deepEqual( rules, [ '.sgs-accordion__search{margin-bottom:12px}' ] );
+	assert.ok( worst <= 0.75 );
+} );
+
 test( 'a written rule that leaves the page further from the draft is taken back', () => {
 	const ops = [ { ref: 'cr-ref-a-1' } ];
 	const before = { 'cr-ref-a-1 1440 rest': { gapy1: 0.5 } };
