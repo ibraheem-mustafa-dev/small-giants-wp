@@ -1264,10 +1264,12 @@ export const controlHeight = ( byWidth ) => statedAcross( byWidth, ( i ) => {
 
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
+// A tick's size, gap and margin land on the part's live selector, else the one `beyondSettings` names for it.
 // `apart` marks a look the draft draws differently from the box the part sits in. `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
 export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
 	const where = sharedParts( reads );
 	const apart = apartFromHolder( reads );
+	const tickSelector = ( part ) => live[ part ] ?? ( 'string' === typeof beyond[ part ] ? beyond[ part ] : beyond[ part ]?.selector ) ?? null;
 	const all = [
 		...Object.entries( beyond ).flatMap( ( [ part, entry ] ) => beyondLooks( { part, entry, reads, read: ( name, instances ) => noSettingFor( { block, part: name, partRows: [], instances, selector: null } ) } ).map( ( n ) => ( { block, ...n, ...where( part ) } ) ) ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => [
@@ -1275,7 +1277,7 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} }
 			[ '--sgs-checkbox-size', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:size' ] ), { token: 'size' } ],
 			[ '--sgs-checkbox-gap', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:gap' ] ), { token: 'gap' } ],
 			[ 'margin', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:margin' ] ), { token: 'margin', inner: 'input[type="checkbox"]' } ],
-		].flatMap( ( [ property, draft, how ] ) => ( draft ? [ { block, part, selector: live[ part ] ?? null, property, draft, state: 'rest', ...how, ...where( part ) } ] : [] ) ) ),
+		].flatMap( ( [ property, draft, how ] ) => ( draft ? [ { block, part, selector: how.token ? tickSelector( part ) : live[ part ] ?? null, property, draft, state: 'rest', ...how, ...where( part ) } ] : [] ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
 			const mark = iconMarkOf( byWidth );

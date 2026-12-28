@@ -98,7 +98,7 @@
 			"accountSave": { "selector": ".woocommerce-EditAccountForm button[type=\"submit\"]", "whole": true, "sized": [ "min-height" ] },
 			"detailsPasswordSave": { "selector": ".woocommerce-EditAccountForm button.sgs-account__save-password", "like": "accountSave" },
 			"addressSaveButton": { "selector": ".sgs-account__addr-form button[name=\"save_address\"]", "whole": true, "sized": [ "min-height" ] },
-			"registerOptIn": { "selector": ".sgs-account__marketing-opt-in > label", "like": "fieldLabel" },
+			"registerOptIn": { "selector": ".sgs-account__marketing-opt-in > label", "like": "fieldLabel", "sized": [ "min-height" ] },
 			"chip": { "selector": ".sgs-account__od-status", "yields": { "background-color": "^ordersPill[A-Za-z]*Background$", "color": "^ordersPill[A-Za-z]*Text$" } },
 			"orderStep": {
 				"selector": ".sgs-account__od-step",

@@ -171,6 +171,15 @@ test( 'a look names the draft elements it was read from and the parts that share
 
 const LIVE = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) ).beyondSettings[ 'sgs/account' ];
 
+test( 'MUST FAIL: a tick row listed only beyond the settings takes its tick\'s gap and margin on the selector listed there, and states its row height', () => {
+	const i = { named: 'E1', tag: 'label', box: { w: 420, h: 48, x: 0, y: 0 }, styles: { 'tick:size': '18px', 'tick:gap': '12px', 'tick:margin': '4px 0px 0px', 'decl:min-height': '48px' } };
+	const looks = cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, beyond: { registerOptIn: LIVE.registerOptIn }, reads: { registerOptIn: at( [ i ] ) } } );
+	const of = ( property ) => looks.find( ( l ) => property === l.property && undefined !== l.selector );
+	assert.ok( looks.some( ( l ) => 'min-height' === l.property && l.sized ), 'the row height is stated' );
+	assert.deepEqual( [ '--sgs-checkbox-gap', 'margin', '--sgs-checkbox-size' ].map( ( p ) => of( p ).selector ), Array( 3 ).fill( LIVE.registerOptIn.selector ) );
+	assert.equal( cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, reads: { other: at( [ i ] ) } } )[ 0 ].selector, null, 'a part with no selector anywhere lands nowhere' );
+} );
+
 test( 'MUST FAIL: the order page\'s totals box is written on its own selector, above the rule the boxes of plain words share', () => {
 	const r = run( [ look( 'orderDetailBox', 'font-size', 16, { beyond: true, selector: LIVE.orderDetailBox } ), look( 'orderDetailTotalBox', 'font-size', 14, { beyond: true, selector: LIVE.orderDetailTotalBox } ), look( 'orderDetailTotalBox', 'color', '#5E584F', { beyond: true, selector: LIVE.orderDetailTotalBox } ) ], { sheet: [ { selectors: [ '.sgs-account__od-box' ], body: 'font-size: 14px' } ] } );
 	assert.match( r.css, /& \.sgs-account__od-box \{ font-size: 16px; \}/ );
