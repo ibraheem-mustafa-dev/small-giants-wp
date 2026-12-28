@@ -106,3 +106,20 @@ test( 'gridKind reads a fixed count and an auto-fill minimum from the holder\'s 
 	assert.deepEqual( gridKind( el( 1, null, 'div', { style: FILL } ) ), { kind: 'auto', template: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', declaredMin: 250, fixedCount: null } );
 	assert.deepEqual( gridKind( el( 1, null, 'div', { style: 'display: flex;' } ) ), { kind: null, template: '', declaredMin: null, fixedCount: null } );
 } );
+
+// A fixed grid of 3 columns at 1440 (in a capped, centred 1240px box inside 40px page padding), 2 below.
+test( 'MUST FAIL: a fixed grid\'s desktop minimum holds its count down to 1024, not only at 1440', () => {
+	const layout = { 1440: { W: 1240, w: 394, gap: 28, per: 3 }, 768: { W: 704, w: 338, gap: 28, per: 2 }, 375: { W: 335, w: 153.5, gap: 28, per: 2 } };
+	const inventory = { elements: elements( { style: FIXED( 3 ), cards: 3, layout } ) };
+	const shell = ( key, parentKey, box, pad ) => ( { key, parentKey, tag: 'div', template: 'Root', tpl: key, attrs: {}, visible: VIS, membership: [], box, resolved: { 1440: { 'padding-left': pad, 'padding-right': pad } } } );
+	inventory.elements[ 0 ].parentKey = 'Root/0#0';
+	inventory.elements[ 0 ].box = { 375: { x: 20, w: 335 }, 768: { x: 32, w: 704 }, 1440: { x: 100, w: 1240 } };
+	inventory.elements[ 2 ].box = { 375: { x: 20, w: 335 }, 768: { x: 32, w: 704 }, 1440: { x: 100, w: 1240 } };
+	inventory.elements.push( shell( 'Root/0#0', null, { 375: { x: 0, w: 375 }, 768: { x: 0, w: 768 }, 1440: { x: 0, w: 1440 } }, '40px' ) );
+	inventory.elements.filter( ( e ) => 'Root/4' === e.key.split( '#' )[ 0 ] ).forEach( ( e, i ) => {
+		e.box = { 375: { x: 20 + ( i % 2 ) * 181.5, y: 900 + Math.floor( i / 2 ) * 420, w: 153.5, h: 400 }, 768: { x: 32 + ( i % 2 ) * 366, y: 900 + Math.floor( i / 2 ) * 420, w: 338, h: 400 }, 1440: { x: 100 + i * 422, y: 900, w: 394.7, h: 400 } };
+	} );
+	const got = place( { key: 'single-product', tree: tree( 3 ), inventory, draftSource: SOURCE, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
+	const min = parseFloat( collection( got ).sgsCardMinWidth.desktop );
+	assert.ok( min <= 296 && min >= 290, `3 columns in 944px and in 1240px, got ${ min }` );
+} );
