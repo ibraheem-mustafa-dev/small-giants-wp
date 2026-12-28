@@ -24,7 +24,7 @@ import { reaches, sheetOf } from './block-sheet.mjs';
 import { onRootClass } from './fill-scoped-selector.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
-import { GLYPH, glyphRules } from './part-look-beyond.mjs';
+import { GLYPH, glyphRules, OWN_RULE } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
@@ -514,6 +514,11 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 					icons.push( { sel, rule } );
 					rows.push( { look, sel } );
 				}
+				continue;
+			}
+			if ( OWN_RULE === look.property ) {
+				const rule = look.draft[ WIDTHS.at( -1 ) ];
+				icons.some( ( i ) => i.rule === rule ) || icons.push( { sel: look.selector, rule, what: `an order of ${ block } ${ look.selector }` } );
 				continue;
 			}
 			if ( GLYPH === look.property ) {

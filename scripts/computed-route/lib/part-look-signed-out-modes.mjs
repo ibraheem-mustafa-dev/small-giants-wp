@@ -2,16 +2,19 @@
 // word was told by its place in the view (its heading, the line above it, the line under it, a field's label, the submit button), never by
 // what it says; the look of the same elements is the part reader's (data/part-locators.json `account.viewParts`). Something the draft draws
 // there that the block has no setting for is a gap row, never a guess.
-// Pure: the views' words in, { writes, gaps, settings } out, in lib/part-look-modes.mjs::evaluateModes' shape.
+// Pure: the views' words in, { writes, gaps, settings } out, in lib/part-look-modes.mjs::evaluateModes' shape, with `looks`: the rules written as
+// the block's Custom CSS (lib/fill-part-css.mjs).
 import { READER_EMAIL } from './part-look-signed-out.mjs';
 import { formErrorModes } from './part-look-form-errors.mjs';
+import { OWN_RULE } from './part-look-beyond.mjs';
+import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
 
 const STRINGS = /^strings\.(.+)$/;
 
 // `words` maps a view to { width: what it says }; `rows` are the block's database rows; `stringKeys` the keys its wording class supports; `icons` maps a typed
-// glyph to the icon that draws it (data/picture-glyphs.json).
-export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], stringKeys = [], icons = {} } ) {
-	const out = { writes: [], gaps: [], settings: {} };
+// glyph to the icon that draws it (data/picture-glyphs.json); `formGap` is the value this run writes for the forms' row gap (`authFormRowGap`).
+export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], stringKeys = [], icons = {}, formGap = null } ) {
+	const out = { writes: [], gaps: [], settings: {}, looks: [] };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	const holds = ( setting ) => ( STRINGS.test( setting ) ? known.has( 'strings' ) && stringKeys.includes( STRINGS.exec( setting )[ 1 ] ) : known.has( setting ) );
 	const gap = ( setting, what, evidence ) => out.gaps.push( { block, setting, what, evidence: 'string' === typeof evidence ? evidence : JSON.stringify( evidence ) } );
@@ -31,7 +34,8 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 	const at = { request: say( 'lost' ), sent: say( 'lost-sent' ), reset: say( 'lost-reset' ), error: say( 'lost-error' ), done: say( 'lost-done' ) };
 	const from = ( view, what, value ) => `the draft's ${ view } view ${ what } ${ JSON.stringify( value ) }`;
 	const { request, sent, reset, error, done } = at;
-	registerForm( { words, said: say( 'register' ), write, from } );
+	const row = registerForm( { words, said: say( 'register' ), write, from } );
+	pairErrorOrder( { block, forms: words.errors ?? [], row, formGap, looks: out.looks } );
 	// Only a form behind a tab has a switch; 0 is the draft's instant swap, which the block's theme speed would animate.
 	const switchMs = say( 'register' )?.switchMs;
 	write( 'authTabSwitchDuration', switchMs, switchMs ? `the draft's create-account form takes ${ switchMs } ms to come in when its tab is pressed` : 'the draft\'s create-account form shows at once when its tab is pressed' );
@@ -126,4 +130,41 @@ function registerForm( { words, said, write, from } ) {
 	Object.values( row ).includes( true ) && write( 'registerNameRow', row, 'the draft draws the first and the last name side by side at these widths' );
 	// WooCommerce prints a privacy paragraph in this form; a draft whose form holds no paragraph has none to show.
 	field( said, 'new-password' ) && 0 === said.notes?.length && write( 'registerHidePrivacy', true, 'the draft\'s create-account form draws no paragraph besides its fields, labels and buttons' );
+	return row;
+}
+
+// The names the create-account form asks for, as the live form prints them.
+const REGISTER = 'form.woocommerce-form-register';
+const NAMES = `${ REGISTER } p:is(:has(> #reg_first_name), :has(> #reg_last_name))`;
+
+// The live form prints each name's error inside that name's own row, so a stacked pair has the first name's error between the two boxes. Where the
+// draft's first-name error stands after the last-name field, the two rows are opened into the form's grid and both errors follow the pair, on the
+// widths that stack the names. The opened rows take the form's row gap between label and box, which each box and error gives back.
+function pairErrorOrder( { block, forms, row, formGap, looks } ) {
+	const afterPair = forms.some( ( form ) => {
+		const first = form.fields.find( ( f ) => 'given-name' === f.token )?.label?.toLowerCase();
+		return !! first && form.lines.some( ( l ) => 'family-name' === form.fields[ l.field ]?.token && l.words.toLowerCase().includes( first ) );
+	} );
+	if ( ! afterPair ) {
+		return;
+	}
+	const rules = [];
+	let gap = '1rem';
+	for ( const tier of [ 'desktop', 'tablet', 'mobile' ] ) {
+		const own = 'object' === typeof formGap ? formGap?.[ tier ] : formGap;
+		if ( null !== own && undefined !== own && '' !== own ) {
+			gap = 'number' === typeof own ? `${ own }px` : own;
+		}
+		if ( false !== row[ tier ] ) {
+			continue;
+		}
+		rules.push( mediaRule( TIER_RANGES[ tier ], [
+			`& ${ NAMES } { display: contents; }`,
+			`& ${ NAMES }::before, & ${ NAMES }::after { content: none; }`,
+			`& ${ NAMES } > label + * { margin-top: calc(-1 * ${ gap }); }`,
+			`& ${ REGISTER } :is(#reg_first_name-error, #reg_last_name-error) { order: 1; margin-top: calc(0.5rem - ${ gap }); }`,
+			`& ${ REGISTER } p:has(> #reg_last_name) ~ * { order: 2; }`,
+		].join( ' ' ) ) );
+	}
+	rules.length && looks.push( { block, part: 'registerPairErrors', property: OWN_RULE, selector: REGISTER, state: 'rest', draft: { 1440: rules.join( ' ' ) } } );
 }

@@ -173,6 +173,8 @@ export function beyondLooks( { part, entry, reads, read } ) {
 
 // The look name of a sign a copy of a part holds.
 export const GLYPH = '(glyph)';
+// The look name of a whole rule a reader composed itself (`draft[1440]`, on the block's own root): no one setting or element holds it.
+export const OWN_RULE = '(own-rule)';
 
 // The rules that draw a sign in the middle of an element the live block prints empty: the sign on its own copy, then the centring every copy shares.
 export const glyphRules = ( selector, sign ) => [ `& ${ selector }::before { content: "${ [ ...sign ].map( ( c ) => `\\${ c.codePointAt( 0 ).toString( 16 ) } ` ).join( '' ).trimEnd() }"; }`, `& ${ selector.replace( /:nth-child\(\d+\)/, '' ) } { display: inline-flex; align-items: center; justify-content: center; }` ];
