@@ -10,6 +10,7 @@
 
 import './address-editor';
 import './field-errors';
+import './order-again';
 
 const TAB_SELECTOR = '[role="tab"][data-sgs-auth-tab]';
 

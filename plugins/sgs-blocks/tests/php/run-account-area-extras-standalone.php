@@ -17,6 +17,9 @@ function get_option( $k, $d = false ) { return $d; }
 function wc_price( $a, $args = array() ) { return '£' . number_format( (float) $a, isset( $args['decimals'] ) ? $args['decimals'] : 2 ); }
 function wc_get_order_status_name( $s ) { return ucfirst( (string) $s ); }
 function is_user_logged_in() { return true; }
+if ( ! function_exists( 'rest_url' ) ) { function rest_url( $p = '' ) { return 'https://example.test/wp-json/' . $p; } }
+if ( ! function_exists( 'wp_create_nonce' ) ) { function wp_create_nonce( $a = '' ) { return 'nonce'; } }
+if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $v ) { return json_encode( $v ); } }
 function wc_get_cart_url() { return 'https://example.test/cart/'; }
 function wp_nonce_url( $u, $a ) { return $u . '&_wpnonce=abc123'; }
 function add_query_arg( $k, $v, $u ) { return $u . '?' . $k . '=' . $v; }
@@ -30,6 +33,7 @@ require $root . '/helpers-responsive.php';
 require $root . '/account/helpers-account-orders-list.php';
 require $root . '/account/helpers-account-defaults.php';
 require $root . '/account/helpers-account-order-detail.php';
+require $root . '/account/class-account-strings.php';
 
 $failures = 0;
 function ok( bool $cond, string $label ): void {
@@ -151,6 +155,27 @@ ok( ! str_contains( sgs_account_order_detail_html( $o, array() ), 'od-again' ), 
 $html = sgs_account_order_detail_html( $o, array( 'orderDetailOrderAgain' => true ) );
 ok( str_contains( $html, '<a class="sgs-account__od-again-link" href="https://example.test/cart/?order_again=7&#038;_wpnonce=abc123">Order again</a>' ) || str_contains( $html, 'od-again-link" href="https://example.test/cart/?order_again=7' ), '4 again: button with the default label' );
 ok( str_contains( sgs_account_order_detail_html( $o, array( 'orderDetailOrderAgain' => true, 'orderDetailOrderAgainLabel' => 'Bake <b>again' ) ), '>Bake &lt;b&gt;again</a>' ), '4 again: label from the setting, escaped' );
+
+// 4b) Order again in place: the items as cart-proxy request bodies, printed on the link.
+class Again_Product { function get_variation_attributes() { return array( 'attribute_pa_size' => 'large', 'attribute_colour' => '' ); } }
+class Again_Item {
+	public function __construct( private int $product_id, private int $variation_id, private bool $exists = true ) {}
+	public function get_product() { return $this->exists ? new Again_Product() : false; }
+	public function get_quantity() { return 2; }
+	public function get_product_id() { return $this->product_id; }
+	public function get_variation_id() { return $this->variation_id; }
+	public function get_meta( $k ) { return 'colour' === $k ? 'Red' : ''; }
+}
+class Again_Order { public function get_items() { return array( new Again_Item( 4, 0 ), new Again_Item( 5, 9 ), new Again_Item( 6, 0, false ) ); } }
+ok(
+	array(
+		array( 'id' => 4, 'quantity' => 2 ),
+		array( 'id' => 9, 'quantity' => 2, 'variation' => array( array( 'attribute' => 'pa_size', 'value' => 'large' ), array( 'attribute' => 'colour', 'value' => 'Red' ) ) ),
+	) === sgs_account_order_again_lines( new Again_Order() ),
+	'4b again: simple and variation lines, an open attribute takes the chosen value, a deleted product is left out'
+);
+$html = sgs_account_order_detail_html( $o, array( 'orderDetailOrderAgain' => true ) );
+ok( str_contains( $html, 'data-sgs-again-url="https://example.test/wp-json/sgs/v1/cart/add-item"' ) && str_contains( $html, 'data-sgs-again-done="In your basket' ) && str_contains( $html, 'od-again-status" role="status"' ), '4b again: the link carries the items and the words for after' );
 
 // 5) Help link: needs both a label and a destination; typed address or a link source.
 $o = new Fake_Order();

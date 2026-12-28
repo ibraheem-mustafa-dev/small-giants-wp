@@ -74,6 +74,7 @@ final class Account_Strings {
 			'errorPasswordShort'          => '',
 			'errorDetails'                => '',
 			'errorAddress'                => '',
+			'orderAgainDone'              => '',
 		);
 	}
 

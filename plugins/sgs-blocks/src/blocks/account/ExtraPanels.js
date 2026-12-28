@@ -205,6 +205,14 @@ const WORDING = [
 		),
 		'',
 	],
+	[
+		'orderAgainDone',
+		__(
+			'Order page: order again button, once the items are in the basket',
+			'sgs-blocks'
+		),
+		'In your basket ✓',
+	],
 ];
 
 // [ view, label, eyebrow attribute, title attribute, intro attribute ]

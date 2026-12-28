@@ -1563,3 +1563,9 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 :where(.sgs-account__gift-note-to) {
 	font-weight: 600;
 }
+
+/* What could not be added again, under the order-again button. */
+.sgs-account__od-again-status:not(:empty) {
+	display: block;
+	margin-top: 0.5rem;
+}

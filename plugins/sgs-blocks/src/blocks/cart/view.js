@@ -235,6 +235,7 @@ function initWidgetPanel( widget ) {
 		warmOnIntent( widget, panel.warm );
 		flyout.setOnOpen( panel.refresh );
 		return {
+			widget,
 			mode,
 			prime: panel.prime,
 			open: flyout.open,
@@ -266,6 +267,7 @@ function initWidgetPanel( widget ) {
 		}
 	};
 	return {
+		widget,
 		mode,
 		prime: panel.prime,
 		open: trigger ? open : undefined,
@@ -279,7 +281,8 @@ function initWidgetPanel( widget ) {
  *
  * The page-wide cart reader (`shared/cart-live`) owns the reading: one load request, one refetch per WooCommerce
  * add/remove event, and whatever the drawer publishes after its own read or mutation. Every change reaches the
- * badges; an add event also opens (or refreshes) the panels that opted in, once the new reading arrives.
+ * badges; an add event also opens one panel that opted in, and refreshes the other opted-in panels, once the new reading
+ * arrives. A header prints one basket block per device row, so the panel opened is the one whose trigger is drawn.
  */
 function init() {
 	const widgets = document.querySelectorAll( '.sgs-cart' );
@@ -324,14 +327,20 @@ function init() {
 			return;
 		}
 		openOnNextReading = false;
-		panels.forEach( ( panel ) => {
-			if ( panel.autoOpenOnAdd && 'function' === typeof panel.open ) {
+		const optedIn = panels.filter( ( panel ) => panel.autoOpenOnAdd );
+		const openable = optedIn.filter( ( panel ) => panel.open );
+		const chosen =
+			openable.find(
+				( panel ) =>
+					panel.widget
+						.querySelector( '[data-sgs-cart-trigger]' )
+						?.getClientRects().length
+			) || openable[ 0 ];
+		optedIn.forEach( ( panel ) => {
+			if ( panel === chosen ) {
 				panel.open();
-			} else if (
-				panel.autoOpenOnAdd &&
-				'function' === typeof panel.refresh
-			) {
-				panel.refresh();
+			} else {
+				panel.refresh?.();
 			}
 		} );
 	} );

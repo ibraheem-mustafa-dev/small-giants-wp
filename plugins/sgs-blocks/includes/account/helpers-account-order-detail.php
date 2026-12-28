@@ -176,6 +176,44 @@ if ( ! function_exists( 'sgs_account_order_again_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_account_order_again_lines' ) ) {
+	/**
+	 * The order's items as request bodies for the SGS cart proxy (`{ id, quantity, variation }`), so "order again" can add
+	 * them in place beside what the basket already holds. An item whose product no longer exists is left out, as
+	 * WooCommerce's own order-again leaves it out.
+	 *
+	 * @param \WC_Order $order The order.
+	 * @return array<int,array<string,mixed>>
+	 */
+	function sgs_account_order_again_lines( $order ): array {
+		$lines = array();
+		foreach ( is_callable( array( $order, 'get_items' ) ) ? $order->get_items() : array() as $item ) {
+			$product  = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
+			$quantity = $product ? (int) $item->get_quantity() : 0;
+			if ( $quantity <= 0 ) {
+				continue;
+			}
+			$variation_id = is_callable( array( $item, 'get_variation_id' ) ) ? (int) $item->get_variation_id() : 0;
+			$line         = array(
+				'id'       => $variation_id > 0 ? $variation_id : (int) $item->get_product_id(),
+				'quantity' => $quantity,
+			);
+			if ( $variation_id > 0 ) {
+				// An attribute the variation leaves open ("any") takes the value the customer chose, held on the item.
+				foreach ( (array) $product->get_variation_attributes() as $key => $value ) {
+					$name                = (string) preg_replace( '/^attribute_/', '', (string) $key );
+					$line['variation'][] = array(
+						'attribute' => $name,
+						'value'     => '' !== (string) $value ? (string) $value : (string) $item->get_meta( $name, true ),
+					);
+				}
+			}
+			$lines[] = $line;
+		}
+		return $lines;
+	}
+}
+
 if ( ! function_exists( 'sgs_account_order_wc_table_html' ) ) {
 	/**
 	 * WooCommerce's order table for one order (`woocommerce_order_details_table`: the items, totals and customer details
@@ -281,7 +319,19 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 		$again_label = trim( (string) ( $attributes['orderDetailOrderAgainLabel'] ?? '' ) );
 		$again_url   = $on( 'orderDetailOrderAgain' ) ? sgs_account_order_again_url( $order ) : '';
 		if ( '' !== $again_url ) {
-			$main .= '<p class="sgs-account__od-again"><a class="sgs-account__od-again-link" href="' . esc_url( $again_url ) . '">' . esc_html( '' !== $again_label ? $again_label : __( 'Order again', 'sgs-blocks' ) ) . '</a></p>';
+			// The data the view script needs to add in place when a basket on the page opens on add; without it (or without the
+			// script) the link goes to WooCommerce's own order-again address.
+			$again_lines = sgs_account_order_again_lines( $order );
+			$again_data  = '';
+			$again_note  = '';
+			if ( $again_lines ) {
+				$again_data = ' data-sgs-again-lines="' . esc_attr( (string) wp_json_encode( $again_lines ) ) . '"'
+					. ' data-sgs-again-url="' . esc_url( rest_url( 'sgs/v1/cart/add-item' ) ) . '"'
+					. ' data-sgs-again-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '"'
+					. ' data-sgs-again-done="' . esc_attr( \SGS\Blocks\Account_Strings::text( 'orderAgainDone', __( 'In your basket ✓', 'sgs-blocks' ) ) ) . '"';
+				$again_note = '<span class="sgs-account__od-again-status" role="status"></span>';
+			}
+			$main .= '<p class="sgs-account__od-again"><a class="sgs-account__od-again-link" href="' . esc_url( $again_url ) . '"' . $again_data . '>' . esc_html( '' !== $again_label ? $again_label : __( 'Order again', 'sgs-blocks' ) ) . '</a>' . $again_note . '</p>';
 		}
 		$note = sgs_account_gift_note_html( $order, $attributes );
 		if ( $columns ) {
