@@ -61,14 +61,14 @@
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "const ratio = ratioHeld( { rows: found, rec, node, cal: calFor( rec.name, rec ), db, reads } );\n\t\tconst rows = ratio.rows;",
-		"replace": "const ratio = { rows: found, answered: [] };\n\t\tconst rows = ratio.rows;",
+		"find": "const ratio = ratioHeld( { rows: found, rec, node, cal: calFor( rec.name, rec ), db, reads } );",
+		"replace": "const ratio = { rows: found, answered: [] };",
 		"why": "the writer never asks for the ratio"
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "( '' === slot || calSameBox( cal, '', slot, [ 'w' ] ) ) ) {\n\t\t\treturn { attr: base, slot };\n\t\t}\n\t}\n\treturn null;\n}\n\n// A draft element pinned",
-		"replace": "false ) {\n\t\t\treturn { attr: base, slot };\n\t\t}\n\t}\n\treturn null;\n}\n\n// A draft element pinned",
+		"find": "( '' === slot || calSameBox( cal, '', slot, [ 'w' ] ) ) ) {",
+		"replace": "false ) {",
 		"why": "no setting is ever the root box's width"
 	}
 ]
