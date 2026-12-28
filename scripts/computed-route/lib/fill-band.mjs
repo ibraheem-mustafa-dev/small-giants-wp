@@ -13,6 +13,8 @@
 //            must be at least the element's padding box.
 //   - capped the stretching children take a narrower extent centred in the content box: the band is that extent plus the
 //            element's horizontal padding (the band is border-box and carries the padding).
+// A spanning box is judged at the widest the draft lets it be, not only at its 1440 width: the nearest stated px `max-width` on
+// it or on a box it sits in (the inventory's), where that reaches past the cap the node holds.
 // A child that is not drawn, or is out of flow, says nothing (a dissolved wrapper is read out of flow too). The band setting's value is chosen from what holds every
 // width's need: the value the node already holds (its default included) when that holds them all, so nothing is written;
 // otherwise `full` where the band spans and the cap where it is capped, a cap equal to the theme's content or wide size
@@ -211,6 +213,23 @@ export function standInRead( e, w ) {
 	return { rect: { x: box.x, w: box.w }, styles: { display: e.displayAt?.[ w ] ?? e.display ?? 'block', 'max-width': e.resolved?.[ w ]?.[ 'max-width' ] ?? 'none' }, inFlow: ! [ 'absolute', 'fixed' ].includes( e.position?.[ w ] ?? 'static' ) };
 }
 
+// The widest the draft lets a box be: its 1440 width plus the room left under the nearest stated px max-width on it or on a box
+// it sits in (that box's limit less its own 1440 width). Null where no box up the tree states one. inventory: the skeleton
+// inventory; root: the node's root target; width: the box's width at 1440.
+export function widestBox( inventory, root, width ) {
+	const byKey = new Map( ( inventory?.elements || [] ).map( ( e ) => [ e.key, e ] ) );
+	let e = byKey.get( root?.finder?.tpl );
+	for ( let guard = 0; e && guard < 100; guard++ ) {
+		const limit = px( e.resolved?.[ '1440' ]?.[ 'max-width' ] );
+		const box = e.box?.[ '1440' ]?.w;
+		if ( null !== limit && box > 0 ) {
+			return round( width + Math.max( 0, limit - box ) );
+		}
+		e = byKey.get( e.parentKey );
+	}
+	return null;
+}
+
 // The band decision for one node, read-only: { skip: true } when the node has no band this pass judges, else { band, attr, needs,
 // evidence, notes, out } where `out` is bandValue's answer ({ value } to write, { held } when the node's own value already gives the
 // band, { conflict }) and `notes` the lines fillBand records. A node whose own band is still to be written is asked this before
@@ -243,6 +262,11 @@ export function bandPlan( st, rec, ref, cal ) {
 	const sizes = themeSizes( st.rawSnapshot );
 	// The node holds no value of its own, so it renders the block's default.
 	const current = blockSchema( rec.name )?.[ band.attr ]?.default ?? {};
+	const widest = undefined === needs[ 1440 ]?.min ? null : widestBox( st.inventory, root, needs[ 1440 ].min );
+	const cap = capOf( at( current, 'desktop' ), sizes );
+	if ( null !== widest && null !== cap && widest > cap + TOL ) {
+		needs[ 1440 ] = { min: widest, why: `${ needs[ 1440 ].why }, and the draft lets the box reach ${ widest }px` };
+	}
 	// The resolver names the setting that holds max-width on the band and formats a cap as that setting holds it.
 	const ask = ( n ) => resolve( { block: rec.name, prop: 'max-width', slot: band.slot, perWidth: { 1440: `${ round( n ) }px` } }, { db: st.db, calibration: cal, snapshot: st.snapshot ?? null, log: [] } );
 	const probe = ask( 100 );

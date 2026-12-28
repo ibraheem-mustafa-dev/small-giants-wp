@@ -4,7 +4,7 @@
 // fillTree with the real framework database and resolver, calibration fixtures shaped as the cache files are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bandNeed, bandValue, capOf, themeSizes, bandSetting, standInChildren, standInRead } from '../lib/fill-band.mjs';
+import { bandNeed, bandValue, capOf, themeSizes, bandSetting, standInChildren, standInRead, widestBox } from '../lib/fill-band.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
@@ -231,4 +231,21 @@ test( 'standInChildren: only for a child with no target, never an element a targ
 	assert.equal( standInRead( { box: { 1440: { x: 1, w: 2 } }, visible: { 1440: false } }, 1440 ), null );
 	assert.equal( standInRead( { box: {} }, 1440 ), null );
 	assert.equal( standInRead( { box: { 1440: { x: 1, w: 2 } }, position: { 1440: 'absolute' } }, 1440 ).inFlow, false );
+} );
+
+test( 'a box is as wide as the nearest stated max-width up the tree lets it be', () => {
+	const inventory = { elements: [
+		{ key: 'page', parentKey: null, box: { 1440: { w: 1440 } }, resolved: { 1440: { 'max-width': 'none' } } },
+		{ key: 'frame', parentKey: 'page', box: { 1440: { w: 1440 } }, resolved: { 1440: { 'max-width': '1600px' } } },
+		{ key: 'section', parentKey: 'frame', box: { 1440: { w: 1336 } }, resolved: { 1440: { 'max-width': 'none' } } },
+		{ key: 'note', parentKey: 'section', box: { 1440: { w: 584 } }, resolved: { 1440: { 'max-width': '584px' } } },
+	] };
+	const root = ( tpl ) => ( { finder: { tpl } } );
+	// The limit sits two boxes up: 1336 + (1600 - 1440).
+	assert.equal( widestBox( inventory, root( 'section' ), 1336 ), 1496 );
+	// A box already at its own limit grows no further.
+	assert.equal( widestBox( inventory, root( 'note' ), 584 ), 584 );
+	// No stated limit anywhere up the tree: nothing is known.
+	assert.equal( widestBox( inventory, root( 'page' ), 1440 ), null );
+	assert.equal( widestBox( null, root( 'section' ), 1336 ), null );
 } );
