@@ -45,7 +45,7 @@ const GROUP_CSS = {
 	'css-group:positioned-layout': 'top:10px', 'css-group:scalable-vector-graphics': 'stroke-width:2px', 'css-group:scrollbars-styling': 'scrollbar-width:thin',
 	'css-group:text-decoration': 'text-decoration-thickness:2px', 'css-group:webkit-extensions': '-webkit-text-stroke-width:2px',
 };
-const KEPT_GAPS = { 'css-group:overflow': 'overflow-x:hidden', 'css-group:basic-user-interface': 'cursor:pointer', 'css-group:overscroll-behavior': 'overscroll-behavior-x:contain' };
+const KEPT_GAPS = { 'css-group:overflow': 'overflow-x:hidden', 'css-group:basic-user-interface': 'resize:both', 'css-group:overscroll-behavior': 'overscroll-behavior-x:contain' };
 const RULES = { ...GROUP_CSS, ...KEPT_GAPS };
 const CSS = Object.values( RULES ).map( ( d, i ) => `.g${ i }{${ d }}` ).join( '\n' );
 const SOURCES = [ { component: 'Page', stamped: { elements: [ { n: '1', tag: 'style', attrs: [], body: CSS }, ...Object.keys( RULES ).map( ( _, i ) => ( { n: String( i + 2 ), tag: 'div', attrs: [ [ 'class', `g${ i }` ] ] } ) ) ] } } ];
