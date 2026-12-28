@@ -41,7 +41,7 @@ const attr = ( e, name ) => String( e.attrs?.[ name ] ?? new RegExp( `^<[^>]*\\s
 // The facets the rail places: every facet that is a global attribute on the site, those the catalogue step writes as
 // filter attributes and the variation axes a facet names (an axis is a global attribute too, so WooCommerce's attribute
 // filter reads it); an on-off switch is the theme's toggle, never placed.
-export const placeableFacets = ( facets ) => ( facets || [] ).filter( ( f ) => 'boolean' !== f.kind );
+export const placeableFacets = ( facets ) => ( facets || [] ).filter( ( f ) => 'boolean' !== f.kind && 'price' !== f.kind );
 
 // The draft's own button that opens and closes the rail's drawer: the shop template has one Filter button, placed by the site build
 // (lib/site-build-shop-blocks.mjs::placeFilterToggle, with this button's words) or, where it places none, drawn by the theme's drawer

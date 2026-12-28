@@ -207,7 +207,7 @@
         "key": { "type": ["string", "null"], "description": "The draft state key the filter's choice is kept in." },
         "label": { "type": "string", "minLength": 1, "description": "The attribute name: the filter group's label, a boolean filter's active-chip text, else the field's name." },
         "slug": { "type": "string", "pattern": "^[a-z0-9-]{1,28}$", "description": "The global attribute slug, without pa_ (WooCommerce allows 28 characters)." },
-        "kind": { "enum": ["value", "multi", "derived", "boolean"], "description": "value: one text value per product; multi: a list of words; derived: a value a local function works out from the field; boolean: one term on the products holding true (the theme's on-off filter toggle)." },
+        "kind": { "enum": ["value", "multi", "derived", "boolean", "price"], "description": "value: one text value per product; multi: a list of words; derived: a value a local function works out from the field; boolean: one term on the products holding true (the theme's on-off filter toggle); price: the shop's own price filter (each term's min and max), no attribute." },
         "terms": {
           "type": "array",
           "minItems": 1,
@@ -217,7 +217,10 @@
             "additionalProperties": false,
             "properties": {
               "name": { "type": "string", "minLength": 1 },
-              "swatch": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{3,8}$", "description": "The term's _sgs_swatch_color." }
+              "swatch": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{3,8}$", "description": "The term's _sgs_swatch_color." },
+              "value": { "type": "string", "description": "A price choice: the value the draft's state holds." },
+              "min": { "type": "number", "description": "A price choice: the lowest price it keeps." },
+              "max": { "type": "number", "description": "A price choice: the highest price it keeps." }
             }
           }
         },

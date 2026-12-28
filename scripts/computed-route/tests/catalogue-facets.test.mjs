@@ -11,6 +11,8 @@ import { repoWith } from './fixtures/catalogue/repo.mjs';
 import { readCatalogue } from '../lib/catalogue-read.mjs';
 import { settleFacets } from '../lib/catalogue-facets.mjs';
 import { catalogueProblems } from '../lib/intake-catalogue-run.mjs';
+import { writtenFacets } from '../lib/site-build-catalogue-facets.mjs';
+import { shopQuery } from '../lib/draft-shop-query.mjs';
 
 const ROWS = [ { route: 'shop', slug: 'shop', postType: 'shop', collection: 'live' }, { route: 'product', slug: 'product', postType: 'product', collection: 'live' } ];
 const read = ( edit ) => readCatalogue( { repo: repoWith( 'facets', edit ), client: 'demo', rows: ROWS } ).catalogue;
@@ -109,4 +111,19 @@ test( 'two facets labelled alike are numbered as they are read, each product kee
 	const cat = read( edited( "group('tone', 'Shade',", "group('tone', 'Kind'," ) );
 	assert.deepEqual( [ facet( cat, 'kind' ).slug, facet( cat, 'tones' ).slug ], [ 'kind', 'kind-2' ] );
 	assert.deepEqual( [ byId( cat, '1' ).facets.kind, byId( cat, '1' ).facets[ 'kind-2' ] ], [ [ 'Cap' ], [ 'Ink', 'Sand', 'Moss' ] ] );
+} );
+
+test( 'MUST FAIL: a test picked from a table by the state key that compares the price is a price facet, never an attribute', () => {
+	const table = edited( 'const results = goods.filter(p =>', "const bands = { any: () => true, low: q => q.price < 30, high: q => q.price >= 30 };\n    const bandList = [['any', 'Any'], ['low', 'Under 30'], ['high', '30 and up']];\n    const results = goods.filter(p => bands[f.cost](p) &&" );
+	const cat = read( table );
+	const cost = facet( cat, 'price' );
+	assert.deepEqual( [ cost.key, cost.kind, cost.wildcard, cost.terms ], [ 'cost', 'price', 'any', [ { name: 'Under 30', swatch: null, value: 'low', max: 29.99 }, { name: '30 and up', swatch: null, value: 'high', min: 30 } ] ] );
+	assert.ok( cat.products.every( ( p ) => ! p.facets[ cost.slug ] ), 'no product carries it' );
+	assert.deepEqual( writtenFacets( cat ).map( ( f ) => f.field ).filter( ( f ) => 'price' === f ), [] );
+	assert.deepEqual( catalogueProblems( cat ), [] );
+	assert.deepEqual( shopQuery( [ { key: 'cost', value: 'high' } ], {}, { facets: cat.facets } ).query, [ [ 'min_price', '30' ] ] );
+	// A table test the reader cannot read is a row, never nothing.
+	const odd = read( ( dir ) => ( table( dir ), edited( 'q => q.price < 30', 'q => q.weight < 30' )( dir ) ) );
+	assert.equal( facet( odd, 'price' ), undefined );
+	assert.ok( odd.gaps.some( ( g ) => 'facet' === g.kind && g.detail.includes( '"cost"' ) ) );
 } );

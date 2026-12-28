@@ -3,7 +3,7 @@
 //   - brands, categories and tags: `brands=<term slug>`;
 //   - a filter the client's catalogue holds as a facet (catalogue.json `facets`, matched by the draft state key):
 //     `filter_<slug>=<term slug>` (several choices of one facet add `query_type_<slug>=or`), a yes/no one the slug of its one term;
-//   - a number the draft's filter compares with the product's price: `max_price` or `min_price`;
+//   - a number the draft's filter compares with the product's price, or a choice of a price facet: `max_price` or `min_price`;
 //   - a sort order the shop can offer (lib/template-piece-shop-sort.mjs::sortOptionsOf's orders): `orderby`;
 //   - words for the key the shop's heading falls back to (lib/draft-shop-heading.mjs): `sgs_heading=<their slug>`, the
 //     saved heading the built shop prints;
@@ -121,6 +121,9 @@ export function shopQuery( set, item, facts = null ) {
 		if ( SHOP_FILTER_GROUPS.includes( key ) ) {
 			brand = 'brands' === key && 1 === values.length ? values[ 0 ] : brand;
 			query.push( [ key, slugs( values ) ] );
+		} else if ( 'price' === facet?.kind ) {
+			const term = facet.terms.find( ( t ) => t.value === values[ 0 ] );
+			[ 'min', 'max' ].forEach( ( side ) => undefined !== term?.[ side ] && query.push( [ `${ side }_price`, String( term[ side ] ) ] ) );
 		} else if ( facet && 'boolean' === facet.kind ) {
 			query.push( [ `filter_${ facet.slug }`, termSlug( facet.terms[ 0 ]?.name ?? facet.slug ) ] );
 		} else if ( facet ) {

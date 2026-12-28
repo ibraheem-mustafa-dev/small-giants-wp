@@ -16,8 +16,11 @@
 //     its first capitalised text argument or its `label`, `title`, `name` or `heading`), else the text the template
 //     shows just before the control bound to a render value reading the state key, else the field's name; a boolean's
 //     term is the text of the active-filter chip its state key alone guards (`if ( f.pol ) chips.push( { label } )`);
+//   - a test picked from a table by the state key (`bands[ f.budget ]( p )`) that compares the price with numbers is kind
+//     `price`: each choice's `min` and `max` for the shop's own price filter, never an attribute on the product;
 //   - what WooCommerce cannot hold is a `facet` gap row: a conjunct testing several fields together, a number or mixed
-//     values compared directly (a range), a worked-out value the code does not give statically.
+//     values compared directly (a range), a worked-out value the code does not give statically, a test handed the record
+//     in a way none of the above reads.
 // Nothing here reads a client's name or the words a draft shows as decisions about structure (R-47-4).
 import { isFn, resolveName, subtree } from './intake-ast.mjs';
 import { returnsOf } from './intake-ast-eval.mjs';
@@ -79,7 +82,51 @@ export function testOf( src, c, param ) {
 			wildcards.set( field, lit.value );
 		}
 	}
-	return { direct, derived, keys, wildcards };
+	const table = nodes.map( ( n ) => tableCall( src, n, param ) ).find( Boolean ) || null;
+	// The record handed to a declared function none of the above reads (never one passed in, a counting helper's): the test
+	// would vanish unsaid, so it is named.
+	const handed = ! direct.length && ! derived.length && ! table && nodes.find( ( n ) => 'CallExpression' === n.type && n.arguments.some( ( a ) => 'Identifier' === a.type && a.name === param ) && 'Identifier' === rootOf( n.callee ).type && 'var' === resolveName( src.idx, rootOf( n.callee ) )?.kind );
+	const unread = handed ? rootOf( handed.callee ).name : null;
+	return { direct, derived, keys, wildcards, table, unread };
+}
+
+// The test a state key picks from a table of record tests (`bands[ f.budget ]( p )`): { key, entries: [ [ value, fn ] ] }.
+function tableCall( src, n, param ) {
+	const { callee, type } = n;
+	if ( 'CallExpression' !== type || 'MemberExpression' !== callee.type || ! callee.computed || 'Identifier' !== callee.object.type || ! n.arguments.some( ( a ) => 'Identifier' === a.type && a.name === param ) ) {
+		return null;
+	}
+	const r = resolveName( src.idx, callee.object );
+	const props = 'var' === r?.kind && 'ObjectExpression' === r.init?.type ? r.init.properties : [];
+	if ( 'MemberExpression' !== callee.property.type || callee.property.computed || ! props.length || ! props.every( ( x ) => 'ObjectProperty' === x.type && isFn( x.value ) ) ) {
+		return null;
+	}
+	return { key: callee.property.property.name, entries: props.map( ( x ) => [ String( x.key.name ?? x.key.value ), x.value ] ) };
+}
+
+// The price range one test of a table holds: {} when it passes every record, { min, max } from comparisons of the price
+// field with numbers (WooCommerce's bounds include their ends, so `< 20` is a maximum of 19.99), or null.
+function priceRange( src, fn, price ) {
+	const body = returnsOf( src.idx, fn );
+	if ( 1 !== body.length ) {
+		return null;
+	}
+	if ( 'BooleanLiteral' === body[ 0 ].type ) {
+		return body[ 0 ].value ? {} : null;
+	}
+	const param = fn.params[ 0 ]?.name;
+	const range = {};
+	for ( const c of conjuncts( body[ 0 ] ) ) {
+		const flipped = 'NumericLiteral' === c.left?.type;
+		const [ field, amount ] = flipped ? [ c.right, c.left ] : [ c.left, c.right ];
+		const op = flipped ? c.operator?.replace( /[<>]/, ( x ) => ( '<' === x ? '>' : '<' ) ) : c.operator;
+		if ( 'BinaryExpression' !== c.type || ! /^[<>]=?$/.test( op ) || ! isParamField( field, param ) || field.property.name !== price || 'NumericLiteral' !== amount?.type ) {
+			return null;
+		}
+		const max = '<' === op[ 0 ];
+		range[ max ? 'max' : 'min' ] = op.endsWith( '=' ) ? amount.value : Number( ( amount.value + ( max ? -0.01 : 0.01 ) ).toFixed( 2 ) );
+	}
+	return range;
 }
 
 // The entries a code list gives: [{ value, name, swatch }] (null when it is not a list of named values).
@@ -325,6 +372,24 @@ export function readFacets( ctx, list, fields, { slugify, human } ) {
 		}
 		facets.push( { field, key, label, slug, kind, terms, wildcard, toggleLabel: 'boolean' === kind && label0 !== label ? label0 : null, axis: false, files: uniq( cands.map( ( t ) => t.src.file ) ).sort() } );
 		list.records.forEach( ( r, i ) => names[ i ].length && ( perRecord.get( r )[ slug ] = names[ i ] ) );
+	}
+	for ( const { src, test } of tests.filter( ( t ) => t.test.table || t.test.unread ) ) {
+		const price = list.prices?.price;
+		const picks = test.table?.entries.map( ( [ value, fn ] ) => ( { value, range: priceRange( src, fn, price ) } ) );
+		const key = test.table?.key ?? test.keys[ 0 ] ?? test.unread;
+		if ( ! picks || picks.some( ( x ) => ! x.range ) ) {
+			gap( key, 'is a test the reader cannot read off the record or the price; recorded, not built' );
+			continue;
+		}
+		const bounded = picks.filter( ( x ) => Object.keys( x.range ).length );
+		if ( ! bounded.length || facets.some( ( x ) => x.key === key ) ) {
+			continue;
+		}
+		const names = new Map( ( vocabularyFor( ctx, picks.map( ( x ) => x.value ), list.array )?.entries || [] ).map( ( e ) => [ e.value, e.name ] ) );
+		const label = groupLabel( ctx, key ) || templateLabel( ctx, key ) || human( key ) || key;
+		const terms = bounded.map( ( x ) => ( { name: names.get( x.value ) ?? x.value, swatch: null, value: x.value, ...x.range } ) );
+		const slug = slugify( label ).slice( 0, SLUG_MAX ).replace( /-+$/, '' ) || slugify( key );
+		facets.push( { field: price, key, label, slug, kind: 'price', terms, wildcard: picks.find( ( x ) => ! Object.keys( x.range ).length )?.value ?? null, toggleLabel: null, axis: false, files: [ src.file ] } );
 	}
 	return { facets, gaps, termsOf: ( r ) => ( { ...( perRecord.get( r ) || {} ) } ) };
 }

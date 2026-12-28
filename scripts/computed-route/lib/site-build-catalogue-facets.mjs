@@ -19,10 +19,11 @@ const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 const ENTITIES = { '&amp;': '&', '&#038;': '&', '&#38;': '&', '&quot;': '"', '&#039;': "'", '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>' };
 export const decodeName = ( s ) => String( s ?? '' ).replace( /&(?:amp|quot|apos|lt|gt|#0?38|#0?39);/g, ( e ) => ENTITIES[ e ] ?? e );
 
-export const writtenFacets = ( catalogue ) => ( catalogue.facets || [] ).filter( ( f ) => ! f.axis );
+export const writtenFacets = ( catalogue ) => attributeFacets( catalogue ).filter( ( f ) => ! f.axis );
 // Every facet that is a global attribute on the site: the written ones and the variation axes a facet names (the attribute the
 // products step makes for a product's choice). Their ids are read and recorded in `sites.<site>.attributes`.
-export const attributeFacets = ( catalogue ) => catalogue.facets || [];
+// A price facet is WooCommerce's own price filter, never an attribute.
+export const attributeFacets = ( catalogue ) => ( catalogue.facets || [] ).filter( ( f ) => 'price' !== f.kind );
 const taxOf = ( slug ) => `pa_${ slug }`;
 
 // The facets plan: { actions: [{ slug, action, say }], notes, problems }.
