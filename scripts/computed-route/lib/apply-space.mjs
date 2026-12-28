@@ -77,17 +77,22 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 	};
 	window.__space = window.__space ?? {};
 	const out = {};
-	const said = ( e ) => `${ e.textContent } ${ [ ...e.querySelectorAll( 'input,select,textarea' ) ].map( ( f ) => f.getAttribute( 'placeholder' ) ?? '' ).join( ' ' ) }`.replace( /\s+/g, ' ' ).toLowerCase();
-	for ( const { key, finder, want = [], as } of roots ) {
+	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
+	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
+	for ( const { key, finder, want = [], as, most = Infinity } of roots ) {
 		let root = resolve( finder );
 		if ( ! root ) {
 			continue;
 		}
-		const held = ( e ) => want.filter( ( w ) => said( e ).includes( w ) ).length;
+		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
+		const held = ( e ) => {
+			const left = said( e );
+			return want.filter( ( w ) => left.includes( w ) && left.splice( left.indexOf( w ), 1 ) ).length;
+		};
 		const paired = root;
 		// What another measured block draws is that block's to close; a block nobody measures is closed by the one holding it.
 		const theirs = new Set( inner.map( resolve ).filter( ( e ) => e && e !== paired ) );
-		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length; x = x.parentElement ) {
+		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length && x.getBoundingClientRect().height <= 1.5 * most + 100; x = x.parentElement ) {
 			root = held( x ) > held( root ) ? x : root;
 		}
 		const items = [];
@@ -328,7 +333,7 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = 
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	const lives = await readLive( roots );
-	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
+	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	for ( const root of roots ) {

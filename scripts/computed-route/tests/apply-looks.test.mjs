@@ -109,3 +109,16 @@ test( 'negative control: a basket count is never taken for a step number', async
 	const { rules } = await run( { draft: '.sgs-cart__count{font-size:22px;color:#765}', clone: '.sgs-cart__count{font-size:11px;color:#c00}', body: '<div class="root"><span class="sgs-cart__count">1</span></div>' } );
 	assert.deepEqual( rules, [] );
 } );
+
+test( 'a filter the block draws itself is read where its label is a card label too', async () => {
+	const css = '.sgs-post-grid__filters{display:flex}.sgs-post-grid__filter{font-size:14px;width:120px}.tag{font-size:10px}';
+	const cards = '<div class="list"><p class="tag">Company news</p></div>';
+	const { rules } = await run( {
+		draft: `${ css }.sgs-post-grid__filter{font-size:15px}`,
+		clone: css,
+		body: `<div class="wrap"><div class="sgs-post-grid__filters"><span class="sgs-post-grid__filter">Company news</span></div>${ cards }</div>`,
+		cloneBody: `<div class="root"><div class="sgs-post-grid__filters"><span class="sgs-post-grid__filter">Company news</span></div>${ cards }</div>`,
+		root: { key: 'r', draft: '.list', live: '.root' },
+	} );
+	assert.deepEqual( rules, [ '.sgs-post-grid__filter{font-size:15px}' ] );
+} );
