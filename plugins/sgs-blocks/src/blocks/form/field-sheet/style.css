@@ -277,22 +277,38 @@ select.sgs-form-field__input {
 	min-width: 0;
 }
 
-/* A choice field whose question sits beside its choices: one wrapping line. The floated legend becomes an ordinary box. */
-.sgs-form-field--question-beside > .sgs-form-field__group {
+/* A choice field whose question sits beside its choices: the field is one wrapping line and the fieldset draws no box
+   of its own, so its <legend> lines up as an ordinary box in every browser engine. */
+:where(.sgs-form-field--question-beside:not([hidden])) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 }
 
+.sgs-form-field--question-beside > .sgs-form-field__group {
+	display: contents;
+}
+
 .sgs-form-field--question-beside > .sgs-form-field__group > .sgs-form-field__label {
-	float: inline-start;
 	margin: 0;
 }
 
 .sgs-form-field--question-beside > .sgs-form-field__group > .sgs-form-tiles {
 	flex: 0 1 auto;
 	max-width: 100%;
+}
+
+/* The error and hint each take a full line. The negative margins give back the line gap above them. */
+.sgs-form-field--question-beside > .sgs-form-field__error,
+.sgs-form-field--question-beside > .sgs-form-field__help {
+	flex-basis: 100%;
+	margin-block: calc(0.25rem - 12px) 0;
+}
+
+/* An empty error line stays in the page for screen readers but is no line of its own. */
+.sgs-form-field--question-beside > .sgs-form-field__error:empty {
+	position: absolute;
 }
 
 /* The group's question starts on the same edge as every other field's label: no browser side padding on the <legend>. */

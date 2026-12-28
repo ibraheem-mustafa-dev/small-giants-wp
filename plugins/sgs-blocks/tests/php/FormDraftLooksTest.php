@@ -72,7 +72,10 @@ final class FormDraftLooksTest extends TestCase {
 		$this->assertStringContainsString( 'sgs-form-field--question-beside', $out['html'] );
 		$this->assertStringContainsString( '.sgs-form-field__group>.sgs-form-field__label{flex-basis:auto', $css );
 		$this->assertStringContainsString( '{flex-basis:100%', $css );
-		$this->assertStringContainsString( '.sgs-form-field__group{column-gap:16px;}', $css );
+		$this->assertStringContainsString( '.sgs-form-field--question-beside{column-gap:16px;}', $css );
+		// The fieldset draws no box, so WebKit lays its legend out in the field's own row.
+		$sheet = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/form/field-sheet/style.css' );
+		$this->assertMatchesRegularExpression( '/\.sgs-form-field--question-beside > \.sgs-form-field__group \{\s*display: contents;/', $sheet );
 
 		unset( $tiles['questionPlacement'] );
 		$above = $this->render_block( 'sgs/form-field-tiles', $tiles, array(), array(), '', true );

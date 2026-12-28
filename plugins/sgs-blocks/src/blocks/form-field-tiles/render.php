@@ -453,7 +453,7 @@ if ( $sgs_ft_beside ) {
 	$sgs_ft_supports_css .= sgs_emit_tier_decls( '.' . $sgs_ft_uid . ' .sgs-form-field__group > .sgs-form-field__label', $sgs_ft_basis );
 	$sgs_ft_question_gap  = sgs_css_single_length_value( $attributes['questionGap'] ?? '' );
 	if ( '' !== $sgs_ft_question_gap ) {
-		$sgs_ft_supports_css .= '.' . $sgs_ft_uid . '.sgs-form-field--question-beside > .sgs-form-field__group{column-gap:' . $sgs_ft_question_gap . ';}';
+		$sgs_ft_supports_css .= '.' . $sgs_ft_uid . '.sgs-form-field--question-beside{column-gap:' . $sgs_ft_question_gap . ';}';
 	}
 }
 
