@@ -21,7 +21,8 @@ if ( ! function_exists( 'sgs_wishlist_panel_cards_data' ) ) {
 	 * @return array<string,string> Attribute name (without `data-`) => value.
 	 */
 	function sgs_wishlist_panel_cards_data( $block ): array {
-		$signed   = \SGS\Blocks\Wishlist_Cards_Rest::sign_template( \SGS\Blocks\Card_Grid_Template::template_attrs( $block ) );
+		$template = \SGS\Blocks\Card_Grid_Template::template_attrs( $block );
+		$signed   = \SGS\Blocks\Wishlist_Cards_Rest::sign_template( $template );
 		$registry = \WP_Block_Type_Registry::get_instance();
 		$type     = $registry->get_registered( 'sgs/product-card' );
 		if ( $type ) {
@@ -33,7 +34,7 @@ if ( ! function_exists( 'sgs_wishlist_panel_cards_data' ) ) {
 			}
 		}
 		wp_enqueue_style( 'sgs-button-style' );
-		return array(
+		$data = array(
 			'cards-url'     => rest_url( \SGS\Blocks\Wishlist_Cards_Rest::REST_NAMESPACE . '/' . \SGS\Blocks\Wishlist_Cards_Rest::REST_ROUTE ),
 			'card-template' => $signed['template'],
 			'card-sig'      => $signed['sig'],
@@ -41,5 +42,9 @@ if ( ! function_exists( 'sgs_wishlist_panel_cards_data' ) ) {
 			/* translators: {name} is the product's name; it is replaced in the browser. */
 			'removed-text'  => __( '{name} removed from saved items.', 'sgs-blocks' ),
 		);
+		if ( ! empty( $template[ \SGS\Blocks\Wishlist_Cards_Rest::HEART_REMOVES ] ) ) {
+			$data['card-heart'] = '1';
+		}
+		return $data;
 	}
 }

@@ -160,6 +160,10 @@ ok( 'standard' === ( $first['attrs']['variantStyle'] ?? '' ) && false === ( $fir
 ok( false === ( $first['attrs']['showWishlist'] ?? null ), 'the heart is off: the panel draws its own remove control' );
 ok( ! isset( $first['attrs']['anchor'] ), "the template's HTML anchor never reaches a card" );
 
+// A template card marked as removing with its heart keeps the heart, and the mark never reaches the card.
+$marked = \SGS\Blocks\Wishlist_Cards_Rest::card_attrs( array( 'sgsHeartRemoves' => true, 'showWishlist' => false ), 7 );
+ok( true === $marked['showWishlist'] && ! isset( $marked['sgsHeartRemoves'] ), 'a marked template card keeps its heart' );
+
 // Empty list.
 $empty = ask( $good + array( 'ids' => array() ) );
 ok( array() === $empty->data['items'], 'no ids gives no items' );

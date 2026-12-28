@@ -239,6 +239,11 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 			'ordersEmpty' === prefix && write( 'ordersEmptyState', true, evidence );
 			[ 'Heading', 'Text', 'ButtonLabel' ].forEach( ( end, i ) => tab.empty[ i ] && write( `${ prefix }${ end }`, tab.empty[ i ], evidence ) );
 		}
+		// A saved view that draws each product with the draft's own card component takes the site's own product card.
+		if ( saved ) {
+			write( 'wishlistLayout', 'product-cards', `the draft's ${ JSON.stringify( saved.label ) } view draws each saved product with its own card component` );
+			saved.hint && write( 'strings.savedItemsHint', saved.hint, `the draft's ${ JSON.stringify( saved.label ) } view says ${ JSON.stringify( saved.hint ) } under its list` );
+		}
 		const count = /^\d+( \p{L}+)$/u.exec( text( first( 'savedCount' ) ) );
 		if ( count ) {
 			const one = 1 === parseInt( text( first( 'savedCount' ) ), 10 );

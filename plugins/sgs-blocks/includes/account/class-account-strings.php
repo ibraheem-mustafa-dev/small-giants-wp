@@ -55,6 +55,7 @@ final class Account_Strings {
 			'addresses'         => 'Addresses',
 			'accountDetails'    => 'Account details',
 			'savedItems'        => 'Saved items',
+			'savedItemsHint'    => '',
 			'billingAddress'    => 'Billing address',
 			'shippingAddress'   => 'Shipping address',
 			'addAddressLink'    => 'Add %s',

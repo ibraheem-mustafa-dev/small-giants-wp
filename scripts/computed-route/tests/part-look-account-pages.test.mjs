@@ -235,6 +235,17 @@ test( 'MUST FAIL: the empty orders and saved lists give their own words, and the
 	assert.equal( none.wishlistCountText, undefined );
 } );
 
+test( 'MUST FAIL: a saved view that draws each product with its own card takes the product cards, with the line it writes under them', () => {
+	const tab = { label: 'Wishlist', parts: [], list: true, empty: [ 'Nothing saved.', 'Tap the heart.', 'Browse' ] };
+	const more = { rows: rowsOf( [ ...NAMES, 'wishlistLayout' ] ), stringKeys: [ ...KEYS, 'savedItemsHint' ] };
+	const v = values( run( {}, { ...more, tabs: { 1440: [ { ...tab, hint: 'Tap the heart to take it off.' } ] } } ) );
+	assert.deepEqual( [ v.wishlistLayout, v['strings.savedItemsHint'] ], [ 'product-cards', 'Tap the heart to take it off.' ] );
+	const bare = values( run( {}, { ...more, tabs: { 1440: [ tab ] } } ) );
+	assert.deepEqual( [ bare.wishlistLayout, bare['strings.savedItemsHint'] ], [ 'product-cards', undefined ] );
+	const rows = values( run( {}, { ...more, tabs: { 1440: [ { ...tab, list: false } ] } } ) );
+	assert.equal( rows.wishlistLayout, undefined, 'a list drawn without the draft\'s card keeps the block\'s own layout' );
+} );
+
 test( 'a setting the database does not hold, or a wording key the block does not know, is a gap and never a write', () => {
 	const r = accountPageModes( { rows: rowsOf( [ 'strings' ] ), stringKeys: [], reads: wide( { headerRule: el( '', { styles: { 'border-bottom-width': '1px' } } ), accountSection: el( 'Password' ) } ) } );
 	assert.deepEqual( r.writes, [] );

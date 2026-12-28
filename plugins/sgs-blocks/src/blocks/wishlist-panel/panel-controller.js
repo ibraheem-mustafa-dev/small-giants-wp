@@ -59,6 +59,8 @@ export function initPanel( panel ) {
 
 	// The item that takes keyboard focus once the one being removed is gone (`undefined`: no removal pending).
 	let focusAfterRender;
+	// A removal made by a card's own heart, announced once the list no longer holds the product.
+	let heartRemoval;
 
 	if ( sharedToken ) {
 		panel.hidden = false;
@@ -71,6 +73,11 @@ export function initPanel( panel ) {
 			const ids = Array.isArray( freshIds )
 				? freshIds
 				: await ensureWishlistReady();
+
+			if ( heartRemoval && ! ids.includes( heartRemoval.id ) ) {
+				announce( heartRemoval.message );
+				heartRemoval = undefined;
+			}
 
 			if ( 0 === ids.length ) {
 				panel.hidden = ! labels.showWhenEmpty;
@@ -114,6 +121,36 @@ export function initPanel( panel ) {
 
 		render();
 		onWishlistChange( render );
+	}
+
+	// A card's own heart removes the product (the wishlist store); the panel only plans focus and the announcement.
+	// Capture phase: the store's click action stops the event at the button.
+	if ( labels.cardHeartRemoves && ! sharedToken ) {
+		itemsEl.addEventListener(
+			'click',
+			( event ) => {
+				const heart = event.target.closest(
+					'.sgs-product-card__wishlist'
+				);
+				const row = heart?.closest( '.sgs-wishlist-panel__row' );
+				if ( ! row ) {
+					return;
+				}
+				const productId = Number( row.dataset.productId );
+				focusAfterRender = nextItemId(
+					visibleIds( itemsEl ),
+					productId
+				);
+				heartRemoval = {
+					id: productId,
+					message: removedAnnouncement(
+						labels,
+						row.dataset.productName || ''
+					),
+				};
+			},
+			true
+		);
 	}
 
 	// Move to basket / Remove / Notify me / Add to my list — one delegated

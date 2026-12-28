@@ -347,6 +347,23 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	text-underline-offset: 0.15em;
 }
 
+/* A saved product's name is the item's title, not a link in running text: no underline. */
+.sgs-account .sgs-account__wc a:where(.sgs-wishlist-panel__row-name, .product-card__title-link) {
+	text-decoration: none;
+}
+
+/* The line under the saved list; it goes while the panel holds no item (the panel hidden, or showing its empty message). */
+:where(.sgs-account__saved-hint) {
+	margin: 1rem 0 0;
+	font-size: 0.8125rem;
+	opacity: 0.75;
+}
+
+.sgs-wishlist-panel[hidden] + .sgs-account__saved-hint,
+.sgs-wishlist-panel:has(.sgs-wishlist-panel__empty-message) + .sgs-account__saved-hint {
+	display: none;
+}
+
 /* -- Create-account form: WooCommerce's password strength bar and its hint, hidden when the design has neither (registerHidePasswordStrength).
    WooCommerce's script shows the bar with an inline display, which only an important rule stands above. ------- */
 .sgs-account--no-password-strength .woocommerce-password-strength,

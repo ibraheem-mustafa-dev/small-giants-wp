@@ -253,17 +253,20 @@ export function wishlistRowHtml( product, options ) {
 		// The card is the site's own product card (markup from `sgs/product-card`'s render, escaped there); the panel adds
 		// only what a card does not carry: the saved-list parts and the remove button.
 		const metaHtml = priceDropHtml + stockHtml + dateHtml;
-		const cardRemoveHtml = removeHtml.replace(
-			'<button type="button"',
-			`<button type="button" data-product-name="${ name }"`
-		);
+		// A card whose own heart takes the product off the list needs no second control.
+		const cardRemoveHtml = labels.cardHeartRemoves
+			? ''
+			: removeHtml.replace(
+					'<button type="button"',
+					`<button type="button" data-product-name="${ name }"`
+			  );
 		const notifyHtml = isInStock( product )
 			? ''
 			: `<button type="button" class="sgs-wishlist-panel__notify-toggle" data-product-id="${ id }" aria-expanded="false">${ escapeHtml(
 					labels.notifyLabel
 			  ) }</button><div class="sgs-wishlist-panel__notify-form" data-product-id="${ id }" hidden></div>`;
 		return (
-			`<div class="sgs-wishlist-panel__row sgs-wishlist-panel__item" data-product-id="${ id }">` +
+			`<div class="sgs-wishlist-panel__row sgs-wishlist-panel__item" data-product-id="${ id }" data-product-name="${ name }">` +
 			`<div class="sgs-wishlist-panel__item-card">${ cardHtml }</div>` +
 			( metaHtml
 				? `<div class="sgs-wishlist-panel__item-meta">${ metaHtml }</div>`

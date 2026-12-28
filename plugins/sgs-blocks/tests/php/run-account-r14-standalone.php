@@ -16,6 +16,9 @@ define( 'SGS_BLOCKS_PATH', ABSPATH );
 $GLOBALS['saved'] = array();
 
 function is_user_logged_in() { return true; }
+function get_option( $k, $d = false ) { return 'woocommerce_saved_items_page_id' === $k ? (int) ( $GLOBALS['saved_page'] ?? 0 ) : $d; }
+function get_post( $id ) { return $id ? (object) array( 'post_content' => 'saved' ) : null; }
+function parse_blocks( $c ) { return 'saved' === $c ? $GLOBALS['saved_blocks'] : array(); }
 require $base . '/scripts/qa/lib/wp-stubs.php';
 require $base . '/includes/render-helpers.php';
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
@@ -29,9 +32,9 @@ if ( ! function_exists( 'absint' ) ) { function absint( $n ) { return abs( (int)
 if ( ! function_exists( 'add_filter' ) ) { function add_filter() {} }
 if ( ! function_exists( 'add_action' ) ) { function add_action() {} }
 if ( ! function_exists( 'remove_filter' ) ) { function remove_filter() {} }
-function render_block( array $b ): string { return '<!--' . $b['blockName'] . ' ' . ( $b['attrs']['label'] ?? '' ) . ' ' . json_encode( $b['attrs'] ) . '-->'; }
+function render_block( array $b ): string { return '<!--' . $b['blockName'] . ' ' . ( $b['attrs']['label'] ?? '' ) . ' ' . json_encode( $b['attrs'] ) . ( empty( $b['innerBlocks'] ) ? '' : ' inner=' . json_encode( $b['innerBlocks'] ) ) . '-->'; }
 
-foreach ( array( 'account/helpers-account-look-css.php', 'account/helpers-account-header.php', 'account/helpers-account-edit-account.php', 'account/helpers-account-signed-out.php', 'account/class-account-strings.php', 'account/class-account-endpoints.php', 'account/class-account-extras.php', 'wishlist/class-wishlist-store.php' ) as $f ) {
+foreach ( array( 'class-card-grid-template.php', 'wishlist/class-wishlist-cards-rest.php', 'account/helpers-account-look-css.php', 'account/helpers-account-header.php', 'account/helpers-account-edit-account.php', 'account/helpers-account-signed-out.php', 'account/class-account-strings.php', 'account/class-account-endpoints.php', 'account/class-account-extras.php', 'wishlist/class-wishlist-store.php' ) as $f ) {
 	require_once $base . '/includes/' . $f;
 }
 
@@ -172,6 +175,29 @@ Account_Endpoints::$active = array();
 ob_start();
 Account_Endpoints::render_saved_items_endpoint( '' );
 ok( false === strpos( ob_get_clean(), '"layout":"cards"' ), 'without the setting the panel keeps its own layout' );
+
+// 4c) The product-cards layout hands the panel a product card: the Saved items page's own, its heart marked to remove.
+Account_Endpoints::$active = array( 'wishlistLayout' => 'product-cards', 'strings' => array( 'savedItemsHint' => 'Tap the heart to remove it.' ) );
+$GLOBALS['saved_page']   = 5;
+$GLOBALS['saved_blocks'] = array( array( 'blockName' => 'core/group', 'attrs' => array(), 'innerBlocks' => array( array( 'blockName' => 'sgs/wishlist-panel', 'attrs' => array(), 'innerBlocks' => array( array( 'blockName' => 'sgs/product-card', 'attrs' => array( 'cardStyle' => 'own' ), 'innerBlocks' => array() ) ) ) ) ) );
+SGS\Blocks\Account_Strings::begin( Account_Endpoints::$active );
+ob_start();
+Account_Endpoints::render_saved_items_endpoint( '' );
+$own = ob_get_clean();
+SGS\Blocks\Account_Strings::end();
+ok( false !== strpos( $own, ' inner=[{"blockName":"sgs\/product-card","attrs":{"cardStyle":"own","sgsHeartRemoves":true}' ), "product-cards: the panel gets the Saved items page's card" );
+ok( false !== strpos( $own, '<p class="sgs-account__saved-hint">Tap the heart to remove it.</p>' ), 'the hint prints under the list' );
+Account_Endpoints::$active = array( 'wishlistLayout' => 'product-cards' );
+$GLOBALS['saved_page']     = 0;
+ob_start();
+Account_Endpoints::render_saved_items_endpoint( '' );
+$bare = ob_get_clean();
+ok( false !== strpos( $bare, ' inner=[{"blockName":"sgs\/product-card","attrs":{"sgsHeartRemoves":true}' ), 'product-cards with no card anywhere: a card with no settings' );
+ok( false === strpos( $bare, 'saved-hint' ), 'without the wording no hint line prints' );
+Account_Endpoints::$active = array();
+ob_start();
+Account_Endpoints::render_saved_items_endpoint( '' );
+ok( false === strpos( ob_get_clean(), ' inner=' ), 'the panel layouts other than cards get no card' );
 
 echo $failures ? "\n$failures FAILED\n" : "\nALL PASSED\n";
 exit( $failures ? 1 : 0 );

@@ -134,3 +134,17 @@ describe( 'wishlistRowHtml: the cards layout', () => {
 		expect( html ).toContain( 'sgs-wishlist-panel__choose-options' );
 	} );
 } );
+
+describe( 'wishlistRowHtml — a card whose own heart removes the product', () => {
+	const options = { cardHtml: '<article>card</article>' };
+
+	it( 'draws the Remove control beside a card by default', () => {
+		expect( wishlistRowHtml( baseProduct, options ) ).toContain( 'sgs-wishlist-panel__remove' );
+	} );
+
+	it( 'draws none when the card heart removes, and still names the row for the announcement', () => {
+		const html = rowHtml( baseProduct, { ...options, labels: readPanelData( { dataset: { cardHeart: '1' } } ) } );
+		expect( html ).not.toContain( 'sgs-wishlist-panel__remove' );
+		expect( html ).toContain( 'data-product-name="Mug"' );
+	} );
+} );

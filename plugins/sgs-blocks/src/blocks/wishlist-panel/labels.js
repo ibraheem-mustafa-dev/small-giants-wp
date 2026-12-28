@@ -36,6 +36,7 @@ export function readPanelData( panel ) {
 		cardsUrl: d.cardsUrl || '',
 		cardTemplate: d.cardTemplate || '',
 		cardSig: d.cardSig || '',
+		cardHeartRemoves: '1' === d.cardHeart,
 		cardsChunk: Number( d.cardsChunk ) || 24,
 		removedText: d.removedText || '{name} removed from saved items.',
 		viewAllLabel: d.viewAllLabel || 'View all saved items',

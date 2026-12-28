@@ -348,6 +348,7 @@ final class Account_Endpoints {
 		}
 		$attrs            = self::resolve_wishlist_panel_attrs();
 		$attrs['heading'] = '';
+		$inner            = array();
 		if ( is_array( self::$active ) && 'cards' === ( self::$active['wishlistLayout'] ?? '' ) ) {
 			// Frame cards: a photo grid with a heart on each, no sort, dates, drop lines or stock lines.
 			$attrs = array_merge(
@@ -382,17 +383,48 @@ final class Account_Endpoints {
 					'showCount' => false,
 				)
 			);
+			$inner = array( self::saved_item_card() );
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_block() output is already escaped by the block's own render.php.
 		echo \render_block(
 			array(
 				'blockName'    => 'sgs/wishlist-panel',
 				'attrs'        => $attrs,
-				'innerBlocks'  => array(),
+				'innerBlocks'  => $inner,
 				'innerHTML'    => '',
 				'innerContent' => array(),
 			)
 		);
+		// The line under the list (how to take an item off it); nothing while the wording is unset.
+		$hint = Account_Strings::text( 'savedItemsHint', '' );
+		if ( '' !== $hint ) {
+			echo '<p class="sgs-account__saved-hint">' . \esc_html( $hint ) . '</p>';
+		}
+	}
+
+	/**
+	 * The product card the tab's `product-cards` list draws each saved product with: the card the Saved items page's own
+	 * panel holds, else the shop's product list's card, else a card with no settings. Its heart is on and marked as the
+	 * way a product leaves the list (`Wishlist_Cards_Rest::HEART_REMOVES`), so the panel prints no Remove link.
+	 *
+	 * @return array<string,mixed> A parsed `sgs/product-card` block.
+	 */
+	private static function saved_item_card(): array {
+		$panel = self::saved_items_page_panel();
+		$card  = self::find_block( $panel['innerBlocks'] ?? array(), Card_Grid_Template::CARD_BLOCK );
+		if ( null === $card && function_exists( __NAMESPACE__ . '\\sgs_shop_template_content' ) && function_exists( 'parse_blocks' ) ) {
+			$list = self::find_block( \parse_blocks( sgs_shop_template_content() ), 'woocommerce/product-template' );
+			$card = self::find_block( $list['innerBlocks'] ?? array(), Card_Grid_Template::CARD_BLOCK );
+		}
+		$card = $card ?? array(
+			'blockName'    => Card_Grid_Template::CARD_BLOCK,
+			'attrs'        => array(),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		);
+		$card['attrs'][ Wishlist_Cards_Rest::HEART_REMOVES ] = true;
+		return $card;
 	}
 
 	/**
@@ -432,32 +464,44 @@ final class Account_Endpoints {
 			'showWhenEmpty' => true,
 		);
 
-		$page_id = absint( \get_option( 'woocommerce_saved_items_page_id' ) );
-		if ( $page_id <= 0 ) {
+		$panel = self::saved_items_page_panel();
+		if ( null === $panel ) {
 			return $fallback;
 		}
-		$post = \get_post( $page_id );
-		if ( ! $post || ! function_exists( 'parse_blocks' ) ) {
-			return $fallback;
-		}
-		$found = self::find_wishlist_panel_attrs( \parse_blocks( $post->post_content ) );
-		return null !== $found ? $found : $fallback;
+		return is_array( $panel['attrs'] ?? null ) ? $panel['attrs'] : array();
 	}
 
 	/**
-	 * Recursively walk a parsed block tree looking for the first
-	 * `sgs/wishlist-panel` block.
+	 * The first `sgs/wishlist-panel` block on the configured Saved items page.
 	 *
-	 * @param array $blocks Parsed blocks (from `parse_blocks()`).
-	 * @return array|null Attributes array, or null if not found.
+	 * @return array<string,mixed>|null The parsed block; null when no page is set or it holds none.
 	 */
-	private static function find_wishlist_panel_attrs( array $blocks ) {
+	private static function saved_items_page_panel(): ?array {
+		$page_id = absint( \get_option( 'woocommerce_saved_items_page_id' ) );
+		if ( $page_id <= 0 ) {
+			return null;
+		}
+		$post = \get_post( $page_id );
+		if ( ! $post || ! function_exists( 'parse_blocks' ) ) {
+			return null;
+		}
+		return self::find_block( \parse_blocks( $post->post_content ), 'sgs/wishlist-panel' );
+	}
+
+	/**
+	 * The first block of a name in a parsed block tree, searched through inner blocks.
+	 *
+	 * @param array  $blocks Parsed blocks (from `parse_blocks()`).
+	 * @param string $name   The block name.
+	 * @return array<string,mixed>|null The parsed block, or null if not found.
+	 */
+	private static function find_block( array $blocks, string $name ): ?array {
 		foreach ( $blocks as $block ) {
-			if ( isset( $block['blockName'] ) && 'sgs/wishlist-panel' === $block['blockName'] ) {
-				return is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+			if ( ( $block['blockName'] ?? '' ) === $name ) {
+				return $block;
 			}
 			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
-				$found = self::find_wishlist_panel_attrs( $block['innerBlocks'] );
+				$found = self::find_block( $block['innerBlocks'], $name );
 				if ( null !== $found ) {
 					return $found;
 				}

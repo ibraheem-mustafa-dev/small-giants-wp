@@ -116,6 +116,11 @@ const WORDING = [
 	],
 	[ 'savedItems', __( 'Saved items (menu)', 'sgs-blocks' ), 'Saved items' ],
 	[
+		'savedItemsHint',
+		__( 'Line under the saved items (empty = none)', 'sgs-blocks' ),
+		'',
+	],
+	[
 		'passwordMismatch',
 		__( 'Error when two passwords differ', 'sgs-blocks' ),
 		'Passwords do not match.',

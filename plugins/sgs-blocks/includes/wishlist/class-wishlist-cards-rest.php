@@ -41,7 +41,10 @@ final class Wishlist_Cards_Rest {
 	/** The longest template JSON the route reads (bytes): a card with a long custom stylesheet is a few KB. */
 	public const MAX_TEMPLATE_BYTES = 65536;
 
-	/** Card settings the panel owns: the saved-items panel draws its own remove control, so the card's heart is off. */
+	/** A template card that carries this takes a product off the list with its own heart, so the panel draws no remove control. */
+	public const HEART_REMOVES = 'sgsHeartRemoves';
+
+	/** Card settings the panel owns: the saved-items panel draws its own remove control, so the card's heart is off (unless the template is marked HEART_REMOVES). */
 	public const FORCED_ATTRS = array(
 		'sourceMode'   => 'wc-product',
 		'showWishlist' => false,
@@ -212,7 +215,12 @@ final class Wishlist_Cards_Rest {
 	 * @return array<string,mixed>
 	 */
 	public static function card_attrs( array $template, int $product_id ): array {
-		return Card_Grid_Template::card_attrs( $template, array( 'productId' => $product_id ) + self::FORCED_ATTRS );
+		$own = array( 'productId' => $product_id ) + self::FORCED_ATTRS;
+		if ( ! empty( $template[ self::HEART_REMOVES ] ) ) {
+			$own['showWishlist'] = true;
+		}
+		unset( $template[ self::HEART_REMOVES ] );
+		return Card_Grid_Template::card_attrs( $template, $own );
 	}
 
 	/**
