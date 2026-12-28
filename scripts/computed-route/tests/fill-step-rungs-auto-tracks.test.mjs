@@ -83,3 +83,34 @@ test( 'autoTrackList: the one declared list, whitespace folded; null for a missi
 	assert.equal( autoTrackList( { reads: reads( [ AUTO, AUTO, 'repeat(auto-fill, minmax(160px, 1fr))' ] ), target } ), null );
 	assert.equal( autoTrackList( { reads: { widths: { 375: { '0:': { missing: true } } }, declared: {} }, target } ), null );
 } );
+
+// Columns at different px widths are one value: 1 column, then 2, 3 from 1024 to 1279 and 4 from 1280, each track sharing the box.
+const equal = ( w, n ) => Array.from( { length: n }, () => `${ Math.floor( ( w - 40 ) / n ) }px` ).join( ' ' );
+const counts = ( w ) => ( w < 768 ? 1 : w < 1024 ? 2 : w < 1280 ? 3 : 4 );
+
+test( 'MUST FAIL: a count the draft holds over a stretch is written over the whole stretch, though its tracks differ in px at every width', () => {
+	const series = widthsOf.map( ( width ) => ( { width, value: equal( width, counts( width ) ) } ) );
+	const flat = [ { name: 'sgs/card-grid', ref: 'n0', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/card-grid', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
+	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '0:': { styles: { 'grid-template-columns': equal( w, counts( w ) ) } } } ] ) ), declared: {} };
+	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 4 } } ] } );
+	assert.match( css( { flat } ), /\(min-width: 1024px\) and \(max-width: 1279px\) \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/ );
+} );
+
+test( 'MUST FAIL: a list that differs by device (150px phones, 250px above) is held on its own widths', () => {
+	const wide = 'repeat(auto-fill, minmax(250px, 1fr))';
+	const r = run( { perWidth: { 375: AUTO, 768: wide, 1440: wide } } );
+	assert.match( css( r ), /\(max-width: 767px\) \{[^}]*minmax\(150px, 1fr\)/ );
+	assert.match( css( r ), /\(min-width: 768px\) \{[^}]*minmax\(250px, 1fr\)/ );
+} );
+
+test( 'a step is not snapped onto a tier boundary where the draft shows other columns between the two', () => {
+	// 3 columns to 1071, 2 from 1072: the 1072 step stays where it is, not at 1024.
+	const series = widthsOf.map( ( width ) => ( { width, value: equal( width, width < 768 ? 1 : width < 1072 ? 3 : width < 1280 ? 2 : 3 ) } ) );
+	const flat = [ { name: 'sgs/card-grid', ref: 'n0', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/card-grid', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
+	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '0:': { styles: { 'grid-template-columns': equal( w, w < 768 ? 1 : 3 ) } } } ] ) ), declared: {} };
+	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 3 } } ] } );
+	assert.match( css( { flat } ), /\(min-width: 1072px\) and \(max-width: 1279px\) \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/ );
+	assert.ok( ! /min-width: 1024px/.test( css( { flat } ) ), css( { flat } ) );
+} );

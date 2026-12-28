@@ -1,6 +1,6 @@
 [
-	{"file": "lib/fill-step-rungs.mjs", "find": "const auto = 'grid-template-columns' === g.prop && stepStretches( g.prop, series, tierValue ).length ? autoTrackList( { reads, target: hit.target } ) : null;", "replace": "const auto = null;", "why": "a count beside a declared auto-fill list gets sampled windows"},
-	{"file": "lib/fill-step-rungs.mjs", "find": "const auto = 'grid-template-columns' === g.prop && stepStretches( g.prop, series, tierValue ).length ?", "replace": "const auto = 'grid-template-columns' === g.prop ?", "why": "a sweep the written values already follow gets a rule"},
+	{"file": "lib/fill-step-rungs.mjs", "find": "const auto = tracks && stepped.length ? autoTrackRanges( { reads, target: hit.target } ) : null;", "replace": "const auto = null;", "why": "a count beside a declared auto-fill list gets sampled windows"},
+	{"file": "lib/fill-step-rungs.mjs", "find": "const auto = tracks && stepped.length ?", "replace": "const auto = tracks ?", "why": "a sweep the written values already follow gets a rule"},
 	{"file": "lib/fill-step-rungs.mjs", "find": "const auto = 'grid-template-columns' === g.prop &&", "replace": "const auto = true &&", "why": "any property takes a declared grid list"},
 	{"file": "lib/fill-step-rungs.mjs", "find": "0 === r.range[ 0 ] && Infinity === r.range[ 1 ] ? body : mediaRule( r.range, body )", "replace": "mediaRule( r.range, body )", "why": "an every-width rule is wrapped in an empty media query"},
 	{"file": "lib/fill-step-rungs.mjs", "find": "\tif ( r.auto ) {", "replace": "\tif ( false ) {", "why": "the auto rule names a step as its native control"},

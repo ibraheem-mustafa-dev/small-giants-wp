@@ -16,7 +16,8 @@ import { rowTarget } from './fill-regap.mjs';
 import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
-import { autoTrackList } from './fill-auto-tracks.mjs';
+import { autoTrackRanges } from './fill-auto-tracks.mjs';
+import { tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads.
@@ -68,6 +69,24 @@ export function stepStretches( prop, series, tierValue ) {
 	return out;
 }
 
+// A grid's column list as its structure (the count and the proportions, `repeat(3, minmax(0, 1fr))`), so that widths showing
+// the same columns at different px are one value; anything that is no list of px tracks stays as read.
+const trackStructure = ( v ) => ( undefined === v ? v : tracksSetting( v ).value ?? v );
+
+// The snap of each edge of one track stretch: a tier boundary takes the edge only where no sampled width between the two
+// would get columns the draft does not show there.
+function trackSnaps( s, series, tierValue ) {
+	return s.range.map( ( edge, i ) => {
+		const snap = 0 === edge || Infinity === edge ? null : snapThreshold( edge );
+		if ( ! snap ) {
+			return null;
+		}
+		const [ lo, hi ] = [ Math.min( edge, snap.tier ), Math.max( edge, snap.tier ) ];
+		const gains = 0 === i ? snap.tier < edge : snap.tier > edge;
+		return series.every( ( x ) => x.width < lo || x.width >= hi || undefined === x.value || x.value === ( gains ? s.value : tierValue( tierOf( x.width ) ) ) ) ? snap : null;
+	} );
+}
+
 // The writes of a Fill run grouped by node, slot and property: [ { node, slot, prop, attrs (the settings written) } ].
 function written( writes ) {
 	const out = new Map();
@@ -112,12 +131,19 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 		if ( ! series?.length || ! /^[a-z-]+$/.test( g.prop ) || ! SAFE_SLOT.test( g.slot ) ) {
 			continue;
 		}
-		const tierValue = ( tier ) => reads.widths?.[ TIER_READ[ tier ] ]?.[ hit.target.id ]?.styles?.[ g.prop ];
+		const tracks = 'grid-template-columns' === g.prop;
+		const sampled = tracks ? series.map( ( x ) => ( { ...x, value: trackStructure( x.value ) } ) ) : series;
+		const tierValue = ( tier ) => {
+			const v = reads.widths?.[ TIER_READ[ tier ] ]?.[ hit.target.id ]?.styles?.[ g.prop ];
+			return tracks ? trackStructure( v ) : v;
+		};
 		// A grid the draft declares as an auto-fill or auto-fit track list is followed at every width by that list itself: one rule over
-		// every width replaces the windows around the sweep's steps, which put each flip within 16px of the draft's.
-		const auto = 'grid-template-columns' === g.prop && stepStretches( g.prop, series, tierValue ).length ? autoTrackList( { reads, target: hit.target } ) : null;
-		const stretches = ( auto && SAFE_VALUE.test( auto ) ? [ { range: [ 0, Infinity ], value: auto, auto: true } ] : stepStretches( g.prop, series, tierValue ) ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
-			.map( ( s ) => ( { ...s, snaps: s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
+		// every width replaces the windows around the sweep's steps, which put each flip within 16px of the draft's. Where the draft
+		// declares another list on another device, each list is one rule over that device's widths.
+		const stepped = stepStretches( g.prop, sampled, tierValue );
+		const auto = tracks && stepped.length ? autoTrackRanges( { reads, target: hit.target } ) : null;
+		const stretches = ( auto && auto.every( ( a ) => SAFE_VALUE.test( a.list ) ) ? auto.map( ( a ) => ( { range: a.range, value: a.list, auto: true } ) ) : stepped ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
+			.map( ( s ) => ( { ...s, snaps: s.auto ? [ null, null ] : tracks ? trackSnaps( s, sampled, tierValue ) : s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
 		// The rule goes where the property paints (a menu item's box, not its link), so items measured through different wrappers are one set.
 		const slot = ruleSlot( g.slot, g.prop );

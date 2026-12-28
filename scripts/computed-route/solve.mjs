@@ -19,7 +19,7 @@ import { openDb, statesVocabulary } from './lib/db.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { prepareLooks } from './lib/setting-record.mjs';
 import { assertPaints, treeBlocks, allowMissingPaintArg } from './lib/paint-gate.mjs';
-import { loadSnapshot } from './lib/normalise.mjs';
+import { loadSnapshot, keepsStatedTracks } from './lib/normalise.mjs';
 import { resolve, resolveViaAncestor } from './lib/resolve.mjs';
 import { readTree, writeTree, addRefs, nodeByRef, setAttr, assertWritable, assertQuiet } from './lib/tree.mjs';
 import { writableGroups, dropUntimed, draftValues, usedValueTarget, dropAutoMarginWidths, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
@@ -401,6 +401,25 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		if ( r.gap ) {
 			gaps[ g.key ] = r;
 			continue;
+		}
+		// A column list the block already states (a fixed, content-sized or auto-fit track) that lays out the draft's tracks is kept
+		// (lib/normalise.mjs::keepsStatedTracks); shares measured over a list that differs only because the gap does wait for the gap.
+		if ( 'grid-template-columns' === cssProp( g.prop ) && ! g.state && ! g.pseudo ) {
+			const differing = g.rows.map( ( x ) => String( x.width ) );
+			const kept = r.writes.filter( ( w ) => keepsStatedTracks( target.node.attributes?.[ w.attr ], perWidth, differing ) );
+			if ( kept.length ) {
+				( holds[ g.key ] ||= [] ).push( ...kept.map( ( w ) => ( { ref: target.ref, block: target.node.name, attr: w.attr, value: target.node.attributes[ w.attr ] } ) ) );
+				r = { ...r, writes: r.writes.filter( ( w ) => ! kept.includes( w ) ) };
+				if ( ! r.writes.length ) {
+					continue;
+				}
+			}
+			const tracks = ( v ) => String( v ).trim().split( /\s+/ ).length;
+			const gapDiffers = groups.some( ( o ) => o.ref === g.ref && o.path === g.path && ! o.state && ! blocked.has( o.key ) && /^(?:column-)?gap$/.test( cssProp( o.prop ) ) && o.rows.some( ( x ) => differing.includes( String( x.width ) ) ) );
+			if ( gapDiffers && g.rows.every( ( x ) => tracks( x.draft ) === tracks( x.live ) ) ) {
+				gaps[ g.key ] = { gap: 'waits', detail: 'the column shares differ where the gap differs too: the gap is written first' };
+				continue;
+			}
 		}
 		// A setting's tier Fill computed (lib/solve-holds.mjs) keeps its value whichever property or part the row names.
 		const allowed = r.writes.map( ( w ) => keepHeldTiers( heldBy, target.ref, target.node, w ) );
