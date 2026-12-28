@@ -27,8 +27,9 @@
 //   from.picture            { part }: the attachment of the file the located <img> draws (`pictures( src )` -> { hit: { id, url } } | { reason },
 //                           lib/skeleton-carried.mjs::pictureOf) as a Source (lib/media/write.mjs::itemSource); a picture with no uploaded file,
 //                           or a run with no resolver, is a gap
-//   from.width              { part }: the part's drawn width per device ({ desktop, tablet, mobile } of px lengths, a tier only where it differs from
-//                           the tier above it), read at 1440, 768 and 375; undrawn at the widest width writes nothing
+//   from.width              { part, in }: the part's drawn width per device ({ desktop, tablet, mobile } of lengths, a tier only where it differs from
+//                           the tier above it), read at 1440, 768 and 375; undrawn at the widest width writes nothing. `in` names the row
+//                           that holds it: a width that fills that row is written as its share of it (shareOfRow), else in px
 //   from.text.priceToken    with from.text: the amount in the words is put back as this token (an add button's "£5" as "{price}"), words with no
 //                           amount kept as they are
 //   whenSettingWritten      a setting (or several, any one) this rule table wrote earlier in the same run: the setting only has a meaning beside it
@@ -179,6 +180,28 @@ export function paintOf( styles ) {
 	}
 	const c = parseColour( fill );
 	return c ? ( c.a > 0 ? 'box' : 'bare' ) : null;
+}
+
+// The width of a part that fills its row, as a share of it: '100%' alone on its line, the row less the gaps in equal shares beside its
+// copies (`calc((100% - 1px) / 2)`), null where the line it opens does not fill the row's content box.
+export function shareOfRow( list, holder ) {
+	if ( ! holder ) {
+		return null;
+	}
+	const s = holder.styles || {};
+	const inner = holder.box.w - [ 'padding-left', 'padding-right', 'border-left-width', 'border-right-width' ].reduce( ( sum, p ) => sum + ( parseFloat( s[ p ] ) || 0 ), 0 );
+	const top = list[ 0 ].box;
+	const line = list.filter( ( i ) => i.box.y < top.y + top.h && top.y < i.box.y + i.box.h ).sort( ( a, b ) => a.box.x - b.box.x );
+	const gaps = line.slice( 1 ).map( ( i, n ) => i.box.x - line[ n ].box.x - line[ n ].box.w );
+	const used = line.reduce( ( sum, i ) => sum + i.box.w, 0 ) + gaps.reduce( ( sum, g ) => sum + g, 0 );
+	if ( Math.abs( used - inner ) > 1.5 || line.some( ( i ) => Math.abs( i.box.w - top.w ) > 1.5 ) ) {
+		return null;
+	}
+	if ( 1 === line.length ) {
+		return '100%';
+	}
+	const gap = Math.round( gaps.reduce( ( sum, g ) => sum + g, 0 ) * 10 ) / 10;
+	return `calc(${ gap ? `(100% - ${ gap }px)` : '100%' } / ${ line.length })`;
 }
 
 // The boxes this reads place by: drawn (a size) and with a position (a read from before the position was kept has none).
@@ -515,22 +538,27 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			value = itemSource( got.hit );
 			evidence = `the draft's ${ part } draws ${ srcs[ 0 ] }, the media map's attachment ${ got.hit.id }`;
 		} else if ( rule.from?.width ) {
-			// The drawn width of the part at each device, each tier written only where it differs from the one above.
-			const { part } = rule.from.width;
-			const px = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ].map( ( [ tier, w ] ) => [ tier, ( reads[ part ]?.[ w ] || [] ).find( drawn )?.box.w ?? null ] );
+			// The drawn width of the part at each device, each tier written only where it differs from the one above. With `in` (the
+			// part that is the row holding it), a part that fills its row, alone or beside its copies, is written as that share.
+			const { part, in: row } = rule.from.width;
+			const px = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ].map( ( [ tier, w ] ) => {
+				const first = ( reads[ part ]?.[ w ] || [] ).find( drawn );
+				return [ tier, first?.box.w ?? null, first && row ? shareOfRow( reads[ part ][ w ].filter( drawn ), ( reads[ row ]?.[ w ] || [] ).find( drawn ) ) : null ];
+			} );
 			if ( null === px[ 0 ][ 1 ] ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
 				continue;
 			}
 			value = {};
 			let above = null;
-			for ( const [ tier, w ] of px ) {
-				if ( null !== w && Math.round( w * 100 ) !== above ) {
-					value[ tier ] = `${ Math.round( w * 100 ) / 100 }px`;
-					above = Math.round( w * 100 );
+			for ( const [ tier, w, share ] of px ) {
+				const to = null === w ? null : share ?? `${ Math.round( w * 100 ) / 100 }px`;
+				if ( null !== to && to !== above ) {
+					value[ tier ] = to;
+					above = to;
 				}
 			}
-			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px at` } ${ tier }` ).join( ', ' ) }`;
+			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w, share ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px${ share ? ` (${ share } of ${ row })` : '' } at` } ${ tier }` ).join( ', ' ) }`;
 		} else if ( rule.from?.declared ) {
 			const { part, property } = rule.from.declared;
 			const stated = ( w ) => {

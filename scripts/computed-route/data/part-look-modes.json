@@ -999,11 +999,12 @@
 					"setting": "authPairCellMaxWidth",
 					"from": {
 						"width": {
-							"part": "authPairCell"
+							"part": "authPairCell",
+							"in": "authPair"
 						}
 					},
 					"whenFound": "authPairCell",
-					"note": "EC-233, EC-256: WooCommerce's sign-in and create-account panels stop at 480px; the draft's panels fill their column (496.5px at 1440, the whole width at 768), so the cap is the width the draft draws each at"
+					"note": "WooCommerce's sign-in and create-account panels stop at 480px; the draft's panels fill their row (two beside each other at 1440, one at 768), so the cap is that share of the row, and a px width only where a panel is drawn narrower than its share"
 				},
 				{
 					"setting": "hideRequiredMarks",
