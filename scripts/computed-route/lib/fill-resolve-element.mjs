@@ -24,7 +24,7 @@ import { declaredTracks, genericFamily } from './normalise.mjs';
 import { oneTrackWrite } from './fill-one-track.mjs';
 import { autoBasisRead } from './fill-auto-basis.mjs';
 import { elementContext } from './fill-held.mjs';
-import { exactPaint } from './css-equivalence/tolerance.mjs';
+import { exactPaint, PX_TOL } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
 import { competingWrite, rivalRow } from './fill-competing-write.mjs';
 import { isInherited } from './css-families.mjs';
@@ -853,7 +853,7 @@ export function declaredFluidTiers( st, target, prop, draft, declared = st.reads
 	const series = st.reads.sweep?.[ target.id ]?.[ prop ] || [];
 	for ( const { tier, read, widths } of DEVICES ) {
 		const text = stated( read );
-		const draws = ( [ width, value ] ) => /px$/.test( value ?? '' ) && Math.abs( ( evaluateLength( text, width ).px ?? NaN ) - parseFloat( value ) ) <= 0.5;
+		const draws = ( [ width, value ] ) => /px$/.test( value ?? '' ) && Math.abs( ( evaluateLength( text, width ).px ?? NaN ) - parseFloat( value ) ) <= PX_TOL;
 		const rendered = [ [ read, st.reads.widths?.[ read ]?.[ target.id ]?.styles?.[ prop ] ], ...widths.map( ( w ) => [ w, series.find( ( s ) => s.width === w )?.value ] ) ];
 		fluidForm( text ) && rendered.every( draws ) && ( held[ tier ] = text );
 	}

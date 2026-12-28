@@ -2,7 +2,7 @@
 // the clone's box kept the theme's 1.5 and came out 143px). sgs/form-field-textarea holds its line height as a free CSS string
 // (`inputLineHeight`), so the keyword is the draft's own value and Fill writes it when no line box was measured (`normalLineHeight`);
 // a measured line box is written as its share of the font size, because the block prints a plain number or `normal` and nothing else. A setting that stores a number or a per-device number (sgs/button's `lineHeight`)
-// cannot print the keyword, so there it stays an unmapped row ("normal cannot be held").
+// cannot print the keyword, so there the line height unit holds it (Automatic).
 // Inputs: the draft textarea's own read (tests/fixtures/fix-R040/, the saved inventory's resolved styles) with the Eye Care
 // sgs/form-field-textarea record, and the real sgs/button records of Mama's and Indus for the numeric-setting control.
 import test from 'node:test';
@@ -67,11 +67,11 @@ test( 'control: a draft line height equal to the calibrated default (1.5 at 15px
 
 // A setting that stores a number cannot print the keyword: sgs/button's `lineHeight` (per-device number) on the real Mama's and Indus records.
 for ( const client of [ 'mamas-munches-redesign', 'indus-foods' ] ) {
-	test( `${ client }: a button at line-height normal with no line box measured writes no keyword to its numeric lineHeight`, () => {
+	test( `${ client }: a button at line-height normal with no line box measured holds it as Automatic in the unit, with no keyword in its numeric lineHeight`, () => {
 		const cal = loadCalibration( FIXTURE_RECORDS, 'sgs/button', client );
 		assert.ok( cal.settings?.lineHeight, 'the record has a lineHeight setting' );
 		const { attrs, out } = run( { block: 'sgs/button', cal, styles: { ...draft.resolved[ 1440 ], 'line-height': 'normal' } } );
 		assert.ok( ! JSON.stringify( attrs.lineHeight ?? null ).includes( 'normal' ), JSON.stringify( attrs.lineHeight ) );
-		assert.ok( lineRows( out ).some( ( r ) => /normal cannot be held/.test( r.reason ?? '' ) ), `the row still says normal cannot be held: ${ JSON.stringify( lineRows( out ) ).slice( 0, 400 ) }` );
+		assert.equal( attrs.lineHeightUnit, 'normal', 'the unit says Automatic' );
 	} );
 }

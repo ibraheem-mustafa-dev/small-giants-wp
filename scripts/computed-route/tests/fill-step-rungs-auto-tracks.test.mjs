@@ -95,6 +95,7 @@ test( 'autoTrackList: the one declared list, whitespace folded; null for a missi
 	assert.equal( autoTrackList( { reads: reads( [ AUTO, 'repeat(auto-fill,  minmax(150px, 1fr))', AUTO ] ), target } ), AUTO );
 	assert.equal( autoTrackList( { reads: reads( [ AUTO, AUTO, 'none' ] ), target } ), null );
 	assert.equal( autoTrackList( { reads: reads( [ AUTO, AUTO, undefined ] ), target } ), null );
+	assert.equal( autoTrackList( { reads: reads( [ 'repeat(4, 1fr)', 'repeat(4, 1fr)', 'repeat(4, 1fr)' ] ), target } ), null );
 	assert.equal( autoTrackList( { reads: reads( [ AUTO, AUTO, 'repeat(auto-fill, minmax(160px, 1fr))' ] ), target } ), null );
 	assert.equal( autoTrackList( { reads: { widths: { 375: { '0:': { missing: true } } }, declared: {} }, target } ), null );
 } );

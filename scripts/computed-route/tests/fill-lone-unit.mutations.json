@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "!! w.unit && ! writes.some( ( v ) => ! v.unit ) &&",
+		"find": "!! w.unit && 'normal' !== w.value && ! writes.some( ( v ) => ! v.unit ) &&",
 		"replace": "false && ! writes.some( ( v ) => ! v.unit ) &&",
 		"why": "a lone unit is written again"
 	},

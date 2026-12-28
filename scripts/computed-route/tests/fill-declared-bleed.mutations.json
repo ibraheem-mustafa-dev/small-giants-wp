@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "accepted: !! forms?.includes( form ) || viewportCalcHeld(",
-		"replace": "accepted: !! forms?.includes( form ) && viewportCalcHeld(",
+		"find": "=> !! forms?.includes( f ) || viewportCalcHeld(",
+		"replace": "=> !! forms?.includes( f ) && viewportCalcHeld(",
 		"why": "a box with no recorded calc form would keep the pixels"
 	},
 	{

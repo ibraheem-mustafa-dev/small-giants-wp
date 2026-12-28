@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/paint-state.mjs",
-		"find": "raw = foldPartsOnly( raw );",
-		"replace": "",
+		"find": "splitUnsure( foldPartsOnly( raw ) );",
+		"replace": "splitUnsure( raw );",
 		"why": "Fill judges a node that has not yet written the partner setting against a paint with no part to equal"
 	},
 	{
