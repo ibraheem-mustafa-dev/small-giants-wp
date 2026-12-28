@@ -123,8 +123,9 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) ) ) {
 		const others = reached ? apart( look.property ) : [];
 		if ( others.length ) {
-			put( ( reached.of === part && shownBy( look.property, Object.fromEntries( Object.entries( instances ).map( ( [ w, l ] ) => [ w, l.slice( 0, 1 ) ] ) ) ) ) || look, { selector: reached.selector, direct: true } );
+			// The two rules weigh the same, so the one written later wins: the others' look first, then the reached one over it.
 			put( shownBy( look.property, Object.fromEntries( Object.entries( states ).map( ( [ w, l ] ) => [ w, l.filter( ( c, n ) => others.includes( n ) ) ] ) ) ) ?? { property: look.property, draft: { [ WIDEST ]: NOTHING[ look.property ] ?? null } } );
+			put( ( reached.of === part && shownBy( look.property, Object.fromEntries( Object.entries( instances ).map( ( [ w, l ] ) => [ w, l.slice( 0, 1 ) ] ) ) ) ) || look, { selector: reached.selector, direct: true } );
 			continue;
 		}
 		if ( ! like || ! asLike( look ) || ( /^border-(style|color)$/.test( look.property ) && ownLine ) ) {

@@ -161,6 +161,7 @@ test( 'MUST FAIL: a part whose every copy is read takes the reached look from it
 	const out = beyondLooks( { part: 'p', entry, reads: { p: steps }, read: strict } );
 	assert.deepEqual( [ find( out, 'color', '.step.done' ).draft[ 1440 ], find( out, 'color', '.step.done' ).conflicts ], [ '#111', undefined ] );
 	assert.equal( find( out, 'color', '.step' ).draft[ 1440 ], '#777' );
+	assert.deepEqual( out.filter( ( l ) => 'color' === l.property ).map( ( l ) => l.selector ), [ '.step', '.step.done' ], 'the reached rule is written after the others\', which it must override' );
 	assert.equal( find( out, 'color', '.step.done' ).direct, true, 'the part\'s own rule now stands between it and the colour it would inherit' );
 	const all = beyondLooks( { part: 'p', entry, reads: { p: every( [ inst( { 'background-color': '#ff0' } ), inst( { 'background-color': '#ff0' } ) ] ) }, read: strict } );
 	assert.deepEqual( all.map( ( l ) => l.selector ), [ '.step.done' ], 'a draft with every step reached still says whose ground it is' );
