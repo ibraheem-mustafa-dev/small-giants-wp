@@ -218,7 +218,7 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-buybox-pick__options{gap:8px;}', $html );
 		$this->assertStringContainsString( '.sgs-buybox__pick-option{padding-right:16px;padding-left:10px;}', $html );
 		$this->assertStringContainsString( '.sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill--tile{padding-top:12px;padding-left:8px;}', $html );
-		$this->assertStringContainsString( '.sgs-option-picker__options{gap:10px;}', $html );
+		$this->assertStringContainsString( '.sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__options{gap:10px;}', $html );
 	}
 
 	public function test_the_space_around_each_option_pill_prints_only_when_set(): void {
