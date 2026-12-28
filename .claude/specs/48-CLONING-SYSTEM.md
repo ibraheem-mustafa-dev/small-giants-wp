@@ -433,17 +433,18 @@ A deliberate difference from the draft, approved by Bean on 24 December 2026, fo
 
 Status: built (`lib/fill-text-shrink.mjs`, `scripts/parity/lib/text-shrink.mjs`; tests `tests/fill-button-shrink.test.mjs`, `scripts/parity/tests/text-shrink.test.mjs`).
 
-### FR-48-135 -- Layout the draft states and no setting holds is listed
+### FR-48-135 -- Layout the draft states and no setting holds is listed, then closed on the page
 
-A clone never drops a layout value in silence: a wrap, a gap or an alignment inside a surface's parts that no setting of the block holds is a line of the run's result, with the draft element, the value and the width.
+A clone never drops a layout value in silence: a wrap, a gap or an alignment inside a surface's parts that no setting of the block holds is a line of the run's result, with the draft element, the value and the width. Apply's last pass then measures the space and the looks inside each block on the finished page and writes what differs to a setting that paints it, else to the block's Custom CSS.
 
 - **Read** (`lib/part-look-layout-gaps.mjs::layoutInPage`, beside the parts' own read): `align-items`, `align-self`, `justify-content`, `gap` and `flex-wrap` of each located part, and of each element between two located ones, which no locator names.
 - **Not a gap:** a value held by a setting of any part read from the same element, a value that lays out nothing there (the CSS initial, a gap round one child, a wrap that never happens), and an element another block of the tree was read from.
-- **Reported, never written:** Fill's report (`layoutGaps`), `part-look.mjs`'s result, and one line at the end of `site-run.mjs` (`::layoutGapsLine`).
+- **Reported by Fill:** Fill's report (`layoutGaps`), `part-look.mjs`'s result, and one line at the end of `site-run.mjs` (`::layoutGapsLine`).
+- **Closed by Apply** (`lib/apply-space.mjs::spaceStep`, `lib/apply-looks.mjs`), after every other write, at 1440, 768 and 375, at rest and in a form's steps, error and sent views and a search with nothing to show. A try is kept only where it moves the space or look towards the draft and nothing else away from it; the written page is measured again and a write that did not land is taken back. Spaces between separate blocks and differences over 48px are left alone, and anything it cannot close or pair is a row of the run's result.
 
 **Done when:** removing the setting that holds the basket's quantity row wrap makes the next clone's result name that row and the value, and every property the list names is one the part reader converts (`lib/fill-part-look.mjs::FAMILY`), so a setting that holds it is filled.
 
-Status: built (`lib/part-look-layout-gaps.mjs`; `tests/part-look-layout-gaps.test.mjs`); not yet run on a whole clone.
+Status: built (`lib/part-look-layout-gaps.mjs`, `lib/apply-space.mjs`, `lib/apply-looks.mjs`; `tests/part-look-layout-gaps.test.mjs`, `tests/apply-space.test.mjs`, `tests/apply-looks.test.mjs`); not yet run on a whole clone.
 
 ### FR-48-136 -- Controls under 44px are listed after a clone
 
@@ -849,9 +850,9 @@ Status: built (`scripts/computed-route/apply.mjs`, `scripts/computed-route/site-
 
 `sites/<client>/build/qa/divergences.json` is an array of entries:
 
-`{ "id": "D-<n>", "scope": "<surface>|site", "node": "cr-ref-<surface>-<n>|<block slug>|*", "state": "<state>|*", "property": "<css property>", "pseudo": "::before|::after" (optional), "widths": [375, 768, 1440, 1920], "expected": { "value": "<css value>" } | { "rule": "<rule name>" }, "reason": "...", "register": ["<register item id>", ...], "decided": "YYYY-MM-DD <source>" }`
+`{ "id": "D-<n>", "scope": "<surface>|site", "node": "cr-ref-<surface>-<n>|<block slug>|*", "state": "<state>|*", "property": "<css property>", "pseudo": "::before|::after" (optional), "widths": [375, 768, 1440, 1920], "part": "<the block's part>|*" (optional), "expected": { "value": "<css value>" } | { "rule": "<rule name>" }, "reason": "...", "register": ["<register item id>", ...], "decided": "YYYY-MM-DD <source>" }`
 
-An entry matches a row on node, state, property, width and layer: an element's entry never covers its `::before` or `::after` rows, a layer's entry (`pseudo`) only those.
+An entry matches a row on node, state, property, width and layer: an element's entry never covers its `::before` or `::after` rows, a layer's entry (`pseudo`) only those. An entry without `part` covers the block's own box, never a part inside it; a `part` covers that one part, and `"*"` the whole block (`lib/ledger.mjs::partCovers`). Fill asks the ledger before every write (`lib/fill-rulings.mjs`) and stops on an entry that matches nothing.
 
 - **A value expectation:** the walker compares live with it instead of the draft: a drifted row's draft side is the plain decided value and every covered row carries `decided: { id, value }` (`scripts/parity/lib/divergences.mjs::judgeDivergence`; a rule entry's `decided.value` is what live shows). Solve and Fill write the decided value, never the draft's (§3.3).
 - **A rule expectation:** the walker accepts the row. Fill writes nothing for that property and lists it in the report. Rule names are listed in `lib/ledger.mjs::RULES` with a one-line meaning each; an unknown rule name fails the run.
@@ -905,6 +906,10 @@ The one list of the situations in which a clone deliberately differs from its dr
 | Product cards | The whole card opens the product and this cannot be switched off | 6 October | `product-card` block.json `blockLinkAlways` |
 | A tag beside a product's name on a card under 200px wide | It drops below the name | 27 September | `product-card` style |
 | WooCommerce's country box, privacy sentence and required marks | Kept | 15 and 19 December | this table |
+| "Create an account" that asks no last name | The last name stays required | 28 December | this table |
+| An order page with steps of its own | It follows WooCommerce's order statuses: an order being made lights Order placed and Baking | 28 December | this table |
+| Where Sign out leads | The sign-in form, as the live shop does | 28 December: "live version is better" | this table |
+| Sign-in and My account as two pages | One page, with parts shown or hidden by signed-in status | 28 December | this table |
 | A step of a prescription flow that scrolls in the draft | Fit to screen is on | 27 December: "setting the fit to screen option should be the default on the clone too" | this table |
 
 **Forms**
@@ -921,6 +926,9 @@ The one list of the situations in which a clone deliberately differs from its dr
 | A map drawn in the draft | A real Google map | 13 December: "supposed to just use the Google Map embed" | this table |
 | Placeholder content, designer's notes, photo credits, draft notices | Not copied where real content goes | 15 December | this table |
 | Google reviews | The full Google wordmark | 15 December: "Google wordmark is required for the main bit" | this table |
+| Arrows drawn for a review slider | The slider library's own arrow | 28 December | this table |
+| Help topics: what a choice or a search does to the open answer, and pressing a chosen topic again | Our filter's own behaviour: the first answer stays open, and a second press un-chooses the topic | 28 December | this table |
+| The browser's small label when the pointer rests on an icon or logo | Not added; the name is there for screen readers | 28 December | this table |
 | An icon tied to Site Info | The Site Info link, with the draft's address as fallback | 9 October | FR-47-9 |
 | A typed arrow or symbol | The draft's own symbol, not the nearest of our icons | 21 December: "print draft's icon" | this table |
 
@@ -2216,7 +2224,7 @@ Status: partly built (`theme-extractor/token_files.py`, composing `token_map.py:
 
 - A colour token the code uses by exact value (`usage_census.census_colours`) is a `custom-<name>` palette entry, `_source: declared`, which the confirmed intake map renames or drops; unused and translucent tokens are `gap` rows. An export with `MANIFEST.json` reads no README (`extract.py::_declared_design`, `tests/test_manifest_export_readme.py`).
 - Of two tokens sharing a value the primitive literal is the entry and the `var()` alias a trace row; a used token within ΔE 1 of an emitted entry or declared palette colour is its alias, not a second entry (`token_files.py::palette_entries`, `tests/test_token_palette_dedupe.py`).
-- **Declared typography, gutter and focus values win** over the render and earlier snapshot (`theme-extractor/declared_tokens.py::apply`, after the merge): each token is read by the job its name states, with an optional client prefix (heading size per level and tier, a `clamp()` from the mobile value at 375px to desktop at 1440px; heading line height and tracking per level; body size, line height, colour, also from a token file's `body` rule; side gutter per tier; focus ring colour and width). A measured heading tracking is dropped when the draft states tracking per level.
+- **Declared typography, gutter and focus values win** over the render and earlier snapshot (`theme-extractor/declared_tokens.py::apply`, after the merge): each token is read by the job its name states, with an optional client prefix (heading size per level and tier, one size per device where the token states one, a range only where the draft writes a range; heading line height and tracking per level; body size, line height, colour, also from a token file's `body` rule; side gutter per tier; focus ring colour and width). A measured heading tracking is dropped when the draft states tracking per level.
 - Section padding is read but never written (the route writes each section's own); the framework value stays 0 until Bean rules otherwise.
 - **Gate:** `theme-extractor/verify_against_draft.py --client <slug> [--snapshot <file>]` compares every declared value (`declared_tokens.py::expectations`) and every colour Bean's marks give a slug, preset references resolved, and exits 1 on a difference `sites/<client>/build/theme-verify-accepted.json` does not list with a reason. `extract.py` prints the count after every run, non-fatal (`::_print_draft_check`). Test: `tests/test_declared_tokens.py`.
 
@@ -2686,7 +2694,7 @@ The filter is WooCommerce's filter blocks inside SGS containers, as `archive-pro
 
 **The cloned rail** (shop template surface; `lib/skeleton-filter-rail.mjs`, `data/skeleton-decisions.json` `rules.filterRail`, after the commerce region in `lib/skeleton-rules.mjs`):
 - Each placeable catalogue facet (any global attribute, variation axes included, not an on-off switch) is the shown element outside the listing whose words are the catalogue's label (FR-48-92); the rail is the branch beside the listing holding all of them.
-- It becomes the `sgs/container` aside `#sgs-shop-filters` (`sgs-shop-filters`) holding `woocommerce/product-filters`: `product-filter-active` (chips and a clear button holding an `sgs/button` with `wp-block-button__link`, which the theme's clear-all clicks), then per group in draft order an `sgs/heading` (h3, `sgs-shop-filters__group-heading`, plus `sgs-filter-open` when shown open, `sgs-filter-swatches` when swatched; read at the draft's label so Fill takes its look) and its filter: `woocommerce/product-filter-attribute` (`queryType` `or`, `sortOrder` `menu_order-asc`, chips, or checkbox list), price (`product-filter-price` and slider), brands (`product-filter-taxonomy` `product_brand`) or categories (`product_cat`); any other group is a note in `filterRail`.
+- It becomes the `sgs/container` aside `#sgs-shop-filters` (`sgs-shop-filters`) holding `woocommerce/product-filters`: `product-filter-active` (chips and a clear button holding an `sgs/button` with `wp-block-button__link`, which the theme's clear-all clicks), then per group in draft order an `sgs/heading` (h3, `sgs-shop-filters__group-heading`, plus `sgs-filter-open` when shown open, `sgs-filter-swatches` when swatched; read at the draft's label so Fill takes its look) and its filter: `woocommerce/product-filter-attribute` (`queryType` `or`, `sortOrder` `menu_order-asc`, chips, or checkbox list), price (`product-filter-price` and slider; a draft choice that tests a product's price, such as a budget, uses the same `min_price` and `max_price`, so a repriced product moves by itself), brands (`product-filter-taxonomy` `product_brand`) or categories (`product_cat`); any other group is a note in `filterRail`.
 - The theme's accordion wraps each heading and filter in `.sgs-shop-filters__group` at runtime (`theme/sgs-theme/assets/js/sgs-shop-filters-accordion.js`); `scripts/parity/flows/filter-apply-clear.mjs` waits for it.
 - A facet's `attributeId` is resolved at propose time (`lib/skeleton-carried.mjs::carriedIds` `attribute( slug )`, from `catalogue.json` `sites.<site>.attributes`, then the mirror's test site); no record is a skeleton problem naming `site-build.mjs <client> --site <site> --catalogue --apply`, so the catalogue step runs before the shop is proposed.
 - A boolean facet is an `sgs/filter-switch` in the filter panel (no theme mod): the catalogue step reports its term (`lib/site-build-catalogue-toggle.mjs`, `lib/site-build-catalogue.mjs::runCatalogue`), the shop options step places it (`lib/site-build-shop-options.mjs::planShopBlocks`, `lib/site-build-shop-blocks.mjs::placeFilterSwitch`): `enabled` true, `source` `attribute`, `attribute` the slug, `term` from the site (`switchTermSlug`), `label` the `toggleLabel` or blank ("<term> only"); first child when the draft's row precedes the groups, last when after; no facet or no term yet, no block (noted).
@@ -2716,7 +2724,7 @@ The filter is WooCommerce's filter blocks inside SGS containers, as `archive-pro
 Status: built (`tests/shop-parts.test.mjs`, `tests/skeleton-filter-rail.test.mjs`, `tests/site-build-catalogue-toggle.test.mjs`, `tests/fill-width-gate-own-alternative.test.mjs`, `tests/fill-shop-grid-host-record.test.mjs`, `tests/paint-gate-derived.test.mjs`, `tests/skeleton-commerce-region.test.mjs`, `tests/site-build-shop-options.test.mjs`, `tests/site-build-shop-grid.test.mjs`, `tests/site-build-shop-blocks.test.mjs`, `tests/site-build-shop-layout.test.mjs`, `tests/shop-brands.test.mjs`, `tests/draft-list.test.mjs`, `tests/template-piece-shop-sort.test.mjs`, `tests/shop-heading.test.mjs`); no clone run has yet built a template with the layout container. Not built: a filter on an ordinary page (Mama's Gifts page: no skeleton places its listing as a product collection), the brand list's search box (`sgs/filter-search` in the hand-built copy), the segmented look (`sgs-filter-segmented`, no structural reading sets it).
 
 ### FR-48-62 — The basket drawer
-The drawer is `sgs/cart`'s panel, configured through its settings; the draft's drawer values are written to them. Content beyond the settings goes into the panel's inner-block area (Spec 27 FR-30-17): the gift note does (below); an upsell in the panel is still a missing-features row.
+The drawer is `sgs/cart`'s panel, configured through its settings; the draft's drawer values are written to them. Content beyond the settings goes into the panel's inner-block area (Spec 27 FR-30-17): the gift note does (below). A one-product offer in the panel is read by the basket page's own offer reader (`lib/site-build-cart-content.mjs::offerBox`), its product found among the site's products, and written to the `upsell*` settings of `sgs/cart`.
 
 **Matching** (`node scripts/computed-route/shop-parts.mjs <client> [--write]`): the drawer is a dialog whose loop edits the basket and holds a currency total (`lib/shop-parts-read.mjs::drawerRegions`); parts map by structure (close handler, line image, text, stepper, editing control, total and label, form-page link as checkout, empty state; a checkout, remove or empty-state literal label is the value). A heading, delivery line, instalments or footer note only words name is a gap row.
 - A line control shown only on some lines (condition read from the item), whose handler is the item's and leaves the drawer without changing the basket (sets false a key the drawer's handoff record opens it with, plus another key; `lib/shop-parts.mjs::RULES` `line-options`), writes `itemShowAddOptions: true` and its words as `itemAddOptionsLabel` (vocabulary `also`); a bound label writes nothing, since empty hides the link.
@@ -2997,7 +3005,7 @@ Items Spec 48 needs but does not own. "Blocks" says which client cannot finish w
 | Site-build script | Spec 48 §12 | Indus | built (shop parts 1 and 6 not built: FR-48-106) |
 | Form submission path: recipient, validation copy, success state | Spec 42, Spec 04 | Indus | partly built (validation copy setting not built) |
 | Buy-box parts split (parts share one product state, laid out in `sgs-pdp-buybox`; `sgs/buybox` stays as a composite rendering the parts, no deprecation path; before-and-after render comparison on an existing product page) | Spec 27 | Mama's | not built |
-| Basket drawer extras slot | Spec 27 FR-30-17 | Mama's | built; the route places the gift note there (FR-48-62), an upsell not |
+| Basket drawer extras slot | Spec 27 FR-30-17 | Mama's | built; the route places the gift note there (FR-48-62); an offer goes to the `upsell*` settings of `sgs/cart` |
 | Minimum fixture products for the shop proofs (a simple and a variable product with price, stock and image, so the buy box, filter, basket drawer and toast render; never FR-48-92's catalogue, the draft's own range) | Spec 27 | Mama's | built (below the table) |
 | Shop surfaces matched part by part (buy box, filter, drawer) | Spec 48 §13 | Mama's | built as `scripts/computed-route/shop-parts.mjs <client> [--write]` (records `sites/<client>/build/shop-parts.json`; `tests/shop-parts.test.mjs`); writing the matched settings into Fill is Track R's |
 | Motion presets the drafts need (no combined move-plus-blur or move-plus-scale entrance, no rounded `clip-path` reveal). `lib/fill-motion.mjs` writes the values. What exists is the entrance rows of `motion_presets` (`SELECT slug FROM motion_presets WHERE panel = 'entrance'`), including `entrance-blur-in`, `entrance-reveal-up` and `entrance-scale-in`; query them before adding one | Spec 38A | neither | not built |

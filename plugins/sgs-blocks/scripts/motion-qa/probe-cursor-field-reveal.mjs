@@ -9,7 +9,7 @@
  *                        values in between, in 0.4s (the transition duration reads 0.4s). The clip circle is centred on
  *                        the pointer (computed `clip-path`). Control: the same page with the `@property` registration for
  *                        `--sgs-cursor-field-radius` removed jumps from 0 to 90 with nothing in between.
- *   reveal-wash          the wash opacity reads 0.5 at rest and 0.3 on hover, easing between them.
+ *   reveal-wash          the veil fades down the picture from 0.5 at the top to 0.3 at the bottom, and hovering changes neither.
  *   reveal-picture       the `::before` image decodes and the painted pixels inside the clip circle differ from the card's own
  *                        background (a screenshot decoded on a canvas). Control: the plain card with the pointer parked declares
  *                        the same image but its radius is 0, and the same pixel read finds no picture.
@@ -296,6 +296,7 @@ async function radiusAndWash( page, rep, control ) {
 	}
 	if ( control ) return out;
 	const facts = await page.evaluate( readFacts, REVEAL );
+	const washEnd = await page.evaluate( ( s ) => parseFloat( getComputedStyle( document.querySelector( s ), '::before' ).getPropertyValue( '--sgs-cursor-field-wash-end' ) ), REVEAL );
 	rep.check( 'reveal-radius', {
 		selector: REVEAL, property: '::before --sgs-cursor-field-radius, sampled every frame, at three pointer positions',
 		measured: out.map( ( o ) => ( { pos: o.pos, start: o.radius[ 0 ], end: o.radius[ o.radius.length - 1 ], settleMs: o.ms, distinct: between( o.radius, 0, 90, 0.9 ).length } ) ).concat( { transitionDuration: facts.transitionDuration } ),
@@ -308,9 +309,10 @@ async function radiusAndWash( page, rep, control ) {
 		pass: out.every( ( o ) => o.clip && Math.abs( o.clip.r - 90 ) < 0.6 && o.at && Math.abs( o.clip.x - o.at.x ) <= 1 && Math.abs( o.clip.y - o.at.y ) <= 1 ),
 	} );
 	rep.check( 'reveal-wash', {
-		selector: REVEAL, property: '::before --sgs-cursor-field-wash, sampled every frame, at three pointer positions',
-		measured: out.map( ( o ) => ( { pos: o.pos, start: o.wash[ 0 ], end: o.wash[ o.wash.length - 1 ], distinct: between( o.wash, 0.3, 0.5, 0.002 ).length } ) ),
-		expected: '0.5 at rest easing to 0.3 on hover', pass: out.every( ( o ) => animates( o.wash, 0.5, 0.3 ) ),
+		selector: REVEAL, property: '::before --sgs-cursor-field-wash (sampled every frame, at three pointer positions) and --sgs-cursor-field-wash-end',
+		measured: out.map( ( o ) => ( { pos: o.pos, min: Math.min( ...o.wash ), max: Math.max( ...o.wash ), end: washEnd } ) ),
+		expected: '0.5 at the top and 0.3 at the bottom, at rest and hovered alike',
+		pass: Math.abs( washEnd - 0.3 ) < 0.002 && out.every( ( o ) => o.wash.every( ( w ) => Math.abs( w - 0.5 ) < 0.002 ) ),
 	} );
 	return out;
 }
@@ -492,7 +494,11 @@ async function samplePaint( page, sel, hover ) {
 	if ( hover ) await page.mouse.move( box.x + cx, box.y + cy, { steps: 2 } );
 	await page.waitForTimeout( 900 );
 	const image = await page.evaluate( readImage, sel );
-	const wash = await page.evaluate( ( s ) => parseFloat( getComputedStyle( document.querySelector( s ), '::before' ).getPropertyValue( '--sgs-cursor-field-wash' ) ), sel );
+	// The painted points sit at half the card's height, where the veil is halfway between its two strengths.
+	const wash = await page.evaluate( ( s ) => {
+		const cs = getComputedStyle( document.querySelector( s ), '::before' );
+		return ( parseFloat( cs.getPropertyValue( '--sgs-cursor-field-wash' ) ) + parseFloat( cs.getPropertyValue( '--sgs-cursor-field-wash-end' ) ) ) / 2;
+	}, sel );
 	const circle = parseCircle( await page.evaluate( ( s ) => getComputedStyle( document.querySelector( s ), '::before' ).clipPath, sel ) );
 	const shot = await page.screenshot( { clip: { x: box.x, y: box.y, width: Math.floor( box.width ), height: Math.floor( box.height ) } } );
 	if ( process.env.SGS_PROBE_SHOTS ) fs.writeFileSync( path.join( process.env.SGS_PROBE_SHOTS, `reveal-picture-${ hover ? 'hover' : 'parked' }-${ sel.slice( 1 ) }.png` ), shot );

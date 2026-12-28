@@ -131,7 +131,11 @@ describe( 'sgs/heading shop settings', () => {
 		);
 		act( () => add.click() );
 		expect( written ).toEqual( [
-			{ sgsShopHeadingFilters: [ 'product_brand' ] },
+			{
+				sgsShopHeadingFilters: [
+					{ taxonomy: 'product_brand', words: '' },
+				],
+			},
 		] );
 	} );
 

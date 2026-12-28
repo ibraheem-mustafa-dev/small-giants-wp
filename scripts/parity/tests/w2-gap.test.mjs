@@ -67,15 +67,17 @@ test( 'layoutElement steps through display: contents and counts painting pseudo 
 	const page = await browser.newPage();
 	await page.setContent( `<!doctype html>
 		<div id="a"><ul style="display:contents"><li id="a-band" style="display:flex;gap:9px"><b>1</b><b>2</b></li></ul></div>
-		<style>#c::before{content:"";width:8px;height:8px}</style><a id="c" style="display:flex;gap:5px"><span id="c-in" style="display:flex"><b>x</b><b>y</b></span></a>
-		<a id="e" style="display:flex;gap:5px"><span id="e-in" style="display:flex"><b>x</b><b>y</b></span></a>` );
+		<style>#c::before{content:"";width:8px;height:8px}</style><a id="c" style="display:flex"><span id="c-in" style="display:flex"><b>x</b><b>y</b></span></a>
+		<a id="e" style="display:flex"><span id="e-in" style="display:flex"><b>x</b><b>y</b></span></a>
+		<a id="f" style="display:flex;gap:5px"><span id="f-in" style="display:flex"><b>x</b><b>y</b></span></a>` );
 	const ids = await page.evaluate( ( src ) => {
 		const { layoutElement: le } = new Function( `${ src }; return { layoutElement };` )();
-		return [ 'a', 'c', 'e' ].map( ( id ) => le( document.getElementById( id ) ).id );
+		return [ 'a', 'c', 'e', 'f' ].map( ( id ) => le( document.getElementById( id ) ).id );
 	}, PAINT_SRC );
 	await page.close();
 	// a: the contents list's one item is a's single child, so its band lays out; c: the ::before plus the span are two
-	// items, so c lays them out; e (control): one span child, so the walk descends into it.
-	assert.deepEqual( ids, [ 'a-band', 'c', 'e-in' ] );
+	// items, so c lays them out; e (control): one span child and no gap of its own, so the walk descends into it; f states a gap, so it is
+	// its own layout element.
+	assert.deepEqual( ids, [ 'a-band', 'c', 'e-in', 'f' ] );
 	assert.equal( typeof layoutElement, 'function' );
 } );

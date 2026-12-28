@@ -46,7 +46,8 @@ export function layoutComparable( prop, d, l ) {
 // an element another node owns: that element is not this one's inner band, so its layout is not this element's.
 export function layoutElement( el, styleOf = ( e, ps ) => getComputedStyle( e, ps ) ) {
 	const lays = ( e ) => /(^|-)(flex|grid)$/.test( styleOf( e ).display );
-	// A box that states a gap of its own is the box that lays its children out, even while it holds one child.
+	// An element that states a gap of its own is the box that lays its children out, even while it shows one child. A box inside it
+	// that shows one child is stepped into as before.
 	const gapped = ( e ) => lays( e ) && [ styleOf( e ).columnGap, styleOf( e ).rowGap ].some( ( g ) => g && 'normal' !== g );
 	const ownerOf = ( e ) => ( e.getAttribute ? e.getAttribute( 'data-fill-owner' ) : null );
 	const owner = ownerOf( el );
@@ -65,7 +66,7 @@ export function layoutElement( el, styleOf = ( e, ps ) => getComputedStyle( e, p
 		if ( 'DETAILS' === a.tagName && ! a.open && kids.length >= 2 && kids.some( ( k ) => 'SUMMARY' === k.tagName ) ) {
 			kids = kids.filter( ( k ) => 'SUMMARY' === k.tagName );
 		}
-		if ( kids.length + layers >= 2 || gapped( a ) ) {
+		if ( kids.length + layers >= 2 || ( a === el && gapped( a ) ) ) {
 			return lays( a ) ? a : el;
 		}
 		if ( 1 !== kids.length ) {

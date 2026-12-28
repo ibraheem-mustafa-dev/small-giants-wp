@@ -35,6 +35,12 @@ test( 'MUST FAIL: the layout element\'s draft key is the button with its label s
 	assert.equal( hidden.styles.gap, '5px' );
 } );
 
+test( 'MUST FAIL: a row stating its own gap is its own layout box while it shows one button, whatever gap the button has (F61)', async () => {
+	const row = await read( `<div class="sc-host" data-sc-name="Root"><div data-dc-tpl="3" style="display:flex;gap:12px"><p style="display:none">note</p><button data-dc-tpl="4" style="display:flex;gap:10px"><span>Next</span><span>→</span></button></div></div>`, { tpl: 'Root/3#0' } );
+	assert.equal( row.layoutKey, 'Root/3#0' );
+	assert.equal( row.styles.gap, '12px' );
+} );
+
 test( 'controls: a page with no draft hosts, and an element with no stamp, carry no key', async () => {
 	const clone = await read( '<nav id="n" style="display:flex"><button style="display:flex;gap:10px"><span>a</span><span>b</span></button></nav>', '#n' );
 	assert.equal( Object.hasOwn( clone, 'layoutKey' ), false );

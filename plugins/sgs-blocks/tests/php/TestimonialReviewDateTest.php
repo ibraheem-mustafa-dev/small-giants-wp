@@ -42,7 +42,7 @@ final class TestimonialReviewDateTest extends TestCase {
 		);
 
 		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{color:#112233;\}/', $out['css'], 'colour rule on the date' );
-		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{[^}]*font-size:13px/', $out['css'], 'size rule on the date' );
+		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date[,{][^}]*font-size:13px/', $out['css'], 'size rule on the date' );
 		$this->assertStringNotContainsString( 'style="', $out['html'], 'no inline style on the card' );
 	}
 
@@ -82,7 +82,7 @@ final class TestimonialReviewDateTest extends TestCase {
 	public function test_a_size_with_no_unit_prints_px(): void {
 		$out = $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'reviewDateFontSize' => array( 'desktop' => '13' ) ) ) );
 
-		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{[^}]*font-size:13px/', $out['css'], 'unit unset falls back to px' );
+		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date[,{][^}]*font-size:13px/', $out['css'], 'unit unset falls back to px' );
 	}
 
 	public function test_a_set_space_round_the_dot_reaches_the_name_and_date_line_only(): void {

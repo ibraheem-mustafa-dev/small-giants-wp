@@ -53,7 +53,7 @@ export const FAMILIES = [
 const TYPE_STEPS = [ ...fs.readFileSync( new URL( '../../../theme/sgs-theme/assets/css/type-scale.css', import.meta.url ), 'utf8' )
 	.replace( /\/\*[\s\S]*?\*\//g, '' )
 	.matchAll( /@media\s*\(max-width:\s*([\d.]+)px\)\s*\{([\s\S]*?)\}\s*\}/g ) ]
-	.map( ( [ , max, body ] ) => ( { max: Number( max ), sizes: Object.fromEntries( [ ...body.matchAll( /--wp--preset--font-size--([\w-]+):\s*([\d.]+)px/g ) ].map( ( m ) => [ m[ 1 ], Number( m[ 2 ] ) ] ) ) } ) )
+	.map( ( [ , max, body ] ) => ( { max: Number( max ), sizes: Object.fromEntries( [ ...body.matchAll( /--wp--preset--font-size--([\w-]+):\s*(?:min\(\s*)?([\d.]+)px/g ) ].map( ( m ) => [ m[ 1 ], Number( m[ 2 ] ) ] ) ) } ) )
 	.sort( ( a, b ) => b.max - a.max );
 
 // What a font-size preset of `px` renders at `width`.
