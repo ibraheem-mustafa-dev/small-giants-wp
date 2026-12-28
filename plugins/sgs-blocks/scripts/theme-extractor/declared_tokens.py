@@ -42,39 +42,12 @@ FAMILY_RE = re.compile(_PREFIX + r"font-(display|heading|body)$")
 _LENGTH_RE = re.compile(r"^-?\d*\.?\d+(?:px|rem|em)$|^0$")
 _NUMBER_RE = re.compile(r"^\d*\.?\d+$")
 _PX_RE = re.compile(r"^(-?\d*\.?\d+)px$")
-# The viewport range a heading declared per device tier scales across (mobile at 375px, desktop at 1440px).
-FLUID_MIN_VW, FLUID_MAX_VW = 375, 1440
 APPLIED_ROLES = frozenset({"gutter", "section", "heading-size", "heading-line-height", "heading-tracking", "body-size",
                            "body-line-height", "body-colour", "focus"})
 
 
 def _is_length(value: str) -> bool:
     return bool(_LENGTH_RE.match(value.strip())) or value.strip().startswith(("clamp(", "min(", "max(", "calc("))
-
-
-def _fmt(num: float) -> str:
-    text = f"{num:.4f}".rstrip("0").rstrip(".")
-    return text if text not in ("", "-0") else "0"
-
-
-def fluid_size(tiers: dict) -> str | None:
-    """One CSS size for a heading the draft gives per tier: the single value, or a ``clamp()`` that is the mobile
-    value at 375px and the desktop value at 1440px. None when no tier is a plain length."""
-    given = {t: v for t, v in tiers.items() if v}
-    if not given:
-        return None
-    if "desktop" in given and not given["desktop"].startswith("clamp(") and ("mobile" in given):
-        lo, hi = _PX_RE.match(given["mobile"]), _PX_RE.match(given["desktop"])
-        if lo and hi and float(lo.group(1)) != float(hi.group(1)):
-            a, b = float(lo.group(1)), float(hi.group(1))
-            slope = (b - a) / (FLUID_MAX_VW - FLUID_MIN_VW)
-            intercept = a - slope * FLUID_MIN_VW
-            low, high = sorted((a, b))
-            return f"clamp({_fmt(low)}px, {_fmt(intercept)}px + {_fmt(slope * 100)}vw, {_fmt(high)}px)"
-    for tier in ("desktop", "tablet", "mobile"):
-        if tier in given:
-            return given[tier]
-    return None
 
 
 def read_token_css(draft_dir) -> tuple[dict, list]:
@@ -167,6 +140,19 @@ def _heading_tiers(roles: dict) -> dict:
     return by_level
 
 
+def device_sizes(values: dict) -> tuple[str | None, dict]:
+    """``(desktop, {tier: size})`` for a heading the draft sizes per device, each value as the draft writes it (a range
+    stays that range; no range is made from two sizes). The second holds a tablet or mobile size only where it differs
+    from the next wider tier's, which the theme prints inside that device's media query."""
+    full = _tiered(values)
+    desktop = full.get("desktop")
+    narrower, wider = {}, desktop
+    for tier in ("tablet", "mobile"):
+        if full.get(tier) and full[tier] != wider:
+            narrower[tier] = wider = full[tier]
+    return desktop, narrower
+
+
 def expectations(roles: dict, snap: dict | None = None) -> list[dict]:
     """``[{"role", "path", "value", "source"}]``: each snapshot path a declared value governs, and that value.
 
@@ -190,10 +176,12 @@ def expectations(roles: dict, snap: dict | None = None) -> list[dict]:
             add("section", f"settings.custom.section.padding.{tier}", tiers[tier],
                 ", ".join(sorted({v[1] for v in section.values()})))
     for level, tiers in sorted(_heading_tiers(roles).items()):
-        size = fluid_size(_tiered({t: v[0] for t, v in tiers.items()}))
+        size, narrower = device_sizes({t: v[0] for t, v in tiers.items()})
+        source = ", ".join(v[1] for v in tiers.values())
         if size:
-            add("heading-size", f"styles.elements.{level}.typography.fontSize", size,
-                ", ".join(v[1] for v in tiers.values()))
+            add("heading-size", f"styles.elements.{level}.typography.fontSize", size, source)
+        for tier, value in narrower.items():
+            add("heading-size", f"settings.custom.headingSizes.{level}.{tier}", value, source)
     lh = roles.get("heading-line-height") or {}
     elements = ((snap or {}).get("styles") or {}).get("elements") or {}
     levels = sorted(set(_heading_tiers(roles)) | {
@@ -381,15 +369,43 @@ def apply_focus_effect(snap: dict, roles: dict, tokens: dict, css: str, trace: l
                   "reason": f"{found['source']}; {kept}"})
 
 
+# A selection rule for the whole page: ``::selection`` or ``*::selection`` on its own, not one scoped to an element.
+_PAGE_SELECTION_RE = re.compile(r"(?:^|[{};])\s*\*?::selection\s*\{([^}]*)\}")
+
+
+def apply_selection(snap: dict, tokens: dict, css: str, trace: list) -> None:
+    """``settings.custom.selection`` from the draft's page-wide ``::selection`` rule, its variables resolved. Written
+    only when both the ground and the text are colours; tokens named for selection are applied later and win."""
+    found: dict = {}
+    for body in _PAGE_SELECTION_RE.findall(re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)):
+        for decl in body.split(";"):
+            prop, _, value = decl.partition(":")
+            key = {"background": "background", "background-color": "background", "color": "colour"}.get(prop.strip().lower())
+            raw = resolve_value(value.replace("!important", "").strip(), tokens) if key else ""
+            colour = parse_colour(raw)
+            if colour:
+                found[key] = (colour.hex, raw if colour.alpha < 1.0 else None)
+    if len(found) != 2:
+        return
+    written = {k: see_through or _colour_ref(snap, hexv, (), False) for k, (hexv, see_through) in found.items()}
+    snap.setdefault("settings", {}).setdefault("custom", {}).setdefault("selection", {}).update(written)
+    trace.append({"kind": "declared", "what": "settings.custom.selection", "value": written, "_source": "declared",
+                  "reason": "the draft's page-wide ::selection rule"})
+
+
 def apply(snap: dict, draft_dir, trace: list, css: str = "") -> dict:
     """Write every declared value of an ``APPLIED_ROLES`` role into ``snap``; one trace row per value."""
     roles = read_roles(draft_dir)
     apply_link_focus(snap, roles, css, trace)
     tokens = read_token_css(draft_dir)[0]
+    apply_selection(snap, tokens, css, trace)
     if not roles:
         apply_focus_effect(snap, roles, tokens, css, trace)
         return snap
     tracked = bool((roles.get("heading-tracking") or {}))
+    held = ((snap.get("settings") or {}).get("custom") or {}).get("headingSizes") or {}
+    for level in _heading_tiers(roles):
+        held.pop(level, None)  # the draft restates this level: an earlier run's device sizes do not survive it
     for row in expectations(roles, snap):
         role, path, value = row["role"], row["path"], row["value"]
         if role not in APPLIED_ROLES:

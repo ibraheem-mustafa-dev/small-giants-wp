@@ -102,8 +102,9 @@ def test_colour_roles_and_fluid_ranges_are_ported():
                           'custom': {'colourRoles': {'primary': 'brand-500', 'error': '#ff0000', 'bad role': 'brand-500', 'ghost': 'nothere'}},
                           'typography': {'fontSizes': [{'slug': 'hero', 'size': 'clamp(2rem, 5vw, 4rem)'}, {'slug': 'xx-large', 'size': '36px'}]}}}
     assert T.colour_roles_css(theme) == ':root{--wp--preset--color--primary:var(--wp--preset--color--brand-500);--wp--preset--color--error:#ff0000}'
-    assert T.type_scale_ranges_css(theme) == '@media(max-width:1023.98px){:root:root{--wp--preset--font-size--hero:clamp(2rem, 5vw, 4rem);}}'
-    assert T.type_scale_ranges_css({'settings': THEME_JSON['settings']}) == ''  # the defaults are all fixed px
+    assert T.type_scale_ranges_css(theme) == ':root{--sgs-type-size-xx-large:36px;}@media(max-width:1023.98px){:root:root{--wp--preset--font-size--hero:clamp(2rem, 5vw, 4rem);}}'
+    theme['settings']['custom']['headingSizes'] = {'h1': {'mobile': '34px'}, 'h2': {'tablet': '44px', 'mobile': '34px;}x{'}}
+    assert T.type_scale_ranges_css(theme).endswith('@media(max-width:1023.98px){html h2{font-size:44px;}}@media(max-width:767.98px){html h1{font-size:34px;}}')
 
 
 @pytest.mark.parametrize('length', ['clamp(0.5rem, 0.25rem + 1.5cqi, 1rem)', 'calc(100vh - 2rem)', 'min(50cqw, 10px)', 'clamp(1px, 2px)', 'calc(1px, 2px)', 'calc(1px + 2px'])

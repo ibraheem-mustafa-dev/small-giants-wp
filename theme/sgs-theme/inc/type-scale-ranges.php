@@ -1,10 +1,12 @@
 <?php
 /**
- * Client font sizes that are already ranges keep their range on small screens.
+ * The client's own type sizes at the tablet and mobile tiers.
  *
- * `assets/css/type-scale.css` steps the display presets down at the tablet and mobile tiers. A client preset
- * whose size is fluid (a viewport-unit length, or a `clamp()`, `min()`, `max()` or `calc()` that uses a viewport or
- * container unit) already scales with the screen, so its value is restored after that stylesheet.
+ * `assets/css/type-scale.css` steps the display presets down at those tiers. A client preset whose size is fluid (a
+ * viewport-unit length, or a `clamp()`, `min()`, `max()` or `calc()` that uses a viewport or container unit) already
+ * scales with the screen, so its value is restored after that stylesheet; a fixed size is handed to the stylesheet, so
+ * no step is larger than the size the client set. Heading sizes the client sets per device
+ * (`settings.custom.headingSizes`) are printed here, WordPress having no per-device size for a heading element.
  *
  * @package SGS\Theme
  */
@@ -37,7 +39,7 @@ function is_fluid_size( string $size ): bool {
 }
 
 /**
- * The CSS that restores each client range at the small tiers, or an empty string when no preset is a range.
+ * The CSS for the client's ranges, fixed preset sizes and per-device heading sizes, or an empty string when it has none.
  *
  * @return string CSS.
  */
@@ -56,12 +58,59 @@ function type_scale_ranges_css(): string {
 		return '';
 	}
 
-	$css = '';
+	$css   = '';
+	$fixed = '';
 	foreach ( array( 'x-large', 'xx-large', 'hero' ) as $slug ) {
 		$size = $sizes[ $slug ] ?? '';
 		if ( is_fluid_size( $size ) ) {
 			$css .= \SGS_Breakpoints::media( 'tablet' ) . "{:root:root{--wp--preset--font-size--{$slug}:{$size};}}";
+		} elseif ( 1 === preg_match( '/^[0-9]*\.?[0-9]+(?:px|rem|em)$/', $size ) ) {
+			$fixed .= "--sgs-type-size-{$slug}:{$size};";
+		}
+	}
+	if ( '' !== $fixed ) {
+		$css = ":root{{$fixed}}" . $css;
+	}
+	return $css . heading_device_sizes_css();
+}
+
+/**
+ * The heading sizes the client sets per device, each inside that tier's media query. `html h1` beats the global
+ * styles' own `h1` rule and still loses to any class.
+ *
+ * @return string CSS.
+ */
+function heading_device_sizes_css(): string {
+	$custom   = wp_get_global_settings( array( 'custom' ) );
+	$headings = $custom['headingSizes'] ?? array();
+
+	$css = '';
+	foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+		$rules = '';
+		foreach ( array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $level ) {
+			$size = (string) ( $headings[ $level ][ $tier ] ?? '' );
+			if ( 1 === preg_match( '/^[0-9a-z.,%()+\-*\/ ]+$/i', $size ) ) {
+				$rules .= "html {$level}{font-size:{$size};}";
+			}
+		}
+		if ( '' !== $rules ) {
+			$css .= \SGS_Breakpoints::media( $tier ) . '{' . $rules . '}';
 		}
 	}
 	return $css;
 }
+
+/**
+ * Give the editor canvas the same sizes: it loads `type-scale.css` but not the front end's inline styles.
+ *
+ * @param array $settings Editor settings.
+ * @return array Editor settings.
+ */
+function type_scale_ranges_in_editor( array $settings ): array {
+	$css = type_scale_ranges_css();
+	if ( '' !== $css ) {
+		$settings['styles'][] = array( 'css' => $css );
+	}
+	return $settings;
+}
+add_filter( 'block_editor_settings_all', __NAMESPACE__ . '\type_scale_ranges_in_editor', 30 );

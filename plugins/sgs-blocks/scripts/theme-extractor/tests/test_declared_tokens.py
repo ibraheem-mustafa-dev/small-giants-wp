@@ -23,6 +23,7 @@ REPO = PKG.parents[3]
 
 import declared_tokens  # noqa: E402
 import confirmed_palette  # noqa: E402
+import extract  # noqa: E402
 import verify_against_draft  # noqa: E402
 
 REDESIGN, WHOLESALE, OPTICIAN = "mamas-munches-redesign", "indus-foods", "eye-care-ward-end"
@@ -55,14 +56,59 @@ def test_gutter_per_tier_from_each_export():
         assert tuple(got[f"settings.custom.gutter.{t}"] for t in declared_tokens.TIERS) == tiers, client
 
 
-def test_heading_sizes_scale_from_the_mobile_to_the_desktop_token():
+def test_heading_sizes_per_device_stay_per_device():
     got = _expected(REDESIGN)
-    assert got["styles.elements.h1.typography.fontSize"].startswith("clamp(46px,")
-    assert got["styles.elements.h1.typography.fontSize"].endswith(", 82px)")
-    assert got["styles.elements.h3.typography.fontSize"].startswith("clamp(26px,")
+    assert got["styles.elements.h1.typography.fontSize"] == "82px"
+    assert got["settings.custom.headingSizes.h1.tablet"] == "54px"
+    assert got["settings.custom.headingSizes.h1.mobile"] == "46px"
+    assert got["styles.elements.h3.typography.fontSize"] == "32px"
+    # a range the draft writes is kept word for word
     assert _expected(WHOLESALE)["styles.elements.h2.typography.fontSize"] == "clamp(28px,3.4vw,40px)"
-    # --size-lens-h2 is a lens-section size, not the h2
-    assert _expected(OPTICIAN)["styles.elements.h2.typography.fontSize"].endswith(", 46px)")
+    # --size-lens-h2 is a lens-section size, not the h2; a tier that matches the wider one is not restated
+    optician = _expected(OPTICIAN)
+    assert optician["styles.elements.h2.typography.fontSize"] == "46px"
+    assert "settings.custom.headingSizes.h2.tablet" not in optician
+    assert optician["settings.custom.headingSizes.h2.mobile"] == "32px"
+
+
+def test_a_range_is_never_made_from_two_sizes_and_an_earlier_tier_does_not_survive():
+    assert declared_tokens.device_sizes({"mobile": "34px", "default": "48px"}) == ("48px", {"mobile": "34px"})
+    assert declared_tokens.device_sizes({"default": "clamp(36px,5vw,62px)"}) == ("clamp(36px,5vw,62px)", {})
+    assert declared_tokens.device_sizes({"mobile": "20px"}) == ("20px", {})
+    assert declared_tokens.device_sizes({"tablet": "30px", "desktop": "40px", "mobile": "40px"}) == ("40px", {"tablet": "30px", "mobile": "40px"})
+    snap = json.loads(json.dumps(_applied(REDESIGN)))
+    snap["settings"]["custom"]["headingSizes"]["h1"] = {"tablet": "99px", "mobile": "99px"}
+    declared_tokens.apply(snap, _handoff(REDESIGN), [])
+    assert snap["settings"]["custom"]["headingSizes"]["h1"] == {"tablet": "54px", "mobile": "46px"}
+
+
+def test_a_page_wide_selection_rule_is_read_and_a_scoped_one_is_not():
+    snap = {"settings": {"color": {"palette": [{"slug": "taupe", "color": "#9C8B78"}]}}}
+    declared_tokens.apply_selection(snap, {}, "a{}\n::selection{background:var(--acc,#9C8B78);color:#fff}", [])
+    assert snap["settings"]["custom"]["selection"] == {"background": "var(--wp--preset--color--taupe)", "colour": "#ffffff"}
+    for css in ("p::selection{background:#000;color:#fff}", ".x ::selection{background:#000;color:#fff}",
+                "::selection{background:#000}"):
+        other = {}
+        declared_tokens.apply_selection(other, {}, css, [])
+        assert other == {}, css
+
+
+def test_heading_tracking_stated_in_em_is_kept_per_level():
+    facts = {"headings": {"h1": {"letterSpacing": "-1.24px", "statedLetterSpacing": "-.02em"},
+                          "h2": {"letterSpacing": "-0.4px", "statedLetterSpacing": ""},
+                          "h3": {"letterSpacing": "normal"}}}
+    snap = {"styles": {"elements": {"heading": {"typography": {"letterSpacing": "-1.24px"}}}}}
+    extract.apply_heading_tracking(snap, facts, [])
+    assert snap["styles"]["elements"] == {"heading": {"typography": {}},
+                                          "h1": {"typography": {"letterSpacing": "-.02em"}},
+                                          "h2": {"typography": {"letterSpacing": "-0.4px"}}}
+    untouched = {"styles": {"elements": {"heading": {"typography": {"letterSpacing": "-1px"}}}}}
+    extract.apply_heading_tracking(untouched, {"headings": {"h1": {"letterSpacing": "-1px"}}}, [])
+    assert untouched["styles"]["elements"] == {"heading": {"typography": {"letterSpacing": "-1px"}}}
+    # no one value for every level (most headings are normal): one heading's em is not given to its whole level
+    none_held = {"styles": {"elements": {"heading": {"typography": {}}}}}
+    extract.apply_heading_tracking(none_held, facts, [])
+    assert none_held["styles"]["elements"] == {"heading": {"typography": {}}}
 
 
 def test_the_redesign_snapshot_takes_its_declared_body_heading_and_focus_values():

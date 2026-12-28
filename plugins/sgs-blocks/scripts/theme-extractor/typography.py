@@ -204,6 +204,16 @@ def heading_base(facts: dict, trace: list) -> dict:
     return out
 
 
+def heading_tracking(facts: dict) -> dict:
+    """Each non-chrome heading tag's ``letterSpacing`` when any of them is stated relative to its text: the stated value,
+    else the computed one. Empty when none is, so ``heading_base``'s one measured value stands."""
+    measured = {tag: h for tag, h in facts.get("headings", {}).items() if h and not h.get("inChrome")}
+    if not any(h.get("statedLetterSpacing") for h in measured.values()):
+        return {}
+    out = {tag: h.get("statedLetterSpacing") or (h.get("letterSpacing") or "").strip() for tag, h in measured.items()}
+    return {tag: value for tag, value in out.items() if value not in ("", "normal")}
+
+
 def heading_sizes(facts: dict, trace: list) -> dict:
     """Return each non-chrome heading tag's COMPUTED ``fontSize`` in px (FR-33-3).
 

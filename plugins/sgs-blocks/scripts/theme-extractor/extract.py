@@ -682,6 +682,22 @@ def validate_font_faces(snapshot: dict):
     return (not errors, errors)
 
 
+def apply_heading_tracking(snap: dict, facts: dict, trace: list) -> None:
+    """Where the snapshot holds one heading letter spacing for every level and the draft states it relative to the
+    text, keep it per level in that form instead. Runs after ``merge_onto``, whose fill-only carry would otherwise
+    restore the one value."""
+    elements = ((snap.get("styles") or {}).get("elements") or {})
+    one_value = (elements.get("heading") or {}).get("typography") or {}
+    tracking = typo_mod.heading_tracking(facts)
+    if "letterSpacing" not in one_value or not tracking:
+        return
+    one_value.pop("letterSpacing")
+    for tag, value in tracking.items():
+        elements.setdefault(tag, {}).setdefault("typography", {})["letterSpacing"] = value
+    trace.append({"kind": "declared", "what": "styles.elements.h1..h6.typography.letterSpacing", "value": tracking,
+                  "_source": "declared", "reason": "the draft states heading tracking relative to the text"})
+
+
 def drop_inherited_heading_colour(snap: dict, trace: list) -> dict:
     """Remove ``styles.elements.heading.color.text`` when it equals the body text colour.
 
@@ -884,6 +900,7 @@ def main(argv=None) -> int:
 
     # FR-33-1: the typography, gutter and focus values the export's tokens/*.css declare win over the render and
     # the client's earlier snapshot; applied once the palette is final so a declared colour finds its slug.
+    apply_heading_tracking(snap, facts, trace)
     declared_tokens.apply(snap, draft.parent, trace, css)
 
     drop_inherited_heading_colour(snap, trace)

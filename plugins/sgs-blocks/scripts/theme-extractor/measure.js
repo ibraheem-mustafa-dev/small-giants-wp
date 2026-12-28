@@ -123,11 +123,27 @@ const CAPTURE_SRC = function (generatedClassSrc, boxProps) {
     });
   });
 
+  // The letter spacing the draft STATES for an element (its own style, else the last rule that matches it), only when it
+  // is relative to the text: a computed value is always px, which holds at one font size alone.
+  const statedTracking = (el) => {
+    let v = el.style.letterSpacing;
+    if (!v) {
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (e) { continue; }
+        for (const r of rules) {
+          if (r.style && r.style.letterSpacing && el.matches(r.selectorText)) v = r.style.letterSpacing;
+        }
+      }
+    }
+    return /^-?[\d.]+em$/.test(v) ? v : '';
+  };
+
   // First rendered instance of each heading level (base heading typography).
   const headings = {};
   ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].forEach((tag) => {
     const el = Array.from(document.querySelectorAll(tag)).find(visible);
-    if (el) headings[tag] = { path: nodePath(el), inChrome: inChrome(el), ...pick(el, TYPO) };
+    if (el) headings[tag] = { path: nodePath(el), inChrome: inChrome(el), statedLetterSpacing: statedTracking(el), ...pick(el, TYPO) };
   });
 
   // Links (base link colour) — first non-chrome visible anchor with text.

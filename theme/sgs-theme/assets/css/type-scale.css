@@ -39,9 +39,9 @@
  * Values are each preset's own previous fluid `min`, so rendered output barely moves.
  * This makes existing behaviour EXPLICIT; it is not a redesign.
  *
- * ⚠ PER-CLIENT: these numbers are the FRAMEWORK default. A client whose scale differs
- * gets their own values from the Spec 48 §11 extractor — that emit is not built yet, so a
- * client with a materially different ladder currently inherits this curve.
+ * PER-CLIENT: these numbers are the FRAMEWORK default. No step is larger than the client's
+ * own preset: `inc/type-scale-ranges.php` states a fixed preset size as
+ * `--sgs-type-size-<slug>`, which caps the step here.
  *
  * ⛔ Do not add `clamp()` here or reintroduce `fluid` in theme.json. The framework ladder
  * steps down per tier instead (GOV.UK never adopted fluid type, and Designsystemet
@@ -52,17 +52,17 @@
 /* Tablet — up to 1023px. Matches helpers-responsive.php's tablet tier exactly. */
 @media (max-width: 1023.98px) {
 	:root:root {
-		--wp--preset--font-size--x-large: 22px;
-		--wp--preset--font-size--xx-large: 30px;
-		--wp--preset--font-size--hero: 40px;
+		--wp--preset--font-size--x-large: min(22px, var(--sgs-type-size-x-large, 22px));
+		--wp--preset--font-size--xx-large: min(30px, var(--sgs-type-size-xx-large, 30px));
+		--wp--preset--font-size--hero: min(40px, var(--sgs-type-size-hero, 40px));
 	}
 }
 
 /* Mobile — up to 767px. Matches helpers-responsive.php's mobile tier exactly. */
 @media (max-width: 767.98px) {
 	:root:root {
-		--wp--preset--font-size--x-large: 21px;
-		--wp--preset--font-size--xx-large: 27px;
-		--wp--preset--font-size--hero: 33px;
+		--wp--preset--font-size--x-large: min(21px, var(--sgs-type-size-x-large, 21px));
+		--wp--preset--font-size--xx-large: min(27px, var(--sgs-type-size-xx-large, 27px));
+		--wp--preset--font-size--hero: min(33px, var(--sgs-type-size-hero, 33px));
 	}
 }

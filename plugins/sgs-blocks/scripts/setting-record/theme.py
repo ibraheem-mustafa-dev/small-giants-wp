@@ -267,13 +267,27 @@ def is_fluid_size(size: str) -> bool:
 
 
 def type_scale_ranges_css(theme: dict) -> str:
-    """inc/type-scale-ranges.php::type_scale_ranges_css: a fluid x-large, xx-large or hero size restored at the tablet tier."""
+    """inc/type-scale-ranges.php::type_scale_ranges_css: a fluid x-large, xx-large or hero size restored at the tablet
+    tier, a fixed one stated so no step is larger than it, and the heading sizes set per device."""
     sizes = {f['slug']: str(f['size']) for f in theme.get('settings', {}).get('typography', {}).get('fontSizes', [])}
-    css = ''
+    css = fixed = ''
     for slug in ('x-large', 'xx-large', 'hero'):
         size = sizes.get(slug, '')
         if size and is_fluid_size(size):
             css += f'@media(max-width:1023.98px){{:root:root{{--wp--preset--font-size--{slug}:{size};}}}}'
+        elif re.fullmatch(r'[0-9]*\.?[0-9]+(?:px|rem|em)', size):
+            fixed += f'--sgs-type-size-{slug}:{size};'
+    if fixed:
+        css = f':root{{{fixed}}}' + css
+    headings = (theme.get('settings', {}).get('custom') or {}).get('headingSizes') or {}
+    for tier, width in (('tablet', '1023.98px'), ('mobile', '767.98px')):
+        rules = ''
+        for level in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
+            size = str((headings.get(level) or {}).get(tier) or '')
+            if re.fullmatch(r'[0-9a-z.,%()+\-*/ ]+', size, re.I):
+                rules += f'html {level}{{font-size:{size};}}'
+        if rules:
+            css += f'@media(max-width:{width}){{{rules}}}'
     return css
 
 
