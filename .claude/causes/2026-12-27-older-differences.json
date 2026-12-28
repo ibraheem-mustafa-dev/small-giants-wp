@@ -1561,7 +1561,7 @@
    "measured": {
     "draft": "← and →",
     "clone": "chevrons",
-    "finished": "chevrons, drawn"
+    "finished": "arrows from our library (arrow-left and arrow-right, 22px)"
    },
    "since": {
     "who": "older",
@@ -1602,17 +1602,16 @@
     "rollback": "Nothing: an empty character keeps today's icon"
    },
    "fix": {
-    "rule": "The slider takes a typed arrow as well as a drawn one, in the same way as our button: a character box beside each icon, empty by default, drawn at the arrow's size. The route saves the draft's own typed arrow there, and an icon only where the draft draws one",
-    "reuses": "the iconCharacter setting of sgs/button and its printing and control; lib/fill-typed-glyph.mjs; arrowIconSize",
+    "rule": "An arrow the draft types is saved as the library's own arrow pointing the same way, sized so it is as wide as the draft's. The chevron stays only where the draft shows a chevron",
+    "reuses": "arrowIconPrev, arrowIconNext and arrowIconSize, as Mama's finished shop saves them; lib/fill-slider-arrow-row.mjs::arrowIconWrites and lib/fill-typed-glyph.mjs",
     "home": {
-     "kind": "new",
-     "name": "sgs/testimonial-slider typed arrow, one box per arrow, as the button has",
-     "tried": "arrowIconPrev and arrowIconNext accept only the name of a library drawing: a typed arrow is stripped to nothing and the chevron returns (sanitize_key in render.php)",
-     "whyNew": "Bean ruled on 21 December that a typed arrow is printed as the draft types it; the button can and this slider cannot"
+     "kind": "existing",
+     "name": "sgs/testimonial-slider arrowIconPrev, arrowIconNext and arrowIconSize",
+     "tried": "arrow-left and arrow-right drawn in the clone's buttons: the draft's arrow with a slightly larger head and a heavier line"
     }
    },
    "tried": {
-    "reported": "the draft's ← and → typed into the clone's arrow buttons: drawn in the same font, 17.3px wide at the draft's 20px",
+    "reported": "the library's arrows in the clone's slider buttons at 1440, photographed beside the draft and the finished shop: the same shape as the finished shop's",
     "second": "375: typed arrows at 20px, button 52x52",
     "opposite": "button size unchanged; arrows with no typed character are not matched by the rule",
     "invented": "another character typed in (a single chevron, 28px): takes, button size unchanged"
@@ -1623,7 +1622,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
+    "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in. Held against the finished sites again on 28 December when Bean asked: an existing way does it, so no new setting"
    }
   },
   {
@@ -5826,7 +5825,7 @@
    "measured": {
     "draft": "stays chosen",
     "clone": "chip turns off, all answers show",
-    "finished": "not measured: not asked"
+    "finished": "the same as the clone: a second press on Mama's finished help page returns to All"
    },
    "since": {
     "who": "mine",
@@ -6256,7 +6255,7 @@
    "measured": {
     "draft": "asks first name, email, password only (doRegister check)",
     "clone": "last name marked required and errors",
-    "finished": "finished asks it too (same setting)"
+    "finished": "Mama's finished sign-in page requires it too; Eye Care's has no last name box"
    },
    "since": {
     "who": "older",
@@ -10378,7 +10377,7 @@
    "measured": {
     "draft": "status 'Baking soon' lights step 1 only",
     "clone": "WooCommerce processing lights steps 1 and 2",
-    "finished": "local-mamas lights 2 the same way (same block rule; not opened)"
+    "finished": "lights two: saved steps 'Order placed' and 'Baking' beside a badge that says 'Baking soon'"
    },
    "since": {
     "who": "mine",
@@ -11329,7 +11328,7 @@
    "measured": {
     "draft": "home page",
     "clone": "/my-account/ 'Sign in or create an account'",
-    "finished": "none: not pressed"
+    "finished": "both finished shops send people to My account; Mama's then sends them on to its sign-in page (signedOutSignInUrl)"
    },
    "since": {
     "who": "older",
@@ -11790,17 +11789,16 @@
     "rollback": "the rule on the outer box does nothing, so nothing would change"
    },
    "fix": {
-    "rule": "The two blocks take the scrollbar choice their siblings have (site, thin or hidden), and the route saves hidden where the draft hides the bar. The choice acts on the element that scrolls. Empty keeps today's bar",
-    "reuses": "scrollbarStyle and includes/helpers-scrollbar.php, which seven sliding blocks use already (Spec 02 FR-2-35)",
+    "rule": "Where the draft hides the scrollbar of a row that slides, the route saves that in the block's own Custom CSS on the element that slides, as it does for any style no setting holds (Spec 48 FR-48-109). A block with a scrollbar setting keeps using it",
+    "reuses": "sgsCustomCss, as Mama's finished gift row does it: a rule for .sgs-container__inner inside the block",
     "home": {
-     "kind": "new",
-     "name": "the shared scrollbarStyle choice on sgs/container and sgs/timeline",
-     "tried": "the choice exists on seven sliding blocks and not on these two; Custom CSS on the outer box does nothing (tried) and a rule for the inner box would hide a choice clients have elsewhere",
-     "whyNew": "The shared setting was left off two blocks that slide; both sites need it"
+     "kind": "custom-css",
+     "name": "sgsCustomCss on sgs/container and sgs/timeline",
+     "tried": "a rule for the inner row: Mama's gift boxes 10px to 0 and Indus's timeline 10px to 0, both still slide"
     }
    },
    "tried": {
-    "reported": "gift row: hidden on the outer box the bar stays (10px), on the scrolling box it goes (0) and the page is 10px shorter, 9607 to 9597",
+    "reported": "the rule on the inner row in the page: the bar goes from 10px to 0 on Mama's gift boxes and on Indus's timeline, and both rows still slide",
     "second": "Indus's timeline, 6583 to 6573, the same way",
     "opposite": "Eye Care's review row, whose draft shows a bar, keeps it",
     "invented": "not tried: a row that slides on tablets only"
@@ -11811,7 +11809,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Read by the cause checker on 28 December. Its correction is written in"
+    "said": "Read by the cause checker on 28 December. Its correction is written in. Held against the finished sites again on 28 December when Bean asked: an existing way does it, so no new setting"
    }
   },
   {
@@ -48969,5 +48967,5 @@
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
  ],
- "proposed": "2026-12-28T16:48:13.000Z"
+ "proposed": "2026-12-28T16:56:52.000Z"
 }
