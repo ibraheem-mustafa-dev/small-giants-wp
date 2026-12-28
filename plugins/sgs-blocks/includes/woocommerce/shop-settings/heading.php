@@ -18,7 +18,8 @@
  * filter that has exactly one chosen term: the same rule that names the heading, when both hold the same filters in the
  * same order. Empty words, or no such filter, keep the line's own words.
  *
- * On a listing, {count} in that heading's words, in any heading or in a button's label is the number of results.
+ * On a listing, {count} in that heading's words, in any heading or in a button's label is the number of results; beside it,
+ * {s} is the plural "s", left off for one result ("{count} gift{s}").
  *
  * Both blocks, and a counting button, are Interactivity API router regions, so a product filter that navigates without a reload replaces them
  * with the new address's words. A block with none of these settings is untouched.
@@ -218,7 +219,7 @@ function sgs_shop_heading_count(): int {
 }
 
 /**
- * Words with {count} replaced by the number of results.
+ * Words with {count} replaced by the number of results, and {s} by "s" unless there is exactly one.
  *
  * @param string $text The words.
  * @return string|null The counted words, or null when they hold no {count} or this request is no listing.
@@ -228,7 +229,8 @@ function sgs_shop_heading_counted( string $text ): ?string {
 		return null;
 	}
 	require_once dirname( __DIR__, 2 ) . '/accordion-filter.php';
-	return \sgs_accordion_filter_count_text( $text, sgs_shop_heading_count() );
+	$count = sgs_shop_heading_count();
+	return \sgs_accordion_filter_count_text( str_replace( '{s}', 1 === $count ? '' : 's', $text ), $count );
 }
 
 /**

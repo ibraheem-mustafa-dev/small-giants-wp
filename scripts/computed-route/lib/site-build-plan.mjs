@@ -20,7 +20,7 @@ import { readSurfaces } from './site-build-labels.mjs';
 import { comingSoonAction, COMING_SOON_OPTION } from './site-build-store-visible.mjs';
 import { withFlowProduct } from './site-build-flow-product.mjs';
 import { ownParts } from './template-frame.mjs';
-import { holdsShopPanel } from './site-build-shop-blocks.mjs';
+import { holdsShopPanel, withListWords } from './site-build-shop-blocks.mjs';
 import { shopBlockTree } from './site-build-shop-options.mjs';
 import { COMMERCE_ROLES } from './skeleton-commerce-region.mjs';
 import { commerceRefusal, commerceRoles, rowCommerceRole } from './skeleton-commerce-refusal.mjs';
@@ -242,7 +242,9 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			stop( 'posts', `${ key }: ${ noRegion }` );
 			continue;
 		}
-		const tree = withFlowProduct( built, row, flowProducts );
+		const listed = withListWords( built, row, { repo, client } );
+		notes.push( ...listed.notes.map( ( n ) => `${ key }: ${ n }` ) );
+		const tree = withFlowProduct( listed.tree, row, flowProducts );
 		const hash = treeHash( tree );
 		// The menus the row's placeholder binds: a header its own, a drawer one block per menu it owns (placeholderTree), or the
 		// header menu when it owns none (boundMenu). It waits for the menus when any of them is wanted and not made yet.

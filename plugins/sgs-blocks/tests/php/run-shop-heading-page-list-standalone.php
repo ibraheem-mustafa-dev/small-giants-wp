@@ -52,8 +52,9 @@ function build_query_vars_from_query_block( $block, $page ) {
 	);
 }
 class WP_Query {
-	public $found_posts = 2;
+	public $found_posts;
 	public function __construct( $args ) {
+		$this->found_posts = $GLOBALS['found'] ?? 2;
 		$GLOBALS['queries'][] = $args;
 	}
 }
@@ -95,6 +96,11 @@ check( 'the list is run with its own settings, counting every result', 9 === $GL
 \SGS\Blocks\sgs_shop_heading_counted( '{count}' );
 check( 'one query serves every counter', 1 === count( $GLOBALS['queries'] ) );
 check( 'words without {count} are not counted', null === \SGS\Blocks\sgs_shop_heading_counted( 'Gifts' ) );
+check( '{s} is the plural beside two results', 'Show 2 gifts' === \SGS\Blocks\sgs_shop_heading_counted( 'Show {count} gift{s}' ) );
+$GLOBALS['found']           = 1;
+$GLOBALS['case']['blocks']  = array( array_merge( $collection, array( 'attrs' => array( 'query' => array( 'perPage' => 4 ) ) ) ) );
+$GLOBALS['case']['content'] = 'woocommerce/product-filters and woocommerce/product-collection, one result';
+check( '{s} is left off for one result', 'Show 1 gift' === \SGS\Blocks\sgs_shop_heading_counted( 'Show {count} gift{s}' ) );
 
 $GLOBALS['case']['singular'] = false;
 check( 'a page that is not one post is no listing', false === \SGS\Blocks\sgs_shop_heading_listing() );

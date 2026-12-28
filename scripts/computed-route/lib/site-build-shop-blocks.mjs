@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walk } from './tree.mjs';
 import { SHOP_GROUP_TAXONOMIES, termSlug } from './draft-shop-query.mjs';
+import { listWordsOf } from './draft-shop-heading.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const TABLE = JSON.parse( fs.readFileSync( path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'shop-settings', 'settings.json' ), 'utf8' ) );
@@ -382,4 +383,53 @@ export function placeShopLine( tree, line, filters, words, facets = [] ) {
 export function holdsShopPanel( slug, tree ) {
 	const shop = SHOP_COPY.templates.some( ( t ) => ( t.endsWith( '*' ) ? slug.startsWith( t.slice( 0, -1 ) ) : slug === t ) );
 	return shop && Boolean( findBlock( tree, 'sgs/container', SHOP_COPY.panel_marker ) );
+}
+
+const filterableLists = ( tree ) => findBlocks( tree, 'woocommerce/product-collection' ).filter( ( n ) => true === n.attributes?.query?.filterable );
+const literal = ( text ) => text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+
+// A content page's filterable product list: its heading follows the chosen term and its count words count the list
+// (includes/woocommerce/shop-settings/heading.php). The tree holds the draft's words as first shown, so each is found by
+// those. `words`: lib/draft-shop-heading.mjs::listWordsOf; `facets`: the catalogue's. Mutates `tree`. Returns { notes }.
+export function placeListWords( tree, words, facets = [] ) {
+	const notes = [];
+	if ( ! filterableLists( tree ).length ) {
+		return { notes };
+	}
+	for ( const h of words.headings ) {
+		const facet = facets.find( ( f ) => f.key === h.key );
+		const shown = ( facet?.terms || [] ).map( ( t ) => plainWords( `${ h.before }${ t.name }${ h.after }` ) );
+		const held = findBlocks( tree, 'sgs/heading' ).filter( ( n ) => shown.includes( plainWords( n.attributes?.content ) ) );
+		if ( 1 !== held.length || undefined !== held[ 0 ].attributes.sgsShopHeadingFilters ) {
+			notes.push( `${ held.length } sgs/heading show the list's chosen ${ h.key } term, so the heading that follows it is not placed` );
+			continue;
+		}
+		held[ 0 ].attributes.content = h.own;
+		held[ 0 ].attributes.sgsShopHeadingFilters = [ { taxonomy: `pa_${ facet.slug }`, words: `${ h.before }${ h.lower ? '{term_lower}' : '{term}' }${ h.after }` } ];
+	}
+	for ( const c of words.counts ) {
+		const match = new RegExp( `^${ c.words.split( /(\{count\}|\{s\})/ ).map( ( p ) => ( { '{count}': '\\d+', '{s}': 's?' }[ p ] ?? literal( p ) ) ).join( '' ) }$` );
+		for ( const [ block, attr ] of [ [ 'sgs/button', 'label' ], [ 'sgs/heading', 'content' ] ] ) {
+			findBlocks( tree, block ).filter( ( n ) => match.test( String( n.attributes?.[ attr ] ?? '' ) ) ).forEach( ( n ) => {
+				n.attributes[ attr ] = c.words;
+			} );
+		}
+	}
+	return { notes };
+}
+
+// A page row's tree with its draft's list words placed (placeListWords). A tree with no filterable list, or a row that
+// names no draft file, is returned as it is.
+export function withListWords( tree, row, { repo, client } ) {
+	const site = path.join( repo, 'sites', client );
+	const folder = path.join( site, 'handoff' );
+	const file = String( row.route || '' );
+	if ( ! filterableLists( tree ).length || ! file.endsWith( '.dc.html' ) || ! fs.existsSync( path.join( folder, file ) ) ) {
+		return { tree, notes: [] };
+	}
+	const catalogue = path.join( site, 'build', 'catalogue.json' );
+	const facets = fs.existsSync( catalogue ) ? JSON.parse( fs.readFileSync( catalogue, 'utf8' ) ).facets || [] : [];
+	const out = structuredClone( tree );
+	const { notes } = placeListWords( out, listWordsOf( { folder, file, keys: facets.map( ( f ) => f.key ) } ), facets );
+	return { tree: out, notes };
 }

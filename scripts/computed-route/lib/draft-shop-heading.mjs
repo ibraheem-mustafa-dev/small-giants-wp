@@ -8,7 +8,7 @@
 // `lines` are the elements beside it that follow the same chain with fixed words (a small line above the heading):
 //   p: {{ eyebrow }}  eyebrow: q.brands.length === 1 ? 'Brand' : (q.shapes.length === 1 ? 'Shape' : 'Shop')
 // the same tests in the same order as the heading's, each giving words of its own, falling to fixed words (`own`).
-import { resolveName } from './intake-ast.mjs';
+import { resolveName, subtree } from './intake-ast.mjs';
 import { catalogueSources } from './catalogue-source.mjs';
 import { readRouting } from './intake-routing.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
@@ -116,4 +116,86 @@ export function headingOf( { folder, facts } ) {
 		}
 	}
 	return null;
+}
+
+// The parts a joined value prints, in order: a `+` chain or a template literal.
+function partsOf( node ) {
+	if ( 'BinaryExpression' === node?.type && '+' === node.operator ) {
+		return [ ...partsOf( node.left ), ...partsOf( node.right ) ];
+	}
+	if ( 'TemplateLiteral' === node?.type ) {
+		return node.quasis.flatMap( ( q, i ) => [ { type: 'StringLiteral', value: q.value.cooked }, ...( node.expressions[ i ] ? partsOf( node.expressions[ i ] ) : [] ) ] );
+	}
+	return [ node ];
+}
+
+// The facet key a variable's own value reads (`O.find( o => o.id === S.occ )` reads "occ"), or null.
+function facetKeyOf( idx, identifier, keys ) {
+	const init = 'Identifier' === identifier?.type ? resolveName( idx, identifier )?.init : null;
+	const read = init ? subtree( idx, init ).find( ( n ) => 'MemberExpression' === n.type && ! n.computed && keys.includes( n.property.name ) ) : null;
+	return read ? read.property.name : null;
+}
+
+// A chosen record's name, as written or in small letters: { holder, lower }, or null.
+function chosenName( node ) {
+	const lower = 'CallExpression' === node?.type && 'toLowerCase' === node.callee?.property?.name;
+	const member = lower ? node.callee.object : node;
+	return 'MemberExpression' === member?.type && ! member.computed && 'Identifier' === member.object.type ? { holder: member.object, lower } : null;
+}
+
+// `cur ? 'before' + cur.name + 'after' : 'own'` with `cur` picked by a facet key: { key, before, after, lower, own }, or null.
+function chosenHeading( idx, value, keys ) {
+	const own = 'ConditionalExpression' === value?.type ? fixedWords( value.alternate ) : null;
+	const key = own ? facetKeyOf( idx, value.test, keys ) : null;
+	if ( ! key ) {
+		return null;
+	}
+	const parts = partsOf( value.consequent );
+	const at = parts.findIndex( ( p ) => chosenName( p )?.holder.name === value.test.name );
+	if ( -1 === at || parts.some( ( p, i ) => i !== at && 'StringLiteral' !== p.type ) ) {
+		return null;
+	}
+	const words = ( list ) => list.map( ( p ) => p.value ).join( '' );
+	return { key, before: words( parts.slice( 0, at ) ), after: words( parts.slice( at + 1 ) ), lower: chosenName( parts[ at ] ).lower, own };
+}
+
+const lengthName = ( n ) => ( 'MemberExpression' === n?.type && 'length' === n.property?.name && 'Identifier' === n.object.type ? n.object.name : null );
+
+// A joined value holding a filtered list's `.length`: its words with {count}, and {s} for the plural "s" a choice on
+// that length adds. Null for any other value.
+function countedWords( idx, value, keys ) {
+	const parts = partsOf( value );
+	const counts = parts.filter( ( p ) => lengthName( p ) && facetKeyOf( idx, p.object, keys ) );
+	if ( 1 !== counts.length || 1 === parts.length ) {
+		return null;
+	}
+	const name = lengthName( counts[ 0 ] );
+	const words = parts.map( ( p ) => {
+		if ( p === counts[ 0 ] ) {
+			return '{count}';
+		}
+		if ( 'ConditionalExpression' === p.type && lengthName( p.test?.left ) === name && isNumber( p.test.right, 1 ) ) {
+			const [ one, many ] = [ p.consequent, p.alternate ].map( ( n ) => ( 'StringLiteral' === n.type ? n.value : null ) );
+			return null !== one && many === `${ one }s` ? `${ one }{s}` : null;
+		}
+		return 'StringLiteral' === p.type ? p.value : null;
+	} );
+	return words.every( ( w ) => null !== w ) && words.some( ( w ) => '{count}' !== w && w.trim() ) ? { words: words.join( '' ) } : null;
+}
+
+// A content page's own filtered list (lib/skeleton-filter-rail.mjs::listPass): the words its draft builds round the chosen
+// term and round the number of results. `keys`: the catalogue's facet keys. { headings, counts }.
+export function listWordsOf( { folder, file, keys } ) {
+	const out = { headings: [], counts: [] };
+	for ( const src of catalogueSources( folder ).sources.filter( ( s ) => 'logic' === s.kind && s.file === file ) ) {
+		for ( const binding of new Set( soleBindings( parseTemplate( src.text ) ) ) ) {
+			for ( const value of valuesOf( src.idx, binding ) ) {
+				const heading = chosenHeading( src.idx, value, keys );
+				const count = heading ? null : countedWords( src.idx, value, keys );
+				heading && out.headings.push( heading );
+				count && out.counts.push( count );
+			}
+		}
+	}
+	return out;
 }
