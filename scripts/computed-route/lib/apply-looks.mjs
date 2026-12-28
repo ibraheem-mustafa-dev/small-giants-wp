@@ -52,6 +52,9 @@ const unseen = ( prop, d, c ) => ( 'line-height' === prop && Math.abs( d.lh - c.
 // Two boxes with no words, one over twice the other, are not one part: they were paired by place alone.
 const otherBox = ( d, c ) => 'box' === c.kind && ! c.raw && [ 'w', 'h' ].some( ( k ) => Math.max( d[ k ], c[ k ] ) > 2 * Math.min( d[ k ], c[ k ] ) + 16 );
 
+// A bare count in type over half as large again is another count: a basket badge is not a step's number.
+const otherCount = ( d, c ) => /^\d{1,3}$/.test( c.raw ) && Math.max( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) ) > 1.5 * Math.min( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) );
+
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
 export function pairParts( draft, clone ) {
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) );
@@ -71,8 +74,8 @@ export function lookDiffs( draft, clone ) {
 		if ( c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) ) ) {
 			continue;
 		}
-		if ( otherBox( d, c ) ) {
-			odd.push( `box:${ c.sel }` );
+		if ( otherBox( d, c ) || otherCount( d, c ) ) {
+			odd.push( `${ c.kind }:${ c.sel }` );
 			continue;
 		}
 		for ( const prop of propsOf( d, c ) ) {

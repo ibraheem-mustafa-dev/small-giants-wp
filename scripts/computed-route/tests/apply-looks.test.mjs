@@ -104,3 +104,8 @@ test( 'MUST FAIL: a knob drawn by a pseudo element takes the size of the draft e
 	} );
 	assert.deepEqual( rules, [ '.sgs-toggle::before{width:18px}', '.sgs-toggle::before{height:18px}' ] );
 } );
+
+test( 'negative control: a basket count is never taken for a step number', async () => {
+	const { rules } = await run( { draft: '.sgs-cart__count{font-size:22px;color:#765}', clone: '.sgs-cart__count{font-size:11px;color:#c00}', body: '<div class="root"><span class="sgs-cart__count">1</span></div>' } );
+	assert.deepEqual( rules, [] );
+} );

@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "apply.mjs",
-		"find": "...templateReads( onSite )",
-		"replace": "...[]",
+		"find": "const blocks = readBlocks( site, [ ...onSite.map( ( s ) => s.postId ).filter( Boolean ), ...templateReads( onSite ) ], tmp );",
+		"replace": "const blocks = readBlocks( site, [ ...onSite.map( ( s ) => s.postId ).filter( Boolean ) ], tmp );",
 		"why": "the applier reads no saved template, so a template surface's blocks are not found"
 	},
 	{

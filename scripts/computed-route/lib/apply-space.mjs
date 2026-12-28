@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import { closeLooks, emptyView, lookDiffs } from './apply-looks.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { primeLive } from '../../parity/lib/prime.mjs';
 import { holdPosts, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { openDraft, openLive } from './pairs-page.mjs';
 import { preparedBrowser } from './apply-read.mjs';
@@ -222,7 +224,7 @@ export function spaceDiffs( from, to ) {
 
 // Whether a try is kept: the space moved towards the draft and nothing else (a space or a part's size) moved away from it.
 export function better( was, now, id ) {
-	return undefined !== now.off[ id ] && now.off[ id ] <= was.off[ id ] - 0.5 && Object.keys( was.off ).every( ( k ) => undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
+	return undefined !== now.off[ id ] && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
 }
 
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
@@ -399,10 +401,20 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = 
 // The views of one surface at one width: at rest, each further step of a one-step-at-a-time form, the form's error and sent states,
 // and a search with nothing to show.
 async function eachView( { browser, surface, width, forms, searched, visit } ) {
+	// A page that needs a basket (a checkout) is primed in the live tab before it loads.
+	const primed = () => {
+		const tabs = preparedBrowser( browser, { side: 'live' } );
+		const prime = surface.cfg.live.prime;
+		return prime?.length ? { newPage: async ( options ) => {
+			const tab = await tabs.newPage( options );
+			await primeLive( tab, prime, surface.cfg.live.url );
+			return tab;
+		} } : tabs;
+	};
 	const pair = async ( work ) => {
 		const draft = await openDraft( preparedBrowser( browser, { side: 'draft' } ), surface.cfg, width );
 		try {
-			const live = await openLive( preparedBrowser( browser, { side: 'live' } ), surface.cfg, width );
+			const live = await openLive( primed(), surface.cfg, width );
 			try {
 				await work( draft, live );
 			} finally {

@@ -21,5 +21,5 @@
 	{"file": "lib/part-hover-motion.mjs", "find": "! left && looks.filter(", "replace": "looks.filter(", "why": "the resting transition a colour hover still needs is taken away"},
 	{"file": "lib/part-hover-motion.mjs", "find": "list.find( ( e ) => /^(transform|translate)\\s/.test( e ) ) ?? list.find( ( e ) => /^all\\s/.test( e ) )", "replace": "list[ 0 ]", "why": "the timing is read from another property's transition"},
 	{"file": "lib/part-hover-motion.mjs", "find": "timing ), tiers:", "replace": "{} ), tiers:", "why": "the draft's timing is dropped from the hover"},
-	{"file": "fill.mjs", "find": "partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ),", "replace": "partCssWrites( { looks: partModes.cssLooks,", "why": "the CSS writer paints the move the motion hover holds"}
+	{"file": "fill.mjs", "find": "unruledLooks( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ),", "replace": "unruledLooks( { looks: partModes.cssLooks,", "why": "the CSS writer paints the move the motion hover holds"}
 ]
