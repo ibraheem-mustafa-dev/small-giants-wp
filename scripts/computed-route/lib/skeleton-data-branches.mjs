@@ -40,6 +40,7 @@ import { parseInstanceKey, templateKey } from './fact-key.mjs';
 import { loadFacts } from './fact-record.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 import { loadPieces, readsDataBranches } from './template-pieces.mjs';
+import { LAYOUT_KINDS, signInBranches } from './skeleton-sign-in.mjs';
 import { orderStateOf, originsOf, referencesIn, statePathOf, topValues } from './template-piece-order-read.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
@@ -96,8 +97,9 @@ export function readsComponent( L, node, orderKeys = null ) {
 
 // The data branches of a surface: { branches: [ { component, el, test, keys, nested } ], notes }. `record` is the fact record,
 // `draft` the component's draft file (loadDraft), `component` the component the surface renders, `within` the template key of
-// the surface's root element (null: the whole component).
-export function dataBranches( { record, draft, component, within = null } ) {
+// the surface's root element (null: the whole component). `only( name )`: the tests to force are those of these names, whatever they
+// read (lib/skeleton-sign-in.mjs::signInBranches).
+export function dataBranches( { record, draft, component, within = null, only = null } ) {
 	const notes = [];
 	const L = draft?.idx;
 	if ( ! L ) {
@@ -125,7 +127,7 @@ export function dataBranches( { record, draft, component, within = null } ) {
 		const loopVar = ( e.template.membership?.scFor || [] ).some( ( f ) => f.as === top );
 		// A state key is never looked up by its name elsewhere in the logic (its starting value is no renderVals value).
 		const values = KEY.test( top ) && ! loopVar ? topValues( L, top, ! stateKeys.has( top ) ) : [];
-		if ( ! values.length || values.some( ( v ) => readsComponent( L, v, orderKeys ) ) ) {
+		if ( only ? loopVar || ! only( top ) : ! values.length || values.some( ( v ) => readsComponent( L, v, orderKeys ) ) ) {
 			continue;
 		}
 		if ( ! KEY.test( key ) ) {
@@ -235,11 +237,18 @@ export async function readDataBranches( { page, branches, read, base, settle = (
 // anything. The surface's component is its draft file (surfaces.json `draftIndex`), served as the runtime's root host; its
 // root is the intake skeleton's root element (intake.json `skeletons[intakeSurface].root.tpl`). A surface with no intake
 // skeleton or no draft file forces nothing. `branchesOf` finds the branches (surfaceDataBranches; tests plant one).
+// A part every page carries (header, footer, drawer) forces the signed-in branches of the draft's components instead
+// (lib/skeleton-sign-in.mjs::signInBranches), so its skeleton holds both sides of sign-in.
 export function inventoryBranches( { repo, client, surface, data = loadPieces(), branchesOf = surfaceDataBranches } ) {
 	const read = ( file ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
 	const entry = read( path.join( repo, 'sites', client, 'build', 'surfaces.json' ) )?.[ surface ];
 	const skel = entry?.intakeSurface ? read( path.join( repo, 'sites', client, 'build', 'intake', 'intake.json' ) )?.skeletons?.[ entry.intakeSurface ] : null;
 	const component = entry?.draftIndex ? path.basename( entry.draftIndex ).replace( /\.dc\.html$/i, '' ) : null;
+	if ( skel && component && LAYOUT_KINDS.includes( skel.kind ) ) {
+		const folder = path.join( repo, 'sites', client, 'handoff' );
+		const list = fs.existsSync( folder ) ? signInBranches( { folder, record: loadFacts( client, { repo } ), find: dataBranches } ) : [];
+		return { list, hosts: ( c ) => ( list.length && c === component ? [ c, SERVED_ROOT ] : [ c ] ), notes: [] };
+	}
 	if ( ! skel || ! component || 'page' !== skel.kind || ! readsDataBranches( entry?.target?.template, data ) ) {
 		return { list: [], hosts: ( c ) => [ c ], notes: skel && component ? [] : [ `${ surface }: no intake skeleton or draft file, so no data branch is forced` ] };
 	}

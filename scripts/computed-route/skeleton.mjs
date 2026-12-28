@@ -42,7 +42,10 @@ import { assertCurrent, assertInventoryCurrent, inventorySources } from './lib/f
 import { carriedIds } from './lib/skeleton-carried.mjs';
 import { liveMenusOf } from './lib/skeleton-live-menus.mjs';
 import { formLinksFor } from './lib/skeleton-form-link.mjs';
-import { draftLinksFor } from './lib/draft-link.mjs';
+import { draftLinksFor, siteLinkResolver } from './lib/draft-link.mjs';
+import { LAYOUT_KINDS, signInPass, customerFacts } from './lib/skeleton-sign-in.mjs';
+import { recordFor } from './lib/skeleton-record.mjs';
+import { loadDraft } from './lib/intake-ast.mjs';
 import { detectReferences } from './lib/references.mjs';
 import { withSiteIds } from './lib/intake-pagemap-regen.mjs';
 import { savedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
@@ -206,6 +209,15 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	r.proposal.templatePieces = { placed: pieces.placed, problems: pieces.problems, notes: [ ...pieces.notes, ...( paint?.notes ?? [] ) ], missingFeatures: paint?.missing ?? [] };
 	r.problems.push( ...listed.problems );
 	r.proposal.templatePieces.notes.push( ...listed.notes );
+	// A part every page carries is built both ways where it changes on sign-in (lib/skeleton-sign-in.mjs).
+	if ( LAYOUT_KINDS.includes( ctx.kind ) && p.draftDir && fs.existsSync( p.draftDir ) ) {
+		const resolve = siteLinkResolver( draftLinksFor( { repo, client } ), ctx.rootComponent );
+		const draftOf = ( dc ) => ( fs.existsSync( path.join( p.draftDir, `${ dc }.dc.html` ) ) ? loadDraft( p.draftDir, `${ dc }.dc.html` ) : null );
+		const link = ( href, e ) => ( ( to ) => ( [ 'address', 'site', 'external' ].includes( to.kind ) ? to.value : null ) )( resolve( href, { ...e, attrs: { ...e.attrs, href } } ) );
+		const signIn = signInPass( { tree: r.skeleton, inventory, record: recordFor( facts ) ?? { elements: {} }, entry: ctx.rootComponent ?? path.basename( p.draftIndex ?? '' ).replace( /\.dc\.html$/i, '' ), draftOf, link, customer: customerFacts( p.draftDir ), db } );
+		r.proposal.templatePieces.placed.push( ...signIn.placed.map( ( x ) => ( { id: 'sign-in', ...x } ) ) );
+		r.problems.push( ...signIn.problems );
+	}
 	// The basket panel's gift switch is a working block inside each basket block (lib/skeleton-panel-gift.mjs).
 	const panelGift = panelGiftPass( { tree: r.skeleton, records: handoffRecords( { repo, client } ), draftDir: p.draftDir, mainFile: p.draftIndex } );
 	r.skeleton = panelGift.tree;

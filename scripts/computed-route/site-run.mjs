@@ -780,7 +780,7 @@ async function siteRun( argv, openRecord ) {
 			// A page's closed states (an accordion's answer, a form's later step) are read too (lib/skeleton-reveal.mjs).
 			// The product page's texts are read at every catalogue product (lib/skeleton-product-texts.mjs), and the ones no catalogue field prints go into catalogue.json.
 			const productTexts = 'product' === row?.postType ? productTextsOption( { repo: REPO, client } ) : null;
-			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: await liveDraftUrl( entry, draftUrl ), root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? { records: handoffRecords( { repo: REPO, client } ) } : null, branches: 'page' === kind ? inventoryBranches( { repo: REPO, client, surface: key } ) : null, productTexts } ) };
+			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: await liveDraftUrl( entry, draftUrl ), root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? { records: handoffRecords( { repo: REPO, client } ) } : null, branches: inventoryBranches( { repo: REPO, client, surface: key } ), productTexts } ) };
 			productTexts && inv.productTexts && recordProductTexts( { repo: REPO, client, rows: inv.productTexts.rows } );
 			fs.mkdirSync( path.dirname( p.inventory ), { recursive: true } );
 			fs.writeFileSync( p.inventory, `${ JSON.stringify( inv, null, 2 ) }

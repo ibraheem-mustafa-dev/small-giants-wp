@@ -1,7 +1,7 @@
 [
 	{"file": "lib/skeleton-data-branches.mjs", "find": "if ( ! vs.length || ! vs.every( falsy ) || e.logic?.width ) {", "replace": "if ( ! vs.length || e.logic?.width ) {", "why": "a branch shown at rest is read again"},
 	{"file": "lib/skeleton-data-branches.mjs", "find": "if ( ! vs.length || ! vs.every( falsy ) || e.logic?.width ) {", "replace": "if ( ! vs.length || ! vs.every( falsy ) ) {", "why": "a width condition is forced"},
-	{"file": "lib/skeleton-data-branches.mjs", "find": "if ( ! values.length || values.some( ( v ) => readsComponent( L, v, orderKeys ) ) ) {", "replace": "if ( ! values.length ) {", "why": "a test read from the state (a key a click reaches) is forced"},
+	{"file": "lib/skeleton-data-branches.mjs", "find": "if ( only ? loopVar || ! only( top ) : ! values.length || values.some( ( v ) => readsComponent( L, v, orderKeys ) ) ) {", "replace": "if ( only ? loopVar || ! only( top ) : ! values.length ) {", "why": "a test read from the state (a key a click reaches) is forced"},
 	{"file": "lib/skeleton-data-branches.mjs", "find": "const values = KEY.test( top ) && ! loopVar ? topValues( L, top, ! stateKeys.has( top ) ) : [];", "replace": "const values = KEY.test( top ) ? topValues( L, top, ! stateKeys.has( top ) ) : [];", "why": "a loop item named like a data value is taken for it"},
 	{"file": "lib/skeleton-data-branches.mjs", "find": "if ( 'ThisExpression' === n.type ) {", "replace": "if ( false ) {", "why": "a value read from this.state is taken for data"},
 	{"file": "lib/skeleton-data-branches.mjs", "find": "tests.set( e.key, { key, value: ! negated } );", "replace": "tests.set( e.key, { key, value: true } );", "why": "a negated test is forced the wrong way"},
