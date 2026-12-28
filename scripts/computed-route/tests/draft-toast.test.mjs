@@ -71,3 +71,12 @@ test( 'the opposite case: a message at the top of the screen with no motion of i
 	assert.equal( out.tokens.actionHoverBackground, undefined );
 	assert.match( out.unmapped.map( ( u ) => u.property ).join(), /toast position/ );
 } );
+
+test( "MUST FAIL: the drawn action's height is the note's link height and cross size; a draft with no height keeps the framework's", () => {
+	const drawn = toastTokens( { read: read( { action: { ...read().action, height: '17px' } } ), snapshot: SNAPSHOT } ).tokens;
+	assert.deepEqual( [ drawn.actionHeight, drawn.closeSize ], [ '17px', '17px' ] );
+	for ( const action of [ { ...read().action, height: 'auto' }, null ] ) {
+		const bare = toastTokens( { read: read( { action } ), snapshot: SNAPSHOT } ).tokens;
+		assert.deepEqual( [ bare.actionHeight, bare.closeSize ], [ undefined, undefined ] );
+	}
+} );

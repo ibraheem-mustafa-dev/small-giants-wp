@@ -97,7 +97,14 @@ export function toastTokens( { read, snapshot = null } ) {
 		const af = px( read.action[ 'font-size' ] );
 		null !== af && set( 'actionFontSize', `${ af }px` );
 		set( 'actionWeight', String( read.action[ 'font-weight' ] ?? '' ).trim() );
-		// The framework pads the action left and right only; its 44px tap area stays.
+		// The drawn action's height is the note's: its link, and the close cross the framework adds beside it (the cross keeps a
+		// 24px press box, assets/toast/toast.css).
+		const ah = px( read.action.height );
+		if ( ah > 0 ) {
+			set( 'actionHeight', `${ ah }px` );
+			set( 'closeSize', `${ ah }px` );
+		}
+		// The framework pads the action left and right only.
 		const side = [ px( read.action[ 'padding-left' ] ), px( read.action[ 'padding-right' ] ) ];
 		null !== side[ 0 ] && null !== side[ 1 ] && set( 'actionPadding', side[ 0 ] === side[ 1 ] ? `${ side[ 0 ] }px` : `${ side[ 0 ] }px ${ side[ 1 ] }px` );
 		const over = read.actionHover;

@@ -3,7 +3,7 @@
  * Paired with includes/class-sgs-toast.php (markup) and
  * src/shared/toast/store.js (behaviour).
  *
- * Variant colours, the 44px close button and the focus ring are the same
+ * Variant colours, the close button (44px unless the site states its own) and the focus ring are the same
  * tokens and sizings sgs/notice-banner uses, so the toast reads as part of
  * the same system. Every value resolves from a theme.json preset with a
  * literal only as the no-theme fallback.
@@ -14,7 +14,8 @@
  * Keys: background, colour, borderColour, borderWidth, radius, padding,
  * gap, fontSize, shadow, offsetBottom, duration, iconBackground, iconColour, iconRadius, iconBox,
  * iconSize, actionColour, actionWeight, actionPadding, actionHoverBackground,
- * actionFontSize, actionUnderlineColour, actionHoverUnderlineThickness.
+ * actionFontSize, actionUnderlineColour, actionHoverUnderlineThickness,
+ * actionHeight, closeSize (the link's height and the cross's size, 44px unset).
  *
  * The wrapper is NEVER display:none, visibility:hidden or [hidden]: its
  * message paragraph is a role="status" live region, and any of those three
@@ -184,7 +185,7 @@
 	align-items: center;
 	justify-content: center;
 	min-width: 44px;
-	min-height: 44px;
+	min-height: var(--wp--custom--toast--action-height, 44px);
 	padding-inline: var(--wp--custom--toast--action-padding, var(--wp--preset--spacing--20, 0.75rem));
 	border-radius: var(--wp--custom--border-radius--small, 4px);
 	color: var(--wp--custom--toast--action-colour, inherit);
@@ -211,9 +212,11 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 44px;
-	min-height: 44px;
+	min-width: max(24px, var(--wp--custom--toast--close-size, 44px));
+	min-height: max(24px, var(--wp--custom--toast--close-size, 44px));
 	padding: 0;
+	/* A size under the 24px press box takes only that much of the note's height. */
+	margin-block: calc((var(--wp--custom--toast--close-size, 44px) - max(24px, var(--wp--custom--toast--close-size, 44px))) / 2);
 	margin-inline-end: calc(var(--wp--preset--spacing--20, 0.75rem) * -0.5);
 	background: none;
 	border: none;

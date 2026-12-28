@@ -22,7 +22,7 @@
  * no auto-close, no action slot, and a dismissal that PERSISTS to
  * session/localStorage for 365 days. A toast needs a runtime-created
  * message, a polite live region, a timed close and a transient dismissal.
- * Its variant colour tokens and 44px close-button sizing are reused here
+ * Its variant colour tokens and close-button sizing are reused here
  * (assets/toast/toast.css) so the two surfaces look like one system.
  *
  * @package SGS\Blocks
