@@ -11,7 +11,7 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28):** the reworked list (160 faults: 112 noticeable, 48 tiny; 13 groups) in `.claude/causes/2026-12-27-older-differences.json` is read by three checkers, proposed and put to Bean. Nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one helper per group, the main session joining and testing.
+- **Resume here (2026-12-28):** the reworked list (153 faults: 106 noticeable, 47 tiny; 13 groups) in `.claude/causes/2026-12-27-older-differences.json` is read by three checkers, proposed and put to Bean. Nothing on it is approved, opened or built. On Bean's yes: `approve --quote`, `open`, one helper per group, the main session joining and testing.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
 ## The 145 are reworked (28 December)
@@ -57,13 +57,15 @@ Found so far (28 December), the roots under the single faults:
 
 ### What the two checkers and the retrace changed (28 December, evening)
 
-The record holds 160 entries, read by three checkers and proposed. The register of departures is Spec 48 FR-48-137 (31 rows).
+The record holds 153 entries, read by three checkers and proposed. The register of departures is Spec 48 FR-48-137 (31 rows).
 
 **What the third checker changed**, each point checked in the code:
 
 - **GE4:** Spec 32 section 14.2 (Bean, 9 November, `17f2b7115`) replaced the 11 October choice: a range the draft writes is copied as written, sizes given per device stay per device. `fluid_size` and Spec 48 FR-33-1 still make ranges from them (5 in two site files), so the fix stops that. WordPress 7.1.3's `@mobile` styles reach blocks and not heading elements (tried), so the theme prints the sizes.
 - **GE10** uses the existing limit `tablet` with wrapping words; no new value. **F15** makes the existing Gap setting act, which lowers the dots under three sliders of Mama's live shop by 6 to 14px.
-- **Additions held against the settings tables, `/wp-blocks` and the finished sites again (Bean asked, 28 December).** Two are not needed: F14 uses the library's arrow (Mama's finished shop saves `arrow-left`/`arrow-right` at 22px; the record had called them chevrons) and HA5 uses the block's Custom CSS, as Mama's finished gift row does (10px to 0 on both rows). Eight are left: F32, HA14, GB5 with GB6, GB13, GG7, GG13, GG14, HA10. HA10 (browser labels on hover) is recommended to be left out. Only `sgs/testimonial-slider` has the arrow drawing settings F32 would share. Waiting for Bean's yes.
+- **Additions held against the settings tables, `/wp-blocks` and the finished sites again (Bean asked, 28 December).** Two are not needed: F14 uses the library's arrow (Mama's finished shop saves `arrow-left`/`arrow-right` at 22px; the record had called them chevrons) and HA5 uses the block's Custom CSS, as Mama's finished gift row does (10px to 0 on both rows). After Bean's answers of 28 December one is left, HA14 (`stepNumberInactiveColour`), and one more moment in the existing Show to list for GG14.
+- **Set aside after Bean's answers (28 December), to become register rows on the yes:** by Bean's words GB13 (last name stays required) and GG7 (Mama's order page follows WooCommerce's statuses: three steps, so GG6 saves "With you" empty); by my recommendation F32 (review arrows: the block is already on the shared arrow kit, which draws one fixed arrow), GB5 and GB6 (help topics), GG13 (Eye Care signs out to its account page, which is also its sign-in page), HA10 (hover labels).
+- **Bean asked whether helpers could start building meanwhile.** Answered yes, one helper per group, on Bean's go to the 153; nothing is approved until then.
 - **HA11:** `lib/ledger.mjs::match` reads neither block nor part, so both are added there; D-41 also needs its property (`flex-wrap`). **HA13:** the memory is keyed on the block's values before the write, its drawing code and the site stylesheet. **HA6** leaves out a panel another block draws (the blog contents list).
 
 - **Font ranges (Bean, 28 December: "we also agreed on allowing ranges in the stylesheet too I'm pretty sure"): right.** WordPress's own fluid sizing is off (3 November); ranges the draft writes stay (9 November). Only a range our tool made up that misses the sizes the draft states in between is a fault (Eye Care titles 39 to 47px where the draft holds 48). GE4's fix is above.

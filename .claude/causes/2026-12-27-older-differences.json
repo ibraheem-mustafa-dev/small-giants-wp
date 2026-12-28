@@ -715,6 +715,81 @@
    ],
    "what": "Indus form boxes: #F2F5F7 for the draft's #F7F9FA on contact and trade, white for #FBFCFD on careers and catalogue",
    "why": "Colour steps of 1.56 and 1.25: the rule saves a colour within 2 steps of a palette colour as that palette colour (Spec 48 R-47-7), so the client can change it in one place"
+  },
+  {
+   "points": [
+    "P1",
+    "P2",
+    "P4",
+    "P8"
+   ],
+   "what": "The arrows on Eye Care's review slider are a different drawing",
+   "why": "The review slider is already on the shared arrow kit, which draws one arrow for every block on it. Button size, colour and border match; only the arrow inside is about 5.5 by 10px for 7 by 12px and a little bolder. Bean, 28 December: 'Is there a good reason to replace those arrows with our own?' No"
+  },
+  {
+   "points": [
+    "P3",
+    "P4",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "what": "Choosing a help topic or typing in the search leaves the first answer open",
+   "why": "The open answer is hidden with its topic, and stays open only when its own topic is chosen, where it helps. Bean, 28 December: 'Does the help topics gap matter? Is this a useful behaviour since it hides the open answer anyway?'"
+  },
+  {
+   "points": [
+    "P3",
+    "P4",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "what": "Pressing the chosen help topic again un-chooses it and shows everything",
+   "why": "A second press on a chosen topic returns to All, a quick way back. Same question of Bean's, 28 December"
+  },
+  {
+   "points": [
+    "P11",
+    "P3",
+    "P4",
+    "P6",
+    "P7"
+   ],
+   "what": "Create account with empty fields also demands a last name",
+   "why": "The name is kept for the customer's billing details, which the checkout asks for anyway. Bean, 28 December: 'Isnt the mandatory last name needed for WP and also for recording someone's billing/address details?'"
+  },
+  {
+   "points": [
+    "P11",
+    "P3",
+    "P4",
+    "P6",
+    "P7"
+   ],
+   "what": "Mama's order still being baked lights two steps ('Order placed' and 'Baking'); the draft's 'Baking soon' order lights only the first",
+   "why": "WooCommerce has no status between a paid order and a finished one, so an order being made stands on Baking. Bean, 28 December: 'The order page was made different because WP only has 3 order statuses so we couldn't have had the 4 badges because there was an extra that didn't match'"
+  },
+  {
+   "points": [
+    "P3",
+    "P4",
+    "P6",
+    "P7",
+    "P9"
+   ],
+   "what": "Eye Care: 'Sign out' lands on the sign-in form; the draft goes to the home page",
+   "why": "Signing out returns to the account page, which shows the sign-in form: Eye Care's sign-in and account are one page, set up by Bean with show and hide rules (28 December), and it confirms the visitor is signed out"
+  },
+  {
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "what": "Resting the pointer on Eye Care's Sign in icon, the three footer icons, the brand logos or the hearts shows their name in a small browser label in the draft; nothing on the clone",
+   "why": "Only the browser's own hover label: never seen on a phone, and screen readers already get the names"
   }
  ],
  "faults": [
@@ -2692,83 +2767,6 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the hero lost the slide when more blocks got a band; the scroll slide is no longer read there"
-   }
-  },
-  {
-   "id": "F32",
-   "points": [
-    "P1",
-    "P2",
-    "P4",
-    "P8"
-   ],
-   "seen": "The arrows on Eye Care's review slider are a different drawing",
-   "measured": {
-    "draft": "18px outline, 2px line, round ends",
-    "clone": "20px filled, smaller and bolder",
-    "finished": "20px filled"
-   },
-   "since": {
-    "who": "older",
-    "commit": "4f07a72a4",
-    "how": "The 1 December clone draws the same arrow, and the block has no setting for another",
-    "verdict": "none: looked up in the three sites' divergences.json and the 638 reviewed items of 20 December; no item names this part",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "the block's own arrow drawing",
-      "right": false
-     },
-     {
-      "on": "2026-12-22",
-      "value": "the same drawing (the saved builds of 18 to 27 December hold no value for it, so the block drew its own)",
-      "right": false
-     },
-     {
-      "on": "2026-12-27",
-      "value": "the same drawing",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
-   "layer": "block",
-   "faultPoint": "includes/helpers-slider-nav.php::sgs_slider_nav_arrow_html, which the review block calls with no drawing of its own",
-   "cause": "The review block draws one fixed arrow and never got the arrow settings the other slider has",
-   "twin": {
-    "where": "Mama's and Indus's sliders",
-    "difference": "Their block takes the arrow's drawing as a setting"
-   },
-   "reach": {
-    "how": "Review sliders with arrows",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "Nothing: empty keeps today's look"
-   },
-   "fix": {
-    "rule": "The reviews block takes the arrow drawing and size from the shared arrow kit the other sliders use, starting at today's drawing, and the route saves the draft's outline arrow there as it does for the other slider",
-    "reuses": "the shared slider arrow kit: arrowIconPrev, arrowIconNext and arrowIconSize of sgs/testimonial-slider, lib/fill-slider-arrow-row.mjs::arrowIconWrites",
-    "home": {
-     "kind": "new",
-     "name": "the shared kit's arrowIconPrev, arrowIconNext and arrowIconSize on sgs/google-reviews; empty keeps today's arrow",
-     "tried": "its arrow settings hold colour, border, size of the button and place, and none changes the drawing; the motion panel only moves it; Custom CSS can mask a drawing over it, a one-off no client could change",
-     "whyNew": "Bean asked on 13 December for this block to use the shared arrow kit; these three were left behind. Eye Care's draft and any review row with its own arrow need them"
-    }
-   },
-   "tried": {
-    "reported": "cropped pair at 1440: the drawn chevron, button 40x40 unchanged",
-    "second": "375: both arrows painted, 18px mask",
-    "opposite": "button size unchanged; blocks with no draft drawing keep the fixed path",
-    "invented": "button forced to 64px and red: mask stays 18px in the new colour"
-   },
-   "check": {
-    "run": "visitor-compare home, icon rows of the review slider",
-    "today": "20px filled for 18px outline"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -5740,152 +5738,6 @@
    }
   },
   {
-   "id": "GB5",
-   "points": [
-    "P3",
-    "P4",
-    "P6",
-    "P7",
-    "P8"
-   ],
-   "seen": "Choosing a help topic or typing in the search leaves the first answer open",
-   "measured": {
-    "draft": "every answer closes (open: -1, Help.dc.html 118-119)",
-    "clone": "first answer stays open",
-    "finished": "stays open"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "5e1945b6b",
-    "how": "1 December did not filter, so nothing showed. Visible since the filter was switched on 19 December",
-    "verdict": "none: looked in the reviewed register (rev.json) and the site's divergences.json, no item on this",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "part was missing: no filtering",
-      "right": null
-     },
-     {
-      "on": "2026-12-27",
-      "value": "stays open",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: never fixed before",
-   "layer": "block",
-   "faultPoint": "src/blocks/accordion/filter.js::apply closes only hidden items and restores the earlier open state",
-   "cause": "The filter was designed to keep what the visitor had open, and there is no setting; the route does not read the draft's handler that sets the open answer to none",
-   "twin": {
-    "where": "A filtered-out answer on the same clone",
-    "difference": "It is closed because it is hidden"
-   },
-   "reach": {
-    "how": "grep of all drafts for open: -1 in a filter handler: Help.dc.html only",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "Nothing: the default stays"
-   },
-   "fix": {
-    "rule": "Topic chips may act as tabs: choosing a chip, or typing in the filter's search box, closes open answers. One setting on the filter, off by default, shared with GB6.",
-    "reuses": "sgs/accordion filter script",
-    "home": {
-     "kind": "new",
-     "name": "sgs/accordion: chips act as tabs (off by default)",
-     "tried": "accordion attributes, the Motion panel parts and Custom CSS: none closes an open item on a chip press or on typing",
-     "whyNew": "Behaviour, not a look: no accordion setting closes items when a chip is chosen, the Motion panel paints and moves but does not change open state, and CSS cannot close a details element."
-    }
-   },
-   "tried": {
-    "reported": "behaviour run in the tab at 1440: today a chip press leaves 1 answer open; with the rule 0, and typing closes too",
-    "second": "375: same figures",
-    "opposite": "an answer opened by hand after choosing a chip stays open",
-    "invented": "four quick chip presses: 0 open, no error"
-   },
-   "check": {
-    "run": "press a topic chip, count open answers",
-    "today": "1"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
-   }
-  },
-  {
-   "id": "GB6",
-   "points": [
-    "P3",
-    "P4",
-    "P6",
-    "P7",
-    "P8"
-   ],
-   "seen": "Pressing the chosen help topic again un-chooses it and shows everything",
-   "measured": {
-    "draft": "stays chosen",
-    "clone": "chip turns off, all answers show",
-    "finished": "the same as the clone: a second press on Mama's finished help page returns to All"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "5e1945b6b",
-    "how": "Visible since the filter was switched on 19 December; found while testing GB5",
-    "verdict": "none: looked in the reviewed register (rev.json) and the site's divergences.json, no item on this",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "part was missing: no filtering",
-      "right": null
-     },
-     {
-      "on": "2026-12-27",
-      "value": "second press turns it off",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: never fixed before",
-   "layer": "block",
-   "faultPoint": "src/blocks/accordion/filter.js::selectChip: category = category === next ? '' : next",
-   "cause": "The block treats a chip as a toggle; the draft's chips are a single choice with All as the way back",
-   "twin": {
-    "where": "The All chip",
-    "difference": "Pressing it again keeps it chosen"
-   },
-   "reach": {
-    "how": "Filtered accordions with chips across the clones",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "A second press would turn the topic off again"
-   },
-   "fix": {
-    "rule": "With the same 'chips act as tabs' setting, pressing the chosen chip leaves it chosen.",
-    "reuses": "sgs/accordion filter script and the GB5 setting",
-    "home": {
-     "kind": "new",
-     "name": "same setting as GB5",
-     "tried": "accordion filter settings and saved blocks: nothing turns off press-again-to-clear; CSS cannot",
-     "whyNew": "Behaviour: the filter script clears the choice on a second press and no saved setting changes that."
-    }
-   },
-   "tried": {
-    "reported": "behaviour run in the tab at 1440: same chip pressed again stays chosen (today it goes back to All)",
-    "second": "375: same",
-    "opposite": "an answer the visitor opened by hand stays open",
-    "invented": "four quick presses on one chip: stays chosen, 0 answers open"
-   },
-   "check": {
-    "run": "press the chosen chip twice, read aria-pressed",
-    "today": "false"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
-   }
-  },
-  {
    "id": "GB8",
    "points": [
     "P3",
@@ -6240,79 +6092,6 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "headerTitle has no keepInitial, so the draft's normal is not written over the theme's h2 spacing."
-   }
-  },
-  {
-   "id": "GB13",
-   "points": [
-    "P11",
-    "P3",
-    "P4",
-    "P6",
-    "P7"
-   ],
-   "seen": "Create account with empty fields also demands a last name",
-   "measured": {
-    "draft": "asks first name, email, password only (doRegister check)",
-    "clone": "last name marked required and errors",
-    "finished": "Mama's finished sign-in page requires it too; Eye Care's has no last name box"
-   },
-   "since": {
-    "who": "older",
-    "commit": "295eb34e6",
-    "how": "17 November; same since",
-    "verdict": "none: no item",
-    "kept": [
-     {
-      "on": "2026-11-17",
-      "value": "always required",
-      "right": false
-     },
-     {
-      "on": "2026-12-27",
-      "value": "always required",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: never fixed",
-   "layer": "block",
-   "faultPoint": "includes/account/class-account-extras.php::register_last_name_field prints required and validate_last_name errors",
-   "cause": "Requiredness is fixed when the field is shown; there is no setting",
-   "twin": {
-    "where": "The first name field",
-    "difference": "The draft requires it too"
-   },
-   "reach": {
-    "how": "registerShowLastName blocks across sites",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "Last name would always be optional"
-   },
-   "fix": {
-    "rule": "Setting registerLastNameRequired, default on (no change elsewhere); the route turns it off when the draft's check list omits the field",
-    "reuses": "registerShowLastName",
-    "home": {
-     "kind": "new",
-     "name": "last name required switch, default on",
-     "tried": "The account block shows or hides the last name (registerShowLastName) but always requires it when shown; WooCommerce has no option for it either; movement and Custom CSS cannot change a required field.",
-     "whyNew": "It decides whether the form may be sent without a last name: a check on the server and in the page, which no look setting, movement or Custom CSS can change."
-    }
-   },
-   "tried": {
-    "reported": "The rule copied into a scratch PHP file: empty name errors with the setting on, not with it off",
-    "second": "A filled name passes, and so does a form without the field",
-    "opposite": "Default on keeps today's behaviour",
-    "invented": "not tried: setting not built, a live submit would create an account"
-   },
-   "check": {
-    "run": "submit the empty register form, read errors",
-    "today": "last name error shows"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -10341,16 +10120,16 @@
     "rollback": "none: notes on reached steps are unchanged"
    },
    "fix": {
-    "rule": "The block prints the delivered note only on an order that is delivered; the posted note stays at every status, as the draft has it.",
-    "reuses": "the `done` flag already in the same array",
+    "rule": "A step no order of the shop can reach is left out: when a finished order stands on the posted step and no number of days moves it on, the step after it is saved empty, so the row shows three steps. A shop whose finished orders stand on the last step keeps it",
+    "reuses": "orderStepDelivered, which prints no step when empty; orderCompletedStep and orderDeliveredAfterDays, which say whether the last step can be reached",
     "home": {
      "kind": "existing",
-     "name": "orderStepDeliveredNote / Dispatched note, printed only on a reached step",
-     "tried": "note removed from the undone step in a tab; emptying the setting would also drop it on delivered orders"
+     "name": "sgs/account orderStepDelivered, saved empty",
+     "tried": "Mama's finished shop saves it empty and shows three steps"
     }
    },
    "tried": {
-    "reported": "delivered note removed from the undone step in the browser: tile 4 reads 'With you' (look only)",
+    "reported": "Mama's finished shop saves that step empty: three steps, and nothing says Delivered",
     "second": "delivered order 7706: the note stays",
     "opposite": "local-mamas with an empty note: unchanged",
     "invented": "not tried: PHP change"
@@ -10361,80 +10140,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "The draft shows \"Tracking link by email\" at every status, so only the delivered note is conditional."
-   }
-  },
-  {
-   "id": "GG7",
-   "points": [
-    "P11",
-    "P3",
-    "P4",
-    "P6",
-    "P7"
-   ],
-   "seen": "Mama's order still being baked lights two steps ('Order placed' and 'Baking'); the draft's 'Baking soon' order lights only the first",
-   "measured": {
-    "draft": "status 'Baking soon' lights step 1 only",
-    "clone": "WooCommerce processing lights steps 1 and 2",
-    "finished": "lights two: saved steps 'Order placed' and 'Baking' beside a badge that says 'Baking soon'"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "d20da75c7",
-    "how": "The block maps processing to the second step; it showed when the route gave that step the draft's label 'Baking' (19 December)",
-    "verdict": "none about this part or view: searched A:/sgs-tmp/m28/st/rev.json for MM-209, MM-227 to MM-230, EC-230, EC-233, EC-235, EC-256, EC-285, EC-286, EC-288, EC-289; Bean passed the sign-in and account set as 'perfectly cloned' on 20 December",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "part missing: no order steps saved",
-      "right": null
-     },
-     {
-      "on": "2026-12-20",
-      "value": "same mapping and labels in the 22 December run",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: not reported before; no earlier list or commit note names it",
-   "layer": "block",
-   "faultPoint": "includes/account/helpers-account-defaults.php::sgs_account_order_step_for returns 'processing' for a processing order",
-   "cause": "The mapping assumes a paid order is already at the second step; the draft's baking shop starts baking later, and only completed orders have a setting (orderCompletedStep)",
-   "twin": {
-    "where": "Eye Care's processing order 2015",
-    "difference": "Eye Care draws no processing step, so only 'Order placed' lights, as in its draft"
-   },
-   "reach": {
-    "how": "EC 2015 and Mama 7722 step classes",
-    "places": 2,
-    "right": 1,
-    "wrong": 1,
-    "rollback": "none: the default stays"
-   },
-   "fix": {
-    "rule": "A setting beside orderCompletedStep for where a processing order stands (default: processing, as now); the route writes 'placed' when the draft's first status lights one step",
-    "reuses": "orderCompletedStep and sgs_account_order_step_for",
-    "home": {
-     "kind": "new",
-     "name": "a step for processing orders, beside orderCompletedStep",
-     "tried": "orderStepProcessing emptied removes the Baking tile for every order; orderCompletedStep covers completed orders only; Custom CSS cannot tell a processing order apart (no status class on the card or steps); no motion target changes which step is current",
-     "whyNew": "behaviour: which step is current"
-    }
-   },
-   "tried": {
-    "reported": "second step's done class removed in the browser: only tile 1 is yellow with the shadow, as the draft's placed order (look only)",
-    "second": "not tried: only one processing Mama order",
-    "opposite": "EC 2015 already lights one step",
-    "invented": "not tried: PHP change"
-   },
-   "check": {
-    "run": "number of --done steps on view-order/7722 of 8141",
-    "today": "2"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+    "said": "The draft shows \"Tracking link by email\" at every status, so only the delivered note is conditional.. The fix was changed on 28 December after Bean's answers; the settings it names were read in the code"
    }
   },
   {
@@ -11316,79 +11022,6 @@
    }
   },
   {
-   "id": "GG13",
-   "points": [
-    "P3",
-    "P4",
-    "P6",
-    "P7",
-    "P9"
-   ],
-   "seen": "Eye Care: 'Sign out' lands on the sign-in form; the draft goes to the home page",
-   "measured": {
-    "draft": "home page",
-    "clone": "/my-account/ 'Sign in or create an account'",
-    "finished": "both finished shops send people to My account; Mama's then sends them on to its sign-in page (signedOutSignInUrl)"
-   },
-   "since": {
-    "who": "older",
-    "commit": "539553286",
-    "how": "WooCommerce's default logout destination; no block setting exists and the press was never compared",
-    "verdict": "none about this part or view: searched A:/sgs-tmp/m28/st/rev.json for MM-209, MM-227 to MM-230, EC-230, EC-233, EC-235, EC-256, EC-285, EC-286, EC-288, EC-289; Bean passed the sign-in and account set as 'perfectly cloned' on 20 December",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "WooCommerce default",
-      "right": false
-     },
-     {
-      "on": "2026-12-20",
-      "value": "same",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: not reported before; no earlier list or commit note names it",
-   "layer": "block",
-   "faultPoint": "WooCommerce's customer-logout link: it returns to My account; sgs/account has no sign-out destination",
-   "cause": "Nothing reads where the draft's button goes, and the block offers no setting for it",
-   "twin": {
-    "where": "Mama's Sign out",
-    "difference": "Its draft goes to Sign in, which is WooCommerce's default"
-   },
-   "reach": {
-    "how": "pressed Sign out in both drafts and on 8189",
-    "places": 2,
-    "right": 1,
-    "wrong": 1,
-    "rollback": "Sign out would return to My account everywhere, as today"
-   },
-   "fix": {
-    "rule": "The account block's Logged out panel gets an address field, 'After signing out, send them to', beside the one it already has for visitors who sign in. The block answers WooCommerce's own sign-out question (woocommerce_logout_default_redirect_url) with it; an address on another site, or none, leaves WooCommerce's sign-in page. The route saves the page the draft's sign-out button opens.",
-    "reuses": "class-account-redirect.php (signedInRedirectUrl, sgs_link_source_href, the block finder), the same link field in LoggedOutPanel.js, WooCommerce's sign-out hook",
-    "home": {
-     "kind": "new",
-     "name": "sgs/account signedOutRedirectUrl and its Source, beside signedInRedirectUrl; empty by default",
-     "tried": "WooCommerce's settings screen names the sign-out address only, not where it leads; signedOutSignInUrl would send every signed-out visitor away, not only one signing out",
-     "whyNew": "WooCommerce has the hook but no control for it, and our own redirect settings cover signing in only. Bean, 28 December: people should be sent where we want on sign-out"
-    }
-   },
-   "tried": {
-    "reported": "Eye Care clone, practice customer: with the address / the visitor lands on the home page, as the draft; without it on /my-account/",
-    "second": "Mama's clone with /shop/: lands on the shop",
-    "opposite": "Mama's clone, nothing set: lands on the sign-in page, which is what its draft does",
-    "invented": "an address on another site: refused, WooCommerce's sign-in page"
-   },
-   "check": {
-    "run": "address after Sign out on 8189",
-    "today": "/my-account/"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
-   }
-  },
-  {
    "id": "GG14",
    "points": [
     "P3",
@@ -11437,13 +11070,12 @@
     "rollback": "A new password would end on the sign-in form with a notice, as today"
    },
    "fix": {
-    "rule": "'Password updated' is cloned as an ordinary page of ordinary blocks (icon, line, heading, button), like any other page, with no account block on it. A second address field in the same panel, 'After saving a new password, send them to', names that page; empty keeps the sign-in page.",
-    "reuses": "the page route for the draft's own view; class-account-redirect.php, which already catches WooCommerce's password-reset hop",
+    "rule": "'Password updated' is ordinary blocks (icon, line, heading, button) on the sign-in page, shown by the same Show to rule that already shows its 'email sent' screen. The rule's list gains one moment, just after a new password is saved, and the sign-in form's own parts are hidden at that moment as they are on the other password screens. No address setting and no separate page",
+    "reuses": "sgsConditionLoggedIn, whose list holds account-lost-request, account-lost-sent and account-lost-reset; helpers-account-header.php::sgs_account_current_view; the password-reset flag WooCommerce adds and class-account-redirect.php carries to the sign-in page",
     "home": {
-     "kind": "new",
-     "name": "sgs/account passwordSavedRedirectUrl and its Source, built with the sign-out field; empty by default",
-     "tried": "WooCommerce fixes this hop to its account page (class-wc-form-handler.php); the show-when rule for an address could show blocks on the sign-in page but cannot hide the form there",
-     "whyNew": "Bean, 28 December: clone it as a plain page. Something must name that page, and no setting does"
+     "kind": "existing",
+     "name": "the Show to rule, with one more moment in its list",
+     "tried": "the clone's sign-in page already shows its other three password screens this way (four rules saved on page 628)"
     }
    },
    "tried": {
@@ -11457,8 +11089,8 @@
     "today": "sign-in form with a notice"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+    "verdict": "corrected",
+    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold. The fix was changed on 28 December after Bean's answers; the settings it names were read in the code"
    }
   },
   {
@@ -12090,78 +11722,6 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
-   }
-  },
-  {
-   "id": "HA10",
-   "points": [
-    "P6",
-    "P7",
-    "P10",
-    "P11"
-   ],
-   "seen": "Resting the pointer on Eye Care's Sign in icon, the three footer icons, the brand logos or the hearts shows their name in a small browser label in the draft; nothing on the clone",
-   "measured": {
-    "draft": "Sign in, Instagram, Google reviews, WhatsApp, 16 brand names, 'Save'",
-    "clone": "none of these; the colour dots do show theirs",
-    "finished": "none of these"
-   },
-   "since": {
-    "who": "older",
-    "commit": "3431a98e6",
-    "how": "The title attribute has never been read",
-    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "none",
-      "right": false
-     },
-     {
-      "on": "2026-12-27",
-      "value": "none",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
-   "layer": "reading",
-   "faultPoint": "build/skeleton/header.inventory.json holds the title attributes; Fill's report has no row for them",
-   "cause": "The reader takes an element's words, styles and spoken name, and a title is none of these, so it is dropped without a row. The blocks print the name for screen readers only",
-   "twin": {
-    "where": "Eye Care's colour dots on the cards",
-    "difference": "The swatch block prints the name as a title itself"
-   },
-   "reach": {
-    "how": "elements with a title in the three drafts and on the clones, by script: kinds of place",
-    "places": 4,
-    "right": 1,
-    "wrong": 3,
-    "rollback": "the colour dots would lose the name they show"
-   },
-   "fix": {
-    "rule": "A title the draft states is read like a spoken name; a link or button with a picture and no words can show its name when pointed at, and the route turns that on where the draft does",
-    "reuses": "the name these blocks already print for screen readers; one shared helper",
-    "home": {
-     "kind": "new",
-     "name": "'Show the name when pointed at' on icon links, the brand strip and the wishlist heart; off by default",
-     "tried": "the spoken-name settings fill aria-label, which draws nothing; the motion panel moves things and draws no label; Custom CSS can draw a label but not in the browser form and it would cover the header",
-     "whyNew": "The browser draws this label from the title attribute alone, which no style can add. Three kinds of place need it"
-    }
-   },
-   "tried": {
-    "reported": "a title set on the clone's Sign in link in the page: the browser holds the name and the link is still read aloud once",
-    "second": "the colour dots print theirs and the browser shows it",
-    "opposite": "links with words need none",
-    "invented": "not tried: a name longer than the logo"
-   },
-   "check": {
-    "run": "links in Eye Care's header and footer with a title",
-    "today": "0 of the 4"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
    }
   },
   {
@@ -29602,8 +29162,8 @@
   {
    "what": "Eye Care: Review arrows are a different drawing",
    "where": "Eye Care, home, 375, 768 and 1440",
-   "to": "F32",
-   "proof": "an 18px outline chevron, 2px thick with round ends, against a 20px filled one that draws smaller and bolder",
+   "to": "not a fault",
+   "proof": "The review slider is already on the shared arrow kit, which draws one arrow for every block on it. Button size, colour and border match; only the arrow inside is about 5.5 by 10px for 7 by 12px and a little bolder. Bean, 28 December: 'Is there a good reason to replace those arrows with our own?' No",
    "rows": [
     {
      "clone": "2",
@@ -47925,14 +47485,14 @@
   {
    "what": "Choosing a help topic or typing in the search leaves the first answer open",
    "where": "see the fault",
-   "to": "GB5",
-   "proof": "first answer stays open now; draft every answer closes (open: -1, Help.dc.html 118-119)"
+   "to": "not a fault",
+   "proof": "The open answer is hidden with its topic, and stays open only when its own topic is chosen, where it helps. Bean, 28 December: 'Does the help topics gap matter? Is this a useful behaviour since it hides the open answer anyway?'"
   },
   {
    "what": "Pressing the chosen help topic again un-chooses it and shows everything",
    "where": "see the fault",
-   "to": "GB6",
-   "proof": "chip turns off, all answers show now; draft stays chosen"
+   "to": "not a fault",
+   "proof": "A second press on a chosen topic returns to All, a quick way back. Same question of Bean's, 28 December"
   },
   {
    "what": "Mama's gifts page: choosing an occasion or price changes nothing; heading and cards stay as 'just had a baby' (this is what made the card tags look 109 and 114px for 100 and 123)",
@@ -47973,7 +47533,8 @@
   {
    "what": "Create account with empty fields also demands a last name",
    "where": "see the fault",
-   "to": "GB13"
+   "to": "not a fault",
+   "proof": "The name is kept for the customer's billing details, which the checkout asks for anyway. Bean, 28 December: 'Isnt the mandatory last name needed for WP and also for recording someone's billing/address details?'"
   },
   {
    "what": "On phones the first-name error sits under First name and pushes Last name down; the draft puts it after the pair",
@@ -48584,7 +48145,8 @@
   {
    "what": "Mama's order still being baked lights two steps ('Order placed' and 'Baking'); the draft's 'Baking soon' order lights only the first",
    "where": "signed-in account pages; widths and states as in the fault",
-   "to": "GG7"
+   "to": "not a fault",
+   "proof": "WooCommerce has no status between a paid order and a finished one, so an order being made stands on Baking. Bean, 28 December: 'The order page was made different because WP only has 3 order statuses so we couldn't have had the 4 badges because there was an extra that didn't match'"
   },
   {
    "what": "Mama's header person icon has no pink circle on the account pages; the draft marks it as the current page",
@@ -48619,8 +48181,8 @@
   {
    "what": "Eye Care: 'Sign out' lands on the sign-in form; the draft goes to the home page",
    "where": "signed-in account pages; widths and states as in the fault",
-   "to": "GG13",
-   "proof": "/my-account/ 'Sign in or create an account' against home page"
+   "to": "not a fault",
+   "proof": "Signing out returns to the account page, which shows the sign-in form: Eye Care's sign-in and account are one page, set up by Bean with show and hide rules (28 December), and it confirms the visitor is signed out"
   },
   {
    "what": "Mama's: after saving a new password the draft shows its own panel (tick, 'all sorted', 'Password updated', 'Sign in' button); the clone shows the sign-in form with a small notice",
@@ -48939,7 +48501,8 @@
   {
    "what": "Resting the pointer on Eye Care's Sign in icon, the three footer icons, the brand logos or the hearts shows their name in a small browser label in the draft; nothing on the clone",
    "where": "pages and widths named in the line; read by script on 28 December",
-   "to": "HA10"
+   "to": "not a fault",
+   "proof": "Only the browser's own hover label: never seen on a phone, and screen readers already get the names"
   },
   {
    "what": "Mama's help page on phones: the topic buttons slide off the edge in one row. You chose for them to wrap onto a new line, and the finished shop does",
@@ -48967,5 +48530,5 @@
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
  ],
- "proposed": "2026-12-28T16:56:52.000Z"
+ "proposed": "2026-12-28T17:41:04.000Z"
 }
