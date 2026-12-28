@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );",
+		"find": "const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box, still: standsStillAbove( loops, anchor ) } );",
 		"replace": "const limited = built;",
 		"why": "a narrow-only loop would be written for every width"
 	},

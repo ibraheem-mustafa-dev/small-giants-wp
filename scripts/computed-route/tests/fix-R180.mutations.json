@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/apply-drawer-entrance.mjs",
-		"find": "const layer = withClose( written, savedBase );",
-		"replace": "const layer = written;",
+		"find": "withClose( overRest( written, saved.sgsMotion?.elements?.[ part ] ), savedBase )",
+		"replace": "overRest( written, saved.sgsMotion?.elements?.[ part ] )",
 		"why": "the drawer family's entrance writer skips the close"
 	},
 	{
@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/apply-drawer-misc.mjs",
-		"find": "const layer = o.layer && withClose( o.layer, held );",
-		"replace": "const layer = o.layer;",
+		"find": "const layer = o.layer && withClose( overRest( o.layer, saved.sgsMotion?.elements?.panel ), held );",
+		"replace": "const layer = o.layer && overRest( o.layer, saved.sgsMotion?.elements?.panel );",
 		"why": "a floating menu's panel entrance states no close"
 	}
 ]

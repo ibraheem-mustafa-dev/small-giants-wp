@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "idx, template, drawn } );",
-		"replace": "idx, template } );",
+		"find": "idx, template, drawn, carries } );",
+		"replace": "idx, template, carries } );",
 		"why": "the accounting would not know what the surface draws"
 	}
 ]
