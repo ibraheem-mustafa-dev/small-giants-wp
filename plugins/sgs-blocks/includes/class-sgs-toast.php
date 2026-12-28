@@ -143,6 +143,18 @@ final class Sgs_Toast {
 	}
 
 	/**
+	 * Whether the site draws a disc behind the toast icon (`settings.custom.toast.iconBackground`).
+	 *
+	 * @return bool
+	 */
+	private static function has_icon_disc(): bool {
+		$custom = \function_exists( 'wp_get_global_settings' ) ? \wp_get_global_settings( array( 'custom' ) ) : array();
+		$disc   = \is_array( $custom ) ? ( $custom['toast']['iconBackground'] ?? '' ) : '';
+
+		return \is_string( $disc ) && ! \in_array( \strtolower( \trim( $disc ) ), array( '', 'none', 'transparent' ), true );
+	}
+
+	/**
 	 * Emit the toast region.
 	 *
 	 * The region stays in the DOM from first paint: the message paragraph is
@@ -168,7 +180,8 @@ final class Sgs_Toast {
 
 		self::enqueue_style();
 
-		$success_icon = self::icon( 'circle-check' );
+		// A disc is already a circle, so the glyph on it is the tick alone.
+		$success_icon = self::icon( self::has_icon_disc() ? 'check' : 'circle-check' );
 		$error_icon   = self::icon( 'circle-x' );
 		?>
 		<div
