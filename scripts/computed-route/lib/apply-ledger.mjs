@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writableProps } from './apply-writable.mjs';
+import { partCovers } from './ledger.mjs';
 
 const words = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9*-]+/ ).filter( Boolean );
 const BLOCK_SLUG = /^sgs\/[\w-]+$/;
@@ -67,10 +68,10 @@ export function surfaceNames( build ) {
 	return [ ...new Set( [ ...Object.keys( surfaces ?? {} ), ...( Array.isArray( pageMap ) ? pageMap : [] ).map( ( p ) => p.slug ).filter( Boolean ) ] ) ];
 }
 
-// Whether a ruling covers a place: a named cr-ref, or its surface (scope or `surfaces`), block and part.
+// Whether a ruling covers a place: a named cr-ref, or its surface (scope or `surfaces`), block and part (lib/ledger.mjs::partCovers).
 export function placeHit( row, { ref, surface, block = null, part = null } ) {
 	const named = row.surfaces ? row.surfaces.includes( surface ) : row.scope.includes( surface ) || row.scope.includes( '*' ) || row.scope.includes( 'every' );
-	const here = ! row.part || String( part ?? '' ).toLowerCase().includes( row.part );
+	const here = partCovers( row.part, part );
 	return row.refs.length ? row.refs.includes( ref ) : named && ( ! row.block || row.block === block ) && here;
 }
 

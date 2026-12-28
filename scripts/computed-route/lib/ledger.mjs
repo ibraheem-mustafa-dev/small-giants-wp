@@ -25,6 +25,9 @@ export function validate( entries ) {
 	const ids = new Set();
 	entries.forEach( ( e, i ) => {
 		KEYS.filter( ( k ) => undefined === e[ k ] ).forEach( ( k ) => problems.push( `entry ${ e.id || '#' + i } has no ${ k }` ) );
+		if ( undefined !== e.part && ( 'string' !== typeof e.part || ! e.part ) ) {
+			problems.push( `entry ${ e.id } part must be a part name, or "*" for the block and every part of it` );
+		}
 		if ( undefined !== e.path && 'string' !== typeof e.path ) {
 			problems.push( `entry ${ e.id } path must be a selector path string ("" is the node's own element)` );
 		}
@@ -63,14 +66,34 @@ export function load( file ) {
 
 const slugClass = ( node ) => 'sgs-' + node.replace( /^sgs\//, '' );
 
+// The names a block's own box goes by, as a setting's element.
+export const OWN_BOX = [ '', 'root', 'wrapper' ];
+
+// Whether an entry's `part` covers an element of its block: an entry naming no part covers the block's own box only, `*` the box
+// and every part, a name that part alone (a slot written in words is covered by any one of its words).
+export function partCovers( ruled, part ) {
+	const at = String( part ?? '' ).toLowerCase();
+	if ( '*' === ruled ) {
+		return true;
+	}
+	if ( ! ruled ) {
+		return OWN_BOX.includes( at );
+	}
+	const name = String( ruled ).toLowerCase();
+	return at === name || at.split( /\s+/ ).includes( name );
+}
+
 // The element paths a row sits on: its own `path` (a walker report row), or `paths` (a measurement, which holds every
 // path of its traced pair). Null when the row names none.
 const rowPaths = ( row ) => row.paths ?? ( null == row.path ? null : [ row.path ] );
 
-// Whether an entry covers the row's node (its ref, its block slug or '*'), ignoring state, property and width.
-const nodeOk = ( e, row ) => '*' === e.node || e.node === row.ref || !! ( row.block && e.node.includes( '/' ) && slugClass( e.node ) === row.block );
+// Whether an entry covers the row's node (its ref, its block slug or '*') and, when it names a `block`, the row's block,
+// ignoring state, property and width. A row that names no block is not held to the entry's.
+const nodeOk = ( e, row ) => ( '*' === e.node || e.node === row.ref || !! ( row.block && e.node.includes( '/' ) && slugClass( e.node ) === row.block ) ) &&
+	( ! e.block || ! row.block || slugClass( e.block ) === row.block );
 
-// The entry covering one row: { ref, block, property, state, width, path?, kind? }. Same matching as the walker's
+// The entry covering one row: { ref, block, property, state, width, path?, part?, kind? }. A row that states its `part` ('' for the
+// block's own box) is held to the entry's part (`partCovers`); a measured row states none. Same matching as the walker's
 // lib/divergences.mjs: state 'hover' matches hover rows; any other state names the walker state. An entry with a `path`
 // (FR-48-9) covers only the row on that element path, and wins over a path-less entry for the same row; a row that names
 // no path is never covered by a path-scoped entry.
@@ -81,6 +104,7 @@ export function match( entries, row ) {
 		( '*' === e.property || e.property === row.property ) &&
 		( ! e.widths || e.widths.includes( row.width ) ) &&
 		( undefined === e.path || !! rowPaths( row )?.includes( e.path ) ) &&
+		( undefined === row.part || partCovers( e.part, row.part ) ) &&
 		nodeOk( e, row ) );
 	return hits.find( ( e ) => undefined !== e.path ) || hits[ 0 ] || null;
 }

@@ -559,7 +559,8 @@ export function ledgerView( st, rec, ref, prop, draft, pseudo ) {
 	const out = { draft: { ...draft }, rules: [], held: [] };
 	for ( const w of Object.keys( draft ).map( Number ) ) {
 		for ( const state of st.ledgerStates.length ? st.ledgerStates : [ undefined ] ) {
-			const e = ledgerMatch( st.ledger, { ref, block: slugClass( rec.name ), property: prop, state, width: w, kind: 'style', pseudo: pseudo || null } );
+			// An entry naming a part is held by the pass over every write (lib/fill-rulings.mjs), which knows each write's part.
+			const e = ledgerMatch( st.ledger, { ref, block: slugClass( rec.name ), part: '', property: prop, state, width: w, kind: 'style', pseudo: pseudo || null } );
 			if ( e ) {
 				if ( 'value' in e.expected && HOVER_PROPS.includes( prop ) && '*' !== e.state ) {
 					// The walker judges this entry against hover rows too, and Fill reads the rest state: a decided hover

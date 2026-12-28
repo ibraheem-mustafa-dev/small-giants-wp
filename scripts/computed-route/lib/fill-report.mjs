@@ -211,7 +211,7 @@ export function fillReport( r ) {
 		'## Entrances', '',
 		...table( [ 'Node', 'Block', 'Delay ms', 'Duration ms', 'Distance px', 'Opacity from', 'Settings written' ], r.entrances.filter( ( e ) => e.measured ).map( ( e ) => [ e.node, e.block, e.measured.delayMs, e.measured.durationMs, e.measured.distancePx, e.measured.opacityFrom, r.writes.filter( ( w ) => w.node === e.node && 'motion' === w.how ).map( ( w ) => w.attr ).join( ', ' ) ] ) ),
 		'## Divergence ledger', '',
-		...table( [ 'Entry', 'Node', 'Property', 'Width', 'Effect' ], r.held.map( ( h ) => [ h.id, h.node, h.prop, h.width, h.rule ? `rule ${ h.rule }: nothing written` : ( false === h.applied ? 'not applied: a hover-capable property, judged on hover rows (Solve)' : 'decided value written' ) ] ) ),
+		...table( [ 'Entry', 'Node', 'Property', 'Width', 'Effect' ], r.held.map( ( h ) => [ h.id, h.node, h.prop, h.width ?? '', h.ruled ? 'agreed difference: not written' : h.rule ? `rule ${ h.rule }: nothing written` : ( false === h.applied ? 'not applied: a hover-capable property, judged on hover rows (Solve)' : 'decided value written' ) ] ) ),
 		'## Token snaps', '',
 		...table( [ 'Where', 'From', 'To', 'Distance', 'Kind' ], r.snaps.map( ( s ) => [ s.where, s.from, s.to, s.distance, s.kind ] ) ),
 		'## Notes', '',

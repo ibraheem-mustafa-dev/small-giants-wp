@@ -25,6 +25,7 @@ import { readTree, addRefs, refOf, walk } from './lib/tree.mjs';
 import { endRoomWrites } from './lib/fill-item-lines.mjs';
 import { lintSkeleton } from './lint.mjs';
 import { fillLedger } from './lib/ledger.mjs';
+import { heldWrites, unmatchedRulings, unruledLooks, unruledRows } from './lib/fill-rulings.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap, unreachedReveals } from './lib/fill-skeleton.mjs';
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
@@ -360,6 +361,11 @@ export async function fillSurface( o ) {
 		// Inline words alone on their line are read as their line, before any space is worked out (lib/fill-inline-line.mjs).
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
 		const divergenceLedger = fillLedger( ledgerFile, o.surface );
+		// A ruling about a part that is not there would rule nothing without a word, so the run stops on it (lib/fill-rulings.mjs).
+		const astray = unmatchedRulings( { entries: divergenceLedger.entries(), nodes, surface: o.surface, db } );
+		if ( astray.length ) {
+			throw new Error( `agreed differences that match nothing:\n- ${ astray.join( '\n- ' ) }` );
+		}
 		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( inlineLines.ledger );
 		inlineLines.lines.forEach( ( line ) => log( `inline line: ${ line }` ) );
@@ -881,7 +887,10 @@ export async function fillSurface( o ) {
 		const floored = floorHeld( { unmapped: result.unmapped, nodes, flat, refOf, floors: glyphMark.floors } );
 		( result.settled ??= [] ).push( ...passSettled( result.unmapped, floored.unmapped, 'held-by-setting', floored.answered ) );
 		result.unmapped = floored.unmapped;
-		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
+		// What an agreed difference covers is written by no pass (lib/fill-rulings.mjs); each is a `held` row of the report.
+		const open = unruledRows( { rows: result.unmapped, entries: divergenceLedger.entries() } );
+		( result.held ??= [] ).push( ...open.held );
+		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: open.rows, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
 		divergenceLedger.add( residual.ledger );
 		const dropped = divergenceLedger.finish();
 		dropped && log( `divergence ledger: ${ dropped } earlier entry(ies) of this surface no longer hold and are removed` );
@@ -894,7 +903,9 @@ export async function fillSurface( o ) {
 		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
 		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
-		const partCss = partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), apart: new Set( swatchChipsOf( tree ) ), calOf: calFor, layouts: partModes.layouts, statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
+		const unruled = unruledLooks( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, db, entries: divergenceLedger.entries() } );
+		result.held.push( ...unruled.held );
+		const partCss = partCssWrites( { looks: unruled.looks, apart: new Set( swatchChipsOf( tree ) ), calOf: calFor, layouts: unruled.layouts, statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;
@@ -919,6 +930,10 @@ export async function fillSurface( o ) {
 		// A tier at a width the opened surface does not render at is no draft value: it is dropped, so that width inherits (lib/fill-unrendered-tiers.mjs).
 		const unrendered = opener ? dropUnrendered( { rendered: reads.opener?.widths || {}, writes: result.writes, flat } ) : null;
 		unrendered && result.notes.push( ...unrendered.notes );
+		// Every pass's writes, asked again with the part each setting paints: a ruled one goes back to what the block held.
+		const agreed = heldWrites( { writes: result.writes, flat, refOf, db, entries: divergenceLedger.entries() } );
+		result.writes = agreed.writes;
+		result.held.push( ...agreed.held );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
 		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor, settled: result.settled } );
