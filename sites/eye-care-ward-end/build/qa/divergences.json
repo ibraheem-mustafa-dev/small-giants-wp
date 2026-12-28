@@ -83,5 +83,67 @@
   },
   "reason": "The card is 2px shorter than the draft's, because its name, details, logo and star line sit 2 to 4px differently.",
   "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
- }
+ },
+  {
+    "id": "B-6",
+    "scope": "Lens chooser: the picture strip for a frame with no photo",
+    "node": "*",
+    "surfaces": [
+      "flow-choice-flow-add-prescription-lenses"
+    ],
+    "state": "*",
+    "property": "stand-in brand name",
+    "expected": {
+      "rule": "real-data"
+    },
+    "reason": "The draft draws a brand name where a product has no photo; a real photo replaces it, so its size is not copied.",
+    "decided": "2026-12-11 Bean's ruling (EC-LF-21)"
+  },
+  {
+    "id": "B-7",
+    "scope": "Product: the photo tiles and colour tint",
+    "node": "*",
+    "surfaces": [
+      "product"
+    ],
+    "state": "*",
+    "property": "stand-in photo tint",
+    "expected": {
+      "rule": "real-data"
+    },
+    "reason": "The draft tints its one photo per colour and fades a tile with no photo; real photos per colour replace both.",
+    "decided": "2026-12-11 Bean's ruling (EC-110)"
+  },
+  {
+    "id": "B-8",
+    "scope": "Header, drawer and footer: the \"Glasses SOON\" entry",
+    "node": "*",
+    "surfaces": [
+      "header",
+      "drawer-menu",
+      "footer"
+    ],
+    "state": "*",
+    "property": "content \"glasses soon\"",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "A draft artefact that is not carried over.",
+    "decided": "2026-12-13 Bean's ruling (\"the glasses soon bit is supposed to be treated as a draft artefact that isn't supposed to get carried over\")"
+  },
+  {
+    "id": "B-9",
+    "scope": "Contact: the map",
+    "node": "*",
+    "surfaces": [
+      "contact"
+    ],
+    "state": "*",
+    "property": "map drawing",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "Maps are the Google Map embed from the site's saved business address, not the draft's drawing.",
+    "decided": "2026-12-13 Bean's ruling (\"Clones for maps are supposed to just use the Google Map embed\")"
+  }
 ]

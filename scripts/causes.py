@@ -53,8 +53,10 @@ LAYERS = ('draft', 'database', 'reading', 'filling', 'solving', 'building', 'com
 A_FAULT = re.compile(r"\b(fix\w*|issues?|problems?|(?:like|as in|match\w*) the draft|faults?|bugs?|wrong\w*|broken|regression\w*|mismatch\w*|does(?:n't| not) match)\b", re.I)
 ASKS_YES = re.compile(r"\b(happy (?:for me|with|to proceed)|shall I|should I|(?:do you )?want me to|may I|can I|OK to|okay to|(?:please|to|you) approve\?|say (?:the word|yes|go)|your (?:yes|go|approval)|go ahead\?|waiting for your)(?!\w)", re.I)
 SPEAKS_FIXES = re.compile(r"\b(root causes?|(?:the|its|each) causes?|(?:the|these|those|all) (?:\w+ )?fixes|cause and fix|(?:build|make) (?:the|this|these|them|it)\b)", re.I)
-# Where a fix's value lives, in the order they are tried.
-HOMES = ('none', 'existing', 'motion', 'custom-css', 'new')
+# Where a fix's value lives, in the order they are looked at. The first three carry a draft's value to a site for every
+# item of its kind: the site stylesheet built from the draft's own files (tokens, page-wide rules, named sizes), a
+# setting that exists, and the pipeline step that reads and writes a kind of difference (Spec 48, Spec 48A).
+HOMES = ('none', 'stylesheet', 'existing', 'step', 'motion', 'custom-css', 'new')
 ADDS_SETTING = re.compile(r"\b(new|own|separate|extra) (\w+ ){0,4}(setting|control|option)s?\b|\b(setting|control|option)s? of (its|their) own\b|\badds? an? (\w+ ){0,4}(setting|control|option)\b|\bbecomes? an? (\w+ ){0,2}setting\b", re.I)
 SHALLOW = re.compile(r"\b(wrongly|incorrectly|fails? to|is broken|does(?:n't| not) work|overwrites)\b", re.I)
 REASON = re.compile(r"\b(because|since|so that|so the|as the|which|when|where|while)\b|:", re.I)
@@ -85,8 +87,8 @@ FORM = {
         'reach': {'how': 'the script or query that counted', 'places': 'number: how often the rule acts on every site', 'right': 'number', 'wrong': 'number',
                   'rollback': 'what would break if the rule were taken out'},
         'fix': {'rule': 'the new rule, aimed at the difference above, in terms of the kind of input', 'reuses': 'the helper, setting or existing check it extends, or what was searched',
-                'home': {'kind': ' | '.join(HOMES), 'name': 'the setting, the motion target or the part it lands on; none: the fix needs no setting',
-                         'tried': 'what the earlier homes in that order were tried with on the page, and what they drew',
+                'home': {'kind': ' | '.join(HOMES), 'name': 'the site token, the setting, the pipeline step, the motion target or the part it lands on; none: the fix needs none of them',
+                         'tried': 'the handoff files, the site stylesheet and the settings database first, then what the earlier homes in that order drew on the page',
                          'whyNew': 'only for new: why no setting, motion value or Custom CSS rule can hold it, and the two or more places that need it'}},
         'tried': {'reported': 'what happened on the page', 'second': 'another real case', 'opposite': 'a case that properly does the opposite', 'invented': 'a made-up case; any of the four may be "not tried: why"'},
         'check': {'run': 'the check that fails today', 'today': 'what it says now'},

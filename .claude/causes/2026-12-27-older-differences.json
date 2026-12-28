@@ -12,7 +12,9 @@
   "For those 5 fixes needed on the account pages, i disagree. For each point, show me what replaces it in the test/live versions of these sites to see exactly what we did for these settings there.",
   "I think sgs theme/block settings or wp/woocommerce has functionality to send people where we want them to on sign outs /sgs-wp-engine",
   "This makes sense but it shouldn't need to be some special surface like the woocommerce template pages that also need wrapper blocks for woocommerce parts. We just need to clone the page like a blank canvas page simply and it'll be easy imo.",
-  "This is not true, we did a huge amount of work on error messages and we should have a universal setup that always shows error messages inline or it also shows it in the pop up style above as well as the inline message"
+  "This is not true, we did a huge amount of work on error messages and we should have a universal setup that always shows error messages inline or it also shows it in the pop up style above as well as the inline message",
+  "Im confused, your points seem like they totally contradict loads of our work and they ignore that loads of this 'missing' stuff usually comes from the handoff token/schema files to live in the stylesheet",
+  "Instead of doing it like this, which is pretty stupid because you're just reacting to everything I say and treating that as the full truth, whereas I'm not supposed to be technical and you're supposed to be the expert, I'm just giving feedback that's general and, you know, like, you know, like it's supposed to be some sort of guidance that like you're doing something wrong or there's something else to look at. You're not supposed to just take everything I say wholesale. Well, you're supposed to take what I say, but you're not supposed to treat it as the absolute full truth. You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. This is really, really annoying, actually. You keep doing this. And I cannot even fathom that you have missed out the whole handoff process and those handoff files. Like, that's absurd. Instead of just reacting and thinking like that this is all it is, why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away. There are several notes where I've said that it's an accepted difference, but those finished sites were different because like I just wanted to get them done rather than, you know, like wanting them to look like you know, so some differences are accepted, and some are differences because it was a compromise at the time. I want this to be thorough, and I want you to also look properly for accepted differences, because there are some points that we have marked as accepted differences recently that you have forgotten about, and there are also some points which are different to the test site that we literally went through recently, and I said I wanted to match the draft instead of the test or live site, and you're now like walking back on that now as well."
  ],
  "points": {
   "P1": "Report any new ones, with why each was not solved",
@@ -23,7 +25,9 @@
   "P6": "Be sure these are all the remaining differences: every page, state, movement, link and width read, with what was not read named",
   "P7": "Universal but surgical fixes that never ruin another part being cloned",
   "P8": "No new setting where one already does the job",
-  "P9": "Sign-out goes where we choose; Password updated is a plain cloned page; errors always show under the box on every site"
+  "P9": "Sign-out goes where we choose; Password updated is a plain cloned page; errors always show under the box on every site",
+  "P10": "Bean's remarks are clues: the handoff files, Specs 48 and 48A, the site stylesheet and the settings database are read before a fix is named",
+  "P11": "Matching a finished site is no reason to set a difference aside; the draft decides unless Bean has ruled, and recent rulings are kept"
  },
  "notFaults": [
   {
@@ -37,8 +41,8 @@
    "points": [
     "P2"
    ],
-   "what": "Example words in Mama's form boxes are brown for the browser's grey",
-   "why": "The draft sets no colour, the finished shop has the same brown, and it reads more clearly"
+   "what": "Example words in the form boxes of Mama's, Eye Care's and Indus's contact, careers and trade forms are in the site's muted text colour, not the browser's grey",
+   "why": "No draft states a colour there; the grey is the browser's own #757575, which measures 4.43 to 1 on Mama's cream and 4.21 to 1 on Indus's pale boxes, under the 4.5 minimum for reading. The clone's colours pass"
   },
   {
    "points": [
@@ -685,12 +689,32 @@
    ]
   },
   {
-   "what": "Mama's: an order still being made lights Order placed and Baking",
-   "why": "Follows the finished site. Mama's finished site does the same with the same block and settings: Baking, 'Being baked fresh for you' (its own order page drawn for a processing order, picture nf/five/1-steps.png)"
+   "points": [
+    "P11"
+   ],
+   "what": "Eye Care, lens steps: the stand-in brand name in the strip's picture (frames with no photo) is smaller than the draft's",
+   "why": "Bean, 11 December (EC-LF-21): 'the draft draws a brand tile for a product with no photo); real photos replace it'; kept as B-6 in Eye Care's divergences.json"
   },
   {
-   "what": "Mama's: create account asks for a last name",
-   "why": "Follows the finished site. Mama's live shop marks both names as required (registerShowLastName on); Eye Care's finished site leaves the last name out with the same switch (picture nf/five/2-name.png)"
+   "points": [
+    "P11"
+   ],
+   "what": "Product cards open the product wherever they are pressed; the drafts link the photo and the name",
+   "why": "Bean, 6 October 2026: the full-card link must not be switchable off (product-card block.json supports.sgs.blockLinkAlways)"
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Eye Care's shop filters: the brand list's scrollbar is thin and dark, the draft's is the browser's own",
+   "why": "The draft states no scrollbar there; bars the draft does not style follow the site-wide scrollbar (Spec 32 FR-32-26)"
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Mama's sign-in box is a text box, not an email box",
+   "why": "WooCommerce accepts a user name or an email there; an email box would refuse the name"
   }
  ],
  "faults": [
@@ -822,11 +846,11 @@
     "rollback": "Labels would touch their boxes on every site that saves no space"
    },
    "fix": {
-    "rule": "The reading measures label-to-box and box-to-hint distances on each form field and writes them to the form's Custom CSS when they differ from the block's own, at a strength that beats the block's static-label rule.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the reading measures label-to-box and box-to-hint distances on each form field and writes them to the form's Custom CSS when they differ from the block's own, at a strength that beats the block's static-label rule.",
     "reuses": "sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form-field__label{margin-bottom:8px !important} .sgs-form-field__help{margin-top:8px !important}",
+     "kind": "step",
+     "name": "space inside a block: sgs/form .sgs-form-field__label{margin-bottom:8px !important} .sgs-form-field__help{margin-top:8px !important}",
      "tried": "trade and careers, 1440/375: label gap clone 6 (measured by margin), 8 after; hint 4 to 8 on trade step 1; steps 3 and 4 already 8"
     }
    },
@@ -1203,11 +1227,11 @@
     "rollback": "Nothing: empty by default"
    },
    "fix": {
-    "rule": "The gap above the pick summary goes to the buy box's Custom CSS; the gap before the pick hint uses the existing hint gap setting.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the gap above the pick summary goes to the buy box's Custom CSS; the gap before the pick hint uses the existing hint gap setting.",
     "reuses": "sgs/buybox sgsCustomCss and pickHintGap",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/buybox .sgs-buybox__pick-summary{margin-top:8px}, plus existing pickHintGap for the hint",
+     "kind": "step",
+     "name": "space inside a block: sgs/buybox .sgs-buybox__pick-summary{margin-top:8px}, plus existing pickHintGap for the hint",
      "tried": "summary gap above: clone 2 to 10 = draft 10 at 1440 and 375. Hint half not measured on the clone."
     }
    },
@@ -1282,7 +1306,7 @@
     "rule": "A part the draft lays out as a running text block, but the block prints as a flex row, goes to Custom CSS as block plus inline children.",
     "reuses": "sgs/testimonial sgsCustomCss",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "sgs/testimonial .sgs-testimonial__footer--review{display:block !important;line-height:normal !important} .sgs-testimonial__footer--review>*{display:inline !important;line-height:normal !important} .sgs-testimonial__separator::before,.sgs-testimonial__separator::after{content:\" \"}",
      "tried": "finished site at 768: the date runs on after the name, with a space each side of the dot; clone at 768 54.9 for the draft's 50.9, 1440 unchanged"
     }
@@ -1642,7 +1666,7 @@
    "lastFix": "0fb645941, mine, 13 December: gave the dots the draft's own 12px press box. The space above them was not compared afterwards",
    "layer": "block",
    "faultPoint": "filled.tree.json of home: dotButtonSize 12px (lib/fill's dots reading) leaves nothing above the dots, and padding-bottom 24px is saved on the block; the controls' margin-top is a stylesheet constant",
-   "cause": "The space between the cards and the dots was never a setting: it was what was left over inside each dot's press box, because the box is larger than the dot. The block's Gap setting does not reach it (40px in a browser tab left the space at 8px, because that part is not a flex row). The one setting that moves it, the dots' press size, does so only as a side effect, so giving the dots the draft's own 12px box closed the space. The draft's 24px belongs to the strip of cards, and the tool saves it on the whole block, whose bottom edge is under the dots",
+   "cause": "The slider's Gap setting is printed on its outer box, which is not a stacking box, so a gap there moves nothing; the space seen comes from the press boxes of the dots. The clone and Mama's finished shop both save a Gap (22px, and 20 to 22px) that has never acted. The route saw the setting filled and took the space as done",
    "twin": {
     "where": "Indus's home slider",
     "difference": "It has no dots, so the padding under the cards is the space the draft has"
@@ -1655,27 +1679,26 @@
     "rollback": "Nothing: empty keeps the fixed value"
    },
    "fix": {
-    "rule": "Set the slider's existing bottom padding to 0 and add the space above the dot strip in the slider's Custom CSS; the dot press box keeps the draft's size.",
-    "reuses": "sgs/testimonial-slider padding and sgsCustomCss",
+    "rule": "The slider's Gap setting is made to act: the outer box stacks its cards and its dots with that gap between them, and the dots row drops its own fixed 16px of space above. The route then saves the draft's distance in it. The live shop saves a Gap too, so its dots move by up to that much: it is looked at before its deploy",
+    "reuses": "the gap setting sgs/testimonial-slider already has and saves",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/testimonial-slider .sgs-testimonial-slider__controls{margin-top:24px}, with existing padding bottom 0",
-     "tried": "dot centre below the card: draft 30.8 (375) and 31.7 (1440), clone 13.5 and 13.9, after 29.5 and 29.9; dot box stays 34x12; slider 436.5 and 358.9 (under-space matches draft)"
+     "kind": "existing",
+     "name": "sgs/testimonial-slider gap"
     }
    },
    "tried": {
-    "reported": "home at 375: cards to dots 5 to 21px",
-    "second": "768: 4.5 to 20.5px; 1440: 3.9 to 19.9px",
-    "opposite": "space under the dots 24px and dot press box 34x12 unchanged",
-    "invented": "14 more dots added: space stays 21px"
+    "reported": "Mama's home and three other pages: as a stacking box with a 24px gap the space becomes 32px (the dots row's own 8 on top), so that must go too",
+    "second": "the Gap at 40px today: the space stays 8px",
+    "opposite": "sliders with no Gap saved keep the block default",
+    "invented": "14 more dots: the space holds"
    },
    "check": {
     "run": "cure2.mjs: dots under the review cards",
     "today": "7.9px for 25.7px"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "the row of dots has one fixed top space and no setting"
+    "verdict": "corrected",
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -2263,11 +2286,11 @@
     "rollback": "Nothing: 100 per cent is the default"
    },
    "fix": {
-    "rule": "A state look on a step the form marks (current step) goes to the form's Custom CSS when the draft draws it larger.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: a state look on a step the form marks (current step) goes to the form's Custom CSS when the draft draws it larger.",
     "reuses": "sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form__progress-step--active .sgs-form__progress-step-number{transform:scale(1.08)}",
+     "kind": "step",
+     "name": "unread parts: sgs/form .sgs-form__progress-step--active .sgs-form__progress-step-number{transform:scale(1.08)}",
      "tried": "apply 1440/375: circle draft 34.6, clone 32, after 34.6"
     }
    },
@@ -2339,11 +2362,11 @@
     "rollback": "Nothing: empty keeps today's look"
    },
    "fix": {
-    "rule": "A second line inside a picker button takes its size, letter spacing and line height through the buy box's Custom CSS.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: a second line inside a picker button takes its size, letter spacing and line height through the buy box's Custom CSS.",
     "reuses": "sgs/buybox sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/buybox .sgs-option-picker__sub-label{font-size:11px;letter-spacing:0;line-height:normal}",
+     "kind": "step",
+     "name": "unread parts: sgs/buybox .sgs-option-picker__sub-label{font-size:11px;letter-spacing:0;line-height:normal}",
      "tried": "draft 11px, normal spacing, line 14 high at 27.5 in a 50px button; clone 10.8px with 0.216px spacing, 18 high at 25.8; after 11px, 15 high at 27.3, button 50"
     }
    },
@@ -2418,9 +2441,8 @@
     "rule": "A check that asks how the block's part lays out its children asks it of this block as saved (its mode settings included), not of a default block. The declared gap then reaches the tab strip's Custom CSS.",
     "reuses": "fill-residual-css.mjs layout check and sgs/tabs sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/tabs sgsCustomCss .sgs-tabs__nav{gap:2px}",
-     "tried": "injected at 360, 375, 1440"
+     "kind": "step",
+     "name": "the layout check asks the tabs block as saved; the gap lands on the tab strip"
     }
    },
    "tried": {
@@ -2435,7 +2457,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "The deeper cause is in the route: its layout check asked a default tabs block, whose tabs stack on phones, and so refused the draft's gap."
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -2725,12 +2747,13 @@
     "rollback": "Nothing: empty keeps today's look"
    },
    "fix": {
-    "rule": "Where the draft draws its own arrow and the block has no setting for the drawing, Fill writes the block's Custom CSS: hide the block's drawing and paint the draft's path as a mask in the current text colour at the draft's size.",
-    "reuses": "sgs/google-reviews sgsCustomCss; the draft's svg as read by lib/fill-slider-arrow-row.mjs",
+    "rule": "The reviews block takes the arrow drawing and size from the shared arrow kit the other sliders use, starting at today's drawing, and the route saves the draft's outline arrow there as it does for the other slider",
+    "reuses": "the shared slider arrow kit: arrowIconPrev, arrowIconNext and arrowIconSize of sgs/testimonial-slider, lib/fill-slider-arrow-row.mjs::arrowIconWrites",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/google-reviews sgsCustomCss .sgs-google-reviews__arrow::before",
-     "tried": "the block's arrow settings: colour, size (button box), border, placement; none changes the drawing (the shared slider helper prints one fixed filled path). arrowIconPrev/Next exist only on sgs/testimonial-slider"
+     "kind": "new",
+     "name": "the shared kit's arrowIconPrev, arrowIconNext and arrowIconSize on sgs/google-reviews; empty keeps today's arrow",
+     "tried": "its arrow settings hold colour, border, size of the button and place, and none changes the drawing; the motion panel only moves it; Custom CSS can mask a drawing over it, a one-off no client could change",
+     "whyNew": "Bean asked on 13 December for this block to use the shared arrow kit; these three were left behind. Eye Care's draft and any review row with its own arrow need them"
     }
    },
    "tried": {
@@ -2745,7 +2768,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "cause right; the arrow is printed by the shared helper since 2 August"
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -2801,11 +2824,11 @@
     "rollback": "Nothing: empty keeps today's look"
    },
    "fix": {
-    "rule": "The space above the create-account row and between its name and note go in the checkout's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the space above the create-account row and between its name and note go in the checkout's Custom CSS.",
     "reuses": "woocommerce/checkout sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "checkout .wc-block-checkout__create-account margin-top:14px !important; label::after margin-top:2px",
+     "kind": "step",
+     "name": "space inside a block: checkout .wc-block-checkout__create-account margin-top:14px !important; label::after margin-top:2px",
      "tried": "draft 14px above, 2px to the note, label 44.8; clone 16, 0, 42.8; after 14, 2, 44.8. The sgsCreateAccount* rows hold words and the box, no row margin; Woo's 16px is !important"
     }
    },
@@ -2863,7 +2886,7 @@
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
    "faultPoint": "business-info/style.css: the link's larger press area is taken back by a margin",
-   "cause": "The link is given a 44px press area, and a margin takes the extra room back so nothing moves. That margin is reckoned for one line of text, so two lines lose room and a taller font gains it",
+   "cause": "The link's press area has a floor of 44px, and a margin takes the extra back for one line of text, so two lines lose room and a taller font gains it. The draft's links have no such floor, and Bean ruled on 15 December that the draft's sizes overrule the 44px",
    "twin": {
     "where": "Mama's email card on a desktop",
     "difference": "The address fits on one line there, which is what the margin was reckoned for"
@@ -2876,16 +2899,17 @@
     "rollback": "The press area stays 44px on one line"
    },
    "fix": {
-    "rule": "The 44px press area is laid over the link and takes no room, so nothing has to be taken back, whatever the number of lines",
-    "reuses": "The same overlay the menu button already has in nav-bar-menu/style.css",
+    "rule": "The route saves the link's existing minimum height as nothing where the draft's link has no floor; the link keeps its padding, so the press area is still 40 to 62px on these links and fits its words",
+    "reuses": "linkMinHeight on sgs/business-info, which already feeds the margin sum",
     "home": {
-     "kind": "none"
+     "kind": "existing",
+     "name": "sgs/business-info linkMinHeight"
     }
    },
    "tried": {
-    "reported": "Browser: Mama's email card on tablets 40.3 to 46.8px, the draft exactly",
-    "second": "Eye Care's and Indus's links: press area still 44px and the line keeps the height of its words",
-    "opposite": "One-line links on five sites at three widths keep their room",
+    "reported": "Mama's email card at 800px: 40.4 to 46.9px, the draft's 46.8",
+    "second": "Mama's at 1440 and Indus's four links: height unchanged, press area 40 to 61px",
+    "opposite": "links on the finished sites save nothing and keep the 44px",
     "invented": "not tried: three lines"
    },
    "check": {
@@ -2894,7 +2918,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "a margin equal to the padding would break links that get their size from a minimum height; the overlay cures both, tried on five sites"
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -3098,11 +3122,11 @@
     "rollback": "Nothing: empty keeps today's look"
    },
    "fix": {
-    "rule": "An unticked filter switch's track colour and knob size go to the filter switch's own Custom CSS; the track width uses its existing trackWidth.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: an unticked filter switch's track colour and knob size go to the filter switch's own Custom CSS; the track width uses its existing trackWidth.",
     "reuses": "sgs/filter-switch trackWidth and sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "trackWidth 42px; .sgs-shop-filters__bool-filter-input:not(:checked)+switch{background:#C9C2B8} switch::before{18px at 3,3}",
+     "kind": "step",
+     "name": "unread parts: trackWidth 42px; .sgs-shop-filters__bool-filter-input:not(:checked)+switch{background:#C9C2B8} switch::before{18px at 3,3}",
      "tried": "before track 44 (230,225,218), knob 20 at 2,2; after 42x24 (201,194,184), knob 18 at 3,3: exactly the draft"
     }
    },
@@ -3472,11 +3496,11 @@
     "rollback": "Sites with nothing saved keep 45 per cent"
    },
    "fix": {
-    "rule": "An icon inside the trust bar's circle takes its drawn size through the bar's Custom CSS.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: an icon inside the trust bar's circle takes its drawn size through the bar's Custom CSS.",
     "reuses": "sgs/trust-bar sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/trust-bar .sgs-trust-bar__circle > svg{width:20px;height:20px}",
+     "kind": "step",
+     "name": "unread parts: sgs/trust-bar .sgs-trust-bar__circle > svg{width:20px;height:20px}",
      "tried": "draft 20px icon in a 40px circle; clone 18, after 20; circle 40 and row height unchanged"
     }
    },
@@ -3531,7 +3555,7 @@
    "lastFix": "none: not among the 77 faults of 26 December, whose comparison stopped at 40 differences a page and left small ones out",
    "layer": "block",
    "faultPoint": "commerce-look/line-items.php: the example has words and a rule to hide it, no colour",
-   "cause": "When I added the draft's example words I carried the words alone. A browser draws them in its own grey unless told",
+   "cause": "The draft colours the example words with a page-wide style rule on its checkout file (input::placeholder), and page-wide rules are read for no look at all: the part reader measures the box itself, never its example words",
    "twin": {
     "where": "The form blocks, whose examples have a colour setting",
     "difference": "fieldPlaceholderColour is there and is read"
@@ -3544,10 +3568,10 @@
     "rollback": "Shops with nothing saved keep the browser's grey"
    },
    "fix": {
-    "rule": "The colour of the checkout's example words goes to the checkout's Custom CSS.",
+    "rule": "The part reader also reads the look of a box's example words, so a colour the draft states there, by a style on the box or a page-wide rule, is written; a colour it does not state is left to the site",
     "reuses": "woocommerce/checkout sgsCustomCss",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "checkout input::placeholder{color:#8A7666}",
      "tried": "placeholder (117,117,117) to (138,118,102); fieldPlaceholderColour exists only on sgs/form and sgs/account, not on the Woo checkout"
     }
@@ -3563,8 +3587,8 @@
     "today": "#757575"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "my commit set no colour for the example words"
+    "verdict": "corrected",
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -3771,11 +3795,11 @@
     "rollback": "Nothing: empty keeps 12px"
    },
    "fix": {
-    "rule": "The space above the step names goes to the form's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the space above the step names goes to the form's Custom CSS.",
     "reuses": "sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form__progress-steps{margin-top:1rem}",
+     "kind": "step",
+     "name": "space inside a block: sgs/form .sgs-form__progress-steps{margin-top:1rem}",
      "tried": "apply 1440/375: gap clone 18 to 22, draft 22 before its active circle is scaled (20.7 after); with F25 both read 20.7"
     }
    },
@@ -3993,11 +4017,11 @@
     "rollback": "Nothing: empty follows the form"
    },
    "fix": {
-    "rule": "A tick question's words take their size through the field's Custom CSS.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: a tick question's words take their size through the field's Custom CSS.",
     "reuses": "sgs/form-field-checkbox sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form-field-checkbox .sgs-form-field__option{font-size:16px}",
+     "kind": "step",
+     "name": "unread parts: sgs/form-field-checkbox .sgs-form-field__option{font-size:16px}",
      "tried": "apply step 2, 1440/375: 17px and 156.7 wide to 16px and 147.5 = draft figures on record"
     }
    },
@@ -4301,7 +4325,7 @@
     "rule": "When a background shape spills out of a band whose coloured edge is drawn outside its padding, the tool cuts it with clip-path on the band's Custom CSS instead of overflow.",
     "reuses": "sgs/site-footer sgsCustomCss",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "sgs/site-footer .sgs-site-footer{clip-path:inset(0)}",
      "tried": "terms page strip above footer: draft about 4,290 tinted pixels, clone 37,690, after 3,697 (1440); 3,756, 36,560, 3,714 (375); the coloured bar keeps its colour"
     }
@@ -4448,11 +4472,11 @@
     "rollback": "Nothing: empty keeps 32px"
    },
    "fix": {
-    "rule": "The space under the post filters goes to the post grid's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the space under the post filters goes to the post grid's Custom CSS.",
     "reuses": "sgs/post-grid sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/post-grid .sgs-post-grid__filters{margin-bottom:34px}",
+     "kind": "step",
+     "name": "space inside a block: sgs/post-grid .sgs-post-grid__filters{margin-bottom:34px}",
      "tried": "blog 1440: first post 734.8 to 736.8 = draft 736.77 on record; 375: 82 to 84 under"
     }
    },
@@ -4673,11 +4697,11 @@
     "rollback": "Nothing: empty keeps 2px"
    },
    "fix": {
-    "rule": "The space between the upload box's two lines goes to the form's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the space between the upload box's two lines goes to the form's Custom CSS.",
     "reuses": "sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form-field__file-text{gap:0}",
+     "kind": "step",
+     "name": "space inside a block: sgs/form .sgs-form-field__file-text{gap:0}",
      "tried": "apply step 4, 1440: box 86.5 to 84.5 = draft figure on record; 375: 110.5 to 108.5"
     }
    },
@@ -5551,11 +5575,11 @@
     "rollback": "The default words would stay"
    },
    "fix": {
-    "rule": "When a filter box has an empty result the draft only shows after a search, the reading types a search that matches nothing, reads the empty box, and writes what no setting holds to the block's Custom CSS.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: when a filter box has an empty result the draft only shows after a search, the reading types a search that matches nothing, reads the empty box, and writes what no setting holds to the block's Custom CSS.",
     "reuses": "sgs/accordion sgsCustomCss and the existing state reading",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/accordion .sgs-accordion__empty{border-radius:22px;font-size:17px}",
+     "kind": "step",
+     "name": "unread parts: sgs/accordion .sgs-accordion__empty{border-radius:22px;font-size:17px}",
      "tried": "help page, no-match search, 1440/768/375: draft radius 22, text 17, height 72; clone 16, 16, 71; after 22, 17, 72.2"
     }
    },
@@ -5695,7 +5719,7 @@
     "rule": "When the draft's filter field is not a search-type input, the tool writes the rule that hides the browser's own clear cross to the block's Custom CSS.",
     "reuses": "sgs/accordion sgsCustomCss",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "sgs/accordion input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}",
      "tried": "help page 375/768 screenshot: cross gone, typed value kept, Escape still clears"
     }
@@ -5981,7 +6005,7 @@
     "rule": "Tick looks use live[part] or beyondSettings[part].selector (one fix with GG15); add sized ['min-height'] to registerOptIn",
     "reuses": "beyondSettings, --sgs-checkbox-gap",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "tick margin and gap, which the route writes; min-height through the existing sized list",
      "tried": "margin, gap and height injected: box x146, words x185, row 48 as draft"
     }
@@ -6049,11 +6073,11 @@
     "rollback": "Pair would fall back to 1rem"
    },
    "fix": {
-    "rule": "When the draft's gap between the two name fields differs from the form's row gap, the route writes it as the block's Custom CSS: 14px between them side by side, 2px less above the last name where they stack.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: when the draft's gap between the two name fields differs from the form's row gap, the route writes it as the block's Custom CSS: 14px between them side by side, 2px less above the last name where they stack.",
     "reuses": "sgsCustomCss; sgs_account_name_row_css's grid",
     "home": {
-     "kind": "custom-css",
-     "name": "the name pair grid",
+     "kind": "step",
+     "name": "space inside a block: the name pair grid",
      "tried": "injected on 8141: 1440 side gap 16 to 14, box width 275.1 to 276.1 as draft; 375 stacked gap 16 to 14"
     }
    },
@@ -6219,6 +6243,79 @@
    }
   },
   {
+   "id": "GB13",
+   "points": [
+    "P11",
+    "P3",
+    "P4",
+    "P6",
+    "P7"
+   ],
+   "seen": "Create account with empty fields also demands a last name",
+   "measured": {
+    "draft": "asks first name, email, password only (doRegister check)",
+    "clone": "last name marked required and errors",
+    "finished": "finished asks it too (same setting)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "295eb34e6",
+    "how": "17 November; same since",
+    "verdict": "none: no item",
+    "kept": [
+     {
+      "on": "2026-11-17",
+      "value": "always required",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "always required",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never fixed",
+   "layer": "block",
+   "faultPoint": "includes/account/class-account-extras.php::register_last_name_field prints required and validate_last_name errors",
+   "cause": "Requiredness is fixed when the field is shown; there is no setting",
+   "twin": {
+    "where": "The first name field",
+    "difference": "The draft requires it too"
+   },
+   "reach": {
+    "how": "registerShowLastName blocks across sites",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Last name would always be optional"
+   },
+   "fix": {
+    "rule": "Setting registerLastNameRequired, default on (no change elsewhere); the route turns it off when the draft's check list omits the field",
+    "reuses": "registerShowLastName",
+    "home": {
+     "kind": "new",
+     "name": "last name required switch, default on",
+     "tried": "The account block shows or hides the last name (registerShowLastName) but always requires it when shown; WooCommerce has no option for it either; movement and Custom CSS cannot change a required field.",
+     "whyNew": "It decides whether the form may be sent without a last name: a check on the server and in the page, which no look setting, movement or Custom CSS can change."
+    }
+   },
+   "tried": {
+    "reported": "The rule copied into a scratch PHP file: empty name errors with the setting on, not with it off",
+    "second": "A filled name passes, and so does a form without the field",
+    "opposite": "Default on keeps today's behaviour",
+    "invented": "not tried: setting not built, a live submit would create an account"
+   },
+   "check": {
+    "run": "submit the empty register form, read errors",
+    "today": "last name error shows"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "register_last_name_field hard-codes required and validate_last_name enforces it; no required setting exists."
+   }
+  },
+  {
    "id": "GB14",
    "points": [
     "P3",
@@ -6269,7 +6366,7 @@
     "rule": "On phones the route writes the draft's order as the block's Custom CSS: the first name's error line comes after both name boxes, wherever the draft draws a pair's error after the pair.",
     "reuses": "the Custom CSS writer (lib/fill-residual-css.mjs, Spec 48 FR-48-109)",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "the name pair on phones",
      "tried": "order and display: contents injected on 8141 at 375 and 430"
     }
@@ -6549,12 +6646,11 @@
     "rollback": "Nothing for other sites"
    },
    "fix": {
-    "rule": "The toast's link and close button heights are set once for the site in the theme snapshot's site-wide CSS; the close button keeps a 24px press box.",
-    "reuses": "theme snapshot styles.css (site-wide CSS)",
+    "rule": "The heights of the note's link and close cross become part of the site's note tokens, beside the paddings already there: 44px where a site states nothing, the draft's own where it does. The toast step writes them; the cross keeps a 24px press box",
+    "reuses": "settings.custom.toast in the site snapshot, assets/toast/toast.css, the toast step of the route",
     "home": {
-     "kind": "custom-css",
-     "name": "theme snapshot styles.css .sgs-toast__action{min-height:0;padding-block:0} .sgs-toast__close{min-width:24px;min-height:24px;margin-block:-1px}",
-     "tried": "toast tokens have no height or size for the link or cross (offset, gap, padding, action padding only). 293x72 to 273x50; draft 236x50"
+     "kind": "stylesheet",
+     "name": "settings.custom.toast: link height and cross size, 44px when absent"
     }
    },
    "tried": {
@@ -6568,8 +6664,8 @@
     "today": "293x72"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "The same 44px is fixed in toast.css and no height token exists; the site's own stylesheet prints after it, so its rule wins."
+    "verdict": "corrected",
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    }
   },
   {
@@ -6997,11 +7093,11 @@
     "rollback": "Error lines would touch the box above"
    },
    "fix": {
-    "rule": "The form error check also measures the gap above each drawn error line for each field kind, and Apply writes it to the form's Custom CSS when it differs from the block's own gap.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the form error check also measures the gap above each drawn error line for each field kind, and Apply writes it to the form's Custom CSS when it differs from the block's own gap.",
     "reuses": "apply-family-form.mjs::errorLook and sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form-field__error{margin-top:6px} .sgs-form-field--tiles .sgs-form-field__error{margin-top:10px}",
+     "kind": "step",
+     "name": "space inside a block: sgs/form .sgs-form-field__error{margin-top:6px} .sgs-form-field--tiles .sgs-form-field__error{margin-top:10px}",
      "tried": "contact errors 1440/768/375: draft 10px under tiles, 6px under fields; clone 4 and 4; after 10.0 and 5.8 to 6.0"
     }
    },
@@ -7069,11 +7165,11 @@
     "rollback": "contact labels would stay dark"
    },
    "fix": {
-    "rule": "Where the draft keeps a question's words their own colour on error, the form's Custom CSS sets that colour on the invalid field's label; the message and box edge keep the error colour.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: where the draft keeps a question's words their own colour on error, the form's Custom CSS sets that colour on the invalid field's label; the message and box edge keep the error colour.",
     "reuses": "sgs/form sgsCustomCss beside labelColour, errorColour, errorRing",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form--error-colour .sgs-form-field:has([aria-invalid=\"true\"]) .sgs-form-field__label{color:#2C3E50}",
+     "kind": "step",
+     "name": "unread parts: sgs/form .sgs-form--error-colour .sgs-form-field:has([aria-invalid=\"true\"]) .sgs-form-field__label{color:#2C3E50}",
      "tried": "labelColour is beaten by the block's error-colour rule; errorColour would change the message too. Labels (200,65,43) to (44,62,80)"
     }
    },
@@ -7323,75 +7419,6 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "pairCore's holder test requires every singly placed descendant inside one child, strays included."
-   }
-  },
-  {
-   "id": "GD2",
-   "points": [
-    "P3",
-    "P4",
-    "P6",
-    "P7"
-   ],
-   "seen": "Eye Care, lens steps: the stand-in brand name in the strip's picture (frames with no photo) is smaller than the draft's",
-   "measured": {
-    "draft": "16px, letter spacing .28em",
-    "clone": "10px, .08em",
-    "finished": "none: the finished site's strip was not read for this"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "98990e3bcb",
-    "how": "Written 26 December when the brand stand-in was added: a second rule shrinks it inside the summary picture",
-    "verdict": "none: the part is one day old",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "the stand-in was missing (no brand shown in the picture area)",
-      "right": false
-     },
-     {
-      "on": "2026-12-27",
-      "value": "10px",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "none: first time seen",
-   "layer": "block",
-   "faultPoint": "blocks/choice-flow/style.css .sgs-choice-flow__summary-summary-media .sgs-choice-flow__summary-no-photo (font-size .625rem; letter-spacing .08em)",
-   "cause": "When I built the stand-in I guessed a smaller size for the small picture instead of taking the draft, which keeps one size at every width",
-   "twin": {
-    "where": "The large stand-in (base rule)",
-    "difference": "It keeps .28em; only the summary override shrinks it"
-   },
-   "reach": {
-    "how": "git blame on the rule; one block, one draft that uses it (Eye Care lens flow)",
-    "places": 1,
-    "right": 0,
-    "wrong": 1,
-    "rollback": "A very long brand could wrap in the small picture"
-   },
-   "fix": {
-    "rule": "Remove the size and letter-spacing override in the summary picture so the stand-in inherits the size the large one has; keep .28em",
-    "reuses": "The base .sgs-choice-flow__summary-no-photo rule (it states no size, so the size is inherited)",
-    "home": {
-     "kind": "none"
-    }
-   },
-   "tried": {
-    "reported": "Size set to inherit with .28em in the tab at 375: computes 16px and fits the 70x70 picture without overflow",
-    "second": "not tried: no other draft has this part",
-    "opposite": "not tried: a frame with a photo shows no stand-in, so nothing to change",
-    "invented": "not tried: size override only"
-   },
-   "check": {
-    "run": "computed font-size of the stand-in at 375",
-    "today": "10px"
-   },
-   "verifier": {
-    "verdict": "confirmed",
-    "said": "The summary-media override sets .625rem and .08em (98990e3bc); the draft's strip picture keeps 16px and .28em."
    }
   },
   {
@@ -7935,11 +7962,11 @@
     "rollback": "Nothing works through it today, so removing it loses nothing"
    },
    "fix": {
-    "rule": "A calibrated default is compared under the instance's own layout variant, so a nudge that only one layout adds is seen and overridden.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: a calibrated default is compared under the instance's own layout variant, so a nudge that only one layout adds is seen and overridden.",
     "reuses": "sgs/choice-flow sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/choice-flow .sgs-choice-flow__chrome-logo{margin-right:0}",
+     "kind": "step",
+     "name": "space inside a block: sgs/choice-flow .sgs-choice-flow__chrome-logo{margin-right:0}",
      "tried": "title x in the clone 64 and 74 before, 66 and 76 after = draft, at 375/768/1440"
     }
    },
@@ -8230,7 +8257,7 @@
     "rule": "A look already painted by a named size, a preset or the site's settings counts as equal only if it matches the draft at every read width of the device, whether the painted value is constant or not. A heading spacing the draft states relative to its text size is saved in the site's settings file in that relative form, not as the pixels it comes to at one size.",
     "reuses": "variantPaint, the sweep samples already in the reading",
     "home": {
-     "kind": "existing",
+     "kind": "stylesheet",
      "name": "sgs/heading fontSize and letterSpacing, desktop value",
      "tried": "48px and -0.02em forced in the page: title and headline = draft"
     }
@@ -8523,7 +8550,7 @@
     "rule": "Where a setting holds only part of a stated column list (a ratio, without its minmax floor), write the stated list as the block's Custom CSS for the widths where the columns sit side by side.",
     "reuses": "sgsCustomCss on sgs/buybox, written by fill-residual-css.mjs (FR-48-109); no new setting",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "sgs/buybox sgsCustomCss: the stated grid-template-columns",
      "tried": "injected as printed: column and wrap = draft at 1024 (340) and 1280 (434.3 for 434); 1180 within 1px (584 + 432)"
     }
@@ -9099,7 +9126,7 @@
     "rule": "Where split pieces were one run of words in the draft, the row that holds them is set to flow as text (Custom CSS: the row display block, the pieces inline, the heading's size and line height on the row).",
     "reuses": "the container's Custom CSS; no new setting",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "the splitting container's sgsCustomCss",
      "tried": "container flex has no setting that wraps words inside the second child under the first; the CSS injected gives the draft's wrap"
     }
@@ -9169,11 +9196,11 @@
     "rollback": "A summary with no drawn first-row line keeps WooCommerce's line, which another site's draft relies on (1px #E6E1DA matches there)"
    },
    "fix": {
-    "rule": "The summary's extra line and the spacing above its first row go to the checkout's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the summary's extra line and the spacing above its first row go to the checkout's Custom CSS.",
     "reuses": "woocommerce/checkout sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "checkout totals block border-top:0 !important; first totals row padding-top:12px !important",
+     "kind": "step",
+     "name": "space inside a block: checkout totals block border-top:0 !important; first totals row padding-top:12px !important",
      "tried": "space from the discount box to Subtotal 33 to 28 (draft 28). sgsSummary* and sgsTotals* settings hold other parts"
     }
    },
@@ -9383,11 +9410,11 @@
     "rollback": "Forms with a Back button keep copying it"
    },
    "fix": {
-    "rule": "The send-another button's size on the sent view goes to the form's Custom CSS.",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: the send-another button's size on the sent view goes to the form's Custom CSS.",
     "reuses": "sgs/form sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/form .sgs-form__button--reset{font-size:15px;padding:12px 22px;border-width:1.5px;border-color:#D5DEE5;min-height:0} (with !important)",
+     "kind": "step",
+     "name": "unread parts: sgs/form .sgs-form__button--reset{font-size:15px;padding:12px 22px;border-width:1.5px;border-color:#D5DEE5;min-height:0} (with !important)",
      "tried": "the submit button settings are shared with Back and Continue; no setting reaches the reset button alone. 212.8x52 to 198.6x46.6 (draft 199x47)"
     }
    },
@@ -9525,11 +9552,11 @@
     "rollback": "Nothing: the setting is empty by default"
    },
    "fix": {
-    "rule": "Where a draft draws the icon of a search box off the box's centre, Fill writes the difference to the block's Custom CSS.",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: where a draft draws the icon of a search box off the box's centre, Fill writes the difference to the block's Custom CSS.",
     "reuses": "sgs/accordion sgsCustomCss",
     "home": {
-     "kind": "custom-css",
-     "name": "sgs/accordion .sgs-accordion__search-icon{padding-bottom:4px}",
+     "kind": "step",
+     "name": "space inside a block: sgs/accordion .sgs-accordion__search-icon{padding-bottom:4px}",
      "tried": "1440/768/375: icon top draft 19, clone 21, after 19; field height 62 unchanged"
     }
    },
@@ -9964,7 +9991,7 @@
     "rule": "Where the route writes a state rule and its base rule for one property, write the base (differing copies) before the state rule, or give the state selector one more class; applies to every part with `reached` in part-live-selectors.json",
     "reuses": "beyondLooks' own put(); no new helper",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "the route's sgsCustomCss writer (rule order)",
      "tried": "base and state rules re-appended in the right order in a tab: draft colours"
     }
@@ -10106,7 +10133,7 @@
     "rule": "When the draft row the layout is read from is flex-wrap, write flex-wrap with order and a 100% basis for full-width items, never fixed grid cells; keep the draft's align-items:center and write one 10px row gap, not a title margin and a line margin together",
     "reuses": "the block's own .od-head flex rule; part-layouts 'own' arrangements",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "the order-head arrangement the route writes",
      "tried": "flex-wrap rule injected: title one line, spacing as draft at 375, 768, 1440"
     }
@@ -10248,7 +10275,7 @@
     "rule": "The signed-in read also opens an order in the status table's first state (set that status in the draft's own stored order, as a shopper's order would be) and writes the base tile look from it",
     "reuses": "the draft storage already driven by the account reader; orderStep's existing split/base entries",
     "home": {
-     "kind": "custom-css",
+     "kind": "step",
      "name": "orderStep base tile rule",
      "tried": "base tile background injected: draft value"
     }
@@ -10337,6 +10364,79 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The draft shows \"Tracking link by email\" at every status, so only the delivered note is conditional."
+   }
+  },
+  {
+   "id": "GG7",
+   "points": [
+    "P11",
+    "P3",
+    "P4",
+    "P6",
+    "P7"
+   ],
+   "seen": "Mama's order still being baked lights two steps ('Order placed' and 'Baking'); the draft's 'Baking soon' order lights only the first",
+   "measured": {
+    "draft": "status 'Baking soon' lights step 1 only",
+    "clone": "WooCommerce processing lights steps 1 and 2",
+    "finished": "local-mamas lights 2 the same way (same block rule; not opened)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "d20da75c7",
+    "how": "The block maps processing to the second step; it showed when the route gave that step the draft's label 'Baking' (19 December)",
+    "verdict": "none about this part or view: searched A:/sgs-tmp/m28/st/rev.json for MM-209, MM-227 to MM-230, EC-230, EC-233, EC-235, EC-256, EC-285, EC-286, EC-288, EC-289; Bean passed the sign-in and account set as 'perfectly cloned' on 20 December",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "part missing: no order steps saved",
+      "right": null
+     },
+     {
+      "on": "2026-12-20",
+      "value": "same mapping and labels in the 22 December run",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: not reported before; no earlier list or commit note names it",
+   "layer": "block",
+   "faultPoint": "includes/account/helpers-account-defaults.php::sgs_account_order_step_for returns 'processing' for a processing order",
+   "cause": "The mapping assumes a paid order is already at the second step; the draft's baking shop starts baking later, and only completed orders have a setting (orderCompletedStep)",
+   "twin": {
+    "where": "Eye Care's processing order 2015",
+    "difference": "Eye Care draws no processing step, so only 'Order placed' lights, as in its draft"
+   },
+   "reach": {
+    "how": "EC 2015 and Mama 7722 step classes",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "none: the default stays"
+   },
+   "fix": {
+    "rule": "A setting beside orderCompletedStep for where a processing order stands (default: processing, as now); the route writes 'placed' when the draft's first status lights one step",
+    "reuses": "orderCompletedStep and sgs_account_order_step_for",
+    "home": {
+     "kind": "new",
+     "name": "a step for processing orders, beside orderCompletedStep",
+     "tried": "orderStepProcessing emptied removes the Baking tile for every order; orderCompletedStep covers completed orders only; Custom CSS cannot tell a processing order apart (no status class on the card or steps); no motion target changes which step is current",
+     "whyNew": "behaviour: which step is current"
+    }
+   },
+   "tried": {
+    "reported": "second step's done class removed in the browser: only tile 1 is yellow with the shadow, as the draft's placed order (look only)",
+    "second": "not tried: only one processing Mama order",
+    "opposite": "EC 2015 already lights one step",
+    "invented": "not tried: PHP change"
+   },
+   "check": {
+    "run": "number of --done steps on view-order/7722 of 8141",
+    "today": "2"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The mapping is from 539553286 (26 September, sgs_account_map_order_status_to_step); 210b8549e only added orderCompletedStep, and it showed from d20da75c7."
    }
   },
   {
@@ -10600,11 +10700,11 @@
     "rollback": "The count would keep the body ink colour, as today"
    },
    "fix": {
-    "rule": "Map a tab count part (.sgs-account__tab-count) and read its colour and size from the draft's saved view",
+    "rule": "The shared step for unread parts writes it: every part the block prints is paired with the draft by its words and place, in each state it can be in, its look is compared, and what differs goes to the setting that paints it, or to that part's Custom CSS where none does; a part that finds no partner is reported by name. Here: map a tab count part (.sgs-account__tab-count) and read its colour and size from the draft's saved view",
     "reuses": "part-live-selectors.json",
     "home": {
-     "kind": "custom-css",
-     "name": "tab count colour",
+     "kind": "step",
+     "name": "unread parts: tab count colour",
      "tried": "colour injected: draft grey"
     }
    },
@@ -10742,11 +10842,11 @@
     "rollback": "Mama's buttons sit 8px apart again"
    },
    "fix": {
-    "rule": "The address-actions arrangement also writes the draft row's column gap as Custom CSS when it differs from 8px",
+    "rule": "The shared step for space inside a block writes it: draft and clone parts that stand in the same order are measured pair by pair, a difference over 0.75px goes to the setting that paints that space, or to that part's Custom CSS where none does, and it is measured again and taken back if it did not land or moved anything else. Here: the address-actions arrangement also writes the draft row's column gap as Custom CSS when it differs from 8px",
     "reuses": "the address-actions layout entry",
     "home": {
-     "kind": "custom-css",
-     "name": "address form button row",
+     "kind": "step",
+     "name": "space inside a block: address form button row",
      "tried": "gap 12px injected: draft"
     }
    },
@@ -10816,7 +10916,7 @@
     "rule": "Both sides. type_scale_ranges_css: a client's fixed named size never steps above the size the client set (the client's own size is kept wherever the theme's step is larger). The route: a named size is written only where it equals the draft at every read width; otherwise the draft's own sizes are written into the same setting.",
     "reuses": "the existing size settings (headingFontSize) and type-scale ranges",
     "home": {
-     "kind": "existing",
+     "kind": "stylesheet",
      "name": "headingFontSize (Eye Care: stop writing the preset rule); Mama address title: Custom CSS in px",
      "tried": "rule removed: Eye Care 28 at all widths; Mama falls to 16, so needs 24px written"
     }
@@ -11361,6 +11461,779 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The live shop returns to the plain sign-in page, so the first answer was to leave it. Bean asked for a plain page; the hop was tried on both clones on 28 December."
+   }
+  },
+  {
+   "id": "HA1",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Text a visitor selects on Eye Care is marked in the browser's blue; the draft marks it taupe with white words",
+   "measured": {
+    "draft": "taupe #9C8B78 behind white words",
+    "clone": "no colour set: the browser's own",
+    "finished": "no colour set: the browser's own"
+   },
+   "since": {
+    "who": "older",
+    "commit": "aecc10346",
+    "how": "The reader was built on 19 November for named tokens only, and Eye Care never had one",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no colour set",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "no colour set",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "reading",
+   "faultPoint": "theme-snapshot.json of Eye Care: settings.custom.selection absent, from theme-extractor/token_extras.py::selection_pair",
+   "cause": "selection_pair looks for tokens whose name holds the word selection, because the one draft that had this look when it was written names its tokens so. Eye Care writes the look as a page-wide ::selection rule with an accent colour, and no step reads a draft's page-wide style rules for the site stylesheet",
+   "twin": {
+    "where": "Indus: the clone marks text in its gold, rgb(216,202,80)",
+    "difference": "Its token files name --selection-bg and --selection-fg; Eye Care states the same look as a rule"
+   },
+   "reach": {
+    "how": "gcss.py: every page-wide style rule of the three drafts read; getComputedStyle ::selection on the three clones",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "Indus's gold would go"
+   },
+   "fix": {
+    "rule": "The site stylesheet's reader takes the selection colours from the draft's page-wide ::selection rule as well as from tokens, resolving the variables it names; a token wins where both exist",
+    "reuses": "token_extras.py::selection_pair and apply, settings.custom.selection, theme/sgs-theme/assets/css/selection.css (Spec 32 FR-32-27)",
+    "home": {
+     "kind": "stylesheet",
+     "name": "settings.custom.selection.background and .colour in the site snapshot"
+    }
+   },
+   "tried": {
+    "reported": "Eye Care's home with the rule put in the page: selected words, a heading and a footer link show taupe rgb(156,139,120) and white",
+    "second": "Indus's clone paints its gold through the same key",
+    "opposite": "Mama's draft states no selection colour and its clone has none",
+    "invented": "not tried: a rule for one part of a page only"
+   },
+   "check": {
+    "run": "computed ::selection ground on Eye Care's clone",
+    "today": "transparent, so the browser colour shows"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA2",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "The scrollbar under Eye Care's Google reviews is a black 10px bar; the draft's is a pale grey 8px one on a light track, darker when pointed at",
+   "measured": {
+    "draft": "8px, thumb #DADCE0, track #F1F3F4, thumb under the pointer #BDC1C6",
+    "clone": "10px, thumb rgb(20,20,20), no track",
+    "finished": "10px, thumb rgb(20,20,20)"
+   },
+   "since": {
+    "who": "older",
+    "commit": "39d03ea77",
+    "how": "The scrollbar reader of 22 October has only ever read one kind of scrollbar rule",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "10px black",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "10px black",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "filling",
+   "faultPoint": "lib/fill-scrollbar.mjs::scrollbarTokens: no write and no row for the reviews on Eye Care's home",
+   "cause": "scrollbarTokens reads the scrollbar-color property only and gives a colour to the whole site, because it was written for a site whose bars all share one brand colour. Eye Care styles one row through ::-webkit-scrollbar rules, so nothing is read and the site's dark thumb is used, although the reviews block has its own scrollbar settings",
+   "twin": {
+    "where": "Indus's drawer: gold thumb, as drawn",
+    "difference": "Its draft states scrollbar-color; Eye Care states ::-webkit-scrollbar parts on one row"
+   },
+   "reach": {
+    "how": "blind.mjs with the bars showing: bars on the clones whose draft shows one (reviews, brand filter list, Indus drawer)",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "Indus's gold thumb would go"
+   },
+   "fix": {
+    "rule": "A scrolling box's bar is read from both kinds of rule. Where the block has scrollbar settings (reviews, tabs, gallery, posts, drawer, account) the look is saved there; the site colour is used only where every bar of the draft shares it. The bar's thickness goes to the site's thinWidth when the draft states one thickness, and what no setting holds, the track and the pointed-at thumb, goes to the row's Custom CSS",
+    "reuses": "scrollbarColour and scrollbarStyle on sgs/google-reviews, settings.custom.scrollbar.thinWidth, sgs_scrollbar_css, scrollbarTokens",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/google-reviews scrollbarColour, site thinWidth 8px; track and hover on the row"
+    }
+   },
+   "tried": {
+    "reported": "the site thickness, thumb and track set in the page: 8px, rgb(218,220,224) on rgb(241,243,244), as drawn",
+    "second": "Indus's drawer bar unchanged by design: its rule is the other kind",
+    "opposite": "Mama's and Indus's drafts state no such bar on a review row, so nothing is written",
+    "invented": "not tried: two rows with two different bars"
+   },
+   "check": {
+    "run": "the thumb's colour under Eye Care's reviews",
+    "today": "rgb(20, 20, 20)"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA3",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Mama's row of gift boxes on a narrow screen cannot be dragged with a mouse (a finger swipes it); in the draft it can",
+   "measured": {
+    "draft": "a drag moves the row 0 to 300px, open-hand pointer",
+    "clone": "0 to 0, ordinary pointer",
+    "finished": "0 to 234px, open-hand pointer"
+   },
+   "since": {
+    "who": "older",
+    "commit": "2ebf7e735",
+    "how": "The container got its drag switch on 17 November and no step of the tool was taught to turn it on; on 1 December the row did not slide at all",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the row did not scroll sideways",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "0 to 0",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "filling",
+   "faultPoint": "filled.tree.json of Mama's home: the gift container holds scrollSideways and no scrollDrag",
+   "cause": "Dragging is a behaviour the draft's script gives through its pointer handlers, not a style. The step that turns handlers into settings knows presses, hovers and entrances; none of its readers looks at a handler that writes a row's scroll position, so the row is built sideways without the switch",
+   "twin": {
+    "where": "Mama's review row on the same page: a drag moves it 160px on draft and clone",
+    "difference": "The slider block always drags; the container only when its switch is on"
+   },
+   "reach": {
+    "how": "Every onPointerDown in the three drafts' files: two, both on Mama's home",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "none: nothing is written today"
+   },
+   "fix": {
+    "rule": "Where the draft's pointer handlers on a sideways row write its scroll position, the row's own drag switch is saved: scrollDrag on a container, dragToScroll on the blocks that have one",
+    "reuses": "the handler reader (handlerOfEl) and the scrollSideways write",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/container scrollDrag"
+    }
+   },
+   "tried": {
+    "reported": "switch turned on for one request at 600px: a drag moves the row 0 to 240px, open-hand pointer",
+    "second": "the finished shop's gift row has the switch on: 0 to 234px",
+    "opposite": "Eye Care's review row has no pointer handler in the draft and does not drag on either side",
+    "invented": "not tried: a handler that moves something else than scroll"
+   },
+   "check": {
+    "run": "gd.mjs: drag the gift row at 600px on Mama's clone",
+    "today": "0 to 0"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA4",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Indus careers: the four department cards open the form for that team wherever they are pressed; on the clone only the words 'Register interest' do",
+   "measured": {
+    "draft": "the whole card is pressed; pointer hand",
+    "clone": "only the button; ordinary pointer",
+    "finished": "only the button"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b72d46510",
+    "how": "The rule for whole-card links dates from 13 October and never covered this shape",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "only the button",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "only the button",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "reading",
+   "faultPoint": "data/skeleton-decisions.json::rules.cardAction: no match for the careers cards, so filled.tree.json has no sgsBlockLink on them",
+   "cause": "cardAction follows Bean's ruling that the draft decides, but it recognises a whole-card link only as an anchor round the card. This draft gives the card a press handler and puts the same handler's link inside, so the rule sees an ordinary box with a button",
+   "twin": {
+    "where": "Indus home's Our Story, Certifications and Community cards",
+    "difference": "The draft draws each of them as one anchor; the careers cards are boxes with a press handler"
+   },
+   "reach": {
+    "how": "cursor and press sweep of 39 pages: boxes with their own press handler that hold one link or button, and the anchors the rule takes today",
+    "places": 7,
+    "right": 3,
+    "wrong": 4,
+    "rollback": "the home cards would lose their link"
+   },
+   "fix": {
+    "rule": "A box whose own press handler does what its one inner button does is a whole-card link too: it takes that button's address. A box whose handler differs from its button, or that holds two links, stays as it is",
+    "reuses": "rules.cardAction, lib/apply-family-link.mjs, the sgsBlockLink setting every container has",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/container sgsBlockLink"
+    }
+   },
+   "tried": {
+    "reported": "link switched on for one request: a press on the card's words opens the form with the team set",
+    "second": "the other three cards take their own team address the same way",
+    "opposite": "Indus home cards already linked keep their single link",
+    "invented": "not tried: a card with two buttons"
+   },
+   "check": {
+    "run": "q5.mjs: press the words of the Warehouse card on the clone",
+    "today": "nothing happens"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA5",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Two rows that slide sideways on a narrow screen show a coloured scrollbar and push the page down 10px: Mama's gift boxes and Indus's timeline. The drafts hide the bar",
+   "measured": {
+    "draft": "no bar, 0px",
+    "clone": "10px bar in the site colour",
+    "finished": "gift row none; Indus's timeline 10px"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "12b3ea322",
+    "how": "On 1 December neither row slid sideways on the clones, so no bar could show; it came with the rows. The gift row slides since this change of mine of 10 December; the timeline came with its own block later",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the rows did not slide",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "10px bar on both",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "filling",
+   "faultPoint": "Fill's leftover styles: scrollbar-width none written as '& {...}' on the gift container's outer box; the timeline's handed to .sgs-timeline__list and written nowhere",
+   "cause": "The leftover-styles step writes a style on the block's outer box unless a named part holds it. A scrollbar belongs to the box that scrolls, and these blocks scroll an inner box, so the rule sits where it does nothing. For the timeline the outer pass says the inner part has it, and the part pass writes looks only",
+   "twin": {
+    "where": "Mama's review and gallery rows: no bar",
+    "difference": "Those blocks hide the bar themselves on the box that scrolls"
+   },
+   "reach": {
+    "how": "blind.mjs with the bars showing: kinds of row that slide sideways on 39 pages at 375",
+    "places": 5,
+    "right": 3,
+    "wrong": 2,
+    "rollback": "the rule on the outer box does nothing, so nothing would change"
+   },
+   "fix": {
+    "rule": "Styles that act only on a box that scrolls (scrollbar, snapping, scroll padding, overscroll) are written on the element of the block that scrolls at that width, found by measuring the clone; a style handed to a part is written by the part step or reported as left out",
+    "reuses": "lib/fill-residual-css.mjs, lib/fill-part-css.mjs, the scrolling-box test already in blind.mjs",
+    "home": {
+     "kind": "step",
+     "name": "the leftover-styles step, on the row that scrolls"
+    }
+   },
+   "tried": {
+    "reported": "gift row: hidden on the outer box the bar stays (10px), on the scrolling box it goes (0) and the page is 10px shorter, 9607 to 9597",
+    "second": "Indus's timeline, 6583 to 6573, the same way",
+    "opposite": "Eye Care's review row, whose draft shows a bar, keeps it",
+    "invented": "not tried: a row that slides on tablets only"
+   },
+   "check": {
+    "run": "blind.mjs at 375, bars showing: sideways rows whose draft hides the bar",
+    "today": "2 show one"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA6",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Indus trade form on phones and tablets: 'Have these ready' opens a list of papers to prepare in the draft; on the clone it is a heading that does nothing, so the list is never seen",
+   "measured": {
+    "draft": "58px, opens to 371px at 375 and 301px at 900; always open from 1024",
+    "clone": "58px before and after a press; list missing",
+    "finished": "the list always shows, no button"
+   },
+   "since": {
+    "who": "older",
+    "commit": "dd92c08a1",
+    "how": "The accordion rule of 19 November asks for two or more units",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "heading with no list",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "heading with no list",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "IN-163 (reviewed, closed): ticks beside the list's items, which show on computers; nobody pressed the heading on a phone",
+   "layer": "reading",
+   "faultPoint": "data/skeleton-decisions.json, the accordion rule: scope 'two or more sibling units'",
+   "cause": "The accordion rule asks for a run of units, because it was proved on question lists. One button that opens one panel matches no rule, so the button becomes a plain heading and the panel, which is closed when the page is read on a phone, is built hidden there with nothing to open it",
+   "twin": {
+    "where": "Mama's question lists",
+    "difference": "They repeat; this is a single unit"
+   },
+   "reach": {
+    "how": "Every button with aria-expanded in the 80 saved inventories that no loop repeats",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "question lists would become fixed boxes"
+   },
+   "fix": {
+    "rule": "One button that opens one panel is an accordion of one item, on the same proof the rule already uses (the button's handler writes the key the panel's condition reads). Where the draft keeps the panel open from a width up with no button to press, the accordion saves that width as 'always open from'",
+    "reuses": "sgs/accordion with one item, the proof in lib/skeleton-widgets.mjs, the shared per-device setting",
+    "home": {
+     "kind": "new",
+     "name": "sgs/accordion 'always open from', per device, off by default",
+     "tried": "defaultOpen opens it at every width and leaves the button on computers; hide-on-device settings on two copies double the list for screen readers; Custom CSS can show a closed panel but leaves a button that still closes it; no motion setting opens anything",
+     "whyNew": "A closed-or-fixed state by screen width is behaviour. Two places need it: this list and Mama's blog 'In this post'"
+    }
+   },
+   "tried": {
+    "reported": "the panel's hidden style removed and folded in the page as a one-item fold: 58 to 369px at 375 and 58 to 299px at 900, always open at 381px on a computer",
+    "second": "not tried: Mama's blog is left out of runs by ruling",
+    "opposite": "Mama's question lists stay lists of several",
+    "invented": "not tried: a single unit already open on phones"
+   },
+   "check": {
+    "run": "b4.mjs: height of the box before and after pressing the heading at 375",
+    "today": "58 and 58"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA7",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Eye Care's contact page read aloud: the topic list has no name, and the Google and Instagram cards are read as 'share.google' and 'www.instagram.com'",
+   "measured": {
+    "draft": "'What it's about'; 'Google reviews & hours'; 'Instagram @eyecare.birmingham'",
+    "clone": "no name; share.google; www.instagram.com",
+    "finished": "no name on the list"
+   },
+   "since": {
+    "who": "older",
+    "commit": "f5e2bc776",
+    "how": "The whole-card link's fallback name dates from 6 November; the list has never had a name",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "list without a name; cards were plain links",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "all three",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "block",
+   "faultPoint": "includes/hover-effects/link-overlay.php: block_link_fallback_label gives the link's host; the select prints no label",
+   "cause": "A card linked as a whole is named by its heading, and with no heading by its web address, because the first cards built all had headings. These two hold small labels and words only. The list's name is stated as aria-label in the draft, and the form reader takes only a label that is drawn",
+   "twin": {
+    "where": "Indus home's cards and Mama's order-number box",
+    "difference": "They have a heading, or a label that is drawn"
+   },
+   "reach": {
+    "how": "nm.mjs: the spoken names of every link and control on 22 pages",
+    "places": 22,
+    "right": 21,
+    "wrong": 1,
+    "rollback": "cards with no heading would be links with no name"
+   },
+   "fix": {
+    "rule": "A card with no heading is named by its own words, and by its address only when it has none. A form box the draft names without drawing the name saves it as the label, kept for screen readers only",
+    "reuses": "block_link_first_heading_text, sgsBlockLinkLabel, the label setting and field_label",
+    "home": {
+     "kind": "existing",
+     "name": "sgsBlockLinkLabel and the field label"
+    }
+   },
+   "tried": {
+    "reported": "names set in the page: 'INSTAGRAM @eyecare.birmingham' and 'What it is about' are read out",
+    "second": "the Google card the same way",
+    "opposite": "cards with a heading keep it as their name",
+    "invented": "not tried: a linked card holding only a picture"
+   },
+   "check": {
+    "run": "nm.mjs on Eye Care's contact page",
+    "today": "3 controls without a proper name"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA8",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Mama's checkout: tapping the mobile number box on a phone brings up the letter keyboard; the draft brings up the number pad",
+   "measured": {
+    "draft": "a telephone box",
+    "clone": "a text box",
+    "finished": "a text box: same code"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "64272973b",
+    "how": "The box was added on 9 November as a text box",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: a basket is needed",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "a text box",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "block",
+   "faultPoint": "includes/woocommerce/checkout-mobile-field.php::sgs_checkout_mobile_register_field: 'type' => 'text'",
+   "cause": "WooCommerce's way of adding a checkout box offers text, list and tick box only, and the attributes it lets through leave out the keyboard hint, so the box was made a text box with telephone autofill and the keyboard was not thought of",
+   "twin": {
+    "where": "Indus's and Eye Care's phone boxes",
+    "difference": "Those are our own form boxes, which carry the keyboard hint"
+   },
+   "reach": {
+    "how": "inp.mjs: type, keyboard, autofill, limits of every form box on 13 pages",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "the box would be a plain text box again; nothing else reads the hint"
+   },
+   "fix": {
+    "rule": "The checkout's own script adds the telephone keyboard hint to our mobile box once WooCommerce has drawn it; what is typed is saved as before",
+    "reuses": "the box's id, sgs/mobile, and the checkout view script already loaded",
+    "home": {
+     "kind": "none"
+    }
+   },
+   "tried": {
+    "reported": "the hint set on the box at 375 stays there while a number is typed; the pad itself was not seen on a real phone",
+    "second": "not tried: one such box exists",
+    "opposite": "WooCommerce's own address boxes are left alone",
+    "invented": "not tried: the box drawn again after a change of country"
+   },
+   "check": {
+    "run": "the inputmode of the box named contact_sgs/mobile",
+    "today": "none"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA9",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "The pointer's shape differs in three spots: an arrow over Indus's fact tiles (a text bar on the clone), a hand over Eye Care's 'Keep me signed in' (an arrow), an open hand over Mama's review row (an arrow)",
+   "measured": {
+    "draft": "default; pointer; grab",
+    "clone": "auto; default; auto",
+    "finished": "auto; default; auto"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b347920dd",
+    "how": "The guard that stops it dates from 19 November; the other two were never read",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "auto; default; not measured",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "auto; default; auto",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "filling",
+   "faultPoint": "Fill's leftover styles: cursor refused on the fact tiles, 'would pass to the blocks inside this one'",
+   "cause": "The pointer's shape passes from a box to what is inside it, and the step refuses to write such a style unless it knows every inner block shows the same. It compares only what was read, the pointer of inner words is never read, and unread counts as different. On the other two spots the element is a part whose look is read without its pointer",
+   "twin": {
+    "where": "Eye Care's phone card on the help page",
+    "difference": "Its pointer comes from being a link"
+   },
+   "reach": {
+    "how": "blind.mjs: the pointer over 4,596 pairs of lines on 39 pages: 49 lines on the Indus fact tiles and two single spots",
+    "places": 51,
+    "right": 0,
+    "wrong": 51,
+    "rollback": "a hand would show over words that cannot be pressed"
+   },
+   "fix": {
+    "rule": "An inherited style is written on the box when every inner element of the draft shows that same value; the pointer is read for parts as well as blocks",
+    "reuses": "the leak guard in lib/fill-residual-css.mjs and the part reader",
+    "home": {
+     "kind": "step",
+     "name": "cursor, on the box or part that shows it"
+    }
+   },
+   "tried": {
+    "reported": "arrow set on a fact tile: its words show the arrow",
+    "second": "not tried: the other two are one-line styles",
+    "opposite": "the tile holds no link, so no hand is lost",
+    "invented": "not tried: a tile holding a link"
+   },
+   "check": {
+    "run": "blind.mjs: pairs of words whose pointer differs, product cards left out",
+    "today": "51"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA10",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Resting the pointer on Eye Care's Sign in icon, the three footer icons, the brand logos or the hearts shows their name in a small browser label in the draft; nothing on the clone",
+   "measured": {
+    "draft": "Sign in, Instagram, Google reviews, WhatsApp, 16 brand names, 'Save'",
+    "clone": "none of these; the colour dots do show theirs",
+    "finished": "none of these"
+   },
+   "since": {
+    "who": "older",
+    "commit": "850fea4d1",
+    "how": "The title attribute has never been read",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "none",
+      "right": false
+     },
+     {
+      "on": "2026-12-27",
+      "value": "none",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the comparison reads words, boxes and paint, so it could never show this; no earlier list names it",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/header.inventory.json holds the title attributes; Fill's report has no row for them",
+   "cause": "The reader takes an element's words, styles and spoken name, and a title is none of these, so it is dropped without a row. The blocks print the name for screen readers only",
+   "twin": {
+    "where": "Eye Care's colour dots on the cards",
+    "difference": "The swatch block prints the name as a title itself"
+   },
+   "reach": {
+    "how": "elements with a title in the three drafts and on the clones, by script: kinds of place",
+    "places": 4,
+    "right": 1,
+    "wrong": 3,
+    "rollback": "the colour dots would lose the name they show"
+   },
+   "fix": {
+    "rule": "A title the draft states is read like a spoken name; a link or button with a picture and no words can show its name when pointed at, and the route turns that on where the draft does",
+    "reuses": "the name these blocks already print for screen readers; one shared helper",
+    "home": {
+     "kind": "new",
+     "name": "'Show the name when pointed at' on icon links, the brand strip and the wishlist heart; off by default",
+     "tried": "the spoken-name settings fill aria-label, which draws nothing; the motion panel moves things and draws no label; Custom CSS can draw a label but not in the browser form and it would cover the header",
+     "whyNew": "The browser draws this label from the title attribute alone, which no style can add. Three kinds of place need it"
+    }
+   },
+   "tried": {
+    "reported": "a title set on the clone's Sign in link in the page: the browser holds the name and the link is still read aloud once",
+    "second": "the colour dots print theirs and the browser shows it",
+    "opposite": "links with words need none",
+    "invented": "not tried: a name longer than the logo"
+   },
+   "check": {
+    "run": "links in Eye Care's header and footer with a title",
+    "today": "0 of the 4"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
+   }
+  },
+  {
+   "id": "HA11",
+   "points": [
+    "P6",
+    "P7",
+    "P10",
+    "P11"
+   ],
+   "seen": "Mama's help page on phones: the topic buttons slide off the edge in one row. You chose for them to wrap onto a new line, and the finished shop does",
+   "measured": {
+    "draft": "one sliding row, which Bean ruled out",
+    "clone": "one row 838px long in a 335px space",
+    "finished": "wraps"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "5e1945b6b",
+    "how": "Bean passed the wrapped buttons on 16 and 19 December and the ruling was saved that day as D-35. The same day's change began reading the buttons one by one, and that later step writes the draft's value back",
+    "verdict": "none: looked up in the three sites' divergences.json, the 638 reviewed items of 20 December and Bean's messages from 12 to 28 December; no item names this",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no topic row yet",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "one sliding row",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "D-35 in Mama's divergences.json, 19 December: 'the topic buttons wrap onto a new line'. It acted on the block's outer box in every run and never on the buttons' row",
+   "layer": "filling",
+   "faultPoint": "the help page's fill-report.json: write node cr-ref-help-7, slot chips, prop flex-wrap, attr filterChipsWrap, after desktop nowrap, how part-look-look; the same report lists D-35 as applied to the same node, slot empty",
+   "cause": "Agreed differences are looked up by one function, lib/fill-resolve-state.mjs::ledgerView, which only the step for a block's own box calls. The step that writes the parts inside a block (lib/fill-part-look-modes.mjs) was built separately for shop pages, had no agreed differences to keep then, and never asks. An agreed difference can name a place on the page, which the part step does not know, and cannot name a part, so nothing reports that it missed",
+   "twin": {
+    "where": "Eye Care's lens intro width, B-1: kept",
+    "difference": "It is a setting of the block itself, so the step that asks writes it; the topic row is a part inside a block"
+   },
+   "reach": {
+    "how": "every agreed difference of the three sites against every value the last clones wrote: rulings about a part inside a block",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "D-35 would stop acting on the block itself too"
+   },
+   "fix": {
+    "rule": "Every step that writes a look asks the agreed differences first, with the block, the part and the property. An agreed difference can name its part; one that names none keeps covering the block's own box only, as today, so a ruling about one gap never stops the other gaps of the block. One that names a part nothing matches is reported, and the run fails as it does for a stale one",
+    "reuses": "lib/fill-resolve-state.mjs::ledgerView, lib/ledger.mjs::match, validate and stale; the setting filterChipsWrap that already exists",
+    "home": {
+     "kind": "step",
+     "name": "the agreed-differences check, asked by the part step as well; D-35 gains its part, and so do D-38, D-39 and D-40"
+    }
+   },
+   "tried": {
+    "reported": "Mama's help at 375 with the row set to wrap: 335px wide in four lines, nothing past the edge",
+    "second": "D-38 on the product page: asked without a part it would stop 7 correct gaps, so the part is needed",
+    "opposite": "the shop filter buttons and Indus question topics, with no ruling, keep what the draft does",
+    "invented": "not tried: a ruling with a value for one device"
+   },
+   "check": {
+    "run": "computed flex-wrap of .sgs-accordion__chips on Mama's help page at 375",
+    "today": "nowrap"
+   },
+   "verifier": {
+    "verdict": "not run",
+    "said": "no verifier has read this entry yet"
    }
   }
  ],
@@ -46891,8 +47764,7 @@
   {
    "what": "Create account with empty fields also demands a last name",
    "where": "see the fault",
-   "to": "not a fault",
-   "proof": "Mama's live shop marks both names as required (registerShowLastName on); Eye Care's finished site leaves the last name out with the same switch (picture nf/five/2-name.png)"
+   "to": "GB13"
   },
   {
    "what": "On phones the first-name error sits under First name and pushes Last name down; the draft puts it after the pair",
@@ -47145,7 +48017,8 @@
   {
    "what": "Eye Care, lens steps: the stand-in brand name in the strip's picture (frames with no photo) is smaller than the draft's",
    "where": "see seen",
-   "to": "GD2"
+   "to": "not a fault",
+   "proof": "Bean, 11 December (EC-LF-21): 'the draft draws a brand tile for a product with no photo); real photos replace it'; kept as B-6 in Eye Care's divergences.json"
   },
   {
    "what": "Eye Care home: the six shape cards (Pilot, Wayfarer, Round ...) appear without any entrance",
@@ -47503,8 +48376,7 @@
   {
    "what": "Mama's order still being baked lights two steps ('Order placed' and 'Baking'); the draft's 'Baking soon' order lights only the first",
    "where": "signed-in account pages; widths and states as in the fault",
-   "to": "not a fault",
-   "proof": "Mama's finished site does the same with the same block and settings: Baking, 'Being baked fresh for you' (its own order page drawn for a processing order, picture nf/five/1-steps.png)"
+   "to": "GG7"
   },
   {
    "what": "Mama's header person icon has no pink circle on the account pages; the draft marks it as the current page",
@@ -47810,12 +48682,66 @@
    "what": "On Mama's live shop and the finished Eye Care site, a wrong or empty box when creating an account shows only the browser's pop-up, and an empty sign-in shows WooCommerce's bar at the top; every other form of ours writes the message under the box",
    "where": "Mama's live shop and the finished Eye Care site",
    "to": "GB19"
+  },
+  {
+   "what": "Text a visitor selects on Eye Care is marked in the browser's blue; the draft marks it taupe with white words",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA1"
+  },
+  {
+   "what": "The scrollbar under Eye Care's Google reviews is a black 10px bar; the draft's is a pale grey 8px one on a light track, darker when pointed at",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA2"
+  },
+  {
+   "what": "Mama's row of gift boxes on a narrow screen cannot be dragged with a mouse (a finger swipes it); in the draft it can",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA3"
+  },
+  {
+   "what": "Indus careers: the four department cards open the form for that team wherever they are pressed; on the clone only the words 'Register interest' do",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA4"
+  },
+  {
+   "what": "Two rows that slide sideways on a narrow screen show a coloured scrollbar and push the page down 10px: Mama's gift boxes and Indus's timeline. The drafts hide the bar",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA5"
+  },
+  {
+   "what": "Indus trade form on phones and tablets: 'Have these ready' opens a list of papers to prepare in the draft; on the clone it is a heading that does nothing, so the list is never seen",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA6"
+  },
+  {
+   "what": "Eye Care's contact page read aloud: the topic list has no name, and the Google and Instagram cards are read as 'share.google' and 'www.instagram.com'",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA7"
+  },
+  {
+   "what": "Mama's checkout: tapping the mobile number box on a phone brings up the letter keyboard; the draft brings up the number pad",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA8"
+  },
+  {
+   "what": "The pointer's shape differs in three spots: an arrow over Indus's fact tiles (a text bar on the clone), a hand over Eye Care's 'Keep me signed in' (an arrow), an open hand over Mama's review row (an arrow)",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA9"
+  },
+  {
+   "what": "Resting the pointer on Eye Care's Sign in icon, the three footer icons, the brand logos or the hearts shows their name in a small browser label in the draft; nothing on the clone",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA10"
+  },
+  {
+   "what": "Mama's help page on phones: the topic buttons slide off the edge in one row. You chose for them to wrap onto a new line, and the finished shop does",
+   "where": "pages and widths named in the line; read by script on 28 December",
+   "to": "HA11"
   }
  ],
  "compared": [
   "A:/sgs-tmp/m28/vc-mm-g1",
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
- ],
- "proposed": "2026-12-28T00:15:12.000Z"
+ ]
 }

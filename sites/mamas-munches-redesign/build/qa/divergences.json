@@ -669,5 +669,35 @@
     },
     "reason": "The dots keep the block's faint pale ring, which the draft does not draw.",
     "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+  },
+  {
+    "id": "D-41",
+    "scope": "Shop filters on a narrow screen",
+    "node": "*",
+    "surfaces": [
+      "shop"
+    ],
+    "state": "*",
+    "property": "filter options wrapping",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The filter options wrap onto a new line instead of sliding off the screen.",
+    "decided": "2026-12-16 Bean's ruling (\"the filter options wrapping to a fresh line instead of being in that sliding off screen format was a choice i made\")"
+  },
+  {
+    "id": "D-42",
+    "scope": "Account: the number on each tab",
+    "node": "*",
+    "surfaces": [
+      "my-account"
+    ],
+    "state": "*",
+    "property": "tab count of nought",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "A count of nought is hidden.",
+    "decided": "2026-12-19 Bean's ruling (\"Hidden makes more sense\")"
   }
 ]
