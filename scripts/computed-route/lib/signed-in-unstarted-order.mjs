@@ -1,4 +1,4 @@
-// The unreached look of an order's progress steps (Spec 48 FR-48-136). A part whose copies take a look once reached
+// The unreached look of an order's progress steps (Spec 48 FR-48-87). A part whose copies take a look once reached
 // (`reached` in data/part-live-selectors.json `beyondSettings`) draws the base look only on a copy the order has not got to. The
 // draft's own practice orders may all be finished, so one order is also read in the first state of the draft's status table: the
 // stored orders are set to that state, as a shopper's new order would be, and its steps after the first, which it has not reached,
