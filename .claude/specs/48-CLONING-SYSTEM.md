@@ -874,6 +874,72 @@ An entry may name one element path inside its node (`"path": "<selector path fro
 
 Status: built (`scripts/computed-route/tests/ledger-path.test.mjs`).
 
+### FR-48-137 -- The register: where every clone departs from its draft
+
+The one list of the situations in which a clone deliberately differs from its draft on any site. Everything else follows the draft; that a finished site looks the same is no reason to depart. Read it, and the site's own `sites/<client>/build/qa/divergences.json`, before a difference is called a fault or a fix is designed. A departure for one site only (a wording, a section built by hand) goes in that site's file; a new ruling for every site is added here in the same commit as the work it changes, with Bean's words and date.
+
+"Home" names the requirement that builds the behaviour. "This table" means the ruling is recorded here only and the code that keeps it has not been traced.
+
+**Menus and moving strips**
+
+| When the draft has | The clone does | Bean | Home |
+|---|---|---|---|
+| A menu entry marked "soon" or "coming soon" with no link | It is left out of header, drawer and footer | 13 December: "supposed to be treated as a draft artefact that isn't supposed to get carried over" | FR-48-30 |
+| A bar of badges or a trust strip whose contents do not fit | It scrolls as soon as they do not fit; where they fit as the draft lays them, it stands still | 21 December: "by default should switch to marquee/scrolling mode as soon as they can't fit their full contents" | FR-48-78 |
+| Reduced motion on a one-line ticker | It stays one line and changes items in place | 20 December | FR-48-78 |
+| The header's change to its small layout | It happens where the live header overflows, not at the draft's number | 7 November | FR-48-50 |
+| The current page's look in a menu | It wins over the hover look | 24 December: "Obviously i agree with the 1st" | this table |
+| A floating WhatsApp button over an open menu | It stays bright above the dimmed page | 24 December | this table |
+
+**Shop**
+
+| When the draft has | The clone does | Bean | Home |
+|---|---|---|---|
+| Basket, checkout and account forms | WooCommerce's working blocks draw them, in the draft's look | 26 October | FR-48-87 |
+| Wallet buttons, the card form, address lookup by postcode, payment options | The provider's or WooCommerce's own; never a difference | 17 and 18 December: "dependent on plugins so can be accepted different" | FR-48-87 |
+| Shop addresses | WooCommerce's own, `/shop/` and its product base | 23 October | FR-48-30 |
+| The review line and stars | Shown only when the product has reviews | 15 December: "This is supposed to be hidden unless there are reviews on the product" | this table |
+| A price filter | Our slider with two handles, lowest and highest | 27 December: "the SGS version is superior" | this table |
+| Bolder top brands in a brand filter | Not cloned; every name has one weight | 27 December: "I doubt that this would ever be useful" | this table |
+| An account tab's count of nought | Hidden | 19 December: "Hidden makes more sense" | this table |
+| Product cards | The whole card opens the product and this cannot be switched off | 6 October | `product-card` block.json `blockLinkAlways` |
+| A tag beside a product's name on a card under 200px wide | It drops below the name | 27 September | `product-card` style |
+| WooCommerce's country box, privacy sentence and required marks | Kept | 15 and 19 December | this table |
+| A step of a prescription flow that scrolls in the draft | Fit to screen is on | 27 December: "setting the fit to screen option should be the default on the clone too" | this table |
+
+**Forms**
+
+| When the draft has | The clone does | Bean | Home |
+|---|---|---|---|
+| A draft that shows errors only in the browser's pop-up | The message is always under the box too | 28 December: "always shows error messages inline" | FR-48-87 |
+| Focus rings, and scrollbars the draft does not style | The site's own, on every site | 9 to 14 November | Spec 32 FR-32-26 |
+
+**Content**
+
+| When the draft has | The clone does | Bean | Home |
+|---|---|---|---|
+| A map drawn in the draft | A real Google map | 13 December: "supposed to just use the Google Map embed" | this table |
+| Placeholder content, designer's notes, photo credits, draft notices | Not copied where real content goes | 15 December | this table |
+| Google reviews | The full Google wordmark | 15 December: "Google wordmark is required for the main bit" | this table |
+| An icon tied to Site Info | The Site Info link, with the draft's address as fallback | 9 October | FR-47-9 |
+| A typed arrow or symbol | The draft's own symbol, not the nearest of our icons | 21 December: "print draft's icon" | this table |
+
+**Look**
+
+| When the draft has | The clone does | Bean | Home |
+|---|---|---|---|
+| A control's size under 44px | The draft's size; the press area fits the control's own shape | 15 December: "the rule of 44px is overruled by draft sizes" | FR-48-109, FR-48-136 |
+| Button words the draft cuts with an ellipsis | They shrink to fit on one line, never below 14px | 24 December | FR-48-134 |
+| A hover or press the draft gives no speed | The site's normal ease | 22 December | this table |
+| A fixed height whose content fits | A minimum height, so longer words can grow it | 4 December | FR-48-8 |
+| A layout change at a width of the draft's own | The exact width where the block has a setting for it, else our nearest tier within 5%, else a rule at the draft's width | 9 December, option A | FR-48-50 |
+| A colour within 2 colour steps of a palette colour | The palette colour | no words of Bean's on record | R-47-7 |
+| Something above the fold that the draft fades in from nothing | It never starts fully invisible | 9 and 10 November | this table |
+
+**Done when:** every row's home is a requirement, and a step that writes a look asks the site's departures before it writes, for a part inside a block as well as for the block (today only the steps for a block's own box ask: `lib/fill-resolve-state.mjs::ledgerView`).
+
+Status: the register is written; the check inside every writing step is not built (proposed to Bean in `.claude/causes/2026-12-27-older-differences.json`, HA11).
+
 ### 3.6 Walker: `scripts/parity/` (FR-47-6)
 
 The walker compares the built surface with the draft and is the closing comparison (FP-11). It stays a standalone tool with no route import. Each item is proven with a planted fault before it counts (`scripts/parity/GAP-CHECKLIST.md` §11); GAP-CHECKLIST is the proof log, and the requirements live here. Pairing is by draft identity first (item 19); word pairing is the cross-check.

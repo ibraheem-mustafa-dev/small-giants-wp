@@ -65,7 +65,7 @@ Settle open points yourself: "unclear", "needs a browser" and a plan to investig
 | Helpers and scripts that exist | `.claude/catalogues/helpers.md`, `tooling.md` |
 | The agreed design | the spec the area's plan names (`.claude/specs/README.md`). Its status line is a claim: confirm it in the code |
 | Why code is as it is | `git log -S '<text>' -- <file>`, then the commit message |
-| Bean's rulings | the spec's text, the area's plan, auto memory |
+| Bean's rulings, and where a clone differs from its draft on purpose | every site: the register, Spec 48 FR-48-137; one site: its `sites/<client>/build/qa/divergences.json`; then the spec's text, the area's plan, auto memory |
 
 Searches skip generated reports, backups and scratch output (`.ignore`): they are never evidence for a cause. A record that is finished is deleted; git history keeps it.
 
