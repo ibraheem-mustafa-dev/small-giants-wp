@@ -68,9 +68,10 @@
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* A strip that is moving fills its row: the columns x tile-cap width above is for a strip that stands still, where a wider box
-   would only add empty tile room. `:where` keeps the root's own weight, so a width setting still overrides it. */
-.sgs-brand-strip:where([data-sgs-marquee="on"]) {
+/* A strip set to move fills its row, also where the visitor has switched motion off: the columns x tile-cap width above is for a
+   strip that stands still by design, where a wider box would only add empty tile room. `:where` keeps the root's own weight, so a
+   width setting still overrides it. */
+.sgs-brand-strip:where([data-sgs-marquee="on"], [data-sgs-fx~="marquee"]) {
 	max-width: none;
 }
 

@@ -3,7 +3,11 @@
 // (`columns`), never larger than that device's cap (`maxHeight`, `maxHeightTablet`, `maxHeightMobile`): the cap is the draft's tile
 // size at that device, and the count is the most tiles that still leave each one at least that size, so the cap, not the count,
 // draws the tile and it is the draft's size to the pixel. A device whose cap is what the cascade already gives (tablet inherits
-// the desktop cap, mobile the tablet's) needs no cap of its own.
+// the desktop cap, mobile the tablet's) needs no cap of its own. The count is taken at the narrowest width each device draws the
+// strip, so no width of the device shrinks a tile under the cap: tablet and mobile are read there, and the desktop strip at the
+// first desktop width is that page less the side space read at tablet.
+import { SGS_TIERS } from './sgs-breakpoints.mjs';
+
 const DEVICE = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 
 // tiles: { <width>: draft tile's box width }, viewport: { <width>: the strip viewport's box width }, gap: the draft's gap in px.
@@ -18,6 +22,8 @@ export function tileCount( { tiles, viewport, gap } ) {
 	if ( sizes.some( ( s ) => ! ( s > 0 ) ) || spans.some( ( s ) => ! ( s > 0 ) ) ) {
 		return null;
 	}
+	const [ tabletFrom, desktopFrom ] = SGS_TIERS;
+	spans[ 0 ] = Math.min( spans[ 0 ], desktopFrom - ( tabletFrom - spans[ 1 ] ) );
 	const columns = {};
 	const caps = {};
 	let inherited = null;

@@ -28,10 +28,11 @@ test( 'MUST FAIL: fixed square tiles are decided as the count per device and the
 
 test( 'MUST FAIL: the count for the draft tiles of 150, 136 and 112px in a viewport of 1440, 768 and 375px', () => {
 	const r = tileCount( { tiles: { 1440: 150, 768: 136, 375: 112 }, viewport: { 1440: 1440, 768: 768, 375: 375 }, gap: 14 } );
-	assert.deepEqual( r, { columns: { desktop: 8, tablet: 5, mobile: 3 }, caps: { desktop: 150, tablet: 136, mobile: 112 } } );
+	assert.deepEqual( r, { columns: { desktop: 6, tablet: 5, mobile: 3 }, caps: { desktop: 150, tablet: 136, mobile: 112 } } );
 	const tile = ( n, span ) => ( span - ( n - 1 ) * 14 ) / n;
-	assert.ok( tile( 8, 1440 ) >= 150 && tile( 5, 768 ) >= 136 && tile( 3, 375 ) >= 112, 'every count leaves a tile at least the cap, so the cap draws the draft tile' );
-	assert.ok( tile( 9, 1440 ) < 150 && tile( 6, 768 ) < 136 && tile( 4, 375 ) < 112, 'one more tile would fall under the cap' );
+	assert.ok( tile( 6, 1024 ) >= 150 && tile( 5, 768 ) >= 136 && tile( 3, 375 ) >= 112, 'every count leaves a tile at least the cap at the narrowest width of its device, so the cap draws the draft tile' );
+	assert.ok( tile( 7, 1024 ) < 150 && tile( 6, 768 ) < 136 && tile( 4, 375 ) < 112, 'one more tile would fall under the cap' );
+	assert.equal( tileCount( { tiles: { 1440: 150, 768: 150, 375: 112 }, viewport: { 1440: 1200, 768: 720, 375: 327 }, gap: 14 } ).columns.desktop, 6, 'a strip 24px in from each side of the page is 976px wide at 1024' );
 	assert.deepEqual( tileCount( { tiles: { 1440: 150, 768: 150, 375: 112 }, viewport: { 1440: 1440, 768: 768, 375: 375 }, gap: 14 } ).caps, { desktop: 150, mobile: 112 }, 'a tablet cap equal to the desktop one is the cascade, so none is written' );
 	assert.deepEqual( tileCount( { tiles: { 1440: 150, 768: 150, 375: 150 }, viewport: { 1440: 1440, 768: 768, 375: 375 }, gap: 14 } ).caps, { desktop: 150 } );
 	assert.equal( tileCount( { tiles: { 1440: 150, 768: 136, 375: 112 }, viewport: { 1440: 100, 768: 768, 375: 375 }, gap: 14 } ).columns.desktop, 1, 'a viewport narrower than a tile still holds one' );
