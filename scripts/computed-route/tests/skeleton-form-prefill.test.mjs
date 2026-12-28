@@ -370,3 +370,36 @@ test( 'NEGATIVE: the standing decisions stay valid with the rule', () => {
 	assert.deepEqual( decisionsProblems( f ), [] );
 	assert.equal( f.decisions.rules.formPrefillOpener.block, 'sgs/button' );
 } );
+
+// The press moved from each card's button to the card itself (a box whose handler opens the form, holding one button).
+const pressedCards = ( extra = () => [] ) => {
+	const inv = inventory();
+	for ( const e of inv.elements ) {
+		if ( 21 === e.tpl ) {
+			e.snippet = `<div data-dc-tpl="21" sc-camel-on-click="{{ ro.apply }}"></div>`;
+		}
+		if ( 24 === e.tpl ) {
+			e.snippet = e.snippet.replace( / sc-camel-on-click="[^"]*"/, '' );
+		}
+	}
+	inv.elements.push( ...extra() );
+	return inv;
+};
+
+test( 'MUST FAIL: a box whose press does what its one button does takes the link, and the button is its cue', () => {
+	const r = proposeWith( pressedCards() );
+	const cards = [ 0, 1, 2 ].map( ( i ) => buttonOf( r, 21, i ) );
+	assert.deepEqual( cards.map( ( c ) => c.attributes.sgsBlockLink ), EXPECTED );
+	const button = buttonOf( r, 24, 0 ).attributes;
+	assert.equal( button.url, undefined, 'one link, not two' );
+	assert.equal( button.visualOnly, true );
+} );
+
+test( 'NEGATIVE: a card whose button has a press of its own, or that holds a second control, keeps its button as the link', () => {
+	const own = proposeWith( inventory() );
+	assert.equal( buttonOf( own, 21, 0 ).attributes.sgsBlockLink, undefined );
+	assert.equal( buttonOf( own, 24, 0 ).attributes.url, EXPECTED[ 0 ] );
+	const two = proposeWith( pressedCards( () => [ el( 30, 0, [ 21, 0 ], 'button', 'More', { loop: true, depth: 2 } ) ] ) );
+	assert.equal( buttonOf( two, 21, 0 ).attributes.sgsBlockLink, undefined );
+	assert.equal( buttonOf( two, 24, 0 ).attributes.visualOnly, undefined );
+} );

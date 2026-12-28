@@ -420,12 +420,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// its placed elements is a decoration layer. The surface is named by the page map's slug when a site run builds it and by `page-<slug>` when intake proposes it again.
 	const hostRows = R.decorationLayer?.worded?.hostRows;
 	const hostedPage = !! hostRows && ( surface.pageMap || [] ).some( ( r ) => [ r.slug, `page-${ r.slug }` ].includes( surface.slug ) && ! r.draftId && hostRows.rows.includes( r.postType ) );
-	// The form a button or link opens: by its own click handler, else by the nearest row round it that holds a click handler and holds
-	// no other control (a row whose handler opens the form, with the button in it as the visible way in), as opensForm reads it.
-	const opensFormByRow = ( e ) => {
-		const own = opensForm( e );
-		if ( own || ! [ 'a', 'button' ].includes( e.tag ) ) {
-			return own;
+	// The nearest row round a button or link that holds a click handler and holds no other control, or null.
+	const pressRow = ( e ) => {
+		if ( ! [ 'a', 'button' ].includes( e.tag ) ) {
+			return null;
 		}
 		let row = m.byKey[ e.parentKey ];
 		for ( let up = 0; row && ! handlerOf( row ) && up < 8; up++ ) {
@@ -433,8 +431,26 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const inside = ( k ) => k === e || desc( e ).includes( k );
 		const control = ( k ) => [ 'a', 'button', 'input', 'select', 'textarea' ].includes( k.tag ) || !! handlerOf( k );
-		return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;
+		return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? row : null;
 	};
+	// The form a button or link opens: by its own click handler, else by the row round it (a row whose handler opens the form, with
+	// the button in it as the visible way in), as opensForm reads it.
+	const opensFormByRow = ( e ) => {
+		const own = opensForm( e );
+		const row = own ? null : pressRow( e );
+		return own ?? ( row ? opensForm( e, row ) : null );
+	};
+	// A box whose press does what its one button does (the button goes nowhere itself and its handler, if any, is the box's): the
+	// box takes the link and the button is its cue, so the draft's whole box is pressed and there is one link.
+	const pressCard = ( e ) => {
+		const row = pressRow( e );
+		if ( ! row || goesTo( e ) || linkKindOf( e ) || ( handlerOf( e ) && handlerOf( e ) !== handlerOf( row ) ) || [ 'a', 'button' ].includes( row.tag ) ) {
+			return null;
+		}
+		const open = opensForm( e, row );
+		return open ? { row, href: open.href } : null;
+	};
+	const pressCardOfBox = ( box ) => ( handlerOf( box ) ? desc( box ).map( pressCard ).find( ( x ) => x?.row === box ) ?? null : null );
 	// A disclosure or slider control (it opens, closes or steps something): never a pill button.
 	const disclosure = ( e ) => null != view.attr( e, 'aria-expanded' ) || null != view.attr( e, 'aria-pressed' ) || /toggle|prev|next|open|close|expand|collapse/i.test( handlerOf( e ) );
 	// Words that are only a number (a count, an index "01"): never a label or a title.
@@ -1228,8 +1244,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// pill's glyph is absorbed, so the writer never reads the link from the element itself.
 			const linkAttr = () => facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url';
 			// A pill the draft does not link opens the form its own click handler, or the row round it, scrolls to (rules.formPrefillOpener).
-			const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;
-			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( linkAttr(), e ) : opens ? { attributes: { [ linkAttr() ]: opens.href } } : { attributes: {} };
+			const cue = pressCard( e );
+			const opens = ! cue && ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;
+			const link = cue ? { attributes: { ...R.cardAction?.cue } } : lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( linkAttr(), e ) : opens ? { attributes: { [ linkAttr() ]: opens.href } } : { attributes: {} };
 			// The label is its words in the source's order, in the formats its setting holds; those it does not hold are named. A typed
 			// symbol is the icon, so the label is the words without it (it sits first or last in the text, and keeps that side).
 			const arrowWords = arrow ? m.words( arrow ).trim() : '';
@@ -1295,7 +1312,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// The call to action that ends a card link is the card's button, drawn as a cue: the link is on the card's box
 		// (rules.wholeCardLink), so the button is the block's plain, non-interactive look (`visualOnly`) and holds no link.
 		( { e } ) => {
-			const card = actionOf( e );
+			const card = actionOf( e ) ?? pressCard( e )?.row ?? null;
 			if ( ! card ) {
 				return null;
 			}
@@ -1307,6 +1324,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// icon part once the leaf is absorbed (lib/skeleton-part-pairing.mjs).
 			const arrow = m.blockKids( e ).map( typedArrowOf ).find( Boolean );
 			return v( 'cardAction', { block: R.cardAction?.block, ...link, attributes: { label: m.words( e ).trim(), ...( arrow ? { ...arrow } : {} ), ...( keep ? {} : R.cardAction?.cue ?? {} ), ...link.attributes } } );
+		},
+		// A box whose press does what its one button does is the link itself (pressCard).
+		( { e } ) => {
+			const card = pressCardOfBox( e );
+			return card ? v( 'wholeCardLink', { block: R.wholeCardLink?.block, attributes: { sgsBlockLink: card.href } } ) : null;
 		},
 		// A short run of words: the first in a header or footer row's column heads it; set in capitals, wide tracking or a
 		// pill it is a kicker, and so is a short line directly before a heading. A control the visitor operates and a bare number are neither.
@@ -1897,7 +1919,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// A button or link whose click handler scrolls to a form and sets its fields opens that form on the clone (lib/skeleton-form-prefill.mjs):
 		// a button linking the page's form with each field in the query, which the form's fields read through `valueFromParam`.
 		( { e, text } ) => {
-			const hit = opensForm( e );
+			// A button its box already presses is that box's cue (pressCard), not a second link.
+			const hit = pressCard( e ) ? null : opensForm( e );
 			const [ link, label ] = hit ? [ facts.firstAttrByRole( R.formPrefillOpener.block, 'link-href' ), facts.firstAttrByRole( R.formPrefillOpener.block, 'text-content' ) ] : [];
 			return hit && link ? v( 'formPrefillOpener', { block: R.formPrefillOpener.block, absorb: true, attributes: { [ link ]: hit.href, ...( label && text ? { [ label ]: text } : {} ) }, reason: `${ R.formPrefillOpener.reason }; it opens the ${ hit.form } form` } ) : null;
 		},

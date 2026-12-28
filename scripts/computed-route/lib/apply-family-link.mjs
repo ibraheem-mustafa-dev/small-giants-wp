@@ -75,7 +75,8 @@ export const link = {
 				return [ { status: 'no-setting', prop: 'card-link', why: `draft link "${ d.href }" has no live address (${ r.kind }${ r.why ? `: ${ r.why }` : '' })` } ];
 			}
 		} else {
-			const own = buttons.map( ( b ) => String( b.attrs.url ?? '' ) ).find( ( u ) => /^(#|\/)/.test( u ) );
+			// An address of the site (a path, an anchor or a query): the paired button's, else the one the card already holds.
+			const own = [ ...buttons.map( ( b ) => b.attrs.url ), saved.sgsBlockLink ].map( ( u ) => String( u ?? '' ) ).find( ( u ) => /^(#|\/|\?)/.test( u ) );
 			if ( ! own ) {
 				return [ { status: 'no-setting', prop: 'card-link', why: 'a click row whose address no paired button holds' } ];
 			}

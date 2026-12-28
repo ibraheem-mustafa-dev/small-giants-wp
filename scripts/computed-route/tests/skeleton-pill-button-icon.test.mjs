@@ -244,35 +244,43 @@ function runRows( o = {}, edit = null ) {
 	return proposeSkeleton( { inventory: inv( ROLES_ELEMENTS ), facts: { ...f, repo: d.repo }, surface: 'careers', surfaceKind: 'page', surfaceName: 'Careers', db, rootComponent: 'Site', factRecord: { ...RECORD(), sources: { files: { 'Site.dc.html': d.hash } } }, formLinks: [ { recordId: 'S-2', slug: 'careers', block: 'sgs/form' } ], refs: { 'sgs/form': { kind: 'linked', flag: 'formIsLinked', key: 'formId' } }, openers: {} } );
 }
 
-test( 'MUST FAIL: a pill with no handler of its own, alone in a row whose handler opens the form, links the form with the row\'s own team', () => {
+// A row whose press does what its one button does is the link itself, so the button is its cue and there is one link.
+const boxLink = ( r, i, team, why ) => {
+	const b = nodeAt( r, `Root/24#${ i }` );
+	assert.equal( b?.name, 'sgs/button', why );
+	assert.equal( nodeAt( r, `Root/21#${ i }` )?.attributes.sgsBlockLink, `?team=${ team }#careers`, `${ why }: the row's own value, the query before the hash` );
+	assert.equal( b.attributes.url, undefined, `${ why }: one link, not two` );
+	assert.equal( b.attributes.visualOnly, true, why );
+	assert.equal( b.attributes.label, 'Register interest' );
+};
+
+test( 'MUST FAIL: a pill with no handler of its own, alone in a row whose handler opens the form, leaves the link with the row, with the row\'s own team', () => {
 	const r = runRows();
 	for ( const [ i, team ] of [ [ 0, 'Warehouse%20%26%20logistics' ], [ 1, 'Sales' ] ] ) {
-		const b = nodeAt( r, `Root/24#${ i }` );
-		assert.equal( b?.name, 'sgs/button', `copy ${ i }` );
-		assert.equal( b.attributes.url, `?team=${ team }#careers`, `copy ${ i }: the row's own value, the query before the hash` );
-		assert.equal( b.attributes.label, 'Register interest' );
+		boxLink( r, i, team, `copy ${ i }` );
 	}
 } );
 
-test( 'MUST FAIL: a pill drawn by another component than its row reads the row\'s handler in the row\'s own component', () => {
+test( 'MUST FAIL: a row holding a pill drawn by another component reads the handler in the row\'s own component', () => {
 	const d = draft();
 	const f = loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, siteName: 'Planted' } );
 	const record = RECORD();
 	record.elements[ 'Site/24' ] = { ...record.elements[ 'Site/24' ], template: { ...record.elements[ 'Site/24' ].template, component: 'Other' } };
 	const r = proposeSkeleton( { inventory: inv( rows() ), facts: { ...f, repo: d.repo }, surface: 'careers', surfaceKind: 'page', surfaceName: 'Careers', db, rootComponent: 'Site', factRecord: { ...record, sources: { files: { 'Site.dc.html': d.hash } } }, formLinks: [ { recordId: 'S-2', slug: 'careers', block: 'sgs/form' } ], refs: { 'sgs/form': { kind: 'linked', flag: 'formIsLinked', key: 'formId' } }, openers: {} } );
-	assert.equal( nodeAt( r, 'Root/24#0' ).attributes.url, '?team=Warehouse%20%26%20logistics#careers' );
+	boxLink( r, 0, 'Warehouse%20%26%20logistics', 'the other component' );
 } );
 
 test( 'control: a pill that shares the row with another control takes no link from the row\'s handler', () => {
 	const r = runRows( { second: true } );
 	assert.equal( nodeAt( r, 'Root/24#0' ).attributes.url, undefined, 'the row\'s handler is not the pill\'s alone' );
+	assert.equal( nodeAt( r, 'Root/21#0' )?.attributes.sgsBlockLink, undefined );
 } );
 
-test( 'control: a pill with its own form-opening handler keeps the rule that already links it, and switching the row rule off leaves the pill without a link', () => {
-	const own = runRows( { own: true } );
-	assert.equal( nodeAt( own, 'Root/24#0' ).attributes.url, '?team=Warehouse%20%26%20logistics#careers' );
+test( 'MUST FAIL: a pill whose own handler is the row\'s is the cue too, and switching the opener rule off leaves no link anywhere', () => {
+	boxLink( runRows( { own: true } ), 0, 'Warehouse%20%26%20logistics', 'the same handler' );
 	const off = runRows( {}, ( R ) => delete R.formPrefillOpener );
 	assert.equal( nodeAt( off, 'Root/24#0' ).attributes.url, undefined );
+	assert.equal( nodeAt( off, 'Root/21#0' )?.attributes.sgsBlockLink, undefined );
 } );
 
 test( 'MUST FAIL: typed stars in a span of their own before the words are the button\'s icon, printed before the label', () => {
