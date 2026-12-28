@@ -123,7 +123,7 @@ test( 'MUST FAIL: a part like another whose line runs on other sides has its lin
 } );
 
 test( 'MUST FAIL: every selector named beyond the settings is one the writer takes, as a refused one leaves its part\'s looks unwritten', () => {
-	const refused = ( settings ) => Object.entries( settings ).flatMap( ( [ block, entries ] ) => Object.entries( entries ).flatMap( ( [ part, e ] ) => ( 'string' === typeof e ? [ e ] : [ e.selector, e.first, e.cap, e.odd, e.hover, e.glyphs?.selector, e.reached?.selector, ...Object.values( e.split || {} ) ] )
+	const refused = ( settings ) => Object.entries( settings ).flatMap( ( [ block, entries ] ) => Object.entries( entries ).flatMap( ( [ part, e ] ) => ( 'string' === typeof e ? [ e ] : [ e.selector, e.first, e.cap, e.odd, e.hover, e.glyphs?.selector, e.reached?.selector, e.itemColour?.selector, ...Object.values( e.split || {} ) ] )
 		.filter( ( sel ) => 'string' === typeof sel && null === partSelector( { block, part, named: sel } ) ).map( ( sel ) => `${ block } ${ part }: ${ sel }` ) ) );
 	const { beyondSettings } = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ) ) );
 	assert.deepEqual( refused( beyondSettings ), [] );
@@ -178,4 +178,26 @@ test( 'MUST FAIL: a look the block paints from its own settings carries the fami
 	const out = looks( { selector: '.x', yields: { color: '^pillText' } }, { p: every( [ inst( { color: '#111', 'border-radius': '4px' } ) ] ) } );
 	assert.equal( find( out, 'color' ).yields, '^pillText' );
 	assert.equal( find( out, 'border-radius' ).yields, undefined );
+} );
+
+const tile = ( from, angle = '135deg', to = 'rgb(239, 234, 226)' ) => inst( {}, { styles: { 'background-image': `linear-gradient(${ angle }, ${ from }, ${ to })` } } );
+
+test( 'MUST FAIL: tiles shaded from their own colour to one ground are written as one paint with the colour variable', () => {
+	const entry = { itemColour: { selector: '.tile', variable: '--own' } };
+	const [ l, ...more ] = looks( entry, { p: every( [ tile( 'rgb(198, 164, 105)' ), tile( 'rgb(27, 27, 27)' ) ] ) } );
+	assert.deepEqual( [ l.selector, l.property, l.direct, l.itemPaint, l.conflicts, more.length ], [ '.tile', 'background-image', true, true, undefined, 0 ] );
+	assert.equal( l.draft[ 1440 ], 'linear-gradient(135deg, var(--own), rgb(239, 234, 226))' );
+	const [ other ] = looks( entry, { p: every( [ tile( 'rgb(1, 1, 1)', '135deg' ), tile( 'rgb(2, 2, 2)', '90deg' ) ] ) } );
+	assert.ok( other.conflicts?.length, 'tiles that differ in more than their colour are reported' );
+	assert.deepEqual( looks( entry, { p: every( [ tile( 'rgb(1, 1, 1)' ), tile( 'rgb(1, 1, 1)' ) ] ) } ), [], 'one shared paint is no item colour' );
+	assert.deepEqual( looks( entry, { p: every( [ inst(), inst() ] ) } ), [], 'flat copies take nothing' );
+	const photo = ( u ) => inst( {}, { styles: { 'background-image': `url("${ u }")` } } );
+	assert.deepEqual( looks( entry, { p: every( [ photo( 'a.jpg' ), photo( 'b.jpg' ) ] ) } ), [], 'a photo is no paint to save' );
+} );
+
+test( 'a colour drawn twice in one paint stands as the variable both times', async () => {
+	const { itemPaint } = await import( '../lib/part-look-beyond.mjs' );
+	const stripe = ( c ) => `linear-gradient(135deg, ${ c } 50%, ${ c } 60%, rgb(0, 0, 0) 60%)`;
+	assert.equal( itemPaint( [ stripe( '#aaaaaa' ), stripe( '#bbbbbb' ) ], '--own' ).value, stripe( 'var(--own)' ) );
+	assert.deepEqual( itemPaint( [ 'linear-gradient(#111111, #222222)', 'linear-gradient(#333333, #444444)' ], '--own' ), { differs: true }, 'two colours that differ are not one item colour' );
 } );

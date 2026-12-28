@@ -20,6 +20,8 @@
 //              the part itself where every copy of it is read
 //   fills      the part whose width it shares when it fills its box: it is then drawn right across, its words in the middle
 //   glyphs     { of, selector }: the sign each copy of `of` holds (a tick in each step's disc), drawn on the copy in the same place
+//   itemColour { selector, variable }: the copies' paint differs only by each copy's own colour, which the live copy carries in `variable`:
+//              one paint is written there with the variable in that place (itemPaint). The part's other looks are left to its settings
 // Pure: the located instances in, rows in lib/fill-part-look.mjs::cssLooksOf's shape out (`direct`: written whatever the block's stylesheet states).
 import { WIDTHS } from './fill-regap.mjs';
 
@@ -36,6 +38,25 @@ export function oddOne( values ) {
 	const keys = values.map( ( v ) => JSON.stringify( v ) );
 	const alone = keys.map( ( k, i ) => i ).filter( ( i ) => 1 === keys.filter( ( k ) => k === keys[ i ] ).length );
 	return keys.length > 2 && 1 === alone.length && 2 === new Set( keys ).size ? alone[ 0 ] : -1;
+}
+
+const COLOUR = /(?:rgba?|hsla?|oklab|oklch|lab|lch|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi;
+
+// The one paint of copies whose gradients differ only in a colour of each copy's own (tiles shaded from the item's colour to one ground):
+// `value` is the gradient with `variable` in that place. `differs` where the copies differ in anything else, null where no two gradients differ.
+export function itemPaint( paints, variable ) {
+	const drawn = paints.map( clean ).filter( ( p ) => p.includes( 'gradient(' ) && ! p.includes( 'url(' ) );
+	if ( new Set( drawn ).size < 2 ) {
+		return null;
+	}
+	const colours = drawn.map( ( p ) => p.match( COLOUR ) || [] );
+	const own = ( colours[ 0 ] || [] ).map( ( c, n ) => n ).filter( ( n ) => colours.some( ( list ) => list[ n ] !== colours[ 0 ][ n ] ) );
+	const sameShape = 1 === new Set( drawn.map( ( p ) => p.replace( COLOUR, '' ) ) ).size;
+	if ( ! sameShape || ! own.length || ! colours.every( ( list ) => own.every( ( n ) => list[ n ] === list[ own[ 0 ] ] ) ) ) {
+		return { differs: true };
+	}
+	let n = -1;
+	return { value: drawn[ 0 ].replace( COLOUR, ( colour ) => ( own.includes( ++n ) ? `var(${ variable })` : colour ) ) };
 }
 
 // The stated sizes of a part per width, as CSS text. A width the draft states as a minimum is written as one, so the part still grows with its words.
@@ -68,7 +89,7 @@ function sizesOf( { sized, instances } ) {
 
 // `read( part, instances )` gives a part's looks ({ property, draft: { width: value }, conflicts }) as no setting held any of them.
 export function beyondLooks( { part, entry, reads, read } ) {
-	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {} } = 'string' === typeof entry ? { selector: entry } : entry;
+	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {}, itemColour = null } = 'string' === typeof entry ? { selector: entry } : entry;
 	const instances = reads[ part ] || {};
 	const out = [];
 	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
@@ -82,6 +103,11 @@ export function beyondLooks( { part, entry, reads, read } ) {
 		return out;
 	}
 	const copies = instances[ WIDEST ] || [];
+	if ( itemColour ) {
+		const paints = WIDTHS.map( ( w ) => [ w, itemPaint( ( instances[ w ] || [] ).map( ( i ) => i.styles?.[ 'background-image' ] ), itemColour.variable ) ] );
+		const differs = paints.filter( ( [ , p ] ) => p?.differs ).map( ( [ width ] ) => ( { width, copies: true } ) );
+		paints.some( ( [ , p ] ) => p ) && put( { property: 'background-image', draft: Object.fromEntries( paints.map( ( [ w, p ] ) => [ w, p?.value ?? null ] ) ), ...( differs.length ? { conflicts: differs } : {} ) }, { selector: itemColour.selector, direct: true, itemPaint: true } );
+	}
 	if ( first && copies.length > 1 ) {
 		const drawn = copies.map( ( c ) => new Map( read( part, { [ WIDEST ]: [ c ] } ).map( ( l ) => [ l.property, l.draft[ WIDEST ] ?? null ] ) ) );
 		for ( const property of new Set( drawn.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {

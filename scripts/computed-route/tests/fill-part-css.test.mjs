@@ -565,3 +565,10 @@ test( 'MUST FAIL: a look is left to the block where it saves a setting of the fa
 	assert.equal( r.writes.length, 0 );
 	assert.equal( node.attributes.sgsCustomCss, undefined );
 } );
+
+test( 'MUST FAIL: a paint in the item\'s own colour is written on its selector, though a paint is no look written otherwise', () => {
+	const paint = 'linear-gradient(135deg, var(--own), rgb(239, 234, 226))';
+	const given = ( over ) => run( [ look( 'pill', 'background-image', paint, { beyond: true, direct: true, ...over } ) ] ).css;
+	assert.match( given( { itemPaint: true } ), /& \.sgs-account__pill \{ background-image: linear-gradient\(135deg, var\(--own\), rgb\(239, 234, 226\)\); \}/ );
+	assert.equal( given( {} ), '' );
+} );

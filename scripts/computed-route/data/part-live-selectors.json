@@ -85,6 +85,11 @@
 	},
 	"emptyView": { "sgs/accordion": { "part": ".sgs-accordion__empty", "message": "filterEmptyMessage", "link": "filterEmptyLink" } },
 	"beyondSettings": {
+		"sgs/buybox": {
+			"pick-swatch": {
+				"itemColour": { "selector": ".sgs-buybox__pick-box .sgs-option-picker__swatch--colour", "variable": "--sgs-op-swatch-bg" }
+			}
+		},
 		"sgs/account": {
 			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },
 			"cardBox": ".sgs-account__orders-list .sgs-account__order",
