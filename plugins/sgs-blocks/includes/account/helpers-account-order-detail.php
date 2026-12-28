@@ -272,7 +272,7 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 		}
 		$html .= '<div class="sgs-account__od-head"><div><h2 class="sgs-account__heading sgs-account__od-title">' . esc_html( strtr( $text( 'orderDetailTitle', '#{order}' ), array( '{order}' => $num ) ) ) . '</h2>'
 			. '<p class="sgs-account__od-placed">' . $fill( $text( 'orderDetailPlacedText', 'Placed {date}' ) ) . '</p></div>'
-			. '<span class="sgs-account__od-status">' . esc_html( sgs_account_order_pill_name( $order, $attributes ) ) . '</span></div>';
+			. '<span class="sgs-account__od-status sgs-account__od-status--status-' . esc_attr( (string) $order->get_status() ) . '">' . esc_html( sgs_account_order_pill_name( $order, $attributes ) ) . '</span></div>';
 
 		$steps = $on( 'orderDetailProgress' ) ? sgs_account_order_steps( $order, $attributes ) : array();
 		if ( array() !== $steps ) {

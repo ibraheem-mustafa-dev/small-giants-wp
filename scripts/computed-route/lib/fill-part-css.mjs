@@ -577,6 +577,13 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : atDefault() ? 'the-setting-default-shows-it' : 'setting-left-empty', names );
 				continue;
 			}
+			// The entry's `yields` names a setting family that paints this place itself (the order badge's status colours).
+			const family = look.yields && new RegExp( look.yields );
+			const yielded = family ? Object.keys( node.attributes || {} ).filter( ( n ) => family.test( n ) && node.attributes[ n ] ).join( ', ' ) : '';
+			if ( yielded ) {
+				decline( look, 'a-setting-already-holds-it', yielded );
+				continue;
+			}
 			// One owner: a setting of the node that already states this on the very class written keeps it, whatever the part's
 			// settings are said not to reach (lib/setting-holds.mjs).
 			const owner = ! POINTED.has( look.state ) && cls && sel === `.${ cls }` ? settingHolding( { db, block, attributes: node.attributes, part: cls, prop: look.property, values, snapshot } ) : null;

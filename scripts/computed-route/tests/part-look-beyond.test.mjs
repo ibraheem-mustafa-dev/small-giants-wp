@@ -172,3 +172,9 @@ test( 'MUST FAIL: the length of line the block keeps a part to is the draft\'s: 
 	assert.deepEqual( at( { 'decl:max-width': '480px' } )[ 0 ][ 2 ], '480px' );
 	assert.deepEqual( looks( { cap: '.lost .intro' }, { p: {} } ), [], 'a part the draft does not draw' );
 } );
+
+test( 'MUST FAIL: a look the block paints from its own settings carries the family that yields it', () => {
+	const out = looks( { selector: '.x', yields: { color: '^pillText' } }, { p: every( [ inst( { color: '#111', 'border-radius': '4px' } ) ] ) } );
+	assert.equal( find( out, 'color' ).yields, '^pillText' );
+	assert.equal( find( out, 'border-radius' ).yields, undefined );
+} );

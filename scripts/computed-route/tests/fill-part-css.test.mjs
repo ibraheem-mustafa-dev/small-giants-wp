@@ -555,3 +555,13 @@ test( 'the swatch filter\'s chips are told apart from the word chips by the tree
 	assert.equal( found.length, 1 );
 	assert.equal( found[ 0 ], tree[ 0 ].innerBlocks[ 3 ].innerBlocks[ 0 ] );
 } );
+
+test( 'MUST FAIL: a look is left to the block where it saves a setting of the family that paints it', () => {
+	const flatLook = () => look( 'pill', 'color', '#111111', { beyond: true, yields: '^ordersPill[A-Za-z]*Text$' } );
+	const flat = run( [ flatLook() ] );
+	assert.match( flat.account.attributes.sgsCustomCss, /color: #111111/ );
+	const node = { name: 'sgs/account', attributes: { ordersPillCompletedText: 'success' } };
+	const r = partCssWrites( { looks: [ flatLook() ], nodes: [ { index: 0, name: 'sgs/account', parent: null, targets: [] } ], flat: [ node ], refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, {} ] ) ) }, db: dbOf(), unmapped: [], sheet: () => SHEET } );
+	assert.equal( r.writes.length, 0 );
+	assert.equal( node.attributes.sgsCustomCss, undefined );
+} );

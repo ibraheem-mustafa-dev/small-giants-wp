@@ -7,6 +7,7 @@
 //   whole      the live element wears another part's or the theme's look (a button that is a link): every look is written, and one the draft does
 //              not draw is written as nothing
 //   sized      the sizes the draft states for it that its content does not give it: width, height, min-height, transform
+//   yields     { property: pattern }: the look is left to the block where it saves a setting whose name matches, which paints that place
 //   split      { property: selector }: a look that belongs to one state of the part's copies (a reached step's ground)
 //   first      the selector of the first copy: a look it alone draws (the default address card's shadow) is written there. An entry with only
 //              `first`, `cap` or `hover` leaves the part's other looks to its settings
@@ -67,10 +68,10 @@ function sizesOf( { sized, instances } ) {
 
 // `read( part, instances )` gives a part's looks ({ property, draft: { width: value }, conflicts }) as no setting held any of them.
 export function beyondLooks( { part, entry, reads, read } ) {
-	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null } = 'string' === typeof entry ? { selector: entry } : entry;
+	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {} } = 'string' === typeof entry ? { selector: entry } : entry;
 	const instances = reads[ part ] || {};
 	const out = [];
-	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...more } );
+	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
 	if ( glyphs ) {
 		( reads[ glyphs.of ]?.[ WIDEST ] || [] ).forEach( ( i, n ) => {
 			const sign = clean( i.text );

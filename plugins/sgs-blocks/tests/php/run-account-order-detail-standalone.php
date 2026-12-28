@@ -147,7 +147,7 @@ ok( $has && 'Arrived' === sgs_account_order_pill_name( new Fake_Order( 'complete
 ok( $has && 'Posted out' === sgs_account_order_pill_name( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ), $pill_off ), 'an empty delivered wording keeps the completed wording' );
 ok( $has && 'Processing' === sgs_account_order_pill_name( new Fake_Order( 'processing', 'flat_rate', $ago( 4 ) ), $pill ), 'another status never takes the delivered wording' );
 ok( $has && 'Posted out' === sgs_account_order_pill_name( new Fake_Order( 'completed', 'flat_rate', $ago( 30 ) ), array( 'orderCompletedStep' => 'delivered' ) + $pill ), 'with orderCompletedStep delivered the delivered wording is never used' );
-ok( $has && false !== strpos( sgs_account_order_detail_html( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ), $pill ), 'od-status">Arrived<' ), 'the order page pill prints the delivered wording' );
+ok( $has && false !== strpos( sgs_account_order_detail_html( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ), $pill ), 'od-status--status-completed">Arrived<' ), 'the order page pill prints the delivered wording' );
 ok( $has && false !== strpos( sgs_account_orders_list_html( array( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ) ), $pill ), 'order-status">Arrived<' ), 'the orders list pill prints the delivered wording' );
 
 // Two columns: what was bought and paid in one, what is about the order in the other; the same parts as the one column.
@@ -225,5 +225,9 @@ ok( array( '\P\l\a\c\e\d D j M' ) === $GLOBALS['date_formats'], 'the list keeps 
 $GLOBALS['date_formats'] = array();
 sgs_account_order_steps( new Fake_Order(), array( 'ordersDateFormat' => '\T\o\d\a\y' ) + $worded );
 ok( array( '\T\o\d\a\y' ) === $GLOBALS['date_formats'], 'a format that is words alone is kept' );
+ok( false !== strpos( sgs_account_order_detail_html( new Fake_Order( 'completed' ), $all ), 'sgs-account__od-status sgs-account__od-status--status-completed"' ), 'the order page badge carries its status, as the list row does' );
+require_once $base . '/includes/account/helpers-account-look-css.php';
+$sgs_pill_calls = implode( ',', array_keys( sgs_account_order_pill_settings() ) );
+ok( 'pending,processing,on-hold,completed,cancelled,refunded,failed' === $sgs_pill_calls, 'one list of status colour settings serves the list and the badge' );
 echo $failures ? "\n$failures FAILED\n" : "\nALL PASSED\n";
 exit( $failures ? 1 : 0 );

@@ -155,6 +155,25 @@ if ( ! function_exists( 'sgs_account_menu_look_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_account_order_pill_settings' ) ) {
+	/**
+	 * The status pill colour settings, shared by the orders list and the order page's badge.
+	 *
+	 * @return array<string, array{0:string,1:string}> Status slug => background attribute, text attribute.
+	 */
+	function sgs_account_order_pill_settings(): array {
+		return array(
+			'pending'    => array( 'ordersPillPendingBackground', 'ordersPillPendingText' ),
+			'processing' => array( 'ordersPillProcessingBackground', 'ordersPillProcessingText' ),
+			'on-hold'    => array( 'ordersPillOnHoldBackground', 'ordersPillOnHoldText' ),
+			'completed'  => array( 'ordersPillCompletedBackground', 'ordersPillCompletedText' ),
+			'cancelled'  => array( 'ordersPillCancelledBackground', 'ordersPillCancelledText' ),
+			'refunded'   => array( 'ordersPillRefundedBackground', 'ordersPillRefundedText' ),
+			'failed'     => array( 'ordersPillFailedBackground', 'ordersPillFailedText' ),
+		);
+	}
+}
+
 if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 	/**
 	 * Orders list: row fill, hairlines, hover, padding, the cell type and colours, the status pills, and the empty state card.
@@ -282,17 +301,7 @@ if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 					),
 				)
 			);
-			// status slug => background attribute, text attribute.
-			$stats = array(
-				'pending'    => array( 'ordersPillPendingBackground', 'ordersPillPendingText' ),
-				'processing' => array( 'ordersPillProcessingBackground', 'ordersPillProcessingText' ),
-				'on-hold'    => array( 'ordersPillOnHoldBackground', 'ordersPillOnHoldText' ),
-				'completed'  => array( 'ordersPillCompletedBackground', 'ordersPillCompletedText' ),
-				'cancelled'  => array( 'ordersPillCancelledBackground', 'ordersPillCancelledText' ),
-				'refunded'   => array( 'ordersPillRefundedBackground', 'ordersPillRefundedText' ),
-				'failed'     => array( 'ordersPillFailedBackground', 'ordersPillFailedText' ),
-			);
-			foreach ( $stats as $slug => $pair ) {
+			foreach ( sgs_account_order_pill_settings() as $slug => $pair ) {
 				$status_pill = $row_list
 					? $table . ' .sgs-account__order--status-' . $slug . ' .sgs-account__order-status'
 					: $table . ' .woocommerce-orders-table__row--status-' . $slug . ' .woocommerce-orders-table__cell-order-status';
@@ -607,7 +616,15 @@ if ( ! function_exists( 'sgs_account_order_detail_look_css' ) ) {
 	 * @return string CSS text (may be '').
 	 */
 	function sgs_account_order_detail_look_css( array $attributes, string $root_sel ): string {
-		return sgs_typography_css_rule( $attributes, 'orderDetailText', $root_sel . ' .sgs-account__od-text', '', false, false, sgs_object_attr_keys( 'sgs/account' ) );
+		// The order page's status badge takes the same pill colours as the order's row in the list.
+		$badge = $root_sel . ' .sgs-account__od-status';
+		$css   = sgs_fill_states_css( $badge, $attributes, array( 'base' => 'ordersPillBackground' ) )
+			. sgs_text_states_css( $badge, $attributes, array( 'base' => 'ordersPillText' ) );
+		foreach ( sgs_account_order_pill_settings() as $slug => $pair ) {
+			$css .= sgs_fill_states_css( $badge . '--status-' . $slug, $attributes, array( 'base' => $pair[0] ) )
+				. sgs_text_states_css( $badge . '--status-' . $slug, $attributes, array( 'base' => $pair[1] ) );
+		}
+		return $css . sgs_typography_css_rule( $attributes, 'orderDetailText', $root_sel . ' .sgs-account__od-text', '', false, false, sgs_object_attr_keys( 'sgs/account' ) );
 	}
 }
 
