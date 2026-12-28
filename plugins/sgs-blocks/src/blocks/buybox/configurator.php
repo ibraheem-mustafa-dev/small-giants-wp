@@ -227,7 +227,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 		// The tile settings reach the groups drawn as tiles only.
 		$tile_box = $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker--tile';
 		$css      = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTilePadding'] ?? null, $tile_box . ' .sgs-option-picker__pill--tile' ) );
-		$t_gap = sgs_css_length_value( (string) ( $attributes['pickTileGap'] ?? '' ) );
+		$t_gap    = sgs_css_length_value( (string) ( $attributes['pickTileGap'] ?? '' ) );
 		if ( '' !== $t_gap ) {
 			$css[] = $tile_box . ' .sgs-option-picker__options{gap:' . $t_gap . ';}';
 		}
