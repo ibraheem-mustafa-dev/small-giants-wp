@@ -14,9 +14,10 @@
 //                                same parent, are its filter chips; the settings turn them on. `look` names the settings the
 //                                chips' own paint goes to: `rest` ({ setting: css property }) from the chip most of the row
 //                                looks like, `active` from the one that differs, `padding` the resting chip's box,
-//                                `height` ({ setting, floor }) its height where that is under the block's minimum, `hold`
-//                                ({ hover setting: css property }) the hover the block draws by itself, saved at the resting
-//                                value where the chips state no hover of their own for that property
+//                                `height` ({ setting, floor }) its height where that is under the block's minimum. `hover`
+//                                and `hold` ({ hover setting: css property }) take the value the chips' own hover states for
+//                                that property; `hold` names the hovers the block draws by itself, saved at the resting
+//                                value where the chips state none
 import { glyphy } from './skeleton-part-pairing.mjs';
 import { hoverDeclarations } from './apply-hover-span.mjs';
 
@@ -41,6 +42,19 @@ function absorb( { e, rowOf, kids, into, why } ) {
 export const resting = ( e, property ) => e.resolved?.[ '1440' ]?.[ property ] ?? new RegExp( `(?:^|;)\\s*${ property }\\s*:\\s*([^;]+)`, 'i' ).exec( e.attrs?.style ?? '' )?.[ 1 ]?.trim() ?? null;
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 
+// The value a hover declaration gives a computed property, through the shorthand that sets it: '' where it states one
+// that is no literal (a var() or a bound value), null where it states none.
+function statedHover( decl, property ) {
+	const shorthand = property.startsWith( 'border-' ) ? property.replace( /-(?:top|right|bottom|left)-/, '-' ) : property.replace( /-color$/, '' );
+	const name = [ property, shorthand ].find( ( n ) => undefined !== decl[ n ] );
+	if ( ! name ) {
+		return null;
+	}
+	const value = /^(?:[a-z-]+\((?:[^()]|\([^()]*\))*\)|[^\s!]+)/i.exec( decl[ name ] )?.[ 0 ] ?? '';
+	// A `background` holding more than its colour is an image or a position, which no colour setting takes.
+	return /var\(|\{\{/.test( value ) || ( 'background' === name && value !== decl[ name ] ) ? '' : value;
+}
+
 // The settings the row's chips state through `look`. A value the chips do not record is left out.
 function chipLook( look, buttons, has ) {
 	const out = {};
@@ -56,8 +70,8 @@ function chipLook( look, buttons, has ) {
 	1 === others.length && Object.entries( look.active || {} ).forEach( ( [ setting, property ] ) => set( setting, resting( others[ 0 ], property ) ) );
 	// Nothing is held where the element's start tag is cut off (the inventory keeps its first characters only).
 	const whole = /^\s*<(?:"[^"]*"|[^">])*>/.test( rest.snippet ?? '' );
-	const stated = Object.keys( hoverDeclarations( { source: { code: rest.snippet } } ) );
-	whole && Object.entries( look.hold || {} ).forEach( ( [ setting, property ] ) => stated.some( ( p ) => p === property || property.startsWith( `${ p }-` ) ) || set( setting, resting( rest, property ) ) );
+	const decl = hoverDeclarations( { source: { code: rest.snippet } } );
+	whole && Object.entries( { ...look.hover, ...look.hold } ).forEach( ( [ setting, property ] ) => set( setting, statedHover( decl, property ) ?? ( look.hold?.[ setting ] ? resting( rest, property ) : null ) ) );
 	const sides = SIDES.map( ( side ) => [ side, resting( rest, `padding-${ side }` ) ] );
 	look.padding && sides.every( ( [ , v ] ) => null != v ) && set( look.padding, { desktop: Object.fromEntries( sides ) } );
 	// A chip the draft draws shorter than the block's floor keeps the draft's height at every width.

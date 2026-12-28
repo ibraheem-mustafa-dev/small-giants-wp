@@ -140,7 +140,24 @@ test( 'G42 chips: a hover the grid draws by itself is held at the resting chip w
 		return [ node.decided.filterBackgroundHover, node.decided.filterTextColourHover ];
 	};
 	assert.deepEqual( run( tag ), [ 'rgb(255, 255, 255)', 'rgb(30, 42, 60)' ], 'a border hover alone leaves fill and text held' );
-	assert.deepEqual( run( '<button style-hover="background:#000">' ), [ undefined, 'rgb(30, 42, 60)' ], 'a fill the draft moves is not held' );
-	assert.deepEqual( run( '<button style-hover="color:red;background-color:#000">' ), [ undefined, undefined ] );
+	assert.deepEqual( run( '<button style-hover="background:#000">' ), [ '#000', 'rgb(30, 42, 60)' ], 'a fill the draft moves is saved, not held' );
+	assert.deepEqual( run( '<button style-hover="color:red;background-color:#000">' ), [ '#000', 'red' ] );
+	assert.deepEqual( run( '<button style-hover="background:url(a.png) center;color:var(--ink)">' ), [ undefined, undefined ], 'a hover no colour setting takes is neither saved nor held' );
 	assert.deepEqual( run( '<button style="padding:1px' ), [ undefined, undefined ], 'a cut-off start tag holds nothing' );
 } );
+
+test( 'filter chips: a border colour the draft states on hover is saved, and none is held where it states none (MUST FAIL when not saved)', () => {
+	const chip = ( key, snippet ) => ( { ...el( key, 'button', 'bar', key ), snippet, resolved: { 1440: { 'border-top-color': 'rgba(30, 42, 60, 0.16)' } } } );
+	const hover = { filterBorderColourHover: 'border-top-color' };
+	const run = ( snippet ) => {
+		const node = { name: 'sgs/post-grid', attributes: {} };
+		const els = [ el( 'wrap', 'div', 'root' ), el( 'bar', 'div', 'wrap' ), chip( 'b0', snippet ), chip( 'b1', snippet ), el( 'grid', 'div', 'wrap' ) ];
+		removedConsumers( { cfg: { chips: [ { ...CFG.chips[ 0 ], look: { rest: {}, hover } } ] }, nodes: new Map( [ [ 'grid', node ] ] ), m: model( els ), rowOf: blogRows() } );
+		return node.decided?.filterBorderColourHover;
+	};
+	assert.equal( run( '<button style-hover="border-color:#0A7EA8">' ), '#0A7EA8' );
+	assert.equal( run( '<button style-hover="border-color:rgb(10, 126, 168) red">' ), 'rgb(10, 126, 168)', 'the shorthand\'s first value is the top side' );
+	assert.equal( run( '<button style-hover="border-top-color:red">' ), 'red' );
+	assert.equal( run( '<button style-hover="color:red">' ), undefined );
+} );
+
