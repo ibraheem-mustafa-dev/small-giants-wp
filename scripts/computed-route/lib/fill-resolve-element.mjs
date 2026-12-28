@@ -43,6 +43,7 @@ import { reachesChildren } from './fill-parent-preset.mjs';
 import { recordPartPaint } from './fill-part-inherit.mjs';
 import { echoFollowers, colourEcho, holdEchoedColour, echoRecord } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart, drawnAttributes } from './fill-glyph-ink.mjs';
+import { INLINE_LEVEL } from './fill-inline-box.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -249,7 +250,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		const ctx = { display: s.layoutDisplay, 'flex-direction': s.styles?.[ 'flex-direction' ], 'flex-wrap': s.styles?.[ 'flex-wrap' ] };
 		return undefined !== dflt && sameAlignment( p, v, dflt, ctx ) ? dflt : 'flex-start';
 	};
-	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? startEdge( s, p, 'normal' ) : s.styles?.[ p ] ) ) );
+	// The layout model is the inner element's, the box level the element's own: a block-level frame round an `inline-flex` lane is
+	// `flex`, so the frame is never read as shrinking to its content.
+	const boxDisplay = ( s ) => ( INLINE_LEVEL.test( String( s.styles?.display ?? '' ).trim() ) ? s.layoutDisplay : s.layoutDisplay.replace( /^inline-/, '' ) );
+	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? boxDisplay( s ) : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? startEdge( s, p, 'normal' ) : s.styles?.[ p ] ) ) );
 	const fontPx = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => [ w, parseFloat( s.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	// A value that paints nothing at a width (lib/fill-prop.mjs::notPainted: a gap on a box laying out no flex or grid items,
 	// an outline or border side with no width, a decoration with no line, a 0s transition) is left out there and recorded
