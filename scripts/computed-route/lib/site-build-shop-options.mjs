@@ -802,6 +802,31 @@ export const READERS = {
 		const out = chips.filter( ( e ) => ! e.inRail );
 		return yes( out.length ? 'bar' : 'panel', `a picked filter's chip sits ${ out.length ? 'outside' : 'inside' } the filter panel at ${ WIDE } ("${ squash( ( out[ 0 ] || chips[ 0 ] ).words ) }")` );
 	},
+	// The chips of a chosen filter outside the panel, painted with a ground of their own, are the theme's filled pills; a chip
+	// with none (or a white one) is its outlined look, the default.
+	activeLook: ( ev ) => {
+		const chips = chosenChips( ev );
+		// A button whose template the panel also draws is one of the panel's own choices, not the chip of a picked one.
+		const tplOf = ( e ) => String( e.key ).replace( /#\d+$/, '' );
+		const panels = new Set( chips.filter( ( e ) => e.inRail ).map( tplOf ) );
+		const out = chips.filter( ( e ) => shownAt( e, WIDE ) && ! e.inRail && ! panels.has( tplOf( e ) ) );
+		if ( ! ev.rail || ! out.length ) {
+			return no( 'no state the draft\'s own filters open showed a chosen filter outside the panel' );
+		}
+		const ground = ( e ) => styleOf( e, 'background-color' ) ?? styleOf( e, 'background' );
+		const filled = out.filter( ( e ) => ! /^(none|transparent|white|#fff(?:fff)?|rgb\(255, ?255, ?255\))?$/i.test( ground( e ) ?? '' ) );
+		return filled.length === out.length ? yes( 'pills', `a chosen filter's chip is painted ${ ground( out[ 0 ] ) } ("${ squash( out[ 0 ].words ) }")` ) : no( 'the draft\'s chosen filters have no ground of their own, so the outlined chips stay' );
+	},
+	// A drop-down whose styles leave the arrow to the browser: the browser's own arrow, which the box makes room for.
+	sortArrow: ( ev ) => {
+		const s = sortOf( ev );
+		if ( ! s || ! ev.source ) {
+			return no( s ? 'the draft\'s own styles are not to hand to show who draws the arrow' : 'the page draws no one sort drop-down' );
+		}
+		const style = s.select.attrs?.style || '';
+		const drawn = /(?:^|;)\s*(?:-webkit-)?appearance\s*:\s*none/i.test( style ) || /url\(|gradient\(/i.test( `${ styleOf( s.select, 'background' ) ?? '' } ${ styleOf( s.select, 'background-image' ) ?? '' }` ) || /(?:^|[\s,}>])select\b[^{}]*\{[^{}]*appearance\s*:\s*none/i.test( ev.source );
+		return drawn ? no( 'the draft draws the drop-down\'s arrow itself' ) : yes( 'browser', 'the draft\'s sort drop-down keeps the browser\'s own arrow' );
+	},
 	activePrefix: ( ev ) => {
 		const chips = chosenChips( ev );
 		const kinds = [ ...new Set( chips.map( ( e ) => e.grouped ) ) ];

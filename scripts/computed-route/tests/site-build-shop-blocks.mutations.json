@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const length = `${ Math.round( n * 100 ) / 100 }px`;",
-		"replace": "const length = `${ Math.round( n ) }px`;",
+		"find": "const length = `${ Math.round( Number( written[ 1 ] ) * 100 ) / 100 }${ written[ 2 ] || 'px' }`;",
+		"replace": "const length = `${ Math.round( Number( written[ 1 ] ) ) }${ written[ 2 ] || 'px' }`;",
 		"why": "a length loses its decimals"
 	},
 	{

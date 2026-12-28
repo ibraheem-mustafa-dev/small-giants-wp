@@ -76,8 +76,13 @@ function convert( row, part, value ) {
 			const count = Math.round( n );
 			return count >= row.min && count <= row.max ? { value: count } : { why: `${ value } columns are outside the block's ${ row.min } to ${ row.max }` };
 		}
-		const length = `${ Math.round( n * 100 ) / 100 }px`;
-		return Number.isFinite( n ) && n >= 0 ? { value: 'first-track' === row.control ? `${ length } 1fr` : length } : { why: `"${ value }" is not a length in pixels` };
+		// A bare number is pixels; a written length keeps its own unit.
+		const written = /^(\d+(?:\.\d+)?|\.\d+)(px|rem|em)?$/.exec( String( value ).trim() );
+		if ( ! written ) {
+			return { why: `"${ value }" is not a length in pixels, rem or em` };
+		}
+		const length = `${ Math.round( Number( written[ 1 ] ) * 100 ) / 100 }${ written[ 2 ] || 'px' }`;
+		return { value: 'first-track' === row.control ? `${ length } 1fr` : length };
 	}
 	if ( 'select-width' === row.control ) {
 		// A tier is the select's own value (the blank default is its `defaultWidth`); any other width is the custom width, exactly as the draft states it

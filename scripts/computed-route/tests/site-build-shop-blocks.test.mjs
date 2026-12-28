@@ -251,6 +251,14 @@ test( 'MUST FAIL: a gap needs both sides for a device; a lone column or row gap 
 	assert.equal( wide.unplaced.length, 2 );
 } );
 
+test( 'MUST FAIL: a length setting takes the reader\'s written length as it is and a bare number as pixels', () => {
+	const at = ( v ) => placeShopSettings( [ node( 'woocommerce/product-filters' ) ], decided( { sgs_shop_filter_drawer_pad_inline: v } ) );
+	for ( const [ said, kept ] of [ [ '24px', '24px' ], [ 24, '24px' ], [ '42px', '42px' ], [ '1.5rem', '1.5rem' ] ] ) {
+		assert.deepEqual( attrsOf( at( said ).tree, 'woocommerce/product-filters' ).sgsShopDrawerPaddingInline, { desktop: kept }, String( said ) );
+	}
+	assert.equal( at( 'calc(1px + 2px)' ).unplaced.length, 1 );
+} );
+
 test( 'MUST FAIL: the sort menu lines become rows of an ordering key and its words, and a line with no words is refused', () => {
 	const ok = placeShopSettings( TREE(), decided( { sgs_shop_sort_menu: 'menu_order|Featured\nprice-desc|Price | high to low' } ) );
 	assert.deepEqual( attrsOf( ok.tree, 'woocommerce/catalog-sorting' ).sgsShopSortOptions, [ { value: 'menu_order', label: 'Featured' }, { value: 'price-desc', label: 'Price | high to low' } ] );

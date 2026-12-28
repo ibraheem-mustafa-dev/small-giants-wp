@@ -7,10 +7,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOP_OPTIONS, decideShopOptions, ownAlternatives, placeSwatchGap, planShopOptions, planShopBlocks, readShopArtefacts, runShopOptions, shopBlockTree, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
+import { READERS, SHOP_OPTIONS, decideShopOptions, ownAlternatives, placeSwatchGap, planShopOptions, planShopBlocks, readShopArtefacts, runShopOptions, shopBlockTree, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
 import { sortOptionsOf } from '../lib/template-piece-shop-sort.mjs';
 import { inventoryIndex } from '../lib/template-piece-draft.mjs';
 import { logicOf } from '../lib/shop-parts-logic.mjs';
+import { placeShopSettings } from '../lib/site-build-shop-blocks.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 
@@ -111,12 +112,34 @@ test( 'MUST FAIL: the shop draft decides the theme\'s shop options: the drawer w
 		sgs_shop_toggle_place: 'toolbar',
 		sgs_shop_sticky_trigger: false,
 		sgs_shop_filter_boolean_position: 'bottom',
+		sgs_shop_sort_arrow: 'browser',
 		sgs_shop_sort_size: 13.5,
 	} );
 	// Every option of the data file is either decided or reported with its reason, once.
 	const named = [ ...Object.keys( d.set ), ...d.unread.map( ( u ) => u.option ) ];
 	assert.deepEqual( [ ...named ].sort(), SHOP_OPTIONS.map( ( o ) => o.option ).sort() );
 	assert.ok( d.unread.every( ( u ) => u.why ) );
+} );
+
+test( 'MUST FAIL: a painted chip outside the panel is the filled pill, a plain one is not, and a drop-down drawn by the draft takes no browser arrow', () => {
+	const catalogue = { facets: [ { terms: [ { name: 'Men' } ] } ] };
+	const chip = ( style, inRail = false ) => ( { key: 'Root/1#0', tag: 'button', words: 'Men', attrs: { style }, visible: { 1440: true }, inRail } );
+	const look = ( added ) => READERS.activeLook( { rail: {}, catalogue, added } );
+	assert.equal( look( [ chip( 'background: rgb(20, 20, 20); color: rgb(250, 248, 245);' ) ] ).value, 'pills' );
+	assert.equal( look( [ chip( 'background: #fff;' ) ] ).value, undefined );
+	assert.equal( look( [ chip( 'background: rgb(20, 20, 20);', true ) ] ).value, undefined, 'a chip inside the panel says nothing' );
+	// A white button of the panel's own template listed outside it is one of the panel's choices and does not undo the reading.
+	const choice = ( key, inRail ) => ( { ...chip( 'background: rgb(255, 255, 255);', inRail ), key } );
+	assert.equal( look( [ { ...chip( 'background: rgb(20, 20, 20);' ), key: 'Root/1#0' }, choice( 'Root/2#1', true ), choice( 'Root/2#5', false ) ] ).value, 'pills' );
+	for ( const css of [ 'select{appearance:none}', '.a, select { -webkit-appearance: none; }' ] ) {
+		assert.equal( values( decideShopOptions( ARTEFACTS( { source: `${ SOURCE }<style>${ css }</style>` } ) ) ).sgs_shop_sort_arrow, undefined, css );
+	}
+	const drawn = INVENTORY();
+	drawn.elements.find( ( e ) => 4 === e.tpl ).attrs = { style: 'appearance: none; font-size: 13.5px;' };
+	assert.equal( values( decideShopOptions( ARTEFACTS( { inventory: drawn } ) ) ).sgs_shop_sort_arrow, undefined );
+	// What the readers answer, the writer places on the block settings.json names.
+	const placed = placeShopSettings( [ node( 'woocommerce/catalog-sorting' ), node( 'woocommerce/product-filter-removable-chips' ) ], { sgs_shop_sort_arrow: { value: 'browser', evidence: 't' }, sgs_shop_active_look: { value: 'pills', evidence: 't' } } );
+	assert.deepEqual( placed.tree.map( ( n ) => Object.values( n.attributes ) ), [ [ 'browser' ], [ 'pills' ] ] );
 } );
 
 test( 'negative controls: a draft that draws otherwise decides otherwise, and one that draws nothing decides nothing', () => {
