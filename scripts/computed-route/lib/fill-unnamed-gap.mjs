@@ -4,7 +4,7 @@
 // next's, less the margins the two hold themselves. Written where, at a read width, that differs from what the default
 // gives; nothing is written where the children sit side by side or the draft does not give one space. Returns
 // { writes, notes }.
-import { rectAt } from './fill-regap.mjs';
+import { layoutAt } from './fill-regap.mjs';
 import { setAttr } from './tree.mjs';
 import { blockSchema } from './resolve.mjs';
 
@@ -14,7 +14,7 @@ const rootOf = ( rec ) => ( rec?.targets || [] ).find( ( t ) => '' === ( t.slot 
 
 // The space the draft draws between each pair of neighbours at width `w`, when it is one space; null otherwise.
 function drawnGap( reads, targets, w ) {
-	const drawn = targets.map( ( t ) => ( { rect: rectAt( reads, t, w ), styles: reads.widths?.[ w ]?.[ t.id ]?.styles || {}, inFlow: false !== reads.widths?.[ w ]?.[ t.id ]?.inFlow } ) ).filter( ( k ) => k.inFlow && k.rect?.w > 0 && k.rect?.h > 0 );
+	const drawn = targets.map( ( t ) => ( { rect: layoutAt( reads, t, w ), styles: reads.widths?.[ w ]?.[ t.id ]?.styles || {}, inFlow: false !== reads.widths?.[ w ]?.[ t.id ]?.inFlow } ) ).filter( ( k ) => k.inFlow && k.rect?.w > 0 && k.rect?.h > 0 );
 	const gaps = [];
 	for ( let i = 1; i < drawn.length; i++ ) {
 		const [ above, below ] = [ drawn[ i - 1 ], drawn[ i ] ];

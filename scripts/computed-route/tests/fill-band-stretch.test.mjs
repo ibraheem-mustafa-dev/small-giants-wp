@@ -7,11 +7,11 @@ const WIDTHS = [ 375, 768, 1440 ];
 
 // A parent holding two containers. `held` is the parent's styles, `own` the first box's, `tops` the second box's top per
 // width (the first is at 0), `block` the first box's block.
-function world( { block = 'sgs/container', held = { display: 'grid' }, own = { display: 'grid' }, tops = { 375: 0, 768: 0, 1440: 0 } } = {} ) {
+function world( { block = 'sgs/container', held = { display: 'grid' }, own = { display: 'grid' }, tops = { 375: 0, 768: 0, 1440: 0 }, placed = null } = {} ) {
 	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'n0' }, { name: block, attributes: {}, ref: 'n1' }, { name: 'sgs/container', attributes: {}, ref: 'n2' } ];
 	const nodes = flat.map( ( node, index ) => ( { index, name: node.name, parent: index ? 0 : null, node, children: index ? [] : [ 1, 2 ], targets: [ { id: `${ index }:`, index, slot: '', finder: `f${ index }` } ] } ) );
 	const rect = ( y ) => ( { x: 0, y, w: 300, h: 400 } );
-	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: rect( 0 ), styles: held }, '1:': { rect: rect( 0 ), styles: own }, '2:': { rect: rect( tops[ w ] ), styles: {} } } ] ) );
+	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: rect( 0 ), styles: held }, '1:': { rect: rect( 0 ), styles: own }, '2:': { rect: rect( tops[ w ] ), ...( placed ? { layoutRect: rect( placed[ w ] ) } : {} ), styles: {} } } ] ) );
 	return { nodes, flat, refOf: ( n ) => n.ref, reads: { widths } };
 }
 const written = ( w ) => bandStretchWrites( w ).writes.filter( ( r ) => 'n1' === r.node ).map( ( r ) => [ r.attr, r.after, r.widths ] );
@@ -36,4 +36,13 @@ test( 'a parent that does not stretch, a plain block box, a stacked box and a bl
 	assert.deepEqual( written( world( { own: { display: 'block' } } ) ), [] );
 	assert.deepEqual( written( world( { tops: { 375: 400, 768: 400, 1440: 400 } } ) ), [] );
 	assert.deepEqual( written( world( { block: 'sgs/heading' } ) ), [] );
+} );
+
+// A tilt or an entrance moves what is drawn, never where layout places the box, and the row is judged by the place.
+test( 'a neighbour drawn lower by a tilt still shares the row it is laid out in', () => {
+	assert.deepEqual( written( world( { tops: { 375: 7, 768: 7, 1440: 7 }, placed: { 375: 0, 768: 0, 1440: 0 } } ) ), [ [ 'bandFillsBox', true, WIDTHS ] ] );
+} );
+
+test( 'a box laid out on the next row is stacked, whatever a shift paints beside this one', () => {
+	assert.deepEqual( written( world( { placed: { 375: 400, 768: 400, 1440: 400 } } ) ), [] );
 } );

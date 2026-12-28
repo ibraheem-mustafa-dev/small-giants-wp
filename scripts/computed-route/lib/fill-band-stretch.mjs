@@ -3,7 +3,7 @@
 // inner content band, so the band takes the height only where the block's `bandFillsBox` setting is on. Written where, at
 // any read width, the parent stretches the box (lib/fill-height-floor.mjs::layoutHold) and a sibling shares its row, or
 // the parent is a column the box grows in. Returns { writes, notes }.
-import { rectAt, WIDTHS } from './fill-regap.mjs';
+import { layoutAt, WIDTHS } from './fill-regap.mjs';
 import { setAttr } from './tree.mjs';
 import { holderTarget, layoutHold } from './fill-height-floor.mjs';
 import { blockSchema } from './resolve.mjs';
@@ -31,8 +31,8 @@ export function bandStretchWrites( { nodes, flat, refOf, reads } ) {
 				return false;
 			}
 			const column = /(^|-)flex$/.test( String( held.layoutDisplay || held.styles?.display || '' ).trim() ) && /^column/.test( String( held.styles?.[ 'flex-direction' ] ?? 'row' ) );
-			const top = rectAt( reads, target, w )?.y;
-			return column || siblings.some( ( s ) => false !== reads.widths[ w ]?.[ s.id ]?.inFlow && Math.abs( ( rectAt( reads, s, w )?.y ?? NaN ) - top ) <= SAME_ROW_PX );
+			const top = layoutAt( reads, target, w )?.y;
+			return column || siblings.some( ( s ) => false !== reads.widths[ w ]?.[ s.id ]?.inFlow && Math.abs( ( layoutAt( reads, s, w )?.y ?? NaN ) - top ) <= SAME_ROW_PX );
 		} );
 		if ( at.length && true !== flat[ rec.index ].attributes?.[ BAND_ATTR ] ) {
 			const ref = refOf( flat[ rec.index ] );

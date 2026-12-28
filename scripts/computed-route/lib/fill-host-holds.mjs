@@ -28,7 +28,7 @@
 //               wrap the row onto one line each. The host's `display: grid` and `grid-template-columns` rows are answered by it.
 // All run before the width ladder, so a value they answer never becomes a scoped rule.
 import { childBlocks } from './fill-parent-item.mjs';
-import { rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer, WIDTHS } from './fill-regap.mjs';
+import { rowTarget, rowValues, rectAt, layoutAt, reresolve, commit, perNode, regroup, answer, WIDTHS } from './fill-regap.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { parseColour } from './normalise.mjs';
 import { initialOf, isInherited } from './css-families.mjs';
@@ -109,8 +109,8 @@ export function childRoot( { row, nodes, flat, reads, calFor, ctx, out, resolver
 // Whether the child fills the host's content box at every width: the same size as the host's box less its border and padding.
 function fills( reads, hostTarget, target, widths ) {
 	return widths.every( ( w ) => {
-		const h = rectAt( reads, hostTarget, w );
-		const c = rectAt( reads, target, w );
+		const h = layoutAt( reads, hostTarget, w );
+		const c = layoutAt( reads, target, w );
 		if ( ! h || ! c ) {
 			return false;
 		}
@@ -184,7 +184,7 @@ function cellsAt( reads, hostTarget, kids, w ) {
 	if ( ! tracks.every( ( t ) => Math.abs( t - tracks[ 0 ] ) <= PX_TOL * 2 ) ) {
 		return false;
 	}
-	const rects = kids.map( ( t ) => rectAt( reads, t, w ) );
+	const rects = kids.map( ( t ) => layoutAt( reads, t, w ) );
 	if ( rects.some( ( r ) => ! r || ! ( r.w > 0 ) ) ) {
 		return false;
 	}

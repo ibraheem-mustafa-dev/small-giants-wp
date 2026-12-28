@@ -45,6 +45,13 @@ export const rectAt = ( reads, target, w ) => {
 	return r && Number.isFinite( r.w ) ? r : null;
 };
 
+// The box as layout places it, every tilt and shift taken off (`layoutRect`), for judging where boxes stand against each other: a
+// tilted neighbour's drawn top is off by a few px and its row would read as another. The drawn box where no layout box was read.
+export const layoutAt = ( reads, target, w ) => {
+	const r = reads.widths?.[ w ]?.[ target.id ]?.layoutRect;
+	return r && Number.isFinite( r.w ) ? r : rectAt( reads, target, w );
+};
+
 // The element's `background-clip` per width, the one sibling reading the resolver asks of every background-image
 // (lib/resolve-side-effects.mjs::backgroundBehindBox): a gradient the draft clips to its box is not a text gradient.
 const clipOf = ( ctx, target ) => {
