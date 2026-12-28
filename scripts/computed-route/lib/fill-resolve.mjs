@@ -50,7 +50,7 @@ import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { partsAbove } from './fill-part-inherit.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
-import { partWideWrites } from './fill-ancestor.mjs';
+import { hostFillWrites, partWideWrites } from './fill-ancestor.mjs';
 import { childHeld, childHeldWrites, rootApartWrites } from './fill-child-held.mjs';
 import { initialKeeps } from './fill-initial-keeps.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
@@ -519,6 +519,8 @@ export function fillTree( opts ) {
 	listLostSpacing( st );
 	// A host block's setting that paints the same part on every instance of a child block is written once (FR-48-14b).
 	partWideWrites( st, opts.partWide );
+	// A field's fill that its form already writes is the form's alone (lib/fill-ancestor.mjs::hostFillWrites).
+	hostFillWrites( st );
 	// A copy the draft shows open at rest takes its sibling copies' resting look where a block above holds the open look (lib/fill-open-copy.mjs).
 	openCopyRest( st );
 	// A parent's preset written for an element a block inside it writes itself is undone (lib/fill-child-held.mjs::childHeldWrites).

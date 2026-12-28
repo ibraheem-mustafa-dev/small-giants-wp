@@ -145,6 +145,35 @@ function checked( row, outcome ) {
 	outcome && ( row.reason = `${ row.reason }; ancestor: ${ outcome }` );
 }
 
+// A child's own fill that its host already writes: the child's rule outranks the host's, so a copy of the host's value would keep
+// the host's exact value from painting. Only where the child's fill differs (at rest, or in a state the draft declares) is it
+// written; a hold of the host's own value in a state goes with it. Returns how many writes were taken back.
+export function hostFillWrites( st ) {
+	const paints = new Map();
+	const paint = ( block, attr ) => {
+		paints.has( block ) || paints.set( block, new Set( attrsFor( st.db, block ).filter( ( r ) => 'background-color' === r.css_property && ! r.css_state ).map( ( r ) => r.attr_name ) ) );
+		return paints.get( block ).has( attr );
+	};
+	const taken = st.out.writes.filter( ( w ) => {
+		const base = w.attr.replace( /Hover$/, '' );
+		if ( ! paint( w.block, base ) ) {
+			return false;
+		}
+		for ( let i = st.nodes[ w.index ].parent; null !== i; i = st.nodes[ i ].parent ) {
+			const held = paint( st.nodes[ i ].name, base ) ? st.nodes[ i ].node.attributes?.[ base ] : undefined;
+			if ( undefined !== held ) {
+				return json( held ) === json( w.after );
+			}
+		}
+		return false;
+	} );
+	for ( const w of taken ) {
+		delete st.nodes[ w.index ].node.attributes[ w.attr ];
+		st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
+	}
+	return taken.length;
+}
+
 // Runs the hop over every `no-setting` row Fill recorded (st.hopRows, lib/fill-resolve-element.mjs::fillElement): writes each
 // host setting once and settles the rows it answers. `hop` is replaceable for the negative control. Returns the counts.
 export function partWideWrites( st, { hop = resolveViaAncestor } = {} ) {
