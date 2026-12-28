@@ -1,4 +1,4 @@
-// A part every page carries that changes on a sign-in value is built both ways (Spec 48 FR-48-56): the header's account link, a
+// A part every page carries that changes on a sign-in value is built both ways: the header's account link, a
 // menu drawer's sign-in buttons and account pill. A page's own sign-in states are drawn by its working blocks (the account block,
 // the checkout), so this acts on layout parts only (header, footer, drawer).
 //
