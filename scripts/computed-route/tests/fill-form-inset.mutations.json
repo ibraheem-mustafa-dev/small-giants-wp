@@ -85,5 +85,11 @@
 	},
 	{"file": "lib/fill-form-inset.mjs", "find": "const apart = ! body && form.formInset ? form.formInset : null;", "replace": "const apart = null;", "why": "a dissolved body wrapper's padding is never the form's"},
 	{"file": "lib/fill-form-inset.mjs", "find": "rec[ key ] = inset;", "replace": "", "why": "the wrapper's padding is read and thrown away"},
-	{"file": "lib/fill-form-inset.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => slot !== t.slot );", "replace": "", "why": "the wrapper stays a target the resolver would write a look for"}
+	{"file": "lib/fill-form-inset.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => slot !== t.slot );", "replace": "", "why": "the wrapper stays a target the resolver would write a look for"},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "const over = firstRow.length && first > 0 &&",
+		"replace": "const over = false &&",
+		"why": "the space over a first field with no margin setting is lost"
+	}
 ]

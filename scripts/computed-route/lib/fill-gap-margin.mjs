@@ -18,6 +18,7 @@ const stoodIn = new WeakMap();
 // The bottom margin a node takes for space its draft element's margin does not state ({ width: px }), or null:
 // lib/fill-config.mjs::liveReads holds the clone's from Solve, which would write the draft's own margin back.
 export const gapMarginOf = ( node ) => stoodIn.get( node ) ?? null;
+export const standIn = ( node, perWidth ) => stoodIn.set( node, { ...stoodIn.get( node ), ...perWidth } );
 
 // The column parts whose own gap spaces the blocks placed inside them (data/skeleton-decisions.json).
 export const gapColumns = () => JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.gapColumns?.elements ?? [];

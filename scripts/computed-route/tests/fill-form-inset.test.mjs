@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gapMarginOf } from '../lib/fill-gap-margin.mjs';
 import { formInsetWrites, foldFormInset, formGridWrites, foldFormGrid, foldSubmitSpace, submitSpaceWrites, consentRowWrites, sideAt } from '../lib/fill-form-inset.mjs';
 import { formStepNodes } from '../lib/skeleton-form-steps.mjs';
 
@@ -229,4 +230,24 @@ test( 'MUST FAIL: the consent row takes the draft row\'s smallest drawn height, 
 	assert.equal( small.writes[ 0 ].value, '24px' );
 	assert.match( small.notes[ 0 ], /raised to 24px \(touch target\)/ );
 	assert.deepEqual( run( { 1440: at( 18 ) }, { ...node, draftRef: { tpl: 'box' } } ).writes, [], 'NEGATIVE: a box with no row round it says nothing' );
+} );
+
+test( 'MUST FAIL: where the first field has no margin setting, the lead text holds the space over the grid under itself', () => {
+	const run = ( { top, has = ( block ) => ! block.startsWith( 'sgs/form-field' ) } ) => {
+		const lead = { name: 'sgs/text', attributes: { margin: { desktop: { top: '8px' } } }, ref: 'p' };
+		const field = { name: 'sgs/form-field-tiles', attributes: {}, ref: 'f' };
+		const flat = [ { name: 'sgs/form', attributes: {}, ref: 'form' }, { name: 'sgs/heading', attributes: {}, ref: 'h' }, lead, field ];
+		const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, node: n, parent: 0 === i ? null : 0, targets: [] } ) );
+		nodes[ 0 ].targets = [ { id: '0:>form-grid', slot: '>form-grid' } ];
+		const snap = () => ( { '0:>form-grid': { styles: { 'row-gap': '20px', 'column-gap': '18px', 'margin-top': top } } } );
+		foldFormGrid( { widths: { 1440: snap(), 768: snap(), 375: snap() } }, nodes );
+		formGridWrites( { nodes, flat, refOf: ( n ) => n.ref, has } );
+		return { lead, field };
+	};
+	const { lead, field } = run( { top: '28px' } );
+	assert.deepEqual( lead.attributes.margin, { desktop: { top: '-12px', bottom: '8px' } } );
+	assert.equal( field.attributes.margin, undefined );
+	assert.deepEqual( gapMarginOf( lead ), { 375: 8, 768: 8, 1440: 8 }, 'Solve leaves the margin' );
+	assert.deepEqual( run( { top: '20px' } ).lead.attributes.margin, { desktop: { top: '-12px' } }, 'NEGATIVE: the row gap already is the space' );
+	assert.deepEqual( run( { top: '28px', has: () => true } ).lead.attributes.margin, { desktop: { top: '-12px' } }, 'NEGATIVE: a field with a margin setting takes its own' );
 } );

@@ -13,6 +13,7 @@
 // The steps then take the body's top as theirs when a child stands before them (the gap between the header strip and the
 // step's heading), and the body keeps only what the form did not take. A child whose side padding is less than the form's
 // (one drawn edge to edge) would move inward, so nothing moves and a note says why; so does a value that is not in px.
+import { standIn } from './fill-gap-margin.mjs';
 import { setAttr } from './tree.mjs';
 import { FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT } from './fill-skeleton.mjs';
 import { MIN_TARGET } from './fill-dimensions.mjs';
@@ -199,7 +200,7 @@ export function foldFormGrid( reads, nodes ) {
 // Writes a flattened field grid's gap into the form's `gap`. The form's row gap also separates the content above the first field and the
 // actions row, which the draft spaces outside its grid, so each of those gives the row gap back from its own top margin. The grid's own
 // top margin goes to every field of its first row (the first field alone on a phone, where the columns stack), less the row gap when
-// content stands above it.
+// content stands above it. Where a block of the first row has no margin setting, the block above holds that space under itself.
 export function formGridWrites( { nodes, flat, refOf, has } ) {
 	const out = { writes: [], notes: [] };
 	for ( const form of nodes.filter( ( r ) => 'sgs/form' === r.name && r.formGrid ) ) {
@@ -217,11 +218,11 @@ export function formGridWrites( { nodes, flat, refOf, has } ) {
 			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: attr, attr, before, after, widths: [], how: 'form-field-grid' } );
 		};
 		const value = {};
-		let above = null;
+		let last = null;
 		for ( const t of tiers ) {
 			const v = grid[ t ].row === grid[ t ].column ? `${ grid[ t ].row }px` : `${ grid[ t ].row }px ${ grid[ t ].column }px`;
-			v !== above && ( value[ t ] = v );
-			above = v;
+			v !== last && ( value[ t ] = v );
+			last = v;
 		}
 		write( form, 'gap', value );
 		const kids = nodes.filter( ( r ) => r.parent === form.index );
@@ -254,7 +255,28 @@ export function formGridWrites( { nodes, flat, refOf, has } ) {
 				}
 				firstRow.push( rec );
 			}
-			firstRow.forEach( ( rec, n ) => {
+			// A first-row block with no margin setting cannot take the grid's top margin: the block above holds it under itself.
+			const over = firstRow.length && first > 0 && ! firstRow.every( ( r ) => has( r.name, 'margin' ) ) && has( list[ first - 1 ].name, 'margin' ) ? list[ first - 1 ] : null;
+			if ( over ) {
+				const margin = flat[ over.index ].attributes?.margin || {};
+				const next = { ...margin };
+				const bottoms = {};
+				let held = '0px';
+				for ( const t of TIERS.filter( ( x ) => grid[ x ] || margin[ x ] ) ) {
+					const at = ( key ) => [ ...TIERS.slice( 0, TIERS.indexOf( t ) + 1 ) ].reverse().map( ( x ) => grid[ x ]?.[ key ] ).find( ( v ) => undefined !== v );
+					const add = undefined === at( 'top' ) ? 0 : at( 'top' ) - ( at( 'row' ) ?? 0 );
+					bottoms[ t ] = sideAt( margin, t, 'bottom' ) + add;
+					const bottom = `${ bottoms[ t ] }px`;
+					( bottom !== held || margin[ t ]?.bottom ) && ( next[ t ] = { ...margin[ t ], bottom } );
+					held = bottom;
+				}
+				if ( Object.keys( next ).length ) {
+					write( over, 'margin', next );
+					// Solve leaves a margin that stands in for the space under the block (lib/fill-config.mjs::liveReads).
+					standIn( flat[ over.index ], Object.fromEntries( Object.entries( TIER_OF ).map( ( [ w, t ] ) => [ w, bottoms[ t ] ?? bottoms.desktop ?? 0 ] ) ) );
+				}
+			}
+			( over ? [] : firstRow ).forEach( ( rec, n ) => {
 				if ( ! has( rec.name, 'margin' ) ) {
 					return;
 				}
