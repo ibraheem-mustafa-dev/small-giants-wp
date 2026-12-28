@@ -312,6 +312,8 @@ const leaves = ( v ) => ( null !== v && 'object' === typeof v ? Object.values( v
 // companion belongs to, else its own. writes, rows, calOf: as unansweredByFill takes them.
 export function answersOf( { writes, rows, calOf } ) {
 	const written = new Set( writes.map( ( w ) => `${ w.node } ${ w.attr }` ) );
+	// A line left to the font (`<setting>Unit` 'normal', lib/resolve.mjs) holds the line read, with no number beside it.
+	const natural = new Set( writes.filter( ( w ) => 'normal' === w.after && /LineHeightUnit$|^lineHeightUnit$/.test( w.attr ) ).map( ( w ) => `${ w.node } ${ w.attr.slice( 0, -4 ) }` ) );
 	const byNode = new Map();
 	for ( const r of rows ) {
 		for ( const node of r.nodes?.length ? r.nodes : [ r.node ] ) {
@@ -320,7 +322,7 @@ export function answersOf( { writes, rows, calOf } ) {
 		}
 	}
 	return ( k ) => {
-		if ( written.has( `${ k.node } ${ k.of }` ) || written.has( `${ k.node } ${ k.setting }` ) ) {
+		if ( written.has( `${ k.node } ${ k.of }` ) || written.has( `${ k.node } ${ k.setting }` ) || natural.has( `${ k.node } ${ k.of }` ) ) {
 			return true;
 		}
 		const entry = calOf( k.block )?.settings?.[ k.of ];

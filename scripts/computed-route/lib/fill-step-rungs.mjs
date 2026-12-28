@@ -17,7 +17,7 @@ import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackRanges } from './fill-auto-tracks.mjs';
-import { tracksSetting } from './normalise.mjs';
+import { declaredTracks, statedTrackList, tierValueAt, tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads, or a value per
@@ -93,7 +93,7 @@ function trackSnaps( s, series, tierValue ) {
 const TEXT_UNIT = /^\s*-?[\d.]+(?:ch|em)\s*$/;
 function heldDevices( writes ) {
 	const found = ( test ) => writes.flatMap( ( w ) => {
-		const tiers = w.after && 'object' === typeof w.after && Object.keys( w.after ).some( ( k ) => k in TIER_RANGES ) ? Object.entries( w.after ) : [ [ /Mobile$/.test( w.attr ) ? 'mobile' : /Tablet$/.test( w.attr ) ? 'tablet' : 'desktop', w.after ] ];
+		const tiers = Object.entries( tierValues( w ) );
 		// A box holds every side per device: the write of one side is judged by that side's value.
 		const side = /^(?:padding|margin)-(top|right|bottom|left)$/.exec( w.prop )?.[ 1 ];
 		return tiers.map( ( [ tier, v ] ) => [ tier, side && v && 'object' === typeof v ? v[ side ] : v ] ).filter( ( [ , v ] ) => test( w, v ) ).map( ( [ tier ] ) => ( { key: `${ w.node }|${ w.slot ?? '' }|${ w.prop }`, part: `${ w.node }|${ w.slot ?? '' }`, tier } ) );
@@ -114,6 +114,17 @@ const cutStretch = ( s, devices ) => [ ...( devices || [] ) ].reduce( ( parts, t
 	return parts.flatMap( ( p ) => [ [ p.range[ 0 ], Math.min( p.range[ 1 ], a ) ], [ Math.max( p.range[ 0 ], b ), p.range[ 1 ] ] ].filter( ( [ lo, hi ] ) => lo < hi ).map( ( range ) => ( { ...p, range } ) ) );
 }, [ s ] );
 
+// A write's value per device: the object it holds by device, else the one device its setting's name says.
+const tierValues = ( w ) => ( w.after && 'object' === typeof w.after && Object.keys( w.after ).some( ( k ) => k in TIER_RANGES ) ? w.after : { [ /Mobile$/.test( w.attr ) ? 'mobile' : /Tablet$/.test( w.attr ) ? 'tablet' : 'desktop' ]: w.after } );
+
+// Whether the saved column list itself lays out the tracks read at this width: a list with a fixed or content-sized
+// column keeps it as the shared column changes, so the proportions differ and nothing steps. An auto-fit list agrees
+// with any count and is followed by autoTrackRanges.
+const laidOutBySaved = ( saved, { width, value } ) => {
+	const list = statedTrackList( tierValueAt( saved, width ) );
+	return !! list && ! list.auto && !! declaredTracks( tierValueAt( saved, width ), value );
+};
+
 // The writes of a Fill run grouped by node, slot and property: [ { node, slot, prop, attrs (the settings written) } ].
 function written( writes ) {
 	const out = new Map();
@@ -122,8 +133,9 @@ function written( writes ) {
 			continue;
 		}
 		const key = `${ w.node }|${ w.slot ?? '' }|${ w.prop }`;
-		const g = out.get( key ) || { node: w.node, slot: w.slot ?? '', prop: w.prop, attrs: [], fluid: true };
+		const g = out.get( key ) || { node: w.node, slot: w.slot ?? '', prop: w.prop, attrs: [], saved: {}, fluid: true };
 		g.attrs.includes( w.attr ) || g.attrs.push( w.attr );
+		Object.assign( g.saved, tierValues( w ) );
 		g.fluid = g.fluid && ( isFluidWrite( w.after ) || holdsAuto( w.after, w.prop ) );
 		out.set( key, g );
 	}
@@ -162,11 +174,11 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new 
 			continue;
 		}
 		const tracks = 'grid-template-columns' === g.prop;
-		const sampled = tracks ? series.map( ( x ) => ( { ...x, value: trackStructure( x.value ) } ) ) : series;
 		const tierValue = ( tier ) => {
 			const v = reads.widths?.[ TIER_READ[ tier ] ]?.[ hit.target.id ]?.styles?.[ g.prop ];
 			return tracks ? trackStructure( v ) : v;
 		};
+		const sampled = tracks ? series.map( ( x ) => ( { ...x, value: ( laidOutBySaved( g.saved, x ) && tierValue( tierOf( x.width ) ) ) || trackStructure( x.value ) } ) ) : series;
 		// A grid the draft declares as an auto-fill or auto-fit track list is followed at every width by that list itself: one rule over
 		// every width replaces the windows around the sweep's steps, which put each flip within 16px of the draft's. Where the draft
 		// declares another list on another device, each list is one rule over that device's widths.

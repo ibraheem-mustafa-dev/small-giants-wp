@@ -226,7 +226,7 @@ export function declaredTracks( declared, rendered ) {
 
 // A track that states only its share of the free space: proportions say all it says.
 const SHARE_TRACK = /^(?:\d*\.?\d+fr|minmax\(\s*0(?:px)?\s*,\s*\d*\.?\d+fr\s*\))$/;
-const tierValueAt = ( saved, width ) => {
+export const tierValueAt = ( saved, width ) => {
 	if ( 'string' === typeof saved ) {
 		return saved;
 	}
@@ -235,15 +235,18 @@ const tierValueAt = ( saved, width ) => {
 	return saved?.[ order.find( ( t ) => saved[ t ] ) ];
 };
 
+// A column list that states more than shares (a fixed, content-sized or auto-fit track), as its parsed tracks, else null.
+export function statedTrackList( v ) {
+	const list = declaredTrackList( String( v ?? '' ).trim().replace( /\s+/g, ' ' ) );
+	return list && ( list.auto || list.some( ( t ) => ! SHARE_TRACK.test( t ) ) ) ? list : null;
+}
+
 // Whether a column setting's saved list already lays out the draft's tracks, where it states more than shares (a fixed,
 // content-sized or auto-fit track): the draft's px tracks at every width agree with it (declaredTracks), and each width that
 // differs is one it states. Compared as proportions, such a list's matching fixed column would count as wrong whenever the
 // free column is a few px off.
 export function keepsStatedTracks( saved, draft, differing ) {
-	const stated = ( v ) => {
-		const list = declaredTrackList( String( v ?? '' ).trim().replace( /\s+/g, ' ' ) );
-		return !! list && ( !! list.auto || list.some( ( t ) => ! SHARE_TRACK.test( t ) ) );
-	};
+	const stated = ( v ) => null !== statedTrackList( v );
 	const widths = Object.keys( draft ).filter( ( w ) => /px/.test( String( draft[ w ] ) ) );
 	return differing.length > 0 && widths.length > 0 &&
 		differing.every( ( w ) => stated( tierValueAt( saved, Number( w ) ) ) ) &&

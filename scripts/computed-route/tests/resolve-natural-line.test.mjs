@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { resolveProperty } from '../lib/fill-prop.mjs';
 import { loneUnit } from '../lib/fill-resolve-element.mjs';
 import { openDb } from '../lib/db.mjs';
+import { answersOf } from '../lib/fill-part-look-modes.mjs';
 
 const db = openDb();
 const cal = { elements: { '': {} }, settings: { lineHeight: { slot: '', slots: [ '' ], reaches: [ '' ], property: 'line-height', state: null, reachedAt: [ 375, 768, 1440 ], effects: [], variants: [ 0 ] } } };
@@ -22,4 +23,11 @@ test( 'negative control: a stated line height keeps its number, and a lone unit 
 	const r = run();
 	assert.ok( r.writes.some( ( w ) => 'lineHeight' === w.attr ), JSON.stringify( r.writes ) );
 	assert.equal( loneUnit( { attr: 'lineHeightUnit', value: 'px', unit: true }, [], {} ), true );
+} );
+
+test( 'MUST FAIL WITHOUT THE RULE: the Automatic unit written for a line answers a part read of its number', () => {
+	const answers = answersOf( { writes: [ { node: 'n0', attr: 'buttonLineHeightUnit', after: 'normal' } ], rows: [], calOf: () => null } );
+	const read = ( setting ) => ( { node: 'n0', block: 'sgs/buybox', setting, of: setting, value: '{"desktop":1.231}' } );
+	assert.equal( answers( read( 'buttonLineHeight' ) ), true );
+	assert.equal( answers( read( 'titleLineHeight' ) ), false, 'another line is not answered' );
 } );

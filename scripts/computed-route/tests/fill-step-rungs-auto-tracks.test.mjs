@@ -18,13 +18,13 @@ const tracks = ( w ) => Array.from( { length: columns( w ) }, () => `${ Math.rou
 const sweep = widthsOf.map( ( width ) => ( { width, value: tracks( width ) } ) );
 const SLOT = '';
 
-function run( { declared = AUTO, perWidth = null, after = { mobile: 1, tablet: 4, desktop: 7 }, series = sweep, prop = 'grid-template-columns' } = {} ) {
+function run( { declared = AUTO, perWidth = null, after = { mobile: 1, tablet: 4, desktop: 7 }, series = sweep, prop = 'grid-template-columns', tierTracks = tracks } = {} ) {
 	const flat = [ { name: 'sgs/icon-list', ref: 'n0', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/icon-list', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
 	const W = [ 375, 768, 1440 ];
 	const reads = {
 		sweep: { '0:': { [ prop ]: series } },
-		widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: { [ prop ]: 'width' === prop ? '300px' : tracks( w ) }, rect: { w: 1, h: 1 } } } ] ) ),
+		widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: { [ prop ]: 'width' === prop ? '300px' : tierTracks( w ) }, rect: { w: 1, h: 1 } } } ] ) ),
 		declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { 'grid-template-columns': perWidth ? perWidth[ w ] : declared } } ] ) ),
 	};
 	const writes = [ { node: 'n0', slot: SLOT, prop, how: 'tiers', attr: 'listColumns', after } ];
@@ -50,6 +50,21 @@ test( 'negative control: another property is never given the declared track list
 	const r = run( { prop: 'width', series: stepped, after: '300px' } );
 	assert.ok( ! /auto-fill/.test( css( r ) ), css( r ) );
 	assert.match( css( r ), /width: 350px/ );
+} );
+
+test( 'MUST FAIL: a saved list with a fixed column lays out every width, so the shared column\'s px is no step', () => {
+	// A badge column beside the text: the box is capped between 1008 and 1039px, so the share changes and the list does not.
+	const list = '36px 1fr';
+	const at = ( w ) => `36px ${ w < 768 ? w - 154 : w < 1008 ? w - 202 : w < 1040 ? 806 : 458 }px`;
+	const r = run( { declared: list, after: { mobile: list, tablet: list, desktop: list }, series: widthsOf.map( ( width ) => ( { width, value: at( width ) } ) ), tierTracks: at } );
+	assert.equal( css( r ), '' );
+} );
+
+test( 'negative control: a width where the draft lays out another count than the saved fixed list is still a step', () => {
+	const list = '36px 1fr';
+	const at = ( w ) => ( w >= 1008 && w < 1104 ? '900px' : `36px ${ w - 154 }px` );
+	const r = run( { declared: list, after: { mobile: list, tablet: list, desktop: list }, series: widthsOf.map( ( width ) => ( { width, value: at( width ) } ) ), tierTracks: at } );
+	assert.match( css( r ), /@media/ );
 } );
 
 test( 'auto-fit is the same: the declared list is written', () => {
