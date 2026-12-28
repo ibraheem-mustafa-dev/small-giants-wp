@@ -762,3 +762,21 @@ test( 'MUST FAIL (a part switch, a held look slot): a disc that lies at a look s
 	// Negative control: with nothing held, the first disc is read at its own row's circle slot.
 	assert.deepEqual( run( {} ).slots[ `${ T( 1 ) } > .caret` ], { tpl: 'Root/12#0' } );
 } );
+
+test( 'MUST FAIL (a stray match switches the holder test off): a box round a panel and a column is the part round the panel, wherever a line inside the column prints', () => {
+	const size = ( tag, width ) => flat( tag, { width: `${ width }px` } );
+	const cal = {
+		elements: { '': size( 'div', 900 ), '.body': size( 'div', 900 ), '.body > .summary': size( 'div', 300 ), '.body > .summary > .total': size( 'span', 80 ), '.body > .inner': size( 'div', 600 ), '.body > .inner > .q': size( 'button', 90 ), '.note': size( 'span', 40 ) },
+		settings: { bodyBg: { slot: '.body', property: 'background-color' }, summaryBg: { slot: '.body > .summary', property: 'background-color' }, totalBg: { slot: '.body > .summary > .total', property: 'background-color' }, noteBg: { slot: '.note', property: 'background-color' } },
+		text: { total: { path: '.body > .summary > .total' }, note: { path: '.note' } },
+	};
+	const total = node( 'Root/5#0', 'span', [], { words: 'Total' } );
+	const stray = node( 'Root/7#0', 'span', [], { words: 'Note' } );
+	const panel = node( 'Root/4#0', 'div', [ total ], { words: 'Total' } );
+	const column = node( 'Root/6#0', 'div', [ stray ], { words: 'Note' } );
+	const wrap = node( 'Root/3#0', 'div', [ panel, column ], { words: 'Total Note' } );
+	const host = node( 'Root/1#0', 'div', [ wrap, node( 'Root/2#0', 'div', [] ) ] );
+	const fieldOf = ( e ) => ( { 'Root/5#0': 'total', 'Root/7#0': 'note' }[ e.key ] ?? null );
+	const made = pairAbsorbed( { host, absorbed: [ wrap, total, stray ].map( ( element ) => ( { element, looks: [ 'background' ] } ) ), kids, calibration: cal, finder, fieldOf } );
+	assert.deepEqual( made.slots[ '.body' ], { tpl: 'Root/3#0' }, 'the wrapper is the body, not the summary inside it' );
+} );

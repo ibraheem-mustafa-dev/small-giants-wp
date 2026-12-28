@@ -743,7 +743,9 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 					cands = cands.filter( ( g ) => placed( g ) === most );
 					// A wrapper that holds more than the box round all its placed contents is a part round that box's part.
 					const shownKids = kids( e ).filter( ( k ) => visible( k ) && ! isNode( k ) );
-					const holder = shownKids.find( ( k ) => 'box' === kindOf.get( k ) && below.get( e ).every( ( d ) => 1 !== prev.get( d ).length || isAbove( k, d ) || k === d ) );
+					// Contents a part still in question holds. A stray match outside all of them says nothing about which box is round them.
+					const inPlay = below.get( e ).filter( ( d ) => 1 === prev.get( d ).length && cands.some( ( g ) => g.inside.has( prev.get( d )[ 0 ].head ) ) );
+					const holder = shownKids.find( ( k ) => 'box' === kindOf.get( k ) && inPlay.every( ( d ) => isAbove( k, d ) || k === d ) );
 					const round = holder && shownKids.length > 1 ? cands.filter( ( g ) => cands.some( ( x ) => g.inside.has( x.head ) ) ) : [];
 					round.length && ( cands = round );
 					cands.length > 1 && ( ( tight ) => ( cands = cands.filter( ( g ) => g.inside.size === tight ) ) )( Math.min( ...cands.map( ( g ) => g.inside.size ) ) );
