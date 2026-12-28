@@ -25,7 +25,7 @@ import { variantHeld } from './setting-variant.mjs';
 import { inSwitchedMode } from './resolve-switch-gate.mjs';
 import { coversSlot } from './resolve-layer.mjs';
 import { inMode } from './resolve-mode-part.mjs';
-import { placedOn } from './resolve-placement.mjs';
+import { namedPlace, placedOn } from './resolve-placement.mjs';
 import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment, sideWord } from './css-equivalence/keywords.mjs';
@@ -1069,6 +1069,8 @@ function resolveUnowned( input, ctx ) {
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
 	// A tied setting whose placements on the slot's own part paint other properties paints nothing of this one there (lib/resolve-placement.mjs).
 	tied = tied.length > 1 ? placedOn( tied, { db: ctx.db, block, slot, names: [ short, ...reachedBy( prop ) ] } ) : tied;
+	// A tie the placements' parts leave is settled by the place each rule names (lib/resolve-placement.mjs::namedPlace).
+	tied = tied.length > 1 ? namedPlace( tied, { db: ctx.db, block, slot, names: [ short, ...reachedBy( prop ) ], current: input.current } ) : tied;
 	let { flat, others, bases } = split( tied );
 	// A tie the other rules leave goes, as the last resort, to the settings whose other paint on the element the draft does
 	// not contradict (lib/resolve-side-effects.mjs).
