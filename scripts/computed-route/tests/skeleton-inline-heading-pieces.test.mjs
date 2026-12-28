@@ -94,3 +94,16 @@ test( 'negative control: an inline child with no whitespace after it joins its w
 	const word = N( 'section', {}, [ N( 'div', {}, [ N( 'h2', { words: 'Unable', parts: [ 'Un', 0, 'able' ] }, [ N( 'em', { words: 'believ' } ) ] ) ] ) ] );
 	assert.equal( richText( word ), 'Un<em>believ</em>able', 'joined with no space, the italic kept as the body format' );
 } );
+
+// The row holding a split heading and its leading piece.
+const rowOfSplit = ( r ) => find( r.skeleton, ( x ) => x.innerBlocks?.some( ( k ) => 'sgs/heading' === k.name ) && x.innerBlocks.some( ( k ) => 'sgs/text' === k.name ) )[ 0 ];
+test( 'MUST FAIL: the row holding split pieces of one run of words flows as text; a row holding a chip or a button stays a row of boxes', () => {
+	const words = rowOfSplit( run( heading( 'font-size:14px;margin-right:12px' ), LOGIC ) );
+	const css = words.attributes.sgsCustomCss ?? '';
+	assert.match( css, /^&, & > \.sgs-container__inner \{ display: block;/ );
+	assert.match( css, /& > \.sgs-container__inner > \* \{ display: inline; \}/ );
+	assert.equal( words.attributes.layout ?? words.decided?.layout, undefined, 'the row is not a flex row' );
+	const chip = rowOfSplit( run( heading( 'font-size:14px;margin-right:12px;background:#eee;padding:2px 8px', { span: { recordStyle: [ [ 'background-color', '#eee' ], [ 'padding', '2px 8px' ] ] } } ), LOGIC ) );
+	assert.equal( chip.attributes.sgsCustomCss, undefined, 'a chip is a box of its own' );
+	assert.equal( chip.attributes.layout ?? chip.decided?.layout, 'flex' );
+} );

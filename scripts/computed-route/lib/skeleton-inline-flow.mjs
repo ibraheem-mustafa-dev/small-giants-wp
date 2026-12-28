@@ -17,6 +17,8 @@ import { countRowDecided, pieceMargins } from './template-piece-woo-layout.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
 import { pxOf } from './element-facts.mjs';
 import { declared as styleAttr } from './skeleton-rules.mjs';
+import { mediaRule } from './fill-width-gate.mjs';
+import { SGS_TIERS } from './sgs-breakpoints.mjs';
 
 const ZERO = /^(?:0(?:px|r?em|%)?|auto)$/;
 const NOWHERE = /^#?$/;
@@ -83,6 +85,28 @@ const HEADING = /^h[1-6]$/;
 // apart where the draft has one.
 // o: { ctx (the writer's context), e, node (the wrapper's node), row (its proposal row), block, textOf( block ) (its words' setting), cite (the key of a
 // quote's cite, its attribution: no piece among the words; the quote's body text then reads the quote's element, as rules.wrappedWords' does) }
+// A split heading's row whose pieces were one run of words in the draft flows as text, so the heading's words wrap beside a
+// piece instead of dropping under it: the row is a block in the heading's size and line height, the pieces are inline, and each
+// piece keeps its own type. The line height is a ratio, so every piece takes its own share of it as the draft's child does.
+function flowingRowCss( e, align ) {
+	const typeAt = ( width ) => {
+		const size = pxOf( e.resolved?.[ width ]?.[ 'font-size' ] );
+		const line = pxOf( e.resolved?.[ width ]?.[ 'line-height' ] );
+		return size ? [ `font-size: ${ size }px;`, line ? `line-height: ${ Math.round( ( line / size ) * 1000 ) / 1000 };` : null ].filter( Boolean ).join( ' ' ) : '';
+	};
+	const [ tabletFrom, desktopFrom ] = SGS_TIERS;
+	const base = typeAt( 1440 );
+	const tablet = typeAt( 768 );
+	const mobile = typeAt( 375 );
+	const rule = ( type ) => `&, & > .sgs-container__inner { ${ type } }`;
+	return [
+		rule( [ 'display: block;', base, align ? `text-align: ${ align };` : '' ].filter( Boolean ).join( ' ' ) ),
+		'& > :not(.sgs-container__inner), & > .sgs-container__inner > * { display: inline; }',
+		tablet && tablet !== base ? mediaRule( [ 0, desktopFrom ], rule( tablet ) ) : null,
+		mobile && mobile !== ( tablet || base ) ? mediaRule( [ 0, tabletFrom ], rule( mobile ) ) : null,
+	].filter( Boolean ).join( '\n' );
+}
+
 export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } ) {
 	const { m, facts, cls, R, view, w, base } = ctx;
 	const own = facts.tagMap[ e.tag ]?.core_block_slug;
@@ -104,20 +128,29 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 	}
 	// Where the draft draws the pieces on the words' line, as their own margins (lib/template-piece-woo-layout.mjs::pieceMargins).
 	const margins = inRow ? pieceMargins( { hostEl: e, pieceEls: pieces, wordsKeepMargin: !! heading } ) : null;
+	// One run of words: every piece of a split heading is words, never a box of its own (a chip) or a control.
+	const flows = inRow && !! heading && pieces.every( ( k ) => ! cls.pill( k ) && ! cls.control( k ) );
 	if ( inRow ) {
 		let at = e;
 		while ( at && ! declared( at )[ 'text-align' ] ) {
 			at = m.byKey[ at.parentKey ];
 		}
-		const align = { center: 'center', right: 'flex-end', end: 'flex-end' }[ at ? declared( at )[ 'text-align' ] : '' ];
+		const set = at ? declared( at )[ 'text-align' ] : '';
+		const align = { center: 'center', right: 'flex-end', end: 'flex-end' }[ set ];
+		if ( flows ) {
+			node.attributes.sgsCustomCss = flowingRowCss( e, { center: 'center', right: 'right', end: 'right' }[ set ] );
+			node.attributes.sgsCustomCssNote = 'The number and the heading flow as one run of words';
+		}
 		// The word space and the piece's place on the line, as a basket count's row reads them; a piece that states no place sits on
 		// the baseline, and a word space whose font size was not read is listed for the review.
 		const line = countRowDecided( { hostEl: e, chipEl: pieces[ 0 ], rule: R.commerceRegion } );
 		const spaced = runs.some( ( x ) => x.spaced );
 		const { gap, alignItems = { desktop: 'baseline' } } = line.decided;
-		node.attributes.layout = 'flex';
-		node.decided = { ...node.decided, layout: 'flex', alignItems, ...( spaced && gap ? { gap } : {} ), ...( align ? { justifyContent: { desktop: align } } : {} ) };
-		const unread = spaced ? line.missing.filter( ( x ) => 'gap' === x.property ) : [];
+		if ( ! flows ) {
+			node.attributes.layout = 'flex';
+			node.decided = { ...node.decided, layout: 'flex', alignItems, ...( spaced && gap ? { gap } : {} ), ...( align ? { justifyContent: { desktop: align } } : {} ) };
+		}
+		const unread = spaced && ! flows ? line.missing.filter( ( x ) => 'gap' === x.property ) : [];
 		unread.length && ( node.unmapped = unread.map( ( x ) => ( { property: x.property, reason: `${ pieces[ 0 ].key } sits a word space from the words of ${ e.key }: the row's gap is not set (${ x.why }); set it to match` } ) ) );
 	} else if ( heading && declared( e ).gap ) {
 		node.decided = { ...node.decided, gap: { desktop: declared( e ).gap } };
@@ -147,7 +180,7 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 	const built = margins ? pieces.map( ( p ) => out.find( ( x ) => x.draftRef?.tpl === p.key ) ) : [];
 	if ( built.length && built.every( Boolean ) ) {
 		built.forEach( ( x, i ) => ( x.decided = { ...x.decided, margin: margins[ i ] } ) );
-		node.decided = { ...node.decided, alignItems: { desktop: 'flex-start' } };
+		flows || ( node.decided = { ...node.decided, alignItems: { desktop: 'flex-start' } } );
 	}
 	const n = runs.filter( ( x ) => x.html ).length;
 	row.rowNote = [ row.rowNote, 1 === n ? `its own words are one ${ held } inside it` : `its own words are ${ n } ${ held } inside it, in the draft's order` ].filter( Boolean ).join( '; ' );
