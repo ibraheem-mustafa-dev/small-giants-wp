@@ -22,7 +22,7 @@ The file is a JSON list, or an object holding the list under `handover` or `entr
 
 Rules (the dry run prints every decision):
   - a Site Info key that is already non-empty on the site is NEVER overwritten, except a value still exactly as this
-    script wrote it (option sgs_site_info_from_draft), and an address holding the draft's lines joined by commas;
+    script wrote it (option sgs_site_info_from_draft), and an address holding the draft's lines joined by commas or without their line-end commas;
   - a WordPress option differs on purpose (a fresh install already has a blogname): a confirmed value that
     differs from the current option is WRITE (the dry run shows current and proposed; running --apply is the
     confirmation) and one equal to the current option is SKIP (already set);
@@ -364,9 +364,13 @@ def read_entries(paths: list[Path]) -> tuple[list[dict], int]:
     return kept, ignored
 
 
-def _lost_its_breaks(have: str, address: str) -> bool:
-    """True when the site holds the draft's lines joined with commas: the same address, to be written again on its lines."""
-    return "<br>" in address and "<br" not in have and have.strip() == ", ".join(address.strip().split("<br>"))
+def _lost_in_writing(have: str, address: str) -> bool:
+    """True when the site holds the draft's lines joined with commas, or on their lines without their line-end commas: the
+    same address, to be written again as the draft draws it."""
+    if "<br>" not in address or have.strip() == address.strip():
+        return False
+    lines = [line.strip().rstrip(",") for line in address.strip().split("<br>")]
+    return have.strip() in (", ".join(lines), "<br>".join(lines))
 
 
 def plan(entries: list[dict], current: dict, wp_current: dict | None = None, wrote: dict | None = None,
@@ -393,7 +397,7 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None, wro
                     "action": action, "reason": reason, "refs": refs}
 
         ours = bool(have.strip()) and wrote.get(f"option:{key}" if is_option else key) == have
-        if have.strip() and not is_option and not ours and not (key == "address" and any(_lost_its_breaks(have, a) for a in distinct)):
+        if have.strip() and not is_option and not ours and not (key == "address" and any(_lost_in_writing(have, a) for a in distinct)):
             rows += [row(a, r, "SKIP", "already set") for a, r in distinct.items()]
             continue
         valid: dict[str, list[tuple[str, list[str]]]] = {}

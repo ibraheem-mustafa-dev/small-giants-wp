@@ -329,6 +329,15 @@ class IntakeInput(unittest.TestCase):
         for have, action in (("", "WRITE"), ("1 High Rd, Leeds LS1 1AA", "WRITE"), ("1 High Rd<br>Leeds LS1 1AA", "SKIP"), ("2 Low St, York YO1 1AA", "SKIP")):
             self.assertEqual([r["action"] for r in mod.plan(entries, {"address": have})], [action], have)
 
+    def test_an_address_line_ending_in_a_comma_keeps_it_and_a_value_saved_without_it_is_written_again(self):
+        row = {**si_row("siteinfo:address", "address", "1 High Rd, Leeds LS1 1AA, United Kingdom"), "lines": ["1 High Rd,", "Leeds LS1 1AA,", "United Kingdom"]}
+        entries, _ = self.read([row], [mark("siteinfo:address", "accept")])
+        drawn = "1 High Rd,<br>Leeds LS1 1AA,<br>United Kingdom"
+        self.assertEqual([e["address"] for e in entries], [drawn])
+        for have, action in (("1 High Rd<br>Leeds LS1 1AA<br>United Kingdom", "WRITE"), ("1 High Rd, Leeds LS1 1AA, United Kingdom", "WRITE"),
+                             (drawn, "SKIP"), ("2 Low St<br>York", "SKIP")):
+            self.assertEqual([r["action"] for r in mod.plan(entries, {"address": have})], [action], have)
+
     def test_an_address_with_no_lines_or_other_lines_is_written_as_it_is(self):
         for extra in ({}, {"lines": ["1 High Rd"]}, {"lines": ["Another", "Address"]}):
             entries, _ = self.read([{**si_row("siteinfo:address", "address", "1 High Rd, Leeds LS1 1AA"), **extra}], [mark("siteinfo:address", "accept")])
