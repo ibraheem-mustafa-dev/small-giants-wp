@@ -1051,6 +1051,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `${ row.css_property } is not a look the route reads`, { code: 'unsupported' } );
 				continue;
 			}
+			// A wrapper read from a borrowed element (`borrowed`: the draft draws no box of its own for it) gives space only: the rest of
+			// that element's look is painted by the part whose element it is.
+			if ( ! /^(margin|padding|gap|row-gap|column-gap)/.test( row.css_property ?? '' ) && WIDTHS.some( ( w ) => ( inst[ w ] || [] ).some( ( i ) => i.borrowed ) ) ) {
+				inst = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] ).filter( ( i ) => ! i.borrowed ) ] ) );
+				if ( ! WIDTHS.some( ( w ) => inst[ w ].length ) ) {
+					mark( row, 'not-written', 'the draft draws no box of its own for this wrapper, so only its space is read', { code: 'borrowed' } );
+					continue;
+				}
+			}
 			if ( 'width' === row.css_property && widthOnlyFromTrack( inst ) && ! holdsColumn( part, reads, liveSelectors ) ) {
 				mark( row, 'not-written', 'the draft gives this element its width only as a grid column, and on the live page this part is not that column (the column\'s own setting holds the width; the part fills it)', { code: 'notColumn' } );
 				continue;

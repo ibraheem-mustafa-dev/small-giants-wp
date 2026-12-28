@@ -157,3 +157,26 @@ test( 'control: rows divided by a drawn rule are the cell as before (no fallback
 	assert.equal( built.writes.find( ( w ) => 'sgsItemHideSeparators' === w.attr ), undefined, 'a drawn rule keeps the block\'s separators' );
 	assert.equal( built.settings.sgsItemHideSeparators.code, 'drawn' );
 } );
+
+// The draft draws no box round what the switch opens, so the wrapper part borrows the note box: its ground and line are the note's.
+const WRAP_ROWS = [ [ 'giftFieldsBackground', 'string', 'background-color' ], [ 'giftFieldsBorderColour', 'string', 'border-color' ], [ 'giftFieldsPadding', 'object', 'padding' ] ]
+	.map( ( [ attr_name, attr_type, css_property ] ) => ( { attr_name, attr_type, role: 'layout', css_property, css_element: 'fields', css_state: null, css_tier: null, is_responsive: 0, tier_shape: null, enum_values: null, default_value: null } ) );
+const wrapperLook = async ( inside ) => {
+	const r = await read( `<!doctype html><body style="margin:0"><main style="width:600px">${ inside }</main></body>`, 'gift', [ 'fields' ] );
+	const reads = { fields: { 1440: r.fields, 768: r.fields, 375: r.fields } };
+	const built = buildLook( { block: 'sgs/gift-order', rows: WRAP_ROWS, names: WRAP_ROWS.map( ( x ) => x.attr_name ), locators: LOC.gift, reads } );
+	return { borrowed: r.fields.every( ( i ) => true === i.borrowed ), written: built.writes.map( ( w ) => w.attr ).sort() };
+};
+const BOXED_NOTE = '<textarea rows="3" style="display:block;width:100%;box-sizing:border-box;background:#fff;border:2px solid #3A2A22;padding:12px 16px"></textarea>';
+
+test( 'MUST FAIL: a wrapper that borrows the note box is given its space, never its ground or line', async () => {
+	const out = await wrapperLook( SWITCH + BOXED_NOTE );
+	assert.equal( out.borrowed, true );
+	assert.deepEqual( out.written, [ 'giftFieldsPadding' ] );
+} );
+
+test( 'control: a box the draft draws round what the switch opens gives the wrapper its ground and line', async () => {
+	const out = await wrapperLook( `${ SWITCH }<div style="background:#FBF3E4;border:2px solid #3A2A22;padding:10px">${ BOXED_NOTE }</div>` );
+	assert.equal( out.borrowed, false );
+	assert.deepEqual( out.written, [ 'giftFieldsBackground', 'giftFieldsBorderColour', 'giftFieldsPadding' ] );
+} );

@@ -7634,7 +7634,8 @@
 				},
 				"fields": {
 					"from": "giftStep",
-					"self": true
+					"self": true,
+					"borrowed": true
 				},
 				"tileLabel": {
 					"from": "giftTiles",
@@ -7827,7 +7828,8 @@
 							"pick": "first"
 						},
 						{
-							"sameAs": "giftNote"
+							"sameAs": "giftNote",
+							"borrowed": true
 						}
 					]
 				},
