@@ -5604,7 +5604,7 @@
     "P6",
     "P7"
    ],
-   "seen": "Mama's help search box loses its 4px shadow while focused; the chosen topic chip loses its 3px shadow on keyboard focus",
+   "seen": "Mama's help search box, topic chips and sort box, and the Send buttons on Mama's and Indus's forms, lose their shadow while focused",
    "measured": {
     "draft": "4px shadow at rest and while typing",
     "clone": "rest 4px; focused: none",
@@ -5637,32 +5637,32 @@
     "difference": "They call sgs_focus_under_decls, which saves the same value in --sgs-focus-under"
    },
    "reach": {
-    "how": "git grep of sgs_shadow_decls callers against sgs_focus_under_decls Also sgs_filter_look_chosen_decls, sgsSortShadow and menuItemShadow.",
-    "places": 3,
-    "right": 1,
-    "wrong": 2,
+    "how": "every control that can be focused and draws a shadow, on 21 pages of the three clones at 1440 (m28/sh/focus.mjs); code: 49 files print shadows through the shared helpers, 10 hand them to the focus ring",
+    "places": 183,
+    "right": 160,
+    "wrong": 23,
     "rollback": "No shadow at all on the search box and chips"
    },
    "fix": {
-    "rule": "The accordion filter's three shadows (chip, chosen chip, search) are paired with sgs_focus_under_decls, as buttons are The chosen shop chip, the sort box and the account menu item are paired with sgs_focus_under_decls in the same change.",
-    "reuses": "sgs_focus_under_decls",
+    "rule": "The one shared shadow printer hands every shadow it prints to the focus ring as well, at rest and on hover, so no block has to remember to. The ring reads that value only on the element in focus and children never inherit it, so nothing changes at rest. A shadow that follows a cut-out shape (printed as a filter) is left as it is. The calls blocks make for this today go, and the few shadows written straight in a stylesheet on something that can be focused (the shop's floating Filter button) state it beside the shadow.",
+    "reuses": "sgs_shadow_box_decls and sgs_shadow_decls (49 files print their shadow through the shared helpers), sgs_focus_under_decls, theme focus.css, which already reads the value",
     "home": {
      "kind": "none"
     }
    },
    "tried": {
     "reported": "Trial in a tab: 4px stays on focus",
-    "second": "Chosen chip: 3px restored on keyboard focus",
+    "second": "Send button on Mama's (4px 4px) and Indus's (10px 22px) contact forms, focused: shadow gone today, kept once the value is handed over; chosen chip the same",
     "opposite": "A control with no shadow is unchanged (the variable is unset)",
     "invented": "not tried: PHP change not built"
    },
    "check": {
-    "run": "focus the search box, read computed box-shadow",
-    "today": "none"
+    "run": "node m28/sh/f2.mjs: focus each control, read its shadow",
+    "today": "Send button and chip: not kept"
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "The same unpaired shadow is in the chosen shop chip, the sort box and the account menu."
+    "said": "The same unpaired shadow is in the chosen shop chip, the sort box and the account menu.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
    }
   },
   {
@@ -7813,7 +7813,7 @@
    },
    "fix": {
     "rule": "Where the draft states the side column as a share of a two-track grid, write it as that share of the row less the gap, e.g. calc((100% - 40px) * 0.4) for 1.5fr 1fr, never the px read at one width; a stated px track stays px. Add % to the column control's units (commerce-look/panels.js LENGTH_UNITS) so it can be edited. The width is written as calc((100% - gap) * share), with the gap taken from the column gap setting; the length units stay as they are.",
-    "reuses": "sgsSidebarWidth and summary.php::sgs_commerce_look_layout_css unchanged: the sanitiser (sgs_css_length_value) already keeps calc() and %, not fr",
+    "reuses": "sgsSidebarWidth and summary.php::sgs_commerce_look_layout_css unchanged: the sanitiser (sgs_css_length_value) already keeps calc() and %, not fr; the shared unit list in src/blocks/container/components/_shared.js, which holds %, for the column control alone",
     "home": {
      "kind": "existing",
      "name": "sgsSidebarWidth, holding calc((100% - 40px) * f)",
@@ -7832,7 +7832,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "A plain percentage cannot hold the gap."
+    "said": "A plain percentage cannot hold the gap.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
@@ -10476,7 +10476,7 @@
    },
    "fix": {
     "rule": "When the header basket already opens on add (autoOpenDrawerOnAdd), 'Order this again' adds in place, fires wc-blocks_added_to_cart and keeps existing basket lines; otherwise it stays a link. The words after the press are a phrase in the account block's existing wording list",
-    "reuses": "the cart block's added-to-cart listener in src/blocks/cart/view.js",
+    "reuses": "the shared adder src/shared/cart-live/add-via-proxy.js::addViaProxy, which the button and basket-offer blocks already use, then the same added-to-cart event; the cart block's listener in src/blocks/cart/view.js",
     "home": {
      "kind": "existing",
      "name": "cart autoOpenDrawerOnAdd; the words after the press are one more phrase in the account block's existing wording list (strings)",
@@ -10494,8 +10494,8 @@
     "today": "/cart/"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "autoOpenDrawerOnAdd belongs to the header block, so the browser check has to press the button with that header on the page."
+    "verdict": "corrected",
+    "said": "autoOpenDrawerOnAdd belongs to the header block, so the browser check has to press the button with that header on the page.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
    }
   },
   {
@@ -10998,8 +10998,8 @@
     "rollback": "Turning it off again gives the pop-up and the bar back"
    },
    "fix": {
-    "rule": "The account block's two error switches start on, as the forms block's does: every account form writes each message under its box on every site, and a client can still turn it off. The lens steps' email and upload boxes, which today only show the browser's pop-up, write the same message under the box; no site has such a box saved yet.",
-    "reuses": "fieldErrorsInline, resetErrorsInline and src/blocks/account/field-errors.js::messageFor; sgs/form validationDisplay as the pattern",
+    "rule": "The account block's two error switches start on, as the forms block's does: every account form writes each message under its box on every site, and a client can still turn it off. The forms block's own code that finds a box's error line, writes it, marks the box and clears it once corrected moves to one shared file; forms use it from there unchanged, and the lens steps' email and upload boxes, which today only show the browser's pop-up, use the same file. The account block keeps its own writer, which follows WooCommerce's wording.",
+    "reuses": "fieldErrorsInline and resetErrorsInline; src/blocks/form/custom-messages.js::validateField, errorLineFor and writeLine, moved to src/shared",
     "home": {
      "kind": "existing",
      "name": "sgs/account fieldErrorsInline and resetErrorsInline, start value on",
@@ -11017,8 +11017,8 @@
     "today": "setting off on both finished sites"
    },
    "verifier": {
-    "verdict": "confirmed",
-    "said": "Confirmed on the four sites in a browser: on at both clones, off at both finished sites."
+    "verdict": "corrected",
+    "said": "Confirmed on the four sites in a browser: on at both clones, off at both finished sites.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
    }
   },
   {
@@ -48530,5 +48530,5 @@
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
  ],
- "proposed": "2026-12-28T17:41:04.000Z"
+ "proposed": "2026-12-28T18:19:52.000Z"
 }

@@ -98,7 +98,10 @@ Bean asked for the best grouping, for overlapping fixes to be combined, and that
 - The shared space step runs last, on the page as the other fixes left it, so F1, F3, F15, F50 and GB11 are never added twice.
 - The unread-parts step takes only spacing from a borrowed element (GF11), and leaves item-to-item colour differences to HA12.
 - GE2 and GE4 keep one rule: a size range exists only where the draft writes one.
+- GB3 changes the shared shadow printer (group 7); group 6 adds the one stylesheet line for the shop's floating Filter button in the theme's `woocommerce.css`.
 - GG17 has two halves: group 8 does the theme side, group 2 does `lib/fill-residual-css.mjs::tokenised`.
+
+**Shared helpers (Bean's question, 28 December):** the 58 fixes in the groups that touch blocks and styles were read against the shared code. Four now extend it instead of patching one block: GB3 (the shadow printer gives every shadow to the focus ring), GB19 (the forms block's error code moves to `src/shared` and the lens steps use it), GG12 (`addViaProxy`), GE1 (the shared unit list). GB3's old fix named five controls; measuring found 23 of 183 controls losing their shadow, Send buttons included. Every brief says: extend the shared helper that does the job, and report a second copy of one instead of writing it.
 
 **How sharing is stopped:** each helper has its own worktree and a written list of its files. Before a join, `python A:/sgs-tmp/m28/nf/joincheck.py <group>=<worktree> ...` refuses a file another group owns, a file two helpers changed, and any file only the main session changes (framework database, setting records, fixtures, generated data, `gates.json`, catalogues, `divergences.json`, specs, plans). `data/part-layouts.json`, `part-live-selectors.json` and `part-locators.json` belong to groups 1 and 9. A helper that needs a file outside its list reports it and the main session makes that edit. Joined one at a time, tests between: 1, 2, 3, 5, 4, 6, 7, 8, then 9.
 
