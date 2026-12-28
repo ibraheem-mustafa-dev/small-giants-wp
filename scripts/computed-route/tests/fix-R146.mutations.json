@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "if ( null !== w && Math.round( w * 100 ) !== above ) {",
-		"replace": "if ( null !== w ) {",
+		"find": "if ( null !== to && to !== above ) {",
+		"replace": "if ( null !== to ) {",
 		"why": "a tier is written only where it differs from the one above"
 	},
 	{
@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "value[ tier ] = `${ Math.round( w * 100 ) / 100 }px`;",
-		"replace": "value[ tier ] = `${ Math.round( w * 100 ) / 100 }`;",
+		"find": "const to = null === w ? null : share ?? `${ Math.round( w * 100 ) / 100 }px`;",
+		"replace": "const to = null === w ? null : share ?? `${ Math.round( w * 100 ) / 100 }`;",
 		"why": "the width is a px length"
 	},
 	{
