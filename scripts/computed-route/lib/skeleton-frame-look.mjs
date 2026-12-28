@@ -82,6 +82,24 @@ function heightLimit( dialog, overlay ) {
 	return out.desktop ? out : null;
 }
 
+// The dialog's width per device: the panel's own length, held on tablets and phones inside the space the overlay keeps at
+// its sides there. Desktop alone where that space is the block's own hold (16px a side) or cannot be read.
+function widthByDevice( width, overlay ) {
+	const kept = [ 375, 768 ].map( ( w ) => {
+		const gaps = overlayGaps( overlay, w );
+		const taken = gaps ? [ gaps.left, gaps.right ].filter( ( g ) => '0' !== g ) : [];
+		if ( ! taken.length ) {
+			return null;
+		}
+		return taken.every( ( g ) => g.endsWith( 'px' ) ) ? `${ taken.reduce( ( sum, g ) => sum + parseFloat( g ), 0 ) }px` : taken.join( ' - ' );
+	} );
+	if ( kept.includes( null ) || kept.every( ( k ) => '32px' === k || '2rem' === k ) ) {
+		return { desktop: width };
+	}
+	const [ mobile, tablet ] = kept.map( ( k ) => `min(${ width }, calc(100vw - ${ k }))` );
+	return { desktop: width, tablet, mobile };
+}
+
 // The nudge that puts the block's close button on the draft's: { value: { desktop: { x, y }, ... } } in px from the corner the block
 // draws it in, null where neither differs by half a pixel or a box is missing, { note } where the draft's place is out of reach. measured(
 // key ): the inventory's element of a fact-record key ({ box, resolved }).
@@ -146,7 +164,7 @@ export function frameDecided( { S, parts, look, factRecord, full = false, has = 
 	}
 	full && scrim && ! of( F.parts.dialog ).some( ( l ) => l.attr === L.background ) && put( L.background, colour( scrim.value ) );
 	const width = [ dialog[ 'max-width' ], dialog.width ].find( ( v ) => LENGTH.test( v ?? '' ) );
-	! full && width && put( L.width, { desktop: width } );
+	! full && width && put( L.width, widthByDevice( width, factRecord?.elements?.[ parts.root ] ) );
 	! full && put( L.height, heightLimit( dialog, factRecord?.elements?.[ parts.root ] ) );
 	const padded = ( tpl( parts.panel )?.style?.holes || [] ).some( ( h ) => /^style:padding/.test( h ) );
 	const padding = full || padded || ! L.padding ? null : paddingBox( dialog );

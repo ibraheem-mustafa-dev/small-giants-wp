@@ -214,3 +214,11 @@ test( 'MUST FAIL: the rule\'s corner is the one the modal\'s stylesheet and its 
 	assert.deepEqual( [ px( 'width' ), px( 'height' ) ], [ corner.size, corner.size ] );
 	assert.match( fs.readFileSync( path.join( plugin, 'includes/helpers-close-offset.php' ), 'utf8' ), new RegExp( `-${ corner.limit }\\b[\\s\\S]*\\b${ corner.limit }\\b` ) );
 } );
+
+test( 'MUST FAIL: a dialog held inside a wider space at its sides than the block keeps says its width on tablets and phones too', () => {
+	const wide = frames( { 'Shop/10': { padding: '32px' }, [ PANEL ]: { 'max-width': '720px' } } ).modal.dialogWidth;
+	assert.deepEqual( wide, { desktop: '720px', tablet: 'min(720px, calc(100vw - 64px))', mobile: 'min(720px, calc(100vw - 64px))' } );
+	const holes = { holes: [ 'style:padding#0' ], logic: { holes: { 'style:padding#0': Object.fromEntries( [ [ 375, '16px' ], [ 768, '32px' ], [ 1440, '32px' ] ].map( ( [ w, v ] ) => [ w, { v: [ { t: 'string', v } ], n: 1, loop: false } ] ) ) } } };
+	assert.deepEqual( frames( { 'Shop/10': holes, [ PANEL ]: { 'max-width': '720px' } } ).modal.dialogWidth, { desktop: '720px', tablet: 'min(720px, calc(100vw - 64px))', mobile: 'min(720px, calc(100vw - 32px))' } );
+	assert.deepEqual( frames( { 'Shop/10': { padding: '16px' }, [ PANEL ]: { 'max-width': '720px' } } ).modal.dialogWidth, { desktop: '720px' }, 'the space the block already keeps' );
+} );
