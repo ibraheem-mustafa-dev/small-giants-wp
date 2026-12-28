@@ -1012,7 +1012,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			out[ j.id ].layoutRect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		}
 	}
-	// A piece of text drawn inline and alone on its line stands in a line box of its parent's line height, which is where a block
+	// A piece of text drawn inline and alone on its line stands in a line box its parent's words share, which is where a block
 	// holding it prints (`lineBox`, lib/fill-inline-line.mjs). A sibling drawn inline, or words beside it, share the line; a <br> ends it.
 	const shares = ( el, step ) => {
 		for ( let n = el[ step ]; n; n = n[ step ] ) {
@@ -1039,20 +1039,31 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			continue;
 		}
 		const held = getComputedStyle( el.parentElement );
-		const height = Math.max( parseFloat( held.lineHeight ) || 0, parseFloat( cs.lineHeight ) || 0 );
 		const box = out[ j.id ].layoutRect;
-		if ( /^(block|flow-root|list-item|inline-block)$/.test( held.display ) && height > box.h && ! shares( el, 'previousSibling' ) && ! shares( el, 'nextSibling' ) ) {
-			// A parent holding only this piece is its line: the content box is read (the strut can push it past the line height).
-			// Among other lines, the line is centred on the glyph box.
-			const pad = ( side ) => ( parseFloat( held[ `padding${ side }` ] ) || 0 ) + ( parseFloat( held[ `border${ side }Width` ] ) || 0 );
-			const outer = el.parentElement.getBoundingClientRect();
-			const content = outer.height - pad( 'Top' ) - pad( 'Bottom' );
-			const only = [ ...el.parentElement.childNodes ].every( ( n ) => n === el || ( 3 === n.nodeType ? ! /\S/.test( n.data ) : 1 !== n.nodeType || 'none' === getComputedStyle( n ).display ) );
-			const line = only && content > height - 1 && content < height * 1.5 ? { y: outer.y + window.scrollY + pad( 'Top' ), h: content } : { y: box.y + box.h / 2 - height / 2, h: height };
-			// Only a line taller than the piece's own line height differs from what the block prints.
-			if ( Math.round( line.h ) > Math.round( parseFloat( cs.lineHeight ) || box.h ) ) {
-				out[ j.id ].lineBox = { y: Math.round( line.y * 1000 ) / 1000, h: Math.round( line.h * 1000 ) / 1000 };
-			}
+		if ( ! /^(block|flow-root|list-item|inline-block)$/.test( held.display ) || shares( el, 'previousSibling' ) || shares( el, 'nextSibling' ) ) {
+			continue;
+		}
+		// The line is measured as the browser drew it, a `normal` line height and a taller neighbour's alike: two empty inline blocks
+		// of no size, one aligned to the line's top and one to its bottom.
+		const probes = [ 'top', 'bottom' ].map( ( side ) => {
+			const probe = document.createElement( 'sgs-line-probe' );
+			probe.style.cssText = `display:inline-block !important;width:0 !important;height:0 !important;margin:0 !important;padding:0 !important;border:0 !important;vertical-align:${ side } !important`;
+			el.prepend( probe );
+			return probe;
+		} );
+		const [ top, bottom ] = probes.map( ( p ) => p.getBoundingClientRect().top );
+		const drawn = el.getBoundingClientRect().top;
+		probes.forEach( ( p ) => p.remove() );
+		// The height a block holding the piece prints it at by itself: the piece's own one line.
+		const styled = el.getAttribute( 'style' );
+		el.style.setProperty( 'display', 'block', 'important' );
+		const own = el.getBoundingClientRect().height;
+		null === styled ? el.removeAttribute( 'style' ) : el.setAttribute( 'style', styled );
+		const line = { y: box.y + top - drawn, h: bottom - top };
+		// Only a line that differs from the box of the letters changes what is measured round the piece.
+		if ( line.h > 0 && ( Math.abs( line.h - box.h ) > 1.5 || Math.abs( line.y - box.y ) > 1.5 ) ) {
+			const to = ( n ) => Math.round( n * 1000 ) / 1000;
+			out[ j.id ].lineBox = { y: to( line.y ), h: to( line.h ), own: to( own ), shift: to( box.y + box.h / 2 - ( line.y + line.h / 2 ) ) };
 		}
 	}
 	// The items each read element's layout separates (`layoutItemOf`: { node index: { item, self, box, by } }): which direct in-flow

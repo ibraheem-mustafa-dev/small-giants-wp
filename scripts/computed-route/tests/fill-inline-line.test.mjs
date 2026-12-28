@@ -1,6 +1,7 @@
 // A short inline piece alone on its line is read with the height of its whole line (lib/fill-inline-line.mjs, FR-48-8), so the
 // space around it is measured from the line. Real case: a 13px heading label written as a span inside a block with a 29.45px
-// line was built 5px high, because only its own glyph box was read.
+// line was built 5px high, because only its own glyph box was read. A `normal` line height is compared as the browser drew it,
+// and letters the line draws off its middle keep that place.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
@@ -30,9 +31,13 @@ h2, p { margin: 0 }
 <div><span class="boxed">on a fill</span></div>
 <div class="flex"><span class="flexed">a flex item</span></div>
 <div class="own"><span class="same">same line height as the parent</span></div>
+<div style="font: 17px/normal sans-serif">Larger words<br><span class="natural" style="font-size:12px">small words after a break</span></div>
+<p style="font: 32px/1.5 sans-serif"><span class="low" style="font-size:12px">small on a large line</span></p>
+<div style="font: 14px/20px sans-serif"><span class="tall" style="font-size:20px;line-height:40px">taller than its parent</span></div>
+<p style="font: 17px/normal sans-serif"><span class="plain" style="font-size:17px">a natural line of one size</span></p>
 </body></html>`;
 
-const NAMES = [ 'eyebrow', 'number', 'under', 'nexthidden', 'shared', 'texted', 'boxed', 'flexed', 'same' ];
+const NAMES = [ 'eyebrow', 'number', 'under', 'nexthidden', 'shared', 'texted', 'boxed', 'flexed', 'same', 'natural', 'low', 'tall', 'plain' ];
 const TREE = NAMES.map( ( n ) => ( { name: 'sgs/label', draftRef: `.${ n }`, attributes: {} } ) );
 
 let served;
@@ -52,14 +57,19 @@ after( () => served?.close() );
 
 const at = ( name ) => reads.widths[ 1440 ][ `${ NAMES.indexOf( name ) }:` ];
 const was = ( name ) => before1440[ `${ NAMES.indexOf( name ) }:` ];
+const px = ( v ) => parseFloat( v ) || 0;
+// Where a block built from the values prints the middle of its letters: its box, the padding above, half its line.
+const printedMiddle = ( s ) => s.layoutRect.y + px( s.styles[ 'padding-top' ] ) + px( s.styles[ 'line-height' ] ) / 2;
+const draftMiddle = ( s ) => s.layoutRect.y + s.layoutRect.h / 2;
 
 test( 'MUST FAIL: a label alone on its line is read with its line\'s height, so the next element follows with no carried space', () => {
 	const s = at( 'eyebrow' );
 	assert.equal( s.styles[ 'margin-bottom' ], '0px' );
 	assert.equal( s.layoutRect.y, 0 );
 	// The parent's one line: its 29.45px line height, pushed a little further by the smaller text's baseline.
-	assert.ok( s.layoutRect.h >= 29.45 && s.layoutRect.h < 31, `line ${ s.layoutRect.h }` );
-	assert.equal( s.styles[ 'line-height' ], `${ s.layoutRect.h }px` );
+	const line = px( s.styles[ 'line-height' ] );
+	assert.ok( line >= 29.45 && line < 31, `line ${ line }` );
+	assert.equal( s.layoutRect.h, line + px( s.styles[ 'padding-top' ] ) + px( s.styles[ 'padding-bottom' ] ) );
 	assert.ok( was( 'eyebrow' ).layoutRect.h < 20, 'the glyph box as read' );
 } );
 
@@ -70,8 +80,29 @@ test( 'a number alone in a paragraph, words after a line break and words beside 
 	near( 'nexthidden', 29.45 );
 } );
 
-test( 'negative control: a piece sharing its line, painting a box, laid out as a flex item or standing at its parent\'s own line height is left as read', () => {
-	for ( const name of [ 'shared', 'texted', 'boxed', 'flexed', 'same' ] ) {
+test( 'MUST FAIL: a natural line height is compared as drawn, so small words after a break keep the larger line they came from', () => {
+	const line = px( at( 'natural' ).styles[ 'line-height' ] );
+	const small = was( 'natural' ).layoutRect.h;
+	assert.ok( line > small + 3, `line ${ line } over letters ${ small }` );
+} );
+
+test( 'MUST FAIL: letters the line draws off its middle keep their place, with the margin box still the line', () => {
+	const s = at( 'low' );
+	assert.ok( px( s.styles[ 'padding-top' ] ) >= 2, `padding ${ s.styles[ 'padding-top' ] }` );
+	assert.equal( s.styles[ 'margin-bottom' ], `-${ s.styles[ 'padding-top' ] }` );
+	assert.ok( Math.abs( printedMiddle( s ) - draftMiddle( was( 'low' ) ) ) <= 0.5, `${ printedMiddle( s ) } for ${ draftMiddle( was( 'low' ) ) }` );
+	assert.equal( s.layoutRect.y + s.layoutRect.h - px( s.styles[ 'padding-top' ] ), s.layoutRect.y + px( s.styles[ 'line-height' ] ) );
+} );
+
+test( 'MUST FAIL: a piece whose own line is the taller is measured by its line, not by its letters', () => {
+	for ( const name of [ 'tall', 'same' ] ) {
+		assert.ok( at( name ).layoutRect.h >= 39.5 && was( name ).layoutRect.h < 25, `${ name } ${ at( name ).layoutRect.h }` );
+		assert.equal( at( name ).styles[ 'line-height' ], was( name ).styles[ 'line-height' ], name );
+	}
+} );
+
+test( 'negative control: a piece sharing its line, painting a box, laid out as a flex item or whose line is its letters\' box is left as read', () => {
+	for ( const name of [ 'shared', 'texted', 'boxed', 'flexed', 'plain' ] ) {
 		assert.deepEqual( at( name ).layoutRect, was( name ).layoutRect, name );
 		assert.equal( at( name ).styles[ 'line-height' ], was( name ).styles[ 'line-height' ], name );
 	}

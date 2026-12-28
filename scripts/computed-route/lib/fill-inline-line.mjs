@@ -1,11 +1,13 @@
 // A short piece of draft text written inline and alone on its line (Spec 48 FR-48-8; a small heading label above a title). The
 // draft draws it inside its parent's line box, where its own line height and its top and bottom margins do nothing; the block that
-// holds it prints a box of its own, as high as its own line height. This pass, made on the draft reads before Fill resolves anything
-// or works out any space (fill.mjs, before the other folds), reads the piece with the height of its whole line (`lineBox`,
-// lib/fill-read-collect.mjs::collectMany): its box is the line's, its line height the line's height and its top and bottom margins 0,
-// so the space above and below it is measured from the line and written once. A piece that paints a box or pads above or below
-// is left as read, since a taller box would stretch what it draws. Solve and the walker compare the block with the draft's own
-// element, so the values written that differ from it are named in the divergence ledger. Mutates `reads`; returns { lines, ledger }.
+// holds it prints a box of its own, as high as its own line height, with the letters in its middle. This pass, made on the draft
+// reads before Fill resolves anything or works out any space (fill.mjs, before the other folds), reads the piece as its whole line
+// (`lineBox`, lib/fill-read-collect.mjs::collectMany): its box is the line's, its line height the line's where the piece's own
+// differs, and its top and bottom margins 0, so the space above and below it is measured from the line and written once. Letters
+// the line draws off its middle keep that distance as padding on one side, taken off the margin on the other. A piece that paints
+// a box or pads above or below is left as read, since a taller box would stretch what it draws. Solve and the walker compare the
+// block with the draft's own element, so the values written that differ from it are named in the divergence ledger. Mutates
+// `reads`; returns { lines, ledger }.
 import { paintsNoBox } from './fill-cross-start.mjs';
 import { nextId } from './ledger.mjs';
 
@@ -25,10 +27,19 @@ export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries
 			if ( ! standsAsLine( snap ) ) {
 				continue;
 			}
-			const { y, h } = snap.lineBox;
-			snap.layoutRect = { ...snap.layoutRect, y, h };
-			snap.rect = { ...snap.rect, y, h };
-			const set = { 'line-height': `${ h }px`, 'margin-top': '0px', 'margin-bottom': '0px' };
+			const { y, h, own, shift } = snap.lineBox;
+			const move = Math.round( shift );
+			const room = Math.abs( move );
+			const box = { y: y + Math.min( move, 0 ), h: h + room };
+			snap.layoutRect = { ...snap.layoutRect, ...box };
+			snap.rect = { ...snap.rect, ...box };
+			const set = { 'margin-top': '0px', 'margin-bottom': '0px' };
+			Math.abs( h - own ) >= 0.5 && ( set[ 'line-height' ] = `${ h }px` );
+			if ( room ) {
+				const [ pad, margin ] = move > 0 ? [ 'padding-top', 'margin-bottom' ] : [ 'padding-bottom', 'margin-top' ];
+				set[ pad ] = `${ room }px`;
+				set[ margin ] = `-${ room }px`;
+			}
 			const changed = Object.entries( set ).filter( ( [ prop, value ] ) => undefined !== snap.styles[ prop ] && snap.styles[ prop ] !== value );
 			changed.forEach( ( [ prop, value ] ) => folded.push( { w, prop, value } ) );
 			Object.assign( snap.styles, set );
@@ -39,7 +50,7 @@ export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries
 			continue;
 		}
 		// The 16px sweep read the piece's own values: none of them is what the line draws.
-		for ( const prop of [ 'line-height', 'margin-top', 'margin-bottom' ] ) {
+		for ( const prop of new Set( [ 'line-height', 'margin-top', 'margin-bottom', ...folded.map( ( f ) => f.prop ) ] ) ) {
 			reads.sweep?.[ root.id ] && delete reads.sweep[ root.id ][ prop ];
 		}
 		const node = refOf( flat[ rec.index ] );
@@ -50,7 +61,7 @@ export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries
 			const stated = [ ...new Set( widths.flatMap( ( w ) => WALKED[ w ] ?? [ w ] ) ) ].sort( ( a, b ) => a - b );
 			const taken = [ ...entries, ...out.ledger ];
 			taken.some( ( e ) => e.scope === scope && e.node === node && ! e.path && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( stated ) )
-				|| out.ledger.push( { id: nextId( taken ), scope, node, path: '', state: '*', property, widths: stated, expected: { value }, reason: 'the draft writes these words inline, alone on their line, so they take the line\'s height; the block that holds them prints that line', decided: `${ date } FR-48-8` } );
+				|| out.ledger.push( { id: nextId( taken ), scope, node, path: '', state: '*', property, widths: stated, expected: { value }, reason: 'the draft writes these words inline, alone on their line, so they take the line\'s height and stand where its letters stand; the block that holds them prints that line', decided: `${ date } FR-48-8` } );
 		}
 		out.lines.push( `node ${ rec.index } ${ rec.name }: inline words alone on their line are read as the line (${ [ ...groups ].map( ( [ key, widths ] ) => `${ key.replace( '|', ' ' ) } at ${ widths.join( ', ' ) }px` ).join( '; ' ) })` );
 	}
