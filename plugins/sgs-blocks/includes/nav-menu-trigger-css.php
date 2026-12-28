@@ -362,8 +362,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 		}
 		// The button's own shadow, the shared control: the resting shape and colour, an optional hover shape
 		// and colour (burgerShadowHover / burgerShadowColourHover, as sgs/button's boxShadowHover), and when
-		// neither hover value is set the automatic lift. Every drawn `box-shadow` carries `--sgs-focus-under`
-		// so keyboard focus keeps it; the hover pair is the shared touch-guarded rule.
+		// neither hover value is set the automatic lift. The hover pair is the shared touch-guarded rule.
 		$sgs_nm_burger_shadow = sgs_shadow_decls(
 			$attributes,
 			array(
@@ -374,8 +373,6 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 			),
 			'sgs/nav-bar-menu'
 		);
-		$sgs_nm_burger_shadow['normal'] = sgs_focus_under_decls( $sgs_nm_burger_shadow['normal'] );
-		$sgs_nm_burger_shadow['hover']  = sgs_focus_under_decls( $sgs_nm_burger_shadow['hover'] );
 		if ( array() !== $sgs_nm_burger_shadow['normal'] ) {
 			$css .= $burger_sel . '{' . implode( ';', $sgs_nm_burger_shadow['normal'] ) . ';}';
 		}

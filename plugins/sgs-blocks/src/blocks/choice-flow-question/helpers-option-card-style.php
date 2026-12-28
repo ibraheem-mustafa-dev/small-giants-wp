@@ -119,7 +119,7 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 			'sgs/choice-flow-question'
 		);
 		if ( array() !== $shadow['normal'] ) {
-			$css .= $rest . '{' . implode( ';', sgs_choice_flow_question_focus_under( $shadow['normal'] ) ) . ';}';
+			$css .= $rest . '{' . implode( ';', $shadow['normal'] ) . ';}';
 		}
 		if ( array() !== $shadow['hover'] ) {
 			$css .= sgs_hover_state_rules( $rest, implode( ';', $shadow['hover'] ) . ';' );
@@ -144,7 +144,7 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 		if ( '' !== $selected_edge ) {
 			$selected[] = 'border-color:' . $selected_edge;
 		}
-		$selected = array_merge( $selected, sgs_choice_flow_question_focus_under( $selected_glow['normal'] ) );
+		$selected = array_merge( $selected, $selected_glow['normal'] );
 		if ( array() !== $selected ) {
 			$css .= $card . '.sgs-choice-flow-question__option-button--selected{' . implode( ';', $selected ) . ';}';
 		}
@@ -212,26 +212,6 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 		}
 		// wp_strip_all_tags blocks a </style> breakout while leaving CSS combinators intact.
 		return '<style>' . wp_strip_all_tags( $css ) . '</style>';
-	}
-}
-
-if ( ! function_exists( 'sgs_choice_flow_question_focus_under' ) ) {
-	/**
-	 * Hand a card's own shadow to the focus system too: the keyboard focus ring replaces `box-shadow` and draws
-	 * `--sgs-focus-under` beneath itself, as the stylesheet's chosen-card rule does for its ring.
-	 *
-	 * @param string[] $decls The declarations from sgs_shadow_decls() for one state.
-	 * @return string[] The same declarations, with `--sgs-focus-under` after the shadow when one is drawn.
-	 */
-	function sgs_choice_flow_question_focus_under( array $decls ): array {
-		$out = array();
-		foreach ( $decls as $decl ) {
-			$out[] = $decl;
-			if ( str_starts_with( $decl, 'box-shadow:' ) ) {
-				$out[] = '--sgs-focus-under:' . substr( $decl, strlen( 'box-shadow:' ) );
-			}
-		}
-		return $out;
 	}
 }
 

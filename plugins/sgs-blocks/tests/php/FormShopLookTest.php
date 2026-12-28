@@ -79,7 +79,7 @@ final class FormShopLookTest extends TestCase {
 				)
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-form-tile:hover[^{]*\{box-shadow:0px 18px 30px -20px #0a7ea8;}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-form-tile:hover[^{]*\{box-shadow:0px 18px 30px -20px #0a7ea8;--sgs-focus-under:0px 18px 30px -20px #0a7ea8;}/', $out['css'] );
 		$this->assertStringContainsString( '.sgs-form-tile:has(input:focus-visible)', $out['css'] );
 		$this->assertStringContainsString( ':where(:root:not(.sgs-touch-input)) .sgs-ft-', $out['css'] );
 		// Negative control: an unset hover shadow prints no hover box-shadow.

@@ -304,6 +304,12 @@ final class AccordionFilterTest extends TestCase {
 		$this->assertStringContainsString( ' .sgs-accordion__chip{flex:none;white-space:nowrap;font-size:15px;}', $html );
 		$this->assertStringContainsString( ' .sgs-accordion__chip{box-shadow:1px 1px 0px 0px #3A2A22;', $html, 'the resting chip shadow' );
 		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip\[aria-pressed="true"\]\{box-shadow:.*?translate:-2px -2px;\}#s', $html );
+		// Every printed shadow reaches the focus ring too.
+		preg_match_all( '/(?<![-\w])box-shadow:(?!none)([^;{}!]+);/', $html, $shadows );
+		$this->assertNotEmpty( $shadows[1] );
+		foreach ( $shadows[1] as $shadow ) {
+			$this->assertStringContainsString( 'box-shadow:' . $shadow . ';--sgs-focus-under:' . $shadow . ';', $html );
+		}
 	}
 
 	public function test_a_chip_hover_lift_holds_unselected_chips_and_leaves_a_selected_chip_in_its_pose(): void {

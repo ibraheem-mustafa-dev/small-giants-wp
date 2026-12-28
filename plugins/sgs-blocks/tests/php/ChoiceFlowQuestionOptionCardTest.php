@@ -87,7 +87,7 @@ final class ChoiceFlowQuestionOptionCardTest extends TestCase {
 		);
 
 		$this->assertMatchesRegularExpression( '/' . preg_quote( self::REST, '/' ) . '\{box-shadow:0px 2px 6px 0px #14141414;--sgs-focus-under:0px 2px 6px 0px #14141414;/', $out['css'] );
-		$this->assertMatchesRegularExpression( '/' . preg_quote( self::REST, '/' ) . ':hover\{box-shadow:0px 14px 32px 0px #1414141F;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( self::REST, '/' ) . ':hover\{box-shadow:0px 14px 32px 0px #1414141F;--sgs-focus-under:0px 14px 32px 0px #1414141F;\}/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( self::CARD, '/' ) . '\.sgs-choice-flow-question__option-button--selected\{background-color:#fdf3dc;background-image:none;border-color:#1d3557;box-shadow:0px 0px 0px 3px #1d3557;--sgs-focus-under:0px 0px 0px 3px #1d3557;/', $out['css'] );
 		$this->assertStringContainsString( '--sgs-focus-under:', $out['css'] );
 	}

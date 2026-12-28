@@ -280,8 +280,10 @@ function sgs_shadow_forced_colours_decl(): string {
 }
 
 /**
- * The full `box-shadow` declaration set for a stored shadow: the declaration plus its
- * forced-colours fallback. Empty when there is nothing to draw; no fallback for `none`.
+ * The full `box-shadow` declaration set for a stored shadow: the declaration, the same value as
+ * `--sgs-focus-under` (the focus ring replaces `box-shadow` on the focused element and draws this beneath
+ * itself; the property does not inherit) and the forced-colours fallback. Empty when there is nothing to
+ * draw; `none` gets neither companion.
  *
  * @param string|null $shape  Stored shape.
  * @param string|null $colour Stored colour text.
@@ -294,6 +296,7 @@ function sgs_shadow_box_decls( ?string $shape, ?string $colour ): array {
 	}
 	$decls = array( 'box-shadow:' . $value );
 	if ( 'none' !== $value ) {
+		$decls[] = '--sgs-focus-under:' . $value;
 		$decls[] = sgs_shadow_forced_colours_decl();
 	}
 	return $decls;

@@ -225,8 +225,7 @@ if ( '' !== (string) ( $attributes['iconSize'] ?? '' ) ) {
 	$icon_size    = sgs_css_length_value( (string) $attributes['iconSize'] );
 	$scoped_css[] = '.' . $uid . ' .sgs-whatsapp-cta__icon{width:' . $icon_size . ';height:' . $icon_size . ';}';
 }
-// Box shadow (shape + colour, resting and hover) through the shared composer; the focus system draws on
-// box-shadow, so each drawn shadow is paired with --sgs-focus-under. Unset keeps style.css's own shadow.
+// Box shadow (shape + colour, resting and hover) through the shared composer. Unset keeps style.css's own shadow.
 $box_shadow_decls = sgs_shadow_decls(
 	$attributes,
 	array(
@@ -237,9 +236,9 @@ $box_shadow_decls = sgs_shadow_decls(
 	),
 	'sgs/whatsapp-cta'
 );
-$btn_decls        = array_merge( $btn_decls, sgs_focus_under_decls( $box_shadow_decls['normal'] ) );
+$btn_decls        = array_merge( $btn_decls, $box_shadow_decls['normal'] );
 if ( $box_shadow_decls['hover'] ) {
-	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', sgs_focus_under_decls( $box_shadow_decls['hover'] ) ) );
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $box_shadow_decls['hover'] ) );
 }
 // Floating offset from the viewport edges (floatingOffset); unset keeps style.css's 24px.
 if ( 'floating' === $variant ) {

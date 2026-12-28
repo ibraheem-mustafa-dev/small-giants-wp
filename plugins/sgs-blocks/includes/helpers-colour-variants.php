@@ -734,7 +734,7 @@ function sgs_shadow_decls( array $attributes, array $map, string $block_name = '
 				$out['hover'] = sgs_shadow_follow_decls( $hover );
 			} else {
 				// sgs-shadow-fallback: hover state only; the resting rule carries the forced-colours fallback.
-				$out['hover'][] = 'box-shadow:' . $hover;
+				$out['hover'] = sgs_focus_under_decls( array( 'box-shadow:' . $hover ) );
 			}
 		}
 	} elseif ( '' !== $base_shape && sgs_shadow_lift_enabled( $attributes, $block_name, $lift_prefix ) ) {
@@ -746,7 +746,7 @@ function sgs_shadow_decls( array $attributes, array $map, string $block_name = '
 				$out['hover'] = sgs_shadow_follow_decls( $lift );
 			} else {
 				// sgs-shadow-fallback: hover state only; the resting rule carries the forced-colours fallback.
-				$out['hover'][] = 'box-shadow:' . $lift;
+				$out['hover'] = sgs_focus_under_decls( array( 'box-shadow:' . $lift ) );
 			}
 		}
 	}

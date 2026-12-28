@@ -245,9 +245,9 @@ if ( $trigger_has_pill ) {
 		}
 	}
 
-	// Pill shadow (rest and hover) through the shared shadow composer; the focus system gets each shadow as
-	// --sgs-focus-under. Printed only here, in the pill tiers, so an icon tier's focus ring never reads it.
-	$pill_shadow        = sgs_shadow_decls(
+	// Pill shadow (rest and hover) through the shared shadow composer. Printed only here, in the pill tiers,
+	// so an icon tier's focus ring never reads it.
+	$pill_shadow = sgs_shadow_decls(
 		$attributes,
 		array(
 			'base'         => 'pillShadow',
@@ -257,13 +257,11 @@ if ( $trigger_has_pill ) {
 		),
 		'sgs/cart'
 	);
-	$pill_shadow_normal = sgs_focus_under_decls( $pill_shadow['normal'] );
-	if ( $pill_shadow_normal ) {
-		$scoped_css[] = $pill_sel . '{' . implode( ';', $pill_shadow_normal ) . ';}';
+	if ( $pill_shadow['normal'] ) {
+		$scoped_css[] = $pill_sel . '{' . implode( ';', $pill_shadow['normal'] ) . ';}';
 	}
-	$pill_shadow_hover = sgs_focus_under_decls( $pill_shadow['hover'] );
-	if ( $pill_shadow_hover ) {
-		$scoped_css[] = sgs_hover_state_rules( $pill_sel, implode( ';', $pill_shadow_hover ) );
+	if ( $pill_shadow['hover'] ) {
+		$scoped_css[] = sgs_hover_state_rules( $pill_sel, implode( ';', $pill_shadow['hover'] ) );
 	}
 
 	if ( $trigger_mixed ) {

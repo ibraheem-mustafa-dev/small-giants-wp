@@ -830,11 +830,10 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 			$shadow_attrs[ $prefix . 'ShadowLiftOnHover' ] = false;
 		}
 		$shadow = sgs_shadow_decls( $shadow_attrs, $shadow_map, isset( $opts['block'] ) ? (string) $opts['block'] : '' );
-		$rest   = sgs_focus_under_decls( $shadow['normal'] );
-		if ( array() !== $rest ) {
-			$css .= $selector . '{' . implode( ';', $rest ) . ';}';
+		if ( array() !== $shadow['normal'] ) {
+			$css .= $selector . '{' . implode( ';', $shadow['normal'] ) . ';}';
 		}
-		$hover = sgs_focus_under_decls( $shadow['hover'] );
+		$hover = $shadow['hover'];
 		if ( array() !== $hover ) {
 			// Guarded `:hover` and the keyboard-focus twin, as every other hover look prints.
 			$css .= sgs_hover_state_rules( implode( ',', array_map( static fn( string $part ): string => $part . $guard, $parts ) ), implode( ';', $hover ) . ';' );
