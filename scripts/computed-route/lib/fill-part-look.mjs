@@ -186,9 +186,9 @@ export function spacedBelow( instances, unheld ) {
 // A control already padded that tall, one that is not a button or link, or one that holds one piece of content above another
 // (`content:stacked`, lib/fill-part-look-page.mjs: more than one line) is as read.
 //
-// With `stretched` (a locator's `stretchPadded`), a button that states no height and is drawn taller than its line, padding and
-// borders was stretched by its row: a button centres its content, so half the spare height goes above it (to the whole px) and the
-// rest below.
+// With `stretched` (a locator's `stretchPadded`), a button that states no height and is drawn taller than its own line, padding and
+// borders was stretched by its row: a button keeps its own line height and centres its content, so half the spare height goes above it
+// (to the whole px) and the rest below (down to the half px: a font's own line is usually a little taller than 1.2).
 export function heightPadded( instances, lineHeight = null, stretched = false ) {
 	const padded = ( i ) => {
 		const s = i.styles || {};
@@ -197,12 +197,13 @@ export function heightPadded( instances, lineHeight = null, stretched = false ) 
 		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
 		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
 		const space = Math.floor( ( Number( stated ) - line - border ) / 2 );
-		if ( stretched && ! stated && 'button' === i.tag && line && 'true' !== s[ 'content:stacked' ] ) {
+		const own = parseFloat( s[ 'line-height' ] ) || font * 1.2;
+		if ( stretched && ! stated && 'button' === i.tag && own && 'true' !== s[ 'content:stacked' ] ) {
 			const [ above, below ] = [ parseFloat( s[ 'padding-top' ] ) || 0, parseFloat( s[ 'padding-bottom' ] ) || 0 ];
-			const spare = ( parseFloat( s.height ) || 0 ) - line - border - above - below;
+			const spare = ( parseFloat( s.height ) || 0 ) - own - border - above - below;
 			if ( spare >= 0.5 ) {
 				const top = Math.round( above + spare / 2 );
-				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.round( ( above + below + spare - top ) * 2 ) / 2 }px` } };
+				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.floor( ( above + below + spare - top ) * 2 ) / 2 }px` } };
 			}
 		}
 		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || 'true' === s[ 'content:stacked' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {

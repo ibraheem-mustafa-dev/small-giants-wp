@@ -315,7 +315,8 @@ test( 'negative control: a one-line option pill with a stated height is still pa
 test( 'MUST FAIL: a button drawn taller than its line with no stated height takes the spare height as padding; a link does not', () => {
 	const copy = ( tag, styles = {} ) => ( { 1440: [ { tag, styles: { height: '19.5px', 'font-size': '13px', 'line-height': 'normal', 'padding-top': '0px', 'padding-bottom': '1px', 'border-bottom-width': '1px', ...styles } } ] } );
 	const padding = ( instances, stretched ) => {
-		const s = heightPadded( instances, 16 / 13, stretched )[ 1440 ][ 0 ].styles;
+		// The site's body line height is not the button's own.
+		const s = heightPadded( instances, 1.5, stretched )[ 1440 ][ 0 ].styles;
 		return [ s[ 'padding-top' ], s[ 'padding-bottom' ] ];
 	};
 	assert.deepEqual( padding( copy( 'button' ), true ), [ '1px', '1.5px' ] );
