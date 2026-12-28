@@ -136,11 +136,14 @@ def _consumer_links(attr: str, state: bool, canvas: str | None, ch: Channel, be:
         dead = ", ".join(unconsumed)
         details[link] = (f"{dead} has no consumer; it still paints through: {', '.join(live)}" if live
                          else f"no live paint channel: {dead} has no reader, rule or script")
-    if canvas == "direct" and own_cps and attr not in be.real_prop and not state:
+    # The shared shadow printer writes the same value as `box-shadow` beside this one, for the focused element alone
+    # (helpers-shadow-layers.php::sgs_shadow_decls): it is never how a shadow paints.
+    painted = own_cps - {"--sgs-focus-under"}
+    if canvas == "direct" and painted and attr not in be.real_prop and not state:
         ecps = set(be.editor_cps)
-        if not any(cp in ecps or (cp.endswith("-") and any(e.startswith(cp) for e in ecps)) for cp in own_cps):
+        if not any(cp in ecps or (cp.endswith("-") and any(e.startswith(cp) for e in ecps)) for cp in painted):
             missing.append("L7")
-            details["L7"] = f"the front end sets {', '.join(sorted(own_cps))}; the editor canvas sets none of them"
+            details["L7"] = f"the front end sets {', '.join(sorted(painted))}; the editor canvas sets none of them"
     if child_conditional(own_cps, env.css, env.root_class_re, ch.child_sel, allowed):
         missing.append("C1")
         details["C1"] = ("every reader of " + ", ".join(sorted(own_cps | {f'> .sgs-{c}' for c in ch.child_sel}))

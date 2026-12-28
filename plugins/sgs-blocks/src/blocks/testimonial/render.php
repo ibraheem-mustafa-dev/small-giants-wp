@@ -475,11 +475,10 @@ if ( '' !== $review_date_colour_effective ) {
 	}
 }
 // The mark between the name and the date is set in the date's own type, so it never makes their line taller.
-foreach ( array( $review_date_colour_sel, $root_sel . ' .sgs-testimonial__footer--review .sgs-testimonial__separator' ) as $review_date_type_sel ) {
-	$review_date_typography_css = sgs_typography_css_rule( $attributes, 'reviewDate', $review_date_type_sel, '', false, false, sgs_object_attr_keys( $block ) );
-	if ( '' !== $review_date_typography_css ) {
-		$scoped_css[] = $review_date_typography_css;
-	}
+$review_date_type_sel       = $review_date_colour_sel . ',' . $root_sel . ' .sgs-testimonial__footer--review .sgs-testimonial__separator';
+$review_date_typography_css = sgs_typography_css_rule( $attributes, 'reviewDate', $review_date_type_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $review_date_typography_css ) {
+	$scoped_css[] = $review_date_typography_css;
 }
 
 // ---------------------------------------------------------------------------

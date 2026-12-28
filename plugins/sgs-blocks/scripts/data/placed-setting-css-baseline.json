@@ -17,7 +17,6 @@
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColour"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColourHover"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShowWord"},
-		{"rule": "property", "block": "sgs/cart", "setting": "separators", "reason": "The setting is an object that draws a line on each row's ::before (style, width, colour). The one placement proved without the line's shared-helper acceptance is the row's `position: relative`, which only anchors that line, so no single CSS property is the setting's own."},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "stageNoteHoverColour"},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "stageNoteHoverColourGradient"},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "summaryPosition"},

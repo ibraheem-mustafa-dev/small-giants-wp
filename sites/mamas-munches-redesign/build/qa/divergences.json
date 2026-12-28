@@ -587,7 +587,8 @@
       "rule": "bean-choice"
     },
     "reason": "the topic buttons wrap onto a new line on a narrow screen, where the draft slides one row off the edge",
-    "decided": "2026-12-19 Bean"
+    "decided": "2026-12-19 Bean",
+    "part": "chips"
   },
   {
     "id": "D-36",
@@ -609,6 +610,7 @@
     "id": "D-37",
     "scope": "product card",
     "node": "sgs/product-card",
+    "part": "*",
     "state": "active",
     "property": "transform",
     "surfaces": [
@@ -636,7 +638,8 @@
       "rule": "bean-choice"
     },
     "reason": "10px from box to words for the draft's 12px, the finished shop's own figure.",
-    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")",
+    "part": "switch"
   },
   {
     "id": "D-39",
@@ -652,7 +655,8 @@
       "rule": "bean-choice"
     },
     "reason": "2px more from box to words than the draft.",
-    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")",
+    "part": "loginRememberText"
   },
   {
     "id": "D-40",
@@ -668,7 +672,8 @@
       "rule": "bean-choice"
     },
     "reason": "The dots keep the block's faint pale ring, which the draft does not draw.",
-    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")",
+    "part": "swatch-dot"
   },
   {
     "id": "D-41",
@@ -678,12 +683,14 @@
       "shop"
     ],
     "state": "*",
-    "property": "filter options wrapping",
+    "property": "flex-wrap",
     "expected": {
       "rule": "bean-choice"
     },
     "reason": "The filter options wrap onto a new line instead of sliding off the screen.",
-    "decided": "2026-12-16 Bean's ruling (\"how we already use them across the site on like the shop and help pages where they wrap to another line when there's not enough space\"); repeated for the help page on 2026-12-19 (D-35)"
+    "decided": "2026-12-16 Bean's ruling (\"how we already use them across the site on like the shop and help pages where they wrap to another line when there's not enough space\"); repeated for the help page on 2026-12-19 (D-35)",
+    "block": "woocommerce/product-filter-chips",
+    "part": "chip-list"
   },
   {
     "id": "D-42",

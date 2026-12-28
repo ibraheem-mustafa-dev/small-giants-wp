@@ -4317,6 +4317,12 @@
 				"when": {"has": ["featuredTag"]},
 				"attributes": {"overrideElements": ["description", "badge"], "variantStyle": "featured", "featuredTag": "New"},
 				"partsOnly": ["sgs-product-card__tag"]
+			},
+			{
+				"name": "with-options",
+				"unsure": true,
+				"attributes": {"overrideElements": ["description"], "showPickers": true},
+				"harness": {"product": {"id": 9301, "name": "Oak table", "price_html": "<span class=\"woocommerce-Price-amount amount\">£120</span>", "price": "120", "type": "variable", "image_id": 7, "image_url": "https://example.test/oak.jpg", "short_description": "Solid oak.", "in_stock": true, "average_rating": "4.5", "review_count": 3, "terms": {"product_tag": ["oak"]}, "meta": {"_sgs_rrp": "150"}}}
 			}
 		],
 		"checkAttributes": {
@@ -5021,6 +5027,13 @@
 		"attributes": {
 			"hideEmptyTabs": true
 		},
+		"paintStates": [
+			{
+				"name": "phone-row",
+				"when": { "equals": { "mobileLayout": "row" } },
+				"attributes": { "mobileLayout": "row" }
+			}
+		],
 		"inner": [
 			{
 				"name": "sgs/tab",

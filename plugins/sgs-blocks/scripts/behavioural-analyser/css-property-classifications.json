@@ -18667,6 +18667,15 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "stepNumberInactiveColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "step-number"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "stepNumberLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",

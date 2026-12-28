@@ -81,8 +81,8 @@ function type_scale_ranges_css(): string {
  * @return string CSS.
  */
 function heading_device_sizes_css(): string {
-	$custom   = wp_get_global_settings( array( 'custom' ) );
-	$headings = $custom['headingSizes'] ?? array();
+	$headings = global_custom_setting( 'headingSizes' );
+	$headings = is_array( $headings ) ? $headings : array();
 
 	$css = '';
 	foreach ( array( 'tablet', 'mobile' ) as $tier ) {

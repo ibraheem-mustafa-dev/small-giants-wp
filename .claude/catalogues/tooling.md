@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3113 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3134 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1089 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1258 scripts
+#### `scripts/` — 1261 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1478,6 +1478,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-row-spacing.mjs` | manifest+script-call | The space between a header row the block draws and the box it heads (Spec 48 FR-48-8; a pinned timeline's counter row and its track). The draft puts… |
 | `computed-route/lib/fill-row-states.mjs` | manifest+script-call | What a part does at some widths only, written to the settings that hold it per device (Spec 48 FR-48-50, FR-48-57), after every other pass of Fill: |
 | `computed-route/lib/fill-row-widths.mjs` | manifest+script-call | The widths a Fill row (an UNMAPPED or settled row of the Fill report) states its value at: the one reader every pass that takes a row's per-width… |
+| `computed-route/lib/fill-running-line.mjs` | script-call | A running line of words (Spec 48 FR-48-109): the draft writes a part as one block of text (words of its own, with inline pieces among them), and the… |
 | `computed-route/lib/fill-safe-area.mjs` | manifest+script-call | The device safe area for Fill (FR-48-8, the `env()` part): a draft declaration such as the drawer foot's `padding-bottom: calc(16px +… |
 | `computed-route/lib/fill-same-box.mjs` | manifest+script-call | Two elements of one block that are the same box (Spec 48 FR-48-8), for the Fill post-passes. A block's root and its content band (`sgs/container` and… |
 | `computed-route/lib/fill-scoped-selector.mjs` | script-call | The selector a Custom CSS rule names a block's part by, and the parts no rule can name. |
@@ -1523,7 +1524,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-text-shrink.mjs` | script-call | A label the draft keeps on one line and cuts with "…" (`cutLine` of its read, lib/fill-read-collect.mjs) switches on the block's shrink-to-fit… |
 | `computed-route/lib/fill-tilt-perspective.mjs` | manifest+script-call | The draft's perspective on an ancestor of a card it tilts with the pointer (Spec 48 FR-48-78, Spec 38A section 10): the tilt carries its own… |
 | `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81): what the draft's code declares as `transition-duration` and `transition-timing-function`… |
-| `computed-route/lib/fill-token-ref.mjs` | script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
+| `computed-route/lib/fill-token-ref.mjs` | manifest+script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
 | `computed-route/lib/fill-twin-reaim.mjs` | manifest+script-call | A property the root reads that belongs to the part sharing its draft element (lib/fill-shared-element.mjs::rootTwinProps): the part's own target… |
 | `computed-route/lib/fill-typed-glyph.mjs` | script-call | A symbol the draft types as characters (an arrow, a run of stars) that a block prints in its icon place (`iconCharacter`) is drawn by the font, so… |
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
@@ -1847,6 +1848,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/run-versions.mjs` | manifest+script-call | The start-of-run version check of a site run (Spec 48 FR-48-132): every saved file the chosen stages read is proved to be this checkout's and this… |
 | `computed-route/lib/runtime-probe.mjs` | manifest+script-call | The runtime probe (FR-48A-5): renders the checked-in fixture draft with a given support.js in headless Chromium and reads the data-dc-tpl numbering… |
 | `computed-route/lib/saved-inventory-reread.mjs` | manifest+script-call | A site run takes the inventory of a state-driven or form surface from the one intake saved |
+| `computed-route/lib/scoped-css-puts.mjs` | manifest+script-call | The one writer of a scoped rule on a node: its Additional CSS, scope key and label. It imports only the tree reader and the menu item box, so a… |
 | `computed-route/lib/scroll-reveals.mjs` | manifest+script-call | A page's scroll reveals, fired before the page is read. A Claude Design draft holds a section at `opacity: 0` and a small translate (set by its own… |
 | `computed-route/lib/setting-families.mjs` | manifest+script-call | The detector for draft looks a block already has a setting for and Fill left unwritten: from a saved Fill run's report |
 | `computed-route/lib/setting-holds.mjs` | manifest+script-call | One owner per property and part: a Custom CSS writer states no declaration that a setting the node saved already states on that part. What a setting… |
@@ -2296,6 +2298,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/transform.mjs` | manifest+script-call+skill+test-import | One element's effective 2D transform: the individual translate, rotate and scale properties and transform composed in the CSS Transforms 2 order… |
 | `parity/lib/transitions.mjs` | manifest+script-call | Transitions matched by the property they animate, read from the computed `transition` shorthand |
 | `parity/lib/visitor-diff.mjs` | manifest+script-call | Compares two readings of a page (lib/visitor-read.mjs): pairs what is the same thing on both sides, and returns every difference between the pairs… |
+| `parity/lib/visitor-lost.mjs` | manifest+script-call | What matched the draft on an earlier clone and no longer does, from two folders visitor-compare.mjs saved. Each saved page holds only its… |
 | `parity/lib/visitor-read.mjs` | script-call | What a visitor sees on a page, read in the page itself: every drawn word, control, picture, icon and painted box, with its place, its look, the box… |
 | `parity/lib/visitor-steps.mjs` | script-call | Walks a form that shows one step at a time: fills what is empty, presses its forward button, and says whether the page moved on. |
 | `parity/lib/width-lanes.mjs` | manifest+script-call | How draft-live-walk.mjs goes through its widths. Each width has its own browser contexts, so on a site on this machine they are walked side by side.… |

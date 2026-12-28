@@ -1,6 +1,6 @@
 [
  {
-  "id": "B-1",
+  "id": "B-1", "part": "intro",
   "scope": "Lens chooser: each step's intro line",
   "node": "sgs/choice-flow-question",
   "block": "sgs/choice-flow-question",
@@ -21,7 +21,7 @@
   }
  },
  {
-  "id": "B-2",
+  "id": "B-2", "part": "*",
   "scope": "Shop: the brand list in the filters",
   "node": "*",
   "block": "sgs/filter-search",
@@ -37,7 +37,7 @@
   "decided": "2026-12-27 Bean's ruling"
  },
  {
-  "id": "B-3",
+  "id": "B-3", "part": "*",
   "scope": "Home: the Google mark in the review heading",
   "node": "*",
   "block": "sgs/google-reviews",
@@ -69,7 +69,7 @@
   "decided": "2026-12-27 Bean's ruling"
  },
  {
-  "id": "B-5",
+  "id": "B-5", "part": "*",
   "scope": "Home: the Google review card",
   "node": "*",
   "block": "sgs/google-reviews",

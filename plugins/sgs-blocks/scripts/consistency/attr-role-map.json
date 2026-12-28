@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17232,
+    "row_count": 17233,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -7037,6 +7037,7 @@
     "sgs/form::stepNumberFontStyle": "typography",
     "sgs/form::stepNumberFontWeight": "typography",
     "sgs/form::stepNumberInactiveBackground": "color",
+    "sgs/form::stepNumberInactiveColour": "color",
     "sgs/form::stepNumberLetterSpacing": "typography",
     "sgs/form::stepNumberLetterSpacingUnit": "typography",
     "sgs/form::stepNumberLineHeight": "typography",

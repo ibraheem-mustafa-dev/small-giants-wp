@@ -477,7 +477,7 @@ $sgs_ft_extra_class = trim( 'sgs-form-field--tiles-style-' . esc_attr( $selected
 echo field_open( $attributes, 'tiles', $sgs_ft_extra_class ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — field_open() returns safe markup.
 
 // Tile groups use fieldset + legend for correct accessibility grouping.
-// A multi-select group is "at least one" (custom-messages.js::syncGroupRequired); a radio group keeps native required.
+// A multi-select group is "at least one" (src/shared/field-errors.js::syncGroupRequired); a radio group keeps native required.
 echo '<fieldset class="sgs-form-field__group"' . ( $required && $multi ? ' data-sgs-group-required' : '' ) . '>';
 
 if ( ! empty( $attributes['label'] ?? '' ) ) {

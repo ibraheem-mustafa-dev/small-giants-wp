@@ -150,7 +150,7 @@ if ( '' !== $sgs_cb_min ) {
 
 echo field_open( $attributes, 'checkbox', $sgs_cb_class );
 
-// Tick-several rule: at least one box, checked by custom-messages.js::syncGroupRequired, so no single input is `required`.
+// Tick-several rule: at least one box, checked by src/shared/field-errors.js::syncGroupRequired, so no single input is `required`.
 echo '<fieldset class="sgs-form-field__group"' . ( $required ? ' data-sgs-group-required' : '' ) . '>';
 
 if ( ! empty( $label ) ) {

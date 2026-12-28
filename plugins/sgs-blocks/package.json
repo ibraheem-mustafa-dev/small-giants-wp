@@ -12,6 +12,7 @@
     "./src/shared/wishlist-store/**",
     "./src/blocks/account/address-editor.js",
     "./src/blocks/account/field-errors.js",
+    "./src/blocks/account/order-again.js",
     "./src/blocks/trust-bar/overflow-drop.js"
   ],
   "description": "Custom Gutenberg block library for Small Giants Studio",

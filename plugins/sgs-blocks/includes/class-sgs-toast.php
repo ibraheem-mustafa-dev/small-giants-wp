@@ -148,8 +148,8 @@ final class Sgs_Toast {
 	 * @return bool
 	 */
 	private static function has_icon_disc(): bool {
-		$custom = \function_exists( 'wp_get_global_settings' ) ? \wp_get_global_settings( array( 'custom' ) ) : array();
-		$disc   = \is_array( $custom ) ? ( $custom['toast']['iconBackground'] ?? '' ) : '';
+		$toast = \sgs_global_custom_setting( 'toast' );
+		$disc  = \is_array( $toast ) ? ( $toast['iconBackground'] ?? '' ) : '';
 
 		return \is_string( $disc ) && ! \in_array( \strtolower( \trim( $disc ) ), array( '', 'none', 'transparent' ), true );
 	}

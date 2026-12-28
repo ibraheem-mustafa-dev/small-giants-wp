@@ -541,13 +541,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_hover_state_rules` | `function sgs_hover_state_rules( string $selector, string $decls, string $focus = ':focus-visible', string…` | Emit a hover state as a PAIR: a guarded hover rule plus an unguarded focus rule carrying the identical declarations. | no markup |
 | `sgs_hover_media_wrap` | `function sgs_hover_media_wrap( string $rule ): string` | Pass an ALREADY-BUILT rule string through the hover-on-touch contract. | no markup |
 
-#### `includes/helpers-icon-current.php` — 4 function(s)
+#### `includes/helpers-icon-current.php` — 5 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_icon_current_wanted` | `function sgs_icon_current_wanted( array $attributes, string $link_url ): bool` | Whether this icon paints a current-page look on a link of this site. | no markup |
 | `sgs_icon_current_path` | `function sgs_icon_current_path( string $link_url ): string` | The path a link names on this site: '' for a link to another site, a tel:, mailto: or fragment-only link. | no markup |
-| `sgs_icon_current_link_attrs` | `function sgs_icon_current_link_attrs( array $attributes, string $link_url ): string` | The attribute the view module reads on the icon's link. | no markup |
+| `sgs_icon_current_account_area` | `function sgs_icon_current_account_area( string $link_url ): bool` | Whether the document being printed is one of WooCommerce's account addresses and the link names the account page, or a page holding the… | no markup |
+| `sgs_icon_current_link_attrs` | `function sgs_icon_current_link_attrs( array $attributes, string $link_url ): string` | The attribute the view module reads on the icon's link; on an account address, the mark itself. | aria aria-current |
 | `sgs_icon_current_view_module` | `function sgs_icon_current_view_module( bool $needed ): void` | Keep the icon's view module on the page only when an icon on it needs it. WordPress enqueues a block's view module after its render… | no markup |
 
 #### `includes/helpers-icon-shadow.php` — 2 function(s)
@@ -1000,7 +1001,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_shadow_parse_layer` | `function sgs_shadow_parse_layer( string $layer ): ?array` | Parse one shadow layer into fields. `inset` may be first or last (any case). 2 to 4 lengths. An optional single colour token is an embedded… | no markup |
 | `sgs_shadow_layers` | `function sgs_shadow_layers( ?string $shape, ?string $colour ): string` | Compose a stored shadow (shape text + colour text) into a CSS `box-shadow` value. | no markup |
 | `sgs_shadow_forced_colours_decl` | `function sgs_shadow_forced_colours_decl(): string` | The forced-colours (high-contrast) fallback. Browsers remove box-shadow in that mode, so an element that depends on its shadow for an edge… | no markup |
-| `sgs_shadow_box_decls` | `function sgs_shadow_box_decls( ?string $shape, ?string $colour ): array` | The full `box-shadow` declaration set for a stored shadow: the declaration plus its forced-colours fallback. Empty when there is nothing to… | no markup |
+| `sgs_shadow_box_decls` | `function sgs_shadow_box_decls( ?string $shape, ?string $colour ): array` | The full `box-shadow` declaration set for a stored shadow: the declaration, the same value as `--sgs-focus-under` (the focus ring replaces… | no markup |
 
 #### `includes/helpers-shared-rules.php` — 2 function(s)
 
@@ -1294,7 +1295,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**125 files, 654 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**125 files, 655 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
