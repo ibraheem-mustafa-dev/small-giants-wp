@@ -529,15 +529,13 @@
 /* ==========================================================================
  * `image-reveal` (Spec 38A FR-38A-34): an image clipped by an animated circle under the pointer.
  *
- * The `::before` paint slot holds the image and the wash; its radius and wash opacity are registered properties set on
- * the slot itself, so they transition there and never touch the root's own `transition` list (which the renderer owns).
- * The renderer's uid rule (`.sgs-cf-*[data-sgs-cursor-field]::before`) carries the stored rest and hover values and
- * out-ranks the defaults below, which are the reference draft's ingredient-card values: radius 0 to 90px, wash 0.5 to 0.3, 0.4s.
+ * The `::before` paint slot holds the image and the wash, a veil fading down the picture from its first strength to its
+ * second. The radius is a registered property set on the slot itself, so it transitions there and never touches the
+ * root's own `transition` list (which the renderer owns). The renderer's uid rule (`.sgs-cf-*[data-sgs-cursor-field]::before`)
+ * carries the stored values and out-ranks the defaults below: radius 0 to 90px over 0.4s, wash 0.5 at the top to 0.3 at the bottom.
  * The optional ring is the renderer's injected `span.sgs-motion-layer[data-sgs-layer="cursor-field-ring"]`
  * (aria-hidden), moved by `src/shared/effects/cursor-field-ring.js` through `--sgs-ring-x` and `--sgs-ring-y`.
  * ========================================================================== */
-
-@property --sgs-cursor-field-wash { syntax: '<number>'; inherits: false; initial-value: 0.5; }
 
 [data-sgs-cursor-field="image-reveal"] {
 	--sgs-cursor-field-attachment: scroll;
@@ -549,10 +547,12 @@
 [data-sgs-cursor-field="image-reveal"]::before {
 	--sgs-cursor-field-radius: 0px;
 	--sgs-cursor-field-wash: 0.5;
+	--sgs-cursor-field-wash-end: 0.3;
 	background-image:
 		linear-gradient(
+			180deg,
 			color-mix(in srgb, var(--sgs-cursor-field-wash-colour, #fff) calc(var(--sgs-cursor-field-wash) * 100%), transparent),
-			color-mix(in srgb, var(--sgs-cursor-field-wash-colour, #fff) calc(var(--sgs-cursor-field-wash) * 100%), transparent)
+			color-mix(in srgb, var(--sgs-cursor-field-wash-colour, #fff) calc(var(--sgs-cursor-field-wash-end) * 100%), transparent)
 		),
 		var(--sgs-cursor-field-image, none);
 	background-color: var(--sgs-cursor-field-layer-colour, transparent);
@@ -562,9 +562,7 @@
 	--sgs-reveal-x: var(--sgs-cursor-local-x, 50%);
 	--sgs-reveal-y: var(--sgs-cursor-local-y, 40%);
 	clip-path: circle(var(--sgs-cursor-field-radius) at var(--sgs-reveal-x) var(--sgs-reveal-y));
-	transition:
-		--sgs-cursor-field-radius var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1)),
-		--sgs-cursor-field-wash var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1));
+	transition: --sgs-cursor-field-radius var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1));
 }
 
 [data-sgs-cursor-field="image-reveal"][data-sgs-cursor-field-feather]::before {
@@ -579,7 +577,6 @@
 [data-sgs-cursor-field="image-reveal"].sgs-pressed::before,
 :where(:root:not(.sgs-touch-input)) [data-sgs-cursor-field="image-reveal"]:hover::before {
 	--sgs-cursor-field-radius: 90px;
-	--sgs-cursor-field-wash: 0.3;
 }
 
 /* Keyboard focus and a touch or pen tap open the whole image (cursor-field-reveal.js sets the flag). The repeated attribute out-ranks the renderer's per-instance rest and hover radius rules; reduced motion drops the transition, so the image appears without the growth. */
@@ -587,10 +584,9 @@
 	--sgs-cursor-field-radius: 150vmax;
 }
 
-/* Touch mode "circle" (`data-sgs-cursor-field-touch`, printed by the renderer): a tap shows the hover-sized circle at the card centre instead of the whole image (cursor-field-reveal.js sets `data-sgs-reveal-tap`), and the next tap hides it. The renderer's `--sgs-cursor-field-tap-radius` and `--sgs-cursor-field-tap-wash` carry the stored hover radius and wash; the 90px and 0.3 fallbacks are the defaults above. On a device that cannot hover, the browser's sticky :hover would keep the circle after the second tap, so the hover look is cancelled until the tap flag is set. */
+/* Touch mode "circle" (`data-sgs-cursor-field-touch`, printed by the renderer): a tap shows the hover-sized circle at the card centre instead of the whole image (cursor-field-reveal.js sets `data-sgs-reveal-tap`), and the next tap hides it. The renderer's `--sgs-cursor-field-tap-radius` carries the stored hover radius; the 90px fallback is the default above. On a device that cannot hover, the browser's sticky :hover would keep the circle after the second tap, so the hover look is cancelled until the tap flag is set. */
 [data-sgs-cursor-field="image-reveal"][data-sgs-cursor-field-touch="circle"][data-sgs-reveal-tap]::before {
 	--sgs-cursor-field-radius: var(--sgs-cursor-field-tap-radius, 90px);
-	--sgs-cursor-field-wash: var(--sgs-cursor-field-tap-wash, 0.3);
 	--sgs-reveal-x: 50%;
 	--sgs-reveal-y: 50%;
 }
@@ -608,7 +604,6 @@
 [data-sgs-cursor-field="image-reveal"][data-sgs-ring-live]::before {
 	transition:
 		--sgs-cursor-field-radius var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1)),
-		--sgs-cursor-field-wash var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1)),
 		--sgs-reveal-x var(--sgs-cursor-field-ring-lag, 0ms) var(--wp--custom--easing--ease-out, ease-out),
 		--sgs-reveal-y var(--sgs-cursor-field-ring-lag, 0ms) var(--wp--custom--easing--ease-out, ease-out);
 }

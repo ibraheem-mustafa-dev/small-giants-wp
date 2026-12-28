@@ -195,8 +195,8 @@ function sgs_fx_cursor_field_image_css( int $id ): string {
  * The per-instance CSS of the `image-reveal` field type, read from the same data attributes on the flat and the layer path.
  *
  * Returns the declarations for the element itself (`root`), for the `::before` paint slot at rest (`rest`) and while the
- * pointer is over the element (`hover`). The radius and the wash are written on the paint slot because that is where the
- * stylesheet transitions them (`assets/css/fx-cursor-field.css`); every value is validated here, never escaped, so none can
+ * pointer is over the element (`hover`). The radius and the wash's two strengths (the top and bottom of the veil) are
+ * written on the paint slot because that is where the stylesheet reads them (`assets/css/fx-cursor-field.css`); every value is validated here, never escaped, so none can
  * leave its declaration.
  *
  * @param \WP_HTML_Tag_Processor $p Processor on the block root.
@@ -228,7 +228,7 @@ function sgs_fx_cursor_field_reveal( \WP_HTML_Tag_Processor $p ): array {
 		$out['rest'][] = '--sgs-cursor-field-wash:' . $start;
 	}
 	if ( null !== $end ) {
-		$out['hover'][] = '--sgs-cursor-field-wash:' . $end;
+		$out['rest'][] = '--sgs-cursor-field-wash-end:' . $end;
 	}
 	$wash = sgs_fx_cursor_field_colour( (string) $attr( 'data-sgs-fx-cursor-field-wash-colour' ) );
 	if ( '' !== $wash ) {
@@ -244,16 +244,13 @@ function sgs_fx_cursor_field_reveal( \WP_HTML_Tag_Processor $p ): array {
 		$out['root'][] = '--sgs-cursor-field-radius-easing:' . $easing;
 	}
 
-	// Touch mode "circle": a tap shows the hover-sized circle (and wash) at the card centre rather than the whole image.
-	// The marker is printed for cursor-field-reveal.js and the stylesheet; the stored hover values ride on custom
-	// properties so the tap shows what the pointer hover would.
+	// Touch mode "circle": a tap shows the hover-sized circle at the card centre rather than the whole image.
+	// The marker is printed for cursor-field-reveal.js and the stylesheet; the stored hover radius rides on a custom
+	// property so the tap shows what the pointer hover would.
 	if ( 'circle' === $attr( 'data-sgs-fx-cursor-field-touch-mode' ) ) {
 		$p->set_attribute( 'data-sgs-cursor-field-touch', 'circle' );
 		if ( '' !== $hover ) {
 			$out['root'][] = '--sgs-cursor-field-tap-radius:' . $hover;
-		}
-		if ( null !== $end ) {
-			$out['root'][] = '--sgs-cursor-field-tap-wash:' . $end;
 		}
 	}
 
