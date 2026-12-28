@@ -201,7 +201,7 @@ export function heightPadded( instances, lineHeight = null, stretched = false ) 
 		if ( stretched && ! stated && 'button' === i.tag && own && 'true' !== s[ 'content:stacked' ] ) {
 			const [ above, below ] = [ parseFloat( s[ 'padding-top' ] ) || 0, parseFloat( s[ 'padding-bottom' ] ) || 0 ];
 			const spare = ( parseFloat( s.height ) || 0 ) - own - border - above - below;
-			if ( spare >= 0.5 ) {
+			if ( spare >= PX_TOL ) {
 				const top = Math.round( above + spare / 2 );
 				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.floor( ( above + below + spare - top ) * 2 ) / 2 }px` } };
 			}
