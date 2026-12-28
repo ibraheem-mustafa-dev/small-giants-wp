@@ -166,7 +166,7 @@ test( 'every stated layout names its parts once and holds only parts it states',
 	const flat = ( t ) => ( Array.isArray( t ) ? t.slice( 1 ).flatMap( flat ) : [ t ] );
 	for ( const layout of Object.values( blocks ).flat() ) {
 		const names = Object.keys( layout.parts || {} );
-		for ( const name of [ ...names.flatMap( ( p ) => layout.unions?.[ p ] || [ p ] ), layout.rootPart, layout.contentPart, layout.drawn, layout.repeat, ...Object.keys( layout.hide || {} ), ...Object.keys( layout.quiet || {} ) ].filter( Boolean ) ) {
+		for ( const name of [ ...names.flatMap( ( p ) => layout.unions?.[ p ] || [ p ] ), layout.rootPart, layout.contentPart, layout.drawn, layout.row, layout.repeat, ...Object.keys( layout.hide || {} ), ...Object.keys( layout.quiet || {} ) ].filter( Boolean ) ) {
 			assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` );
 		}
 		const kind = [ 'repeat', 'stack', 'abreast', 'bleeds', 'wide', 'shows' ].find( ( k ) => layout[ k ] );
@@ -176,6 +176,29 @@ test( 'every stated layout names its parts once and holds only parts it states',
 			[ ...( layout.holders || [] ).flatMap( ( h ) => h.parts ), ...( layout.joins || [] ), ...( layout.sometimes || [] ), ...Object.keys( layout.sized || {} ) ].forEach( ( p ) => assert.ok( names.includes( p ), `${ layout.id }: ${ p }` ) );
 		}
 	}
+} );
+
+// The draft's row of a title and a badge that may wrap, with a line under it that is no part of the row.
+const HEAD = { id: 'head', root: '.h', row: 'row', drawn: 'all', parts: { title: '.h__t', placed: '.h__p', chip: '.h__c' }, holders: [ { selector: '.h > div', parts: [ 'title', 'placed' ] } ], own: { 1440: [ 'row', [ 'col', 'title', 'placed' ], 'chip' ], 375: [ 'col', 'title', 'placed', 'chip' ] } };
+const headReads = ( wrap ) => {
+	const row = ( h, w ) => [ inst( 'd>r', 0, 0, w, h, { display: 'flex', 'flex-direction': 'row', 'flex-wrap': wrap, 'align-items': 'center', 'row-gap': '12px', 'column-gap': '12px' } ) ];
+	const wide = { row: row( 32, 600 ), title: [ inst( 'd>r>t', 0, 0, 240, 32 ) ], chip: [ inst( 'd>r>c', 252, 5, 105, 22 ) ], placed: [ inst( 'd>p', 0, 42, 600, 22 ) ] };
+	const narrow = { row: row( 66, 335 ), title: [ inst( 'd>r>t', 0, 0, 240, 32 ) ], chip: [ inst( 'd>r>c', 0, 44, 105, 22 ) ], placed: [ inst( 'd>p', 0, 76, 335, 22 ) ] };
+	return Object.fromEntries( Object.keys( wide ).map( ( p ) => [ p, { 1440: wide[ p ], 768: wide[ p ], 375: narrow[ p ] } ] ) );
+};
+
+test( 'parts in a wrapping draft row stay a wrapping row, and what stands outside it takes a line of its own', () => {
+	const got = partLayouts( { layouts: [ HEAD ], reads: headReads( 'wrap' ) } );
+	for ( const w of W ) {
+		assert.deepEqual( ruleOf( got, '.h' )[ w ], { display: 'flex', 'flex-direction': 'row', 'flex-wrap': 'wrap', 'justify-content': 'flex-start', 'align-items': 'center', gap: '10px 12px' } );
+		assert.deepEqual( ruleOf( got, '.h > div' )[ w ], { display: 'contents' } );
+		assert.deepEqual( [ '.h__t', '.h__c', '.h__p' ].map( ( s ) => ruleOf( got, s )[ w ] ), [ { order: '1', margin: '0', 'flex-basis': 'auto' }, { order: '2', margin: '0', 'flex-basis': 'auto' }, { order: '3', margin: '0', 'flex-basis': '100%' } ] );
+	}
+} );
+
+test( 'a draft row that does not wrap is stated in cells as before', () => {
+	const got = partLayouts( { layouts: [ HEAD ], reads: headReads( 'nowrap' ) } );
+	assert.equal( ruleOf( got, '.h' )[ 1440 ].display, 'grid' );
 } );
 
 const STACK = { id: 'rows', stack: [ 'one', 'two' ], root: '.r', own: 8 };

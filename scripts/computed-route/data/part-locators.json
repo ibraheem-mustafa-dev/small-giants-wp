@@ -6640,6 +6640,7 @@
 					"sameViewAs": "ordersRows",
 					"match": { "anyOf": [ { "ownText": true }, { "boxed": true }, { "paint": "image" } ] }
 				},
+				"orderHeadRow": { "_comment": "The order page heading row itself: where it wraps, the block's head wraps the same way (part-layouts.json `row`).", "from": "detailHead", "self": true, "view": "detail" },
 				"orderPageDrawn": {
 					"_comment": "Everything the order page draws, as orderRowDrawn.",
 					"from": "content",

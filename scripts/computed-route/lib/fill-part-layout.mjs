@@ -4,7 +4,7 @@
 // page, the block's own holders inside it, and the block's own arrangement per width. lib/part-layout.mjs reads the draft's from the boxes
 // part-look located; where every width matches the block's own, nothing is written, so a draft drawn as the block draws keeps the block's CSS.
 // Pure: the located parts in, { rules, notes } out, a rule being { sel, css: { width: { property: value } } } for lib/fill-part-css.mjs.
-import { arrange, around, gridCss, leaves, lineCss, repeated, settle, signature, statedTree } from './part-layout.mjs';
+import { arrange, around, gridCss, leaves, lineCss, repeated, settle, signature, statedTree, wrapCss } from './part-layout.mjs';
 import { WIDTHS } from './fill-regap.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath } from './setting-holds.mjs';
@@ -203,7 +203,12 @@ function oneLayout( { layout, reads, known = [], held: margins = {} } ) {
 		changed ||= split || !! joined || signature( tree ) !== signature( own ) || resized.length > 0;
 		const frame = layout.contentPart ? at( reads, layout.contentPart, w )[ 0 ]?.box : contentBox( root );
 		const held = split && found ? placeColumns( { layout, found, joined, w, put } ) : tree;
-		place( { layout: split ? { ...layout, holders: held === tree ? [ layout.columns.holder, layout.columns.main.selector, layout.columns.side.selector ].map( ( selector ) => ( { selector, parts: [] } ) ) : [] } : layout, parts, tree: held, frame, joined, w, put } );
+		const row = layout.row ? at( reads, layout.row, w )[ 0 ] : null;
+		if ( row && ! split && ! joined && /flex/.test( row.styles?.display ?? '' ) && /^row/.test( row.styles[ 'flex-direction' ] ?? '' ) && 'wrap' === row.styles[ 'flex-wrap' ] ) {
+			placeInRow( { layout, parts, names, row, w, put } );
+		} else {
+			place( { layout: split ? { ...layout, holders: held === tree ? [ layout.columns.holder, layout.columns.main.selector, layout.columns.side.selector ].map( ( selector ) => ( { selector, parts: [] } ) ) : [] } : layout, parts, tree: held, frame, joined, w, put } );
+		}
 		resized.forEach( ( [ p ] ) => put( layout.parts[ p ], w, { width: px( drawnParts[ p ].box.w ) } ) );
 	}
 	css.forEach( released );
@@ -227,6 +232,15 @@ function contentBox( root ) {
 	const s = root.styles || {};
 	const of = ( side ) => num( s[ `padding-${ side }` ] ) + num( s[ `border-${ side }-width` ] );
 	return { x: root.box.x + of( 'left' ), y: root.box.y + of( 'top' ), w: root.box.w - of( 'left' ) - of( 'right' ), h: root.box.h - of( 'top' ) - of( 'bottom' ) };
+}
+
+// Writes one width as the draft's own wrapping row (lib/part-layout.mjs::wrapCss): the block's holders step aside.
+function placeInRow( { layout, parts, names, row, w, put } ) {
+	const inRow = new Set( names.filter( ( p ) => parts[ p ].keys.every( ( k ) => inside( row, { key: k } ) ) ) );
+	const flex = wrapCss( { items: names.map( ( p ) => ( { name: p, box: parts[ p ].box } ) ), row, inRow } );
+	put( layout.root, w, flex.own );
+	( layout.holders || [] ).forEach( ( h ) => put( h.selector, w, { display: 'contents' } ) );
+	Object.entries( flex.kids ).forEach( ( [ name, d ] ) => put( layout.parts[ name ] ?? name, w, d ) );
 }
 
 // Writes one width: a holder of the block whose parts the draft also keeps together stays a line of its own, every other holder steps aside

@@ -252,3 +252,21 @@ export function repeated( boxes ) {
 	const down = below ? below.y - boxes[ 0 ].y - boxes[ 0 ].h : null;
 	return boxes.some( ( b ) => ! near( b.w, boxes[ 0 ].w ) ) ? null : { columns: top.length, gap: Math.round( across ?? down ), rowGap: Math.round( down ?? across ) };
 }
+
+// Parts the draft draws in and around a wrapping flex row, as that row: the parts in the order they read, those inside it (`inRow`)
+// sharing its lines and every other taking a line of its own, with one space between lines (the row's to what follows it) and the row's
+// own space between words and cross alignment. `items` [ { name, box } ], `row` { box, styles }. Returns { own, kids }.
+export function wrapCss( { items, row, inRow } ) {
+	const lines = [];
+	for ( const item of [ ...items ].sort( ( a, b ) => a.box.y - b.box.y ) ) {
+		const line = lines.at( -1 );
+		line && item.box.y < Math.max( ...line.map( ( i ) => i.box.y + i.box.h ) ) - TOL ? line.push( item ) : lines.push( [ item ] );
+	}
+	const ordered = lines.flatMap( ( l ) => l.sort( ( a, b ) => a.box.x - b.box.x ) );
+	const after = items.filter( ( i ) => ! inRow.has( i.name ) && i.box.y >= row.box.y + row.box.h - TOL ).map( ( i ) => i.box.y - row.box.y - row.box.h );
+	const gapOf = ( prop ) => ( /px$/.test( row.styles[ prop ] ?? '' ) ? px( parseFloat( row.styles[ prop ] ) ) : '0' );
+	return {
+		own: { display: 'flex', 'flex-direction': 'row', 'flex-wrap': 'wrap', 'justify-content': 'flex-start', 'align-items': row.styles[ 'align-items' ], gap: `${ after.length ? px( Math.max( 0, Math.min( ...after ) ) ) : gapOf( 'row-gap' ) } ${ gapOf( 'column-gap' ) }` },
+		kids: Object.fromEntries( ordered.map( ( i, n ) => [ i.name, { order: String( n + 1 ), margin: '0', 'flex-basis': inRow.has( i.name ) ? 'auto' : '100%' } ] ) ),
+	};
+}
