@@ -503,6 +503,16 @@ final class Sgs_Motion_Renderer {
 	}
 
 	/**
+	 * A field of the frame of the block now rendering, or null when there is none.
+	 *
+	 * @param string $key Frame field.
+	 * @return mixed
+	 */
+	public static function frame_field( string $key ) {
+		return array() === self::$stack ? null : ( self::$stack[ count( self::$stack ) - 1 ][ $key ] ?? null );
+	}
+
+	/**
 	 * Open a frame for a block about to render (render_block_data).
 	 *
 	 * @param mixed $parsed_block Parsed block.

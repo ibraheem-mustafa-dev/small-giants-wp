@@ -275,4 +275,75 @@ final class MotionRevealDefaultTest extends TestCase {
 		$out = $this->container( array( 'layout' => 'grid' ), array( self::hero(), self::hero() ) );
 		$this->assertStringNotContainsString( 'bogus', $this->css() . implode( '', $out ) );
 	}
+
+	/**
+	 * Render one block with rows of its own inside a parent, returning its markup, the stagger the frame offers its
+	 * items and the collected CSS.
+	 */
+	private function rows_block( string $name, array $attrs, string $html, array $parent_attrs = array( 'layout' => 'stack' ) ): array {
+		$renderer = '\SGS\Blocks\Motion\Sgs_Motion_Renderer';
+		$parent   = array( 'blockName' => 'sgs/container', 'attrs' => $parent_attrs + array( 'tagName' => 'div' ), 'innerBlocks' => array( array( 'blockName' => $name ), array( 'blockName' => 'sgs/hero' ) ) );
+		$parent   = $renderer::open_frame( $parent, $parent, null );
+		$block    = array( 'blockName' => $name, 'attrs' => $attrs, 'innerBlocks' => array() );
+		$block    = $renderer::open_frame( $block, $block, (object) array( 'name' => 'sgs/container' ) );
+		$items    = $renderer::frame_field( 'rv_stagger' );
+		$out      = $renderer::render( $html, $block );
+		$renderer::close_frame( $out, $block );
+		$renderer::close_frame( $renderer::render( '<div class="wp-block-sgs-container"></div>', $parent ), $parent );
+		return array( $out, $items );
+	}
+
+	private const TILES = '<div class="sgs-form-field sgs-form-field--tiles"><div class="sgs-form-tiles"><label class="sgs-form-tile">A</label><label class="sgs-form-tile">B</label></div></div>';
+
+	private const FORM = '<div class="wp-block-sgs-form sgs-form"><form class="sgs-form__inner"><div class="sgs-form__actions"><p class="sgs-form__actions-note">N</p></div></form></div>';
+
+	public function test_happy_answer_tiles_rise_one_after_another(): void {
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		list( $out, $stagger ) = $this->rows_block( 'sgs/form-field-tiles', array(), self::TILES );
+		$this->assertSame( 2, substr_count( $out, 'data-sgs-me="scroll translate scale opacity"' ), 'each tile, not the block' );
+		$this->assertStringContainsString( '--sgs-me-from-ty:40px', $this->css() );
+		$this->assertSame( array( 'step' => 80.0, 'cap' => 560, 'order' => 'flatten', 'offset' => 0 ), $stagger );
+	}
+
+	public function test_edge_tiles_beside_their_question_start_one_step_later(): void {
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		list( , $stagger ) = $this->rows_block( 'sgs/form-field-tiles', array( 'questionPlacement' => array( 'desktop' => 'beside', 'mobile' => 'above' ) ), self::TILES );
+		$this->assertSame( 80.0, $stagger['offset'] );
+	}
+
+	public function test_edge_tiles_that_rise_as_one_block_or_have_their_own_entrance_are_left_alone(): void {
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		list( $out, $stagger ) = $this->rows_block( 'sgs/form-field-tiles', array(), self::TILES, array( 'layout' => 'grid' ) );
+		$this->assertStringNotContainsString( '<label class="sgs-form-tile" data-sgs-me', $out, 'the block is a grid item and rises whole' );
+		$this->assertSame( 1, substr_count( $out, 'data-sgs-me=' ) );
+		$this->assertNull( $stagger );
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		list( $out, $stagger ) = $this->rows_block( 'sgs/form-field-tiles', array( 'sgsMotion' => array( 'v' => 1, 'elements' => array( 'root' => array( 'entrance' => array( 'off' => true ) ) ) ) ), self::TILES );
+		$this->assertStringNotContainsString( 'data-sgs-me=', $out );
+		$this->assertNull( $stagger );
+	}
+
+	public function test_happy_a_form_row_with_a_note_rises_and_a_bare_button_row_does_not(): void {
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		$shake      = array( 'v' => 1, 'elements' => array( 'root' => array( 'entrance' => array( 'base' => array( 'trigger' => 'state', 'state' => 'invalid', 'values' => array( 'from' => array( 'translateX' => 8 ) ) ) ) ) ) );
+		list( $out ) = $this->rows_block( 'sgs/form', array( 'actionsNote' => 'Takes five minutes', 'sgsMotion' => $shake ), self::FORM );
+		$this->assertMatchesRegularExpression( '/<div data-sgs-me="scroll translate scale opacity" class="sgs-form__actions"/', $out );
+		$this->use_tokens( self::tokens() );
+		$this->after_first_section();
+		list( $out ) = $this->rows_block( 'sgs/form', array(), self::FORM );
+		$this->assertStringNotContainsString( 'scroll translate scale opacity', $out );
+	}
+
+	public function test_edge_a_site_with_no_reveal_gives_the_rows_nothing(): void {
+		$this->use_tokens( array( 'duration' => '800ms', 'staggerStep' => 80 ) );
+		$this->after_first_section();
+		list( $out, $stagger ) = $this->rows_block( 'sgs/form-field-tiles', array(), self::TILES );
+		$this->assertStringNotContainsString( 'data-sgs-me', $out );
+		$this->assertNull( $stagger );
+	}
 }

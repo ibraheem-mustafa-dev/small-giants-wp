@@ -12,6 +12,9 @@
  * - `item`: each child of a grid or wrapped flex container (read from the container's stored layout) that has two or
  *   more children. The delay is the child's index times `staggerStep`, capped at `staggerCap`, restarting after
  *   `staggerEvery` children (`Sgs_Motion_Stagger::compute_delays`), worked out here on the server.
+ * - Rows a block prints itself take the `item` rule too, where the block does not rise as one: the answer tiles of a
+ *   block whose declared item part is `tile`, staggered one after another (one step later where the question sits
+ *   beside them), and the button row of a form that writes a note beside its buttons.
  * - The page's first section, the header, footer, drawers and mega panels never take the default; a block's own entrance
  *   wins; `sgsMotion.elements.root.entrance.off` turns the default off for one block; a container whose `stagger.apply`
  *   is on hands its own entrance to its children, so its children take no default.
@@ -146,7 +149,7 @@ final class Sgs_Motion_Reveal_Default {
 			'rv_total'   => $kids,
 			'rv_applies' => ! empty( $attrs[ Sgs_Motion_Renderer::ATTR ]['stagger']['apply'] ),
 		);
-		if ( $off || $first || $skip || ! $content || ! Sgs_Motion_Renderer::supports( $name ) || self::has_own_entrance( $doc ) ) {
+		if ( $off || $first || $skip || ! $content || ! Sgs_Motion_Renderer::supports( $name ) || ! empty( $doc['elements']['root']['entrance']['off'] ) ) {
 			return array(
 				'doc'   => $doc,
 				'frame' => $frame,
@@ -155,7 +158,9 @@ final class Sgs_Motion_Reveal_Default {
 
 		$rule  = null;
 		$delay = 0;
-		if ( $is_h2 || ( 'sgs/text' === $name && $after_h2 ) ) {
+		if ( self::has_own_entrance( $doc ) ) {
+			$rule = null;
+		} elseif ( $is_h2 || ( 'sgs/text' === $name && $after_h2 ) ) {
 			$rule = 'heading';
 		} elseif ( $parent_items ) {
 			$rule  = 'item';
@@ -164,11 +169,68 @@ final class Sgs_Motion_Reveal_Default {
 		$base = null === $rule ? null : self::base( $rule, $delay );
 		if ( null !== $base ) {
 			$doc = self::with_base( $doc, $base );
+		} elseif ( self::rows_rise_alone( $doc ) ) {
+			list( $doc, $frame ) = self::with_rows( $doc, $frame, $name, $attrs );
 		}
 		return array(
 			'doc'   => $doc,
 			'frame' => $frame,
 		);
+	}
+
+	/**
+	 * Whether a block's own rows may take the default: nothing already brings the whole block in (a state animation
+	 * is no arrival).
+	 *
+	 * @param array<string,mixed> $doc Sanitised document.
+	 * @return bool
+	 */
+	private static function rows_rise_alone( array $doc ): bool {
+		$entrance = $doc['elements']['root']['entrance'] ?? array();
+		return empty( $entrance['text'] ) && ( empty( $entrance['base'] ) || 'state' === ( $entrance['base']['trigger'] ?? '' ) );
+	}
+
+	/**
+	 * The `item` rule on the rows a block prints itself: its answer tiles and its button row.
+	 *
+	 * @param array<string,mixed> $doc   Sanitised document.
+	 * @param array<string,mixed> $frame The block's frame fields.
+	 * @param string              $name  Block name.
+	 * @param array<string,mixed> $attrs Stored attributes.
+	 * @return array{0:array<string,mixed>,1:array<string,mixed>} The document and the frame.
+	 */
+	private static function with_rows( array $doc, array $frame, string $name, array $attrs ): array {
+		$base = self::base( 'item' );
+		if ( null === $base ) {
+			return array( $doc, $frame );
+		}
+		$rows = array();
+		if ( 'tile' === Sgs_Motion_Loop_Inherit::declared_item_part( $name ) ) {
+			$rows[] = 'tile';
+		}
+		if ( '' !== trim( (string) ( $attrs['actionsNote'] ?? '' ) ) ) {
+			$rows[] = 'submit-actions';
+		}
+		foreach ( $rows as $part ) {
+			if ( ! empty( $doc['elements'][ $part ]['entrance'] ) ) {
+				continue;
+			}
+			$doc['v']                                    = 1;
+			$doc['elements'][ $part ]['entrance']['base'] = $base;
+			if ( 'tile' === $part ) {
+				$tokens              = self::tokens();
+				$step                = is_numeric( $tokens['staggerStep'] ?? null ) ? (float) $tokens['staggerStep'] : 0;
+				$placement           = self::attribute( $name, $attrs, 'questionPlacement' );
+				$beside              = 'beside' === ( is_array( $placement ) ? ( $placement['desktop'] ?? '' ) : $placement );
+				$frame['rv_stagger'] = array(
+					'step'   => $step,
+					'cap'    => $tokens['staggerCap'] ?? null,
+					'order'  => 'flatten',
+					'offset' => $beside ? $step : 0,
+				);
+			}
+		}
+		return array( $doc, $frame );
 	}
 
 	/**

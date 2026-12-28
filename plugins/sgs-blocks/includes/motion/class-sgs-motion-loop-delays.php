@@ -257,7 +257,12 @@ final class Sgs_Motion_Loop_Delays {
 	 *                     before the block (an empty string when the rules went to the front-end collector).
 	 */
 	public static function item_array( string $block_name, string $uid, array $attributes, int $count, string $item_selector, string $id_suffix = '' ): ?string {
-		$stagger = self::normalise( $attributes['sgsMotion']['stagger'] ?? null );
+		$stored = $attributes['sgsMotion']['stagger'] ?? null;
+		// The site reveal default's own stagger for the rows this block prints, where the block stores none.
+		if ( empty( $stored ) && method_exists( __NAMESPACE__ . '\Sgs_Motion_Renderer', 'frame_field' ) ) {
+			$stored = Sgs_Motion_Renderer::frame_field( 'rv_stagger' );
+		}
+		$stagger = self::normalise( $stored );
 		if ( null === $stagger || $count < 1 || '' === $uid || 1 !== preg_match( '/^(?:\.[A-Za-z][A-Za-z0-9_-]*)+$/', $item_selector ) ) {
 			return null;
 		}
