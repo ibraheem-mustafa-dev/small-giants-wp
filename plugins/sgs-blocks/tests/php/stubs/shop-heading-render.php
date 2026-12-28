@@ -2,7 +2,7 @@
 /**
  * A block's real render.php on a shop listing, for ShopHeadingTest: the render harness requires this file in its own
  * scope (--render-file). The case comes from the SGS_SHOP_HEADING_CASE environment variable: `block` (`heading`, the
- * default, or `label`), `listing` (the request is a
+ * default, or `label`), `found` (how many products the listing's query found), `listing` (the request is a
  * shop listing), `get` (the address's parameters), `archive` ({taxonomy, slug}: a term's own page), `canonical` (also run
  * the canonical printer and append what it prints).
  *
@@ -13,6 +13,8 @@ $sgs_case = json_decode( (string) getenv( 'SGS_SHOP_HEADING_CASE' ), true ) ?: a
 $_GET     = $sgs_case['get'] ?? array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test input.
 
 $GLOBALS['sgs_test_shop_case'] = $sgs_case;
+// The listing's own query, as WordPress holds it on the shop.
+$GLOBALS['wp_query'] = (object) array( 'found_posts' => $sgs_case['found'] ?? 0 );
 
 if ( ! function_exists( 'is_shop' ) ) {
 	function is_shop() {

@@ -3,8 +3,11 @@
  * A shop listing's heading, and the line of text beside it, follow what the shopper picked (the "Shop heading" settings of
  * sgs/heading and sgs/label, settings.json).
  *
- * On the shop, a term's own page and a product search, a heading that holds either setting prints, in this order:
- *   1. the name of the one chosen term of the first filter in `sgsShopHeadingFilters` that has exactly one;
+ * A listing is the shop, a term's own page, a product search, or a page that holds its own filtered product list (a
+ * product collection beside product filters). There a heading that holds either setting prints, in this order:
+ *   1. for the first filter in `sgsShopHeadingFilters` that has exactly one chosen term, that row's words round the term
+ *      ({term} its name, {term_lower} its name in small letters), or the name alone when the row has no words. A row is a
+ *      taxonomy name, or `taxonomy` and `words`;
  *   2. the words `sgsShopHeadingNames` saves under the address's `sgs_heading` key;
  *   3. its own words.
  * A filter's chosen terms come from the address parameter WooCommerce reads for that taxonomy (`?brands=`,
@@ -15,7 +18,9 @@
  * filter that has exactly one chosen term: the same rule that names the heading, when both hold the same filters in the
  * same order. Empty words, or no such filter, keep the line's own words.
  *
- * Both blocks are Interactivity API router regions, so a product filter that navigates without a reload replaces them
+ * On a listing, {count} in that heading's words, in any heading or in a button's label is the number of results.
+ *
+ * Both blocks, and a counting button, are Interactivity API router regions, so a product filter that navigates without a reload replaces them
  * with the new address's words. A block with none of these settings is untouched.
  *
  * @package SGS\Blocks
@@ -121,17 +126,109 @@ function sgs_shop_heading_named( $rows ): string {
  */
 function sgs_shop_heading_reads_key( bool $mark = false ): bool {
 	static $reads = false;
-	$reads = $reads || $mark;
+	$reads        = $reads || $mark;
 	return $reads;
 }
 
 /**
- * Whether this request is a shop listing: the shop, a product search or a term's own page.
+ * Whether this request is a shop listing: the shop, a product search, a term's own page or a page with its own filtered
+ * product list.
  *
  * @return bool
  */
 function sgs_shop_heading_listing(): bool {
-	return function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+	return function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || null !== sgs_shop_heading_page_list() );
+}
+
+/**
+ * The filtered product list the requested page itself holds: its first product collection, when it also has product
+ * filters.
+ *
+ * @return array<string, mixed>|null The parsed product collection block, or null when the page holds no filtered list.
+ */
+function sgs_shop_heading_page_list(): ?array {
+	static $found = array();
+	if ( ! function_exists( 'is_singular' ) || ! function_exists( 'has_block' ) || ! function_exists( 'parse_blocks' ) || ! is_singular() ) {
+		return null;
+	}
+	$page = get_queried_object();
+	if ( ! $page || empty( $page->post_content ) || ! has_block( 'woocommerce/product-filters', $page->post_content ) ) {
+		return null;
+	}
+	$content = (string) $page->post_content;
+	if ( ! array_key_exists( $content, $found ) ) {
+		$found[ $content ] = sgs_shop_heading_find_block( parse_blocks( $content ), 'woocommerce/product-collection' );
+	}
+	return $found[ $content ];
+}
+
+/**
+ * The first block of a name, at any depth.
+ *
+ * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+ * @param string                           $name   Block name.
+ * @return array<string, mixed>|null
+ */
+function sgs_shop_heading_find_block( array $blocks, string $name ): ?array {
+	foreach ( $blocks as $block ) {
+		if ( ( $block['blockName'] ?? '' ) === $name ) {
+			return $block;
+		}
+		$inner = sgs_shop_heading_find_block( $block['innerBlocks'] ?? array(), $name );
+		if ( null !== $inner ) {
+			return $inner;
+		}
+	}
+	return null;
+}
+
+/**
+ * How many results the listing has, with the shopper's filters applied: the page's own list, built the way WooCommerce
+ * builds it, or the request's own query on the shop.
+ *
+ * @return int
+ */
+function sgs_shop_heading_count(): int {
+	global $wp_query;
+	static $counts = array();
+	$list          = sgs_shop_heading_page_list();
+	if ( null === $list || ! empty( $list['attrs']['query']['inherit'] ) || ! function_exists( 'build_query_vars_from_query_block' ) ) {
+		return (int) ( $wp_query->found_posts ?? 0 );
+	}
+	$key = md5( (string) wp_json_encode( $list['attrs'] ?? array() ) );
+	if ( ! isset( $counts[ $key ] ) ) {
+		// The collection's product template is what WooCommerce runs the query for; its context is the collection's settings.
+		$template               = new \WP_Block(
+			array(
+				'blockName'    => 'woocommerce/product-template',
+				'attrs'        => array(),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			),
+			$list['attrs'] ?? array()
+		);
+		$args                   = build_query_vars_from_query_block( $template, 1 );
+		$args['fields']         = 'ids';
+		$args['posts_per_page'] = 1;
+		$args['no_found_rows']  = false;
+		$counts[ $key ]         = (int) ( new \WP_Query( $args ) )->found_posts;
+	}
+	return $counts[ $key ];
+}
+
+/**
+ * Words with {count} replaced by the number of results.
+ *
+ * @param string $text The words.
+ * @return string|null The counted words, or null when they hold no {count} or this request is no listing.
+ */
+function sgs_shop_heading_counted( string $text ): ?string {
+	if ( false === strpos( $text, '{count}' ) || ! sgs_shop_heading_listing() ) {
+		return null;
+	}
+	require_once dirname( __DIR__, 2 ) . '/accordion-filter.php';
+	return \sgs_accordion_filter_count_text( $text, sgs_shop_heading_count() );
 }
 
 /**
@@ -167,9 +264,29 @@ function sgs_shop_heading( array $attributes ): ?string {
 	if ( $rows ) {
 		sgs_shop_heading_reads_key( true );
 	}
-	$found = sgs_shop_heading_first( $filters );
+	$filters = array_values( $filters );
+	$found   = sgs_shop_heading_first(
+		array_map(
+			static fn( $row ) => is_array( $row ) ? ( $row['taxonomy'] ?? '' ) : $row,
+			$filters
+		)
+	);
+	if ( ! $found ) {
+		return sgs_shop_heading_named( $rows );
+	}
 	// A term's name is stored entity-encoded; the block escapes what it prints.
-	return $found ? html_entity_decode( $found[1], ENT_QUOTES, 'UTF-8' ) : sgs_shop_heading_named( $rows );
+	$name  = html_entity_decode( $found[1], ENT_QUOTES, 'UTF-8' );
+	$words = is_array( $filters[ $found[0] ] ) ? trim( (string) ( $filters[ $found[0] ]['words'] ?? '' ) ) : '';
+	if ( '' === $words ) {
+		return $name;
+	}
+	return strtr(
+		$words,
+		array(
+			'{term}'       => $name,
+			'{term_lower}' => function_exists( 'mb_strtolower' ) ? mb_strtolower( $name, 'UTF-8' ) : strtolower( $name ),
+		)
+	);
 }
 
 /**

@@ -152,6 +152,14 @@ if ( ! empty( $attributes['labelFromSiteInfo'] ) ) {
 	}
 }
 
+// {count} in the label is the number of results on a listing (includes/woocommerce/shop-settings/heading.php).
+$sgs_counted_label = null;
+if ( false !== strpos( (string) $label, '{count}' ) ) {
+	require_once dirname( __DIR__, 3 ) . '/includes/woocommerce/shop-settings/heading.php';
+	$sgs_counted_label = \SGS\Blocks\sgs_shop_heading_counted( (string) $label );
+	$label             = $sgs_counted_label ?? $label;
+}
+
 $has_url = '' !== trim( $effective_url );
 $url           = $has_url ? esc_url( $effective_url ) : '#';
 $link_target   = isset( $attributes['linkTarget'] ) ? esc_attr( $attributes['linkTarget'] ) : '_self';
@@ -1222,6 +1230,11 @@ $wrapper_attr = get_block_wrapper_attributes(
 		// find the button without matching on every button on the page.
 		$sgs_link_source_wrapper_extra,
 		$sgs_add_attrs,
+		// A counted label is a router region, so a filter that navigates without a reload replaces it.
+		( null !== $sgs_counted_label && ! isset( $sgs_add_attrs['data-wp-interactive'] ) ) ? array(
+			'data-wp-interactive'   => 'sgs/shop-heading',
+			'data-wp-router-region' => 'sgs-shop-count-' . $uid,
+		) : array(),
 		'' !== $sgs_text_fit_min ? array( 'data-sgs-text-fit' => $sgs_text_fit_min ) : array(),
 		// A submit button follows its form's sending state (the form's view.js sets context.submitting while the request
 		// runs): disabled, so a second tap cannot send twice, and aria-busy, which the label swap and the busy look read. The

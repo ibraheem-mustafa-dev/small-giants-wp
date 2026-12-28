@@ -142,6 +142,31 @@ final class ShopHeadingTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wp-router-region', $html );
 	}
 
+	/** A row's words go round the chosen term, and {count} is the number of results. */
+	public function test_a_row_may_carry_words_round_the_term_and_the_count(): void {
+		$attrs                          = self::SETTING;
+		$attrs['sgsShopHeadingFilters'] = array(
+			'product_brand',
+			array(
+				'taxonomy' => 'pa_style',
+				'words'    => '{count} for &ldquo;{term_lower}&rdquo; ({term})',
+			),
+		);
+		$html = $this->heading( $attrs, array( 'get' => array( 'filter_style' => 'aviator' ), 'found' => 2 ) );
+		$this->assertSame( '2 for &amp;ldquo;aviator&amp;rdquo; (Aviator)', str_replace( '&ldquo;', '&amp;ldquo;', str_replace( '&rdquo;', '&amp;rdquo;', $this->words( $html ) ) ) );
+		$this->assertSame( 'Gucci', $this->words( $this->heading( $attrs, array( 'get' => array( 'brands' => 'gucci' ) ) ) ), 'a row that is a name alone prints the term' );
+	}
+
+	public function test_a_heading_counts_the_results_on_a_listing_only(): void {
+		$attrs = array( 'content' => 'Show {count} now', 'level' => 'h1' );
+		$html  = $this->heading( $attrs, array( 'found' => 7 ) );
+		$this->assertSame( 'Show 7 now', $this->words( $html ) );
+		$this->assertStringContainsString( 'data-wp-router-region', $html );
+		$away = $this->heading( $attrs, array( 'listing' => false, 'found' => 7 ) );
+		$this->assertSame( 'Show {count} now', $this->words( $away ) );
+		$this->assertStringNotContainsString( 'data-wp-router-region', $away );
+	}
+
 	private function line( array $attrs, array $request ): string {
 		return $this->heading( $attrs, $request + array( 'block' => 'label' ) );
 	}

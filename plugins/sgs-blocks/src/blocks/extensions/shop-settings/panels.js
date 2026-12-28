@@ -405,14 +405,16 @@ function useProductTaxonomies() {
  * @param {Object}   props              Props.
  * @param {string}   props.label        Label.
  * @param {string}   props.help         Help line.
- * @param {Array}    props.rows         Stored taxonomy names, or rows of `taxonomy` and `words`, in order.
+ * @param {Array}    props.rows         Stored taxonomy names, or rows of `taxonomy` and `words` (either or both), in order.
  * @param {Function} props.onChange     Receives the next list, in the shape it was given.
  * @param {string}   [props.wordsLabel] Label of each row's words field; rows are objects when set.
  * @return {JSX.Element} The rows.
  */
 function TaxonomyListRow( { label, help, rows, onChange, wordsLabel } ) {
 	const options = useProductTaxonomies();
-	const taxonomies = wordsLabel ? rows.map( ( r ) => r.taxonomy ) : rows;
+	const taxonomies = rows.map( ( r ) =>
+		'string' === typeof r ? r : r.taxonomy
+	);
 	const unused = options.filter( ( o ) => ! taxonomies.includes( o.value ) );
 	const update = ( index, next ) =>
 		onChange( rows.map( ( row, i ) => ( i === index ? next : row ) ) );
@@ -441,7 +443,7 @@ function TaxonomyListRow( { label, help, rows, onChange, wordsLabel } ) {
 						onChange={ ( next ) =>
 							update(
 								index,
-								wordsLabel
+								'string' !== typeof rows[ index ]
 									? { ...rows[ index ], taxonomy: next }
 									: next
 							)
@@ -454,7 +456,7 @@ function TaxonomyListRow( { label, help, rows, onChange, wordsLabel } ) {
 							label={ wordsLabel }
 							value={ rows[ index ].words || '' }
 							onChange={ ( words ) =>
-								update( index, { ...rows[ index ], words } )
+								update( index, { taxonomy, words } )
 							}
 						/>
 					) }
@@ -584,7 +586,8 @@ function useShopTemplate() {
 
 /**
  * The panels of one block: one per panel title, holding the rows that apply to it (a row that names a class applies to a block
- * carrying that class only; a `shop_templates` row shows in a shop template, or once it holds a value).
+ * carrying that class only; a `shop_templates` row shows in a shop template, on a page with product filters, or once it
+ * holds a value).
  *
  * @param {Object}   props               Props.
  * @param {string}   props.name          Block name.
@@ -595,11 +598,20 @@ function useShopTemplate() {
 export function ShopSettingPanels( { name, attributes, setAttributes } ) {
 	const tokens = classTokens( attributes );
 	const inShopTemplate = useShopTemplate();
+	// A page with its own filtered product list is a listing too.
+	const hasOwnList = useSelect(
+		( select ) =>
+			select( 'core/block-editor' ).getGlobalBlockCount(
+				'woocommerce/product-filters'
+			) > 0,
+		[]
+	);
 	const rows = ( SHOP_SETTING_ROWS[ name ] || [] ).filter(
 		( row ) =>
 			( ! row.match || tokens.includes( row.match ) ) &&
 			( ! row.shop_templates ||
 				inShopTemplate ||
+				hasOwnList ||
 				! isBlank( attributes[ row.attr ] ) )
 	);
 	if ( ! rows.length ) {

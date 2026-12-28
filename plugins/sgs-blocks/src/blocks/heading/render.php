@@ -557,16 +557,24 @@ $root_attr_args = array(
 if ( $anchor ) {
 	$root_attr_args['id'] = $anchor;
 }
-// A shop heading (includes/woocommerce/shop-settings/heading.php): on a shop listing it prints what the shopper picked,
-// and is a router region so a filter that navigates without a reload replaces it. The words are swapped here, after the
-// uid, so its scoped class is the same at every address. Unset, nothing is loaded or changed.
-if ( ! empty( $attributes['sgsShopHeadingFilters'] ) || ! empty( $attributes['sgsShopHeadingNames'] ) ) {
+// A shop heading (includes/woocommerce/shop-settings/heading.php): on a listing it prints what the shopper picked, and
+// {count} in its words is the number of results. It is then a router region, so a filter that navigates without a reload
+// replaces it. The words are swapped here, after the uid, so its scoped class is the same at every address. With neither
+// setting and no {count}, nothing is loaded or changed.
+$sgs_shop_heading_set = ! empty( $attributes['sgsShopHeadingFilters'] ) || ! empty( $attributes['sgsShopHeadingNames'] );
+if ( $sgs_shop_heading_set || false !== strpos( (string) $content, '{count}' ) ) {
 	require_once dirname( __DIR__, 3 ) . '/includes/woocommerce/shop-settings/heading.php';
-	$sgs_shop_heading_words = \SGS\Blocks\sgs_shop_heading( $attributes );
+	$sgs_shop_heading_words = $sgs_shop_heading_set ? \SGS\Blocks\sgs_shop_heading( $attributes ) : null;
 	if ( null !== $sgs_shop_heading_words ) {
+		$content = '' === $sgs_shop_heading_words ? $content : esc_html( $sgs_shop_heading_words );
+	}
+	$sgs_shop_heading_counted = \SGS\Blocks\sgs_shop_heading_counted( (string) $content );
+	if ( null !== $sgs_shop_heading_counted ) {
+		$content = $sgs_shop_heading_counted;
+	}
+	if ( null !== $sgs_shop_heading_words || null !== $sgs_shop_heading_counted ) {
 		$root_attr_args['data-wp-interactive']   = 'sgs/shop-heading';
 		$root_attr_args['data-wp-router-region'] = 'sgs-shop-heading-' . $uid;
-		$content                                 = '' === $sgs_shop_heading_words ? $content : esc_html( $sgs_shop_heading_words );
 	}
 }
 $wrapper_attrs = get_block_wrapper_attributes( $root_attr_args );
