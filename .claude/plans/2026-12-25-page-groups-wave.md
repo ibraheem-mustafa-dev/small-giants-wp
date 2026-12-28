@@ -11,7 +11,7 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28, evening):** Bean said "Go" to the 153 faults (106 noticeable, 47 tiny); `.claude/causes/2026-12-27-older-differences.json` is approved and open. Eight helpers build groups 1 to 8 in `A:/sgs-tmp/m29/<name>` ("Who builds what"); the main session checks each fix against the record, joins, tests, then sends group 9 and reclones.
+- **Resume here (2026-12-28, 20:50):** Bean said "Go" to the 153 faults; `.claude/causes/2026-12-27-older-differences.json` is approved and open. Eight helpers build in `A:/sgs-tmp/m29/<name>`. Groups 3, 6, 7 and 8 are back and checked ("What the checks of the groups found"); 1, 2, 4 and 5 are still building; nothing is joined. Then: join and test, group 9, reclone all three.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
 ## The 145 are reworked (28 December)
@@ -106,6 +106,19 @@ Bean asked for the best grouping, for overlapping fixes to be combined, and that
 **Shared helpers (Bean's question, 28 December):** the 58 fixes in the groups that touch blocks and styles were read against the shared code. Four now extend it instead of patching one block: GB3 (the shadow printer gives every shadow to the focus ring), GB19 (the forms block's error code moves to `src/shared` and the lens steps use it), GG12 (`addViaProxy`), GE1 (the shared unit list). GB3's old fix named five controls; measuring found 23 of 183 controls losing their shadow, Send buttons included. Every brief says: extend the shared helper that does the job, and report a second copy of one instead of writing it.
 
 **How sharing is stopped:** each helper has its own worktree and a written list of its files. Before a join, `python A:/sgs-tmp/m28/nf/joincheck.py <group>=<worktree> ...` refuses a file another group owns, a file two helpers changed, and any file only the main session changes (framework database, setting records, fixtures, generated data, `gates.json`, catalogues, `divergences.json`, specs, plans). `data/part-layouts.json`, `part-live-selectors.json` and `part-locators.json` belong to groups 1 and 9. A helper that needs a file outside its list reports it and the main session makes that edit. Joined one at a time, tests between: 1, 2, 3, 5, 4, 6, 7, 8, then 9.
+
+### What the checks of the groups found (28 December, 20:50)
+
+Join order, tests between: 1, 2, 3, 5, 4, 6, 7, 8, then 9. Per group, commits and evidence: `A:/sgs-tmp/m29/tmp-<name>/report.md`; my notes: `A:/sgs-tmp/m29/checked.md`; one group's tests: `bash A:/sgs-tmp/m29/tg.sh <name> route|php|parity|gates`.
+
+- **8 `sheet`, accepted.** Its own tests pass; the address tests' 5 failures are on `main` too. After the join: Spec 32 sentences (its report), a trial Fill for Indus and Mama's (GH4).
+- **3 `widths`, accepted.** PHP and Jest pass. Two route tests assert what F13 changed on purpose (`fill-normal-line-height-string-setting`: `normal` is now held by the line height unit) and its edits left stale mutation entries: re-aim both after the join. F4 acts only once `fixtures.json` gives `sgs/product-card` a `with-options` paint state (`unsure`, harness product type `variable`), then a reseed and calibration: main session.
+- **7 `forms`, accepted.** After the join, main session: the `sgsShopHeadingFilters` row in `shop-settings/settings.json` (GA10: `taxonomy-words`, "Words shown") and the catalogue lines. It overlaps groups 3 and 6 in `fill.mjs` and `helpers-button-style.php` on different lines.
+- **6 `blocks`, accepted: 21 of 23.** GF3 and GF9 were handed back as a wider change; they are not, the approved rule already asks for the read. They go to group 9.
+- **Added to group 9:** GF3; GF9 (needs a reseed); the second half of HA7 (Eye Care's contact topic list has no spoken name: save the field's label and hide it for sight only with that field's Custom CSS; one place, so no new setting).
+- **Look before each deploy:** the `xx-large` text size on tablets and phones (Mama's saves 24px and Eye Care 28px, the theme drew 30 and 27; no published page on Mama's names it); Eye Care's contact email at 768 lines up with its heading but crosses its card by about 3px (set its tablet text 1px smaller there); Mama's review dots 6 to 14px lower; Mama's Processing badge turns yellow.
+- **Measure on the reclone:** F15 (likely 4px short), GG8, GG14, GA10, the forms' error lines, the shadow kept on focus.
+- **Tooling gap, for a later list:** `lib/fill-read-cache.mjs` keys a stored reading on the code on disk, not the code loaded, so editing reading code during a Fill stores an old result under the new key.
 
 ## Is anything else left? (27 December, night)
 
