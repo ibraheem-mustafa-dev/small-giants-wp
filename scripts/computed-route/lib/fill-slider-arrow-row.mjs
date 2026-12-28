@@ -21,12 +21,17 @@
 //
 // The arrows lifted into the block's row leave the box that held them in the draft. Where that box is a flex row of the tree (not
 // the slider or one of its wrappers) that shared the arrows' line with other content, its margin on the arrows' side takes the room
-// they and their gap had there, so the content keeps its place and the arrows do not land on it (roomLeft).
+// they and their gap had there, so the content keeps its place and the arrows do not land on it (roomLeft). Where the arrows were
+// the tallest thing in that row, the row keeps their height as its minimum height.
+//
+// A block whose dots declaration names a row setting (`supports.sgs.carouselDots.rowGapAttr`) prints it as the space between its
+// cards and the dots row under them: the draft's distance is written there, less the half of the dot's press box above the dot.
 import fs from 'node:fs';
 import path from 'node:path';
 import { setAttr } from './tree.mjs';
 import { TIER_OF } from './fill-held.mjs';
 import { lucideNearest } from './fill-icon.mjs';
+import { inkShare, lucideSvg } from './apply-chrome-closeicon.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ARROW_PLACEMENT = 'arrowPlacement';
@@ -52,21 +57,31 @@ export function arrowRowFacts( json ) {
 	return { showAttr: entry.arrowRow.showAttr, parts: [ entry.part, ...( entry.elements || [] ) ].filter( ( p ) => PAUSE !== p ), host: entry.arrowRow.host ?? null };
 }
 
+// The kit's declaration of a block's dots row, from its parsed block.json: { prefix, part, gapAttr, showAttr } or null for a block
+// that names no setting for the space above the row.
+export function dotsRowFacts( json ) {
+	const dots = json?.supports?.sgs?.carouselDots;
+	return dots?.rowGapAttr ? { prefix: dots.prefix, part: dots.part, gapAttr: dots.rowGapAttr, showAttr: ( dots.showWhen || [] ).find( ( c ) => c.attr )?.attr } : null;
+}
+
 let declaredIndex = null;
-// arrowRowFacts for a block name (read from the block's block.json under the plugin's src/blocks).
-export function declaredArrowRow( block ) {
+// The arrow and dots declarations of a block name (read from the block's block.json under the plugin's src/blocks).
+function declared( block ) {
 	if ( ! declaredIndex ) {
 		declaredIndex = {};
 		for ( const dir of fs.readdirSync( BLOCKS_DIR ) ) {
 			const file = path.join( BLOCKS_DIR, dir, 'block.json' );
 			if ( fs.existsSync( file ) ) {
 				const json = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-				declaredIndex[ json.name ] = arrowRowFacts( json );
+				declaredIndex[ json.name ] = { arrows: arrowRowFacts( json ), dots: dotsRowFacts( json ) };
 			}
 		}
 	}
 	return declaredIndex[ block ] ?? null;
 }
+
+export const declaredArrowRow = ( block ) => declared( block )?.arrows ?? null;
+export const declaredDotsRow = ( block ) => declared( block )?.dots ?? null;
 
 // A target's slot names the part when its last step is that part's class element (an arrow's `:nth-of-type` position is allowed).
 const atPart = ( slot, block, part ) => String( slot ?? '' ).split( ' > ' ).pop().replace( /:nth-of-type\(\d+\)$/, '' ) === `.sgs-${ block.replace( /^sgs\//, '' ) }__${ part }`;
@@ -162,6 +177,8 @@ export function roomLeft( { rec, nodes, reads, arrows, widths } ) {
 		return null;
 	}
 	const room = {};
+	// The height the row needs at a width where the arrows were the tallest thing in it and something else stays.
+	const height = {};
 	const sides = new Set();
 	for ( const w of widths ) {
 		const box = own( w, holder );
@@ -171,6 +188,8 @@ export function roomLeft( { rec, nodes, reads, arrows, widths } ) {
 		}
 		const beside = ( holder.children || [] ).map( ( i ) => nodes[ i ] && own( w, nodes[ i ] )?.rect ).filter( ( r ) => r && r.y < a.y + a.h && r.y + r.h > a.y );
 		room[ w ] = 0;
+		const pad = ( parseFloat( box.styles?.[ 'padding-top' ] ) || 0 ) + ( parseFloat( box.styles?.[ 'padding-bottom' ] ) || 0 );
+		beside.length && Math.abs( box.rect.h - a.h - pad ) <= TOL * 2 && ( height[ w ] = Math.round( a.h + pad ) );
 		if ( beside.length && beside.every( ( r ) => r.x + r.w <= a.x + TOL ) ) {
 			sides.add( 'right' );
 			room[ w ] = Math.round( a.x + a.w - Math.max( ...beside.map( ( r ) => r.x + r.w ) ) );
@@ -179,17 +198,21 @@ export function roomLeft( { rec, nodes, reads, arrows, widths } ) {
 			room[ w ] = Math.round( Math.min( ...beside.map( ( r ) => r.x ) ) - a.x );
 		}
 	}
-	return 1 === sides.size ? { holder, side: [ ...sides ][ 0 ], room } : null;
+	return 1 === sides.size ? { holder, side: [ ...sides ][ 0 ], room, height } : null;
 }
 
 // The holder's per-device margin on that side: the draft's own margin there plus the room, written only where it differs from the
 // wider device's.
 function roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths, declares } ) {
 	const left = roomLeft( { rec, nodes, reads, arrows, widths } );
-	if ( ! left || ! declares( left.holder.name, 'margin' ) ) {
+	if ( ! left ) {
 		return;
 	}
-	const { holder, side, room } = left;
+	const { holder, side, room, height } = left;
+	heightWrite( { out, holder, height, flat, refOf, widths, declares } );
+	if ( ! declares( holder.name, 'margin' ) ) {
+		return;
+	}
 	const id = holder.targets.find( ( t ) => ! t.slot ).id;
 	const value = {};
 	let before = null;
@@ -206,11 +229,65 @@ function roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths, decla
 	out.writes.push( { node: refOf( node ), index: holder.index, block: holder.name, slot: '', prop: `margin-${ side }`, attr: 'margin', before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: `the room the slider's arrows had in this row before they moved to the slider's own row (lib/fill-slider-arrow-row.mjs)` } );
 }
 
+// The holder's per-device minimum height, so the row stays as tall as it was with the arrows in it.
+function heightWrite( { out, holder, height, flat, refOf, widths, declares } ) {
+	const node = flat[ holder.index ];
+	const value = tiers( widths, ( w ) => ( height[ w ] ? `${ height[ w ] }px` : null ) );
+	if ( ! Object.keys( value ).length || ! declares( holder.name, 'minHeight' ) || undefined !== node.attributes?.minHeight ) {
+		return;
+	}
+	const set = setAttr( node, { attr: 'minHeight', value, merge: 'replace' } );
+	out.writes.push( { node: refOf( node ), index: holder.index, block: holder.name, slot: '', prop: 'min-height', attr: 'minHeight', before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: `the height the slider's arrows gave this row before they moved to the slider's own row (lib/fill-slider-arrow-row.mjs)` } );
+}
+
+// A tier object from the widths' values (widest first), holding a tier only where its value differs from the wider device's.
+function tiers( widths, valueAt ) {
+	const out = {};
+	let before = null;
+	for ( const w of widths.filter( ( x ) => TIER_OF[ x ] ) ) {
+		const value = valueAt( w );
+		null !== value && value !== before && ( out[ TIER_OF[ w ] ] = value, before = value );
+	}
+	return out;
+}
+
+// The dot's press box where the block saves no size for it (the block's style.css).
+const DOT_BOX = 44;
+
+// The space between the cards and the dots under them, on a block whose dots declaration names the setting that holds it. The
+// cards are the block's child records; where the dots stand above a card's foot, or are not drawn, nothing is written.
+function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, dotsRowOf } ) {
+	const widths = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a );
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		const row = declares( rec.name, 'gap' ) ? dotsRowOf( rec.name ) : null;
+		if ( ! row || ! declares( rec.name, row.gapAttr ) || false === ( node.attributes?.[ row.showAttr ] ?? defaultOf( rec.name, row.showAttr ) ) ) {
+			continue;
+		}
+		const dots = rec.targets.filter( ( t ) => atPart( String( t.slot ?? '' ).replace( /::(before|after)$/, '' ), rec.name, row.part ) );
+		const cards = ( rec.children || [] ).map( ( i ) => nodes[ i ]?.targets.find( ( t ) => ! t.slot ) ).filter( Boolean );
+		let box = DOT_BOX;
+		const value = tiers( widths, ( w ) => {
+			box = parseFloat( node.attributes?.[ `${ row.prefix }ButtonSize` ]?.[ TIER_OF[ w ] ] ) || box;
+			const dot = dots.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).find( drawn );
+			const feet = cards.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).filter( drawn ).map( ( s ) => s.rect.y + s.rect.h );
+			const space = dot && feet.length ? dot.rect.y - Math.max( ...feet ) : -1;
+			return space >= 0 ? `${ Math.max( 0, Math.round( space - Math.max( 0, box - dot.rect.h ) / 2 ) ) }px` : null;
+		} );
+		if ( ! Object.keys( value ).length ) {
+			continue;
+		}
+		const set = setAttr( node, { attr: row.gapAttr, value, merge: 'replace' } );
+		out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'margin-top', attr: row.gapAttr, before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: 'the space between the cards and the dots row under them' } );
+	}
+}
+
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; reads: Fill's draft reads;
 // declares( block, attr ): whether the block has that setting; defaultOf( block, attr ): its default or undefined; arrowRowOf( block ):
-// the block's kit declaration (arrowRowFacts). Returns { writes, notes }.
-export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, arrowRowOf = declaredArrowRow } ) {
+// the block's kit declaration (arrowRowFacts); dotsRowOf( block ): its dots declaration (dotsRowFacts). Returns { writes, notes }.
+export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, arrowRowOf = declaredArrowRow, dotsRowOf = declaredDotsRow } ) {
 	const out = { writes: [], notes: [] };
+	dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, dotsRowOf } );
 	for ( const rec of nodes ) {
 		const node = flat[ rec.index ];
 		const kit = declares( rec.name, ARROW_PLACEMENT ) ? arrowRowOf( rec.name ) : null;
@@ -280,10 +357,39 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 // twice: a name that points left or right is then written pointing left for the previous arrow and right for the next one. An
 // arrow that already holds an icon, or whose drawing is after no Lucide icon (reported), is left as it is. A block that sizes the drawing
 // by itself (`arrowIconSize`) takes the width the draft draws it at, per device where it changes.
+//
+// An arrow the draft types as a character is written as the library's arrow of the same kind (data/skeleton-decisions.json
+// `trailingGlyph.glyphs`; a character that points left takes its right-pointing twin's name turned left), sized so its drawn ink
+// is as wide as the character's.
 const ICONS = [ 'arrowIconPrev', 'arrowIconNext' ];
 const SIDEWAYS = /(?<=^|-)(?:left|right)(?=-|$)/g;
 const pointing = ( name, side ) => name.replace( SIDEWAYS, side );
 const nthOf = ( slot ) => Number( /:nth-of-type\((\d+)\)$/.exec( slot )?.[ 1 ] ?? 0 );
+const TYPED = JSON.parse( fs.readFileSync( new URL( '../data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).rules.trailingGlyph.glyphs;
+// The characters that point left, each with its right-pointing twin.
+const LEFTWARD = { '\u2190': '\u2192', '\u2039': '\u203a', '\u00ab': '\u00bb' };
+const typedName = ( char ) => ( LEFTWARD[ char ] ? TYPED[ LEFTWARD[ char ] ] && pointing( TYPED[ LEFTWARD[ char ] ], 'left' ) : TYPED[ char ] ) ?? null;
+
+// The names and sizes of two typed arrows, or null where the draft types neither.
+function typedArrows( { arrows, reads, widths } ) {
+	const typed = ( w, t ) => {
+		const s = reads.widths[ w ]?.[ t.id ];
+		return drawn( s ) && s.glyphInk?.text && s.words ? { char: s.words, ink: Math.max( s.glyphInk.text.w, s.glyphInk.text.h ) } : null;
+	};
+	const width = widths.find( ( w ) => arrows.every( ( t ) => typed( w, t ) ) );
+	if ( undefined === width ) {
+		return null;
+	}
+	const names = arrows.map( ( t ) => typedName( typed( width, t ).char ) );
+	const share = names[ 0 ] && lucideSvg( names[ 0 ] ) ? inkShare( lucideSvg( names[ 0 ] ) ) : null;
+	const size = {};
+	for ( const [ w, tier ] of [ [ 1440, 'desktop' ], [ 768, 'tablet' ], [ 375, 'mobile' ] ] ) {
+		const ink = share && typed( w, arrows[ 0 ] )?.ink;
+		const px = ink > 0 ? `${ Math.round( ( ink / share ) * 2 ) / 2 }px` : null;
+		px && px !== Object.values( size ).at( -1 ) && ( size[ tier ] = px );
+	}
+	return { width, names, size };
+}
 
 export function arrowIconWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, nameOf = ( markup ) => lucideNearest( markup, 1, undefined, 2 ) } ) {
 	const out = { writes: [], notes: [] };
@@ -298,18 +404,23 @@ export function arrowIconWrites( { nodes, flat, refOf, reads, declares, defaultO
 			continue;
 		}
 		const markupAt = ( w, t ) => reads.widths[ w ]?.[ t.id ]?.svg?.markup;
-		const width = widths.find( ( w ) => arrows.every( ( t ) => markupAt( w, t ) ) );
-		if ( undefined === width ) {
+		let width = widths.find( ( w ) => arrows.every( ( t ) => markupAt( w, t ) ) );
+		let names;
+		let size = {};
+		const typed = undefined === width ? typedArrows( { arrows, reads, widths } ) : null;
+		if ( typed ) {
+			( { width, names, size } = typed );
+		} else if ( undefined === width ) {
 			continue;
-		}
-		const read = arrows.map( ( t ) => nameOf( markupAt( width, t ) ) );
-		const turned = read[ 0 ] && read[ 0 ] === read[ 1 ] && SIDEWAYS.test( read[ 0 ] );
-		SIDEWAYS.lastIndex = 0;
-		const names = turned ? [ pointing( read[ 0 ], 'left' ), pointing( read[ 0 ], 'right' ) ] : read;
-		const size = {};
-		for ( const [ w, tier ] of [ [ 1440, 'desktop' ], [ 768, 'tablet' ], [ 375, 'mobile' ] ] ) {
-			const px = reads.widths[ w ]?.[ arrows[ 0 ].id ]?.svg?.size?.w;
-			px > 0 && `${ px }px` !== Object.values( size ).at( -1 ) && ( size[ tier ] = `${ px }px` );
+		} else {
+			const read = arrows.map( ( t ) => nameOf( markupAt( width, t ) ) );
+			const turned = read[ 0 ] && read[ 0 ] === read[ 1 ] && SIDEWAYS.test( read[ 0 ] );
+			SIDEWAYS.lastIndex = 0;
+			names = turned ? [ pointing( read[ 0 ], 'left' ), pointing( read[ 0 ], 'right' ) ] : read;
+			for ( const [ w, tier ] of [ [ 1440, 'desktop' ], [ 768, 'tablet' ], [ 375, 'mobile' ] ] ) {
+				const px = reads.widths[ w ]?.[ arrows[ 0 ].id ]?.svg?.size?.w;
+				px > 0 && `${ px }px` !== Object.values( size ).at( -1 ) && ( size[ tier ] = `${ px }px` );
+			}
 		}
 		if ( declares( rec.name, 'arrowIconSize' ) && Object.keys( size ).length && undefined === node.attributes?.arrowIconSize ) {
 			const set = setAttr( node, { attr: 'arrowIconSize', value: size, merge: 'replace' } );
@@ -317,7 +428,7 @@ export function arrowIconWrites( { nodes, flat, refOf, reads, declares, defaultO
 		}
 		ICONS.forEach( ( attr, i ) => {
 			if ( ! names[ i ] ) {
-				out.notes.push( `${ refOf( node ) } ${ rec.name }: the draft's ${ i ? 'next' : 'previous' } arrow is drawn after no Lucide icon, so ${ attr } is not written` );
+				out.notes.push( `${ refOf( node ) } ${ rec.name }: the draft's ${ i ? 'next' : 'previous' } arrow ${ typed ? 'is a character with no library arrow' : 'is drawn after no Lucide icon' }, so ${ attr } is not written` );
 				return;
 			}
 			if ( undefined !== node.attributes?.[ attr ] || names[ i ] === defaultOf( rec.name, attr ) ) {

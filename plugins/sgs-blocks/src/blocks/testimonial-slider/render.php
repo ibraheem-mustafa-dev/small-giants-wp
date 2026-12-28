@@ -519,6 +519,21 @@ if ( $total_testimonials > 0 ) {
 	$controls_html = '<div class="sgs-testimonial-slider__controls">' . $dots_html . $pause_html . '</div>';
 }
 
+// The Gap setting is the space between the cards and the dots / pause row beneath them; the outer box lays nothing out, so a gap
+// printed on it does nothing.
+if ( '' !== $dots_html . $pause_html && isset( $attributes['gap'] ) && is_array( $attributes['gap'] ) ) {
+	$slider_scoped_css .= sgs_emit_responsive_css(
+		$root_sel . ' .sgs-testimonial-slider__controls',
+		array(
+			array(
+				'value'     => $attributes['gap'],
+				'css'       => 'margin-top',
+				'transform' => 'sgs_css_length_value',
+			),
+		)
+	);
+}
+
 
 // ── Schema.org Review JSON-LD ──────────────────────────────────────────────
 // Rebuilt from inner block attrs above. If $total_testimonials is 0

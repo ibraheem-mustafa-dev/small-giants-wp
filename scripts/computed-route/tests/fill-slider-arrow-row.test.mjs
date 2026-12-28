@@ -262,3 +262,58 @@ test( 'opposite: arrows alone on their line, between other content, in a block b
 	assert.deepEqual( wrapped.out.writes.filter( ( w ) => 'margin' === w.attr ), [] );
 	assert.equal( roomLeft( { rec: { index: 0, targets: [] }, nodes: [], reads: { widths: {} }, arrows: [], widths: [ 1440 ] } ), null );
 } );
+
+// Arrows the draft types: the character's ink, not a drawing, names and sizes the icon.
+const typedRun = ( a, b, set = {} ) => {
+	const read = ( words, w ) => ( { rect: { x: 0, y: 0, w: 52, h: 52 }, words, glyphInk: { text: { w, h: 10 } } } );
+	const nodes = [ { index: 0, name: NAME, targets: [ { id: 'a1', slot: nth( NAME, 'arrow', 1 ) }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ) } ] } ];
+	const flat = [ { ref: 's', attributes: { ...set } } ];
+	const out = arrowIconWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { a1: read( a, 15 ), a2: read( b, 15 ) }, 375: { a1: read( a, 12 ), a2: read( b, 12 ) } } }, declares: () => true, defaultOf: ( block, attr ) => ( 'arrowIconPrev' === attr ? 'chevron-left' : 'chevron-right' ) } );
+	return { out, attrs: flat[ 0 ].attributes };
+};
+
+test( 'MUST FAIL: typed arrows are written as the library arrows pointing the same way, sized by their ink', () => {
+	const { attrs } = typedRun( '\u2190', '\u2192' );
+	assert.deepEqual( attrs, { arrowIconPrev: 'arrow-left', arrowIconNext: 'arrow-right', arrowIconSize: { desktop: '22.5px', mobile: '18px' } } );
+} );
+
+test( 'typed chevrons keep the block chevrons and take the size; an unknown character is reported', () => {
+	assert.deepEqual( Object.keys( typedRun( '\u2039', '\u203a' ).attrs ), [ 'arrowIconSize' ] );
+	const { attrs, out } = typedRun( '<', '>' );
+	assert.deepEqual( attrs, {} );
+	assert.match( out.notes.join( ' ' ), /no library arrow/ );
+} );
+
+test( 'MUST FAIL: a row that was as tall as its arrows keeps that height; a row taller than them takes none', () => {
+	const at = ( rowHeight ) => {
+		const nodes = [
+			{ index: 0, name: NAME, targets: [ { id: 'track', slot: '' }, { id: 'a1', slot: nth( NAME, 'arrow', 1 ) }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ) } ] },
+			{ index: 1, name: 'sgs/container', targets: [ { id: 'group', slot: '' } ], children: [ 2 ] },
+			{ index: 2, name: 'sgs/text', targets: [ { id: 'link', slot: '' } ] },
+		];
+		const flat = [ { ref: 's', attributes: {} }, { ref: 'g', attributes: {} }, { ref: 'l', attributes: {} } ];
+		const flex = { display: 'flex', 'flex-direction': 'row' };
+		const reads = { widths: { 1440: { track: R( 100, 400, 1200, 500 ), a1: R( 1180, 310, 52, 52 ), a2: R( 1248, 310, 52, 52 ), group: { rect: { x: 900, y: 310, w: 400, h: rowHeight }, styles: flex }, link: R( 900, 342, 200, 20 ) } } };
+		sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: ( b, a ) => ( NAME === b && 'arrowPlacement' === a ) || ( 'sgs/container' === b && 'minHeight' === a ), arrowRowOf: ( b ) => FACTS[ b ] ?? null, dotsRowOf: () => null } );
+		return flat[ 1 ].attributes.minHeight;
+	};
+	assert.deepEqual( at( 52 ), { desktop: '52px' } );
+	assert.equal( at( 90 ), undefined );
+} );
+
+test( 'MUST FAIL: the space between the cards and the dots is written to the dots row setting, less the press box half', () => {
+	const at = ( { dotY = 624, set = {}, row } = {} ) => {
+		const nodes = [
+			{ index: 0, name: NAME, targets: [ { id: 'd', slot: `.sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > ${ nth( NAME, 'dot', 1 ) }::before` } ], children: [ 1 ] },
+			{ index: 1, name: 'sgs/testimonial', targets: [ { id: 'card', slot: '' } ] },
+		];
+		const flat = [ { ref: 's', attributes: { dotButtonSize: { desktop: '12px' }, ...set } }, { ref: 'c', attributes: {} } ];
+		const reads = { widths: { 1440: { d: R( 500, dotY, 8, 8 ), card: R( 100, 300, 400, 300 ) } } };
+		sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: () => true, defaultOf: () => undefined, arrowRowOf: () => null, ...( row ? { dotsRowOf: row } : {} ) } );
+		return flat[ 0 ].attributes.gap;
+	};
+	assert.deepEqual( at(), { desktop: '22px' } );
+	assert.equal( at( { dotY: 500 } ), undefined );
+	assert.equal( at( { set: { showDots: false } } ), undefined );
+	assert.equal( at( { row: () => null } ), undefined );
+} );
