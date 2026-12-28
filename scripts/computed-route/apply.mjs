@@ -34,7 +34,7 @@ import { gateRows, gateSettingsOf } from './lib/apply-gate.mjs';
 import { summaryTable } from './lib/apply-summary.mjs';
 import { finish, noopWhy, rulingFor, same } from './lib/apply-rulings.mjs';
 import { changesPost, matches, patchesFor } from './lib/apply-ops.mjs';
-import { pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
+import { judgedOn, pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
 import { writeAndCheck } from './lib/apply-write.mjs';
 import { secondWriter } from './lib/line-writers.mjs';
 import { fillRecords, lateWrites, paintsInState } from './lib/apply-late-write.mjs';
@@ -72,6 +72,7 @@ import { assertPaints, allowMissingPaintArg } from './lib/paint-gate.mjs';
 import { openDb } from './lib/db.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
+import { spaceStep } from './lib/apply-space.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -105,8 +106,9 @@ export function renderStamp( { repo, rawSnapshot } ) {
 	return hash.digest( 'hex' ).slice( 0, 16 );
 }
 
-// Identifies a write, so a rolled-back one is known again on the next run; a changed value is a new write.
-const opKey = ( op ) => `${ op.ref }|${ op.family }|${ op.prop }|${ crypto.createHash( 'sha1' ).update( JSON.stringify( op.writes ) ).digest( 'hex' ).slice( 0, 12 ) }`;
+// Identifies a write, so a rolled-back one is known again on the next run; a changed value, or a change in what it was judged on
+// (`posts`: the saved blocks from before the write), makes it a new write.
+const opKeyOn = ( posts, rawSnapshot ) => ( op ) => `${ op.ref }|${ op.family }|${ op.prop }|${ crypto.createHash( 'sha1' ).update( JSON.stringify( op.writes ) ).digest( 'hex' ).slice( 0, 12 ) }|${ judgedOn( { repo: REPO, rawSnapshot, posts, postId: op.postId, ref: op.ref } ) }`;
 
 function readBlocks( site, posts, tmp ) {
 	assertSiteContact( { site, readOnly: true } );
@@ -442,6 +444,7 @@ async function main() {
 	// render sources (lib/apply-run-files.mjs::undoneOf).
 	const stamp = renderStamp( { repo: REPO, rawSnapshot } );
 	const undone = undoneOf( outDir, stamp );
+	const opKey = opKeyOn( blocks, rawSnapshot );
 	const unjudged = write ? pendingProblem( outDir ) : '';
 	if ( unjudged ) {
 		throw new Error( unjudged );
@@ -563,6 +566,16 @@ async function main() {
 				rowOf( op ) && ( rowOf( op ).status = 'no-effect' );
 				console.log( `no effect: ${ op.ref } ${ op.family } ${ op.prop }: ${ JSON.stringify( results.filter( ( r ) => ! r.ok ).map( ( r ) => [ r.width, r.prop, r.got, r.want ] ) ) }` );
 			}
+		}
+		// Last, on the page as every write above left it: the spaces inside each block (lib/apply-space.mjs).
+		if ( ! has( '--no-space' ) && ( ! wanted || wanted.includes( 'space' ) ) ) {
+			const fresh = write ? readBlocks( site, [ ...onSite.map( ( s ) => s.postId ).filter( Boolean ), ...templateReads( onSite ) ], tmp ) : blocks;
+			write && placeSurfaces( { surfaces: onSite, blocks: fresh } );
+			const spaced = await spaceStep( {
+				surfaces, blocks: fresh, launch: () => chromium.launch(), db, ledger, write, site, outDir, stamp, undone: has( '--retry' ) ? {} : undone,
+				save: { writeAndCheck, patchesFor, patch: ( postId, list, dry ) => patch( site, postId, list, tmp, dry ), keyOf: opKeyOn( fresh, rawSnapshot ) },
+			} );
+			allRows.push( ...spaced.rows );
 		}
 		// Before the DB closes: what the block's own settings say about every no-setting row (lib/apply-gate.mjs).
 		gate = gateRows( allRows, gateSettingsOf( db ) );

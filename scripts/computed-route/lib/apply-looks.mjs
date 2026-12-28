@@ -1,0 +1,138 @@
+// The step for parts inside a block that no reader maps. Every part the block prints (its words, fields, pictures, painted boxes
+// and drawn marks) is paired with the draft by its words and place, in each state the space step opens, its look is compared, and
+// what differs is written where the space step writes. It never writes layout, never pairs a price, a date or an order number, and
+// names every part that finds no partner.
+import { pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
+
+const TEXT = [ 'letter-spacing', 'text-transform', 'font-weight', 'font-style', 'font-size', 'line-height', 'color', 'text-decoration-line' ];
+const FRAME = [ 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius' ];
+const LOOKS = {
+	words: TEXT,
+	field: [ 'font-size', 'font-weight', 'color', ...FRAME ],
+	box: [ ...FRAME, 'box-shadow', 'transform' ],
+	picture: [ 'width', 'height', 'color' ],
+	mark: [ 'width', 'height', 'top', 'left', 'background-color', 'border-radius' ],
+};
+// A button or link's own size is part of how it looks.
+const CONTROL = [ 'padding', 'min-height' ];
+// A drawing larger than this is a photograph or an illustration: its size is layout.
+const ICON_MOST = 64;
+const DATA = /[£€$]\s?\d|\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|#\s?\d{2,}|\border\s+(no\b|number)/i;
+
+const valueOf = ( item, prop ) => {
+	const v = item.look[ prop ] ?? '';
+	if ( 'matrix(1, 0, 0, 1, 0, 0)' === v && 'transform' === prop ) {
+		return 'none';
+	}
+	return ( 'normal' === v && 'letter-spacing' === prop ) || ( 'auto' === v && 'min-height' === prop ) ? '0px' : v;
+};
+const numbers = ( v ) => String( v ).match( /-?\d+(\.\d+)?/g )?.map( Number ) ?? [];
+const apart = ( prop, d, c ) => {
+	if ( reads( prop, d, c ) ) {
+		return 0;
+	}
+	const [ p, q ] = [ numbers( d ), numbers( c ) ];
+	return p.length && p.length === q.length ? p.reduce( ( sum, n, i ) => sum + Math.abs( n - q[ i ] ), 0 ) || 1 : 1000;
+};
+const propsOf = ( d, c ) => {
+	if ( 'picture' === c.kind && Math.max( d.w, d.h, c.w, c.h ) > ICON_MOST ) {
+		return [];
+	}
+	const control = 'box' === c.kind && /^(a|button)$/.test( c.tag );
+	// A line's colour means nothing where neither side draws the line.
+	const lined = [ d, c ].some( ( i ) => numbers( i.look[ 'border-width' ] ).some( Boolean ) && 'none' !== i.look[ 'border-style' ] );
+	// A movement caught half way is no size of the part's own: only a plain scale is compared.
+	const scaled = [ d, c ].every( ( i ) => /^(none|matrix\([\d.]+, 0, 0, [\d.]+, 0, 0\))$/.test( i.look.transform ) );
+	return [ ...LOOKS[ c.kind ], ...( control ? CONTROL : [] ) ].filter( ( p ) => ( lined || ! /^border-(color|style)$/.test( p ) ) && ( scaled || 'transform' !== p ) );
+};
+
+// The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
+export function pairParts( draft, clone ) {
+	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) );
+	const { pairs, left, right } = pairWords( named( draft.items ), named( clone.items ) );
+	return { pairs: pairs.sort( ( p, q ) => p[ 1 ].i - q[ 1 ].i ), left, right };
+}
+
+// How far every paired part's look and size is from the draft, as { id: distance }; `fix` names the looks to close.
+export function lookDiffs( draft, clone ) {
+	const { pairs, right } = pairParts( draft, clone );
+	const off = {};
+	const fix = [];
+	for ( const [ d, c ] of pairs ) {
+		off[ `${ c.i }:w` ] = Math.abs( d.w - c.w );
+		off[ `${ c.i }:h` ] = Math.abs( d.h - c.h );
+		if ( c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) ) ) {
+			continue;
+		}
+		for ( const prop of propsOf( d, c ) ) {
+			const [ want, has ] = [ valueOf( d, prop ), valueOf( c, prop ) ];
+			const id = `${ c.i }:${ prop }`;
+			off[ id ] = apart( prop, want, has );
+			off[ id ] && fix.push( { id, item: c, prop, value: want, from: has } );
+		}
+	}
+	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
+	fix.sort( ( a, b ) => order.indexOf( a.prop ) - order.indexOf( b.prop ) );
+	return { fix, off, alone: right.filter( ( c ) => ! c.nested && 'mark' !== c.kind && c.name.split( ':' )[ 1 ] ).map( ( c ) => c.name ) };
+}
+
+// A try is kept where the look reaches the draft and nothing else moved away from it (the part's own size aside: it follows).
+export function looksBetter( was, now, fix ) {
+	const own = [ `${ fix.item.i }:w`, `${ fix.item.i }:h` ];
+	return 0 === now.off[ fix.id ] && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
+}
+
+// Closes the looks of one root in one view. `attempt( rules )` puts the rules on the page and reads the root again.
+export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) {
+	const kept = [];
+	let read = live;
+	let now = lookDiffs( draft, read );
+	let tries = 120;
+	for ( let changed = true; changed; ) {
+		changed = false;
+		for ( const fix of now.fix ) {
+			if ( ! now.fix.some( ( f ) => f.id === fix.id ) || tries <= 0 ) {
+				continue;
+			}
+			const { sel, variant, state, part } = fix.item;
+			for ( const selector of state ? [ state + sel ] : [ ...new Set( [ sel, variant + sel ] ) ] ) {
+				const rule = { key, selector, prop: fix.prop, value: fix.value, part };
+				if ( rules.some( ( r ) => r.key === key && r.selector === selector && r.prop === fix.prop ) || ruled( rule ) ) {
+					continue;
+				}
+				tries--;
+				const next = await attempt( [ ...rules, rule ] );
+				const after = lookDiffs( draft, next );
+				if ( looksBetter( now, after, fix ) ) {
+					rules.push( rule );
+					kept.push( { ...rule, said: fix.item.name, from: fix.from } );
+					[ now, read, changed ] = [ after, next, true ];
+					break;
+				}
+			}
+		}
+	}
+	await attempt( rules );
+	return { kept, read, stays: now.fix, alone: now.alone };
+}
+
+const mapped = ( href ) => ( href.startsWith( '#/' ) ? `/${ href.slice( 2 ).replace( /\/$/, '' ) }/` : href );
+
+// A search with nothing to show: the box only the empty view draws. Its words go to the block's own settings (`spec`, the block's
+// `emptyView` entry of data/part-live-selectors.json), and what the draft's box holds is named as the clone's, so their looks are
+// compared though their words differ.
+export function emptyView( { draft, clone, atRest, spec } ) {
+	const said = new Set( atRest.items.map( ( i ) => i.text ).filter( Boolean ) );
+	const box = draft.items.filter( ( i ) => i.text && ! i.top && ! said.has( i.text ) ).sort( ( a, b ) => a.w * a.h - b.w * b.h )[ 0 ];
+	const mine = clone.items.find( ( i ) => 'box' === i.kind && i.as );
+	if ( ! box || ! mine ) {
+		return [];
+	}
+	const within = ( i ) => i.x >= box.x - 1 && i.y >= box.y - 1 && i.x + i.w <= box.x + box.w + 1 && i.y + i.h <= box.y + box.h + 1;
+	draft.items.filter( within ).forEach( ( i ) => ( i.as = 'the empty view' ) );
+	if ( box.text === mine.text ) {
+		return [];
+	}
+	const message = box.link ? box.text.replace( box.link.label, '' ).trim() : box.text;
+	return [ { attr: spec.message, value: message }, ...( box.link ? [ { attr: spec.link, value: { url: mapped( box.link.href ), label: box.link.label } } ] : [] ) ];
+}

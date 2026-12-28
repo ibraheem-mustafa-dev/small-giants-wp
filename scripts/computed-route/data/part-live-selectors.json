@@ -83,6 +83,7 @@
 			"switchTick": ".sgs-gift-order__checkbox"
 		}
 	},
+	"emptyView": { "sgs/accordion": { "part": ".sgs-accordion__empty", "message": "filterEmptyMessage", "link": "filterEmptyLink" } },
 	"beyondSettings": {
 		"sgs/account": {
 			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },

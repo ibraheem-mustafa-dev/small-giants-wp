@@ -1,7 +1,7 @@
 // Walks a form that shows one step at a time: fills what is empty, presses its forward button, and says whether the page moved on.
 // Nothing leaves the browser: once `holdPosts` is on, every request that could store something is answered here.
-export async function holdPosts( page ) {
-	await page.route( '**/*', ( route ) => ( /^(GET|HEAD)$/.test( route.request().method() ) ? route.fallback() : route.fulfill( { status: 200, contentType: 'application/json', body: '{}' } ) ) );
+export async function holdPosts( page, body = '{}' ) {
+	await page.route( '**/*', ( route ) => ( /^(GET|HEAD)$/.test( route.request().method() ) ? route.fallback() : route.fulfill( { status: 200, contentType: 'application/json', body } ) ) );
 }
 
 const FORWARD = /^\s*(continue|next)\b/i;
@@ -79,4 +79,29 @@ export async function nextStep( page ) {
 	await ( await forward( page ) )?.click( { timeout: 3000 } ).catch( () => {} );
 	await page.waitForTimeout( 900 );
 	return before !== await seen( page );
+}
+
+// Fills the last step on show and presses its send button, for the view a sent form draws. Call only after holdPosts: the answer
+// is made here and nothing reaches a server.
+export async function sendForm( page ) {
+	await fillVisible( page );
+	// A send is refused until the consent box is ticked and each choice group has an answer; an optional box stays as it is.
+	await page.evaluate( () => {
+		const groups = new Set();
+		for ( const box of document.querySelectorAll( 'main input[type=checkbox], main input[type=radio]' ) ) {
+			const radio = 'radio' === box.type;
+			const answered = radio && ( groups.has( box.name ) || document.querySelector( `input[name="${ box.name }"]:checked` ) );
+			groups.add( radio ? box.name : '' );
+			if ( ! box.checked && ! answered && box.parentElement.getClientRects().length && ! /optional/i.test( box.labels?.[ 0 ]?.textContent ?? '' ) ) {
+				box.click();
+			}
+		}
+	} );
+	const button = page.locator( 'main button:visible' ).filter( { hasText: /^\s*(submit|send)\b/i } ).first();
+	if ( ! await button.count() ) {
+		return false;
+	}
+	await button.click( { timeout: 3000 } ).catch( () => {} );
+	await page.waitForTimeout( 1500 );
+	return true;
 }

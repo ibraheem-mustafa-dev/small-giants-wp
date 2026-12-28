@@ -1,9 +1,11 @@
 // The files every applier process of a client shares (sites/<client>/build/qa/apply/):
 //   verify.json     what each re-read measured, one row per record, target and state
-//   no-effect.json  the writes a re-read took back ({ op key: render stamp }), which later runs leave out until --retry
+//   no-effect.json  the writes a re-read took back ({ op key: render stamp }), which later runs leave out until --retry or until
+//                   what they were judged on changes (the key ends in judgedOn)
 //   pending.json    the ops of a write that is not judged yet
 // Several appliers run at once, so verify.json and no-effect.json are read, merged and replaced under one lock file and no process writes
 // over what another added. pending.json belongs to the process that holds the site's turn (lib/apply-write.mjs).
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { replaceFile, withFileLock } from './file-lock.mjs';
@@ -26,6 +28,28 @@ export function mergeVerify( earlier, fresh ) {
 	const idOf = ( r ) => `${ r.record }|${ r.target }|${ r.state }`;
 	const replaced = new Set( fresh.map( idOf ) );
 	return [ ...earlier.filter( ( r ) => ! replaced.has( idOf( r ) ) ), ...fresh ];
+}
+
+// What a write was judged on: the saved values of its block and of the blocks inside it as they stood before it was tried, the
+// block's own drawing code, and the site stylesheet. `posts` is read-block-attrs.py's answer.
+export function judgedOn( { repo, rawSnapshot, posts, postId, ref } ) {
+	const blocks = posts[ postId ]?.blocks ?? {};
+	const inside = ( key ) => {
+		for ( let at = key, seen = 0; at && seen < 99; at = blocks[ at ]?.parent, seen++ ) {
+			if ( at === ref ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const hash = crypto.createHash( 'sha1' ).update( JSON.stringify( Object.keys( blocks ).filter( inside ).sort().map( ( key ) => [ key, blocks[ key ].attrs ] ) ) );
+	const [ space, name ] = String( blocks[ ref ]?.block ?? '' ).split( '/' );
+	const dir = 'sgs' === space ? path.join( repo, 'plugins', 'sgs-blocks', 'src', 'blocks', name ) : '';
+	for ( const f of dir && fs.existsSync( dir ) ? fs.readdirSync( dir ).sort() : [] ) {
+		// Line endings aside: two checkouts of one commit draw the same.
+		/^(.*\.php|(style|view)[\w-]*\.(s?css|js))$/.test( f ) && hash.update( f ).update( fs.readFileSync( path.join( dir, f ), 'utf8' ).replaceAll( '\r\n', '\n' ) );
+	}
+	return hash.update( JSON.stringify( [ rawSnapshot?.settings ?? null, rawSnapshot?.styles ?? null ] ) ).digest( 'hex' ).slice( 0, 12 );
 }
 
 // The writes earlier runs took back, as { op key: stamp }. An entry from another stamp is dropped, so a fixed renderer or a changed default
