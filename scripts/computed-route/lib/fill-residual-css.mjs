@@ -212,6 +212,10 @@ const guardOf = ( states ) => {
 
 const holdsAttr = ( db, block, attr ) => !! db?.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
 const LOOSE = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
+// Whether a setting's place is a part: the same path, or, for a part named by one class, any class the record lists at that place (a
+// card's picture is filed under the shared picture's name and known to the card by its own).
+const samePlace = ( cal, place, part ) => LOOSE( place ) === LOOSE( part )
+	|| ( /^\.[\w-]+$/.test( String( part ?? '' ) ) && ( cal?.pathClasses?.[ place ] || [] ).includes( String( part ).slice( 1 ) ) );
 
 // The offsets (top, right, bottom, left) the draft declares on an element at any of `widths` that no kept row of the block's pass
 // writes on the same part: `inset`, `inset-block` and `inset-inline` stand for the sides they set, `auto` for none. An element
@@ -377,8 +381,10 @@ export function isUnsetValue( canon, value, position = null ) {
 }
 
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db, positionAt(width)?
-// (the draft element's position there) }.
-export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null } ) {
+// (the draft element's position there), ownsText(property)? (the element read holds words of its own to show that text look) }.
+// A value refused because its setting paints another part (`unpaired-part`) is judged like one with no setting: no setting paints it
+// where it was read.
+export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null, ownsText = () => true } ) {
 	const reason = String( row.reason ?? '' );
 	const prop = String( row.property ?? '' );
 	if ( ! isCssProperty( prop ) ) {
@@ -395,12 +401,17 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 	}
 	// A position keyword the setting's list of choices cannot hold has no setting: written as CSS with the offsets it places.
 	const unlisted = 'position' === canonicalName( prop ) && / is not one of /.test( reason );
-	if ( ! /^no-setting:/.test( reason ) && ! unlisted ) {
+	// Not a state's look on the root: that is its parts' own (lib/fill-text-home.mjs judges root text at rest only).
+	const unpaired = /^unpaired-part:/.test( reason ) && ! ( row.state && '' === ( row.slot ?? '' ) );
+	if ( ! /^no-setting:/.test( reason ) && ! unlisted && ! unpaired ) {
 		const word = ( /^([a-z-]+):/.exec( reason )?.[ 1 ] ) ?? ( / is not one of /.test( reason ) ? 'enum' : 'other' );
 		return { cls: 'route', cause: `${ word }: a setting of the block is named for it (${ reason.slice( 0, 120 ) })` };
 	}
 	if ( / held \((default|inert)\)/.test( reason ) ) {
 		return { cls: 'unneeded', cause: 'held by the equivalence engine' };
+	}
+	if ( unpaired && /^(color|font-weight|letter-spacing)$/.test( canonicalName( prop ) ) && ! ownsText( canonicalName( prop ) ) ) {
+		return { cls: 'route', cause: 'unpaired-part: the element read holds no words of its own, so this text look is a part\'s inside it' };
 	}
 	const cal = calFor( row.block );
 	if ( ! cal ) {
@@ -561,7 +572,7 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 		if ( ! same && ! ( isInherited( r.row.property ) && within( reads, t, r.target ) ) ) {
 			continue;
 		}
-		const at = ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot );
+		const at = ( p ) => samePlace( cal, String( p ?? '' ).split( '::' )[ 0 ], t.slot );
 		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => c.state === r.row.state && paintedProps( c ).some( ( p ) => p === r.row.property || longhandsOf( p ).includes( r.row.property ) ) && ( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && ( same || holds( node.attributes[ attr ] ) ) );
 		if ( hit ) {
 			return { attr: hit[ 0 ], slot: t.slot, same };
@@ -573,7 +584,7 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 // The properties of one element's box look: its border, corners and ground.
 const BOX_UNIT = /^(border(-(top|right|bottom|left))?-(width|style|color)|border(-(top|bottom)-(left|right))?-radius|background(-color)?)$/;
 // Whether a setting this instance holds paints, at rest, one of the matched properties on a part.
-const heldOn = ( cal, node, slot, matches ) => Object.entries( cal?.settings || {} ).some( ( [ a, c ] ) => ! c.state && ! [ undefined, null, '' ].includes( node.attributes?.[ a ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) && paintedProps( c ).some( ( p ) => matches( p ) || longhandsOf( p ).some( matches ) ) );
+const heldOn = ( cal, node, slot, matches ) => Object.entries( cal?.settings || {} ).some( ( [ a, c ] ) => ! c.state && ! [ undefined, null, '' ].includes( node.attributes?.[ a ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => samePlace( cal, p, slot ) ) && paintedProps( c ).some( ( p ) => matches( p ) || longhandsOf( p ).some( matches ) ) );
 
 // One part draws a draft element's box. Where several parts read that element and this instance holds some of the box by a setting on one
 // of them, that part, or null: a border style or radius left on a twin would draw a second box inside the first.
@@ -653,7 +664,7 @@ function heldAlongside( { cal, rec, node, reads, r, db, snapshot } ) {
 		return ch && cv ? toHex( ch ) === toHex( cv ) : 'string' === typeof held && [ held, `var(--wp--preset--color--${ held })` ].includes( tokenised( prop, v, snapshot ).value );
 	};
 	for ( const t of rec.targets.filter( ( x ) => x.id !== r.target.id && oneElement( reads, x, r.target ) ) ) {
-		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => ( stored.has( attr ) || paintedHere( attr, c ) ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot ) ) &&
+		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => ( stored.has( attr ) || paintedHere( attr, c ) ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => samePlace( cal, String( p ?? '' ).split( '::' )[ 0 ], t.slot ) ) &&
 			stated.every( ( [ w, v ] ) => {
 				const held = member( attr, heldAtWidth( node.attributes?.[ attr ], Number( w ), sideOf( attr, c ) ) );
 				return undefined !== held && sameValue( held, v );
@@ -793,7 +804,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
-		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null } );
+		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null,
+			ownsText: ( prop ) => ! WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ at?.target.id ] ).filter( ( r ) => r && ! r.missing ).every( ( r ) => r.notOwnText?.includes( prop ) ) } );
 		// An inherited text property read on the root, refused only because the setting that paints it sits on a part below the root,
 		// is still the root's own value for every text of the block no setting holds (a separator glyph beside the messages): when a part
 		// that prints text keeps neither a setting nor the draft's value by default, it is the root's rule to write, and the row is
@@ -801,10 +813,13 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// (`letter-spacing: normal`) states nothing, and a line height is judged by its own guards (a px read of `normal` is no value
 		// the draft states), so neither is promoted.
 		const textProp = canonicalName( row.property );
-		const rootText = 'route' === classed.cls && at && '' === ( row.slot ?? '' ) && ! row.state && 'line-height' !== textProp && /^(?:unpaired-part|reach-only):/.test( String( row.reason ?? '' ) )
-			&& ! statesInitialOnly( textProp, statedValues( row ) )
-			&& textOpen( { db, rec: at.rec, node: flat[ at.rec.index ], reads, target: at.target, cal: calFor( at.rec.name, at.rec ), prop: textProp } )?.unheld.length > 0;
-		const { cls, cause } = rootText ? { cls: 'residual', cause: 'text: a part of the block prints text no setting of it holds and that shows the draft\'s value only through the root' } : classed;
+		const open = ( 'route' === classed.cls || 'residual' === classed.cls ) && at && '' === ( row.slot ?? '' ) && ! row.state && 'line-height' !== textProp && /^(?:unpaired-part|reach-only):/.test( String( row.reason ?? '' ) )
+			? textOpen( { db, rec: at.rec, node: flat[ at.rec.index ], reads, target: at.target, cal: calFor( at.rec.name, at.rec ), prop: textProp } )
+			: null;
+		// Where the parts print the words, the row is the root's only while one of them is left without the value.
+		const rootText = open?.unheld.length > 0 && ! statesInitialOnly( textProp, statedValues( row ) );
+		const { cls, cause } = rootText ? { cls: 'residual', cause: 'text: a part of the block prints text no setting of it holds and that shows the draft\'s value only through the root' }
+			: open?.shown.length && 'residual' === classed.cls ? { cls: 'route', cause: 'text: the block prints these words in parts, and each of them holds the value' } : classed;
 		out.classes[ cls ]++;
 		const key = `${ cls }: ${ cause.split( ':' )[ 0 ] }`;
 		out.causes[ key ] = ( out.causes[ key ] || 0 ) + 1;

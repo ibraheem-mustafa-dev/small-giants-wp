@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "const rootText = 'route' === classed.cls && at && '' === ( row.slot ?? '' )",
-		"replace": "const rootText = 'route' === classed.cls && at",
+		"find": "&& at && '' === ( row.slot ?? '' ) && ! row.state",
+		"replace": "&& at && ! row.state",
 		"why": "a part's refused text row is promoted too"
 	},
 	{
@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "prop: textProp } )?.unheld.length > 0;",
-		"replace": "prop: textProp } );",
+		"find": "const rootText = open?.unheld.length > 0",
+		"replace": "const rootText = !! open",
 		"why": "a root row is promoted whether or not a part is unheld"
 	},
 	{
@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "\t\t\t&& ! statesInitialOnly( textProp, statedValues( row ) )\n",
+		"find": " && ! statesInitialOnly( textProp, statedValues( row ) )",
 		"replace": "",
 		"why": "an initial value is promoted"
 	},
@@ -130,5 +130,17 @@
 		"find": "nests( u.slot, t.slot ) && set( u ) &&",
 		"replace": "nests( u.slot, t.slot ) &&",
 		"why": "a part with no setting holds the inner part"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": ": open?.shown.length && 'residual' === classed.cls ?",
+		"replace": ": false ?",
+		"why": "a root row the block's parts hold is written on the root all the same"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "&& ! ( row.state && '' === ( row.slot ?? '' ) );",
+		"replace": ";",
+		"why": "a state's look read on the root is written over the parts that hold it"
 	}
 ]

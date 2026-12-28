@@ -435,3 +435,38 @@ test( 'MUST FAIL: a margin on a part inside the block\'s own wrapper, which has 
 	assert.equal( ask( { slot: '.f__controls > .f__pause' } ), '.f__controls > .f__pause', 'not the first child' );
 	assert.equal( ask( { targets: [ { slot: ROW } ] } ), DOTS, 'the draft has an element for the wrapper' );
 } );
+
+// A row the resolver refused because its setting paints another part (`unpaired-part`) has no setting on its own part, as a
+// `no-setting` row has none: a part's size, spacing or line height survives a neighbour getting a setting of its own.
+const otherPart = ( p ) => `unpaired-part: fieldLabelSize paints the label part (calibrated at ".f__label"), but ${ p } was read from ".f__input", an element the draft does not pair to that part`;
+const notOwn = ( w, props ) => W.forEach( ( x ) => { w.reads.widths[ x ][ '0:.f__input' ].notOwnText = props; } );
+
+test( 'MUST FAIL: a value refused because its setting paints another part is written as the part\'s own Custom CSS', () => {
+	const w = world();
+	const r = run( w, [ row( { property: 'font-size', value: '16px', reason: otherPart( 'font-size' ) } ) ] );
+	assert.equal( css( w ), '& .f__input { font-size: 16px; }' );
+	assert.equal( r.unmapped.length, 0 );
+} );
+
+test( 'an unpaired row whose property a setting paints on this very part stays that setting\'s', () => {
+	const w = world();
+	run( w, [ row( { property: 'color', value: 'rgb(200, 0, 0)', reason: otherPart( 'color' ) } ) ] );
+	assert.equal( css( w ), undefined );
+} );
+
+test( 'MUST FAIL: colour, weight and spacing of another part\'s row are written only where the element itself holds words', () => {
+	const rows = () => [ 'color', 'font-weight', 'letter-spacing', 'line-height' ].map( ( p ) => row( { property: p, value: { color: 'rgb(200, 0, 0)', 'font-weight': '700', 'letter-spacing': '2px', 'line-height': '27px' }[ p ], slot: '', reason: otherPart( p ) } ) );
+	const box = world();
+	W.forEach( ( x ) => { box.reads.widths[ x ][ '0:' ].notOwnText = [ 'color', 'font-weight', 'letter-spacing' ]; } );
+	run( box, rows() );
+	assert.equal( css( box ), '& { line-height: 27px; }', 'a box of other elements keeps only the line height it gives its words' );
+	const words = world();
+	run( words, rows() );
+	assert.match( css( words ), /color: rgb\(200, 0, 0\)/ );
+	assert.match( css( words ), /letter-spacing: 2px/ );
+	// A drawing beside words: its colour is the drawing's (currentColor), the other two are not its own.
+	const drawing = world();
+	notOwn( drawing, [ 'font-weight', 'letter-spacing' ] );
+	run( drawing, [ row( { property: 'font-weight', value: '700', reason: otherPart( 'font-weight' ) } ), row( { property: 'letter-spacing', value: '2px', reason: otherPart( 'letter-spacing' ) } ) ] );
+	assert.equal( css( drawing ), undefined );
+} );

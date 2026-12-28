@@ -170,6 +170,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	// still fill count as words; the children of a flex or grid box compute to blocks, so such a box lays no line.
 	const NO_WORDS = new Set( [ 'IMG', 'SVG', 'PICTURE', 'SOURCE', 'VIDEO', 'AUDIO', 'CANVAS', 'IFRAME', 'BR', 'HR', 'SCRIPT', 'STYLE', 'TEMPLATE' ] );
 	const sizeKeys = ( s ) => ( { 'font-size': s.fontSize, 'line-height': 'normal' === s.lineHeight ? `normal ${ s.fontSize } ${ s.fontFamily }` : s.lineHeight } );
+	// Whether an element draws generated content (words or a mark from ::before or ::after).
+	const generated = ( x ) => [ '::before', '::after' ].some( ( p ) => ! [ 'none', 'normal', '""' ].includes( getComputedStyle( x, p ).content ) );
 	const unshownText = ( el ) => {
 		const own = sizeKeys( getComputedStyle( el ) );
 		const open = new Set( Object.keys( own ) );
@@ -183,7 +185,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			const kids = [ ...x.children ];
 			const draws = [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( x.tagName ) || !! x.shadowRoot || ! x.childNodes.length
 				|| [ ...x.childNodes ].some( ( n ) => 3 === n.nodeType && /\S/.test( n.data ) )
-				|| [ '::before', '::after' ].some( ( p ) => ! [ 'none', 'normal', '""' ].includes( getComputedStyle( x, p ).content ) )
+				|| generated( x )
 				|| kids.some( ( k ) => /^inline/.test( getComputedStyle( k ).display ) );
 			if ( draws ) {
 				const at = sizeKeys( s );
@@ -192,6 +194,18 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			stack.push( ...kids );
 		}
 		return [ ...open ];
+	};
+	// The text looks an element holds no words of its own to show (`notOwnText`): colour, weight and letter spacing read on such a box
+	// are its children's. A control's words, a pseudo-element's and a text node of its own count; a drawing held directly takes its colour.
+	const notOwnText = ( el ) => {
+		const holds = [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( el.tagName )
+			|| [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && /\S/.test( n.data ) )
+			|| generated( el );
+		if ( holds ) {
+			return [];
+		}
+		const drawing = [ ...el.children ].some( ( k ) => 'SVG' === k.tagName.toUpperCase() );
+		return [ ...( drawing ? [] : [ 'color' ] ), 'font-weight', 'letter-spacing' ];
 	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
@@ -224,6 +238,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		mixed.length && ( snap.mixedText = mixed );
 		const unshown = unshownText( el );
 		unshown.length && ( snap.unshownText = unshown );
+		const borrowed = notOwnText( el );
+		borrowed.length && ( snap.notOwnText = borrowed );
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		// The content box of the parent of an element wider than it (`parentBox`, page coordinates): a block as wide as the screen inside a

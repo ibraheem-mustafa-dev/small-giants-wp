@@ -120,18 +120,17 @@ test( 'MUST FAIL: a reach-only refusal of the root is the root\'s rule in the sa
 	assert.match( String( css ), /font-weight: 700/ );
 } );
 
-test( 'negative controls: the row stays a route row when every part is held, the row is a state, is read on a part, or the property does not inherit', () => {
+test( 'negative controls: no root rule when every part is held, the row is a state, is read on a part, or the property does not inherit', () => {
 	const held = pass( { reads: rootReads( '700' ), cal: cal( dflt( DOT, '700' ) ) } );
 	assert.equal( held.css, undefined, 'the dot draws 700 by default' );
 	assert.equal( held.out.classes.route, 1 );
 	assert.equal( pass( { reads: rootReads( '700' ), rows: [ { ...refusal( 'font-weight', '700' ), state: 'hover' } ] } ).css, undefined );
 	assert.equal( pass( { reads: rootReads( '700' ), rows: [ { ...refusal( 'font-weight', '700' ), slot: LABEL } ] } ).css, undefined );
 	const onBadge = pass( { reads: rootReads( '700' ), rows: [ { ...refusal( 'font-weight', '700' ), slot: BADGE } ] } );
-	assert.equal( onBadge.out.classes.residual, 0, 'a part\'s own refused row is not the root\'s rule' );
-	assert.equal( onBadge.out.classes.route, 1 );
-	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'padding-top', '4px' ) ] } ).css, undefined );
-	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'line-height', '15px' ) ] } ).css, undefined, 'a line height is judged by its own guards' );
-	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'letter-spacing', 'normal' ), refusal( 'text-transform', 'none' ), refusal( 'font-style', 'normal' ) ] } ).css, undefined, 'a value that is the property\'s initial one states nothing' );
+	assert.doesNotMatch( String( onBadge.css ), /^& \{/, 'a part\'s own refused row is not the root\'s rule: it goes to the fallback for that part' );
+	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'padding-top', '4px', 'reach-only' ) ] } ).css, undefined );
+	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'line-height', '15px', 'reach-only' ) ] } ).css, undefined, 'a line height is judged by its own guards' );
+	assert.equal( pass( { reads: rootReads( '700' ), rows: [ refusal( 'letter-spacing', 'normal', 'reach-only' ), refusal( 'text-transform', 'none', 'reach-only' ), refusal( 'font-style', 'normal', 'reach-only' ) ] } ).css, undefined, 'a value that is the property\'s initial one states nothing' );
 	assert.match( String( pass( { reads: rootReads( '700' ), rows: [ refusal( 'text-transform', 'uppercase' ) ] } ).css ), /text-transform: uppercase/, 'another value is the root\'s' );
 	assert.equal( pass( { reads: rootReads( '700' ), rows: [ { ...refusal( 'font-weight', '700' ), reason: 'equal-judging: labelFontWeight paints font-weight on this part' } ] } ).css, undefined, 'only a refusal for where the setting sits' );
 } );

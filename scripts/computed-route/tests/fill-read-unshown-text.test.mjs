@@ -25,10 +25,12 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"><style>main > *{f
 <div class="empty" style="display:flex"><span></span></div>
 <div class="pseudo" style="display:flex"><span style="${ OWN }">A</span></div>
 <div class="line" style="display:flex"><span style="font-size:12px">A</span></div>
+<div class="glyph"><svg width="8" height="8"></svg><span>A</span></div>
 </main></body></html>`;
-const SELS = [ 'row', 'words', 'inner', 'strut', 'blocks', 'picture', 'field', 'empty', 'pseudo', 'line' ].map( ( c ) => `.${ c }` );
+const SELS = [ 'row', 'words', 'inner', 'strut', 'blocks', 'picture', 'field', 'empty', 'pseudo', 'line', 'glyph' ].map( ( c ) => `.${ c }` );
 let served;
 let unshown;
+let borrowed;
 before( async () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-read-unshown-' ) );
 	fs.writeFileSync( path.join( dir, 'index.html' ), HTML );
@@ -36,6 +38,7 @@ before( async () => {
 	const nodes = skeletonNodes( [ { name: 'sgs/container', draftRef: 'main', attributes: {}, innerBlocks: SELS.map( ( s ) => ( { name: 'sgs/text', draftRef: s, attributes: {} } ) ) } ] );
 	const read = await readDraft( { url: served.url, nodes, headless: true, sweep: false } );
 	unshown = Object.fromEntries( nodes.filter( ( n ) => SELS.includes( n.node.draftRef ) ).map( ( n ) => [ n.node.draftRef, read.widths[ 1440 ][ `${ n.index }:` ].unshownText ?? [] ] ) );
+	borrowed = Object.fromEntries( nodes.filter( ( n ) => SELS.includes( n.node.draftRef ) ).map( ( n ) => [ n.node.draftRef, read.widths[ 1440 ][ `${ n.index }:` ].notOwnText ?? [] ] ) );
 } );
 after( () => served?.close() );
 
@@ -75,4 +78,11 @@ test( 'MUST FAIL: a size nothing shows is never written as Custom CSS, and its r
 test( 'controls: a size shown at one width, or an element whose other size is the unshown one, is written', () => {
 	assert.match( run( { widths: [ 1440 ] } ).css, /line-height/ );
 	assert.match( run( { props: [ 'font-size' ] } ).css, /line-height/ );
+} );
+
+test( 'MUST FAIL: colour, weight and spacing are not an element\'s own where it holds no words of its own', () => {
+	const all = [ 'color', 'font-weight', 'letter-spacing' ];
+	assert.deepEqual( borrowed[ '.inner' ], all, 'a box of spans' );
+	assert.deepEqual( borrowed[ '.glyph' ], [ 'font-weight', 'letter-spacing' ], 'a drawing that is a direct child takes its colour' );
+	assert.deepEqual( [ borrowed[ '.words' ], borrowed[ '.pseudo' ] ], [ [], [] ], 'own words; content the element itself generates' );
 } );

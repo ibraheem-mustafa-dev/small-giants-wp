@@ -180,3 +180,23 @@ test( 'negative control: a per-side object on a setting that is not four-sided h
 	srun( w, [ srow( 'padding-top', '5px' ) ] );
 	assert.match( w.flat[ 0 ].attributes.sgsCustomCss, /padding-top: 5px/ );
 } );
+
+test( 'MUST FAIL: a setting filed under the shared name of a part holds it, when the record lists the part\'s own class at that place', () => {
+	const SHARED = `${ ITEM } > .l-media`;
+	const OWN = '.l__image';
+	const picture = ( classes ) => {
+		const look = {
+			settings: { itemPadTier: { slot: SHARED, slots: [ SHARED ], property: 'padding-left', state: null, reachedAt: W, effects: [] } },
+			pathClasses: { [ SHARED ]: classes },
+			elements: Object.fromEntries( [ '', SHARED, OWN, LINK ].map( ( k ) => [ k, Object.fromEntries( W.map( ( w ) => [ w, { display: 'block', 'padding-left': '0px' } ] ) ) ] ) ),
+		};
+		const w = world( { attrs: { itemPadTier: { desktop: '5px', tablet: '5px', mobile: '5px' } } } );
+		// The picture read under its own name, and the link the row is about, both on one draft element; no part is read at the shared name.
+		W.forEach( ( x ) => { w.reads.widths[ x ][ `0:${ OWN }` ] = w.reads.widths[ x ][ `0:${ ITEM }` ]; } );
+		w.nodes[ 0 ].targets[ 1 ] = { ...w.nodes[ 0 ].targets[ 1 ], id: `0:${ OWN }`, slot: OWN };
+		residualCssWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( 'padding-left', '5px' ) ], calFor: () => look, snapshot, scope: 'mega', date: '2026-12-10' } );
+		return css( w );
+	};
+	assert.equal( picture( [ 'l-media', 'l__image' ] ), undefined, 'one element under two names: the setting already holds it' );
+	assert.equal( picture( [ 'l-media' ] ), `& ${ LINK } { padding-left: 5px; }`, 'another element of that shared name is not this part' );
+} );
