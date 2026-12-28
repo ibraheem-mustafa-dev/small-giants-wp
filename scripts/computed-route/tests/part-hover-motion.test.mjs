@@ -234,7 +234,7 @@ test( 'the hover move rows carry the part\'s resting transform, and every motion
 	assert.ok( mdb.targetsOf( 'sgs/buybox' ).some( ( t ) => PART === t.target ), 'the buy box lists add-to-cart as a motion target' );
 	const src = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
 	assert.match( src, /partHoverMotionWrites\( \{ looks: partModes\.moveLooks, draws,/, 'Fill writes the motion hover from the part-look rows, loop-card reads included' );
-	assert.match( src, /partCssWrites\( \{ looks: partModes\.cssLooks\.filter\( \( l \) => ! partHover\.taken\.has\( l \) \)/, 'and the CSS writer leaves the rows it took' );
+	assert.match( src, /unruledLooks\( \{ looks: partModes\.cssLooks\.filter\( \( l \) => ! partHover\.taken\.has\( l \) \)[\s\S]+partCssWrites\( \{ looks: unruled\.looks,/, 'and the CSS writer leaves the rows it took' );
 } );
 
 test( 'MUST FAIL: a wrapper part whose move the root already holds is not written a second time', () => {
