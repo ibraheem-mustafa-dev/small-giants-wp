@@ -24,7 +24,7 @@
 		"why": "the step rule would select the link again"
 	},
 	{
-		"file": "lib/fill-width-gate.mjs",
+		"file": "lib/scoped-css-puts.mjs",
 		"find": "const css = onItemBoxes( composed );",
 		"replace": "const css = composed;",
 		"why": "a scoped rule from a pass that composes the link selector would miss the box that draws the property"

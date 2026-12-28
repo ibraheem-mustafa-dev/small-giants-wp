@@ -13,6 +13,7 @@
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { nextId } from './ledger.mjs';
+import { templateKey } from './fact-key.mjs';
 
 export const HOW = 'filter-band';
 const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
@@ -44,7 +45,7 @@ export function filterClearCrossWrites( { nodes, flat, refOf, facts, rootCompone
 	for ( const rec of nodes ) {
 		const ref = rec.node?.draftFilter?.[ 'accordion-filter-search' ];
 		const dc = 'Root' === ref?.dc ? rootComponent : ref?.dc;
-		const field = ref ? facts?.elements?.[ `${ dc }/${ ref.tpl }` ]?.template : null;
+		const field = ref ? facts?.elements?.[ templateKey( { dc, tpl: ref.tpl } ) ]?.template : null;
 		if ( 'input' !== field?.tag || 'search' === String( field.attrs?.type ?? '' ).toLowerCase() ) {
 			continue;
 		}

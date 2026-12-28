@@ -24,10 +24,9 @@
 // alternative are nodes of the skeleton, each hidden on the other's widths. A condition whose width part is only part of the
 // condition (`partial`) hides only where its width part is false.
 
-import { onItemBoxes } from './menu-item-box.mjs';
 import { setAttr, refOf } from './tree.mjs';
+import { scopeKeyOf, scopedCssPuts } from './scoped-css-puts.mjs';
 import fs from 'node:fs';
-import { createHash } from 'node:crypto';
 import { templateKey, templateKeyOf, templateKeyOfSelector } from './fact-key.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { PRESENT } from './fill-read.mjs';
@@ -35,6 +34,8 @@ import { thresholdsOf } from './skeleton-context.mjs';
 import { nextId } from './ledger.mjs';
 import path from 'node:path';
 import { SGS_TIERS } from './sgs-breakpoints.mjs';
+
+export { scopeKeyOf, scopedCssPuts };
 
 // The device tiers' first widths, from the shared breakpoint source (lib/sgs-breakpoints.mjs, FP-1).
 export const TIERS = [ ...SGS_TIERS ];
@@ -154,33 +155,6 @@ export function tiersOf( hidden ) {
 export function mediaRule( [ lo, hi ], body = '& { display: none; }' ) {
 	const cond = [ lo > 0 ? `(min-width: ${ lo }px)` : null, Infinity > hi ? `(max-width: ${ hi - 1 }px)` : null ].filter( Boolean ).join( ' and ' );
 	return `@media ${ cond } { ${ body } }`;
-}
-
-// The scope key of a node's Additional CSS (`sgsCustomCssId`; includes/custom-css.php::sgs_custom_css_uid prints it as the
-// class `sgs-c-<key>` and accepts 4 to 16 lowercase letters and digits). A page draws several surfaces at once (the header,
-// the footer, a drawer and the page itself), so a key made from a node's position in its own tree repeats across them and
-// one surface's rule lands on another's element: the key is a hash of the node's own ref (`cr-ref-<surface>-<n>`,
-// lib/tree.mjs::addRefs), which no other node of the site carries. A node with no ref keeps `fallback`.
-export function scopeKeyOf( node, fallback ) {
-	const ref = refOf( node );
-	return ref ? `c${ createHash( 'sha1' ).update( ref ).digest( 'hex' ).slice( 0, 11 ) }` : String( fallback ).slice( 0, 16 );
-}
-
-// The three settings that hold a scoped rule on a node (Additional CSS, its scope key and its label): [ { attr, value, prop } ]
-// to write, appending to what the node holds; empty when the node already holds the rule text. Every writer of a scoped
-// rule (the width gate, the width ladder) goes through this one function. A menu item's line, fill, border, padding and
-// height are written on its box (lib/menu-item-box.mjs::onItemBoxes), whichever pass composed the selector.
-export function scopedCssPuts( node, { css: composed, label, index, why } ) {
-	const css = onItemBoxes( composed );
-	const had = ( a ) => node.attributes?.[ a ] || '';
-	if ( had( 'sgsCustomCss' ).includes( css ) ) {
-		return [];
-	}
-	return [
-		{ attr: 'sgsCustomCss', value: [ had( 'sgsCustomCss' ), css ].filter( Boolean ).join( ' ' ), prop: `${ why }: scoped @media rule` },
-		{ attr: 'sgsCustomCssId', value: had( 'sgsCustomCssId' ) || scopeKeyOf( node, `wgate${ index }` ), prop: `${ why }: scope key` },
-		{ attr: 'sgsCustomCssNote', value: [ had( 'sgsCustomCssNote' ), label ].filter( Boolean ).join( '; ' ), prop: `${ why }: label` },
-	];
 }
 
 // The setting each block draws its own alternative below (the nav's burger under its collapse point), as the skeleton

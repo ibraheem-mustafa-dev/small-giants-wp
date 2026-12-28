@@ -24,6 +24,9 @@ if ( PHP_SAPI !== 'cli' || ! isset( $argv[1] ) || ! is_dir( $argv[1] ) ) {
 	exit( 2 );
 }
 
+// Every block's PHP is held as tokens at once, more than PHP's default limit allows.
+ini_set( 'memory_limit', '512M' );
+
 $plugin = rtrim( str_replace( '\\', '/', realpath( $argv[1] ) ), '/' );
 
 /**

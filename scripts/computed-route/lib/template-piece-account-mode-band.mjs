@@ -15,7 +15,7 @@
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
 import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
-import { scopedCssPuts } from './fill-width-gate.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { setAttr } from './tree.mjs';
 
 const SIGN_IN = [ 'signin', 'register' ];

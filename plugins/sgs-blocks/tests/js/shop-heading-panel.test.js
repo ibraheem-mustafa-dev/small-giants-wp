@@ -32,6 +32,7 @@ jest.mock( '@wordpress/data', () => ( {
 				: {
 						getCurrentPostType: () => mockEditing.type,
 						getCurrentPostId: () => mockEditing.id,
+						getGlobalBlockCount: () => mockEditing.filters || 0,
 				  }
 		),
 } ) );
@@ -109,6 +110,13 @@ describe( 'sgs/heading shop settings', () => {
 		expect( render( {} ).innerHTML ).toBe( '' );
 		mockEditing = { type: 'wp_template', id: 'sgs-theme//single-post' };
 		expect( render( {} ).innerHTML ).toBe( '' );
+	} );
+
+	it( 'shows the panel on a page that holds product filters of its own', () => {
+		mockEditing = { type: 'page', id: 4, filters: 1 };
+		expect(
+			render( {} ).querySelector( '[data-panel="Shop heading"]' )
+		).not.toBeNull();
 	} );
 
 	it( 'shows the panel in a shop template and adds the first unused product taxonomy', () => {
