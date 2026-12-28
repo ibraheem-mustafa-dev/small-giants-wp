@@ -48530,5 +48530,10 @@
   "A:/sgs-tmp/m28/vc-ec-g1",
   "A:/sgs-tmp/m28/vc-in-g1"
  ],
- "proposed": "2026-12-28T18:19:52.000Z"
+ "proposed": "2026-12-28T18:19:52.000Z",
+ "approval": {
+  "quote": "Go",
+  "at": "2026-12-28T19:10:00.068Z",
+  "covers": "34651970f1dd35dd"
+ }
 }
