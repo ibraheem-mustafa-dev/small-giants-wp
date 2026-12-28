@@ -8,6 +8,7 @@
 //   - any other shape that is more than a turn (a pixel offset, a scale, a skew) is left raised.
 // The setting is the one the database ties to `transform` on the layer's wrapper (lib/layer-box.mjs::settingFor).
 import { LAYER_BLOCK, rotationOf, settingFor, tiered } from './layer-box.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { WIDTHS, rowTarget, rowValues, commit, perNode, regroup, answer } from './fill-regap.mjs';
 
 // A move that only centres a box, in the transform as the draft writes it: translate by -50% or 0, beside at most a rotate.
@@ -26,7 +27,7 @@ export function centredTurn( raw, declared, attributes = {} ) {
 		return null;
 	}
 	const parts = m[ 1 ].split( ',' ).map( ( x ) => x.trim() );
-	const moves = { x: Math.abs( Number( parts[ 4 ] ) ) > 0.5, y: Math.abs( Number( parts[ 5 ] ) ) > 0.5 };
+	const moves = { x: Math.abs( Number( parts[ 4 ] ) ) > PX_TOL, y: Math.abs( Number( parts[ 5 ] ) ) > PX_TOL };
 	const held = Object.entries( PLACE ).every( ( [ axis, p ] ) => ! moves[ axis ] || ( p.edges.every( ( a ) => ! isSet( attributes[ a ] ) ) && 50 === Number( attributes[ p.centre ]?.desktop ?? 50 ) ) );
 	return held ? rotationOf( `matrix(${ parts.slice( 0, 4 ).join( ',' ) }, 0, 0)` ) : null;
 }
