@@ -8239,9 +8239,9 @@
     ]
    },
    "lastFix": "18f37c5c7 made an inherited property compare with what the held heading level paints (an address's line height); this side effect was not looked at",
-   "layer": "filling",
-   "faultPoint": "saved heading fontSize {mobile:34, tablet:48} with no desktop; fill-resolve-state.mjs::baselineFn 'held-setting' (variantPaint)",
-   "cause": "variantPaint reads the calibrated paint of heading level h1 as the baseline. That paint is the theme's fluid h1, which equals 48 at 1440, so the desktop value is judged already painted and dropped; at 1180 the theme paints 44.6. Confirmed in Eye Care's calibration (site-look/eye-care-ward-end/heading.json, discovered.level.font-size.values.h1): 34px at 375, 39.167px at 768, 48px at 1440, so desktop equals the draft and is dropped and tablet (39.167 against 48) is written. The theme h1 is a slope (declared_tokens.py::fluid_size, f5aa9f6d7) made from the draft's 34/48 step. Same rule, second case: the Indus home headline states letter-spacing -.02em; -1.24px at 1440 equals the theme's heading spacing, so desktop is dropped and 1024-1439 keeps -1.24px.",
+   "layer": "reading",
+   "faultPoint": "theme-snapshot.json of Eye Care, styles.elements.h1 font size: clamp(34px, 29.0704px + 1.3146vw, 48px), written by theme-extractor/declared_tokens.py::fluid_size from --size-h1-mobile 34px and --size-h1 48px",
+   "cause": "The draft's token file states two fixed title sizes, 34px on phones and 48px above. fluid_size turns a phone and a desktop size into one sliding size, because the site file's heading entry holds one value and has no place for a size per device. It was written on 24 October; Bean ruled on 9 November that separate sizes stay per device (Spec 32 section 14.2) and this function was never changed to it. The slide is right at 1440 only, so the title block, right there, saves nothing for computers",
    "twin": {
     "where": "the same title at 1440 and at 768",
     "difference": "there the theme paint (48 at 1440) or the saved tablet 48 give the draft's size"
@@ -8254,19 +8254,18 @@
     "rollback": "the address line height 18f37c5c7 fixed must still be written"
    },
    "fix": {
-    "rule": "A look already painted by a named size, a preset or the site's settings counts as equal only if it matches the draft at every read width of the device, whether the painted value is constant or not. A heading spacing the draft states relative to its text size is saved in the site's settings file in that relative form, not as the pixels it comes to at one size.",
-    "reuses": "variantPaint, the sweep samples already in the reading",
+    "rule": "The site file keeps a heading's sizes per device, as the draft's tokens state them, and the theme prints them at our device widths; only a size the draft itself writes as sliding stays sliding. Headings that follow the site then need no size of their own. A spacing the draft states relative to its text (Indus -0.02em) is kept in that form in the same file",
+    "reuses": "the three sizes declared_tokens.py already reads, settings.custom in the site file, and the theme's own size printer theme/sgs-theme/inc/type-scale-ranges.php::type_scale_ranges_css",
     "home": {
      "kind": "stylesheet",
-     "name": "sgs/heading fontSize and letterSpacing, desktop value",
-     "tried": "48px and -0.02em forced in the page: title and headline = draft"
+     "name": "the heading sizes per device in the site file, printed by the theme"
     }
    },
    "tried": {
-    "reported": "48px forced in the page: 48 at 1024 and 1180",
-    "second": "Indus home headline, -0.02em injected at 1024: line 393.1 = draft",
-    "opposite": "768 unchanged (48)",
-    "invented": "not tried: no invented case was run; only the cases measured on the three drafts"
+    "reported": "Eye Care's product title with the stated sizes in the stylesheet: 48 at 1024 and 1180, the draft's; 42.5 and 44.6 before",
+    "second": "Mama's three-step sizes on five pages at five widths: 135 headings, all still equal to the draft",
+    "opposite": "Indus's headings, which the draft writes as sliding, keep their sliding size; Eye Care's 84 other headings unchanged",
+    "invented": "not tried: a draft that states a tablet size only"
    },
    "check": {
     "run": "font-size of the product h1 at 1180",
@@ -8274,7 +8273,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Indus's heading spacing is a constant -1.24px in its settings file, so a rule about widths alone would miss it."
+    "said": "Reworked on 28 December after the settings database and the page were read again; to be read by a verifier"
    },
    "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
   },
