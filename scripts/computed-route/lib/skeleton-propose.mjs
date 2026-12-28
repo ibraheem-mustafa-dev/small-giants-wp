@@ -339,9 +339,11 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			hostSlot( e, r );
 			// A frame that is the root box of the block built from its one child (`rootOf`: a marquee's clipping frame) is that
 			// block's draft element, never a band wrapper of the block around it.
-			r.overlay || r.rootOf || bandWrapper( e );
 			r.overlay || r.rootOf || spaceAfter( e );
 			const built = buildChildren( e, parentBlock );
+			// Only a box that holds one of the block's inner blocks is the holder of its content: a picture's own box, taken in
+			// whole by the block around it, is not, and keeps what the draft does to it (its scroll effect).
+			r.overlay || r.rootOf || ( built?.length && bandWrapper( e ) );
 			const framed = r.rootOf ? ( built || [] ).find( ( n ) => n?.draftRef && JSON.stringify( n.draftRef ) === JSON.stringify( finder( m.byKey[ r.rootOf ] ) ) ) : null;
 			framed && Object.assign( framed, { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
 			const link = wrapperLinkSlot( { rule: R[ r.rule ], e, built, calSettings, finder, expected: [].concat( r.conserve || [] ).filter( ( x ) => 'link-slot' === x?.kind ) } );

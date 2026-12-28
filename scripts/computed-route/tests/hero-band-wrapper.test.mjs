@@ -23,7 +23,7 @@ const CONTENT = '.sgs-hero__content';
 const BAND = '.sgs-container__inner';
 const calSettings = ( slug ) => ( 'sgs/hero' === slug ? { contentGap: { slot: CONTENT, slots: [ CONTENT ] }, contentWidth: { slot: BAND, slots: [ BAND ] } } : {} );
 
-function inventory( nested = false ) {
+function inventory( nested = false, picture = false ) {
 	const els = [];
 	const add = ( id, parent, tag, words = '', style = '' ) => {
 		const depth = parent ? els.find( ( p ) => p.key === `Root/${ parent }#0` ).depth + 1 : 0;
@@ -31,6 +31,8 @@ function inventory( nested = false ) {
 	};
 	add( 1, null, 'main' );
 	add( 2, 1, 'section', '', 'padding:64px 40px' );
+	picture && add( 10, 2, 'div', '', 'position:absolute;inset:0;overflow:hidden' );
+	picture && add( 11, 10, 'img', '', 'width:100%;height:100%;object-fit:cover' );
 	add( 3, 2, 'div', '', 'max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center' );
 	add( 4, 3, 'p', 'ask us anything' );
 	nested && add( 7, 3, 'div', '', 'display:flex;flex-direction:column;gap:8px' );
@@ -129,4 +131,11 @@ test( 'MUST FAIL THROUGH FILL: a hero whose children shrink inside a centred 900
 	assert.deepEqual( r.tree[ 0 ].attributes.contentWidth, { desktop: '980px' }, 'the wrapper 900px plus the hero padding 40px each side' );
 	const without = fill( { wrapped: false } );
 	assert.equal( without.tree[ 0 ].attributes.contentWidth.desktop, '534px', 'negative control: with no wrapper recorded the children width is the evidence, as before' );
+} );
+
+// A box the block takes in whole (a banner's picture holder) holds none of its inner blocks, so it is not the content's
+// holder: listed, its picture's scroll effect would no longer be read.
+test( 'MUST FAIL: a picture box that holds no inner block of the hero is not listed as its content holder', () => {
+	const hero = all( proposeSkeleton( { inventory: inventory( false, true ), facts, surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', db, calSettings } ).skeleton ).find( ( n ) => 'sgs/hero' === n.name );
+	assert.deepEqual( hero.draftBandWrappers, [ { tpl: 'Root/3#0' } ] );
 } );
