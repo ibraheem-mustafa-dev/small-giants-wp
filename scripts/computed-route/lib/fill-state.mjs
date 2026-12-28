@@ -301,12 +301,16 @@ function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
 	const owned = ownedParts( cal, node, slot, prop );
 	const ofOther = ( attr ) => ( ( o ) => !! o && LOOSE( o.from ) !== LOOSE( slot ) )( ownerOf( node, attr ) );
 	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && ! ofOther( attr ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
-	return [ ...new Set( [ slot, ...[ ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ].filter( ( p ) => ! owned.has( partOf( p ) ) ) ] ) ];
+	return [ ...new Set( [ slot, ...[ ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ].filter( ( p ) => ! drawnInOwned( p, slot, owned ) ) ] ) ];
 }
 
 // The part a slot path names: the class of its last step that has one, so a part drawn in two places (a card's subtitle in
 // its body or on its picture) is one part, and a bare tag step belongs to the classed element around it.
-const partOf = ( path ) => String( path ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' ).split( ' > ' ).reverse().map( ( step ) => /\..*$/.exec( step )?.[ 0 ] ).find( Boolean ) ?? '';
+const partsOf = ( path ) => String( path ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' ).split( ' > ' ).map( ( step ) => /\..*$/.exec( step )?.[ 0 ] ).filter( Boolean );
+const partOf = ( path ) => partsOf( path ).at( -1 ) ?? '';
+// Whether a path is, or is drawn inside, one of the `owned` parts (a read more's icon carries its own class inside the read
+// more's), the held element itself sitting outside that part.
+const drawnInOwned = ( path, slot, owned ) => partsOf( path ).some( ( part ) => owned.has( part ) && ! partsOf( slot ).includes( part ) );
 
 // The other parts whose colour a resting setting of the node wrote this run from the part itself: a hold of that colour
 // on the target is not carried to them, each holding its own.

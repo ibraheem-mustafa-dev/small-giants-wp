@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "partsOf( path ).some( ( part ) => owned.has( part ) && ! partsOf( slot ).includes( part ) )",
+		"replace": "owned.has( partOf( path ) )",
+		"why": "a held colour reaches what is drawn inside a part with its own colour"
+	}
+]
