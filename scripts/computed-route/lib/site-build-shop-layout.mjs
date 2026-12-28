@@ -50,6 +50,26 @@ const childLayoutAttrs = () => [ 'layout', ...attrsFor( openDb(), CONTAINER ).fi
 // Whether the bridge (css.php) carries a template's first column: one length or percentage.
 const carried = ( template ) => /^\d+(?:\.\d+)?(?:px|r?em|%)(?:\s|$)/.test( String( template?.desktop ?? template ?? '' ).trim() );
 
+// The space above a wrapper's two branches becomes the layout's own margin, so a row put ahead of the layout (the theme's
+// chosen-filter chips) sits above that space. Changes both settings objects: the wrapper's and the layout's.
+function moveTopSpace( own, layout ) {
+	const padding = structuredClone( own.padding || {} );
+	for ( const [ tier, box ] of Object.entries( padding ) ) {
+		if ( undefined === box?.top || '' === box.top ) {
+			continue;
+		}
+		layout.margin = { ...layout.margin, [ tier ]: { top: box.top } };
+		delete box.top;
+		if ( ! Object.keys( box ).length ) {
+			delete padding[ tier ];
+		}
+	}
+	if ( layout.margin ) {
+		own.padding = padding;
+		Object.keys( padding ).length || delete own.padding;
+	}
+}
+
 // The layout container around the filter column and the product list: { placed, notes }. A tree with no filter column, or one that
 // holds the layout already, is left as it is.
 export function placeShopLayout( tree ) {
@@ -91,6 +111,10 @@ export function placeShopLayout( tree ) {
 			if ( alone || 'gap' !== name ) {
 				delete own[ name ];
 			}
+		}
+		// A painted or bordered wrapper keeps its padding: the margin would fold through it and move its paint down.
+		if ( alone && ! Object.keys( own ).some( ( k ) => /^(?:background|border|gradient|shadow|boxShadow)/i.test( k ) ) ) {
+			moveTopSpace( own, attributes );
 		}
 		holder.attributes = alone ? own : { ...own, layout: 'stack' };
 	}

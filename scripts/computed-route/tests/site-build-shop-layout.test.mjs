@@ -28,9 +28,9 @@ test( 'MUST FAIL: the column and the list go in a container of their own with th
 	const tree = [ box( 'main', {}, [ node( 'sgs/heading' ), box( 'ref-wrap', { ...GRID, padding: { desktop: { top: '28px' } }, maxWidth: { desktop: '1200px' } }, [ rail(), column() ] ) ] ) ];
 	assert.deepEqual( placeShopLayout( tree ), { placed: true, notes: [] } );
 	const wrap = tree[ 0 ].innerBlocks[ 1 ];
-	assert.deepEqual( wrap.attributes, { className: 'ref-wrap', padding: { desktop: { top: '28px' } }, maxWidth: { desktop: '1200px' } }, 'a wrapper with a padding prints a content band, so it never carries the class' );
+	assert.deepEqual( wrap.attributes, { className: 'ref-wrap', maxWidth: { desktop: '1200px' } }, 'a wrapper with a width prints a content band, so it never carries the class' );
 	assert.equal( wrap.innerBlocks.length, 1 );
-	assert.deepEqual( wrap.innerBlocks[ 0 ].attributes, { tagName: 'div', className: LAYOUT, contentWidth: { desktop: 'full' }, ...GRID } );
+	assert.deepEqual( wrap.innerBlocks[ 0 ].attributes, { tagName: 'div', className: LAYOUT, contentWidth: { desktop: 'full' }, ...GRID, margin: { desktop: { top: '28px' } } }, 'the wrapper\'s top space is the layout\'s margin, so a chips row put ahead of the layout sits above it' );
 	assert.deepEqual( names( wrap.innerBlocks[ 0 ].innerBlocks ), [ 'sgs-shop-filters ref-rail', 'ref-column' ], 'the list stays in its column' );
 	// Placed once: a tree that holds the layout is left as it is.
 	const before = structuredClone( tree );
@@ -41,6 +41,20 @@ test( 'MUST FAIL: the column and the list go in a container of their own with th
 	const open = JSON.parse( new RegExp( `<!-- wp:sgs/container (\\{[^\\n]*"${ LAYOUT }"[^\\n]*\\}) -->` ).exec( theme )[ 1 ] );
 	assert.deepEqual( open.contentWidth, { desktop: 'full' } );
 	assert.equal( open.padding, undefined );
+} );
+
+test( 'the top space moves only from a plain wrapper of the two alone, one device at a time, and leaves the other sides', () => {
+	const padding = { desktop: { top: '28px', left: '20px' }, mobile: { top: '18px' } };
+	const moved = [ box( 'ref-wrap', { padding: structuredClone( padding ) }, [ rail(), listing() ] ) ];
+	placeShopLayout( moved );
+	assert.deepEqual( moved[ 0 ].attributes.padding, { desktop: { left: '20px' } } );
+	assert.deepEqual( moved[ 0 ].innerBlocks[ 0 ].attributes.margin, { desktop: { top: '28px' }, mobile: { top: '18px' } } );
+	for ( const [ extra, more ] of [ [ { backgroundColour: 'surface' }, [] ], [ {}, [ node( 'sgs/heading' ) ] ] ] ) {
+		const kept = [ box( 'ref-wrap', { padding: structuredClone( padding ), ...extra }, [ ...more, rail(), listing() ] ) ];
+		placeShopLayout( kept );
+		assert.deepEqual( kept[ 0 ].attributes.padding, padding );
+		assert.equal( kept[ 0 ].innerBlocks.at( -1 ).attributes.margin, undefined );
+	}
 } );
 
 test( 'MUST FAIL: a wrapper holding more than the two stacks the rest above the layout; a column and a list at the top of the tree are wrapped there', () => {
