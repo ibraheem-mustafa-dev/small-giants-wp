@@ -55,7 +55,7 @@ import { loadCatalogue } from './lib/catalogue-read.mjs';
 import { tileProducts } from './lib/skeleton-product-tile.mjs';
 import { builderProducts } from './lib/skeleton-pick-builder.mjs';
 import { piecesPass } from './lib/template-pieces-context.mjs';
-import { railPass } from './lib/skeleton-filter-rail.mjs';
+import { railPass, listPass } from './lib/skeleton-filter-rail.mjs';
 import { panelGiftPass, panelUpsellPass } from './lib/skeleton-panel-gift.mjs';
 import { catalogueProducts } from './lib/site-build-cart-content.mjs';
 import { readTargets, recordSites } from './lib/site-targets.mjs';
@@ -185,7 +185,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	const products = tileProducts( { catalogue, template, commerce } );
 	// The catalogue products with a pick group a page's inline pick builder becomes the buy box of (lib/skeleton-pick-builder.mjs).
 	const builders = builderProducts( { catalogue, template, commerce } );
-	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, singlePost: 'single' === template, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, builders, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null, liveMenus: liveMenusOf( { repo, site } ) } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, animations: ctx.animations, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
+	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, singlePost: 'single' === template, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, builders, facets: commerce ? null : catalogue?.facets ?? null, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null, liveMenus: liveMenusOf( { repo, site } ) } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, animations: ctx.animations, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
 	// A template's working pieces (the buy box, the bound title, the shop's sorting) replace the draft's imitation of them (data/template-pieces.json).
 	// Paint conservation is then checked again on the tree with the pieces in it, its lines replacing the proposal's; the paint
 	// inside a piece's replaced draft elements that no located part reads is the piece's missing features (lib/template-pieces-context.mjs::piecesPaint).
@@ -193,14 +193,19 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// trigger (lib/skeleton-filter-rail.mjs::railPass); so is the commerce region the rules' WooCommerce block stands for whole
 	// (lib/skeleton-commerce-region.mjs::regionRun: the shop's product collection, its cards and their state copies).
 	const draftFile = p.draftDir && p.draftIndex ? path.join( p.draftDir, p.draftIndex ) : null;
+	// A page's own filtered product list goes inside one filterable product collection (lib/skeleton-filter-rail.mjs::listPass).
+	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null, rule: facts.decisions.rules?.commerceRegion?.roles?.shop } );
+	r.skeleton = listed.skeleton;
 	const railed = railPass( { inventory, proposal: r.proposal, skeleton: r.skeleton, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null } );
 	Object.assign( r.proposal, railed.proposal );
 	r.skeleton = railed.skeleton;
-	const pieces = piecesPass( { repo, client, entry: readSurface( repo, client, surface ), tree: r.skeleton, inventory, site, paint: { runs: [ railed.run, regionRun( { proposal: r.proposal, skeleton: r.skeleton, inventory } ) ].filter( Boolean ), problems: r.problems, rows: r.proposal.rows, facts, rootComponent: served ? ctx.rootComponent : null, calibration: calSettingsFor( client, cache ) } } );
+	const pieces = piecesPass( { repo, client, entry: readSurface( repo, client, surface ), tree: r.skeleton, inventory, site, paint: { runs: [ listed.run, railed.run, regionRun( { proposal: r.proposal, skeleton: r.skeleton, inventory } ) ].filter( Boolean ), problems: r.problems, rows: r.proposal.rows, facts, rootComponent: served ? ctx.rootComponent : null, calibration: calSettingsFor( client, cache ) } } );
 	const paint = pieces.paint;
 	paint && Object.assign( r.proposal, { problems: paint.problems, paintUnread: paint.unread } );
 	Object.assign( r, { skeleton: pieces.tree, problems: [ ...( paint?.problems ?? r.problems ), ...pieces.problems ] } );
 	r.proposal.templatePieces = { placed: pieces.placed, problems: pieces.problems, notes: [ ...pieces.notes, ...( paint?.notes ?? [] ) ], missingFeatures: paint?.missing ?? [] };
+	r.problems.push( ...listed.problems );
+	r.proposal.templatePieces.notes.push( ...listed.notes );
 	// The basket panel's gift switch is a working block inside each basket block (lib/skeleton-panel-gift.mjs).
 	const panelGift = panelGiftPass( { tree: r.skeleton, records: handoffRecords( { repo, client } ), draftDir: p.draftDir, mainFile: p.draftIndex } );
 	r.skeleton = panelGift.tree;

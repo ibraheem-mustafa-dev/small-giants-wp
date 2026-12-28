@@ -30,3 +30,10 @@ test( 'NEGATIVE: copies of one block and a width variant read at one element are
 	assert.deepEqual( doubleClaims( none ), [] );
 	assert.deepEqual( doubleClaims( [] ), [] );
 } );
+
+test( 'a row box flagged draftSharedBox shares its element with the filter under its wrapper; unflagged it is a problem', () => {
+	const tree = ( extra ) => [ node( 'sgs/container', 'Root/21#0', [ node( 'woocommerce/product-filters', null, [ node( 'woocommerce/product-filter-attribute', 'Root/21#0' ) ] ) ], extra ) ];
+	const sanctioned = ( host ) => true === host.draftSharedBox;
+	assert.deepEqual( doubleClaims( tree( { draftSharedBox: true } ), { sanctioned } ), [] );
+	assert.equal( doubleClaims( tree( {} ), { sanctioned } ).length, 1 );
+} );

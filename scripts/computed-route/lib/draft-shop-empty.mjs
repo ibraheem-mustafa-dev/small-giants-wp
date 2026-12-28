@@ -26,9 +26,10 @@ const zero = ( n ) => 'NumericLiteral' === n?.type && 0 === n.value;
 const testedEmpty = ( n ) => ( ( 'UnaryExpression' === n.type && '!' === n.operator ) ? lengthOf( n.argument )
 	: 'BinaryExpression' === n.type && /^===?$/.test( n.operator ) && zero( n.right ) ? lengthOf( n.left ) : null );
 
-// The texts an element holds directly, in the template's order: [ { tag, text } ].
-const textsIn = ( node ) => elements( node ).flatMap( ( e ) => {
-	const own = ( e.children || [] ).every( ( c ) => ! c.tag ) ? words( ( e.children || [] ).map( ( c ) => c.text ).join( ' ' ) ) : '';
+// The texts an element holds directly, in the template's order: [ { tag, text } ]. `mixed`: also the words an element writes
+// beside its own child elements (a sentence followed by a button in the same box).
+const textsIn = ( node, mixed = false ) => elements( node ).flatMap( ( e ) => {
+	const own = mixed || ( e.children || [] ).every( ( c ) => ! c.tag ) ? words( ( e.children || [] ).filter( ( c ) => ! c.tag ).map( ( c ) => c.text ).join( ' ' ) ) : '';
 	return own && ! own.includes( '{{' ) ? [ { tag: e.tag, text: own, element: e } ] : [];
 } );
 
@@ -72,7 +73,10 @@ export function emptyStateOf( { source, list } ) {
 		if ( ! empty ) {
 			continue;
 		}
-		const texts = textsIn( sc );
+		let texts = textsIn( sc );
+		if ( texts.every( ( t ) => [ 'button', 'a' ].includes( t.tag ) ) ) {
+			texts = textsIn( sc, true );
+		}
 		const action = texts.find( ( t ) => [ 'button', 'a' ].includes( t.tag ) );
 		const rest = texts.filter( ( t ) => t !== action );
 		if ( rest.length ) {

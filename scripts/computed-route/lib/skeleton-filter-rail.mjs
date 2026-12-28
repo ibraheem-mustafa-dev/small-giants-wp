@@ -33,6 +33,7 @@
 // Pure: the inventory model, the commerce region and the catalogue's filter data in, the rail out.
 
 import { parseTemplate } from './shop-parts-read.mjs';
+import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
@@ -236,4 +237,60 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	const inner = [ { ...copy( rule.filters ), innerBlocks: [ ...copy( rule.filters ).innerBlocks, ...groups.flatMap( ( x ) => [ heading( x, x.facet?.terms?.some( ( t ) => t.swatch ) ), filterOf( x ) ] ) ] } ];
 	const said = groups.map( ( x ) => ( x.facet ? `${ x.facet.label } (attribute ${ x.facet.slug })` : `${ squash( m.words( x.label ) ) } (${ x.kind })` ) );
 	return { key: rail.key, attributes: { ...rule.attributes }, ...( rule.ownAlternativeBelow ? { ownAlternativeBelow: { ...rule.ownAlternativeBelow } } : {} ), inner, groups: groups.map( ( x ) => ( { kind: x.kind, key: x.group.key, label: x.label.key, ...( x.facet ? { facet: x.facet.slug } : {} ) } ) ), notes, reason: `${ rule.reason } (${ groups.length } group(s): ${ said.join( ', ' ) })` };
+}
+
+// A page's own filtered product list (lib/skeleton-rules.mjs places its chips as WooCommerce filters and marks each
+// `narrowsListing`, the key of the element holding the product cards). WooCommerce's filters count and filter only the product
+// collection they sit in, so: the listing becomes the collection's product template (the first card, bound to the loop's
+// product) and its no-results block (the draft's own "nothing matches" sentence), and the run of sibling blocks from the first
+// filter to the list goes inside one filterable product collection. `rule`: rules.commerceRegion.roles.shop (the collection's
+// block and settings); `source`: the draft file. Returns { skeleton, run, notes, problems }; the marks are always removed.
+export function listPass( { skeleton, inventory, source = null, rule } ) {
+	const walk = ( list ) => ( list || [] ).flatMap( ( n ) => [ n, ...walk( n.innerBlocks ) ] );
+	const key = walk( skeleton ).find( ( n ) => n.narrowsListing )?.narrowsListing;
+	if ( ! key ) {
+		return { skeleton, run: null, notes: [], problems: [] };
+	}
+	const pathTo = ( list, test, at = [] ) => ( list || [] ).flatMap( ( n, i ) => [ ...( test( n ) ? [ [ ...at, i ] ] : [] ), ...pathTo( n.innerBlocks, test, [ ...at, i ] ) ] );
+	const clean = ( list ) => list.map( ( { narrowsListing, ...n } ) => ( { ...n, ...( n.innerBlocks ? { innerBlocks: clean( n.innerBlocks ) } : {} ) } ) );
+	const tree = structuredClone( skeleton );
+	const listing = walk( tree ).find( ( n ) => key === n.draftRef?.tpl );
+	const cards = listing?.innerBlocks || [];
+	if ( ! rule || ! cards.length || cards.some( ( c ) => 'sgs/product-card' !== c.name ) ) {
+		return { skeleton: clean( skeleton ), run: null, notes: [], problems: [ `the page's filters narrow the list at ${ key }, which is not a list of product cards, so no product collection holds them and they show nothing` ] };
+	}
+	const paths = pathTo( tree, ( n ) => n.narrowsListing || n === listing );
+	const elements = inventory?.elements || [];
+	const items = elements.filter( ( e ) => e.parentKey === key );
+	const top = items[ 0 ]?.box?.[ 1440 ]?.y;
+	const row = items.filter( ( e ) => null != top && e.box?.[ 1440 ]?.y === top ).length;
+	const list = items[ 0 ]?.membership?.find( ( x ) => 'sc-for' === x.kind )?.list ?? null;
+	const state = emptyStateOf( { source, list: list?.replace( /[{}\s]/g, '' ) } );
+	const centre = { desktop: 'center' };
+	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: [ { name: 'sgs/text', attributes: { text: state?.text ?? PLAIN_EMPTY.text, textAlign: centre, ...state?.look.text }, innerBlocks: [] } ] } ] };
+	// One card stands for every product the list shows: it names no product of its own (the collection gives it one).
+	const { productId, ...bound } = cards[ 0 ].attributes || {};
+	const card = { ...cards[ 0 ], attributes: bound, itemTemplate: true, eachRecord: true };
+	const template = { name: 'woocommerce/product-template', attributes: {}, draftRef: listing.draftRef, ...( listing.draftFingerprint ? { draftFingerprint: listing.draftFingerprint } : {} ), innerBlocks: [ card ] };
+	for ( const k of Object.keys( listing ) ) {
+		delete listing[ k ];
+	}
+	Object.assign( listing, template );
+	const attributes = structuredClone( rule.attributes || {} );
+	attributes.query = { ...attributes.query, inherit: false, filterable: true, postType: 'product', order: 'asc', orderBy: 'menu_order', offset: 0, pages: 0 };
+	row > 0 && attributes.displayLayout && ( attributes.displayLayout.columns = row );
+	// The nearest block list holding every filter and the list, and the run of its blocks that does.
+	let depth = 0;
+	while ( paths.every( ( p ) => p.length > depth + 1 && p[ depth ] === paths[ 0 ][ depth ] ) ) {
+		depth++;
+	}
+	const holder = paths[ 0 ].slice( 0, depth ).reduce( ( l, i ) => l[ i ].innerBlocks, tree );
+	const at = paths.map( ( p ) => p[ depth ] );
+	const first = Math.min( ...at );
+	const last = Math.max( ...at );
+	// The product list itself sits beside the empty state inside the collection, so the pair takes the list's place.
+	const place = ( l ) => l.flatMap( ( n ) => ( n === listing ? [ n, none ] : [ { ...n, ...( n.innerBlocks ? { innerBlocks: place( n.innerBlocks ) } : {} ) } ] ) );
+	const inside = place( holder.slice( first, last + 1 ) );
+	holder.splice( first, last - first + 1, { name: rule.block, attributes, innerBlocks: inside } );
+	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters${ state ? `; its empty state's "${ state.action }" action is not built (the filters' own clearing chip does it)` : '' }` ], problems: [] };
 }

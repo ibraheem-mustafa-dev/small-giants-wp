@@ -30,6 +30,7 @@ import { messagingLink, shownOnCondition } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
 import { isRevealed } from './fill-reveal-marks.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
+import { slugify } from './catalogue-read.mjs';
 import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
 import { blockEffects } from './choice-flow-options.mjs';
@@ -1432,6 +1433,44 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return C.rowBox ? { name: C.rowBox.name, attributes: { ...( C.rowBox.attributes || {} ) }, innerBlocks: [ wrapper ], reason: C.reason } : { ...wrapper, reason: C.reason };
 	};
 
+	// A row of chips that narrows a page's own loop of catalogue products by one of the draft's filters is WooCommerce's attribute
+	// filter in chips (single choice, starting on the chip the draft shows chosen, its match-everything chip the clearing one), in the
+	// wrapper and row box the category filter takes. `listing` names the element lib/skeleton-filter-rail.mjs::listPass turns into the
+	// collection's product list. Null on a WooCommerce surface, for chips that narrow no tile loop, and for chips no filter names.
+	const listFilter = ( chips ) => {
+		const C = R.optionSetFilter?.categoryFilter;
+		const group = R.filterRail?.groups?.facet;
+		const style = R.filterRail?.displayStyles?.choice;
+		if ( ! C || ! group || ! style || surface.commerce?.role || ! surface.facets?.length ) {
+			return null;
+		}
+		const listing = [ ...tiles.listings ].find( ( key ) => {
+			const loop = m.blockKids( m.byKey[ key ] )[ 0 ];
+			return narrowsList( chips[ 0 ], () => ( view.entry( loop )?.template.membership.scFor ?? [] ).map( ( f ) => f.list ) );
+		} );
+		if ( ! listing ) {
+			return null;
+		}
+		const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
+		const hitsOf = ( f ) => chips.filter( ( c ) => f.terms.some( ( t ) => norm( t.name ) === norm( m.words( c ) ) ) );
+		const facet = surface.facets.find( ( f ) => ( 'price' !== f.kind || f.bands ) && hitsOf( f ).length >= 2 && chips.length - hitsOf( f ).length <= 1 );
+		if ( ! facet ) {
+			return null;
+		}
+		const named = hitsOf( facet );
+		const all = chips.find( ( c ) => ! named.includes( c ) );
+		// The chip the draft shows chosen is the one painted unlike every other.
+		const looks = chips.map( ( c ) => String( c.attrs?.style ?? '' ) );
+		const odd = chips.filter( ( c, i ) => 1 === looks.filter( ( l ) => l === looks[ i ] ).length );
+		const start = chips.length > 2 && 1 === odd.length && named.includes( odd[ 0 ] ) ? odd[ 0 ] : null;
+		const settings = { sgsChipSingle: true, ...( start ? { sgsChipStartTerm: slugify( m.words( start ) ) } : {} ), ...( all ? { sgsChipAllLabel: String( m.words( all ) ).trim() } : {} ) };
+		const counted = chips.some( ( c ) => m.blockKids( c ).some( ( k ) => /^\d+$/.test( norm( m.words( k ) ) ) ) );
+		const attribute = { name: group.name, facet: facet.slug, attributes: { ...structuredClone( group.attributes || {} ), displayStyle: style, showCounts: counted }, innerBlocks: [ { name: style, attributes: settings, innerBlocks: [] } ] };
+		const wrapper = { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ attribute ] };
+		const block = C.rowBox ? { name: C.rowBox.name, attributes: { ...( C.rowBox.attributes || {} ) }, innerBlocks: [ wrapper ] } : wrapper;
+		return { ...block, listing, reason: `the chips narrow the page's list of products by the draft's filter "${ facet.label }"` };
+	};
+
 	// The blocks already proposed for the element's ancestors, nearest first (an unwrapped ancestor has none).
 	const ancestorBlocks = ( e ) => {
 		const out = [];
@@ -1982,9 +2021,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( owner ) {
 				return v( 'accordion', { action: 'absorbed', into: ( owner.host ?? owner.parent ).key, reason: `drawn by the accordion's own filter: ${ R.accordion.filter.reason }` } );
 			}
-			const shelf = filter ? categoryFilter( chips ) : null;
+			const shelf = filter ? categoryFilter( chips ) ?? listFilter( chips ) : null;
 			if ( shelf ) {
-				return v( 'optionSetFilter', { block: shelf.name, attributes: shelf.attributes, inner: shelf.innerBlocks, absorb: true, reason: shelf.reason } );
+				return v( 'optionSetFilter', { block: shelf.name, attributes: shelf.attributes, inner: shelf.innerBlocks, ...( shelf.listing ? { listing: shelf.listing } : {} ), absorb: true, reason: shelf.reason } );
 			}
 			// A leading label of the group is the picker's own legend (rules.optionSet.leadingLabel); without one the legend is switched off.
 			const lead = chipSet( e )?.label;

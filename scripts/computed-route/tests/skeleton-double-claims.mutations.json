@@ -37,20 +37,20 @@
  },
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "const share = ( a, b ) => b.parent === a.node && sanctioned( a.node, b.node );",
+  "find": "const share = ( a, b ) => ( b.parent === a.node || ( true === a.node.draftSharedBox && b.path.startsWith( `${ a.path }/` ) ) ) && sanctioned( a.node, b.node );",
   "replace": "const share = () => false;",
   "why": "a body a rule gives its host on purpose is reported"
  },
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "const share = ( a, b ) => b.parent === a.node && sanctioned( a.node, b.node );",
+  "find": "const share = ( a, b ) => ( b.parent === a.node || ( true === a.node.draftSharedBox && b.path.startsWith( `${ a.path }/` ) ) ) && sanctioned( a.node, b.node );",
   "replace": "const share = ( a, b ) => sanctioned( a.node, b.node );",
   "why": "a sanctioned pair need not be host and direct child"
  },
  {
   "file": "lib/skeleton-double-claims.mjs",
-  "find": "const share = ( a, b ) => b.parent === a.node && sanctioned( a.node, b.node );",
-  "replace": "const share = ( a, b ) => b.parent === a.node;",
+  "find": "const share = ( a, b ) => ( b.parent === a.node || ( true === a.node.draftSharedBox && b.path.startsWith( `${ a.path }/` ) ) ) && sanctioned( a.node, b.node );",
+  "replace": "const share = ( a, b ) => b.parent === a.node || ( true === a.node.draftSharedBox && b.path.startsWith( `${ a.path }/` ) );",
   "why": "every host and direct child is sanctioned, whatever the rule says"
  }
 ]

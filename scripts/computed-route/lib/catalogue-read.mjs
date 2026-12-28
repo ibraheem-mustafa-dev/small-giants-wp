@@ -310,6 +310,11 @@ export function readCatalogue( { repo, client, rows } ) {
 			const read = readBrands( ctx, list, { carried: list.records.map( ( r ) => r[ brandField ] ), repo, folder, slugify } );
 			out.brands = [ ...( out.brands || [] ), ...read.filter( ( b ) => ! ( out.brands || [] ).some( ( x ) => slugify( x.name ) === slugify( b.name ) ) ) ];
 		}
+		// A price filter a page other than the shop draws as named choices ("Under £20") is that page's own row of chips: a global
+		// attribute holds it (`bands`), and each product carries the bands its price falls in.
+		const bands = facetRead.facets.filter( ( f ) => 'price' === f.kind && ! f.files.includes( shopFile ) );
+		bands.forEach( ( f ) => ( f.bands = true ) );
+		const bandsOf = ( price ) => Object.fromEntries( bands.map( ( f ) => [ f.slug, f.terms.filter( ( t ) => price >= ( t.min ?? -Infinity ) && price <= ( t.max ?? Infinity ) ).map( ( t ) => t.name ) ] ).filter( ( [ , names ] ) => names.length ) );
 		out.facets.push( ...facetRead.facets );
 		out.gaps.push( ...facetRead.gaps );
 		const lines = basketLines( ctx, list, file );
@@ -335,7 +340,7 @@ export function readCatalogue( { repo, client, rows } ) {
 				gallery: img.gallery && Array.isArray( r[ img.gallery ] ) ? r[ img.gallery ].map( ( g ) => imageOf( g, { table: null }, repo, folder ) ).filter( Boolean ) : [],
 				categories: catField ? r[ catField ].map( ( c ) => String( catLabels.get( c ) ?? c ) ) : [],
 				brand: brandField ? r[ brandField ] : null,
-				facets: facetRead.termsOf( r ),
+				facets: { ...facetRead.termsOf( r ), ...bandsOf( r[ prices.price ] ) },
 				attributes: attributes.map( ( { priced, ...a } ) => a ),
 				...( picks.length ? { picks } : {} ),
 				variations,

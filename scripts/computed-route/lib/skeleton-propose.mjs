@@ -156,7 +156,7 @@ export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-
 // surfaceRoute (its surfaces.json route: the page whose page-map row may hold it as a part) and saleOf (component ->
 // lib/flow-product.mjs::flowSale's answer for the choice flow it draws) and animations (the intake motion inventory,
 // `inventory.animations`, whose records name a pinned track's pieces: lib/skeleton-pinned-track.mjs) and singlePost (the surface is one post's page: its post list is the related list) }.
-export function proposeSkeleton( { inventory, facts, surface, singlePost = false, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT, animations = null } ) {
+export function proposeSkeleton( { inventory, facts, surface, singlePost = false, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, facets = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT, animations = null } ) {
 	const m = inventoryModel( inventory );
 	const { composition } = facts;
 	const overrides = ( e, words ) => overrideFor( e, { clientDecisions, picks, facts, surface, words } );
@@ -176,7 +176,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 	// The page map's role for the surface: a choice flow, a part another row's block draws, or a part another row holds
 	// (lib/skeleton-surface-role.mjs).
 	const role = surfaceRole( { pageMap, id: surfaceId ?? scope?.id ?? null, kind: surfaceKind, name: surfaceName, route: surfaceRoute, m, view, postType: facts.decisions.rules?.choiceFlow?.postType } );
-	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, builders, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), settingText: ( ...a ) => w.settingText( ...a ), oneLook: ( e ) => w.oneLook( e ), overlayInto: ( e ) => w.overlayInto( e ) } );
+	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, builders, facets, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), settingText: ( ...a ) => w.settingText( ...a ), oneLook: ( e ) => w.oneLook( e ), overlayInto: ( e ) => w.overlayInto( e ) } );
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
@@ -415,11 +415,21 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		// The container keeps the chip row's own box (its margin, width limit and padding: it stays anchored on the chip row); the
 		// wrapper inside it holds nothing to paint, and the taxonomy filter inside that reads the chip row's look.
 		if ( 'optionSetFilter' === r.rule && r.inner ) {
-			const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
+			// A facet's filter (rules.filterRail.groups.facet) names the site's attribute id, a carried id (lib/skeleton-carried.mjs).
+			const copy = ( { facet, ...n } ) => {
+				const out = { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) };
+				const hit = facet && carried?.attribute ? carried.attribute( facet ) : null;
+				hit?.id && ( out.attributes.attributeId = hit.id );
+				hit?.reason && carryProblems.push( `${ e.key }: the filter for facet ${ facet } carries no attributeId: ${ hit.reason }` );
+				return out;
+			};
 			node.innerBlocks = r.inner.map( copy );
-			const taxonomy = [ ...( ( n ) => { const all = ( x ) => [ x, ...x.innerBlocks.flatMap( all ) ]; return all( n ); } )( node ) ].find( ( n ) => n.name === R.filterRail?.groups?.category?.name );
+			r.listing && ( node.narrowsListing = r.listing );
+			const filterNames = [ R.filterRail?.groups?.category?.name, R.filterRail?.groups?.facet?.name ];
+			const taxonomy = [ ...( ( n ) => { const all = ( x ) => [ x, ...x.innerBlocks.flatMap( all ) ]; return all( n ); } )( node ) ].find( ( n ) => filterNames.includes( n.name ) );
 			Object.assign( taxonomy ?? node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
-			R.optionSetFilter?.categoryFilter?.rowBox || [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );
+			// A row box reads the chip row's own box and the filter inside it the chips: one element, read by both on purpose.
+			R.optionSetFilter?.categoryFilter?.rowBox ? ( node.draftSharedBox = true ) : [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );
 		}
 		if ( 'commerceRegion' === r.rule && r.inner ) {
 			const item = r.card ? m.byKey[ r.card ] : r.item ? m.byKey[ r.item ] : null;

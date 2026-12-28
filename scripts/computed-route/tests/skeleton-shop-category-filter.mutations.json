@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "R.optionSetFilter?.categoryFilter?.rowBox || [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );",
+		"find": "R.optionSetFilter?.categoryFilter?.rowBox ? ( node.draftSharedBox = true ) : [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );",
 		"replace": "[ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );",
 		"why": "R075: the row's container is not anchored on the chip row"
 	},

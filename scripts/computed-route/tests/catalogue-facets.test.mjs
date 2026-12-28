@@ -127,3 +127,21 @@ test( 'MUST FAIL: a test picked from a table by the state key that compares the 
 	assert.equal( facet( odd, 'price' ), undefined );
 	assert.ok( odd.gaps.some( ( g ) => 'facet' === g.kind && g.detail.includes( '"cost"' ) ) );
 } );
+
+test( 'MUST FAIL: a price band a page other than the shop filters by puts each product in its band by price, so the page can filter by it', () => {
+	const bands = "const bands = { any: () => true, low: q => q.price < 30, high: q => q.price >= 30 };\n    const bandList = [['any', 'Any'], ['low', 'Under 30'], ['high', '30 and up']];\n    const results = goods.filter(p => bands[f.cost](p) &&";
+	const cat = read( edited( 'const results = goods.filter(p =>', bands ) );
+	// The fixture's one list page is the shop, so its band stays WooCommerce's price filter and no product carries it.
+	assert.equal( facet( cat, 'price' ).bands, undefined );
+	assert.equal( cat.products.some( ( p ) => Object.keys( p.facets || {} ).includes( facet( cat, 'price' ).slug ) ), false );
+	// The same list on a page that is not the shop: every product carries the band its price falls in.
+	const elsewhere = readCatalogue( { repo: repoWith( 'facets', ( dir ) => {
+		edited( 'const results = goods.filter(p =>', bands )( dir );
+		fs.writeFileSync( path.join( dir, 'Shop.dc.html' ), '<x-dc></x-dc>' );
+	} ), client: 'demo', rows: [ { ...ROWS[ 0 ], route: 'Shop.dc.html' }, ROWS[ 1 ] ] } ).catalogue;
+	const cost = facet( elsewhere, 'price' );
+	assert.equal( cost.bands, true );
+	for ( const p of elsewhere.products ) {
+		assert.deepEqual( p.facets[ cost.slug ], p.price < 30 ? [ 'Under 30' ] : [ '30 and up' ], p.name );
+	}
+} );

@@ -27,7 +27,8 @@ export function doubleClaims( tree, { sanctioned = () => false } = {} ) {
 	for ( const [ key, nodes ] of claims( tree ) ) {
 		const first = nodes[ 0 ];
 		// The nodes are in document order, so a host comes before its body.
-		const share = ( a, b ) => b.parent === a.node && sanctioned( a.node, b.node );
+		// A host flagged `draftSharedBox` shares its element with a node anywhere inside it (a filter sits under its wrapper).
+		const share = ( a, b ) => ( b.parent === a.node || ( true === a.node.draftSharedBox && b.path.startsWith( `${ a.path }/` ) ) ) && sanctioned( a.node, b.node );
 		const apart = ( a, b ) => !! a.shown && !! b.shown && ! a.shown.some( ( w ) => b.shown.includes( w ) );
 		const other = nodes.find( ( n ) => n.block !== first.block && ! share( first, n ) && ! apart( first, n ) );
 		other && problems.push( `${ key }: one draft element is read by two blocks, ${ first.block } (node ${ first.path }) and ${ other.block } (node ${ other.path }): one block must own it` );

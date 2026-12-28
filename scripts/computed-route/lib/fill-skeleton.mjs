@@ -405,7 +405,7 @@ export function skeletonProblems( tree ) {
 			sound || problems.push( `${ label } draftHostWrappers must be { grid and/or media: an exact tpl finder, mediaSlot: the media part's slot, with media } on a node with a draftRef` );
 		}
 		// `draftSharedBox`: the node reads the same draft element as the one block inside it that stands for the element's items
-		// (lib/skeleton-write-units.mjs::buildAccordion); it is a flag on a node with a draftRef.
+		// (lib/skeleton-write-units.mjs::buildAccordion), or a chip row's box over its filter (lib/skeleton-propose.mjs); it is a flag on a node with a draftRef.
 		if ( undefined !== node.draftSharedBox && ( true !== node.draftSharedBox || undefined === node.draftRef ) ) {
 			problems.push( `${ label } draftSharedBox must be true on a node with a draftRef` );
 		}
