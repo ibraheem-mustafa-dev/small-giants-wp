@@ -86,3 +86,21 @@ test( 'a search with nothing to show writes the draft words to the block setting
 	const ops = spaceOps( { surface: { name: 'help', postId: 1 }, rules: [], words: found.words, saved: { r: { block: 'sgs/accordion', attrs: {} } } } );
 	assert.deepEqual( ops[ 0 ].writes, found.words.r );
 } );
+
+test( 'negative control: a dot is never taken for a large empty box', async () => {
+	const body = '<div class="root"><div class="sgs-media__frame"></div></div>';
+	const { rules } = await run( { draft: '.sgs-media__frame{width:8px;height:8px;border-radius:50%;background:#1b7f43}', clone: '.sgs-media__frame{width:600px;height:400px;background:#eee}', body } );
+	assert.deepEqual( rules, [] );
+} );
+
+test( 'MUST FAIL: a knob drawn by a pseudo element takes the size of the draft element knob', async () => {
+	const css = '.sgs-toggle{display:block;position:relative;width:40px;height:22px;border-radius:11px;background:#ccc}';
+	const knob = 'position:absolute;top:2px;left:2px;border-radius:50%;background:#fff';
+	const { rules } = await run( {
+		draft: `${ css }.sgs-toggle i{width:18px;height:18px;${ knob }}`,
+		clone: `${ css }.sgs-toggle::before{content:"";width:20px;height:20px;${ knob }}`,
+		body: '<div class="root"><span class="sgs-toggle"><i></i></span></div>',
+		cloneBody: '<div class="root"><span class="sgs-toggle"></span></div>',
+	} );
+	assert.deepEqual( rules, [ '.sgs-toggle::before{width:18px}', '.sgs-toggle::before{height:18px}' ] );
+} );

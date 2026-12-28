@@ -123,7 +123,9 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 			} else if ( e.matches( 'svg,img,video,iframe' ) ) {
 				add( e, 'picture', e.getAttribute( 'alt' ) || '', r );
 			} else if ( painted ) {
-				add( e, 'box', e.textContent.slice( 0, 60 ), r );
+				// A small empty dot or knob placed on its own is a mark, as one a pseudo element draws is.
+				const dot = 'absolute' === c.position && ! e.children.length && ! e.textContent.trim() && r.width <= 32 && r.height <= 32;
+				add( e, dot ? 'mark' : 'box', e.textContent.slice( 0, 60 ), r );
 			}
 			const words = [ ...e.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() );
 			if ( words.length ) {

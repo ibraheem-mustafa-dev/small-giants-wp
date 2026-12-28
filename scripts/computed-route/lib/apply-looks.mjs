@@ -49,6 +49,9 @@ const propsOf = ( d, c ) => {
 // A value that shows only through the box it draws is no difference where both boxes are drawn alike.
 const unseen = ( prop, d, c ) => ( 'line-height' === prop && Math.abs( d.lh - c.lh ) <= 0.75 ) || ( 'min-height' === prop && Math.abs( d.h - c.h ) <= 1 );
 
+// Two boxes with no words, one over twice the other, are not one part: they were paired by place alone.
+const otherBox = ( d, c ) => 'box' === c.kind && ! c.raw && [ 'w', 'h' ].some( ( k ) => Math.max( d[ k ], c[ k ] ) > 2 * Math.min( d[ k ], c[ k ] ) + 16 );
+
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
 export function pairParts( draft, clone ) {
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) );
@@ -61,10 +64,15 @@ export function lookDiffs( draft, clone ) {
 	const { pairs, right } = pairParts( draft, clone );
 	const off = {};
 	const fix = [];
+	const odd = [];
 	for ( const [ d, c ] of pairs ) {
 		off[ `${ c.i }:w` ] = Math.abs( d.w - c.w );
 		off[ `${ c.i }:h` ] = Math.abs( d.h - c.h );
 		if ( c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) ) ) {
+			continue;
+		}
+		if ( otherBox( d, c ) ) {
+			odd.push( `box:${ c.sel }` );
 			continue;
 		}
 		for ( const prop of propsOf( d, c ) ) {
@@ -76,7 +84,7 @@ export function lookDiffs( draft, clone ) {
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
 	fix.sort( ( a, b ) => order.indexOf( a.prop ) - order.indexOf( b.prop ) );
-	return { fix, off, alone: right.filter( ( c ) => ! c.nested && 'mark' !== c.kind && c.name.split( ':' )[ 1 ] ).map( ( c ) => c.name ) };
+	return { fix, off, alone: [ ...odd, ...right.filter( ( c ) => ! c.nested && 'mark' !== c.kind && c.name.split( ':' )[ 1 ] ).map( ( c ) => c.name ) ] };
 }
 
 // A try is kept where the look reaches the draft and nothing else moved away from it (the part's own size aside: it follows).
