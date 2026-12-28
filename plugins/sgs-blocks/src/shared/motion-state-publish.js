@@ -11,15 +11,14 @@
  * the specifier ever failed to resolve; this way a failed load is caught and the block works without state motion.
  *
  * Nothing is loaded or published unless the host or a descendant carries the matching entrance (`data-sgs-me~="state"`,
- * or `~="open"` for `setOpenState`) or `data-sgs-state-paint` (the block's own CSS paints the state), so a block with
- * neither costs nothing. `data-sgs-dir` is written next to `step-changed`
+ * or `~="open"` for `setOpenState`), so a block with no such motion costs nothing; a state that CSS outside the host paints is
+ * published with `{ always: true }`. `data-sgs-dir` is written next to `step-changed`
  * (`assets/css/motion-triggers.css` mirrors a step's horizontal travel under `back`). No inline style is written.
  *
  * @package
  */
 
-// A state is heard by an entrance (`data-sgs-me~="state"`) or by the block's own CSS (`data-sgs-state-paint`).
-const STATE_TARGETS = '[data-sgs-me~="state"], [data-sgs-state-paint]';
+const STATE_TARGETS = '[data-sgs-me~="state"]';
 const OPEN_TARGETS = '[data-sgs-me~="open"]';
 const DIR_ATTRIBUTE = 'data-sgs-dir';
 const DIRECTIONS = [ 'forward', 'back' ];
@@ -61,12 +60,13 @@ export function hasStateMotion( host ) {
 /**
  * Run a call against the state helper when the host has state motion.
  *
- * @param {Element}  host State host.
- * @param {Function} call Receives the module.
+ * @param {Element}  host           State host.
+ * @param {Function} call           Receives the module.
+ * @param {boolean}  [always=false] Run it whether or not an entrance under the host listens.
  * @return {Promise<boolean>} True when the call ran.
  */
-function withMotionState( host, call ) {
-	if ( ! hasStateMotion( host ) ) {
+function withMotionState( host, call, always = false ) {
+	if ( ! always && ! hasStateMotion( host ) ) {
 		return Promise.resolve( false );
 	}
 	return loadMotionState().then( ( mod ) => {
@@ -81,13 +81,17 @@ function withMotionState( host, call ) {
 /**
  * Play a per-event state, replaying it when it is already set (a second failed submit shakes again).
  *
- * @param {Element} host State host.
- * @param {string}  name State name.
+ * @param {Element} host                   State host.
+ * @param {string}  name                   State name.
+ * @param {Object}  [options]              Options.
+ * @param {boolean} [options.always=false] Publish it for CSS outside the host too (the box round it), not for entrances alone.
  * @return {Promise<boolean>} True when published.
  */
-export function pulseState( host, name ) {
-	return withMotionState( host, ( mod ) =>
-		mod.pulseMotionState( host, name )
+export function pulseState( host, name, { always = false } = {} ) {
+	return withMotionState(
+		host,
+		( mod ) => mod.pulseMotionState( host, name ),
+		always
 	);
 }
 

@@ -13,15 +13,23 @@ const box = ( children, attributes = {} ) => ( { name: 'sgs/container', draftRef
 
 test( 'MUST FAIL: the box holding a linked form takes the anchor and the gap', () => {
 	const card = box( [ form( 'careers' ) ] );
-	anchorFormBoxes( [ box( [ card ] ) ], { gapOf: () => 24 } );
+	anchorFormBoxes( [ box( [ card ] ) ], { arrivalOf: () => ( { gap: 24, ring: null } ) } );
 	assert.equal( card.attributes.anchor, 'careers' );
 	assert.equal( card.attributes.sgsCustomCss, '& { scroll-margin-top: 24px; }' );
+} );
+
+test( 'MUST FAIL: the ring the opener draws is the box\'s Custom CSS, played while the form\'s arrived state is on', () => {
+	const card = box( [ form( 'careers' ) ] );
+	anchorFormBoxes( [ card ], { arrivalOf: () => ( { gap: null, ring: { colour: 'rgba(1,2,3,.75)', width: 8, duration: 1600, delay: 650, easing: 'ease-out' } } ) } );
+	assert.match( card.attributes.sgsCustomCss, /&:has\(\[data-sgs-motion-state~="arrived"\]\) \{ animation: arrival-ring 1600ms ease-out 650ms; \}/ );
+	assert.match( card.attributes.sgsCustomCss, /@keyframes arrival-ring \{.*40% \{ box-shadow: 0 0 0 8px rgba\(1,2,3,\.75\); \} \}/ );
+	assert.equal( card.innerBlocks[ 0 ].attributes.arrivalRingColour, undefined );
 } );
 
 test( 'no gap drawn: the anchor alone; a form that is not linked is left as it is', () => {
 	const card = box( [ form( 'careers' ) ] );
 	const plain = box( [ { name: 'sgs/form', attributes: { formId: 'inline' }, innerBlocks: [] } ] );
-	anchorFormBoxes( [ card, plain ], { gapOf: () => null } );
+	anchorFormBoxes( [ card, plain ], { arrivalOf: () => ( { gap: null, ring: null } ) } );
 	assert.deepEqual( card.attributes, { anchor: 'careers' } );
 	assert.deepEqual( plain.attributes, {} );
 } );
@@ -29,7 +37,7 @@ test( 'no gap drawn: the anchor alone; a form that is not linked is left as it i
 test( 'a box with an id of its own keeps it, and the links follow', () => {
 	const card = box( [ form( 'careers' ) ], { anchor: 'apply' } );
 	const link = { name: 'sgs/button', attributes: { url: '?role=Driver#careers' } };
-	anchorFormBoxes( [ link, card ], { gapOf: () => null } );
+	anchorFormBoxes( [ link, card ], { arrivalOf: () => ( { gap: null, ring: null } ) } );
 	assert.equal( card.attributes.anchor, 'apply' );
 	assert.equal( link.attributes.url, '?role=Driver#apply' );
 } );

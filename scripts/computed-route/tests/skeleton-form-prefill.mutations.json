@@ -24,8 +24,6 @@
 	{"file": "lib/skeleton-rules.mjs", "find": "y.tpl === loop.tpl );", "replace": "true );", "why": "a value is read from the control's own loop"},
 	{"file": "lib/skeleton-rules.mjs", "find": "'text' === h.where && field === h.path", "replace": "field === h.path", "why": "a value is the words an element prints"},
 	{"file": "lib/skeleton-rules.mjs", "find": "'text' === h.where && field === h.path", "replace": "'text' === h.where", "why": "a value is the words of the element printing the item path"},
-	{"file": "lib/skeleton-rules.mjs", "find": "( surface.formLinks || [] ).some( ( l ) => l.recordId === scope.id )", "replace": "( surface.formLinks || [] ).some( ( l ) => true )", "why": "a form takes its arrival ring from its own link"},
-	{"file": "lib/skeleton-rules.mjs", "find": "attributes: arrivalRing( e ) }", "replace": "attributes: {} }", "why": "the form that roots a saved form post carries the ring"},
 	{"file": "lib/skeleton-propose.mjs", "find": "pageMap, formLinks, megaOpeners", "replace": "pageMap, megaOpeners", "why": "the rules know the page's links to saved forms"},
 	{"file": "lib/fill-form.mjs", "find": "( folder ? prefillParams( { folder, record: facts, component: own } ) : [] )", "replace": "[]", "why": "a field a form opener sets reads the query"},
 	{"file": "lib/fill-form.mjs", "find": "const owner = formOwner( rec );", "replace": "const owner = null;", "why": "a field built from the schema (no target) reads the served page's openers, not its enclosing form's"},

@@ -888,12 +888,12 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		rootRow && cls.choiceFlow.notes.length && ( rootRow.slotNotes = [ ...( rootRow.slotNotes || [] ), ...cls.choiceFlow.notes ] );
 	}
 	const skeleton = flowNode ? [ ...flowSides.before, ...[].concat( rootNode || [] ), ...flowSides.after ] : formStepNodes( formHostNodes( [].concat( rootNode || [] ), { factRecord } ), { factRecord, surfaceKind, component: 'form' === surfaceKind ? view.recordOf( scope?.id )?.dc ?? null : null, ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr, slotOf: ( part ) => formPartSlot( db, calSettings( 'sgs/form' ), part ), idxFor: logicReader( handoffOf( facts ) ) } ) } );
-	// The box holding a linked form takes its anchor, with the gap the draft's form opener leaves under the header
+	// The box holding a linked form takes its anchor, with the gap under the header and the ring the draft's form opener draws
 	// (lib/skeleton-form-prefill.mjs::anchorFormBoxes).
-	'form' !== surfaceKind && anchorFormBoxes( skeleton, { gapOf: ( node ) => {
+	'form' !== surfaceKind && anchorFormBoxes( skeleton, { arrivalOf: ( node ) => {
 		const key = Object.keys( nodeOfKey ).find( ( k ) => nodeOfKey[ k ] === node );
 		const component = key ? view.entry( m.byKey[ key ] )?.template.component : null;
-		return formArrivalOf( { folder: handoffOf( facts ), record: { sources: view.sources }, component } ).gap;
+		return formArrivalOf( { folder: handoffOf( facts ), record: { sources: view.sources }, component } );
 	} } );
 	// The drawer's top-row icon slot: a group of icon-only Site Info links in the top row (lib/skeleton-drawer-slot.mjs).
 	const iconGroups = rootNode && R.drawerIconRun && rootNode.name === R.drawerIconRun.slot.block ? [ ...Object.entries( nodeOfKey ), ...iconNodes ].filter( ( [ k, n ] ) => R.drawerIconRun.block === n.name && n.siteInfoRow?.length && cls.inTopRow( m.byKey[ k ] ) ).map( ( [ k ] ) => k ) : [];

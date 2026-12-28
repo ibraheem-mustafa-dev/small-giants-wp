@@ -679,7 +679,7 @@ function initForms() {
 		// A link that lands on this form, on load or on a press later, plays its `arrived` state.
 		const arrive = () =>
 			linkLandsOn( formRoot, window.location.hash ) &&
-			pulseState( formRoot, 'arrived' );
+			pulseState( formRoot, 'arrived', { always: true } );
 		arrive();
 		window.addEventListener( 'hashchange', arrive );
 		document.addEventListener( 'click', ( event ) => {

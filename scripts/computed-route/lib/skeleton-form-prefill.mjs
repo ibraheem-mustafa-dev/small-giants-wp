@@ -10,7 +10,7 @@
 // The control becomes an `sgs/button` linking `?<field>=<value>…#<form anchor>` (the query comes BEFORE the hash: a form field's
 // `valueFromParam` reads the query string), and each prefilled field of the saved form carries `valueFromParam` (lib/fill-form.mjs).
 // The opener also says where the reader lands: the anchor goes on the box that holds the form (`anchorFormBoxes`), with the gap the
-// opener leaves under the header, and the ring it animates on that box becomes the form's arrival ring (`formArrivalOf`).
+// opener leaves under the header and the ring it animates on that box, both as the box's Custom CSS (`formArrivalOf`).
 import { draftLogicOf } from './skeleton-narrowing.mjs';
 import { scopedCssPuts } from './fill-width-gate.mjs';
 import { keyName, isThisMember, isFn, subtree, propName } from './intake-ast.mjs';
@@ -155,10 +155,17 @@ export function formArrivalOf( { folder, record, component } ) {
 	};
 }
 
+// What the box holding a linked form draws when a link lands on it, as its own Custom CSS: the gap under the header, and the ring
+// that grows and fades while the form's `arrived` state is on (plugins/sgs-blocks/src/blocks/form/view.js).
+function arrivalCss( { gap, ring } ) {
+	const own = gap ? `& { scroll-margin-top: ${ gap }px; }` : '';
+	return [ own, ring ? `@media (prefers-reduced-motion: no-preference) { &:has([data-sgs-motion-state~="arrived"]) { animation: arrival-ring ${ ring.duration }ms ${ ring.easing } ${ ring.delay }ms; } } @keyframes arrival-ring { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 ${ ring.width }px ${ ring.colour }; } }` : '' ].filter( Boolean ).join( ' ' );
+}
+
 // A linked form is reached at the box that holds it (the draft scrolls `form.parentElement`): that box takes the form's anchor,
-// with `gapOf( formNode )` as its scroll margin under the header. A box already anchored keeps its id, and the links to the form
+// with what `arrivalOf( formNode )` ({ gap, ring }) says the draft draws there. A box already anchored keeps its id, and the links to the form
 // follow it. Changes `tree` in place.
-export function anchorFormBoxes( tree, { gapOf } ) {
+export function anchorFormBoxes( tree, { arrivalOf } ) {
 	const links = [];
 	const renamed = new Map();
 	const walk = ( node, box ) => {
@@ -167,8 +174,8 @@ export function anchorFormBoxes( tree, { gapOf } ) {
 		if ( slug && box ) {
 			const own = ( box.attributes ||= {} ).anchor;
 			own && own !== slug ? renamed.set( slug, own ) : ( box.attributes.anchor = slug );
-			const gap = gapOf( node );
-			const puts = gap ? scopedCssPuts( box, { css: `& { scroll-margin-top: ${ gap }px; }`, label: 'gap under the header when a link lands here', index: slug.replace( /[^a-z0-9]/g, '' ), why: 'form arrival' } ) : [];
+			const css = arrivalCss( arrivalOf( node ) );
+			const puts = css ? scopedCssPuts( box, { css, label: 'where a link to this form lands', index: slug.replace( /[^a-z0-9]/g, '' ), why: 'form arrival' } ) : [];
 			puts.forEach( ( w ) => ( box.attributes[ w.attr ] = w.value ) );
 		}
 		( node.innerBlocks || [] ).forEach( ( child ) => walk( child, 'sgs/container' === node.name ? node : box ) );

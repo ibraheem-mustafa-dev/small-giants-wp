@@ -43,7 +43,6 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-icon-circle.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/field-edge-colour.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/file-zone-native-border.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/sent-view.php';
-require_once dirname( __DIR__, 3 ) . '/includes/forms/arrival-ring.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 
@@ -110,6 +109,9 @@ if ( null !== $referenced_form ) {
 		if ( 'sgs/form' === $definition_block['blockName'] ) {
 			$definition_block['attrs']['formId']       = $referenced_form->post_name;
 			$definition_block['attrs']['formIsLinked'] = false;
+			// A link can land on this form: its `arrived` state (view.js) is published through this module, for the Custom CSS of
+			// the box holding the form to paint.
+			wp_enqueue_script_module( '@sgs/motion-state-loader' );
 		}
 		$form_markup .= render_block( $definition_block );
 	}
@@ -1695,13 +1697,6 @@ if ( $sgs_form_border['mobile'] ) {
 	$sgs_form_supports_css .= sgs_emit_tier_decls( $sgs_form_sel, array( 'mobile' => $sgs_form_border['mobile'] ) );
 }
 
-// The arrival ring (includes/forms/arrival-ring.php). Its state helper is listed for the view script only on a form that has one.
-$sgs_arrival_ring_css = sgs_form_arrival_ring_css( $attributes, $sgs_form_uid );
-if ( '' !== $sgs_arrival_ring_css ) {
-	$sgs_form_supports_css .= $sgs_arrival_ring_css;
-	wp_enqueue_script_module( '@sgs/motion-state-loader' );
-}
-
 // ── WS-4 wrapper via SGS_Container_Wrapper ─────────────────────────────────
 // tag='div' — the form block outer wrapper is always a <div>; the <form>
 // element is the inner .sgs-form__inner child.
@@ -1724,8 +1719,7 @@ $sgs_form_output = SGS_Container_Wrapper::render(
 			'data-form-id'           => esc_attr( $form_id ),
 			'data-store-submissions' => $store_submissions ? 'true' : 'false',
 			'data-saved-progress'    => $sgs_form_saved_on ? 'true' : 'false',
-		) + ( empty( $attributes['successHidesBeside'] ) ? array() : array( 'data-sgs-hides-beside' => 'true' ) )
-			+ ( '' === $sgs_arrival_ring_css ? array() : array( 'data-sgs-state-paint' => 'true' ) ),
+		) + ( empty( $attributes['successHidesBeside'] ) ? array() : array( 'data-sgs-hides-beside' => 'true' ) ),
 	)
 );
 
