@@ -593,6 +593,12 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in insts}
     jobs.update({f'b:{i["key"]}': RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in marked})
     results = rn.render_many(H.slug_of(short), jobs, content, inner)
+    # A paint state with its own `harness` stand-ins (a product with options beside the simple one) is drawn under them.
+    for st in fixture.get('paintStates') or []:
+        key = f"paint-{st['name']}"
+        if st.get('harness') and key in jobs:
+            other = LI.LookRenderer(PLUGIN, {**fixture, 'harness': {**(fixture.get('harness') or {}), **st['harness']}}, FIXTURES_DIR, short, outside)
+            results.update(other.render_many(H.slug_of(short), {key: jobs[key]}, content, inner))
     section = section_shell(outside) if LI.in_section(fixture) and 'section' not in MUTATE else None
     shown = {k: framed(r, section) for k, r in results.items()}
     run = {'plugin': PLUGIN, 'children': children + (['container'] if section else []), 'results': shown, 'jobs': dict(jobs),
@@ -620,7 +626,8 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         if parts_only:
             els, state_classes = parts_only_paint(els, state_classes, elements, parts_only)
         paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props')), 'pathClasses': state_classes,
-                                    **({'partsOnly': True} if parts_only else {}), **({'replaces': True} if st.get('replaces') else {})}
+                                    **({'partsOnly': True} if parts_only else {}), **({'replaces': True} if st.get('replaces') else {}),
+                                    **({'unsure': True} if st.get('unsure') else {})}
     facts = setting_facts(bridge, reader, parts)
     record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
     if 'client' not in parts:

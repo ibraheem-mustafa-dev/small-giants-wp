@@ -103,8 +103,45 @@ function overlayAt( base, top, width ) {
 // carries `modeAt`, the fixture variants in force at each width. A view of a node that never draws some of the look's
 // parts carries them as `undrawn` (undrawnParts), which lib/fill-same-box.mjs::calSameBox never counts as the root's box.
 export function calibrationForNode( raw, node, { fixture = null, schema = null } = {} ) {
-	raw = foldPartsOnly( raw );
-	return withUndrawn( stateView( raw, node, { fixture, schema } ), raw, node );
+	const { look, unsure } = splitUnsure( foldPartsOnly( raw ) );
+	const view = withUndrawn( stateView( look, node, { fixture, schema } ), look, node );
+	return unsure.length && node && view ? withUnsure( view, unsure ) : view;
+}
+
+// An `unsure` state is a way the block draws that nothing on the node names (a product card for a product with options: its
+// product is read by the server). No node is judged against it; where it paints a property otherwise than the node's own
+// view does, the view lists that property as unsure (`unsure[ path ][ width ]`), so Fill has no baseline for it and writes
+// the draft's value (lib/fill-resolve-state.mjs::baselineSourceFn).
+const splits = new WeakMap();
+function splitUnsure( raw ) {
+	if ( ! raw || ! Object.values( raw.paintStates || {} ).some( ( s ) => s?.unsure ) ) {
+		return { look: raw, unsure: [] };
+	}
+	if ( ! splits.has( raw ) ) {
+		const all = Object.entries( raw.paintStates );
+		const paintStates = Object.fromEntries( all.filter( ( [ , s ] ) => ! s?.unsure ) );
+		splits.set( raw, { look: { ...raw, paintStates }, unsure: all.filter( ( [ , s ] ) => s?.unsure ).map( ( [ , s ] ) => s ) } );
+	}
+	return splits.get( raw );
+}
+
+const sureViews = new WeakMap();
+function withUnsure( view, states ) {
+	if ( ! sureViews.has( view ) ) {
+		const map = {};
+		for ( const state of states ) {
+			for ( const [ path, widths ] of Object.entries( state.elements || {} ) ) {
+				for ( const [ w, styles ] of Object.entries( widths || {} ) ) {
+					const own = view.elements?.[ path ]?.[ w ];
+					// `_own:<prop>` marks a property the block's stylesheet sets: a difference in it is a difference in the property.
+					const names = Object.keys( styles || {} ).filter( ( k ) => own && ( ! k.startsWith( '_' ) || k.startsWith( '_own:' ) ) && styles[ k ] !== own[ k ] ).map( ( k ) => k.replace( /^_own:/, '' ) );
+					names.length && ( ( map[ path ] ??= {} )[ w ] = [ ...new Set( [ ...( map[ path ]?.[ w ] || [] ), ...names ] ) ] );
+				}
+			}
+		}
+		sureViews.set( view, Object.keys( map ).length ? { ...view, unsure: map } : view );
+	}
+	return sureViews.get( view );
 }
 
 // A `partsOnly` state (a note beside a form's buttons, its step counter and saved notice: parts only a partner setting switches on)

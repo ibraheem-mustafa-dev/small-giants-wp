@@ -468,6 +468,10 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 		return { value, source: null };
 	};
 	return ( slot, w ) => {
+		// The block draws the part two ways here and the node cannot say which (lib/paint-state.mjs): no value is judged equal.
+		if ( cal?.unsure?.[ keyOfSlot( cal.elements, slot ) ]?.[ String( 1920 === w ? 1440 : w ) ]?.includes( prop ) ) {
+			return { value: undefined, source: 'context-unsure-look' };
+		}
 		if ( INHERITED.includes( prop ) && ! slot.includes( '::' ) ) {
 			const fs = ownFontPx( w );
 			// A block above the node can restyle the child blocks placed in it (lib/fill-parent-preset.mjs): that paint is what the node

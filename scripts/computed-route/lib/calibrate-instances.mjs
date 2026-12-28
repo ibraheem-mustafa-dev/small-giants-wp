@@ -227,7 +227,7 @@ export function planInstances( block, { rows, enumRows = [], schema, snapshot, f
 	// render (an empty layer's border and size) names in `props` the properties its render shape changes, and keeps only
 	// those, so the settings it was drawn with never read as the block's resting paint.
 	for ( const ps of fixture.paintStates || [] ) {
-		instances.push( { key: `paint-${ ps.name }`, attrs: variantAttributes( fixture.attributes, ps.attributes || {} ), inner: ps.inner, paintState: { name: ps.name, when: ps.when || {}, ...( Array.isArray( ps.props ) ? { props: ps.props } : {} ) } } );
+		instances.push( { key: `paint-${ ps.name }`, attrs: variantAttributes( fixture.attributes, ps.attributes || {} ), inner: ps.inner, paintState: { name: ps.name, when: ps.when || {}, ...( Array.isArray( ps.props ) ? { props: ps.props } : {} ), ...( ps.unsure ? { unsure: true } : {} ) } } );
 	}
 	variants.forEach( ( vattrs, vi ) => {
 		instances.push( { key: `default-v${ vi }`, attrs: vattrs, variant: vi, isDefault: true } );
