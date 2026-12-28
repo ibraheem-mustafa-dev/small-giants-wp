@@ -21,6 +21,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsErrorTextDecoration: { type: 'string' },
 	sgsErrorTextAlign: { type: 'string' },
 	sgsErrorColour: { type: 'string' },
+	sgsFieldPlaceholderColour: { type: 'string' },
 	sgsFieldLabelTextDecoration: { type: 'string' },
 	sgsFieldWrapGap: { type: 'object' },
 	sgsItemMargin: { type: 'object' },

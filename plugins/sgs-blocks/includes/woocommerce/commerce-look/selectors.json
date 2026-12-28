@@ -688,6 +688,14 @@
 				"action": "tick-order-note"
 			}
 		},
+		"field_placeholder": {
+			"checkout": ".wc-block-components-text-input input::placeholder",
+			"label": "Example words inside the text boxes",
+			"columns": ["colour"],
+			"wc_version": "11.2.1",
+			"state": "checkout page; any user; any width: an empty text box holding example words; a pseudo-element never matches a query, so the drift probe leaves this row out",
+			"probe": false
+		},
 		"field_label": {
 			"cart": ".wc-block-components-text-input label",
 			"checkout": ".wc-block-components-text-input label, .wc-blocks-components-select__label",

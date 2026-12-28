@@ -383,6 +383,7 @@ return array(
 	'sgsFieldLineHeightUnit' => array( 'type' => 'string' ),
 	'sgsFieldMinHeight' => array( 'type' => 'string' ),
 	'sgsFieldPadding' => array( 'type' => 'object' ),
+	'sgsFieldPlaceholderColour' => array( 'type' => 'string' ),
 	'sgsFieldShadow' => array( 'type' => 'string' ),
 	'sgsFieldShadowColour' => array( 'type' => 'string' ),
 	'sgsFieldTextTransform' => array( 'type' => 'string' ),

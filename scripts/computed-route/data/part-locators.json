@@ -644,6 +644,13 @@
 				"field-text-input": {
 					"sameAs": "fields"
 				},
+				"field-placeholder": {
+					"_comment": "The example words inside a text box that shows its label: the colour the draft states for them.",
+					"from": "fields",
+					"self": true,
+					"match": {},
+					"pseudo": "::placeholder"
+				},
 				"field-label": {
 					"_comment": "A field's label; a field the draft draws with placeholder words and no label shown reads its placeholder instead, the words WooCommerce's floating label shows inside an empty field (EC-199, EC-209).",
 					"from": "fields",
