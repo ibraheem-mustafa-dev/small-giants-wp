@@ -14,12 +14,13 @@ import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-body { margin: 0 } .tile, .linked { cursor: default; padding: 20px } .row { cursor: grab; display: flex } .track { cursor: grab }
+body { margin: 0 } .tile, .linked { cursor: default; padding: 20px } .row { cursor: grab; display: flex } .track { cursor: grab } .consent { cursor: pointer }
 </style></head><body>
 <div class="tile"><p>One</p><p><span>Two</span></p></div>
 <div class="linked"><p>One</p><a href="#x">Read more</a></div>
 <div class="row"><div class="card"><p>Card</p></div></div>
 <div class="deck"><div class="track"><div class="card slide"><p>Slide</p></div></div><a href="#n">Next</a></div>
+<label class="consent"><input type="checkbox"><span>I agree</span></label>
 </body></html>`;
 
 let served;
@@ -28,7 +29,7 @@ before( async () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-pointer-inherit-' ) );
 	fs.writeFileSync( path.join( dir, 'index.html' ), HTML );
 	served = await serveDraft( dir );
-	const tree = [ '.tile', '.linked' ].map( ( draftRef ) => ( { name: 'sgs/container', draftRef, attributes: {} } ) ).concat( { name: 'sgs/container', draftRef: '.row', attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.card', attributes: {} } ] }, { name: 'sgs/container', draftRef: '.deck', draftSlots: { '.track': '.track', '.arrow': 'a' }, attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.slide', attributes: {} } ] } );
+	const tree = [ '.tile', '.linked' ].map( ( draftRef ) => ( { name: 'sgs/container', draftRef, attributes: {} } ) ).concat( { name: 'sgs/container', draftRef: '.row', attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.card', attributes: {} } ] }, { name: 'sgs/container', draftRef: '.deck', draftSlots: { '.track': '.track', '.arrow': 'a' }, attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.slide', attributes: {} } ] }, { name: 'sgs/container', draftRef: '.consent', attributes: {} } );
 	read = await readDraft( { url: served.url, nodes: skeletonNodes( tree ), headless: true, sweep: false } );
 } );
 after( () => served?.close() );
@@ -51,6 +52,11 @@ test( 'MUST FAIL: the pointer shape is read, and a box says which inherited styl
 	assert.ok( at( '0:' ).sameInside.includes( 'cursor' ) );
 	assert.ok( at( '2:' ).sameInside.includes( 'cursor' ) );
 	assert.ok( ! at( '1:' ).sameInside.includes( 'cursor' ), 'a link inside keeps its hand' );
+} );
+
+test( 'MUST FAIL: a tick box keeping the browser arrow does not take the hand off the words beside it', () => {
+	const consent = Object.values( read.widths[ 1440 ] ).find( ( x ) => 'pointer' === x.styles?.cursor && x.sameInside );
+	assert.ok( consent.sameInside.includes( 'cursor' ) );
 } );
 
 const ext = [ 'sgsCustomCss', 'sgsCustomCssId', 'sgsCustomCssNote' ].map( ( a ) => ( { block_slug: 'sgs/card', attr_name: a, attr_type: 'string', source: 'sgs-ext' } ) );

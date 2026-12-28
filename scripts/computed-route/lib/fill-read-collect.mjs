@@ -246,6 +246,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	// The inherited properties every element inside a box shows the same as the box does (`sameInside`): one of them written on
 	// the box passes nothing inside that the draft does not already show (the leak guard, lib/fill-residual-css.mjs).
 	const SAME_PROPS = [ ...TEXT_PROPS, 'cursor', 'direction', 'text-align', 'text-shadow', 'text-underline-offset', 'text-wrap' ];
+	// A form control left at the browser's own pointer shape never takes the box's, so it does not count against it.
+	const ownShape = ( x, cursor ) => x.matches( 'input, select, textarea, button' ) && /^(auto|default)$/.test( cursor );
 	const sameInside = ( el ) => {
 		const own = getComputedStyle( el );
 		let same = SAME_PROPS.map( ( name ) => [ name, own.getPropertyValue( name ) ] );
@@ -254,7 +256,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				break;
 			}
 			const s = getComputedStyle( x );
-			same = same.filter( ( [ name, value ] ) => s.getPropertyValue( name ) === value );
+			same = same.filter( ( [ name, value ] ) => s.getPropertyValue( name ) === value || ( 'cursor' === name && ownShape( x, s.cursor ) ) );
 		}
 		return same.map( ( [ name ] ) => name );
 	};
