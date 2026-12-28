@@ -70,6 +70,16 @@ test( 'MUST FAIL: a revealed target\'s hover look is read while its state is ope
 	} );
 } );
 
+test( 'MUST FAIL: what stands around a revealed target is measured while its state is open', async () => {
+	await withPage( async ( page, cdp ) => {
+		await page.addStyleTag( { content: '*:has(> p.secret){display:flex!important}p.secret{position:static!important;flex-shrink:3}' } );
+		const jobs = [ { id: 'secret', finder: 'p.secret', root: true, owner: 0, reveal: SECRET } ];
+		const out = await readRevealed( { page, cdp, jobs, props: PROPS, measure: 0.5 } );
+		assert.equal( out.items?.secret?.shrink, '3' );
+		assert.equal( await page.locator( 'p.secret' ).count(), 0, 'the state is put back' );
+	} );
+} );
+
 test( 'negative control: a state whose component is not mounted reads nothing and says why; no job with a state reads nothing', async () => {
 	await withPage( async ( page, cdp ) => {
 		const out = await readRevealed( { page, cdp, jobs: [ { id: 'secret', finder: 'p.secret', reveal: { ...SECRET, component: 'Nope' } } ], props: PROPS } );

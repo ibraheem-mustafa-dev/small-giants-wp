@@ -165,9 +165,10 @@ const REVEAL_SLOT = 'revealed-read';
 // no item at load, lib/skeleton-child-slots.mjs::unitSlots). The rest read finds none of them; for each state the keys are set
 // on the live component (lib/intake-state.mjs::setDraftState, the path intake revealed them by), the re-render settles, the
 // state's targets are read as the rest read reads every target (`props`, `pseudo`: the collectMany lists for this width) and,
-// with `cdp`, their declared values, then the state is put back. Returns { widths: { id: snapshot }, declared: { id: values },
-// unreached: [ { ids, reason } ] }; a state that cannot be set leaves its targets missing, with the reason.
-export async function readRevealed( { page, cdp = null, jobs, props, pseudo = null, states = [], log = () => {} } ) {
+// with `cdp`, their declared values, then the state is put back; with `measure` (a px tolerance) what stands around each element
+// (flexItemsInPage) is read in that state too. Returns { widths: { id: snapshot }, declared: { id: values }, items: { id: flex
+// item }, unreached: [ { ids, reason } ] }; a state that cannot be set leaves its targets missing, with the reason.
+export async function readRevealed( { page, cdp = null, jobs, props, pseudo = null, states = [], measure = null, log = () => {} } ) {
 	const out = { widths: {}, declared: {}, unreached: [] };
 	const groups = new Map();
 	for ( const j of jobs.filter( ( x ) => x.reveal ) ) {
@@ -186,6 +187,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 			await fontsReady( page );
 			await picturesReady( page );
 			Object.assign( out.widths, await page.evaluate( collectMany, [ g.jobs, COLLECT, RESOLVE, PAINT_SRC, props, pseudo, SCOPE_ATTR ] ) );
+			null !== measure && Object.assign( out.items ??= {}, await page.evaluate( flexItemsInPage, [ g.jobs, RESOLVE, measure ] ) );
 			for ( const j of cdp ? g.jobs.filter( ( x ) => ! out.widths[ x.id ]?.missing ) : [] ) {
 				out.declared[ j.id ] = await declaredValues( cdp, j.finder, RESOLVE, null, { tokens: true } ).catch( () => null );
 			}
@@ -472,7 +474,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			result.widths[ width ] = await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, full ? PROPS : LENGTH_PROPS, full ? PSEUDO_PROPS : null, SCOPE_ATTR ] );
 			// A target only a draft state shows is read in that state, its declared values with it at the full widths.
 			const cdpRevealed = full && jobs.some( ( j ) => j.reveal ) ? await openDevtools( page ) : null;
-			const revealed = await readRevealed( { page, cdp: cdpRevealed, jobs, props: full ? PROPS : LENGTH_PROPS, pseudo: full ? PSEUDO_PROPS : null, states: full ? states : [], log } );
+			const revealed = await readRevealed( { page, cdp: cdpRevealed, jobs, props: full ? PROPS : LENGTH_PROPS, pseudo: full ? PSEUDO_PROPS : null, states: full ? states : [], measure: full ? PX_TOL : null, log } );
 			Object.assign( result.widths[ width ], revealed.widths );
 			revealed.unreached.forEach( ( u ) => {
 				trouble.push( `read ${ width }px: ${ u.ids.join( ', ' ) } not read` );
@@ -488,7 +490,8 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				}
 			}
 			if ( full ) {
-				flexItems[ width ] = await page.evaluate( flexItemsInPage, [ jobs, RESOLVE, PX_TOL ] );
+				// A target only a draft state shows is measured in that state: at rest its finder lands on another element.
+				flexItems[ width ] = { ...await page.evaluate( flexItemsInPage, [ jobs.filter( ( x ) => ! x.reveal ), RESOLVE, PX_TOL ] ), ...revealed.items };
 				const cdp = await openDevtools( page );
 				result.declared[ width ] = {};
 				result.declaredWritten[ width ] = {};
