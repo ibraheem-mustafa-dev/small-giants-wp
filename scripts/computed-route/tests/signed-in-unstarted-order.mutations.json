@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/signed-in-unstarted-order.mjs",
+		"find": "const unreached = list.slice( 1 );",
+		"replace": "const unreached = list;",
+		"why": "the reached step joins as an unreached one"
+	},
+	{
+		"file": "lib/signed-in-unstarted-order.mjs",
+		"find": "...( 1 === unreached.length ? unreached : [] )",
+		"replace": "",
+		"why": "a lone unreached step is written as the current step's look"
+	},
+	{
+		"file": "lib/signed-in-unstarted-order.mjs",
+		"find": "entry?.reached?.of === part",
+		"replace": "entry?.reached",
+		"why": "a part is read whose state is another's, and written from its copies"
+	},
+	{
+		"file": "lib/signed-in-unstarted-order.mjs",
+		"find": "keys.includes( held ) && held !== first",
+		"replace": "keys.includes( held )",
+		"why": "an order already in the first state counts as changed"
+	},
+	{
+		"file": "lib/signed-in-unstarted-order.mjs",
+		"find": "! Array.isArray( value ) && keys.includes( held )",
+		"replace": "keys.includes( held )",
+		"why": "a list of state names is rewritten as if it were a record"
+	}
+]

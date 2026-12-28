@@ -74,6 +74,7 @@ import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mj
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
 import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf } from './lib/part-look-signed-in.mjs';
+import { orderStates, reachedParts, readUnstartedOrder, withUnstarted } from './lib/signed-in-unstarted-order.mjs';
 import { readSignedOutViews, showsSignedOutViews, viewPartsOf } from './lib/part-look-signed-out.mjs';
 import { signedOutModes } from './lib/part-look-signed-out-modes.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
@@ -431,6 +432,19 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot, record: recordRows( db, loc.block ).rows } );
 		// A look a part takes only on the cards of products that need a choice first (lib/part-look-instances.mjs::choiceCardReads).
 		const looked = choiceCardReads( { reads, parts: spec.parts, products: catalogueRead?.products } );
+		// A step the order has not reached draws the base look, so one order is read again in the status table's first state, and its
+		// step joins the copies the looks beyond the settings are read from (lib/signed-in-unstarted-order.mjs).
+		let stepReads = reads;
+		const stepNames = reachedParts( liveMap?.beyondSettings?.[ loc.block ] ).filter( ( part ) => reads[ part ] );
+		const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
+		if ( loc.signedIn && ! noDraft && stepNames.length && ( pages.signin || signinRoute ) ) {
+			const table = orderStates( { idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads: shownAsOpened( reads ) } );
+			const unstarted = table && await guarded( () => readUnstartedOrder( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, pages, names: stepNames, table, widths: Object.keys( reads[ stepNames[ 0 ] ] ).map( Number ), log } ) );
+			if ( unstarted ) {
+				stepReads = withUnstarted( reads, unstarted.reads );
+				unstarted.note && notes.push( `${ surface }: ${ unstarted.note }` );
+			}
+		}
 		// Such a part is the base part's own element, so every look but the colours its block holds is the base part's alone.
 		const ownPart = ( part ) => ! spec.parts[ part ]?.choiceOf;
 		const ownOnly = ( byPart ) => Object.fromEntries( Object.entries( byPart ).filter( ( [ part ] ) => ownPart( part ) ) );
@@ -504,7 +518,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, layoutGaps: layoutGaps( { holders, rows: blockRowsOf } ), paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads: ownOnly( reads ) } ), ...hovers.looks ], spaced.used, modes.taken, ownOnly( reads ) ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, layoutGaps: layoutGaps( { holders, rows: blockRowsOf } ), paint: paintByPart( reads ), cssLooks: unusedLooks( [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads: ownOnly( stepReads ) } ), ...hovers.looks ], spaced.used, modes.taken, ownOnly( reads ) ), partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).
