@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/fill-residual-css.mjs", "find": "widths.every( ( w ) => presetSizeAt( hit.slug, toPx( out ), w ) === toPx( out ) )", "replace": "true", "why": "a stepped preset is named" },
+	{ "file": "lib/fill-token-ref.mjs", "find": "const off = 'font-size' === f.id ? steppedOff( slug, have[ slug ], w, draft ) : null;", "replace": "const off = null;", "why": "a setting takes a name that steps down" }
+]

@@ -618,7 +618,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				decline( look, look.usedAll ? 'used-by-a-block-setting' : line ? 'equal-to-block' : 'no-line' );
 				continue;
 			}
-			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );
+			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot, [ Number( w ) ] ).value ] ) );
 			if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {
 				decline( look, 'unsafe-css' );
 				out.notes.push( `${ refOf( node ) } ${ block }: the ${ look.property } of ${ look.part } (${ sel }) is not written, because it cannot be stated as safe CSS` );

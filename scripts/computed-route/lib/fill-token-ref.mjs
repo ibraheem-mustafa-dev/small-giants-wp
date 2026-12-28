@@ -16,6 +16,7 @@
 //   - colour (FR-32-28) and font family name the snapshot entry of the token the element uses (the bare slug);
 //   - any other token, a literal and a token the snapshot does not carry stay as the resolver wrote them, each with a row.
 // Radius, shadow, weight, line height, letter spacing, duration and easing are traced and reported, never written.
+import fs from 'node:fs';
 import { toPx, parseColour, deltaE, COLOUR_DE } from './normalise.mjs';
 import { READ_EPSILON } from './css-equivalence/tolerance.mjs';
 import { readTokens } from './tokens.mjs';
@@ -46,6 +47,20 @@ export const FAMILIES = [
 	{ id: 'duration', props: [ 'transition-duration' ], custom: 'duration', same: 'text', write: false },
 	{ id: 'easing', props: [ 'transition-timing-function' ], custom: 'easing', same: 'text', write: false },
 ];
+
+// The sizes the theme steps its display presets down to on small screens, read from its type scale: one entry per
+// `max-width` block, widest first. A client's fixed size never steps above itself (inc/type-scale-ranges.php).
+const TYPE_STEPS = [ ...fs.readFileSync( new URL( '../../../theme/sgs-theme/assets/css/type-scale.css', import.meta.url ), 'utf8' )
+	.replace( /\/\*[\s\S]*?\*\//g, '' )
+	.matchAll( /@media\s*\(max-width:\s*([\d.]+)px\)\s*\{([\s\S]*?)\}\s*\}/g ) ]
+	.map( ( [ , max, body ] ) => ( { max: Number( max ), sizes: Object.fromEntries( [ ...body.matchAll( /--wp--preset--font-size--([\w-]+):\s*([\d.]+)px/g ) ].map( ( m ) => [ m[ 1 ], Number( m[ 2 ] ) ] ) ) } ) )
+	.sort( ( a, b ) => b.max - a.max );
+
+// What a font-size preset of `px` renders at `width`.
+export function presetSizeAt( slug, px, width ) {
+	const step = TYPE_STEPS.filter( ( s ) => width <= s.max && slug in s.sizes ).at( -1 );
+	return step ? Math.min( step.sizes[ slug ], px ) : px;
+}
 
 export const familyOfProp = ( prop ) => FAMILIES.find( ( f ) => f.props.includes( prop ) ) ?? null;
 
@@ -166,11 +181,28 @@ export function traceRefs( { prop, draft, declaredAt, map, raw, fontPx = {} } ) 
 		} else if ( ! f.write ) {
 			row( 'literal', `${ f.id } is traced to ${ hit.token } but its setting holds a plain value, not a reference`, hit.token );
 		} else {
+			const off = 'font-size' === f.id ? steppedOff( slug, have[ slug ], w, draft ) : null;
+			if ( off ) {
+				row( 'literal', `the theme steps the size ${ slug } to ${ off.size }px at ${ off.width }, not the draft's ${ norm( draft[ off.width ] ) }`, hit.token );
+				continue;
+			}
 			out.widths[ w ] = f.ref( slug );
 			row( 'ref', `the element uses ${ hit.token }`, hit.token );
 		}
 	}
 	return out;
+}
+
+// Where the named size would render another size than the draft's: at its own width, or at a narrower width the draft
+// holds at the same size, which the setting leaves to the name. { width, size } or null.
+function steppedOff( slug, held, width, draft ) {
+	const px = toPx( held );
+	for ( const w of Object.keys( draft ).map( Number ) ) {
+		if ( w <= Number( width ) && norm( draft[ w ] ) === norm( draft[ width ] ) && Math.abs( presetSizeAt( slug, px, w ) - px ) > READ_EPSILON ) {
+			return { width: w, size: presetSizeAt( slug, px, w ) };
+		}
+	}
+	return null;
 }
 
 const isObj = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );

@@ -145,7 +145,8 @@ test( 'MUST FAIL, end to end: a code value its render overrides is written as re
 const named = () => [ ...result.unmapped, ...result.settled.filter( ( s ) => 'residual-css' === s.reason ).map( ( s ) => ( { ...s, reason: s.detail } ) ) ];
 
 test( 'MUST FAIL, end to end: properties the code declares beyond Fill\'s list are read and named, a height from its declared value, never dropped', () => {
-	const noteNode = named().find( ( u ) => 'cursor' === u.property )?.node;
+	// The pointer's shape is read on every element, so the note is the one that shows a hand.
+	const noteNode = named().find( ( u ) => 'cursor' === u.property && /pointer/.test( JSON.stringify( u.value ) ) )?.node;
 	const note = named().filter( ( u ) => u.node === noteNode );
 	const by = Object.fromEntries( note.map( ( u ) => [ u.property, u ] ) );
 	assert.ok( by.position && /relative/.test( JSON.stringify( by.position.value ) ), JSON.stringify( note.map( ( u ) => u.property ) ) );

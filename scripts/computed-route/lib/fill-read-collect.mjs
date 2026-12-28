@@ -243,6 +243,42 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 		return TEXT_PROPS.filter( ( _, i ) => seen[ i ].size > 1 );
 	};
+	// The inherited properties every element inside a box shows the same as the box does (`sameInside`): one of them written on
+	// the box passes nothing inside that the draft does not already show (the leak guard, lib/fill-residual-css.mjs).
+	const SAME_PROPS = [ ...TEXT_PROPS, 'cursor', 'direction', 'text-align', 'text-shadow', 'text-underline-offset', 'text-wrap' ];
+	const sameInside = ( el ) => {
+		const own = getComputedStyle( el );
+		let same = SAME_PROPS.map( ( name ) => [ name, own.getPropertyValue( name ) ] );
+		for ( const x of el.querySelectorAll( '*' ) ) {
+			if ( ! same.length ) {
+				break;
+			}
+			const s = getComputedStyle( x );
+			same = same.filter( ( [ name, value ] ) => s.getPropertyValue( name ) === value );
+		}
+		return same.map( ( [ name ] ) => name );
+	};
+	// A pointer shape carried down from a read box that shows it on everything inside is that box's to write: stated again on
+	// each part it would outrank what the box shows while a visitor drags. A box of another block keeps the shape off itself
+	// where a part of it shows another one (arrows drawn outside the draft's own row), so the inner block states its own.
+	const whole = new Map();
+	let readAt = null;
+	const carried = ( el, owner, cursor ) => {
+		if ( undefined === cursor ) {
+			return false;
+		}
+		readAt ??= jobs.filter( ( x ) => ! x.stampOnly ).map( ( x ) => [ resolve( x.finder ), x.owner ] ).filter( ( [ e ] ) => e );
+		let up = el.parentElement;
+		while ( up && ! readAt.some( ( [ e ] ) => e === up ) ) {
+			up = up.parentElement;
+		}
+		if ( ! up || getComputedStyle( up ).cursor !== cursor ) {
+			return false;
+		}
+		whole.has( up ) || whole.set( up, sameInside( up ).includes( 'cursor' ) );
+		const owners = readAt.filter( ( [ e ] ) => e === up ).map( ( [ , o ] ) => o );
+		return whole.get( up ) && ( owners.includes( owner ) || owners.some( ( o ) => readAt.every( ( [ e, x ] ) => x !== o || getComputedStyle( e ).cursor === cursor ) ) );
+	};
 	// The text sizes an element carries that nothing drawn in it shows (`unshownText`): `font-size` and `line-height` size words and the
 	// line a box of inline content lays them on, so an element whose every word and line states its own (a <button> row with the browser's
 	// 13.333px round spans of 12px and 19px) shows neither. A control's own words, a pseudo-element's, and an empty element a script may
@@ -315,6 +351,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 		const mixed = j.root ? mixedText( el, [ ...others, ...pinned, ...symbols ].map( resolve ).filter( ( p ) => p && p !== el && el.contains( p ) ) ) : [];
 		mixed.length && ( snap.mixedText = mixed );
+		j.root && ( snap.sameInside = sameInside( el ) );
+		carried( el, j.owner, snap.styles?.cursor ) && delete snap.styles.cursor;
 		const unshown = unshownText( el );
 		unshown.length && ( snap.unshownText = unshown );
 		const borrowed = notOwnText( el );

@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "carried( el, j.owner, snap.styles?.cursor ) && delete snap.styles.cursor;", "replace": "", "why": "a carried pointer shape is stated on every part inside"},
+	{"file": "lib/fill-read.mjs", "find": "'align-self', 'cursor' ] )", "replace": "'align-self' ] )", "why": "the pointer's shape is not read"},
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( ! inside && ( leaks.length", "replace": "if ( ( leaks.length", "why": "an unread inner block stops a style every inner element shows"},
+	{"file": "lib/fill-read-collect.mjs", "find": "same = same.filter( ( [ name, value ] ) => s.getPropertyValue( name ) === value );", "replace": "same = same.filter( () => true );", "why": "a box claims its inner elements all match"},
+	{"file": "lib/fill-residual-css.mjs", "find": "( ! isInherited( canon ) || 'cursor' === canon )", "replace": "! isInherited( canon )", "why": "the arrow nothing asked for is written on every block"},
+	{"file": "lib/fill-read-collect.mjs", "find": "owners.some( ( o ) => readAt.every( ( [ e, x ] ) => x !== o || getComputedStyle( e ).cursor === cursor ) )", "replace": "owners.length > 0", "why": "an inner block loses its shape where the outer block's part shows another one and no rule can be written on it"}
+]

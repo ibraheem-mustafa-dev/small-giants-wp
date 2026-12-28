@@ -64,7 +64,8 @@ export const FLEX_SIZE_PROPS = [ 'flex-basis' ];
 // lib/fill-scroll-row.mjs can tell a row whose cards rest against the screen edge (`auto`) from one that holds them in line.
 export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property', 'grid-template-rows', 'scroll-padding-left' ];
 // `align-self` is read on every element, declared or not: a ratio box's start is stated by the read (lib/fill-read-collect.mjs).
-export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS, 'align-self' ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
+// `cursor` is read on every element too: the draft's pointer shape is often declared on a box or a part no setting names.
+export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS, 'align-self', 'cursor' ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
 
 // Playwright, from the route's own pinned install (scripts/computed-route/node_modules, FR-48-75).
 export async function loadChromium() {

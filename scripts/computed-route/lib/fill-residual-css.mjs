@@ -29,6 +29,7 @@
 // Values per width follow the width ladder's ranges (lib/fill-width-ladder.mjs::widthSpans: the sweep's threshold, snapped to
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
+import { presetSizeAt } from './fill-token-ref.mjs';
 import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
@@ -460,13 +461,14 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 	if ( 'box-shadow' === canon && values.length && values.every( ( [ w, v ] ) => zeroShadow( v ) && unpainted( w ) ) ) {
 		return { cls: 'unneeded', cause: 'a shadow whose offsets, blur and spread are all 0 paints nothing, and the block paints no shadow there' };
 	}
-	// An inherited property takes its parent's value, not its initial one, so an unmeasured paint proves nothing there.
+	// An inherited property takes its parent's value, not its initial one, so an unmeasured paint proves nothing there. The
+	// pointer's shape is the exception: reading `auto` means nothing above the element passes it another one.
 	const noOtherPaint = ( w ) => {
 		const painted = paintAt( cal, measuredPath( cal, slot ), canon, Number( w ) )?.value;
 		// A state's value is what a resting rule is undone with, so the resting paint settles nothing for it.
 		return undefined === painted || ( ! state && isUnsetValue( canon, painted, positionAt( w ) ) );
 	};
-	if ( ! isInherited( canon ) && values.length && values.every( ( [ w, v ] ) => isUnsetValue( canon, v, positionAt( w ) ) && noOtherPaint( w ) ) ) {
+	if ( ( ! isInherited( canon ) || 'cursor' === canon ) && values.length && values.every( ( [ w, v ] ) => isUnsetValue( canon, v, positionAt( w ) ) && noOtherPaint( w ) ) ) {
 		return { cls: 'unneeded', cause: `what ${ canon } computes to where nothing sets it, where calibration measured no other paint` };
 	}
 	// A property the block's own script paints from live data (how full the free-delivery bar is): the draft shows its sample, and a rule
@@ -479,8 +481,9 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 }
 
 // A value with each token the snapshot carries replaced by its reference: a palette colour (exact or within the route's
-// ΔE), a font family's first family, a font size or spacing preset of the same px. Returns { value, refs }.
-export function tokenised( prop, value, snapshot ) {
+// ΔE), a font family's first family, a font size or spacing preset of the same px. A font size is named only where the
+// preset renders it at every width in `widths` (the theme steps some down on small screens). Returns { value, refs }.
+export function tokenised( prop, value, snapshot, widths = WIDTHS ) {
 	if ( ! snapshot ) {
 		return { value, refs: [] };
 	}
@@ -503,7 +506,7 @@ export function tokenised( prop, value, snapshot ) {
 	const presets = 'font-size' === prop ? [ 'fontSizes', 'font-size' ] : ( /^(padding|margin)(-.+)?$|^(row-|column-)?gap$/.test( prop ) ? [ 'spacing', 'spacing' ] : null );
 	if ( presets && /^-?\d*\.?\d+px$/.test( out.trim() ) ) {
 		const hit = snapLength( toPx( out ), snapshot[ presets[ 0 ] ] || [] );
-		if ( hit && 'exact' === hit.kind ) {
+		if ( hit && 'exact' === hit.kind && ( 'font-size' !== prop || widths.every( ( w ) => presetSizeAt( hit.slug, toPx( out ), w ) === toPx( out ) ) ) ) {
 			refs.push( `${ out } is the ${ presets[ 1 ] } preset ${ hit.slug }` );
 			out = `var(--wp--preset--${ presets[ 1 ] }--${ hit.slug })`;
 		}
@@ -1190,8 +1193,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 						return at && ! at.missing && String( at.styles?.[ prop ] ?? '(unread)' ) !== String( all[ w ] );
 					} ).map( ( w ) => `${ kid.name } renders ${ reads.widths[ w ][ t.id ].styles?.[ prop ] ?? '(unread)' } at ${ w }` ) : [];
 				} );
-				if ( leaks.length ) {
-					refuse( r, `${ prop } is inherited and would pass to the blocks inside this one, whose draft elements differ (${ leaks.slice( 0, 3 ).join( '; ' ) })` );
+				// Where every element inside the draft's box shows the box's value, nothing is passed on that the draft does not show.
+				// The pointer's shape is written on a box only there, since a hand over words that cannot be pressed misleads.
+				const inside = '' === target.slot && widths.every( ( w ) => reads.widths?.[ w ]?.[ target.id ]?.sameInside?.includes( prop ) );
+				if ( ! inside && ( leaks.length || ( 'cursor' === prop && '' === target.slot ) ) ) {
+					refuse( r, `${ prop } is inherited and would pass to the blocks inside this one, whose draft elements differ (${ leaks.slice( 0, 3 ).join( '; ' ) || 'an element inside shows another value' })` );
 					continue;
 				}
 			}
@@ -1272,7 +1278,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			const refs = [];
 			const ranges = spans.ranges.map( ( s ) => {
-				const t = tokenised( prop, s.value, snapshot );
+				const t = tokenised( prop, s.value, snapshot, WIDTHS.filter( ( w ) => w >= s.range[ 0 ] && w <= s.range[ 1 ] ) );
 				refs.push( ...t.refs );
 				return { range: s.range, value: t.value };
 			} );
