@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-scrollbar.mjs",
+		"find": "if ( settings.colour && ! node.attributes?.[ settings.colour ] ) {",
+		"replace": "if ( false ) {",
+		"why": "the thumb the draft styles is not saved on its block"
+	},
+	{
+		"file": "lib/fill-scrollbar.mjs",
+		"find": "1 === stated.length && stated[ 0 ] !== site.thinWidth",
+		"replace": "false",
+		"why": "the draft's one thickness is not the site's"
+	}
+]

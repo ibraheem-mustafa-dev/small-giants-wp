@@ -689,8 +689,9 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...scrim.unmapped );
 		result.notes.push( ...scrim.notes );
 		// FR-48-8: the draft's scrollbar colours, written to the theme's scrollbar tokens (the same snapshot patch).
-		const bars = scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site: rawSnapshot?.settings?.custom?.scrollbar } );
+		const bars = scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site: rawSnapshot?.settings?.custom?.scrollbar, db } );
 		states.patch = mergePatch( states.patch, bars.patch );
+		result.writes.push( ...bars.writes );
 		states.patchEntries.push( ...bars.entries );
 		result.unmapped.push( ...bars.unmapped );
 		result.notes.push( ...bars.notes );

@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-scroll-row.mjs",
+		"find": "const selector = `& ${ child ? '> ' : '' }.${ part }`;",
+		"replace": "const selector = '&';",
+		"why": "the rule lands on the outer box, which does not slide"
+	},
+	{
+		"file": "lib/fill-scroll-row.mjs",
+		"find": "const css = widths.length === readAt.length ? body : tierRanges( widths )",
+		"replace": "const css = true ? body : tierRanges( widths )",
+		"why": "a phone-only row hides the bar at every width"
+	}
+]

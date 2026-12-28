@@ -7,8 +7,13 @@
 // scrollbar's width is one value for the whole site (the theme leaves it `auto`), so a draft scroller asking another width
 // is a named UNMAPPED row.
 // Returns { notes, unmapped } and writes into `sink` (lib/fill-state-tokens.mjs::createPatch).
+// A bar the draft styles through the `::-webkit-scrollbar` parts alone belongs to the one box instead: on a block with a
+// scrollbar setting the thumb is saved there, the track, corners and pointed-at thumb in that box's Custom CSS, and the one
+// thickness the draft states is the site's `thinWidth`.
 import { parseColour, deltaE, slugColourOf, snapColour, toHex, COLOUR_DE } from './normalise.mjs';
 import { createPatch, conflictRow } from './fill-state-tokens.mjs';
+import { scopedCssPuts } from './fill-width-gate.mjs';
+import { setAttr } from './tree.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
 export const COVERAGE_WRITES = [
@@ -82,9 +87,81 @@ export function scrollbarTokens( { items, snapshot, site = {}, sink } ) {
 	return out;
 }
 
+// A block's scrollbar settings: { colour: attr | null, element } (the framework DB's `scrollbar-color` / `scrollbar-width`
+// rows), or null where it has none.
+function barSettingsOf( db, block ) {
+	const rows = db?.prepare( "SELECT attr_name, css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_property IN ('scrollbar-color', 'scrollbar-width')" ).all( block ) ?? [];
+	return rows.length ? { colour: rows.find( ( r ) => 'scrollbar-color' === r.css_property )?.attr_name ?? null, element: rows[ 0 ].css_element } : null;
+}
+
+const clear = ( c ) => ! c || 0 === c.a;
+
+// The Custom CSS of what no setting holds of one bar, for the box `selector` names.
+function barCss( parts, selector, snapshot, holdsColour ) {
+	const colour = ( v ) => ( clear( parseColour( v ) ) ? null : `background-color: ${ asToken( parseColour( v ), snapshot ) };` );
+	const radius = ( v ) => ( v ? `border-radius: ${ v };` : null );
+	// The theme insets its thumb with a clear border; a draft that states none draws the thumb to the bar's edges.
+	const rules = {
+		'-track': [ colour( parts.track ), radius( parts.trackRadius ) ],
+		'-thumb': [ holdsColour ? null : colour( parts.thumb ), parts.thumbBorder ? null : 'border: 0;', radius( parts.thumbRadius ) ],
+		'-thumb:hover': [ colour( parts.hover ) ],
+	};
+	return Object.entries( rules ).map( ( [ part, decls ] ) => [ part, decls.filter( Boolean ).join( ' ' ) ] ).filter( ( [ , body ] ) => body )
+		.map( ( [ part, body ] ) => `${ selector }::-webkit-scrollbar${ part } { ${ body } }` ).join( ' ' );
+}
+
+// The bars the parts alone style, written to the blocks that hold them and to the site's thickness. Returns { writes, unmapped }.
+function partBars( { nodes, flat, refOf, reads, snapshot, site, sink, db } ) {
+	const out = { writes: [], unmapped: [] };
+	const bars = new Map();
+	for ( const rec of nodes ) {
+		const settings = barSettingsOf( db, rec.name );
+		let written = false;
+		for ( const t of rec.targets ) {
+			const parts = reads.widths?.[ 1440 ]?.[ t.id ]?.scrollbarParts;
+			if ( ! parts ) {
+				continue;
+			}
+			const key = JSON.stringify( parts );
+			const node = flat[ rec.index ];
+			const from = { node: refOf( node ), block: rec.name, slot: t.slot, index: rec.index };
+			bars.has( key ) || bars.set( key, { parts, from, held: false } );
+			if ( ! settings || written ) {
+				continue;
+			}
+			written = true;
+			bars.get( key ).held = true;
+			const put = ( attr, value, prop ) => {
+				const { before, after } = setAttr( node, { attr, value } );
+				out.writes.push( { node: from.node, index: rec.index, block: rec.name, slot: '', prop, covers: 'scrollbar-color', attr, before, after, widths: [ 1440 ], how: 'scrollbar' } );
+			};
+			if ( settings.colour && ! node.attributes?.[ settings.colour ] ) {
+				put( settings.colour, snapColour( toHex( parseColour( parts.thumb ) ), snapshot ).value, '(scrollbar thumb)' );
+			}
+			const element = String( settings.element ?? '' ).replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
+			const selector = element && ! [ 'wrapper', 'root' ].includes( element ) ? `& .sgs-${ rec.name.split( '/' )[ 1 ] }__${ element }` : '&';
+			const css = barCss( parts, selector, snapshot, !! settings.colour );
+			for ( const x of css ? scopedCssPuts( node, { css, index: rec.index, why: 'scrollbar parts', label: "Scrollbar: the draft's track, corners and pointed-at thumb" } ) : [] ) {
+				put( x.attr, x.value, `(scrollbar css) ${ x.prop }` );
+			}
+		}
+	}
+	const all = [ ...bars.values() ];
+	const stated = [ ...new Set( all.flatMap( ( b ) => [ b.parts.width, b.parts.height ] ).filter( ( v ) => /^[\d.]+px$/.test( v ?? '' ) ) ) ];
+	if ( 1 === stated.length && stated[ 0 ] !== site.thinWidth ) {
+		sink.set( [ 'settings', 'custom', 'scrollbar', 'thinWidth' ], stated[ 0 ], { ...all[ 0 ].from, state: 'scrollbar' } );
+	} else if ( stated.length > 1 ) {
+		out.unmapped.push( { ...all[ 0 ].from, property: 'scrollbar-width', value: stated.join( ', ' ), reason: 'the draft states more than one scrollbar thickness, and the site holds one' } );
+	}
+	for ( const b of all.filter( ( x ) => ! x.held && ! all.some( ( y ) => y.held && JSON.stringify( y.parts ) === JSON.stringify( x.parts ) ) ) ) {
+		out.unmapped.push( { ...b.from, property: 'scrollbar-color', value: b.parts.thumb, reason: 'no block holding this bar has a scrollbar setting' } );
+	}
+	return out;
+}
+
 // The scrollbar tokens of a whole surface: the scrollers read at the widest width, once each, as a patch of the client's
-// theme-snapshot.json. Returns { patch, entries, notes, unmapped }.
-export function scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site } ) {
+// theme-snapshot.json, and the bars one box holds. Returns { patch, entries, notes, unmapped, writes }.
+export function scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site, db } ) {
 	const sink = createPatch();
 	const items = [];
 	const seen = new Set();
@@ -99,7 +176,8 @@ export function scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site } ) 
 		}
 	}
 	const r = scrollbarTokens( { items, snapshot, site: site || {}, sink } );
-	return { patch: sink.patch, entries: sink.entries, notes: r.notes, unmapped: [ ...r.unmapped, ...sink.conflicts.map( conflictRow ) ] };
+	const own = partBars( { nodes, flat, refOf, reads, snapshot, site: site || {}, sink, db } );
+	return { patch: sink.patch, entries: sink.entries, notes: r.notes, unmapped: [ ...r.unmapped, ...own.unmapped, ...sink.conflicts.map( conflictRow ) ], writes: own.writes };
 }
 
 // Two snapshot patches as one (the keys are disjoint paths of the same object).

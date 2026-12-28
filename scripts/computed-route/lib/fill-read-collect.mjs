@@ -15,6 +15,85 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
 	// The one colour every visible shape of an element's inline drawings is painted in (fill and stroke), or null where it holds no drawing,
 	// a paint is no plain colour (a gradient) or the shapes use two or more.
+	// The draft's `::-webkit-scrollbar` rules that apply here, read from its stylesheets: a pointed-at thumb is no computed style.
+	let barRulesFound = null;
+	const barRules = () => {
+		if ( barRulesFound ) {
+			return barRulesFound;
+		}
+		barRulesFound = [];
+		const walk = ( rules ) => {
+			for ( const r of rules ) {
+				if ( r.selectorText ) {
+					for ( const sel of r.selectorText.split( ',' ) ) {
+						const m = /^(.*?)::-webkit-scrollbar(-thumb|-track)?(:hover)?$/.exec( sel.trim() );
+						m && barRulesFound.push( { base: m[ 1 ].trim() || '*', part: m[ 2 ] ? m[ 2 ].slice( 1 ) : 'bar', hover: !! m[ 3 ], style: r.style } );
+					}
+				} else if ( r.cssRules && ( ! r.media || window.matchMedia( r.media.mediaText ).matches ) ) {
+					walk( r.cssRules );
+				}
+			}
+		};
+		for ( const sheetOf of document.styleSheets ) {
+			try {
+				walk( sheetOf.cssRules );
+			} catch {
+				// A sheet from another origin cannot be read; it styles no draft bar.
+			}
+		}
+		return barRulesFound;
+	};
+	// What those rules state for one box's bar: the thumb, track and pointed-at thumb, its thickness and corners; null where
+	// none paints it or the box hides it.
+	const barParts = ( el ) => {
+		const mine = barRules().filter( ( r ) => {
+			try {
+				return el.matches( r.base );
+			} catch {
+				return false;
+			}
+		} );
+		const said = ( part, hover, prop ) => mine.filter( ( r ) => r.part === part && r.hover === hover ).map( ( r ) => r.style.getPropertyValue( prop ) ).filter( Boolean ).at( -1 ) ?? null;
+		if ( 'none' === said( 'bar', false, 'display' ) ) {
+			return null;
+		}
+		const parts = {
+			thumb: said( 'thumb', false, 'background-color' ),
+			track: said( 'track', false, 'background-color' ),
+			hover: said( 'thumb', true, 'background-color' ),
+			width: said( 'bar', false, 'width' ),
+			height: said( 'bar', false, 'height' ),
+			thumbRadius: said( 'thumb', false, 'border-top-left-radius' ),
+			trackRadius: said( 'track', false, 'border-top-left-radius' ),
+			thumbBorder: said( 'thumb', false, 'border-top-width' ),
+		};
+		return parts.thumb ? parts : null;
+	};
+	// A sideways row the draft's own pointer handler drags: a mouse pressed on it and moved writes its scroll position. The gesture
+	// is made and undone on the spot, then pressed once more without moving so the draft does not take the next click for a drag.
+	const dragsRow = ( el ) => {
+		const props = Object.keys( el ).find( ( k ) => k.startsWith( '__reactProps' ) );
+		if ( ! ( props && el[ props ].onPointerDown ) && ! el.onpointerdown ) {
+			return false;
+		}
+		if ( ! /^(auto|scroll)$/.test( getComputedStyle( el ).overflowX ) || el.scrollWidth <= el.clientWidth + 1 ) {
+			return false;
+		}
+		const at = el.scrollLeft;
+		const style = el.getAttribute( 'style' );
+		const send = ( type, x ) => el.dispatchEvent( new PointerEvent( type, { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 'pointerup' === type ? 0 : 1, clientX: x } ) );
+		send( 'pointerdown', 200 );
+		send( 'pointermove', 100 );
+		let moved = el.scrollLeft !== at;
+		send( 'pointermove', 300 );
+		moved = moved || el.scrollLeft !== at;
+		send( 'pointerup', 300 );
+		send( 'pointerdown', 200 );
+		send( 'pointerup', 200 );
+		el.scrollLeft = at;
+		null === style ? el.removeAttribute( 'style' ) : el.setAttribute( 'style', style );
+		return moved;
+	};
 	const oneDrawnColour = ( el ) => {
 		const seen = new Set();
 		for ( const x of el.querySelectorAll( 'path, circle, rect, ellipse, line, polyline, polygon, text' ) ) {
@@ -709,6 +788,17 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			};
 			snap.scrollbar = { color: sc.scrollbarColor, width: sc.scrollbarWidth, ground, thumbPart: part( 'thumb' ), trackPart: part( 'track' ) };
 		}
+		// The first box here that styles its bar through the parts alone (a `scrollbar-color` makes Chrome ignore them).
+		const styled = barRules().length ? [ el, ...[ ...el.querySelectorAll( '*' ) ].slice( 0, 400 ) ].find( ( n ) => 'auto' === getComputedStyle( n ).scrollbarColor && barParts( n ) ) : null;
+		snap.scrollbarParts = styled ? barParts( styled ) : null;
+		// A bar the draft hides with the engine's own part, which `scrollbar-width` does not show.
+		snap.barHidden = barRules().some( ( r ) => 'bar' === r.part && ! r.hover && 'none' === r.style.getPropertyValue( 'display' ) && ( () => {
+			try {
+				return el.matches( r.base );
+			} catch {
+				return false;
+			}
+		} )() );
 		// Whether an ancestor that covers the whole document (the draft's page wrapper, the body or the root) clips sideways
 		// overflow: a site-wide fact, for the theme's page token (lib/fill-page-clip.mjs).
 		const root = el.ownerDocument.documentElement;
@@ -1180,6 +1270,10 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	flat.remove();
 	document.documentElement.getBoundingClientRect();
 	calm.remove();
+	for ( const j of jobs.filter( ( x ) => out[ x.id ] && ! out[ x.id ].missing ) ) {
+		const el = resolve( j.finder );
+		el && dragsRow( el ) && ( out[ j.id ].dragScrolls = true );
+	}
 	// The held animations play on from where they were.
 	for ( const [ a, at ] of held ) {
 		if ( 'paused' === a.playState ) {

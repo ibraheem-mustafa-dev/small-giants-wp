@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-scroll-row.mjs",
+		"find": "const { before, after } = setAttr( node, { attr, value: true } );",
+		"replace": "const { before, after } = { before: null, after: null };",
+		"why": "the drag switch is reported and not saved"
+	}
+]

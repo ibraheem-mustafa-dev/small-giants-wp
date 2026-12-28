@@ -19,6 +19,7 @@ import { blockSchema } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
 import { rootDefersTo } from './fill-shared-element.mjs';
+import { mediaRule, scopedCssPuts, tierRanges } from './fill-width-gate.mjs';
 
 // The device tiers, widest first (the cascade order), with the width each is read at.
 export const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
@@ -91,7 +92,87 @@ function dropSidePadding( st, rec, ref, node, tiers, widths ) {
 	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-left', attr: 'padding', before, after, widths, how: 'scroll-row', note: `the row's edge setting holds the side padding at ${ tiers.join( ', ' ) } (lib/fill-scroll-row.mjs)` } );
 }
 
+// The row the draft's pointer handler drags takes the block's own drag switch (`scrollDrag` on a container, `dragToScroll` on the
+// blocks that have one). Returns the settings written.
+function rowDrag( st, rec, ref ) {
+	const widths = TIERS.map( ( [ , w ] ) => w ).filter( ( w ) => rec.targets.some( ( t ) => st.reads.widths?.[ w ]?.[ t.id ]?.dragScrolls ) );
+	const attr = widths.length ? st.db?.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name IN ('scrollDrag', 'dragToScroll') AND attr_type = 'boolean'" ).get( rec.name )?.attr_name : null;
+	const node = st.flat[ rec.index ];
+	if ( ! attr || true === node.attributes?.[ attr ] ) {
+		return [];
+	}
+	const { before, after } = setAttr( node, { attr, value: true } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'overflow-x', attr, before, after, widths: widths.sort( ( a, b ) => a - b ), how: 'scroll-row', note: "the draft's pointer handler drags this row (lib/fill-scroll-row.mjs)" } );
+	return [ attr ];
+}
+
 export function scrollRow( st, rec, ref, cal ) {
+	const dragged = rowDrag( st, rec, ref );
+	// The bar's rule comes last: it is read against the row switch the settings pass saved.
+	return [ ...dragged, ...rowSettings( st, rec, ref, cal ), ...hiddenBar( st, rec, ref ) ];
+}
+
+// A box of items in one line that slides sideways: it scrolls on x, and snaps along x, is a flex row that does not wrap, or
+// is a grid that flows by column.
+const slides = ( styles ) => {
+	const display = styles?.display ?? '';
+	return SCROLLS.test( styles?.[ 'overflow-x' ] ?? '' ) && ( /^x\b/.test( styles[ 'scroll-snap-type' ] ?? '' )
+		|| ( FLEX.test( display ) && /^row/.test( styles[ 'flex-direction' ] ?? 'row' ) && 'nowrap' === styles[ 'flex-wrap' ] )
+		|| ( GRID.test( display ) && /^column\b/.test( styles[ 'grid-auto-flow' ] ?? '' ) ) );
+};
+
+// Where the draft hides the scrollbar of a row that slides, the rule goes in the block's own Custom CSS on the element that
+// slides (Spec 48 FR-48-109): the one part the framework DB places the block's sideways overflow on, which is not the block's
+// outer box. A block with a scrollbar setting keeps using it.
+function hiddenBar( st, rec, ref ) {
+	const read = ( t, w ) => st.reads.widths?.[ w ]?.[ t.id ];
+	const readAt = TIERS.map( ( [ , w ] ) => w ).filter( ( w ) => rec.targets.some( ( t ) => read( t, w )?.styles ) );
+	const hidden = ( r ) => r?.styles && slides( r.styles ) && ( 'none' === r.styles[ 'scrollbar-width' ] || true === r.barHidden );
+	if ( ! st.db || ! readAt.some( ( w ) => rec.targets.some( ( t ) => hidden( read( t, w ) ) ) ) || blockSchema( rec.name )?.scrollbarStyle ) {
+		return [];
+	}
+	const rows = st.db.prepare( "SELECT part, selector FROM setting_placements WHERE block_slug = ? AND state = '' AND part <> 'ROOT' AND props LIKE '%\"overflow-x\"%'" ).all( rec.name );
+	const parts = [ ...new Set( rows.map( ( r ) => r.part ) ) ];
+	if ( 1 !== parts.length ) {
+		return [];
+	}
+	const part = parts[ 0 ];
+	// The draft element that slides is read for the block's outer box or for that part.
+	const own = rec.targets.filter( ( t ) => '' === t.slot || t.slot.replace( /^\./, '' ) === part );
+	const node = st.flat[ rec.index ];
+	// A block whose row is switched on by a setting slides on that part only where the setting is on.
+	const switched = scrollSettings( st.db, rec.name );
+	if ( switched && ! Object.values( node.attributes?.[ switched.on ] ?? {} ).includes( switched.onValue ?? 'on' ) ) {
+		return [];
+	}
+	const widths = readAt.filter( ( w ) => own.some( ( t ) => hidden( read( t, w ) ) ) ).sort( ( a, b ) => a - b );
+	if ( ! widths.length ) {
+		return [];
+	}
+	// Directly under the block's root where its own stylesheet says so, which leaves a nested block of the same kind alone.
+	const child = rows.some( ( r ) => new RegExp( `>\\s*\\.${ part }$` ).test( r.selector ?? '' ) );
+	const selector = `& ${ child ? '> ' : '' }.${ part }`;
+	const body = `${ selector } { scrollbar-width: none; } ${ selector }::-webkit-scrollbar { display: none; }`;
+	const css = widths.length === readAt.length ? body : tierRanges( widths ).map( ( range ) => mediaRule( range, body ) ).join( ' ' );
+	const written = [];
+	for ( const { attr, value, prop } of scopedCssPuts( node, { css, label: "Scrollbar: hidden on the row that slides, as the draft's is", index: rec.index, why: 'hidden scrollbar' } ) ) {
+		const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, covers: 'scrollbar-width', attr, before, after, widths, how: 'scroll-row' } );
+		written.push( attr );
+	}
+	// The bar is answered: no rule for it goes on a box that does not slide.
+	const slots = own.map( ( t ) => t.slot );
+	for ( let k = st.out.unmapped.length - 1; k >= 0; k-- ) {
+		const u = st.out.unmapped[ k ];
+		if ( u.node === ref && slots.includes( u.slot ?? '' ) && 'scrollbar-width' === u.property && ! u.state ) {
+			st.out.unmapped.splice( k, 1 );
+			settled( st, rec, ref, { slot: u.slot ?? '', property: u.property, value: u.value, widths, reason: 'residual-css', detail: `hidden by a rule on .${ part }, the element that slides (lib/fill-scroll-row.mjs)` } );
+		}
+	}
+	return written;
+}
+
+function rowSettings( st, rec, ref, cal ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
 	const attrs = root && st.db ? scrollSettings( st.db, rec.name ) : null;
 	if ( ! attrs ) {
