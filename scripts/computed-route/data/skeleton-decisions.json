@@ -819,6 +819,7 @@
 			"roles": { "scrollEffect": "track", "panelCounter": "counter", "panelProgressBar": "bar" },
 			"parts": { "row": "panelRow", "counter": "counter", "barTrack": "panelTrack", "bar": "panelFill", "hint": "hint" },
 			"hint": "panelHint",
+			"headSlot": ".sgs-timeline__panel-row",
 			"hintIcon": "panelHintIconSvg",
 			"switch": "collapsePoint",
 			"settings": { "pinLength": "panelPinLength", "screenStage": "panelScreenStage" },

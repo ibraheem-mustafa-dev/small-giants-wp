@@ -145,11 +145,13 @@ function placeRules( members ) {
 	return same && members[ 0 ].stretches.length && set !== members[ 0 ].g.slot ? [ { ...members[ 0 ], slot: set, covers: members.length } ] : members.map( ( m ) => ( { ...m, slot: m.g.slot, covers: 0 } ) );
 }
 
-export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+// held: more devices a property is already held on, by `node|slot|property` (a strip side the root holds).
+export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new Map(), scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { writes: [], notes: [], ledger: [], gaps: [] };
 	const rules = new Map();
 	const sets = new Map();
 	const devices = heldDevices( writes );
+	held.forEach( ( tiers, key ) => devices.set( key, new Set( [ ...( devices.get( key ) || [] ), ...tiers ] ) ) );
 	for ( const g of written( writes ) ) {
 		if ( g.fluid ) {
 			continue;

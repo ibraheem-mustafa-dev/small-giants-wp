@@ -115,14 +115,16 @@
  },
  {
   "file": "lib/fill-strip-card.mjs",
-  "find": "...( shared ? { right: '0px', left: '0px' } : {} )",
+  "find": "...( shared && ! pull ? { right: '0px', left: '0px' } : {} )",
   "replace": "",
   "why": "the track's side padding is applied on the root and again on the list, so every card is narrower than the draft's"
  },
  {
   "file": "lib/fill-strip-card.mjs",
-  "find": "...( shared ? { right: '0px', left: '0px' } : {} )",
+  "find": "...( shared && ! pull ? { right: '0px', left: '0px' } : {} )",
   "replace": "right: '0px', left: '0px'",
   "why": "a list read at its own element loses the sides it was read with"
- }
+ },
+ {"file": "lib/fill-strip-card.mjs", "find": "const pull = shared && w < narrowBelow ? pulledBy( l.styles ) : 0;", "replace": "const pull = 0;", "why": "a row that pulls itself out leaves its padding on the block, so its cards stop at the block's edge"},
+ {"file": "lib/fill-strip-card.mjs", "find": "from > PX_TOL && ( inset[ w ] = from );", "replace": "", "why": "the hint above a pulled row is drawn at the screen's edge"}
 ]

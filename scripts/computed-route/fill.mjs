@@ -134,7 +134,7 @@ import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { buyboxTickWrites } from './lib/fill-buybox-tick.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
-import { stripCardWrites, stripListWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
+import { stripCardWrites, stripListWrites, stripSidesHeld, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
@@ -532,7 +532,7 @@ export async function fillSurface( o ) {
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
 		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
-		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, scope: o.surface, entries: divergenceLedger.entries() } );
+		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, held: stripSidesHeld( { nodes, flat, refOf, rule: stripRule() } ), scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( stepRungs.ledger );
 		result.writes.push( ...stepRungs.writes );
 		result.notes.push( ...stepRungs.notes );

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripCardWrites, stripListWrites, stripRule, tiersOf } from '../lib/fill-strip-card.mjs';
+import { stripCardWrites, stripListWrites, stripSidesHeld, stripRule, tiersOf } from '../lib/fill-strip-card.mjs';
 import os from 'node:os';
 import { validate, addEntries, load } from '../lib/ledger.mjs';
 import { judgeDivergence } from '../../parity/lib/divergences.mjs';
@@ -181,6 +181,72 @@ test( 'MUST FAIL: side padding the generic reading put on both the root and the 
 	const own = swipeRow( { share: false, attrs: { stripPadding: { mobile: { right: '20px', left: '20px' } } } } );
 	runRow( own );
 	assert.equal( own.flat[ 0 ].attributes.stripPadding.mobile.left, '20px', 'a list read at its own element keeps the sides it was read with' );
+} );
+
+// A side padding is held once: where the root holds the space, the list takes none of its own and the step ladder writes none.
+test( 'MUST FAIL: where the root holds the side space on desktop, the list keeps no side padding there, and the ladder is told to leave its sides alone', () => {
+	const attrs = { mobileLayout: 'vertical', padding: { desktop: { left: 'max(40px, calc(50vw - 580px))', right: 'max(40px, calc(50vw - 580px))' } }, stripPadding: { desktop: { top: '10px', right: '140px', bottom: '10px', left: '140px' } } };
+	const s = swipeRow( { attrs } );
+	const held = stripSidesHeld( { ...s, refOf: ( n ) => n.ref, rule: RULE } );
+	assert.deepEqual( [ ...held.keys() ], [ 'left', 'right' ].map( ( side ) => `cr-ref-about-14|${ SLOT.list }|padding-${ side }` ) );
+	assert.deepEqual( [ ...[ ...held.values() ][ 0 ] ], [ 'desktop', 'tablet', 'mobile' ] );
+	const r = runRow( s );
+	assert.deepEqual( s.flat[ 0 ].attributes.stripPadding, { desktop: { top: '10px', bottom: '10px' } } );
+	assert.deepEqual( r.ledger.map( ( e ) => [ e.path, e.property, e.widths ] ), [ [ SLOT.list, 'padding-left', [ 1440 ] ], [ SLOT.list, 'padding-right', [ 1440 ] ] ] );
+	// The opposite: a root with no side space, and a list read at its own element, keep the list's sides.
+	for ( const other of [ { share: true, attrs: { ...attrs, padding: { desktop: { left: '0px', top: '6px' } } } }, { share: false, attrs } ] ) {
+		const o = swipeRow( other );
+		runRow( o );
+		assert.equal( o.flat[ 0 ].attributes.stripPadding.desktop.left, '140px' );
+		assert.equal( stripSidesHeld( { ...o, refOf: ( n ) => n.ref, rule: RULE } ).size, 0 );
+	}
+} );
+
+// The draft's row pulls itself out of its section and pads itself back in: the cards slide off the screen's edge.
+function pulledRow( { tablet = 32, phone = 20, desktop = { right: '40px', left: '40px' } } = {} ) {
+	const s = swipeRow( { attrs: {
+		collapsePoint: 1024,
+		padding: { desktop, tablet: { right: '32px', left: '32px' }, mobile: { right: '20px', left: '20px' } },
+		margin: { tablet: { right: '-32px', left: '-32px' }, mobile: { right: '-20px', left: '-20px' } },
+		stripPadding: { desktop: { right: '140px', left: '140px' }, mobile: { right: '20px', left: '20px' } },
+	} } );
+	for ( const [ w, v ] of [ [ 375, phone ], [ 768, tablet ] ] ) {
+		Object.assign( s.reads.widths[ w ][ `0:${ SLOT.list }` ].styles, { 'padding-left': `${ v }px`, 'padding-right': `${ v }px`, 'margin-left': `-${ v }px`, 'margin-right': `-${ v }px` } );
+		s.reads.widths[ w ][ '0:' ].insideBoxes = [ { x: v, y: 1092.453, w: w - 2 * v, h: 23.25 } ];
+	}
+	return s;
+}
+
+test( 'MUST FAIL: a row that pulls itself out and pads itself back in leaves the root its pull and no side padding; the row takes the padding', () => {
+	const s = pulledRow();
+	const r = runRow( s );
+	const a = s.flat[ 0 ].attributes;
+	assert.deepEqual( a.panelContentGutter, { mobile: 20 } );
+	assert.deepEqual( [ a.padding.mobile.left, a.padding.mobile.right, a.padding.tablet.left, a.padding.tablet.right ], [ '0px', '0px', '0px', '0px' ] );
+	assert.deepEqual( a.margin.mobile, { right: '-20px', left: '-20px' } );
+	assert.deepEqual( a.stripPadding, { desktop: {}, tablet: { top: '6px', bottom: '20px' }, mobile: { top: '6px', bottom: '20px' } } );
+	assert.match( a.sgsCustomCss, /@media \(min-width: 768px\) and \(max-width: 1023px\) \{ & \.sgs-timeline__list \{ padding-left: 32px; padding-right: 32px; scroll-padding-inline: 32px; \} \}/ );
+	// The hint above the row keeps the draft's inset on each device.
+	assert.match( a.sgsCustomCss, /@media \(max-width: 767px\) \{ & \.sgs-timeline__panel-row \{ padding-left: 20px; padding-right: 20px; \} \}/ );
+	assert.match( a.sgsCustomCss, /\(max-width: 1023px\) \{ & \.sgs-timeline__panel-row \{ padding-left: 32px/ );
+	assert.ok( a.sgsCustomCssId );
+	assert.equal( validate( r.ledger ), true );
+	assert.deepEqual( r.ledger.filter( ( e ) => e.property === 'padding-left' ).map( ( e ) => [ e.path, e.widths ] ), [ [ SLOT.list, [ 1440 ] ], [ '', [ 375, 768 ] ] ] );
+} );
+
+test( 'a list that keeps a desktop side of its own states the pulled row\'s padding on the narrow tiers, so they do not inherit it', () => {
+	const s = pulledRow( { desktop: { top: '6px' } } );
+	runRow( s );
+	const { stripPadding } = s.flat[ 0 ].attributes;
+	assert.deepEqual( [ stripPadding.desktop.left, stripPadding.tablet.left, stripPadding.mobile.right ], [ '140px', '32px', '20px' ] );
+} );
+
+test( 'a pulled row with one padding for phone and tablet needs no list rule, only the hint\'s one', () => {
+	const s = pulledRow( { tablet: 20 } );
+	runRow( s );
+	const a = s.flat[ 0 ].attributes;
+	assert.deepEqual( a.panelContentGutter, { mobile: 20 } );
+	assert.equal( a.sgsCustomCss, '@media (max-width: 1023px) { & .sgs-timeline__panel-row { padding-left: 20px; padding-right: 20px; } }' );
 } );
 
 test( 'a row that does not scroll sideways, or a block without the swipe layout, is left alone; a root read at another element keeps its padding', () => {

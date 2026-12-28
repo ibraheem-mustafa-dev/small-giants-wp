@@ -15,15 +15,19 @@
 // Solve and the walker compare the card with the draft's, which is a block, the year with the draft's unpadded year and the list
 // with the draft's track, so the values Fill writes (the live ones) are named in the divergence ledger at the strip's widths.
 // `stripListWrites` reads the swipe row itself: where the draft's track scrolls sideways at a narrow width, its top and bottom
-// padding are the list's (stripPadding) and not the root's, which also holds the hint above the row, its side padding is the root's
-// alone where both are read at that track, and the space the draft
-// leaves between the hint and the track is the hint's (panelHintSpacing).
+// padding are the list's (stripPadding) and not the root's, which also holds the hint above the row, and the space the draft
+// leaves between the hint and the track is the hint's (panelHintSpacing). A side padding the track and the root are both read at is
+// held once: on the root, the list taking none (`stripSidesHeld` tells the step ladder to leave those sides of the list alone), except
+// where the draft's row pulls itself out and pads itself back in (a negative side margin equal to its padding): there the root keeps the
+// pull and no side padding, and the padding is the row's (the gutter; a tablet padding of its own, and the inset of the boxes
+// above the row, go to the block's Custom CSS).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
+import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 
 export const HOW = 'strip-card';
 const DECISIONS_FILE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '../data/skeleton-decisions.json' );
@@ -42,6 +46,46 @@ const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 
 // A setting's value as tiers: a tier object as it is, a bare box as the desktop box (the block reads it so).
 export const tiersOf = ( v ) => ( isObj( v ) && TIERS.some( ( t ) => t in v ) ? v : isObj( v ) && Object.keys( v ).length ? { desktop: v } : {} );
+
+const SIDE_PAIR = [ 'left', 'right' ];
+
+// Whether a box setting holds a side space on a device: the tier's own side, else the wider tier's.
+function holdsSide( saved, tier ) {
+	const t = tiersOf( saved );
+	return SIDE_PAIR.some( ( side ) => {
+		let v;
+		for ( const k of TIERS.slice( 0, TIERS.indexOf( tier ) + 1 ) ) {
+			v = t[ k ]?.[ side ] ?? v;
+		}
+		return undefined !== v && '' !== v && ! /^0(px)?$/.test( String( v ) );
+	} );
+}
+
+// The strip of a node the rule names: its root and list targets, and whether both are read at one draft element; null without a list.
+function stripOf( rec, rule ) {
+	const root = rec.name === rule.block ? rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) ) : null;
+	const list = root && rec.targets.find( ( t ) => ( t.slot ?? '' ).endsWith( rule.strip.parts.list ) );
+	return list ? { root, list, shared: JSON.stringify( root.finder ) === JSON.stringify( list.finder ) } : null;
+}
+
+// The list side paddings a strip's root already holds, per device: Map of `ref|slot|property` to the devices, for the step ladder.
+export function stripSidesHeld( { nodes, flat, refOf, rule } ) {
+	const out = new Map();
+	for ( const rec of rule?.strip?.padding ? nodes : [] ) {
+		const node = flat[ rec.index ];
+		const strip = stripOf( rec, rule );
+		const held = strip?.shared ? TIERS.filter( ( tier ) => holdsSide( node.attributes?.[ rule.strip.rootPadding ], tier ) ) : [];
+		held.length && SIDE_PAIR.forEach( ( side ) => out.set( `${ refOf( node ) }|${ strip.list.slot }|padding-${ side }`, new Set( held ) ) );
+	}
+	return out;
+}
+
+// The space a row pads back after pulling itself out, in px: its side padding where each side margin is that padding's negative.
+function pulledBy( styles ) {
+	const [ l, r ] = SIDE_PAIR.map( ( s ) => px( styles[ `padding-${ s }` ] ) );
+	const back = SIDE_PAIR.every( ( s ) => Math.abs( px( styles[ `margin-${ s }` ] ) + px( styles[ `padding-${ s }` ] ) ) <= PX_TOL );
+	return l > 0 && back && Math.abs( l - r ) <= PX_TOL ? l : 0;
+}
 
 // The part of a node a rule names by the end of its slot: { list, entry, media, date, title, description } as targets, or null.
 function partsOf( rec, parts ) {
@@ -76,9 +120,10 @@ function insets( b ) {
 	};
 }
 
-const WALKED = { 375: [ 375 ], 768: [ 768 ] };
+const WALKED = { 375: [ 375 ], 768: [ 768 ], 1440: [ 1440 ] };
 const CARD_WHY = "the draft's swipe card is a block holding the picture over a padded text block, and its track pads the strip; the timeline's card is a one-column grid whose year and text areas take the padding, and its root takes the track's";
 const ROW_WHY = "the draft's swipe track pads its own cards; the timeline's list takes its top and bottom padding (stripPadding) and the root, which also holds the hint above the list, its side padding, so neither pads a side twice";
+const PULL_WHY = "the draft's swipe track pulls itself out and pads itself back in; the timeline's root keeps the pull and its list takes the padding, so the cards slide off the screen's edge";
 
 function ledgerRows( { node, rows, scope, entries, date, why = CARD_WHY } ) {
 	const out = [];
@@ -163,31 +208,61 @@ export function stripListWrites( { nodes, flat, refOf, reads, rule, scope = '', 
 	}
 	for ( const rec of nodes ) {
 		const node = flat[ rec.index ];
-		const root = rec.name === rule.block && 'carousel' === node.attributes?.mobileLayout ? rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) ) : null;
-		const list = root && rec.targets.find( ( t ) => ( t.slot ?? '' ).endsWith( strip.parts.list ) );
-		if ( ! list ) {
+		const found = stripOf( rec, rule );
+		if ( ! found ) {
 			continue;
 		}
-		const shared = JSON.stringify( root.finder ) === JSON.stringify( list.finder );
+		const { root, list, shared } = found;
+		const ref = refOf( node );
+		const save = ( attr, prop, slot, next, widths ) => {
+			const before = JSON.stringify( node.attributes?.[ attr ] );
+			const res = setAttr( node, { attr, value: next } );
+			JSON.stringify( res.after ) !== before && out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, attr, before: res.before, after: res.after, widths, how: HOW } );
+		};
+		const ledger = ( rows, why ) => out.ledger.push( ...ledgerRows( { node: ref, rows, scope, entries: [ ...entries, ...out.ledger ], date, why } ) );
+		// The list's saved paddings without their sides on the devices named.
+		const unsided = ( tiers, widths ) => {
+			const next = { ...tiersOf( node.attributes?.[ strip.padding ] ) };
+			const held = tiers.filter( ( t ) => SIDE_PAIR.some( ( s ) => undefined !== next[ t ]?.[ s ] ) );
+			for ( const t of held ) {
+				const { left, right, ...rest } = next[ t ];
+				next[ t ] = rest;
+			}
+			held.length && save( strip.padding, 'padding', list.slot, next, widths );
+			return held.length > 0;
+		};
+		// Above the strip widths the list draws no side padding of its own where the root holds the space.
+		if ( shared && holdsSide( node.attributes?.[ strip.rootPadding ], 'desktop' ) && unsided( [ 'desktop' ], [ 1440 ] ) ) {
+			ledger( SIDE_PAIR.map( ( s ) => ( { path: list.slot, property: `padding-${ s }`, byWidth: { 1440: '0px' } } ) ), ROW_WHY );
+		}
+		if ( 'carousel' !== node.attributes?.mobileLayout ) {
+			continue;
+		}
+		const narrowBelow = Number( node.attributes.collapsePoint ) > 0 ? Number( node.attributes.collapsePoint ) : TIER_RANGES.tablet[ 0 ];
 		const pad = {};
 		const gap = {};
+		const pulled = {};
+		const inset = {};
 		for ( const w of WIDTHS ) {
 			const l = drawnAt( reads, w, list );
 			if ( ! l || ! ( l.content?.w > l.w + PX_TOL ) ) {
 				continue;
 			}
+			const pull = shared && w < narrowBelow ? pulledBy( l.styles ) : 0;
+			pull && ( pulled[ w ] = pull );
 			// Read at the root's own draft element, the track's side padding is the root's, which insets the hint and the row alike; the
 			// generic reading put it on the list as well, and a side the list pads again narrows every card.
-			pad[ w ] = { top: `${ px( l.styles[ 'padding-top' ] ) }px`, bottom: `${ px( l.styles[ 'padding-bottom' ] ) }px`, ...( shared ? { right: '0px', left: '0px' } : {} ) };
+			pad[ w ] = { top: `${ px( l.styles[ 'padding-top' ] ) }px`, bottom: `${ px( l.styles[ 'padding-bottom' ] ) }px`, ...( shared && ! pull ? { right: '0px', left: '0px' } : {} ) };
 			// The boxes drawn in the block beside its track (the swipe hint), as `foldPinStage` puts them on the root's reading.
 			const above = ( reads.widths?.[ w ]?.[ root.id ]?.insideBoxes || [] ).filter( ( b ) => b.h > 0 && b.y + b.h <= l.y + PX_TOL );
 			above.length && ( gap[ w ] = round( l.y - Math.max( ...above.map( ( b ) => b.y + b.h ) ) ) );
+			const from = pull && above.length ? round( Math.min( ...above.map( ( b ) => b.x ) ) - l.x ) : 0;
+			from > PX_TOL && ( inset[ w ] = from );
 		}
 		const at = Object.keys( pad ).map( Number );
 		if ( ! at.length ) {
 			continue;
 		}
-		const ref = refOf( node );
 		const set = ( attr, prop, slot, values ) => {
 			const widths = Object.keys( values ).map( Number );
 			if ( ! widths.length ) {
@@ -198,19 +273,46 @@ export function stripListWrites( { nodes, flat, refOf, reads, rule, scope = '', 
 				const v = values[ w ];
 				next[ TIER[ w ] ] = isObj( v ) ? { ...( next[ TIER[ w ] ] || {} ), ...v } : v;
 			}
-			const before = JSON.stringify( node.attributes?.[ attr ] );
-			const res = setAttr( node, { attr, value: next } );
-			JSON.stringify( res.after ) !== before && out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, attr, before: res.before, after: res.after, widths, how: HOW } );
+			save( attr, prop, slot, next, widths );
 		};
+		const pulls = Object.keys( pulled ).map( Number );
+		pulls.length && unsided( pulls.map( ( w ) => TIER[ w ] ), pulls );
+		// A side the list still takes on desktop would reach a narrower tier with none of its own, so that tier states the row's.
+		const desktop = tiersOf( node.attributes?.[ strip.padding ] ).desktop;
+		if ( SIDE_PAIR.some( ( s ) => undefined !== desktop?.[ s ] ) ) {
+			pulls.forEach( ( w ) => Object.assign( pad[ w ], { left: `${ pulled[ w ] }px`, right: `${ pulled[ w ] }px` } ) );
+		}
 		set( strip.padding, 'padding', list.slot, pad );
 		set( strip.hintSpacing, 'margin-bottom', '', gap );
 		if ( shared ) {
-			set( strip.rootPadding, 'padding', '', Object.fromEntries( at.map( ( w ) => [ w, { top: '0px', bottom: '0px' } ] ) ) );
-			const zero = Object.fromEntries( at.map( ( w ) => [ w, '0px' ] ) );
-			const rows = [ ...[ 'top', 'bottom' ].map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: zero } ) ), ...[ 'left', 'right' ].map( ( s ) => ( { path: list.slot, property: `padding-${ s }`, byWidth: zero } ) ) ];
-			out.ledger.push( ...ledgerRows( { node: ref, rows, scope, entries: [ ...entries, ...out.ledger ], date, why: ROW_WHY } ) );
+			set( strip.rootPadding, 'padding', '', Object.fromEntries( at.map( ( w ) => [ w, { top: '0px', bottom: '0px', ...( pulled[ w ] ? { left: '0px', right: '0px' } : {} ) } ] ) ) );
+			const zeros = ( widths ) => Object.fromEntries( widths.map( ( w ) => [ w, '0px' ] ) );
+			const unpulled = at.filter( ( w ) => ! pulled[ w ] );
+			const rows = [ 'top', 'bottom' ].map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: zeros( at ) } ) );
+			ledger( [ ...rows, ...( unpulled.length ? SIDE_PAIR.map( ( s ) => ( { path: list.slot, property: `padding-${ s }`, byWidth: zeros( unpulled ) } ) ) : [] ) ], ROW_WHY );
+			pulls.length && ledger( SIDE_PAIR.map( ( s ) => ( { path: root.slot ?? '', property: `padding-${ s }`, byWidth: zeros( pulls ) } ) ), PULL_WHY );
 		}
-		out.notes.push( `${ ref } ${ rec.name }: at ${ at.join( ', ' ) } the draft's track scrolls sideways, so the list takes its top and bottom padding` );
+		// The gutter holds one narrow value, the phone's, for every width the row swipes at.
+		pulled[ 375 ] && set( strip.gutter, 'padding', list.slot, { 375: pulled[ 375 ] } );
+		const sides = ( v ) => `padding-left: ${ v }px; padding-right: ${ v }px;`;
+		const tabletFrom = TIER_RANGES.tablet[ 0 ];
+		const rules = [];
+		// The boxes beside the track (the hint) keep the inset the draft draws them at, which the root no longer holds.
+		const headRule = ( range, v ) => rules.push( { range, body: `& ${ rule.headSlot } { ${ sides( v ) } }`, label: `Above the swipe row: ${ v }px at each side` } );
+		if ( rule.headSlot ) {
+			inset[ 375 ] && headRule( [ 0, inset[ 768 ] === inset[ 375 ] ? narrowBelow : Math.min( tabletFrom, narrowBelow ) ], inset[ 375 ] );
+			inset[ 768 ] && inset[ 768 ] !== inset[ 375 ] && headRule( [ tabletFrom, narrowBelow ], inset[ 768 ] );
+		}
+		if ( pulled[ 768 ] && pulled[ 768 ] !== pulled[ 375 ] ) {
+			rules.push( { range: [ tabletFrom, narrowBelow ], body: `& ${ list.slot } { ${ sides( pulled[ 768 ] ) } scroll-padding-inline: ${ pulled[ 768 ] }px; }`, label: `Swipe row: ${ pulled[ 768 ] }px at each side` } );
+		}
+		for ( const { range, body, label } of rules.filter( ( r ) => r.range[ 1 ] > r.range[ 0 ] ) ) {
+			const to = `${ label }, ${ range[ 0 ] }-${ range[ 1 ] - 1 }px`;
+			for ( const x of scopedCssPuts( node, { css: mediaRule( range, body ), index: rec.index, why: 'strip row', label: to } ) ) {
+				save( x.attr, x.prop, '', x.value, [ 375, 768 ] );
+			}
+		}
+		out.notes.push( `${ ref } ${ rec.name }: at ${ at.join( ', ' ) } the draft's track scrolls sideways, so the list takes its top and bottom padding${ pulls.length ? ` and, at ${ pulls.join( ', ' ) }, the side padding the track pulls out to hold` : '' }` );
 	}
 	return out;
 }
