@@ -565,6 +565,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.stepNumberInactiveBackground,
 		palette
 	);
+	const stepNumberInactiveColourValue = resolveColourToken(
+		attributes.stepNumberInactiveColour,
+		palette
+	);
 	const stepNumberDoneBg = resolveColourToken(
 		attributes.stepNumberCompletedBackground,
 		palette
@@ -1215,6 +1219,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__progress{height:${ trackHeightValue };}.${ formPreviewScope } .sgs-form__progress-bar{height:100%;}`,
 		stepNumberInactiveValue &&
 			`.${ formPreviewScope } .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{background-color:${ stepNumberInactiveValue };}`,
+		stepNumberInactiveColourValue &&
+			`.${ formPreviewScope } .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{color:${ stepNumberInactiveColourValue };}`,
 		attributes.stepNumberActiveBorderWidth &&
 			`.${ formPreviewScope } .sgs-form__progress-step--active .sgs-form__progress-step-number,.${ formPreviewScope } .sgs-form__progress-step--completed .sgs-form__progress-step-number{border-width:${ attributes.stepNumberActiveBorderWidth };}`,
 		( stepNumberDoneBg || stepNumberDoneColour ) &&
@@ -1925,6 +1931,16 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							'sgs-blocks'
 						),
 						attrs: { base: 'stepNumberInactiveBackground' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'step-number-inactive-colour',
+						label: __(
+							'Inactive step number colour',
+							'sgs-blocks'
+						),
+						attrs: { base: 'stepNumberInactiveColour' },
 						attributes,
 						setAttributes,
 					} ),

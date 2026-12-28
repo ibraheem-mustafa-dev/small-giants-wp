@@ -120,6 +120,21 @@ check( 'stepper: active label colour', 1 === preg_match( '/' . $uid . ' \.sgs-fo
 check( 'stepper: inactive label colour', 1 === preg_match( '/' . $uid . ' \.sgs-form__progress-step:not\(\.sgs-form__progress-step--active\) \.sgs-form__progress-step-label\{color:#8793A0;\}/i', $steps['css'] ) );
 check( 'stepper: inactive number background', 1 === preg_match( '/' . $uid . ' \.sgs-form__progress-step:not\(\.sgs-form__progress-step--active\):not\(\.sgs-form__progress-step--completed\) \.sgs-form__progress-step-number\{background-color:#FFFFFF;\}/i', $steps['css'] ) );
 
+$number_off_rule = '/' . $uid . ' \.sgs-form__progress-step:not\(\.sgs-form__progress-step--active\):not\(\.sgs-form__progress-step--completed\) \.sgs-form__progress-step-number\{';
+$both            = render_block_case( 'sgs/form', array(
+	'formId'                       => 'f1',
+	'stepNumberInactiveBackground' => '#FFFFFF',
+	'stepNumberInactiveColour'     => '#8793A0',
+), '', true );
+check( 'stepper: inactive number background and colour share one rule', 1 === preg_match( $number_off_rule . 'background-color:#FFFFFF;color:#8793A0;\}/i', $both['css'] ) );
+$ink = render_block_case( 'sgs/form', array(
+	'formId'                   => 'f1',
+	'stepNumberInactiveColour' => 'text',
+), '', true );
+check( 'stepper: inactive number colour alone takes a palette slug', 1 === preg_match( $number_off_rule . 'color:var\(--wp--preset--color--text[^}]*\}/i', $ink['css'] ) );
+$none = render_block_case( 'sgs/form', array( 'formId' => 'f1' ), '', true );
+check( 'stepper: no number rule when neither is set', 0 === preg_match( $number_off_rule . '/i', $none['css'] ) );
+
 // --- Note hidden per device.
 $hide = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'actionsNote' => 'Hi', 'actionsNoteHidden' => array( 'desktop' => false, 'mobile' => true ) ), '', true );
 check( 'note: shown on desktop and tablet, hidden on mobile', 1 === preg_match( '/' . $uid . ' \.sgs-form__actions-note\{display:revert;\}/', $hide['css'] ) && 1 === preg_match( '/@media[^{]*\{' . $uid . ' \.sgs-form__actions-note\{display:none;\}\}/', $hide['css'] ) );

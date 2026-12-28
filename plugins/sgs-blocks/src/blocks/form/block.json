@@ -1657,7 +1657,8 @@
 						"css:-webkit-text-stroke-color": "stepNumberTextStrokeColour",
 						"css:column-count": "stepNumberTextColumns",
 						"css:writing-mode": "stepNumberWritingMode",
-						"css:background-color": "stepNumberInactiveBackground"
+						"css:background-color": "stepNumberInactiveBackground",
+						"css:color": "stepNumberInactiveColour"
 					},
 					"_note": "Typography only (stepNumber* family, render.php sgs_typography_css_rule on .{uid} .sgs-form__progress-step-number). The number inside each multi-step progress bubble. stepNumberInactiveBackground fills the bubble of a step that is neither active nor completed (render.php scoped rule); unset keeps it unfilled.",
 					"absentIn": [ "single-step" ],
@@ -5041,6 +5042,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Background of the number bubble of a step that is neither active nor completed: a palette slug or a custom colour. Empty = unfilled."
+		},
+		"stepNumberInactiveColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the number on a step that is neither active nor completed: a palette slug or a custom colour. Empty = the stylesheet's text token."
 		},
 		"actionsNoteHidden": {
 			"type": "object",

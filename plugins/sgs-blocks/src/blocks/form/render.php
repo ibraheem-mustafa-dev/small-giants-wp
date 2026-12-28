@@ -850,9 +850,12 @@ if ( '' !== $sgs_label_done_wt ) {
 if ( array() !== $sgs_label_done_decls ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__progress-step.sgs-form__progress-step--completed .sgs-form__progress-step-label{' . implode( ';', $sgs_label_done_decls ) . ';}';
 }
-$sgs_number_off = sgs_colour_value( (string) ( $attributes['stepNumberInactiveBackground'] ?? '' ) );
-if ( '' !== $sgs_number_off ) {
-	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{background-color:' . $sgs_number_off . ';}';
+$sgs_number_off_bg     = sgs_colour_value( (string) ( $attributes['stepNumberInactiveBackground'] ?? '' ) );
+$sgs_number_off_colour = sgs_colour_value( (string) ( $attributes['stepNumberInactiveColour'] ?? '' ) );
+if ( '' !== $sgs_number_off_bg || '' !== $sgs_number_off_colour ) {
+	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__progress-step:not(.sgs-form__progress-step--active):not(.sgs-form__progress-step--completed) .sgs-form__progress-step-number{'
+		. ( '' !== $sgs_number_off_bg ? 'background-color:' . $sgs_number_off_bg . ';' : '' )
+		. ( '' !== $sgs_number_off_colour ? 'color:' . $sgs_number_off_colour . ';' : '' ) . '}';
 }
 $sgs_ring = sgs_css_single_length_value( (string) ( $attributes['stepNumberActiveBorderWidth'] ?? '' ) );
 if ( '' !== $sgs_ring ) {
