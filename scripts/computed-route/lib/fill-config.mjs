@@ -42,6 +42,7 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` and that setting's tiers (`heldTiers`) from Solve.
 // A block whose margin stands in for its draft parent's gap (lib/fill-gap-margin.mjs::gapMarginOf) carries `gapSpace`, that space per width, which
 // the walker accepts over the draft's own margin, and holds `margin-bottom` from Solve.
+// `room` names the list's own padding side that holds the line outside its items, held on the root pair.
 // Where the width is in the items' padding instead (`slots`, `prop`), each item pair holds that property and the setting's tiers.
 export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {}, inventory = null } ) {
 	const flat = [];
@@ -67,6 +68,7 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const padded = items?.slots.includes( p.slot ) ? items : null;
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
 		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = pitch.why ?? "the gap keeps the draft line's width between the rows" ) );
+		pitch?.room && [ 'padding', pitch.room ].forEach( ( prop ) => ( why[ prop ] = "the list's padding holds the line outside its items" ) );
 		padded && [ 'padding', ...( padded.props ?? [ padded.prop ] ) ].forEach( ( prop ) => ( why[ prop ] = padded.why ?? "the item padding keeps the draft line's width" ) );
 		const gapSpace = n ? gapMarginOf( flat[ n.index ] ) : null;
 		gapSpace && ( why[ 'margin-bottom' ] = 'the margin stands in for space the draft puts below this box (its parent\'s gap, or the line the box sits on)' );

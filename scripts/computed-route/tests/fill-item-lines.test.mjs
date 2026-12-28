@@ -5,7 +5,7 @@
 // needs no reseed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemLineDecisions, lineSetting, lineHeld, itemSlots, rowEdges, linePitch, LINES } from '../lib/fill-item-lines.mjs';
+import { itemLineDecisions, lineSetting, lineHeld, itemSlots, rowEdges, linePitch, endRoom, LINES } from '../lib/fill-item-lines.mjs';
 
 const row = ( setting, part, props ) => ( { setting, part, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null } );
 const RECORD = [
@@ -340,4 +340,15 @@ test( 'MUST FAIL: a root that reads the first row element does not draw that row
 	assert.deepEqual( lineHeld( { node, slot: '', draft: 'Root/1#0', property: 'border-bottom-width', stated } ), { attr: 'separators' } );
 	assert.equal( lineHeld( { node, slot: '', draft: 'Root/9#0', property: 'border-bottom-width', stated } ), null, 'a root with its own element keeps its border' );
 	assert.equal( lineHeld( { node, slot: '', draft: 'Root/1#0', property: 'border-top-width', stated } ), null, 'the other side is the root\'s' );
+} );
+
+test( 'MUST FAIL: the line outside the last row takes its width in the list\'s own padding, over the draft\'s; `between` has none', () => {
+	const padded = [ ...MENU_RECORD, row( 'padding', 'ROOT', [ 'padding' ] ) ];
+	const reads = menuReads();
+	Object.values( reads ).forEach( ( r ) => ( r[ '' ].styles[ 'padding-bottom' ] = '6px' ) );
+	const r = menu( reads, undefined, padded );
+	assert.deepEqual( endRoom( { line: r.line } ), { attr: 'padding', value: { desktop: { bottom: '7px' }, tablet: { bottom: '7px' }, mobile: { bottom: '7px' } }, widths: { 1440: 1, 768: 1, 375: 1 }, prop: 'padding-bottom' } );
+	assert.equal( endRoom( { line: r.line, attributes: { padding: { desktop: { bottom: '10px', top: '2px' } } }, written: true } ).value.desktop.bottom, '11px', 'a padding another writer set from the draft is the base' );
+	const bare = widths( list( [ { bottom: LINE }, { bottom: LINE }, { bottom: LINE }, {} ] ) );
+	assert.equal( endRoom( { line: run( bare, {}, withDb( { rows: padded } ) ).line } ), null );
 } );

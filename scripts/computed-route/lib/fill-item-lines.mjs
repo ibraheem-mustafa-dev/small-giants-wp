@@ -18,6 +18,8 @@
 //     held at a height the border sits inside) and the block has a setting for the space between its items (the record's `gap`
 //     on an element other than the item), the gap is the draft's plus the line's width (`linePitch`), and a list whose rows touch
 //     draws `after-each` as `end`, whose lines sit in that gap and under the last item, exactly where the draft's borders are;
+//   - the gap holds one width fewer than a list with a line on every item has, so the block's own padding takes the line that falls
+//     outside the last item (the first, where the lines stand above: `endRoom`);
 //   - a block with no such setting takes the line's width into the item's padding on the line's side instead (`after-each` and
 //     `before-each` only: every row has a line). Where the draft has no element around its rows, the block's root reads the first
 //     row's element, so its border on that side is the row's line and is not written on the root as well (`lineHeld`).
@@ -26,6 +28,7 @@
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 import { recordRows } from './setting-record.mjs';
+import { setAttr } from './tree.mjs';
 
 export const LINES = new WeakMap();
 const TIERS = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
@@ -60,7 +63,9 @@ export function lineSetting( db, block ) {
 			// With no gap setting, the item's own padding setting on each side.
 			const pad = ( side ) => ( gap ? null : all.find( ( r ) => r.part === part && r.props.some( ( p ) => 'padding' === p || `padding-${ side }` === p ) )?.setting ?? null );
 			const pads = { top: pad( 'top' ), bottom: pad( 'bottom' ) };
-			return { attr, edges: true === d.edges, part, gap, ...( pads.top || pads.bottom ? { pad: pads } : {} ) };
+			// The block's own padding, which holds the width of a line outside the first or last item.
+			const room = gap && all.some( ( r ) => 'padding' === r.setting && r.part !== part ) ? 'padding' : null;
+			return { attr, edges: true === d.edges, part, gap, ...( room ? { room } : {} ), ...( pads.top || pads.bottom ? { pad: pads } : {} ) };
 		}
 	}
 	return null;
@@ -228,6 +233,8 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 	const draftGap = {};
 	// The draft's own item padding on the line's side.
 	const draftPad = {};
+	// The draft's own list padding on that side; none where the root reads a row for want of an element round them.
+	const listPad = {};
 	// The draft's column gap where the rows stand in more than one column, so adding to the row gap leaves it.
 	const across = {};
 	// The slots that draw an item's edge: the items, and what stands for one on that edge at any width.
@@ -254,6 +261,9 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 				space[ w ] = carried.some( ( l ) => takesSpace( l, lifted ) ) ? p.line.w : 0;
 				draftGap[ w ] = parseFloat( reads[ '' ]?.styles?.[ 'row-gap' ] ) || 0;
 				draftPad[ w ] = parseFloat( reads[ Object.values( slots )[ 0 ] ]?.styles?.[ `padding-${ p.side }` ] ) || 0;
+				const root = reads[ '' ]?.rect;
+				const isRow = Object.values( slots ).some( ( s ) => root && reads[ s ].rect && [ 'y', 'height' ].every( ( k ) => Math.abs( reads[ s ].rect[ k ] - root[ k ] ) <= PX_TOL ) );
+				listPad[ w ] = isRow ? 0 : parseFloat( reads[ '' ]?.styles?.[ `padding-${ p.side }` ] ) || 0;
 				items.some( ( i ) => Math.abs( i.x - items[ 0 ].x ) > PX_TOL ) && ( across[ w ] = parseFloat( reads[ '' ]?.styles?.[ 'column-gap' ] ) || 0 );
 			}
 		}
@@ -295,6 +305,7 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 	out.decided = { [ set.attr ]: value };
 	const bare = ( { slot: _slot, on: _on, ...line } ) => line;
 	out.line = { attr: set.attr, part: set.part, side: first.side, edges, line: bare( first.line ), slots: [ ...carriers[ first.side ] ], widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : bare( p.line ) ] ) ), ...( spaced ? { gap: set.gap, space, draftGap, across } : {} ),
+		...( spaced && set.room && 'between' !== edges ? { room: set.room, listPad } : {} ),
 		...( set.pad?.[ first.side ] && 'between' !== edges && Object.values( space ).some( ( v ) => v > 0 ) ? { pad: set.pad[ first.side ], space, draftPad } : {} ) };
 	return out;
 }
@@ -351,6 +362,46 @@ function paddingPitch( { line, attributes, written } ) {
 		}
 	}
 	return Object.keys( widths ).length ? { attr: pad, value, widths, prop: `padding-${ side }`, slots: line.slots } : null;
+}
+
+// The list's own padding with the width of the line that falls outside its items added on that side: per tier, the padding the node
+// holds there (a value Fill wrote, else the draft's list padding) plus the line's width. A tier with no line under one that has it
+// states its own padding. Returns { attr, value, widths: { <width>: the added px }, prop } or null.
+export function endRoom( { line, attributes = {}, written = false } ) {
+	if ( ! line?.room ) {
+		return null;
+	}
+	const { room, side } = line;
+	const prior = attributes[ room ] && 'object' === typeof attributes[ room ] ? attributes[ room ] : {};
+	const value = { ...prior };
+	const widths = {};
+	let held = null;
+	for ( const [ w, tier ] of Object.entries( TIERS ).reverse() ) {
+		const own = String( prior[ tier ]?.[ side ] ?? '' );
+		held = written && /^[\d.]+px$/.test( own ) ? parseFloat( own ) : held;
+		const add = line.space[ w ] > 0 ? line.space[ w ] : 0;
+		if ( add || Object.keys( widths ).length ) {
+			value[ tier ] = { ...( prior[ tier ] ?? {} ), [ side ]: `${ Math.round( ( ( held ?? line.listPad[ w ] ?? 0 ) + add ) * 100 ) / 100 }px` };
+			add && ( widths[ w ] = add );
+		}
+	}
+	return Object.keys( widths ).length ? { attr: room, value, widths, prop: `padding-${ side }` } : null;
+}
+
+// Writes `endRoom` for every list whose gap took its line's width (the 'line-pitch' writes), onto the node, into `writes`, and as
+// `room`, the side held, on the node's `linePitches` entry.
+export function endRoomWrites( { writes, linePitches, flat } ) {
+	for ( const gap of writes.filter( ( w ) => 'line-pitch' === w.how ) ) {
+		const node = flat[ gap.index ];
+		const line = LINES.get( node );
+		const own = writes.some( ( w ) => w.index === gap.index && w.attr === line?.room && '' === ( w.slot ?? '' ) && w.prop === `padding-${ line.side }` );
+		const room = endRoom( { line, attributes: node.attributes || {}, written: own } );
+		if ( room ) {
+			const { before, after } = setAttr( node, { attr: room.attr, value: room.value, merge: 'replace' } );
+			writes.push( { node: gap.node, index: gap.index, block: gap.block, slot: '', prop: room.prop, attr: room.attr, before, after, widths: Object.keys( room.widths ).map( Number ), how: 'line-pitch' } );
+			linePitches[ gap.node ] && ( linePitches[ gap.node ].room = room.prop );
+		}
+	}
 }
 
 // Whether a resting border row (`border-bottom-width`, `-style` or `-color` on an item, or on what stands for it on that edge) is what

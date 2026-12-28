@@ -22,6 +22,7 @@ import { withDraftPage } from './lib/fill-read.mjs';
 import { unreachedHovers } from './lib/apply-reach.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { readTree, addRefs, refOf, walk } from './lib/tree.mjs';
+import { endRoomWrites } from './lib/fill-item-lines.mjs';
 import { lintSkeleton } from './lint.mjs';
 import { fillLedger } from './lib/ledger.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
@@ -432,6 +433,8 @@ export async function fillSurface( o ) {
 			ledger: divergenceLedger.entries(),
 			ledgerStates: Object.entries( entry.states || {} ).filter( ( [ , v ] ) => null === v ).map( ( [ k ] ) => k ),
 		} );
+		// A list's own padding takes the line its gap leaves outside the items (lib/fill-item-lines.mjs::endRoom).
+		endRoomWrites( { writes: result.writes, linePitches: result.linePitches, flat } );
 		// The parts of the surface's draft file that only a data state shows and no surface's inventory holds, each with what forces it.
 		const draftIndex = o.draftIndex || entry.draftIndex;
 		const conditionsFile = draftIndex ? path.join( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ), draftIndex ) : null;
