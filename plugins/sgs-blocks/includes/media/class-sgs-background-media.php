@@ -200,6 +200,8 @@ if ( ! class_exists( 'SGS_Background_Media' ) ) {
 			if ( '' === $decls ) {
 				return array( '', '' );
 			}
+			// The layer's size and place come from the background stylesheet, also where no picture loads it.
+			sgs_bg_media_enqueue_sheet();
 			return array( '<span class="' . esc_attr( sgs_bg_media_capability()['overlay_class'] ) . '" aria-hidden="true"></span>', $decls );
 		}
 
