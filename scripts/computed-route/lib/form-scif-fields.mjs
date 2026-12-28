@@ -2,7 +2,8 @@
 // wraps them in an `<sc-if>` that one of the form record's states shows: the fact record's surface state `{ topic: 'bulk' }`
 // lists the sc-if's template id in `sc_if_tpl_ids`. Every field under such an sc-if waits on that field and value
 // (`conditionalField`, `conditionalOperator` equals, `conditionalValue`), and a field the page never rendered (its sc-if was
-// closed when the page was read) is built from its template as a field node, placed in template order. Read from the fact
+// closed when the page was read) is built from its template as a field node, placed in template order, inside a container for each
+// layout element between the two. Read from the fact
 // record and the draft's logic, never from prose:
 // - a state with one key holding one value is a condition; a value that lists alternatives (`gift|allergens|other`) or
 //   describes the state is none, and so is the form's own root sc-if (the editing state), which lies inside no root;
@@ -82,15 +83,20 @@ export function scIfConditions( { factRecord, surfaceId, idx } ) {
 	return out;
 }
 
-// The rendered control a never-rendered one is drawn as: a field node's control of the same tag whose template states the same style
-// (the fact record's `template.style`), with no hole in it (a value the page's logic fills). Its instance key, or null.
-function styledAs( t, nodes, els ) {
-	const stated = ( tpl ) => JSON.stringify( tpl?.style ?? null );
+const stated = ( tpl ) => JSON.stringify( tpl?.style ?? null );
+
+// The rendered node a never-rendered element is drawn as: one of the same tag whose template states the same style (the fact
+// record's `template.style`: its fixed values and which properties the page's logic fills), among those `is` accepts. Or null.
+function styledAs( t, nodes, els, is ) {
 	if ( ! t.style?.static?.length || /\{\{/.test( stated( t ) ) ) {
 		return null;
 	}
-	return nodes.find( ( x ) => FIELD.test( x.n.name ) && x.key && t.tag === els[ x.key ]?.template?.tag && stated( t ) === stated( els[ x.key ].template ) )?.n.draftRef.tpl ?? null;
+	return nodes.find( ( x ) => is( x.n ) && x.n.draftRef?.tpl && x.key && t.tag === els[ x.key ]?.template?.tag && stated( t ) === stated( els[ x.key ].template ) ) ?? null;
 }
+
+// How an element lays its children out (`grid` or `flex`), as its template states it; null for an element that does not, and for
+// a field's own label.
+const layoutOf = ( t ) => ( 'label' === t?.tag ? null : /^(?:inline-)?(grid|flex)$/.exec( t?.style?.static?.find( ( [ p ] ) => 'display' === p )?.[ 1 ] || '' )?.[ 1 ] ?? null );
 
 // Puts the conditions on a form surface's skeleton tree (changed in place). tree: the skeleton's nodes; factRecord: the fact
 // record; surfaceId: the form's surfaces.json id; folder: the handoff folder; rules: the skeleton rules (formControl);
@@ -116,6 +122,7 @@ export function scIfFields( tree, { factRecord, surfaceId, folder, rules = {}, h
 	walk( tree, null );
 	const put = ( n, attr, value ) => has( n.name, attr ) && ( n.attributes ??= {} ) && ( n.attributes[ attr ] = value );
 	const builtNodes = new Map();
+	const boxes = new Map();
 	const wait = ( n, c ) => [ [ 'conditionalField', c.field ], [ 'conditionalOperator', 'equals' ], [ 'conditionalValue', c.value ] ].forEach( ( [ a, v ] ) => put( n, a, v ) );
 	for ( const c of conditions ) {
 		// The field the condition watches: a field node whose draft subtree holds a control whose click handler writes the key.
@@ -150,6 +157,22 @@ export function scIfFields( tree, { factRecord, surfaceId, folder, rules = {}, h
 		}
 		const host = chainOf( c.scIf ).slice( 1 ).map( ( k ) => nodes.find( ( x ) => x.key === k ) ).find( Boolean );
 		const made = [];
+		// The layout elements between the condition and a control, built as containers that wait on the same value (outermost
+		// first, one for each element). `made` holds what goes into the host; each container holds its own.
+		const listFor = ( t ) => {
+			const below = ( t.parentChain || [] ).slice( 0, ( t.parentChain || [] ).indexOf( c.scIf ) ).map( ( k ) => els[ k ]?.template ).filter( layoutOf ).reverse();
+			return below.reduce( ( list, w ) => {
+				if ( ! boxes.has( w.key ) ) {
+					const like = styledAs( w, nodes, els, ( n ) => 'sgs/container' === n.name );
+					const node = { name: 'sgs/container', attributes: { layout: like?.n.attributes?.layout ?? layoutOf( w ) }, innerBlocks: [], ...( like ? { draftUnrendered: { tpl: w.key, like: like.n.draftRef.tpl } } : {} ) };
+					[ [ 'sgsConditionFormField', c.field ], [ 'sgsConditionFormOperator', 'equals' ], [ 'sgsConditionFormValue', c.value ] ].forEach( ( [ a, v ] ) => put( node, a, v ) );
+					boxes.set( w.key, node );
+					list.push( { node, n: Number( w.n ) } );
+				}
+				const box = boxes.get( w.key );
+				return { push: ( x ) => box.innerBlocks.push( x.node ) };
+			}, made );
+		};
 		for ( const t of controls ) {
 			const label = ( t.parentChain || [] ).map( ( k ) => els[ k ]?.template ).find( ( p ) => 'label' === p?.tag )?.words || t.attrs?.[ 'aria-label' ] || '';
 			const type = 'input' === t.tag ? String( t.attrs?.type || 'text' ) : t.tag;
@@ -160,10 +183,13 @@ export function scIfFields( tree, { factRecord, surfaceId, folder, rules = {}, h
 			}
 			[ 'inputmode', 'placeholder' ].forEach( ( a ) => t.attrs?.[ a ] && ! /\{\{/.test( t.attrs[ a ] ) && put( built.node, a, t.attrs[ a ] ) );
 			wait( built.node, c );
-			made.push( { node: built.node, n: Number( t.n ) } );
+			const list = listFor( t );
+			// A field inside its own layout box takes the box's column, not the whole form row.
+			list !== made && put( built.node, 'width', 'auto' );
+			list.push( { node: built.node, n: Number( t.n ) } );
 			builtNodes.set( t.key, built.node );
-			const like = styledAs( t, nodes, els );
-			like && ( built.node.draftUnrendered = { tpl: t.key, like } );
+			const like = styledAs( t, nodes, els, ( n ) => FIELD.test( n.name ) );
+			like && ( built.node.draftUnrendered = { tpl: t.key, like: like.n.draftRef.tpl } );
 			out.built.push( t.key );
 		}
 		const list = host ? ( host.n.innerBlocks ??= [] ) : tree;

@@ -149,3 +149,20 @@ test( 'MUST FAIL: a built field names the rendered one whose control states the 
 	assert.equal( built( ( f ) => Object.values( f.elements ).forEach( ( e ) => e.template?.style && ( e.template.style.static[ 0 ][ 1 ] = '{{ h }}' ) ) )[ 0 ], null, 'a style with a hole states no look' );
 	assert.equal( built( ( f ) => Object.values( f.elements ).forEach( ( e ) => delete e.template?.style ) )[ 0 ], null, 'no style recorded' );
 } );
+
+test( 'MUST FAIL: never-rendered fields inside a layout element are built inside one container for it, which waits with them', () => {
+	const laid = facts();
+	laid.elements[ 'Contact/60' ].template.style = { static: [ [ 'display', 'grid' ], [ 'grid-template-columns', '1fr 1fr' ] ], holes: [] };
+	const t = tree();
+	const r = scIfFields( t, { factRecord: laid, surfaceId: 'S-34', folder: FIX, rules: RULES, has: ( b, a ) => has( b, a ) || /^sgsConditionForm/.test( a ) } );
+	const boxes = t[ 0 ].innerBlocks.filter( ( n ) => 'sgs/container' === n.name && n.attributes.sgsConditionFormField );
+	assert.equal( boxes.length, 1 );
+	const [ box ] = boxes;
+	assert.deepEqual( [ box.attributes.layout, box.attributes.sgsConditionFormField, box.attributes.sgsConditionFormValue ], [ 'grid', 'topic', 'Baby shower or event' ] );
+	assert.deepEqual( box.innerBlocks.map( ( n ) => [ n.attributes.label, n.attributes.width, n.attributes.conditionalField ] ), [ [ 'How many cookies, roughly?', 'auto', 'topic' ], [ 'Date needed', 'auto', 'topic' ] ] );
+	assert.deepEqual( r.built, [ 'Contact/62', 'Contact/64' ] );
+	// Opposite: with no layout stated on the wrapper, the fields go straight into the form.
+	const plain = tree();
+	scIfFields( plain, { factRecord: facts(), surfaceId: 'S-34', folder: FIX, rules: RULES, has } );
+	assert.equal( plain[ 0 ].innerBlocks.filter( ( n ) => 'sgs/container' === n.name && n.attributes.sgsConditionFormField ).length, 0 );
+} );

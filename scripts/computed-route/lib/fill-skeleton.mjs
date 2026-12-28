@@ -221,7 +221,17 @@ export function skeletonNodes( tree ) {
 		go( node.innerBlocks || [], index );
 	} );
 	go( tree, null );
+	borrowLooks( nodes );
 	return nodes;
+}
+
+// A node the page never rendered (`draftUnrendered`) reads the rendered one it is drawn like (`like`), for the look alone: the
+// same targets, each marked `lookOnly` (no words and no control come from them).
+function borrowLooks( nodes ) {
+	for ( const rec of nodes.filter( ( r ) => r.node.draftUnrendered?.like && ! r.targets.length ) ) {
+		const like = nodes.find( ( r ) => r.node.draftRef?.tpl === rec.node.draftUnrendered.like );
+		rec.targets = ( like?.targets || [] ).map( ( t ) => ( { ...t, id: `${ rec.index }:${ t.slot }`, index: rec.index, lookOnly: true } ) );
+	}
 }
 
 // What is wrong with a node's Site Info row keys, as readable lines.
