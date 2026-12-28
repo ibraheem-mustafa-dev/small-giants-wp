@@ -15,7 +15,7 @@ import { KEPT_REASONS } from './fill-part-look-modes.mjs';
 export const SETTLED = [ 'equal', 'already-set', 'used-size', 'not-painted', 'row-held', 'child-held', 'logo-size', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'motion', 'rest-width', 'residual-css', 'parent-held', 'root-held', 'part-held', 'buybox-columns', 'host-holds', 'panel-gap', 'held-by-setting', 'part-css' ];
 
 // The file of each pass a settled row names.
-const PASS_FILE = { 'logo-size': 'fill-logo-size.mjs', 'width-ladder': 'fill-width-ladder.mjs', dimension: 'fill-dimensions.mjs', 'layer-rotation': 'fill-layer-rotation.mjs', motion: 'fill-motion-settle.mjs', 'rest-width': 'fill-rest-width.mjs', 'residual-css': 'fill-residual-css.mjs', 'buybox-columns': 'fill-buybox-columns.mjs', 'host-holds': 'fill-host-holds.mjs', 'panel-gap': 'fill-panel-gap.mjs', 'part-css': 'fill-part-css.mjs' };
+const PASS_FILE = { 'logo-size': 'fill-logo-size.mjs', 'width-ladder': 'fill-width-ladder.mjs', dimension: 'fill-dimensions.mjs', 'layer-rotation': 'fill-layer-rotation.mjs', motion: 'fill-motion-settle.mjs', 'rest-width': 'fill-rest-width.mjs', 'residual-css': 'fill-residual-css.mjs', 'buybox-columns': 'fill-buybox-columns.mjs', 'host-holds': 'fill-host-holds.mjs', 'panel-gap': 'fill-panel-gap.mjs', 'part-css': 'fill-part-css.mjs', 'part-ink': 'fill-part-ink.mjs' };
 const sameRead = ( u, a ) => ( u.node === a.node || ( u.nodes || [] ).includes( a.node ) ) && ( u.slot ?? '' ) === a.slot && u.property === a.property && String( u.value ) === String( a.value ) && ( u.state ?? null ) === ( a.state ?? null );
 
 // The UNMAPPED rows a later Fill pass (lib/fill-logo-size.mjs, lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs) wrote

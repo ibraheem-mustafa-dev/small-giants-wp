@@ -109,6 +109,7 @@ import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { linkFloorWrites } from './lib/fill-link-attrs.mjs';
 import { runningLineWrites } from './lib/fill-running-line.mjs';
+import { PASS_PART_INK, partInkWrites } from './lib/fill-part-ink.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
@@ -916,6 +917,11 @@ export async function fillSurface( o ) {
 		result.customCssGaps.push( ...partCss.gaps, ...signedWidth.gaps );
 		// A part the draft writes as one running line of words, which the block prints as a wrapping row (lib/fill-running-line.mjs).
 		result.writes.push( ...runningLineWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } ).writes );
+		// The colour of a box of words no calibrated element stands for, from the block's ink rules (lib/fill-part-ink.mjs).
+		const ink = partInkWrites( { nodes, flat, refOf, reads, unmapped: result.unmapped, snapshot, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
+		result.writes.push( ...ink.writes );
+		result.settled.push( ...passSettled( result.unmapped, ink.unmapped, PASS_PART_INK, ink.answered ) );
+		result.unmapped = ink.unmapped;
 		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).
 		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes, reads } ) : null;
 		grids && ( result.writes.push( ...grids.writes ), result.unmapped.push( ...grids.unmapped ), result.notes.push( ...grids.notes ) );
@@ -936,7 +942,7 @@ export async function fillSurface( o ) {
 		result.held.push( ...agreed.held );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
-		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor, settled: result.settled } );
+		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_PART_INK, PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor, settled: result.settled } );
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );

@@ -68,7 +68,10 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	const valued = ( k ) => BOUND.test( rec( k ).words || '' ) || x.price( literal( k ) );
 	const totalLabel = below.find( ( k ) => literal( k ) && ! x.price( literal( k ) ) && below.some( ( o ) => o !== k && up( o )[ 0 ] === up( k )[ 0 ] && valued( o ) ) ) ?? null;
 	const noteSub = inNote.find( ( k ) => real( k ) && literal( k ) && up( k )[ 0 ] && inNote.includes( up( k )[ 0 ] ) && literal( up( k )[ 0 ] ) ) ?? null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, footer };
+	// The words around the skip button, and the summary's line of two picks above its lines: each painted by no setting.
+	const skipWords = pieces.skip && literal( t.parent( pieces.skip ) ) ? t.parent( pieces.skip ) : null;
+	const summaryMeta = box ? t.desc( aside ?? rootKey ).find( ( k ) => real( k ) && t.num( k ) < t.num( box ) && String( rec( k ).words ?? '' ).split( '{{' ).length > 2 ) ?? null : null;
+	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, skipWords, summaryMeta, footer };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots
@@ -82,7 +85,8 @@ export function pieceSlots( { roles, map = {}, settings = {}, at, finder, block 
 		if ( ! e ) {
 			continue;
 		}
-		const slot = settings[ setting ]?.slot;
+		// A map entry that is a class is the slot itself (rules.choiceFlow.ink).
+		const slot = setting.startsWith( '.' ) ? setting : settings[ setting ]?.slot;
 		if ( 'string' !== typeof slot || ! slot ) {
 			out.notes.push( `the calibration of ${ block } has no slot for ${ setting }, so the draft's ${ role } (${ e.key }) is not read` );
 			continue;

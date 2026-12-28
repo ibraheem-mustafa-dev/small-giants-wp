@@ -160,7 +160,7 @@ export function flowPartCss( attributes, root ) {
 			attributes.summaryLineColour,
 		],
 		[
-			'.sgs-choice-flow__summary-lines li.is-muted',
+			'.sgs-choice-flow__summary-lines li.is-pending',
 			'color',
 			attributes.summaryMutedLineColour,
 		],

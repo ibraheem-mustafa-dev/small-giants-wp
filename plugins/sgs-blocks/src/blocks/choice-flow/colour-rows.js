@@ -88,7 +88,7 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 		} ),
 		textRow( {
 			key: 'summary-line-muted',
-			label: __( 'Summary lines without a price', 'sgs-blocks' ),
+			label: __( 'Summary line not yet chosen', 'sgs-blocks' ),
 			attrs: { base: 'summaryMutedLineColour' },
 			attributes,
 			setAttributes,

@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { attrsFor } from '../lib/db.mjs';
+import { pieceSlots } from '../lib/skeleton-choice-flow-refs.mjs';
 import { E, R0, R01, FLOW, run, db } from './fixtures/choice-flow-fixture.mjs';
 
 // FLOW with the pieces the flow root reads drawn: an eyebrow in the header, a help toggle beside each option button, Continue
@@ -41,7 +42,7 @@ test( 'MUST FAIL: the flow root reads its own pieces and each question its headi
 	assert.deepEqual( problems, [] );
 	const [ flow ] = skeleton;
 	assert.deepEqual( flow.draftRef, tpl( 1 ) );
-	assert.deepEqual( flow.draftSlots, { '.logo': tpl( 3 ), '.eyebrow': tpl( 52 ), '.back': tpl( 55 ), '.actions': tpl( 41 ), '.stage': tpl( 5 ), '.note': tpl( 7 ), '.copy': tpl( 56 ), '.help': tpl( 53 ) } );
+	assert.deepEqual( flow.draftSlots, { '.logo': tpl( 3 ), '.eyebrow': tpl( 52 ), '.back': tpl( 55 ), '.actions': tpl( 41 ), '.stage': tpl( 5 ), '.note': tpl( 7 ), '.copy': tpl( 56 ), '.help': tpl( 53 ), '.sgs-choice-flow__skip': tpl( 42 ) } );
 	assert.equal( flow.draftSlots[ '.icon' ], undefined, 'the drawing outside the stage note is not its icon' );
 	assert.deepEqual( proposal.rows.find( ( r ) => 'Root/1#0' === r.key ).slots, flow.draftSlots, 'the root row lists the slots the node carries' );
 	const [ s1, s2, s3, s4 ] = flow.innerBlocks;
@@ -69,10 +70,10 @@ test( 'MUST FAIL: a piece whose setting the calibration lacks gets no slot and a
 	// Control: FLOW as drawn shows only the first question, so the later steps, their fields and results read nothing.
 	const plain = run( FLOW, { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
 	assert.deepEqual( plain.innerBlocks.slice( 1 ).flatMap( ( s ) => [ s, ...s.innerBlocks ] ).filter( ( n ) => undefined !== n.draftRef ), [] );
-	assert.deepEqual( Object.keys( plain.draftSlots ), [ '.logo', '.stage', '.note' ], 'no eyebrow, Back, Continue box or help toggle in FLOW' );
+	assert.deepEqual( Object.keys( plain.draftSlots ), [ '.logo', '.stage', '.note', '.sgs-choice-flow__skip' ], 'no eyebrow, Back, Continue box or help toggle in FLOW' );
 	// Control: with no calibration at all no slot is given, and the containers still read.
 	const bare = run( DRAWN ).skeleton[ 0 ];
-	assert.equal( bare.draftSlots, undefined );
+	assert.deepEqual( bare.draftSlots, { '.sgs-choice-flow__skip': tpl( 42 ) }, 'the words around skip need no calibration' );
 	assert.deepEqual( bare.innerBlocks[ 0 ].innerBlocks[ 0 ].draftRef, tpl( 12 ) );
 } );
 
@@ -112,4 +113,20 @@ test( 'MUST FAIL: the flow root reads the box drawing the summary lines, at the 
 	// Control: a summary that lists no lines has no rule to read.
 	const bare = run( DRAWN, { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
 	assert.equal( bare.draftSlots[ '.lines' ], undefined );
+} );
+
+// MUST FAIL without rules.choiceFlow.ink: the words around the skip button and the summary's line of two picks were linked to
+// no element, so their draft colours were never read.
+test( 'MUST FAIL: the flow root reads the boxes of words no calibrated element stands for, by their classes', () => {
+	const drawn = [
+		...DRAWN,
+		E( 66, 'div', 5, { words: '{{ frame.name }} · Size {{ size }}', rendered: R0 } ),
+		E( 70, 'div', 5, { rendered: R0 } ), E( 71, 'sc-for', 70, { items: 2, as: 'r' } ),
+		E( 72, 'div', 71, { rendered: R0 } ), E( 73, 'span', 72, { multi: [ [ 'r.k', 'Frame' ], [ 'r.v', '£80' ] ], words: '{{ r.k }} {{ r.v }}', rendered: R0 } ),
+	];
+	const { draftSlots } = run( drawn, { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( draftSlots[ '.sgs-choice-flow__skip' ], tpl( 42 ) );
+	assert.deepEqual( draftSlots[ '.sgs-choice-flow__summary-meta' ], tpl( 66 ) );
+	// A piece whose map entry is a class takes that class as its slot, whatever the calibration holds.
+	assert.deepEqual( pieceSlots( { roles: { mutedLine: 'k' }, map: { mutedLine: '.a li.is-pending' }, at: () => ( { key: 'k' } ), finder: () => 'f' } ).slots, { '.a li.is-pending': 'f' } );
 } );

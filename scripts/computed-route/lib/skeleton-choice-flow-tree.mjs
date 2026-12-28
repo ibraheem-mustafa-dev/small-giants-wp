@@ -120,7 +120,8 @@ export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {}
 	const size = sized ? mediaSize( at( sized.parts.drawing ), at( sized.parts.band ) ) : null;
 	// The flow root's own pieces; the help toggle is the first rendered question's.
 	const help = model.steps.find( ( s ) => at( s.parts?.toggle ) )?.parts.toggle ?? null;
-	const { slots, reveals } = partsOf( R.block, { ...( model.pieces || {} ), help }, R.slots?.flow );
+	const ink = Object.fromEntries( Object.entries( R.ink ?? {} ).map( ( [ role, rule ] ) => [ role, rule.slot ] ) );
+	const { slots, reveals } = partsOf( R.block, { ...( model.pieces || {} ), help }, { ...R.slots?.flow, ...ink } );
 	return { nodes, slots, reveals, notes, ...( size ? { attributes: { optionMediaSize: size } } : {} ) };
 }
 

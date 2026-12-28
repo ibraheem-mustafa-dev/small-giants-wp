@@ -357,8 +357,8 @@
 					"_note": "The lines summary.js builds for chosen items (every line without is-muted)."
 				},
 				"summary-line-muted": {
-					"selector": ".sgs-choice-flow__summary-lines li.is-muted",
-					"label": "Summary lines (no price)",
+					"selector": ".sgs-choice-flow__summary-lines li.is-pending",
+					"label": "Summary line not yet chosen",
 					"layer": "CONTENT",
 					"order": 4,
 					"clusters": [
@@ -368,7 +368,7 @@
 						"css:color": "summaryMutedLineColour"
 					},
 					"motion": false,
-					"_note": "The quieter lines: answers with no price and the nothing-chosen-yet line."
+					"_note": "The line for a choice not yet made."
 				},
 				"summary-divider": {
 					"selector": ".sgs-choice-flow__summary-lines",
@@ -764,7 +764,7 @@
 		"summaryMutedLineColour": {
 			"type": "string",
 			"default": "",
-			"description": "The text colour of the running summary's quieter lines: answers with no price and the nothing-chosen-yet line. Empty = the muted text colour in the showcase layout, the surrounding text colour otherwise."
+			"description": "The text colour of the running summary's line for a choice not yet made. Empty = the muted text colour in the showcase layout, the surrounding text colour otherwise."
 		},
 		"progressBadgeColour": {
 			"type": "string",

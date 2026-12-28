@@ -269,7 +269,7 @@ function SummaryPreview( { attributes, showcase, noteText } ) {
 					<span>&mdash;</span>
 				</li>
 				{ !! attributes.summaryMutedLineColour && (
-					<li className="is-muted">
+					<li className="is-muted is-pending">
 						<span>{ __( 'Not chosen yet', 'sgs-blocks' ) }</span>
 						<span>&mdash;</span>
 					</li>

@@ -82,7 +82,7 @@ export function variationNames( axes, attributes, nameCodes = false ) {
  * @param {HTMLElement} flowRoot Flow wrapper element.
  * @param {HTMLElement} panelEl  The stage `<aside>`.
  * @param {Object}      pricing  Pricing snapshot from `pricing.js`.
- * @return {{meta: string, lines: Array<{label: string, value: string, muted: boolean}>, totalMinor: number|null, effect: string, effectLabel: string}}
+ * @return {{meta: string, lines: Array<{label: string, value: string, muted: boolean, pending?: boolean}>, totalMinor: number|null, effect: string, effectLabel: string}}
  */
 export function buildSummary( flowRoot, panelEl, pricing ) {
 	const { base, trimZeros, currency, addonRows } = pricing;
@@ -154,6 +154,7 @@ export function buildSummary( flowRoot, panelEl, pricing ) {
 			label: pendingLabel,
 			value: panelEl.getAttribute( 'data-pending-text' ) || '',
 			muted: true,
+			pending: true,
 			rich: true,
 		} );
 	}

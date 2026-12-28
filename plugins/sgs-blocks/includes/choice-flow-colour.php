@@ -152,7 +152,7 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			array( 'base' => 'summaryLineColour' )
 		);
 		$css .= sgs_text_states_css(
-			$root_sel . ' .sgs-choice-flow__summary-lines li.is-muted',
+			$root_sel . ' .sgs-choice-flow__summary-lines li.is-pending',
 			$attributes,
 			array( 'base' => 'summaryMutedLineColour' )
 		);

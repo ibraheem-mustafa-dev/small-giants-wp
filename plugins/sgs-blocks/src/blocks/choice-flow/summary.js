@@ -150,12 +150,16 @@ function updateOptionPhotos( flowRoot, src ) {
  * @param {string}  value Right cell text.
  * @param {boolean} muted A secondary line (an unpriced answer, the placeholder).
  * @param {boolean} rich  The label is typed rich text (inserted as DOM nodes through authored-text-dom).
+ * @param {boolean} pending The line for a choice not yet made.
  * @return {HTMLLIElement} A line with both cells.
  */
-function buildLine( label, value, muted, rich = false ) {
+function buildLine( label, value, muted, rich = false, pending = false ) {
 	const lineEl = document.createElement( 'li' );
 	if ( muted ) {
 		lineEl.className = 'is-muted';
+	}
+	if ( pending ) {
+		lineEl.classList.add( 'is-pending' );
 	}
 	const labelEl = document.createElement( 'span' );
 	if ( rich ) {
@@ -232,7 +236,13 @@ export function renderSummaryPanel( flowRoot, pricing ) {
 		linesEl.innerHTML = '';
 		summary.lines.forEach( ( line ) =>
 			linesEl.appendChild(
-				buildLine( line.label, line.value, line.muted, line.rich )
+				buildLine(
+					line.label,
+					line.value,
+					line.muted,
+					line.rich,
+					line.pending
+				)
 			)
 		);
 	}

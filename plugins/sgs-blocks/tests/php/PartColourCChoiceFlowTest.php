@@ -80,7 +80,7 @@ final class PartColourCChoiceFlowTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/\.sgs-choice-flow__continue-hint\{color:#444444/', $css );
 		$this->assertMatchesRegularExpression( '/\.sgs-choice-flow__summary-summary-total-label\{color:#555555/', $css );
 		$this->assertMatchesRegularExpression( '/\.sgs-choice-flow__summary-lines li:not\(\.is-muted\)\{color:#666666/', $css );
-		$this->assertMatchesRegularExpression( '/\.sgs-choice-flow__summary-lines li\.is-muted\{color:#777777/', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-choice-flow__summary-lines li\.is-pending\{color:#777777/', $css );
 	}
 
 	public function test_question_intro_prints_only_when_set(): void {
