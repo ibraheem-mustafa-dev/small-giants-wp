@@ -46,6 +46,12 @@ final class TestimonialReviewDateTest extends TestCase {
 		$this->assertStringNotContainsString( 'style="', $out['html'], 'no inline style on the card' );
 	}
 
+	public function test_the_mark_before_the_date_takes_the_dates_size(): void {
+		$out = $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'reviewDateFontSize' => array( 'desktop' => '13' ) ) ) );
+
+		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__footer--review \.sgs-testimonial__separator\{[^}]*font-size:13px/', $out['css'] );
+	}
+
 	public function test_a_card_that_sets_neither_prints_no_date_rule(): void {
 		$out = $this->render_block( 'sgs/testimonial', self::REVIEW );
 
