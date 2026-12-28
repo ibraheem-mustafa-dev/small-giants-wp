@@ -13,7 +13,8 @@
  * the row does not apply to that block), `wc_version`, `state`, `needs`, and optionally `root_repeat` (how many times the scope
  * class leads the row's selectors in every writer; 3 for a part whose WooCommerce rule carries three classes, so the setting wins on specificity)
  * `also` (per block, further selectors the row's settings print on; the drift probe does not ask for them) and `label_room` (the field
- * wrapper WooCommerce marks `is-active`: a zero top or bottom padding on the row stays off filled floating-label fields).
+ * wrapper WooCommerce marks `is-active`: a zero top or bottom padding on the row stays off filled floating-label fields) and
+ * `joins` (the sibling WooCommerce draws straight after the part that the part's box carries on round).
  *
  * @package SGS\Blocks
  */
