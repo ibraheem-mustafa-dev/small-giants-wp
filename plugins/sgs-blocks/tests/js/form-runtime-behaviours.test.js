@@ -404,7 +404,7 @@ describe( 'per-field validation copy (data-sgs-msg-<reason>)', () => {
 		document.body.innerHTML = `<input id="a" required data-sgs-msg-required="Tell us your name"><span id="a-error"></span>
 			<input id="b" required><span id="b-error"></span>
 			<input id="c" type="email" value="nope" data-sgs-msg-email="Use a real email" data-sgs-msg-required="no"><span id="c-error"></span>`;
-		const { validateField } = require( SRC( 'custom-messages.js' ) );
+		const { validateField } = require( '../../src/shared/field-errors' );
 
 		expect( validateField( document.getElementById( 'a' ) ) ).toBe( false );
 		expect( document.getElementById( 'a-error' ).textContent ).toBe( 'Tell us your name' );

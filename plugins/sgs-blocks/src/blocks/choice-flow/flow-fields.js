@@ -12,6 +12,7 @@
 
 import { chosenButtons, joinAnswerLabels } from './flow-multi.js';
 import { fetchWithNonce } from '../../shared/rest-nonce';
+import { markField, validateField } from '../../shared/field-errors';
 
 /**
  * Unpriced answers per flow instance, in the order they were given. `label`
@@ -142,7 +143,7 @@ function fieldLabel( fieldEl ) {
 
 /**
  * Check the purchase step's required fields before anything is sent; the
- * first problem is reported by the browser on that field.
+ * first problem is written under that field and reported by the browser on it.
  *
  * @param {HTMLElement} resultEl The `.sgs-choice-flow-result`.
  * @return {boolean} True when every field is fine.
@@ -159,6 +160,7 @@ export function validateTerminalFields( resultEl ) {
 						? 'Your photo is still uploading.'
 						: 'Please add a photo.'
 				);
+				markField( fileInput, fileInput.validationMessage );
 				fileInput.reportValidity();
 				return false;
 			}
@@ -169,6 +171,7 @@ export function validateTerminalFields( resultEl ) {
 			'input:not([type="hidden"]), select, textarea'
 		);
 		if ( input && ! input.checkValidity() ) {
+			validateField( input );
 			input.reportValidity();
 			return false;
 		}
@@ -271,6 +274,9 @@ export async function uploadFlowFile( event ) {
 			idInput.setAttribute( 'data-file-id', String( result.id ) );
 		}
 		input.setCustomValidity( '' );
+		if ( 'true' === input.getAttribute( 'aria-invalid' ) ) {
+			validateField( input );
+		}
 		if ( previewEl ) {
 			previewEl.hidden = false;
 			previewEl.textContent = `✓ ${ result.name || file.name }`;

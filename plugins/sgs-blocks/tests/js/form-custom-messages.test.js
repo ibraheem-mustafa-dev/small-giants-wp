@@ -1,4 +1,4 @@
-import { reasons } from '../../src/blocks/form/custom-messages';
+import { reasons } from '../../src/shared/field-errors';
 
 const field = ( flags, type = 'text' ) => ( {
 	type,

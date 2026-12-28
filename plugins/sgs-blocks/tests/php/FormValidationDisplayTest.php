@@ -138,7 +138,7 @@ final class FormValidationDisplayTest extends TestCase {
 				),
 			)
 		);
-		$this->assertMatchesRegularExpression( '/<input type="checkbox"[^>]*data-sgs-msg-required="Please choose at least one topic"/', $out['html'], 'the first tile input carries the message custom-messages.js::syncGroupRequired reads' );
+		$this->assertMatchesRegularExpression( '/<input type="checkbox"[^>]*data-sgs-msg-required="Please choose at least one topic"/', $out['html'], 'the first tile input carries the message field-errors.js::syncGroupRequired reads' );
 		$this->assertStringContainsString( 'data-sgs-group-required', $out['html'] );
 		// Control: no message, no attribute.
 		$none = $this->render_block( 'sgs/form-field-tiles', array( 'fieldName' => 'topic', 'label' => 'Topic', 'required' => true, 'multiSelect' => true, 'tiles' => array( array( 'value' => 'a', 'label' => 'A' ) ) ) );

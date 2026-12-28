@@ -20,7 +20,7 @@ import {
 	publishStepChange,
 	preloadMotionState,
 } from '../../shared/motion-state-publish.js';
-import { validateField } from './custom-messages.js';
+import { validateField } from '../../shared/field-errors.js';
 import { showSentView, restoreForm } from './sent-view.js';
 
 /**

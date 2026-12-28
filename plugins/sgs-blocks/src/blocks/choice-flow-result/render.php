@@ -180,9 +180,10 @@ if ( 'email' === $result_action ) {
 	$field_uid = 'sgs-cfr-email-' . wp_unique_id();
 
 	echo '<form class="sgs-choice-flow-result__email-form" novalidate>';
-	echo '<div class="sgs-choice-flow-result__email-field">';
+	echo '<div class="sgs-choice-flow-result__email-field" data-sgs-field>';
 	echo '<label class="sgs-choice-flow-result__email-label" for="' . esc_attr( $field_uid ) . '">' . sgs_rich_text_kses( $email_label, false ) . '</label>';
-	echo '<input type="email" id="' . esc_attr( $field_uid ) . '" class="sgs-choice-flow-result__email-input" autocomplete="email" required />';
+	echo '<input type="email" id="' . esc_attr( $field_uid ) . '" class="sgs-choice-flow-result__email-input" autocomplete="email" aria-describedby="' . esc_attr( $field_uid ) . '-error" required />';
+	echo '<span id="' . esc_attr( $field_uid ) . '-error" class="sgs-choice-flow-result__email-error" role="alert" aria-live="polite"></span>';
 	echo '</div>';
 	// No-inline (Spec 32): off-screen honeypot positioning lives in style.css's
 	// .sgs-choice-flow-result__honeypot rule — this div carries only its class.

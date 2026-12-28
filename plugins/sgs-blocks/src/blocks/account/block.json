@@ -5355,10 +5355,12 @@
 			},
 			"resetErrorsInline": {
 				"type": "boolean",
+				"default": true,
 				"description": "Replaces WooCommerce's choose-a-new-password form so its validation errors print as text under the fields instead of a boxed notice above. Off = WooCommerce's own form."
 			},
 			"fieldErrorsInline": {
 				"type": "boolean",
+				"default": true,
 				"description": "Checks the block's forms before they are sent and prints each error under its field (sign in, create account, lost password, account details, addresses), not in a boxed message above. Off = the browser's popup and WooCommerce's message box."
 			},
 			"addressEditor": {

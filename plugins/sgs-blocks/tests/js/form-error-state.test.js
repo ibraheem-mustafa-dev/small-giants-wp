@@ -3,7 +3,7 @@
  * error clears as soon as its field is corrected.
  */
 
-import { validateField } from '../../src/blocks/form/custom-messages';
+import { validateField } from '../../src/shared/field-errors';
 
 const wrap = ( id, controls, group = false ) =>
 	`<div class="sgs-form-field"><fieldset class="sgs-form-field__group"${

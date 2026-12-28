@@ -88,6 +88,20 @@
 	font-size: var(--wp--preset--font-size--regular, 16px);
 }
 
+/* The message under the email box (src/shared/field-errors.js). */
+.sgs-choice-flow-result__email-error {
+	font-size: var(--wp--preset--font-size--small, 14px);
+	color: var(--wp--preset--color--error, #b3261e);
+}
+
+.sgs-choice-flow-result__email-error:empty {
+	display: none;
+}
+
+.sgs-choice-flow-result__email-input[aria-invalid="true"] {
+	border-color: var(--wp--preset--color--error, #b3261e);
+}
+
 /* Honeypot — hidden offscreen, not display:none, so bots parsing the DOM
    still see and fill it (same technique as sgs/form's own honeypot). */
 .sgs-choice-flow-result__honeypot {

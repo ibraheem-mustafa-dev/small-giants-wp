@@ -1,5 +1,9 @@
 /**
- * SGS Form — per-field validation copy.
+ * The message under a box: finds a box's error line, writes it, marks the box and clears it once corrected. Used by
+ * sgs/form and by the choice flow's email and upload boxes.
+ *
+ * A box's line is the element with the id `<box id>-error`, else the `.sgs-form-field__error` of its `.sgs-form-field`.
+ * A box is checked again as it is corrected when it stands in a `.sgs-form-field` or a `[data-sgs-field]` wrapper.
  *
  * A field may carry `data-sgs-msg-<reason>` attributes (`required`, `type`, `email`, `url`, `pattern`, `minlength`,
  * `maxlength`, `min`, `max`, `step`, `badinput`, `invalid`, `toolong`). The message for the reason that failed replaces the browser's text.
@@ -62,6 +66,7 @@ export function reasons( field ) {
 }
 
 const GROUP_SELECTOR = 'fieldset[data-sgs-group-required]';
+const FIELD_SELECTOR = '.sgs-form-field, [data-sgs-field]';
 
 /**
  * Apply a tick-several group's "at least one" rule. A group-required fieldset (checkbox and multi-select tiles
@@ -94,7 +99,7 @@ export function syncGroupRequired( group ) {
  * @param {HTMLElement} field Control.
  * @return {HTMLElement|null} Error element.
  */
-function errorLineFor( field ) {
+export function errorLineFor( field ) {
 	const own = field.id
 		? document.getElementById( field.id + '-error' )
 		: null;
@@ -113,10 +118,21 @@ function errorLineFor( field ) {
  * @param {HTMLElement|null} line Error element.
  * @param {string}           text Words, empty to clear.
  */
-function writeLine( line, text ) {
+export function writeLine( line, text ) {
 	if ( line && line.textContent !== text ) {
 		line.textContent = text;
 	}
+}
+
+/**
+ * Mark a control as wrong and say why on its line.
+ *
+ * @param {HTMLElement} field Control.
+ * @param {string}      text  Words.
+ */
+export function markField( field, text ) {
+	field.setAttribute( 'aria-invalid', 'true' );
+	writeLine( errorLineFor( field ), text );
 }
 
 /**
@@ -159,9 +175,8 @@ export function validateField( field, mark = true ) {
 	if ( ! mark ) {
 		return false;
 	}
-	field.setAttribute( 'aria-invalid', 'true' );
-	writeLine(
-		errorEl,
+	markField(
+		field,
 		message || field.validationMessage || 'This field is required.'
 	);
 	return false;
@@ -175,7 +190,7 @@ export function validateField( field, mark = true ) {
  * @param {Event} event Input or change event.
  */
 function recheck( event ) {
-	const wrapper = event.target?.closest?.( '.sgs-form-field' );
+	const wrapper = event.target?.closest?.( FIELD_SELECTOR );
 	if ( ! wrapper ) {
 		return;
 	}

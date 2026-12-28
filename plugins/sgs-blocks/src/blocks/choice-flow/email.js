@@ -13,6 +13,7 @@
 
 import { collectFlowFields } from './flow-fields.js';
 import { fetchWithNonce } from '../../shared/rest-nonce';
+import { validateField } from '../../shared/field-errors';
 
 /**
  * Wire every `sgs/choice-flow-result` email-capture form inside this flow
@@ -73,6 +74,7 @@ async function handleEmailSubmit( event, flowEl, getTags ) {
 		return;
 	}
 	if ( ! formEl.checkValidity() ) {
+		validateField( emailInput );
 		formEl.reportValidity();
 		return;
 	}

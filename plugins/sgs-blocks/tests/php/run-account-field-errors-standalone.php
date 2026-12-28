@@ -74,4 +74,10 @@ ok( 'Enter your {field}' === $words['required'] && '' === $words['short'] && '' 
 $words = json_decode( E::words_json( $on ), true );
 \SGS\Blocks\Account_Strings::end();
 ok( 'We need your {field}' === $words['required'] && 'Fill in the lot' === $words['address'], 'the client\'s own wording wins' );
+
+$declared = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/account/block.json' ), true )['attributes'];
+ok( true === ( $declared['fieldErrorsInline']['default'] ?? null ) && true === ( $declared['resetErrorsInline']['default'] ?? null ), 'both error switches start on, so an account block that saved no choice writes each message under its box' );
+$queue( 'Please provide a valid email address.' );
+E::take( array( 'fieldErrorsInline' => false ) );
+ok( 1 === count( $GLOBALS['notices']['error'] ) && '' === E::words_json( array( 'fieldErrorsInline' => false ) ), 'a site that saved the switch off keeps the browser\'s pop-up and the message bar' );
 exit( $failures ? 1 : 0 );
