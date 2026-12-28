@@ -6,6 +6,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, TextControl, ToggleControl } from '@wordpress/components';
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
+import { LENGTH_UNITS as SHARE_UNITS } from '../../container/components/_shared';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
 import { HOVER_LIFT_MAX_PX } from '../../../utils/hover-lift';
 import { FormSwitches, OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
@@ -280,7 +281,7 @@ export function ColumnsPanel( { attributes, setAttributes } ) {
 				label={ __( 'Summary column width', 'sgs-blocks' ) }
 				help={ __( 'Applies while WooCommerce shows the summary beside the form; the form takes the rest. Leave empty for 360px.', 'sgs-blocks' ) }
 				value={ attributes.sgsSidebarWidth }
-				units={ LENGTH_UNITS }
+				units={ SHARE_UNITS }
 				onChange={ ( next ) => setAttributes( { sgsSidebarWidth: next } ) }
 			/>
 			<ResponsiveLengthControl

@@ -69,7 +69,8 @@ const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
 // is read), or null when the draft states none. Also stated:
 //   - a width stated as a minimum alone, where the box sits at it;
 //   - a column's width as a flex basis, or as its track of a two-track grid whose declared columns hold a fraction (`1.35fr 1fr`,
-//     measured in the page as `track:width` at each width where the grid has two columns), or the whole row a label is laid apart in (`spread:width`);
+//     measured in the page as `track:width` at each width where the grid has two columns, with `track:share`, the fraction track as its share of
+//     the row less the gap, which a typed length setting holds in its place), or the whole row a label is laid apart in (`spread:width`);
 //   - a min-height as a declared height (a button drawn `height:66px` is at least that tall), and a min-width as a declared width
 //     (a tick box drawn `width:18px` is at least that wide, so a block's own larger minimum never widens it), also where the draft
 //     resets the minimum to 0 (`min-width:0`) beside that size;
@@ -89,7 +90,7 @@ export function statedSize( property, s ) {
 		}
 		const laid = s( 'track:width' ) || s( 'spread:width' );
 		if ( laid ) {
-			return { text: laid, own: false };
+			return { text: laid, own: false, ...( s( 'track:share' ) ? { share: s( 'track:share' ) } : {} ) };
 		}
 		// A width the draft states as a minimum alone (a stepper's number drawn `min-width:22px`): where the box sits at that minimum it is
 		// the width the draft chose, so a block that fixes its own width takes the draft's.
@@ -379,6 +380,11 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				}
 				if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {
 					return '100%';
+				}
+				// A column the draft states as a share of its row is written as that share where the setting holds a typed length;
+				// a number or slider setting holds the px read.
+				if ( stated.share && 'string' === row.attr_type && ! SLIDERS.has( row.inspector_control_type ) ) {
+					return stated.share;
 				}
 				if ( ! PX.test( stated.text ) ) {
 					return undefined;
