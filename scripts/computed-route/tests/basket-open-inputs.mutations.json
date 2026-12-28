@@ -139,7 +139,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "! converted && ! plainNumber && ! unfloored && resolver?.holds( row )",
+		"find": "! converted && ! plainNumber && ! unfloored && ! unpainted && resolver?.holds( row )",
 		"replace": "! converted && ! plainNumber && resolver?.holds( row )",
 		"why": "a dropped default is still the baseline"
 	},
