@@ -79,17 +79,27 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 	const out = {};
 	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
 	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
-	for ( const { key, finder, want = [], as, most = Infinity } of roots ) {
-		let root = resolve( finder );
-		if ( ! root ) {
-			continue;
-		}
+	for ( const { key, finder, want = [], as, most = Infinity, swapped } of roots ) {
 		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
 		const held = ( e ) => {
 			const left = said( e );
 			return want.filter( ( w ) => left.includes( w ) && left.splice( left.indexOf( w ), 1 ) ).length;
 		};
+		let root = resolve( finder );
 		const paired = root;
+		// A form's sent panel stands where its draft element was: the smallest box holding the most of the block's words.
+		if ( ! root && swapped ) {
+			let best = 1;
+			for ( const e of ( document.querySelector( 'main' ) ?? document.body ).querySelectorAll( '*' ) ) {
+				const n = e.getClientRects().length && e.getBoundingClientRect().height <= 1.5 * most + 100 ? held( e ) : 0;
+				if ( n > best || ( n === best && root?.contains( e ) ) ) {
+					[ root, best ] = [ e, n ];
+				}
+			}
+		}
+		if ( ! root ) {
+			continue;
+		}
 		// What another measured block draws is that block's to close; a block nobody measures is closed by the one holding it.
 		const theirs = new Set( inner.map( resolve ).filter( ( e ) => e && e !== paired ) );
 		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length && x.getBoundingClientRect().height <= 1.5 * most + 100; x = x.parentElement ) {
@@ -219,9 +229,10 @@ export function spaceDiffs( from, to ) {
 			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: sized( near, axis ) && sized( B, axis ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
 		}
 	} );
-	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
+	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
 	return {
-		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ),
+		// Spaces between words come first: an icon or an empty box centred beside text moves when the text is put right.
+		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ).sort( ( p, q ) => p.art - q.art ),
 		off: { ...sizes, ...Object.fromEntries( list.map( ( s ) => [ s.id, Math.abs( s.delta ) ] ) ) },
 		delta: Object.fromEntries( list.map( ( s ) => [ s.id, s.delta ] ) ),
 	};
@@ -333,7 +344,7 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = 
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	const lives = await readLive( roots );
-	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
+	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	for ( const root of roots ) {

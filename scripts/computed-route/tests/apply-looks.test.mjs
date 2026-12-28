@@ -122,3 +122,15 @@ test( 'a filter the block draws itself is read where its label is a card label t
 	} );
 	assert.deepEqual( rules, [ '.sgs-post-grid__filter{font-size:15px}' ] );
 } );
+
+test( 'a form sent panel that replaces the draft element is paired by its words', async () => {
+	const css = '.sgs-form__button--reset{font:14px/20px Arial;padding:14px 26px}h2{margin:0}';
+	const { rules } = await run( {
+		draft: `${ css }.sgs-form__button--reset{font-size:13px}`,
+		clone: css,
+		body: '<div class="panel"><h2>Application received</h2><button class="sgs-form__button--reset">Start a new application</button></div>',
+		cloneBody: '<div class="root"><h2>Application received</h2><button class="sgs-form__button--reset">Start a new application</button></div>',
+		root: { key: 'r', draft: '.gone', live: '.root', block: 'sgs/form' },
+	} );
+	assert.deepEqual( rules, [ '.sgs-form__button--reset{font-size:13px}' ] );
+} );
