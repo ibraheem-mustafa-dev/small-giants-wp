@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BLOCKS_DIR, LOOSE } from './resolve.mjs';
+import { setAttr } from './tree.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-attr:aria-label',
@@ -69,6 +70,53 @@ const targetWrite = ( schema, attr ) => {
 	return null;
 };
 
+// A link's height floor. A block that declares `supports.sgs.linkFloor` ({ attr, part, when }) holds its worded link to a press
+// height of its own, which a link the draft draws without one does not have: the setting is saved as 0px there, and the link keeps
+// its padding. The draft element read is the link part's, else the block's own (the draft often writes only the words). A link that
+// shows a picture, or that the draft gives a minimum height, is left alone.
+const NO_FLOOR = [ 'auto', '0px' ];
+let floorIndex = null;
+function linkFloorOf( block ) {
+	if ( ! floorIndex ) {
+		floorIndex = {};
+		for ( const dir of fs.readdirSync( BLOCKS_DIR ) ) {
+			const file = path.join( BLOCKS_DIR, dir, 'block.json' );
+			if ( fs.existsSync( file ) ) {
+				const json = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+				const floor = json.supports?.sgs?.linkFloor;
+				if ( floor ) {
+					floorIndex[ json.name ] = { ...floor, defaults: Object.fromEntries( Object.keys( floor.when || {} ).map( ( k ) => [ k, json.attributes?.[ k ]?.default ] ) ) };
+				}
+			}
+		}
+	}
+	return floorIndex[ block ] ?? null;
+}
+
+export function linkFloorWrites( { nodes, flat, refOf, reads } ) {
+	const out = { writes: [], notes: [] };
+	const widths = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a );
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		const floor = linkFloorOf( rec.name );
+		if ( ! floor || Object.values( node.attributes?.[ floor.attr ] || {} ).some( ( v ) => ! unset( v ) ) ) {
+			continue;
+		}
+		if ( ! Object.entries( floor.when || {} ).every( ( [ k, allowed ] ) => allowed.includes( node.attributes?.[ k ] ?? floor.defaults[ k ] ) ) ) {
+			continue;
+		}
+		const part = `.sgs-${ rec.name.replace( /^sgs\//, '' ) }__${ floor.part }`;
+		const links = rec.targets.filter( ( t ) => String( t.slot ?? '' ).split( ' > ' ).pop().replace( /:nth-of-type\(\d+\)$/, '' ) === part );
+		const read = links.length ? links : rec.targets.filter( ( t ) => '' === t.slot && ! t.state );
+		const looks = read.flatMap( ( t ) => widths.map( ( w ) => reads.widths[ w ]?.[ t.id ] ) ).filter( ( s ) => undefined !== s?.styles?.[ 'min-height' ] );
+		if ( ! looks.length || ! looks.every( ( s ) => s.words && ! s.svg && NO_FLOOR.includes( s.styles[ 'min-height' ] ) ) ) {
+			continue;
+		}
+		const set = setAttr( node, { attr: floor.attr, value: { desktop: '0px' }, merge: 'replace' } );
+		out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'min-height', attr: floor.attr, before: set.before, after: set.after, widths, how: 'link-floor', note: 'the draft gives this link no minimum height' } );
+	}
+	return out;
+}
 // writes, unmapped and notes for the link attributes of one block. calibration: the block's cache file; schema:
 // block.json attributes; anchor: whether supports.anchor is declared; attributes: what the node already holds; slots:
 // { path: { target, rel, id, ariaLabel, imageName } } (imageName: the aria-label of an element that is a picture,

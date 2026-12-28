@@ -106,6 +106,7 @@ import { foldInnerPadding, sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
 import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
 import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
+import { linkFloorWrites } from './lib/fill-link-attrs.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
@@ -800,6 +801,9 @@ export async function fillSurface( o ) {
 		} } );
 		result.writes.push( ...arrowIcons.writes );
 		result.notes.push( ...arrowIcons.notes );
+		// A worded link the draft draws with no height floor saves none (lib/fill-link-attrs.mjs).
+		const linkFloors = linkFloorWrites( { nodes, flat, refOf, reads } );
+		result.writes.push( ...linkFloors.writes );
 		// A drawn glyph's line width (a menu caret's, the cart close icon's) in the pixels it paints at, from the draft glyph's stroke and its svg's scale (lib/fill-caret-stroke.mjs).
 		const caretStroke = caretStrokeWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...caretStroke.writes );

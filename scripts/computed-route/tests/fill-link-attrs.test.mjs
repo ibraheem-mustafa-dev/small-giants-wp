@@ -2,7 +2,7 @@
 // settings (real block.json schemas), and to a named UNMAPPED row where the block has none.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { linkAttrDecisions, blockSupportsAnchor } from '../lib/fill-link-attrs.mjs';
+import { linkAttrDecisions, blockSupportsAnchor, linkFloorWrites } from '../lib/fill-link-attrs.mjs';
 import { blockSchema } from '../lib/resolve.mjs';
 import { linkDecisions } from '../lib/fill-presence.mjs';
 
@@ -134,4 +134,27 @@ test( 'MUST FAIL: a nested part with no address setting of its own never takes t
 	assert.equal( val( linkAttrDecisions( { calibration: {}, schema, slots: { '': { ariaLabel: 'Site menu' } } } ), 'ariaLabel' ), 'Site menu' );
 	const cal = { link: { ctaUrl: { path: '.cta', attr: 'href' } } };
 	assert.equal( val( linkAttrDecisions( { calibration: cal, schema: { ctaUrl: { type: 'string' }, ctaAriaLabel: { type: 'string' } }, slots: { '.cta': { ariaLabel: 'Book' } } } ), 'ctaAriaLabel' ), 'Book' );
+} );
+
+test( 'a worded link the draft draws with no height floor saves a 0px floor', () => {
+	const run = ( styles, extra = {}, attributes = {} ) => {
+		const flat = [ { name: 'sgs/business-info', attributes } ];
+		const nodes = [ { index: 0, name: 'sgs/business-info', targets: [ { id: 'a', slot: '.sgs-business-info__link' } ] } ];
+		const reads = { widths: { 1440: { a: { words: 'hello@example.org', styles, ...extra } } } };
+		return { flat, writes: linkFloorWrites( { nodes, flat, refOf: () => 'n', reads } ).writes };
+	};
+	const plain = run( { 'min-height': 'auto' } );
+	assert.deepEqual( plain.flat[ 0 ].attributes.linkMinHeight, { desktop: '0px' } );
+	assert.equal( plain.writes.length, 1 );
+	// A floor of the draft's own, a picture link, or a floor already saved: nothing is written.
+	assert.equal( run( { 'min-height': '44px' } ).writes.length, 0 );
+	assert.equal( run( { 'min-height': '0px' }, { words: '' } ).writes.length, 0 );
+	assert.equal( run( { 'min-height': '0px' }, { svg: {} } ).writes.length, 0 );
+	assert.equal( run( { 'min-height': '0px' }, {}, { linkMinHeight: { desktop: '24px' } } ).writes.length, 0 );
+	// A block that prints no link (opening hours) saves nothing.
+	assert.equal( run( { 'min-height': '0px' }, {}, { displayType: 'hours' } ).writes.length, 0 );
+	// The draft often writes only the words inside a card: the block's own element is read then.
+	const flat = [ { name: 'sgs/business-info', attributes: { displayType: 'email' } } ];
+	const words = linkFloorWrites( { nodes: [ { index: 0, name: 'sgs/business-info', targets: [ { id: 'a', slot: '' } ] } ], flat, refOf: () => 'n', reads: { widths: { 1440: { a: { words: 'hello@example.org', styles: { 'min-height': 'auto' } } } } } } );
+	assert.equal( words.writes.length, 1 );
 } );

@@ -1152,6 +1152,13 @@
 			"__experimentalSkipSerialization": true
 		},
 		"sgs": {
+			"linkFloor": {
+				"attr": "linkMinHeight",
+				"part": "link",
+				"when": {
+					"displayType": [ "phone", "email" ]
+				}
+			},
 			"motion": true,
 			"enabledExtensions": [
 				"childSizing"
