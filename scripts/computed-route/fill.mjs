@@ -139,7 +139,7 @@ import { buyboxTickWrites } from './lib/fill-buybox-tick.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
 import { stripCardWrites, stripListWrites, stripSidesHeld, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
-import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
+import { filterBandWrites, filterClearCrossWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
 import { dropGapTwins } from './lib/fill-gap-margin.mjs';
@@ -679,6 +679,8 @@ export async function fillSurface( o ) {
 		divergenceLedger.add( band.ledger );
 		result.writes.push( ...band.writes );
 		result.notes.push( ...band.notes );
+		// The browser's own clear cross in an accordion's filter box, hidden where the draft's field is not a search-type input.
+		result.writes.push( ...filterClearCrossWrites( { nodes, flat, refOf, facts, rootComponent: intakeParts.rootComponent } ).writes );
 		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs),
 		// and to the bar menu's where an open menu of this surface shows it too (lib/fill-scrim-menu.mjs).
 		const scrimBlocks = drawerScrimBlocks( db );

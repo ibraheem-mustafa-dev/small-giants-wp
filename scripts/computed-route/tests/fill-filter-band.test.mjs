@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BAR_GAP, BAR_MARGIN, filterBandWrites } from '../lib/fill-filter-band.mjs';
+import { BAR_GAP, BAR_MARGIN, CLEAR_CROSS_CSS, filterBandWrites, filterClearCrossWrites } from '../lib/fill-filter-band.mjs';
 
 const W = [ 1440, 768, 375 ];
 const TOP = { 1440: { search: 321, chips: 401, count: 541, hero: [ 0, 485 ], h1: 301, items: 575, pad: 56 }, 768: { search: 267, chips: 347, count: 471, hero: [ 0, 427 ], h1: 247, items: 505, pad: 44 }, 375: { search: 239, chips: 319, count: 427, hero: [ 0, 395 ], h1: 219, items: 461, pad: 32 } };
@@ -124,4 +124,26 @@ test( 'invented: a room that differs per width is kept per width, and each width
 	assert.equal( at( 1 ).padding.desktop.bottom, '20px' );
 	const rooms = ledger.filter( ( e ) => 'padding-bottom' === e.property ).map( ( e ) => [ e.expected.value, e.widths ] );
 	assert.deepEqual( rooms, [ [ '20px', [ 1440, 768 ] ], [ '30px', [ 375 ] ] ] );
+} );
+
+const clearCross = ( attrs, { ref = { dc: 'Root', tpl: '18' }, attributes = {} } = {} ) => {
+	const nodes = [ { index: 0, name: 'sgs/accordion', node: ref ? { draftFilter: { 'accordion-filter-search': ref } } : {} } ];
+	const flat = [ { attributes } ];
+	const facts = { elements: { 'Help/18': { template: { tag: 'input', attrs } } } };
+	const { writes } = filterClearCrossWrites( { nodes, flat, refOf: () => 'n0', facts, rootComponent: 'Help' } );
+	return { writes, at: flat[ 0 ].attributes };
+};
+
+test( 'MUST FAIL: a draft field with no type hides the browser\'s clear cross, after any rule the block already holds', () => {
+	assert.equal( clearCross( {} ).at.sgsCustomCss, CLEAR_CROSS_CSS );
+	assert.equal( clearCross( { type: 'text' } ).at.sgsCustomCss, CLEAR_CROSS_CSS );
+	const { at } = clearCross( {}, { attributes: { sgsCustomCss: '& a { color: red; }', sgsCustomCssId: 'abc' } } );
+	assert.equal( at.sgsCustomCss, `& a { color: red; } ${ CLEAR_CROSS_CSS }` );
+	assert.equal( at.sgsCustomCssId, 'abc' );
+} );
+
+test( 'a search-type draft field keeps the browser\'s cross, and an accordion the draft draws no search box for is left alone', () => {
+	assert.equal( clearCross( { type: 'search' } ).writes.length, 0 );
+	assert.equal( clearCross( {}, { ref: null } ).writes.length, 0 );
+	assert.equal( clearCross( {}, { ref: { dc: 'Root', tpl: '99' } } ).writes.length, 0 );
 } );

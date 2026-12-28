@@ -7,5 +7,6 @@
 	{ "file": "lib/fill-filter-band.mjs", "find": "m[ t ].rest - BAR_MARGIN - m[ t ].gap", "replace": "m[ t ].rest", "why": "the bar's own margin and gap are counted twice" },
 	{ "file": "lib/fill-filter-band.mjs", "find": "entries.some( ( e ) => e.node === entry.node && e.property === property && e.reason === reason && String( e.widths ?? '' ) === String( widths ?? '' ) ) ||", "replace": "", "why": "a second run lists the values again" },
 	{ "file": "lib/fill-filter-band.mjs", "find": "bottom( a.rect ) - line - Math.max(", "replace": "bottom( a.rect ) - Math.max(", "why": "the line is counted in the bottom padding" },
-	{ "file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND,", "replace": "'centred-line',", "why": "the band's values are judged against the draft's own padding" }
+	{ "file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND,", "replace": "'centred-line',", "why": "the band's values are judged against the draft's own padding" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "|| 'search' === String( field.attrs?.type ?? '' ).toLowerCase() ) {", "replace": ") {", "why": "a search-type draft field loses the browser's own cross" }
 ]

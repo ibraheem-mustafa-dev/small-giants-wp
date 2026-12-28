@@ -35,6 +35,27 @@ const boxAt = ( value, tier ) => {
 	return flat ? value : order.slice( 0, order.indexOf( tier ) + 1 ).reduce( ( box, k ) => ( { ...box, ...( value?.[ k ] || {} ) } ), {} );
 };
 
+// The accordion's filter field is printed as a search-type input, for which some browsers draw their own clear cross. Where the
+// draft's field is not a search-type input it draws none, so the rule that hides the browser's cross goes to the block's Custom CSS.
+// facts: the draft's facts (lib/fact-record.mjs); rootComponent: the draft component a `Root` reference stands for.
+export const CLEAR_CROSS_CSS = '& input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}';
+export function filterClearCrossWrites( { nodes, flat, refOf, facts, rootComponent } ) {
+	const out = { writes: [] };
+	for ( const rec of nodes ) {
+		const ref = rec.node?.draftFilter?.[ 'accordion-filter-search' ];
+		const dc = 'Root' === ref?.dc ? rootComponent : ref?.dc;
+		const field = ref ? facts?.elements?.[ `${ dc }/${ ref.tpl }` ]?.template : null;
+		if ( 'input' !== field?.tag || 'search' === String( field.attrs?.type ?? '' ).toLowerCase() ) {
+			continue;
+		}
+		for ( const w of scopedCssPuts( flat[ rec.index ], { css: CLEAR_CROSS_CSS, label: 'No browser clear cross in the filter box', index: rec.index, why: 'filter field' } ) ) {
+			const { before, after } = setAttr( flat[ rec.index ], { attr: w.attr, value: w.value, merge: 'replace' } );
+			out.writes.push( { node: refOf( flat[ rec.index ] ), index: rec.index, block: rec.name, slot: '', prop: w.prop, attr: w.attr, before, after, widths: TIERS.map( ( [ , width ] ) => width ), how: HOW } );
+		}
+	}
+	return out;
+}
+
 // nodes: Fill's records; flat: the tree's nodes by index; refOf( node ); reads: Fill's draft reads; filter: { node, located } the
 // accordion whose filter part-look read and its parts' draft boxes ({ part: { width: [ { box } ] } }), or null; scope: the surface;
 // entries: the divergence ledger's; date. Returns { writes, notes, ledger }.
