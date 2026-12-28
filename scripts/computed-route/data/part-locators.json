@@ -4289,7 +4289,11 @@
 					}
 				},
 				"pick-tile": {
-					"sameAs": "packTiles"
+					"_comment": "The tiles of a tile picker: the pack tiles, or, where the draft draws none, the picture or colour tiles (a picture or a painted block without words that is not square, so no dot). Only their movement is read from the picture tiles: the box's tile padding is for the priced ones.",
+					"any": [
+						{ "sameAs": "packTiles" },
+						{ "from": "pickButtons", "self": true, "match": { "notInAnchor": ["packTiles", "pickMulti"], "has": { "tag": ["span"], "square": false, "text": "none", "anyOf": [{ "paint": "image" }, { "boxed": true }] } }, "only": ["transform"] }
+					]
 				},
 				"pick-tile-columns": {
 					"from": "page",

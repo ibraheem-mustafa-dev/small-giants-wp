@@ -91,3 +91,18 @@ test( 'what stands above the Pick a set box is found as one element holding the 
 		assert.deepEqual( texts( page, 'extras-before' ), [], page );
 	}
 } );
+
+test( 'a tile picker with no pack tiles: its picture and colour tiles are the box\'s tiles, read for their movement only; a dot pill is not', async () => {
+	const tile = ( name, inner ) => `<button style="padding:0;display:flex;flex-direction:column;transform:none">${ inner }<span style="display:block">${ name }</span></button>`;
+	const picture = '<span style="display:block;width:88px;height:66px;background-image:linear-gradient(red,blue)"></span>';
+	const colour = '<span style="display:block;width:88px;height:66px;background:#c00"></span>';
+	const dot = '<button><span style="display:inline-block;width:10px;height:10px;background:#c00"></span><span>Dotted one</span></button>';
+	const page = await ( await browser.newContext( { viewport: { width: 1440, height: 900 } } ) ).newPage();
+	await page.setContent( `<main><section><div><div>${ tile( 'Amber', picture ) }${ tile( 'Black', picture ) }${ tile( 'Coral', colour ) }</div></div><div><div>${ dot }${ dot }${ dot }</div></div></section></main>` );
+	const g = LOC.groups.buybox;
+	const at = await page.evaluate( findPartsInPage, { spec: { anchors: g.anchors, parts: g.parts }, names: Object.keys( g.parts ), props: READ_PROPS, pages: {} } );
+	assert.deepEqual( ( at[ 'pick-tile' ] || [] ).map( ( i ) => clean( i.text ) ), [ 'Amber', 'Black', 'Coral' ] );
+	assert.deepEqual( Object.keys( at[ 'pick-tile' ][ 0 ].styles ), [ 'transform' ] );
+	assert.deepEqual( texts( 'mamas-product', 'pick-tile' ).length, 3, 'the pack tiles stay the tiles where a draft draws them' );
+	assert.ok( Object.keys( found[ 'mamas-product' ][ 'pick-tile' ][ 0 ].styles ).includes( 'padding-top' ), 'and are read whole' );
+} );
