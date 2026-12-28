@@ -437,7 +437,7 @@ export function makeUnits( ctx ) {
 		const D = R.accordion;
 		const md = cls.widgets().of( els[ 0 ] ).model;
 		const run = cls.accordionRun( md );
-		const boxed = bareBox( md.parent );
+		const boxed = bareBox( md.parent ) && md.units.length > 1;
 		const node = boxed ? base( md.parent, D.block, run.attributes ) : { name: D.block, attributes: run.attributes };
 		// The accordion owns the box its items sit in (its settings hold that box's gap between the items), so the container made
 		// from the same parent reads none of it (one draft element is read by one block, lib/skeleton-double-claims.mjs). A box
@@ -464,7 +464,16 @@ export function makeUnits( ctx ) {
 			const notes = [ ...run.notes, ...( us?.notes || [] ) ];
 			notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...notes ] );
 		}
-		return node;
+		return md.split ? [ node, openBox( els[ 0 ], md, node ) ] : node;
+	}
+	// Where the draft keeps a fold's panel open from a width up with no button (md.split), the accordion is shown below that
+	// width and the panel is drawn again from it up as an ordinary box: the unit's own element, its title words and the panel's
+	// blocks as the item holds them.
+	function openBox( u, md, node ) {
+		node.widthShown = md.split.below;
+		const copy = ( n ) => ( { ...n, attributes: { ...n.attributes }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
+		const title = base( md.units[ 0 ].title, facts.tagMap.p.core_block_slug, { text: m.words( md.units[ 0 ].title ) } );
+		return { ...base( u, R.accordion.openBox.block, { ...R.accordion.openBox.attributes } ), widthShown: md.split.from, innerBlocks: [ title, ...( node.innerBlocks[ 0 ]?.innerBlocks || [] ).map( copy ) ] };
 	}
 	return { unitsOf, removedBy, buildBrand, buildIcons, buildList, buildAccordion };
 }

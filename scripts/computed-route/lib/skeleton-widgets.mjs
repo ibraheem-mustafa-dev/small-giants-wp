@@ -183,10 +183,20 @@ export function logicReadings( d ) {
 				return { key: keyName( p ), value: map ?? p.value, keyed: !! map };
 			} );
 		} );
-	// The state keys an expression reads, following the local names it uses to their declarations.
+	// The keys a component method handed the state reads off it (`this.isOpen( this.state )`, `this.isOpen( s )` in an updater).
+	const handedReads = ( call ) => ( fnOf( call.callee )?.params ?? [] ).flatMap( ( p, i ) => {
+		const a = call.arguments[ i ];
+		return 'Identifier' === p.type && a && ( 'Identifier' === a.type || isThisMember( a, 'state' ) )
+			? subtree( d.idx, fnOf( call.callee ) ).filter( ( x ) => 'MemberExpression' === x.type && ! x.computed && p.name === x.object?.name ).map( ( x ) => x.property.name )
+			: [];
+	} );
+	// The state keys an expression reads, following the local names it uses to their declarations and the state it hands a method.
 	const readsOf = ( node, seen = new Set() ) => {
 		const out = new Set( node ? stateReads( d, node ) : [] );
 		for ( const n of node ? subtree( d.idx, node ) : [] ) {
+			if ( 'CallExpression' === n.type && isThisMember( n.callee ) && 'setState' !== n.callee.property.name ) {
+				handedReads( n ).forEach( ( k ) => out.add( k ) );
+			}
 			if ( 'Identifier' !== n.type || seen.has( n.name ) ) {
 				continue;
 			}
@@ -485,6 +495,31 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 					at.set( u.el.key, { rule: 'accordionItem', model, index: i } );
 					at.set( u.control.key, { rule: 'accordionControl', model, into: u.el.key } );
 				} );
+			}
+		}
+		// One button that declares it opens a panel (aria-expanded), and that no loop repeats, is an accordion of one item on the same
+		// proof. Its unit is the nearest box round it that holds no other control and passes that proof. Where the draft draws the
+		// panel open from a width up and the button's mark only below it, the button is one only below: `split` holds the read widths
+		// of the fold (`below`) and of the box drawn with its panel open (`from`).
+		for ( const c of m.els.filter( ( e ) => ! m.isPart( e ) && isControl( e ) && null != view.attr( e, 'aria-expanded' ) && ! loopOf( e ) && ! at.has( e.key ) && ! inNav( e ) ) ) {
+			for ( let u = m.byKey[ c.parentKey ]; u?.parentKey && 1 === desc( u ).filter( isControl ).length; u = m.byKey[ u.parentKey ] ) {
+				const comp = tplOf( u )?.component;
+				const L = comp ? logic( comp ) : null;
+				const unit = L && ! at.has( u.key ) ? unitOf( u, L ) : null;
+				if ( ! unit || unit.linksOnly || ! unit.title ) {
+					continue;
+				}
+				const from = unit.rendered.length ? m.shownAt( unit.rendered[ 0 ] ) : [];
+				const below = [ 375, 768, 1440 ].filter( ( w ) => ! from.includes( w ) );
+				const inside = ( x ) => m.kids( x ).flatMap( ( k ) => [ k, ...inside( k ) ] );
+const marked = inside( c ).some( ( k ) => String( m.shownAt( k ) ) === String( below ) );
+				const split = marked && from.length && below.length && below.at( -1 ) < from[ 0 ] ? { below, from } : null;
+				const rec = recordFor( R.accordion.recordKind, new Set( [ tkOf( u ) ] ) );
+				const model = { kind: 'accordion', host: null, parent: m.byKey[ u.parentKey ], units: [ unit ], key: unit.key, multiple: false, open: ! split && unit.rendered.length ? [ 0 ] : [], record: rec?.id ?? null, item, list: null, split };
+				out.accordions.push( model );
+				at.set( u.key, { rule: 'accordionItem', model, index: 0 } );
+				at.set( c.key, { rule: 'accordionControl', model, into: u.key } );
+				break;
 			}
 		}
 	}
