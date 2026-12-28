@@ -39,7 +39,7 @@ function inventory( root ) {
 		const el = { key, parentKey, depth, tag: node.tag, template: 'Root', tpl: id, attrs, words, allText: words, membership: node.o.membership || [], srcTag: node.tag, srcOwnText: words,
 			snippet: node.o.snippet || `<${ node.tag } data-dc-tpl="${ id }">${ words }</${ node.tag }>`,
 			box: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, node.o.boxes?.[ w ] || node.o.box || { x: 0, y: node.o.y ?? 0, w: 100, h: 20 } ] ) ),
-			visible: node.o.visible || { 375: true, 768: true, 1440: true }, display: node.o.display || 'block', flexDirection: 'row', screenshots: {} };
+			visible: node.o.visible || { 375: true, 768: true, 1440: true }, display: node.o.display || 'block', flexDirection: 'row', screenshots: {}, ...( node.o.data ? { data: node.o.data } : {} ) };
 		elements.push( el );
 		const texts = node.kids.map( ( k ) => walk( k, key, depth + 1 ) );
 		el.allText = [ words, ...texts ].filter( Boolean ).join( ' ' );
@@ -511,6 +511,12 @@ test( 'alignWrapper: a wrapper that only aligns or pads its content goes; one th
 	assert.deepEqual( settled( r.proposal.rows[ 1 ] ), { block: null, action: 'unwrap', rule: 'alignWrapper' } );
 	assert.notEqual( row( r, ( x ) => 'div' === x.tag && x.order > 1 && x.depth === 1 )?.action, 'unwrap', 'a wrapper with a background stays' );
 	assert.notEqual( run( tree, { facts: facts( 'alignWrapper' ) } ).proposal.rows[ 1 ].action, 'unwrap' );
+} );
+
+test( 'MUST FAIL (the mark is dropped with the wrapper): an align wrapper the draft reveals on scroll stays a node', () => {
+	const tree = ( data ) => section( [ E( 'div', { style: 'margin-bottom:28px', ...( data ? { data } : {} ) }, [ E( 'h2', { words: 'Our Brands' } ), E( 'p', { words: 'Trusted names' } ) ] ) ] );
+	assert.equal( run( tree() ).proposal.rows[ 1 ].rule, 'alignWrapper', 'unmarked, it goes' );
+	assert.notEqual( run( tree( { reveal: '1' } ) ).proposal.rows[ 1 ].action, 'unwrap' );
 } );
 
 // ---------- what the rules must NOT do (QC council, 2026-10-13) ----------

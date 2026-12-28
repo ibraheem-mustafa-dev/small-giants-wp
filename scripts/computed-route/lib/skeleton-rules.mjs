@@ -28,6 +28,7 @@ import { pictureTileGrids, textTileGrids } from './skeleton-picture-tiles.mjs';
 import { numberedSteps } from './skeleton-numbered-steps.mjs';
 import { messagingLink, shownOnCondition } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
+import { isRevealed } from './fill-reveal-marks.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
 import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
@@ -2433,6 +2434,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return overlayVerdict( e, overlay );
 			}
 			if ( out && 'unwrap' === out.action ) {
+				// A wrapper the draft reveals on scroll holds an entrance, which only its own node can play. The form and logo-link
+				// rules are not folds: their own block takes the element's place.
+				if ( isRevealed( e.data ) && ! [ 'formControl', 'formHost', 'homeLink' ].includes( out.rule ) ) {
+					continue;
+				}
 				const read = unwrapRead( x, out );
 				const only = !! out.onlyIfAbsorbed;
 				delete out.onlyIfAbsorbed;
