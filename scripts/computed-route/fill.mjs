@@ -50,6 +50,7 @@ import { openRunLedger } from './lib/run-ledger.mjs';
 import { fillRunRows } from './lib/run-ledger-fill.mjs';
 import { fillStates, targetSnap } from './lib/fill-state.mjs';
 import { lateFocusRests } from './lib/fill-state-focus.mjs';
+import { itemsPartOf } from './lib/apply-motion-items.mjs';
 import { draftSources, revealMarkWrites } from './lib/fill-reveal-marks.mjs';
 import { starRunWrites } from './lib/fill-star-runs.mjs';
 import { typedGlyphWrites } from './lib/fill-typed-glyph.mjs';
@@ -745,7 +746,7 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partPaint.writes );
 		result.unmapped.push( ...partPaint.unmapped );
 		// A draft element carrying a scroll-reveal mark takes the token entrance where no record gave it one (lib/fill-reveal-marks.mjs).
-		const revealed = revealMarkWrites( { nodes, flat, refOf, inventory, mdb: motionDb( db ), schema: loadMotionSchema(), reads: { sources: draftSources( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ) ), records: intakeParts.records } } );
+		const revealed = revealMarkWrites( { nodes, flat, refOf, inventory, mdb: motionDb( db ), schema: loadMotionSchema(), reads: { sources: draftSources( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ) ), records: intakeParts.records }, itemsPart: ( block ) => itemsPartOf( db, block ), look: { css: draftCssOf( o.draftDir, o.draftIndex ), snapshot: rawSnapshot } } );
 		result.writes.push( ...revealed.writes );
 		result.unmapped.push( ...revealed.unmapped );
 		result.notes.push( ...revealed.notes );

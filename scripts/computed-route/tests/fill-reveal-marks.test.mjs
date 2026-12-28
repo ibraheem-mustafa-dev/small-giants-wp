@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { revealMarkWrites, isRevealed, markIsRead, drawnCarries, REVEAL_PRESET } from '../lib/fill-reveal-marks.mjs';
 import { openDb } from '../lib/db.mjs';
+import { itemsPartOf } from '../lib/apply-motion-items.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
 
@@ -86,4 +87,52 @@ test( 'a behaviour a script finds by a marker plays only on a drawn element that
 	assert.equal( drawnCarries( inv, 'Root/7#0', '[data-mag]', true ), true, 'a loop card: any copy of its list' );
 	assert.equal( drawnCarries( inv, 'Root/900#0', '[data-peek]' ), true, 'an element the inventory does not hold is left as it was' );
 	assert.equal( drawnCarries( null, 'Root/481#1', '[data-peek]' ), true );
+} );
+
+// The draft's own tween, as intake states it: a show() that eases a rise, delayed by the item's index, and the write that hides.
+const tween = [
+	{ id: 'J-01', status: 'active', mechanism: 'waapi', element: { selector: 'el' }, source: { function: 'show' }, callers: [ 'show', 'reveals' ], reveal: { axis: 'Y', px: 26 }, trigger: { type: 'scroll-into-view' }, properties: [ { property: 'opacity', from: 0, to: 1 }, { property: 'transform', from: 'translateY(26px)', to: 'none' } ], duration_ms: 460, delay_ms: 'i * 70', stagger: { ms: 70, cap_ms: 490, base_ms: 0 }, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', iterations: 1 },
+	{ id: 'J-09', status: 'active', mechanism: 'js-style-write', element: { selector: '[data-reveal]' }, source: { function: 'reveals' }, trigger: { type: 'mount' }, properties: [ { property: 'opacity', from: null, to: '0' } ] },
+];
+const cells = ( parent, stem, count ) => Array.from( { length: count }, ( _, i ) => ( { key: `${ stem }#${ i }`, parentKey: parent, data: { reveal: '1' } } ) );
+function drawn( specs, elements, records = tween ) {
+	const flat = specs.map( ( s ) => ( { name: s.name, attributes: s.attributes || {}, innerBlocks: [] } ) );
+	const nodes = specs.map( ( s, index ) => ( { index, name: s.name, parent: null, node: { draftRef: { tpl: s.tpl }, loopCell: s.cell ? { tpl: s.cell } : null }, children: [], targets: [] } ) );
+	const reads = { sources: [ "q('[data-reveal]')" ], records };
+	return { flat, ...revealMarkWrites( { nodes, flat, refOf: () => 'r', inventory: { elements }, mdb, schema, reads, itemsPart: ( b ) => itemsPartOf( db, b ) } ) };
+}
+
+test( 'MUST FAIL: marks on the items a block prints become its item entrance, the draft\'s rise and time, stepped over all of them', () => {
+	const r = drawn( [ { name: 'sgs/card-grid', tpl: 'Root/20#0' } ], cells( 'Root/20#0', 'Root/21', 6 ) );
+	const doc = r.flat[ 0 ].attributes.sgsMotion;
+	const { values, trigger } = doc.elements.root.entrance.base;
+	assert.equal( trigger, 'scroll' );
+	assert.equal( values.from.translateY, 26 );
+	assert.equal( values.duration, 460 );
+	assert.deepEqual( doc.stagger, { apply: true, offset: 0, step: 70, cap: 490, order: 'flatten' } );
+	assert.equal( r.writes.length, 1 );
+} );
+
+test( 'MUST FAIL: a marked card takes the draft\'s tween, late by its place among its marked siblings, up to the draft\'s cap', () => {
+	const elements = cells( 'Root/30#0', 'Root/31', 10 );
+	const r = drawn( [ { name: 'sgs/container', tpl: 'Root/40#0', cell: 'Root/31#3' }, { name: 'sgs/container', tpl: 'Root/31#9' }, { name: 'sgs/container', tpl: 'Root/31#0' } ], elements );
+	const values = r.flat.map( ( n ) => n.attributes.sgsMotion.elements.root.entrance.base.values );
+	assert.deepEqual( values.map( ( v ) => v.delay ?? 0 ), [ 210, 490, 0 ] );
+	assert.equal( values[ 0 ].from.translateY, 26 );
+	assert.equal( r.flat[ 0 ].attributes.sgsMotion.stagger, undefined );
+} );
+
+test( 'a block that prints no items takes nothing from its children\'s marks, and a child drawn as a block is not a printed item', () => {
+	const plain = drawn( [ { name: 'sgs/container', tpl: 'Root/20#0' } ], cells( 'Root/20#0', 'Root/21', 3 ) );
+	assert.deepEqual( plain.writes, [] );
+	const asBlocks = drawn( [ { name: 'sgs/card-grid', tpl: 'Root/20#0' }, { name: 'sgs/container', tpl: 'Root/21#0' } ], cells( 'Root/20#0', 'Root/21', 1 ) );
+	assert.equal( asBlocks.flat[ 0 ].attributes.sgsMotion, undefined );
+} );
+
+test( 'with no tween in the draft\'s code a marked block keeps the token preset, and printed items are reported', () => {
+	const own = drawn( [ { name: 'sgs/container', tpl: 'Root/21#0' } ], cells( 'Root/20#0', 'Root/21', 1 ), [] );
+	assert.equal( own.flat[ 0 ].attributes.sgsMotion.elements.root.entrance.base.preset, REVEAL_PRESET );
+	const items = drawn( [ { name: 'sgs/card-grid', tpl: 'Root/20#0' } ], cells( 'Root/20#0', 'Root/21', 3 ), [] );
+	assert.equal( items.flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.match( items.unmapped[ 0 ].reason, /no tween/ );
 } );
