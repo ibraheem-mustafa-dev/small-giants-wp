@@ -896,6 +896,7 @@ The one list of the situations in which a clone deliberately differs from its dr
 
 | When the draft has | The clone does | Bean | Home |
 |---|---|---|---|
+| A price filter compares only a product's lowest price | A product shows under every price choice that any of its variations fits, and a gift card under every choice its amounts reach, so it can appear under more choices than in the draft | 29 December: "Show a variable under every condition that applies to any of its variations" | FR-48-99 |
 | Basket, checkout and account forms | WooCommerce's working blocks draw them, in the draft's look | 26 October | FR-48-87 |
 | Wallet buttons, the card form, address lookup by postcode, payment options | The provider's or WooCommerce's own; never a difference | 17 and 18 December: "dependent on plugins so can be accepted different" | FR-48-87 |
 | Shop addresses | WooCommerce's own, `/shop/` and its product base | 23 October | FR-48-30 |
@@ -916,7 +917,6 @@ The one list of the situations in which a clone deliberately differs from its dr
 
 | When the draft has | The clone does | Bean | Home |
 |---|---|---|---|
-| A price filter compares only a product's lowest price | A product shows under every price choice that any of its variations fits, and a gift card under every choice its amounts reach, so it can appear under more choices than in the draft | 29 December: "Show a variable under every condition that applies to any of its variations" | FR-48-99 |
 | A draft that shows errors only in the browser's pop-up | The message is always under the box too | 28 December: "always shows error messages inline" | FR-48-87 |
 | Focus rings, and scrollbars the draft does not style | The site's own, on every site | 9 to 14 November | Spec 32 FR-32-26 |
 
