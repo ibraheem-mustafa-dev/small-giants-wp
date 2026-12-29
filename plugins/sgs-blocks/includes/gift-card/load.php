@@ -38,6 +38,7 @@ require_once __DIR__ . '/class-gift-card-services.php';
 
 // WooCommerce edge.
 require_once __DIR__ . '/class-gift-card-product-type.php';
+require_once __DIR__ . '/class-gift-card-price-range.php';
 require_once __DIR__ . '/class-gift-card-form-view.php';
 require_once __DIR__ . '/class-gift-card-purchase.php';
 require_once __DIR__ . '/class-gift-card-store-api.php';
@@ -54,6 +55,7 @@ require_once __DIR__ . '/class-gift-card-checkout-assets.php';
 
 Gift_Card_Tables::register();
 Gift_Card_Product_Type::register();
+Gift_Card_Price_Range::register();
 Gift_Card_Purchase::register();
 Gift_Card_Redemption::register();
 Gift_Card_Order::register();
