@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/visitor-read.mjs", "find": "if ( ! boxed.checkVisibility() ) {", "replace": "if ( false ) {", "why": "a closed fold's words are read as on show" },
+	{ "file": "lib/visitor-read.mjs", "find": "while ( 'contents' === style( boxed ).display && boxed.parentElement ) {", "replace": "while ( false ) {", "why": "words in a wrapper with no box are lost" }
+]

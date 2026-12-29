@@ -7,6 +7,14 @@ export function readVisitor() {
 	const clear = ( v ) => ! v || 'transparent' === v || /^rgba\(.*, 0\)$/.test( v );
 	const px = ( v ) => parseFloat( v ) || 0;
 	const hiddenBy = ( e ) => {
+		// The inside of a closed fold (a <details>) keeps its place in the page and is not drawn.
+		let boxed = e;
+		while ( 'contents' === style( boxed ).display && boxed.parentElement ) {
+			boxed = boxed.parentElement;
+		}
+		if ( ! boxed.checkVisibility() ) {
+			return true;
+		}
 		for ( let x = e; x && x !== document.documentElement; x = x.parentElement ) {
 			const c = style( x );
 			if ( 'none' === c.display || +c.opacity < 0.02 || ( c.clipPath && /inset\((50%|100%)/.test( c.clipPath ) ) ) {
