@@ -164,7 +164,7 @@ test( 'MUST FAIL: the drawer\'s gift surface is read with the header, only where
 	assert.equal( livePathOf( { surface: 'header-gift', loc, rows: [], postId: 5, productPath: () => '/p/' } ), '/' );
 	const cli = fs.readFileSync( new URL( '../part-look.mjs', import.meta.url ), 'utf8' );
 	assert.match( cli, /const SURFACES = \[[^\]]*'header-gift'/ );
-	assert.match( cli, /const locators = expandGroups\(/ );
+	assert.match( cli, /const locators = withRows \?\? expandGroups\(/ );
 	assert.equal( cli.match( /openDrawer: 'header' === \( loc\.entryOf \?\? surface \),/g )?.length, 2 );
 } );
 

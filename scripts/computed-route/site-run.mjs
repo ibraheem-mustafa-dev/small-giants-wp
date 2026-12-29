@@ -143,6 +143,7 @@ import { inventoryRootFor, partsOf, writePart } from './lib/template-frame.mjs';
 import { splitHalvesUnplaced } from './lib/skeleton-split-menu.mjs';
 import { applyTemplateRules } from './lib/site-run-template-apply.mjs';
 import { applySkip } from './lib/site-run-apply-skip.mjs';
+import { clientLedger } from './lib/apply-ledger.mjs';
 import { openRunLedger, runLedgerFileOfFill } from './lib/run-ledger.mjs';
 import { applyRunRows, buildRunRows } from './lib/run-ledger-build.mjs';
 import { ledgerTargets } from './lib/ledger-pairs.mjs';
@@ -601,6 +602,7 @@ async function siteRun( argv, openRecord ) {
 	// --rerun-reads: each Fill reads the draft in the browser again instead of taking its saved reads (lib/fill-read-cache.mjs).
 	const rerunReads = argv.includes( '--rerun-reads' );
 	const build = path.join( REPO, 'sites', client, 'build' );
+	clientLedger( build );
 	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
 	// Every saved file the chosen stages read is this checkout's and this draft's, or the run stops here, before any write (lib/run-versions.mjs).
 	const asKeys = runKeys( surfaces, only, { copies: ! argv.includes( '--no-copies' ) } );

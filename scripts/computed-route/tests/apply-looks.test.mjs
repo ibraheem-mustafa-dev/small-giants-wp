@@ -2,6 +2,7 @@
 // written on it. Each case is one block root on a draft page and on a clone page.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { linkContext } from '../lib/draft-link.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { closeSpaces, ruleText, spaceOps } from '../lib/apply-space.mjs';
 
@@ -18,12 +19,12 @@ const page = async ( css, body ) => {
 	return p;
 };
 
-const run = async ( { draft, clone, body, cloneBody = body, ruled, root = { key: 'r', draft: '.root', live: '.root' }, atRest, rest } ) => {
+const run = async ( { draft, clone, body, cloneBody = body, ruled, root = { key: 'r', draft: '.root', live: '.root' }, atRest, links } ) => {
 	const d = await page( draft, body );
 	const l = await page( clone, cloneBody );
 	const rules = [];
 	const said = [];
-	const found = await closeSpaces( { draft: d, live: l, roots: [ root ], rules, ruled, atRest, log: ( line ) => said.push( line ) } );
+	const found = await closeSpaces( { draft: d, live: l, roots: [ root ], rules, ruled, atRest, links, log: ( line ) => said.push( line ) } );
 	await d.close();
 	await l.close();
 	return { rules: rules.map( ruleText ), said, found };
@@ -76,13 +77,16 @@ test( 'a part with no partner is named', async () => {
 test( 'a search with nothing to show writes the draft words to the block settings and copies the box look', async () => {
 	const root = { key: 'r', draft: '.root', live: '.root', empty: { part: '.sgs-accordion__empty', message: 'filterEmptyMessage', link: 'filterEmptyLink' } };
 	const rest = '<div class="root"><p>Questions</p></div>';
-	const draftBody = '<div class="root"><p>Questions</p><div class="box">No answers match that. <a href="#/contact">Ask us</a></div></div>';
+	const draftBody = '<div class="root"><p>Questions</p><div class="box">No answers match that. <a href="Contact.dc.html">Ask us</a></div></div>';
+	const links = linkContext( { rows: [ { route: 'Contact.dc.html', slug: 'contact', parent: null, template: 'page', postType: 'page' } ] } );
 	const cloneBody = '<div class="root"><p>Questions</p><div class="sgs-accordion__empty">Nothing found</div></div>';
 	const boxCss = ( radius ) => `.box,.sgs-accordion__empty{margin-top:8px;padding:12px;background:#eee;border-radius:${ radius }px}`;
 	const before = await run( { draft: boxCss( 22 ), clone: boxCss( 22 ), body: rest, root } );
-	const { rules, found } = await run( { draft: boxCss( 22 ), clone: boxCss( 4 ), body: draftBody, cloneBody, root, atRest: before.found.drafts } );
+	const { rules, found } = await run( { draft: boxCss( 22 ), clone: boxCss( 4 ), body: draftBody, cloneBody, root, atRest: before.found.drafts, links } );
 	assert.deepEqual( found.words.r, [ { attr: 'filterEmptyMessage', value: 'No answers match that.' }, { attr: 'filterEmptyLink', value: { url: '/contact/', label: 'Ask us' } } ] );
 	assert.ok( rules.includes( '.sgs-accordion__empty{border-radius:22px}' ), rules.join( '\n' ) );
+	const nowhere = await run( { draft: boxCss( 22 ), clone: boxCss( 4 ), body: draftBody, cloneBody, root, atRest: before.found.drafts, links: linkContext( {} ) } );
+	assert.deepEqual( nowhere.found.words.r, [ { attr: 'filterEmptyMessage', value: 'No answers match that. Ask us' } ], 'a link to no page of the site is left as words' );
 	const ops = spaceOps( { surface: { name: 'help', postId: 1 }, rules: [], words: found.words, saved: { r: { block: 'sgs/accordion', attrs: {} } } } );
 	assert.deepEqual( ops[ 0 ].writes, found.words.r );
 } );

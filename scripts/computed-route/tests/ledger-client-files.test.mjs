@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { clientLedger } from '../lib/apply-ledger.mjs';
 import { validate } from '../lib/ledger.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -18,6 +20,25 @@ test( 'MUST FAIL: every client ledger names only rules the route knows and has e
 	for ( const f of ledgers ) {
 		assert.doesNotThrow( () => validate( JSON.parse( fs.readFileSync( f, 'utf8' ) ) ), path.relative( REPO, f ) );
 	}
+} );
+
+// Eye Care's drawer was named as another client's is, and Apply stopped on every page (29 December 2026).
+test( 'MUST FAIL: every client ledger names only surfaces that client has', () => {
+	for ( const f of ledgers ) {
+		assert.doesNotThrow( () => clientLedger( path.resolve( f, '../..' ) ), path.relative( REPO, f ) );
+	}
+} );
+
+test( 'negative control: a surface the client does not have is refused', () => {
+	const build = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-ledger-' ) );
+	fs.mkdirSync( path.join( build, 'qa' ) );
+	fs.writeFileSync( path.join( build, 'surfaces.json' ), '{"home":{}}' );
+	const put = ( name ) => fs.writeFileSync( path.join( build, 'qa', 'divergences.json' ), JSON.stringify( [ { id: 'D-1', scope: 'x', node: '*', surfaces: [ name ], state: '*', property: 'content "x"', expected: { rule: 'bean-choice' }, reason: 'x', decided: 'x' } ] ) );
+	put( 'drawer' );
+	assert.throws( () => clientLedger( build ), /names "drawer"/ );
+	put( 'home' );
+	assert.doesNotThrow( () => clientLedger( build ) );
+	fs.rmSync( build, { recursive: true } );
 } );
 
 test( 'negative control: an entry naming an unknown rule is refused', () => {

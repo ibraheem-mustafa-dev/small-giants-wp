@@ -107,6 +107,13 @@
 			"basket": false,
 			"entryOf": "shop"
 		},
+		"page-chips": {
+			"_comment": "A row of filter chips beside a page's own product list (a gifts page's occasions and budgets): the shop's chips block, its look read from the draft's row the skeleton names on that block (lib/skeleton-rules.mjs::listFilter). Read by Fill only, once for every such row (`eachNode`).",
+			"group": "pagechips",
+			"block": "woocommerce/product-filter-chips",
+			"nodeParts": "draftFilter",
+			"eachNode": true
+		},
 		"shop-count": {
 			"_comment": "The shop's results count: WooCommerce's results count block, its sgsCount* look settings read from the draft's line that counts the listing's cards (the first whole number in its text is the number of cards).",
 			"group": "shopcount",
@@ -6947,6 +6954,19 @@
 				}
 			},
 			"probe": "press"
+		},
+		"pagechips": {
+			"_comment": "The shop's chips group (shopchips), its row the one the block names.",
+			"partsOf": "shopchips",
+			"parts": {},
+			"anchors": {
+				"chipRow": {
+					"from": "page",
+					"match": {
+						"shopPart": "page-chips-row"
+					}
+				}
+			}
 		},
 		"shopcount": {
 			"_comment": "The shop's results count: the smallest line of words, its own text, outside the cards and outside any control (a chip's own count is not it), whose first whole number is the number of cards on the page (the cards anchor is the product card group's). A line that counts anything else, or a page with no cards, is not it.",

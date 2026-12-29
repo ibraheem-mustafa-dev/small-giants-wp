@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-part-look-modes.mjs", "find": "node: named[ at ]", "replace": "node: named[ 0 ]", "why": "each row is read on its own block" },
+	{ "file": "lib/fill-part-look-modes.mjs", "find": "const locators = withEachNode( o.locators ?? readLocators(), o.nodes );", "replace": "const locators = o.locators ?? readLocators();", "why": "every row of the page is read" },
+	{ "file": "lib/fill-part-look-modes.mjs", "find": "locators, surfaces: wanted.map", "replace": "surfaces: wanted.map", "why": "the reader is handed the added rows" },
+	{ "file": "lib/part-locator-groups.mjs", "find": "anchors: { ...source.anchors, ...own.anchors }, parts: { ...source.parts, ...own.parts }", "replace": "", "why": "a group takes the parts of the one it names" }
+]

@@ -92,7 +92,7 @@ const run = ( root, o = {} ) => {
 	} );
 	const draft = draftRepo( o.logic );
 	const rec = { schema: '1', client: 'fixture-client', elements: b.recs, surfaces: {}, sources: { files: { 'Root.dc.html': draft.hash } } };
-	return proposeSkeleton( { inventory: b.inventory, facts: facts( draft.repo, ...( o.off || [] ) ), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', motion: new Set(), db, factRecord: rec, openers: {}, commerce: undefined === o.commerce ? SHOP : o.commerce } );
+	return proposeSkeleton( { inventory: b.inventory, facts: facts( draft.repo, ...( o.off || [] ) ), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', motion: new Set(), db, factRecord: rec, openers: {}, commerce: undefined === o.commerce ? SHOP : o.commerce, products: o.products ?? null, facets: o.facets ?? null } );
 };
 const rows = ( r ) => r.proposal.rows;
 const cat = ( words, count ) => N( 'button', { loop: 'chips', attrs: { 'aria-pressed': '{{ x.on }}' }, words }, count ? [ N( 'span', { words: count } ) ] : [] );
@@ -154,4 +154,14 @@ test( 'NEGATIVE shop category chips: another surface, labels that are not the ca
 	assert.deepEqual( kept( run( page( chipRow( [ 'All', 'Zookies', 'Red', 'Blue' ], true ) ), on ) ), PICKER, 'one category among several others' );
 	assert.deepEqual( kept( run( page( chipRow( LABELS, true ), 'cards', N( 'p', { loop: 'shown', words: 'note' } ) ), { logic: LOGIC( 'cards' ) } ) ), PICKER, 'the chips narrow "shown", which a note iterates and no listing item does' );
 	assert.deepEqual( kept( run( page( chipRow( LABELS, true ) ), { ...on, off: [ 'optionSetFilter.categoryFilter' ] } ) ), PICKER, 'the entry removed' );
+} );
+
+test( 'MUST FAIL: a page\'s own row of filter chips over its product list names the draft\'s row on the chips block, which their look is read from', () => {
+	const products = [ { draftId: 'a', name: 'Lemon', brand: null }, { draftId: 'b', name: 'Mango', brand: null } ];
+	const facets = [ { slug: 'moment', label: 'Moment', kind: 'value', terms: [ { name: 'Baby shower' }, { name: 'New baby' }, { name: 'Sending love' } ] } ];
+	const tile = ( name ) => N( 'li', { loop: 'shown', words: '£9.50' }, [ N( 'span', { words: name } ) ] );
+	const r = run( N( 'section', {}, [ chipRow( [ 'Baby shower', 'New baby', 'Sending love' ], false ), N( 'ul', {}, [ tile( 'Lemon' ), tile( 'Mango' ) ] ) ] ), { logic: LOGIC( 'other' ), commerce: null, products, facets } );
+	const chips = node( r, 'woocommerce/product-filter-chips' );
+	const [ dc, tpl ] = picked( r ).key.replace( /#0$/, '' ).split( '/' );
+	assert.deepEqual( chips?.draftFilter, { 'page-chips-row': { dc, tpl } } );
 } );

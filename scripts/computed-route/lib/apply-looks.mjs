@@ -3,6 +3,7 @@
 // what differs is written where the space step writes. It never writes layout, never pairs a price, a date or an order number, and
 // names every part that finds no partner.
 import { pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
+import { linkContext, linkWrite, resolveDraftLink } from './draft-link.mjs';
 
 const TEXT = [ 'letter-spacing', 'text-transform', 'font-weight', 'font-style', 'font-size', 'line-height', 'color', 'text-decoration-line' ];
 const FRAME = [ 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius' ];
@@ -46,8 +47,18 @@ const propsOf = ( d, c ) => {
 	return [ ...LOOKS[ c.kind ], ...( control ? CONTROL : [] ) ].filter( ( p ) => ( lined || ! /^border-(color|style)$/.test( p ) ) && ( scaled || 'transform' !== p ) );
 };
 
+// The four sides of a border value, a side with no line as '-': a style or colour stated for it draws nothing.
+const lines = ( look, prop ) => {
+	const four = ( v ) => {
+		const [ top, right = top, bottom = top, left = right ] = String( v ).match( /[a-z]+\([^)]*\)|\S+/g ) ?? [ '' ];
+		return [ top, right, bottom, left ];
+	};
+	const [ widths, styles, values ] = [ look[ 'border-width' ], look[ 'border-style' ], look[ prop ] ].map( four );
+	return values.map( ( v, i ) => ( parseFloat( widths[ i ] ) > 0 && 'none' !== styles[ i ] ? v : '-' ) ).join( ' ' );
+};
+
 // A value that shows only through the box it draws is no difference where both boxes are drawn alike.
-const unseen = ( prop, d, c ) => ( 'line-height' === prop && Math.abs( d.lh - c.lh ) <= 0.75 ) || ( 'min-height' === prop && Math.abs( d.h - c.h ) <= 1 );
+const unseen = ( prop, d, c ) => ( /^border-(width|style|color)$/.test( prop ) && lines( d.look, prop ) === lines( c.look, prop ) ) || ( 'line-height' === prop && Math.abs( d.lh - c.lh ) <= 0.75 ) || ( 'min-height' === prop && Math.abs( d.h - c.h ) <= 1 );
 
 // Two boxes with no words, one over twice the other, are not one part: they were paired by place alone.
 const otherBox = ( d, c ) => 'box' === c.kind && ! c.raw && [ 'w', 'h' ].some( ( k ) => Math.max( d[ k ], c[ k ] ) > 2 * Math.min( d[ k ], c[ k ] ) + 16 );
@@ -55,9 +66,14 @@ const otherBox = ( d, c ) => 'box' === c.kind && ! c.raw && [ 'w', 'h' ].some( (
 // A bare count in type over half as large again is another count: a basket badge is not a step's number.
 const otherCount = ( d, c ) => /^\d{1,3}$/.test( c.raw ) && Math.max( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) ) > 1.5 * Math.min( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) );
 
+// The sizes of the clone's parts no rule may change, by place in the reading: a picture the draft draws no partner of (its photo is
+// the box's own background), and every part of a bar slid out of the window.
+export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ? [ [ i, [ c.w, c.h ] ] ] : [] ) ) );
+export const keptStill = ( was = {}, now = {} ) => Object.entries( was ).every( ( [ i, size ] ) => now[ i ] && size.every( ( n, k ) => Math.abs( n - now[ i ][ k ] ) <= 0.75 ) );
+
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
 export function pairParts( draft, clone ) {
-	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) );
+	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) ).filter( ( it ) => ! it.parked );
 	const { pairs, left, right } = pairWords( named( draft.items ), named( clone.items ) );
 	return { pairs: pairs.sort( ( p, q ) => p[ 1 ].i - q[ 1 ].i ), left, right };
 }
@@ -71,30 +87,37 @@ export function lookDiffs( draft, clone ) {
 	for ( const [ d, c ] of pairs ) {
 		off[ `${ c.i }:w` ] = Math.abs( d.w - c.w );
 		off[ `${ c.i }:h` ] = Math.abs( d.h - c.h );
-		if ( c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) ) ) {
-			continue;
-		}
+		// Another block's part, or one showing a price or a date, takes no rule of its own, and no rule may move its look away either.
+		const watched = c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) );
 		if ( otherBox( d, c ) || otherCount( d, c ) ) {
-			odd.push( `${ c.kind }:${ c.sel }` );
+			watched || odd.push( `${ c.kind }:${ c.sel }` );
 			continue;
 		}
 		for ( const prop of propsOf( d, c ) ) {
 			const [ want, has ] = [ valueOf( d, prop ), valueOf( c, prop ) ];
 			const id = `${ c.i }:${ prop }`;
 			off[ id ] = unseen( prop, d, c ) ? 0 : apart( prop, want, has );
-			off[ id ] && fix.push( { id, item: c, prop, value: want, from: has } );
+			off[ id ] && ! watched && fix.push( { id, item: c, prop, value: want, from: has } );
 		}
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
 	fix.sort( ( a, b ) => order.indexOf( a.prop ) - order.indexOf( b.prop ) );
-	return { fix, off, alone: [ ...odd, ...right.filter( ( c ) => ! c.nested && 'mark' !== c.kind && c.name.split( ':' )[ 1 ] ).map( ( c ) => c.name ) ] };
+	return { fix, off, still: stillOf( clone, new Set( pairs.map( ( p ) => p[ 1 ].i ) ) ), alone: [ ...odd, ...right.filter( ( c ) => ! c.nested && 'mark' !== c.kind && c.name.split( ':' )[ 1 ] ).map( ( c ) => c.name ) ] };
 }
 
 // A try is kept where the look reaches the draft and nothing else moved away from it (the part's own size aside: it follows).
 export function looksBetter( was, now, fix ) {
 	const own = [ `${ fix.item.i }:w`, `${ fix.item.i }:h` ];
-	return 0 === now.off[ fix.id ] && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
+	return 0 === now.off[ fix.id ] && keptStill( was.still, now.still ) && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
 }
+
+// The element that draws a look: the layer of a part's own ground, what fills a part and draws its lines, or the part itself.
+const drawnBy = ( { item, prop } ) => {
+	if ( item.layer && 'background-color' === prop ) {
+		return { ...item, sel: item.sel + item.layer };
+	}
+	return item.edge && /^border-(width|style|color)$/.test( prop ) ? { ...item, ...item.edge } : item;
+};
 
 // Closes the looks of one root in one view. `attempt( rules )` puts the rules on the page and reads the root again.
 export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) {
@@ -108,7 +131,7 @@ export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) 
 			if ( ! now.fix.some( ( f ) => f.id === fix.id ) || tries <= 0 ) {
 				continue;
 			}
-			const { sel, variant, state, part } = fix.item;
+			const { sel, variant, state, part } = drawnBy( fix );
 			for ( const selector of state ? [ state + sel ] : [ ...new Set( [ sel, variant + sel ] ) ] ) {
 				const rule = { key, selector, prop: fix.prop, value: fix.value, part };
 				if ( rules.some( ( r ) => r.key === key && r.selector === selector && r.prop === fix.prop ) || ruled( rule ) ) {
@@ -130,12 +153,11 @@ export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) 
 	return { kept, read, stays: now.fix, alone: now.alone };
 }
 
-const mapped = ( href ) => ( href.startsWith( '#/' ) ? `/${ href.slice( 2 ).replace( /\/$/, '' ) }/` : href );
-
 // A search with nothing to show: the box only the empty view draws. Its words go to the block's own settings (`spec`, the block's
 // `emptyView` entry of data/part-live-selectors.json), and what the draft's box holds is named as the clone's, so their looks are
-// compared though their words differ.
-export function emptyView( { draft, clone, atRest, spec } ) {
+// compared though their words differ. `links` is the draft's link context (lib/draft-link.mjs): a link that reaches no page of the
+// site is left as words.
+export function emptyView( { draft, clone, atRest, spec, links = linkContext( {} ) } ) {
 	const said = new Set( atRest.items.map( ( i ) => i.text ).filter( Boolean ) );
 	const box = draft.items.filter( ( i ) => i.text && ! i.top && ! said.has( i.text ) ).sort( ( a, b ) => a.w * a.h - b.w * b.h )[ 0 ];
 	const mine = clone.items.find( ( i ) => 'box' === i.kind && i.as );
@@ -147,6 +169,7 @@ export function emptyView( { draft, clone, atRest, spec } ) {
 	if ( box.text === mine.text ) {
 		return [];
 	}
-	const message = box.link ? box.text.replace( box.link.label, '' ).trim() : box.text;
-	return [ { attr: spec.message, value: message }, ...( box.link ? [ { attr: spec.link, value: { url: mapped( box.link.href ), label: box.link.label } } ] : [] ) ];
+	const url = box.link ? linkWrite( resolveDraftLink( box.link.href, links ), box.link.href ).value : null;
+	const message = url ? box.text.replace( box.link.label, '' ).trim() : box.text;
+	return [ { attr: spec.message, value: message }, ...( url ? [ { attr: spec.link, value: { url, label: box.link.label } } ] : [] ) ];
 }

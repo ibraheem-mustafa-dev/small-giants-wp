@@ -29,7 +29,7 @@ import { assertScratchRunPlace, assertUnprotected, readTargets, siteUrl, surface
 import { retargetLive } from '../parity/lib/helpers.mjs';
 import { applyReadDir, keepable } from './lib/apply-read-cache.mjs';
 import { FAMILIES, familyProps } from './lib/apply-families.mjs';
-import { ledgerIndex, ledgerMatch, surfaceNames } from './lib/apply-ledger.mjs';
+import { clientLedger, ledgerMatch } from './lib/apply-ledger.mjs';
 import { gateRows, gateSettingsOf } from './lib/apply-gate.mjs';
 import { summaryTable } from './lib/apply-summary.mjs';
 import { finish, noopWhy, rulingFor, same } from './lib/apply-rulings.mjs';
@@ -369,8 +369,7 @@ async function main() {
 	const { site, surfaces: onSite } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' ), targets: readTargets(), repo: REPO, write, client } );
 	fs.mkdirSync( outDir, { recursive: true } );
 	fs.mkdirSync( tmp, { recursive: true } );
-	const ledgerFile = path.join( REPO, 'sites', client, 'build', 'qa', 'divergences.json' );
-	const ledger = ledgerIndex( fs.existsSync( ledgerFile ) ? JSON.parse( fs.readFileSync( ledgerFile, 'utf8' ) ) : [], { surfaces: surfaceNames( path.join( REPO, 'sites', client, 'build' ) ) } );
+	const ledger = clientLedger( path.join( REPO, 'sites', client, 'build' ) );
 	const recordsFile = path.join( REPO, 'sites', client, 'handoff', 'animations.json' );
 	const records = fs.existsSync( recordsFile ) ? JSON.parse( fs.readFileSync( recordsFile, 'utf8' ) ).records : [];
 	const handoff = fs.existsSync( recordsFile ) ? JSON.parse( fs.readFileSync( recordsFile, 'utf8' ) ) : {};
@@ -572,7 +571,7 @@ async function main() {
 			const fresh = write ? readBlocks( site, [ ...onSite.map( ( s ) => s.postId ).filter( Boolean ), ...templateReads( onSite ) ], tmp ) : blocks;
 			write && placeSurfaces( { surfaces: onSite, blocks: fresh } );
 			const spaced = await spaceStep( {
-				surfaces, blocks: fresh, launch: () => chromium.launch(), db, ledger, write, site, outDir, stamp, undone: has( '--retry' ) ? {} : undone,
+				surfaces, blocks: fresh, launch: () => chromium.launch(), db, ledger, links, write, site, outDir, stamp, undone: has( '--retry' ) ? {} : undone,
 				save: { writeAndCheck, patchesFor, patch: ( postId, list, dry ) => patch( site, postId, list, tmp, dry ), keyOf: opKeyOn( fresh, rawSnapshot ) },
 			} );
 			allRows.push( ...spaced.rows );

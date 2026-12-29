@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "if ( layer && 'background-color' === prop ) {", "replace": "if ( false ) {", "why": "a button's fill is read from the layer that draws it" },
+	{ "file": "lib/apply-space.mjs", "find": "|| 'none' !== c.boxShadow || layer;", "replace": "|| 'none' !== c.boxShadow;", "why": "a part painted by its layer alone is still a painted part" },
+	{ "file": "lib/apply-space.mjs", "find": "&& px( k.height ) >= ( e.clientHeight || r.height - px( c.borderTopWidth ) - px( c.borderBottomWidth ) ) - 1;", "replace": ";", "why": "a strip over a part of the button is not its ground" },
+	{ "file": "lib/apply-space.mjs", "find": "return edge && /^border-(width|style|color)$/.test( prop ) ? getComputedStyle( edge ) : c;", "replace": "return c;", "why": "a frame's line is read from the photo that draws it" },
+	{ "file": "lib/apply-looks.mjs", "find": "if ( item.layer && 'background-color' === prop ) {", "replace": "if ( false ) {", "why": "a fill is written on the layer that shows" },
+	{ "file": "lib/apply-looks.mjs", "find": "? { ...item, ...item.edge } : item;", "replace": "? item : item;", "why": "a line is written on what draws it" },
+	{ "file": "lib/apply-looks.mjs", "find": "( /^border-(width|style|color)$/.test( prop ) && lines( d.look, prop ) === lines( c.look, prop ) ) || ", "replace": "", "why": "a style on a side with no line is no difference" },
+	{ "file": "lib/apply-space.mjs", "find": "( e.clientHeight || r.height", "replace": "( r.height", "why": "a tilted part is judged by its own size, not its bounds" },
+	{ "file": "lib/apply-space.mjs", "find": "look.color = inkOf( e );", "replace": "", "why": "an icon is read by its ink" }
+]

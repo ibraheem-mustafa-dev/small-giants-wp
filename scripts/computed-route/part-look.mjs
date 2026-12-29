@@ -191,8 +191,9 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // repo: the checkout whose `sites/<client>` is read (a sweep's work folder); entries: { <surfaces.json key>: entry } read in place of
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
-// describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { readCache = null, client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, inputSite = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+// describe from the draft's own facts; locators: the locators to read with, where a page's own rows add surfaces to the file's
+// (lib/fill-part-look-modes.mjs::withEachNode) (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
+export async function runPartLook( { readCache = null, client, repo = REPO, entries = {}, locators: withRows = null, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, inputSite = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
 	if ( ( compare || verify ) && ! site ) {
 		throw new Error( `${ verify ? '--verify' : '--compare' } needs --site <scratch copy>` );
 	}
@@ -201,7 +202,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	const manifest = readJson( path.join( buildDir, 'surfaces.json' ) );
 	const rows = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? readJson( path.join( buildDir, 'page-map.json' ) ) : [];
 	const config = fs.existsSync( path.join( buildDir, 'part-look.json' ) ) ? readJson( path.join( buildDir, 'part-look.json' ) ) : { surfaces: {} };
-	const locators = expandGroups( readJson( path.join( HERE, 'data', 'part-locators.json' ) ) );
+	const locators = withRows ?? expandGroups( readJson( path.join( HERE, 'data', 'part-locators.json' ) ) );
 	const listed = readJson( path.join( HERE, 'data', 'part-look-known-faults.json' ) );
 	const switches = readJson( path.join( HERE, 'data', 'part-look-switches.json' ) );
 	const liveMap = readJson( path.join( HERE, 'data', 'part-live-selectors.json' ) );

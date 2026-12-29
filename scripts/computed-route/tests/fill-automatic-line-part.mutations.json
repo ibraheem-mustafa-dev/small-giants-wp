@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-resolve-element.mjs", "find": "const ask = ( extra ) => automaticLine( resolveProperty(", "replace": "const ask = ( extra ) => ( ( x ) => x )( resolveProperty(", "why": "an Automatic line is judged under its companion's name, which no rule knows" },
+	{ "file": "lib/fill-resolve-element.mjs", "find": "\tif ( w.automatic ) {", "replace": "\tif ( false ) {", "why": "an Automatic line is saved as the word normal on the number setting" },
+	{ "file": "lib/fill-resolve-element.mjs", "find": "/lineheight$/i.test( w.attr ) && 'normal' === attributes[", "replace": "false && 'normal' === attributes[", "why": "a stated line leaves Automatic beside it, which wins" },
+	{ "file": "lib/resolve.mjs", "find": "[ '', 'normal' ].includes( unitHeld )", "replace": "'' === unitHeld", "why": "a number is counted in the word normal" }
+]

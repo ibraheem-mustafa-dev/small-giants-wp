@@ -167,6 +167,5 @@
 		"find": "! w.mode && ! w.asText && ( pairedByFill",
 		"replace": "! w.mode && ( pairedByFill",
 		"why": "the alignment of a button that lays its words out as text is handed to a reader that cannot read it"
-	},
-	{"file": "lib/fill-part-look-modes.mjs", "find": "&& 'normal' === node.attributes[ auto ] ) {", "replace": "&& false ) {", "why": "an Automatic line height left by the box beats the part's own number"}
+	}
 ]

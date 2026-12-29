@@ -417,7 +417,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		if ( 'optionSetFilter' === r.rule && r.inner ) {
 			// A facet's filter (rules.filterRail.groups.facet) names the site's attribute id, a carried id (lib/skeleton-carried.mjs).
 			const copy = ( { facet, ...n } ) => {
-				const out = { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) };
+				const out = { name: n.name, attributes: { ...( n.attributes || {} ) }, ...( n.draftFilter ? { draftFilter: n.draftFilter } : {} ), innerBlocks: ( n.innerBlocks || [] ).map( copy ) };
 				const hit = facet && carried?.attribute ? carried.attribute( facet ) : null;
 				hit?.id && ( out.attributes.attributeId = hit.id );
 				hit?.reason && carryProblems.push( `${ e.key }: the filter for facet ${ facet } carries no attributeId: ${ hit.reason }` );

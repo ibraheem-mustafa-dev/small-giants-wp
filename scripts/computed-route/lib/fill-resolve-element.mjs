@@ -53,6 +53,20 @@ const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.wri
 	return !! c && ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) );
 } );
 
+// The Automatic line height is held in the setting's unit companion (`<setting>Unit` 'normal', lib/resolve.mjs). Every rule that
+// judges a write (which part a setting paints, what it reaches, which of two elements it belongs to) knows the setting, never the
+// companion, so a lone Automatic write is judged as `normal` on the setting itself and `heldAs` puts it on the companion when it is saved.
+export const automaticLine = ( res ) => ( 1 === res?.writes?.length && res.writes[ 0 ].unit && 'normal' === res.writes[ 0 ].value
+	? { ...res, writes: [ { ...res.writes[ 0 ], attr: res.writes[ 0 ].attr.replace( /Unit$/, '' ), unit: undefined, automatic: true } ] }
+	: res );
+export const heldAs = ( w, attributes = {}, writes = [] ) => {
+	if ( w.automatic ) {
+		return [ { attr: `${ w.attr }Unit`, value: 'normal', merge: 'replace', unit: true, of: w.attr } ];
+	}
+	// A stated line height replaces an Automatic one, which a block draws before any number.
+	return /lineheight$/i.test( w.attr ) && 'normal' === attributes[ `${ w.attr }Unit` ] && ! writes.some( ( x ) => x.attr === `${ w.attr }Unit` ) ? [ w, { attr: `${ w.attr }Unit`, value: '', merge: 'replace', unit: true, of: w.attr } ] : [ w ];
+};
+
 // Writes one resolver result into the node, recording each change. Returns the number of settings changed. `slot` is the
 // element the setting sits on; `res.readSlot`, when it differs, the element the value was read on (a property read on the
 // root carried to a setting on an inner element), kept on the row as `readSlot` so the read stays answered. A row's
@@ -67,8 +81,8 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 	const widths = Object.keys( res.included || {} ).map( Number );
 	const from = { ...( undefined !== res.readSlot && res.readSlot !== slot ? { readSlot: res.readSlot } : {} ), ...( res.answers ? { answers: res.answers } : {} ) };
 	let changed = 0;
-	for ( const w of res.writes ) {
-		if ( loneUnit( w, res.writes, node.attributes ) ) {
+	for ( const w of res.writes.flatMap( ( x ) => heldAs( x, node.attributes, res.writes ) ) ) {
+		if ( ! w.of && loneUnit( w, res.writes, node.attributes ) ) {
 			continue;
 		}
 		if ( json( w.value ) === json( node.attributes?.[ w.attr ] ) ) {
@@ -77,7 +91,7 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 		}
 		// One setting reaching several parts holds one value: the value read at its own part stands, and a different value read at
 		// another part it reaches is reported, never written over it (lib/fill-competing-write.mjs).
-		const own = st.calFor( rec.name, rec )?.settings?.[ w.attr ]?.slot;
+		const own = st.calFor( rec.name, rec )?.settings?.[ w.of ?? w.attr ]?.slot;
 		const rival = competingWrite( { writes: st.out.writes, node: ref, attr: w.attr, value: w.value, slot, own, inherited: isInherited( prop ) } );
 		const row = rival.write && ! rival.lost ? null : rivalRow( { rival, node: ref, block: rec.name, attr: w.attr, prop, value: w.value, slot } );
 		row && st.out.unmapped.push( row );
@@ -607,16 +621,17 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
 		// header colour at a category line inside the header) the resting settings do (its open fill, the line's colour).
-		const inState = target.state && ! layer ? resolveProperty( { ...input, state: target.state } ) : null;
+		const ask = ( extra ) => automaticLine( resolveProperty( { ...input, ...extra } ) );
+		const inState = target.state && ! layer ? ask( { state: target.state } ) : null;
 		let refused = false;
-		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
+		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : ask();
 		// An inherited value equal on this element is asked of the next slot that differs (lib/fill-prop.mjs::resolveOne), and that slot can be
 		// a part of another setting that the draft element is no part of (a menu link's weight, asked of the burger's label; the link's colour,
 		// asked of a burger whose colour equals what it inherits): the setting is refused below as unpaired, which left the row unmapped and the
 		// element's own part never judged. Each refused setting's part is left out of the slots, and the read asked again of the rest until a
 		// paired setting holds it or it is equal (lib/fill-part-pairing.mjs::reaskWithoutRefused).
 		if ( ! layer && ! target.paired && ! inState && 'written' === res.status && INHERITED.includes( prop ) && LOOSE( target.slot ) === LOOSE( input.slots[ 0 ] ) ) {
-			res = reaskWithoutRefused( { res, slots: input.slots, cal, ask: ( left ) => resolveProperty( { ...input, slots: left } ), refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } );
+			res = reaskWithoutRefused( { res, slots: input.slots, cal, ask: ( left ) => ask( { slots: left } ), refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } );
 		}
 		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each
@@ -739,7 +754,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 				// A read that states only the property's initial value (text-decoration-line: none, which an underlined ancestor still shows) is no evidence beside another element's stated value of the setting.
 				const bare = ! layer && ! /^text-decoration/.test( prop ) && statesInitialOnly( prop, draft );
 				// A draft value written with a token the site's snapshot carries is written as that token's reference (Spec 32 FR-32-29).
-				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ), bare ) );
+				res.writes = ( res.writes[ 0 ]?.automatic ? res.writes : tokenWrites( st, target, prop, draft, res.writes, fontPx ) ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ), bare ) );
 				const restoredAt = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ).restoredAt;
 				const restores = restoresDefault( draft, Object.keys( res.included || {} ), ( w ) => restoredAt( res.slot, Number( w ) ) );
 				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ), restores }, res.slot );

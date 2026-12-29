@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "|| hidden( e ) || within( e, foreign ) ) {", "replace": "|| hidden( e ) ) {", "why": "another block's parts are never read as this block's own" },
+	{ "file": "lib/apply-space.mjs", "find": ".filter( ( x ) => ! foreign.size || ! within( x, foreign ) )", "replace": "", "why": "another block's words never widen the draft element" },
+	{ "file": "lib/apply-space.mjs", "find": "measured.filter( ( o ) => ! holds.includes( o.key ) )", "replace": "measured", "why": "a block held by this one is still read with it" },
+	{ "file": "lib/apply-space.mjs", "find": "flatMap( ( o ) => copies( o.e ) )", "replace": "map( ( o ) => o.e )", "why": "every copy a loop draws of the other block is left out" },
+	{ "file": "lib/apply-space.mjs", "find": "return r.top >= window.innerHeight - 1 ||", "replace": "return", "why": "a bar slid out of the window is not on show" },
+	{ "file": "lib/apply-looks.mjs", "find": "'picture' === c.kind && ! paired.has( i )", "replace": "false", "why": "a picture with no partner keeps its size" },
+	{ "file": "lib/apply-looks.mjs", "find": "0 === now.off[ fix.id ] && keptStill( was.still, now.still )", "replace": "0 === now.off[ fix.id ]", "why": "a look that resizes such a part is refused" },
+	{ "file": "lib/apply-looks.mjs", "find": "].some( ( i ) => DATA.test( i.raw ) );", "replace": "].some( ( i ) => DATA.test( i.raw ) );\n\t\tif ( watched ) {\n\t\t\tcontinue;\n\t\t}", "why": "a priced part's look is watched" },
+	{ "file": "lib/apply-space.mjs", "find": "sizes[ `level${ near[ 0 ].i }>${ d.i }` ] = Math.abs( d.y - near[ 0 ].y - c.y + near[ 1 ].y );", "replace": "", "why": "parts side by side stay level" }
+]

@@ -2,7 +2,7 @@
 // anchors, parts and probe it takes; `within` names the box: `group` and `anchors` (the anchors it takes from that group), `anchor`
 // (the box, in place of the page) and `outside` (a box inside it that no part is taken from). A locator that reads the page with
 // `scope: page`, which leaves the header and the fixed panels out, reads the box instead. The group's own parts and settings are added
-// over the ones it takes. The basket drawer's gift box is the basket page's gift parts read inside the drawer. Pure.
+// over the ones it takes; with no `within` they are read as that group reads them, from the anchors this one names. The basket drawer's gift box is the basket page's gift parts read inside the drawer. Pure.
 
 const inside = ( locator, { anchor, outside } ) => {
 	if ( locator.any ) {
@@ -23,6 +23,9 @@ export function expandGroups( data ) {
 		}
 		const { partsOf, within, ...own } = group;
 		const source = data.groups[ partsOf ];
+		if ( ! within ) {
+			return [ name, { ...source, ...own, anchors: { ...source.anchors, ...own.anchors }, parts: { ...source.parts, ...own.parts } } ];
+		}
 		const box = data.groups[ within.group ];
 		return [ name, {
 			...source,

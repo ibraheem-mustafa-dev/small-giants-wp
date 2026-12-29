@@ -95,7 +95,8 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 		// draft's elements (`node`: its index), and written there alone: another accordion draws no filter, or its own (`unread`).
 		if ( loc.nodeParts ) {
 			const named = of.filter( ( r ) => r.node[ loc.nodeParts ] ).map( ( r ) => r.index );
-			named.length && out.push( { surface, block: loc.block, cross: false, node: named[ 0 ], ...( named.length > 1 ? { unread: named.slice( 1 ) } : {} ) } );
+			const at = loc.nth ?? 0;
+			named.length > at && out.push( { surface, block: loc.block, cross: false, node: named[ at ], ...( named.length > 1 && ! loc.eachNode ? { unread: named.slice( 1 ) } : {} ) } );
 			continue;
 		}
 		const own = loc.template || loc.fillTemplate;
@@ -113,6 +114,13 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 		}
 	}
 	return out;
+}
+
+// The locators with one surface for each node that names its own draft elements, where the surface is read for `eachNode` of its block
+// (a page's rows of filter chips): the first keeps the surface's name, the next are `<surface>-2` and on.
+export function withEachNode( locators, nodes ) {
+	const more = Object.entries( locators.surfaces ).filter( ( [ , loc ] ) => loc.eachNode ).flatMap( ( [ surface, loc ] ) => nodes.filter( ( r ) => r.name === loc.block && r.node[ loc.nodeParts ] ).slice( 1 ).map( ( r, i ) => [ `${ surface }-${ i + 2 }`, { ...loc, nth: i + 1 } ] ) );
+	return more.length ? { ...locators, surfaces: { ...locators.surfaces, ...Object.fromEntries( more ) } } : locators;
 }
 
 // The draft elements the nodes of each `nodeParts` surface name, { surface: { part id: [ { dc, tpl } ] } }, from the node the surface is read on.
@@ -246,13 +254,6 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				}
 				const { before, after } = setAttr( node, { attr: top, value: null === key ? value : { ...( whole || {} ), [ key ]: value }, merge: 'replace' } );
 				out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, ...( null === key ? {} : { key } ), before, after, widths: w.mode ? [] : Object.keys( w.draft || {} ).map( Number ), how: w.mode ? 'part-look-mode' : 'part-look-look', note: `part-look ${ surface }${ cross ? ' (read on this page\'s loop cards)' : '' }: ${ what }` } );
-				// A line left to the font by the box around the part (`<setting>Unit` 'normal', which a block draws before any number) gives way
-				// to the part's own line height.
-				const auto = `${ top }Unit`;
-				if ( null === key && /lineheight$/i.test( top ) && 'normal' === node.attributes[ auto ] ) {
-					const unit = setAttr( node, { attr: auto, value: '', merge: 'replace' } );
-					out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: auto, ...unit, widths: Object.keys( w.draft || {} ).map( Number ), how: 'part-look-look', unit: true, note: `part-look ${ surface }: the part states its own line height` } );
-				}
 				ended.add( w );
 			}
 			carries.push( ...carried.splice( 0 ).map( ( c ) => ( { ...c, surface, block } ) ) );
@@ -423,17 +424,17 @@ const parsed = ( s ) => {
 // pictures are what a rule naming one reads; no live page of it is read) }. A read that throws, a refusal and a verify failure are notes, and nothing of that
 // surface is written.
 export async function partLookModeWrites( o ) {
-	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
+	const locators = withEachNode( o.locators ?? readLocators(), o.nodes );
+	const wanted = partLookSurfacesFor( { locators, template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
 	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], moveLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
-	const locators = o.locators ?? readLocators();
 	const keys = [ ...new Set( wanted.map( ( w ) => locators.surfaces[ w.surface ].entryOf || w.surface ) ) ];
 	let report;
 	try {
 		const run = o.run ?? ( await import( '../part-look.mjs' ) ).runPartLook;
-		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, inputSite: o.site ?? null, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
+		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, inputSite: o.site ?? null, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), locators, surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
 	} catch ( e ) {
 		return { ...empty, notes: [ `part-look (${ wanted.map( ( w ) => w.surface ).join( ', ' ) }): the draft read failed, so no mode setting is written: ${ String( e.message || e ).split( '\n' )[ 0 ] }` ] };
 	}

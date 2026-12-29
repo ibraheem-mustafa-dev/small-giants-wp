@@ -60,6 +60,13 @@ export function refusals( index, { surfaces = null, writable = [] } ) {
 	return out;
 }
 
+// A client's accepted differences, indexed from its build folder; a ruling the applier refuses throws. A clone's run asks this before
+// its first stage, so a wrong page name stops it there and not at Apply.
+export function clientLedger( build ) {
+	const file = path.join( build, 'qa', 'divergences.json' );
+	return ledgerIndex( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [], { surfaces: surfaceNames( build ) } );
+}
+
 // The surface names of a client's build folder: its surfaces.json keys and its page map's slugs.
 export function surfaceNames( build ) {
 	const read = ( f ) => ( fs.existsSync( path.join( build, f ) ) ? JSON.parse( fs.readFileSync( path.join( build, f ), 'utf8' ) ) : null );

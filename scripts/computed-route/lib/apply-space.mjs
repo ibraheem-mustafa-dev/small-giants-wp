@@ -4,7 +4,7 @@
 // again in the tab and dropped if it did not move the space towards the draft or moved anything else away from it. The same pass
 // closes each paired part's look first (apply-looks.mjs), in the same views and by the same rules.
 import fs from 'node:fs';
-import { closeLooks, emptyView, lookDiffs } from './apply-looks.mjs';
+import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -58,8 +58,9 @@ export const selectorKit = ( root ) => {
 // In the page. The drawn parts of each root in document order: words (as line boxes, so element type does not matter), fields,
 // pictures, painted boxes and written ::before/::after. The elements are kept on the page for candidatesInPage. A root's `want`
 // is the words the other side's block draws: a draft element is widened to the box that holds more of them (a block that draws
-// its own search box or heading row, where the draft pairs the list alone), and then nothing is measured from its edge.
-export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
+// its own search box or heading row, where the draft pairs the list alone), and then nothing is measured from its edge. `others` is
+// every measured block; a draft root says which of them its clone block `holds`, and what the rest draw is never read as its own.
+export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return ${ resolveSrc }` )();
 	const LOOKS = [ 'color', 'background-color', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration-line', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'transform', 'padding', 'min-height', 'width', 'height', 'top', 'left' ];
@@ -75,11 +76,35 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 		// A part parked off the page's side (a form's trap field) is never seen.
 		return 'hidden' === getComputedStyle( e ).visibility || r.width <= 1.5 || r.height <= 1.5 || r.right <= 0;
 	};
+	// A bar fixed to the window and slid out of it is not on show, though it is drawn: its parts are read to be left as they are.
+	const parked = ( e ) => {
+		for ( let x = e; x && x !== document.documentElement; x = x.parentElement ) {
+			if ( 'fixed' === getComputedStyle( x ).position ) {
+				const r = x.getBoundingClientRect();
+				return r.top >= window.innerHeight - 1 || r.bottom <= 1 || r.left >= window.innerWidth - 1 || r.right <= 1;
+			}
+		}
+		return false;
+	};
+	// Every copy a draft's loop draws of one element.
+	const copies = ( e ) => {
+		const host = ( x ) => x.parentElement?.closest( '.sc-host' )?.dataset.scName;
+		return e?.dataset.dcTpl ? [ ...document.querySelectorAll( `[data-dc-tpl="${ e.dataset.dcTpl }"]` ) ].filter( ( x ) => host( x ) === host( e ) ) : [ e ];
+	};
 	window.__space = window.__space ?? {};
 	const out = {};
+	let foreign = new Set();
 	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
-	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
-	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [] } of roots ) {
+	const within = ( e, set ) => {
+		for ( let x = e; x; x = x.parentElement ) {
+			if ( set.has( x ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].filter( ( x ) => ! foreign.size || ! within( x, foreign ) ).map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
+	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [], holds } of roots ) {
 		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
 		const held = ( e ) => {
 			const left = said( e );
@@ -87,6 +112,8 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 		};
 		let root = resolve( finder );
 		const paired = root;
+		const measured = others.filter( ( o ) => o.key !== key ).map( ( o ) => ( { key: o.key, e: resolve( o.finder ) } ) ).filter( ( o ) => o.e && o.e !== paired );
+		foreign = new Set( holds && paired ? measured.filter( ( o ) => ! holds.includes( o.key ) ).flatMap( ( o ) => copies( o.e ) ).filter( ( e ) => ! e.contains( paired ) && ! copies( paired ).includes( e ) ) : [] );
 		// A form's sent panel stands where its draft element was: the smallest box holding the most of the block's words.
 		if ( ! root && swapped ) {
 			let best = 1;
@@ -101,7 +128,7 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 			continue;
 		}
 		// What another measured block draws is that block's to close; a block nobody measures is closed by the one holding it.
-		const theirs = new Set( inner.map( resolve ).filter( ( e ) => e && e !== paired ) );
+		const theirs = new Set( measured.map( ( o ) => o.e ) );
 		// Widened within about the block's height; further only to take in a field of the block's that it lacks (a search box drawn beside its list).
 		for ( let x = root.parentElement; x && ! x.matches( 'body,.sc-host' ) && held( root ) < want.length && ( x.getBoundingClientRect().height <= 1.5 * most + 100 || fields.some( ( f ) => said( x ).includes( f ) && ! said( root ).includes( f ) ) ); x = x.parentElement ) {
 			root = held( x ) > held( root ) ? x : root;
@@ -110,6 +137,32 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 		const els = [];
 		// eslint-disable-next-line no-new-func
 		const kit = new Function( `return ${ kitSrc }` )()( root );
+		const clear = ( colour ) => /^rgba\(.*, 0\)$|^transparent$/.test( colour );
+		const edged = ( c ) => [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( s ) => px( c[ `border${ s }Width` ] ) > 0 && 'none' !== c[ `border${ s }Style` ] );
+		// The ground a block draws on a layer of its own over the whole part (a button's fill), as that layer's pseudo element.
+		// Judged by the part's untilted size (an inline part has none, so its place is used).
+		const layerOf = ( e, r, c ) => [ '::after', '::before' ].find( ( pseudo ) => {
+			const k = getComputedStyle( e, pseudo );
+			return '""' === k.content && 'absolute' === k.position && ! clear( k.backgroundColor ) && px( k.width ) >= ( e.clientWidth || r.width - px( c.borderLeftWidth ) - px( c.borderRightWidth ) ) - 1 && px( k.height ) >= ( e.clientHeight || r.height - px( c.borderTopWidth ) - px( c.borderBottomWidth ) ) - 1;
+		} );
+		// The lines of a part that draws none, where what fills it draws them (the photo in a card's picture frame).
+		const edgeOf = ( e, r, c ) => {
+			for ( let x = edged( c ) ? null : e; x; ) {
+				x = [ ...x.children ].find( ( k ) => {
+					const q = k.getBoundingClientRect();
+					return [ 'left', 'right', 'top', 'bottom' ].every( ( s ) => Math.abs( q[ s ] - r[ s ] ) <= 1 );
+				} );
+				if ( x && edged( getComputedStyle( x ) ) ) {
+					return x;
+				}
+			}
+			return null;
+		};
+		// The inks an icon is drawn with: its shapes' lines and fills. Its own `color` may paint nothing.
+		const inkOf = ( e ) => [ ...new Set( [ ...e.querySelectorAll( 'path,circle,ellipse,rect,line,polyline,polygon,text' ) ].flatMap( ( s ) => {
+			const k = getComputedStyle( s );
+			return [ k.stroke, k.fill ].filter( ( v ) => 'none' !== v && ! clear( v ) );
+		} ) ) ].join( ' ' );
 		const add = ( e, kind, name, r, extra = {} ) => {
 			let nested = false;
 			for ( let x = e; x && x !== root; x = x.parentElement ) {
@@ -121,21 +174,35 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 			// A part a form marks as wrong is named with that state, so its look is written for that state alone.
 			const field = e.closest( '.sgs-form-field' );
 			const wrong = field !== e && field?.querySelector( '[aria-invalid="true"]' );
-			const look = Object.fromEntries( LOOKS.map( ( prop ) => [ prop, c.getPropertyValue( prop ) ] ) );
+			const layer = 'box' === kind ? layerOf( e, r, c ) : null;
+			const edge = 'box' === kind ? edgeOf( e, r, c ) : null;
+			const drawn = ( prop ) => {
+				if ( layer && 'background-color' === prop ) {
+					return getComputedStyle( e, layer );
+				}
+				return edge && /^border-(width|style|color)$/.test( prop ) ? getComputedStyle( edge ) : c;
+			};
+			const look = Object.fromEntries( LOOKS.map( ( prop ) => [ prop, drawn( prop ).getPropertyValue( prop ) ] ) );
+			if ( 'picture' === kind ) {
+				look.color = inkOf( e );
+			}
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
-			items.push( { kind, name: String( name ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, look, sel, tag: e.tagName.toLowerCase(),
+			items.push( { kind, name: String( name ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
+				...( layer ? { layer } : {} ),
+				...( edge ? { edge: { sel: kit.selector( edge ), variant: kit.variant( edge ), part: kit.pick( edge ) ?? '' } } : {} ),
 				...( 'box' === kind && ! extra.pseudo ? { text: said.replace( /\s+/g, ' ' ).trim(), link: link ? { href: link.getAttribute( 'href' ), label: link.textContent.trim() } : null } : {} ) } );
 		};
 		for ( const e of [ root, ...root.querySelectorAll( '*' ) ] ) {
-			if ( /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test( e.tagName ) || ( e.closest( 'svg' ) && 'svg' !== e.tagName ) || hidden( e ) ) {
+			if ( /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test( e.tagName ) || ( e.closest( 'svg' ) && 'svg' !== e.tagName ) || hidden( e ) || within( e, foreign ) ) {
 				continue;
 			}
 			const c = getComputedStyle( e );
 			const r = e.getBoundingClientRect();
-			const painted = ! /^rgba\(.*, 0\)$|^transparent$/.test( c.backgroundColor ) || [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( s ) => px( c[ `border${ s }Width` ] ) > 0 && 'none' !== c[ `border${ s }Style` ] ) || 'none' !== c.boxShadow;
+			const layer = layerOf( e, r, c );
+			const painted = ! clear( c.backgroundColor ) || edged( c ) || 'none' !== c.boxShadow || layer;
 			if ( e.matches( 'input:not([type=hidden]),select,textarea' ) ) {
 				add( e, 'field', e.getAttribute( 'placeholder' ) || e.getAttribute( 'aria-label' ) || e.type, r );
 			} else if ( e.matches( 'svg,img,video,iframe' ) ) {
@@ -165,7 +232,7 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 				const k = getComputedStyle( e, pseudo );
 				const said = /^"(.*)"$/s.exec( k.content )?.[ 1 ] ?? '';
 				// A dot or knob drawn by a pseudo element alone: its look is compared, its place among the words is not.
-				if ( '""' === k.content && 'absolute' === k.position && px( k.width ) >= 1 && px( k.height ) >= 1 && ! /^rgba\(.*, 0\)$|^transparent$/.test( k.backgroundColor ) ) {
+				if ( pseudo !== layer && '""' === k.content && 'absolute' === k.position && px( k.width ) >= 1 && px( k.height ) >= 1 && ! clear( k.backgroundColor ) ) {
 					add( e, 'mark', '', { x: r.x + px( k.left ), y: r.y + px( k.top ), width: px( k.width ), height: px( k.height ) }, { pseudo } );
 				}
 				if ( said.trim().length < 3 || 'block' !== k.display ) {
@@ -179,7 +246,7 @@ export const spaceRead = ( { roots, inner = [], resolveSrc, kitSrc } ) => {
 		window.__space[ key ] = { root, els };
 		root.setAttribute( 'data-sgs-space', key );
 		const q = root.getBoundingClientRect();
-		out[ key ] = { root: { x: q.x, y: q.y + window.scrollY, w: q.width, h: q.height }, wide: root !== paired, items };
+		out[ key ] = { root: { x: q.x, y: q.y + window.scrollY, w: q.width, h: q.height }, wide: root !== paired, items, holds: measured.filter( ( o ) => root.contains( o.e ) ).map( ( o ) => o.key ) };
 	}
 	return out;
 };
@@ -195,7 +262,7 @@ const beside = ( a, b ) => {
 // Every space inside one root that both sides draw, and every paired part's size, as { id: how far the clone is from the draft }.
 // `fix` names the spaces worth closing: over DRAWN_PX, between parts of one size and line height (a taller line is not a space).
 export function spaceDiffs( from, to ) {
-	const [ draft, clone ] = [ from, to ].map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top ) } ) );
+	const [ draft, clone ] = [ from, to ].map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
 	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
 	const top = [ { ...draft.root, i: -1 }, { ...clone.root, i: -1 } ];
@@ -226,6 +293,10 @@ export function spaceDiffs( from, to ) {
 			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', draft: d.y - outer[ 0 ].y, clone: c.y - outer[ 1 ].y, guard: sized( B, 'y' ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
 		}
 		const axis = near ? beside( near[ 0 ], d ) : null;
+		// Two parts side by side stay as level with each other as the draft has them.
+		if ( 'x' === axis && 'x' === beside( near[ 1 ], c ) ) {
+			sizes[ `level${ near[ 0 ].i }>${ d.i }` ] = Math.abs( d.y - near[ 0 ].y - c.y + near[ 1 ].y );
+		}
 		if ( axis && beside( near[ 1 ], c ) === axis ) {
 			const gap = ( a, b ) => ( 'y' === axis ? b.y - a.y - a.h : b.x - a.x - a.w );
 			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: sized( near, axis ) && sized( B, axis ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
@@ -235,6 +306,7 @@ export function spaceDiffs( from, to ) {
 	return {
 		// Spaces between words come first: an icon or an empty box centred beside text moves when the text is put right.
 		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ).sort( ( p, q ) => p.art - q.art ),
+		still: stillOf( to, paired[ 1 ] ),
 		off: { ...sizes, ...Object.fromEntries( list.map( ( s ) => [ s.id, Math.abs( s.delta ) ] ) ) },
 		delta: Object.fromEntries( list.map( ( s ) => [ s.id, s.delta ] ) ),
 		art: new Set( list.filter( ( s ) => s.art ).map( ( s ) => s.id ) ),
@@ -243,7 +315,7 @@ export function spaceDiffs( from, to ) {
 
 // Whether a try is kept: the space moved towards the draft and nothing else (a space or a part's size) moved away from it.
 export function better( was, now, id ) {
-	return undefined !== now.off[ id ] && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
+	return undefined !== now.off[ id ] && keptStill( was.still, now.still ) && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
 }
 
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
@@ -291,7 +363,7 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 			push( e, 'padding-bottom', pad( e, 'bottom' ) - 2 * delta );
 			push( e, 'margin-top', margin( e, 'top' ) + 2 * delta );
 		}
-		pad( lca, 'top' ) && push( lca, 'padding-top', pad( lca, 'top' ) + delta );
+		push( lca, 'padding-top', pad( lca, 'top' ) + delta );
 		return out;
 	}
 	if ( B.pseudo ) {
@@ -340,14 +412,14 @@ export const injectInPage = ( { rules } ) => {
 // Closes the looks and spaces of one view (a page at one width in one state). `rules` holds what earlier views kept and is
 // appended to; `measure` only reads how far the page is from the draft. `atRest` (the draft's reading at rest, per root) is given
 // for the view a search with nothing to show draws; `words` then holds the settings its words go to.
-export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = () => false, log = () => {}, measure = false } ) {
+export async function closeSpaces( { draft, live, roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false } ) {
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
-	const readLive = ( list ) => live.evaluate( spaceRead, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), inner: roots.map( ( r ) => r.live ), resolveSrc, kitSrc } );
+	const readLive = ( list ) => live.evaluate( spaceRead, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	const lives = await readLive( roots );
-	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'words' === i.kind || 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), resolveSrc, kitSrc } );
+	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	for ( const root of roots ) {
@@ -356,7 +428,7 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, ruled = 
 			continue;
 		}
 		if ( atRest?.[ root.key ] && root.empty ) {
-			const found = emptyView( { draft: d, clone: lives[ root.key ], atRest: atRest[ root.key ], spec: root.empty } );
+			const found = emptyView( { draft: d, clone: lives[ root.key ], atRest: atRest[ root.key ], spec: root.empty, links } );
 			found.length && ( words[ root.key ] = found );
 		}
 		if ( measure ) {
@@ -487,7 +559,7 @@ export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.re
 
 // Measures a surface at every width and keeps the rules that closed a look or a space:
 // { rules: [ { key, selector, prop, value, width } ], off, words: { key: [ { attr, value } ] } }.
-export async function measureSpaces( { browser, surface, saved, ledger = [], widths = WIDTHS, measure = false, log = () => {} } ) {
+export async function measureSpaces( { browser, surface, saved, ledger = [], links, widths = WIDTHS, measure = false, log = () => {} } ) {
 	const roots = rootsOf( surface, saved );
 	const forms = roots.filter( ( r ) => 'sgs/form' === r.block );
 	const ruled = ( root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }` } );
@@ -498,7 +570,7 @@ export async function measureSpaces( { browser, surface, saved, ledger = [], wid
 		let atRest;
 		await eachView( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( { draft, live, view } ) => {
 			const run = rules.filter( ( r ) => r.width === width );
-			const found = await closeSpaces( { draft, live, roots, rules: run, ruled, measure, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => log( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+			const found = await closeSpaces( { draft, live, roots, rules: run, ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => log( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
 			'rest' === view && ( atRest = found.drafts );
 			Object.assign( words, found.words );
 			Object.entries( found.off ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) );
@@ -581,13 +653,13 @@ export function judgeSpaces( ops, before, after ) {
 // The whole step for a run's surfaces, after every other write: measure, write, measure the written page and take back what did
 // not land. `save` is the applier's own writing half ({ writeAndCheck, patchesFor, patch, keyOf }); `undone` names the writes an
 // earlier run took back (no-effect.json). Resolves the run's rows.
-export async function spaceStep( { surfaces, blocks, launch, db, ledger, write, site, outDir, stamp, save, undone = {}, log = console.log } ) {
+export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, write, site, outDir, stamp, save, undone = {}, log = console.log } ) {
 	const measure = async ( list, extra ) => {
 		const browser = await launch();
 		const found = {};
 		try {
 			for ( const surface of list ) {
-				found[ surface.name ] = await measureSpaces( { browser, surface, saved: blocks[ surface.postId ]?.blocks ?? {}, ledger, log, ...extra } );
+				found[ surface.name ] = await measureSpaces( { browser, surface, saved: blocks[ surface.postId ]?.blocks ?? {}, ledger, links, log, ...extra } );
 			}
 		} finally {
 			await browser.close();

@@ -1122,7 +1122,8 @@ function resolveUnowned( input, ctx ) {
 	}
 	const unitAttr = schema[ `${ attr }Unit` ] ? `${ attr }Unit` : null;
 	const unitHeld = unitAttr ? current[ unitAttr ] ?? schema[ unitAttr ].default ?? '' : undefined;
-	const unit = '' === unitHeld ? emptyUnit( short ) : unitHeld;
+	// Automatic (`normal`) is no unit a number is counted in.
+	const unit = [ '', 'normal' ].includes( unitHeld ) ? emptyUnit( short ) : unitHeld;
 	// The draft's line is its font's own (input.natural): the unit says so alone (Automatic), and each text takes its own font's line.
 	if ( input.natural && unitAttr && 'line-height' === short ) {
 		return { writes: [ { attr: unitAttr, value: 'normal', merge: 'replace', unit: true } ] };

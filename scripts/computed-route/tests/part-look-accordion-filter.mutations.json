@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"nodeParts\": \"draftFilter\"",
-		"replace": "\"nodeParts\": \"draftRef\"",
+		"find": "\"block\": \"sgs/accordion\",\n\t\t\t\"nodeParts\": \"draftFilter\"",
+		"replace": "\"block\": \"sgs/accordion\",\n\t\t\t\"nodeParts\": \"draftRef\"",
 		"why": "the surface is wanted for an accordion that names no filter"
 	},
 	{
@@ -31,13 +31,13 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "named.length && out.push(",
+		"find": "named.length > at && out.push(",
 		"replace": "out.push(",
 		"why": "every accordion asks for the filter's look"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "node: named[ 0 ]",
+		"find": "node: named[ at ]",
 		"replace": "node: of[ 0 ].index",
 		"why": "the parts are taken from an accordion that names none"
 	},

@@ -1450,9 +1450,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// filter in chips (single choice, starting on the chip the draft shows chosen, its match-everything chip the clearing one), in the
 	// wrapper and row box the category filter takes. A filter by price bands is WooCommerce's price filter holding the same chips,
 	// each with its band's words and ends (`sgsChipPriceChoices`), so a repriced product moves by itself. `listing` names the element
-	// lib/skeleton-filter-rail.mjs::listPass turns into the collection's product list. Null on a WooCommerce surface, for chips that
+	// lib/skeleton-filter-rail.mjs::listPass turns into the collection's product list; `draftFilter` on the chips names the draft's `row`
+	// of them, which their look is read from (lib/fill-part-look-modes.mjs). Null on a WooCommerce surface, for chips that
 	// narrow no tile loop, and for chips no filter names.
-	const listFilter = ( chips ) => {
+	const listFilter = ( chips, row ) => {
 		const C = R.optionSetFilter?.categoryFilter;
 		const style = R.filterRail?.displayStyles?.choice;
 		if ( ! C || ! style || surface.commerce?.role || ! surface.facets?.length ) {
@@ -1488,7 +1489,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			? { sgsChipSingle: true, ...allWords, sgsChipPriceChoices: named.map( band ) }
 			: { sgsChipSingle: true, ...( start ? { sgsChipStartTerm: slugify( m.words( start ) ) } : {} ), ...allWords };
 		const counted = chips.some( ( c ) => m.blockKids( c ).some( ( k ) => /^\d+$/.test( norm( m.words( k ) ) ) ) );
-		const inner = [ { name: style, attributes: settings, innerBlocks: [] } ];
+		const inner = [ { name: style, attributes: settings, draftFilter: { 'page-chips-row': { dc: row.template, tpl: String( row.tpl ) } }, innerBlocks: [] } ];
 		const filtering = 'price' === facet.kind
 			? { name: group.name, attributes: {}, innerBlocks: inner }
 			: { name: group.name, facet: facet.slug, attributes: { ...structuredClone( group.attributes || {} ), displayStyle: style, showCounts: counted, hideEmpty: false }, innerBlocks: inner };
@@ -2047,7 +2048,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( owner ) {
 				return v( 'accordion', { action: 'absorbed', into: ( owner.host ?? owner.parent ).key, reason: `drawn by the accordion's own filter: ${ R.accordion.filter.reason }` } );
 			}
-			const shelf = filter ? categoryFilter( chips ) ?? listFilter( chips ) : null;
+			const shelf = filter ? categoryFilter( chips ) ?? listFilter( chips, e ) : null;
 			if ( shelf ) {
 				return v( 'optionSetFilter', { block: shelf.name, attributes: shelf.attributes, inner: shelf.innerBlocks, ...( shelf.listing ? { listing: shelf.listing } : {} ), absorb: true, reason: shelf.reason } );
 			}
