@@ -29,5 +29,8 @@
 	{"file": "lib/fill-residual-css.mjs", "find": "( ZERO_LENGTH.test( initial ) || LINE_WIDTH.test( canon ) )", "replace": "true", "why": "a stated zero is taken for an unset value"},
 	{"file": "lib/fill-residual-css.mjs", "find": "paintAt( cal, measuredPath( cal, slot ), canon", "replace": "paintAt( cal, slot, canon", "why": "a part measured under its full path counts as unmeasured"},
 	{"file": "lib/fill-residual-css.mjs", "find": "&& ! unlisted && ! unpaired ) {", "replace": "&& ! unlisted ) {", "why": "a part's values are lost once a neighbour has a setting of its own"},
-	{"file": "lib/fill-residual-css.mjs", "find": "unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "replace": "false && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "why": "a box is coloured with the colour of words inside one of its parts"}
+	{"file": "lib/fill-residual-css.mjs", "find": "unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "replace": "false && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "why": "a box is coloured with the colour of words inside one of its parts"},
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( unpaired && partsOutside( canonicalName( prop ) ) ) {", "replace": "if ( false ) {", "why": "a row's line gap falls between a block's other parts"},
+	{"file": "lib/fill-residual-css.mjs", "find": "|| outside( p.rect, row[ i ].rect ) ) )( at( t.id ) )", "replace": "|| true ) )( at( t.id ) )", "why": "a gap between lines is lost where the draft's row holds the part"},
+	{"file": "lib/fill-residual-css.mjs", "find": "? 'column-gap' : 'row-gap' ) === prop && /flex$/", "replace": "? 'column-gap' : 'row-gap' ) !== '' && /flex$/", "why": "the gap between a row's own items is lost"}
 ]

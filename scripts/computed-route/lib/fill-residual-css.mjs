@@ -381,11 +381,23 @@ export function isUnsetValue( canon, value, position = null ) {
 	return sameCanonical( canon, value, initial, { position } ) || ( zero && ( ZERO_LENGTH.test( initial ) || LINE_WIDTH.test( canon ) ) );
 }
 
+// Whether the block's box at a part holds parts the draft keeps outside the row paired with it (a review's stars and date
+// are one row in the draft, its words the next box; the block lays all of them out in one). The row's gap between lines then falls
+// between things the row never held. Judged where both are drawn, on the widths read.
+const partsOutsideRow = ( { rec, target, reads, prop } ) => {
+	const at = ( id ) => WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ id ] ).map( ( r ) => ( r && ! r.missing && r.rect?.h > 0 ? r : null ) );
+	const row = at( target.id );
+	const across = row.every( ( r ) => ! r || ( /^column/.test( r.styles?.[ 'flex-direction' ] ) ? 'column-gap' : 'row-gap' ) === prop && /flex$/.test( r.layoutDisplay ?? r.styles?.display ?? '' ) );
+	const outside = ( a, b ) => a.y >= b.y + b.h - 1 || a.y + a.h <= b.y + 1 || a.x >= b.x + b.w - 1 || a.x + a.w <= b.x + 1;
+	return across && row.some( Boolean ) && ( rec.targets ?? [] ).some( ( t ) => String( t.slot ?? '' ).startsWith( `${ target.slot } > ` )
+		&& ( ( part ) => part.some( ( p, i ) => p && row[ i ] ) && part.every( ( p, i ) => ! p || ! row[ i ] || outside( p.rect, row[ i ].rect ) ) )( at( t.id ) ) );
+};
+
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db, positionAt(width)?
 // (the draft element's position there), ownsText(property)? (the element read holds words of its own to show that text look) }.
 // A value refused because its setting paints another part (`unpaired-part`) is judged like one with no setting: no setting paints it
 // where it was read.
-export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null, ownsText = () => true } ) {
+export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null, ownsText = () => true, partsOutside = () => false } ) {
 	const reason = String( row.reason ?? '' );
 	const prop = String( row.property ?? '' );
 	if ( ! isCssProperty( prop ) ) {
@@ -413,6 +425,9 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 	}
 	if ( unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/.test( canonicalName( prop ) ) && ! ownsText( canonicalName( prop ) ) ) {
 		return { cls: 'route', cause: 'unpaired-part: the element read holds no words of its own, so this text look is a part\'s inside it' };
+	}
+	if ( unpaired && partsOutside( canonicalName( prop ) ) ) {
+		return { cls: 'route', cause: 'unpaired-part: the block\'s box holds parts the draft keeps outside this row, so its space between lines is not the row\'s' };
 	}
 	const cal = calFor( row.block );
 	if ( ! cal ) {
@@ -829,7 +844,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
 		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null,
-			ownsText: ( prop ) => ! WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ at?.target.id ] ).filter( ( r ) => r && ! r.missing ).every( ( r ) => r.notOwnText?.includes( prop ) ) } );
+			ownsText: ( prop ) => ! WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ at?.target.id ] ).filter( ( r ) => r && ! r.missing ).every( ( r ) => r.notOwnText?.includes( prop ) ),
+			partsOutside: ( prop ) => null !== at && partsOutsideRow( { rec: at.rec, target: at.target, reads, prop } ) } );
 		// An inherited text property read on the root, refused only because the setting that paints it sits on a part below the root,
 		// is still the root's own value for every text of the block no setting holds (a separator glyph beside the messages): when a part
 		// that prints text keeps neither a setting nor the draft's value by default, it is the root's rule to write, and the row is

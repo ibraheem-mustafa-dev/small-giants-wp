@@ -448,6 +448,27 @@ test( 'MUST FAIL: a value refused because its setting paints another part is wri
 	assert.equal( r.unmapped.length, 0 );
 } );
 
+// The draft's stars and date are one row and its words the next box; the block lays all three out in one box.
+const reviewed = ( wordsY ) => {
+	const w = world();
+	w.nodes[ 0 ].targets.push( { id: '0:.f__text', index: 0, slot: '.f__input > .f__text', finder: 'c' } );
+	W.forEach( ( x ) => { w.reads.widths[ x ][ '0:.f__text' ] = { rect: { x: 0, y: wordsY, w: 300, h: 40 }, styles: {}, layoutDisplay: 'block' }; } );
+	return w;
+};
+const lineGap = ( w, property = 'row-gap' ) => {
+	run( w, [ row( { property, value: '9px', reason: otherPart( property ) } ) ] );
+	return css( w );
+};
+
+test( 'MUST FAIL: a row\'s gap between lines is not written on a block\'s box that also holds what the draft keeps below the row', () => {
+	assert.equal( lineGap( reviewed( 74 ) ), undefined );
+} );
+
+test( 'a row that holds the part in the draft too keeps its gap between lines, and the gap between its items is always written', () => {
+	assert.match( lineGap( reviewed( 10 ) ), /row-gap: 9px/ );
+	assert.match( lineGap( reviewed( 74 ), 'column-gap' ), /column-gap: 9px/ );
+} );
+
 test( 'an unpaired row whose property a setting paints on this very part stays that setting\'s', () => {
 	const w = world();
 	run( w, [ row( { property: 'color', value: 'rgb(200, 0, 0)', reason: otherPart( 'color' ) } ) ] );
