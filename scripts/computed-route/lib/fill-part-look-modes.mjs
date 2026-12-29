@@ -246,6 +246,13 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				}
 				const { before, after } = setAttr( node, { attr: top, value: null === key ? value : { ...( whole || {} ), [ key ]: value }, merge: 'replace' } );
 				out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, ...( null === key ? {} : { key } ), before, after, widths: w.mode ? [] : Object.keys( w.draft || {} ).map( Number ), how: w.mode ? 'part-look-mode' : 'part-look-look', note: `part-look ${ surface }${ cross ? ' (read on this page\'s loop cards)' : '' }: ${ what }` } );
+				// A line left to the font by the box around the part (`<setting>Unit` 'normal', which a block draws before any number) gives way
+				// to the part's own line height.
+				const auto = `${ top }Unit`;
+				if ( null === key && /lineheight$/i.test( top ) && 'normal' === node.attributes[ auto ] ) {
+					const unit = setAttr( node, { attr: auto, value: '', merge: 'replace' } );
+					out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: auto, ...unit, widths: Object.keys( w.draft || {} ).map( Number ), how: 'part-look-look', unit: true, note: `part-look ${ surface }: the part states its own line height` } );
+				}
 				ended.add( w );
 			}
 			carries.push( ...carried.splice( 0 ).map( ( c ) => ( { ...c, surface, block } ) ) );

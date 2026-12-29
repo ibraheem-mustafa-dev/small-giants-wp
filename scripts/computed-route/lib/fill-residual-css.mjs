@@ -411,7 +411,7 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 	if ( / held \((default|inert)\)/.test( reason ) ) {
 		return { cls: 'unneeded', cause: 'held by the equivalence engine' };
 	}
-	if ( unpaired && /^(color|font-weight|letter-spacing)$/.test( canonicalName( prop ) ) && ! ownsText( canonicalName( prop ) ) ) {
+	if ( unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/.test( canonicalName( prop ) ) && ! ownsText( canonicalName( prop ) ) ) {
 		return { cls: 'route', cause: 'unpaired-part: the element read holds no words of its own, so this text look is a part\'s inside it' };
 	}
 	const cal = calFor( row.block );

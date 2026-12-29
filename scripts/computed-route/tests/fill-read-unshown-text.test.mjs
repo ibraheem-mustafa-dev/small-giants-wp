@@ -25,9 +25,11 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"><style>main > *{f
 <div class="empty" style="display:flex"><span></span></div>
 <div class="pseudo" style="display:flex"><span style="${ OWN }">A</span></div>
 <div class="line" style="display:flex"><span style="font-size:12px">A</span></div>
+<div class="titled"><h2 style="font:italic 22px Georgia;text-transform:uppercase">Who is it for?</h2><p>For me</p></div>
+<div class="shared"><p>For me</p></div>
 <div class="glyph"><svg width="8" height="8"></svg><span>A</span></div>
 </main></body></html>`;
-const SELS = [ 'row', 'words', 'inner', 'strut', 'blocks', 'picture', 'field', 'empty', 'pseudo', 'line', 'glyph' ].map( ( c ) => `.${ c }` );
+const SELS = [ 'row', 'words', 'inner', 'strut', 'blocks', 'picture', 'field', 'empty', 'pseudo', 'line', 'titled', 'shared', 'glyph' ].map( ( c ) => `.${ c }` );
 let served;
 let unshown;
 let borrowed;
@@ -82,7 +84,9 @@ test( 'controls: a size shown at one width, or an element whose other size is th
 
 test( 'MUST FAIL: colour, weight and spacing are not an element\'s own where it holds no words of its own', () => {
 	const all = [ 'color', 'font-weight', 'letter-spacing' ];
-	assert.deepEqual( borrowed[ '.inner' ], all, 'a box of spans' );
+	assert.deepEqual( borrowed[ '.inner' ], [ ...all, 'font-size' ], 'a box of spans, the first of them in a size of its own' );
+	assert.deepEqual( borrowed[ '.titled' ], [ ...all, 'font-family', 'font-size', 'font-style', 'text-transform' ], 'a box whose title has its own look' );
+	assert.deepEqual( borrowed[ '.shared' ], all, 'a box whose words take its size' );
 	assert.deepEqual( borrowed[ '.glyph' ], [ 'font-weight', 'letter-spacing' ], 'a drawing that is a direct child takes its colour' );
 	assert.deepEqual( [ borrowed[ '.words' ], borrowed[ '.pseudo' ] ], [ [], [] ], 'own words; content the element itself generates' );
 } );

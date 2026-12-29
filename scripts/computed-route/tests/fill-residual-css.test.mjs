@@ -454,6 +454,18 @@ test( 'an unpaired row whose property a setting paints on this very part stays t
 	assert.equal( css( w ), undefined );
 } );
 
+test( 'MUST FAIL: a title\'s family and size are not written on the box round it, and a size the box itself has is', () => {
+	const rows = () => [ row( { property: 'font-size', value: '22px', slot: '', reason: otherPart( 'font-size' ) } ), row( { property: 'font-family', value: '"Young Serif", serif', slot: '', reason: otherPart( 'font-family' ) } ) ];
+	const titled = world();
+	W.forEach( ( x ) => { titled.reads.widths[ x ][ '0:' ].notOwnText = [ 'color', 'font-weight', 'letter-spacing', 'font-family', 'font-size' ]; } );
+	run( titled, rows() );
+	assert.equal( css( titled ), undefined );
+	const own = world();
+	W.forEach( ( x ) => { own.reads.widths[ x ][ '0:' ].notOwnText = [ 'color', 'font-weight', 'letter-spacing' ]; } );
+	run( own, rows() );
+	assert.match( css( own ), /font-size: 22px/ );
+} );
+
 test( 'MUST FAIL: colour, weight and spacing of another part\'s row are written only where the element itself holds words', () => {
 	const rows = () => [ 'color', 'font-weight', 'letter-spacing', 'line-height' ].map( ( p ) => row( { property: p, value: { color: 'rgb(200, 0, 0)', 'font-weight': '700', 'letter-spacing': '2px', 'line-height': '27px' }[ p ], slot: '', reason: otherPart( p ) } ) );
 	const box = world();

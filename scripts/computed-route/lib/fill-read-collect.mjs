@@ -314,7 +314,9 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	};
 	// The text looks an element holds no words of its own to show (`notOwnText`): colour, weight and letter spacing read on such a box
 	// are its children's. A control's words, a pseudo-element's and a text node of its own count; a drawing held directly takes its colour.
-	const notOwnText = ( el ) => {
+	// A family, size, slant or case is read from the first words in the box (`shown`), so it is the box's own only where the box has
+	// that very value: a group box whose title is 22px in the heading face gives neither to the buttons under the title.
+	const notOwnText = ( el, shown = {} ) => {
 		const holds = [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( el.tagName )
 			|| [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && /\S/.test( n.data ) )
 			|| generated( el );
@@ -322,7 +324,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			return [];
 		}
 		const drawing = [ ...el.children ].some( ( k ) => 'SVG' === k.tagName.toUpperCase() );
-		return [ ...( drawing ? [] : [ 'color' ] ), 'font-weight', 'letter-spacing' ];
+		return [ ...( drawing ? [] : [ 'color' ] ), 'font-weight', 'letter-spacing',
+			...[ 'font-family', 'font-size', 'font-style', 'text-transform' ].filter( ( p ) => undefined !== shown[ p ] && shown[ p ] !== getComputedStyle( el ).getPropertyValue( p ) ) ];
 	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
@@ -357,7 +360,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		carried( el, j.owner, snap.styles?.cursor ) && delete snap.styles.cursor;
 		const unshown = unshownText( el );
 		unshown.length && ( snap.unshownText = unshown );
-		const borrowed = notOwnText( el );
+		const borrowed = notOwnText( el, snap.styles );
 		borrowed.length && ( snap.notOwnText = borrowed );
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };

@@ -299,3 +299,11 @@ test( 'MUST FAIL: the alignment of a button that lays its words out as text is w
 	assert.equal( contentAlignWrite( { attr: 'a', part: 'add-to-cart', instances: reads( 'center' ), own: PRICE_ALIGN } ).write.asText, undefined );
 } );
 
+test( 'MUST FAIL: a part\'s own line height takes the place of the Automatic one its box left on it, and a line nobody read stays Automatic', () => {
+	const nodes = SHOP();
+	const flat = flatOf( nodes, { 1: { descLineHeightUnit: 'normal', titleLineHeightUnit: 'normal' } } );
+	const look = { attr: 'descLineHeight', value: 1.45, part: 'description', property: 'line-height', asText: true, draft: { 375: '1.45', 768: '1.45', 1440: '1.45' } };
+	const out = modeWrites( { results: { shop: { block: 'sgs/product-card', build: { writes: [ look ], gaps: [] } } }, wanted: wanted( nodes, 'archive-product' ), nodes, flat, refOf: refOf( flat ), attrExists: () => true } );
+	assert.deepEqual( flat[ 1 ].attributes, { descLineHeightUnit: '', titleLineHeightUnit: 'normal', descLineHeight: 1.45 } );
+	assert.deepEqual( out.writes.map( ( w ) => `${ w.node } ${ w.attr }=${ w.before }>${ w.after }` ), [ 'cr-ref-1 descLineHeight=null>1.45', 'cr-ref-1 descLineHeightUnit=normal>', 'cr-ref-2 descLineHeight=null>1.45' ] );
+} );

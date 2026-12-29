@@ -6,5 +6,6 @@
 	{ "file": "lib/fill-read-collect.mjs", "find": "[ ...open ].filter( ( k ) => at[ k ] === own[ k ] )", "replace": "[ ...open ].filter( ( k ) => at[ 'font-size' ] === own[ 'font-size' ] )", "why": "one size stands for the other" },
 	{ "file": "lib/fill-residual-css.mjs", "find": "statedAt.every( ( w ) => reads.widths", "replace": "statedAt.some( ( w ) => reads.widths", "why": "a size shown at one width is dropped at every width" },
 	{ "file": "lib/fill-residual-css.mjs", "find": "?.unshownText?.includes( canonicalName( row.property ) ) ) ) {", "replace": "?.unshownText ) ) {", "why": "an unshown font size drops the line height the words do show" },
-	{"file": "lib/fill-read-collect.mjs", "find": "borrowed.length && ( snap.notOwnText = borrowed );", "replace": "", "why": "a box of other elements passes its colour and weight to a part's rule"}
+	{"file": "lib/fill-read-collect.mjs", "find": "borrowed.length && ( snap.notOwnText = borrowed );", "replace": "", "why": "a box of other elements passes its colour and weight to a part's rule"},
+	{"file": "lib/fill-read-collect.mjs", "find": "undefined !== shown[ p ] && shown[ p ] !== getComputedStyle( el ).getPropertyValue( p )", "replace": "false", "why": "a title's face and size are read as the whole box's"}
 ]

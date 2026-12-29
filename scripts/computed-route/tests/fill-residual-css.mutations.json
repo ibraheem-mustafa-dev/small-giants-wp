@@ -29,5 +29,5 @@
 	{"file": "lib/fill-residual-css.mjs", "find": "( ZERO_LENGTH.test( initial ) || LINE_WIDTH.test( canon ) )", "replace": "true", "why": "a stated zero is taken for an unset value"},
 	{"file": "lib/fill-residual-css.mjs", "find": "paintAt( cal, measuredPath( cal, slot ), canon", "replace": "paintAt( cal, slot, canon", "why": "a part measured under its full path counts as unmeasured"},
 	{"file": "lib/fill-residual-css.mjs", "find": "&& ! unlisted && ! unpaired ) {", "replace": "&& ! unlisted ) {", "why": "a part's values are lost once a neighbour has a setting of its own"},
-	{"file": "lib/fill-residual-css.mjs", "find": "unpaired && /^(color|font-weight|letter-spacing)$/", "replace": "false && /^(color|font-weight|letter-spacing)$/", "why": "a box is coloured with the colour of words inside one of its parts"}
+	{"file": "lib/fill-residual-css.mjs", "find": "unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "replace": "false && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "why": "a box is coloured with the colour of words inside one of its parts"}
 ]
