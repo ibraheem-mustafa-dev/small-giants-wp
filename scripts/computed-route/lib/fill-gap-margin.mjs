@@ -55,9 +55,21 @@ export function heldByGapMargin( st, rec, target, writes ) {
 	return writes?.length && writes.every( held ) ? writes.map( ( w ) => w.attr ) : null;
 }
 
+// Whether a block round this one holds the gap of a draft field grid read into it (`formGrid`).
+function gridAbove( st, rec ) {
+	const at = ( index ) => st.nodes?.find( ( r ) => r.index === index );
+	for ( let up = at( rec.parent ); up; up = at( up.parent ) ) {
+		if ( up.formGrid ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 // Whether the block's parent in the tree is paired with no draft element and has no gap setting of its own (a placed block inside
-// another plugin's wrapper, such as a shop template's): nothing writes that parent's gap.
-const gapUnwritten = ( st, rec ) => null !== rec.parent && undefined !== rec.parent
+// another plugin's wrapper, such as a shop template's): nothing writes that parent's gap. A form's step is spaced by its form, which
+// takes the gap of the draft's field grid (lib/fill-form-inset.mjs::formGridWrites).
+const gapUnwritten = ( st, rec ) => null !== rec.parent && undefined !== rec.parent && ! gridAbove( st, rec )
 	&& ! Object.values( st.reads.widths ).some( ( at ) => at?.[ `${ rec.parent }:` ] && ! at[ `${ rec.parent }:` ].missing )
 	&& ! st.db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_property IN ( 'gap', 'row-gap' )" ).get( st.flat[ rec.parent ]?.name ?? '' );
 

@@ -9,5 +9,6 @@
 	{ "file": "lib/fill-gap-margin.mjs", "find": "375: [ 'mobile', 'tablet', 'desktop' ]", "replace": "375: [ 'desktop' ]", "why": "the phone step margin is read as the desktop one" },
 	{ "file": "lib/fill-gap-margin.mjs", "find": "stoodIn.set( node, { ...stoodIn.get( node ), [ w ]: own + space } );", "replace": "stoodIn.set( node, { [ w ]: own + space } );", "why": "only the last width's space is kept" },
 	{ "file": "lib/fill-config.mjs", "find": "gapSpace && ( why[ 'margin-bottom' ]", "replace": "false && ( why[ 'margin-bottom' ]", "why": "Solve writes the draft's zero back over the margin" },
-	{ "file": "lib/pairs.mjs", "find": "${ p.gapSpace ? `, gapSpace: ${ JSON.stringify( p.gapSpace ) }` : '' }", "replace": "", "why": "the walker never hears of the space" }
+	{ "file": "lib/pairs.mjs", "find": "${ p.gapSpace ? `, gapSpace: ${ JSON.stringify( p.gapSpace ) }` : '' }", "replace": "", "why": "the walker never hears of the space" },
+	{ "file": "lib/fill-gap-margin.mjs", "find": " && ! gridAbove( st, rec )", "replace": "", "why": "a sub-heading doubles the gap its form already leaves" }
 ]

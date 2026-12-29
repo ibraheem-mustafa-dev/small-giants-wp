@@ -55,11 +55,12 @@ test( 'MUST FAIL: an accordion with no wrapper element reads the box the items s
 	assert.match( row( r, 'Root/4#0' ).unitNote, /read at their parent Root\/2#0/ );
 } );
 
-test( 'negative control: a parent that paints itself is the container\'s own look, so the accordion keeps its settings and reads no box', () => {
+test( 'negative control: a parent that paints itself is the container\'s own look, so the accordion keeps its settings and reads its items\' parts, never that box', () => {
 	const r = run( page( [ [ 'background-color', '#ffffff' ], [ 'border-top-width', '2px' ], [ 'border-top-style', 'solid' ] ] ), LOGIC, { calSettings } );
 	const acc = accordion( r );
 	assert.equal( acc.draftRef, undefined, 'no draft element: the parent\'s paint is read once, by the container' );
-	assert.equal( acc.draftSlots, undefined );
+	assert.equal( acc.draftSlotsOnly, true );
+	assert.ok( Object.values( acc.draftSlots ).length && Object.values( acc.draftSlots ).every( ( f ) => 'Root/2#0' !== f.tpl ), JSON.stringify( acc.draftSlots ) );
 	assert.equal( find( r.skeleton, ( x ) => ( x.innerBlocks || [] ).some( ( k ) => 'sgs/accordion' === k.name ) )[ 0 ].draftRef?.tpl, 'Root/2#0', 'the container keeps reading the box it paints' );
 	assert.equal( acc.attributes.categoryEyebrowAlways, true, 'the settings stay' );
 	assert.match( row( r, 'Root/4#0' ).unitNote, /paints or pads itself/ );

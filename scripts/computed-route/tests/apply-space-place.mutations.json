@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "return ! movedOff( was.place?.[ id ], now.place?.[ id ] ) && undefined", "replace": "return undefined", "why": "a try never takes a word off the draft's place" },
+	{ "file": "lib/apply-space.mjs", "find": "( was.held || was.off <= DRAWN_PX )", "replace": "was.off <= DRAWN_PX", "why": "inside a measured block a word that starts off its place is not taken further from it" },
+	{ "file": "lib/apply-space.mjs", "find": "( was.held || was.off <= DRAWN_PX )", "replace": "was.held", "why": "with no measured block round it a word that stands right on the page is held" },
+	{ "file": "lib/apply-space.mjs", "find": "const place = ( d, c ) => ( ! draft.bare || ! clone.bare ? undefined : {", "replace": "const place = ( d, c ) => ( {", "why": "a block that paints a box is judged by the space inside that box" }
+]

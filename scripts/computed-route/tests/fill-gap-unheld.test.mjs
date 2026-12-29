@@ -193,3 +193,17 @@ test( 'MUST FAIL: the room below is added to the margin, under a paired parent t
 	assert.equal( run2( st( new Map() ), '6px' ), '14.5px' );
 	assert.equal( run2( st( new Map( [ [ 1, { 1440: [ 'margin-bottom' ] } ] ] ) ) ), '0px' );
 } );
+
+test( 'MUST FAIL: a sub-heading in a form\'s step takes no space of its own where the form holds the draft grid\'s gap', () => {
+	const inForm = ( formGrid ) => {
+		const st = {
+			flat: [ { name: 'sgs/form' }, { name: 'sgs/form-step' }, { name: 'sgs/heading' } ],
+			nodes: [ { index: 0, parent: null, name: 'sgs/form', formGrid }, { index: 1, parent: 0, name: 'sgs/form-step' }, { index: 2, parent: 1, name: 'sgs/heading' } ],
+			reads: { widths: { 1440: { '2:': { gapBelow: 20 } } } },
+			db: { prepare: () => ( { get: () => undefined } ) },
+		};
+		return gapUnheld( st, st.nodes[ 2 ], { id: '2:', slot: '' }, 'margin-bottom', { 1440: '0px' } )[ 1440 ];
+	};
+	assert.equal( inForm( { desktop: { row: 20, column: 18 } } ), '0px' );
+	assert.equal( inForm( undefined ), '20px', 'the opposite: a form whose grid was not read leaves the gap to the heading' );
+} );

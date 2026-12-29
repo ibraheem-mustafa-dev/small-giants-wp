@@ -168,6 +168,8 @@ const PARTS = {
 	title: ( u ) => u.title ?? null,
 	category: ( u ) => u.category ?? null,
 };
+// The parts a closed unit draws as an open one does: its button's own words. A draft that shows no unit open has them on its closed one.
+const DRAWN_CLOSED = [ 'title', 'category' ];
 // The parts a widget rule's `childSlots` may name (checked by lib/skeleton-facts.mjs::decisionsProblems).
 export const UNIT_PARTS = Object.keys( PARTS );
 
@@ -211,7 +213,8 @@ export function unitSlots( { cfg, units = [], open = [], m, finder, settings = {
 				say( `the calibration has no slot for ${ cfg[ which ] }, so no ${ which } child's parts` );
 				continue;
 			}
-			if ( ! unit[ which ] ) {
+			const from = unit[ which ] ?? ( DRAWN_CLOSED.includes( p.part ) ? unit.resting : null );
+			if ( ! from ) {
 				say( `the draft shows no ${ 'resting' === which ? 'closed' : 'open' } unit, so no ${ which } child's parts` );
 				continue;
 			}
@@ -219,7 +222,7 @@ export function unitSlots( { cfg, units = [], open = [], m, finder, settings = {
 			// (the glyph span inside the ring) that is it, and the ring keeps the icons box.
 			const under = ( settings[ p.setting ]?.slots || [ settings[ p.setting ]?.slot ] ).filter( ( s ) => undefined !== s && stepsOf( s )[ 0 ] === child[ which ] );
 			const path = ( 'glyph' === p.part ? under.find( ( s ) => ! ( s in out.slots ) ) : undefined ) ?? under[ 0 ];
-			const el = PARTS[ p.part ]?.( unit[ which ], m ) ?? null;
+			const el = PARTS[ p.part ]?.( from, m ) ?? null;
 			if ( undefined === path ) {
 				say( `the calibration measured ${ p.setting } on no ${ which } child, so no ${ which } ${ p.part } slot` );
 			} else if ( ! el ) {
@@ -233,8 +236,8 @@ export function unitSlots( { cfg, units = [], open = [], m, finder, settings = {
 				// A slot read at the glyph itself (`glyphs`): Fill sizes its size setting by the ink the draft's glyph draws, not by its box
 				// (lib/fill-glyph-ink.mjs); a ring that takes the path afterwards is a box and takes the mark back.
 				'glyph' === p.part ? ( out.glyphs[ path ] = true ) : delete out.glyphs[ path ];
-				'current' === which && cfg.currentState && ( out.states[ path ] = cfg.currentState );
-				'current' === which && opened && ( out.reveals[ path ] = opened.reveal );
+				'current' === which && from === unit.current && cfg.currentState && ( out.states[ path ] = cfg.currentState );
+				'current' === which && from === unit.current && opened && ( out.reveals[ path ] = opened.reveal );
 			}
 		}
 	}

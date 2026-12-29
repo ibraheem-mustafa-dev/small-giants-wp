@@ -88,5 +88,7 @@
 		"find": "if ( over?.block && ! restatesHeadingWords( e, over.block ) ) {",
 		"replace": "if ( over?.block ) {",
 		"why": "a decision that restates the heading block drops the number block"
-	}
+	},
+	{ "file": "lib/skeleton-inline-flow.mjs", "find": "[ set ], ! spaced );", "replace": "[ set ], false );", "why": "a space the draft does not have stands between a number and its heading" },
+	{ "file": "lib/skeleton-inline-flow.mjs", "find": "const tight = joined && !! base;", "replace": "const tight = joined;", "why": "pieces vanish where no size was read" }
 ]

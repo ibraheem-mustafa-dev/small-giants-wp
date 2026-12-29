@@ -168,11 +168,20 @@ export function childHoldersFirst( slots, { readSlot, prop, targets = [], readAt
 // wrapper setting for one is written only from the root's own element or one calibration measured the setting painting.
 const LAYOUT_MODE = [ 'display' ];
 
+// Whether the site look's render of the setting's values (`discovered`) changed a layout mode on the element at `readSlot` and not on the
+// block's root: a tile group's row setting lays out the box that holds the tiles, whatever other property its record places on the root.
+// A part below a root the setting also switches changes with the root (a flex row's children become blocks) and is not its part.
+function paintsItByValue( cal, attr, prop, readSlot ) {
+	const at = LOOSE( readSlot );
+	const slots = LAYOUT_MODE.includes( prop ) ? ( cal?.discovered?.[ attr ]?.[ prop ]?.slots || [] ).map( LOOSE ) : [];
+	return '' !== at && ! slots.includes( '' ) && slots.includes( at ) && ! slots.some( ( s ) => at !== s && at.startsWith( `${ s } > ` ) );
+}
+
 // Whether calibration measured the setting `attr` itself painting `prop` on the element at `readSlot`, a part below the root
 // (its own slot; a part setting calibrated at the root stays rootIsPart's to judge).
 function paintsReadElement( cal, attr, prop, readSlot ) {
 	const own = cal?.settings?.[ attr ];
-	return '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) && [ ...( own.slots || [] ), own.slot ].some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) );
+	return paintsItByValue( cal, attr, prop, readSlot ) || '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) && [ ...( own.slots || [] ), own.slot ].some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) );
 }
 
 // The padding of an element the draft draws as one box where the block draws it as two: a repeated item (a card) whose padding the

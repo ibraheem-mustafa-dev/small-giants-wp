@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { N, run, find, row } from './fixtures/skeleton-widgets/build.mjs';
 import { currentFieldElements } from '../lib/fill-list-items.mjs';
 import { applyChildren, expandTemplate, listDecisions } from '../lib/fill-list-content.mjs';
-import { currentSlide, absorbDecidedRemovals, cardMark, dotFinder, controlSlots, cardSlot } from '../lib/skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, cardMark, dotFinder, controlSlots, cardSlot, readByState } from '../lib/skeleton-current-slide.mjs';
 import { cleanTree, dropRefusedLayers, skeletonProblems } from '../lib/fill-skeleton.mjs';
 
 const LOGIC = `class Component { state = { i: 0 }; renderVals() { return { reviews: [ { text: 'a', name: 'Ann' }, { text: 'b', name: 'Bo' } ] }; } }`;
@@ -262,4 +262,12 @@ test( 'a mark closing the flex line the stars are on is placed on the rating row
 	assert.deepEqual( read( 'display: flex; justify-content: space-between;' ), { quoteMarkGlyph: '“', quoteMarkPlacement: 'rating-row' } );
 	assert.deepEqual( read( 'display: flex; flex-direction: column;' ), { quoteMarkGlyph: '“' } );
 	assert.deepEqual( read( '' ), { quoteMarkGlyph: '“' } );
+} );
+
+test( 'MUST FAIL: a slider\'s dots found by their state are never read at a fixed copy beside it', () => {
+	const dots = [ 0, 1, 2 ].map( ( n ) => ( { tpl: `Root/11#${ n }` } ) );
+	const layers = { '.dot:nth-of-type(1)::before': dots };
+	assert.deepEqual( [ ...readByState( { draftSlots: { '.dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ) }, draftLayers: layers } ) ], dots.map( ( d ) => d.tpl ) );
+	assert.equal( readByState( { draftSlots: { '.dot:nth-of-type(1)::before': dots[ 0 ] }, draftLayers: layers } ).size, 0, 'a layer read at one named copy leaves the others free' );
+	assert.equal( readByState( {} ).size, 0 );
 } );

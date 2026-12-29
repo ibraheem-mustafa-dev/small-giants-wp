@@ -44,3 +44,12 @@ test( 'negative control: two blocks reading one element at a shared width are st
 	const two = [ { name: 'a/one', draftRef: { tpl: 'x' }, widthShown: [ 375, 768 ] }, { name: 'a/two', draftRef: { tpl: 'x' }, widthShown: [ 768 ] } ];
 	assert.equal( doubleClaims( two ).length, 1 );
 } );
+
+test( 'MUST FAIL: the fold reads its own header and the words of its closed button, at the paths its title setting is measured on', () => {
+	const cal = { headerFontWeight: { slot: '.c:nth-of-type(2) > .h' }, headerPadding: { slot: '.c:nth-of-type(2) > .h', slots: [ '.c:nth-of-type(2) > .h' ] }, itemBackgroundOpen: { slot: '.c:nth-of-type(1)', slots: [ '.c:nth-of-type(1)' ] }, itemTitleFontFamily: { slot: '.c:nth-of-type(1) > .h > .t', slots: [ '.c:nth-of-type(1) > .h > .t' ] } };
+	const [ accordion ] = named( run( page(), LOGIC, { calSettings: ( slug ) => ( 'sgs/accordion' === slug ? cal : {} ) } ), 'sgs/accordion' );
+	assert.equal( accordion.draftSlotsOnly, true );
+	assert.deepEqual( Object.keys( accordion.draftSlots ).sort(), [ '.c:nth-of-type(1) > .h > .t', '.c:nth-of-type(2) > .h' ] );
+	assert.notEqual( accordion.draftSlots[ '.c:nth-of-type(1) > .h > .t' ].tpl, accordion.draftSlots[ '.c:nth-of-type(2) > .h' ].tpl, 'the title is the words\' own element' );
+	assert.equal( accordion.draftSlotStates, undefined, 'a closed title says nothing of the open one' );
+} );

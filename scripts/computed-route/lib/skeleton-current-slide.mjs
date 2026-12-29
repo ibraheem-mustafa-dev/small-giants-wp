@@ -98,6 +98,10 @@ function dotIn( doc, chain, n, current ) {
 	// The resting dot read is the one after the current: the controls left the one before it, which may still be fading.
 	return current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;
 }
+// The draft elements a node reads through a finder that picks a copy by its state (a slider's dots, whose current one moves while the
+// page is read): no fixed copy of them is ever read beside it. node: a skeleton node; returns a Set of element keys.
+export const readByState = ( node ) => new Set( Object.entries( node.draftLayers || {} ).filter( ( [ slot ] ) => node.draftSlots?.[ slot ]?.js ).flatMap( ( [ , copies ] ) => copies.map( ( c ) => c.tpl ) ) );
+
 // A walker finder (lib/fill-skeleton.mjs, `js`) for one of the dots stamped like the element `key` (a tpl key): the current one
 // or a resting one, found where the walker reads it (dotIn). Null for a key that is not a tpl key.
 export const dotFinder = ( key, current ) => {

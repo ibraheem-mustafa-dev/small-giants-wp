@@ -21,7 +21,7 @@ import { collapsePoint, childSlots, unitSlots, trailSlots, cardPicture } from '.
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
-import { currentSlide, absorbDecidedRemovals, controlSlots, slideParts, avatarBadge, cardSlot } from './skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, controlSlots, readByState, slideParts, avatarBadge, cardSlot } from './skeleton-current-slide.mjs';
 import { attrsFor, paintsCss } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
@@ -1110,7 +1110,8 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
 		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
 		const copies = new Map();
-		for ( const e of db && node && host ? [ ...keys ].map( ( k ) => m.byKey[ k ] ).filter( ( x ) => x && ! refNodes.has( x.key ) ) : [] ) {
+		const moving = readByState( node ?? {} );
+		for ( const e of db && node && host ? [ ...keys ].map( ( k ) => m.byKey[ k ] ).filter( ( x ) => x && ! refNodes.has( x.key ) && ! moving.has( x.key ) ) : [] ) {
 			copies.get( copylessKey( e.key ) )?.push( e ) ?? copies.set( copylessKey( e.key ), [ e ] );
 		}
 		const kidsOf = ( x ) => m.kids( x ).filter( ( k ) => 'svg' === k.tag || ! m.isPart( k ) );

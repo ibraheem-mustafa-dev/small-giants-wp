@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "( DRAWN_CLOSED.includes( p.part ) ? unit.resting : null )",
+		"replace": "null",
+		"why": "the title of a list with no open item is not read"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "'current' === which && from === unit.current && cfg.currentState",
+		"replace": "'current' === which && cfg.currentState",
+		"why": "a closed title's look is taken for the open one's"
+	}
+]

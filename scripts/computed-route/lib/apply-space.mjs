@@ -4,6 +4,7 @@
 // again in the tab and dropped if it did not move the space towards the draft or moved anything else away from it. The same pass
 // closes each paired part's look first (apply-looks.mjs), in the same views and by the same rules.
 import fs from 'node:fs';
+import { asDrawn, withDrawings } from './apply-ink.mjs';
 import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
@@ -41,7 +42,10 @@ export const selectorKit = ( root ) => {
 			return `${ within() } > ${ e.tagName.toLowerCase() }`.trim();
 		}
 		// A library's class (an icon set's) is named inside the part that holds it, not across the block.
-		return /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ? `.${ name }` : `${ within() } .${ name }`.trim();
+		// A message line that speaks when something happens (a form's error line) is on the page all the time and empty at rest: its look and
+		// space are the words', so its rule leaves the empty line as the block draws it.
+		const speaks = e.matches( '[aria-live], [role="alert"], [role="status"]' ) && e.textContent.trim() ? ':not(:empty)' : '';
+		return ( /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ? `.${ name }` : `${ within() } .${ name }`.trim() ) + speaks;
 	};
 	const variant = ( e ) => {
 		for ( let x = e; x && x !== root; x = x.parentElement ) {
@@ -163,6 +167,24 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			const k = getComputedStyle( s );
 			return [ k.stroke, k.fill ].filter( ( v ) => 'none' !== v && ! clear( v ) );
 		} ) ) ].join( ' ' );
+		// An icon's drawing (lib/apply-ink.mjs): the svg as it is painted, or the address of the svg file; `boxed` where it draws a tile.
+		const drawingOf = ( e, r, c ) => {
+			if ( Math.max( r.width, r.height ) > 64 ) {
+				return {};
+			}
+			const boxed = ! clear( c.backgroundColor ) || 'none' !== c.backgroundImage || edged( c );
+			if ( 'img' === e.localName ) {
+				const src = e.currentSrc || e.src || '';
+				return /\.svg(?:[?#]|$)|^data:image\/svg\+xml/i.test( src ) ? { file: src, boxed } : {};
+			}
+			if ( 'svg' !== e.localName ) {
+				return {};
+			}
+			const copy = e.cloneNode( true );
+			const own = [ e, ...e.querySelectorAll( '*' ) ];
+			[ copy, ...copy.querySelectorAll( '*' ) ].forEach( ( x, i ) => [ 'fill', 'stroke', 'stroke-width' ].forEach( ( p ) => x.setAttribute( p, getComputedStyle( own[ i ] ).getPropertyValue( p ) ) ) );
+			return { markup: new XMLSerializer().serializeToString( copy ), boxed };
+		};
 		const add = ( e, kind, name, r, extra = {} ) => {
 			let nested = false;
 			for ( let x = e; x && x !== root; x = x.parentElement ) {
@@ -183,8 +205,10 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 				return edge && /^border-(width|style|color)$/.test( prop ) ? getComputedStyle( edge ) : c;
 			};
 			const look = Object.fromEntries( LOOKS.map( ( prop ) => [ prop, drawn( prop ).getPropertyValue( prop ) ] ) );
+			const drawing = {};
 			if ( 'picture' === kind ) {
 				look.color = inkOf( e );
+				Object.assign( drawing, drawingOf( e, r, c ) );
 			}
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
@@ -192,6 +216,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			items.push( { kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
+				...drawing,
 				...( layer ? { layer } : {} ),
 				...( edge ? { edge: { sel: kit.selector( edge ), variant: kit.variant( edge ), part: kit.pick( edge ) ?? '' } } : {} ),
 				...( 'box' === kind && ! extra.pseudo ? { text: said.replace( /\s+/g, ' ' ).trim(), link: link ? { href: link.getAttribute( 'href' ), label: link.textContent.trim() } : null } : {} ) } );
@@ -217,7 +242,9 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			if ( words.length ) {
 				const rects = words.flatMap( ( n ) => {
 					const range = document.createRange();
-					range.selectNodeContents( n );
+					// From the first letter to the last: a space typed before a word (a draft's " *") is space, not the word.
+					range.setStart( n, n.textContent.search( /\S/ ) );
+					range.setEnd( n, n.textContent.trimEnd().length );
 					return [ ...range.getClientRects() ];
 				} ).filter( ( q ) => q.width > 1 );
 				if ( rects.length ) {
@@ -247,7 +274,12 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		window.__space[ key ] = { root, els };
 		root.setAttribute( 'data-sgs-space', key );
 		const q = root.getBoundingClientRect();
-		out[ key ] = { root: { x: q.x, y: q.y + window.scrollY, w: q.width, h: q.height }, wide: root !== paired, items, holds: measured.filter( ( o ) => root.contains( o.e ) ).map( ( o ) => o.key ) };
+		const own = getComputedStyle( root );
+		out[ key ] = { root: { x: q.x, y: q.y + window.scrollY, w: q.width, h: q.height }, wide: root !== paired,
+			// A block that paints no box of its own: a visitor sees where its words stand in the block round it, never its edges.
+			bare: clear( own.backgroundColor ) && 'none' === own.backgroundImage && ! edged( own ) && 'none' === own.boxShadow && ! layerOf( root, q, own ),
+			inside: Object.fromEntries( measured.filter( ( o ) => o.e !== root && o.e.contains( root ) ).map( ( o ) => [ o.key, { y: o.e.getBoundingClientRect().y + window.scrollY, h: o.e.getBoundingClientRect().height } ] ) ),
+			 items, holds: measured.filter( ( o ) => root.contains( o.e ) ).map( ( o ) => o.key ) };
 	}
 	return out;
 };
@@ -263,7 +295,7 @@ const beside = ( a, b ) => {
 // Every space inside one root that both sides draw, and every paired part's size, as { id: how far the clone is from the draft }.
 // `fix` names the spaces worth closing: over DRAWN_PX, between parts of one size and line height (a taller line is not a space).
 export function spaceDiffs( from, to ) {
-	const [ draft, clone ] = [ from, to ].map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
+	const [ draft, clone ] = asDrawn( from, to ).map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
 	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
 	const top = [ { ...draft.root, i: -1 }, { ...clone.root, i: -1 } ];
@@ -272,6 +304,9 @@ export function spaceDiffs( from, to ) {
 	// A part one side draws alone inside a space makes it no space to compare.
 	const clear = ( from, to ) => [ 0, 1 ].every( ( side ) => ! alone[ side ].some( ( it ) => it.y >= from[ side ] - 1 && it.y + it.h <= to[ side ] + 1 ) );
 	const sized = ( [ d, c ], axis ) => d.i < 0 || ( Math.abs( d.h - c.h ) <= DRAWN_PX && Math.abs( d.lh - c.lh ) <= DRAWN_PX && ( 'y' === axis || Math.abs( d.w - c.w ) <= 3 ) );
+	// The smallest block both sides draw round this one; with none, the page.
+	const around = draft.bare && clone.bare ? Object.keys( draft.inside ?? {} ).filter( ( k ) => clone.inside?.[ k ] ).sort( ( p, q ) => draft.inside[ p ].h - draft.inside[ q ].h )[ 0 ] : undefined;
+	const place = ( d, c ) => ( ! draft.bare || ! clone.bare ? undefined : { held: !! around, off: Math.abs( d.y - ( draft.inside?.[ around ]?.y ?? 0 ) - c.y + ( clone.inside?.[ around ]?.y ?? 0 ) ) } );
 	const spaces = [];
 	const sizes = {};
 	pairs.forEach( ( B, k ) => {
@@ -291,7 +326,7 @@ export function spaceDiffs( from, to ) {
 		// With no neighbour above it in its box, the space over a part is that box's own inside space.
 		// A part beside another in the block's own box is placed by that neighbour: its own distance from the top adds up every space above it.
 		if ( ( ! near || 'y' !== beside( near[ 0 ], d ) ) && ! ( outer === top && ( draft.wide || ( near && 'x' === beside( near[ 0 ], d ) ) ) ) ) {
-			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', draft: d.y - outer[ 0 ].y, clone: c.y - outer[ 1 ].y, guard: sized( B, 'y' ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
+			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', place: outer === top ? place( d, c ) : undefined, draft: d.y - outer[ 0 ].y, clone: c.y - outer[ 1 ].y, guard: sized( B, 'y' ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
 		}
 		const axis = near ? beside( near[ 0 ], d ) : null;
 		// Two parts side by side stay as level with each other as the draft has them.
@@ -303,20 +338,26 @@ export function spaceDiffs( from, to ) {
 			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: sized( near, axis ) && sized( B, axis ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
 		}
 	} );
-	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
+	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, place: s.place, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
 	return {
 		// Spaces between words come first: an icon or an empty box centred beside text moves when the text is put right.
 		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ).sort( ( p, q ) => p.art - q.art ),
 		still: stillOf( to, paired[ 1 ] ),
 		off: { ...sizes, ...Object.fromEntries( list.map( ( s ) => [ s.id, Math.abs( s.delta ) ] ) ) },
 		delta: Object.fromEntries( list.map( ( s ) => [ s.id, s.delta ] ) ),
+		place: Object.fromEntries( list.filter( ( s ) => s.place ).map( ( s ) => [ s.id, s.place ] ) ),
 		art: new Set( list.filter( ( s ) => s.art ).map( ( s ) => s.id ) ),
 	};
 }
 
+// Whether a try takes a word away from where the draft stands it. The space over the first words of a block that paints no box is
+// measured from an edge nobody sees: a draft's menu may fill its header and centre its words where ours is as tall as the words
+// and is centred itself. On the page alone, where everything above adds up, only words that stand right are held.
+const movedOff = ( was, now ) => !! was && ( ! now || now.off > was.off + DRAWN_PX ) && ( was.held || was.off <= DRAWN_PX );
+
 // Whether a try is kept: the space moved towards the draft and nothing else (a space or a part's size) moved away from it.
 export function better( was, now, id ) {
-	return undefined !== now.off[ id ] && keptStill( was.still, now.still ) && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
+	return ! movedOff( was.place?.[ id ], now.place?.[ id ] ) && undefined !== now.off[ id ] && keptStill( was.still, now.still ) && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
 }
 
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
@@ -416,11 +457,12 @@ export const injectInPage = ( { rules } ) => {
 export async function closeSpaces( { draft, live, roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false } ) {
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
-	const readLive = ( list ) => live.evaluate( spaceRead, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
+	const read = async ( page, arg ) => withDrawings( page, await page.evaluate( spaceRead, arg ) );
+	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	const lives = await readLive( roots );
-	const drafts = await draft.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
+	const drafts = await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	for ( const root of roots ) {

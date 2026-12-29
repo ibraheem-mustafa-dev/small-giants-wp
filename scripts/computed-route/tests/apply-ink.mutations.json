@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/apply-ink.mjs", "find": "const box = ( v ) => half( parseFloat( v ) / c.drawn );", "replace": "const box = ( v ) => half( parseFloat( v ) );", "why": "the size written is the box that draws the size wanted" },
+	{ "file": "lib/apply-ink.mjs", "find": "pairs.filter( ( [ p, q ] ) => p.ink && q.ink )", "replace": "pairs.filter( ( [ p, q ] ) => p.ink || q.ink )", "why": "one side's drawing is never compared with the other's box" },
+	{ "file": "lib/apply-ink.mjs", "find": "padInk[ i ] }px`", "replace": "0 }px`", "why": "the side space runs to the icon's drawing" },
+	{ "file": "lib/apply-ink.mjs", "find": "n - c.padInk[ i ]", "replace": "n", "why": "the padding written leaves out what the icon box adds" },
+	{ "file": "lib/apply-ink.mjs", "find": "/ 2 + ink.dx * scale", "replace": "/ 2", "why": "a drawing off the middle is placed where it is drawn" },
+	{ "file": "lib/apply-space.mjs", "find": "= asDrawn( from, to ).map(", "replace": "= [ from, to ].map(", "why": "the space beside an icon runs to its drawing" }
+]

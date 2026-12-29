@@ -8,6 +8,6 @@
  {"file": "lib/skeleton-child-slots.mjs", "find": "answer: ( u ) => ( 1 === ( u.rendered || [] ).length ? u.rendered[ 0 ] : null ),", "replace": "answer: ( u ) => u.el,", "why": "the answer is read on the row"},
  {"file": "lib/skeleton-child-slots.mjs", "find": "title: ( u ) => u.title ?? null,", "replace": "title: () => null,", "why": "a unit has no title part, so the item heading look is never read"},
  {"file": "lib/skeleton-child-slots.mjs", "find": "category: ( u ) => u.category ?? null,", "replace": "category: ( u ) => u.title ?? null,", "why": "the category part reads the question text"},
- {"file": "lib/skeleton-child-slots.mjs", "find": "'current' === which && cfg.currentState && ( out.states[ path ] = cfg.currentState );", "replace": "", "why": "no path carries the open state"},
- {"file": "lib/skeleton-child-slots.mjs", "find": "'current' === which && cfg.currentState && ( out.states[ path ] = cfg.currentState );", "replace": "cfg.currentState && ( out.states[ path ] = cfg.currentState );", "why": "the closed unit's paths are read in the open state too"}
+ {"file": "lib/skeleton-child-slots.mjs", "find": "'current' === which && from === unit.current && cfg.currentState && ( out.states[ path ] = cfg.currentState );", "replace": "", "why": "no path carries the open state"},
+ {"file": "lib/skeleton-child-slots.mjs", "find": "'current' === which && from === unit.current && cfg.currentState && ( out.states[ path ] = cfg.currentState );", "replace": "cfg.currentState && ( out.states[ path ] = cfg.currentState );", "why": "the closed unit's paths are read in the open state too"}
 ]

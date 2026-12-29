@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "&& e.textContent.trim() ? ':not(:empty)' : ''", "replace": "&& e.textContent.trim() ? '' : ''", "why": "a message line's space is drawn while it says nothing" },
+	{ "file": "lib/apply-space.mjs", "find": "e.matches( '[aria-live], [role=\"alert\"], [role=\"status\"]' ) && ", "replace": "", "why": "a line that is no message is named as one" }
+]

@@ -1,0 +1,3 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "range.setStart( n, n.textContent.search( /\\S/ ) );", "replace": "range.setStart( n, 0 );", "why": "a space typed before a word is not part of it" }
+]

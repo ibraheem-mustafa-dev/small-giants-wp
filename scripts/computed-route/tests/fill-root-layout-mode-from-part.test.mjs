@@ -67,3 +67,18 @@ test( 'control (Indus nav bar): a setting calibrated at a part (splitSide, at th
 	const answer = ask( { block: 'sgs/nav-bar-menu', cal: navbar, attr: 'splitSide', readSlot: caret, value: 'flex' } );
 	assert.ok( null === answer || ! /paints the root of/.test( answer ), String( answer ) );
 } );
+
+// Indus's "How should we reply" pills: the record's first row for `layout` is the full-height switch on the root, while the look's
+// render of its values changed `display` on the box that holds the tiles.
+const TILES = '.sgs-form-field__group > .sgs-container';
+const tiles = ( slots ) => ( { block: 'sgs/form-field-tiles', elements: { '': paint( 'block' ), [ TILES ]: paint( 'grid' ) }, settings: { layout: { slot: '', slots: [ '' ], property: 'min-height', state: null, forms: [], transform: null, reachedAt: THREE, effects: [] } }, discovered: { layout: { display: { slots, values: {} } } } } );
+const askTiles = ( slots, readSlot ) => ask( { block: 'sgs/form-field-tiles', cal: tiles( slots ), attr: 'layout', readSlot } );
+
+test( 'a layout setting whose values were measured changing the display of a part, and not of the root, is written from that part', () => {
+	assert.equal( askTiles( [ TILES ], TILES ), null );
+} );
+
+test( 'a part whose display changed with the root, or with a box around it, is not the setting\'s part', () => {
+	assert.match( String( askTiles( [ '', TILES ], TILES ) ), /^unpaired-part/ );
+	assert.match( String( askTiles( [ TILES, `${ TILES } > .sgs-form-tile` ], `${ TILES } > .sgs-form-tile` ) ), /^unpaired-part/ );
+} );

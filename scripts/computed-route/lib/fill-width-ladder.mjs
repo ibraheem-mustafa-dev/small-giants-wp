@@ -299,7 +299,13 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const slot = textPartHome( { db, rec, schema: blockSchema( rec.name ), target, reads, cal, prop, state, slot: layoutHome( { db, block: rec.name, cal, prop, state, slot: row.slot ?? '' } ) } );
 	const home = writtenTarget( rec, target, slot, out.notes );
 	const raw = valuesAt( row, reads, target, home );
-	const widths = WIDTHS.filter( ( w ) => undefined !== raw[ w ] );
+	// A width the draft does not draw the element at (a pinned row's card on a phone) says nothing: it never replaces the value another
+	// element of the part already gave that device.
+	const givenAt = ( w ) => candidates( db, rec.name, prop, state ).some( ( r ) => {
+		const tier = 'flat_sibling' === r.tier_shape ? node.attributes?.[ siblings( db, rec.name, r.attr_name ).find( ( x ) => x.css_tier === TIER_OF[ w ] )?.attr_name ] : node.attributes?.[ r.attr_name ]?.[ TIER_OF[ w ] ];
+		return [ 'tier_object', 'flat_sibling' ].includes( r.tier_shape ) && undefined !== tier && '' !== tier;
+	} );
+	const widths = WIDTHS.filter( ( w ) => undefined !== raw[ w ] && ! ( reads.widths?.[ w ]?.[ home.id ]?.missing && givenAt( w ) ) );
 	if ( ! widths.length ) {
 		return false;
 	}

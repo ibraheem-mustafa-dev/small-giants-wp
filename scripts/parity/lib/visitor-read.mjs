@@ -91,7 +91,9 @@ export function readVisitor() {
 			continue;
 		}
 		const range = document.createRange();
-		range.selectNodeContents( n );
+		// From the first letter to the last: a space typed before or after the words is not part of them.
+		range.setStart( n, n.textContent.search( /\S/ ) );
+		range.setEnd( n, n.textContent.trimEnd().length );
 		const r = range.getBoundingClientRect();
 		if ( r.width < 2 || r.height < 2 || hiddenBy( e ) ) {
 			continue;

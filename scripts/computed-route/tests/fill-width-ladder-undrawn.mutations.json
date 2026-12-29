@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/fill-width-ladder.mjs", "find": " && ! ( reads.widths?.[ w ]?.[ home.id ]?.missing && givenAt( w ) )", "replace": "", "why": "a width the draft does not draw the element at never replaces another element's value" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "?.missing && givenAt( w ) )", "replace": "&& givenAt( w ) )", "why": "an element drawn at a width keeps its own say there" }
+]

@@ -107,3 +107,15 @@ test( 'MUST FAIL: the row holding split pieces of one run of words flows as text
 	assert.equal( chip.attributes.sgsCustomCss, undefined, 'a chip is a box of its own' );
 	assert.equal( chip.attributes.layout ?? chip.decided?.layout, 'flex' );
 } );
+
+// The page prints a line break between two blocks, which shows as a space the draft does not have.
+test( 'MUST FAIL: pieces the draft writes with no space between them get none; a typed space, or a size nobody read, keeps the row\'s own', () => {
+	const sized = { 1440: { 'font-size': '20px', 'line-height': '31px' }, 768: { 'font-size': '20px', 'line-height': '31px' }, 375: { 'font-size': '18px', 'line-height': '27.9px' } };
+	const cssOf = ( words, resolved ) => rowOfSplit( run( N( 'section', {}, [ N( 'div', {}, [ N( 'h2', { words: 'Trade accounts', parts: [ 0, words ], ...( resolved ? { resolved } : {} ) }, [ N( 'span', { words: '01', style: 'font-size:14px;margin-right:12px' } ) ] ) ] ) ] ), LOGIC ) ).attributes.sgsCustomCss;
+	const joined = cssOf( 'Trade accounts', sized );
+	assert.match( joined, /^&, & > \.sgs-container__inner \{ display: block; font-size: 0; line-height: 0; \}/ );
+	assert.match( joined, /\n:where\(&\) > :not\(\.sgs-container__inner\), :where\(& > \.sgs-container__inner\) > \* \{ font-size: 20px; line-height: 1\.55; \}/, 'a piece that states no size takes the heading\'s, and any setting beats it' );
+	assert.match( joined, /max-width: 767[^{]*\{\s*:where\(&\)[^{]*\{ font-size: 18px;/, 'the row keeps no size at a narrower width' );
+	assert.match( cssOf( ' Trade accounts', sized ), /^&, & > \.sgs-container__inner \{ display: block; font-size: 20px;/ );
+	assert.doesNotMatch( cssOf( 'Trade accounts' ), /font-size: 0/ );
+} );

@@ -88,7 +88,9 @@ const HEADING = /^h[1-6]$/;
 // A split heading's row whose pieces were one run of words in the draft flows as text, so the heading's words wrap beside a
 // piece instead of dropping under it: the row is a block in the heading's size and line height, the pieces are inline, and each
 // piece keeps its own type. The line height is a ratio, so every piece takes its own share of it as the draft's child does.
-function flowingRowCss( e, align ) {
+// The page prints a line break between two blocks, which shows as a word space: where the draft writes its pieces with none
+// (`joined`), the row's own words have no size, and a piece that states no size takes the heading's.
+function flowingRowCss( e, align, joined ) {
 	const typeAt = ( width ) => {
 		const size = pxOf( e.resolved?.[ width ]?.[ 'font-size' ] );
 		const line = pxOf( e.resolved?.[ width ]?.[ 'line-height' ] );
@@ -96,12 +98,17 @@ function flowingRowCss( e, align ) {
 	};
 	const [ tabletFrom, desktopFrom ] = SGS_TIERS;
 	const base = typeAt( 1440 );
+	// A heading whose size was not read cannot give it to its pieces, so its row keeps its own.
+	const tight = joined && !! base;
 	const tablet = typeAt( 768 );
 	const mobile = typeAt( 375 );
-	const rule = ( type ) => `&, & > .sgs-container__inner { ${ type } }`;
+	const pieces = ':where(&) > :not(.sgs-container__inner), :where(& > .sgs-container__inner) > *';
+	const rule = ( type ) => `${ tight ? pieces : '&, & > .sgs-container__inner' } { ${ type } }`;
+	const row = ( type ) => `&, & > .sgs-container__inner { ${ type } }`;
 	return [
-		rule( [ 'display: block;', base, align ? `text-align: ${ align };` : '' ].filter( Boolean ).join( ' ' ) ),
+		row( [ 'display: block;', tight ? 'font-size: 0; line-height: 0;' : base, align ? `text-align: ${ align };` : '' ].filter( Boolean ).join( ' ' ) ),
 		'& > :not(.sgs-container__inner), & > .sgs-container__inner > * { display: inline; }',
+		tight ? rule( base ) : null,
 		tablet && tablet !== base ? mediaRule( [ 0, desktopFrom ], rule( tablet ) ) : null,
 		mobile && mobile !== ( tablet || base ) ? mediaRule( [ 0, tabletFrom ], rule( mobile ) ) : null,
 	].filter( Boolean ).join( '\n' );
@@ -130,6 +137,7 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 	const margins = inRow ? pieceMargins( { hostEl: e, pieceEls: pieces, wordsKeepMargin: !! heading } ) : null;
 	// One run of words: every piece of a split heading is words, never a box of its own (a chip) or a control.
 	const flows = inRow && !! heading && pieces.every( ( k ) => ! cls.pill( k ) && ! cls.control( k ) );
+	const spaced = runs.some( ( x ) => x.spaced );
 	if ( inRow ) {
 		let at = e;
 		while ( at && ! declared( at )[ 'text-align' ] ) {
@@ -138,13 +146,12 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 		const set = at ? declared( at )[ 'text-align' ] : '';
 		const align = { center: 'center', right: 'flex-end', end: 'flex-end' }[ set ];
 		if ( flows ) {
-			node.attributes.sgsCustomCss = flowingRowCss( e, { center: 'center', right: 'right', end: 'right' }[ set ] );
+			node.attributes.sgsCustomCss = flowingRowCss( e, { center: 'center', right: 'right', end: 'right' }[ set ], ! spaced );
 			node.attributes.sgsCustomCssNote = 'The number and the heading flow as one run of words';
 		}
 		// The word space and the piece's place on the line, as a basket count's row reads them; a piece that states no place sits on
 		// the baseline, and a word space whose font size was not read is listed for the review.
 		const line = countRowDecided( { hostEl: e, chipEl: pieces[ 0 ], rule: R.commerceRegion } );
-		const spaced = runs.some( ( x ) => x.spaced );
 		const { gap, alignItems = { desktop: 'baseline' } } = line.decided;
 		if ( ! flows ) {
 			node.attributes.layout = 'flex';

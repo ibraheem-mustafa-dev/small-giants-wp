@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/skeleton-child-slots.mjs",
-		"find": "'current' === which && opened && ( out.reveals[ path ] = opened.reveal );",
+		"find": "'current' === which && from === unit.current && opened && ( out.reveals[ path ] = opened.reveal );",
 		"replace": "",
 		"why": "each current path carries the state that shows it"
 	},

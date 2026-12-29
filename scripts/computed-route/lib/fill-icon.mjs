@@ -385,7 +385,7 @@ export function svgInkExtent( markup ) {
 	}
 	const line = Math.max( 0, ...widths );
 	const [ xs, ys ] = [ points.map( ( p ) => p[ 0 ] ), points.map( ( p ) => p[ 1 ] ) ];
-	return { w: Math.max( ...xs ) - Math.min( ...xs ) + line, h: Math.max( ...ys ) - Math.min( ...ys ) + line, box };
+	return { x: Math.min( ...xs ) - line / 2, y: Math.min( ...ys ) - line / 2, w: Math.max( ...xs ) - Math.min( ...xs ) + line, h: Math.max( ...ys ) - Math.min( ...ys ) + line, box };
 }
 
 // Whether an svg mark draws its own ground: a filled shape that spans the whole viewBox (95% on both axes) with other shapes drawn on

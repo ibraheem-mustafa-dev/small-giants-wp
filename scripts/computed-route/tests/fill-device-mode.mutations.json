@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "return '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) &&",
+		"find": "return paintsItByValue( cal, attr, prop, readSlot ) || '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) &&",
 		"replace": "return false &&",
 		"why": "the icon trigger radius measured on the trigger is refused as the glyph part, so the phone capsule keeps square corners"
 	},

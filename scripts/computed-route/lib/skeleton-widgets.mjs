@@ -512,7 +512,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				const from = unit.rendered.length ? m.shownAt( unit.rendered[ 0 ] ) : [];
 				const below = [ 375, 768, 1440 ].filter( ( w ) => ! from.includes( w ) );
 				const inside = ( x ) => m.kids( x ).flatMap( ( k ) => [ k, ...inside( k ) ] );
-const marked = inside( c ).some( ( k ) => String( m.shownAt( k ) ) === String( below ) );
+				const marked = inside( c ).some( ( k ) => String( m.shownAt( k ) ) === String( below ) );
 				const split = marked && from.length && below.length && below.at( -1 ) < from[ 0 ] ? { below, from } : null;
 				const rec = recordFor( R.accordion.recordKind, new Set( [ tkOf( u ) ] ) );
 				const model = { kind: 'accordion', host: null, parent: m.byKey[ u.parentKey ], units: [ unit ], key: unit.key, multiple: false, open: ! split && unit.rendered.length ? [ 0 ] : [], record: rec?.id ?? null, item, list: null, split };

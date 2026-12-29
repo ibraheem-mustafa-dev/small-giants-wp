@@ -3,6 +3,7 @@
 // what differs is written where the space step writes. It never writes layout, never pairs a price, a date or an order number, and
 // names every part that finds no partner.
 import { pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
+import { asDrawn, inkFix } from './apply-ink.mjs';
 import { linkContext, linkWrite, resolveDraftLink } from './draft-link.mjs';
 
 const TEXT = [ 'letter-spacing', 'text-transform', 'font-weight', 'font-style', 'font-size', 'line-height', 'color', 'text-decoration-line' ];
@@ -79,7 +80,8 @@ export function pairParts( draft, clone ) {
 }
 
 // How far every paired part's look and size is from the draft, as { id: distance }; `fix` names the looks to close.
-export function lookDiffs( draft, clone ) {
+export function lookDiffs( from, to ) {
+	const [ draft, clone ] = asDrawn( from, to );
 	const { pairs, right } = pairParts( draft, clone );
 	const off = {};
 	const fix = [];
@@ -96,8 +98,9 @@ export function lookDiffs( draft, clone ) {
 		for ( const prop of propsOf( d, c ) ) {
 			const [ want, has ] = [ valueOf( d, prop ), valueOf( c, prop ) ];
 			const id = `${ c.i }:${ prop }`;
-			off[ id ] = unseen( prop, d, c ) ? 0 : apart( prop, want, has );
-			off[ id ] && ! watched && fix.push( { id, item: c, prop, value: want, from: has } );
+			const ink = inkFix( c, prop, want, has );
+			off[ id ] = unseen( prop, d, c ) || ink?.same ? 0 : apart( prop, want, has );
+			off[ id ] && ! watched && fix.push( { id, item: c, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
 		}
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];

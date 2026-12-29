@@ -426,7 +426,7 @@ export function makeUnits( ctx ) {
 	// lines, the toggle icon: skeleton-rules.mjs::accordionRun). Its look is read from the box the items sit in, which is
 	// its draft element, and from the items' parts at the calibrated children's paths (lib/skeleton-child-slots.mjs::unitSlots),
 	// as an accordion with a wrapper of its own reads them. A parent that paints or pads itself is the container's own look
-	// and is never read twice, so such an accordion keeps the settings and no draft element; a parent that is a bare box is the
+	// and is never read twice, so such an accordion keeps the settings and reads its items' parts alone (`draftSlotsOnly`); a parent that is a bare box is the
 	// accordion's, and the container made from it reads nothing of it.
 	const bareBox = ( e ) => ! view?.ownPaint?.( e ) && [ 'top', 'right', 'bottom', 'left' ].every( ( side ) => /^(?:|0|0px|0%|0r?em|auto|initial|inherit|unset|normal|none)$/.test( String( view?.declared?.( e )?.[ `padding-${ side }` ] ?? '' ).trim() ) );
 	// Whether a box caps its width (a declared max-width or width that is no full-width keyword): the box is a width wrapper of
@@ -447,9 +447,10 @@ export function makeUnits( ctx ) {
 		const shares = !! host && host !== node && capsWidth( md.parent );
 		host && host !== node && [ 'draftRef', 'draftFingerprint', 'draftSlots', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers' ].filter( ( k ) => ! shares || ! [ 'draftRef', 'draftFingerprint' ].includes( k ) ).forEach( ( k ) => delete host[ k ] );
 		shares && ( host.draftSharedBox = true );
-		const us = boxed && D.childSlots ? unitSlots( { cfg: D.childSlots, units: run.units.units, open: run.units.open, m, finder, settings: ctx.calSettings( D.block ), revealed: ctx.inventory?.revealed || [], attrs: ctx.calParts?.( D.block )?.pathAttrs ?? null } ) : null;
+		const us = D.childSlots ? unitSlots( { cfg: D.childSlots, units: run.units.units, open: run.units.open, m, finder, settings: ctx.calSettings( D.block ), revealed: ctx.inventory?.revealed || [], attrs: ctx.calParts?.( D.block )?.pathAttrs ?? null } ) : null;
 		if ( us && Object.keys( us.slots ).length ) {
 			node.draftSlots = us.slots;
+			boxed || ( node.draftSlotsOnly = true );
 			Object.keys( us.states ).length && ( node.draftSlotStates = us.states );
 			Object.keys( us.reveals ).length && ( node.draftSlotReveals = us.reveals );
 			Object.keys( us.glyphs ).length && ( node.draftSlotGlyphs = us.glyphs );
@@ -458,7 +459,7 @@ export function makeUnits( ctx ) {
 		run.filterParts && Object.assign( node, { draftFilter: run.filterParts, draftPieceParts: run.filterReads } );
 		node.innerBlocks = els.flatMap( ( k ) => [].concat( w.buildNode( k, D.block ) || [] ) );
 		const row = ctx.rowOf[ els[ 0 ].key ];
-		const where = boxed ? `read at their parent ${ md.parent.key }, the box they sit in` : `their parent ${ md.parent.key } paints or pads itself, so it keeps its own look and the accordion has no draft element`;
+		const where = boxed ? `read at their parent ${ md.parent.key }, the box they sit in` : `their parent ${ md.parent.key } paints or pads itself, so it keeps its own look and the accordion reads its items' parts alone`;
 		if ( row ) {
 			row.unitNote = `the ${ els.length } items are one ${ D.block } with no draft element of its own (their parent ${ md.parent.key } holds other content too), settings ${ JSON.stringify( run.attributes ) }; its look is ${ where }`;
 			const notes = [ ...run.notes, ...( us?.notes || [] ) ];
