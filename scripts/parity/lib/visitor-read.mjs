@@ -6,6 +6,14 @@ export function readVisitor() {
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );
 	const clear = ( v ) => ! v || 'transparent' === v || /^rgba\(.*, 0\)$/.test( v );
 	const px = ( v ) => parseFloat( v ) || 0;
+	// The colours an icon's shapes are drawn in, line before fill; its text colour paints nothing unless a shape uses it.
+	const inkColour = ( e ) => {
+		const inks = [ ...e.querySelectorAll( 'path,circle,rect,line,polyline,polygon,ellipse,text' ) ].flatMap( ( x ) => {
+			const c = style( x );
+			return [ px( c.strokeWidth ) > 0 ? c.stroke : 'none', c.fill ].filter( ( v ) => v && 'none' !== v && ! clear( v ) );
+		} );
+		return [ ...new Set( inks.map( ( v ) => ( /^url/.test( v ) ? 'gradient' : v ) ) ) ].sort().join( ' and ' ) || style( e ).color;
+	};
 	const hiddenBy = ( e ) => {
 		// The inside of a closed fold (a <details>) keeps its place in the page and is not drawn.
 		let boxed = e;
@@ -165,7 +173,7 @@ export function readVisitor() {
 			name: ( typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
 			...( 'picture' === kind ? { fit: c.objectFit, at: c.objectPosition, filter: c.filter } : {} ),
-			...( 'icon' === kind ? { colour: c.color } : {} ),
+			...( 'icon' === kind ? { colour: inkColour( e ) } : {} ),
 		} );
 	}
 	// A dot, line or mark drawn by ::before or ::after has no element to measure: its look and size are read, and its place is worked

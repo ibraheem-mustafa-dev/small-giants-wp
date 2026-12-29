@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/visitor-read.mjs", "find": "{ colour: inkColour( e ) }", "replace": "{ colour: c.color }", "why": "an icon is given a text colour it does not draw with" },
+	{ "file": "lib/visitor-read.mjs", "find": "px( c.strokeWidth ) > 0 ? c.stroke : 'none', c.fill", "replace": "c.fill", "why": "a line icon's colour is lost" },
+	{ "file": "lib/visitor-read.mjs", "find": "( /^url/.test( v ) ? 'gradient' : v )", "replace": "v", "why": "two gradients differ by their ids alone" }
+]
