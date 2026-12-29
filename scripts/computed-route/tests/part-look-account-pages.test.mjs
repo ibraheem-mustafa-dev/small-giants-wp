@@ -370,6 +370,22 @@ test( 'MUST FAIL: what a view says while empty is read from its template\'s bran
 	assert.equal( 'empty' in tabRecord( {}, false, null ), false );
 } );
 
+test( 'MUST FAIL: the one line of words beside a list of the draft\'s own cards is the hint; the empty view\'s line, filled-in words and a list with no such line give none', async () => {
+	const hint = async ( inside, none = '' ) => {
+		await tab.setContent( '<main><nav><button>a</button></nav><div><div data-dc-tpl="1">Saved</div></div></main>' );
+		await tab.evaluate( ( b ) => {
+			window.__dcRootName = () => 'R';
+			window.__dcAnnotatedTemplate = () => `<div data-dc-tpl="1">${ b }</div>`;
+		}, `<sc-if value="{{ some }}"><div><sc-for><dc-import name="Tile"></dc-import></sc-for></div>${ inside }</sc-if>${ none }` );
+		return ( await tab.evaluate( viewInPage ) ).hint;
+	};
+	assert.equal( await hint( '<p>Press  the star to remove it.</p>', '<sc-if value="{{ none }}"><p>Press a star to keep one.</p></sc-if>' ), 'Press the star to remove it.' );
+	assert.equal( await hint( '<p>{{ n }} kept.</p>' ), undefined );
+	assert.equal( await hint( '' ), undefined );
+	assert.equal( tabRecord( {}, true, null, false, 'x' ).hint, 'x' );
+	assert.equal( 'hint' in tabRecord( {}, true ), false );
+} );
+
 test( 'MUST FAIL: the card a list gives way to is put beside the list as the template writes it, and taken away again', async () => {
 	const open = async ( branch ) => {
 		await tab.setContent( '<main><nav><button>a</button></nav><div data-dc-tpl="1">Orders</div></main>' );

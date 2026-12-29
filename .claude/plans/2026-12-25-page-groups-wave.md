@@ -11,8 +11,18 @@ created: 2026-12-25
 - **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
 - **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
 - **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed.
-- **Resume here (2026-12-28, 22:05):** Bean said "Go" to the 153 faults; `.claude/causes/2026-12-27-older-differences.json` is approved and open. All eight groups are checked and joined in `A:/sgs-tmp/wt-push-1219` (not pushed). Next: build, browser checks of the changed blocks, every test part, push; group 9 as two helpers (`looks`, `signed`); then reclone all three.
+- **Resume here (2026-12-29, 01:05):** the first eight groups of the 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed at `9268f6f24`. Groups `looks` (21) and `signed` (5) are joined in `A:/sgs-tmp/wt-push-1219`, not tested together and not pushed. `signed` is building two more pieces (next section). Then: join them, reseed `fw22.db`, build, browser checks, every test, push, rebuild the looks, reclone all three.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## The last group and Bean's answers (29 December, 01:05)
+
+- **Budget pills on Mama's Gifts page (GA8 with GA9):** the helper stored price bands as a product attribute, which GA9 forbids; removed. `signed` is building them on WooCommerce's price filter, with one new setting on `woocommerce/product-filter-chips` (a list of words, from, to; empty by default) and, if the existing clear action can carry it, the draft's "Show every budget" button. Trap: WooCommerce hides its price filter when one price is left.
+- **Bean, 29 December:** "Show a variable under every condition that applies to any of its variations and for gift card it can range from 15 to 100 pounds i think so it should be visible everywhere." Recorded in Spec 48's register. WooCommerce already does the first for the two open-ended choices. A gift card's highest price in `wc_product_meta_lookup` becomes the most a buyer can pay (Mama's: custom £10 to £100); its lowest, shown price and sort order stay.
+- **GD5, Eye Care's shop page:** `sgsMotion.stagger` on `woocommerce/product-collection` is part of the approved fix (Bean: "Why ask this?"); `signed` registers the existing attribute and its panel there.
+- **F46** adds `sgsFieldPlaceholderColour` to the checkout, as its approved fix says ("gains a row").
+- **At the join:** GG10's line under the saved items is read (`scripts/computed-route/lib/part-look-signed-in.mjs::viewInPage`); GF9 kept `absentIn`; clear Indus's four stale `fieldBackground` entries with `apply --retry`.
+- **Not proved on a page:** F5, HA7, GE1, GE11, GF3's CSS, GB9's create-account tick row, GG3's order page, GF9, GA7, GG10, GG5, GA10's long heading, and F46 until a reseed.
+- **Found, not fixed:** two checks of `probe-cursor-field-reveal.mjs` fail offline because its sample stores no lag; field border and corners are copied from the form as the fill was; Eye Care's draft tiles have a hover border #141414 that nothing writes.
 
 ## What the joining of groups 1 and 5 settled (28 December, 22:05)
 

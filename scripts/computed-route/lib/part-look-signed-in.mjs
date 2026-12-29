@@ -162,7 +162,7 @@ export function menuInPage( { action, index = 0 } ) {
 
 // In-page: what the shown view of the account beside its menu is made of, from the draft's own template: { list } is true when the view's
 // template mounts another component inside a loop (a list of cards drawn by the draft's own card component, such as saved products),
-// whether or not the loop holds anything now (an empty saved list shows its empty state). The view is each shown element after the
+// whether or not the loop holds anything now (an empty saved list shows its empty state); `hint` is the one line of words beside that list. The view is each shown element after the
 // menu in the menu's row; its template is the stamped template of the component it renders in (window.__dcAnnotatedTemplate, the
 // data-dc-tpl number). Returns { list: false } when the page has no menu or no stamped template.
 // { show: 'on' } puts the view's empty card on the page beside the list and returns its { tpl, host } stamp (null where the view has none
@@ -211,6 +211,8 @@ export function viewInPage( { show = null } = {} ) {
 		}
 		return out;
 	};
+	// The line of words beside a list drawn with the draft's own card component (how to take an item off it).
+	const hints = templates.flatMap( ( t ) => [ t, ...t.querySelectorAll( 'sc-if' ) ] ).filter( ( b ) => 'sc-if' === b.localName && b.querySelector( 'sc-for dc-import' ) ).flatMap( ( b ) => [ ...b.children ] ).filter( ( p ) => 'p' === p.localName && ! p.textContent.includes( '{{' ) && ! p.querySelector( 'a, button, input' ) );
 	const empty = templates.flatMap( ( t ) => [ ...t.querySelectorAll( 'sc-if' ) ] ).filter( ( b ) => 1 === b.querySelectorAll( 'button, a' ).length && ! b.querySelector( 'sc-for, sc-if, dc-import, input, select, textarea, form' ) && ! b.textContent.includes( '{{' ) ).map( ( b ) => ( { branch: b, words: wordsOf( b ), button: squash( b.querySelector( 'button, a' ).textContent ) } ) ).filter( ( e ) => [ 2, 3 ].includes( e.words.length ) && e.words.at( -1 ) === e.button );
 	if ( show ) {
 		// The branch as the draft writes it, beside the view: a list that holds something never draws it. `show: 'off'` takes it away again.
@@ -225,7 +227,7 @@ export function viewInPage( { show = null } = {} ) {
 		after[ 0 ].append( box );
 		return { tpl: card.getAttribute( 'data-dc-tpl' ), host: box.closest( '[data-sc-name]' )?.getAttribute( 'data-sc-name' ) ?? null };
 	}
-	return { list: templates.some( ( t ) => !! t.querySelector( 'sc-for dc-import' ) ), empty: 1 === empty.length ? [ ...( 2 === empty[ 0 ].words.length ? [ '' ] : [] ), ...empty[ 0 ].words ] : null, amount: after.some( ( s ) => /[£$€]\s?\d|\d\s?[£$€]/.test( s.textContent || '' ) ) };
+	return { ...( 1 === hints.length ? { hint: squash( hints[ 0 ].textContent ) } : {} ), list: templates.some( ( t ) => !! t.querySelector( 'sc-for dc-import' ) ), empty: 1 === empty.length ? [ ...( 2 === empty[ 0 ].words.length ? [ '' ] : [] ), ...empty[ 0 ].words ] : null, amount: after.some( ( s ) => /[£$€]\s?\d|\d\s?[£$€]/.test( s.textContent || '' ) ) };
 }
 
 // In-page: opens the first listed item's own page: the first of two or more repeated cards outside the account menu that each hold
@@ -332,10 +334,10 @@ export async function signInDraft( { page, mainFile, signinFile = null, signinRo
 }
 
 // One tab's record from its own view's finds: { opened, parts (the parts it located), texts (each located part's first words), list
-// (its view lists another component's cards, viewInPage), amount (its view shows a price) }.
-export function tabRecord( found, list = false, empty = null, amount = false ) {
+// (its view lists another component's cards, viewInPage), hint (the line beside that list), amount (its view shows a price) }.
+export function tabRecord( found, list = false, empty = null, amount = false, hint = null ) {
 	const hit = Object.entries( found || {} ).filter( ( [ , l ] ) => l?.length );
-	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list, amount: !! amount, ...( empty ? { empty } : {} ) };
+	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list, amount: !! amount, ...( empty ? { empty } : {} ), ...( hint ? { hint } : {} ) };
 }
 
 // Reads one signed-in view the page shows now: locates the parts of `names` (the parts the view reads, partsOfView), gives each
@@ -415,7 +417,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 						const found = await read( page, width, `tab ${ i + 1 }`, partsOfView( parts, 'tab' ) );
 						if ( tabs[ width ][ i ] ) {
 							const shown = await page.evaluate( viewInPage );
-							Object.assign( tabs[ width ][ i ], tabRecord( found, shown.list, shown.empty, shown.amount ) );
+							Object.assign( tabs[ width ][ i ], tabRecord( found, shown.list, shown.empty, shown.amount, shown.hint ) );
 						}
 						await readOpenedViews( {
 							opens,
