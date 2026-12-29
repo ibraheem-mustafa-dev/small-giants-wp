@@ -59,7 +59,10 @@ export function traceRef( el, carrier, prefix, pathSrc, layoutEl = null, iconEl 
 	if ( ! refEl ) {
 		return null;
 	}
-	const blockOf = ( r ) => [ ...r.classList ].find( ( c ) => /^sgs-[a-z0-9-]+$/.test( c ) && ! c.includes( '--' ) && ! c.startsWith( prefix ) && ! /-[0-9a-f]{8}$/.test( c ) ) || null;
+	// The block's root class: never a per-instance id (sgs-text-aebb51cc) nor its Custom CSS id (sgs-c-cddeaf6e5b2d); a block of
+	// another library has WordPress's own class for it.
+	const blockOf = ( r ) => [ ...r.classList ].find( ( c ) => /^sgs-[a-z0-9-]+$/.test( c ) && ! c.includes( '--' ) && ! c.startsWith( prefix ) && ! /-(?:[0-9a-f]{8}|[0-9a-f]{12})$/.test( c ) ) ||
+		[ ...r.classList ].find( ( c ) => /^wp-block-[a-z0-9-]+$/.test( c ) ) || null;
 	const tagOf = ( e ) => ( e ? e.tagName.toLowerCase() : null );
 	const from = ( r, rRef ) => ( {
 		ref: rRef,

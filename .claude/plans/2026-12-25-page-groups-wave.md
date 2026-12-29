@@ -10,8 +10,16 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). Each run copy's earlier rulings file and no-effect notes are kept as `*.before-g2`.
-- **Resume here (2026-12-29, 03:05):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed; nothing is deployed. The first reclone (`g2`) of Mama's showed three faults of this build, fixed at `d27b2ab42`. The three sites are now being recloned, label `g2b`, Mama's then Eye Care then Indus (`A:/sgs-tmp/tmp/go-g2b.sh`, log `A:/sgs-tmp/m29/g2b.txt`, database `fw23.db`, never to be reseeded meanwhile); each is compared by `A:/sgs-tmp/m29/vcg3.sh <mm|ec|in>` into `A:/sgs-tmp/m28/vc-<site>-g2b`. What it showed of this build is fixed and waits for one redo (next section). Then: answer every lost row, check states, hover, movement, widths, Safari and Firefox, fill `after` for the 153 and the 77, close both.
+- **Resume here (2026-12-29, 07:05):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed; nothing is deployed. The reclones run as `g2c` (`A:/sgs-tmp/tmp/go-g2c.sh`, log `A:/sgs-tmp/m29/g2c.txt`, database `fw23.db`, never to be reseeded meanwhile): Eye Care is done, Indus is running, Mama's follows from the skeleton and takes whatever commit is local then. Each is compared into `A:/sgs-tmp/m28/vc-<site>-g2c`. Eye Care needs one more run from Build for the faults in the next section. Then: answer every lost row, check states, hover, movement, widths, Safari and Firefox, fill `after` for the 153 and the 77, close both.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## What Eye Care's `g2c` clone showed (29 December, 07:05)
+
+All from this build, so fixed as part of it:
+- **An agreed difference excused the same property everywhere.** The page comparison (`scripts/parity/lib/divergences.mjs::divergenceFor`) ignored an entry's block, pages and part, so B-4 (the price slider, any property) hid every difference on every Eye Care page and Solve wrote nothing; Mama's D-38, D-40 and D-41 hid every gap, shadow and wrap (about 30 real gaps on `g2b`). Fixed: entries are held to their `surfaces`, `block` and `part`; `on` names the class where a part's class differs (D-40, D-41); a row's block is never the Custom CSS id. Test `scripts/parity/tests/divergence-scope.test.mjs`.
+- **104px gap above the shop's filters:** GD7 moved the wrapper's top space to the layout box and left the wrapper with none, so the site's section padding filled it. It keeps `0px` (`lib/site-build-shop-layout.mjs::moveTopSpace`).
+- **White "Photo to come" boxes:** the last pass cut a part's name to 60 characters before removing the draft's line breaks, so the card and its photo box had one name (`lib/apply-space.mjs::spaceRead`).
+- **Still to trace:** the line under the last question on Help and Product (draft #E6E1DA, clone #141414); phone checkout 186px shorter; phone words on About and Shop measured in a fallback font (measure again first); home brand names 4px low (older).
 
 ## What the first reclone showed (29 December, 03:00)
 

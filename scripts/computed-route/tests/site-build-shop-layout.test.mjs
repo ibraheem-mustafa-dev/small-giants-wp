@@ -28,7 +28,7 @@ test( 'MUST FAIL: the column and the list go in a container of their own with th
 	const tree = [ box( 'main', {}, [ node( 'sgs/heading' ), box( 'ref-wrap', { ...GRID, padding: { desktop: { top: '28px' } }, maxWidth: { desktop: '1200px' } }, [ rail(), column() ] ) ] ) ];
 	assert.deepEqual( placeShopLayout( tree ), { placed: true, notes: [] } );
 	const wrap = tree[ 0 ].innerBlocks[ 1 ];
-	assert.deepEqual( wrap.attributes, { className: 'ref-wrap', maxWidth: { desktop: '1200px' } }, 'a wrapper with a width prints a content band, so it never carries the class' );
+	assert.deepEqual( wrap.attributes, { className: 'ref-wrap', padding: { desktop: { top: '0px' } }, maxWidth: { desktop: '1200px' } }, 'a wrapper with a width prints a content band, so it never carries the class; its emptied top space stays an explicit zero, or the site\'s section padding would fill it' );
 	assert.equal( wrap.innerBlocks.length, 1 );
 	assert.deepEqual( wrap.innerBlocks[ 0 ].attributes, { tagName: 'div', className: LAYOUT, contentWidth: { desktop: 'full' }, ...GRID, margin: { desktop: { top: '28px' } } }, 'the wrapper\'s top space is the layout\'s margin, so a chips row put ahead of the layout sits above it' );
 	assert.deepEqual( names( wrap.innerBlocks[ 0 ].innerBlocks ), [ 'sgs-shop-filters ref-rail', 'ref-column' ], 'the list stays in its column' );
@@ -47,7 +47,7 @@ test( 'the top space moves only from a plain wrapper of the two alone, one devic
 	const padding = { desktop: { top: '28px', left: '20px' }, mobile: { top: '18px' } };
 	const moved = [ box( 'ref-wrap', { padding: structuredClone( padding ) }, [ rail(), listing() ] ) ];
 	placeShopLayout( moved );
-	assert.deepEqual( moved[ 0 ].attributes.padding, { desktop: { left: '20px' } } );
+	assert.deepEqual( moved[ 0 ].attributes.padding, { desktop: { top: '0px', left: '20px' }, mobile: { top: '0px' } } );
 	assert.deepEqual( moved[ 0 ].innerBlocks[ 0 ].attributes.margin, { desktop: { top: '28px' }, mobile: { top: '18px' } } );
 	for ( const [ extra, more ] of [ [ { backgroundColour: 'surface' }, [] ], [ {}, [ node( 'sgs/heading' ) ] ] ] ) {
 		const kept = [ box( 'ref-wrap', { padding: structuredClone( padding ), ...extra }, [ ...more, rail(), listing() ] ) ];

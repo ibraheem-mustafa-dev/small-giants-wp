@@ -7,5 +7,11 @@
 	{ "file": "lib/apply-looks.mjs", "find": "? { ...item, ...item.edge } : item;", "replace": "? item : item;", "why": "a line is written on what draws it" },
 	{ "file": "lib/apply-looks.mjs", "find": "( /^border-(width|style|color)$/.test( prop ) && lines( d.look, prop ) === lines( c.look, prop ) ) || ", "replace": "", "why": "a style on a side with no line is no difference" },
 	{ "file": "lib/apply-space.mjs", "find": "( e.clientHeight || r.height", "replace": "( r.height", "why": "a tilted part is judged by its own size, not its bounds" },
-	{ "file": "lib/apply-space.mjs", "find": "look.color = inkOf( e );", "replace": "", "why": "an icon is read by its ink" }
+	{ "file": "lib/apply-space.mjs", "find": "look.color = inkOf( e );", "replace": "", "why": "an icon is read by its ink" },
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "add( e, dot ? 'mark' : 'box', e.textContent, r );",
+		"replace": "add( e, dot ? 'mark' : 'box', e.textContent.slice( 0, 60 ), r );",
+		"why": "a card and the photo box in it get one name when the markup opens with spaces"
+	}
 ]

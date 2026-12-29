@@ -1,5 +1,11 @@
 [
 	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "box.top = '0px';",
+		"replace": "delete box.top;",
+		"why": "a wrapper whose top space moved to the layout is left with no vertical padding, so the site's section padding fills it"
+	},
+	{
 		"file": "lib/site-build-shop-blocks.mjs",
 		"find": "const sort = 'toolbar' === place ? findBlock( tree, 'woocommerce/catalog-sorting' ) : null;",
 		"replace": "const sort = null;",

@@ -7,7 +7,7 @@ import fs from 'fs';
 // lib/ledger-twins.mjs), then by words, control name, and place. An element with no partner is a difference row; the dimming behind a panel is read
 // from the screen. collectInPage and dimFitInPage run in the page; everything else is pure.
 import { sameValue } from '../../parity/lib/compare.mjs';
-import { divergenceFor } from '../../parity/lib/divergences.mjs';
+import { blockClass, divergenceFor } from '../../parity/lib/divergences.mjs';
 import { shrunkToFit } from '../../parity/lib/text-shrink.mjs';
 import { BOX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
@@ -1095,8 +1095,8 @@ export function rankLedgerRows( ledger, divergences, surface ) {
 	for ( const r of rows ) {
 		const [ , element = null ] = ELEMENT_STATE.exec( r.state ?? '' ) ?? [];
 		const state = String( r.state ?? '' ).replace( ELEMENT_STATE, '' ) || ledger.reads?.[ 0 ]?.state;
-		const block = r.block ? `sgs-${ String( r.block ).replace( /^sgs\//, '' ) }` : null;
-		const ruled = mine.find( ( e ) => ( r.widths || [] ).some( ( w ) => divergenceFor( [ 'transform' === e.property && 'translate' === r.key ? { ...e, property: 'translate' } : e ], { state: element ?? state, width: w }, { key: r.key, ref: r.ref, block, ...( 'hover' === element ? { kind: 'hover' } : {} ), ...( r.pseudo ? { pseudo: r.pseudo } : {} ) } ) ) );
+		const block = r.block ? blockClass( r.block ) : null;
+		const ruled = mine.find( ( e ) => ( r.widths || [] ).some( ( w ) => divergenceFor( [ 'transform' === e.property && 'translate' === r.key ? { ...e, property: 'translate' } : e ], { state: element ?? state, width: w }, { key: r.key, ref: r.ref, block, part: r.slot ?? '', ...( 'hover' === element ? { kind: 'hover' } : {} ), ...( r.pseudo ? { pseudo: r.pseudo } : {} ) } ) ) );
 		if ( ruled ) {
 			out.accepted.push( { ...r, ruling: `${ ruled.id } (${ ruled.expected?.rule ?? `value ${ ruled.expected?.value }` }): ${ ruled.reason }` } );
 		} else if ( 'focus' === element && /^(?:outline|box-shadow)/.test( r.key ) ) {

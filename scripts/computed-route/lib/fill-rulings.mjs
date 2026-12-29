@@ -3,8 +3,8 @@
 // ruled value. Entries Fill wrote itself (breakpoint snaps) record what Fill did and rule nothing here.
 import { fillWrote, holdsValue, match } from './ledger.mjs';
 import { partSelector } from './fill-part-css.mjs';
+import { blockClass as classOf } from '../../parity/lib/divergences.mjs';
 
-const classOf = ( block ) => `sgs-${ String( block ).replace( /^sgs\//, '' ) }`;
 const ruledOnly = ( entries ) => entries.filter( ( e ) => ! fillWrote( e ) );
 // The block a ruling is about: the one it states, else the block type its node names.
 const blockOf = ( e ) => e.block ?? ( e.node.includes( '/' ) ? e.node : null );

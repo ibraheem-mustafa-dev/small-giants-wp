@@ -673,7 +673,8 @@
     },
     "reason": "The dots keep the block's faint pale ring, which the draft does not draw.",
     "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")",
-    "part": "swatch-dot"
+    "part": "swatch-dot",
+    "on": "sgs-option-picker__swatch"
   },
   {
     "id": "D-41",
@@ -690,7 +691,8 @@
     "reason": "The filter options wrap onto a new line instead of sliding off the screen.",
     "decided": "2026-12-16 Bean's ruling (\"how we already use them across the site on like the shop and help pages where they wrap to another line when there's not enough space\"); repeated for the help page on 2026-12-19 (D-35)",
     "block": "woocommerce/product-filter-chips",
-    "part": "chip-list"
+    "part": "chip-list",
+    "on": "sgs-filter-look"
   },
   {
     "id": "D-42",

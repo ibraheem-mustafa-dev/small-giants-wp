@@ -79,3 +79,13 @@ test( 'MUST FAIL: a line that differs is written on the photo that draws it', as
 test( 'negative control: a frame that nothing fills takes its own line', async () => {
 	assert.deepEqual( await run( { draft: `${ size }.card__photo{border:2px solid rgb(58,42,34)}`, clone: `${ size }.card__photo{border:2px solid rgb(200,0,0)}`, body: frame } ), [ '.card__photo{border-color:rgb(58, 42, 34)}' ] );
 } );
+
+test( 'MUST FAIL: a card and the photo box in it are two parts, however much space the markup puts before their first words', async () => {
+	const css = '.card__in{display:block;background:rgb(255,255,255);border:1px solid rgb(230,225,218)}.card__photo{display:block;height:80px;background:rgb(243,240,235)}';
+	const gap = '\n'.repeat( 70 );
+	const draft = `<div class="card__in">${ gap }<a class="card__photo">${ gap }<span>Photo to come</span>${ gap }</a>${ gap }<p>Aviator Classic</p></div>`;
+	const clone = '<div class="card__in"><a class="card__photo"><span>Photo to come</span></a><p>Aviator Classic</p></div>';
+	assert.deepEqual( await run( { draft: css, clone: css, body: draft, cloneBody: clone } ), [] );
+	// The photo box alone differs: the rule is the photo box's own ground, never the card's.
+	assert.deepEqual( await run( { draft: css, clone: css.replace( 'rgb(243,240,235)', 'rgb(1,2,3)' ), body: draft, cloneBody: clone } ), [ '.card__in .card__photo{background-color:rgb(243, 240, 235)}' ] );
+} );

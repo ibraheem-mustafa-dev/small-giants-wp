@@ -1,5 +1,6 @@
 // Fill resolution state (FR-47-4 steps 2 and 3): the run state built once, the baselines an element is judged against,
 // the divergence ledger view and the spacing-ownership plan per node.
+import { blockClass } from '../../parity/lib/divergences.mjs';
 import { HOVER_PROPS } from '../../parity/lib/collect.mjs';
 import { blockSchema, splitProperty, LOOSE } from './resolve.mjs';
 import { keyOfSlot } from './slot-key.mjs';
@@ -64,7 +65,6 @@ export function pairedGap( priorProp, prior, prop, draft ) {
 	}
 	return out;
 }
-export const slugClass = ( name ) => `sgs-${ name.replace( /^sgs\//, '' ) }`;
 export const json = ( v ) => JSON.stringify( v );
 
 // A draft's per-width values as one readable value: the value itself when every width agrees, else { width: value }. `of`: the
@@ -560,7 +560,7 @@ export function ledgerView( st, rec, ref, prop, draft, pseudo ) {
 	for ( const w of Object.keys( draft ).map( Number ) ) {
 		for ( const state of st.ledgerStates.length ? st.ledgerStates : [ undefined ] ) {
 			// An entry naming a part is held by the pass over every write (lib/fill-rulings.mjs), which knows each write's part.
-			const e = ledgerMatch( st.ledger, { ref, block: slugClass( rec.name ), part: '', property: prop, state, width: w, kind: 'style', pseudo: pseudo || null } );
+			const e = ledgerMatch( st.ledger, { ref, block: blockClass( rec.name ), part: '', property: prop, state, width: w, kind: 'style', pseudo: pseudo || null } );
 			if ( e ) {
 				if ( 'value' in e.expected && HOVER_PROPS.includes( prop ) && '*' !== e.state ) {
 					// The walker judges this entry against hover rows too, and Fill reads the rest state: a decided hover

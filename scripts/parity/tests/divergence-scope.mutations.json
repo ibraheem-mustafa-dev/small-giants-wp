@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/divergences.mjs", "find": "return entries.filter( ( e ) => ! e.surfaces || e.surfaces.includes( cfg.name ) );", "replace": "return entries;", "why": "a ruling about the shop excuses every page" },
+	{ "file": "lib/divergences.mjs", "find": "if ( blockClass( e.block ) !== diff.block ) {", "replace": "if ( diff.block && blockClass( e.block ) !== diff.block ) {", "why": "a ruling about one block excuses rows that name none" },
+	{ "file": "lib/divergences.mjs", "find": "'' === ( diff.path ?? '' ) );", "replace": "true );", "why": "a ruling with no part covers every part of its block" },
+	{ "file": "lib/divergences.mjs", "find": "s.endsWith( `__${ e.part }` )", "replace": "s", "why": "a ruling about one part covers its neighbours" },
+	{ "file": "lib/divergences.mjs", "find": "if ( e.on && steps", "replace": "if ( false && steps", "why": "a part whose class has another name is never found" },
+	{ "file": "lib/ref-trace.mjs", "find": "|[0-9a-f]{12})$/", "replace": ")$/", "why": "a block with Custom CSS is named by its per-instance id" }
+]

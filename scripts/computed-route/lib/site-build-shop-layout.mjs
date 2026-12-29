@@ -51,7 +51,9 @@ const childLayoutAttrs = () => [ 'layout', ...attrsFor( openDb(), CONTAINER ).fi
 const carried = ( template ) => /^\d+(?:\.\d+)?(?:px|r?em|%)(?:\s|$)/.test( String( template?.desktop ?? template ?? '' ).trim() );
 
 // The space above a wrapper's two branches becomes the layout's own margin, so a row put ahead of the layout (the theme's
-// chosen-filter chips) sits above that space. Changes both settings objects: the wrapper's and the layout's.
+// chosen-filter chips) sits above that space. The wrapper keeps a zero there: with no vertical padding of its own it would take the
+// site's section padding (layout-tokens.css, `sgs-container--section-pad`). Changes both settings objects: the wrapper's and the
+// layout's.
 function moveTopSpace( own, layout ) {
 	const padding = structuredClone( own.padding || {} );
 	for ( const [ tier, box ] of Object.entries( padding ) ) {
@@ -59,14 +61,10 @@ function moveTopSpace( own, layout ) {
 			continue;
 		}
 		layout.margin = { ...layout.margin, [ tier ]: { top: box.top } };
-		delete box.top;
-		if ( ! Object.keys( box ).length ) {
-			delete padding[ tier ];
-		}
+		box.top = '0px';
 	}
 	if ( layout.margin ) {
 		own.padding = padding;
-		Object.keys( padding ).length || delete own.padding;
 	}
 }
 

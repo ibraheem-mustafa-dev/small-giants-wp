@@ -188,7 +188,8 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			}
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
-			items.push( { kind, name: String( name ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, tag: e.tagName.toLowerCase(),
+			// A box is named by its first letters without the spaces: those between its parts are the markup's, not the visitor's.
+			items.push( { kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
 				...( layer ? { layer } : {} ),
@@ -210,7 +211,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			} else if ( painted ) {
 				// A small empty dot or knob placed on its own is a mark, as one a pseudo element draws is.
 				const dot = 'absolute' === c.position && ! e.children.length && ! e.textContent.trim() && r.width <= 32 && r.height <= 32;
-				add( e, dot ? 'mark' : 'box', e.textContent.slice( 0, 60 ), r );
+				add( e, dot ? 'mark' : 'box', e.textContent, r );
 			}
 			const words = [ ...e.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() );
 			if ( words.length ) {

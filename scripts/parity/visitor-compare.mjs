@@ -41,6 +41,22 @@ if ( ! first && path.resolve( was ) === path.resolve( out ) ) {
 const { opener } = await import( pathToFileURL( path.resolve( opt( 'open' ) ) ) );
 fs.mkdirSync( out, { recursive: true } );
 
+// Opens a page until every font it names has arrived, at most `tries` times: one that failed to load draws the words in another
+// font, and every width then differs. Returns { page, missing (the fonts still not there) }.
+async function withFonts( open, tries = 3 ) {
+	for ( let i = 1; ; i++ ) {
+		const page = await open();
+		const missing = await page.evaluate( async () => {
+			await Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) );
+			return [ ...new Set( [ ...document.fonts ].filter( ( f ) => 'error' === f.status ).map( ( f ) => `${ f.family } ${ f.weight }` ) ) ];
+		} );
+		if ( ! missing.length || i >= tries ) {
+			return { page, missing };
+		}
+		await page.context().close();
+	}
+}
+
 async function settle( page ) {
 	await page.evaluate( async () => {
 		await Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) );
@@ -80,9 +96,12 @@ async function one( job ) {
 	const pages = [];
 	try {
 		for ( const side of [ 'draft', 'clone' ] ) {
-			const p = await opener( browser, side, job.page, job.width );
-			pages.push( p );
-			await holdPosts( p );
+			const { page, missing } = await withFonts( () => opener( browser, side, job.page, job.width ) );
+			pages.push( page );
+			if ( missing.length ) {
+				console.log( `${ job.page } ${ job.width }: the ${ side } is drawn without ${ missing.join( ', ' ) }, so every size of its words is suspect` );
+			}
+			await holdPosts( page );
 		}
 		for ( let step = 1; step <= 8; step++ ) {
 			const got = await Promise.all( pages.map( async ( p ) => {

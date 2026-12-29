@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
+import { blockClass as slugClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { replaceFile, withFileLock } from './file-lock.mjs';
 
@@ -64,24 +65,7 @@ export function load( file ) {
 	return entries;
 }
 
-const slugClass = ( node ) => 'sgs-' + node.replace( /^sgs\//, '' );
-
-// The names a block's own box goes by, as a setting's element.
-export const OWN_BOX = [ '', 'root', 'wrapper' ];
-
-// Whether an entry's `part` covers an element of its block: an entry naming no part covers the block's own box only, `*` the box
-// and every part, a name that part alone (a slot written in words is covered by any one of its words).
-export function partCovers( ruled, part ) {
-	const at = String( part ?? '' ).toLowerCase();
-	if ( '*' === ruled ) {
-		return true;
-	}
-	if ( ! ruled ) {
-		return OWN_BOX.includes( at );
-	}
-	const name = String( ruled ).toLowerCase();
-	return at === name || at.split( /\s+/ ).includes( name );
-}
+export { OWN_BOX, partCovers } from '../../parity/lib/divergences.mjs';
 
 // The element paths a row sits on: its own `path` (a walker report row), or `paths` (a measurement, which holds every
 // path of its traced pair). Null when the row names none.
