@@ -8,9 +8,8 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-27.** The 77 faults and their leftovers are built, tested and on `main` (last code commit `6239fb73f`); nothing is deployed. All three sites were recloned to prove them, and no clone is running.
-- **The 77 faults** left by the last reclones are in `.claude/causes/2026-12-26-reclone-faults.json`, approved by Bean on 26 December and all built. Never regenerate it, and never change a cause or fix in it: both drop the approval. `close` needs each fault's `after`.
-- **The reclones** (`g1`, 27 December) run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). They lack only `1978e43c8` and `6239fb73f`, which came after the first two sites' code. `fw21.db` is the database they used; `fw22.db` is free to reseed. The `g2` runs replace them; each run copy's earlier rulings file and no-effect notes are kept beside them as `*.before-g2`.
+- **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
+- **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). Each run copy's earlier rulings file and no-effect notes are kept as `*.before-g2`.
 - **Resume here (2026-12-29, 01:50):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are built, tested together and pushed at `0c7af7c2e`; nothing is deployed. The three sites are being recloned one after another from that commit, label `g2` (`A:/sgs-tmp/tmp/go-g2.sh`, log `A:/sgs-tmp/m29/g2.txt`, database `fw23.db`, never to be reseeded while they run); each is compared with its draft and with `g1` by `A:/sgs-tmp/m29/vcg2.sh <mm|ec|in>` into `A:/sgs-tmp/m28/vc-<site>-g2`. Then: answer every lost row, check states, hover, movement, extra widths, Safari and Firefox, fill `after` for the 153 and the 77, close both.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
 
