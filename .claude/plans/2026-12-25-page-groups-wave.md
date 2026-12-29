@@ -10,8 +10,15 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). Each run copy's earlier rulings file and no-effect notes are kept as `*.before-g2`.
-- **Resume here (2026-12-29, 01:50):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are built, tested together and pushed at `0c7af7c2e`; nothing is deployed. The three sites are being recloned one after another from that commit, label `g2` (`A:/sgs-tmp/tmp/go-g2.sh`, log `A:/sgs-tmp/m29/g2.txt`, database `fw23.db`, never to be reseeded while they run); each is compared with its draft and with `g1` by `A:/sgs-tmp/m29/vcg2.sh <mm|ec|in>` into `A:/sgs-tmp/m28/vc-<site>-g2`. Then: answer every lost row, check states, hover, movement, extra widths, Safari and Firefox, fill `after` for the 153 and the 77, close both.
+- **Resume here (2026-12-29, 03:05):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed; nothing is deployed. The first reclone (`g2`) of Mama's showed three faults of this build, fixed at `d27b2ab42`. The three sites are now being recloned, label `g2b`, Mama's then Eye Care then Indus (`A:/sgs-tmp/tmp/go-g2b.sh`, log `A:/sgs-tmp/m29/g2b.txt`, database `fw23.db`, never to be reseeded meanwhile); each is compared by `A:/sgs-tmp/m29/vcg3.sh <mm|ec|in>` into `A:/sgs-tmp/m28/vc-<site>-g2b`. Two more faults of this build are open (next section). Then: answer every lost row, check states, hover, movement, widths, Safari and Firefox, fill `after` for the 153 and the 77, close both.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault that this build did not cause waits for a yes.
+
+## What the first reclone showed (29 December, 03:00)
+
+- **Fixed:** an applier asked twice for its place to write, so the new last pass wrote on no page (`lib/apply-hold.mjs`); the Gifts page's "nothing matches" message was refused by Fill (`skeleton.mjs`); D-38 named the buy box, not `sgs/gift-order`, which stopped home and product.
+- **Open, faults of this build:** (1) a shop card's description holds a line height of 1.45 and `descLineHeightUnit: normal`, and the second wins, so its lines sit 3.75px closer than the draft; (2) the checkout's gift box lost `giftFieldsBackground` and `giftFieldsBorderColour`, and its root got the heading font at 22px as Custom CSS, so "for me" sits 14.5px low. Compare trees with `A:/sgs-tmp/m29/fd.py`, a write's reason with `fr.py`, lost rows with `lostsum.py`.
+- **Old blind spot, not from this build:** Solve and the walk open Mama's My account page signed out, which sends them to Sign in, so nothing on it is compared. `g1` had the same gap. For Bean's next list.
+- **Not faults:** the shop's and Help page's buttons wrap (D-41, D-35).
 
 ## The last group and Bean's answers (29 December, 01:05)
 
