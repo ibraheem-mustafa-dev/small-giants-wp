@@ -134,7 +134,7 @@ const EYE_CARE = () => ( { source: shopDraft( 'eye-care-ward-end' ), list: '{{ r
 
 test( 'MUST FAIL: the draft\'s empty shop words are read by structure from its listing\'s own list; a draft with none gives nothing', () => {
 	const words = ( args ) => {
-		const { look, ...rest } = emptyStateOf( args ) || {};
+		const { look, inline, clears, ...rest } = emptyStateOf( args ) || {};
 		return look ? rest : null;
 	};
 	assert.deepEqual( words( EYE_CARE() ), { title: 'Nothing matches all of that.', text: 'Loosen a filter, or message me and I\'ll see what I can find.', action: 'Clear filters' } );

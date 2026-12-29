@@ -1,7 +1,7 @@
 {
  "block": "sgs/choice-flow",
- "scriptHash": "31084a3aaaf8ccc1",
- "measured": "2026-12-28, on the local scratch site local-mediatest-verdicts running the plugin build of aa235bca8, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "fb8df7d5f37a858b",
+ "measured": "2026-12-29, on the local scratch site local-mediatest-verdicts running the plugin build of 78717a9eb, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "flowLayout",

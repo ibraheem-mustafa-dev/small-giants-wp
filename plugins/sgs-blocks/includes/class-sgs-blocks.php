@@ -180,6 +180,9 @@ final class SGS_Blocks {
 
 		// Price choices on the price filter's chips (`sgsChipPriceChoices`).
 		require_once SGS_BLOCKS_PATH . 'includes/product-filter-price-choices.php';
+
+		// Links that clear filters from the "nothing matches" message (`#clear-filters`, `#clear-price`).
+		require_once SGS_BLOCKS_PATH . 'includes/product-filter-clear-links.php';
 		// The brand strip's cache of which brands the shop lists a product for, cleared when a product changes.
 		require_once SGS_BLOCKS_PATH . 'includes/brand-strip-visible-cache.php';
 

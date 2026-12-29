@@ -5,8 +5,10 @@
 //     is made from, for emptiness (`! <list>.length` or `<list>.length === 0`, alone or inside a condition);
 //   - its words are the texts inside it (the first a title when there are two or more, the next the sentence, its button or
 //     link the action's words);
-//   - its look is the part the draft states inline: the box's padding, and the title's and the sentence's size, weight,
-//     colour (the box's where they state none) and margins (the button keeps the site's own button look);
+//   - its look is the part the draft states inline: the box's padding, border and corners, and the title's and the sentence's
+//     size, weight, colour (the box's where they state none) and margins (the button keeps the site's own button look; one
+//     written inside the sentence is a link in it, with the weight and underline the draft states);
+//   - `clears`: the state keys its button sets back, which name the filters it clears;
 //   - a draft with no empty state gets the theme's own sentence.
 import { madeFrom } from './draft-list.mjs';
 import { resolveName, subtree } from './intake-ast.mjs';
@@ -47,6 +49,33 @@ function sides( style, name ) {
 	return Object.keys( out ).length ? out : null;
 }
 
+// The border and corners a box states inline, as a container's settings: one width, style and colour for every side.
+function frameOf( s ) {
+	const [ , width, style, colour ] = /^([\d.]+px)\s+([a-z]+)\s+(\S.*)$/.exec( s.border || '' ) || [];
+	const radius = /^[\d.]+(px|%)$/.exec( s[ 'border-radius' ] || '' )?.[ 0 ];
+	return {
+		...( width ? { borderWidth: { top: width, right: width, bottom: width, left: width }, borderStyle: style, borderColour: colour } : {} ),
+		...( radius ? { borderRadius: { desktop: { topLeft: radius, topRight: radius, bottomRight: radius, bottomLeft: radius } } } : {} ),
+	};
+}
+
+// The look a link inside the sentence takes from the draft's button: its weight and underline, and the sentence's colour
+// where it states none.
+function linkLookOf( element ) {
+	const s = declared( element );
+	const underlined = /underline/.test( s[ 'text-decoration' ] || s[ 'text-decoration-line' ] || '' );
+	return { linkColour: s.color || 'currentcolor', linkUnderline: underlined ? 'always' : 'none', ...( s[ 'font-weight' ] ? { linkFontWeight: s[ 'font-weight' ] } : {} ) };
+}
+
+// The state keys the action's press sets: the keys of the object its handler gives `setState`.
+function clearsOf( L, element ) {
+	const press = element && Object.entries( element.attrs || {} ).find( ( [ k ] ) => 'onclick' === k.toLowerCase() )?.[ 1 ];
+	const name = HOLE.exec( press || '' )?.[ 1 ];
+	return [ ...new Set( ( name ? valuesOf( L, name ) : [] ).flatMap( ( v ) => subtree( L, v ) )
+		.filter( ( n ) => 'CallExpression' === n.type && 'setState' === n.callee?.property?.name && 'ObjectExpression' === n.arguments[ 0 ]?.type )
+		.flatMap( ( n ) => n.arguments[ 0 ].properties.map( ( x ) => x.key?.name ?? x.key?.value ) ).filter( Boolean ) ) ];
+}
+
 // The settings one element's inline look gives its block; `inherited`: the box's colour.
 function lookOf( element, inherited ) {
 	const s = declared( element );
@@ -56,7 +85,7 @@ function lookOf( element, inherited ) {
 	return { ...( size ? { fontSize: { desktop: Number( size ) } } : {} ), ...( s[ 'font-weight' ] ? { fontWeight: s[ 'font-weight' ] } : {} ), ...( colour ? { textColour: colour } : {} ), ...( margin ? { margin: { desktop: margin } } : {} ) };
 }
 
-// { title, text, action, look: { box, title, text } } of the empty state the shop's draft (`source`) shows for its listing's
+// { title, text, action, inline, clears, look: { box, title, text, link } } of the empty state the shop's draft (`source`) shows for its listing's
 // list (`list`, the listing loop's `{{ name }}`), or null.
 export function emptyStateOf( { source, list } ) {
 	const L = source && list ? logicOf( source ) : null;
@@ -84,8 +113,9 @@ export function emptyStateOf( { source, list } ) {
 			const text = rest[ title ? 1 : 0 ];
 			const box = declared( elements( sc )[ 0 ] );
 			const padding = sides( box, 'padding' );
-			return { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action,
-				look: { box: padding ? { padding: { desktop: padding } } : {}, title: title ? lookOf( title.element, box.color ) : {}, text: lookOf( text.element, box.color ) } };
+			const inline = Boolean( action && elements( text.element ).includes( action.element ) );
+			return { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action, inline, clears: clearsOf( L, action?.element ),
+				look: { box: { ...( padding ? { padding: { desktop: padding } } : {} ), ...frameOf( box ) }, ...( inline ? { link: linkLookOf( action.element ) } : {} ), title: title ? lookOf( title.element, box.color ) : {}, text: lookOf( text.element, box.color ) } };
 		}
 	}
 	return null;

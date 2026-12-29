@@ -49,3 +49,26 @@ test( 'filters that narrow something other than product cards are a problem, and
 	assert.equal( find( out.skeleton, 'woocommerce/product-collection' ).length, 0 );
 	assert.equal( JSON.stringify( out.skeleton ).includes( 'narrowsListing' ), false );
 } );
+
+// The draft's "nothing matches" message: a framed sentence with a button in it that sets one filter's state back.
+const messageSource = ( press ) => `<x-dc><div><sc-for list="{{ results }}" as="p"><a></a></sc-for><sc-if value="{{ none }}"><div style="border:2px dashed #3A2A22;border-radius:24px;padding:28px">Nothing in that budget yet. <button onClick="{{ ${ press } }}" style="font-weight:700;text-decoration:underline">Show every budget</button></div></sc-if></div></x-dc>
+<script type="text/x-dc" data-dc-script>class Component extends DCLogic { state = { occ: 'born', budget: 'any' };
+renderVals() { const results = window.M.filter( p => p.occ === this.state.occ ); return { results, none: results.length === 0, clearBudget: () => this.setState( { budget: 'any' } ), other: () => this.setState( { open: false } ) }; } }</script>`;
+const facets = [ { key: 'occ', slug: 'moment', kind: 'value' }, { key: 'budget', slug: 'budget', kind: 'price' } ];
+
+test( 'MUST FAIL: the message keeps the draft\'s frame, and its button clears the one filter whose state it sets back', () => {
+	const out = listPass( { skeleton: page(), inventory, source: messageSource( 'clearBudget' ), rule, facets } );
+	const [ box1 ] = find( out.skeleton, 'woocommerce/product-collection-no-results' )[ 0 ].innerBlocks;
+	assert.deepEqual( [ box1.attributes.borderStyle, box1.attributes.borderWidth.left, box1.attributes.borderColour, box1.attributes.borderRadius.desktop.topLeft ], [ 'dashed', '2px', '#3A2A22', '24px' ] );
+	const [ words ] = box1.innerBlocks;
+	assert.equal( words.attributes.text, 'Nothing in that budget yet. <a href="#clear-price">Show every budget</a>' );
+	assert.deepEqual( [ words.attributes.linkFontWeight, words.attributes.linkUnderline, words.attributes.linkColour ], [ '700', 'always', 'currentcolor' ] );
+	assert.equal( box1.innerBlocks.length, 1 );
+} );
+
+test( 'a button that sets back no filter clears them all, and a list with no message in the draft gets the plain sentence', () => {
+	const all = listPass( { skeleton: page(), inventory, source: messageSource( 'other' ), rule, facets } );
+	assert.match( JSON.stringify( find( all.skeleton, 'sgs/text' ) ), /#clear-filters/ );
+	const plain = listPass( { skeleton: page(), inventory, source, rule, facets } );
+	assert.doesNotMatch( JSON.stringify( plain.skeleton ), /#clear-/ );
+} );

@@ -1,7 +1,7 @@
 {
  "block": "sgs/wishlist-panel",
- "scriptHash": "6a0d13f9f1fd91ae",
- "measured": "2026-12-27, on the local scratch site local-mediatest-verdicts running the plugin build of 24240987e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "5d618fe2fc0cdfa2",
+ "measured": "2026-12-29, on the local scratch site local-mediatest-verdicts running the plugin build of 78717a9eb, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "barBackgroundColour",
@@ -498,31 +498,6 @@
    ]
   },
   {
-   "setting": "cardBackgroundColour",
-   "part": "sgs-wishlist-panel__card",
-   "props": [
-    "background-color"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
    "setting": "cardBackgroundColourHover",
    "part": "sgs-wishlist-panel__card",
    "props": [
@@ -552,81 +527,6 @@
    "part": "sgs-wishlist-panel__card",
    "props": [
     "background-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "cardBorderColour",
-   "part": "sgs-wishlist-panel__card",
-   "props": [
-    "border-color"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "cardBorderColourHover",
-   "part": "sgs-wishlist-panel__card",
-   "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "cardBorderColourHover",
-   "part": "sgs-wishlist-panel__card",
-   "props": [
-    "border-color"
    ],
    "state": "hover",
    "tiers": [],

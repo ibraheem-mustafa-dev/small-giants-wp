@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/draft-shop-empty.mjs", "find": ", ...frameOf( box ) }", "replace": " }", "why": "the message loses the draft's frame" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "inline ? { link: linkLookOf( action.element ) } : {}", "replace": "{}", "why": "the link keeps the site's own link look" },
+	{ "file": "lib/skeleton-filter-rail.mjs", "find": ".filter( ( f ) => state.clears.includes( f.key ) )", "replace": "", "why": "the button clears every filter by name" },
+	{ "file": "lib/skeleton-filter-rail.mjs", "find": "cleared.join( ',' ) || 'filters'", "replace": "cleared.join( ',' )", "why": "a button that names no filter clears nothing" },
+	{ "file": "lib/skeleton-filter-rail.mjs", "find": "text: PLAIN_EMPTY.text, textAlign: centre", "replace": "text: PLAIN_EMPTY.text + ' #clear-filters', textAlign: centre", "why": "a list with no message in the draft gets a clearing address" }
+]

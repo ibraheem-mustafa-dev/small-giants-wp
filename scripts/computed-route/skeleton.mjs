@@ -197,7 +197,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// (lib/skeleton-commerce-region.mjs::regionRun: the shop's product collection, its cards and their state copies).
 	const draftFile = p.draftDir && p.draftIndex ? path.join( p.draftDir, p.draftIndex ) : null;
 	// A page's own filtered product list goes inside one filterable product collection (lib/skeleton-filter-rail.mjs::listPass).
-	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null, rule: facts.decisions.rules?.commerceRegion?.roles?.shop } );
+	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [] } );
 	r.skeleton = listed.skeleton;
 	const railed = railPass( { inventory, proposal: r.proposal, skeleton: r.skeleton, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null } );
 	Object.assign( r.proposal, railed.proposal );

@@ -239,13 +239,31 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	return { key: rail.key, attributes: { ...rule.attributes }, ...( rule.ownAlternativeBelow ? { ownAlternativeBelow: { ...rule.ownAlternativeBelow } } : {} ), inner, groups: groups.map( ( x ) => ( { kind: x.kind, key: x.group.key, label: x.label.key, ...( x.facet ? { facet: x.facet.slug } : {} ) } ) ), notes, reason: `${ rule.reason } (${ groups.length } group(s): ${ said.join( ', ' ) })` };
 }
 
+// The blocks of a filtered list's "nothing matches" message: the draft's sentence and its button, which clears the filters
+// whose state it sets back (every filter where it names none of them). The address is one the plugin turns into the page's own
+// without those filters (includes/product-filter-clear-links.php). A list with no message in the draft gets the plain sentence.
+function emptyWords( state, facets ) {
+	const centre = { desktop: 'center' };
+	const esc = ( s ) => String( s ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' );
+	if ( ! state ) {
+		return [ { name: 'sgs/text', attributes: { text: PLAIN_EMPTY.text, textAlign: centre }, innerBlocks: [] } ];
+	}
+	const cleared = ( facets || [] ).filter( ( f ) => state.clears.includes( f.key ) ).map( ( f ) => ( 'price' === f.kind ? 'price' : f.slug ) );
+	const url = `#clear-${ cleared.join( ',' ) || 'filters' }`;
+	const text = state.inline ? `${ esc( state.text ) } <a href="${ url }">${ esc( state.action ) }</a>` : esc( state.text );
+	return [
+		{ name: 'sgs/text', attributes: { text, textAlign: centre, ...state.look.text, ...state.look.link }, innerBlocks: [] },
+		...( state.inline ? [] : [ { name: 'sgs/button', attributes: { label: state.action, url }, innerBlocks: [] } ] ),
+	];
+}
+
 // A page's own filtered product list (lib/skeleton-rules.mjs places its chips as WooCommerce filters and marks each
 // `narrowsListing`, the key of the element holding the product cards). WooCommerce's filters count and filter only the product
 // collection they sit in, so: the listing becomes the collection's product template (the first card, bound to the loop's
 // product) and its no-results block (the draft's own "nothing matches" sentence), and the run of sibling blocks from the first
 // filter to the list goes inside one filterable product collection. `rule`: rules.commerceRegion.roles.shop (the collection's
-// block and settings); `source`: the draft file. Returns { skeleton, run, notes, problems }; the marks are always removed.
-export function listPass( { skeleton, inventory, source = null, rule } ) {
+// block and settings); `source`: the draft file; `facets`: the catalogue's filters. Returns { skeleton, run, notes, problems }; the marks are always removed.
+export function listPass( { skeleton, inventory, source = null, rule, facets = [] } ) {
 	const walk = ( list ) => ( list || [] ).flatMap( ( n ) => [ n, ...walk( n.innerBlocks ) ] );
 	const key = walk( skeleton ).find( ( n ) => n.narrowsListing )?.narrowsListing;
 	if ( ! key ) {
@@ -267,7 +285,7 @@ export function listPass( { skeleton, inventory, source = null, rule } ) {
 	const list = items[ 0 ]?.membership?.find( ( x ) => 'sc-for' === x.kind )?.list ?? null;
 	const state = emptyStateOf( { source, list: list?.replace( /[{}\s]/g, '' ) } );
 	const centre = { desktop: 'center' };
-	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: [ { name: 'sgs/text', attributes: { text: state?.text ?? PLAIN_EMPTY.text, textAlign: centre, ...state?.look.text }, innerBlocks: [] } ] } ] };
+	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: emptyWords( state, facets ) } ] };
 	// One card stands for every product the list shows: it names no product of its own (the collection gives it one).
 	const { productId, ...bound } = cards[ 0 ].attributes || {};
 	const card = { ...cards[ 0 ], attributes: bound, itemTemplate: true, eachRecord: true };
@@ -292,5 +310,5 @@ export function listPass( { skeleton, inventory, source = null, rule } ) {
 	const place = ( l ) => l.flatMap( ( n ) => ( n === listing ? [ n, none ] : [ { ...n, ...( n.innerBlocks ? { innerBlocks: place( n.innerBlocks ) } : {} ) } ] ) );
 	const inside = place( holder.slice( first, last + 1 ) );
 	holder.splice( first, last - first + 1, { name: rule.block, attributes, innerBlocks: inside } );
-	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters${ state ? `; its empty state's "${ state.action }" action is not built (the filters' own clearing chip does it)` : '' }` ], problems: [] };
+	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters` ], problems: [] };
 }
