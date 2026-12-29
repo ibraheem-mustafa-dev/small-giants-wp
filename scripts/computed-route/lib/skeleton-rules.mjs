@@ -1448,13 +1448,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 
 	// A row of chips that narrows a page's own loop of catalogue products by one of the draft's filters is WooCommerce's attribute
 	// filter in chips (single choice, starting on the chip the draft shows chosen, its match-everything chip the clearing one), in the
-	// wrapper and row box the category filter takes. `listing` names the element lib/skeleton-filter-rail.mjs::listPass turns into the
-	// collection's product list. Null on a WooCommerce surface, for chips that narrow no tile loop, and for chips no filter names.
+	// wrapper and row box the category filter takes. A filter by price bands is WooCommerce's price filter holding the same chips,
+	// each with its band's words and ends (`sgsChipPriceChoices`), so a repriced product moves by itself. `listing` names the element
+	// lib/skeleton-filter-rail.mjs::listPass turns into the collection's product list. Null on a WooCommerce surface, for chips that
+	// narrow no tile loop, and for chips no filter names.
 	const listFilter = ( chips ) => {
 		const C = R.optionSetFilter?.categoryFilter;
-		const group = R.filterRail?.groups?.facet;
 		const style = R.filterRail?.displayStyles?.choice;
-		if ( ! C || ! group || ! style || surface.commerce?.role || ! surface.facets?.length ) {
+		if ( ! C || ! style || surface.commerce?.role || ! surface.facets?.length ) {
 			return null;
 		}
 		const listing = [ ...tiles.listings ].find( ( key ) => {
@@ -1466,8 +1467,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 		const hitsOf = ( f ) => chips.filter( ( c ) => f.terms.some( ( t ) => norm( t.name ) === norm( m.words( c ) ) ) );
-		const facet = surface.facets.find( ( f ) => 'price' !== f.kind && hitsOf( f ).length >= 2 && chips.length - hitsOf( f ).length <= 1 );
-		if ( ! facet ) {
+		const facet = surface.facets.find( ( f ) => hitsOf( f ).length >= 2 && chips.length - hitsOf( f ).length <= 1 );
+		const group = R.filterRail?.groups?.[ 'price' === facet?.kind ? 'price' : 'facet' ];
+		if ( ! facet || ! group ) {
 			return null;
 		}
 		const named = hitsOf( facet );
@@ -1476,10 +1478,21 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const looks = chips.map( ( c ) => String( c.attrs?.style ?? '' ) );
 		const odd = chips.filter( ( c, i ) => 1 === looks.filter( ( l ) => l === looks[ i ] ).length );
 		const start = chips.length > 2 && 1 === odd.length && named.includes( odd[ 0 ] ) ? odd[ 0 ] : null;
-		const settings = { sgsChipSingle: true, ...( start ? { sgsChipStartTerm: slugify( m.words( start ) ) } : {} ), ...( all ? { sgsChipAllLabel: String( m.words( all ) ).trim() } : {} ) };
+		const allWords = all ? { sgsChipAllLabel: String( m.words( all ) ).trim() } : {};
+		// A price band: the draft's words for its chip and the ends the catalogue read from the draft's own test.
+		const band = ( c ) => {
+			const term = facet.terms.find( ( t ) => norm( t.name ) === norm( m.words( c ) ) );
+			return { label: String( m.words( c ) ).trim(), from: String( term.min ?? '' ), to: String( term.max ?? '' ) };
+		};
+		const settings = 'price' === facet.kind
+			? { sgsChipSingle: true, ...allWords, sgsChipPriceChoices: named.map( band ) }
+			: { sgsChipSingle: true, ...( start ? { sgsChipStartTerm: slugify( m.words( start ) ) } : {} ), ...allWords };
 		const counted = chips.some( ( c ) => m.blockKids( c ).some( ( k ) => /^\d+$/.test( norm( m.words( k ) ) ) ) );
-		const attribute = { name: group.name, facet: facet.slug, attributes: { ...structuredClone( group.attributes || {} ), displayStyle: style, showCounts: counted }, innerBlocks: [ { name: style, attributes: settings, innerBlocks: [] } ] };
-		const wrapper = { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ attribute ] };
+		const inner = [ { name: style, attributes: settings, innerBlocks: [] } ];
+		const filtering = 'price' === facet.kind
+			? { name: group.name, attributes: {}, innerBlocks: inner }
+			: { name: group.name, facet: facet.slug, attributes: { ...structuredClone( group.attributes || {} ), displayStyle: style, showCounts: counted, hideEmpty: false }, innerBlocks: inner };
+		const wrapper = { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ filtering ] };
 		const block = C.rowBox ? { name: C.rowBox.name, attributes: { ...( C.rowBox.attributes || {} ) }, innerBlocks: [ wrapper ] } : wrapper;
 		return { ...block, listing, reason: `the chips narrow the page's list of products by the draft's filter "${ facet.label }"` };
 	};

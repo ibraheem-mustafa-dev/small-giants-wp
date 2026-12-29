@@ -50,6 +50,8 @@
  * - Filter chips and sort "look": chip font weight, border width, painted colours and a count pill on
  *   `woocommerce/product-filter-chips`, and a border, radius, fill and weight on `woocommerce/catalog-sorting`
  *   — see product-filter-look.js (frontend rule: includes/product-filter-look.php).
+ * - Price choices: named price buttons on `woocommerce/product-filter-chips` inside the price filter.
+ *   See product-filter-price-choices.js.
  * - Product Collection "Minimum card width": adds a per-device `sgsCardMinWidth` length
  *   control to `woocommerce/product-collection` only — see product-collection-card-min.js
  *   (frontend rule: includes/product-collection-card-min.php).
@@ -73,6 +75,7 @@ import './page-breadcrumbs-panel';
 import './product-collection-same-term';
 import './product-filter-chips-gap';
 import './product-filter-look';
+import './product-filter-price-choices';
 import './commerce-look';
 // The shop's Customizer settings as attributes of the shop template's blocks (shop plan Task 2).
 import './shop-settings';

@@ -187,6 +187,7 @@
 				"sgsChipSelectedOffsetY": { "type": "string", "default": "", "role": "layout", "css_property": "translate-y", "css_element": "chip-selected", "css_state": "current", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipStartTerm": { "type": "string", "default": "", "role": "behaviour", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipSingle": { "type": "boolean", "default": false, "role": "behaviour", "blocks": [ "woocommerce/product-filter-chips" ] },
+				"sgsChipPriceChoices": { "type": "array", "default": [], "role": "behaviour", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsSortBackground": { "type": "string", "default": "", "role": "visual", "css_property": "background-color", "css_element": "sort-select", "blocks": [ "woocommerce/catalog-sorting" ] },
 				"sgsSortBorderColour": { "type": [ "string", "object" ], "default": "", "role": "visual", "css_property": "border-color", "css_element": "sort-select", "blocks": [ "woocommerce/catalog-sorting" ] },
 				"sgsSortBorderWidth": { "type": [ "string", "object" ], "default": "", "role": "visual", "css_property": "border-width", "css_element": "sort-select", "blocks": [ "woocommerce/catalog-sorting" ] },

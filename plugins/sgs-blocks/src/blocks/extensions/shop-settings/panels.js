@@ -19,6 +19,7 @@ import {
 	ResponsiveOverride,
 	SgsBooleanField,
 	SgsFreeTextField,
+	OptionsListControl,
 	SgsGapControl,
 	SgsLengthControl,
 } from '../../../components';
@@ -294,9 +295,21 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 			);
 		case 'options-list':
 			return (
-				<OptionsListRow
-					keyLabel={ strings.keyLabel }
-					wordsLabel={ strings.wordsLabel }
+				<OptionsListControl
+					columns={ [
+						{
+							key: 'value',
+							label:
+								strings.keyLabel ||
+								__( 'Ordering key', 'sgs-blocks' ),
+						},
+						{
+							key: 'label',
+							label:
+								strings.wordsLabel ||
+								__( 'Words shown', 'sgs-blocks' ),
+						},
+					] }
 					label={ label }
 					help={ help }
 					rows={ Array.isArray( value ) ? value : [] }
@@ -484,73 +497,6 @@ function TaxonomyListRow( { label, help, rows, onChange, wordsLabel } ) {
 				}
 			>
 				{ __( 'Add a filter', 'sgs-blocks' ) }
-			</Button>
-		</fieldset>
-	);
-}
-
-/**
- * The sort menu and the saved headings: rows of a key and the words shown for it.
- *
- * @param {Object}   props              Props.
- * @param {string}   props.label        Label.
- * @param {string}   props.help         Help line.
- * @param {Object[]} props.rows         Stored rows.
- * @param {Function} props.onChange     Receives the next rows.
- * @param {string}   [props.keyLabel]   Label of the key column (default the sort menu's).
- * @param {string}   [props.wordsLabel] Label of the words column.
- * @return {JSX.Element} The rows.
- */
-function OptionsListRow( {
-	label,
-	help,
-	rows,
-	onChange,
-	keyLabel = __( 'Ordering key', 'sgs-blocks' ),
-	wordsLabel = __( 'Words shown', 'sgs-blocks' ),
-} ) {
-	const update = ( index, key, next ) =>
-		onChange(
-			rows.map( ( row, i ) =>
-				i === index ? { ...row, [ key ]: next } : row
-			)
-		);
-	return (
-		<fieldset className="sgs-shop-options-list">
-			<legend>{ label }</legend>
-			{ help && (
-				<p className="components-base-control__help">{ help }</p>
-			) }
-			{ rows.map( ( row, index ) => (
-				<div key={ index } className="sgs-shop-options-list__row">
-					<SgsFreeTextField
-						label={ keyLabel }
-						value={ row.value || '' }
-						onChange={ ( next ) => update( index, 'value', next ) }
-					/>
-					<SgsFreeTextField
-						label={ wordsLabel }
-						value={ row.label || '' }
-						onChange={ ( next ) => update( index, 'label', next ) }
-					/>
-					<Button
-						variant="tertiary"
-						isDestructive
-						onClick={ () =>
-							onChange( rows.filter( ( r, i ) => i !== index ) )
-						}
-					>
-						{ __( 'Remove row', 'sgs-blocks' ) }
-					</Button>
-				</div>
-			) ) }
-			<Button
-				variant="secondary"
-				onClick={ () =>
-					onChange( [ ...rows, { value: '', label: '' } ] )
-				}
-			>
-				{ __( 'Add a row', 'sgs-blocks' ) }
 			</Button>
 		</fieldset>
 	);

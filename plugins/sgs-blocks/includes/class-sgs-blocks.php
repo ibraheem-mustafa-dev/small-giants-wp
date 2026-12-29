@@ -177,6 +177,9 @@ final class SGS_Blocks {
 		// only. Adds the per-device `sgsChipGap` length as a scoped <style> rule.
 		require_once SGS_BLOCKS_PATH . 'includes/product-filter-chips-gap.php';
 		require_once SGS_BLOCKS_PATH . 'includes/product-filter-look.php';
+
+		// Price choices on the price filter's chips (`sgsChipPriceChoices`).
+		require_once SGS_BLOCKS_PATH . 'includes/product-filter-price-choices.php';
 		// The brand strip's cache of which brands the shop lists a product for, cleared when a product changes.
 		require_once SGS_BLOCKS_PATH . 'includes/brand-strip-visible-cache.php';
 

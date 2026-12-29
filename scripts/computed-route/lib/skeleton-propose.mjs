@@ -425,7 +425,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			};
 			node.innerBlocks = r.inner.map( copy );
 			r.listing && ( node.narrowsListing = r.listing );
-			const filterNames = [ R.filterRail?.groups?.category?.name, R.filterRail?.groups?.facet?.name ];
+			const filterNames = [ R.filterRail?.groups?.category?.name, R.filterRail?.groups?.facet?.name, R.filterRail?.groups?.price?.name ];
 			const taxonomy = [ ...( ( n ) => { const all = ( x ) => [ x, ...x.innerBlocks.flatMap( all ) ]; return all( n ); } )( node ) ].find( ( n ) => filterNames.includes( n.name ) );
 			Object.assign( taxonomy ?? node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
 			// A row box reads the chip row's own box and the filter inside it the chips: one element, read by both on purpose.

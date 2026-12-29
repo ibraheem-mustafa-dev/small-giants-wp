@@ -65,6 +65,7 @@ export { default as SavedPostPicker } from './SavedPostPicker';
 export { default as DateTimePickerField } from './DateTimePickerField';
 export { default as SgsBooleanField } from './SgsBooleanField';
 export { default as SgsFreeTextField } from './SgsFreeTextField';
+export { default as OptionsListControl } from './OptionsListControl';
 export { default as SgsMultiSelectField } from './SgsMultiSelectField';
 export { default as ColumnShapePicker } from './ColumnShapePicker';
 export { activeShapeKey, weightsToTrack } from './ColumnShapePicker';

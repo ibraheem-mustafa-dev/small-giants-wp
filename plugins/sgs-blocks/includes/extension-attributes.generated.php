@@ -153,6 +153,7 @@ return array(
 	'sgsChipMinHeight' => array( 'type' => 'string' ),
 	'sgsChipPadding' => array( 'type' => 'object' ),
 	'sgsChipPaintButtons' => array( 'type' => 'boolean' ),
+	'sgsChipPriceChoices' => array( 'type' => 'array' ),
 	'sgsChipRadius' => array( 'type' => array( 'string', 'object' ) ),
 	'sgsChipSelectedOffsetX' => array( 'type' => 'string' ),
 	'sgsChipSelectedOffsetY' => array( 'type' => 'string' ),

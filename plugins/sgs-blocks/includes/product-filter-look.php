@@ -445,6 +445,9 @@ function sgs_inject_filter_look( $block_content, $block ) {
  * @return string[] Parameter names; empty for an unknown type.
  */
 function sgs_chip_group_param_keys( string $type ): array {
+	if ( 'price' === $type ) {
+		return array( 'min_price', 'max_price' );
+	}
 	if ( 0 === strpos( $type, 'attribute/' ) ) {
 		$name = substr( $type, 10 );
 		return '' === $name ? array() : array( 'filter_' . $name, 'query_type_' . $name );
