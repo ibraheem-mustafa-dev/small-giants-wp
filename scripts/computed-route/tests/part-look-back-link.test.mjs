@@ -48,6 +48,12 @@ test( 'the link itself takes the padding, through the block\'s own CSS', async (
 	const looks = cssLooksOf( { block: 'sgs/account', live: LIVE, build: { noSetting: [ { block: 'sgs/account', part: 'headerBack', property: 'padding', draft: { 1440: { top: 6, right: 0, bottom: 6, left: 0 } } } ] }, reads: { headerBack: { 1440: found } } } );
 	assert.equal( looks.find( ( l ) => 'headerBack' === l.part && 'padding' === l.property ).selector, '.sgs-account__header-back' );
 } );
+test( 'the link drawn as the whole of its line is marked as taking no room of its own, and a link apart from the line is not', async () => {
+	const found = await back( 'a{padding:6px 0}' );
+	const of = ( line ) => cssLooksOf( { block: 'sgs/account', live: LIVE, locators: { headerBackLine: LINE }, build: { noSetting: [ { block: 'sgs/account', part: 'headerBack', property: 'padding', draft: {} } ] }, reads: { headerBack: { 1440: found }, headerBackLine: { 1440: line } } } ).find( ( l ) => 'headerBack' === l.part && 'padding' === l.property );
+	assert.equal( of( found ).inLine, true );
+	assert.equal( of( found.map( ( i ) => ( { ...i, key: `${ i.key }>other` } ) ) ).inLine, undefined );
+} );
 
 test( 'a view\'s own part is looked up on the live page where the block names its place there, and no other view part is', () => {
 	const group = json( 'part-locators.json' ).groups.account;

@@ -337,6 +337,9 @@ test( 'MUST FAIL: a plain link keeps the room above and below its words, and a b
 	assert.doesNotMatch( of( 'note', room ), /display/, 'not a link' );
 	assert.doesNotMatch( of( 'back', { top: 0, right: 8, bottom: 0, left: 8 } ), /display/, 'no room above or below' );
 	assert.doesNotMatch( of( 'back', room, [ look( 'back', 'background-color', '#ffffff' ) ] ), /display/, 'a button is a box already' );
+	const carried = run( [ look( 'back', 'padding', room, { inLine: true } ) ], { markup } ).css;
+	assert.match( carried, /sgs-account__back \{ padding: 6px 0/ );
+	assert.doesNotMatch( carried, /display/, 'its line already takes the room in its margin' );
 } );
 
 test( 'MUST FAIL: a rule that displays an element leaves one the block has put away hidden, and a rule that says nothing of display is as it was', () => {

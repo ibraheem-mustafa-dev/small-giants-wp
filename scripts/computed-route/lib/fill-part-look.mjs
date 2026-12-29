@@ -1266,7 +1266,7 @@ export const controlHeight = ( byWidth ) => statedAcross( byWidth, ( i ) => {
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
 // A tick's size, gap and margin land on the part's live selector, else the one `beyondSettings` names for it.
 // `apart` marks a look the draft draws differently from the box the part sits in. `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
-export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
+export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {}, locators = {} } ) {
 	const where = sharedParts( reads );
 	const apart = apartFromHolder( reads );
 	const tickSelector = ( part ) => live[ part ] ?? ( 'string' === typeof beyond[ part ] ? beyond[ part ] : beyond[ part ]?.selector ) ?? null;
@@ -1284,7 +1284,10 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} }
 			return mark && live[ part ] ? [ { block, part, selector: live[ part ], property: ICON_MARK, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, mark ] ) ), state: 'rest', ...where( part ) } ] : [];
 		} ),
 	];
-	return all.map( ( l ) => ( apart( l.part, l.property ) ? { ...l, apart: true } : l ) );
+	// A control drawn as the whole of a line that carries its padding in the line's margin (`padInMargin`): the padding takes no room of its own.
+	const lines = Object.keys( locators ).filter( ( p ) => locators[ p ].padInMargin );
+	const inLine = ( part ) => lines.some( ( line ) => line !== part && oneWithHolder( part, line, reads ) );
+	return all.map( ( l ) => ( { ...l, ...( apart( l.part, l.property ) ? { apart: true } : {} ), ...( inLine( l.part ) ? { inLine: true } : {} ) } ) );
 }
 
 // The look name of a drawing a draft element carries beside its words that the live block draws no mark for (data/part-locators.json `iconMark`).

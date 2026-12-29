@@ -642,8 +642,8 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			const at = into.get( key ) ?? { sel: ruled, props: [], still: !! look.still };
 			at.props.push( { property: look.property, values: written } );
 			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
-			// ground of its own, is one already.
-			if ( 'padding' === look.property && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! painted.display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
+			// ground of its own, is one already, and a link whose room is carried by its line's margin (`inLine`) takes none.
+			if ( 'padding' === look.property && ! look.inLine && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! painted.display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
 				at.props.push( { property: 'display', values: { [ WIDTHS.at( -1 ) ]: 'inline-block' } } );
 			}
 			into.set( key, at );
