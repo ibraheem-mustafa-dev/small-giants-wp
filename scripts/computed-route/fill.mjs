@@ -51,6 +51,7 @@ import { inventoriesOfDraft, unshownConditions } from './lib/fill-unread.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
 import { fillRunRows } from './lib/run-ledger-fill.mjs';
 import { fillStates, targetSnap } from './lib/fill-state.mjs';
+import { hostFillWrites } from './lib/fill-ancestor.mjs';
 import { lateFocusRests } from './lib/fill-state-focus.mjs';
 import { itemsPartOf } from './lib/apply-motion-items.mjs';
 import { draftSources, revealMarkWrites } from './lib/fill-reveal-marks.mjs';
@@ -456,6 +457,8 @@ export async function fillSurface( o ) {
 		// The main pass's unmapped rows are passed on: a held state value is not written beside a resting value the main pass left open (lib/fill-state.mjs::holdDefaults).
 		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot, open: result.unmapped } );
 		result.writes.push( ...states.writes );
+		// The state pass holds a field's fill in a state at its resting value: a hold of the form's own fill is the form's alone too.
+		hostFillWrites( { db, nodes, flat, out: result } );
 		result.notes.push( ...heldVariants );
 		result.notes.push( ...appearing.notes, ...formSteps.notes );
 		result.notes.push( ...defectLooks.listed.map( ( d ) => `draft defect ${ d.draftId } (${ d.state } ${ d.prop }, ${ d.declared }): the draft never paints it; built from the code value ${ JSON.stringify( d.built ) } by width; listed for Bean (intake.json draftDefects, FR-48-69)` ), ...defectLooks.gaps.map( ( g ) => `draft defect ${ g.draftId } (${ g.state } ${ g.prop }${ g.width ? ` at ${ g.width }px` : '' }): not built: ${ g.reason }` ) );

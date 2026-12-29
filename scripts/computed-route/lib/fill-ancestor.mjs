@@ -147,7 +147,8 @@ function checked( row, outcome ) {
 
 // A child's own fill that its host already writes: the child's rule outranks the host's, so a copy of the host's value would keep
 // the host's exact value from painting. Only where the child's fill differs (at rest, or in a state the draft declares) is it
-// written; a hold of the host's own value in a state goes with it. Returns how many writes were taken back.
+// written; a hold of the host's own value in a state goes with it, unless the child keeps a resting fill of its own. Run after
+// Fill's resting pass and again after its state pass, which writes those holds. Returns how many writes were taken back.
 export function hostFillWrites( st ) {
 	const paints = new Map();
 	const paint = ( block, attr ) => {
@@ -162,7 +163,8 @@ export function hostFillWrites( st ) {
 		for ( let i = st.nodes[ w.index ].parent; null !== i; i = st.nodes[ i ].parent ) {
 			const held = paint( st.nodes[ i ].name, base ) ? st.flat[ i ].attributes?.[ base ] : undefined;
 			if ( undefined !== held ) {
-				return json( held ) === json( w.after );
+				const own = w.attr === base ? undefined : st.flat[ w.index ].attributes?.[ base ];
+				return json( held ) === json( w.after ) && ( undefined === own || json( own ) === json( held ) );
 			}
 		}
 		return false;

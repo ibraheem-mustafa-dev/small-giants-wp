@@ -37,6 +37,17 @@ test( 'a hover fill the draft draws differently stays; another setting is untouc
 	assert.deepEqual( r.field, { fieldBackgroundHover: 'accent', placeholder: 'surface-white' } );
 } );
 
+test( 'a field drawn in its own fill keeps a hover hold of the form\'s value', () => {
+	const r = run( 'surface-white', { fieldBackground: 'surface-cool', fieldBackgroundHover: 'surface-white' } );
+	assert.equal( r.taken, 0 );
+} );
+
+test( 'a hover hold written after the resting fill was taken back goes too', () => {
+	const r = run( 'surface-white', { fieldBackgroundHover: 'surface-white' } );
+	assert.equal( r.taken, 1 );
+	assert.deepEqual( r.field, {} );
+} );
+
 test( 'a field with no form above keeps its fill', () => {
 	const nodes = [ skeleton( 'sgs/form-field-text', null, 0 ) ];
 	const st = { db, nodes, flat: [ { attributes: { fieldBackground: 'white' } } ], out: { writes: [ { index: 0, block: 'sgs/form-field-text', attr: 'fieldBackground', after: 'white' } ] } };
