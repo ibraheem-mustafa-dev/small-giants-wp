@@ -6,16 +6,17 @@ import { hostFillWrites } from '../lib/fill-ancestor.mjs';
 
 const db = openDb();
 
+// The skeleton node holds no setting a writer makes: what is written sits on the tree node, `st.flat`.
+const skeleton = ( name, parent, index ) => ( { index, name, parent, node: { attributes: {} } } );
+
 // A form holding `form` as its field fill, with one text field holding `field`.
 function run( form, field, extra = {} ) {
-	const nodes = [
-		{ index: 0, name: 'sgs/form', parent: null, node: { attributes: { fieldBackground: form } } },
-		{ index: 1, name: 'sgs/form-field-text', parent: 0, node: { attributes: { ...field, ...extra } } },
-	];
+	const nodes = [ skeleton( 'sgs/form', null, 0 ), skeleton( 'sgs/form-field-text', 0, 1 ) ];
+	const flat = [ { attributes: { fieldBackground: form } }, { attributes: { ...field, ...extra } } ];
 	const writes = [ { index: 0, block: 'sgs/form', attr: 'fieldBackground', after: form }, ...Object.entries( field ).map( ( [ attr, after ] ) => ( { index: 1, block: 'sgs/form-field-text', attr, after } ) ) ];
-	const st = { db, nodes, out: { writes } };
+	const st = { db, nodes, flat, out: { writes } };
 	const taken = hostFillWrites( st );
-	return { taken, field: nodes[ 1 ].node.attributes, writes: writes.map( ( w ) => `${ w.index }:${ w.attr }` ) };
+	return { taken, field: flat[ 1 ].attributes, writes: writes.map( ( w ) => `${ w.index }:${ w.attr }` ) };
 }
 
 test( 'a field fill that repeats the form fill is not written, nor its hold on hover', () => {
@@ -37,7 +38,7 @@ test( 'a hover fill the draft draws differently stays; another setting is untouc
 } );
 
 test( 'a field with no form above keeps its fill', () => {
-	const nodes = [ { index: 0, name: 'sgs/form-field-text', parent: null, node: { attributes: { fieldBackground: 'white' } } } ];
-	const st = { db, nodes, out: { writes: [ { index: 0, block: 'sgs/form-field-text', attr: 'fieldBackground', after: 'white' } ] } };
+	const nodes = [ skeleton( 'sgs/form-field-text', null, 0 ) ];
+	const st = { db, nodes, flat: [ { attributes: { fieldBackground: 'white' } } ], out: { writes: [ { index: 0, block: 'sgs/form-field-text', attr: 'fieldBackground', after: 'white' } ] } };
 	assert.equal( hostFillWrites( st ), 0 );
 } );

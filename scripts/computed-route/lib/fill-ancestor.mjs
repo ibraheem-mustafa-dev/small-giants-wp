@@ -160,7 +160,7 @@ export function hostFillWrites( st ) {
 			return false;
 		}
 		for ( let i = st.nodes[ w.index ].parent; null !== i; i = st.nodes[ i ].parent ) {
-			const held = paint( st.nodes[ i ].name, base ) ? st.nodes[ i ].node.attributes?.[ base ] : undefined;
+			const held = paint( st.nodes[ i ].name, base ) ? st.flat[ i ].attributes?.[ base ] : undefined;
 			if ( undefined !== held ) {
 				return json( held ) === json( w.after );
 			}
@@ -168,7 +168,7 @@ export function hostFillWrites( st ) {
 		return false;
 	} );
 	for ( const w of taken ) {
-		delete st.nodes[ w.index ].node.attributes[ w.attr ];
+		delete st.flat[ w.index ].attributes[ w.attr ];
 		st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
 	}
 	return taken.length;
