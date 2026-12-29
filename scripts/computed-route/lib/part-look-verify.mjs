@@ -25,6 +25,9 @@ const ON_ROOT = /^:(?:has|not)\(/;
 // element `cardTitle`; one element, two spellings of its name).
 export const elementOf = ( elements, part ) => elements?.[ part ] ?? elements?.[ String( part ).replace( /-([a-z0-9])/g, ( m, c ) => c.toUpperCase() ) ] ?? null;
 
+// The parts whose live places are looked up: the group's own, and each part of a view (`viewParts`) the block names a place for.
+export const liveNames = ( { parts, viewParts = {}, named } ) => [ ...Object.keys( parts ), ...Object.keys( viewParts ).filter( ( p ) => named?.[ p ] ) ];
+
 export function liveSelectorsFor( { parts, blockKey, table, map, elements, short, block = null } ) {
 	const selectors = {};
 	const none = {};

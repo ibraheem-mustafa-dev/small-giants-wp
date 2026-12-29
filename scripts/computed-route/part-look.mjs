@@ -61,7 +61,7 @@ import { entranceHomes } from './lib/part-look-entrance.mjs';
 import { paintByPart } from './lib/fill-motion-painters.mjs';
 import { heldHover, hoverLooks } from './lib/part-look-hover-css.mjs';
 import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
-import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
+import { blockElementsOf, liveNames, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
 import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
 import { itemSpacing, unusedLooks } from './lib/part-look-item-spacing.mjs';
@@ -426,7 +426,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			refusals.push( ...unlocatedParts( loc.placedWhereDrawn ? null : group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
 		}
 		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
-		const live = liveOf( Object.keys( group.parts ) );
+		const live = liveOf( liveNames( { parts: group.parts, viewParts: viewPartsOf( group ), named: liveMap?.blocks?.[ loc.block ] } ) );
 		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
 		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
 		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot, record: recordRows( db, loc.block ).rows } );

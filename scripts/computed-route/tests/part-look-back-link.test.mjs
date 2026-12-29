@@ -6,6 +6,7 @@ import test, { after, before } from 'node:test';
 import { buildLook, cssLooksOf, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
+import { liveNames } from '../lib/part-look-verify.mjs';
 
 const json = ( name ) => JSON.parse( fs.readFileSync( new URL( `../data/${ name }`, import.meta.url ), 'utf8' ) );
 const LINE = json( 'part-locators.json' ).groups.account.viewParts.headerBackLine;
@@ -46,4 +47,10 @@ test( 'the link itself takes the padding, through the block\'s own CSS', async (
 	const found = await back( 'a{padding:6px 0}' );
 	const looks = cssLooksOf( { block: 'sgs/account', live: LIVE, build: { noSetting: [ { block: 'sgs/account', part: 'headerBack', property: 'padding', draft: { 1440: { top: 6, right: 0, bottom: 6, left: 0 } } } ] }, reads: { headerBack: { 1440: found } } } );
 	assert.equal( looks.find( ( l ) => 'headerBack' === l.part && 'padding' === l.property ).selector, '.sgs-account__header-back' );
+} );
+
+test( 'a view\'s own part is looked up on the live page where the block names its place there, and no other view part is', () => {
+	const group = json( 'part-locators.json' ).groups.account;
+	const names = liveNames( { parts: group.parts, viewParts: group.viewParts, named: LIVE } );
+	assert.deepEqual( names.filter( ( p ) => ! group.parts[ p ] ), [ 'headerBack' ] );
 } );
