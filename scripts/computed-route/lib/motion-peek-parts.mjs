@@ -5,6 +5,9 @@
 // blocks of the page; the image is the effect's Image setting.
 import { colourOf } from './motion-effect-element.mjs';
 
+// A card whose pointer-tracked image reveal is on, among the children of the box that holds the cards.
+const CARD = '& > [data-sgs-cursor-field="image-reveal"]';
+
 const decl = ( e, name ) => ( e?.style?.static || [] ).find( ( [ n ] ) => n === name )?.[ 1 ];
 const px = ( v ) => {
 	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
@@ -68,4 +71,23 @@ export function peekParts( { host, template } ) {
 		layerValues: layerColourOf( layerEl ) ? { layerColour: layerColourOf( layerEl ) } : null,
 		image: imageAt ? { key: imageAt[ 0 ], id: imageAt[ 1 ].attrs?.id ?? imageAt[ 1 ].attrs?.src ?? null } : null,
 	};
+}
+
+// What the draft paints round a reveal that no setting of the effect holds, as one rule for the box that holds the cards: the
+// ring's shadow, and the words' glow (a custom property the card's hover declares and the draft's CSS draws as a text shadow).
+// The card is the nearest element above the layer that declares a hover look. keys: the card node's template elements; css: the draft's CSS text. '' when the draft paints neither.
+export function revealSurroundCss( { keys, template, css = [] } ) {
+	const host = keys.find( ( key ) => peekParts( { host: key, template } ) );
+	if ( ! host ) {
+		return '';
+	}
+	const { ring, layer } = peekParts( { host, template } );
+	const shadow = ring ? String( decl( template.elements[ ring ], 'box-shadow' ) ?? 'none' ).trim() : 'none';
+	const sheet = css.join( '\n' );
+	let card = template.elements[ template.elements[ layer ].parent ];
+	while ( card && ! card.pseudo?.hover ) {
+		card = template.elements[ card.parent ];
+	}
+	const glow = ( card?.pseudo?.hover?.static || [] ).find( ( [ name ] ) => name.startsWith( '--' ) && new RegExp( `text-shadow\\s*:\\s*var\\(\\s*${ name }\\s*[,)]` ).test( sheet ) )?.[ 1 ];
+	return [ 'none' !== shadow && '' !== shadow ? `${ CARD } { --sgs-ring-shadow: ${ shadow }; }` : '', glow ? `${ CARD }:hover { text-shadow: ${ glow }; }` : '' ].filter( Boolean ).join( ' ' );
 }

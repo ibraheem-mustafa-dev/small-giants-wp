@@ -11,7 +11,7 @@ import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { classify, writesNothing } from './motion-layers.mjs';
 import { effectPresetFor, tokenTypes, clientTokens, clientPalette } from './motion-tokens.mjs';
 import { writeEffect, loadEffectOffers, PANEL_LISTS } from './motion-effects.mjs';
-import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, declaredAttr, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
+import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, declaredAttr, draftCssOf, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
 import { accountedIds, accountedAt, targetKey, silentRows, makeHomeOf, readingProgressHandover, motionWidths, styleSourceIds } from './fill-motion-account.mjs';
 import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer, widestSample } from './fill-motion-element.mjs';
 import { templateValueLoop, existsAt } from './motion-loops.mjs';
@@ -21,6 +21,8 @@ import { setRecord } from './motion-set.mjs';
 import { stateRows } from './state-vocab.mjs';
 import { setAttr } from './tree.mjs';
 import { scopeKeyOf } from './fill-width-gate.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
+import { revealSurroundCss } from './motion-peek-parts.mjs';
 import { parseTemplateKey, templateKey, templateKeyOf } from './fact-key.mjs';
 import { hoverDriver, statedDrivers, treeChain, withHoverSource } from './hover-driver.mjs';
 import { staggerPlans, applyStagger } from './fill-motion-stagger.mjs';
@@ -768,6 +770,14 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			const behaviours = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( Boolean );
 			if ( behaviours.length ) {
 				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), revealImage: () => revealImageFor( revealImages.get( n.index ), media ), mdb, hasAttr, keys } );
+				// The ring's shadow and the words' glow round an image reveal are no setting of the effect: they are the Custom CSS
+				// of the box that holds the cards. A draft read from a URL gives no CSS list, so its folder is read.
+				const holder = behaviours.some( ( x ) => written.has( x.r.id ) && x.b.effects?.some( ( e ) => 'cursor-field' === e.effect && 'image-reveal' === e.values?.field ) ) ? flat[ nodes[ n.parent ]?.index ] : null;
+				const surround = holder ? revealSurroundCss( { keys, template, css: draftCss.length ? draftCss : draftCssOf( draftFolder ) } ) : '';
+				for ( const w of surround ? scopedCssPuts( holder, { css: surround, label: 'The image reveal: ring shadow and word glow', index: nodes[ n.parent ].index, why: 'image reveal' } ) : [] ) {
+					const { before, after } = setAttr( holder, { attr: w.attr, value: w.value, merge: 'replace' } );
+					out.writes.push( { node: refOf( holder ), index: nodes[ n.parent ].index, block: nodes[ n.parent ].name, slot: '', prop: w.prop, attr: w.attr, before, after, widths: [], how: 'motion' } );
+				}
 			}
 		}
 		flush();

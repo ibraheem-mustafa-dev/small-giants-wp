@@ -2,13 +2,15 @@
 // as in-flow blocks (IN-179: the range cards came out 320 to 405px against the draft's 140 to 160px), and the effect carries the ring's geometry,
 // the hover radius and a named row for the layer's image (A10-C2). The recogniser's verdict decides (lib/motion-behaviours.mjs::peekOf: a pointer
 // handler writing the pointer's position), never a class name.
+import path from 'node:path';
+import os from 'node:os';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { N, run, find } from './fixtures/skeleton-widgets/build.mjs';
 import { recogniseBehaviour } from '../lib/motion-behaviours.mjs';
 import { peekReveals } from '../lib/skeleton-peek-layer.mjs';
-import { peekParts } from '../lib/motion-peek-parts.mjs';
+import { peekParts, revealSurroundCss } from '../lib/motion-peek-parts.mjs';
 import { REVEAL_IMAGE_SLOT } from '../lib/fill-skeleton.mjs';
 import { takeRevealImages } from '../lib/fill-reveal-image.mjs';
 import { motionWrites } from '../lib/fill-motion.mjs';
@@ -217,4 +219,46 @@ test( 'controls: a layer with no background of its own, or a translucent one, gi
 	assert.equal( at( [] ), undefined );
 	assert.equal( at( [ [ 'background-color', 'rgba(234, 244, 247, 0.5)' ] ] ), undefined );
 	assert.equal( at( [ [ 'background-color', 'rgb(1, 2, 3)' ] ] ), '#010203' );
+} );
+
+// The ring's shadow and the words' glow are no setting of the effect: they are the Custom CSS of the box holding the cards.
+const GLOW = '0 1px 0 rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.95)';
+const SHADOW = 'rgba(20, 40, 60, 0.45) 0px 12px 30px -8px';
+const surroundMotion = ( { draftFolder, sheet = 'div{text-shadow:var(--ts,none)}', hover = [ [ '--pk', '1' ], [ '--ts', GLOW ] ] } = {} ) => {
+	const f = fixture( 'indus' );
+	const elements = structuredClone( f.elements );
+	elements[ `${ P }481` ].pseudo = { hover: { static: hover } };
+	const css = [ '[data-peek]:hover{--pr:90px;--pk:1}', '[data-peek-layer]{clip-path:circle(var(--pr,0px) at var(--mx,50%) var(--my,50%));transition:clip-path .4s cubic-bezier(.16,.84,.32,1);}', sheet ];
+	const card = ( index ) => ( { index, parent: 0, name: 'sgs/container', targets: [ { id: `${ index }:`, slot: '', finder: { tpl: `${ P }481#${ index - 1 }` } } ] } );
+	const nodes = [ { index: 0, parent: null, name: 'sgs/container', targets: [] }, card( 1 ), card( 2 ) ];
+	const flat = nodes.map( ( n, i ) => ( { name: 'sgs/container', attributes: {}, ref: `r${ i }` } ) );
+	motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: f.records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: { elements }, draftCss: draftFolder ? [] : css, draftFolder } );
+	return flat;
+};
+
+test( 'the box holding the reveal cards takes the draft\'s ring shadow and hover word glow as Custom CSS, once', () => {
+	const [ holder, card ] = surroundMotion();
+	assert.equal( holder.attributes.sgsCustomCss, `& > [data-sgs-cursor-field="image-reveal"] { --sgs-ring-shadow: ${ SHADOW }; } & > [data-sgs-cursor-field="image-reveal"]:hover { text-shadow: ${ GLOW }; }` );
+	assert.ok( holder.attributes.sgsCustomCssId );
+	assert.equal( card.attributes.sgsCustomCss, undefined, 'the card holds none of it' );
+} );
+
+test( 'a node read at an element above the cards takes the glow from the card\'s own hover look', () => {
+	const elements = structuredClone( fixture( 'indus' ).elements );
+	elements[ `${ P }481` ].pseudo = { hover: { static: [ [ '--ts', GLOW ] ] } };
+	const above = elements[ `${ P }481` ].parent;
+	assert.match( revealSurroundCss( { keys: [ above ], template: { elements }, css: [ 'div{text-shadow:var(--ts,none)}' ] } ), /:hover \{ text-shadow: / );
+} );
+
+test( 'a draft read from a URL has its folder read for the glow', ( t ) => {
+	const draftFolder = fs.mkdtempSync( path.join( os.tmpdir(), 'glow-' ) );
+	t.after( () => fs.rmSync( draftFolder, { recursive: true, force: true } ) );
+	fs.writeFileSync( path.join( draftFolder, 'page.html' ), '<div style="text-shadow:var(--ts,none)">a</div>' );
+	const [ holder ] = surroundMotion( { draftFolder } );
+	assert.match( holder.attributes.sgsCustomCss, /:hover \{ text-shadow: / );
+} );
+
+test( 'control: a hover property the draft never draws as a text shadow is no glow', () => {
+	const [ holder ] = surroundMotion( { sheet: 'div{box-shadow:var(--ts,none);text-shadow:var(--ts-other,none)}' } );
+	assert.equal( holder.attributes.sgsCustomCss, `& > [data-sgs-cursor-field="image-reveal"] { --sgs-ring-shadow: ${ SHADOW }; }` );
 } );
