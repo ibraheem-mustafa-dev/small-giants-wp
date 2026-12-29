@@ -100,5 +100,11 @@
 		"find": "write ? withBuildTurn( { site, label: 'apply-options' }, options ) : options()",
 		"replace": "options()",
 		"why": "the site options are written while another process builds"
+	},
+	{
+		"file": "lib/apply-hold.mjs",
+		"find": " || placed.has( channel ) ) {",
+		"replace": " ) {",
+		"why": "an applier's last pass asks for a place it already had, and dies"
 	}
 ]

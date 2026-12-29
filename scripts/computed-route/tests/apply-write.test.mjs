@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { heldForWrite } from '../lib/apply-hold.mjs';
 import { writeAndCheck } from '../lib/apply-write.mjs';
 import { closePending, mergeVerify, openPending, pendingProblem, recordChecks, undoneOf } from '../lib/apply-run-files.mjs';
 
@@ -150,4 +152,20 @@ test( 'MUST FAIL: apply.mjs reads with one browser, closes it before it waits, a
 	assert.ok( closed > 0 && closed < turn );
 	assert.equal( source.match( /patch\( site, [^)]*false \)/g ), null, 'no post is patched outside the writing half' );
 	assert.match( source, /write \? withBuildTurn\( \{ site, label: 'apply-options' \}, options \) : options\(\)/ );
+} );
+
+test( 'MUST FAIL: an applier that writes in two steps waits for its place once, and one whose run ended first still writes nothing', async () => {
+	const channel = Object.assign( new EventEmitter(), { connected: true, said: [], disconnect() {
+		this.connected = false;
+		this.emit( 'disconnect' );
+	}, send( what ) {
+		this.said.push( what );
+		setImmediate( () => this.emit( 'message', 'write' ) );
+	} } );
+	await heldForWrite( channel );
+	await heldForWrite( channel );
+	assert.deepEqual( channel.said, [ 'reads done' ] );
+	const gone = Object.assign( new EventEmitter(), { connected: false, send: () => {} } );
+	await assert.rejects( heldForWrite( gone ), /the site run ended before/ );
+	await assert.rejects( heldForWrite( gone ), /the site run ended before/ );
 } );

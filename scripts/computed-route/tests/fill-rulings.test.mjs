@@ -1,6 +1,10 @@
 // The agreed differences over every look Fill writes (lib/fill-rulings.mjs), matched with the block and the part (lib/ledger.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDb } from '../lib/db.mjs';
 import { match, partCovers, validate } from '../lib/ledger.mjs';
 import { heldWrites, unmatchedRulings, unruledLooks, unruledRows } from '../lib/fill-rulings.mjs';
 import { setAttr } from '../lib/tree.mjs';
@@ -104,4 +108,21 @@ test( 'match: no part is the own box, a part is that part, "*" is all; a row tha
 	assert.equal( match( [ { ...plain, part: '*' } ], { ...row, part: 'switch' } )?.id, 'D-1' );
 	assert.equal( partCovers( 'label', 'Row label' ), true );
 	assert.throws( () => validate( [ { ...plain, part: 3 } ] ), /part must be/ );
+} );
+
+test( 'every site\'s committed ruling names a part its block has', () => {
+	const sites = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'sites' );
+	const real = openDb();
+	let seen = 0;
+	for ( const site of fs.readdirSync( sites ) ) {
+		const file = path.join( sites, site, 'build', 'qa', 'divergences.json' );
+		for ( const e of fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [] ) {
+			const block = e.block ?? ( e.node?.includes( '/' ) ? e.node : null );
+			if ( e.part && '*' !== e.part && 'fill' !== e.by ) {
+				seen++;
+				assert.deepEqual( unmatchedRulings( { entries: [ e ], nodes: [ { name: block } ], surface: e.surfaces?.[ 0 ] ?? e.scope, db: real } ), [], `${ site } ${ e.id }` );
+			}
+		}
+	}
+	assert.ok( seen > 0 );
 } );

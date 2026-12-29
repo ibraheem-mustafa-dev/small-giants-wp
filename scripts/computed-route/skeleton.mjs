@@ -31,6 +31,7 @@ import { handoffRecords } from './lib/skeleton-reveal.mjs';
 import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { loadFacts, decisionsProblems, REPO } from './lib/skeleton-facts.mjs';
 import { proposeSkeleton } from './lib/skeleton-propose.mjs';
+import { decidePaintingSettings } from './lint.mjs';
 import { loopingKeys } from './lib/skeleton-rerun.mjs';
 import { isServedInventory, servedDecisions, servedMotion } from './lib/key-space.mjs';
 import { reviewHtml } from './lib/skeleton-review.mjs';
@@ -199,6 +200,8 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// A page's own filtered product list goes inside one filterable product collection (lib/skeleton-filter-rail.mjs::listPass).
 	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [] } );
 	r.skeleton = listed.skeleton;
+	// The settings the list's own message states are the skeleton's, as every other node's are, so they travel in `decided`.
+	decidePaintingSettings( r.skeleton, db );
 	const railed = railPass( { inventory, proposal: r.proposal, skeleton: r.skeleton, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null } );
 	Object.assign( r.proposal, railed.proposal );
 	r.skeleton = railed.skeleton;

@@ -628,7 +628,7 @@
     "id": "D-38",
     "scope": "Product: the tick box row \"Send it as a gift\"",
     "node": "*",
-    "block": "sgs/buybox",
+    "block": "sgs/gift-order",
     "surfaces": [
       "product"
     ],
