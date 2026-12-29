@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { boxesAt, cardEdges, columnsOf, joinedIn, partLayouts, withoutExtra } from '../lib/fill-part-layout.mjs';
-import { partCssWrites } from '../lib/fill-part-css.mjs';
+import { layoutProps, partCssWrites } from '../lib/fill-part-css.mjs';
 
 const W = [ 1440, 768, 375 ];
 const inst = ( key, x, y, w, h, styles = {} ) => ( { key, box: { x, y, w, h }, styles } );
@@ -193,6 +193,13 @@ test( 'parts in a wrapping draft row stay a wrapping row, and what stands outsid
 		assert.deepEqual( ruleOf( got, '.h' )[ w ], { display: 'flex', 'flex-direction': 'row', 'flex-wrap': 'wrap', 'justify-content': 'flex-start', 'align-items': 'center', gap: '10px 12px' } );
 		assert.deepEqual( ruleOf( got, '.h > div' )[ w ], { display: 'contents' } );
 		assert.deepEqual( [ '.h__t', '.h__c', '.h__p' ].map( ( s ) => ruleOf( got, s )[ w ] ), [ { order: '1', margin: '0', 'flex-basis': 'auto' }, { order: '2', margin: '0', 'flex-basis': 'auto' }, { order: '3', margin: '0', 'flex-basis': '100%' } ] );
+	}
+} );
+
+test( 'every declaration of the wrapping row is one the Custom CSS writer may write', () => {
+	for ( const rule of partLayouts( { layouts: [ HEAD ], reads: headReads( 'wrap' ) } ).rules ) {
+		const stated = new Set( Object.values( rule.css ).flatMap( Object.keys ) );
+		assert.equal( layoutProps( rule ).length, stated.size, rule.sel );
 	}
 } );
 
