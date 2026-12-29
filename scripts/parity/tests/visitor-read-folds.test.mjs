@@ -18,7 +18,7 @@ const said = async ( body ) => {
 };
 
 test( 'MUST FAIL: a closed fold shows its title alone; an open one shows both', async () => {
-	const fold = ( open ) => `<details${ open }><summary>Have these ready</summary><div><p>Your VAT number</p></div></details>`;
+	const fold = ( open ) => `<details${ open }><summary>Have these ready</summary><div style="background:#eee;padding:4px"><p>Your VAT number</p></div></details>`;
 	const [ shut, wide ] = [ await said( fold( '' ) ), await said( fold( ' open' ) ) ];
 	assert.match( shut, /Have these ready/ );
 	assert.doesNotMatch( shut, /Your VAT number/ );

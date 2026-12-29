@@ -166,6 +166,10 @@ ALLOW_RUNTIME = {
         ("the route writes the unit beside a line height or letter spacing only after `has` finds that typography setting in the "
          "block's own schema (a typography unit)",
          ('put( `${ prefix }${ attr }Unit`, ',)),
+    'scripts/computed-route/lib/fill-resolve-element.mjs':
+        ("the route puts an Automatic line height on `<setting>Unit`, the name lib/resolve.mjs found in the block's own schema, and "
+         "clears it when a stated line height replaces it (a typography unit)",
+         ('attr: `${ w.attr }Unit`, value: ', 'attributes[ `${ w.attr }Unit` ]')),
     'scripts/computed-route/lib/fill-part-pairing.mjs':
         ("the route compares the names of writes already made: a `<setting>Unit` write is judged with its value's write, and "
          "nothing is read from a block",
