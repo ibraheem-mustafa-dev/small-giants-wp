@@ -195,6 +195,16 @@ test( 'MUST FAIL: tiles shaded from their own colour to one ground are written a
 	assert.deepEqual( looks( entry, { p: every( [ photo( 'a.jpg' ), photo( 'b.jpg' ) ] ) } ), [], 'a photo is no paint to save' );
 } );
 
+// The buy box puts a flavour choice in a box of its own (`__pick-box`) and an ordinary colour row straight in its column: a tile's
+// shaded paint belongs to the tile that carries the colour variable, in either place.
+test( 'MUST FAIL: the shaded paint of a buy box colour tile is aimed at the tile itself, never at one container of it', () => {
+	const beyond = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) ).beyondSettings;
+	const { selector, variable } = beyond[ 'sgs/buybox' ][ 'pick-swatch' ].itemColour;
+	assert.match( selector, /^\.[\w-]+$/, 'one class, no container' );
+	const php = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/option-picker/render.php', import.meta.url ), 'utf8' );
+	assert.ok( php.includes( selector.slice( 1 ) ) && php.includes( variable ), 'the option picker prints that class and that variable' );
+} );
+
 test( 'a colour drawn twice in one paint stands as the variable both times', async () => {
 	const { itemPaint } = await import( '../lib/part-look-beyond.mjs' );
 	const stripe = ( c ) => `linear-gradient(135deg, ${ c } 50%, ${ c } 60%, rgb(0, 0, 0) 60%)`;

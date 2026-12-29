@@ -88,7 +88,7 @@
 	"beyondSettings": {
 		"sgs/buybox": {
 			"pick-swatch": {
-				"itemColour": { "selector": ".sgs-buybox__pick-box .sgs-option-picker__swatch--colour", "variable": "--sgs-op-swatch-bg" }
+				"itemColour": { "selector": ".sgs-option-picker__swatch--colour", "variable": "--sgs-op-swatch-bg" }
 			}
 		},
 		"sgs/account": {
