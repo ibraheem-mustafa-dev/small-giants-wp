@@ -355,8 +355,6 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 /* The line under the saved list; it goes while the panel holds no item (the panel hidden, or showing its empty message). */
 :where(.sgs-account__saved-hint) {
 	margin: 1rem 0 0;
-	font-size: 0.8125rem;
-	opacity: 0.75;
 }
 
 .sgs-wishlist-panel[hidden] + .sgs-account__saved-hint,

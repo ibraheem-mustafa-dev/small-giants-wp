@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3140 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3156 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1089 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1073,7 +1073,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1264 scripts
+#### `scripts/` — 1267 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1444,6 +1444,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-parent-preset.mjs` | manifest+script-call | What a block above a node paints on its text (Spec 48 FR-48-117). A block's stylesheet can restyle the child blocks placed in it: sgs/mega-panel's… |
 | `computed-route/lib/fill-part-css.mjs` | manifest+script-call | The looks of a part-look part that no setting holds, written as scoped Custom CSS on the block (Spec 48 FR-48-109). A block that prints its own… |
 | `computed-route/lib/fill-part-inherit.mjs` | manifest+script-call | What a value Fill writes on a part of a block gives the parts below it (Spec 48 FR-48-117). An inherited property (font family, colour, size, line… |
+| `computed-route/lib/fill-part-ink.mjs` | manifest+script-call | The draft colour of a box of words no calibrated element stands for (Spec 48 FR-48-109): rules.choiceFlow.ink names each by the class the block… |
 | `computed-route/lib/fill-part-layout.mjs` | manifest+script-call | The arrangement of a block's own printed parts, where the draft places them differently from the block (Spec 48 FR-48-109). A block that prints its… |
 | `computed-route/lib/fill-part-look-modes.mjs` | manifest+script-call | The part-look mode rules in Fill's output (RF7; Spec 48 FR-48-60 and FR-48-87): the content and mode settings of a shop block that choose what a part… |
 | `computed-route/lib/fill-part-look-page.mjs` | manifest+script-call | The in-page finder of the shop look settings (template-rework Task 4). It runs inside a served draft page: given the locator spec… |
@@ -1868,6 +1869,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/shop-parts-read.mjs` | manifest+script-call+skill | Reads a draft's shop surfaces (the buy box, the filter, the basket drawer) out of its `.dc.html` source as a flat list of units (Spec 48 FR-48-60… |
 | `computed-route/lib/shop-parts.mjs` | manifest+script-call+skill | Spec 48 FR-48-60, FR-48-61, FR-48-62 (section 13): each shop surface of a draft is taken part by part. The existing parts first (the `sgs-pdp-buybox`… |
 | `computed-route/lib/shop-sort-missing.mjs` | manifest+script-call | The sort orders of the draft's shop that nothing can offer, as rows of the missing-features list (Spec 48 FR-48-34, FR-48-61): read from the draft… |
+| `computed-route/lib/signed-in-unstarted-order.mjs` | manifest+script-call | The unreached look of an order's progress steps (Spec 48 FR-48-87). A part whose copies take a look once reached |
 | `computed-route/lib/site-addresses.mjs` | script-call | The address the built site gives each page, shop and post row of the page map, recorded in the row (`address`) so a link writer takes the site's own… |
 | `computed-route/lib/site-build-account-registration.mjs` | manifest+script-call | WooCommerce's "create an account" switch on the My Account page (Spec 48 FR-48-55, the site build's part 6 beside the coming-soon switch)… |
 | `computed-route/lib/site-build-addon-prices.mjs` | manifest+script-call | The add-on prices of a client's choice flows (Spec 43 FR-43-17, FR-43-18; Spec 48 FR-48-6): a cloned question names a group of the site's add-on… |
@@ -2020,6 +2022,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/skeleton-rules.mjs` | manifest+script-call+skill | Skeleton writer step 2a, the standing rules (Spec 48 FR-48-6, the rules from Bean's review of 2026-10-13): framework-wide verdicts that settle an… |
 | `computed-route/lib/skeleton-saved-inventory.mjs` | manifest+script-call | The inventory of a surface from the one intake saved (`sites/<client>/build/intake/inventories/<intakeSurface>.json`), in the served draft's key… |
 | `computed-route/lib/skeleton-scroll-top.mjs` | manifest+script-call | Whether a control's click handler scrolls the page back to its top and does nothing else the page shows (the back-to-top rule's signal by what the… |
+| `computed-route/lib/skeleton-sign-in.mjs` | script-call | A part every page carries that changes on a sign-in value is built both ways: the header's account link, a menu drawer's sign-in buttons and account… |
 | `computed-route/lib/skeleton-split-menu.mjs` | manifest+script-call | A header menu drawn in two halves in the skeleton (Spec 48 FR-48-30, decisions `rules.splitMenu`). Intake makes the navigation links on the logo's… |
 | `computed-route/lib/skeleton-standard-band.mjs` | manifest+script-call | A standard hero's content band (Spec 48 FR-48-8). A draft caps a standard hero's content in a centred wrapper inside the section's padding; the hero… |
 | `computed-route/lib/skeleton-state-copies.mjs` | manifest+script-call | The copies of one repeated control that the draft shows in a state at rest (Spec 48 FR-48-81): a row of filter pills drawn by one loop, the picked… |

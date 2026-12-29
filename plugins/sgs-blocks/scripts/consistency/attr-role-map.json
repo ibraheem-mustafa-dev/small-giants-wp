@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17233,
+    "row_count": 17235,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -15243,6 +15243,7 @@
     "woocommerce/cart::sgsFieldLineHeightUnit": "typography",
     "woocommerce/cart::sgsFieldMinHeight": "layout",
     "woocommerce/cart::sgsFieldPadding": "layout",
+    "woocommerce/cart::sgsFieldPlaceholderColour": "colour-text",
     "woocommerce/cart::sgsFieldShadow": "visual",
     "woocommerce/cart::sgsFieldShadowColour": "visual",
     "woocommerce/cart::sgsFieldTextTransform": "typography",
@@ -16292,6 +16293,7 @@
     "woocommerce/checkout::sgsFieldLineHeightUnit": "typography",
     "woocommerce/checkout::sgsFieldMinHeight": "layout",
     "woocommerce/checkout::sgsFieldPadding": "layout",
+    "woocommerce/checkout::sgsFieldPlaceholderColour": "colour-text",
     "woocommerce/checkout::sgsFieldShadow": "visual",
     "woocommerce/checkout::sgsFieldShadowColour": "visual",
     "woocommerce/checkout::sgsFieldTextTransform": "typography",

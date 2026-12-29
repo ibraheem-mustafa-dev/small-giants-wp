@@ -493,6 +493,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-wishlist-panel[hidden] + .sgs-account__saved-hint",
+   "reason": "the line about taking an item off the saved list goes with the list it explains; hidden is the open/shut pattern itself, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
    "selector": ".sgs-account--desktop-sidebar nav.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link.is-active > a",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },

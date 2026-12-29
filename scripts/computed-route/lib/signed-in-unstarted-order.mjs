@@ -5,7 +5,7 @@
 // join the copies the look is read from. Only the looks use it: the words and the settings decided from them stay the first read's.
 import { loadChromium } from './fill-read.mjs';
 import { serveDraft } from './draft.mjs';
-import { loadDraft as loadServed } from './draft-boot.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { orderStatusModes } from './part-look-account-views.mjs';
 import { menuInPage, openItemInPage, readView, signInDraft } from './part-look-signed-in.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
@@ -95,7 +95,7 @@ export async function readUnstartedOrder( { draftDir, mainFile, signinFile = nul
 			try {
 				const page = await ctx.newPage();
 				const goto = async ( file ) => {
-					await loadServed( page, () => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ), { what: `unstarted order ${ width }px`, log } );
+					await loadDraft( page, () => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ), { what: `unstarted order ${ width }px`, log } );
 					await settleAfter( page, 900 );
 				};
 				await signInDraft( { page, mainFile, signinFile, signinRoute, goto, openRoute: ( route ) => runOpeningSteps( page, { route } ) } );
