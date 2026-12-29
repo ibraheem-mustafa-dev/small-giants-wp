@@ -866,6 +866,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause and commit right; shown for two of the five fields only, so the other three were traced into F11"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form step 1, VAT number, 1440: 20px)"
    }
   },
   {
@@ -942,6 +945,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "file and commit corrected; cause, twin and need for settings hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): partly, careers and catalogue forms every width; trade form drop-downs and choice questions: draft careers/catalogue label to box 9.9px; trade 8px (question to answer), 8px answers to hint; clone careers/catalogue 8px (About you 10px, right); trade typed fields 8px right, drop-downs and answer pills 6px, hint under Food hygiene rating 4px. Own value: field: space between label and control; choice field: space between answers and hint. trade typed fields are cured; drop-downs, pills, careers and catalogue are not (forms from g2e)"
    }
   },
   {
@@ -1017,6 +1023,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "commit corrected to 00d0322fa, our own change"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (contact, help, gifts; 375, 768, 1440; rest: same) | Eye Care (g2g): cured (contact, 375/820/1440, rest: 20px) | Indus (g2e): partly, contact form, message box, 375/768/1440: draft counter ends 6.5px above the box bottom; Reply by row 31px under the box; clone counter ends 15px above it (8.5px high); Reply by row right. Own value: character counter: its own bottom offset. the row under the box is cured, the counter is not (g2e)"
    }
   },
   {
@@ -1097,6 +1106,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "the part reader measures no live card, so the fix was redrawn; checked again against paint-state.mjs"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home, 375 and 1440, rest: 27px)"
    }
   },
   {
@@ -1171,6 +1183,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "the step is never paired, so the fix was redrawn"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (product, 375 and 1440, delivery lines: 10px) | Eye Care (g2g): cured (home steps, 375 and 1440, rest: 18px)"
    }
   },
   {
@@ -1247,6 +1262,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, product reviews, 375, rest: draft first card starts at the screen edge, words x26.8; clone card starts 17px in, words x43.7. Own value: sgs/testimonial-slider first slide's start (slideBleed or scroll start). The row now runs to both screen edges; only its starting place is 17px off. 768 and 1440 match | Indus (g2e): cured (About, 375 and 768: same)"
    }
   },
   {
@@ -1323,6 +1341,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read against Bean's rulings on 28 December: the fix now keeps the ruling"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (gifts, 375/768/1440: x903.0)"
    }
   },
   {
@@ -1399,6 +1420,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The first version closed up the spaces round the dot between name and date."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (product reviews, 768 and 820: same)"
    }
   },
   {
@@ -1473,6 +1497,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "found while checking the verifier's point on F1; traced in lib/fill-read.mjs and by walking the draft, not read by a second person"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form steps 2 to 4, 375/768/1440: no extra 8px (page comparison, no row))"
    }
   },
   {
@@ -1548,6 +1575,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "refused values of an unpaired part go to the route list and never reach the fallback"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (product gift fields, checkout gift fields: 16px) | Eye Care (g2g): cured (home review cards, 1440/768/375, rest: the same: the page comparison lists no size, weight, spacing or colour row for them) | Indus (g2e): cured (careers form fields: 15px, same ink)"
    }
   },
   {
@@ -1622,6 +1652,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause and cure right; the commit is of 19 November, so older; arrows are read on their own words since e0c550b5a and left the cause; the count explained"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, product pack box, 768 and 1440; gifts filter pills, all widths: draft title line 17px high, 4 · Flavours words at 408 from the top; clone 16.6px, 406.6; gifts pill 'Any' words 0.9px high. Own value: sgs/option-picker label line-height (1.19 worked out instead of normal). Each title is 0.4px short, so by the fourth group the pills stand 1.0 to 1.8px high"
    }
   },
   {
@@ -1698,6 +1731,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in. Held against the finished sites again on 28 December when Bean asked: an existing way does it, so no new setting"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home sliders, all widths: drawn arrows, as approved)"
    }
   },
   {
@@ -1774,6 +1810,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, home review slider, 375/768/1440/1024/1180: draft 24px above the dots, 0 below; clone 20px above at 1440 (21px at 375), about 24px left under the dots. Own value: sgs/testimonial-slider dots row margin and the slider's own bottom space. Pushes 'ask away' and everything after it 20px down (21px on phones)"
    }
   },
   {
@@ -1848,6 +1887,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "only left and right margins are given back"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home reviews header, 1440: y4360.6)"
    }
   },
   {
@@ -1922,6 +1964,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; the count of steps that already use the untilted place corrected"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home reviews: same)"
    }
   },
   {
@@ -2001,6 +2046,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "the first cause was wrong: the check does look at saved settings, as a debug run showed; it misses this one because the picture has two names"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (gifts gift cards, all widths: one line)"
    }
   },
   {
@@ -2075,6 +2123,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "the first cause blamed the order of writing; the setting itself reaches past the tiles it is declared for"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (product, all widths: 8px)"
    }
   },
   {
@@ -2149,6 +2200,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "the first helper named needs padding or a border; the step of 26 December is the right one and skips natural lines"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (help delivery rows, all widths: 38px)"
    }
   },
   {
@@ -2233,6 +2287,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "a setting for this exists and was never read; the first fix would have added a second way"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (help, all widths: 183px) | Eye Care (g2g): cured (shop sort box, 375/768/1440: 152px)"
    }
   },
   {
@@ -2306,6 +2363,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; the mark came in d93a4eab2 of 4 November"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, product reviews, 375/768/1440: draft reviewer line 34px (35.1 at 375), name 16.6px down; clone 36px (37.1 at 375), name 18.6px down. Own value: sgs/testimonial footer line-height (or its 2px of extra room). Home review cards are right (39 and 54px both sides)"
    }
   },
   {
@@ -2382,6 +2442,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "no size setting for the current step"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form step 1, 1440: 34.6px)"
    }
   },
   {
@@ -2458,6 +2521,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the switch turns the second line on; its size setting exists only in the other mode"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product, size buttons, 375/768/1440: 11px, no spacing)"
    }
   },
   {
@@ -2533,6 +2599,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product tabs, 375/768/1440: 2px)"
    }
   },
   {
@@ -2609,6 +2678,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; no neighbouring row has the setting, and the commit corrected"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product, 375/768/1440: 19px tall)"
    }
   },
   {
@@ -2687,6 +2759,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "recounted; two steps already settle some ties by place, and why they miss these is now stated"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home count, all widths: same) | Eye Care (g2g): cured (home hero photo, 1440 and 375: the same)"
    }
   },
   {
@@ -2767,6 +2842,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the hero lost the slide when more blocks got a band; the scroll slide is no longer read there"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home hero photo, scrolled 400px, 1440 and 375: slides 71px (1440), 72px (375))"
    }
   },
   {
@@ -2843,6 +2921,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the row has only alignment and height in the shop look table"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): partly, checkout, 375/768/1440, rest: draft tick row 16px under the Mobile box; row 44.8px tall (768), 65px (375); clone 18px under it at every width; row 42.8px (768), 63px (375); 44.8px at 1440. Own value: the \"Create an account\" row: its space above is 2px too much, and on phones and tablets its note stands 2px too close. only the note's gap at 1440 is right"
    }
   },
   {
@@ -2917,6 +2998,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (contact email card, 375/768/820/1440: same) | Eye Care (g2g): not cured, contact, phone line, 375/1440, rest: draft 45.8px tall; clone 46.8px tall. Own value: the phone link in sgs/business-info: 1px of padding below it (23.5px for 22.5px). Clinic and Hours (Email on phones) sit 1px low only because of it. Fill wrote it: D-3 and D-4 in divergences.json"
    }
   },
   {
@@ -2991,6 +3075,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the colour is passed on only when a width is saved"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product photo frame, 375/768/1440: #E6E1DA, 1px)"
    }
   },
   {
@@ -3065,6 +3152,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the commit that named the parts gave this one no size"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (sign-in, 375/768/1440: 19px words at y685.9)"
    }
   },
   {
@@ -3141,6 +3231,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The switch is a block of its own, sgs/filter-switch; the values hold."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): not cured, shop filter drawer, 375, switch off: draft #C9C2B8, knob 18px; clone #E6E1DA, knob 20px. Own value: the Polarised switch: its off colour and its knob size"
    }
   },
   {
@@ -3217,6 +3310,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; the line comes from the shared helper, so the fix belongs there and stays off elsewhere"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product ticked list, 375/768/1440: 252.3 / 178 / 195.5px) | Indus (g2e): cured (careers list and footer list, 1440 (g2e): same)"
    }
   },
   {
@@ -3291,6 +3387,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; the place came in acec202b6 of 22 November"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (checkout summary, 1440 and 768: x900.4, y186)"
    }
   },
   {
@@ -3365,6 +3464,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "no class is printed for start and the icon is centred by itself"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, home recipe ticks at every width; sign-in ticks: draft tick glyph x116.2 (1180), 176.2 and 832.2 (1440); clone 118.2, 178.2 and 834.2. Own value: sgs/icon glyph placement inside its circle. 2px right at all seven widths measured"
    }
   },
   {
@@ -3439,6 +3541,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "a turn joined to a move is left raised; the loop reader already strips the move"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (gifts photo tape and home tapes, 375 and 1440: same drawn boxes (84.4x25.5, 103.1x43.8, 101.7x33.8))"
    }
   },
   {
@@ -3515,6 +3620,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the drawing is a fixed 45% of the circle"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, home badge strip, all widths: draft icon 20x20; clone icon 18x18. Own value: sgs/trust-bar icon size"
    }
   },
   {
@@ -3587,6 +3695,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (checkout email box: rgb(138, 118, 102))"
    }
   },
   {
@@ -3662,6 +3773,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "one value is handled by two scripts that trim it differently"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (footer, 1440: commas at line ends)"
    }
   },
   {
@@ -3738,6 +3852,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The fade is a fault in the effect's own stylesheet, not a one-off look: fx-cursor-field.css paints one even strength where the spec asks for a fade over the picture."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (Sanam range card pointed at, 1440: same (computed and picture))"
    }
   },
   {
@@ -3814,6 +3931,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: form/style.css: .sgs-form__progress-steps has a fixed 12px above it"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form, 1440: 111px)"
    }
   },
   {
@@ -3888,6 +4008,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "no new setting is needed: the text block margin holds it"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form step 1, 1440: 272.1px)"
    }
   },
   {
@@ -3960,6 +4083,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Two of the four values already have settings; Custom CSS marked important would have blocked them."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): not cured, trade form step 5, 375/768/1440: draft 22px from a question to its answer (2px between lines); cards 248 and 303px at 1440; clone 30px; cards 271.5 and 334.5px. Own value: review step: space between a question and its answer. same as when recorded (g2e)"
    }
   },
   {
@@ -4036,6 +4162,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: fill-report form-trade-application: form-field-checkbox has no size setting for its words"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): not cured, trade form step 2, 375/768/1440: draft 16px, 147.5px wide; clone 17px, 156.7px wide. Own value: \"Deliver to this address\": text size. g2e"
    }
   },
   {
@@ -4111,6 +4240,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: fill-inline-line.mjs: the number takes the line's height; the heading's space is measured from its letters"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): partly, small words above headings: FAQs, home (g2e), delivery (g2c), all widths: draft numbers and labels at the heading's own line; clone 1px high (was 2px; 5 to 8px on some labels). Own value: small label beside or above a heading: line height of the inline words. 1px left"
    }
   },
   {
@@ -4185,6 +4317,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: timeline: the list's extra room pulls the whole block up while the line is placed from the block's top"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (home, 1440: line through the middle of the circles)"
    }
   },
   {
@@ -4264,6 +4399,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the layer is returned without its stylesheet"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (12 inner page banners, 1440: same within 1 to 2 of 255)"
    }
   },
   {
@@ -4341,6 +4479,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "a clip beside a gradient ring is refused and the footer has no setting for it"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (footer, 1440: glow cut at the footer edge)"
    }
   },
   {
@@ -4415,6 +4556,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: media/index.mjs::slotFromReads sees three equal entries; tier-svg.php centres every drawing"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): partly, About banner (g2e): 1440 right; 375 and 768 broken: draft each device has its own drawing on gold sun rays; clone right drawing per device now, but at 375 and 768 its gold ground is navy, so the navy headline, trail and path cannot be read. Own value: About banner drawing at phone and tablet: colour of the ground and path inside the drawing. bottom gap at 1440 is right"
    }
   },
   {
@@ -4491,6 +4635,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: post-grid/style.css: .sgs-post-grid__filters has a fixed 32px under it"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (blog, 375/768/1440: no difference in the page comparison)"
    }
   },
   {
@@ -4566,6 +4713,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: fill-form.mjs::drawnOnStep copies three named facts"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form step 2, 1440 and 375 (g2e): 102px)"
    }
   },
   {
@@ -4640,6 +4790,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "cause right; f9b3981a4 took out the line that kept the reader on the row"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form buttons, 375 (g2e): 12px)"
    }
   },
   {
@@ -4716,6 +4869,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cause and commit hold in the code: form/style.css: the two lines of the upload box have a fixed 2px between them"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): not cured, trade form step 4: draft 84.5px (1440, 768), 108.5px (375); clone 86.5px, 110.5px. Own value: upload box: 2px space between its two lines. g2e"
    }
   },
   {
@@ -4790,6 +4946,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "the hook name sits on the template of the card list, and Fill gives it to every card; the drawn cards without a photo do not carry it"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (careers team cards pointed at, 1440 (g2e): no circle)"
    }
   },
   {
@@ -4864,6 +5023,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "an independent check found it: I had filed the logo as no fault"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home gift card, 375/768/1440: same)"
    }
   },
   {
@@ -4938,6 +5100,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cart/view.js::init calls open() on every panel that opted in; the header tree holds two carts with autoOpenDrawerOnAdd since 9f2c4c7ef."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (basket panel, all widths: one panel)"
    }
   },
   {
@@ -5013,6 +5178,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "offerBox is reached only through cartDraft; drawer-upsell in shop-part-vocab.json still says missing although b661c7fb4 added the settings."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, basket panel with an item, 375/768/1440: draft yellow card, title 15px bold on one line, Add 59x44 outlined, rounded picture; clone card there with no yellow ground, title 26px serif on 3 lines, Add 88x56 pink filled, square picture. Own value: sgs/cart upsell card: background, title font size, button size and colour, picture radius. The card and its words now show; none of its look was written"
    }
   },
   {
@@ -5083,6 +5251,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "template-piece-gift.mjs::place writes the root without converting it to Root; the run log says Product is not mounted."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, product, gift switch on, 375/768/1440: draft note box 114.4px tall; clone 106.4px tall. Own value: sgs/gift-order note height (giftNote minimum height). Rounded corners, 2px border, 24px handwriting and the count on the right are all cured"
    }
   },
   {
@@ -5160,6 +5331,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The later version cured only the example words and left the password outside the box, and those words would be untrue: WooCommerce judges a password's strength, not its length."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (checkout, create an account ticked, 375 and 1440: inside the dashed box, 551px wide)"
    }
   },
   {
@@ -5230,6 +5404,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "0f7e5e920 covers the account greeting only; nothing in the route writes signedInLine."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (checkout signed in, 1440; phone menu signed in, 375; header icon: Signed in as Sam Taylor; Hello, Sam; My account) | Eye Care (g2g): partly, signed-in checkout, 1440: draft the sentence in #6B655E; clone the sentence is there, in #5E584F. Own value: the signed-in sentence's colour"
    }
   },
   {
@@ -5300,6 +5477,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "optionSetFilter's hand-over text (9728f4645) has no reader; Spec 48 FR-48-99 lists it as not built."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (gifts, 'Baby shower' picked, 1440: the same 2 cards)"
    }
   },
   {
@@ -5370,6 +5550,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The cause holds; a term worked out from the price would go stale when the price changes."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (gifts, 'The first 40 days' then 'Under £20', 1440: 2 cards, then 1)"
    }
   },
   {
@@ -5442,6 +5625,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The setting exists but never runs on a page like this one, and the button's number needs it too."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, gifts, any pick, 1440: draft Gifts for “baby shower”; Show 2 gifts (Show 1 gift with a budget); clone Gifts for “just had a baby”; Show 4 gifts, whatever is picked. Own value: gifts page heading and button words: nothing ties them to the filter"
    }
   },
   {
@@ -5517,6 +5703,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The missing wrapper explains the stacking. The label differs because both fields carry draftUnrendered.like and nothing copies that look onto them."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, contact, topic 'Baby shower or event', 375/768/1440: draft label above its box at x142, y1141; clone label inside its box at x158, y1178. Own value: sgs form number field label (floating label left on). The two boxes now stand side by side, 308.6x54 each"
    }
   },
   {
@@ -5594,6 +5783,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The box's words and link have settings; only its corners are fixed in accordion-filter.css, its text size is inherited."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, help, search with no answer, 375/768/1440: draft link 'Ask Zainab' bold, rgb(58,42,34); clone regular weight, rgb(168,64,79). Own value: sgs/accordion empty message link: font weight and colour. Words, 17px size, 22px corners and the link itself are cured"
    }
   },
   {
@@ -5663,6 +5855,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The same unpaired shadow is in the chosen shop chip, the sort box and the account menu.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (help search and chips, shop sort, contact Send, focused, 1440: hard shadow stays) | Indus (g2e): cured (contact Send button, focused: same)"
    }
   },
   {
@@ -5735,6 +5930,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Mama's finished site has the same search box and the same second cross."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (help search with words typed, 1440: no cross (screenshot))"
    }
   },
   {
@@ -5804,6 +6002,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "woocommerce.css pads the empty cart block; the theme's stock part puts a heading there directly, so the rule spares it."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (empty basket page, 375/768/1440: same)"
    }
   },
   {
@@ -5875,6 +6076,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "cssLooksOf reads tick looks from live[part]; registerOptIn exists only under beyondSettings."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (create account tick row, 1440: same)"
    }
   },
   {
@@ -5946,6 +6150,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "sgs_account_name_row_css sets the pair's column gap from authFormRowGap, or 1rem."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, create account, 1440 and 375: draft 14px between the two names; clone 16px (last name x433.1 for 432.1, and 2px low on phones). Own value: sgs/account name row gap"
    }
   },
   {
@@ -6022,6 +6229,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "A margin alone leaves the link 19px tall where the draft has 32."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, forgotten password, 375/768/1440: draft card 405.4 tall (415.2 at 375); back link y455; clone 404.4 (414.0); back link 1px high. Own value: sgs/account headerBackLineMargin. 12px of the 13px is cured"
    }
   },
   {
@@ -6092,6 +6302,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "headerTitle has no keepInitial, so the draft's normal is not written over the theme's h2 spacing."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (forgotten password title, 1440: 467.3px)"
    }
   },
   {
@@ -6163,6 +6376,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "field-errors.js appends each error inside its own field; the draft places it after the name row."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (create account sent empty, 375: error after both names)"
    }
   },
   {
@@ -6232,6 +6448,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The first selector missed icons that are links."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (order confirmation, 375: 10px)"
    }
   },
   {
@@ -6302,6 +6521,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Measuring the opened panel is the narrower route: a direct writer would drop the resolver's checks for every revealed part."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, checkout, order summary opened, 375: draft cream card, 16px below the bar, picture x34; clone cream card, rounded, picture x34, but 0px below the bar. Own value: checkout summary panel: space above it (sgsSummaryPanel margin). Ground, corners and padding are cured"
    }
   },
   {
@@ -6374,6 +6596,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (Added to bag note, 1440: plain tick in a 22px disc)"
    }
   },
   {
@@ -6445,6 +6670,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (Added to bag note, 1440: 50px tall, View bag 53.9px)"
    }
   },
   {
@@ -6515,6 +6743,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "revealMarkWrites (f61ce84b2) writes on any data-reveal; no Indus script reads it. 91 writes on Indus, 9 on Eye Care, 0 on Mama's."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (about, careers, contact, apply, food service (g2e, food service g2c): same: no band fades on any page watched)"
    }
   },
   {
@@ -6595,6 +6826,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "matchSelector matches only the last compound; record A-11 already targets 36 ids, so the loop rule is the part that cures."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (about and home (g2e): same)"
    }
   },
   {
@@ -6665,6 +6899,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "utilities.css already allows for the header's height, so no script is needed."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (careers, Apply for this role, 1440 (g2e): 110.9px, gold ring for 1.6s)"
    }
   },
   {
@@ -6741,6 +6978,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The fix is unchanged; the recorded colours were wrong for some forms."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (careers, catalogue, contact, trade boxes: same)"
    }
   },
   {
@@ -6821,6 +7061,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The replay lines came in 52f463151 (6 November), not 08a4e188f."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (home testimonials (g2e): none seen)"
    }
   },
   {
@@ -6893,6 +7136,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "No error spacing is saved on either finished site and no setting holds it."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): partly, contact and trade forms, empty send, 1440 and 375 (g2e): draft error words below: topic tiles 10px, contact fields 6px, trade fields 8px; clone topic tiles 4px, contact fields 4px, trade pills and typed fields 8px, trade drop-downs 2 to 4px. Own value: error line: space above it. the trade form's pills and typed fields are cured"
    }
   },
   {
@@ -6965,6 +7211,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "The finished Indus site keeps its label colour by saving no error colour; leaving it unset on the clone would lose the draft's border colour."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form errors, 1440: same)"
    }
   },
   {
@@ -7054,6 +7303,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "tileProbe reads selected without checking the checked or aria state; the timing explanation is inferred, not proven."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (contact, topic picked, 1440: same)"
    }
   },
   {
@@ -7124,6 +7376,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The reader stops at the first component whose markup matches the script's selector, so the imported form is never searched."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (contact form, 1440 (g2e): same steps seen on the clone)"
    }
   },
   {
@@ -7198,6 +7453,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "pairCore's holder test requires every singly placed descendant inside one child, strays included."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): partly, lens steps, 375: draft strip 100px tall at the top of the sheet; clone strip shown with picture, brand, name, colour and total, 98px tall. Own value: the strip's own height, 2px short. the fault itself (contents gone) is cured"
    }
   },
   {
@@ -7268,6 +7526,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Eye Care's first item was also read with an unexplained 7550ms load entrance, so nothing was written there; the build has to read that item again."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home shape cards, 1440, on scroll: the same rise, fade and spacing)"
    }
   },
   {
@@ -7338,6 +7599,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "home.proposal.json unwraps the element under alignWrapper and ignores data-reveal; reuse GC1's \"a script reads it\" test."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home, From the clinic heading, 1440, on scroll: the same)"
    }
   },
   {
@@ -7408,6 +7672,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "fill.mjs builds jobs from nodes.targets only; a collection stagger already exists (class-sgs-motion-loop-delays.php)."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home product rows, 1440, on scroll: the same rise and spacing)"
    }
   },
   {
@@ -7478,6 +7745,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "shop-options.json marks sgs_shop_active_look read:null; the theme's own sizes equal the draft's chips."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (shop with Wayfarer chosen, 1440: the same)"
    }
   },
   {
@@ -7548,6 +7818,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "placeShopLayout keeps the padded holder and updateBar inserts inside it (f9144f28a)."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (shop with a filter chosen, 375 and 768: 298.8 / 288.8)"
    }
   },
   {
@@ -7620,6 +7893,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The bare width would widen the panel past the draft between 769 and 1023px, and a tablet value could carry down to phones."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (size guide, 768: 704px, x667)"
    }
   },
   {
@@ -7690,6 +7966,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Both actions gaps settle as painting nothing (805ab52bc); actionsGap already exists on sgs/form."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (contact sent, 375 and 768: the same)"
    }
   },
   {
@@ -7762,6 +8041,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Verifier: cause holds; there is no header gap setting (fix updated)"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): not cured, lens step 1, 375: draft title starts at x66; clone x64. Own value: the lens sheet's top bar: the gap between the small logo and the title is 2px short"
    }
   },
   {
@@ -7834,7 +8116,9 @@
     "verdict": "corrected",
     "said": "A plain percentage cannot hold the gap.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, basket and checkout, 1024 and 1180: draft summary 361.6 and 424px (basket), 384.7 and 451.1px (checkout); clone 480 and 480px (basket), 476.6 and 476.6px (checkout). Own value: WooCommerce cart and checkout side column width (a fixed share kept from 1440). The form beside it is 118px (1024) and 56px (1180) too narrow on the basket; checkout email box 371.4 for 463.3"
+   }
   },
   {
    "id": "GE2",
@@ -7911,7 +8195,9 @@
     "verdict": "confirmed",
     "said": "declaredFluid needs the same clamp at every width; hsYear switches between a clamp and 88px."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home hero, 1024/1180/1280/1920: the same) | Indus (g2e): cured (About and Our story at 1024, 1180; home 1180, 1920: same)"
+   }
   },
   {
    "id": "GE3",
@@ -7983,7 +8269,9 @@
     "verdict": "confirmed",
     "said": "The step ladder writes 40px list padding at 1024 to 1247 (1f525878b); a saved stripPadding does nothing when pinned."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (About, 1024 and 1180: 730.9px at x43.2)"
+   }
   },
   {
    "id": "GE4",
@@ -8054,7 +8342,9 @@
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product title, 1024 and 1180: 48px)"
+   }
   },
   {
    "id": "GE5",
@@ -8126,7 +8416,9 @@
     "verdict": "confirmed",
     "said": "stepStretches compares track strings and writes only samples touching a step; autoTrackList needs one identical list at all widths."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): partly, home and shop at 1024 and 1180: draft home 3 across, shop 3 (1024) and 2 (1180); clone home 4 across; shop 3 and 2. Own value: the home product rows' column count between 1024 and 1279. shop cured, home not"
+   }
   },
   {
    "id": "GE6",
@@ -8203,7 +8495,9 @@
     "verdict": "corrected",
     "said": "fc0d7f3f4 did not start it: that commit leaves layout properties out. The cause holds. The exact commit is not proven; Solve rewrote the columns in every kept run from 19 December and not on 1 December."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home recipe ticks, sign-in ticks, shop header row; 430/820/1024/1180: same column; shop header row within 1px) | Eye Care (g2g): cured (contact form at 820: the same)"
+   }
   },
   {
    "id": "GE7",
@@ -8275,7 +8569,9 @@
     "verdict": "corrected",
     "said": "A share cannot be written into this setting as flex."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, sign in, 430 and 820: draft fields 350 and 688px wide; clone 295 and 636px wide. Own value: sgs/account sign-in panel max-width kept from 375 and 768. 1024 and 1180 match (404.7 and 489.8px) | Eye Care (g2g): cured (my account, 430/820/1024: 344 / 626 / 370.3px)"
+   }
   },
   {
    "id": "GE8",
@@ -8347,7 +8643,9 @@
     "verdict": "confirmed",
     "said": "buybox/render.php prints minmax(0,1fr) for the second column where the draft has minmax(380px,.85fr); the Custom CSS is limited to side-by-side widths."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product, 1024: 380px at x592)"
+   }
   },
   {
    "id": "GE9",
@@ -8419,7 +8717,9 @@
     "verdict": "corrected",
     "said": "The move was fc6f56f48 (12 December); 326d8ee80 only narrowed a selector. The padding reset is acec202b6 (22 November)."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (checkout, 820: 25px)"
+   }
   },
   {
    "id": "GE10",
@@ -8490,7 +8790,9 @@
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home trust strip, 1024/1040/1060: still, four across)"
+   }
   },
   {
    "id": "GE11",
@@ -8562,7 +8864,9 @@
     "verdict": "corrected",
     "said": "The rule must not touch drafts that fill a row by a smallest card width."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (product 'You might also like', 1024 and 1180: same)"
+   }
   },
   {
    "id": "GE12",
@@ -8634,7 +8938,9 @@
     "verdict": "corrected",
     "said": "justify-content: center came with ddb9b2fed (14 July)."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (footer email, 1024: 442.5)"
+   }
   },
   {
    "id": "GE13",
@@ -8706,7 +9012,9 @@
     "verdict": "corrected",
     "said": "The cause holds. brand-strip/style.css caps a strip that stands still at columns x tile, so fewer columns would narrow it for visitors who switch motion off."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (home brand strip, 1024: 150 x 150)"
+   }
   },
   {
    "id": "GE14",
@@ -8778,7 +9086,9 @@
     "verdict": "corrected",
     "said": "The 1 December clone already drew 16px, so 805ab52bc did not start it."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (careers role cards, 1024 (g2e): same)"
+   }
   },
   {
    "id": "GE16",
@@ -8850,7 +9160,9 @@
     "verdict": "corrected",
     "said": "\"Or no limit\" was too broad."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home, 1920: the same)"
+   }
   },
   {
    "id": "GE17",
@@ -8922,7 +9234,9 @@
     "verdict": "corrected",
     "said": "The commit is b7594d5e9 (13 December, leadsInOwnType), not 635bda8b4."
    },
-   "after": "after the build: measure the same places at 430, 820, 1024, 1180, 1280 and at 375, 768, 1440, and compare the run with the last"
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (terms at 360px: same)"
+   }
   },
   {
    "id": "GF1",
@@ -8994,6 +9308,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "The totals line and row padding settings reach every row and none removes WooCommerce's line; finished Mama's does this in Custom CSS too."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, checkout summary, 768 and 1440: draft 28px from the discount box to Subtotal; clone 33px. Own value: WooCommerce checkout totals block: space above Subtotal"
    }
   },
   {
@@ -9064,6 +9381,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The finder list lacks these rows; the dates were wrong: summaryNoteSubColour came on 26 December (981bfb1b0), the skip colours on 21 November (dded82708), the total and summary line colours on 27 December (8078b4bfb)."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): partly, lens steps, 1440 and 375: draft Total and Frame only? #6B655E; note's second line #5E584F; clone Total and Frame only? right; note's second line #141414 on every step. Own value: the \"Not sure which to pick?\" note's second line: its colour. see the Prescription row below"
    }
   },
   {
@@ -9136,6 +9456,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "One setting colours two lines the draft draws in two greys, so saving it would cure one and spoil the other."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (lens step 1, 1440: the same)"
    }
   },
   {
@@ -9208,6 +9531,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "The finished Indus site paints this button with Back's look; a height setting exists (successResetMinHeight), nothing for the rest. The hover border must survive: the builder tries hover."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): not cured, trade form sent, 1440 and 375 (g2e): draft Start a new application 199x47, 15px, padding 12px 22px; clone 213x52, 16px, padding 14px 24px. Own value: sent view button: text size and padding"
    }
   },
   {
@@ -9278,6 +9604,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "drawerSideSpace returns \"24px\" and convert calls Number() on object settings; the fix must leave count-tier unchanged."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (shop filter drawer, 375: 24px)"
    }
   },
   {
@@ -9350,6 +9679,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Written by hand it would be a one-off; the rule has to be about any icon a draft draws off centre."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, help search, all widths: draft icon 19px from the top; clone 21px. Own value: sgs/accordion search icon top"
    }
   },
   {
@@ -9424,6 +9756,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "fill-state.mjs::holdSlots excludes owned parts by partOf, which takes only the last class of a path."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (blog, card pointed at, 1440: same)"
    }
   },
   {
@@ -9494,6 +9829,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "chipLook arrived with 2c84f8a49 (25 December); 7e46d8f5d (26 December) added the hold without saving a hover."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (blog filter button pointed at, 1440: same (the first reading caught the change half way))"
    }
   },
   {
@@ -9566,6 +9904,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Eye Care's finished site rises 3px too. Widening the panel's part is right: its buy box offers the part. The tile movement is saved on Mama's clone; its finished site saves none."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): not cured, product, 1440, pointing at a colour tile: draft rises 2px; clone does not rise (0px; it was 3px before). Own value: the colour tile's hover movement. the motion values are on the tile but resolve to 0px; measured on three tiles"
    }
   },
   {
@@ -9641,6 +9982,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "The plan writes -40/4/-8 with restRotate -8; relativeTurns is private to fill-rest-rotate.mjs."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (order confirmation tick, 1440, first second: turns to -10.6 and settles at -8 degrees)"
    }
   },
   {
@@ -9715,6 +10059,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "The runs find the fields on the textarea or the step fieldset and write giftFieldsBorderColour in all three places."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (basket, checkout and basket panel gift fields: one frame (checkout note 587.4x114.4))"
    }
   },
   {
@@ -9786,6 +10133,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The order of the rules comes from 6b9f1c52d and reached the step names with 4936c114b; 885ba1fa5 only added direct: true. All 19 December."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (order page, 1440: #141414 (Order placed, Posted, Delivered))"
    }
   },
   {
@@ -9857,6 +10207,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Limit: an order moved on by orderDeliveredAfterDays keeps the status completed, so it takes the Posted colour."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account orders: same) | Eye Care (g2g): cured (order page, 1440: the same)"
    }
   },
   {
@@ -9928,6 +10281,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Confirmed in the code and its history."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): partly, account order, 375/768/1440: draft title whole; 'Placed' 10px under the title; badge centred; clone title whole on phones (240px, one line); 'Placed' 20px under it, badge 5px low; on a phone the badge is 21px under the title. Own value: sgs/account order head: grid rows and margins (row gap)"
    }
   },
   {
@@ -9999,6 +10355,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "account/style.css also gives both tab rows 0.25rem of padding with snapping and no scroll padding."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account pages: same)"
    }
   },
   {
@@ -10070,6 +10429,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Confirmed in the code and its history."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account order steps: same)"
    }
   },
   {
@@ -10141,6 +10503,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The draft shows \"Tracking link by email\" at every status, so only the delivered note is conditional.. The fix was changed on 28 December after Bean's answers; the settings it names were read in the code"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account order 7722: three steps, no 'Delivered')"
    }
   },
   {
@@ -10212,6 +10577,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "637dfb6fb landed at 13:38 on 20 December, after Bean's pass at 12:27; the circle was already absent when Bean passed the page."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account: same)"
    }
   },
   {
@@ -10283,6 +10651,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Confirmed in the code and its history."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (wishlist tab, 1440: the same place)"
    }
   },
   {
@@ -10354,6 +10725,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Wishlist_Cards_Rest::FORCED_ATTRS forces showWishlist to false, and wishlistLayout: cards already exists."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): partly, wishlist with a frame saved, 1440: draft shop card with heart; hint 13px #77716A; no saved date; clone shop card with heart is there; hint 16px #141414; an extra line \"Saved 15 Jan\". Own value: the hint line's size and colour; the saved-date line, which the draft does not have"
    }
   },
   {
@@ -10425,6 +10799,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Confirmed in the code and its history."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): not cured, wishlist count, 1440: draft #6B655E; clone #141414. Own value: the count's colour"
    }
   },
   {
@@ -10496,6 +10873,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "autoOpenDrawerOnAdd belongs to the header block, so the browser check has to press the button with that header on the page.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, account order, 'Order this again' pressed, 1440: draft stays; button turns to 'In your basket ✓'; basket panel opens; clone leaves for the basket page (/cart/). Own value: sgs/account 'Order this again' link: still a plain link to the basket"
    }
   },
   {
@@ -10567,6 +10947,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Confirmed in the code and its history."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): not cured, account address form, 375/768/1440: draft 12px between Save and Cancel; clone 8px. Own value: sgs/account address actions gap"
    }
   },
   {
@@ -10638,6 +11021,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "One layer deeper: the theme's type-scale.css puts its own tablet and phone sizes on a client's fixed presets, and type_scale_ranges_css gives back only the fluid ones."
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (account address form, 375/768/1440: 24px) | Eye Care (g2g): cured (order page title, 375/768/1440: 28px)"
    }
   },
   {
@@ -10715,7 +11101,7 @@
     "said": "The fix stands. The substitution is from a85b5b2cf (6 October); b84045be3 made it act."
    },
    "after": {
-    "onPage": "",
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home and contact in Safari's engine and in Firefox, 375 and 1440: 375 / 1440 wide after 6 seconds; strip copies stay at 3 to 5)",
     "newlyShown": "",
     "newlyLost": ""
    }
@@ -10794,7 +11180,7 @@
     "said": "Confirmed: the stop runs in one browser engine only."
    },
    "after": {
-    "onPage": "",
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home and contact in Safari's engine and in Firefox, 375 and 1440: 375 / 1440 wide after 6 seconds; strip copies stay at 3 to 5)",
     "newlyShown": "",
     "newlyLost": ""
    }
@@ -10868,7 +11254,7 @@
     "said": "A plain box would lose the \"tick at least one\" check and the question's colour, which both look for the fieldset and its legend."
    },
    "after": {
-    "onPage": "",
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (contact Reply by in Safari's engine, 1440 (g2e): same (picture))",
     "newlyShown": "",
     "newlyLost": ""
    }
@@ -10944,7 +11330,7 @@
     "said": "text-wrap entered the reads in 41768f371 (3 October) outside TEXT_PROPS; a22d4b854 only added text-shadow."
    },
    "after": {
-    "onPage": "",
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product reassurance lines, Safari engine, 1440 and 375: 413px; 259, 230, 241px)",
     "newlyShown": "",
     "newlyLost": ""
    }
@@ -11019,6 +11405,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Confirmed on the four sites in a browser: on at both clones, off at both finished sites.. Corrected on 28 December: the fix now extends the shared code that already does this job, read in the code"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (sign-in page, empty sign in and create account, 1440: a message under each box: 2 on sign in, 3 on create account; no pop-up)"
    }
   },
   {
@@ -11091,6 +11480,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold. The fix was changed on 28 December after Bean's answers; the settings it names were read in the code"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): could not be measured"
    }
   },
   {
@@ -11161,6 +11553,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home, selected text: the same)"
    }
   },
   {
@@ -11231,6 +11626,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (home reviews scrollbar: the same)"
    }
   },
   {
@@ -11301,6 +11699,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home gift boxes dragged with a mouse, 375: row moves 269px)"
    }
   },
   {
@@ -11371,6 +11772,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (careers team card pressed away from its button, 1440 (g2e): same)"
    }
   },
   {
@@ -11442,6 +11846,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in. Held against the finished sites again on 28 December when Bean asked: an existing way does it, so no new setting"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home gift boxes, 375: no bar, 0px) | Indus (g2e): cured (About timeline, 375 and 768: no scrollbar, 0px)"
    }
   },
   {
@@ -11513,6 +11920,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): partly, trade form, Have these ready pressed, 375 and 768 (g2e): draft opens to 370.5px and 300.9px; clone opens and shows the list; 390.5px and 322.9px. Own value: open panel: 14px (375) or 16px (768) of extra space at the bottom; heading row 24px for 18px. the heading row is the 24px tap floor"
    }
   },
   {
@@ -11583,6 +11993,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (contact: the same names)"
    }
   },
   {
@@ -11652,6 +12065,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the cause checker on 28 December. The cause, and for a new setting that none exists, hold"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (checkout mobile box: number pad (inputmode tel))"
    }
   },
   {
@@ -11722,6 +12138,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the cause checker on 28 December. Its correction is written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (home review row: open hand) | Eye Care (g2g): not cured, sign-in, Keep me signed in, all widths: draft a hand (pointer); clone an arrow (default). Own value: the pointer shape on the tick row's label | Indus (g2e): cured (food service fact tiles, 1440 (g2c): same)"
    }
   },
   {
@@ -11792,6 +12211,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Mama's (g2f): cured (help and shop, 375/768: wrap, as agreed (D-35, D-41))"
    }
   },
   {
@@ -11862,6 +12284,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the third checker on 28 December. No gradient setting exists for these tiles, and a rule in Custom CSS can use the colour each tile carries"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Eye Care (g2g): cured (product colour tiles, 1440: the same)"
    }
   },
   {
@@ -11932,6 +12357,9 @@
    "verifier": {
     "verdict": "corrected",
     "said": "Read by the third checker on 28 December. The cause holds; its corrections to the fix, the count or the history were checked in the code and written in"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (contact form: same)"
    }
   },
   {
@@ -12004,6 +12432,9 @@
    "verifier": {
     "verdict": "confirmed",
     "said": "Read by the third checker on 28 December. No waiting-number colour exists in either settings table; the date of the step row is corrected"
+   },
+   "after": {
+    "onPage": "Measured 29 December 2026 on the finished clones, draft beside clone. Indus (g2e): cured (trade form step numbers 2 to 5: same)"
    }
   }
  ],
