@@ -47,6 +47,7 @@ Bean's words, in full, are in `A:/sgs-tmp/m30/council/context.md` (with the fact
 - Eye Care, `g2d` with the stylesheet values in: cured GD1, GD6, GD7, GD8, GD9, GE4, GE7, GE8, GE9, GE16, GF3, HA1, HA2, HA7; GF2 in part (the Prescription row is #5E584F for #6B655E); HA12 from `g2g`.
 - Mama's, on `g2b`, whose code came before the last fixes were joined: look first on `g2f` at GB2 (16px and 16px corners for 17 and 22), GB4 (the cross still shows), GE7 (fields 295 for 350 at 430, 636 for 688 at 820), GF1 (33 for 28), GF6 (21 for 19), GA5 (dashed box 108 high for 168, password outside), GE1, GB10, GA8 and GA10. Already right: GA1, GA3, GB1, GF11, GG8, HA8, HA11.
 - Indus, before `g2e` ended: GC3, GC8, GE2 at 1920 and GE17 right; careers and catalogue forms read white boxes with the browser's own border and labels 5.8px from the box for 9.9 (F2, GC4), and the contact page had no "Product enquiry" to press: measure again once the run has ended.
+- **Mama's `g2f`: `template-checkout` Solve failed** (a time-out at 375 in the walker, log line 175 of `A:/sgs-tmp/full-runs/full-mm-g2f.log`), so that page has no Apply and no walk in this run. After Eye Care's `g2g` ends, rerun that one page with `build,toast,solve,apply,walk` (a rerun without `build` may add a second copy of a Custom CSS rule: reviewer's claim, being fact-checked) and compare it again before its results are read. The last reviewer's report (`q-solve.report.md`, the correcting stages) is in and with its fact-checker.
 
 ## Missed by this round (29 December, 11:45; ours)
 
