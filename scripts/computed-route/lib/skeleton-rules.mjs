@@ -1453,7 +1453,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 		const hitsOf = ( f ) => chips.filter( ( c ) => f.terms.some( ( t ) => norm( t.name ) === norm( m.words( c ) ) ) );
-		const facet = surface.facets.find( ( f ) => ( 'price' !== f.kind || f.bands ) && hitsOf( f ).length >= 2 && chips.length - hitsOf( f ).length <= 1 );
+		const facet = surface.facets.find( ( f ) => 'price' !== f.kind && hitsOf( f ).length >= 2 && chips.length - hitsOf( f ).length <= 1 );
 		if ( ! facet ) {
 			return null;
 		}

@@ -22,9 +22,8 @@ export const decodeName = ( s ) => String( s ?? '' ).replace( /&(?:amp|quot|apos
 export const writtenFacets = ( catalogue ) => attributeFacets( catalogue ).filter( ( f ) => ! f.axis );
 // Every facet that is a global attribute on the site: the written ones and the variation axes a facet names (the attribute the
 // products step makes for a product's choice). Their ids are read and recorded in `sites.<site>.attributes`.
-// A price facet is WooCommerce's own price filter, never an attribute, except one a page draws as its own named choices
-// (`bands`, lib/catalogue-read.mjs): WooCommerce's chips list an attribute's terms.
-export const attributeFacets = ( catalogue ) => ( catalogue.facets || [] ).filter( ( f ) => 'price' !== f.kind || f.bands );
+// A price facet is WooCommerce's own price filter, never an attribute.
+export const attributeFacets = ( catalogue ) => ( catalogue.facets || [] ).filter( ( f ) => 'price' !== f.kind );
 const taxOf = ( slug ) => `pa_${ slug }`;
 
 // The facets plan: { actions: [{ slug, action, say }], notes, problems }.
