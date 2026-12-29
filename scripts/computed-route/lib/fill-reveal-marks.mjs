@@ -62,6 +62,19 @@ export function drawnReveal( name, records ) {
 	return all.find( ( r ) => r.reveal && ( finds( r ) || ( r.callers || [] ).some( ( f ) => hiders.has( f ) ) ) ) ?? null;
 }
 
+// The list blocks that hold their one item template's stagger (includes/motion/support-registration.php::STAGGER_LIST_BLOCKS).
+const STAGGER_LIST_BLOCKS = [ 'woocommerce/product-collection' ];
+
+// The nearest block round node `n` that holds a list's stagger; null when none does.
+function listHolder( n, nodes ) {
+	for ( let at = n.parent; Number.isInteger( at ); at = nodes[ at ]?.parent ) {
+		if ( STAGGER_LIST_BLOCKS.includes( nodes[ at ]?.name ) ) {
+			return nodes[ at ];
+		}
+	}
+	return null;
+}
+
 // Writes the entrance on every skeleton node whose draft element carries a reveal mark. nodes: skeletonNodes();
 // flat: tree nodes by index; refOf: tree node to ref; inventory: the surface's skeleton inventory ({ elements: [ { key, data } ] },
 // null: nothing written); mdb: lib/motion-db.mjs::motionDb; schema: the motion schema; reads: what reads a mark
@@ -88,6 +101,22 @@ export function revealMarkWrites( { nodes, flat, refOf, inventory, mdb, schema, 
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( look.snapshot ), palette: clientPalette( look.snapshot ), css: look.css, records: reads?.records, template: null };
 	// The tween as this block's `entrance.base`, `delay` ms late; null when no entrance setting holds it.
 	const tweenLayer = ( record, delay ) => ( record ? elementMotion( [ { ...record, delay_ms: delay, stagger: null } ], { mdb, ctx, target: 'root' } ).element.entrance?.base ?? null : null );
+	const writeListStagger = ( node, block, step, mark ) => {
+		const held = node.attributes?.sgsMotion;
+		if ( held?.stagger ) {
+			out.notes.push( `${ refOf( node ) } ${ block }: already holds a stagger; kept` );
+			return;
+		}
+		const doc = { ...( structuredClone( held ) || { v: 1 } ), stagger: { ...step, perRow: false } };
+		const verdict = validateMotionWrite( doc, schema );
+		const where = { node: refOf( node ), block, slot: '' };
+		if ( ! verdict.valid ) {
+			out.unmapped.push( { ...where, property: 'scroll reveal', value: `data-${ mark }`, reason: `sgsMotion refused: ${ verdictProblems( verdict ).join( '; ' ) }` } );
+			return;
+		}
+		const { before, after } = setAttr( node, { attr: 'sgsMotion', value: doc } );
+		out.writes.push( { ...where, prop: `scroll reveal (data-${ mark }): the list's step between cards`, attr: 'sgsMotion', before, after, widths: [], how: 'reveal-mark' } );
+	};
 	for ( const n of nodes ) {
 		// A product tile's card is read at the card it mounts; the mark may be on the tile's own cell (`loopCell`, lib/skeleton-propose.mjs).
 		const key = n.node.draftRef?.tpl;
@@ -121,7 +150,11 @@ export function revealMarkWrites( { nodes, flat, refOf, inventory, mdb, schema, 
 		const stated = tween?.stagger ? staggerOf( { stagger: tween.stagger } ) : null;
 		const step = stated && ! stated.refused ? stated : null;
 		const at = own && step ? siblings( own ).indexOf( own ) : 0;
-		const delay = step ? Math.min( step.offset + step.step * at, step.cap ?? Infinity ) : 0;
+		// One card template drawn for a whole list cannot hold a delay per card: the list's block holds the step, and the card
+		// states no delay of its own, so each printed card reads the one the server gives it.
+		const eachCard = Boolean( n.node.eachRecord && own && step && siblings( own ).length > 1 );
+		const holder = eachCard ? listHolder( n, nodes ) : null;
+		const delay = step && ! holder ? Math.min( step.offset + step.step * at, step.cap ?? Infinity ) : 0;
 		const fromDraft = tweenLayer( tween, delay );
 		if ( items.length && ! fromDraft ) {
 			refuse( `the draft reveals the ${ items.length } items ${ n.name } prints, and its code states no tween an entrance holds` );
@@ -140,8 +173,12 @@ export function revealMarkWrites( { nodes, flat, refOf, inventory, mdb, schema, 
 			refuse( `sgsMotion refused: ${ verdictProblems( verdict ).join( '; ' ) }` );
 			continue;
 		}
-		if ( n.node.eachRecord && own && step && siblings( own ).length > 1 ) {
-			refuse( `the draft delays each of this list's cards by ${ step.step }ms${ step.cap ? ` up to ${ step.cap }ms` : '' }; one card template is written for them all, and the block holding the list declares no motion support, so the step has no home` );
+		if ( eachCard && ! holder ) {
+			refuse( `the draft delays each of this list's cards by ${ step.step }ms${ step.cap ? ` up to ${ step.cap }ms` : '' }; one card template is written for them all, and no block holding the list takes a stagger, so the step has no home` );
+		}
+		if ( holder ) {
+			// One run over every card, as the draft counts them, not one run per row.
+			writeListStagger( flat[ holder.index ], holder.name, step, mark );
 		}
 		const { before, after } = setAttr( node, { attr: 'sgsMotion', value: doc } );
 		const what = fromDraft ? `the draft's own tween (${ tween.id })${ items.length ? ` on its ${ items.length } printed items` : '' }` : REVEAL_PRESET;

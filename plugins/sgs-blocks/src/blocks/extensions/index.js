@@ -84,6 +84,7 @@ import './form-optional-tag';
 import './form-optional-tag.scss';
 // Per-field label colour and typography for the form field blocks.
 import './product-collection-card-min';
+import './product-collection-stagger';
 import './post-content-lists';
 import './post-time-to-read-short';
 import './motion';

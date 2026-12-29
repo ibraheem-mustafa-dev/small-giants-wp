@@ -129,6 +129,29 @@ test( 'a block that prints no items takes nothing from its children\'s marks, an
 	assert.equal( asBlocks.flat[ 0 ].attributes.sgsMotion, undefined );
 } );
 
+// A list's one card template (`eachRecord`) under its list block, as the shop's collection is built.
+function listed( holder ) {
+	const specs = [ { name: holder }, { name: 'woocommerce/product-template', parent: 0 }, { name: 'sgs/container', parent: 1 } ];
+	const flat = specs.map( ( s, i ) => ( { name: s.name, attributes: {}, innerBlocks: [], ref: `r${ i }` } ) );
+	const nodes = specs.map( ( s, index ) => ( { index, name: s.name, parent: s.parent ?? null, node: 2 === index ? { draftRef: { tpl: 'Root/31#0' }, eachRecord: true } : {}, children: [], targets: [] } ) );
+	const reads = { sources: [ "q('[data-reveal]')" ], records: tween };
+	return { flat, ...revealMarkWrites( { nodes, flat, refOf: ( n ) => n.ref, inventory: { elements: cells( 'Root/30#0', 'Root/31', 10 ) }, mdb, schema, reads } ) };
+}
+
+test( 'MUST FAIL: the step between one template\'s cards goes on the list block, and the card states no delay of its own', () => {
+	const r = listed( 'woocommerce/product-collection' );
+	assert.deepEqual( r.flat[ 0 ].attributes.sgsMotion, { v: 1, stagger: { offset: 0, step: 70, cap: 490, perRow: false } } );
+	assert.equal( r.flat[ 2 ].attributes.sgsMotion.elements.root.entrance.base.values.delay, undefined );
+	assert.deepEqual( r.writes.map( ( w ) => w.node ), [ 'r0', 'r2' ] );
+	assert.deepEqual( r.unmapped, [] );
+} );
+
+test( 'a list block that takes no stagger is reported, and nothing is written on it', () => {
+	const r = listed( 'core/query' );
+	assert.equal( r.flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.match( r.unmapped[ 0 ].reason, /no home/ );
+} );
+
 test( 'with no tween in the draft\'s code a marked block keeps the token preset, and printed items are reported', () => {
 	const own = drawn( [ { name: 'sgs/container', tpl: 'Root/21#0' } ], cells( 'Root/20#0', 'Root/21', 1 ), [] );
 	assert.equal( own.flat[ 0 ].attributes.sgsMotion.elements.root.entrance.base.preset, REVEAL_PRESET );

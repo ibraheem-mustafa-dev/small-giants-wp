@@ -3,7 +3,8 @@
  * entrance to children, Start offset, Step, Order, Restart each visual row, Maximum total delay), previews the delays
  * they give, and on Write delays hands the delays to its caller to store on each child. The arithmetic is
  * `stagger-delays.js`; this atom never measures a rendered row, so the column count is an input the caller reads from the
- * container's stored grid columns.
+ * container's stored grid columns. A list whose server prints its items (`serverDelays`) has no children to take an
+ * entrance or a written delay, so those two controls and the Flatten nested items order are left out.
  *
  * @package
  */
@@ -101,6 +102,8 @@ export function effectiveStagger( value ) {
  * @param {boolean}     [props.showCloseOrder] Whether to offer the Close order (the container opens with a disclosure).
  * @param {string}      [props.emptyMessage]   Replaces "No children to stagger." (a block whose server prints its items).
  * @param {Function}    props.onWriteDelays    Receives `( delays, settings )` when Write delays is pressed.
+ * @param {boolean}     [props.serverDelays]   The server writes the delays: no Apply entrance toggle, no Write delays,
+ *                                             no flatten order.
  * @return {Element} The helper.
  */
 export default function StaggerHelper( {
@@ -111,6 +114,7 @@ export default function StaggerHelper( {
 	showCloseOrder = false,
 	emptyMessage,
 	onWriteDelays,
+	serverDelays = false,
 } ) {
 	const settings = effectiveStagger( value );
 	const hasColumns = Number.isFinite( columns ) && columns > 1;
@@ -132,9 +136,12 @@ export default function StaggerHelper( {
 		}
 		onChange( merged );
 	};
+	// Printed items have no nesting to flatten: one run over them all is the row restart switched off.
 	const orderOptions = ( boundsOf( 'choice', NODES.order ).options || [] )
-		.filter( ( name ) =>
-			Object.prototype.hasOwnProperty.call( STAGGER_ORDERS, name )
+		.filter(
+			( name ) =>
+				Object.prototype.hasOwnProperty.call( STAGGER_ORDERS, name ) &&
+				! ( serverDelays && 'flatten' === name )
 		)
 		.map( ( name ) => ( {
 			value: name,
@@ -150,16 +157,18 @@ export default function StaggerHelper( {
 
 	return (
 		<div className="sgs-motion-atom sgs-motion-atom--stagger">
-			<ToggleControl
-				label={ __( 'Apply entrance to children', 'sgs-blocks' ) }
-				help={ __(
-					'Moves this container’s entrance onto every child without one (the container itself then stays still), then writes each child’s delay.',
-					'sgs-blocks'
-				) }
-				checked={ Boolean( settings.apply ) }
-				onChange={ set( 'apply' ) }
-				__nextHasNoMarginBottom
-			/>
+			{ ! serverDelays && (
+				<ToggleControl
+					label={ __( 'Apply entrance to children', 'sgs-blocks' ) }
+					help={ __(
+						'Moves this container’s entrance onto every child without one (the container itself then stays still), then writes each child’s delay.',
+						'sgs-blocks'
+					) }
+					checked={ Boolean( settings.apply ) }
+					onChange={ set( 'apply' ) }
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<MillisecondsField
 				label={ __( 'Start offset (ms)', 'sgs-blocks' ) }
 				help={ __( 'The first child’s delay.', 'sgs-blocks' ) }
@@ -232,14 +241,16 @@ export default function StaggerHelper( {
 								: shown
 					  ) }
 			</p>
-			<Button
-				variant="secondary"
-				disabled={ delays.length === 0 }
-				onClick={ () => onWriteDelays( delays, settings ) }
-				__next40pxDefaultSize
-			>
-				{ __( 'Write delays', 'sgs-blocks' ) }
-			</Button>
+			{ ! serverDelays && (
+				<Button
+					variant="secondary"
+					disabled={ delays.length === 0 }
+					onClick={ () => onWriteDelays( delays, settings ) }
+					__next40pxDefaultSize
+				>
+					{ __( 'Write delays', 'sgs-blocks' ) }
+				</Button>
+			) }
 		</div>
 	);
 }

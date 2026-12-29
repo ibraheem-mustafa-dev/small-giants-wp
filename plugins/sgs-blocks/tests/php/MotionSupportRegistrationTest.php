@@ -74,6 +74,16 @@ namespace {
 			$this->assertSame( array( 'sgsMotion' => array( 'type' => 'object' ) ), $out['attributes'] );
 		}
 
+		public function test_a_list_block_holds_the_stagger_attribute_and_gains_no_motion_support(): void {
+			$args = array( 'attributes' => array( 'a' => array( 'type' => 'string' ) ) );
+			$out  = \SGS\Blocks\Motion\sgs_motion_register_block_type_args( $args, 'woocommerce/product-collection' );
+			$this->assertSame( array( 'type' => 'object' ), $out['attributes']['sgsMotion'] );
+			$this->assertArrayNotHasKey( 'supports', $out );
+
+			$GLOBALS['sgs_test_filter_results']['sgs_motion_support_enabled'] = false;
+			$this->assertSame( $args, \SGS\Blocks\Motion\sgs_motion_register_block_type_args( $args, 'woocommerce/product-collection' ) );
+		}
+
 		public function test_a_block_without_the_support_is_unchanged(): void {
 			$cases = array(
 				array( 'attributes' => array( 'a' => array( 'type' => 'string' ) ) ),

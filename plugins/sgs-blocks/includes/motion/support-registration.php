@@ -13,6 +13,11 @@
  * `supports` from the server-registered block definition (WordPress bootstraps those into the block store), and the
  * JS filter, which acts only on `supports.sgs.motion`, finds nothing to act on.
  *
+ * A block that lays one item template out as a list, and has no motion support of its own, receives the same
+ * attribute for the list's stagger alone (`Sgs_Motion_Loop_Delays` reads it from the list block and delays each item).
+ * It gains no support, so none of the motion panels and no motion rendering act on it; the editor side is
+ * `src/blocks/extensions/product-collection-stagger.js`.
+ *
  * @package SGS\Blocks
  */
 
@@ -22,21 +27,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** The list blocks that hold their one item template's stagger in the motion attribute. */
+const STAGGER_LIST_BLOCKS = array( 'woocommerce/product-collection' );
+
 /**
- * Add the motion attribute to a block that declares the support, or strip the support when it is switched off.
+ * Add the motion attribute to a block that declares the support (or holds a list's stagger), or strip the support when it is switched off.
  *
  * @param array  $args       Registered block type arguments.
  * @param string $block_name Block name.
  * @return array
  */
 function sgs_motion_register_block_type_args( $args, $block_name ) {
-	unset( $block_name );
-	if ( ! is_array( $args ) || empty( $args['supports']['sgs']['motion'] ) ) {
+	if ( ! is_array( $args ) ) {
+		return $args;
+	}
+	$supported = ! empty( $args['supports']['sgs']['motion'] );
+	if ( ! $supported && ! in_array( $block_name, STAGGER_LIST_BLOCKS, true ) ) {
 		return $args;
 	}
 
 	if ( true !== apply_filters( 'sgs_motion_support_enabled', true ) ) {
-		unset( $args['supports']['sgs']['motion'] );
+		if ( $supported ) {
+			unset( $args['supports']['sgs']['motion'] );
+		}
 		return $args;
 	}
 
