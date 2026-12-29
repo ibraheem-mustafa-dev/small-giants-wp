@@ -1344,6 +1344,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `MediaElementPanel.js` | `MediaElementPanel (default)`, `declaredKinds` | The media element's panel mount (Spec 49 §9.4). |
 | `MediaGalleryPicker.js` | `MediaGalleryPicker (default)` | MediaGalleryPicker — shared bulk multi-select media component for SGS blocks. |
 | `MotionPausePreview.js` | `MotionPausePreview (default)` | Editor-canvas twin of the shared pause / play button (includes/helpers-motion-pause.php). |
+| `OptionsListControl.js` | `OptionsListControl (default)` | A list of rows the editor adds to and removes from, each row a few free-text fields. |
 | `PlacedSuspense.js` | `PlacedSuspense (default)` | PlacedSuspense: a `Suspense` whose late content lands where the JSX puts it, inside an inspector fill. |
 | `ProductPickerControl.js` | `ProductPickerControl (default)` | Picks one WooCommerce product for a one-tap add-to-basket button: the cart drawer's empty state (`emptyProductId`) and… |
 | `QuoteMarkPanel.js` | `QuoteMarkPanel (default)`, `quoteMarkAttrKeys`, `quoteMarkPreviewStyle`… | The decorative quote mark group (quoteMarkGlyph, quoteMarkColour, quoteMarkSize, quoteMarkFontWeight, quoteMarkFontFamily) that… |
@@ -1391,7 +1392,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**87 files.**
+**88 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

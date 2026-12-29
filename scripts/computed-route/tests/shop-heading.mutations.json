@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "if ( 1 !== held.length || ",
-		"replace": "if ( ! held.length || ",
+		"find": "if ( 1 !== held.length || ! Object.keys( settings ).length ) {",
+		"replace": "if ( ! held.length || ! Object.keys( settings ).length ) {",
 		"why": "two headings or lines holding the same words take the rule on the first"
 	},
 	{

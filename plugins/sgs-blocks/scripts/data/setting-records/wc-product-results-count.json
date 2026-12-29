@@ -237,47 +237,47 @@
  ],
  "proofCache": [
   {
-   "fp": "85cb59f048134d85",
+   "fp": "082220927cb39bf3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a67be2a95d483f50",
+   "fp": "b50de1dd1bcb743a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9c8ff7286f775d3e",
+   "fp": "d2f1d359164a0f52",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "df56dde8ba108bf2",
+   "fp": "ce0ba3b6a9c2fdce",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "511f0d93d0b09546",
+   "fp": "f3690f53e3b3d7e7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "142c2a6e019ad4b4",
+   "fp": "05695725c8bbe7f7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "53c9deac164fecb4",
+   "fp": "c8aca45f3d43c20f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "04c6cd3780ccd1d9",
+   "fp": "aca098b4e8b11b32",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a6bb9eea607d9b24",
+   "fp": "f3e87d359ae769aa",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -308,6 +308,7 @@
    "sgsCollapseVisibility",
    "sgsConditionCollectionQueryId",
    "sgsConditionDateEnd",
+   "sgsConditionDays",
    "sgsConditionFormField",
    "sgsConditionFormOperator",
    "sgsConditionFormValue",
@@ -334,7 +335,6 @@
   ],
   "replacesBlock": [
    "sgsConditionDateStart",
-   "sgsConditionDays",
    "sgsConditionLoggedIn",
    "sgsConditionReferrer",
    "sgsConditionTermHasPosts",
@@ -350,6 +350,10 @@
     "why": "an object whose shape neither its default, its description nor any other block gives"
    },
    {
+    "setting": "sgsChipPriceChoices",
+    "why": "a list no source of the plugin reads item by item (no `array_map( ..., (array) $x[ + name + ] )`): no generic item"
+   },
+   {
     "setting": "sgsSortBorderWidth",
     "why": "an object whose shape neither its default, its description nor any other block gives"
    }
@@ -358,7 +362,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "d5aebb1b38a1bc8c",
+  "check": "97236442e396598b",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -573,7 +577,7 @@
    "includes/motion/field-types/class-sgs-motion-schema-eval.php": "b8a41145bb610497",
    "includes/motion/motion-defs-script.php": "69a89d38bdf043f6",
    "includes/motion/scroll-ownership.php": "100e01e7fa3971db",
-   "includes/motion/support-registration.php": "80a096f7c80fbe48",
+   "includes/motion/support-registration.php": "d5562a4db3e055b4",
    "includes/price-trim-zeros.php": "3d13e775f7aac631",
    "includes/product-card-media.php": "eab4274af5f710fa",
    "includes/product-card-no-photo.php": "3316b296abc3b09d",
@@ -582,14 +586,15 @@
    "includes/product-field-values.php": "ebd5a3deff129347",
    "includes/product-filter-chip-chosen.php": "f7ea52c1bbe9bd09",
    "includes/product-filter-chips-gap.php": "7a04eb2f22ddfa4c",
-   "includes/product-filter-look.php": "752a03cb55b1875f",
+   "includes/product-filter-look.php": "1becfd08e991b431",
+   "includes/product-filter-price-choices.php": "3556f856b4282794",
    "includes/render-helpers.php": "fdb5167c09ef4701",
    "includes/section-anchored-layers.php": "326a6d06b9486584",
    "includes/shape-dividers.php": "e827bb683ae38e09",
    "includes/sweep-css.php": "87198ea4b4b57a72",
    "includes/time-text.php": "ccfd867fe8d95a9a",
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
-   "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
+   "includes/wishlist/class-wishlist-cards-rest.php": "f04842e706f10c0e",
    "includes/woocommerce/commerce-look/buttons.php": "a170faf8ef92fdc0",
    "includes/woocommerce/commerce-look/cards.php": "bfe0f87f6405db63",
    "includes/woocommerce/commerce-look/fields.php": "469001d8197c32c8",
@@ -648,7 +653,7 @@
    "fixture-entry": "b2f640ca8ebc9678",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "702e302b3ef9c17f",
+  "outputs": "c0f0f5cdfb179117",
   "theme": "3a616d9d95a33b36",
   "classes": [
    "sgs-filter-look",

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-census.mjs",
-		"find": "s && ( ! s.state || 'current' === s.state )",
-		"replace": "s",
+		"find": "const rests = Object.values( calibration.settings || {} ).filter( ( s ) => s && ( ! s.state || 'current' === s.state ) );",
+		"replace": "const rests = Object.values( calibration.settings || {} ).filter( ( s ) => s );",
 		"why": "a hover setting makes a part"
 	},
 	{

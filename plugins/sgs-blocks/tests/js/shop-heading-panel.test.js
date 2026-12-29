@@ -62,23 +62,32 @@ jest.mock( '@wordpress/components', () => {
 	};
 } );
 
-jest.mock( '../../src/components', () => {
+jest.mock( '../../src/components/SgsFreeTextField', () => {
 	const R = require( 'react' );
-	return new Proxy(
-		{
-			__esModule: true,
-			SgsFreeTextField: ( { label, value } ) =>
-				R.createElement( 'input', {
-					'aria-label': label,
-					value,
-					onChange: () => {},
-				} ),
-		},
-		{
-			get: ( target, key ) =>
-				key in target ? target[ key ] : () => null,
-		}
-	);
+	return {
+		__esModule: true,
+		default: ( { label, value } ) =>
+			R.createElement( 'input', {
+				'aria-label': label,
+				value,
+				onChange: () => {},
+			} ),
+	};
+} );
+
+jest.mock( '../../src/components', () => {
+	const real = {
+		__esModule: true,
+		SgsFreeTextField: jest.requireMock(
+			'../../src/components/SgsFreeTextField'
+		).default,
+		OptionsListControl: jest.requireActual(
+			'../../src/components/OptionsListControl'
+		).default,
+	};
+	return new Proxy( real, {
+		get: ( target, key ) => ( key in target ? target[ key ] : () => null ),
+	} );
 } );
 
 const {

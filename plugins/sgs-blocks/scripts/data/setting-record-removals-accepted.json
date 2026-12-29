@@ -5685,5 +5685,16 @@
       "state": null,
       "why": "The Total row's margin moved to the totals wrapper that draws the row's line and padding (sgsTotalDivider, sgsTotalPadding), so the space above the row sits above its line instead of between the line and the words; the new record places it there."
     }
+  ],
+  "sgs/choice-flow": [
+    {
+      "setting": "summaryMutedLineColour",
+      "part": "sgs-choice-flow__summary-lines li",
+      "props": [
+        "color"
+      ],
+      "state": ".is-muted",
+      "why": "The colour moved from every quiet line to the line of a choice not made yet (li.is-pending), the only line the draft greys; the new record places it there."
+    }
   ]
 }

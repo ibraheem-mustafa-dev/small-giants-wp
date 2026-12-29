@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "apart( l.part, l.property ) ? { ...l, apart: true } : l",
-		"replace": "l",
+		"find": "...( apart( l.part, l.property ) ? { apart: true } : {} ), ",
+		"replace": "",
 		"why": "no look is marked"
 	},
 	{

@@ -85,7 +85,11 @@ function sgs_price_choices_chips( $block_content, $block, $instance = null ) {
 	if ( 'woocommerce/product-filter-chips' !== ( $block['blockName'] ?? '' ) || ! is_object( $instance ) || ! empty( $instance->context['woocommerce/selectableItems'] ) ) {
 		return $block_content;
 	}
-	$items = sgs_price_choice_items( $block['attrs']['sgsChipPriceChoices'] ?? null, sgs_price_choices_query() );
+	$rows = $block['attrs']['sgsChipPriceChoices'] ?? null;
+	if ( ! is_array( $rows ) || array() === $rows ) {
+		return $block_content;
+	}
+	$items = sgs_price_choice_items( $rows, sgs_price_choices_query() );
 	$draw  = $instance->block_type->render_callback ?? null;
 	if ( array() === $items || ! is_callable( $draw ) ) {
 		return $block_content;
@@ -144,7 +148,11 @@ function sgs_price_choices_wrapper( $block_content, $block ) {
 	if ( 'woocommerce/product-filter-price' !== ( $block['blockName'] ?? '' ) ) {
 		return $block_content;
 	}
-	$items = sgs_price_choice_items( sgs_price_choices_within( $block['innerBlocks'] ?? array() ), sgs_price_choices_query() );
+	$rows = sgs_price_choices_within( $block['innerBlocks'] ?? array() );
+	if ( array() === $rows ) {
+		return $block_content;
+	}
+	$items = sgs_price_choice_items( $rows, sgs_price_choices_query() );
 	$tags  = new \WP_HTML_Tag_Processor( (string) $block_content );
 	if ( array() === $items || ! $tags->next_tag() ) {
 		return $block_content;

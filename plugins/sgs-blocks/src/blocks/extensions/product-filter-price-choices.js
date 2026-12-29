@@ -66,6 +66,7 @@ const withPriceChoices = createHigherOrderComponent(
 					<InspectorControls>
 						<PanelBody
 							title={ __( 'Price choices', 'sgs-blocks' ) }
+							initialOpen={ false }
 						>
 							<OptionsListControl
 								label={ __( 'Choices', 'sgs-blocks' ) }

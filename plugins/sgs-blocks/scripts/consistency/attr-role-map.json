@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17235,
+    "row_count": 17236,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -17069,6 +17069,7 @@
     "woocommerce/product-filter-chips::sgsChipMinHeight": "visual",
     "woocommerce/product-filter-chips::sgsChipPadding": "layout",
     "woocommerce/product-filter-chips::sgsChipPaintButtons": "visual",
+    "woocommerce/product-filter-chips::sgsChipPriceChoices": "behaviour",
     "woocommerce/product-filter-chips::sgsChipRadius": "visual",
     "woocommerce/product-filter-chips::sgsChipSelectedOffsetX": "layout",
     "woocommerce/product-filter-chips::sgsChipSelectedOffsetY": "layout",
