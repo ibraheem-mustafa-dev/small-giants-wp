@@ -10,7 +10,7 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus). Each run copy's earlier rulings file and no-effect notes are kept as `*.before-g2`.
-- **Resume here (2026-12-29, 11:25):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed; nothing is deployed. Running one after another on database `fw23.db` (never reseed it meanwhile), each followed by its comparison: Indus `g2e`, Mama's `g2f`, Eye Care `g2g` (scripts `A:/sgs-tmp/tmp/go-g2{e2,f,g}.sh`, logs `A:/sgs-tmp/m29/g2{e,f,g}.txt`, comparisons `A:/sgs-tmp/m28/vc-{in-g2e,mm-g2f,mm-g2fh,ec-g2g}`). **When all three end: measure every fix, update the register and show Bean the results before any other work** ("Results first" below).
+- **Resume here (2026-12-29, 11:50):** all 153 fixes (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed; nothing is deployed. Indus `g2e` is running (`fw23.db`, never reseed it meanwhile). Mama's `g2f` and Eye Care `g2g` wait until their site stylesheet and set-up steps are applied ("Missed by this round" below); then each runs and is compared (`A:/sgs-tmp/m28/vc-{in-g2e,mm-g2f,mm-g2fh,ec-g2g}`). **When all three end: measure every fix, update the register and show Bean the results before any other work** ("Results first" below).
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
 ## What Eye Care's `g2c` clone showed (29 December, 07:05)
@@ -27,6 +27,11 @@ All from this build, so fixed as part of it:
 
 - Order: Indus `g2e`, Mama's `g2f`, Eye Care `g2g` (queued, whole site from the skeleton), each compared with its draft. Then every approved fix is measured on those clones (the 153 of `2026-12-27-older-differences.json`, the 77 of `2026-12-26-reclone-faults.json`) and every item of `open-register.json`; the register and each fault's `after` are filled; Bean gets the results. Nothing new is investigated further or built before that.
 - A difference on no register is reported as new, never as old.
+- Measuring: `A:/sgs-tmp/m29/rows-now.py mm=<folders> ec=<folder> in=<folder> [--rows F2]` counts each fix's saved comparison rows on g1 and on a newer clone (patterns are broad: judge what is left by hand); `SITE=<k> node A:/sgs-tmp/m28/st/res.mjs <list> [ids]` runs a fix's own check on draft and clone in its state (first list `res-ec1.mjs`; Mama's, Indus and signed-in lists still to write; run from `A:/sgs-tmp/m26`). On Eye Care's `g2d`: cured GD1, GD6, GD7, GD8, GD9, GE7, GE8, GE9, GE16, GF3, HA2, HA7; not cured GE4, HA1, HA12 (no gradient on any colour tile), GF2 in part (the Prescription row).
+
+## Missed by this round (29 December, 11:45; ours)
+
+The reruns repeated the pages only, never the foundation (`build-foundation.mjs`: tokens, catalogue, site-build), last run on 8 to 10 December. So approved fixes that live there reached no clone: GE4 and GG17 (heading sizes), HA1 (selection colour), and any set-up step fix (GA9's catalogue choices among them). Fresh readings are in `A:/sgs-tmp/m29/snap/{ec,mm,in}.json`; `A:/sgs-tmp/m29/snappatch.py <k>` puts only the approved values into a run copy's `theme-snapshot.json`; set-up steps are dry-run first with `site-build.mjs`. The same values go into the committed `sites/<client>/theme-snapshot.json` after the clones (a commit now would block `runcopy.sh`).
 
 ## For Bean's next list (new: on no register; each needs its cause record first)
 
