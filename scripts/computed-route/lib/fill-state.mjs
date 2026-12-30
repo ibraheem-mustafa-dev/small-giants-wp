@@ -304,6 +304,14 @@ function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
 	return [ ...new Set( [ slot, ...[ ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ].filter( ( p ) => ! drawnInOwned( p, slot, owned ) ) ] ) ];
 }
 
+// The hold slots a value is written through: none inside another target of the node drawn on a separate element (neither holds
+// the other), whose look is that element's, read from its own resting value. The draft reads a Back button on the button, so the
+// label span in it is the button's too and a step counter's colour never reaches the button's hover setting through its label.
+const writeSlots = ( slots, slot, apart ) => {
+	const separate = [ ...apart ].filter( ( other ) => ! nested( other, slot ) );
+	return slots.filter( ( p ) => ! separate.some( ( other ) => LOOSE( p ) === other || LOOSE( p ).startsWith( `${ other } > ` ) ) );
+};
+
 // The part a slot path names: the class of its last step that has one, so a part drawn in two places (a card's subtitle in
 // its body or on its picture) is one part, and a bare tag step belongs to the classed element around it.
 const partsOf = ( path ) => String( path ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' ).split( ' > ' ).map( ( step ) => /\..*$/.exec( step )?.[ 0 ] ).filter( Boolean );
@@ -449,7 +457,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			// button's words turn light with the button), not at its own resting value, which the draft never shows there.
 			const above = ancestorLook( reads, rec, target, state, prop );
 			const inherited = above && [ ...stateDrafts( reads, above.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth;
-			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: composed ? rest[ prop ] : restValue( reads, target.id, prop ) };
+			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots: writeSlots( slots, target.slot, apart ), calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: composed ? rest[ prop ] : restValue( reads, target.id, prop ) };
 			const res = gap ? { status: 'gap', gap } : resolveProperty( args );
 			// A value only the settings a content writer decided could paint (a brand glyph's hover colour, lib/fill-brand-glyph.mjs)
 			// is held by that decision: it is no gap, and it does not drop the ground held with it.
@@ -481,7 +489,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 					continue;
 				}
 				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
-				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
+				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots: writeSlots( slots, target.slot, apart ), calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
 		}
 		// The theme's link colour is held only where a setting can hold it: an element with no colour setting keeps the ground hold it

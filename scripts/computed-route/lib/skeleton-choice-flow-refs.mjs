@@ -25,7 +25,7 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 // noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc), lines (the
 // box drawing the running lines: its rule is the summary's divider), line and mutedLine (the first drawn row with a price, and
 // the first with none), footer (the bar holding the flow's buttons), totalLabel (the fixed word beside the total's value, below the lines), noteSub (the note's second
-// line: words inside its worded element), skip (the skip button) }.
+// line: words inside its worded element), skip (the skip button), add and next (the add-to-bag and Continue buttons) }.
 export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [], lines = null, footer = null } ) {
 	const { t, rec, real, literal, rootKey } = x;
 	const within = ( k ) => ( k ? new Set( [ k, ...t.desc( k ) ] ) : new Set() );
@@ -71,7 +71,7 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	// The words around the skip button, and the summary's line of two picks above its lines: each painted by no setting.
 	const skipWords = pieces.skip && literal( t.parent( pieces.skip ) ) ? t.parent( pieces.skip ) : null;
 	const summaryMeta = box ? t.desc( aside ?? rootKey ).find( ( k ) => real( k ) && t.num( k ) < t.num( box ) && String( rec( k ).words ?? '' ).split( '{{' ).length > 2 ) ?? null : null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, skipWords, summaryMeta, footer };
+	return { logo, eyebrow, back: pieces.back ?? null, add: pieces.add ?? null, next: pieces.next ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, skipWords, summaryMeta, footer };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

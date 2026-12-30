@@ -21,10 +21,10 @@ const cal = () => ( { elements: { '': {}, [ COUNTER ]: {}, [ ACTIONS ]: {}, [ NE
 } } );
 const BLUE = 'rgb(10, 126, 168)';
 const WHITE = 'rgb(255, 255, 255)';
-const run = ( { ids = [ [ 'counter', COUNTER, BLUE ], [ 'next', NEXT, WHITE ] ] } = {} ) => {
+const run = ( { ids = [ [ 'counter', COUNTER, BLUE ], [ 'next', NEXT, WHITE ] ], calibration = cal } = {} ) => {
 	const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, Object.fromEntries( ids.map( ( [ id, , colour ] ) => [ id, { tag: 'span', styles: { color: colour } } ] ) ) ] ) ), states: {} };
 	const tree = [ { name: 'sgs/form', attributes: { className: 'cr-ref-x-0', nextColourText: 'surface-white' }, innerBlocks: [] } ];
-	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/form', targets: ids.map( ( [ id, slot ] ) => ( { id, slot } ) ) } ], reads, calFor: () => cal(), db, snapshot } );
+	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/form', targets: ids.map( ( [ id, slot ] ) => ( { id, slot } ) ) } ], reads, calFor: () => calibration(), db, snapshot } );
 	return { ...out, attrs: tree[ 0 ].attributes };
 };
 
@@ -38,4 +38,27 @@ test( 'MUST FAIL: the step counter\'s blue never reaches the Next button\'s hove
 test( 'negative control: with no Next button target the block still holds the setting from the counter (the old reach is kept where no element is its own)', () => {
 	const r = run( { ids: [ [ 'counter', COUNTER, BLUE ] ] } );
 	assert.equal( r.attrs.nextColourTextHover, '#0A7EA8' );
+} );
+
+// A separate element's own inner slot is that element's too: the draft reads a button, the setting paints the label span in it.
+const LABEL = `${ NEXT } > span`;
+const labelCal = () => ( { elements: { '': {}, [ COUNTER ]: {}, [ ACTIONS ]: {}, [ NEXT ]: {}, [ LABEL ]: {} }, settings: {
+	nextColourText: setting( LABEL, 'color' ),
+	nextColourTextHover: setting( LABEL, 'color', { state: 'hover', effects: [ `${ LABEL }|color` ], look: rule( LABEL, [ 'color' ], 'rgb(44, 62, 80)' ) } ),
+} } );
+
+test( 'MUST FAIL: the counter\'s blue never reaches a hover setting that paints inside the Next button', () => {
+	const r = run( { calibration: labelCal } );
+	assert.deepEqual( r.writes.filter( ( w ) => 'nextColourTextHover' === w.attr && COUNTER === w.slot ), [], 'nothing held from the counter' );
+	assert.ok( ! r.unmapped.some( ( u ) => /nextColourTextHover already holds/.test( u.reason ) ), 'no conflict row' );
+} );
+
+test( 'negative control: with no Next button target the counter still holds a setting that paints inside the button', () => {
+	const r = run( { calibration: labelCal, ids: [ [ 'counter', COUNTER, BLUE ] ] } );
+	assert.equal( r.attrs.nextColourTextHover, '#0A7EA8' );
+} );
+
+test( 'negative control: a label inside the button still holds the button\'s own setting, the two sharing it', () => {
+	const r = run( { calibration: () => ( { elements: { '': {}, [ NEXT ]: {}, [ LABEL ]: {} }, settings: cal().settings } ), ids: [ [ 'label', LABEL, WHITE ], [ 'next', NEXT, WHITE ] ] } );
+	assert.ok( r.writes.some( ( w ) => 'nextColourTextHover' === w.attr && LABEL === w.slot ), 'held from the label' );
 } );

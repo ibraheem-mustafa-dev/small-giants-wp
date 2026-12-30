@@ -130,3 +130,17 @@ test( 'MUST FAIL: the flow root reads the boxes of words no calibrated element s
 	// A piece whose map entry is a class takes that class as its slot, whatever the calibration holds.
 	assert.deepEqual( pieceSlots( { roles: { mutedLine: 'k' }, map: { mutedLine: '.a li.is-pending' }, at: () => ( { key: 'k' } ), finder: () => 'f' } ).slots, { '.a li.is-pending': 'f' } );
 } );
+
+// MUST FAIL without the `add` and `next` pieces: the flow's buttons were linked to no element, so their padding and type
+// settings were never read and each kept the preset's box.
+test( 'MUST FAIL: the flow root reads its Continue and add-to-bag buttons at the slots of their settings', () => {
+	const cal = { ...CAL, 'sgs/choice-flow': { ...CAL[ 'sgs/choice-flow' ], addToBasketPadding: SLOT( '.add' ), continuePadding: SLOT( '.next' ) } };
+	const flow = run( DRAWN, { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( flow.draftSlots[ '.next' ], tpl( 54 ) );
+	const add = DRAWN.find( ( x ) => /Add to (bag|basket)/i.test( String( x.words ?? '' ) ) );
+	assert.ok( add, 'the fixture draws an add button' );
+	assert.deepEqual( flow.draftSlots[ '.add' ], tpl( add.parent ), 'the button, not the span holding its words' );
+	// Control: a flow that draws no Continue button links none.
+	const bare = run( DRAWN.filter( ( x ) => 54 !== x.n ), { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.equal( bare.draftSlots[ '.next' ], undefined );
+} );
