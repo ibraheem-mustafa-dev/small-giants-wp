@@ -206,10 +206,9 @@ def _self_host_google_font(family: str, links: list, repo: pathlib.Path, trace: 
     A VARIABLE font must declare a weight RANGE or the browser synthesises bold above the declared
     weight. When that response is not already a range, the variable axis is requested
     (``family=<Name>:wght@100..900``, then narrower extents while Google refuses with HTTP 400,
-    because a family whose axis is 400..900 refuses 100..900): a range answer is used as is; a
-    variable family that still yields one weight takes its range from the draft's link, then the
-    measured weights (``font_weights.choose_weight``); a family refusing EVERY extent is STATIC and
-    keeps its single weight. The weight is decided on every run, whether or not the file exists.
+    because a family whose axis is 400..900 refuses 100..900); ``font_weights.choose_weight`` then
+    picks the range; a family refusing EVERY extent is STATIC and keeps its single weight. The weight is decided on every run, whether or not the file exists.
+    Range order: the draft link's lowest and highest weight, then Google's range, then measured.
 
     Returns a WP theme.json ``fontFace`` array pointing at a newly-saved local .woff2, or ``None``
     if nothing could be fetched — callers MUST treat ``None`` as "could not self-host" and leave the
