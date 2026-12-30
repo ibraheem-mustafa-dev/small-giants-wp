@@ -82,4 +82,51 @@ final class BrandStripLogoElseTextTest extends TestCase {
 		$this->assertStringContainsString( 'logo.png', $html );
 		$this->assertStringNotContainsString( '<span class="sgs-brand-strip__brand-text">', $html );
 	}
+
+	/**
+	 * Render a text strip with a hover colour on the brand names.
+	 *
+	 * @param array<string, mixed> $extra Attributes on top.
+	 * @return string The block's scoped CSS.
+	 */
+	private function hover_css( array $extra = array() ): string {
+		$attrs = array_merge(
+			array(
+				'brandDisplay'         => 'text',
+				'brandTextColourHover' => '#141414',
+				'logos'                => array(
+					array(
+						'_key' => 'k1',
+						'name' => 'Acme',
+					),
+				),
+			),
+			$extra
+		);
+		return $this->render_block( 'sgs/brand-strip', $attrs, array(), array(), '', true )['css'];
+	}
+
+	/**
+	 * Only the brand pointed at or focused takes the hover colour, never every name in the strip.
+	 */
+	public function test_the_hover_colour_belongs_to_the_brand_not_the_strip(): void {
+		$css = $this->hover_css();
+
+		$this->assertStringContainsString( '.sgs-brand-strip__item:hover .sgs-brand-strip__brand-text', $css );
+		$this->assertStringContainsString( '.sgs-brand-strip__item:focus-visible .sgs-brand-strip__brand-text', $css );
+		$this->assertStringContainsString( '.sgs-brand-strip__item:has(:focus-visible) .sgs-brand-strip__brand-text', $css );
+		// Every hover or focus selector reaching the names hangs off the item.
+		preg_match_all( '/[^,{}]*(?::hover|:focus-visible\)?) \.sgs-brand-strip__brand-text/', $css, $found );
+		$this->assertSame( array(), preg_grep( '/__item(:hover|:focus-visible|:has\(:focus-visible\)) /', $found[0], PREG_GREP_INVERT ) );
+	}
+
+	/**
+	 * With "keyboard focus keeps the resting look" on, the names change on pointer hover only.
+	 */
+	public function test_focus_rests_leaves_out_the_focus_half(): void {
+		$css = $this->hover_css( array( 'sgsFocusRests' => true ) );
+
+		$this->assertStringContainsString( '.sgs-brand-strip__item:hover .sgs-brand-strip__brand-text', $css );
+		$this->assertStringNotContainsString( 'focus-visible .sgs-brand-strip__brand-text', $css );
+	}
 }

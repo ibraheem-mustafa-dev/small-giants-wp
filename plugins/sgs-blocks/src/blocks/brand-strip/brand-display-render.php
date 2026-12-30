@@ -92,11 +92,11 @@ if ( ! function_exists( 'sgs_brand_strip_text_style_css' ) ) {
 			}
 		}
 
+		// The brand pointed at or focused takes the hover colour, not the whole strip. The focus half is left out under
+		// "keyboard focus keeps the resting look".
 		$hover_colour = $attributes['brandTextColourHover'] ?? '';
-		if ( '' !== $hover_colour && function_exists( 'sgs_colour_value' ) ) {
-			$rules[] = "{$root_sel}:hover .sgs-brand-strip__brand-text,"
-				. "{$root_sel}:has(:focus-visible) .sgs-brand-strip__brand-text"
-				. '{color:' . sgs_colour_value( $hover_colour ) . ';}';
+		if ( '' !== $hover_colour && function_exists( 'sgs_colour_value' ) && function_exists( 'sgs_hover_state_rules' ) ) {
+			$rules[] = sgs_hover_state_rules( "{$root_sel} .sgs-brand-strip__item", 'color:' . sgs_colour_value( $hover_colour ) . ';', ':focus-within', ' .sgs-brand-strip__brand-text' );
 		}
 
 		// Text-item box: minimum width per brand (custom property read by the
