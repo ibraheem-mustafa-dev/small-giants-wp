@@ -15,6 +15,7 @@ import { parseColour, round, snapColour } from './normalise.mjs';
 import { deepMerge } from './deep-merge.mjs';
 import { keyOfSlot } from './slot-key.mjs';
 import { shadowColourAttr } from './shadow-setting.mjs';
+import { SINGLE_URL, fitOfBackgroundSize } from './fill-picture-box.mjs';
 
 export const WIDTHS = [ 1440, 768, 375 ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -38,10 +39,14 @@ export const RAW_PROPS = new Set( [
 // Computed values that mean "nothing is stated" where the property's own initial is prose or differs in form.
 const NOTHING = { transform: 'none', translate: 'none', rotate: 'none', scale: 'none', 'text-shadow': 'none', 'background-image': 'none', 'backdrop-filter': 'none', 'aspect-ratio': 'auto', 'grid-template-columns': 'none', 'outline-style': 'none', 'transition-duration': '0s', 'animation-duration': '0s', 'transition-delay': '0s', 'animation-delay': '0s', 'transition-timing-function': 'ease', 'animation-timing-function': 'ease', 'object-fit': 'fill', opacity: '1', left: 'auto', top: 'auto', 'text-underline-offset': 'auto' };
 
+// How a box that draws one picture as its background fills it, as the picture fit that draws it the same way (`background-size: cover` is
+// `object-fit: cover`), or null: no picture, a fit of its own already, or a size no fit draws.
+const pictureFit = ( styles ) => ( SINGLE_URL.test( clean( styles?.[ 'background-image' ] ) ) && 'fill' === clean( styles?.[ 'object-fit' ] ) ? fitOfBackgroundSize( styles[ 'background-size' ] ) : null );
+
 // One raw property of a located element: its computed text; null where it is the initial (paints nothing) unless `keep`; undefined where
-// the element was not read for it.
+// the element was not read for it. A picture fit on a box that draws its picture as a background is read from the background's size.
 export function rawPrimitive( property, styles, keep = false ) {
-	const v = clean( styles?.[ property ] );
+	const v = ( 'object-fit' === property && pictureFit( styles ) ) || clean( styles?.[ property ] );
 	if ( '' === v ) {
 		return undefined;
 	}
@@ -88,8 +93,8 @@ export function partResolver( { block, cal, db, snapshot, log = [], record = [] 
 		// the block's stylesheet sets on the element is read where the site look records it (`_own:<property>`), and counts where the draft's element
 		// reads otherwise (never an alignment: `OWN_UNREAD`). A line height is left out: every element inherits one, and what a draft's `normal` is as a number is read only for a
 		// listed part (lib/part-own-paint.mjs). So is a property the draft's element cannot show: how a picture fills its box (`object-fit`) on an
-		// element that is no picture.
-		paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property && ( 'object-fit' !== row.css_property || Object.values( drawn ).flat().some( ( i ) => /^(img|video|canvas)$/.test( i.tag ) ) ) && ( placementOf( cal, row.attr_name )?.slots || [] ).some( ( slot ) => {
+		// element that is no picture and draws none as its background.
+		paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property && ( 'object-fit' !== row.css_property || Object.values( drawn ).flat().some( ( i ) => /^(img|video|canvas)$/.test( i.tag ) || pictureFit( i.styles ) ) ) && ( placementOf( cal, row.attr_name )?.slots || [] ).some( ( slot ) => {
 			const paint = cal.elements?.[ keyOfSlot( cal.elements, slot ) ];
 			const stated = ( v ) => ! [ undefined, null ].includes( v );
 			return WIDTHS.some( ( w ) => {

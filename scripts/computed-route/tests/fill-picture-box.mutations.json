@@ -1,4 +1,16 @@
 [
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "const v = ( 'object-fit' === property && pictureFit( styles ) ) || clean(",
+		"replace": "const v = clean(",
+		"why": "a shop part drawn as a box with a background picture saves no fit, and a photo given a width and a height is stretched"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": " || pictureFit( i.styles ) )",
+		"replace": " )",
+		"why": "a background stretched over its box is not written where the block covers"
+	},
 	{"file": "lib/fill-picture-box.mjs", "find": "if ( 'cover' === v || 'contain' === v ) {", "replace": "if ( 'cover' === v ) {", "why": "contain is a fit"},
 	{"file": "lib/fill-picture-box.mjs", "find": "if ( '100% 100%' === v ) {", "replace": "if ( '100% 100%' !== v ) {", "why": "only 100% 100% is fill"},
 	{"file": "lib/fill-picture-box.mjs", "find": "return 'auto' === v || 'auto auto' === v ? 'none' : null;", "replace": "return 'none';", "why": "a percentage size has no fit"},

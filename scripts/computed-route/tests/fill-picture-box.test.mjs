@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pictureBoxReads, fitOfBackgroundSize, picturePart, paintsOwnPicture } from '../lib/fill-picture-box.mjs';
 import { settingFamilyRows } from '../lib/setting-families.mjs';
+import { rawPrimitive, partResolver } from '../lib/part-look-resolve.mjs';
+import { readPart, primitive } from '../lib/fill-part-look.mjs';
 
 const W = [ 375, 768, 1440 ];
 const el = ( tag ) => Object.fromEntries( W.map( ( w ) => [ w, { _tag: tag } ] ) );
@@ -173,4 +175,35 @@ test( 'a part paired with a real picture element keeps its own read', () => {
 	const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: {}, media: [] }, '0:.sgs-media-el': structuredClone( img ) } ] ) ), declared: {} };
 	assert.deepEqual( pictureBoxReads( reads, nodesOf( 'sgs/media', { '.sgs-media-el': { tpl: 'Root/136#0/1#0' } } ), calFor ), [] );
 	assert.deepEqual( reads.widths[ 1440 ][ '0:.sgs-media-el' ], img );
+} );
+
+// A shop part (lib/part-look-resolve.mjs): the item photo of a basket drawn as a box with a background picture.
+const photo = ( size, extra = {} ) => ( { 'background-image': `url("${ URL }")`, 'background-size': size, 'object-fit': 'fill', ...extra } );
+const instances = ( styles, tag = 'div' ) => Object.fromEntries( W.map( ( w ) => [ w, [ { key: 'a', tag, styles } ] ] ) );
+
+test( 'a part drawn as a box with a background picture reads its picture fit from the background size', () => {
+	assert.deepEqual( readPart( 'object-fit', instances( photo( 'cover' ) ), {} ).perWidth, { 1440: 'cover', 768: 'cover', 375: 'cover' } );
+	assert.equal( rawPrimitive( 'object-fit', photo( 'contain' ) ), 'contain' );
+	assert.equal( rawPrimitive( 'object-fit', photo( 'auto' ) ), 'none' );
+} );
+
+test( 'a box with no background picture, a size no fit draws and the own fit of a real picture read as before', () => {
+	assert.equal( rawPrimitive( 'object-fit', { 'background-image': 'none', 'background-size': 'cover', 'object-fit': 'fill' } ), null );
+	assert.equal( rawPrimitive( 'object-fit', { 'background-image': 'linear-gradient(red, blue)', 'background-size': 'cover', 'object-fit': 'fill' } ), null );
+	assert.equal( rawPrimitive( 'object-fit', photo( '62%' ) ), null );
+	assert.equal( rawPrimitive( 'object-fit', photo( 'cover', { 'object-fit': 'contain' } ) ), 'contain' );
+	assert.equal( rawPrimitive( 'object-fit', photo( undefined ) ), null, 'a background size that was not read says nothing' );
+	assert.equal( rawPrimitive( 'background-image', photo( 'cover' ) ), `url("${ URL }")`, 'only the fit is read this way' );
+} );
+
+test( 'a background stretched over its box is a look where the block covers, and a box with no picture still has none', () => {
+	const cover = { 'root>0': Object.fromEntries( W.map( ( w ) => [ w, { 'object-fit': 'cover' } ] ) ) };
+	const resolver = partResolver( { block: 'x/x', cal: { settings: { aFit: { slot: 'root>0' } }, elements: cover }, db: {} } );
+	const read = ( styles ) => {
+		const inst = instances( styles );
+		return readPart( 'object-fit', inst, {}, resolver.paintsOwn( { attr_name: 'aFit', css_property: 'object-fit' }, primitive, inst ) ).perWidth[ 1440 ];
+	};
+	assert.equal( read( photo( '100% 100%' ) ), 'fill' );
+	assert.equal( read( photo( '62%' ) ), null );
+	assert.equal( read( { 'background-image': 'none', 'object-fit': 'fill' } ), null );
 } );

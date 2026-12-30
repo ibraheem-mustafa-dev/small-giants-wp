@@ -28,7 +28,7 @@
 import { READ_WIDTHS } from './fill-read.mjs';
 import { paintedProps } from './css-families.mjs';
 
-const SINGLE_URL = /^url\(\s*(["']?)([^"')]+)\1\s*\)$/;
+export const SINGLE_URL = /^url\(\s*(["']?)([^"')]+)\1\s*\)$/;
 const PICTURE_TAGS = new Set( [ 'img' ] );
 const PADDING = [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
 const BG_LOOK = [ 'background-image', 'background-size', 'background-position-x', 'background-position-y', 'background-position' ];
