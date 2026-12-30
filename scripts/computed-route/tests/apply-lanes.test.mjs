@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { applyWave } from '../lib/apply-lanes.mjs';
-import { heldForWrite, writeInPlace } from '../lib/apply-hold.mjs';
+import { heldForWrite, placeBack, writeInPlace } from '../lib/apply-hold.mjs';
 import { runPasses, solveWaves } from '../lib/site-run-solve.mjs';
 import { workerPool } from '../lib/worker-pool.mjs';
 
@@ -27,10 +27,12 @@ const within = ( work ) => {
 };
 
 // An applier: it reads for a while, waits for its place, then patches, re-reads and records in the site's turn. `quiet` has nothing to
-// write, `fails` stops while reading.
+// write, `fails` stops while reading; `last` gives its place back, measures and writes a last pass, `still` measures and has nothing more to
+// write, `stops` fails while it measures.
 const APPLIER = path.join( dir, 'applier.mjs' );
 fs.writeFileSync( APPLIER, `import fs from 'node:fs';
 import { writeAndCheck } from ${ JSON.stringify( new URL( '../lib/apply-write.mjs', import.meta.url ).href ) };
+import { placeBack } from ${ JSON.stringify( new URL( '../lib/apply-hold.mjs', import.meta.url ).href ) };
 const [ , , dir, key, kind, together = '[]' ] = process.argv;
 const say = ( what ) => fs.appendFileSync( dir + '/events.log', what + ' ' + key + '\\n' );
 const pause = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
@@ -46,12 +48,26 @@ if ( 'fails' === kind ) {
 }
 say( 'decided' );
 const op = { surface: key, postId: 1, ref: key, block: 'sgs/text', family: 'f', prop: 'p', writes: [ { attr: 'a', value: 1 } ] };
-'quiet' === kind || await writeAndCheck( {
+const writes = () => writeAndCheck( {
 	site: 's', label: key, outDir: dir, stamp: 'x', ops: [ op ], patches: [ [ 1, [ {} ] ] ], blocks: {}, keyOf: () => key,
 	patch: ( post, list, dry ) => dry || say( 'write' ),
 	reread: () => pause( 60 ).then( () => say( 'checked' ) ),
 	judge: ( ops ) => ops.map( ( o ) => ( { op: o, ok: true, results: [] } ) ), turn: { dir: dir + '/turn', pollMs: 5 },
 } );
+'quiet' === kind || await writes();
+if ( [ 'last', 'still', 'stops' ].includes( kind ) ) {
+	await placeBack();
+	say( 'measure' );
+	await pause( 200 );
+	for ( const end = Date.now() + 60000; Date.now() < end && JSON.parse( together ).some( ( k ) => ! fs.readFileSync( dir + '/events.log', 'utf8' ).includes( 'measure ' + k + '\\n' ) ); ) {
+		await pause( 20 );
+	}
+	if ( 'stops' === kind ) {
+		throw new Error( 'the page did not load' );
+	}
+	say( 'measured' );
+	'last' === kind && await writes();
+}
 ` );
 
 let worlds = 0;
@@ -96,6 +112,39 @@ test( 'MUST FAIL: an applier waiting for its place gives its worker back, so a w
 	const w = world();
 	await within( applyWave( items( 'a', 'b', 'c' ), { pool: w.poolOf( 1 ), apply: w.apply } ) );
 	assert.deepEqual( w.events(), [ ...[ 'a', 'b', 'c' ].flatMap( ( k ) => [ `read ${ k }`, `decided ${ k }` ] ), ...write( 'a' ), ...write( 'b' ), ...write( 'c' ) ] );
+} );
+
+test( 'MUST FAIL: the last pass of a wave is measured side by side, after every first write, and written one after the other in the wave\'s order', async () => {
+	const w = world( { a: 'last', b: 'last', c: 'writes' }, [ 'a', 'b' ] );
+	const done = await within( applyWave( items( 'a', 'b', 'c' ), { pool: w.poolOf( 3 ), apply: w.apply } ) );
+	const events = w.events().slice( 6 );
+	assert.deepEqual( events.slice( 0, 7 ), [ 'write a', 'checked a', 'write b', 'checked b', ...write( 'c' ) ], events.join( ', ' ) );
+	assert.deepEqual( events.slice( 7, 9 ).sort(), [ 'measure a', 'measure b' ], 'the second measuring starts before the first ends' );
+	assert.deepEqual( events.slice( 9, 11 ).sort(), [ 'measured a', 'measured b' ] );
+	assert.deepEqual( events.slice( 11 ), [ ...write( 'a' ), ...write( 'b' ) ] );
+	assert.deepEqual( done.map( ( d ) => d.key ), [ 'a', 'b', 'c' ] );
+	assert.ok( w.waits.a.ms > 0, 'the wait for the other surfaces\' writes is not work' );
+} );
+
+test( 'MUST FAIL: a surface that stops while it measures, or finds nothing more to write, holds nobody up; a small pool measures them all', async () => {
+	const w = world( { a: 'stops', b: 'still', c: 'last' } );
+	const done = await within( applyWave( items( 'a', 'b', 'c' ), { pool: w.poolOf( 1 ), apply: w.apply } ) );
+	assert.deepEqual( w.failed, [ 'a: exit 1' ] );
+	assert.deepEqual( done.map( ( d ) => d.key ), [ 'b', 'c' ] );
+	assert.deepEqual( w.events().slice( -9 ), [ 'measure a', 'measure b', 'measured b', 'measure c', 'measured c', 'marked b', ...write( 'c' ) ] );
+} );
+
+test( 'MUST FAIL: a surface can give its place back more than once', async () => {
+	const said = [];
+	await within( applyWave( items( 'a', 'b' ), { pool: ( list, fn ) => Promise.all( list.map( fn ) ), apply: async ( { key }, readsDone ) => {
+		for ( const step of [ 1, 2, 3 ] ) {
+			const leave = await readsDone();
+			said.push( `${ key }${ step }` );
+			3 === step || await leave();
+		}
+		return key;
+	} } ) );
+	assert.deepEqual( said, [ 'a1', 'b1', 'a2', 'b2', 'a3', 'b3' ] );
 } );
 
 test( 'MUST FAIL: a page is read only after the shared parts it shows are written and checked', async () => {
@@ -150,8 +199,19 @@ test( 'MUST FAIL: an applier whose run is gone does not write; one started by ha
 	assert.deepEqual( told.said, [ 'reads done' ] );
 	told.emit( 'message', 'write' );
 	await going;
-	assert.equal( told.connected, false, 'the channel no longer keeps the process open' );
+	assert.equal( told.listenerCount( 'message' ) + told.listenerCount( 'disconnect' ), 0, 'nothing listens to the channel, so it does not keep the process open' );
 	await heldForWrite( {} );
+	const back = placeBack( told );
+	assert.deepEqual( told.said, [ 'reads done', 'place back' ] );
+	told.emit( 'message', 'go' );
+	await back;
+	await placeBack( told );
+	assert.deepEqual( told.said, [ 'reads done', 'place back' ], 'an applier that holds no place has none to give back' );
+	const again = heldForWrite( told );
+	assert.deepEqual( told.said, [ 'reads done', 'place back', 'reads done' ], 'it asks again for the place it gave back' );
+	told.disconnect();
+	await assert.rejects( within( again ), /the site run ended/ );
+	await placeBack( {} );
 } );
 
 test( 'MUST FAIL: site-run.mjs starts each applier on a channel, writes its marker in its place, and builds in the site\'s turn', () => {
