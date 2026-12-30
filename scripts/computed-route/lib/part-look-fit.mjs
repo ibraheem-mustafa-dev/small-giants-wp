@@ -88,6 +88,14 @@ export function tallerInside( { reads, lineHeight, held } ) {
 // states another (`apart`, lib/part-holder.mjs), so a setting left empty would take the box's. `plain` is the part's reading, null at its initial value.
 export const initialApart = ( { row, part, plain, apart } ) => ! row.css_state && INHERITED.has( row.css_property ) && WIDTHS.some( ( w ) => null === plain[ w ] ) && WIDTHS.every( ( w ) => null === ( plain[ w ] ?? null ) ) && apart( part, row.css_property );
 
+// The unit setting that holds the word `normal` for a line height the draft leaves to the font in every copy at every width, or null where the
+// row has no such setting or the draft states a number somewhere. `read`: the part's reading, null where a normal line says nothing there.
+export function lineWord( { row, instances, read, names } ) {
+	const unit = `${ row.attr_name }Unit`;
+	const copies = WIDTHS.flatMap( ( w ) => instances[ w ] || [] );
+	return 'line-height' === row.css_property && names.has( unit ) && WIDTHS.some( ( w ) => null !== ( read[ w ] ?? null ) ) && copies.every( ( i ) => 'normal' === String( i.styles?.[ 'line-height' ] ?? '' ).trim() ) ? unit : null;
+}
+
 // Two parts read from one draft element (a title and the words inside it) wear one look. A setting left empty because its own element shows the
 // draft by default takes the value a like setting of the other part was given, where the live page was measured to need it there and both
 // parts read the same value in the draft: that value moves the element both stand on. Adds to `build.writes` and marks the setting written.

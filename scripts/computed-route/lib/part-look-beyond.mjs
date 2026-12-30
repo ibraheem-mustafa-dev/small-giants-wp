@@ -92,7 +92,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {}, itemColour = null } = 'string' === typeof entry ? { selector: entry } : entry;
 	const instances = reads[ part ] || {};
 	const out = [];
-	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
+	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), ...( look.normal ? { normal: look.normal } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
 	if ( glyphs ) {
 		( reads[ glyphs.of ]?.[ WIDEST ] || [] ).forEach( ( i, n ) => {
 			const sign = clean( i.text );

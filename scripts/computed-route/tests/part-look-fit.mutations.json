@@ -28,5 +28,59 @@
 		"find": "\"base\": [ \"summary-title-text-deep\", \"line-item\" ], ",
 		"replace": "",
 		"why": "the list states the heading's space a second time"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "names.has( unit ) && WIDTHS.some(",
+		"replace": "WIDTHS.some(",
+		"why": "the word is written to a unit setting the block does not have"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "&& copies.every( ( i ) => 'normal' === String( i.styles?.[ 'line-height' ] ?? '' ).trim() ) ? unit : null",
+		"replace": "? unit : null",
+		"why": "a stated line height becomes the word"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( row.word ? 'normal' : round( normal ) )",
+		"replace": "round( normal )",
+		"why": "Custom CSS gets a number for a line the draft leaves to the font"
+	},
+	{
+		"file": "lib/setting-holds.mjs",
+		"find": "( 'normal' === v ? normal ?? NaN : scalar( v )",
+		"replace": "( 'normal' === v ? NaN : scalar( v )",
+		"why": "the word equals no number, whatever it measures"
+	},
+	{
+		"file": "lib/setting-holds.mjs",
+		"find": "mine === css || Math.abs(",
+		"replace": "Math.abs(",
+		"why": "the word does not equal the word where nothing measured it"
+	},
+	{
+		"file": "lib/setting-holds.mjs",
+		"find": "< 0.005;",
+		"replace": "< 5;",
+		"why": "the word equals any number"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "'line-height' === property ? lineWordShows(",
+		"replace": "true ? lineWordShows(",
+		"why": "the word in a unit setting is read for every property"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "unit: saves[ `${ n }Unit` ], normal: look.normal",
+		"replace": "normal: look.normal",
+		"why": "a saved unit is never read"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "{ normal: Number( instances[ 1440 ]?.[ 0 ]?.styles?.[ 'normal:ratio' ] ) || null }",
+		"replace": "{}",
+		"why": "a look does not carry what the word measures"
 	}
 ]

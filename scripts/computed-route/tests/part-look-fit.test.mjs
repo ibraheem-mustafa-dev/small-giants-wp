@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { partCssWrites } from '../lib/fill-part-css.mjs';
+import { partCssWrites, settingShows } from '../lib/fill-part-css.mjs';
 import { partLayouts } from '../lib/fill-part-layout.mjs';
 import { ruleMeets } from '../lib/part-look-fit.mjs';
 import { WIDTHS, buildLook, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
@@ -22,8 +22,8 @@ const dbOf = ( settings = [] ) => {
 	}
 	return db;
 };
-const write = ( looks, { settings = [], sheet = [], markup = '' } = {} ) => {
-	const flat = [ { name: 'sgs/shop', attributes: {} } ];
+const write = ( looks, { settings = [], sheet = [], markup = '', saved = {} } = {} ) => {
+	const flat = [ { name: 'sgs/shop', attributes: { ...saved } } ];
 	const nodes = [ { index: 0, name: 'sgs/shop', parent: null, targets: [ { id: '0:', slot: '' } ] } ];
 	partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: at( { '0:': { styles: ROUND } } ) }, db: dbOf( settings ), unmapped: [], sheet: () => sheet, markup: () => markup } );
 	return flat[ 0 ].attributes.sgsCustomCss ?? '';
@@ -112,4 +112,33 @@ test( 'an inherited property at its initial value is written where the box holdi
 		assert.equal( valueOf( build( rows, reads( '2.6px' ), { resolver } ), 'numberSpacing' ), '0px' );
 		assert.equal( build( rows, reads( 'normal' ), { resolver } ).writes.length, 0, 'a part that wears its box\'s look says nothing' );
 	}
+} );
+
+test( 'a line the draft leaves to the font stays the word in Custom CSS and in a unit that holds it, and is a number elsewhere', () => {
+	const words = copy( 'p>0', { 'font-size': '16px', 'line-height': 'normal', 'normal:ratio': '1.188' } );
+	assert.equal( write( looksOf( { words }, { words: '.sgs-shop__words' } ).filter( ( l ) => 'line-height' === l.property ) ), '& .sgs-shop__words { line-height: normal; }' );
+	const rows = [ row( 'wordsLine', 'line-height', 'words' ) ];
+	const held = build( rows, { words }, { units: [ 'wordsLineUnit' ] } );
+	assert.deepEqual( held.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'wordsLineUnit', 'normal' ] ] );
+	assert.equal( held.settings.wordsLine.status, 'written' );
+	assert.deepEqual( valueOf( build( rows, { words } ), 'wordsLine' ), { desktop: 1.188 } );
+	const stated = copy( 'p>0', { 'font-size': '16px', 'line-height': '24px' } );
+	assert.deepEqual( valueOf( build( rows, { words: stated }, { units: [ 'wordsLineUnit' ] } ), 'wordsLine' ), { desktop: 1.5 }, 'a number the draft states stays one' );
+} );
+
+test( 'a saved line height and the draft\'s word are one value where the number is what the word measures in the element\'s font', () => {
+	const words = copy( 'p>0', { 'font-size': '16px', 'line-height': 'normal', 'normal:ratio': '1.188' } );
+	const sel = '.sgs-shop__bar .sgs-shop__words';
+	const looks = looksOf( { words }, { words: sel } ).filter( ( l ) => 'line-height' === l.property );
+	const settings = [ [ 'copyLine', 'copy', 'sgs-shop__words', [ 'line-height' ], '.sgs-shop .sgs-shop__words' ] ];
+	const own = `& ${ sel } { line-height: normal; }`;
+	assert.equal( write( looks, { settings, saved: { copyLine: { desktop: 1.188 } } } ), '', 'the number the word measures' );
+	assert.equal( write( looks, { settings, saved: { copyLineUnit: 'normal' } } ), '', 'the word in the unit, with no number beside it' );
+	assert.equal( write( looks, { settings, saved: { copyLine: { desktop: 1.5 } } } ), own, 'another number' );
+	assert.equal( write( looks, { settings } ), own, 'nothing saved' );
+	assert.ok( settingShows( { property: 'line-height', saved: undefined, unit: 'normal', css: '1.188', normal: 1.188 } ), 'the word against the number it measures' );
+	assert.ok( ! settingShows( { property: 'line-height', saved: undefined, unit: 'normal', css: '1.4', normal: 1.188 } ) );
+	assert.ok( ! settingShows( { property: 'line-height', saved: 1.2, css: 'normal' } ), 'a word nobody measured equals no number' );
+	assert.ok( settingShows( { property: 'line-height', saved: undefined, unit: 'normal', css: 'normal' } ), 'the word is the word, measured or not' );
+	assert.ok( ! settingShows( { property: 'font-size', saved: undefined, unit: 'normal', css: 'normal' } ) );
 } );

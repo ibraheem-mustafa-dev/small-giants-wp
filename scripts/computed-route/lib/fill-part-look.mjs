@@ -18,7 +18,7 @@
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { apartFromHolder } from './part-holder.mjs';
-import { heightPadded, initialApart, ownPointer, tallerInside, writeTwins } from './part-look-fit.mjs';
+import { heightPadded, initialApart, lineWord, ownPointer, tallerInside, writeTwins } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
@@ -305,9 +305,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				const size = px( s( 'font-size' ) );
 				const lh = px( s( 'line-height' ) );
 				// A draft `normal` where the live block paints another line height (keepInitial), or in another font than the page's, is the
-				// ratio of one line box of that font (read only there).
+				// ratio of one line box of that font (read only there), or the word itself for a writer of CSS (`row.word`).
 				const normal = null === lh ? Number( s( 'normal:ratio' ) ) : 0;
-				return null === lh || ! size ? ( normal > 0 ? round( normal ) : keep ? 'normal' : null ) : round( lh / size );
+				return null === lh || ! size ? ( normal > 0 ? ( row.word ? 'normal' : round( normal ) ) : keep ? 'normal' : null ) : round( lh / size );
 			}
 			const ls = px( s( 'letter-spacing' ) );
 			return keep ? ( null === ls ? 0 : ls ) : ( null === ls || 0 === ls ? null : ls );
@@ -1135,6 +1135,13 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 					continue;
 				}
 			}
+			// A line the draft leaves to the font is the word, held in the setting's unit with no number beside it (lib/resolve.mjs).
+			const unit = ! row.css_state && lineWord( { row, instances: inst, read: perWidth, names: nameSet } );
+			if ( unit ) {
+				out.writes.push( { attr: unit, value: 'normal', part, property: `line-height (companion of ${ row.attr_name })`, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, 'normal' ] ) ), companionOf: row.attr_name, defaultNotRead: true } );
+				mark( row, 'written', null, { code: 'natural' } );
+				continue;
+			}
 			const t = tiersFor( row, perWidth );
 			if ( t.skip ) {
 				if ( 'initial value' === t.skip ) {
@@ -1302,7 +1309,7 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 		if ( ( COVERS[ property ] || [ property ] ).some( ( p ) => held.has( p ) ) || ( 'border-color' === property && sidesHold ) ) {
 			continue;
 		}
-		const { perWidth, conflicts } = readPart( property, instances, { css_property: property } );
+		const { perWidth, conflicts } = readPart( property, instances, { css_property: property, word: true } );
 		// Where the live block pads or rounds the part itself (`keep:initial`), a draft that does neither is a look.
 		const own = WIDTHS.some( ( w ) => ( instances[ w ] || [] ).some( ( i ) => clean( i.styles[ 'keep:initial' ] ).split( ' ' ).includes( property ) ) );
 		const shown = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] && null !== perWidth[ w ] && ( own || ! ZERO_BOX( perWidth[ w ] ) ) );
@@ -1316,7 +1323,7 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 			continue;
 		}
 		const unlike = conflicts.length ? conflicts : WIDTHS.filter( ( w ) => ( instances[ w ] || [] ).some( ( i ) => copiesDiffer( i, property ) ) ).map( ( width ) => ( { width, copies: true } ) );
-		out.push( { block, part, selector, property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), ...( unlike.length ? { conflicts: unlike } : {} ), state: 'rest' } );
+		out.push( { block, part, selector, property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), ...( unlike.length ? { conflicts: unlike } : {} ), ...( WIDTHS.some( ( w ) => 'normal' === perWidth[ w ] && 'line-height' === property ) ? { normal: Number( instances[ 1440 ]?.[ 0 ]?.styles?.[ 'normal:ratio' ] ) || null } : {} ), state: 'rest' } );
 	}
 	return out;
 }

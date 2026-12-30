@@ -34,6 +34,17 @@ export function heldAtWidth( attrValue, width, side = null ) {
 
 const TOKEN = /^var\(--wp--preset--(color|spacing|font-size)--([\w-]+)\)$/;
 
+// Whether a saved line height (its number, its unit setting) says what the CSS value says where one of the two is the word `normal`; null where
+// neither is. `normal`: one line box of the element's own font over its size, measured in the draft (lib/fill-part-look-page.mjs `normal:ratio`).
+export function lineWordShows( { saved, unit, css, normal } ) {
+	const mine = 'normal' === unit ? unit : saved;
+	if ( 'normal' !== mine && 'normal' !== css ) {
+		return null;
+	}
+	const ratio = ( v ) => ( 'normal' === v ? normal ?? NaN : scalar( v ) ? Number( v ) : NaN );
+	return mine === css || Math.abs( ratio( mine ) - ratio( css ) ) < 0.005;
+}
+
 // Whether a saved value says what the CSS value says: a palette or spacing token by its name or its value, a colour in any
 // spelling, a number with its unit setting.
 export function sameAsSaved( { prop, saved, css, unit = '', snapshot = null } ) {
@@ -82,7 +93,7 @@ export function partOfPath( path ) {
 }
 
 // The setting of the node that already states `prop: value` on `part` at every width of `values` ({ width: CSS value }), or null.
-export function settingHolding( { db, block, attributes, part, prop, values, snapshot = null } ) {
+export function settingHolding( { db, block, attributes, part, prop, values, snapshot = null, normal = null } ) {
 	const widths = Object.entries( values ?? {} );
 	if ( ! part || ! widths.length ) {
 		return null;
@@ -90,7 +101,9 @@ export function settingHolding( { db, block, attributes, part, prop, values, sna
 	const side = SIDE_OF.exec( prop )?.[ 1 ] ?? null;
 	const hit = placementsOf( db, block, part ).find( ( r ) => r.props.includes( prop ) && widths.every( ( [ w, css ] ) => {
 		const saved = heldAtWidth( attributes?.[ r.setting ], Number( w ), side );
-		return undefined !== saved && sameAsSaved( { prop, saved, css, unit: heldAtWidth( attributes?.[ `${ r.setting }Unit` ], Number( w ) ) ?? '', snapshot } );
+		const unit = heldAtWidth( attributes?.[ `${ r.setting }Unit` ], Number( w ) ) ?? '';
+		const word = 'line-height' === prop ? lineWordShows( { saved, unit, css, normal } ) : null;
+		return word ?? ( undefined !== saved && sameAsSaved( { prop, saved, css, unit, snapshot } ) );
 	} ) );
 	return hit?.setting ?? null;
 }

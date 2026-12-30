@@ -30,7 +30,7 @@ import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
-import { settingHolding } from './setting-holds.mjs';
+import { heldAtWidth, lineWordShows, settingHolding } from './setting-holds.mjs';
 import { INHERITED, ruleMeets } from './part-look-fit.mjs';
 import { shadowColourAttr } from './shadow-setting.mjs';
 
@@ -213,8 +213,13 @@ const holders = ( db, block, placed, parts, props ) => {
 };
 
 // Whether a setting's saved value shows the draft's text `css` of `property` at the widest width: a colour by the palette, a font by its
-// family slug, a box by its desktop sides, a divider line by the field the property names, a number with or without its unit.
-export function settingShows( { property, saved, css, snapshot = null, fontPx = null, colour = null } ) {
+// family slug, a box by its desktop sides, a divider line by the field the property names, a number with or without its unit, a line height by
+// its number or by the word its unit setting holds (`unit`; `normal`: what the word measures in the element's font).
+export function settingShows( { property, saved, css, snapshot = null, fontPx = null, colour = null, unit = '', normal = null } ) {
+	const word = 'line-height' === property ? lineWordShows( { saved: heldAtWidth( saved, 1440 ), unit, css, normal } ) : null;
+	if ( null !== word ) {
+		return word;
+	}
 	if ( undefined === saved || null === saved || '' === saved || undefined === css ) {
 		return false;
 	}
@@ -278,13 +283,11 @@ const NOT_A_RING = "NOT EXISTS (SELECT 1 FROM setting_placements m WHERE m.block
 export const placedBy = ( db, block, parts ) => new Set( parts.flatMap( ( part ) => db.prepare( `SELECT p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = '' AND p.part NOT LIKE 'sgs-pressed%' AND ${ NOT_A_RING }` ).all( block, part ) ).flatMap( ( r ) => JSON.parse( r.props ) ) );
 
 // The saved setting of a part read from the same draft element that already shows a look: the block's own facts name its part and property
-// (`block_attributes`), where no placement row does.
-function sharerHolding( { db, block, attributes, parts, property, values, snapshot } ) {
+// (`block_attributes`), where no placement row does. `shows( name )`: whether that setting shows the look.
+function sharerHolding( { db, block, parts, property, shows } ) {
 	const props = COVERS[ property ] || [ property ];
-	const css = values[ 1440 ] ?? Object.values( values ).at( -1 );
 	const of = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_element = ? AND COALESCE( css_state, '' ) = ''" );
-	const names = new Set( Object.keys( attributes || {} ) );
-	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && settingShows( { property, saved: attributes?.[ r.attr_name ], css, snapshot, colour: attributes?.[ shadowColourAttr( r.attr_name, names ) ] } ) )?.attr_name ?? null;
+	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && shows( r.attr_name ) )?.attr_name ?? null;
 }
 
 // The draft address with its document root named `Root`, as a skeleton finder names it (a part read names it by the draft file).
@@ -562,6 +565,10 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			// part read from the same draft element that the block draws as the same live element (an order's card and its row).
 			const twins = look.beyond && ! look.direct ? ( look.shares || [] ).filter( ( p ) => partSelector( { db, block, part: p, named: list.find( ( l ) => l.part === p && ! l.beyond )?.selector ?? null } ) === sel ) : [];
 			const place = { db, block, cls, sel };
+			// Whether a setting the node saved shows the look at the widest width: its value, its unit and, for a shadow, the colour beside it.
+			const saves = node.attributes || {};
+			const shows = ( n, fontPx = null ) => settingShows( { property: look.property, saved: saves[ n ], css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, fontPx, colour: saves[ shadowColourAttr( n, new Set( Object.keys( saves ) ) ) ], unit: saves[ `${ n }Unit` ], normal: look.normal } );
+			const holdsValue = ( n ) => ( undefined !== saves[ n ] && '' !== saves[ n ] ) || ( 'line-height' === look.property && 'normal' === saves[ `${ n }Unit` ] );
 			// No setting of the part paints its tick box.
 			const held = look.token ? new Set() : look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...propsOf( onClass( { ...place, meets: [ 'own' ] } ) ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
 			// A tick box look is the site's own token: a part writes it only where its draft differs from the token, on a site that uses the shared look.
@@ -574,9 +581,9 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			}
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				const names = holders( db, block, look.beyond || look.like ? [] : onClass( { ...place, meets: [ 'own' ] } ), look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
-				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
+				const saved = names.split( ', ' ).filter( ( n ) => holdsValue( n ) );
 				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? [ painted[ 'font-size' ] ].find( ( v ) => /px$/.test( v ?? '' ) ) ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
-				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, fontPx } ) );
+				const shown = saved.some( ( n ) => shows( n, fontPx ) );
 				// Left empty, the setting shows the draft where the shop read found its own element drawing the block's default (`atDefault`), or
 				// where the look is no more than what the block already paints.
 				const own = painted;
@@ -598,20 +605,19 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			// A setting whose rule paints this element along with others holds the look only while it shows the draft's value here.
 			const wider = POINTED.has( look.state ) || look.token || look.like || look.beyond ? [] : onClass( { ...place, meets: [ 'over' ] } );
 			const over = wider.filter( ( r ) => JSON.parse( r.props ).some( ( p ) => ( COVERS[ look.property ] || [ look.property ] ).includes( p ) ) ).map( ( r ) => r.setting );
-			const names = new Set( Object.keys( node.attributes || {} ) );
-			const showing = over.find( ( n ) => settingShows( { property: look.property, saved: node.attributes?.[ n ], css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, colour: node.attributes?.[ shadowColourAttr( n, names ) ] } ) );
+			const showing = over.find( ( n ) => shows( n ) );
 			if ( showing ) {
 				decline( look, 'a-setting-already-holds-it', showing );
 				continue;
 			}
 			// One owner: a setting of the node that already states this on the very class written keeps it, whatever the part's
 			// settings are said not to reach (lib/setting-holds.mjs).
-			const owner = ! POINTED.has( look.state ) && cls && sel === `.${ cls }` ? settingHolding( { db, block, attributes: node.attributes, part: cls, prop: look.property, values, snapshot } ) : null;
+			const owner = ! POINTED.has( look.state ) && cls && sel === `.${ cls }` ? settingHolding( { db, block, attributes: node.attributes, part: cls, prop: look.property, values, snapshot, normal: look.normal } ) : null;
 			if ( owner ) {
 				decline( look, 'a-setting-already-holds-it', owner );
 				continue;
 			}
-			const sharer = ! POINTED.has( look.state ) && ! look.token && ! look.like && ! look.beyond && look.shares?.length ? sharerHolding( { db, block, attributes: node.attributes, parts: look.shares, property: look.property, values, snapshot } ) : null;
+			const sharer = ! POINTED.has( look.state ) && ! look.token && ! look.like && ! look.beyond && look.shares?.length ? sharerHolding( { db, block, parts: look.shares, property: look.property, shows } ) : null;
 			if ( sharer ) {
 				decline( look, 'written-through-another-part', sharer );
 				continue;
