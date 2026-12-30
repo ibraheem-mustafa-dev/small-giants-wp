@@ -3,10 +3,11 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { judgeDivergence } from '../../parity/lib/divergences.mjs';
 
 // The walker's own tolerances (compare-state's defaults).
-const TOL = { px: 0.5, box: 2 };
+const TOL = { px: PX_TOL, box: 2 };
 const byEntry = ( accepted ) => /^\S+ \((value |[\w-]+\):)/.test( String( accepted ) );
 
 // The saved differences of one client's walks, one row each: { surface, state, width, kind, key, ref, block, path, part, owners, pseudo, draft, live, id }.

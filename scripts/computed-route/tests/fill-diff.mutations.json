@@ -151,7 +151,7 @@
 	},
 	{
 		"file": "lib/fill-diff.mjs",
-		"find": "far.every( ( x ) => null !== x && x <= 0.5 )",
+		"find": "far.every( ( x ) => null !== x && x <= PX_TOL )",
 		"replace": "far.every( () => true )",
 		"why": "any value counts as the draft's own"
 	},

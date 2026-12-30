@@ -7,6 +7,7 @@
 //
 // A block is known by the draft element it stands for (its origin finder), so a block that joins or leaves a page does not turn every
 // later block into a change. A value's reason is what Fill's own report says of the write that set it.
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { evaluateLength, isLengthExpression } from './length-expression.mjs';
 import { problemKind } from './route-sweep.mjs';
 
@@ -212,7 +213,7 @@ const farFrom = ( v, { property, draft, font, width }, tokens ) => ( null === v 
 // Whether a changed value is now what the draft renders in every reading of that setting (at least one).
 export function onDraft( c, { drafts = {}, tokens = {} } ) {
 	const far = readingsOf( c, drafts ).map( ( r ) => farFrom( parsed( c.after ), r, tokens ) );
-	return far.length > 0 && far.every( ( x ) => null !== x && x <= 0.5 );
+	return far.length > 0 && far.every( ( x ) => null !== x && x <= PX_TOL );
 }
 
 // Where a changed value went against what the draft renders for that setting: 'nearer', 'further', or null when the record cannot say
@@ -227,11 +228,11 @@ export function directionOf( c, { drafts = {}, tokens = {} } ) {
 		return { draft: r.draft, by: null === x || null === y ? null : y - x };
 	} );
 	const told = steps.filter( ( s ) => null !== s.by );
-	if ( ! told.length || told.every( ( s ) => Math.abs( s.by ) <= 0.5 ) ) {
+	if ( ! told.length || told.every( ( s ) => Math.abs( s.by ) <= PX_TOL ) ) {
 		return null;
 	}
-	const far = told.filter( ( s ) => s.by > 0.5 );
-	const near = told.filter( ( s ) => s.by < -0.5 );
+	const far = told.filter( ( s ) => s.by > PX_TOL );
+	const near = told.filter( ( s ) => s.by < -PX_TOL );
 	return far.length && ! near.length ? { to: 'further', draft: far[ 0 ].draft } : near.length && ! far.length ? { to: 'nearer', draft: near[ 0 ].draft } : null;
 }
 
