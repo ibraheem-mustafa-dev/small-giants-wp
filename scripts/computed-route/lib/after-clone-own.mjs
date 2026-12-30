@@ -786,10 +786,10 @@ export function ownFaults( draft, clone, leave = null ) {
 			const stretched = beside.some( ( m ) => ( groups.get( m ) ?? [] ).some( ( k ) => ! near( k.y.grew, 0 ) ) || holdsLone( m, only ) || sized.get( m )?.y );
 			own.y = stretched ? null : inner.length && ! mid && byInside ? null : [ 'height', d.h, c.h ];
 			own.y && inner.length && ! mid && ( own.y = inner.some( ( k ) => wrapped( k, inner ) ) ? null : kept( below( n, inner ) ) ? [ 'height', d.h, c.h ] : [ 'space below what is in it', ...below( n, inner ) ] );
-			// What is in it accounts for its own growth only: more room left under all of it, in a box taller by at least as much and level with nothing beside it, is the box's own.
+			// What is in it accounts for its own growth only: more room left under all of it, in a box taller by at least as much and level with nothing a visitor sees beside it, is the box's own.
 			const mate = dh > 0 ? clone : draft;
 			const roomy = n.pair[ dh > 0 ? 1 : 0 ];
-			const levelled = mate.items.some( ( i ) => i !== roomy && 'words' !== i.kind && near( i.y, roomy.y, 1.5 ) && near( i.h, roomy.h, 1.5 ) && over( i, roomy, 'x' ) <= PX_TOL );
+			const levelled = mate.items.some( ( i ) => i !== roomy && 'words' !== i.kind && 'all' !== i.cut && near( i.y, roomy.y, 1.5 ) && near( i.h, roomy.h, 1.5 ) && over( i, roomy, 'x' ) <= PX_TOL );
 			const foot = own.y || stretched || levelled || ! inner.length || inner.some( ( k ) => wrapped( k, inner ) ) ? null : footOf( n, inner, pairs, only );
 			foot && off( foot ) * dh > 0 && Math.abs( off( foot ) ) <= Math.abs( dh ) + TOL && ! inner.some( ( k ) => ! k.y.before && near( off( k.y.lead ), off( foot ), 1 ) ) && ( own.y = [ 'space below what is in it', ...foot ] );
 		}
@@ -846,10 +846,14 @@ export function ownFaults( draft, clone, leave = null ) {
 
 	// Two things that share a line on one side and stand one right under the other on the other side: said once for a box, of the first such thing,
 	// where nothing in the line before it is another width and nothing one side alone draws stands in it.
+	// What is agreed to be on one side only can be what turned them: a person says then how they should stand.
 	const turned = new Map();
+	const unsure = [];
+	const stood = { d: [ draft, 'draft', only.draft ], c: [ clone, 'clone', only.clone ] };
+	const agreedAlone = Object.fromEntries( Object.entries( stood ).map( ( [ s, [ reading, side, alone ] ] ) => [ s, [ ...left.filter( ( l ) => side === l.side ).map( ( l ) => l.i ), ...( leave ? alone.filter( ( i ) => leave( i, side, reading.items ) ) : [] ) ] ] ) );
 	for ( const kids of groups.values() ) {
 		const onLine = ( a, b, s ) => over( a[ s ], b[ s ], 'y' ) > Math.min( a[ s ].h, b[ s ].h ) / 2 && over( a[ s ], b[ s ], 'x' ) <= PX_TOL;
-		const under = ( a, b, s ) => over( a[ s ], b[ s ], 'x' ) > PX_TOL && b[ s ].y >= a[ s ].y + a[ s ].h - 1 && b[ s ].y - Math.max( a[ s ].y + a[ s ].h, ...left.filter( ( { i, side } ) => ( 'd' === s ) === ( 'draft' === side ) && over( i, b[ s ], 'x' ) > PX_TOL && i.y >= a[ s ].y + a[ s ].h - 1 && i.y + i.h <= b[ s ].y + 1 ).map( ( { i } ) => i.y + i.h ) ) <= NEXT;
+		const under = ( a, b, s ) => over( a[ s ], b[ s ], 'x' ) > PX_TOL && b[ s ].y >= a[ s ].y + a[ s ].h - 1 && b[ s ].y - Math.max( a[ s ].y + a[ s ].h, ...agreedAlone[ s ].filter( ( i ) => over( i, b[ s ], 'x' ) > PX_TOL && i.y >= a[ s ].y + a[ s ].h - 1 && i.y + i.h <= b[ s ].y + 1 ).map( ( i ) => i.y + i.h ) ) <= NEXT;
 		const alike = ( a, b ) => ( 'box' === a.kind && 'box' === b.kind && Math.min( a.d.w, b.d.w ) > 100 ) || Math.max( a.d.h, b.d.h ) <= 3 * Math.min( a.d.h, b.d.h );
 		const overOf = ( n ) => kids.find( ( m ) => m !== n && m.fixed === n.fixed && m.order < n.order && ! dealt.has( m ) && alike( m, n ) && [ [ 'd', 'c' ], [ 'c', 'd' ] ].some( ( [ one, two ] ) => under( m, n, one ) && onLine( m, n, two ) && b0( m, n, one, kids ) ) );
 		const found = kids.filter( ( x ) => ! dealt.has( x ) ).map( ( x ) => [ x, overOf( x ) ] ).filter( ( [ , m ] ) => m );
@@ -868,12 +872,18 @@ export function ownFaults( draft, clone, leave = null ) {
 			continue;
 		}
 		const name = ( m.pair[ 0 ].name || nameIn( m.pair[ 0 ], draft ) || m.kind ).slice( 0, 40 );
+		const other = 'd' === low ? 'c' : 'd';
+		const gone = agreedAlone[ low ].find( ( i ) => ! holds( i, n[ low ] ) && i.y + i.h > m[ low ].y && i.y < n[ low ].y );
+		if ( gone ) {
+			const said = found.find( ( [ x, o ] ) => o === m && x.pair[ 0 ].name )?.[ 0 ] ?? n;
+			unsure.push( `"${ ( said.pair[ 0 ].name || n.kind ).slice( 0, 40 ) }" stands under "${ name }" on the ${ stood[ low ][ 1 ] } and beside it on the ${ stood[ other ][ 1 ] }, and "${ ( gone.name || gone.kind ).slice( 0, 40 ) }" is left out there` );
+			continue;
+		}
 		add( n.pair, 'how it stands', ...[ 'd', 'c' ].map( ( s ) => `${ onLine( m, n, s ) ? 'beside' : 'under' } "${ name }"` ) );
 	}
 
 	// Spaces.
 	const spaces = new Map();
-	const unsure = [];
 	for ( const n of nodes ) {
 		for ( const k of [ 'y', 'x' ] ) {
 			if ( kept( n[ k ].lead ) ) {
@@ -974,7 +984,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	}
 
 	// Alike things in cards side by side (each card's price), level with one another in the draft and not on the clone: the topmost such thing of each card.
-	const alikeIn = ( n ) => [ n.kind, n.pair[ 1 ].id?.block, n.pair[ 1 ].id?.part, n.pair[ 1 ].id?.ref || n.pair[ 0 ].size ].join( '|' );
+	const alikeIn = ( n ) => [ n.kind, n.pair[ 1 ].id?.block, n.pair[ 1 ].id?.part || n.pair[ 1 ].id?.ref || n.pair[ 0 ].size ].join( '|' );
 	for ( const cards of groups.values() ) {
 		const uneven = new Set();
 		for ( const n of cards.filter( ( m ) => 'box' === m.kind && m.d.w > 100 && ! dealt.has( m ) ) ) {

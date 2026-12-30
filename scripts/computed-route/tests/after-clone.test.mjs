@@ -1082,6 +1082,9 @@ test( 'a box taller by more than what is in it says the room under it too; one t
 	const foot = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.draft, v.clone ] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 41 ) ) ), [] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 55 ) ) ), [ [ 41, 55 ] ] );
+	const beside = ( page, cut ) => ( { ...page, items: [ ...page.items, { ...boxed( 'Next', 420, 100, 400, 105 ), cut } ] } );
+	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), 'all' ) ) ), [ [ 41, 55 ] ], 'a card out of sight explains nothing to a visitor' );
+	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), undefined ) ) ), [], 'a card in sight and as tall does' );
 } );
 
 test( 'a colour, a gradient and a clear layer are compared as what they paint, however they are written', () => {
@@ -1117,12 +1120,23 @@ test( 'two things on one line on one side and one under the other on the other s
 	assert.deepEqual( only( kinds( foot( false ), foot( false ) ), /how it stands/ ), [] );
 } );
 
+test( 'where something agreed to be left out stood between two things that no longer share a line, a person says how they stand', () => {
+	const foot = ( under, ...more ) => page1( boxed( 'Foot', 0, 0, 400, 160, { ground: 'red' } ), at( text( 'Copyright 2026', 20 ), 20, 200 ), ...more, at( text( 'Back to top', under ? 96 : 20 ), under ? 20 : 280, 90 ) );
+	const left = at( text( 'Placeholder photos', 48 ), 20, 200 );
+	const r = ownFaults( foot( true, left ), foot( false ), none( { side: 'draft', name: '^Placeholder' } ) );
+	assert.deepEqual( r.rows.filter( ( v ) => 'how it stands' === v.what ), [] );
+	assert.deepEqual( r.unsure, [ '"Back to top" stands under "Copyright 2026" on the draft and beside it on the clone, and "Placeholder photos" is left out there' ] );
+	assert.deepEqual( ownFaults( foot( true ), foot( false ), none( { side: 'draft', name: '^Placeholder' } ) ).unsure, [] );
+} );
+
 test( 'a price that stands lower than the others in its row of cards is said; a row that moved together is not', () => {
 	const card = ( n, y ) => [ boxed( `Card ${ n }`, 20 + 220 * n, 100, 200, 200, { ground: 'red' } ), at( text( `Name ${ n }`, 120 ), 40 + 220 * n, 100 ), at( { ...text( `£${ 40 + n }`, y ), size: '20px' }, 40 + 220 * n, 60 ) ];
 	const row1 = ( rev, ...ys ) => page1( ...ys.flatMap( ( y, n ) => [ ...card( n, y ), ...( rev ? [ at( text( '6 reviews', 150 ), 40 + 220 * n, 80 ) ] : [] ) ] ) );
 	const out = none( { side: 'draft', name: 'reviews$' } );
 	assert.deepEqual( kinds( row1( true, 200, 200, 200, 200 ), row1( false, 170, 174, 170, 170 ), out ), [ 'level with the others in its row £41 0 > 4' ], 'the line agreed to be left out stood in the space of each' );
 	assert.deepEqual( kinds( row1( true, 200, 200, 200, 200 ), row1( false, 170, 170, 170, 170 ), out ), [] );
+	const tagged = ( page ) => ( { ...page, items: page.items.map( ( i, n ) => ( { ...i, id: { block: 'sgs-card', part: i.name.startsWith( '£' ) ? 'sgs-card__price' : '', ref: `ref-${ n }` } } ) ) } );
+	assert.deepEqual( kinds( row1( true, 200, 200, 200, 200 ), tagged( row1( false, 170, 174, 170, 170 ) ), out ), [ 'level with the others in its row £41 0 > 4' ], 'each card carries its own mark' );
 } );
 
 test( 'a pressable thing that paints nothing says another height and width of its own, and the room round its words only once', () => {

@@ -245,7 +245,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		}
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
-		f.unsure?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the space where something agreed to be left out stood is none the draft has, so a person says which it should be: ${ [ ...new Set( f.unsure ) ].join( '; ' ) }` } );
+		f.unsure?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `something agreed to be left out stood there, so a person says how the rest should stand: ${ [ ...new Set( f.unsure ) ].join( '; ' ) }` } );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
 		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
