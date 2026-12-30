@@ -290,6 +290,9 @@ export function pairReadings( draft, clone ) {
 	}
 	// The same goes for a card, picture or icon a visitor scrolls to, where the other side keeps things of that kind out of sight in that part.
 	const hidden = [ clone, draft ].map( ( r ) => new Set( r.items.filter( ( i ) => 'all' === i.cut && ! i.kept ).map( ( i ) => `${ i.kind }|${ i.region }` ) ) );
+	// Which of a row's things are in view as it steps along depends on the moment, wherever the row moves on both sides or shows the same words on both.
+	const facing = [ clone, draft ].map( ( o ) => o.items );
+	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.moving && facing[ side ].some( ( o ) => o.kind === i.kind && o.region === i.region && ( o.moving || ( worded( i ) && bare( o ) === bare( i ) ) ) ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
 	return { pairs, marks, pieces, only, words: words.pairs.length, out };
 }

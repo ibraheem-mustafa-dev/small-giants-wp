@@ -24,6 +24,8 @@ import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
 import { neverSeen, outOfSight, restApart, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
+import { listOf } from './lib/after-clone-list.mjs';
 import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -141,9 +143,10 @@ export function judged( folder, entries, sizesWas = null ) {
 	const things = new Map();
 	const load = ( v ) => readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
 	const elsewhere = restApart( got.index, load );
+	const starts = startsOf( got.index, load );
 	for ( const v of got.index ) {
 		const view = load( v );
-		const why = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v );
+		const why = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v ) ?? ledApart( view, starts.get( startOf( v ) ) )?.why;
 		if ( why ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
@@ -151,7 +154,8 @@ export function judged( folder, entries, sizesWas = null ) {
 		}
 		index.push( v );
 		sizes.set( viewKey( v ), sizesOf( view ) );
-		const f = viewFaults( view );
+		const led = ledApart( view, starts.get( startOf( v ) ) )?.row;
+		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view );
 		outOfSight( far, v, f );
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
@@ -201,6 +205,8 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries ) : null ) );
 	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ) );
+	result.list = listOf( result.faults );
+	result.counts.list = result.list.length;
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
@@ -216,7 +222,7 @@ export async function judge( args, log = console.log ) {
 	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
-	log( `${ c.faults } faults (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
+	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );

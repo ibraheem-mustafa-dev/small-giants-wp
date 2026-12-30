@@ -90,9 +90,15 @@ export function actedFaults( view ) {
 	const rows = ownFaults( draft, clone ).rows.filter( ( r ) => looksOnly( r ) && ! before.some( ( b ) => same( b, r ) && String( b.clone ) === String( r.clone ) && String( b.draft ) === String( r.draft ) ) );
 	const moves = ( was, now ) => {
 		const level = was.items.length === now.items.length;
-		return ( i ) => {
+		const by = ( i ) => {
 			const o = level ? was.items[ now.items.indexOf( i ) ] : was.items.find( ( x ) => x.kind === i.kind && x.name === i.name && Math.abs( x.x - i.x ) < 12 && Math.abs( x.y - i.y ) < 12 );
 			return o && ! i.moving && ! i.roughly ? [ i.x - o.x, i.y - o.y, i.w - o.w, i.h - o.h ] : null;
+		};
+		// Things standing side by side that all went the same way sideways are a row that steps along by itself, not an answer to the mouse.
+		const steps = now.items.map( ( i ) => [ i, by( i ) ] ).filter( ( [ , m ] ) => m && Math.abs( m[ 0 ] ) > 1 && m.slice( 1 ).every( ( v ) => Math.abs( v ) < 0.3 ) );
+		return ( i ) => {
+			const m = by( i );
+			return m && steps.some( ( [ o, k ] ) => ( o.x >= i.x + i.w || o.x + o.w <= i.x ) && Math.abs( k[ 0 ] - m[ 0 ] ) < 0.5 ) ? null : m;
 		};
 	};
 	const [ d, c ] = [ moves( base.draft, draft ), moves( base.clone, clone ) ];

@@ -36,5 +36,5 @@ export async function checkStage( { repo, client, build, stamp, base, keys, jobs
 		return { ok: false, detail: `the check after the clone wrote no result (exit ${ r.code }): ${ String( r.tail ).slice( 0, 400 ) }` };
 	}
 	const w = result.worse;
-	return { ok: true, detail: `${ result.counts.faults } differences, ${ result.unseen.length } computed values nothing seen explains, ${ w && ! w.unread ? `${ w.rows.length } worse or new since ${ path.basename( was ) }, ${ w.notCompared.length } not compared this time` : 'no earlier result to compare with' }, ${ result.counts.notChecked } things not checked. ${ file }` };
+	return { ok: true, detail: `${ result.counts.list ?? result.counts.faults } things look different (${ result.counts.faults } values), ${ result.unseen.length } computed values nothing seen explains, ${ w && ! w.unread ? `${ w.rows.length } worse or new since ${ path.basename( was ) }, ${ w.notCompared.length } not compared this time` : 'no earlier result to compare with' }, ${ result.counts.notChecked } things not checked. ${ file }` };
 }

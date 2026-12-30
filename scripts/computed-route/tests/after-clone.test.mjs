@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownFaults } from '../lib/after-clone-own.mjs';
-import { agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
+import { actedFaults, agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
 import { runHealth } from '../lib/after-clone-health.mjs';
@@ -17,6 +17,8 @@ import { judgeItems } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
+import { listOf } from '../lib/after-clone-list.mjs';
+import { ledApart, startIn } from '../lib/after-clone-scene.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const basket = () => readView( path.join( HERE, 'fixtures', 'after-clone', 'empty-basket.1440.json.gz' ) );
@@ -375,7 +377,7 @@ test( 'the stage fails when it writes no result of its own, and passes with diff
 	};
 	const r = await checkStage( { ...args, run: wrote } );
 	assert.equal( r.ok, true );
-	assert.match( r.detail, /^7 differences/ );
+	assert.match( r.detail, /^7 things look different/ );
 	assert.equal( ( await checkStage( { ...args, run: async () => ( await wrote(), { code: 1, tail: 'boom' } ) } ) ).ok, false );
 } );
 
@@ -455,4 +457,95 @@ test( 'a space between two lines set beside a picture is said, though the two to
 		item( words, { n: 2, name: 'Up to ten', x: 80, y: 50 + gap / 2, w: 180, h: 20, lead: 20, lines: 1 } ),
 	] } );
 	assert.deepEqual( said( ownFaults( side( 2 ), side( 8 ) ).rows ), [ 'words space above 2 -> 8' ] );
+} );
+
+// --- after a press
+
+const text = ( name, y, size = '16px' ) => ( { kind: 'words', name, region: 'page', x: 20, y, w: 200, h: 20, size, cut: '0 0 0 0', id: {} } );
+const pageOf = ( title, ...rest ) => ( { items: [ text( title, 0, '40px' ), ...rest.map( ( w, i ) => text( w, 60 + i * 30 ) ) ] } );
+const LEFT = [ 'Opening times', 'Where we are', 'Call the shop', 'Our story', 'Ask a question', 'Delivery costs', 'Returns' ];
+const RIGHT = [ 'Every flavour', 'Box of six', 'Box of twelve', 'Pick a date', 'Gift message', 'Ribbon colour', 'Add to basket' ];
+const pressed = ( draft, clone, state = 'after pressing "More"' ) => ( { state, draft, clone } );
+const SAME = { alike: 1, title: true };
+
+test( 'a press that leads to another page on each side is not compared, and both pages are named', () => {
+	const said = ledApart( pressed( pageOf( 'About us', ...LEFT ), pageOf( 'Build a box', ...RIGHT ) ), SAME );
+	assert.match( said.why, /"About us" on the draft, "Build a box" on the clone/ );
+} );
+
+test( 'a press that leaves other things on show on the same page is one row', () => {
+	const said = ledApart( pressed( pageOf( 'Shop', ...LEFT ), pageOf( 'Shop', ...RIGHT ) ), SAME );
+	assert.equal( said.row.what, 'what is shown after it' );
+	assert.equal( said.row.name, 'More' );
+	assert.match( said.row.draft, /Opening times/ );
+	assert.match( said.row.clone, /Every flavour/ );
+} );
+
+test( 'NEGATIVE CONTROL: a press that changes a few words, a page at rest, or two sides that already differed as much, are compared as usual', () => {
+	const near = [ ...LEFT.slice( 0, -1 ), 'Refunds' ];
+	assert.equal( ledApart( pressed( pageOf( 'Shop', ...LEFT ), pageOf( 'Shop', ...near ) ), SAME ), null );
+	assert.equal( ledApart( pressed( pageOf( 'About us', ...LEFT ), pageOf( 'Build a box', ...RIGHT ), 'rest' ), SAME ), null );
+	const both = pressed( pageOf( 'Shop', ...LEFT ), pageOf( 'Shop', ...RIGHT ) );
+	assert.equal( ledApart( both, startIn( both ) ), null );
+} );
+
+test( 'a pressed view of two different pages gives no fault and is listed as not checked', ( t ) => {
+	const v = basket();
+	const other = ( side ) => ( { ...side, items: side.items.map( ( i, n ) => ( 'words' === i.kind ? { ...i, name: `Another line ${ 'abcdefghijklmnopqrstuvwxyz'[ n % 26 ].repeat( 4 + n ) }` } : i ) ) } );
+	const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, clone: copy( v.draft ) } ], [ 'basket', 1440, 'after pressing "More"', { ...v, clone: other( v.draft ) } ] ] ), [] );
+	assert.equal( r.faults.length, 0 );
+	assert.match( r.notChecked.map( ( n ) => n.why ).join(), /led to another page or part/ );
+} );
+
+// --- the list a person works through
+
+const fault = ( o ) => ( { kind: 'words', region: 'page', name: 'Order now', what: 'text size', draft: '16px', clone: '18px', ref: 'r1', block: 'sgs-button', part: 'sgs-button__label', rest: true, places: [ { surface: 'home', width: 1440, states: [ 'rest' ] } ], ...o } );
+const named = ( name, what = 'missing on the clone', o = {} ) => fault( { name, what, ref: '', block: '', part: '', ...o } );
+
+test( 'every value of one thing that differs is one row of the list, and says each value', () => {
+	const list = listOf( [ fault(), fault( { what: 'weight', draft: '400', clone: '700' } ) ] );
+	assert.equal( list.length, 1 );
+	assert.deepEqual( list[ 0 ].values.map( ( v ) => v.what ), [ 'text size', 'weight' ] );
+} );
+
+test( 'words that went with the box they stand in are said by the box', () => {
+	const list = listOf( [ named( 'Try our gift box Send one today', undefined, { kind: 'box' } ), named( 'Send one today' ), named( 'Try our gift box' ) ] );
+	assert.equal( list.length, 1 );
+	assert.equal( list[ 0 ].faults, 3 );
+} );
+
+test( 'five things or more that differ in one pressed view alone are one row for that view; four are four', () => {
+	const at = ( n ) => named( `Line ${ 'abcdefgh'[ n ].repeat( 5 ) }`, 'colour', { rest: false, places: [ { surface: 'shop', width: 375, states: [ 'after pressing "Filter"' ] } ] } );
+	const five = listOf( [ 0, 1, 2, 3, 4 ].map( at ) );
+	assert.equal( five.length, 1 );
+	assert.equal( five[ 0 ].kind, 'view' );
+	assert.equal( five[ 0 ].faults, 5 );
+	assert.equal( listOf( [ 0, 1, 2, 3 ].map( at ) ).length, 4 );
+} );
+
+test( 'NEGATIVE CONTROL: unlike things on one page stay apart, and no fault is lost', () => {
+	const all = [ fault(), fault( { name: 'Our story', ref: 'r2', part: 'sgs-heading__text', block: 'sgs-heading' } ), named( 'Free delivery' ), named( 'Opening times', 'not in the draft' ), fault( { name: 'x', part: 'sgs-box__inner', ref: 'r3' } ), fault( { name: 'y', part: 'sgs-box__inner', ref: 'r4' } ) ];
+	const list = listOf( all );
+	assert.equal( list.length, all.length );
+	assert.equal( list.reduce( ( n, r ) => n + r.faults, 0 ), all.length );
+} );
+
+// --- rows that move by themselves
+
+const card = ( n, x, o = {} ) => ( { kind: 'box', name: `Card ${ 'abcd'[ n ] }`, region: 'page', x: x + n * 160, y: 100, w: 150, h: 150, cut: '0 0 0 0', id: { ref: 'row', block: 'row', part: 'row__item' }, ...o } );
+const strip = ( x, o ) => ( { root: { x: 0, y: 0, w: 1440, h: 900 }, screen: { w: 1440, h: 900 }, height: 900, items: [ 0, 1, 2 ].map( ( n ) => card( n, x, o ) ) } );
+const point = ( to ) => ( { state: 'pointing at "Card a"', draft: strip( 0 ), clone: to, base: { draft: strip( 0 ), clone: strip( 0 ) }, on: { name: 'Card a', ref: 'row', block: 'row', part: 'row__item' } } );
+
+test( 'a row that steps along while one of its cards is pointed at does not say the card moves; a card that moves alone does', () => {
+	assert.deepEqual( said( actedFaults( point( strip( 34 ) ) ).rows ?? actedFaults( point( strip( 34 ) ) ) ).filter( ( r ) => /moves/.test( r ) ), [] );
+	const alone = strip( 0 );
+	alone.items[ 0 ].x = 6;
+	assert.equal( said( actedFaults( point( alone ) ).rows ?? actedFaults( point( alone ) ) ).filter( ( r ) => /moves/.test( r ) ).length, 1 );
+} );
+
+test( 'which cards of a moving row are in view is not said to be missing or added; a card of a row that stands still is', () => {
+	const other = ( o ) => ( { ...strip( 0, o ), items: [ card( 0, 0, o ), card( 1, 0, o ) ] } );
+	const gone = ( o ) => said( ownFaults( strip( 0, o ), other( o ) ).rows ).filter( ( r ) => /missing/.test( r ) ).length;
+	assert.equal( gone( { moving: true } ), 0 );
+	assert.equal( gone( {} ), 1 );
 } );
