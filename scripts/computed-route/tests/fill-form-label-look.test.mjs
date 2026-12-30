@@ -91,3 +91,19 @@ test( 'MUST FAIL: the question and the first choice are compared by their boxes:
 	assert.equal( questionLine( undefined, [ box( 141, 2088, 75, 41 ) ] ), null );
 	assert.equal( questionLine( box( 141, 2040, 61, 24 ), [ undefined ] ), null );
 } );
+
+// A field the page never rendered (`draftUnrendered`): the mark is on the skeleton node, and the output node has none.
+function unrendered( labelInside ) {
+	const count = { name: 'sgs/form-field-number', attributes: { label: 'How many' }, innerBlocks: [] };
+	const wrap = { name: 'sgs/form', attributes: {}, innerBlocks: [ count ] };
+	const root = { slot: '', id: 't1', lookOnly: true, finder: { tpl: 'R/0#0' } };
+	const nodes = [ { index: 0, name: wrap.name, parent: null, targets: [], node: wrap }, { index: 1, name: count.name, parent: 0, targets: [ root ], node: { ...count, draftUnrendered: { tpl: 'R/1', like: 'R/0#0' } } } ];
+	const reads = { widths: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { t1: { form: { tag: 'input', type: 'text', labelInside } } } ] ) ) };
+	const out = formWrites( { nodes, flat: [ wrap, count ], refOf: ( n ) => ( n === count ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
+	return Object.fromEntries( out.writes.filter( ( w ) => /^floatingLabel/.test( w.attr ) ).map( ( w ) => [ w.attr, w.after ] ) );
+}
+
+test( 'MUST FAIL: a field never rendered takes the label place of the field it is drawn like', () => {
+	assert.deepEqual( unrendered( false ), { floatingLabel: false } );
+	assert.deepEqual( unrendered( true ), { floatingLabelPosition: 'inside' } );
+} );

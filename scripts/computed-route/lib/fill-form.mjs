@@ -413,8 +413,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const { schema, conditions, copies, params, steps, review } = form;
 		const { target, el, built, control, hit } = fieldOf( rec, node, schema );
 		// A field the page never rendered draws its label where the field it is drawn like does (`draftUnrendered`, whose
-		// borrowed targets read that one).
-		const likeRoot = node.draftUnrendered && ! el ? rec.targets.find( ( t ) => '' === t.slot && t.lookOnly ) : null;
+		// borrowed targets read that one). The mark is read on the skeleton node (`rec.node`): `node` is the output tree's, which carries no
+		// draft key (lib/fill-skeleton.mjs::cleanTree).
+		const likeRoot = rec.node?.draftUnrendered && ! el ? rec.targets.find( ( t ) => '' === t.slot && t.lookOnly ) : null;
 		const likeLabel = likeRoot ? widestRead( reads, likeRoot.id, 'form' )?.labelInside : undefined;
 		const take = ( r ) => {
 			r.writes.forEach( ( w ) => apply( out, node, ref, rec, w ) );
