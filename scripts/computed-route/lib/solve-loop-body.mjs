@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { factsFile, loadFacts } from './fact-record.mjs';
+import { latestReports } from './custom-css-log.mjs';
 import { loopBodyCheck, identityFromOrigin } from './loop-body.mjs';
 
 const readJson = ( file ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
@@ -17,11 +18,22 @@ export function rootComponentOf( intake, draftIndex = null ) {
 	return ( drafts.find( ( d ) => draftIndex && d.file === path.basename( draftIndex ) ) || drafts[ 0 ] )?.dc ?? null;
 }
 
-// The settings the skeleton decided for each cr-ref ({ ref: { setting: value } }), from the surface's origin map (`decided`,
-// lib/fill-skeleton.mjs::originMap): a styling answer never writes over them (lib/resolve.mjs::resolve `owned`). {} with no map.
+// The settings Fill decided for each cr-ref ({ ref: { setting: value } }), which a styling answer never writes over
+// (lib/resolve.mjs::resolve `owned`): those the skeleton decided, from the surface's origin map (`decided`,
+// lib/fill-skeleton.mjs::originMap), and those the surface's newest Fill saved as a stand-in for another property of the draft
+// (`standIn` in its write record, lib/fill-dimensions.mjs). {} with neither.
 export function decidedByRef( { repo, client, surface } ) {
-	const origin = readJson( path.join( repo, 'sites', client, 'build', `${ surface }.origin.json` ) ) || {};
-	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.decided && 'object' === typeof o.decided ).map( ( [ ref, o ] ) => [ ref, o.decided ] ) );
+	const build = path.join( repo, 'sites', client, 'build' );
+	const origin = readJson( path.join( build, `${ surface }.origin.json` ) ) || {};
+	const out = Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.decided && 'object' === typeof o.decided ).map( ( [ ref, o ] ) => [ ref, { ...o.decided } ] ) );
+	const file = latestReports( build ).find( ( r ) => r.surface === surface )?.file;
+	const writes = ( file && readJson( file )?.writes ) || [];
+	for ( const s of writes.filter( ( w ) => w.standIn && w.node ) ) {
+		// A later pass of the same Fill may have written the setting again: the node holds the last value.
+		const last = writes.findLast( ( w ) => w.node === s.node && w.attr === s.attr );
+		undefined !== last.after && null !== last.after && ( ( out[ s.node ] ??= {} )[ s.attr ] ??= last.after );
+	}
+	return out;
 }
 
 // The draft element the origin map names for each live part ({ ref: { slot path: draft instance key } }, the block's root under ''):

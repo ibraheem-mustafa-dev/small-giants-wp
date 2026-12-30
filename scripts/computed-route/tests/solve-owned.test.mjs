@@ -49,3 +49,29 @@ test( 'MUST FAIL: the origin map carries each node\'s decided settings, and Solv
 	assert.deepEqual( decidedByRef( { repo, client: 'c', surface: 'header' } ), {}, 'no origin map, nothing decided' );
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
+
+test( 'MUST FAIL: a stand-in Fill saved for another property of the draft is not written over, whichever Fill pass wrote it last', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'solve-owned-' ) );
+	const save = ( stamp, writes ) => {
+		const dir = path.join( repo, 'sites', 'c', 'build', 'qa', 'fill', 'cart', stamp );
+		fs.mkdirSync( dir, { recursive: true } );
+		fs.writeFileSync( path.join( dir, 'fill-report.json' ), JSON.stringify( { writes } ) );
+	};
+	const width = ( after, extra = {} ) => ( { node: 'cr-ref-c-3', attr: 'maxWidth', prop: 'max-width', after, ...extra } );
+	save( '2026-12-01T00-00-00', [ width( { desktop: '90px' }, { standIn: 'width' } ) ] );
+	save( '2026-12-02T00-00-00', [ width( { desktop: '140px' }, { standIn: 'width' } ), width( { desktop: '140px', mobile: '120px' } ), { node: 'cr-ref-c-5', attr: 'maxWidth', prop: 'max-width', after: { desktop: '420px' } } ] );
+	const owned = decidedByRef( { repo, client: 'c', surface: 'cart' } );
+	assert.deepEqual( owned, { 'cr-ref-c-3': { maxWidth: { desktop: '140px', mobile: '120px' } } }, 'the newest Fill\'s last value; a width the draft states as such is not held' );
+	assert.deepEqual( decidedByRef( { repo, client: 'c', surface: 'header' } ), {}, 'another surface holds nothing' );
+	const wide = [ { kind: 'style', key: 'max-width', draft: '100%', live: '140px', ref: 'cr-ref-c-3', path: '' } ];
+	const at = ( width_ ) => ( { state: 'opening', width: width_, pairs: { logo: { draft: { styles: { 'max-width': '100%' } }, diffs: wide.map( ( r ) => ( { ...r } ) ) } } } );
+	const picture = () => [ { name: 'sgs/media', attributes: { className: 'cr-ref-c-3', maxWidth: { desktop: '140px', mobile: '120px' } } } ];
+	const widthCal = () => ( { elements: { '': {} }, settings: { maxWidth: { slot: '', property: 'max-width' } } } );
+	const go = ( tree_, o ) => writeRound( { runs: [ at( 375 ), at( 768 ), at( 1440 ) ] }, tree_, { ...opts, calFor: widthCal, ...o } );
+	const free = picture();
+	assert.deepEqual( go( free, {} ).writes.map( ( w ) => w.attr ), [ 'maxWidth' ], 'negative control: not held, Solve writes the draft\'s own ceiling' );
+	const held = picture();
+	assert.deepEqual( go( held, { owned } ).writes, [], 'held, nothing is written' );
+	assert.deepEqual( held[ 0 ].attributes.maxWidth, { desktop: '140px', mobile: '120px' } );
+	fs.rmSync( repo, { recursive: true, force: true } );
+} );

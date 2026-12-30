@@ -407,7 +407,12 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 			return { raise: held.raise };
 		}
 		held?.res && ( res = held.res );
-		'written' === res.status && commit( out, { rec, node, row, prop: p, res, how: 'dimension', note: why } );
+		const wrote = 'written' === res.status ? commit( out, { rec, node, row, prop: p, res, how: 'dimension', note: why } ) : 0;
+		// The setting holds another property than the one the draft states (a ceiling for a declared width), so its own property never
+		// reads as the draft's: Solve leaves it as Fill saved it (lib/solve-loop-body.mjs::decidedByRef).
+		if ( p !== prop ) {
+			out.writes.slice( out.writes.length - wrote ).forEach( ( w ) => ( w.standIn = prop ) );
+		}
 		touched.length && ledger( p );
 		out.notes.push( `${ row.node } ${ rec.name }${ slot ? ` (${ slot })` : '' } ${ p }: ${ why }${ touched.length ? `; ${ touched.map( ( t ) => `${ t.from }px at ${ t.w } raised to ${ MIN_TARGET }px (touch target)` ).join( ', ' ) }` : '' }` );
 		return { answered: widths };

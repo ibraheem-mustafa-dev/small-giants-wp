@@ -206,3 +206,10 @@ test( 'MUST FAIL: an image that is also the content box of the root is asked on 
 	assert.deepEqual( calls[ 0 ].slots, [ IMG ] );
 	assert.deepEqual( attrs( w ).maxHeight, { desktop: '60px' } );
 } );
+
+test( 'MUST FAIL: a size saved in a setting of another property is marked with the property the draft states; a size saved in its own is not', () => {
+	const ceiling = imgRun( imgWorld() );
+	assert.deepEqual( ceiling.writes.map( ( x ) => [ x.attr, x.standIn ] ), [ [ 'maxHeight', 'height' ] ] );
+	const floor = run( world( {} ), [ rowOf( { property: 'min-height', value: 'auto' } ) ] );
+	assert.deepEqual( floor.writes.map( ( x ) => [ x.attr, 'standIn' in x ] ), [ [ 'minHeight', false ] ] );
+} );
