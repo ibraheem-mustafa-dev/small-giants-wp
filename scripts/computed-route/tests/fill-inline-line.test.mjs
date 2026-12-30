@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { chromium } from 'playwright';
 import { serveDraft } from '../lib/draft.mjs';
 import { readDraft } from '../lib/fill-read.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
@@ -35,9 +36,11 @@ h2, p { margin: 0 }
 <p style="font: 32px/1.5 sans-serif"><span class="low" style="font-size:12px">small on a large line</span></p>
 <div style="font: 14px/20px sans-serif"><span class="tall" style="font-size:20px;line-height:40px">taller than its parent</span></div>
 <p style="font: 17px/normal sans-serif"><span class="plain" style="font-size:17px">a natural line of one size</span></p>
+<p style="font: 16px/1.6 sans-serif"><span class="halved" style="font-size:12px">a line halved to a whole pixel</span></p>
+<p style="font: 18px/1.65 sans-serif"><span class="halvedtoo" style="font-size:14px">and a second one</span></p>
 </body></html>`;
 
-const NAMES = [ 'eyebrow', 'number', 'under', 'nexthidden', 'shared', 'texted', 'boxed', 'flexed', 'same', 'natural', 'low', 'tall', 'plain' ];
+const NAMES = [ 'eyebrow', 'number', 'under', 'nexthidden', 'shared', 'texted', 'boxed', 'flexed', 'same', 'natural', 'low', 'tall', 'plain', 'halved', 'halvedtoo' ];
 const TREE = NAMES.map( ( n ) => ( { name: 'sgs/label', draftRef: `.${ n }`, attributes: {} } ) );
 
 let served;
@@ -64,7 +67,9 @@ const draftMiddle = ( s ) => s.layoutRect.y + s.layoutRect.h / 2;
 
 test( 'MUST FAIL: a label alone on its line is read with its line\'s height, so the next element follows with no carried space', () => {
 	const s = at( 'eyebrow' );
-	assert.equal( s.styles[ 'margin-bottom' ], '0px' );
+	// The margin box is the line: what the letters are moved by is taken off the margin on the other side.
+	assert.equal( px( s.styles[ 'margin-bottom' ] ) + px( s.styles[ 'padding-top' ] ), 0 );
+	assert.equal( s.styles[ 'margin-top' ], '0px' );
 	assert.equal( s.layoutRect.y, 0 );
 	// The parent's one line: its 29.45px line height, pushed a little further by the smaller text's baseline.
 	const line = px( s.styles[ 'line-height' ] );
@@ -113,4 +118,43 @@ test( 'the values that differ from the draft\'s own element are named in the div
 	assert.equal( folded.ledger.filter( ( e ) => '.shared' === e.node ).length, 0 );
 	const again = foldInlineLine( { reads, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', entries: folded.ledger } );
 	assert.equal( again.ledger.length, 0 );
+} );
+
+test( 'MUST FAIL: a block printed from the values draws the letters where the draft does, a line halved to a whole pixel included', async () => {
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+		await page.goto( served.url );
+		for ( const name of [ 'eyebrow', 'halved', 'halvedtoo' ] ) {
+			const styles = Object.fromEntries( [ 'line-height', 'padding-top', 'padding-bottom', 'margin-top', 'margin-bottom' ].map( ( p ) => [ p, at( name ).styles[ p ] ] ) );
+			const [ drafted, printed ] = await page.locator( `.${ name }` ).evaluate( ( el, set ) => {
+				const letters = () => {
+					const range = document.createRange();
+					range.selectNodeContents( el );
+					return range.getBoundingClientRect().top;
+				};
+				const first = letters();
+				el.style.display = 'block';
+				Object.entries( set ).forEach( ( [ p, v ] ) => el.style.setProperty( p, v ) );
+				return [ first, letters() ];
+			}, styles );
+			assert.ok( Math.abs( printed - drafted ) <= 0.5, `${ name }: ${ printed } for ${ drafted }` );
+			await page.reload();
+		}
+	} finally {
+		await browser.close();
+	}
+} );
+
+test( 'MUST FAIL: a block that stands on a line as an inline-level box takes neither padding nor the opposite margin', () => {
+	const calFor = () => ( { elements: { '': { 375: { display: 'inline-flex' }, 768: { display: 'inline-flex' }, 1440: { display: 'inline-flex' } } } } );
+	const read = () => JSON.parse( JSON.stringify( { widths: { ...reads.widths, 1440: before1440 } } ) );
+	const low = `${ NAMES.indexOf( 'low' ) }:`;
+	const inline = read();
+	foldInlineLine( { reads: inline, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', calFor } );
+	assert.equal( px( inline.widths[ 1440 ][ low ].styles[ 'padding-top' ] ), 0 );
+	assert.equal( inline.widths[ 1440 ][ low ].styles[ 'margin-bottom' ], '0px' );
+	const block = read();
+	foldInlineLine( { reads: block, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', calFor: () => ( { elements: { '': { 1440: { display: 'block' } } } } ) } );
+	assert.ok( px( block.widths[ 1440 ][ low ].styles[ 'padding-top' ] ) >= 2 );
 } );

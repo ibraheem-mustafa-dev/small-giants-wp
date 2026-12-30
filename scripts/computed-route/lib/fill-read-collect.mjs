@@ -1203,16 +1203,26 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		const [ top, bottom ] = probes.map( ( p ) => p.getBoundingClientRect().top );
 		const drawn = el.getBoundingClientRect().top;
 		probes.forEach( ( p ) => p.remove() );
+		const letters = () => {
+			const range = document.createRange();
+			range.selectNodeContents( el );
+			return range.getBoundingClientRect().top;
+		};
+		const inLine = letters() - top;
 		// The height a block holding the piece prints it at by itself: the piece's own one line.
 		const styled = el.getAttribute( 'style' );
 		el.style.setProperty( 'display', 'block', 'important' );
 		const own = el.getBoundingClientRect().height;
-		null === styled ? el.removeAttribute( 'style' ) : el.setAttribute( 'style', styled );
 		const line = { y: box.y + top - drawn, h: bottom - top };
+		// How far down such a block with the line's height draws the letters: the browser halves the free space to a whole pixel,
+		// so the place is read, never worked out from the two heights.
+		el.style.setProperty( 'line-height', `${ line.h }px`, 'important' );
+		const inBlock = letters() - el.getBoundingClientRect().top;
+		null === styled ? el.removeAttribute( 'style' ) : el.setAttribute( 'style', styled );
 		// Only a line that differs from the box of the letters changes what is measured round the piece.
 		if ( line.h > 0 && ( Math.abs( line.h - box.h ) > 1.5 || Math.abs( line.y - box.y ) > 1.5 ) ) {
 			const to = ( n ) => Math.round( n * 1000 ) / 1000;
-			out[ j.id ].lineBox = { y: to( line.y ), h: to( line.h ), own: to( own ), shift: to( box.y + box.h / 2 - ( line.y + line.h / 2 ) ) };
+			out[ j.id ].lineBox = { y: to( line.y ), h: to( line.h ), own: to( own ), shift: to( inLine - inBlock ) };
 		}
 	}
 	// The items each read element's layout separates (`layoutItemOf`: { node index: { item, self, box, by } }): which direct in-flow

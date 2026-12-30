@@ -4,13 +4,16 @@
 // reads before Fill resolves anything or works out any space (fill.mjs, before the other folds), reads the piece as its whole line
 // (`lineBox`, lib/fill-read-collect.mjs::collectMany): its box is the line's, its line height the line's where the piece's own
 // differs, and its top and bottom margins 0, so the space above and below it is measured from the line and written once. Letters
-// the line draws off its middle keep that distance as padding on one side, taken off the margin on the other. A piece that paints
+// the draft draws elsewhere than a block with that line height would (`lineBox.shift`, read off both) keep that distance as
+// padding on one side, taken off the margin on the other; a block that draws itself as an inline-level box on a line (`calFor`,
+// its calibrated display, and its parent lays no flex or grid) gets neither, since the pair moves nothing there. A piece that paints
 // a box or pads above or below is left as read, since a taller box would stretch what it draws. Solve and the walker compare the
 // block with the draft's own element, so the values written that differ from it are named in the divergence ledger. Mutates
 // `reads`; returns { lines, ledger }.
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { paintsNoBox } from './fill-cross-start.mjs';
 import { nextId } from './ledger.mjs';
+import { defaultPaint } from './fill-prop.mjs';
 
 const px = ( v ) => parseFloat( v ) || 0;
 const WALKED = { 1440: [ 1440, 1920 ] };
@@ -18,10 +21,18 @@ const WALKED = { 1440: [ 1440, 1920 ] };
 // Whether a read is an inline piece that can be read as its line.
 export const standsAsLine = ( snap ) => !! snap?.lineBox && paintsNoBox( snap.styles ) && 0 === px( snap.styles[ 'padding-top' ] ) && 0 === px( snap.styles[ 'padding-bottom' ] );
 
-export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+export function foldInlineLine( { reads, nodes, flat, refOf, calFor = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { lines: [], ledger: [] };
+	const rootOf = ( rec ) => rec?.targets.find( ( t ) => '' === ( t.slot ?? '' ) && ! t.state );
+	const drawnAs = ( rec, w ) => ( rec && calFor ? defaultPaint( calFor( rec.name, rec ), '', w, 'display' ) : undefined );
+	// Whether the block's own element stands on a line of text, where padding and margin move no letter up or down.
+	const standsOnLine = ( rec, w ) => {
+		const parent = nodes.find( ( n ) => n.index === rec.parent );
+		const holder = reads.widths[ w ]?.[ rootOf( parent )?.id ]?.styles?.display ?? drawnAs( parent, w );
+		return /^inline/.test( drawnAs( rec, w ) ?? '' ) && ! /(flex|grid)$/.test( holder ?? '' );
+	};
 	for ( const rec of nodes ) {
-		const root = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) && ! t.state );
+		const root = rootOf( rec );
 		const folded = [];
 		for ( const w of root ? Object.keys( reads?.widths || {} ).map( Number ) : [] ) {
 			const snap = reads.widths[ w ]?.[ root.id ];
@@ -29,7 +40,7 @@ export function foldInlineLine( { reads, nodes, flat, refOf, scope = '', entries
 				continue;
 			}
 			const { y, h, own, shift } = snap.lineBox;
-			const move = Math.round( shift );
+			const move = standsOnLine( rec, w ) ? 0 : Math.round( shift );
 			const room = Math.abs( move );
 			const box = { y: y + Math.min( move, 0 ), h: h + room };
 			snap.layoutRect = { ...snap.layoutRect, ...box };
