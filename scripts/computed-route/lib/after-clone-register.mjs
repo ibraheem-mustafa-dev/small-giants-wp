@@ -233,13 +233,14 @@ function byTie( item, { things, faults, states, dropped = [], unanswered = [] } 
 		if ( off.length ) {
 			return { ...base, verdict: 'could not be checked', why: 'no fault of that kind is listed on the thing, but it does not measure the same: a person should look', values: off.slice( 0, 6 ) };
 		}
+		const lost = parts.map( ( { t } ) => unansweredIn( t, met, unanswered ) ).find( Boolean );
+		const unread = lost ? `a view it was recorded in or could show in has no answer: ${ lost.surface } at ${ lost.width }, ${ lost.state } (${ String( lost.why ).slice( 0, 160 ) })` : '';
 		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => ! p.gone.includes( f ) && p.at( f ).length ) ) ) ];
 		if ( still.length ) {
-			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
+			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way: a person should look' + ( unread && `; and ${ unread }` ), values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
 		}
-		const lost = parts.map( ( { t } ) => unansweredIn( t, met, unanswered ) ).find( Boolean );
-		if ( lost ) {
-			return { ...base, verdict: 'could not be checked', why: `no difference was found where it was compared, but a view it was recorded in or could show in has no answer: ${ lost.surface } at ${ lost.width }, ${ lost.state } (${ String( lost.why ).slice( 0, 160 ) })` };
+		if ( unread ) {
+			return { ...base, verdict: 'could not be checked', why: `no difference was found where it was compared, but ${ unread }` };
 		}
 	}
 	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read && blind.seen && ! blind.pressed ? 'the control it is about was seen but not pressed' : blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }

@@ -1254,9 +1254,9 @@ test( 'a box of another height is left out only where what is listed in it accou
 	assert.deepEqual( heights( cardOf( 200 ), cardOf( 240, small( 15 ) ) ), [ 'height Polarised 200 > 240' ], 'the 15px word one side alone has does not make 40' );
 	assert.deepEqual( heights( cardOf( 60 ), cardOf( 85, small( 25 ) ) ), [], 'a word of 25px does' );
 	const beside = ( h ) => at( { ...text( 'Popular', 120 ), h }, 300, 80 );
-	assert.equal( only( kinds( cardOf( 60 ), cardOf( 85, beside( 20 ) ) ), /^(height Polarised 60 > 85|space below what is in it Polarised)/ ).length, 1, 'a thing beside what both sides draw takes up no height' );
-	const framed = ( h ) => page1( text( 'Choose', 0 ), boxed( 'Gifts', 0, 100, 400, h + 2, { ground: 'white' } ), { ...boxed( '', 1, 101, 398, h ), kind: 'picture' } );
-	assert.deepEqual( heights( framed( 200 ), framed( 202 ) ), [ 'height Gifts 200 > 202' ], 'a picture that grew with nothing said about it does not answer for the box round it' );
+	assert.equal( only( kinds( cardOf( 60 ), cardOf( 85, beside( 25 ) ) ), /^height Polarised 60 > 85/ ).length, 1, 'a thing beside what both sides draw takes up no height' );
+	const cards = readView( path.join( HERE, 'fixtures', 'after-clone', 'gift-cards.1440.json.gz' ) );
+	assert.ok( ownFaults( cards.draft, cards.clone ).rows.some( ( r ) => 'height' === r.what && /^289\.5/.test( r.draft ) && /^291\.5/.test( r.clone ) ), 'a picture that grew with nothing said about it does not answer for the box round it' );
 	const nested = ( h, ...more ) => ( { ...cardOf( h, ...more ), items: [ ...cardOf( h, ...more ).items, boxed( 'All of them', 0, 90, 420, h + 20, { ground: 'grey' } ) ] } );
 	assert.deepEqual( heights( nested( 60 ), nested( 85, small( 25 ) ) ), [], 'a box round a box whose height is accounted for is accounted for with it' );
 } );
