@@ -35,3 +35,26 @@ test( "another state's setting does not make a part separate", () => {
 	const r = ask( { noteColour: shared, noteSubColourHover: { property: 'color', state: 'hover', slots: [ SUB ] } } );
 	assert.notEqual( r.status, 'equal' );
 } );
+
+// The part read is the one with its own setting: the shared setting on the part above paints it too.
+const askSub = ( settings, draft ) => resolveProperty( {
+	node: { attributes: {} },
+	block: 'sgs/none',
+	db: { prepare: () => ( { all: () => [], get: () => undefined } ) },
+	prop: 'color',
+	draft: { 1440: draft },
+	baseline: ( slot ) => ( SUB === slot ? MUTED : INK ),
+	slots: [ SUB, NOTE ],
+	calibration: { elements: {}, settings },
+} );
+
+test( 'MUST FAIL: a part with its own colour setting, painted by a setting above, is asked about itself though it equals its default', () => {
+	const r = askSub( { noteColour: shared, noteSubColour: { property: 'color', slots: [ SUB ] } }, MUTED );
+	assert.equal( r.slot, SUB );
+	assert.notEqual( r.status, 'equal' );
+} );
+
+test( 'NEGATIVE CONTROL: with no setting of its own, a part that equals its default passes to the part above', () => {
+	const r = askSub( { noteColour: shared }, MUTED );
+	assert.equal( r.slot, NOTE );
+} );

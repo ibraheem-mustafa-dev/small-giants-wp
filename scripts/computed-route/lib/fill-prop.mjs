@@ -581,6 +581,14 @@ export const ownColourPart = ( calibration, slot, next, prop, state = null ) => 
 	return colours.some( ( s ) => paints( s, slot ) && paints( s, next ) ) && colours.some( ( s ) => paints( s, next ) && ! paints( s, slot ) );
 };
 
+// The parts above `slot` whose colour setting repaints it: one colour setting of this state paints both while `slot` has one of
+// its own (ownColourPart). What the run writes above reaches such a part whatever its default shows, so it is written from its
+// own read even where it equals that default, and is never asked of the part above.
+export const repaintedFromAbove = ( calibration, slot, prop, state = null ) => {
+	const steps = String( slot ).split( /\s*>\s*/ );
+	return steps.slice( 1 ).map( ( _, i ) => steps.slice( 0, i + 1 ).join( ' > ' ) ).filter( ( above ) => ownColourPart( calibration, above, slot, prop, state ) );
+};
+
 function resolveOne( ctx ) {
 	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = null, declaredFluid = null, declaredTiers = null, contextAt = () => ( {} ), drawnAt = null, rootPart = null, rest, look = null } = ctx;
 	// The skeleton's content selectors (Site Info's displayType) stay as written: a look never changes which parts a block renders.
@@ -611,7 +619,9 @@ function resolveOne( ctx ) {
 		}
 		// The baseline's own context is calibration's where the baseline is the calibrated default paint.
 		const baselineContext = ( w ) => ( undefined !== baseline( slot, w ) && baseline( slot, w ) === defaultPaint( calibration, slot, w, prop ) ? calibratedContext( calibration, slot, w ) : null );
-		const included = tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext, ( from, to ) => carriesAcross( calibration, slot, prop, from, to ) );
+		const above = repaintedFromAbove( calibration, slot, prop, state );
+		above.forEach( ( part ) => slots.filter( ( next ) => LOOSE( next ) === LOOSE( part ) ).forEach( ( next ) => separate.add( next ) ) );
+		const included = above.length ? draft : tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext, ( from, to ) => carriesAcross( calibration, slot, prop, from, to ) );
 		if ( ! Object.keys( included ).length ) {
 			// An inherited property that equals the draft on this element still reaches the elements below it, and a part of the block
 			// that paints its own value of it (an icon shape's colour) breaks that inheritance: the draft's value is then asked of
