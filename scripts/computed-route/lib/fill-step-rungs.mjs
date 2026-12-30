@@ -19,6 +19,17 @@ import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackRanges } from './fill-auto-tracks.mjs';
 import { declaredTracks, statedTrackList, tierValueAt, tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
+import { isAbsent } from './fill-read-alternates.mjs';
+import { PRESENT } from './fill-read.mjs';
+
+// A property's sweep with no value at the widths the draft does not show the element: what a hidden element reads (a gap of 0 below
+// the width that shows a link) is no step of the design, and the show/hide rule alone speaks for those widths.
+function shownSeries( byProp, prop ) {
+	const series = byProp?.[ prop ];
+	const at = ( name ) => new Map( ( byProp?.[ name ] ?? [] ).map( ( x ) => [ x.width, x.value ] ) );
+	const [ present, display ] = [ at( PRESENT ), at( 'display' ) ];
+	return series?.map( ( x ) => ( isAbsent( { missing: 'absent' === present.get( x.width ), styles: { display: display.get( x.width ) } } ) ? { ...x, value: undefined } : x ) );
+}
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads, or a value per
 // device where some devices hold the draft's own statement.
@@ -169,7 +180,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new 
 			continue;
 		}
 		const hit = rowTarget( { nodes, flat, refOf }, { node: g.node, slot: g.slot } );
-		const series = hit ? reads.sweep?.[ hit.target.id ]?.[ g.prop ] : null;
+		const series = hit ? shownSeries( reads.sweep?.[ hit.target.id ], g.prop ) : null;
 		if ( ! series?.length || ! /^[a-z-]+$/.test( g.prop ) || ! SAFE_SLOT.test( g.slot ) ) {
 			continue;
 		}
@@ -178,7 +189,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new 
 			const v = reads.widths?.[ TIER_READ[ tier ] ]?.[ hit.target.id ]?.styles?.[ g.prop ];
 			return tracks ? trackStructure( v ) : v;
 		};
-		const sampled = tracks ? series.map( ( x ) => ( { ...x, value: ( laidOutBySaved( g.saved, x ) && tierValue( tierOf( x.width ) ) ) || trackStructure( x.value ) } ) ) : series;
+		const sampled = tracks ? series.map( ( x ) => ( { ...x, value: undefined === x.value ? undefined : ( laidOutBySaved( g.saved, x ) && tierValue( tierOf( x.width ) ) ) || trackStructure( x.value ) } ) ) : series;
 		// A grid the draft declares as an auto-fill or auto-fit track list is followed at every width by that list itself: one rule over
 		// every width replaces the windows around the sweep's steps, which put each flip within 16px of the draft's. Where the draft
 		// declares another list on another device, each list is one rule over that device's widths.

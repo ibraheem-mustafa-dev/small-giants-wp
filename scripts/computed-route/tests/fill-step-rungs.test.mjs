@@ -96,3 +96,15 @@ test( 'MUST FAIL: a snap the ledger already holds, followed by another snap, wri
 	const r = stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: props.map( ( prop ) => ( { node: 'n0', slot: LINK, prop, how: 'tiers' } ) ), scope: 'header', entries: held, date: '2026-10-23' } );
 	assert.deepEqual( r.ledger.map( ( e ) => e.snap.draft ), [ 1056 ] );
 } );
+
+test( 'MUST FAIL: a width at which the draft does not show the element gives the step reader no value', () => {
+	// A link hidden below 1160 reads a padding of 0 there; shown, it holds what the desktop read holds, so nothing steps.
+	const padding = sweep( ( w ) => ( w < 1160 ? '0px' : '8px' ) );
+	const flat = [ { name: 'sgs/nav-bar-menu', ref: 'n0', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', children: [], targets: [ { id: '0:', slot: '' }, { id: '0:link', slot: LINK } ] } ];
+	const steps = ( byProp ) => stepRungWrites( { nodes, flat: structuredClone( flat ), refOf: ( n ) => n.ref, reads: { sweep: { '0:link': byProp }, widths: { 375: {}, 768: {}, 1440: { '0:link': { styles: { 'padding-left': '8px' } } } } }, writes: [ { node: 'n0', slot: LINK, prop: 'padding-left', how: 'tiers' } ], scope: 'header', entries: [], date: '2026-10-23' } ).writes;
+	assert.deepEqual( steps( { 'padding-left': padding, display: sweep( ( w ) => ( w < 1160 ? 'none' : 'flex' ) ) } ), [] );
+	assert.deepEqual( steps( { 'padding-left': padding, '(rendered)': sweep( ( w ) => ( w < 1160 ? 'absent' : 'present' ) ) } ), [] );
+	// The same values on an element the draft shows at every width are a step.
+	assert.ok( steps( { 'padding-left': padding, display: sweep( () => 'flex' ) } ).length > 0 );
+} );
