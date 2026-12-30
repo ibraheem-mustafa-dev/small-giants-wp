@@ -784,6 +784,12 @@
 	   always positions against THIS column, never escaping to the page. */
 	position: relative;
 	min-width: 0;
+	/* The photo frame's default border widths (below), which a corner badge counts from inside; the block's own
+	   border setting replaces them (render.php). */
+	--sgs-buybox-frame-top: 1px;
+	--sgs-buybox-frame-right: 1px;
+	--sgs-buybox-frame-bottom: 1px;
+	--sgs-buybox-frame-left: 1px;
 }
 
 /* ── Gallery saving badge (gallerySavingBadge) ────────────────
@@ -810,23 +816,23 @@
 }
 
 .sgs-buybox .sgs-buybox__saving-badge--top-right {
-	top: 18px;
-	right: 18px;
+	top: calc(18px + var(--sgs-buybox-frame-top));
+	right: calc(18px + var(--sgs-buybox-frame-right));
 }
 
 .sgs-buybox .sgs-buybox__saving-badge--top-left {
-	top: 18px;
-	left: 18px;
+	top: calc(18px + var(--sgs-buybox-frame-top));
+	left: calc(18px + var(--sgs-buybox-frame-left));
 }
 
 .sgs-buybox .sgs-buybox__saving-badge--bottom-right {
-	bottom: 18px;
-	right: 18px;
+	bottom: calc(18px + var(--sgs-buybox-frame-bottom));
+	right: calc(18px + var(--sgs-buybox-frame-right));
 }
 
 .sgs-buybox .sgs-buybox__saving-badge--bottom-left {
-	bottom: 18px;
-	left: 18px;
+	bottom: calc(18px + var(--sgs-buybox-frame-bottom));
+	left: calc(18px + var(--sgs-buybox-frame-left));
 }
 
 /* ── Photo sticker (galleryStickerText) and photo tag (galleryTagText: the same look, a second label) ────────────────────────
