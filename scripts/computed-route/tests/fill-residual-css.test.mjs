@@ -557,6 +557,24 @@ test( 'MUST FAIL: a children-laying property refused on one copy of a repeated p
 	assert.equal( css( kept ), '& .f__item { align-items: center; }' );
 } );
 
+test( 'MUST FAIL: a gap refused on one copy of a repeated part takes the margins written with it away too', () => {
+	const item = ( n ) => `.f__item:nth-of-type(${ n })`;
+	const made = ( { first = 'flex' } = {} ) => {
+		const w = world();
+		w.nodes[ 0 ].targets.push( ...[ 1, 2 ].map( ( n ) => ( { id: `0:${ item( n ) }`, index: 0, slot: item( n ), finder: `i${ n }` } ) ) );
+		for ( const x of W ) {
+			[ 1, 2 ].forEach( ( n ) => ( w.reads.widths[ x ][ `0:${ item( n ) }` ] = { rect: { x: 0, y: n * 60, w: 300, h: 50 }, styles: { display: 1 === n ? first : 'flex', 'flex-direction': 'column', 'row-gap': '10px' }, layoutDisplay: 1 === n ? first : 'flex', layoutChildren: 2 } ) );
+		}
+		const child = perW( { 'margin-top': '0px', 'margin-bottom': '4px' } );
+		const box = perW( { display: 'flex', 'flex-direction': 'column', 'row-gap': '16px' } );
+		const elements = { ...paint, ...Object.fromEntries( [ item( 1 ), item( 2 ) ].flatMap( ( s ) => [ [ s, box ], [ `${ s } > .f__glyph`, child ], [ `${ s } > .f__title`, child ] ] ) ) };
+		run( w, [ 1, 2 ].map( ( n ) => row( { slot: item( n ), property: 'row-gap', value: '10px' } ) ), { calFor: () => ( { settings: {}, elements } ) } );
+		return css( w );
+	};
+	assert.equal( made(), '& .f__item { row-gap: 10px; } & .f__item > .f__glyph { margin-bottom: 0px; }' );
+	assert.equal( made( { first: 'block' } ), undefined );
+} );
+
 test( 'MUST FAIL: a row gap of nothing from a draft block is written where the block\'s part is a column that paints a gap', () => {
 	const made = ( { direction = 'column', gap = '2px', children = 2 } = {} ) => {
 		const w = world();

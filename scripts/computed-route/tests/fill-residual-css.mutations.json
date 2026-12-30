@@ -32,5 +32,6 @@
 	{"file": "lib/fill-residual-css.mjs", "find": "unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "replace": "false && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/", "why": "a box is coloured with the colour of words inside one of its parts"},
 	{"file": "lib/fill-residual-css.mjs", "find": "if ( unpaired && partsOutside( canonicalName( prop ) ) ) {", "replace": "if ( false ) {", "why": "a row's line gap falls between a block's other parts"},
 	{"file": "lib/fill-residual-css.mjs", "find": "|| outside( p.rect, row[ i ].rect ) ) )( at( t.id ) )", "replace": "|| true ) )( at( t.id ) )", "why": "a gap between lines is lost where the draft's row holds the part"},
-	{"file": "lib/fill-residual-css.mjs", "find": "? 'column-gap' : 'row-gap' ) === prop && /flex$/", "replace": "? 'column-gap' : 'row-gap' ) !== '' && /flex$/", "why": "the gap between a row's own items is lost"}
+	{"file": "lib/fill-residual-css.mjs", "find": "? 'column-gap' : 'row-gap' ) === prop && /flex$/", "replace": "? 'column-gap' : 'row-gap' ) !== '' && /flex$/", "why": "the gap between a row's own items is lost"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const lays = d.goesWith ?? d.prop;", "replace": "const lays = d.prop;", "why": "a refused gap leaves the margins written with it behind"}
 ]

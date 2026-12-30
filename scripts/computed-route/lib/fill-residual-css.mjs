@@ -1336,7 +1336,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// A margin of the block's own between two children the gap spaces goes with the gap (lib/fill-own-part-looks.mjs).
 			for ( const m of state ? [] : ownMarginsInGap( { prop, slot: cssSlot, cal, widths: stated, targets: rec.targets, reads } ) ) {
-				decls.push( { r: { row: { ...row, property: m.prop }, target, pin: true }, prop: m.prop, state, pseudo, guard, over, slot: m.slot, ranges: ranges.map( ( s ) => ( { range: s.range, value: '0px' } ) ), widths: stated, refs: [] } );
+				decls.push( { r: { row: { ...row, property: m.prop }, target, pin: true }, prop: m.prop, state, pseudo, guard, over, slot: m.slot, ranges: ranges.map( ( s ) => ( { range: s.range, value: '0px' } ) ), widths: stated, refs: [], goesWith: prop } );
 			}
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
@@ -1345,12 +1345,13 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 		}
 		// A rule written on a repeated part's class paints every copy, so a property that lays out children, once refused on any copy,
-		// is written on none.
+		// is written on none; what is written only with it (`goesWith`: the margins a gap takes off) goes too, under its one refusal.
 		const copyKey = ( slot, prop, state ) => JSON.stringify( [ LOOSE( slot ), prop, state ?? null ] );
 		const refusedCopies = new Set( out.refused.filter( ( x ) => x.node === refOf( node ) && /:nth-of-type\(/.test( x.slot ) ).map( ( x ) => copyKey( x.slot, canonicalName( x.property ), x.state ) ) );
 		decls.splice( 0, decls.length, ...decls.filter( ( d ) => {
-			const held = CONTAINER.test( d.prop ) && /:nth-of-type\(/.test( d.r.target.slot ) && ! /:nth-of-type\(/.test( d.slot ) && refusedCopies.has( copyKey( d.r.target.slot, d.prop, d.state ) );
-			held && refuse( d.r, `${ d.prop } lays out children, another copy of this repeated part was refused it, and a rule on the part's class would paint that copy too` );
+			const lays = d.goesWith ?? d.prop;
+			const held = CONTAINER.test( lays ) && /:nth-of-type\(/.test( d.r.target.slot ) && ! /:nth-of-type\(/.test( d.slot ) && refusedCopies.has( copyKey( d.r.target.slot, lays, d.state ) );
+			held && ! d.goesWith && refuse( d.r, `${ d.prop } lays out children, another copy of this repeated part was refused it, and a rule on the part's class would paint that copy too` );
 			return ! held;
 		} ) );
 		// One rule per part, state and width range.
