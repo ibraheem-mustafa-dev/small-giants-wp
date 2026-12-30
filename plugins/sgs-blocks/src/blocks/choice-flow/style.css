@@ -1216,6 +1216,7 @@
 }
 
 .sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-summary-media {
+	position: relative; /* Holds the effect tag, which the picture's own overflow clips. */
 	border: 1px solid var(--wp--preset--color--border, #D4DBE5);
 	border-radius: 0;
 	background-color: var(--wp--preset--color--surface-alt, #fff);
@@ -1279,25 +1280,25 @@
 	flex: 0 0 auto;
 }
 
-.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media .sgs-choice-flow__summary-image {
+.sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media) .sgs-choice-flow__summary-image {
 	transition: filter var(--sgs-me-dur, var(--wp--custom--duration--slow, 0.6s)) var(--sgs-choice-flow-ease);
 }
 
 /* An option's photo treatment (its `stageEffect`, e.g. a lens finish),
-   shown on the stage while it is chosen, named in a tag on the photo. */
-.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-dim .sgs-choice-flow__summary-image {
+   shown on each summary picture while it is chosen, named in a tag on the photo. */
+.sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-dim .sgs-choice-flow__summary-image {
 	filter: saturate(0.8) brightness(0.82);
 }
 
-.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-deepen .sgs-choice-flow__summary-image {
+.sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-deepen .sgs-choice-flow__summary-image {
 	filter: saturate(1.25) contrast(1.2) brightness(0.78);
 }
 
-.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-soften .sgs-choice-flow__summary-image {
+.sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-soften .sgs-choice-flow__summary-image {
 	filter: brightness(1.05) saturate(0.9);
 }
 
-.sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-brighten .sgs-choice-flow__summary-image {
+.sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-brighten .sgs-choice-flow__summary-image {
 	filter: brightness(1.12) saturate(0.95);
 }
 

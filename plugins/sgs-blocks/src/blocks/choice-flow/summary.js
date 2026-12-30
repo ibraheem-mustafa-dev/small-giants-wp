@@ -23,7 +23,9 @@ const IMAGE_SELECTOR = '.sgs-choice-flow__summary-image';
 const PRODUCT_SELECTOR = '.sgs-choice-flow__summary-product';
 const META_SELECTOR = '.sgs-choice-flow__summary-meta';
 const LINES_SELECTOR = '.sgs-choice-flow__summary-lines';
-const MEDIA_SELECTOR = '.sgs-choice-flow__summary-media';
+/** Every summary picture: the stage photo and the narrow row's thumbnail each have their own wrapper class. */
+const MEDIA_SELECTOR =
+	'.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media';
 const TOTAL_VALUE_SELECTOR =
 	'.sgs-choice-flow__summary-total-value, .sgs-choice-flow__summary-summary-total-value';
 const EFFECTS = [ 'dim', 'deepen', 'soften', 'brighten' ];
