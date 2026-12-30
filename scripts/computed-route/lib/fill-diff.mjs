@@ -603,7 +603,7 @@ export function formatResult( { surfaces, failed = [], refused = [], claims = []
 		out.push( '', `Fill refuses ${ refused.length } surface(s) with the same words before and after, so they hold no value to compare: ${ refused.map( ( x ) => `${ x.key } (${ clip( x.words, 140 ) })` ).join( '; ' ) }` );
 	}
 	if ( needs.length ) {
-		out.push( '', 'NOT JUDGED: the change also touches code or records this comparison cannot see' );
+		out.push( '', 'NOT JUDGED is never a pass: do not clone on it. The change also touches code or records this comparison cannot see, and harm there shows only once each check below has run:' );
 		needs.forEach( ( n ) => out.push( `  - ${ n.what } (${ n.files.length } file(s): ${ clip( n.files.join( ', ' ), 300 ) })`, `    needs: ${ n.check }` ) );
 	}
 	if ( unseen.length ) {

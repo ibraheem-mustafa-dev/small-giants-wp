@@ -348,3 +348,9 @@ for ( const f of cases ) {
 		assert.equal( run( c.before, [] ).ok, true, 'the same record twice passes' );
 	} );
 }
+
+test( 'MUST FAIL: the summary says in plain words that NOT JUDGED is never a pass', () => {
+	const needs = [ { kind: 'pages', what: 'code the later stages run', files: [ 'x.mjs' ], check: 'the pages step' } ];
+	assert.match( formatResult( { surfaces: {}, needs, filled: 1 } ), /NOT JUDGED is never a pass: do not clone on it\.[\s\S]*needs: the pages step/ );
+	assert.doesNotMatch( formatResult( { surfaces: {}, filled: 1 } ), /NOT JUDGED/ );
+} );

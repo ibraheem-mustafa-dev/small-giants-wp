@@ -220,5 +220,11 @@
 		"find": "Object.keys( beside ).length + ",
 		"replace": "",
 		"why": "what the tree tells the site build is not counted, so every page that has any is refused"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "NOT JUDGED is never a pass: do not clone on it. The change",
+		"replace": "NOT JUDGED: the change",
+		"why": "a reader takes NOT JUDGED for a pass"
 	}
 ]

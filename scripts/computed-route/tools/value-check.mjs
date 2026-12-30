@@ -245,7 +245,7 @@ async function run( o ) {
 		...entryLines( agreed.entries ),
 		...( judged.untold ? [ '', `${ judged.untold } intended value(s) have no draft reading to say whether they went nearer: read them in changes.txt` ] : [] ),
 		...( answer && ! needs.some( ( n ) => 'pages' === n.kind ) ? [ '', `The pages step compared ${ answer.surfaces.length } page(s) after this change: ${ answer.surfaces.map( ( s ) => `${ s.client }/${ s.surface } ${ s.differences } difference(s)` ).join( ', ' ) }` ] : [] ),
-		'', `${ verdict.toUpperCase() }${ 'not judged' === verdict ? ', which is no pass: every value compared is explained, and the checks named above are still to run' : '' }. ${ filling }Whole check ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s.`,
+		'', `${ verdict.toUpperCase() }${ 'not judged' === verdict ? ', which is never a pass: do not clone on it. Every value compared is explained, and the checks named above are still to run' : '' }. ${ filling }Whole check ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s.`,
 		`Every change: ${ path.join( out, 'changes.txt' ) }`, '',
 	].join( '\n' );
 	writeResult( out, { result, judged: { ...judged, entries: agreed.entries }, text: words } );
