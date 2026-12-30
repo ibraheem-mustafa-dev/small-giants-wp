@@ -67,12 +67,23 @@ const MEASURED_MARQUEE = { 1440: { loops: [ { css: false, frames: [ { transform:
 const hosted = ( tpl, hook ) => ( { template: hostTemplate( [ tpl, hook ] ) } );
 const layerOf = ( doc, panel = 'effects', effect = null, at = 'root' ) => ( 'hover.effects' === panel ? doc.elements[ at ].hover.effects : doc.elements[ at ].effects ).find( ( l ) => ! effect || l.effect === effect );
 
-test( 'MUST FAIL: a pointer handler writing a translate toward the pointer is a magnet; its normalised pull, travel and return are stored', () => {
+test( 'MUST FAIL: a pointer handler writing a translate toward the pointer is a magnet; its normalised pull, travel, lean time and return are stored', () => {
 	const { out, doc } = run( [ node( 0, 'sgs/container', '10' ) ], [ MAGNET ], hosted( '10', 'data-pull' ) );
 	assert.deepEqual( reasons( out ), [] );
 	const l = layerOf( doc, 'hover.effects', 'magnet' );
-	assert.deepEqual( l.values, { engage: 'over', pullModel: 'normalised', maxPullX: 10, maxPullY: 8, returnDuration: 250, returnEasing: EASE } );
+	assert.deepEqual( l.values, { engage: 'over', pullModel: 'normalised', maxPullX: 10, maxPullY: 8, followDuration: 250, returnDuration: 250, returnEasing: EASE } );
 	assert.equal( l.trigger, 'hover' );
+} );
+
+test( 'MUST FAIL: the time the move handler sets times the lean and the return; a handler with none, or a leave handler with one, gives the lean no time', () => {
+	const timesOf = ( r, records = [ r ] ) => {
+		const { followDuration, returnDuration, followEasing } = recogniseBehaviour( r, { records } ).effects[ 0 ].values;
+		return { followDuration, returnDuration, followEasing };
+	};
+	assert.deepEqual( timesOf( rec( 'P-1b', { ...MAGNET, id: 'P-1b', duration_ms: 480, easing: 'ease-in' } ) ), { followDuration: 480, returnDuration: 480, followEasing: undefined } );
+	const still = rec( 'P-1c', { ...MAGNET, id: 'P-1c', duration_ms: 0 } );
+	const leave = rec( 'P-1d', { ...MAGNET, id: 'P-1d', trigger: { type: 'pointer-leave', detail: 'onMouseLeave' }, duration_ms: 600 } );
+	assert.deepEqual( timesOf( still, [ still, leave ] ), { followDuration: undefined, returnDuration: undefined, followEasing: undefined } );
 } );
 
 test( 'MUST FAIL: the same host also gets the sheen (slanted stripe, skewX recorded) and the ripple (pointerdown) the draft adds to it', () => {
@@ -177,7 +188,7 @@ test( 'MUST FAIL: a label magnet (one axis, an offset from the centre times a fa
 	assert.equal( settings.flat[ 0 ].attributes.itemMagnetStrength, 0.14 );
 	assert.equal( settings.doc, null, 'no layer when the settings express it' );
 	const layer = run( [ node( 0, 'sgs/container', '30' ) ], [ LABEL_MAGNET ], { hasAttr: () => false } );
-	assert.deepEqual( layerOf( layer.doc, 'hover.effects', 'magnet' ).values, { engage: 'over', pullModel: 'distance', axis: 'x', factor: 0.14, returnDuration: 200, returnEasing: 'ease-out' } );
+	assert.deepEqual( layerOf( layer.doc, 'hover.effects', 'magnet' ).values, { engage: 'over', pullModel: 'distance', axis: 'x', factor: 0.14, followDuration: 200, returnDuration: 200, returnEasing: 'ease-out' } );
 } );
 
 test( 'MUST FAIL: the marquee\'s hover slow-down is a control of the marquee layer: its hover rate is stored on the layer of the record it names', () => {

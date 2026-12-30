@@ -46,8 +46,10 @@ function magnetOf( r ) {
 	}
 	const f = words( p.formula );
 	const engage = /closest\(|over|onMouseEnter|onMouseMove/i.test( words( r.trigger?.detail, r.element?.selector ) ) ? 'over' : 'proximity';
-	// A handler that writes the position at once (a 0 duration) has no return time of its own; the transition set beside it does.
-	const timing = compact( { returnDuration: durationOf( r ) || null, returnEasing: easingOf( r ) } );
+	// A handler that writes the position at once (a 0 duration) has no time of its own; the transition set beside it does.
+	// The move handler sets that transition, so it times the lean toward the pointer as well as the return. The lean takes
+	// the return's easing when it has none of its own (magnet.js), so that is not saved.
+	const timing = compact( { followDuration: durationOf( r ) || null, returnDuration: durationOf( r ) || null, returnEasing: easingOf( r ) } );
 	// A position in the element (0..1) minus a half, times the size: `(x - 0.5) * 10` over the element's own x and y, or
 	// the pointer's offset in the element over its width and height (`(clientX - r.left) / r.width - 0.5) * 10`).
 	const norm = new RegExp( `(?:width|\\bx)\\s*${ MINUS }\\s*0?\\.5\\s*\\)*\\s*${ TIMES }\\s*${ NUMBER }[\\s\\S]*?(?:height|\\by)\\s*${ MINUS }\\s*0?\\.5\\s*\\)*\\s*${ TIMES }\\s*${ NUMBER }`, 'i' ).exec( f );
@@ -63,7 +65,7 @@ function magnetOf( r ) {
 }
 
 // The two small writes that go with a pointer-written translate: the transition the handler sets on the element it moves
-// (the return timing, which the magnet effect holds as its return duration) and the handler that clears the written
+// (the timing the magnet effect holds as its follow and return durations) and the handler that clears the written
 // transform when the pointer leaves (the magnet returns to rest itself). { reason } or null.
 function magnetCompanionOf( r ) {
 	const p = props( r ).find( ( q ) => /^(?:transition|translate|transform)$/.test( nameOf( q ) ) );
@@ -71,7 +73,7 @@ function magnetCompanionOf( r ) {
 		return null;
 	}
 	if ( 'pointer-move' === triggerOf( r ) && 'transition' === nameOf( p ) && /\btranslate\s+\.?\d/.test( words( p.formula, p.to, r.source?.code ) ) ) {
-		return { reason: 'the handler sets the transition of the translate it writes toward the pointer: the magnet effect holds that return timing' };
+		return { reason: 'the handler sets the transition of the translate it writes toward the pointer: the magnet effect holds that timing as its follow and return durations' };
 	}
 	if ( 'pointer-leave' === triggerOf( r ) && 'transition' !== nameOf( p ) && 'string' === typeof p.to && '' === p.to.trim() && null == p.formula ) {
 		return { reason: 'the handler clears the pointer-written position when the pointer leaves: the magnet effect returns the element to rest itself' };
