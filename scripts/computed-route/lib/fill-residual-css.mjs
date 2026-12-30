@@ -61,6 +61,7 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
+import { textareaBox } from './fill-own-part-looks.mjs';
 import { onRootClass, scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
 export { onRootClass };
 import { reachesChildren } from './fill-parent-preset.mjs';
@@ -1146,7 +1147,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				refuse( r, `${ prop }: the draft was read with this surface open, and the block decides whether it shows; a resting rule would keep it showing when closed` );
 				continue;
 			}
-			if ( 'display' === prop ) {
+			const boxed = textareaBox( { prop, state, values: Object.values( statedValues( row ) ), reads, target, slot: target.slot } );
+			if ( 'display' === prop && ! boxed ) {
 				refuse( r, 'display: the block\'s own markup decides how its element is laid out; a different display would fight it' );
 				continue;
 			}
@@ -1339,7 +1341,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				others.length && spread.last && decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges: others, widths: stated, refs } );
 				continue;
 			}
-			decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
 			for ( const pin of state || r.pin ? [] : inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row, written: out.pinned } ) ) {

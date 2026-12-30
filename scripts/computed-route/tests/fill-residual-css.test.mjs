@@ -525,3 +525,17 @@ test( 'MUST FAIL: a hover transform the root\'s hover motion already holds for t
 		assert.match( css( other ), /:hover \{ transform: matrix/ );
 	}
 } );
+
+test( 'MUST FAIL: a draft textarea drawn inline-block saves that display on the textarea; a block one, and any other element, keep the refusal', () => {
+	const made = ( tag, value ) => {
+		const w = world();
+		for ( const x of W ) {
+			Object.assign( w.reads.widths[ x ][ '0:.f__input' ], { styles: { display: value }, form: { tag } } );
+		}
+		run( w, [ row( { property: 'display', value } ) ] );
+		return css( w );
+	};
+	assert.equal( made( 'textarea', 'inline-block' ), '& textarea.f__input { display: inline-block; }' );
+	assert.equal( made( 'textarea', 'flex' ), undefined );
+	assert.equal( made( 'input', 'inline-block' ), undefined );
+} );

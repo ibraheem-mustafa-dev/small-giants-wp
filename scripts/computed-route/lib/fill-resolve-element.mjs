@@ -18,6 +18,7 @@ import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { centredCell } from './fill-centred-line.mjs';
 import { gapAsChildMargin, gapUnheld, heldByGapMargin } from './fill-gap-margin.mjs';
+import { inlineTextarea } from './fill-own-part-looks.mjs';
 import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks, genericFamily } from './normalise.mjs';
@@ -453,7 +454,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			draft = { ...draft, ...Object.fromEntries( Object.entries( owned ).filter( ( [ w, sides ] ) => sides.includes( prop ) && undefined !== draft[ w ] ).map( ( [ w ] ) => [ w, '0px' ] ) ) };
 		}
 		// A block placed inside a wrapper nothing writes takes the draft's gap below it as its margin (lib/fill-gap-margin.mjs::gapUnheld).
-		draft = ! layer ? gapUnheld( st, rec, target, prop, draft ) : draft;
+		// A textarea the draft leaves inline-block makes the room under itself (lib/fill-own-part-looks.mjs::inlineTextarea): no margin.
+		const roomless = ! layer ? inlineTextarea( { reads: st.reads, targets: rec.targets } ) : [];
+		const roomed = roomless.length ? { ...st, margins: new Map( [ ...st.margins, [ rec.index, { ...st.margins.get( rec.index ), ...Object.fromEntries( roomless.map( ( w ) => [ w, [ ...( st.margins.get( rec.index )?.[ w ] ?? [] ), 'margin-bottom' ] ] ) ) } ] ] ) } : st;
+		draft = ! layer ? gapUnheld( roomed, rec, target, prop, draft ) : draft;
 		// A gap between stacked children that no child's own margin explains lands on the child above (lib/fill-spacing.mjs::carriedGaps).
 		const carried = ! layer && '' === target.slot && 'margin-bottom' === prop ? st.carried.get( rec.index ) : null;
 		if ( carried ) {
