@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/setting-holds.mjs",
-		"find": "< 0.005;",
+		"find": "< RATIO_TOL;",
 		"replace": "< 5;",
 		"why": "the word equals any number"
 	},
