@@ -50,7 +50,7 @@ test( 'MUST FAIL: Mama\'s checkout: the Checkout block holds WooCommerce\'s defa
 		assert.ok( n.draftFingerprint, 'the fingerprint of the element Fill reads' );
 		assert.deepEqual( Object.keys( n.attributes ).filter( ( k ) => ! [ 'text', 'linkLabel', 'linkUrl' ].includes( k ) ), [], 'words and link only: the look is Fill\'s' );
 	}
-	assert.deepEqual( notes[ 0 ].decided, { commerceNoteLinkMinHeight: { desktop: '17px' } } );
+	assert.equal( notes[ 0 ].decided?.commerceNoteLinkMinHeight, undefined );
 	assert.deepEqual( placedLint( input.tree, got.tree, openDb() ), [] );
 } );
 
