@@ -992,6 +992,14 @@ export async function fillSurface( o ) {
 		if ( lost.length ) {
 			throw new Error( lostMessage( o.surface, lost ) );
 		}
+		// A part-look reading of the draft that failed left settings undecided: the outputs stay to look at, under the mark that keeps later stages
+		// off them. A part the draft does not draw is a note and ends nothing.
+		const unread = partLookRefusals( result.notes ).filter( ( n ) => n.includes( 'the draft read failed' ) );
+		if ( unread.length ) {
+			const why = `${ o.surface }: ${ unread.join( '; ' ) }`;
+			markFill( outDir, why );
+			throw new Error( why );
+		}
 		clearFill( outDir );
 		log( laps.lines() );
 		return { ...report.json, outDir, tree };
