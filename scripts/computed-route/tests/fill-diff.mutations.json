@@ -130,5 +130,17 @@
 		"find": "Object.values( surfaces ).length && !",
 		"replace": "!",
 		"why": "a check of the kept Fills that compared nothing passes"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "return isLengthExpression( v ) ? evaluateLength( v, width, font ).px ?? null : null;",
+		"replace": "return null;",
+		"why": "a size written as an expression is never measured"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "! /[(|%]/.test( String( v ) )",
+		"replace": "true",
+		"why": "a share or a token nothing can measure is told as going away from the draft"
 	}
 ]

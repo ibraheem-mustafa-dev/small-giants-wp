@@ -86,6 +86,17 @@ test( 'MUST FAIL: a value is told as further from, or nearer to, what the draft 
 	assert.deepEqual( way( sized( '15px', { gap: '4px' } ), sized( '15px', { gap: '9px' } ) ), [ null ], 'no reading: nothing is claimed' );
 } );
 
+test( 'a size written as an expression is measured at the width it is read at, and one nothing can measure is no step away', () => {
+	const drafts = { 'n\tdateFontSize': [ [ 'font-size', 'default', '', 1440, '144px' ] ] };
+	const c = ( before, after ) => directionOf( { node: 'n', path: 'dateFontSize.desktop', tier: 'desktop', before: JSON.stringify( before ), after: JSON.stringify( after ) }, { drafts } )?.to;
+	assert.equal( c( 144, 'clamp(96px, 10vw, 160px)' ), undefined, 'the same size at 1440' );
+	assert.equal( c( 144, 'clamp(96px, 5vw, 160px)' ), 'further', '96px at 1440' );
+	assert.equal( c( 100, 'clamp(96px, 10vw, 160px)' ), 'nearer' );
+	assert.equal( c( 144, '84%' ), undefined, 'a share of an unknown width' );
+	assert.equal( c( 144, 'var(--wp--preset--font-size--large)' ), undefined );
+	assert.equal( c( 144, 'inherit' ), 'further', 'a word that is not the draft\'s' );
+} );
+
 test( 'a token stands for the colour or size the theme gives it, and a side of a value is read at that side', () => {
 	assert.deepEqual( tokensOf( { settings: { color: { palette: [ { slug: 'ink', color: '#141414' } ] }, sizes: [ { slug: 'm', size: 16 } ] } } ), { ink: '#141414', m: '16' } );
 	const drafts = { 'n\tpadding': [ [ 'padding-top', 'default', '', 375, '4px' ], [ 'padding-left', 'default', '', 375, '20px' ] ], 'n\ttextColour': [ [ 'color', 'default', '', 375, '#141414' ] ] };

@@ -7,6 +7,7 @@
 //
 // A block is known by the draft element it stands for (its origin finder), so a block that joins or leaves a page does not turn every
 // later block into a change. A value's reason is what Fill's own report says of the write that set it.
+import { evaluateLength, isLengthExpression } from './length-expression.mjs';
 import { problemKind } from './route-sweep.mjs';
 
 // The draft is served on a port of its own each time: its address reads as one mark, so the port is no change and an address in place of a path is one.
@@ -154,17 +155,17 @@ const colourOf = ( v ) => {
 	const rgb = /^rgba?\(([^)]+)\)$/.exec( v )?.[ 1 ].split( /[\s,/]+/ ).filter( Boolean ).map( Number );
 	return rgb && ! rgb.some( Number.isNaN ) ? [ ...rgb.slice( 0, 3 ), ( rgb[ 3 ] ?? 1 ) * 100 ] : 'transparent' === v ? [ 0, 0, 0, 0 ] : null;
 };
-// A saved value as px, given the property and the font size its em and unitless forms rest on; null for one that is no length.
-const lengthOf = ( v, property, font ) => {
+// A saved value as px at a width, given the property and the font size its em and unitless forms rest on; null for one that is no length.
+const lengthOf = ( v, property, font, width ) => {
 	const m = /^(-?[\d.]+)(px|em|rem)?$/.exec( String( v ).trim() );
 	if ( ! m || Number.isNaN( Number( m[ 1 ] ) ) ) {
-		return null;
+		return isLengthExpression( v ) ? evaluateLength( v, width, font ).px ?? null : null;
 	}
 	const n = Number( m[ 1 ] );
 	const unit = m[ 2 ] ?? ( ( 'line-height' === property && n < 5 ) || ( 'letter-spacing' === property && Math.abs( n ) < 1 ) ? 'em' : 'px' );
 	return 'px' === unit ? n : 'rem' === unit ? n * 16 : font ? n * font : 0 === n ? 0 : null;
 };
-const distance = ( v, draft, property, font, tokens ) => {
+const distance = ( v, draft, property, font, tokens, width ) => {
 	const plain = 'string' === typeof v ? tokens[ v.replace( /^var:preset\|[\w-]+\|/, '' ) ] ?? v : v;
 	const [ a, b ] = [ colourOf( String( plain ) ), colourOf( draft ) ];
 	if ( a && b ) {
@@ -173,7 +174,7 @@ const distance = ( v, draft, property, font, tokens ) => {
 	if ( property.startsWith( 'grid-template' ) && 'number' === typeof v ) {
 		return Math.abs( v - draft.split( /\s+/ ).length );
 	}
-	const [ x, y ] = [ lengthOf( plain, property, font ), lengthOf( draft, property, font ) ];
+	const [ x, y ] = [ lengthOf( plain, property, font, width ), lengthOf( draft, property, font, width ) ];
 	return null !== x && null !== y ? Math.abs( x - y ) : String( plain ).toLowerCase() === draft.toLowerCase() ? 0 : null;
 };
 
@@ -187,9 +188,10 @@ export function directionOf( c, { drafts = {}, tokens = {} } ) {
 	const [ was, is ] = [ parse( c.before ), parse( c.after ) ];
 	const steps = rows.map( ( [ property, state, slot, width, draft ] ) => {
 		const font = parseFloat( Object.entries( drafts ).filter( ( [ k ] ) => k.startsWith( `${ c.node }\t` ) ).flatMap( ( [ , l ] ) => l ).find( ( r ) => 'font-size' === r[ 0 ] && r[ 1 ] === state && r[ 2 ] === slot && r[ 3 ] === width )?.[ 4 ] ) || null;
-		const [ a, b ] = [ was, is ].map( ( v ) => ( null === v || 'object' === typeof v ? null : distance( v, draft, property, font, tokens ) ) );
-		// A word that is not the draft's, beside one that is.
-		const [ x, y ] = [ a ?? ( 0 === b && null !== was ? Infinity : null ), b ?? ( 0 === a && null !== is ? Infinity : null ) ];
+		const [ a, b ] = [ was, is ].map( ( v ) => ( null === v || 'object' === typeof v ? null : distance( v, draft, property, font, tokens, width ) ) );
+		// A word that is not the draft's, beside one that is. A share, a token or an expression nothing here can measure is no such word: no claim is made on it.
+		const apart = ( v ) => null !== v && ! /[(|%]/.test( String( v ) );
+		const [ x, y ] = [ a ?? ( 0 === b && apart( was ) ? Infinity : null ), b ?? ( 0 === a && apart( is ) ? Infinity : null ) ];
 		return { draft, by: null === x || null === y ? null : y - x };
 	} );
 	const told = steps.filter( ( s ) => null !== s.by );
