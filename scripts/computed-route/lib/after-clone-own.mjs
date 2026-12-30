@@ -748,9 +748,9 @@ function spaceBetween( n, pairs ) {
 	const rooms = [ 0, 1 ].map( ( k ) => Math.max( ...row.map( ( p ) => p[ k ].room[ 1 ] ) ) );
 	return row.length && Math.abs( rooms[ 1 ] - rooms[ 0 ] - by ) < 0.3 ? { pair: row.find( ( p ) => p[ by > 0 ? 1 : 0 ].room[ 1 ] === rooms[ by > 0 ? 1 : 0 ] ), node: n.y.before, below: true, lead: rooms } : null;
 }
-// Whether a row is about something in a box, and whether what it says can change a height.
+// Whether a row is about something in a box, and by how much what it says makes the thing it is about taller.
 const within1 = ( r, n ) => r.box && [ n.d, n.c ].some( ( b, j ) => r.box[ j ] && holds( b, { x: r.box[ j ][ 0 ], y: r.box[ j ][ 1 ], w: r.box[ j ][ 2 ], h: r.box[ j ][ 3 ] }, 2 ) );
-const upright = ( r ) => /^(space (above|below)|height|size|line|columns|how it stands|missing on|not in the draft|words|level)/.test( r.what );
+const tallBy = ( r ) => ( /^(space (above|below)|height)/.test( r.what ) ? r.clone - r.draft : r.box?.every( Boolean ) ? r.box[ 1 ][ 3 ] - r.box[ 0 ][ 3 ] : r.box?.[ 0 ] ? -r.box[ 0 ][ 3 ] : r.box?.[ 1 ]?.[ 3 ] ?? 0 );
 // Whether nothing stands between two things one under the other.
 const b0 = ( m, n, s, kids ) => ! kids.some( ( o ) => o !== m && o !== n && over( o[ s ], n[ s ], 'x' ) > PX_TOL && o[ s ].y >= m[ s ].y + m[ s ].h - 1 && o[ s ].y + o[ s ].h <= n[ s ].y + 1 );
 const evidence = ( i ) => ( { ref: i.id?.ref ?? '', block: i.id?.block ?? '', part: `${ i.id?.part ?? '' }${ i.id?.pseudo ?? '' }` } );
@@ -1146,21 +1146,37 @@ export function ownFaults( draft, clone, leave = null ) {
 		const uneven = new Set();
 		for ( const n of cards.filter( ( m ) => 'box' === m.kind && m.d.w > 100 && ! dealt.has( m ) ) ) {
 			const side = cards.filter( ( m ) => 'box' === m.kind && ! dealt.has( m ) && near( m.d.w, n.d.w, 1.5 ) && near( m.c.w, n.c.w, 1.5 ) && near( m.d.y, n.d.y, 1 ) && near( m.c.y, n.c.y, 1 ) );
-			for ( const k of side.length > 2 ? groups.get( n ) ?? [] : [] ) {
+			for ( const k of side.length > 1 ? groups.get( n ) ?? [] : [] ) {
 				const level = side.map( ( m ) => ( groups.get( m ) ?? [] ).find( ( o ) => alikeIn( o ) === alikeIn( k ) && near( o.d.y, k.d.y, 0.5 ) && near( o.d.x - m.d.x, k.d.x - n.d.x, 2 ) ) ).filter( Boolean );
 				const ys = level.map( ( o ) => o.pair[ 1 ].y ).sort( ( a, b ) => a - b );
-				const by1 = k.pair[ 1 ].y - ys[ ys.length >> 1 ];
-				if ( uneven.has( n ) || level.length < 3 || level.length < side.length || Math.abs( by1 ) <= TOL || ys.filter( ( y ) => near( y, ys[ ys.length >> 1 ] ) ).length <= ys.length / 2 || rows.some( ( r ) => within1( r, n ) && upright( r ) ) ) {
+				// Of two, neither is the odd one out: the first is measured against the other, once for both.
+				const two = 2 === side.length;
+				const usual = two ? ys[ k.pair[ 1 ].y === ys[ 0 ] ? 1 : 0 ] : ys[ ys.length >> 1 ];
+				const by1 = k.pair[ 1 ].y - usual;
+				if ( uneven.has( n ) || level.length < side.length || Math.abs( by1 ) <= TOL || ( ! two && ys.filter( ( y ) => near( y, usual ) ).length <= ys.length / 2 ) || side.some( ( m ) => rows.some( ( r ) => within1( r, m ) && Math.abs( Math.abs( tallBy( r ) ) - Math.abs( by1 ) ) <= PX_TOL ) ) ) {
 					continue;
 				}
-				uneven.add( n );
+				( two ? side : [ n ] ).forEach( ( m ) => uneven.add( m ) );
 				add( k.pair, 'level with the others in its row', 0, by1 );
 			}
 		}
 	}
 
-	// A box that is another height with nothing in it, or in a neighbour as tall, listed that could make it so: the innermost says it itself.
-	const ruledIn = ( n ) => left.some( ( { i, side } ) => holds( 'draft' === side ? n.d : n.c, i ) ) || holdsLone( n, only );
+	// A box that is another height with nothing listed in it, or in a neighbour as tall, that accounts for all of it: the innermost says it itself.
+	// What is listed in it, and what one side alone draws there, accounts for its height only by its measured size: the growth of what stands straight
+	// in it, the spaces listed over that, and the height a one-sided thing takes up beside nothing both sides draw, with the spaces round it.
+	const alone = { draft: [ ...only.draft, ...left.filter( ( l ) => 'draft' === l.side ).map( ( l ) => l.i ) ], clone: [ ...only.clone, ...left.filter( ( l ) => 'draft' !== l.side ).map( ( l ) => l.i ) ] };
+	const accounted = ( n ) => {
+		const kids = groups.get( n ) ?? [];
+		if ( kids.some( ( k ) => wrapped( k, kids ) ) || rows.some( ( r ) => /^(how it stands|columns)/.test( r.what ) && within1( r, n ) ) ) {
+			return true;
+		}
+		const grew = Math.sign( n.y.grew );
+		const [ s, of ] = grew > 0 ? [ 'c', alone.clone ] : [ 'd', alone.draft ];
+		const spaces = rows.filter( ( r ) => /^space (above|below)/.test( r.what ) && ( r.of === n.pair[ 0 ] || ( within1( r, n ) && ! kids.some( ( k ) => 'box' === k.kind && k.pair[ 0 ] !== r.of && within1( r, k ) ) ) ) );
+		const most = [ ...kids.map( ( k ) => k.y.grew ), ...spaces.map( tallBy ) ].reduce( ( a, v ) => a + Math.max( 0, v * grew ), 0 );
+		return most + lonely( n, s, of.filter( ( i ) => ! i.roughly && 'all' !== i.cut ), kids ) >= Math.abs( n.y.grew ) - TOL;
+	};
 	// Nor is it another height to a visitor where what it grew by lies under a band of another colour that both sides show in the same place.
 	const underBand = ( n ) => {
 		const [ low, tall ] = [ n.d, n.c ].sort( ( a, b ) => a.h - b.h );
@@ -1168,7 +1184,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	};
 	for ( const n of smallFirst.filter( ( m ) => 'box' === m.kind && Math.abs( m.y.grew ) > TOL && ! dealt.has( m ) && ! underBand( m ) ) ) {
 		const all = [ n, ...twins( n, groups ) ];
-		all.some( ( m ) => ruledIn( m ) || ( groups.get( m ) ?? [] ).some( ( k ) => wrapped( k, groups.get( m ) ) ) || rows.some( ( r ) => within1( r, m ) && upright( r ) ) ) || add( n.pair, 'height', n.d.h, n.c.h );
+		rows.some( ( r ) => r.of === n.pair[ 0 ] && /^(height|size)/.test( r.what ) ) || all.some( accounted ) || add( n.pair, 'height', n.d.h, n.c.h );
 	}
 
 	// Looks, each on the thing that owns it: the colour behind words is the box's, a round corner follows the size.
@@ -1235,7 +1251,9 @@ export function ownFaults( draft, clone, leave = null ) {
 		rows.push( { kind: 'page', region: 'page', name: 'the page', what: 'scrolls sideways', draft: draft.sideways, clone: clone.sideways, at: 0, ref: '', block: '', part: '' } );
 	}
 	// The part's own ground and, where each side has a ground of its own (a panel), its edge, corners and shadow.
-	const [ paintD, paintC ] = [ draft.root.look, clone.root.look ];
+	// Where one side was read as its whole page and the other as the part alone, a box both draw is the part: its look is compared as that box's.
+	const partOf = ( one, other ) => other.root.h > 2 * one.root.h && one.items.some( ( i ) => 'box' === i.kind && by.has( i ) && [ 'x', 'y', 'w', 'h' ].every( ( k ) => near( i[ k ], one.root[ k ], 3 ) ) );
+	const [ paintD, paintC ] = partOf( draft, clone ) || partOf( clone, draft ) ? [] : [ draft.root.look, clone.root.look ];
 	for ( const prop of paintD && paintC ? [ 'ground', 'border', 'corners', 'shadow' ] : [] ) {
 		if ( undefined !== paintD[ prop ] && undefined !== paintC[ prop ] && ! reads( prop, paintD[ prop ], paintC[ prop ] ) && solid( paintD[ prop ] ) !== solid( paintC[ prop ] ) ) {
 			rows.push( { kind: 'box', region: 'page', name: 'the whole of this part', what: prop, draft: paintD[ prop ], clone: paintC[ prop ], at: Math.round( draft.root.y ), box: [ draft.root, clone.root ].map( ( z ) => [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( { id: paintC.id } ) } );
@@ -1318,6 +1336,26 @@ const wordsByBoth = ( d, c, pairs ) => {
 // The words, picture or icon a nameless box is known by: the first named thing in it.
 const nameIn = ( i, reading ) => reading.items.find( ( o ) => o !== i && o.name && holds( i, o ) )?.name ?? '';
 const holdsLone = ( n, only ) => only.draft.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.d, i ) ) || only.clone.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.c, i ) );
+// The height that things one side alone draws (`s`) bring to a box: what no thing both sides draw stands beside, each with the spaces it brings. In a
+// space the other side has too, one of the two spaces round it is that space and the other comes with it; where there was less than either, both do.
+const lonely = ( n, s, things, kids ) => {
+	const o = 'd' === s ? 'c' : 'd';
+	const foot = ( i ) => i.y + i.h;
+	const straight = things.filter( ( i ) => i !== n[ s ] && holds( n[ s ], i ) && area( i ) < area( n[ s ] ) && ! kids.some( ( k ) => holds( k[ s ], i ) || over( k[ s ], i, 'y' ) > Math.min( k[ s ].h, i.h ) / 2 ) );
+	const sets = new Map();
+	for ( const i of straight ) {
+		const over1 = kids.filter( ( k ) => foot( k[ s ] ) <= i.y + 1 ).sort( ( a, b ) => foot( b[ s ] ) - foot( a[ s ] ) )[ 0 ];
+		const under = kids.filter( ( k ) => k[ s ].y >= foot( i ) - 1 ).sort( ( a, b ) => a[ s ].y - b[ s ].y )[ 0 ];
+		const at = `${ over1?.order }|${ under?.order }`;
+		sets.set( at, { over1, under, of: [ ...( sets.get( at )?.of ?? [] ), i ] } );
+	}
+	return [ ...sets.values() ].reduce( ( sum, { over1, under, of } ) => {
+		const [ from, to ] = [ s, o ].map( ( j ) => [ over1 ? foot( over1[ j ] ) : n[ j ].y, under ? under[ j ].y : foot( n[ j ] ) ] );
+		const [ top, low ] = [ Math.min( ...of.map( ( i ) => i.y ) ), Math.max( ...of.map( foot ) ) ];
+		const [ above, below, had ] = [ top - from[ 0 ], from[ 1 ] - low, to[ 1 ] - to[ 0 ] ].map( ( v ) => Math.max( 0, v ) );
+		return sum + low - top + ( had < Math.min( above, below ) ? above + below - had : Math.min( above, below ) );
+	}, 0 );
+};
 const lone = ( d, c, only ) => only.draft.some( ( b ) => 'box' === b.kind && holds( b, d ) ) || only.clone.some( ( b ) => 'box' === b.kind && holds( b, c ) );
 const below = ( n, inner ) => [ 'd', 'c' ].map( ( s ) => n[ s ].y + n[ s ].h - Math.max( ...inner.map( ( k ) => k[ s ].y + k[ s ].h ) ) );
 // The room under everything in the box, to the line boxes or to the letters, where either differs in both; null where it is kept or where something
