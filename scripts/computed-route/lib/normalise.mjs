@@ -308,6 +308,10 @@ const stepsFrom = ( a, b ) => {
 	return Math.abs( a.a - b.a ) <= 1 / 255 ? { max: Math.max( ...d ), sum: d[ 0 ] + d[ 1 ] + d[ 2 ] } : null;
 };
 
+// Whether two parsed colours are within one step of each other on every channel, at the same alpha: the one test for writing a palette
+// name in place of a colour (Spec 48 R-47-7), whether the name was found by its value or traced from the draft's token.
+export const sameStep = ( a, b ) => ( stepsFrom( a, b )?.max ?? Infinity ) <= 1;
+
 // Snaps a colour to a palette slug where every channel is within one step of that palette colour and the alpha is the same
 // (an exact match first); `prefer` (the slug the node already holds) wins a tie. Any other colour is a hex literal, flagged:
 // a slug paints the token's colour, so a merely similar token is not the draft's. Logs every result to `log` with `where`

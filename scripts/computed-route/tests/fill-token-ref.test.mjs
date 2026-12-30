@@ -73,6 +73,15 @@ test( 'colour: the write names the shade token the element uses when two share a
 	assert.equal( r.writes[ 0 ].value, 'shade-a' );
 } );
 
+test( 'MUST FAIL: a traced colour takes the palette name within one step of the draft\'s colour, and two steps off it stays the draft\'s own', () => {
+	const at = ( rgb ) => run( 'background-color', { 1440: rgb }, { 1440: 'var(--shade-a)' }, [ { attr: 'backgroundColour', value: '#c61030', merge: 'replace' } ] );
+	assert.equal( at( 'rgb(199, 17, 46)' ).writes[ 0 ].value, 'shade-a' );
+	const off = at( 'rgb(198, 16, 48)' );
+	assert.equal( off.writes[ 0 ].value, '#c61030' );
+	assert.match( off.traced.rows[ 0 ].reason, /not the draft's rgb\(198, 16, 48\)/ );
+	assert.equal( at( 'rgba(200, 16, 46, 0.985)' ).writes[ 0 ].value, '#c61030', 'another alpha is another colour' );
+} );
+
 test( 'a number-valued setting is never given a reference, and a compound declaration is not traced', () => {
 	const r = run( 'font-size', { 375: '32px' }, { 375: 'var(--mm-h1-m)' }, [ { attr: 'fontSize', value: { mobile: 32 }, merge: 'deep' } ] );
 	assert.deepEqual( r.writes[ 0 ].value, { mobile: 32 } );

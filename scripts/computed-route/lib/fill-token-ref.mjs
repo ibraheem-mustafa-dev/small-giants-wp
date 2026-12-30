@@ -17,7 +17,7 @@
 //   - any other token, a literal and a token the snapshot does not carry stay as the resolver wrote them, each with a row.
 // Radius, shadow, weight, line height, letter spacing, duration and easing are traced and reported, never written.
 import fs from 'node:fs';
-import { toPx, parseColour, deltaE, COLOUR_DE } from './normalise.mjs';
+import { toPx, parseColour, sameStep } from './normalise.mjs';
 import { READ_EPSILON } from './css-equivalence/tolerance.mjs';
 import { readTokens } from './tokens.mjs';
 import { splitProperty } from './resolve.mjs';
@@ -124,7 +124,7 @@ function sameValue( kind, snapshotValue, computed, fontPx ) {
 			return '' !== family( snapshotValue ) && family( snapshotValue ) === family( computed );
 		case 'colour': {
 			const [ a, b ] = [ parseColour( snapshotValue ), parseColour( computed ) ];
-			return !! a && !! b && Math.abs( a.a - b.a ) < 0.02 && deltaE( a, b ) <= COLOUR_DE;
+			return !! a && !! b && sameStep( a, b );
 		}
 		case 'shadow': {
 			const nums = ( v ) => ( String( v ).match( /-?\d*\.?\d+(?=px)/g ) || [] ).map( Number ).sort( ( x, y ) => x - y ).join( ',' );
