@@ -285,3 +285,29 @@ test( 'MUST FAIL: a part name that stands for two elements is not saved on the m
 	assert.equal( same.doc.elements.heading.hover.state.values.translateX, -3 );
 	assert.ok( same.got.taken.has( same.row ) );
 } );
+
+test( 'MUST FAIL: the root gives its move up only to a part that holds it; a shared part that cannot takes no rule where the root makes its move', () => {
+	const node = { index: 0, name: 'sgs/account', targets: [], node: { draftRef: { tpl: 'Root>Head@7#0/49#0' } } };
+	const run = ( rootMove ) => {
+		// The movement panel's cardBox does not reach the element the move was read on, so the part cannot hold it.
+		const row = move( { block: 'sgs/account', part: 'cardBox', at: [ 'Account>Head@7#0/49#0' ] } );
+		const flat = [ { name: 'sgs/account', attributes: { sgsMotion: { v: 1, elements: { root: { hover: { state: { values: rootMove } } } } } } } ];
+		const got = partHoverMotionWrites( { looks: [ row ], records: [], template: { elements: {} }, rawSnapshot: {}, nodes: [ node ], flat, refOf: () => 'cr-ref-0', mdb, schema } );
+		return { got, row, root: flat[ 0 ].attributes.sgsMotion.elements.root };
+	};
+	const same = run( { translateX: -3, translateY: -3 } );
+	assert.equal( same.root.hover.state.values.translateX, -3, 'the root keeps its move' );
+	assert.equal( same.got.writes.length, 0 );
+	assert.ok( same.got.taken.has( same.row ), 'no rule repeats it on the part' );
+	// Another move than the root's is left to the CSS writer.
+	const differs = run( { translateX: -8, translateY: -8 } );
+	assert.equal( differs.got.taken.size, 0 );
+} );
+
+test( 'MUST FAIL: a move given to a part is recorded on its write, for the CSS writer', () => {
+	const node = { index: 0, name: 'sgs/buybox', targets: [], node: { draftRef: { tpl: 'Root>Head@7#0/49#0' } } };
+	const flat = [ { name: 'sgs/buybox', attributes: { sgsMotion: { v: 1, elements: { root: { hover: { state: { values: { translateX: -3, translateY: -3 } } } } } } } } ];
+	const got = partHoverMotionWrites( { looks: [ move( { at: [ 'Product>Head@7#0/49#0' ] } ) ], records: [], template: { elements: {} }, rawSnapshot: {}, nodes: [ node ], flat, refOf: () => 'cr-ref-0', mdb, schema } );
+	assert.deepEqual( [ got.writes[ 0 ].holdsMove.part, got.writes[ 0 ].holdsMove.element ], [ PART, '>Head@7#0/49#0' ] );
+} );
+

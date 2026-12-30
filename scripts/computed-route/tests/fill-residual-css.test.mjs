@@ -524,6 +524,12 @@ test( 'MUST FAIL: a hover transform the root\'s hover motion already holds for t
 		run( other, rows() );
 		assert.match( css( other ), /:hover \{ transform: matrix/ );
 	}
+	// The root gave this element's move to a part (lib/hover-move-owner.mjs): the part pass says so on its write, and no rule repeats it.
+	const given = made( { tpl: 'Cart>Head@7#0/4#0', values: { duration: 600 } } );
+	const holdsMove = { element: '>Head@7#0/4#0', part: 'trigger', drafts: [ hover ] };
+	const g = run( given, rows(), { writes: [ { node: rows()[ 0 ].node, block: rows()[ 0 ].block, slot: '', attr: 'sgsMotion', holdsMove } ] } );
+	assert.equal( css( given ), undefined );
+	assert.equal( g.answered.length, 1 );
 } );
 
 test( 'MUST FAIL: a draft textarea drawn inline-block saves that display on the textarea; a block one, and any other element, keep the refusal', () => {

@@ -8,7 +8,7 @@
 // One owner per move: a built-in kit button's straight-up lift is its `<prefix>HoverLiftDistance` (lib/fill-builtin-button.mjs::hoverMoveOwner
 // says which of the two holds a move, and leaves the distance unwritten for the motion hover's), so no row arrives here for a move the
 // distance holds, a matched preset gives, or an element whose hover the node's motion document already holds (a wrapper part's on the
-// root; a part read from the block root's own draft element holds the move, and the root's is taken off); a part whose distance is set is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
+// root; a part read from the block root's own draft element: lib/hover-move-owner.mjs says which of the two holds it); a part whose distance is set is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
 // resting transform.
 // Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
 import { elementMotion, paintLayer } from './fill-motion-element.mjs';
@@ -19,10 +19,8 @@ import { writeNode } from './fill-motion.mjs';
 import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { splitList } from './fill-state-motion.mjs';
+import { elementOf, holdsTranslate, rootHolds } from './hover-move-owner.mjs';
 import fs from 'node:fs';
-
-// The draft element a template finder names, without its entry component (`Root>Head@7#0/4#0` and `Cart>Head@7#0/4#0` are one element).
-const elementOf = ( tpl ) => ( tpl ? String( tpl ).replace( /^[^>/]+/, '' ) : null );
 
 const ROOT_MOVES = /^(?:translate|scale|rotate)/;
 const MOVE_TIMING = /^(?:duration|delay|easing)$/;
@@ -238,19 +236,32 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 				mine.set( target, rows );
 				out.notes.push( `${ where }: the draft's hover move ${ move.base } is the part's motion hover${ Object.keys( move.tiers ).length ? ` (${ Object.keys( move.tiers ).join( ', ' ) } differ)` : '' }` );
 			}
-			// A part read from the same draft element as the block root holds that element's move alone: the root's would move it twice,
-			// and everything else the block draws with it. A wrapper part is the other way round (below): the root holds its move.
+			// A part read from the block root's own draft element (a wrapper part is the other way round, above): the move has one holder
+			// (lib/hover-move-owner.mjs). The part where it holds it, and the root's move comes off, with everything else it would move;
+			// else the root, and no rule repeats on the part what the root already does.
 			const own = elementOf( rec.node?.draftRef?.tpl );
-			const shared = own && moving.filter( ( l ) => readHere( l ) && ! wrappers.has( l.part ) ).find( ( l ) => looks.some( ( r ) => r.block === block && r.part === l.part && readHere( r ) && r.at?.some( ( a ) => elementOf( a ) === own ) ) );
-			if ( shared && withoutRootMove( doc ) ) {
+			const sharing = own ? [ ...new Set( moving.filter( ( l ) => readHere( l ) && ! wrappers.has( l.part ) && looks.some( ( r ) => r.block === block && r.part === l.part && readHere( r ) && r.at?.some( ( a ) => elementOf( a ) === own ) ) ).map( ( l ) => l.part ) ) ] : [];
+			const lifts = ( part ) => undefined !== node.attributes?.[ `${ declaredButtons( block ).find( ( b ) => b.part === part )?.prefix }HoverLiftDistance` ];
+			const holder = sharing.find( ( part ) => mine.has( part ) || holdsTranslate( doc.elements[ part ] ) || lifts( part ) );
+			const rowsOf = ( part ) => moving.filter( ( l ) => l.part === part && readHere( l ) );
+			if ( holder && withoutRootMove( doc ) ) {
 				pending.push( 'root' );
-				out.notes.push( `${ refOf( node ) } ${ block } root: the ${ shared.part } part is the same draft element, so the hover move is the part's and the root does not move` );
+				out.notes.push( `${ refOf( node ) } ${ block } root: the ${ holder } part is the same draft element, so the hover move is the part's and the root does not move` );
+			}
+			for ( const part of holder ? [] : sharing ) {
+				const rows = rowsOf( part );
+				if ( rootHolds( doc, rows.flatMap( ( r ) => Object.values( r.draft ?? {} ) ) ) ) {
+					rows.forEach( ( r ) => out.taken.add( r ) );
+					out.notes.push( `${ refOf( node ) } ${ block } ${ part }: the same draft element as the root, whose motion hover already makes this move, so no rule on the part` );
+				}
 			}
 			if ( pending.length ) {
 				const before = out.writes.length;
 				writeNode( rec, doc, pending, { flat, ref: refOf( node ), schema, out, reads: null } );
 				// A document the schema refuses is no hover: its rows stay for the CSS writer.
 				if ( out.writes.length > before ) {
+					// What a part holds of the root's draft element, so no later rule repeats it (lib/hover-move-owner.mjs::moveHolder).
+					holder && ( out.writes.at( -1 ).holdsMove = { element: own, part: holder, drafts: rowsOf( holder ).flatMap( ( r ) => Object.values( r.draft ?? {} ) ) } );
 					mine.forEach( ( rows, target ) => {
 						rows.forEach( ( r ) => out.taken.add( r ) );
 						taken.set( target, rows );
