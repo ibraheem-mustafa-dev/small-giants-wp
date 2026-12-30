@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/fill-step-rungs.mjs",
-		"find": "const slot = ruleSlot( g.slot, g.prop );",
+		"find": "const slot = ruleSlot( paintSlot( db, hit.rec.name, flat[ hit.rec.index ]?.attributes, g.slot, g.prop ), g.prop );",
 		"replace": "const slot = g.slot;",
 		"why": "the step rule would select the link again"
 	},

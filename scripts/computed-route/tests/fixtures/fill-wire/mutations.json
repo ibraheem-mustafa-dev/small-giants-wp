@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };",
-		"replace": "drawnAt, ...( rootPart ? { rootPart } : {} ) };",
+		"find": "natural, contextAt, drawnAt, layoutChildren:",
+		"replace": "natural, drawnAt, layoutChildren:",
 		"why": "fillElement passes no context to resolveProperty"
 	},
 	{

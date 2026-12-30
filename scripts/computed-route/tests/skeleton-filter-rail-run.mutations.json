@@ -18,5 +18,5 @@
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "...( 'Root' === rail.template ? templateHandlers( source, rail.tpl, rail.tag ) : [] ) ] );", "replace": "] );", "why": "the rail's template is not read, so a saved inventory finds no filter button"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "return node && node.tag === tag ? all( node )", "replace": "return node ? all( node )", "why": "an inventory numbered from another draft version reads another element's buttons"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "const toggle = key ? railToggle( { inventory, railKey: key, source } ) : null;", "replace": "const toggle = key ? railToggle( { inventory, railKey: key } ) : null;", "why": "the pass does not hand the draft to the finder"},
-	{"file": "skeleton.mjs", "find": "skeleton: r.skeleton, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null } );", "replace": "skeleton: r.skeleton } );", "why": "propose does not hand the draft to the rail pass"}
+	{"file": "skeleton.mjs", "find": "skeleton: r.skeleton, source: draftSource } );", "replace": "skeleton: r.skeleton } );", "why": "propose does not hand the draft to the rail pass"}
 ]

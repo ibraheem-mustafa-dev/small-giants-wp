@@ -31,13 +31,13 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "if ( ! isObj( gutter ) || ! hasBand( st, node, rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {",
+		"find": "if ( ! isObj( gutter ) || ! hasBand( st.db, node, rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {",
 		"replace": "if ( ! isObj( gutter ) ) {",
 		"why": "a node with no band pays the gutter"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "if ( hasBand( st, st.flat[ i ], st.nodes[ i ].name, ancestorVertical( st, i ) ) ) {",
+		"find": "if ( hasBand( st.db, st.flat[ i ], st.nodes[ i ].name, ancestorVertical( st, i ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a nested node pays the gutter again"
 	},
@@ -49,20 +49,20 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "return ( undefined !== width && 'full' !== width ) || padded || draftVertical;",
+		"find": "return ( filled( width ) && 'full' !== width ) || padded || draftVertical;",
 		"replace": "return true;",
 		"why": "every block of a container kind has a band"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "return ( undefined !== width && 'full' !== width ) || padded || draftVertical;",
-		"replace": "return ( undefined !== width && 'full' !== width ) || padded;",
+		"find": "return ( filled( width ) && 'full' !== width ) || padded || draftVertical;",
+		"replace": "return ( filled( width ) && 'full' !== width ) || padded;",
 		"why": "the draft's vertical padding makes no band"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );",
-		"replace": "const width = [ desktopOf( node.attributes?.contentWidth ), pending ].find( filled );",
+		"find": "const width = undefined !== own ? desktopOf( own ) : [ pending, b.dflt ].find( filled );",
+		"replace": "const width = undefined !== own ? desktopOf( own ) : [ pending ].find( filled );",
 		"why": "the block's default content width is ignored"
 	},
 	{
@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );",
-		"replace": "const width = [ desktopOf( node.attributes?.contentWidth ), b.dflt ].find( filled );",
+		"find": "const width = undefined !== own ? desktopOf( own ) : [ pending, b.dflt ].find( filled );",
+		"replace": "const width = undefined !== own ? desktopOf( own ) : [ b.dflt ].find( filled );",
 		"why": "the pending width is not used"
 	}
 ]

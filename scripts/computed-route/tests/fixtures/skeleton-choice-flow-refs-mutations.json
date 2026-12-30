@@ -79,8 +79,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-refs.mjs",
-  "find": "back: pieces.back ?? null, actions, stage: aside,",
-  "replace": "back: null, actions, stage: aside,",
+  "find": "back: pieces.back ?? null, add: pieces.add",
+  "replace": "back: null, add: pieces.add",
   "why": "the Back button is not read"
  },
  {

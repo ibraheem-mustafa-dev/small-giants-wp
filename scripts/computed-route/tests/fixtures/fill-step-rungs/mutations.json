@@ -22,5 +22,6 @@
 		"find": " on every sibling of ${ r.covers } measured",
 		"replace": "",
 		"why": "the report would not say a rule covers unmeasured siblings"
-	}
+	},
+	{"file": "lib/fill-step-rungs.mjs", "find": "&& laidOut && hasBand( db, { attributes }, name ) ?", "replace": "&& laidOut ?", "why": "a full-width grid's step would go to a band that is not drawn"}
 ]

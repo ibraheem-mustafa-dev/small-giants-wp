@@ -115,7 +115,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "v > 0 && Math.abs( v - own ) >= 0.5 ?",
+		"find": "v > 0 && Math.abs( v - own ) >= PX_TOL ?",
 		"replace": "v > 0 ?",
 		"why": "a value the block already draws is not written"
 	}
