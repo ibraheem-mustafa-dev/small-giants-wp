@@ -72,7 +72,7 @@
 		"why": "a box rounding becomes the gap"
 	},
 	{
-		"file": "lib/part-look-run.mjs",
+		"file": "lib/page-fonts.mjs",
 		"find": "'error' === f.status || 'loading' === f.status",
 		"replace": "false",
 		"why": "a stand-in font is read"

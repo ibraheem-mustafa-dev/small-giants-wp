@@ -5,5 +5,5 @@
 	{ "file": "lib/fill-state-focus.mjs", "find": "if ( 'hover' !== w.state || 'width-gate' === w.how || FOCUS_RESTS === w.attr || done.has( w.node ) ) {", "replace": "if ( 'hover' !== w.state || 'width-gate' === w.how || FOCUS_RESTS === w.attr ) {", "why": "a node the state pass settled is settled twice" },
 	{ "file": "lib/fill-state-focus.mjs", "find": "const reason = focusSharesHover( { drafts, pseudo: '', prop, snap: snapOf( target ), attrs: [ w.attr ] } );", "replace": "const reason = `focus-shares-hover: ${ w.attr }`;", "why": "the draft's own focus look and an element that takes no ring are no longer checked" },
 	{ "file": "lib/fill-state-focus.mjs", "find": "return settleFocusRests( { rows, painted, db } );\n}\n", "replace": "return settleFocusRests( { rows, painted: new Map(), db } );\n}\n", "why": "a focus look the default paints as hover is cancelled by the switch" },
-	{ "file": "fill.mjs", "find": "settled: states.focusSettled, painted: states.focusPainted, db } );", "replace": "settled: [], painted: states.focusPainted, db } );", "why": "the nodes the state pass settled are settled again" }
+	{ "file": "fill.mjs", "find": "settled: states.focusSettled, painted: states.focusPainted, db, calFor } );", "replace": "settled: [], painted: states.focusPainted, db, calFor } );", "why": "the nodes the state pass settled are settled again" }
 ]
