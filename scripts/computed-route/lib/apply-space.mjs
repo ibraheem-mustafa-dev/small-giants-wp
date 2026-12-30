@@ -34,9 +34,21 @@ const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 export const selectorKit = ( root ) => {
 	const own = ( e ) => [ ...e.classList ].filter( ( n ) => ! /^(cr-ref-|sgs-c-|is-|has-|js-)/.test( n ) );
 	const pick = ( e ) => {
-		const names = own( e );
+		const names = own( e ).filter( ( n ) => namesPart( e, n ) );
 		return names.find( ( n ) => /^sgs-[a-z0-9-]+__/.test( n ) && ! n.includes( '--' ) ) ?? names.find( ( n ) => /^(wc-block-|woocommerce-)/.test( n ) && ! n.includes( '--' ) ) ?? names.find( ( n ) => /^(sgs-|wp-block-)/.test( n ) && ! n.includes( '--' ) ) ?? names[ 0 ];
 	};
+	// Whether a class names one part of the block. One that says its part does, and so does a library's, which is named inside the part that
+	// holds it. Any other (a helper for size, place or paint among them) does only where every element of this kind wearing it is this same part.
+	const namesPart = ( e, name ) => {
+		if ( e === root || name.includes( '__' ) || ! /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ) {
+			return true;
+		}
+		const mod = own( e ).find( ( n ) => n.startsWith( `${ name }--` ) );
+		return [ ...root.querySelectorAll( `${ e.localName }.${ name }${ mod ? `.${ mod }` : '' }` ) ].every( ( x ) => samePart( e, x ) );
+	};
+	const holder = ( e ) => e.parentElement?.closest( '[class*="__"]' );
+	const partOf = ( e ) => ( e && root.contains( e ) && e !== root ? own( e ).find( ( n ) => n.includes( '__' ) && ! n.includes( '--' ) ) ?? '' : '' );
+	const samePart = ( e, x ) => x === e || ( x.localName === e.localName && own( x ).sort().join() === own( e ).sort().join() && x.parentElement.localName === e.parentElement.localName && partOf( holder( x ) ) === partOf( holder( e ) ) );
 	const selector = ( e ) => {
 		if ( e === root ) {
 			return '&';
@@ -44,7 +56,10 @@ export const selectorKit = ( root ) => {
 		const name = pick( e );
 		const within = () => selector( e.parentElement ).replace( /^&$/, '' );
 		if ( ! name ) {
-			return `${ within() } > ${ e.tagName.toLowerCase() }`.trim();
+			// A part whose classes name no part is told by its turn from another kind of part beside it.
+			const alike = [ ...e.parentElement.children ].filter( ( x ) => x.localName === e.localName );
+			const turn = own( e ).length && ! alike.every( ( x ) => samePart( e, x ) ) ? `:nth-of-type(${ alike.indexOf( e ) + 1 })` : '';
+			return `${ within() } > ${ e.tagName.toLowerCase() }${ turn }`.trim();
 		}
 		// A library's class (an icon set's) is named inside the part that holds it, not across the block.
 		// A message line that speaks when something happens (a form's error line) is on the page all the time and empty at rest: its look and
