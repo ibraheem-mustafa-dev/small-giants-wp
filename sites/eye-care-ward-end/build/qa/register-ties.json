@@ -78,7 +78,7 @@
 		{"surface": "product", "what": "^size", "name": "Aviator Classic", "list": "older", "was": [["48px"]]}
 	],
 	"GE5": [
-		{"surface": "home", "what": "columns", "list": "older", "was": [["home 3 across, shop 3 (1024) and 2 (1180)", "home 4 across; shop 3 and 2"]]},
+		{"surface": "home", "what": "columns", "name": "Photo to come", "part": "container__inner", "list": "older"},
 		{"surface": "shop", "what": "columns", "list": "older", "was": [["home 3 across, shop 3 (1024) and 2 (1180)", "home 4 across; shop 3 and 2"]]}
 	],
 	"GE6": [
@@ -123,9 +123,6 @@
 	"GG17": [
 		{"surface": "my-account", "what": "^size", "name": "^Order", "state": "signed in", "list": "older", "was": [["28px"]]}
 	],
-	"GB19": [
-		{"surface": "my-account", "what": "what pressing|^(missing on|not in)", "name": "Sign in|Enter|email", "state": "after pressing", "list": "older"}
-	],
 	"HA9": [
 		{"surface": "my-account", "what": "mouse shape", "name": "Keep me signed in", "list": "older"}
 	],
@@ -149,7 +146,7 @@
 	],
 	"F19": [
 		{"surface": "product", "what": "^(height|size)|^(size|width|height)|colour", "name": "^(S|M|L|\\+2)$", "list": "reclone", "was": [["50px pills; 25.9 x 20.3px tag; Prescription row #6B655E", "pills and tag right; Prescription row #5E584F"]]},
-		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "Frame only|Not sure|^Total$", "list": "reclone", "was": [["50px pills; 25.9 x 20.3px tag; Prescription row #6B655E", "pills and tag right; Prescription row #5E584F"]]}
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "^Prescription$", "list": "reclone", "was": [["#6B655E", "#5E584F"]]}
 	],
 	"F32": [
 		{"surface": "shop", "what": "^space (above|before)|^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^Filter|Gender|Frame size", "state": "Filter", "list": "reclone", "was": [["title 22px, weight 500"]]}
@@ -164,7 +161,8 @@
 		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "border|^height", "name": "later|post", "state": "after pressing", "list": "reclone"}
 	],
 	"F46": [
-		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)", "name": "photo to come|Aviator|Ray-Ban", "state": "after pressing", "list": "reclone"}
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)", "name": "^photo to come", "state": "after pressing", "list": "reclone"},
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(missing on|not in)", "name": "^(Aviator|Ray-Ban)", "state": "after pressing", "list": "reclone"}
 	],
 	"F47": [
 		{"surface": "mega-menu-brands", "what": "colour", "name": "frames?$", "list": "reclone", "was": [["#77716A"]]}
@@ -180,7 +178,7 @@
 		{"surface": "product", "what": "^space (above|before)", "name": "^(Or 3 payments|£46|with|Klarna|Apple Pay)", "list": "reclone", "was": [["10px"]]}
 	],
 	"F51": [
-		{"surface": "product", "what": "^words|^(missing on|not in)", "name": "^(Sunglasses|Shop|Pilot shape)", "list": "reclone"}
+		{"surface": "product", "what": "^words|^(missing on|not in)", "name": "^(Sunglasses|Shop)$|^Pilot shape", "list": "reclone"}
 	],
 	"F52": [
 		{"surface": "shop", "what": "^(size|width|height)|^space (above|before)", "name": "^(Men|Women|Unisex|All|Polarised)", "state": "Filter", "list": "reclone", "was": [["switch 42x24, gender buttons 42px, sides 24px, name #6F6152 on hover, Subtotal to Total 73px"]]}
@@ -237,7 +235,7 @@
 		{"surface": "product", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|ground|^(missing on|not in)", "name": "^(Gold|Black|Gunmetal|Silver)$"}
 	],
 	"EC-114": [
-		{"surface": "product", "what": "^space above", "name": "^(Colour|Size|S|M|L|Aviator Classic)$", "was": [["29.5px", "31.5px"]]}
+		{"surface": "product", "what": "^space above", "name": "^S55|^S", "part": "option-picker__pill", "was": [["29.5", "31.5"]]}
 	],
 	"EC-122": [
 		{"surface": "product", "what": "ground|border|colour|^(ground|border|corners|shadow|space inside|colour)", "name": "^(Description|Details|Sizing)$", "was": [["2px #141414 line under the open tab"]]}
@@ -281,7 +279,7 @@
 		{"surface": "shop", "what": "^space above|^size", "name": "^£\\d+"}
 	],
 	"EC-253": [
-		{"surface": "shop", "what": "^space before|^space (above|before)", "part": "filter.*(chevron|arrow|icon)", "was": [["14px", "10px"]]},
+		{"surface": "shop", "what": "^space before", "part": "shop-filters__group-count"},
 		{"surface": "shop", "what": "^space before", "name": "^\\d+$", "was": [["14px", "10px"]]}
 	],
 	"EC-254": [
@@ -306,7 +304,7 @@
 		{"surface": "product", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)|cut", "state": "Sizing"}
 	],
 	"EC-265": [
-		{"surface": "product", "what": "^space above", "name": "Aviator|photo", "part": "gallery", "was": [["starts at y214.5 (1440), 178.5 (375)", "215.5; 179.5"]]}
+		{"surface": "product", "what": "^space above", "part": "buybox__main-photo-frame"}
 	],
 	"EC-266": [
 		{"surface": "home", "what": "colour|opacity", "name": "^(Ray-Ban|Prada|Gucci|Persol|Oakley|Dolce|Michael)", "state": "^pointing", "was": [["the others stay #3A352F, faded to 0.75", "faded to 0.75 but #141414"]]}
@@ -315,10 +313,10 @@
 		{"surface": "home", "what": "^space before", "name": "Dolce|Michael Kors", "was": [["53px between names"]]}
 	],
 	"EC-269": [
-		{"surface": "template-checkout", "what": "^(missing on|not in)|^space", "name": "Mobile|Create an account|Optional"}
+		{"surface": "template-checkout", "what": "^(missing on|not in)", "name": "same address for billing"}
 	],
 	"EC-270": [
-		{"surface": "template-checkout", "what": "^space (above|before)|colour|^line$", "name": "Already have|^Sign in$"}
+		{"surface": "template-checkout", "what": "^space before|colour|^line$", "name": "Already have|^Sign in$"}
 	],
 	"EC-271": [
 		{"surface": "template-checkout", "what": "ground|^(size|width|height)|^(size|weight|font|slant|line height|letter spacing|caps|colour)|border", "name": "^(Post it to me|Collect in Birmingham|Free)", "was": [["two 320x80 cards, chosen one filled"]]}

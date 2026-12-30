@@ -8,5 +8,6 @@
 	{ "id": "whole-pounds", "reason": "a price in whole pounds is written without its pence on the size choices", "on": "option-picker__sub-label", "what": "^words$", "pence": true,
 		"covers": [ { "kind": "words", "name": "£38.00", "what": "words", "draft": "£38.00", "clone": "£38", "part": "sgs-option-picker__sub-label" } ], "not": [ { "kind": "words", "name": "£38.00", "what": "words", "draft": "£38.00", "clone": "£36", "part": "sgs-option-picker__sub-label" } ] },
 	{ "id": "blog-pages", "reason": "Bean keeps the blog pages out of the runs", "whole": true, "surfaces": "^blog(-(author|post|search))?$" },
-	{ "id": "build-your-zookie", "reason": "Bean set the Build your Zookie flow aside", "whole": true, "surfaces": "^flow-choice-flow-build-your-zookie$" }
+	{ "id": "build-your-zookie", "reason": "Bean set the Build your Zookie flow aside", "whole": true, "surfaces": "^flow-choice-flow-build-your-zookie$" },
+	{ "id": "home-build-your-box", "reason": "Bean set the home page's Build your box section aside", "surfaces": "^home$", "within": { "draft": "section#build", "live": ".cr-ref-home-49" } }
 ]

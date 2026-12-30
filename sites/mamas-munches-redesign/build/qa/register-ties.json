@@ -8,7 +8,7 @@
 		{"surface": "product", "what": "space inside", "part": "product-card", "list": "reclone"}
 	],
 	"F7": [
-		{"surface": "product", "what": "^space before", "name": "June 2026|★", "part": "testimonial", "list": "older", "was": [["first card starts at the screen edge, words x26.8", "card starts 17px in, words x43.7"]]},
+		{"surface": "product", "what": "^space before", "name": "Healthy and filling snack I", "part": "testimonial-slider__slide", "list": "older", "was": [["26.8", "43.7"]]},
 		{"surface": "template-checkout", "what": "^space before", "name": "order summary|Show order|Your order", "state": "^rest", "list": "reclone", "was": [["words at the left, x36"]]}
 	],
 	"F8": [
@@ -24,13 +24,13 @@
 	],
 	"F13": [
 		{"surface": "product", "what": "^line height", "name": "^\\d ·", "part": "option-picker", "list": "older", "was": [["title line 17px high, 4 · Flavours words at 408 from the top", "16.6px, 406.6; gifts pill 'Any' words 0.9px high"]]},
-		{"surface": "gifts", "what": "^space above", "name": "^Any", "list": "older", "was": [["title line 17px high, 4 · Flavours words at 408 from the top", "16.6px, 406.6; gifts pill 'Any' words 0.9px high"]]}
+		{"surface": "gifts", "what": "^space above", "name": "^Any", "list": "older"}
 	],
 	"F14": [
 		{"surface": "home", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "^[←→‹›]$", "list": "older"}
 	],
 	"F15": [
-		{"surface": "home", "what": "^space", "part": "testimonial-slider__dot", "list": "older", "was": [["24px above the dots, 0 below", "20px above at 1440 (21px at 375), about 24px left under the dots"]]},
+		{"surface": "home", "what": "^space below", "part": "testimonial-slider__dot", "list": "older", "was": [["0", "24"]]},
 		{"surface": "product", "what": "^space above", "name": "Flavours", "list": "reclone"}
 	],
 	"F16": [
@@ -40,28 +40,29 @@
 		{"surface": "home", "what": "^space above", "name": "gift card", "list": "older"}
 	],
 	"F18": [
-		{"surface": "gifts", "what": "^space above", "name": "Gift Box|Gift Card", "part": "product-card__title", "list": "older"},
-		{"surface": "template-checkout", "what": "^space above", "name": "^(Subtotal|Total|Baked fresh for you)", "list": "reclone", "was": [["28px and 41px gaps", "33px above Subtotal, 55px from Total to 'Baked fresh for you' (41px drawn)"]]}
+		{"surface": "gifts", "what": "^(height|size)", "part": "product-card__image", "list": "older", "was": [["287", "289"]]},
+		{"surface": "template-checkout", "what": "^space above", "name": "^(Subtotal|Total|Baked fresh for you)", "list": "reclone", "was": [["14", "0"]]}
 	],
 	"F19": [
 		{"surface": "product", "what": "^space", "name": "^(Classic oat|Oat|Milk choc|Dark choc|No chips)$", "list": "older", "was": [["8px between base and chip pills"]]}
 	],
 	"F22": [
 		{"surface": "help", "what": "^(height|size)", "name": "Royal Mail", "list": "older", "was": [["38px"]]},
-		{"surface": "product", "what": "^width|lines", "part": "testimonial", "list": "reclone"}
+		{"surface": "product", "what": "^width|lines", "part": "testimonial", "list": "reclone", "was": [["408", "400"]]}
 	],
 	"F23": [
 		{"surface": "shop", "what": "^(width|size)", "name": "Most popular|Sort|Featured|popular", "list": "older", "was": [["183px"]]},
-		{"surface": "home", "what": "^width", "name": "★", "list": "reclone"},
+		{"surface": "home", "what": "^width", "name": "^[★ ]+$", "list": "reclone", "was": [["85", "88"]]},
+		{"surface": "product", "what": "^width", "name": "^[★ ]+$", "part": "testimonial", "list": "reclone", "was": [["77", "88"]]},
 		{"surface": "product", "what": "^width", "name": "★", "list": "reclone"}
 	],
 	"F24": [
-		{"surface": "product", "what": "^(height|size)|^line height", "name": "2026", "part": "testimonial", "list": "older", "was": [["reviewer line 34px (35.1 at 375), name 16.6px down", "36px (37.1 at 375), name 18.6px down"]]},
+		{"surface": "product", "what": "^space above|^(height|size)|^line height", "name": "2026|mariahzaini|KA", "part": "testimonial__", "list": "older", "was": [["16.6", "18.6"]]},
 		{"surface": "product", "what": "^space before", "name": "2026", "list": "reclone", "was": [["x88.4"]]}
 	],
 	"F30": [
 		{"surface": "header", "what": "^(size|width|height)", "name": "^\\d$", "part": "cart", "list": "older", "was": [["20px at 375/768, 22px at 1440"]]},
-		{"surface": "shop", "what": "^space before|^width", "name": "^(Zookies|Taster Trio|New Baby Gift Box|Baby Shower Gift Card)", "list": "reclone"}
+		{"surface": "shop", "what": "^space|^width", "name": "^(Zookies|Taster Trio|New Baby Gift Box|Baby Shower Gift Card)", "list": "reclone", "was": [["28", "20"]]}
 	],
 	"F34": [
 		{"surface": "contact", "what": "^(height|size)|^line height|lines", "name": "@", "list": "older", "was": [["46.8px where the address runs over two lines"]]},
@@ -97,7 +98,7 @@
 		{"surface": "header", "name": "Taster Trio", "part": "cart__", "state": "after pressing", "was": [["yellow card, title 15px bold on one line, Add 59x44 outlined, rounded picture", "card there with no yellow ground, title 26px serif on 3 lines, Add 88x56 pink filled, square picture"]]}
 	],
 	"GA3": [
-		{"surface": "product", "what": "^(height|size)", "part": "note", "state": "after pressing", "was": [["note box 114.4px tall", "106.4px tall"]]}
+		{"surface": "product", "what": "^(height|size)", "name": "Congratulations", "part": "gift-order__textarea", "state": "after pressing", "was": [["114.4", "106.4"]]}
 	],
 	"GA5": [
 		{"surface": "template-checkout", "what": "^(missing on|not in)|^space (above|before)", "name": "password", "state": "after pressing"}
@@ -139,7 +140,7 @@
 		{"surface": "template-order-confirmation", "what": "^space before", "name": "bake", "was": [["words 10px from the circle"]]}
 	],
 	"GB16": [
-		{"surface": "template-checkout", "what": "^space above", "part": "summary", "state": "summary|£", "was": [["cream card, 16px below the bar, picture x34", "cream card, rounded, picture x34, but 0px below the bar"]]}
+		{"surface": "template-checkout", "what": "^space above", "name": "^1 × Zookies|11 item", "state": "Show order summary", "was": [["16", "0"]]}
 	],
 	"GE1": [
 		{"surface": "template-cart", "what": "^(width|size)", "name": "Order summary|Subtotal|Total", "was": [["summary 361.6 and 424px (basket), 384.7 and 451.1px (checkout)", "480 and 480px (basket), 476.6 and 476.6px (checkout)"]]},
@@ -155,7 +156,7 @@
 		{"surface": "home", "what": "^(missing on|not in)|^space (above|before)", "part": "trust-bar"}
 	],
 	"GE11": [
-		{"surface": "product", "what": "columns|^(missing on|not in)|^width", "name": "Zookies|Gift Box|Trio", "part": "product-card", "was": [["3 cards, 296 and 348px wide"]]}
+		{"surface": "product", "what": "columns|^width", "name": "Zookies|Gift Box|Trio", "part": "product-card", "was": [["296", "458"]]}
 	],
 	"GF1": [
 		{"surface": "template-checkout", "what": "^space above", "name": "^Subtotal", "was": [["28px from the discount box to Subtotal", "33px"]]}
@@ -170,7 +171,8 @@
 		{"surface": "my-account", "what": "ground", "name": "Baking|Posted|Delivered", "state": "signed in", "was": [["rgb(249, 207, 110)"]]}
 	],
 	"GG3": [
-		{"surface": "my-account", "what": "^space (above|before)|lines", "name": "^(Placed|Order MM)|Placed", "state": "signed in", "was": [["title whole; 'Placed' 10px under the title; badge centred", "title whole on phones (240px, one line); 'Placed' 20px under it, badge 5px low; on a phone the badge is 21px under the title"]]}
+		{"surface": "my-account", "what": "^space (above|before)", "name": "^Placed", "state": "after pressing \"View order", "was": [["37.9", "47.9"]]},
+		{"surface": "my-account", "what": "lines", "name": "^Order MM", "state": "after pressing \"View order"}
 	],
 	"GG5": [
 		{"surface": "my-account", "what": "ground", "part": "step", "state": "signed in", "was": [["rgb(255, 250, 240)"]]}
@@ -198,7 +200,7 @@
 		{"surface": "shop", "what": "^(missing on|not in)", "name": "^(Bundles|Vegan|Zookies)"}
 	],
 	"F1": [
-		{"surface": "product", "what": "^space above", "name": "^Add to basket|Base|^\\d ·", "list": "reclone"}
+		{"surface": "product", "what": "^space above", "name": "^Add to basket|Base|^\\d ·", "list": "reclone", "was": [["10", "804"]]}
 	],
 	"F2": [
 		{"surface": "contact", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^(Name|Email|Your name|Message|Phone)", "list": "reclone"},
@@ -258,8 +260,8 @@
 		{"surface": "home", "what": "^(height|size)|corners", "part": "sgs-card"}
 	],
 	"MM-049": [
-		{"surface": "shop", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|fills its frame|^(missing on|not in)", "name": "Gift Card", "part": "product-card__image", "was": [["round logo at 62% on pink rgb(249,213,211)", "picture fills the tile (398.8px at 1440) on cream rgb(243,230,204)"]]},
-		{"surface": "gifts", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|fills its frame|^(missing on|not in)", "name": "Gift Card", "part": "product-card__image", "was": [["round logo at 62% on pink rgb(249,213,211)", "picture fills the tile (398.8px at 1440) on cream rgb(243,230,204)"]]}
+		{"surface": "shop", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "part": "product-card__image"},
+		{"surface": "gifts", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "part": "product-card__image", "state": "after pressing \"Baby shower\""}
 	],
 	"MM-061": [
 		{"surface": "home", "what": "^(missing on|not in)", "name": "[“”\"]|Works like magic|Healthy and filling"}
@@ -268,7 +270,7 @@
 		{"surface": "home", "what": "cut|covered", "part": "testimonial"}
 	],
 	"MM-073": [
-		{"surface": "shop", "what": "^space above", "name": "^(All|Zookies)$"}
+		{"surface": "shop", "what": "^space above", "name": "^(All|Zookies)$", "was": [["14", "0"]]}
 	],
 	"MM-075": [
 		{"surface": "shop", "what": "ground|colour|^(missing on|not in)", "name": "Start building"}
@@ -304,7 +306,7 @@
 		{"surface": "template-order-confirmation", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)|border", "name": "^Paid$"}
 	],
 	"MM-151": [
-		{"surface": "product", "what": "^words|line$|^(missing on|not in)", "name": "^(Home|Shop|Zookies)"}
+		{"surface": "product", "what": "^words|line$|^(missing on|not in)", "name": "^(Home|Shop|Zookies)$"}
 	],
 	"MM-152": [
 		{"surface": "product", "what": "border|^(missing on|not in)", "name": "Build your own|baked with love"}
@@ -348,7 +350,7 @@
 		{"surface": "home", "what": "^(missing on|not in)", "name": "June 2026|Works like magic|Healthy and filling"}
 	],
 	"MM-187": [
-		{"surface": "template-checkout", "what": "^space above", "name": "Zookies", "was": [["first item 59.5px under the heading's top", "59.5px at 1440, 69.5px at 768"]]}
+		{"surface": "template-checkout", "what": "^space above", "ref": "cr-ref-template-checkout-26", "state": "^rest", "was": [["16.6", "24"]]}
 	],
 	"MM-188": [
 		{"surface": "template-checkout", "what": "^(size|width|height)|^(ground|border|corners|shadow|space inside|colour)", "name": "^Apply$", "was": [["cream 71x48"]]}
@@ -363,7 +365,8 @@
 		{"surface": "home", "what": "corners|^size|^(missing on|not in)", "part": "slider__(dot|arrow)"}
 	],
 	"MM-199": [
-		{"surface": "template-checkout", "what": "^space above|^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^Baked fresh for you", "was": [["41px under Total's top, 14px centred", "55px under Total's top, 14px centred"]]}
+		{"surface": "template-checkout", "what": "^space above|^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^Baked fresh for you", "was": [["41px under Total's top, 14px centred", "55px under Total's top, 14px centred"]]},
+		{"surface": "template-checkout", "what": "^space below", "name": "^Total", "was": [["3", "14"]]}
 	],
 	"MM-200": [
 		{"surface": "template-checkout", "what": "colour|^space above|^words", "name": "terms|^Pay"}
@@ -391,7 +394,7 @@
 		{"surface": "template-checkout", "what": "ground|shadow|font|^size", "name": "^(for me|it's a gift)"}
 	],
 	"MM-220": [
-		{"surface": "template-checkout", "what": "^(missing on|not in)", "name": "Find address|^Postcode"}
+		{"surface": "template-checkout", "what": "^(missing on|not in)", "name": "Find address|^Postcode|same address for billing"}
 	],
 	"MM-223": [
 		{"surface": "template-checkout", "what": "lines", "name": "Strawberry"}
