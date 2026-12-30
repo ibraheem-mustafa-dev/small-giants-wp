@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { againIfLost, browserSet } from '../lib/after-clone-browsers.mjs';
 import { quiet, readPage, setLock, settle } from '../lib/after-clone-read.mjs';
-import { asksFor, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
+import { asksFor, focusTour, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
 import { sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
 
@@ -206,6 +206,24 @@ test( 'a movement is let run to its end, however late a busy machine starts it',
 		assert.equal( await page.evaluate( () => document.querySelector( 'p' ).getBoundingClientRect().width ), 300 );
 	} finally {
 		await page.close();
+	}
+} );
+
+test( 'a menu that opens to the keyboard is read once it has finished coming in, however long that takes', async () => {
+	const menu = '<body style="margin:0"><style>nav{padding:20px}div{position:absolute;top:60px;width:200px;height:80px;background:rgb(255,255,255);border:1px solid;opacity:0;visibility:hidden;transition:opacity 1.6s linear}nav:focus-within div{opacity:1;visibility:visible}</style><main><h1>Our shop</h1><nav><a href="#a">Shop all</a><div><p>New in</p></div></nav></main></body>';
+	const pages = { draft: { page: await browser.newPage() }, clone: { page: await browser.newPage() } };
+	const open = async ( s ) => {
+		await pages[ s ].page.setContent( menu, { waitUntil: 'load' } );
+		await settle( pages[ s ].page );
+		await readPage( pages[ s ].page );
+	};
+	try {
+		await Promise.all( [ open( 'draft' ), open( 'clone' ) ] );
+		const [ view ] = ( await focusTour( pages ) ).views;
+		const seen = ( side ) => side.items.filter( ( i ) => 'New in' === i.name ).map( ( i ) => i.opacity );
+		assert.deepEqual( [ ...new Set( [ ...seen( view.draft ), ...seen( view.clone ) ] ) ], [ '1.00' ] );
+	} finally {
+		await Promise.all( [ pages.draft.page.close(), pages.clone.page.close() ] );
 	}
 } );
 

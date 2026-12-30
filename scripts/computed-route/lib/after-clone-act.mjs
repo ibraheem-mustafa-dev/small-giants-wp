@@ -499,7 +499,7 @@ export async function focusTour( pages, { most = 24 } = {} ) {
 		}
 		const base = await both( ( s ) => spot( pages[ s ].page ) );
 		await both( ( s ) => pages[ s ].page.evaluate( reach, v[ 'draft' === s ? 'd' : 'c' ].id ) );
-		await both( ( s ) => quiet( pages[ s ].page, 60, 800 ) );
+		await both( ( s ) => quiet( pages[ s ].page, 60 ) );
 		const on = await both( ( s ) => spot( pages[ s ].page ) );
 		const ring = await both( ( s ) => pages[ s ].page.evaluate( ringOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		out.views.push( { state: v.d.field ? 'typing in the field' : `reaching "${ v.d.words || v.part || v.d.tag.toLowerCase() }" by keyboard`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words, ring } } );
