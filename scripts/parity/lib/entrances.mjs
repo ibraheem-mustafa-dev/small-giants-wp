@@ -113,7 +113,7 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 }
 
 // In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
-// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay } } for each element found. With a
+// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay, playDuration } } for each element found. With a
 // sweep, from sweep.afterMs after the surface is up the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
 // reaches the bottom; the probe ends windowMs after the surface is up and sweep.settleMs after the last scroll, whichever is
 // later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
@@ -253,15 +253,18 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 					return { f, pose: strip( poseOf( s.el ) ) };
 				} ) : [];
 			};
-			// The delay the draft's code gave the element's one-shot animations, read from the Animation objects (a transition is the
-			// element's own state change, not an entrance): null when it ran none, or ran several with different delays.
-			const playDelay = ( s ) => {
-				const delays = [ ...new Set( [ ...s.anims ].filter( ( a ) => undefined === a.transitionProperty && a.effect.getComputedTiming().duration > 0 ).map( ( a ) => a.effect.getTiming().delay ) ) ];
-				return 1 === delays.length ? delays[ 0 ] : null;
+			// What the draft's code gave the element's one-shot animations, read from the Animation objects (a transition is the element's
+			// own state change, not an entrance): `playDelay`, null when it ran none or ran several with different delays, and
+			// `playDuration`, how long they run for, null as well when they do not all start and end together.
+			const playOf = ( s ) => {
+				const timings = [ ...s.anims ].filter( ( a ) => undefined === a.transitionProperty && a.effect.getComputedTiming().duration > 0 ).map( ( a ) => a.effect.getComputedTiming() );
+				const only = ( list ) => ( 1 === new Set( list ).size ? list[ 0 ] : null );
+				const playDelay = only( timings.map( ( t ) => t.delay ) );
+				return { playDelay, playDuration: null === playDelay ? null : only( timings.map( ( t ) => t.activeDuration ) ) };
 			};
 			const out = {};
 			for ( const [ id, s ] of seen ) {
-				out[ id ] = { playDelay: playDelay( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
+				out[ id ] = { ...playOf( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
 			}
 			for ( const [ id, s ] of seen ) {
 				out[ id ].samples = samplesOf( s );
