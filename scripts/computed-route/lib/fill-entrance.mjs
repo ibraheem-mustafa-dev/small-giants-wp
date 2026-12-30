@@ -10,6 +10,7 @@ import { makeHelpers } from '../../parity/lib/helpers.mjs';
 import { waitForMotion } from '../../parity/lib/devtools.mjs';
 import { loadChromium, routeDraft } from './fill-read.mjs';
 import { openState } from './fill-open.mjs';
+import { tolerance } from './motion-check.mjs';
 
 // Sets the surface's state for the probe (lib/fill-open.mjs::openState), letting the motion the state starts play: the probe
 // is sampling it, and an ended transition would read as a jump to the end pose.
@@ -62,8 +63,11 @@ export async function sampleWidths( { jobs, ...opts } ) {
 // Entrances and loops from the same page loads: { entrances (as sampleWidths), loops: { '<job id>': { 375, 768, 1440:
 // { loops, box, marquee, smil, words } } } }, a job and width present in `loops` only when the element runs an endless
 // animation, is a <marquee> or holds SVG animation elements there. `opened` is the opener's verdict at each width where
-// the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing.
+// the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing. An entrance whose
+// measured time disagrees with the draft's own number is sampled again on a page opened afresh (settledTimes); `unsettled` names
+// each time that still disagreed.
 export async function sampleMotion( { jobs, ...opts } ) {
+	const unsettled = [];
 	const entrances = Object.fromEntries( jobs.map( ( j ) => [ j.id, {} ] ) );
 	const loops = {};
 	const found = {};
@@ -78,7 +82,15 @@ export async function sampleMotion( { jobs, ...opts } ) {
 			entrances[ j.id ][ width ] = shapeEntrance( r );
 			found[ j.id ] = { ...( found[ j.id ] || {} ), [ width ]: r };
 		}
+		const again = jobs.filter( ( j ) => offItsCode( entrances[ j.id ][ width ] ).length );
+		const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width } ) : {};
+		for ( const { id } of again ) {
+			const { entrance, said } = settledTimes( entrances[ id ][ width ], shapeEntrance( second[ id ] ) );
+			entrances[ id ][ width ] = entrance;
+			unsettled.push( ...said.map( ( line ) => `${ id } at ${ width }px: ${ line }` ) );
+		}
 	}
+	unsettled.forEach( ( line ) => console.log( `motion sample: ${ line }` ) );
 	// A job that runs motion at some width carries an entry at every width the element was found, so a width where the
 	// render shows none is visible (`loops: []`).
 	for ( const [ id, byWidth ] of Object.entries( found ) ) {
@@ -86,7 +98,25 @@ export async function sampleMotion( { jobs, ...opts } ) {
 			loops[ id ] = Object.fromEntries( Object.entries( byWidth ).map( ( [ width, r ] ) => [ width, { loops: r.loops || [], box: r.box, marquee: r.marquee, smil: r.smil || [], words: r.words || [] } ] ) );
 		}
 	}
-	return { entrances, loops, opened };
+	return { entrances, loops, opened, unsettled };
+}
+
+// The lines where an entrance's measured times disagree with the numbers the draft's code gave its animation by more than the
+// render check allows (lib/motion-check.mjs::tolerance), so a value would be written from them. A delay is comparable only where a
+// held jump marks its start: any other is timed from the first sight of the element, which the page's script comes after.
+const offItsCode = ( e ) => [ [ 'plays it for', e?.durationRawMs, e?.playDuration ], [ 'starts it after', e?.delayRawMs, e?.held ? e.playDelay : null ] ]
+	.filter( ( [ , got, own ] ) => null !== ( own ?? null ) && Math.abs( got - own ) > tolerance( own ) ).map( ( [ what, got, own ] ) => `the render ${ what } ${ got }ms, its code says ${ own }ms` );
+
+// One entrance after its second reading: { entrance, said }. A second reading that agrees with the draft's numbers is the one
+// kept. Where it still disagrees the measured time is named and not kept: the entrance carries the numbers its code states.
+export function settledTimes( first, second ) {
+	const lines = offItsCode( second );
+	if ( second && ! lines.length ) {
+		return { entrance: second, said: [] };
+	}
+	const e = second ?? first;
+	const own = { ...( null === e.playDuration ? {} : { durationMs: toStep( e.playDuration ), durationRawMs: Math.round( e.playDuration ) } ), ...( e.held && null !== e.playDelay ? { delayMs: e.playDelay <= JITTER_MS ? 0 : toStep( e.playDelay ), delayRawMs: Math.round( e.playDelay ) } : {} ) };
+	return { entrance: { ...e, ...own }, said: ( second ? lines : offItsCode( first ) ).map( ( line ) => `${ line }${ second ? ' on two readings' : ', and a second reading shows no entrance' }; the measured time is not used` ) };
 }
 
 // Sampling every frame resolves a time to about +-17ms at 60Hz, so a duration or delay is rounded to the 50ms an
@@ -128,7 +158,7 @@ const atRest = ( p ) => p.opacity >= 0.95 && 0 === translationOf( p ).x && 0 ===
 // the first frame that moved is used. An element that jumps from rest to its from-pose and holds there (a backwards fill
 // through a delay) starts moving a frame before its second change, and the jump is its trigger, so the hold is its
 // delay. `exactDelay` is false for a scroll entrance with no hold. `playDelay` is the delay the draft's code gave the animation
-// itself (null when the probe read none). Returns { trigger, delayMs, durationMs, delayRawMs, playDelay, durationRawMs, distancePx, x,
+// itself and `playDuration` how long it runs it for (null when the probe read none). Returns { trigger, delayMs, durationMs, delayRawMs, playDelay, playDuration, durationRawMs, distancePx, x,
 // y, scale, opacityFrom, from: { opacity, transform, translate, filter, clipPath }, fromFirstChange, samples }; `samples`
 // is the probe's [{ f, pose }] at 0, half and all of each finite animation's run (null from an older probe).
 export function shapeEntrance( raw ) {
@@ -153,6 +183,7 @@ export function shapeEntrance( raw ) {
 		durationMs: Math.max( 0, toStep( raw.end - moveStart ) ),
 		delayRawMs: Math.round( delayRaw ),
 		playDelay: raw.playDelay ?? null,
+		playDuration: raw.playDuration ?? null,
 		durationRawMs: Math.round( raw.end - moveStart ),
 		distancePx: Math.round( Math.hypot( x, y ) * 100 ) / 100,
 		x,

@@ -8,7 +8,7 @@ import os from 'os';
 import path from 'path';
 import { serveDraft } from '../lib/draft.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { sampleEntrances, sampleMotion, shapeEntrance, translationOf, scaleOf, rotateOf, STEP_MS, JITTER_MS, openPlaying } from '../lib/fill-entrance.mjs';
+import { sampleEntrances, sampleMotion, settledTimes, shapeEntrance, translationOf, scaleOf, rotateOf, STEP_MS, JITTER_MS, openPlaying } from '../lib/fill-entrance.mjs';
 import { openState, ROOT_HOST } from '../lib/fill-open.mjs';
 
 const pose = ( opacity, transform = 'none', translate = 'none' ) => ( { opacity, transform, translate, scale: 'none', rotate: 'none' } );
@@ -204,6 +204,59 @@ test( 'in a real browser: the probe reads the delay the code gave the animation;
 	} finally {
 		await served.close();
 	}
+} );
+
+const TIMES_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>p { height: 20px }</style></head><body><p class="plain">Plain</p><p class="late">Late</p><p class="drift">Drift</p>
+<script>
+const rise = [ { opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' } ];
+const p = ( c ) => document.querySelector( '.' + c );
+window.play = ( slow ) => {
+	p( 'plain' ).animate( rise, { duration: 300, delay: 1300, fill: 'backwards' } );
+	p( 'late' ).animate( rise, { duration: 300 } );
+	p( 'drift' ).animate( rise, { duration: 300 } );
+	const from = performance.now();
+	const step = () => { const t = performance.now() - from; p( 'drift' ).style.scale = 1 + Math.min( t, 1000 ) / 5000; t < 1000 && requestAnimationFrame( step ); };
+	requestAnimationFrame( step );
+	slow && setTimeout( () => { const until = performance.now() + 700; while ( performance.now() < until ); }, 100 );
+};
+</script></body></html>`;
+
+test( "MUST FAIL: a measured time that disagrees with the draft's number is read again on a fresh page: one that then agrees is kept, one that still differs is named and not kept", async () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-times-' ) );
+	fs.writeFileSync( path.join( dir, 'index.html' ), TIMES_HTML );
+	const served = await serveDraft( dir );
+	try {
+		const opened = [];
+		// The first page opened at each width stalls while the entrances play; the page opened after it does not.
+		const openWith = async ( page, opener, width ) => {
+			await page.evaluate( ( slow ) => window.play( slow ), ! opened.includes( width ) );
+			opened.push( width );
+			return { ok: true };
+		};
+		const { entrances, unsettled } = await sampleMotion( { url: served.url, jobs: [ 'plain', 'late', 'drift' ].map( ( id ) => ( { id, finder: `.${ id }` } ) ), windowMs: 2500, sweep: null, opener: { state: 'open' }, openWith } );
+		assert.deepEqual( opened, [ 375, 375, 768, 768, 1440, 1440 ], 'one more page at each width where a time disagrees' );
+		for ( const width of [ 375, 768, 1440 ] ) {
+			assert.ok( Math.abs( entrances.late[ width ].durationRawMs - 300 ) <= 32, `late ${ width }: the second reading, ${ entrances.late[ width ].durationRawMs }ms` );
+			assert.ok( Math.abs( entrances.plain[ width ].durationRawMs - 300 ) <= 32, `plain ${ width }: ${ entrances.plain[ width ].durationRawMs }ms` );
+			assert.deepEqual( [ entrances.drift[ width ].durationRawMs, entrances.drift[ width ].durationMs ], [ 300, 300 ], 'the entrance stays, with the number its code states' );
+		}
+		assert.equal( unsettled.length, 3 );
+		assert.ok( unsettled.every( ( l ) => /^drift at \d+px: the render plays it for \d+ms, its code says 300ms on two readings; the measured time is not used$/.test( l ) ), unsettled.join( '\n' ) );
+	} finally {
+		await served.close();
+	}
+} );
+
+test( 'settledTimes: a held delay is judged with the duration, a second reading that shows no entrance leaves the first with its own numbers, and a transition states no number to disagree with', () => {
+	const held = ( over ) => ( { trigger: 'scroll', held: true, delayMs: 100, delayRawMs: 100, playDelay: 100, durationMs: 300, durationRawMs: 300, playDuration: 300, ...over } );
+	assert.deepEqual( settledTimes( held( { delayRawMs: 400 } ), held() ), { entrance: held(), said: [] } );
+	const still = settledTimes( held( { delayRawMs: 400 } ), held( { delayRawMs: 390, delayMs: 400 } ) );
+	assert.deepEqual( [ still.entrance, still.said ], [ held(), [ 'the render starts it after 390ms, its code says 100ms on two readings; the measured time is not used' ] ] );
+	const gone = settledTimes( held( { durationRawMs: 900, durationMs: 900 } ), null );
+	assert.deepEqual( [ gone.entrance, gone.said ], [ held(), [ 'the render plays it for 900ms, its code says 300ms, and a second reading shows no entrance; the measured time is not used' ] ] );
+	assert.deepEqual( settledTimes( held(), held( { delayRawMs: 135, durationRawMs: 260 } ) ).said, [], 'a difference the render check allows writes no value, so it is no disagreement' );
+	const changed = held( { durationRawMs: 900, playDuration: null, playDelay: null } );
+	assert.deepEqual( settledTimes( changed, changed ), { entrance: changed, said: [] } );
 } );
 
 test( 'MUST FAIL: a backwards fill that jumps to the from-pose and holds through its delay: the jump is the trigger and the hold, to its second change, is the exact delay', () => {
