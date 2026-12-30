@@ -204,3 +204,72 @@ describe( 'button motion timing reads the preset duration and per-property easin
 		] );
 	} );
 } );
+
+/**
+ * Which half of a source's hover signal moves a button (assets/css/motion.css, "Hover state"): the rules are read from
+ * the sheet and resolved on real markup, with the states jsdom cannot hold standing as classes.
+ */
+const MOTION_CSS = fs.readFileSync( path.join( __dirname, '..', '..', 'assets', 'css', 'motion.css' ), 'utf8' );
+
+/**
+ * @param {string} css Stylesheet source.
+ * @return {Object[]} Every engagement flag declaration outside at-rules: { selector, weight, prop, value }.
+ */
+function flagRules( css ) {
+	const rules = [];
+	postcss.parse( css ).walkDecls( /^--sgs-mh-(?:\w+-)?(?:on|focus)$/, ( decl ) => {
+		if ( decl.parent.parent.type !== 'root' ) {
+			return;
+		}
+		decl.parent.selectors.forEach( ( one ) => {
+			const selector = one.replace( ':where(:root:not(.sgs-touch-input)) ', '' ).replace( /:focus-visible/g, '.is-focused' ).replace( /:hover/g, '.is-hovered' );
+			rules.push( { selector, weight: ( selector.match( /\[|\./g ) || [] ).length, prop: decl.prop, value: decl.value } );
+		} );
+	} );
+	return rules;
+}
+
+/**
+ * @param {Object[]} rules The result of `flagRules`.
+ * @param {Element}  el    Element.
+ * @param {string}   prop  Flag name.
+ * @return {string|null} Its computed value: the element's own winning declaration, else its parent's (null when unset).
+ */
+function flagOf( rules, el, prop ) {
+	const own = rules.filter( ( rule ) => rule.prop === prop && el.matches( rule.selector ) ).reduce( ( win, rule ) => ( win && win.weight > rule.weight ? win : rule ), null );
+	if ( ! own ) {
+		return el.parentElement ? flagOf( rules, el.parentElement, prop ) : null;
+	}
+	const resolve = ( value ) => {
+		const [ , name, fallback ] = /^var\((--[\w-]+), (.*)\)$/.exec( value ) || [];
+		return name ? flagOf( rules, el, name ) ?? resolve( fallback ) : value;
+	};
+	return own.value === 'initial' ? null : resolve( own.value );
+}
+
+describe( 'keyboard focus and the hover movement of a part that follows its root, group or item', () => {
+	const rules = flagRules( MOTION_CSS );
+	const SOURCES = [ [ 'root', 'data-sgs-mroot' ], [ 'group', 'data-sgs-hover-group' ], [ 'item', 'data-sgs-mitem' ] ];
+	const engaged = ( source, attr, { state, rests = '', sourceRests = '' } ) => {
+		document.body.innerHTML = `<div ${ attr } ${ sourceRests } class="${ state === 'hover' ? 'is-hovered' : '' } ${ state === 'press' ? 'sgs-pressed' : '' }"><a class="${ state === 'focus' ? 'is-focused' : '' }"></a><span id="part" data-sgs-mh="${ source }" ${ rests }></span></div>`;
+		return flagOf( rules, document.getElementById( 'part' ), '--sgs-mh-on' );
+	};
+	const RESTS = 'data-sgs-focus-rests';
+
+	test.each( SOURCES )( 'a part that keeps its resting look on focus stays still while focus is in its %s, and moves on hover and press', ( source, attr ) => {
+		expect( engaged( source, attr, { state: 'focus', rests: RESTS } ) ).toBe( '0' );
+		expect( engaged( source, attr, { state: 'hover', rests: RESTS } ) ).toBe( '1' );
+		expect( engaged( source, attr, { state: 'press', rests: RESTS } ) ).toBe( '1' );
+	} );
+
+	test.each( SOURCES )( 'a part without the setting follows focus, hover and press of its %s, and rests otherwise', ( source, attr ) => {
+		[ 'focus', 'hover', 'press' ].forEach( ( state ) => expect( engaged( source, attr, { state } ) ).toBe( '1' ) );
+		expect( engaged( source, attr, { state: 'rest' } ) ).toBe( '0' );
+		expect( engaged( source, attr, { state: 'focus', sourceRests: RESTS } ) ).toBe( '0' );
+	} );
+
+	test( 'a part follows its nearest group: focus in the outer one does not reach into a group of its own', () => {
+		document.body.innerHTML = '<div data-sgs-hover-group><a class="is-focused"></a><div data-sgs-hover-group><span id="part" data-sgs-mh="group"></span></div></div>';
+		expect( flagOf( rules, document.getElementById( 'part' ), '--sgs-mh-on' ) ).toBe( '0' );
+	} );
+} );

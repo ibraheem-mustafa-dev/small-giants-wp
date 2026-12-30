@@ -245,23 +245,29 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
    `.sgs-pressed` while a finger is on it (assets/js/touch-input.js, the hover-on-touch contract), and by
    :focus-visible / :has(:focus-visible) outside both, so keyboard users get the same result. Root, group and item flags
    inherit, and every root, group and item resets its own to 0, so a target follows its NEAREST root, group or item.
-   A block with `sgsFocusRests` stamps `data-sgs-focus-rests` on its marked elements, and the focus arm skips them:
-   its hover state plays on pointer hover only. ── */
+   A block with `sgsFocusRests` stamps `data-sgs-focus-rests` on its marked elements: its hover state plays on pointer
+   hover only. A source therefore raises two flags: `--sgs-mh-<source>-on` for the mouse and the finger, and
+   `--sgs-mh-<source>-focus` for the focus arm, which skips a marked source. A target follows both; a marked target reads
+   the pointer flag alone, so focus inside another block's source does not move it. The focus flag is unset at rest, so
+   the pointer flag is its fallback. ── */
 [data-sgs-mh] { --sgs-mh-on: 0; }
-[data-sgs-mh="root"] { --sgs-mh-on: var(--sgs-mh-root-on, 0); }
-[data-sgs-mh="group"] { --sgs-mh-on: var(--sgs-mh-group-on, 0); }
-[data-sgs-mh="item"] { --sgs-mh-on: var(--sgs-mh-item-on, 0); }
-[data-sgs-mroot] { --sgs-mh-root-on: 0; }
-[data-sgs-hover-group] { --sgs-mh-group-on: 0; }
-[data-sgs-mitem] { --sgs-mh-item-on: 0; }
+[data-sgs-mh="root"] { --sgs-mh-on: var(--sgs-mh-root-focus, var(--sgs-mh-root-on, 0)); }
+[data-sgs-mh="group"] { --sgs-mh-on: var(--sgs-mh-group-focus, var(--sgs-mh-group-on, 0)); }
+[data-sgs-mh="item"] { --sgs-mh-on: var(--sgs-mh-item-focus, var(--sgs-mh-item-on, 0)); }
+[data-sgs-mh="root"][data-sgs-focus-rests] { --sgs-mh-on: var(--sgs-mh-root-on, 0); }
+[data-sgs-mh="group"][data-sgs-focus-rests] { --sgs-mh-on: var(--sgs-mh-group-on, 0); }
+[data-sgs-mh="item"][data-sgs-focus-rests] { --sgs-mh-on: var(--sgs-mh-item-on, 0); }
+[data-sgs-mroot] { --sgs-mh-root-on: 0; --sgs-mh-root-focus: initial; }
+[data-sgs-hover-group] { --sgs-mh-group-on: 0; --sgs-mh-group-focus: initial; }
+[data-sgs-mitem] { --sgs-mh-item-on: 0; --sgs-mh-item-focus: initial; }
 
 [data-sgs-mh="self"]:focus-visible:not([data-sgs-focus-rests]) { --sgs-mh-on: 1; }
 [data-sgs-mroot]:focus-visible:not([data-sgs-focus-rests]),
-[data-sgs-mroot]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-root-on: 1; }
+[data-sgs-mroot]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-root-focus: 1; }
 [data-sgs-hover-group]:focus-visible:not([data-sgs-focus-rests]),
-[data-sgs-hover-group]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-group-on: 1; }
+[data-sgs-hover-group]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-group-focus: 1; }
 [data-sgs-mitem]:focus-visible:not([data-sgs-focus-rests]),
-[data-sgs-mitem]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-item-on: 1; }
+[data-sgs-mitem]:has(:focus-visible):not([data-sgs-focus-rests]) { --sgs-mh-item-focus: 1; }
 
 [data-sgs-mh="self"].sgs-pressed,
 :where(:root:not(.sgs-touch-input)) [data-sgs-mh="self"]:hover { --sgs-mh-on: 1; }
