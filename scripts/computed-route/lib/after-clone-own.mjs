@@ -159,6 +159,20 @@ export function pairReadings( draft, clone ) {
 			}
 		}
 	}
+	// A row of stars written as words on one side and drawn as one icon after another on the other.
+	for ( const [ from, to, turn ] of [ [ only.draft, only.clone, false ], [ only.clone, only.draft, true ] ] ) {
+		for ( const w of from.filter( ( i ) => 'words' === i.kind && /^[★☆]{2,}$/.test( i.name.trim() ) ) ) {
+			const by = turn ? -drift( w ) : drift( w );
+			const drawn = to.filter( ( i ) => 'icon' === i.kind && i.x > w.x - 12 && i.x < w.x + w.w + 12 && Math.abs( i.y + i.h / 2 - w.y - w.h / 2 - by ) < 16 );
+			if ( drawn.length >= Math.min( 3, w.name.trim().length ) ) {
+				const x = Math.min( ...drawn.map( ( i ) => i.x ) );
+				const row = { ...drawn[ 0 ], x, w: Math.max( ...drawn.map( ( i ) => i.x + i.w ) ) - x, name: w.name, row: true };
+				marks.push( turn ? [ row, { ...w, row: true } ] : [ { ...w, row: true }, row ] );
+				from.splice( from.indexOf( w ), 1 );
+				drawn.forEach( ( i ) => to.splice( to.indexOf( i ), 1 ) );
+			}
+		}
+	}
 	return { pairs, marks, only, words: words.pairs.length };
 }
 
@@ -323,20 +337,23 @@ export function ownFaults( draft, clone ) {
 		if ( 'words' === d.kind && say( d.name ) !== say( c.name ) ) {
 			looks.push( { pair: [ d, c ], prop: 'words', from: d.name, to: c.name } );
 		}
-		// Hidden under something held to the window that only one side draws: that thing's own row says it.
-		const under = [ [ d, only.draft ], [ c, only.clone ] ].some( ( [ i, list ] ) => i.hidden && list.some( ( o ) => o.held && 'box' === o.kind ) );
+		// Hidden under something held to the window (a bar, a panel): what lies under it is only where the page stands. A bar one side draws has its own row.
+		const under = [ [ d, draft, only.draft ], [ c, clone, only.clone ] ].some( ( [ i, r, list ] ) => i.hidden && ! i.held && ( list.some( ( o ) => o.held && 'box' === o.kind ) || r.items.some( ( o ) => o.held && 'box' === o.kind && 'all' !== o.cut && over( o, i, 'x' ) > 0.5 && over( o, i, 'y' ) > 0.5 ) ) );
 		if ( !! d.hidden !== !! c.hidden && ! under ) {
 			looks.push( { pair: [ d, c ], prop: 'covered by something else', from: !! d.hidden, to: !! c.hidden } );
 		}
 	}
 	for ( const [ d, c ] of marks ) {
+		if ( d.row && ! near( d.w, c.w, 2 ) ) {
+			looks.push( { pair: [ d, c ], prop: 'size', from: `a row ${ round( d.w ) } wide`, to: `a row ${ round( c.w ) } wide` } );
+		}
 		if ( ! reads( 'colour', d.colour, c.colour ) ) {
 			looks.push( { pair: [ d, c ], prop: 'colour', from: d.colour, to: c.colour } );
 		}
-		if ( d.ink && c.ink && ( ! near( d.ink.w, c.ink.w, 1.5 ) || ! near( d.ink.h, c.ink.h, 1.5 ) ) ) {
+		if ( ! d.row && d.ink && c.ink && ( ! near( d.ink.w, c.ink.w, 1.5 ) || ! near( d.ink.h, c.ink.h, 1.5 ) ) ) {
 			looks.push( { pair: [ d, c ], prop: 'size', from: `${ d.ink.w } x ${ d.ink.h }`, to: `${ c.ink.w } x ${ c.ink.h }` } );
 		}
-		if ( d.ink && c.ink && apart( d.ink.sig, c.ink.sig ) > 0.3 ) {
+		if ( ! d.row && d.ink && c.ink && apart( d.ink.sig, c.ink.sig ) > 0.3 ) {
 			looks.push( { pair: [ d, c ], prop: 'drawing', from: d.name || 'another drawing', to: c.name || 'another drawing', by: apart( d.ink.sig, c.ink.sig ) } );
 		}
 	}

@@ -55,11 +55,29 @@ const loading = () => [ ...document.querySelectorAll( '[class*="skeleton"],[aria
 	return r.width > 4 && r.height > 4 && 'hidden' !== getComputedStyle( e ).visibility;
 } ).length;
 
-// While locked, a press that would take the page elsewhere leaves it where it is.
+// In-page, before the page's own scripts: what a page does by itself every few seconds (a row that turns to its next card) can be held.
+function holdable() {
+	const every = window.setInterval.bind( window );
+	window.setInterval = ( run, ms, ...rest ) => every( 'function' === typeof run && ms >= 2500 ? ( ...a ) => ( window.__held ? undefined : run( ...a ) ) : run, ms, ...rest );
+}
+// In-page: holds it, and puts every sideways row back at its start, so that both sides show the same cards.
+async function startRows() {
+	window.__held = true;
+	const rows = [ ...document.querySelectorAll( '*' ) ].filter( ( e ) => e.scrollLeft && e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test( getComputedStyle( e ).overflowX ) );
+	rows.forEach( ( e ) => e.scrollTo( { left: 0, behavior: 'instant' } ) );
+	rows.length && await new Promise( ( r ) => setTimeout( r, 150 ) );
+}
+
+// While locked, a press that would take the page elsewhere leaves it where it is. The same page asked for again with another choice in its
+// address (a shop's filter) is the press's own answer and goes through.
+const samePage = ( to, now ) => {
+	const [ a, b ] = [ new URL( to ), new URL( now ) ];
+	return a.origin === b.origin && a.pathname.replace( /\/$/, '' ) === b.pathname.replace( /\/$/, '' );
+};
 const locks = new WeakMap();
 export const setLock = async ( page, on ) => {
 	if ( ! locks.has( page ) ) {
-		await page.route( '**/*', ( route ) => ( locks.get( page ) && route.request().isNavigationRequest() && route.request().frame() === page.mainFrame() ? route.abort( 'aborted' ) : route.fallback() ) );
+		await page.route( '**/*', ( route ) => ( locks.get( page ) && route.request().isNavigationRequest() && route.request().frame() === page.mainFrame() && ! ( 'GET' === route.request().method() && samePage( route.request().url(), page.url() ) ) ? route.abort( 'aborted' ) : route.fallback() ) );
 	}
 	locks.set( page, on );
 };
@@ -68,7 +86,7 @@ export const setLock = async ( page, on ) => {
 const out = new WeakMap();
 const countRequests = ( page ) => {
 	out.set( page, 0 );
-	const own = ( q ) => /^(fetch|xhr)$/.test( q.resourceType() );
+	const own = ( q ) => /^(fetch|xhr)$/.test( q.resourceType() ) || ( q.isNavigationRequest() && q.frame() === page.mainFrame() );
 	page.on( 'request', ( q ) => own( q ) && out.set( page, out.get( page ) + 1 ) );
 	const back = ( q ) => own( q ) && out.set( page, Math.max( 0, out.get( page ) - 1 ) );
 	page.on( 'requestfinished', back );
@@ -78,7 +96,8 @@ export async function answered( page, { quiet = 600, most = 12000 } = {} ) {
 	const till = Date.now() + most;
 	for ( let since = Date.now(); Date.now() < till && Date.now() - since < quiet; ) {
 		await page.waitForTimeout( 80 );
-		if ( out.get( page ) || await page.evaluate( loading ) ) {
+		// A page being loaded anew cannot be asked yet.
+		if ( out.get( page ) || await page.evaluate( loading ).catch( () => 1 ) ) {
 			since = Date.now();
 		}
 	}
@@ -100,6 +119,7 @@ export async function settle( page, { scroll = true } = {} ) {
 	for ( let i = 0; i < 30 && ( busy = await page.evaluate( loading ) ); i++ ) {
 		await page.waitForTimeout( 500 );
 	}
+	await page.evaluate( startRows );
 	// Movement with an end is let run to it.
 	await page.evaluate( async () => {
 		const till = performance.now() + 3000;
@@ -149,6 +169,7 @@ export async function openSide( browser, { cfg, url, side, width, state = null, 
 		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 }, ...( storage ? { storageState: storage } : {} ) } );
 		try {
 			const draft = 'draft' === side;
+			await ctx.addInitScript( holdable );
 			if ( draft ) {
 				await serveInternet( ctx );
 				await ctx.addInitScript( () => {

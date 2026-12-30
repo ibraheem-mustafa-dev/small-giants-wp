@@ -60,7 +60,7 @@ export async function controlsOf( pages, views ) {
 }
 
 // In-page: the layer that came over the page since the last look (a panel, drawer, dialog or notice), made the part that is read.
-function newLayer( mark ) {
+export function newLayer( mark ) {
 	const known = ( window.__layers ||= new WeakSet() );
 	window.__pageRoot ??= window.__visitorRoot ?? document.body;
 	const shown = ( e ) => {
@@ -96,7 +96,15 @@ const quiet = async ( page, least = 200, most = 1800 ) => {
 		}
 	}, most );
 };
-const shape = ( r ) => JSON.stringify( r.items.map( ( i ) => [ i.kind, i.name, Math.round( i.x ), Math.round( i.w ), Math.round( i.h ), i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] ) );
+const shapeOf = ( i ) => JSON.stringify( [ i.kind, i.name, Math.round( i.x ), Math.round( i.w ), Math.round( i.h ), i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] );
+// What a press changed, in words: '' when nothing did.
+function changed( was, now ) {
+	const [ a, b ] = [ was, now ].map( ( r ) => new Map( r.items.map( ( i ) => [ shapeOf( i ), i ] ) ) );
+	const come = [ ...b ].filter( ( [ k ] ) => ! a.has( k ) ).map( ( [ , i ] ) => i );
+	const gone = [ ...a ].filter( ( [ k ] ) => ! b.has( k ) ).map( ( [ , i ] ) => i );
+	const first = come.find( ( i ) => i.name ) ?? gone.find( ( i ) => i.name ) ?? come[ 0 ] ?? gone[ 0 ];
+	return first ? `the page changes (${ come.length } things look different, first: ${ first.kind } "${ first.name.slice( 0, 40 ) }")` : '';
+}
 
 // Presses what can be pressed in place, one thing after another without going back, and reads both sides after each press.
 export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST } ) {
@@ -131,7 +139,8 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			e?.scrollIntoView( { block: 'nearest', behavior: 'instant' } );
 			e?.click();
 		}, v[ 'draft' === s ? 'd' : 'c' ].id ) );
-		SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` ) && await answered( pages.clone.page );
+		await both( ( s ) => answered( pages[ s ].page, { quiet: 'clone' === s && SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` ) ? 600 : 240 } ) );
+		await both( ( s ) => pages.renew( s ) );
 		await both( ( s ) => quiet( pages[ s ].page ) );
 		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
 		const where = { kind: 'control', region: 'page', name, ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', at: Math.round( v.y ), state };
@@ -168,9 +177,9 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			}
 			return;
 		}
-		const moved = [ 'draft', 'clone' ].map( ( s ) => shape( was[ s ] ) !== shape( next[ s ] ) );
-		if ( moved[ 0 ] !== moved[ 1 ] ) {
-			out.rows.push( { ...where, what: 'what pressing it changes', draft: moved[ 0 ] ? 'the page changes' : 'nothing changes', clone: moved[ 1 ] ? 'the page changes' : 'nothing changes' } );
+		const moved = [ 'draft', 'clone' ].map( ( s ) => changed( was[ s ], next[ s ] ) );
+		if ( ! moved[ 0 ] !== ! moved[ 1 ] ) {
+			out.rows.push( { ...where, what: 'what pressing it changes', draft: moved[ 0 ] || 'nothing changes', clone: moved[ 1 ] || 'nothing changes' } );
 			! depth && await again();
 			return;
 		}
@@ -179,15 +188,18 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			now = next;
 		}
 	};
-	for ( let round = 0; round < 3; round++ ) {
+	// Each round presses at least one thing not pressed before.
+	for ( let round = 0; round < most; round++ ) {
 		const queue = await queueOf( 0 );
-		if ( ! queue.length ) {
+		if ( out.pressed >= most ) {
+			out.left.push( ...queue.map( ( v ) => v.d.words ) );
+		}
+		if ( ! queue.length || out.pressed >= most ) {
 			break;
 		}
 		for ( const v of queue ) {
 			if ( out.pressed >= most ) {
-				out.left.push( v.d.words );
-				continue;
+				break;
 			}
 			try {
 				await press( v, 0, '' );

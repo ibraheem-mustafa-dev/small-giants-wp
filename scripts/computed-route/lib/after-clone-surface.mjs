@@ -1,7 +1,7 @@
 // Reads one surface of the clone beside its draft, in every state that applies: the jobs of a surface, and what one job does. A job
 // opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
 import { openSide, readPage, rootOf, setLock, settle, signature } from './after-clone-read.mjs';
-import { focusTour, formSteps, hoverTour, pressTour, scrolled } from './after-clone-act.mjs';
+import { focusTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled } from './after-clone-act.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
@@ -84,6 +84,15 @@ async function open( browser, surface, { width, state = null, fresh = false } ) 
 		await settle( o.page, { scroll: ! isOverlay( cfg ) } );
 		await rootOf( o, cfg );
 	} );
+	// A press that loaded the page anew (a shop's filter): it is made ready to read again. A page still there is left as it is.
+	pages.renew = async ( s ) => {
+		if ( ! await pages[ s ].page.evaluate( () => !! window.__readVisitor ).catch( () => false ) ) {
+			await pages[ s ].page.waitForLoadState( 'load' );
+			await settle( pages[ s ].page, { scroll: ! isOverlay( cfg ) } );
+			await rootOf( pages[ s ], cfg );
+			await pages[ s ].page.evaluate( layersKnown, true );
+		}
+	};
 	return pages;
 }
 
