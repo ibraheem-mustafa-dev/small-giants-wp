@@ -95,6 +95,23 @@ describe( 'follow pointer writer', () => {
 		expect( read( el, '--sgs-tilt-y' ) ).toBe( '4.44deg' );
 	} );
 
+	it( 'reaches the maximum at the very edge where the element says so, and never closer than 45% in', () => {
+		config[ '--sgs-tilt-edge' ] = '0';
+		const el = tilt();
+		move( el, 190, 5 );
+		flush();
+		expect( read( el, '--sgs-tilt-x' ) ).toBe( '7.20deg' );
+		expect( read( el, '--sgs-tilt-y' ) ).toBe( '7.20deg' );
+		move( el, 200, 0 );
+		flush();
+		expect( read( el, '--sgs-tilt-x' ) ).toBe( '8.00deg' );
+		expect( read( el, '--sgs-tilt-y' ) ).toBe( '8.00deg' );
+		config[ '--sgs-tilt-edge' ] = '0.9';
+		move( el, 105, 50 );
+		flush();
+		expect( read( el, '--sgs-tilt-y' ) ).toBe( '4.00deg' );
+	} );
+
 	it( 'scales to the maximum angle the element declares', () => {
 		config[ '--sgs-tilt-max' ] = '12deg';
 		const el = tilt();
