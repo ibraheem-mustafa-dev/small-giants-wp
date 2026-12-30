@@ -20,7 +20,7 @@
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,toast,solve,apply,walk,site-check[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--stages inventory,propose,fill,build,toast,solve,apply,walk,check,site-check[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
 //        [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code]
 // Before any stage, lib/run-versions.mjs proves every saved file the chosen stages read (draft, records, database, build, the
 // site's code, this checkout against origin/main) and refuses the run, listing each old one with its cure.
@@ -63,10 +63,15 @@
 // sites/<client>/build/qa/ledger/<surface>/<Fill stamp>/run.jsonl (the skeleton's drops, Fill's records and silent drops, the
 // build's saved markup against Fill's writes in built.json beside it, the applier's plan); --stages ...,verify adds the verify
 // stage after apply, tools/clone-ledger.mjs on the built page with that file, writing ledger.json and LEDGER.md beside it.
-// The site-check stage (lib/site-run-site-check.mjs) is last: whether the finished local copy works (site-check.mjs), its forms and links
-// only after an --only run.
 // The walk stage reuses the draft side an earlier run kept (sites/<client>/build/qa/parity/draft-cache/<surface>.json, keyed by the
 // draft's files, the walker's code and the config's draft side: lib/site-run-walk.mjs); --fresh-draft walks the draft afresh.
+// A walk stands only by a report it wrote itself: one an earlier run left on disk is refused (lib/run-result.mjs::freshWalk).
+// The check stage (after-clone.mjs, recorded once under `run`), before the site check: every visible difference between draft and clone once, on the
+// thing whose own value is wrong, the register items it settles, what got worse since the last clone, what it could not check, and which
+// stages crashed, were refused or never ran, in sites/<client>/build/qa/after-clone/<stamp>/. What it finds never fails the run; not
+// being able to read does.
+// The site-check stage (lib/site-run-site-check.mjs) is last: whether the finished local copy works (site-check.mjs), its forms and links
+// only after an --only run.
 // The Fill stage likewise reuses the browser reads an earlier Fill saved (one store shared by every work folder, keyed by the draft's files,
 // the reading code and what is asked: lib/fill-read-cache.mjs, FR-48-120), and says per read in its log whether it reused or read fresh and why;
 // --rerun-reads makes every Fill read the draft again.
@@ -126,6 +131,7 @@ import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
 import { RECORD as SITE_TRAIL, trailIn, withoutSiteTrail } from './lib/site-trail.mjs';
 import { planLines, planOf, readRecord, recordSiteTrail, takeAsks, writeSiteTrail } from './lib/site-trail-site.mjs';
 import { writeSolveTree } from './lib/site-run-solve-tree.mjs';
+import { CHECK, checkStage } from './lib/after-clone-stage.mjs';
 import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank, hostsFirst, fillGate } from './lib/site-run-order.mjs';
 import { hostSurfaceKey } from './lib/fill-host-paint.mjs';
@@ -184,7 +190,7 @@ const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..
 const NAV_CURRENT_READ = 'nav-current';
 const NAV_CURRENT_WRITE = 'nav-current-write';
 const MENUS = 'menus';
-const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', SITE_CHECK ];
+const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', 'check', SITE_CHECK ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
 export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];
@@ -1446,7 +1452,7 @@ async function siteRun( argv, openRecord ) {
 	}
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
 	if ( stages.includes( 'walk' ) ) {
-		const ranking = writeRanking( { runDir: dir, parityOut: path.join( build, 'qa', 'parity', 'out' ), surfaces: keys, limit: TOP_N } );
+		const ranking = writeRanking( { runDir: dir, parityOut: path.join( build, 'qa', 'parity', 'out' ), surfaces: keys.filter( ( k ) => status[ k ]?.walk?.ok && ! status[ k ].walk.skipped ), limit: TOP_N } );
 		console.log( `ranking: ${ ranking.total } open rows in ${ ranking.causes } causes, top ${ ranking.ranked.length } written to ${ ranking.file }` );
 		for ( const s of ranking.surfaces ) {
 			const args = gateChainArgs( { surface: s, gateDir: path.join( dir, 'gate', s ), client, site, built: builtTrees } );
@@ -1462,6 +1468,11 @@ async function siteRun( argv, openRecord ) {
 		note( 'run', 'framework-backlog', 0 === fb.code, 0, fb.tail );
 		const cl = await run( 'node', [ 'scripts/computed-route/custom-css-log.mjs', '--client', client, '--check' ], { logFile: path.join( dir, 'custom-css-log.log' ) } );
 		note( 'run', 'custom-css-log', 0 === cl.code, 0, cl.tail );
+	}
+	if ( stages.includes( CHECK ) ) {
+		const t = Date.now();
+		const c = await checkStage( { repo: REPO, client, build, stamp: path.basename( dir ), base, keys, jobs: asked, run, logFile: path.join( dir, `${ CHECK }.log` ) } );
+		note( 'run', CHECK, c.ok, Date.now() - t, c.detail );
 	}
 	// Last, on the finished local copy: whether it works (lib/site-run-site-check.mjs).
 	if ( stages.includes( SITE_CHECK ) ) {

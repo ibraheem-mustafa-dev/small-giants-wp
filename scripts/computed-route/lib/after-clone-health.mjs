@@ -18,13 +18,14 @@ const readJson = ( f ) => {
 	}
 };
 
-// The runs a finished clone stands on, oldest first: the run named, or the newest whole run of the site and every run after it.
-export function runsOf( buildDir, { run = null, site = null } = {} ) {
+// The runs a finished clone stands on, oldest first: the run named, or the newest whole run of the site and every run after it. `going`:
+// the run named has not ended yet, this check being its last stage.
+export function runsOf( buildDir, { run = null, site = null, going = false } = {} ) {
 	const root = path.join( buildDir, 'qa', 'site-run' );
 	const all = ( fs.existsSync( root ) ? fs.readdirSync( root ) : [] ).filter( ( n ) => /^\d{4}-\d\d-\d\dT/.test( n ) ).sort()
 		.map( ( stamp ) => ( { stamp, run: readJson( path.join( root, stamp, 'run.json' ) ), status: readJson( path.join( root, stamp, 'status.json' ) ) } ) ).filter( ( r ) => r.run );
 	if ( run ) {
-		return all.filter( ( r ) => r.stamp === run );
+		return all.filter( ( r ) => r.stamp === run ).map( ( r ) => ( { ...r, going } ) );
 	}
 	const here = all.filter( ( r ) => ! site || r.run.site === site );
 	const wide = ( r ) => ( Array.isArray( r.run.surfaces ) ? r.run.surfaces.length : Number( r.run.surfaces ) || 0 );
@@ -42,8 +43,8 @@ export function runHealth( runs, walkReport ) {
 	const last = new Map();
 	const rows = [];
 	const asked = new Map();
-	for ( const { stamp, run, status } of runs ) {
-		! run.endedAt && rows.push( { run: stamp, surface: 'the whole run', stage: 'run', kind: 'crashed', why: 'the run has no end time: it stopped before its last stage, so what follows its last record never ran' } );
+	for ( const { stamp, run, status, going } of runs ) {
+		! run.endedAt && ! going && rows.push( { run: stamp, surface: 'the whole run', stage: 'run', kind: 'crashed', why: 'the run has no end time: it stopped before its last stage, so what follows its last record never ran' } );
 		! status && rows.push( { run: stamp, surface: 'the whole run', stage: 'run', kind: 'crashed', why: 'the run wrote no status file' } );
 		const keys = new Set( [ ...( Array.isArray( run.surfaces ) ? run.surfaces : [] ), ...Object.keys( status ?? {} ) ] );
 		for ( const key of keys ) {

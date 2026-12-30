@@ -5,7 +5,11 @@
 //
 //   node scripts/computed-route/after-clone.mjs <client> --out <folder> [--repo <checkout that ran the clone>] [--was <last result folder>]
 //        [--open <address of the clone>] [--surfaces a,b] [--widths 375,768,1440] [--rest] [--signed-in <cookie file>] [--jobs n|auto]
-//        [--run <run stamp>] [--rejudge]
+//        [--reference <result folder>] [--run <run stamp>] [--within] [--rejudge]
+//
+// --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
+// first got worse in. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
+// newest whole run and every run since. --rejudge judges the saved views again, without a browser.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -24,7 +28,7 @@ const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f,
 const writeJson = ( f, v ) => fs.writeFileSync( f, `${ JSON.stringify( v, null, '\t' ) }\n` );
 
 export function argsOf( argv ) {
-	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false };
+	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false, within: false, reference: null, asked: null };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const v = argv[ i ];
 		const next = () => argv[ ++i ] ?? ( () => {
@@ -32,7 +36,7 @@ export function argsOf( argv ) {
 		} )();
 		if ( ! v.startsWith( '--' ) ) {
 			a.client = v;
-		} else if ( '--rest' === v || '--rejudge' === v ) {
+		} else if ( [ '--rest', '--rejudge', '--within' ].includes( v ) ) {
 			a[ v.slice( 2 ) ] = true;
 		} else if ( '--surfaces' === v ) {
 			a.surfaces = next().split( ',' );
@@ -42,7 +46,7 @@ export function argsOf( argv ) {
 			a.jobs = jobsFlag( next() );
 		} else if ( '--signed-in' === v ) {
 			a.signedIn = next();
-		} else if ( [ '--repo', '--out', '--was', '--open', '--run' ].includes( v ) ) {
+		} else if ( [ '--repo', '--out', '--was', '--open', '--run', '--reference' ].includes( v ) ) {
 			a[ v.slice( 2 ) ] = next();
 		} else {
 			throw new Error( `unknown flag ${ v }` );
@@ -146,21 +150,24 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const { index, ...result } = judged( args.out, entries );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
-	const runs = runsOf( site, { run: args.run, site: siteOf( site ) } );
+	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );
 	const { walks, ...stages } = health;
 	const walk = joinWalk( result.faults, walks );
 	result.walk = { surfaces: Object.keys( walks ).length, rows: walk.rows, tied: walk.tied, measures: walk.measures };
 	result.unseen = walk.unseen;
 	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
-	const was = args.was ? judged( args.was, entries ) : null;
-	result.worse = was ? gotWorse( { ...was, from: args.was }, { ...result, index } ) : null;
+	for ( const [ name, folder ] of [ [ 'worse', args.was ], [ 'worseThanReference', args.reference ] ] ) {
+		const was = folder ? judged( folder, entries ) : null;
+		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index } ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
+	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
 	log( `${ c.faults } faults (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
-	result.worse && log( `against ${ args.was }: ${ result.worse.rows.length } worse or new, ${ result.worse.readingsCured } readings cured, ${ result.worse.notCompared.length } not compared this time, ${ result.worse.otherState.length } read in another state` );
-	args.was && ! was && log( `${ args.was } holds no result of this check: nothing to compare with` );
+	for ( const [ said, w ] of [ [ 'the last clone', result.worse ], [ 'the fixed reference', result.worseThanReference ] ] ) {
+		w && log( w.unread ? `against ${ said }: not compared, ${ w.unread }` : `against ${ said } (${ w.against.from }): ${ w.rows.length } new, worse or wrong in another way, ${ w.readingsCured } readings cured, ${ w.notCompared.length } not compared this time, ${ w.otherState.length } read in another state` );
+	}
 	return result;
 }
 
