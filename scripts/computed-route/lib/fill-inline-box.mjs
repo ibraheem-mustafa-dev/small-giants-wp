@@ -91,7 +91,8 @@ export function contentSizing( { db, block, held, widths, drawn = WIDTHS } ) {
 // The widths among `widths` at which the draft shows an inline-level box centred in its parent (read from the rendered boxes:
 // the box's centre against its parent's, and off the parent's left edge), and how the block holds the centring: its position
 // setting, else the automatic side margins asked there: { centred, sides: [ { prop, res } ], lost: the side the block cannot
-// hold, or undefined, by: how the box is centred }. Asks nothing where none is centred.
+// hold, or undefined, by: how the box is centred }. Asks nothing where none is centred. The position setting is answered from the
+// widths where the box has room beside it (`fillsParent`): a width it fills says nothing about its place.
 export function centreSides( { nodes, rec, node, target, widths, ctx, resolver } ) {
 	const { reads } = ctx;
 	const parent = parentTarget( { nodes, rec } );
@@ -102,14 +103,25 @@ export function centreSides( { nodes, rec, node, target, widths, ctx, resolver }
 	} );
 	const own = centred.length && ctx.db ? placeSetting( ctx.db, rec.name ) : null;
 	if ( own ) {
-		return { centred, sides: [ { prop: 'margin-inline', res: positionWrite( { own, rec, widths, centred } ) } ], lost: undefined, by: `${ own.attr } ${ own.words.centre }` };
+		const roomy = widths.filter( ( w ) => ! fillsParent( { reads, target, parent, w } ) );
+		const placed = centred.filter( ( w ) => roomy.includes( w ) );
+		return { centred: placed, sides: placed.length ? [ { prop: 'margin-inline', res: positionWrite( { own, rec, widths: roomy, centred: placed } ) } ] : [], lost: undefined, by: `${ own.attr } ${ own.words.centre }` };
 	}
 	const sides = centred.length ? [ 'margin-left', 'margin-right' ].map( ( prop ) => ( { prop, res: reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( centred.map( ( w ) => [ w, 'auto' ] ) ), ctx, resolver } ) } ) ) : [];
 	return { centred, sides, lost: sides.find( ( s ) => ! held( s.res ) ), by: 'automatic side margins' };
 }
 
-// The block's position setting written to centre the box at `centred` and leave it at the start edge at the other widths drawn
-// inline-level: a tier takes a value only where it differs from the wider one's (the widest starts at the block's own left).
+// True where the box reaches both edges of its parent's content box at width `w`, inside the parent's border and padding: it has no
+// room beside it, so where it sits cannot be read there.
+function fillsParent( { reads, target, parent, w } ) {
+	const r = rectAt( reads, target, w );
+	const p = rectAt( reads, parent, w );
+	const inset = ( side ) => [ `border-${ side }-width`, `padding-${ side }` ].reduce( ( sum, prop ) => sum + ( parseFloat( reads.widths?.[ w ]?.[ parent.id ]?.styles?.[ prop ] ) || 0 ), 0 );
+	return !! r && !! p && r.x - ( p.x + inset( 'left' ) ) <= CENTRE_TOLERANCE && p.x + p.w - inset( 'right' ) - ( r.x + r.w ) <= CENTRE_TOLERANCE;
+}
+
+// The block's position setting written to centre the box at `centred` and leave it at the start edge at the other `widths` (those
+// drawn inline-level with room beside the box): a tier takes a value only where it differs from the wider one's (the widest starts at the block's own left).
 function positionWrite( { own, rec, widths, centred } ) {
 	const value = {};
 	let shown = 'left';

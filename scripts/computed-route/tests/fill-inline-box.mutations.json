@@ -1,6 +1,12 @@
 [
 	{
 		"file": "lib/fill-inline-box.mjs",
+		"find": "const roomy = widths.filter( ( w ) => ! fillsParent( { reads, target, parent, w } ) );",
+		"replace": "const roomy = widths;",
+		"why": "a width the box fills is read as the left edge and saved as a place of its own"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
 		"find": "const BLOCK_LEVEL = /^(?:block|flex|grid|flow-root|table)$/;",
 		"replace": "const BLOCK_LEVEL = /^/;",
 		"why": "a block that paints inline-level already is shrunk again"

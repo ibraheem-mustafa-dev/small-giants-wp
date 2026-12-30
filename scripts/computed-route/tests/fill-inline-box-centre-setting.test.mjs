@@ -13,12 +13,12 @@ const db = openDb();
 const resolver = ( { prop, draft } ) => ( prop.startsWith( 'margin' )
 	? { status: 'gap', gap: 'no-setting', detail: `no ${ prop } setting holds auto` }
 	: { status: 'written', writes: [ { attr: 'customWidth', value: { desktop: draft[ 1440 ] }, merge: 'deep' } ], included: draft } );
-function world( block, { boxW = 240, centredAt = [ 375, 768, 1440 ] } = {} ) {
+function world( block, { boxW = 240, centredAt = [ 375, 768, 1440 ], fullAt = [], pad = 0 } = {} ) {
 	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'p' }, { name: block, attributes: {}, ref: 'h' } ];
 	const nodes = flat.map( ( n, index ) => ( { index, name: n.name, parent: index ? 0 : null, node: n, children: index ? [] : [ 1 ], targets: [ { id: `${ index }:`, index, slot: '', finder: 'x' } ] } ) );
 	const widths = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, {
-		'0:': { rect: { x: 0, y: 0, w, h: 200 }, tag: 'section', styles: {} },
-		'1:': { rect: { x: centredAt.includes( w ) ? Math.round( ( w - boxW ) / 2 ) : 0, y: 20, w: boxW, h: 60 }, tag: 'h2', styles: {} },
+		'0:': { rect: { x: 0, y: 0, w, h: 200 }, tag: 'section', styles: { 'padding-left': `${ pad }px`, 'padding-right': `${ pad }px` } },
+		'1:': { rect: { x: fullAt.includes( w ) ? pad : centredAt.includes( w ) ? Math.round( ( w - boxW ) / 2 ) : pad, y: 20, w: fullAt.includes( w ) ? w - ( 2 * pad ) : boxW, h: 60 }, tag: 'h2', styles: {} },
 	} ] ) );
 	return { flat, nodes, reads: { widths, declared: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '0:': {}, '1:': {} } ] ) ) }, refOf: ( n ) => n.ref };
 }
@@ -76,4 +76,27 @@ test( 'a block with no position setting but a margin setting that holds auto is 
 	assert.deepEqual( r.unmapped, [] );
 	assert.deepEqual( w.flat[ 1 ].attributes[ 'margin-left' ], { desktop: 'auto' } );
 	assert.deepEqual( w.flat[ 1 ].attributes[ 'margin-right' ], { desktop: 'auto' } );
+} );
+
+// A width the box fills says nothing about its place (FR-48-8): the place comes from the widths with room beside it.
+const alignOf = ( o ) => {
+	const w = world( 'sgs/heading', o );
+	const r = run( w, 'sgs/heading' );
+	assert.deepEqual( r.unmapped, [] );
+	assert.deepEqual( w.flat[ 1 ].attributes.customWidth, { desktop: 'fit-content' } );
+	return w.flat[ 1 ].attributes.boxAlign;
+};
+
+test( 'a heading that fills its parent on phones and is centred wider up gets no phone place of its own', () => {
+	assert.deepEqual( alignOf( { boxW: 588, centredAt: [ 768, 1440 ], fullAt: [ 375 ] } ), { desktop: 'centre' } );
+} );
+
+test( 'padding on the parent is no room beside the box: a heading that fills the padded parent is read the same way', () => {
+	assert.deepEqual( alignOf( { boxW: 588, centredAt: [ 768, 1440 ], fullAt: [ 375 ], pad: 20 } ), { desktop: 'centre' } );
+	assert.equal( alignOf( { centredAt: [], fullAt: [ 375, 768, 1440 ], pad: 20 } ), undefined );
+} );
+
+test( 'a filled tablet is skipped: the left edge on phones, with room beside it, is still written', () => {
+	assert.deepEqual( alignOf( { centredAt: [ 1440 ], fullAt: [ 768 ] } ), { desktop: 'centre', mobile: 'left' } );
+	assert.deepEqual( alignOf( { centredAt: [ 768, 1440 ] } ), { desktop: 'centre', mobile: 'left' } );
 } );
