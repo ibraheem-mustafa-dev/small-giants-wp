@@ -1,0 +1,239 @@
+{
+ "title": "Second short list, 30 December: two fixes from the approved list of 150 whose approved approach could not work as written (the space under the checkout's Total line, the scroll bar under the product thumbnails), each with its corrected cause and fix, checked twice. Reads the clones of 28 to 29 December (8141, 8189, 8179) and the drafts. The approved records are not changed.",
+ "bean": [
+  "29 December: Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "29 December: I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "29 December: I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "28 December: You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "28 December: Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "28 December: make sure to follow the process and design universal but surgical … fixes for them",
+  "29 December: \"Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "29 December: \"I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.\"",
+  "29 December: \"I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.\"",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting\"",
+  "28 December: \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "make sure to follow the process and design universal but surgical … fixes for them",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. ... why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"make sure to follow the process and design universal but surgical ... fixes for them\"",
+  "29 December: I thought that before the cloning runs would be sent off, the main agent would test the fixes, check if they cause any regressions, check if they make any tests fail etc.",
+  "27 December: \"I don't want more dropped on me randomly again\"; \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "29 December: \"don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "The launching session, 30 December: the differences of the Indus list no fault covers, the undecided entries, the unseen group, and numbers 40 to 42",
+  "Not quoted to this agent. The main session's brief says the owner asked for the reviewer's finding C6 to be fixed: 'in the compact layout, the narrow row carries a photo \"treatment\" tag that has no styling there, and a screen reader reads it.' This entry is the older half of it (the large photo), which the brief says must be listed before it is built.",
+  "30 December: Present the short list",
+  "30 December: 5-8 - ok"
+ ],
+ "points": {
+  "P1": "Some registered issues were fixed, some not, and new ones appeared: find why each",
+  "P2": "Investigate deeply; check the specs and the database; matching the finished site is not a pass",
+  "P3": "Bar under thumbnails"
+ },
+ "found": [
+  {
+   "what": "14px extra under Total (F18, MM-199)",
+   "where": "checkout summary, 768/1440",
+   "to": "MM-BUY-10"
+  },
+  {
+   "what": "Eye Care: Total carries an extra 8px",
+   "where": "Eye Care checkout, 768",
+   "to": "MM-BUY-10"
+  },
+  {
+   "what": "MM-199: 14px too much space under Total in the checkout summary, so 'Baked fresh for you' stands lower (the rest of the distance is the gift card and postage rows WooCommerce adds)",
+   "where": "Mama's: checkout; 1440/768; at rest (8 saved rows)",
+   "to": "MM-BUY-10",
+   "proof": "draft against clone: checkout 1440, words 'Baked fresh for you · with y' inY 426 against 474.2; checkout 1440, words 'Baked fresh for you · with y' space above 340.5 against 388.7; checkout 1440, box 'Total£30.45' h 56 against 70",
+   "rows": [
+    {
+     "what": "h",
+     "kind": "box",
+     "name": "Total£30\\.45"
+    },
+    {
+     "what": "height\\ against\\ its\\ words",
+     "kind": "box",
+     "page": "checkout",
+     "name": "Total£30\\.45"
+    },
+    {
+     "what": "inY",
+     "kind": "words",
+     "name": "Baked\\ fresh\\ for\\ you\\ ·\\ with\\ you\\ in\\ 3–5\\ days"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "checkout",
+     "name": "Baked\\ fresh\\ for\\ you\\ ·\\ with\\ you\\ in\\ 3–5\\ days"
+    }
+   ]
+  },
+  {
+   "what": "MM-N7: a scroll bar under the product photo thumbnails",
+   "where": "Mama's product, 768",
+   "to": "MM-REST-14",
+   "proof": "row 109px with a 10px bar on the clone, 86px and no bar on the draft"
+  },
+  {
+   "what": "The thumbnail strip is taller on the clone than on the draft even with no bar: 84.8 for 74 at 375, 99.2 for 86 at 768, 113.6 for 98 at 1440",
+   "where": "Mama's product, 375, 768 and 1440",
+   "to": "not a fault",
+   "proof": "The extra is the strip's own padding (var(--sgs-buybox-thumb-gutter), room for the selected thumbnail's ring: 11.6px above and below at 768 against the draft's 4 and 6), taken back by negative margins. No fill or line shows. The first thumbnail sits at y 486 (375), 502.5 (768) and 806.3 (1440) on both sides, and the photo column is the draft's height (408, 426.5 once the bar is hidden, 714.3)."
+  }
+ ],
+ "compared": "none: no page was compared afresh for this list. Both faults are already on the approved list of 30 December (.claude/causes/2026-12-30-after-results.json), whose comparison folders and every saved row are answered there; this list changes only their cause and fix. Each fault's own pages were measured again by hand (its 'tried' and 'check').",
+ "notFaults": [],
+ "faults": [
+  {
+   "id": "MM-BUY-10",
+   "seen": "Checkout summary, every width: the words under Total ('Baked fresh for you') sit 14px lower than the draft on Mama's; on Eye Care the summary is 8px taller under Total at 768.",
+   "measured": {
+    "draft": "Mama's: 41px from the top of Total to the words under it, Total's bottom margin 0; Eye Care: Total's bottom margin 0",
+    "clone": "Mama's: 55px, bottom margin 14px at 375 (summary unfolded; page 2870px high, 2856 without it), 768 and 1440; Eye Care: bottom margin 8px at 375, 768 and 1440 (page 2380px high at 768, 2372 without it)",
+    "finished": "Mama's finished copy (local-mamas, http://localhost:8084) saves no sgsTotalsItemMargin, so our rule is not printed there and the Total keeps WooCommerce's own 0; read from its saved settings, its checkout page was not opened. Eye Care's hand-built site saves bottom 8px, so its Total carries the same 8px."
+   },
+   "since": {
+    "who": "mine",
+    "commit": "861fedb1b",
+    "how": "the Totals line row margin has covered the Total row since the commerce-look table (861fedb1b, 11 Nov); it shows once Fill writes the row margin (14px on every run 24-29 Dec).",
+    "verdict": "register MM-199 (open): the spacing under Total is the part still wrong",
+    "kept": [
+     {
+      "on": "2026-12-24",
+      "value": "row margin 14px saved; Total row carries it",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "55px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved fix was: write sgsTotalsFooterItemMargin with 0 at the bottom, because a value counts as already at its default only when no other setting reaches its element. It was chosen on trial10.mjs, which put margin-bottom 0 on the Total line itself and got 41. That trial never went through the setting: its CSS selector is the wrapper around the Total (.wc-block-components-totals-wrapper:has(> .wc-block-components-totals-footer-item), written by b54ba5971), whose bottom margin is already 0. Put through the setting's own selector the page still shows 55 on Mama's and 8 on Eye Care, so the fix would have been saved and never have acted.",
+   "layer": "block",
+   "faultPoint": "template-checkout, Fill of 29 December: sgsTotalsItemMargin {bottom: 14px} (Eye Care 8px) is right for the lines above. The first wrong step is the rule the plugin prints from it: '.sgs-commerce-look-<hash> .wc-block-components-totals-item{margin-bottom}', whose selector (includes/woocommerce/commerce-look/selectors.json, row totals_item) also matches the Total line.",
+   "cause": "WooCommerce gives the Total line the class of the ordinary lines as well as its own (.wc-block-components-totals-item and .wc-block-components-totals-footer-item). The row totals_item, written on 11 November (861fedb1b), uses the bare class, so everything set on the ordinary lines is also painted on the Total. For padding, type and colour that sharing is relied on. For the outer gap it is not: WooCommerce's own rule gives the Total's line 0, and ours outweighs it. The same file already knows about the double class: the rows for the lines' words and prices, written on 5 November (b54ba5971), exclude the Total by name. The row for the line itself was added six days later without that exclusion.",
+   "twin": {
+    "where": "The words and the price of the ordinary lines, on the same two checkouts",
+    "difference": "Their selectors end in :not(.wc-block-components-totals-footer-item), so what is set on them never reaches the Total's words or price. The line's own selector has no such ending. Both ways: with the ending added to the margin rule the Total shows 0; without it, 14 and 8. (The basket page, named as the twin before, is not one: totals_item has no selector for the basket at all, so our rule is never printed there.)"
+   },
+   "reach": {
+    "how": "The rule's selector rewritten in a browser on both clones' checkouts at 375 (summary unfolded), 768 and 1440 and on Mama's basket at 768 and 1440, counting the rules rewritten; sgsTotalsItemMargin read off the finished sites' local copies: Mama's at 8084, Indus, and Eye Care's hand-built site at 8130",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "detail": "One printed rule on each of the two checkouts, wrong on both, at every width. On the basket page our rule is not printed (no selector there), so nothing is written or changed there: 0 before and after. Indus has no checkout. Of the finished sites only Eye Care's hand-built one saves the setting (bottom 8px, template part sgs-checkout-content): its Total loses 8px too, to be checked before its next deploy. Mama's finished copy (8084) saves none.",
+    "rollback": "The Total takes the gap of the lines above again on both checkouts. No saved value depends on it."
+   },
+   "fix": {
+    "rule": "The outer gap of the ordinary summary lines is painted on the ordinary lines only: in selectors.json the margin leaves the row totals_item and gets a row of its own, with the same setting name (sgsTotalsItemMargin), the same part, whose selector ends in :not(.wc-block-components-totals-footer-item). The new row's selector is one class heavier (five classes for four), which changes nothing because a block's Custom CSS starts at six. The margin control then stands alone in a second editor section, so that row gets its own label (\"Totals line spacing\"). Padding, type and colour stay on the shared row, because the Total takes them from it today. One writer per value: nothing is written on the Total to undo another rule, so the Total shows WooCommerce's own 0, and the Total's existing margin and padding settings (sgsTotalsFooterItemMargin and its siblings) go on drawing the space around it, as today.",
+    "reuses": "The exclusion the rows for the lines' words and prices already carry in the same file, and the table that turns each row into its setting and its rule. The setting, its control and its saved values stay as they are. Two generated lists are rewritten by the build, one expected line in tests/php/fixtures/commerce-look-checkout-table.json changes, and a new test says no margin rule of the ordinary lines matches the Total.",
+    "home": {
+     "kind": "existing",
+     "name": "sgsTotalsItemMargin (exists): its rule's selector is narrowed",
+     "tried": "1. sgsTotalsItemMargin as it is: one value for every line, the Total included. 2. sgsTotalsFooterItemMargin (exists): paints the wrapper; set to 0 the page still shows 55 and 8. 3. Custom CSS written by the cloning tool, as first proposed here: the tool never writes margins there and drops a box of zeros, so it would have been saved nowhere; it would also be a second rule undoing the first. 4. Narrowing the whole shared selector: the approved record measured that the Total then loses its padding, type and colour. 5. Narrowing the margin alone: 14 to 0 and 8 to 0, nothing else changed.",
+     "whyNew": ""
+    },
+    "effects": "Mama's basket and the finished Mama's copy (8084): nothing changes. The finished Eye Care site (8130) saves 8px in post 1609, so its Total loses 8px at its next code update, which matches the draft's 0. The builder's whole-run value check printed FAIL because 75 other values had no draft reading; none is this setting."
+   },
+   "tried": {
+    "reported": "Mama's checkout: the Total's bottom margin 14 to 0 at 375, 768 and 1440; Total to 'Baked fresh' 28 to 14 at 768 and 1440; page 2870 to 2856 at 375 and 2642 to 2628 at 768. The Total keeps padding 0, 16px type, 19.008px line and its colour; the lines above keep 14px.",
+    "second": "Eye Care's checkout: 8 to 0 at 375, 768 and 1440; page 2782 to 2774 at 375 and 2380 to 2372 at 768. The Total keeps 14px type, 21px line and its colour; the lines above keep 8px.",
+    "opposite": "Mama's basket at 768 and 1440: our rule is not printed there, 0 before and after.",
+    "invented": "The lines' margin set to 30px on both checkouts at three widths: the lines show 30, the Total 0. Through the tool: the cloning tool's Fill was run on both checkouts with this change in the working folder, reading the blocks' default looks afresh from the changed table (value-check.mjs, A:/sgs-tmp/b30/fix2/A/vc-pair, 30 December): it still saves sgsTotalsItemMargin bottom 14px on Mama's and 8px on Eye Care, and no saved value changed because of this change. The plugin's own writer (writer.php::sgs_commerce_look_css), given those saved values, printed '.wc-block-components-totals-item{margin-bottom:14px;}' before and '.wc-block-components-totals-item:not(.wc-block-components-totals-footer-item){margin-bottom:14px;}' after, one class heavier, the type rule unchanged, and nothing on the basket. Not run: a rebuilt site with the new plugin; the framework database's three rows for this setting are refreshed by the next reseed."
+   },
+   "check": {
+    "run": "trial-src.mjs in A:/sgs-tmp/b30/causes/mm-buy-scratch/",
+    "today": "fails: the Total's bottom margin is 14px on Mama's and 8px on Eye Care, for 0 in both drafts; with the approved setting still 14 and 8"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The cause, the twin and the fix hold and it may be built once three statements in the entry are put right. WHAT I MEASURED: the plugin's own writer, run on private copies with the diff applied, prints the lines' margin on .wc-block-components-totals-item before and on .wc-block-components-totals-item:not(.wc-block-components-totals-footer-item) after; padding and type stay on the shared rule. With WooCommerce's own checkout stylesheet and a made-up summary, the Total's margin goes 14 to 0 and 8 to 0 while the ordinary lines keep 14 and 8, in the side column at 1440 and in the phone layout at 375. The generator's check passes, and the diff applies to the joined code. NOT RE-MEASURED: the running clones' filled checkouts (55 to 41, page heights), because the check script reaches them by pressing Add to basket, which I may not do, and an empty basket sends the checkout address to the basket page. The earlier checker measured the 55, 41 and 8px on those pages. THE FIVE BLOCKING POINTS: (1) Fill would refuse the write: answered. Nothing new is saved, so nothing can be refused; the kept Fills save 14px and 8px today, and the builder's run with the change lists no change to this setting on either checkout. That run's own verdict line reads FAIL, because 75 values from other fixes had no draft reading; the entry should say so. (2) The twin: answered. The lines' words and price rows do end in the exclusion, on the same two checkouts, and the basket is no longer the twin. (3) The basket: answered. The writer prints nothing for this setting on the basket, before or after. (4) 375: answered by the entry's unfolded readings, and my phone-layout test agrees. (5) The finished copies: answered. 8084 saves no such setting; 8130 saves 8px in its checkout part (post 1609). The 11 other pairs that share a margin are no longer mentioned, and are still unmeasured. DOES THE NEW ROW CHANGE ANYTHING ELSE? Mama's basket: no. 8084: no. 8130: yes, its Total loses 8px, which is the draft's 0, as the entry says. Other blocks: only the basket block shares the setting name, and it has no selector for it. TO PUT RIGHT: (a) 'The same weight' is wrong, in the fix and in 'tried': the exclusion adds one class, so the rule goes from four classes to five. It is harmless, because Custom CSS starts at six and no other rule I found sets this margin. (b) 'Its control stays as it is' is wrong: the editor draws one section per row (table-panels.js::TablePanel), so the margin control leaves the 'Totals line' section and appears alone in a second section also called 'Totals line'. Give the new row its own label, for example 'Totals line spacing (not the Total)'. Two sections called 'Total row' already exist, so this is untidy, not broken. (c) The one expectation that changes is confirmed as exactly one, but it is a line in the test's data file (tests/php/fixtures/commerce-look-checkout-table.json), not in CommerceLookTableTest.php. ALSO: check.run needs its arguments (mm or ec, then the widths) and should say it fills a basket. The other half of the approved MM-BUY-10, the summary heading, is already in the joined code (bbe9ec4c6); no clash found with it. [Corrections applied to this entry: the weight, the editor label and the test's file.]"
+   },
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "after": {}
+  },
+  {
+   "id": "MM-REST-14",
+   "seen": "Mama's product page at 768: a scroll bar shows under the photo thumbnails.",
+   "measured": {
+    "draft": "strip 86px at 768, no scroll bar (scrollbar-width: none, Product.dc.html line 28); it slides sideways: 338px of thumbnails in 327px",
+    "clone": "strip 109px at 768 with a 10px scroll bar; 361px of thumbnails in 350px; photo column 436.5px against the draft's 426.5",
+    "finished": "row 113.6px at 1440, not read at 768"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "668801daf",
+    "how": "The strip overflows by 11px on clone and draft alike. Two settings, each matching the draft, made the clone's strip overflow as the draft's does, both first written by the 26 December 12:09 run: galleryColumnRatioTier (tablet 1) and thumbStripSidePad (2px). Side padding taken away alone still leaves 7px of overflow; the old column share (1.05) with the padding still leaves 3px. The draft hides the bar of an overflowing strip and nothing on the clone does, so the bar appeared.",
+    "verdict": "none: looked in sites/mamas-munches-redesign/build/qa/divergences.json and in git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "85px, no bar (the strip did not overflow)",
+      "right": true
+     },
+     {
+      "on": "2026-12-29",
+      "value": "109px with a bar",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved rule: 'A part the draft scrolls with its bar hidden gets the hidden bar wherever the built part really scrolls, whether a setting or the block's stylesheet made it scroll', built by extending lib/fill-scroll-row.mjs::hiddenBar. Chosen because hiddenBar is the step that already hides bars. It misses because hiddenBar only sees the draft elements Fill pairs with a block, and Fill never pairs the thumbnail strip: for the buy box it reads the outer box and one accordion heading only (reads '15:' and '15:.sgs-accordion-item__header'). Nothing added inside hiddenBar can reach the strip.",
+   "layer": "filling",
+   "faultPoint": "product fill: the part step reads the thumbnail strip and writes thumbStripSidePad 2px; no step reads or writes anything for its scroll bar",
+   "cause": "Two steps read the draft. Fill reads a block's outer box and the pieces its settings paint; the part step reads the named pieces inside bigger blocks, including this strip (part 'thumbs', live address .sgs-buybox .product-card__thumbs, declared in blocks/buybox/block.json; the last Fill already wrote a rule through it). Hidden bars were taught to Fill only (lib/fill-scroll-row.mjs::hiddenBar). The part step does not collect scrollbar-width (lib/fill-part-look.mjs::READ_PROPS), so the draft's statement never reaches it, and its writer would drop a value of 'none' as 'the same as the block' (lib/fill-part-css.mjs::needed).",
+   "twin": {
+    "where": "Sliding rows Fill pairs itself: Mama's home (cr-ref-home-64, sgs/container) and the Indus timeline (about-33, our-story-13) get the hidden bar from hiddenBar; Mama's shop-10 and the Indus site menu drawer-6 get it from the leftover-CSS step.",
+    "difference": "Those rows are draft elements paired with a block, so their scrollbar-width is read. The strip is a piece inside the buy box that only the part step reads, and the part step does not read scrollbar-width."
+   },
+   "reach": {
+    "how": "Script over every kept part-step report of the three sites (scratch/reach14.mjs): pieces inside blocks whose own stylesheet makes them slide sideways. Two blocks have one: the buy box's thumbnail strip (Mama's and Eye Care product) and the account menu (Mama's and Eye Care). The account block has its own scroll bar setting, so the rule leaves it alone. Of the two strips, Mama's draft hides the bar and Eye Care's states nothing. Mama's shop chip row (part chip-list, Shop.dc.html line 36) also states a hidden bar, but our stylesheet does not make that list slide and Fill already hides the bar of the box round it (cr-ref-shop-10), so the rule writes no second one.",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Nothing: no rule reaches the strip today."
+   },
+   "fix": {
+    "rule": "The part step also reads scrollbar-width. Where the draft's copy of a piece slides sideways with its bar hidden, the block's own stylesheet makes that piece slide, the block has no scroll bar setting and nothing has stated that piece's bar already, the block's Custom CSS hides the bar in both engines (scrollbar-width: none and ::-webkit-scrollbar { display: none }), at the widths the draft hides it.",
+    "reuses": "The part step's Custom CSS writer (lib/fill-part-look.mjs::cssLooksOf and lib/fill-part-css.mjs::partCssWrites, which already writes rules that are not one declaration) and hiddenBar's own two-line rule, moved into one exported function both use (lib/fill-scroll-row.mjs). It does not go through RAW_PROPS or needed(): RAW_PROPS would raise a hidden-bar look on pieces that do not slide (the shop's chip list and the account's menu box), and needed() would have to make an exception for 'none'. Edits: READ_PROPS, cssLooksOf, partCssWrites, the shared rule function.",
+    "home": {
+     "kind": "custom-css",
+     "name": "sgs/buybox .product-card__thumbs",
+     "tried": "No scroll bar setting on the buy box (framework database); no motion setting applies; no site stylesheet rule reaches the strip.",
+     "whyNew": ""
+    },
+    "effects": "At 768 the strip goes from 109px with a 10px bar to 99px with none and the photo column matches the draft's 426.5px; nothing changes at 375, 1024 or 1440. One writer per bar: a piece whose bar is already stated (the chip row, the account menu) is skipped. To do at the build: one line of the saved patch is re-made by hand on the joined code (READ_PROPS in lib/fill-part-look.mjs now also lists background-size), and the value check is run again with the corrected intent."
+   },
+   "tried": {
+    "reported": "Run through the cloning tool itself (value check on Mama's product, the current code against the trial code): the buy box gains exactly two Custom CSS lines on the thumbnail strip, scrollbar-width: none and ::-webkit-scrollbar { display: none }, and no other of the page's 1,141 saved values changes. On the running clone at 768, the first line injected takes the strip from 109px with a 10px bar to 99px with none (the other 13px against 86 is the block's own room for the selection ring, listed under found). The clone was not rebuilt.",
+    "second": "not tried: no second strip on the three sites has a draft that hides its bar and is read only by this step",
+    "opposite": "Eye Care's product thumbnail strip: its draft states no scrollbar-width, so there is nothing for the rule to write (read in the handoff; that page was not run through Fill). The writer run on a sliding strip whose draft states no hidden bar writes nothing.",
+    "invented": "The step's two functions on made-up draft readings: a piece the draft does not slide, a block piece our stylesheet does not make slide (the main photo frame), a block with its own scroll bar setting (the account menu) and a piece that already states its bar all get nothing written."
+   },
+   "check": {
+    "run": "node scripts/computed-route/tools/value-check.mjs --before 8af71aa79 --intent A:/sgs-tmp/b30/fix2/E/intents/MM-REST-14.json --only mamas-munches-redesign/product --jobs 2, with the trial patch A:/sgs-tmp/b30/fix2/E/scratch/MM-REST-14.patch in the working tree; result in A:/sgs-tmp/b30/fix2/E/scratch/vc-rest14p (the two new lines sit on Root/15#0)",
+    "today": "no rule for the strip's scroll bar is written; the strip is 109px against 86 at 768"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The fix works and can be built; one reason in it is wrong and three details need a line. MEASURED, bars shown: at 768 the clone's strip is 109px with a 10px bar (361px of thumbnails in 350), photo column 436.5; the draft 86px, no bar (338 in 327), column 426.5. With both hiding lines injected: 99px, no bar, column 426.5. At 375, 1024 and 1440 the strip does not overflow and nothing changes (85, 114, 114px before and after). EARLIER POINTS, each answered: (1) 'would write nothing': yes, the hidden bar is now a look of its own that never reaches needed(). (2) READ_PROPS: yes. (3) RAW_PROPS and needed() not touched: right choice, wrong reason (below). (4) The second line for ::-webkit-scrollbar: yes. (5) The live address edit is dropped: yes. (6) 'Since' now names both settings: yes (668801daf is 26 December). (7) The shop chip row is counted: yes. (8) The other 13px is recorded as no fault: yes. DO THE TWO LINES GET WRITTEN AND SURVIVE: yes. The trial's own filled tree (E/vcstore/sides/79d16de64d1c6b2d, product, 18:31) holds both on the buy box, the only block on the page naming a scroll bar. The same two-line form already prints on the running clone: Mama's home row shows scrollbar-width none and ::-webkit-scrollbar display none. Not proved: the strip's own lines on a rebuilt page. ONE WRITER PER BAR: yes. hiddenBar and the leftover-CSS step both run before the part step, and it skips a piece whose bar is already stated. I ran the patched writer: strip, two lines; draft hides it at narrower widths only, the same two lines inside a max-width rule; draft states nothing, bar already stated, chip row, account menu, nothing written. The shop chip row keeps its one rule on cr-ref-shop-10; that row wraps by Bean's ruling D-41, so it cannot show a bar at all. CORRECT THIS (reuses): 'RAW_PROPS would also let the part step write the scroll bar settings of seven other blocks from computed values' is not so. Seven blocks do have the setting (account, gallery, google-reviews, nav-drawer, post-grid, tabs, trustpilot-reviews), but the part step reads only one of them, the account. I ran the step with that edit in memory on Mama's account (signed out and signed in) and shop chips: no scroll bar setting was written (account scrollbarStyle: 'not a look the route reads'). What the edit does do is raise a hidden-bar look on two pieces our stylesheet does not make slide, the chip list and the account's menu box, and the matching exception in needed() would then let those be written. Say that instead. ALSO: the patch does not apply cleanly to the joined code: its first change in fill-part-look.mjs fails because that line now also lists background-size; one word added by hand. The saved value check ended FAIL because its intent named other nodes (it 'covers 0 changes'); the intent file has since been corrected but not run again, so run it once more before calling the check passed. [Correction applied to this entry: the reason for not using RAW_PROPS.]"
+   },
+   "points": [
+    "P3"
+   ]
+  }
+ ],
+ "proposed": "2026-12-30T19:30:28.000Z"
+}
