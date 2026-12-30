@@ -103,7 +103,7 @@ export function oneEach( rows ) {
 		const k = `${ thing( r ) }|${ r.what }`;
 		const g = byThing.get( k ) ?? byThing.set( k, { ...r, places: [], rest: false } ).get( k );
 		const at = g.places.find( ( p ) => p.surface === r.surface && p.width === r.width && p.draft === r.draft && p.clone === r.clone );
-		at ? at.states.includes( r.state ) || at.states.push( r.state ) : g.places.push( { surface: r.surface, width: r.width, states: [ r.state ], draft: r.draft, clone: r.clone, y: r.at } );
+		at ? at.states.includes( r.state ) || at.states.push( r.state ) : g.places.push( { surface: r.surface, width: r.width, states: [ r.state ], draft: r.draft, clone: r.clone, y: r.at, name: r.name, ref: r.ref } );
 		if ( ! g.rest && 'rest' === r.state ) {
 			Object.assign( g, { ...r, places: g.places, rest: true } );
 		}

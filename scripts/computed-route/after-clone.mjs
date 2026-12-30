@@ -14,6 +14,9 @@ import { jobsFlag, workerCeiling, workerPool } from './lib/worker-pool.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
 import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
+import { runHealth, runsOf } from './lib/after-clone-health.mjs';
+import { joinWalk } from './lib/after-clone-walk.mjs';
+import { gotWorse } from './lib/after-clone-worse.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -77,7 +80,7 @@ export async function read( args, log = console.log ) {
 	const times = [];
 	let most = 0;
 	const browsers = [];
-	// One browser for every eight pages: a crash takes few of them with it.
+	// One browser for every four pages: a crash takes few of them with it.
 	const browserFor = async ( n ) => ( browsers[ Math.floor( n / 4 ) ] ??= chromium.launch() );
 	let turn = 0;
 	log( `${ site.surfaces.length } surfaces, ${ jobs.length } openings, widths ${ [ ...args.widths, ...own ].sort( ( a, b ) => a - b ).join( ', ' ) }, up to ${ workerCeiling() } at once` );
@@ -101,14 +104,17 @@ export async function read( args, log = console.log ) {
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
-export async function judge( args, log = console.log ) {
-	const got = readJson( path.join( args.out, 'read.json' ) );
-	const site = path.join( args.repo, 'sites', args.client, 'build' );
-	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
+// The visible faults of the views saved in a folder, by the rules as they are now: { faults, agreed, counts, index, … }. `entries` are the
+// site's agreed differences; the views each one accepted rows in are kept, so a rise can be told from a page read for the first time.
+export function judged( folder, entries ) {
+	const got = readJson( path.join( folder, 'read.json' ) );
+	if ( ! got ) {
+		return null;
+	}
 	const all = got.rows.map( ( r ) => ( { ...r, rest: false } ) );
 	let knockOn = 0;
 	for ( const v of got.index ) {
-		const f = viewFaults( readView( path.join( args.out, 'views', `${ v.file }.json.gz` ) ) );
+		const f = viewFaults( readView( path.join( folder, 'views', `${ v.file }.json.gz` ) ) );
 		knockOn += f.knockOn;
 		all.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
@@ -116,18 +122,45 @@ export async function judge( args, log = console.log ) {
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r );
 		if ( e ) {
-			const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, rows: 0, pages: {}, examples: [] } ).get( e.id );
+			const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, rows: 0, pages: {}, views: {}, examples: [] } ).get( e.id );
+			const view = `${ r.surface }|${ r.width }|${ r.state }`;
 			u.rows++;
 			u.pages[ r.surface ] = ( u.pages[ r.surface ] ?? 0 ) + 1;
+			u.views[ view ] = ( u.views[ view ] ?? 0 ) + 1;
 			const said = `${ r.name.slice( 0, 40 ) }: ${ r.what } ${ r.draft } -> ${ r.clone }`;
 			u.examples.length < 4 && ! u.examples.includes( said ) && u.examples.push( said );
 		}
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	const result = { client: args.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: got.index.length }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index: got.index, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: got.index.length }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+}
+
+// The site the newest run of the client wrote to.
+function siteOf( buildDir ) {
+	return runsOf( buildDir ).at( -1 )?.run.site ?? null;
+}
+
+export async function judge( args, log = console.log ) {
+	const site = path.join( args.repo, 'sites', args.client, 'build' );
+	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
+	const { index, ...result } = judged( args.out, entries );
+	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
+	const runs = runsOf( site, { run: args.run, site: siteOf( site ) } );
+	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );
+	const { walks, ...stages } = health;
+	const walk = joinWalk( result.faults, walks );
+	result.walk = { surfaces: Object.keys( walks ).length, rows: walk.rows, tied: walk.tied, measures: walk.measures };
+	result.unseen = walk.unseen;
+	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
+	const was = args.was ? judged( args.was, entries ) : null;
+	result.worse = was ? gotWorse( { ...was, from: args.was }, { ...result, index } ) : null;
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
-	log( `${ faults.length } faults (${ all.length } readings of them, ${ all.length - open.length } agreed, ${ knockOn } knock-on changes left out), ${ got.missing.length } things not checked` );
+	const c = result.counts;
+	log( `${ c.faults } faults (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
+	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
+	result.worse && log( `against ${ args.was }: ${ result.worse.rows.length } worse or new, ${ result.worse.readingsCured } readings cured, ${ result.worse.notCompared.length } not compared this time, ${ result.worse.otherState.length } read in another state` );
+	args.was && ! was && log( `${ args.was } holds no result of this check: nothing to compare with` );
 	return result;
 }
 
