@@ -112,13 +112,29 @@ function basketOf( { home, product, draftProduct, draftState, cart } ) {
 }
 
 // { surfaces: [ { key, cfg, draftUrl, liveUrl, basket, entries, shopForm } ], missing, close }
+const HEADER = /(^|\/)sgs_header\//;
+const SHOP_PAGE = /^(cart|checkout)$/;
+// The header's basket panel with goods in it, where a run that was asked for the header leaves it shut: goods are put in only by way of the
+// basket or the checkout page. A draft whose basket has a page of its own draws no such panel. `list`: surfaces.json, `only`: the pages asked for.
+export function bagLeftShut( list, only ) {
+	const all = Object.entries( list );
+	const product = all.find( ( [ , e ] ) => 'single-product' === e.target?.template )?.[ 1 ];
+	const shops = all.filter( ( [ , e ] ) => e.walker && SHOP_PAGE.test( e.target?.template ?? '' ) );
+	const cart = shops.find( ( [ , e ] ) => 'cart' === e.target.template ) ?? shops[ 0 ];
+	const own = cart?.[ 1 ].draftIndex && product?.draftIndex !== cart[ 1 ].draftIndex;
+	if ( ! only || ! product?.walker || ! cart || own || shops.some( ( [ k ] ) => only.includes( k ) ) ) {
+		return [];
+	}
+	return all.filter( ( [ k, e ] ) => only.includes( k ) && HEADER.test( e.tree ?? '' ) ).map( ( [ surface ] ) => ( { surface, state: 'with goods in the basket', width: null, why: `the panel the header's basket button opens was not opened with goods in it: this run was not asked for a page that fills the basket. Add ${ cart[ 0 ] } to --surfaces, or open it by hand` } ) );
+}
+
 export async function siteSurfaces( { repo, client, origin = null, only = null, cookies = null } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const list = readJson( path.join( build, 'surfaces.json' ) );
 	if ( ! list ) {
 		throw new Error( `${ build } holds no surfaces.json: name the checkout that ran the clone with --repo` );
 	}
-	const missing = [];
+	const missing = bagLeftShut( list, only );
 	const out = [];
 	for ( const [ key, entry ] of Object.entries( list ) ) {
 		if ( only && ! only.includes( key ) ) {
@@ -157,7 +173,7 @@ export async function siteSurfaces( { repo, client, origin = null, only = null, 
 	const productEntry = list[ Object.keys( list ).find( ( k ) => 'single-product' === list[ k ].target?.template ) ];
 	const productFile = productEntry?.walker && path.join( build, productEntry.walker );
 	const productCfg = product?.cfg ?? ( productFile && fs.existsSync( productFile ) ? retargetLive( ( await import( pathToFileURL( productFile ) ) ).default, home ) : null );
-	const shops = surfaces.filter( ( x ) => /^(cart|checkout)$/.test( x.entry.target?.template ?? '' ) && productCfg );
+	const shops = surfaces.filter( ( x ) => SHOP_PAGE.test( x.entry.target?.template ?? '' ) && productCfg );
 	const cart = shops.find( ( x ) => 'cart' === template( x ) ) ?? shops[ 0 ];
 	if ( cart ) {
 		// A page of its own keeps its basket in the browser, filled on the draft's product page; a draft of one page is filled in the page.
@@ -165,7 +181,7 @@ export async function siteSurfaces( { repo, client, origin = null, only = null, 
 		const basket = basketOf( { home, cart, product: productCfg.live.url, draftProduct: own ? `${ new URL( cart.draftUrl ).origin }/${ encodeURIComponent( productEntry.draftIndex ) }` : null, draftState: own ? null : productCfg.states[ 0 ]?.draft ?? null } );
 		shops.forEach( ( s ) => ( s.basket = basket ) );
 		// A basket the draft fills in the page is one with no page of its own: with goods in it, it is drawn only by the header's own button.
-		basket.first && surfaces.filter( ( s ) => /(^|\/)sgs_header\//.test( s.entry.tree ?? '' ) ).forEach( ( s ) => ( s.bag = basket ) );
+		basket.first && surfaces.filter( ( s ) => HEADER.test( s.entry.tree ?? '' ) ).forEach( ( s ) => ( s.bag = basket ) );
 	}
 	return { surfaces, missing, home, close: () => Promise.all( [ ...servers.values() ].map( ( s ) => s?.close() ) ) };
 }

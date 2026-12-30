@@ -170,5 +170,8 @@
 	{"file": "lib/after-clone-register.mjs", "find": "! shown.has( `${ u.surface }|${ u.width }` ) ||", "replace": "", "why": "a thing that stands at one width only in an opening counts as answered there"},
 	{"file": "lib/after-clone-register.mjs", "find": "|| u.rows.some( ( r ) => asks( t, r.what ) && met( t, r ) ) );", "replace": ");", "why": "a difference seen in a view that was not compared is no ground against a cure"},
 	{"file": "lib/after-clone-register.mjs", "find": "\t\treturn there && (", "replace": "\t\treturn (", "why": "a view the thing does not stand in keeps it from being cured"},
-	{"file": "lib/after-clone-register.mjs", "find": "return !! t.state || RESTING.test( u.state );", "replace": "return false;", "why": "a page whose reading failed is no ground against a cure"}
+	{"file": "lib/after-clone-register.mjs", "find": "return !! t.state || RESTING.test( u.state );", "replace": "return false;", "why": "a page whose reading failed is no ground against a cure"},
+	{"file": "lib/after-clone-site.mjs", "find": "shops.some( ( [ k ] ) => only.includes( k ) )", "replace": "true", "why": "a run asked for the header alone does not say the filled basket was left shut"},
+	{"file": "lib/after-clone-site.mjs", "find": "|| own ||", "replace": "||", "why": "a draft whose basket is a page of its own is said to have a panel"},
+	{"file": "lib/after-clone-site.mjs", "find": "const missing = bagLeftShut( list, only );", "replace": "const missing = [];", "why": "the panel left shut never reaches the list of things to check by hand"}
 ]

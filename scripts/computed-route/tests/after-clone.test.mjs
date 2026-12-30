@@ -17,7 +17,7 @@ import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs'
 import { judgeItems, leftOpen, note, unanswered } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { argsOf, brokenBy, emptyMain, judged, partBy, stampOf } from '../after-clone.mjs';
-import { readView, saveView } from '../lib/after-clone-site.mjs';
+import { bagLeftShut, readView, saveView, siteSurfaces } from '../lib/after-clone-site.mjs';
 import { absentViews, LIMITS, leftBy, limitsOf, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
 import { neverSeen, standInFonts, unfit } from '../lib/after-clone-fit.mjs';
 import { isBag, jobsOf } from '../lib/after-clone-surface.mjs';
@@ -939,6 +939,22 @@ test( 'pages are pressed at the three widths, and a state the walker sets in the
 	assert.deepEqual( jobs.filter( ( j ) => 'press' === j.kind ).map( ( j ) => j.width ), [ 1440, 768, 375 ] );
 	assert.deepEqual( jobs.filter( ( j ) => 'alone' === j.kind ).map( ( j ) => j.state ), [ 'topic chosen' ] );
 	assert.equal( jobsOf( { key: 'help', cfg, act: false } ).missing[ 0 ].state, 'topic chosen' );
+} );
+
+test( 'a run asked for the header alone says that the filled basket was not opened, and which page to add', async ( t ) => {
+	const page = ( template, draftIndex = 'Shop.dc.html' ) => ( { walker: 'w.mjs', target: { template }, draftIndex } );
+	const list = { header: { walker: 'w.mjs', tree: 'trees/sgs_header/header.json' }, home: page(), item: page( 'single-product' ), pay: page( 'checkout' ) };
+	const [ line, ...more ] = bagLeftShut( list, [ 'header', 'home' ] );
+	assert.deepEqual( [ line.surface, line.state, more.length ], [ 'header', 'with goods in the basket', 0 ] );
+	assert.match( line.why, /Add pay to --surfaces/ );
+	assert.match( toCheck( [ line ] )[ 0 ].why, /not opened with goods in it/ );
+	assert.deepEqual( [ bagLeftShut( list, null ), bagLeftShut( list, [ 'header', 'pay' ] ), bagLeftShut( list, [ 'home' ] ), bagLeftShut( { ...list, pay: page( 'checkout', 'Checkout.dc.html' ) }, [ 'header' ] ) ], [ [], [], [], [] ] );
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'after-clone-' ) );
+	t.after( () => fs.rmSync( repo, { recursive: true } ) );
+	fs.mkdirSync( path.join( repo, 'sites', 'acme', 'build' ), { recursive: true } );
+	fs.writeFileSync( path.join( repo, 'sites', 'acme', 'build', 'surfaces.json' ), JSON.stringify( list ) );
+	const { missing } = await siteSurfaces( { repo, client: 'acme', origin: 'http://acme.test', only: [ 'header' ] } );
+	assert.ok( missing.some( ( m ) => m.why === line.why ) );
 } );
 
 test( 'the header\'s basket button is opened with goods in the basket too, at every pressed width, by its words, its label or its part', () => {
