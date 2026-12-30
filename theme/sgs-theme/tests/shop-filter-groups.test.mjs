@@ -3,6 +3,7 @@
  * and sgs-shop-filters-groups.js on a small copy of WooCommerce's filter markup.
  *
  * - A switch block placed after a group's controls stays outside every group, so a closed group never hides it.
+ * - A group whose filter WooCommerce hides is not shown, and follows the filter as it is hidden and shown.
  * - The segmented row takes the chip background the chips block chose; a block that chose none leaves it transparent.
  * - Under a site's tick box look (choice-controls.css), WooCommerce's faint square over an unticked box is gone.
  *
@@ -98,4 +99,27 @@ test( "the tick box look draws the box alone; a site without it keeps WooCommerc
 		assert.equal( await square( page ), expected );
 		await page.close();
 	}
+} );
+
+const filter = ( name, extra = '' ) => `<div class="wp-block-woocommerce-product-filter-attribute ${ extra }">${ name }</div>`;
+const WOO_HIDDEN = 'wc-block-product-filter--hidden';
+const shown = ( page ) => page.$$eval( '.sgs-shop-filters__group-heading', ( all ) => all.filter( ( h ) => h.getClientRects().length ).map( ( h ) => h.textContent ) );
+
+test( 'a filter WooCommerce hides has no group on screen, its heading included', async () => {
+	const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style', 'sgs-filter-open' ) }${ filter( 'styles' ) }` );
+	assert.deepEqual( await shown( page ), [ 'Style' ] );
+	await page.close();
+} );
+
+test( 'a group follows its filter as WooCommerce hides and shows it in place', async () => {
+	const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style' ) }${ filter( 'styles' ) }` );
+	await page.evaluate( () => window.sgsShopFiltersAccordion.watch( document.getElementById( 'sgs-shop-filters' ) ) );
+	await page.evaluate( ( hidden ) => {
+		const [ brand, style ] = document.querySelectorAll( '.wp-block-woocommerce-product-filter-attribute' );
+		brand.classList.remove( hidden );
+		style.classList.add( hidden );
+	}, WOO_HIDDEN );
+	await page.waitForFunction( () => ! document.querySelector( 'details' ).hidden );
+	assert.deepEqual( await shown( page ), [ 'Brand' ] );
+	await page.close();
 } );

@@ -11,6 +11,9 @@
  * group is open and the rest start collapsed (a collapsed panel is short enough
  * for the sticky sidebar to travel).
  *
+ * A group whose every filter WooCommerce hides (no choices among the current
+ * results) is not shown, heading included, and returns when its filter does.
+ *
  * watch( dialog ): the product-filters block is an Interactivity router region.
  * Choosing a filter navigates on the client and re-renders that region from the
  * server's HTML, which drops every group, count and segmented row built here.
@@ -35,6 +38,8 @@
 	const GENERATED = 'data-sgs-generated';
 	// A control with its own label (the filter switch block) belongs to no group.
 	const STANDALONE = '.sgs-filter-switch';
+	// WooCommerce's class on a filter that has nothing to choose from.
+	const HIDDEN_FILTER = 'wc-block-product-filter--hidden';
 
 	// A heading block's generated class (sgs-hdg-xxxxxxxx) is stable across renders.
 	function keyOf( heading ) {
@@ -81,7 +86,23 @@
 				details.appendChild( el );
 			} );
 		} );
+		hideEmptyGroups( root );
 		return headings.length;
+	}
+
+	// Shows each group only while WooCommerce shows one of its own blocks.
+	function hideEmptyGroups( root ) {
+		root.querySelectorAll( 'details.' + GROUP ).forEach( function ( group ) {
+			const own = Array.from( group.children ).filter( function ( el ) {
+				return ! el.hasAttribute( GENERATED );
+			} );
+			const empty = own.length > 0 && own.every( function ( el ) {
+				return el.classList.contains( HIDDEN_FILTER );
+			} );
+			if ( group.hidden !== empty ) {
+				group.hidden = empty;
+			}
+		} );
 	}
 
 	// A group left with no heading inside it (the heading was re-rendered away).
@@ -117,6 +138,8 @@
 		}, true );
 
 		let queued = false;
+		// Class changes are watched too: WooCommerce can hide or show a filter in place.
+		const watched = { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] };
 		const observer = new MutationObserver( function () {
 			if ( queued ) {
 				return;
@@ -128,16 +151,17 @@
 					return ! h.closest( '.' + GROUP );
 				} );
 				if ( ! loose && ! emptyGroups( dialog ).length ) {
+					hideEmptyGroups( dialog );
 					return;
 				}
 				observer.disconnect();
 				unwrapEmptyGroups( dialog );
 				build( dialog, openState );
 				dialog.dispatchEvent( new CustomEvent( 'sgs-shop-filters:rebuilt' ) );
-				observer.observe( dialog, { childList: true, subtree: true } );
+				observer.observe( dialog, watched );
 			} );
 		} );
-		observer.observe( dialog, { childList: true, subtree: true } );
+		observer.observe( dialog, watched );
 	}
 
 	window.sgsShopFiltersAccordion = { build: build, watch: watch };
