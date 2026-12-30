@@ -87,3 +87,26 @@ export function tallerInside( { reads, lineHeight, held } ) {
 // Whether a rest setting of an inherited property states something by its initial value: the draft gives the part that value inside a box that
 // states another (`apart`, lib/part-holder.mjs), so a setting left empty would take the box's. `plain` is the part's reading, null at its initial value.
 export const initialApart = ( { row, part, plain, apart } ) => ! row.css_state && INHERITED.has( row.css_property ) && WIDTHS.some( ( w ) => null === plain[ w ] ) && WIDTHS.every( ( w ) => null === ( plain[ w ] ?? null ) ) && apart( part, row.css_property );
+
+// Two parts read from one draft element (a title and the words inside it) wear one look. A setting left empty because its own element shows the
+// draft by default takes the value a like setting of the other part was given, where the live page was measured to need it there and both
+// parts read the same value in the draft: that value moves the element both stand on. Adds to `build.writes` and marks the setting written.
+// `shared( part ).shares`: the parts read from the same draft element.
+const sameReading = ( a = {}, b = {} ) => WIDTHS.every( ( w ) => JSON.stringify( a[ w ] ?? null ) === JSON.stringify( b[ w ] ?? null ) );
+export function writeTwins( { build, rows, shared } ) {
+	const rowOf = new Map( rows.map( ( r ) => [ r.attr_name, r ] ) );
+	for ( const [ attr, s ] of Object.entries( build.settings ) ) {
+		const row = rowOf.get( attr );
+		if ( 'atDefault' !== s.code || ! row || row.css_state ) {
+			continue;
+		}
+		const twin = build.writes.find( ( w ) => {
+			const of = rowOf.get( w.attr );
+			return ! w.companionOf && ! w.defaultNotRead && sameReading( w.draft, s.draft ) && w.part !== s.part && shared( s.part ).shares.includes( w.part ) && of && ! of.css_state && of.css_property === row.css_property && of.attr_type === row.attr_type && of.tier_shape === row.tier_shape;
+		} );
+		if ( twin ) {
+			build.writes.push( { ...twin, attr } );
+			build.settings[ attr ] = { status: 'written', reason: null, part: s.part, code: 'twin' };
+		}
+	}
+}

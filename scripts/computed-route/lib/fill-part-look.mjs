@@ -18,7 +18,7 @@
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { apartFromHolder } from './part-holder.mjs';
-import { heightPadded, initialApart, ownPointer, tallerInside } from './part-look-fit.mjs';
+import { heightPadded, initialApart, ownPointer, tallerInside, writeTwins } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
@@ -1124,7 +1124,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				} else if ( 'written' === res.status ) {
 					mark( row, 'not-written', `the resolver placed the draft's ${ row.css_property } on ${ ( res.writes || [] ).map( ( x ) => x.attr ).join( ', ' ) }, not on this setting`, { code: 'resolvedElsewhere' } );
 				} else if ( 'equal' === res.status ) {
-					mark( row, 'not-written', 'the draft shows what the block draws by default', { code: 'atDefault' } );
+					mark( row, 'not-written', 'the draft shows what the block draws by default', { code: 'atDefault', draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ] ) ) } );
 				} else {
 					out.gaps.push( { block, setting: row.attr_name, what: `${ res.gap }: ${ res.detail }`, evidence: JSON.stringify( perWidth ) } );
 					out.noSetting.push( { block, part, selector: selectorOf( part ), property: stored.css_property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), state: stored.css_state || 'rest', why: res.detail } );
@@ -1184,6 +1184,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		const drawnOutside = look.some( ( r ) => r.css_element === loc.insideOf && ! r.css_state ) && oneWithHolder( part, loc.insideOf, reads );
 		partRows.some( ( r ) => ! r.css_state ) && out.noSetting.push( ...noSettingFor( { block, part, partRows, instances, selector: selectorOf( part ) } ).filter( ( n ) => ! ( drawnOutside && BOX_PAINT.has( n.property ) ) && ownPointer( { block, reads } )( n ) ) );
 	}
+	writeTwins( { build: out, rows, shared: sharedParts( reads ) } );
 	out.counts = {
 		parts: parts.length,
 		written: out.writes.filter( ( w ) => ! w.companionOf ).length,

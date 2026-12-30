@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "'atDefault' !== s.code || ! row || row.css_state",
+		"replace": "true",
+		"why": "a setting left at its default never follows its twin"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "w.part !== s.part && shared( s.part ).shares.includes( w.part ) && of",
+		"replace": "w.part !== s.part && of",
+		"why": "a setting follows a part read from another draft element"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "! w.defaultNotRead && sameReading",
+		"replace": "sameReading",
+		"why": "a value no live page was measured to need is copied"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "&& sameReading( w.draft, s.draft ) &&",
+		"replace": "&&",
+		"why": "a setting takes a value its own part does not read"
+	},
+	{
+		"file": "data/part-layouts.json",
+		"find": "\"base\": [ \"summary-title-text-deep\", \"line-item\" ], ",
+		"replace": "",
+		"why": "the list states the heading's space a second time"
+	}
+]

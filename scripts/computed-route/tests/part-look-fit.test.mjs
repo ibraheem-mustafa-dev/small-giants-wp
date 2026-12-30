@@ -2,8 +2,10 @@
 // Run: node --test tests/part-look-fit.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { partCssWrites } from '../lib/fill-part-css.mjs';
+import { partLayouts } from '../lib/fill-part-layout.mjs';
 import { ruleMeets } from '../lib/part-look-fit.mjs';
 import { WIDTHS, buildLook, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
 
@@ -66,6 +68,41 @@ test( 'a height is no padding on a control that holds a taller line than its own
 	assert.equal( parseFloat( top( '20px', { bar: '.sgs-shop__bar' } ) || 0 ), 0, 'its minimum height keeps it as tall' );
 	assert.equal( top( '20px', {} ), '15px', 'half of 60 less the price\'s 30px line' );
 	assert.equal( top( '14px', { bar: '.sgs-shop__bar' } ), '18px', 'its own words are its tallest line' );
+} );
+
+test( 'a setting whose element shows the draft by default follows the measured setting of the part read from the same draft element', () => {
+	const edges = { 'margin-top': '0px', 'margin-right': '0px', 'margin-bottom': '14px', 'margin-left': '0px' };
+	const title = at( [ { key: 'p>0', named: 'title', tag: 'h2', styles: edges } ] );
+	const rows = [ row( 'titleMargin', 'margin', 'title' ), row( 'wordsMargin', 'margin', 'words' ) ];
+	// The page shows the draft at the words, and something else at the title.
+	const resolver = { ...equalFor( [] ), holds: () => true, resolve: ( { calibration, draft } ) => {
+		const [ attr ] = Object.keys( calibration.settings );
+		return 'titleMargin' === attr ? { status: 'written', writes: [ { attr, value: { desktop: draft[ 1440 ] }, merge: false } ], how: 'measured' } : { status: 'equal' };
+	} };
+	const both = ( words, how = resolver ) => build( rows, { title, words }, { resolver: how } );
+	const out = both( title );
+	assert.ok( valueOf( out, 'titleMargin' ) );
+	assert.deepEqual( valueOf( out, 'wordsMargin' ), valueOf( out, 'titleMargin' ) );
+	assert.equal( out.settings.wordsMargin.code, 'twin' );
+	const words = ( more ) => at( [ { ...title[ 1440 ][ 0 ], named: 'words', ...more } ] );
+	assert.equal( valueOf( both( words( { key: 'p>1' } ) ), 'wordsMargin' ), undefined, 'another draft element keeps the block\'s own' );
+	assert.equal( valueOf( both( words( { named: 'title', styles: { ...edges, 'space:held': 'true' } } ) ), 'wordsMargin' ), undefined, 'a part that reads another value of the element keeps its own' );
+	const unmeasured = both( title, equalFor( [ 'wordsMargin' ] ) );
+	assert.ok( valueOf( unmeasured, 'titleMargin' ) );
+	assert.equal( valueOf( unmeasured, 'wordsMargin' ), undefined, 'a value no live page was measured to need is not copied' );
+} );
+
+test( 'the margin a checkout gives the list under its stacked heading is taken off, the heading holding all the space the draft draws there', () => {
+	const layouts = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ), 'utf8' ) ).blocks[ 'woocommerce/checkout' ];
+	const box = ( key, y, h ) => at( [ { key, tag: 'div', box: { x: 0, y, w: 300, h }, styles: {} } ] );
+	const rules = ( y ) => partLayouts( { layouts, reads: { 'summary-title-text-deep': box( 'p>0', 0, 34 ), 'line-item': box( 'p>1', y, 56 ) } } ).rules;
+	for ( const y of [ 48, 42, 34 ] ) {
+		const [ rule, ...more ] = rules( y );
+		assert.equal( rule.sel, '.wc-block-checkout__main .wc-block-components-order-summary' );
+		assert.deepEqual( rule.css[ 1440 ], { 'margin-top': '0' } );
+		assert.equal( more.length, 0 );
+	}
+	assert.deepEqual( partLayouts( { layouts, reads: { 'line-item': box( 'p>1', 0, 56 ) } } ).rules, [], 'a draft with no heading there says nothing' );
 } );
 
 test( 'an inherited property at its initial value is written where the box holding the part states another value', () => {
