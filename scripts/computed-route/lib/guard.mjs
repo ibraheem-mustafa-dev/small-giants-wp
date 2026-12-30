@@ -15,8 +15,8 @@
 // node whose own rows closed (its property now reads the draft's) is not a suspect for it (`ownSizeRow`, `landed`).
 // A box is tried only after the parts inside it that got worse in their own right have no write left to try (`holdsOne`): a picture
 // opened past its size pushes its box taller, and the box's own write is then innocent.
-import { refAncestors, nodeByRef } from 'file:///A:/sgs-tmp/wt-push-1219/scripts/computed-route/lib/tree.mjs';
-import { regressedRows, openRows } from 'file:///A:/sgs-tmp/wt-push-1219/scripts/computed-route/lib/solve-rows.mjs';
+import { refAncestors, nodeByRef } from './tree.mjs';
+import { regressedRows, openRows } from './solve-rows.mjs';
 
 const LAYOUT_PROP = /^(display|flex|justify|align|place|grid|gap|row-gap|column-gap|order|width|max-width|min-width|height|min-height|margin|padding|w|h)\b/;
 
