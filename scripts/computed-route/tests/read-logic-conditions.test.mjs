@@ -37,3 +37,38 @@ test( 'MUST FAIL (state keys): the logic\'s state keys come back, and those deri
 	assert.deepEqual( [ ...got.state.keys ].sort(), [ 'open', 'raw', 'vp' ] );
 	assert.deepEqual( [ ...got.state.widthKeys ].sort(), [ 'raw', 'vp' ] );
 } );
+
+// One draft logic whose layout answers stand together in one object, and the sc-ifs that read it.
+const LAYOUT = `class A {
+	state = { w: window.innerWidth, open: false };
+	layout() { const m = this.state.w < 768; return { pin: ! m, ...( { spread: m } ) }; }
+	get lookup() { const key = this.pick(); return { [ key ]: true }; }
+	renderVals() {
+		const m = this.state.w < 768, box = { wide: ! m };
+		return {
+			plain: ! m,
+			inside: box.wide && this.state.w < 1024,
+			L: { labels: ! m, noLabels: m, both: ! m && this.state.w < 1024, open: this.state.open, word: 'x' },
+			R: this.layout(),
+			K: this.lookup,
+			items: [ { on: true } ],
+		};
+	}
+}`;
+const read = ( ...names ) => {
+	const got = widthConditions( { source: source( LAYOUT ), scIfs: names.map( ( n, i ) => ( { key: `Page/${ i }`, n: i, value: `{{ ${ n } }}` } ) ) } );
+	return { widths: names.map( ( n, i ) => got.conditions[ `Page/${ i }` ].width ), gaps: got.gaps.map( ( g ) => g.draftId ) };
+};
+
+test( 'MUST FAIL (members): a condition written as a member of an object the draft computes reads as the same condition under a plain name', () => {
+	const at = { w: '>=', n: 768 };
+	const got = read( 'plain', 'L.labels', 'L.noLabels', '!L.noLabels', 'L.both', 'R.pin', 'R.spread', 'inside' );
+	assert.deepEqual( got.widths, [ at, at, { w: '<', n: 768 }, at, { all: [ at, { w: '<', n: 1024 } ] }, at, { w: '<', n: 768 }, { all: [ at, { w: '<', n: 1024 } ] } ] );
+	assert.deepEqual( got.gaps, [] );
+} );
+
+test( 'MUST FAIL (members): a member that cannot be found is a gap; one that reads no width, or belongs to an sc-for item, is none', () => {
+	const got = read( 'L.gone', 'K.big', 'L.open', 'L.word', 'item.on', 'L.labels.deeper' );
+	assert.deepEqual( got.widths, [ null, null, null, null, null, null ] );
+	assert.deepEqual( got.gaps, [ 'Page/0', 'Page/1', 'Page/5' ] );
+} );

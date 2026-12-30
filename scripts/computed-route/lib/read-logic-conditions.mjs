@@ -10,9 +10,11 @@
 //   { all: [ … ] } | { any: [ … ] }               `&&` and `||` of readable terms (`partial: true` when a term is no width)
 //   { not: <condition>, partial?: true }          the negation of a condition with no inverse form; a negated partial
 //                                                 `all`/`any` is `{ not, partial: true }` because its unread term has no inverse
-// A condition that reads no width is `width: null`; one that reads a width the reader cannot follow is a gap row.
+// A name and a member of an object the draft computes (`L.labels`, `L: { labels: ! m }`) are followed to their value alike.
+// A condition that reads no width is `width: null`; one that reads a width the reader cannot follow, or names a member of a
+// computed object that cannot be found, is a gap row. A member of an sc-for item is neither: it is the item's own fact.
 import { parseLogic, resolveName, isThisMember, keyName, snippet, classMethod, readBinding } from './intake-ast.mjs';
-import { returnsOf, evalDeep } from './intake-ast-eval.mjs';
+import { ref, resolveRefs, returnsOf, evalDeep } from './intake-ast-eval.mjs';
 import { widthReader, numberOf } from './intake-breakpoints.mjs';
 import { stateObjects } from './intake-state-objects.mjs';
 import { renderValNode } from './intake-render-vals.mjs';
@@ -80,6 +82,29 @@ function stateKeyOf( idx, node, depth = 0 ) {
 		}
 	}
 	return null;
+}
+
+// The value nodes member `name` holds in the objects `terms` resolve to, unresolved so a ternary or a negation keeps its
+// test: one per alternative object; inside one merge or literal the last writer wins, spreads included.
+function memberNodes( idx, terms, name, depth = 0 ) {
+	if ( depth > MAX_DEPTH ) {
+		return [];
+	}
+	return terms.flatMap( ( t ) => {
+		if ( t.merge ) {
+			return [ ...t.merge ].reverse().map( ( m ) => memberNodes( idx, [ m ], name, depth + 1 ) ).find( ( hit ) => hit.length ) || [];
+		}
+		for ( const p of 'ObjectExpression' === t.node?.type ? [ ...t.node.properties ].reverse() : [] ) {
+			if ( 'ObjectProperty' === p.type && name === keyName( p ) ) {
+				return [ p.value ];
+			}
+			const hit = 'SpreadElement' === p.type ? memberNodes( idx, resolveRefs( idx, ref( p.argument, t.env ) ), name, depth + 1 ) : [];
+			if ( hit.length ) {
+				return hit;
+			}
+		}
+		return [];
+	} );
 }
 
 // The reader of one draft's logic: condOf( node ) → condition | null.
@@ -193,7 +218,12 @@ function conditionReader( idx, tags, file ) {
 					const rs = m && 'get' === m.kind ? returnsOf( idx, m ) : [];
 					return 1 === rs.length ? condOf( rs[ 0 ], depth + 1 ) : null;
 				}
-				return null;
+				// A member of the class state is what the state holds, not what one literal gave it.
+				if ( node.computed || stateKeyOf( idx, node ) ) {
+					return null;
+				}
+				const nodes = memberNodes( idx, resolveRefs( idx, ref( node.object ) ), node.property.name );
+				return 1 === nodes.length ? condOf( nodes[ 0 ], depth + 1 ) : null;
 			}
 			default:
 				return null;
@@ -203,8 +233,21 @@ function conditionReader( idx, tags, file ) {
 	// The node a renderVals key holds (lib/intake-render-vals.mjs).
 	const valueOfKey = ( key ) => renderValNode( idx, key );
 
-	// The condition of a template expression (the text between the braces of an sc-if value): a renderVals key, its
-	// negation, or a key compared with a string.
+	// The value a template name or a member of one (`L.labels`) holds: { node, lost }. `lost`: the object is one the draft
+	// computes, but the member cannot be found in it, or stands in several objects of which one reads a width.
+	const valueOf = ( n ) => {
+		if ( 'Identifier' === n.type ) {
+			return { node: valueOfKey( n.name ), lost: false };
+		}
+		if ( 'MemberExpression' !== n.type || n.computed ) {
+			return { node: null, lost: false };
+		}
+		const held = valueOf( n.object );
+		const nodes = held.node ? memberNodes( idx, resolveRefs( idx, ref( held.node ) ), n.property.name ) : [];
+		return { node: 1 === nodes.length ? nodes[ 0 ] : null, lost: held.lost || Boolean( held.node && ( ! nodes.length || ( nodes.length > 1 && nodes.some( ( x ) => wr.widthish( x ) ) ) ) ) };
+	};
+	// The condition of a template expression (the text between the braces of an sc-if value): a renderVals key or a member of
+	// one, its negation, or either compared with a string.
 	const ofTemplate = ( text ) => {
 		let ast;
 		try {
@@ -212,18 +255,18 @@ function conditionReader( idx, tags, file ) {
 		} catch {
 			return { error: 'the expression does not parse' };
 		}
-		const keyed = ( n ) => ( 'Identifier' === n.type ? valueOfKey( n.name ) : null );
+		const named = ( n ) => [ 'Identifier', 'MemberExpression' ].includes( n.type );
 		const go = ( n ) => {
 			if ( 'UnaryExpression' === n.type && '!' === n.operator ) {
 				const c = go( n.argument );
 				return c ? negate( c ) : null;
 			}
-			if ( 'Identifier' === n.type ) {
-				const v = keyed( n );
+			if ( named( n ) ) {
+				const v = valueOf( n ).node;
 				return v ? condOf( v ) : null;
 			}
-			if ( 'BinaryExpression' === n.type && [ '===', '!==', '==', '!=' ].includes( n.operator ) && 'Identifier' === n.left.type && 'StringLiteral' === n.right.type ) {
-				const v = keyed( n.left );
+			if ( 'BinaryExpression' === n.type && [ '===', '!==', '==', '!=' ].includes( n.operator ) && named( n.left ) && 'StringLiteral' === n.right.type ) {
+				const v = valueOf( n.left ).node;
 				const when = v && rangesOfSide( v )?.get( n.right.value );
 				return when ? ( /^==/.test( n.operator ) ? { bp: n.right.value, is: true, when: 1 === when.length ? when[ 0 ] : { any: when } } : negate( { bp: n.right.value, is: true, when: 1 === when.length ? when[ 0 ] : { any: when } } ) ) : null;
 			}
@@ -231,8 +274,8 @@ function conditionReader( idx, tags, file ) {
 		};
 		const head = ( n ) => ( 'UnaryExpression' === n.type ? head( n.argument ) : 'BinaryExpression' === n.type ? head( n.left ) : n );
 		const h = head( ast );
-		const v = 'Identifier' === h.type ? valueOfKey( h.name ) : null;
-		return { condition: go( ast ), widthish: Boolean( v && wr.widthish( v ) ), snippet: v ? snippet( idx, v, 100 ) : null, known: Boolean( v ) };
+		const { node: v, lost } = valueOf( h );
+		return { condition: go( ast ), lost, widthish: Boolean( v && wr.widthish( v ) ), snippet: v ? snippet( idx, v, 100 ) : null, known: Boolean( v ) };
 	};
 	// The width condition under which a `display` key's ternary shows the element (the branch that is not `none`), or null.
 	const ofDisplay = ( text ) => {
@@ -286,6 +329,8 @@ export function widthConditions( { source, scIfs, displays = [] } ) {
 			conditions[ s.key ] = { value: s.value, width: r.condition, ...( r.snippet ? { via: r.snippet } : {} ) };
 			if ( ! r.condition && r.widthish ) {
 				gaps.push( { construct: 'sc-if-width', draftId: s.key, error: `${ text } reads a width the reader cannot follow: ${ r.snippet }` } );
+			} else if ( ! r.condition && r.lost ) {
+				gaps.push( { construct: 'sc-if-width', draftId: s.key, error: `${ text } is a member of an object the draft computes, and its value cannot be followed` } );
 			}
 		}
 	}

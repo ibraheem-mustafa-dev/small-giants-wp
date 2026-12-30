@@ -5,5 +5,9 @@
  { "file": "lib/read-logic-conditions.mjs", "find": "const fromWidth = ( k ) => stateWriters( idx, k ).some( ( n ) => wr.widthRef( n ) );", "replace": "const fromWidth = () => false;", "why": "a key written from the width itself not a width key" },
  { "file": "lib/read-logic-conditions.mjs", "find": "list.some( hasWidth )", "replace": "false", "why": "a key whose token ranges hold a width comparison not a width key" },
  { "file": "lib/read-logic-conditions.mjs", "find": ".filter( ( p ) => 'ObjectProperty' === p.type ).map( ( p ) => keyName( p ) )", "replace": ".filter( ( p ) => false ).map( ( p ) => keyName( p ) )", "why": "state keys not read" },
- { "file": "lib/read-logic-conditions.mjs", "find": "seen.has( id ) || ( seen.add( id ), gaps.push( g ) );", "replace": "void id;", "why": "the reader's gaps not returned" }
+ { "file": "lib/read-logic-conditions.mjs", "find": "seen.has( id ) || ( seen.add( id ), gaps.push( g ) );", "replace": "void id;", "why": "the reader's gaps not returned" },
+ { "file": "lib/read-logic-conditions.mjs", "find": "return 1 === nodes.length ? condOf( nodes[ 0 ], depth + 1 ) : null;", "replace": "return null;", "why": "a member of a computed object inside the logic is not followed" },
+ { "file": "lib/read-logic-conditions.mjs", "find": "node: 1 === nodes.length ? nodes[ 0 ] : null, lost", "replace": "node: null, lost", "why": "a member of a computed object named by the template is not followed" },
+ { "file": "lib/read-logic-conditions.mjs", "find": "} else if ( ! r.condition && r.lost ) {", "replace": "} else if ( false ) {", "why": "a member that cannot be found is passed over in silence" },
+ { "file": "lib/read-logic-conditions.mjs", "find": "'SpreadElement' === p.type ? memberNodes", "replace": "false ? memberNodes", "why": "a member that comes in by a spread is not found" }
 ]
