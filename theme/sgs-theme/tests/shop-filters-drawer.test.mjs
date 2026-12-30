@@ -268,6 +268,9 @@ async function computedParts( page, breakpoint ) {
 	return out;
 }
 
+/** The one later difference from the moved rules: the open plain drawer's footer spans the sheet (tested on its own below). */
+const PLAIN_FOOTER_SPAN = /sgs-shop-filters-plain[^/]* \/ open footer (margin|padding)-(left|right|inline-start|inline-end):|sgs-shop-filters-plain[^/]* \/ open footer (perspective|transform)-origin:/;
+
 function differences( a, b ) {
 	const diffs = [];
 	for ( const key of Object.keys( a ) ) {
@@ -293,7 +296,7 @@ test( 'F-68: option saved at 782 (the default until 2026-12-04), every drawer pa
 		await oldPage.close();
 		await newPage.close();
 		assert.ok( Object.keys( a ).length === 9 && Object.keys( a[ 'is-enhanced / open' ].panel ).length > 300, 'the snapshot reads every property' );
-		assert.deepEqual( differences( a, b ), [], `at ${ width }` );
+		assert.deepEqual( differences( a, b ).filter( ( diff ) => ! PLAIN_FOOTER_SPAN.test( diff ) ), [], `at ${ width }` );
 	}
 } );
 
@@ -348,3 +351,38 @@ for ( const [ saved, cases ] of [
 		assert.deepEqual( wrong, [] );
 	} );
 }
+
+/** The open sheet's footer box and its first button, against the sheet's inner edges. */
+async function footerInsets( plain ) {
+	const page = await open( 375 );
+	await page.evaluate( ( on ) => {
+		document.body.classList.toggle( 'sgs-shop-filters-plain', on );
+		const d = document.getElementById( 'sgs-shop-filters' );
+		d.style.setProperty( '--sgs-filter-sheet-pad-x', '24px' );
+		d.showModal();
+	}, plain );
+	await page.waitForTimeout( 450 );
+	const insets = await page.evaluate( () => {
+		const d = document.getElementById( 'sgs-shop-filters' );
+		const box = d.getBoundingClientRect();
+		const left = box.left + d.clientLeft;
+		const right = left + d.clientWidth;
+		const footer = d.querySelector( '.sgs-shop-filters__sheet-footer' ).getBoundingClientRect();
+		const button = d.querySelector( '.sgs-shop-filters__apply' ).getBoundingClientRect();
+		return { footer: [ footer.left - left, right - footer.right ], button: [ button.left - left, right - button.right ], pad: parseFloat( getComputedStyle( d ).paddingLeft ) };
+	} );
+	await page.close();
+	return insets;
+}
+
+test( "the plain drawer's footer spans the sheet and its button keeps the sheet's side inset", async () => {
+	const got = await footerInsets( true );
+	assert.ok( got.pad > 0, 'the sheet has a side inset to span' );
+	assert.deepEqual( got.footer, [ 0, 0 ] );
+	assert.deepEqual( got.button, [ got.pad, got.pad ] );
+} );
+
+test( 'the standard drawer keeps its footer inside the sheet inset', async () => {
+	const got = await footerInsets( false );
+	assert.deepEqual( got.footer, [ got.pad, got.pad ] );
+} );

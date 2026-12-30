@@ -193,6 +193,12 @@
 		border-top: 1px solid var(--sgs-filter-line, var(--sgs-elevation-line));
 		background: var(--sgs-filter-surface, var(--sgs-elevation-1));
 	}
+
+	/* The plain drawer's footer spans the drawer like its header; its buttons keep the sheet's side inset. */
+	body.sgs-shop-filters-plain dialog.sgs-shop-filters:modal .sgs-shop-filters__sheet-footer {
+		margin-inline: calc(-1 * var(--sgs-sheet-pad-x, 20px));
+		padding-inline: var(--sgs-sheet-pad-x, 20px);
+	}
 }
 
 /* ── 8d-ii. The floating Filter button stays hidden from the breakpoint up ── */
