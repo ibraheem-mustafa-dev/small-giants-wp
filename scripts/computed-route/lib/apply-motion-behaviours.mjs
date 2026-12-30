@@ -7,6 +7,7 @@ import { finishedEffect } from './fill-motion.mjs';
 import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { declaredAttr } from './fill-behaviour.mjs';
 import { loadEffectOffers } from './motion-effects.mjs';
+import { hoverStateValues } from './motion-db.mjs';
 
 const canon = ( v ) => JSON.stringify( v, ( k, x ) => ( x && 'object' === typeof x && ! Array.isArray( x ) ? Object.fromEntries( Object.entries( x ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ) : x ) );
 const differs = ( have, want ) => Object.entries( want ).filter( ( [ k, v ] ) => canon( have?.[ k ] ) !== canon( v ) ).map( ( [ k ] ) => k );
@@ -114,7 +115,7 @@ export function behaviourWrites( { recs, allRecords, block, part, doc, saved, md
 				}
 			}
 			if ( b.hoverState ) {
-				const kept = Object.fromEntries( Object.entries( b.hoverState ).filter( ( [ k ] ) => mdb.field( 'hover.state', `values.${ k }` ) ) );
+				const kept = hoverStateValues( mdb, b.hoverState );
 				const el = ( doc.elements[ part ] ||= {} );
 				if ( Object.keys( kept ).length && differs( el.hover?.state?.values, kept ).length ) {
 					el.hover = { ...( el.hover || {} ), state: { ...( el.hover?.state || {} ), values: { ...( el.hover?.state?.values || {} ), ...kept } } };

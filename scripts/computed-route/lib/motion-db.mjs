@@ -58,3 +58,14 @@ export function motionDb( db ) {
 		effects: () => [ ...effects.keys() ],
 	};
 }
+
+// The hover values a recognised behaviour saves on an element (`values`: { <field>: <value> }), whole or not at all: some are right only
+// together (Follow pointer's angle is measured to its edge), so a database with no field for one of them is older than this checkout and
+// refused, with the cure run-versions.mjs::databaseCheck names, never written in part.
+export function hoverStateValues( mdb, values ) {
+	const missing = Object.keys( values ).filter( ( k ) => ! mdb.field( 'hover.state', `values.${ k }` ) );
+	if ( missing.length ) {
+		throw new Error( `the framework DB has no hover field ${ missing.join( ', ' ) } (motion_fields), so the hover values ${ JSON.stringify( values ) } cannot be saved whole: reseed it from this checkout (/sgs-update), or point SGS_FRAMEWORK_DB at a database seeded from it` );
+	}
+	return { ...values };
+}

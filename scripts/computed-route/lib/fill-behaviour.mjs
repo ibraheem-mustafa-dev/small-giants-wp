@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { openDb } from './db.mjs';
 import { setAttr } from './tree.mjs';
+import { hoverStateValues } from './motion-db.mjs';
 import { recogniseBehaviour, hostsFromTemplate } from './motion-behaviours.mjs';
 import { templateOf } from './motion-behaviour-settings.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
@@ -278,7 +279,7 @@ export function applyBehaviours( { items, n, target, doc, pending, written, cont
 			}
 			if ( b.hoverState ) {
 				const at = target;
-				const kept = Object.fromEntries( Object.entries( b.hoverState ).filter( ( [ k ] ) => mdb.field( 'hover.state', `values.${ k }` ) ) );
+				const kept = hoverStateValues( mdb, b.hoverState );
 				const el = ( doc.elements[ at ] ||= {} );
 				el.hover = { ...( el.hover || {} ), state: { ...( el.hover?.state || {} ), values: { ...( el.hover?.state?.values || {} ), ...kept } } };
 				pending.push( at );
