@@ -15,6 +15,7 @@ import { primeLive } from '../../parity/lib/prime.mjs';
 import { holdPosts, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { openDraft, openLive } from './pairs-page.mjs';
 import { fontsArrived, onFreshPage } from './page-fonts.mjs';
+import { placeholdersGone } from './live-placeholders.mjs';
 import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
 import { ledgerMatch, ledgerNow } from './apply-ledger.mjs';
@@ -662,19 +663,21 @@ export async function eachView( { browser, surface, width, forms, searched, visi
 			return tab;
 		} } : tabs;
 	};
-	// A view reached on an open page can draw words in a face not asked for before; a face that does not arrive starts the pair again.
+	// A view reached on an open page can draw words in a face not asked for before, or a part that is still loading; a face that does not
+	// arrive, and a placeholder that stays, start the pair again.
 	const what = `${ surface.name } ${ width }px`;
-	const shown = async ( pages ) => {
+	const shown = async ( pages, turn ) => {
 		await fontsArrived( pages.draft, { what: `${ what } ${ pages.view }, draft`, log: console.log } );
 		await fontsArrived( pages.live, { what: `${ what } ${ pages.view }, live`, log: console.log } );
+		await placeholdersGone( pages.live, { address: surface.cfg.live.url, turn, log: console.log } );
 		await visit( pages );
 	};
-	const pair = ( work ) => onFreshPage( browser, async ( fresh ) => {
+	const pair = ( work ) => onFreshPage( browser, async ( fresh, turn ) => {
 		const draft = await openDraft( preparedBrowser( fresh, { side: 'draft' } ), surface.cfg, width );
 		try {
 			const live = await openLive( primed( fresh ), surface.cfg, width );
 			try {
-				await work( draft, live );
+				await work( draft, live, turn );
 			} finally {
 				await live.close();
 			}
@@ -682,32 +685,32 @@ export async function eachView( { browser, surface, width, forms, searched, visi
 			await draft.close();
 		}
 	}, { what, log: console.log } );
-	await pair( async ( draft, live ) => {
+	await pair( async ( draft, live, turn ) => {
 		await visit( { draft, live, view: 'rest' } );
 		if ( forms.length ) {
 			await holdPosts( draft );
 			await holdPosts( live );
 			for ( let step = 2; step <= 6 && await nextStep( draft ) && await nextStep( live ); step++ ) {
-				await shown( { draft, live, view: `step ${ step }` } );
+				await shown( { draft, live, view: `step ${ step }` }, turn );
 			}
 		}
 	} );
-	forms.length && await pair( async ( draft, live ) => {
+	forms.length && await pair( async ( draft, live, turn ) => {
 		const blocks = Object.fromEntries( forms.map( ( r ) => [ r.key, 'sgs/form' ] ) );
 		for ( const [ page, side ] of [ [ draft, 'draft' ], [ live, 'live' ] ] ) {
 			await errorRead( page, { keys: forms.map( ( r ) => r.key ), finderOf: ( k ) => forms.find( ( r ) => r.key === k )[ side ], resolveSrc: resolveFinder.toString(), blocks } );
 		}
-		await shown( { draft, live, view: 'errors' } );
+		await shown( { draft, live, view: 'errors' }, turn );
 	} );
-	forms.length && await pair( async ( draft, live ) => {
+	forms.length && await pair( async ( draft, live, turn ) => {
 		await holdPosts( draft, SENT );
 		await holdPosts( live, SENT );
 		for ( let step = 2; step <= 6 && await nextStep( draft ) && await nextStep( live ); step++ );
 		if ( await sendForm( draft ) && await sendForm( live ) ) {
-			await shown( { draft, live, view: 'sent' } );
+			await shown( { draft, live, view: 'sent' }, turn );
 		}
 	} );
-	searched && await pair( async ( draft, live ) => {
+	searched && await pair( async ( draft, live, turn ) => {
 		for ( const page of [ draft, live ] ) {
 			const box = page.locator( 'input[type="search"]:visible, input[placeholder*="earch"]:visible' ).first();
 			if ( ! await box.count() ) {
@@ -716,7 +719,7 @@ export async function eachView( { browser, surface, width, forms, searched, visi
 			await box.fill( 'zzqxv' );
 			await page.waitForTimeout( 500 );
 		}
-		await shown( { draft, live, view: 'no results' } );
+		await shown( { draft, live, view: 'no results' }, turn );
 	} );
 }
 

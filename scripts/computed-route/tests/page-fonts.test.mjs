@@ -9,6 +9,7 @@ import { openDraft, openLive } from '../lib/pairs-page.mjs';
 import { fontsArrived, fontsMissing, onFreshPage, watchFonts } from '../lib/page-fonts.mjs';
 import { placeholdersGone, UNLOADED } from '../lib/live-placeholders.mjs';
 import { lettersIn, readLettersTwice } from '../lib/fill-read-letters.mjs';
+import { eachView } from '../lib/apply-space.mjs';
 
 let browser, server, url, opened, fontAnswer, skeleton;
 const HTML = () => `<!doctype html><style>@font-face{font-family:Own;src:url(/own.woff2)}p{font-family:Own}</style><div id="dc-root"><p>Rice</p></div>${ skeleton( opened ) ? '<div class="wp-block-totals"><span class="wc-block-components-skeleton__element">x</span></div>' : '' }`;
@@ -111,6 +112,28 @@ test( 'MUST FAIL: a clone still showing a loading placeholder is opened again; o
 	assert.equal( opened, 4 );
 	assert.equal( lines.length, 1 );
 	assert.match( fs.readFileSync( new URL( '../lib/apply-space.mjs', import.meta.url ), 'utf8' ), new RegExp( `closest\\( '\\[${ UNLOADED }\\]' \\)` ) );
+} );
+
+test( 'MUST FAIL: a loading placeholder that a later view of an open page draws has the pair opened again before it is read', async () => {
+	fontAnswer = () => 404;
+	// Typing in the search box draws a placeholder on the first live page that view opens (the fourth of the run) and on no later one.
+	skeleton = () => false;
+	const page = async ( ...o ) => {
+		const tab = await browser.newPage( ...o );
+		tab.waitForTimeout = async () => {};
+		const n = opened + 1;
+		await tab.addInitScript( ( late ) => addEventListener( 'DOMContentLoaded', () => {
+			document.body.insertAdjacentHTML( 'beforeend', '<input type="search">' );
+			late && document.querySelector( 'input' ).addEventListener( 'input', () => document.body.insertAdjacentHTML( 'beforeend', '<div class="wp-block-list"><i class="wc-block-components-skeleton__element">.</i></div>' ) );
+		} ), 4 === n );
+		return tab;
+	};
+	const seen = [];
+	await eachView( { browser: { newPage: page }, surface: { name: 'shop', cfg: { draft: { url }, live: { url: `${ url }?live` } } }, width: 900, forms: [], searched: true, visit: async ( { live, view } ) => {
+		seen.push( [ view, await live.locator( '.wp-block-list' ).count() ] );
+	} } );
+	assert.deepEqual( seen, [ [ 'rest', 0 ], [ 'no results', 0 ] ] );
+	assert.equal( opened, 6 );
 } );
 
 test( 'MUST FAIL: a width in letters is read twice, and one that differs is named and not used', async () => {
