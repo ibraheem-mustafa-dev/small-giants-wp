@@ -107,7 +107,7 @@
     "invented": "the comparison as a function (scratch/ec17-trial.mjs): a row-reverse block against a draft grid is allowed (both act down); a column block against a draft grid is refused"
    },
    "check": {
-    "run": "node A:/sgs-tmp/b30/join/list/verify-list-2/strip2.mjs (clone 8189 against draft 5393, with a trial of baseline on the step and its direct children); value check with A:/sgs-tmp/b30/fixplan/intents/EC-REST-17.json on eye-care-ward-end/home",
+    "run": "node A:/sgs-tmp/b30/join/list/verify-list-2/strip2.mjs (the clone 8189 before and after a trial of baseline on the step and its direct children; the draft's 24.25px and 47.5px are the checker's own reading on 5393); value check with A:/sgs-tmp/b30/fixplan/intents/EC-REST-17.json on eye-care-ward-end/home",
     "today": "rows 23.25px for 24.25px at 768 and 1440, 46.5px for 47.5px at 375; nothing written"
    },
    "verifier": {
@@ -120,5 +120,5 @@
    ]
   }
  ],
- "proposed": "2026-12-30T17:39:48.000Z"
+ "proposed": "2026-12-30T18:02:20.000Z"
 }
