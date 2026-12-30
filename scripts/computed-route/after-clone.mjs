@@ -5,10 +5,11 @@
 //
 //   node scripts/computed-route/after-clone.mjs <client> --out <folder> [--repo <checkout that ran the clone>] [--was <last result folder>]
 //        [--open <address of the clone>] [--surfaces a,b] [--widths 375,768,1440] [--rest] [--signed-in <cookie file>] [--jobs n|auto]
-//        [--reference <result folder>] [--run <run stamp>] [--within] [--rejudge]
+//        [--at <page>=<address on the clone>] [--reference <result folder>] [--run <run stamp>] [--within] [--rejudge]
 //
 // --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
-// first got worse in. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
+// first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
+// a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
 // newest whole run and every run since. --rejudge judges the saved views again, without a browser.
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +22,7 @@ import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
-import { neverSeen, outOfSight, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { neverSeen, outOfSight, restApart, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
 import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -30,7 +31,7 @@ const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f,
 const writeJson = ( f, v ) => fs.writeFileSync( f, `${ JSON.stringify( v, null, '\t' ) }\n` );
 
 export function argsOf( argv ) {
-	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false, within: false, reference: null, asked: null };
+	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false, within: false, reference: null, asked: null, at: {} };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const v = argv[ i ];
 		const next = () => argv[ ++i ] ?? ( () => {
@@ -46,6 +47,9 @@ export function argsOf( argv ) {
 			a.widths = next().split( ',' ).map( Number );
 		} else if ( '--jobs' === v ) {
 			a.jobs = jobsFlag( next() );
+		} else if ( '--at' === v ) {
+			const [ , key, to ] = next().match( /^([^=]+)=(.+)$/ ) ?? [];
+			a.at[ key ] = to;
 		} else if ( '--signed-in' === v ) {
 			a.signedIn = next();
 		} else if ( [ '--repo', '--out', '--was', '--open', '--run', '--reference' ].includes( v ) ) {
@@ -72,6 +76,9 @@ export async function read( args, log = console.log ) {
 	// The sign-in page of a site that also has an account page is not opened signed in: a signed-in customer never sees it.
 	const mine = site.surfaces.filter( ( s ) => /account/.test( s.key ) );
 	site.surfaces.forEach( ( s ) => ( s.cookies = ( mine.length ? mine.includes( s ) : isAccount( s ) ) ? cookies : null ) );
+	for ( const s of site.surfaces.filter( ( x ) => args.at[ x.key ] ) ) {
+		Object.assign( s, { liveUrl: new URL( args.at[ s.key ], site.home ).href, always: cookies } );
+	}
 	const own = ownWidths( readJson( path.join( args.repo, 'sites', args.client, 'build', 'intake', 'intake.json' ) ) );
 	const missing = [ ...site.missing ];
 	const jobs = [];
@@ -129,9 +136,11 @@ export function judged( folder, entries, sizesWas = null ) {
 	const far = new Map();
 	let knockOn = 0;
 	const things = new Map();
+	const load = ( v ) => readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
+	const elsewhere = restApart( got.index, load );
 	for ( const v of got.index ) {
-		const view = readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
-		const why = unfit( view, sizesWas?.get( viewKey( v ) ) );
+		const view = load( v );
+		const why = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v );
 		if ( why ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );

@@ -24,10 +24,68 @@ export function unfit( view, was = null ) {
 		if ( few( draft, clone ) || few( clone, draft ) ) {
 			return `the two sides show too different an amount to be the same thing${ when }: ${ draft } things read on the draft, ${ clone } on the clone`;
 		}
+		const state = apart( { ...v, state: view.state } );
+		if ( state ) {
+			return `${ state }${ when }`;
+		}
 	}
 	const now = sizesOf( view );
 	const lost = was ? [ 0, 1 ].filter( ( i ) => few( now[ i ], was[ i ] ) ) : [];
 	return lost.length ? `far less was read than last time: ${ lost.map( ( i ) => `${ now[ i ] } things on the ${ i ? 'clone' : 'draft' }, ${ was[ i ] } then` ).join( '; ' ) }` : null;
+}
+
+// What state a side's page is in, as its own words say it: what the basket comes to, how many lines it has, and whether someone is signed in.
+const seenWords = ( side ) => ( side?.items ?? [] ).filter( ( i ) => 'words' === i.kind && ! i.hidden && 'all' !== i.cut );
+const pence = ( s ) => ( /^\D{0,3}\s?\d[\d,]*(\.\d\d)?$/.test( s ) && /[^\d\s,.]|\.\d\d$/.test( s ) ? Math.round( 100 * Number( s.replace( /[^\d.]/g, '' ) ) ) : null );
+function stateOf( side ) {
+	const words = seenWords( side );
+	const amounts = {};
+	for ( const w of words ) {
+		const [ , label, inline ] = w.name.match( /^(sub-?total|(?:order |basket |estimated )?total)\b[\s:]*(.*)$/i ) ?? [];
+		if ( label ) {
+			const row = words.filter( ( o ) => o !== w && o.x > w.x && Math.abs( o.y + ( o.h / 2 ) - w.y - ( w.h / 2 ) ) < Math.max( o.h, w.h ) / 2 ).sort( ( a, b ) => a.x - b.x );
+			const said = pence( inline ) ?? pence( row.map( ( o ) => o.name ).join( '' ) ) ?? row.map( ( o ) => pence( o.name ) ).find( ( n ) => null !== n );
+			null === ( said ?? null ) || ( amounts[ /^sub/i.test( label ) ? 'subtotal' : 'total' ] ??= said );
+		}
+	}
+	const some = ( re ) => words.some( ( w ) => re.test( w.name ) );
+	const signedIn = some( /^(sign|log) ?out\b/i ) ? true : some( /^password\b/i ) || some( /^(sign|log) ?in to (see|view)\b/i ) ? false : null;
+	const every = ( side?.items ?? [] ).filter( ( i ) => 'words' === i.kind );
+	const all = every.map( ( w, n ) => pence( w.name ) ?? pence( `${ w.name }${ every[ n + 1 ]?.name ?? '' }` ) ).filter( ( n ) => null !== n );
+	return { amounts, all, lines: words.filter( ( w ) => '+' === w.name ).length, signedIn };
+}
+
+// Why the two sides are not the same page in the same state, or null: another sum in the basket, a filled basket beside an empty one, or a
+// customer signed in on one side only. A sum both sides agree on settles it, so one amount wrong on the clone is still found as a fault.
+// A view of one spot (something pointed at, typed in or reached) holds too little to say, so it goes by its page at rest (`restApart`).
+const SPOT = /(^|, )(pointing at|typing in|reaching) /;
+export function apart( view ) {
+	if ( SPOT.test( view.state ) ) {
+		return null;
+	}
+	const [ d, c ] = [ stateOf( view.draft ), stateOf( view.clone ) ];
+	if ( null !== d.signedIn && null !== c.signedIn && d.signedIn !== c.signedIn ) {
+		return `a customer is signed in on the ${ d.signedIn ? 'draft' : 'clone' } and nobody is on the ${ d.signedIn ? 'clone' : 'draft' }`;
+	}
+	const sum = ( n ) => ( n / 100 ).toFixed( 2 );
+	const both = [ 'subtotal', 'total' ].filter( ( k ) => k in d.amounts && k in c.amounts );
+	if ( both.length ) {
+		return both.some( ( k ) => d.amounts[ k ] === c.amounts[ k ] ) ? null : `the baskets are not the same: ${ both.map( ( k ) => `${ k } ${ sum( d.amounts[ k ] ) } on the draft, ${ sum( c.amounts[ k ] ) } on the clone` ).join( '; ' ) }`;
+	}
+	const [ has, not, side ] = Object.keys( d.amounts ).length ? [ d, c, 'clone' ] : [ c, d, 'draft' ];
+	const want = Object.values( has.amounts ).filter( Boolean );
+	if ( want.length && ! want.some( ( n ) => not.all.includes( n ) ) && ! ( has.lines && has.lines === not.lines ) ) {
+		return `the baskets are not the same: ${ sum( want[ 0 ] ) } in all on the ${ 'clone' === side ? 'draft' : 'clone' }, and no such sum on the ${ side }`;
+	}
+	return d.lines && c.lines && d.lines !== c.lines ? `the baskets are not the same: ${ d.lines } lines on the draft, ${ c.lines } on the clone` : null;
+}
+
+const spotOf = ( v ) => ( /^(pointing at|typing in|reaching) /.test( v.state ) ? `${ v.surface }|${ v.width }` : null );
+// The pages whose two sides stand in different states at rest: the answer for a view is why, or null. What is pointed at on such a page is not judged either.
+export function restApart( index, load ) {
+	const spots = new Set( index.map( spotOf ) );
+	const why = new Map( index.filter( ( v ) => 'rest' === v.state && spots.has( `${ v.surface }|${ v.width }` ) ).map( ( v ) => [ `${ v.surface }|${ v.width }`, apart( load( v ) ) ] ).filter( ( [ , w ] ) => w ) );
+	return ( v ) => why.get( spotOf( v ) ) ?? null;
 }
 
 export const viewKey = ( v ) => `${ v.surface }|${ v.width }|${ v.state }`;

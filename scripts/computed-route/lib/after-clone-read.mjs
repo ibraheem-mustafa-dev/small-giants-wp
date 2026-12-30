@@ -222,8 +222,9 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 }
 
 // One side of one surface, opened. `open` describes it: { cfg (walker config), url, side: 'draft' | 'live', width, state (a state of the config, or
-// null), before (what is done before the page is loaded: an async function of the page), storage (a browser's saved storage: a filled basket), empty, cookies }. Returns { page, h, close, missing }.
-export async function openSide( browser, { cfg, url, side, width, state = null, before = null, storage = null, empty = false, cookies = null } ) {
+// null), before (what is done before the page is loaded: an async function of the page), storage (a browser's saved storage: a filled basket), empty, cookies, first (what is done in
+// the draft before its state is set) }. Returns { page, h, close, missing }.
+export async function openSide( browser, { cfg, url, side, width, state = null, before = null, storage = null, empty = false, cookies = null, first = null } ) {
 	for ( let i = 1; ; i++ ) {
 		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 }, ...( storage ? { storageState: storage } : {} ) } );
 		try {
@@ -260,6 +261,7 @@ export async function openSide( browser, { cfg, url, side, width, state = null, 
 				continue;
 			}
 			cfg[ side ].open && await cfg[ side ].open( h );
+			draft && first && await first( page, h );
 			state?.[ side ] && await state[ side ]( h );
 			return { page, h, side, missing, close: () => ctx.close().catch( () => {} ) };
 		} catch ( e ) {

@@ -72,6 +72,34 @@ test( 'a side that holds far fewer things than the other, or than last time, is 
 	assert.equal( w.notCompared.length, 1 );
 } );
 
+// The basket view with words added to one or both sides, standing below what it holds: [ words, x, row ].
+const withWords = ( draft, clone ) => {
+	const v = copy( basket() );
+	const add = ( side, list ) => ( { ...side, items: [ ...side.items, ...list.map( ( [ name, x, row ], i ) => ( { ...copy( side.items.find( ( it ) => 'words' === it.kind ) ), name, x, y: 1200 + ( 40 * row ), w: 60, h: 20, n: 900 + i } ) ) ] } );
+	return { ...v, draft: add( v.draft, draft ), clone: add( v.clone, clone ) };
+};
+const why = ( t, view, more = [] ) => judged( folderOf( t, [ [ 'basket', 1440, 'rest', view ], ...more ] ), [] ).notChecked.map( ( m ) => m.why );
+
+test( 'the two sides in different states are not compared: another sum, a filled basket beside an empty one, another number of lines, a sign-in', ( t ) => {
+	assert.match( why( t, withWords( [ [ 'Total', 100, 0 ], [ '£0', 400, 0 ] ], [ [ 'Total', 100, 0 ], [ '£', 400, 0 ], [ '139.00', 410, 0 ] ] ) )[ 0 ], /baskets are not the same: total 0.00 on the draft, 139.00 on the clone/ );
+	assert.match( why( t, withWords( [ [ 'Total', 100, 0 ], [ '£30.45', 400, 0 ] ], [] ) )[ 0 ], /30.45 in all on the draft, and no such sum on the clone/ );
+	assert.match( why( t, withWords( [ [ '+', 100, 0 ], [ '+', 100, 1 ] ], [ [ '+', 100, 0 ] ] ) )[ 0 ], /2 lines on the draft, 1 on the clone/ );
+	assert.match( why( t, withWords( [ [ 'Password', 100, 0 ] ], [ [ 'Log out', 100, 0 ] ] ) )[ 0 ], /signed in on the clone and nobody is on the draft/ );
+} );
+
+test( 'what is pointed at goes by its page at rest, and is not judged where the page stands in another state', ( t ) => {
+	const spot = [ [ 'basket', 1440, 'pointing at "Shop"', basket() ], [ 'basket', 375, 'pointing at "Shop"', basket() ] ];
+	const got = judged( folderOf( t, [ [ 'basket', 1440, 'rest', withWords( [ [ 'Total', 100, 0 ], [ '£0', 400, 0 ] ], [ [ 'Total', 100, 0 ], [ '£9', 400, 0 ] ] ) ], ...spot ] ), [] );
+	assert.deepEqual( got.index.map( ( v ) => v.width ), [ 375 ] );
+	assert.equal( got.notChecked.length, 2 );
+} );
+
+test( 'NEGATIVE CONTROL: the same basket written another way, or one sum wrong beside an equal one, is compared', ( t ) => {
+	assert.deepEqual( why( t, withWords( [ [ 'Total', 100, 0 ], [ '£139', 400, 0 ] ], [ [ 'Total', 100, 0 ], [ '£', 400, 0 ], [ '139.00', 410, 0 ] ] ) ), [] );
+	assert.deepEqual( why( t, withWords( [ [ 'Subtotal', 100, 0 ], [ '£26.50', 400, 0 ], [ 'Total', 100, 1 ], [ '£30.45', 400, 1 ] ], [ [ 'Subtotal', 100, 0 ], [ '£26.50', 400, 0 ], [ 'Total', 100, 1 ], [ '£26.50', 400, 1 ] ] ) ), [] );
+	assert.deepEqual( why( t, withWords( [ [ 'Email', 100, 0 ] ], [ [ 'Email', 100, 0 ], [ 'Password', 100, 1 ] ] ) ), [] );
+} );
+
 test( 'NEGATIVE CONTROL: a view missing one thing is judged, and the thing is said to be missing', ( t ) => {
 	const v = basket();
 	const words = v.clone.items.find( ( i ) => 'words' === i.kind && /^Nothing in here/.test( i.name ) );

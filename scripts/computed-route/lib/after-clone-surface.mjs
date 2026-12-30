@@ -63,12 +63,12 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 // Opens both sides of a surface at a width, in a named state (the first when none), at rest and ready to read.
 async function open( browser, surface, { width, state = null, fresh = false, member = false } ) {
 	const { cfg, draftUrl, liveUrl, basket } = surface;
-	const cookies = member ? surface.cookies : null;
+	const cookies = member ? surface.cookies : surface.always ?? null;
 	const first = LAYOUT.test( cfg.states[ 0 ]?.name ) ? null : cfg.states[ 0 ];
 	const one = async ( s, to = state ) => {
 		const empty = EMPTY.test( to?.name ?? '' );
 		const storage = basket && ! empty ? await basket[ s ]( browser, fresh ) : null;
-		const o = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: to ?? first, storage, empty, cookies } );
+		const o = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: to ?? first, storage, empty, cookies, first: empty ? null : basket?.first } );
 		try {
 			o.busy = ( await settle( o.page, { scroll: ! isOverlay( cfg ) } ) ).busy;
 			o.root = await rootOf( o, cfg );
@@ -93,6 +93,7 @@ async function open( browser, surface, { width, state = null, fresh = false, mem
 		await setLock( o.page, false );
 		await o.h.goto( 'draft' === s ? draftUrl : liveUrl );
 		cfg[ sideOf( s ) ].open && await cfg[ sideOf( s ) ].open( o.h );
+		'draft' === s && basket?.first && ! EMPTY.test( state?.name ?? '' ) && await basket.first( o.page, o.h );
 		( state ?? first )?.[ sideOf( s ) ] && await ( state ?? first )[ sideOf( s ) ]( o.h );
 		await settle( o.page, { scroll: ! isOverlay( cfg ) } );
 		await rootOf( o, cfg );
