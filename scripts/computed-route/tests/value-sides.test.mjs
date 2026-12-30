@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, holdSide, pruneSides, rereadSide, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -27,6 +27,7 @@ test( 'the oldest sides go, and one a check still at work holds stays', () => {
 	holdSide( store, 'b', gonePid() );
 	pruneSides( store, 2 );
 	assert.deepEqual( left( store ), [ 'a', 'c', 'd' ] );
+	assert.doesNotThrow( () => removeSide( path.join( store, 'sides' ), 'b' ), 'a side another check removed first is no crash' );
 	fs.rmSync( store, { recursive: true, force: true } );
 } );
 

@@ -290,17 +290,20 @@ const KEEP_SIDES = 6;
 // it is renamed first, so it goes whole or not at all.
 export function pruneSides( store, keep = KEEP_SIDES ) {
 	const root = path.join( store, 'sides' );
-	const old = fs.readdirSync( root ).filter( ( d ) => fs.existsSync( path.join( root, d, 'SIDE.json' ) ) ).map( ( d ) => [ d, fs.statSync( path.join( root, d, 'SIDE.json' ) ).mtimeMs ] ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).slice( keep );
-	for ( const [ d ] of old.filter( ( [ id ] ) => ! holders( root, id ).length ) ) {
-		const going = path.join( root, `${ d }.going` );
-		try {
-			fs.renameSync( path.join( root, d ), going );
-			fs.rmSync( going, { recursive: true, force: true } );
-			fs.rmSync( path.join( root, `${ d }.held` ), { recursive: true, force: true } );
-		} catch ( e ) {
-			if ( ! [ 'EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY' ].includes( e.code ) ) {
-				throw e;
-			}
+	const used = ( d ) => fs.statSync( path.join( root, d, 'SIDE.json' ), { throwIfNoEntry: false } )?.mtimeMs;
+	const old = fs.readdirSync( root ).map( ( d ) => [ d, used( d ) ] ).filter( ( [ , at ] ) => at ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).slice( keep );
+	old.filter( ( [ id ] ) => ! holders( root, id ).length ).forEach( ( [ id ] ) => removeSide( root, id ) );
+}
+// One side's folder, which another check may be removing at the same moment.
+export function removeSide( root, id ) {
+	const going = path.join( root, `${ id }.going` );
+	try {
+		fs.renameSync( path.join( root, id ), going );
+		fs.rmSync( going, { recursive: true, force: true } );
+		fs.rmSync( path.join( root, `${ id }.held` ), { recursive: true, force: true } );
+	} catch ( e ) {
+		if ( ! [ 'ENOENT', 'EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY' ].includes( e.code ) ) {
+			throw e;
 		}
 	}
 }
