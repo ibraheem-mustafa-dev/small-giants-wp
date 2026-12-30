@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { resolve } from '../lib/resolve.mjs';
+import { resolveProperty } from '../lib/fill-prop.mjs';
 import { enumValues, holdsValue, mapTiers } from '../lib/resolve-enum.mjs';
 
 const db = openDb();
@@ -104,6 +105,20 @@ test( 'a stated ch width the list lacks is a shape gap, never a value whose pixe
 	const r = intro( every( '57ch' ), every( '449.5px' ) );
 	assert.equal( r.gap, 'shape' );
 	assert.match( r.detail, /none is the 57ch the draft states/ );
+} );
+
+// Fill's property route (lib/fill-prop.mjs::resolveProperty), where the draft's stated values arrive beside its computed ones.
+const INTRO = '.sgs-choice-flow-question__intro';
+const fillIntro = ( stated ) => resolveProperty( { node: { attributes: {} }, block: 'sgs/choice-flow-question', prop: 'max-width', draft: every( '589.744px' ), stated, baseline: () => 'none', slots: [ INTRO ], calibration: { elements: {}, settings: { introWidth: { slot: INTRO, slots: [ INTRO ], property: 'max-width', enumReads: chReads } } }, db, snapshot, log: [] } );
+
+test( 'MUST FAIL: Fill\'s property route passes the draft\'s stated ch width to the resolver', () => {
+	const r = fillIntro( every( '58ch' ) );
+	assert.equal( r.status, 'written', r.detail );
+	assert.deepEqual( written( r ), [ [ 'introWidth', '58' ] ] );
+} );
+
+test( 'NEGATIVE CONTROL: with no stated value the route matches the list by pixels only, and reports the gap', () => {
+	assert.equal( fillIntro( null ).status, 'gap' );
 } );
 
 test( 'NEGATIVE CONTROL: a width the draft states in pixels, and a keyword list, still match by what they paint', () => {
