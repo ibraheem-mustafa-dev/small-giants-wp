@@ -342,7 +342,7 @@ test( 'the stage fails when it writes no result of its own, and passes with diff
 // --- the register's items
 
 const thing = ( o = {} ) => ( { surface: 'shop', name: 'Total', kind: 'words', ref: 'cr-ref-shop-4', block: 'sgs-text', part: 'sgs-text', seen: [], ...o } );
-const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] } } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw: 'the total', page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ] } )[ 0 ];
+const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] }, raw = 'the total' } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw, page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ] } )[ 0 ];
 const tie = { surface: 'shop', name: '^total$', what: '^colour$' };
 
 test( 'a tied item is cured when its thing was met and that kind of difference is gone, not cured while it stands', () => {
@@ -350,6 +350,17 @@ test( 'a tied item is cured when its thing was met and that kind of difference i
 	assert.equal( judgeOne( [ tie ], { rows: [ row() ] } ).verdict, 'not cured' );
 	assert.equal( judgeOne( [ tie ], { rows: [ row( { what: 'weight' } ) ] } ).verdict, 'cured' );
 	assert.equal( judgeOne( [ tie, { ...tie, what: '^weight$' } ], { rows: [ row() ] } ).verdict, 'partly' );
+} );
+
+test( '"cured" needs the exact thing, page and kind of difference the item names', () => {
+	const raw = 'the switch is lighter and its knob larger';
+	assert.equal( judgeOne( [ { ...tie, what: '^size$' } ], { raw, things: [ thing( { kind: 'box' } ) ] } ).verdict, 'cured' );
+	const lighter = judgeOne( [ { ...tie, what: '^size$' } ], { raw, things: [ thing( { kind: 'box' } ) ], rows: [ row( { kind: 'box', what: 'ground' } ) ] } );
+	assert.equal( lighter.verdict, 'could not be checked' );
+	assert.match( lighter.values[ 0 ], /^ground of "Total"/ );
+	assert.equal( judgeOne( [ { ...tie, what: '^(height|size)' } ], { things: [ thing( { kind: 'words' } ) ] } ).verdict, 'could not be checked', 'the words in a box do not show how tall it is' );
+	assert.equal( judgeOne( [ { name: '^total$', what: '^colour$' } ] ).verdict, 'could not be checked', 'a tie without a page' );
+	assert.equal( judgeOne( [ { surface: 'shop', name: '^total$' } ] ).verdict, 'could not be checked', 'a tie without a kind of difference' );
 } );
 
 test( 'an item is never guessed: a thing not met, a state not read, or no tie at all could not be checked', () => {
