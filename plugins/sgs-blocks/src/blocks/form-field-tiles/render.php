@@ -400,6 +400,8 @@ $sgs_ft_supports_css .= sgs_emit_tier_decls(
 
 // ── The tile's hover and keyboard-focus shadow, through the shared hover pair (touch-guarded hover plus :focus-visible).
 // The motion hover state's shadow timing rides on the tile's motion transition list; an unset shadow prints nothing.
+// Where the chosen tile has a shadow of its own, only tiles that are not chosen take this one, so it keeps its own under
+// the pointer and the keyboard.
 $sgs_ft_hover_shadow = sgs_shadow_decls(
 	$attributes,
 	array(
@@ -411,7 +413,7 @@ $sgs_ft_hover_shadow = sgs_shadow_decls(
 	'sgs/form-field-tiles'
 );
 if ( array() !== $sgs_ft_hover_shadow['hover'] ) {
-	$sgs_ft_supports_css .= sgs_hover_state_rules( $sgs_ft_tile_sel, implode( ';', $sgs_ft_hover_shadow['hover'] ) . ';', ':has(input:focus-visible)' );
+	$sgs_ft_supports_css .= sgs_hover_state_rules( array() !== $sgs_ft_selected_shadow['normal'] ? $sgs_ft_tile_rest_sel : $sgs_ft_tile_sel, implode( ';', $sgs_ft_hover_shadow['hover'] ) . ';', ':has(input:focus-visible)' );
 }
 
 // ── The chosen tile's tick: colour, circle fill, size and (corner badge) distance from the top and end edges. The

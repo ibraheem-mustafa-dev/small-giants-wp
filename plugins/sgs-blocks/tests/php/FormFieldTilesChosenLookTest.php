@@ -83,6 +83,30 @@ final class FormFieldTilesChosenLookTest extends TestCase {
 		$this->assertStringNotContainsString( 'translate:', $out['html'] );
 	}
 
+	public function test_a_chosen_tile_with_its_own_shadow_keeps_it_on_hover_and_keyboard_focus(): void {
+		$hover = array(
+			'tileHoverShadow'       => '0px 0px 0px 0px',
+			'tileHoverShadowColour' => '#000000',
+		);
+		$out   = $this->render_block(
+			'sgs/form-field-tiles',
+			$this->attrs(
+				array_merge(
+					$hover,
+					array(
+						'tileSelectedShadow'       => '3px 3px 0px 0px',
+						'tileSelectedShadowColour' => '#000000',
+					)
+				)
+			)
+		);
+		$this->assertMatchesRegularExpression( '/:not\(\.sgs-form-tile--selected\):not\(:has\(input:checked\)\):has\(input:focus-visible\)\{[^}]*box-shadow:/', $out['html'] );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-form-tile:(?:hover|has\(input:focus-visible\))\{[^}]*box-shadow:/', $out['html'] );
+
+		$plain = $this->render_block( 'sgs/form-field-tiles', $this->attrs( $hover ) );
+		$this->assertMatchesRegularExpression( '/\.sgs-form-tile:has\(input:focus-visible\)\{[^}]*box-shadow:/', $plain['html'] );
+	}
+
 	public function test_unset_settings_leave_the_chosen_rule_alone(): void {
 		$out = $this->render_block( 'sgs/form-field-tiles', $this->attrs() );
 		$this->assertStringNotContainsString( 'translate:', $out['html'] );
