@@ -282,3 +282,32 @@ test( 'a sheen made see-through by its layer and one drawn in see-through colour
 		await page.close();
 	}
 } );
+
+test( 'a row that rolls sideways is read where it stood, though a card far along it had to be looked at first', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setContent( `<body style="margin:0"><main><h1>Boxes</h1><div class="r" style="display:flex;overflow-x:auto;width:600px">${ [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `<p class="in" style="flex:0 0 400px;opacity:0">Card ${ n }</p>` ).join( '' ) }</div></main><script>
+			new IntersectionObserver( ( all ) => all.forEach( ( { target: e, isIntersecting: on } ) => { if ( on ) { setTimeout( () => ( e.style.opacity = 1 ), 100 ); } } ) ).observe( document.querySelectorAll( '.in' )[ 4 ] );
+			document.querySelectorAll( '.in' ).forEach( ( e, n ) => 4 === n || ( e.style.opacity = 1 ) );
+		</script></body>`, { waitUntil: 'load' } );
+		await settle( page );
+		await readPage( page );
+		assert.deepEqual( await page.evaluate( () => [ document.querySelector( '.r' ).scrollLeft, getComputedStyle( document.querySelectorAll( '.in' )[ 4 ] ).opacity ] ), [ 0, '1' ] );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a ring that swells without end is read at its start, though it began only after the page had settled', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setContent( '<body style="margin:0"><style>@keyframes swell{to{width:300px}}.on{animation:swell 1s linear infinite}</style><main><h1>Track record</h1><div class="ring" style="width:100px;height:40px;background:red"></div></main></body>', { waitUntil: 'load' } );
+		await settle( page );
+		await page.evaluate( () => document.querySelector( '.ring' ).classList.add( 'on' ) );
+		await page.waitForTimeout( 350 );
+		const got = await readPage( page );
+		assert.equal( got.items.find( ( i ) => 'box' === i.kind && 40 === i.h ).w, 100 );
+	} finally {
+		await page.close();
+	}
+} );

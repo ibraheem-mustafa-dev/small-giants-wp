@@ -22,5 +22,7 @@
 	{"file": "../parity/lib/visitor-read.mjs", "find": "|| t + b >= 100 || l + R >= 100;", "replace": ";", "why": "a layer cut to nothing from one edge is read"},
 	{"file": "../parity/lib/visitor-read.mjs", "find": "i.opacity = '1.00';", "replace": "", "why": "a sheen see-through by its layer and one in see-through colours differ"},
 	{"file": "lib/after-clone-count.mjs", "find": "cutAway( css( e ).clipPath ) ||", "replace": "", "why": "a layer waiting to open is counted, so a whole reading looks short"},
-	{"file": "../parity/lib/visitor-read.mjs", "find": "|| ( full && /^0( |$)/.test( c.scale ) )", "replace": "", "why": "a mark drawn down to nothing by its scale is read as a box in sight"}
+	{"file": "../parity/lib/visitor-read.mjs", "find": "|| ( full && /^0( |$)/.test( c.scale ) )", "replace": "", "why": "a mark drawn down to nothing by its scale is read as a box in sight"},
+	{"file": "lib/after-clone-read.mjs", "find": "// What moves without end can start after the page has settled (once it is scrolled to, or after a press): it is held at its start again.\n\tawait page.evaluate( holdEndlessAnimations );", "replace": "// What moves without end can start after the page has settled (once it is scrolled to, or after a press): it is held at its start again.", "why": "a ring that swells without end is read wherever it had got to"},
+	{"file": "lib/after-clone-read.mjs", "find": "back.forEach( ( [ r, [ l, t ] ] ) => r.scrollTo( { left: l, top: t, behavior: 'instant' } ) );", "replace": "", "why": "a row that had to be turned to look at a card is read turned"}
 ]
