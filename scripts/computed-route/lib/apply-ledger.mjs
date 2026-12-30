@@ -16,8 +16,9 @@ const BLOCK_SLUG = /^sgs\/[\w-]+$/;
 const blockOf = ( r ) => r.block ?? ( BLOCK_SLUG.test( String( r.node ?? '' ).trim() ) ? String( r.node ).trim() : null );
 
 export function ledgerIndex( rows = [], { surfaces = null, writable = null } = {} ) {
-	// An entry about what the group sweep saw (lib/sweep-verdict.mjs, `seen`) names no element and rules no write.
-	const index = rows.filter( ( r ) => undefined === r.seen ).map( ( r ) => ( {
+	// An entry about what the group sweep saw (lib/sweep-verdict.mjs, `seen`) names no element and rules no write; neither does a
+	// text colour not copied (`textColour`), which changes what Fill reads off the draft.
+	const index = rows.filter( ( r ) => undefined === r.seen && undefined === r.textColour ).map( ( r ) => ( {
 		id: r.id,
 		refs: String( r.node ?? '' ).match( /cr-ref-[\w-]+/g ) || [],
 		scope: words( r.scope ),

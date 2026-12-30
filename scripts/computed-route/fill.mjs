@@ -95,6 +95,7 @@ import { motionWrites, widestSample } from './lib/fill-motion.mjs';
 import { openWords } from './lib/motion-states.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
 import { draftCssOf, templateOf } from './lib/fill-behaviour.mjs';
+import { recolourDraftRead, recolourLooks, textColourRuling } from '../parity/lib/text-colour-ruling.mjs';
 import { groupBindings, noFactsWarning } from './lib/fill-binding-group.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
@@ -368,6 +369,10 @@ export async function fillSurface( o ) {
 		if ( astray.length ) {
 			throw new Error( `agreed differences that match nothing:\n- ${ astray.join( '\n- ' ) }` );
 		}
+		// A text colour the site's register says is not copied is replaced here, in what was read, so every writer works from the colour it writes (parity/lib/text-colour-ruling.mjs).
+		const textRuling = textColourRuling( divergenceLedger.entries() );
+		const recoloured = recolourDraftRead( reads, textRuling ) + recolourLooks( [ ...formSent.views.values() ], textRuling );
+		recoloured && log( `text colour: ${ recoloured } read value(s) take the colour the register writes` );
 		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries(), calFor } );
 		divergenceLedger.add( inlineLines.ledger );
 		inlineLines.lines.forEach( ( line ) => log( `inline line: ${ line }` ) );

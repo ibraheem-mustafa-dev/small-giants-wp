@@ -5,6 +5,7 @@ import path from 'path';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { blockClass as slugClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { rulesTextColour, textColourProblems } from '../../parity/lib/text-colour-ruling.mjs';
 import { replaceFile, withFileLock } from './file-lock.mjs';
 
 // Rule names an entry may use instead of a value, each with its meaning. An unknown rule name fails the run.
@@ -49,6 +50,7 @@ export function validate( entries ) {
 		if ( undefined !== e.register && ( ! Array.isArray( e.register ) || ! e.register.length || e.register.some( ( id ) => 'string' !== typeof id || ! id ) ) ) {
 			problems.push( `entry ${ e.id } register must be a non-empty list of register item ids` );
 		}
+		problems.push( ...textColourProblems( e ) );
 		if ( ! /^\d{4}-\d{2}-\d{2} \S/.test( e.decided || '' ) ) {
 			problems.push( `entry ${ e.id } decided must be "YYYY-MM-DD <source>"` );
 		}
@@ -90,7 +92,7 @@ export function match( entries, row ) {
 	const stateOk = ( e ) => '*' === e.state || ( 'hover' === e.state ? 'hover' === row.kind : e.state === row.state );
 	const hits = entries.filter( ( e ) => stateOk( e ) &&
 		( e.pseudo ?? null ) === ( row.pseudo ?? null ) &&
-		( '*' === e.property || e.property === row.property ) &&
+		( e.textColour ? rulesTextColour( e, row ) : '*' === e.property || e.property === row.property ) &&
 		( ! e.widths || e.widths.includes( row.width ) ) &&
 		( undefined === e.path || !! rowPaths( row )?.includes( e.path ) ) &&
 		( undefined === row.part || partCovers( e.part, row.part ) ) &&

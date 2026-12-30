@@ -201,5 +201,24 @@
     },
     "reason": "The draft's line reads \"Frame only · Size M\"; the clone's reads \"Frame only · Colour Gold · Size M\", with the frame's own colour and size. Taking the colour out of the line also takes it out of the customer's order pages and emails, the shop's new-order email and PayPal's line, and the settings cannot hide it in the bag alone.",
     "decided": "2026-12-30 Bean's ruling (keep the colour in the bag)"
+  },
+  {
+    "id": "B-13",
+    "scope": "Every surface: the draft's two pale reading tones, as the colour of words",
+    "node": "*",
+    "state": "*",
+    "property": "text-colour",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "textColour": {
+      "notCopied": [
+        "#6B655E",
+        "#77716A"
+      ],
+      "written": "#141414"
+    },
+    "reason": "Bean: \"The colour is correct, we banned that weird light grey from being cloned because it's awful to read.\" \"I just hate those muted text colours because they make it so hard to read the text\". Chosen: a one-off for this site; the two tones the draft's token file labels as its pale reading text are not copied and that text takes the main text colour. The disabled and faint tones stay as the draft has them.",
+    "decided": "2026-12-30 Bean's ruling"
   }
 ]
