@@ -3159,5 +3159,149 @@
     "added_commit": null,
     "budget_ms": 8000,
     "order": 355
+  },
+  {
+    "id": "test-product-card-price-pin",
+    "cmd": "node scripts/tests/test-product-card-price-pin.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 30000,
+    "order": 356
+  },
+  {
+    "id": "test-testimonial-review-footer",
+    "cmd": "node scripts/tests/test-testimonial-review-footer.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 357
+  },
+  {
+    "id": "test-choice-flow-strip-name",
+    "cmd": "node scripts/tests/test-choice-flow-strip-name.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 358
+  },
+  {
+    "id": "test-choice-flow-summary-effect",
+    "cmd": "node scripts/tests/test-choice-flow-summary-effect.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 359
+  },
+  {
+    "id": "test-commerce-note-link",
+    "cmd": "node scripts/tests/test-commerce-note-link.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 360
+  },
+  {
+    "id": "check-form-column-zero-floor",
+    "cmd": "node tests/playwright/form-column-zero-floor.check.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 361
+  },
+  {
+    "id": "test-shop-filter-groups",
+    "cmd": "node ../../theme/sgs-theme/tests/shop-filter-groups.test.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 30000,
+    "order": 362
+  },
+  {
+    "id": "test-shop-filters-drawer",
+    "cmd": "node ../../theme/sgs-theme/tests/shop-filters-drawer.test.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 240000,
+    "order": 363
+  },
+  {
+    "id": "shop-filters-first-paint-standalone",
+    "cmd": "php ../../theme/sgs-theme/tests/run-shop-filters-first-paint-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 364
+  },
+  {
+    "id": "account-area-extras-standalone",
+    "cmd": "php tests/php/run-account-area-extras-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 365
+  },
+  {
+    "id": "account-order-names-standalone",
+    "cmd": "php tests/php/run-account-order-names-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 366
+  },
+  {
+    "id": "account-cells-standalone",
+    "cmd": "php tests/php/run-account-cells-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 367
+  },
+  {
+    "id": "account-r14-standalone",
+    "cmd": "php tests/php/run-account-r14-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 368
+  },
+  {
+    "id": "account-address-editor-standalone",
+    "cmd": "php tests/php/run-account-address-editor-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 369
+  },
+  {
+    "id": "account-register-redirect-standalone",
+    "cmd": "php tests/php/run-account-register-redirect-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 370
+  },
+  {
+    "id": "check-undeclared-hover-settings",
+    "cmd": "python scripts/check-undeclared-hover-settings.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 371
+  },
+  {
+    "id": "check-undeclared-hover-settings-selftest",
+    "cmd": "python scripts/check-undeclared-hover-settings.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 372
+  },
+  {
+    "id": "test-check-undeclared-hover-settings",
+    "cmd": "python tests/py/test_check_undeclared_hover_settings.py",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 373
   }
 ]
