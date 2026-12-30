@@ -292,6 +292,7 @@ describe( 'the Rotate driver switch', () => {
 			'followPointer',
 			'maxAngle',
 			'axisLock',
+			'followEdge',
 			'resetDuration',
 			'resetEasing',
 		].forEach( ( key ) => expect( layer.values[ key ] ).toBeUndefined() );

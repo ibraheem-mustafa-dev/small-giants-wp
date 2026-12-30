@@ -25,10 +25,24 @@ function angleOf( f ) {
 	return null === k ? stated : Math.round( k * 0.5 * 10 ) / 10;
 }
 
-// fx-follow-pointer.js reaches the largest angle FOLLOW_EDGE in from each side of the box, where a draft's formula reaches
-// it at the side itself: the angle saved is the draft's less that share, so the two turn alike across the card.
+// Unless the element holds an edge of its own, fx-follow-pointer.js reaches the largest angle FOLLOW_EDGE in from each side
+// of the box, where a draft's formula reaches it at the side itself: the angle saved is the draft's less that share, so the
+// two turn alike across the card.
 export const FOLLOW_EDGE = 0.05;
 const followAngle = ( deg ) => null === deg ? null : Math.round( deg * ( 1 - 2 * FOLLOW_EDGE ) * 10 ) / 10;
+
+// The angle written as nothing but the distance from the centre times a factor: HYPOT as one whole term of the rotation's
+// text, no other term scaling it. BENT is what makes a formula's angle leave that straight line (a function, a power, a
+// choice) or states a maximum of its own.
+const WHOLE = new RegExp( String.raw`(?:^|=|\$\{|['"\x60]\s*\+)[\s(]*(?:Math\.)?${ HYPOT.source }[\s)]*(?:\.toFixed\(\s*\d*\s*\)[\s)]*)?(?:$|\}|\+\s*['"\x60]|deg)`, 'i' );
+const BENT = /\b(?!hypot\b|toFixed\b)[a-z]\w*\s*\(|\*\*|\?|\bmax\b/i;
+
+// The tilt values a rotation formula gives: { maxAngle, followEdge }. A straight line from the centre to the side holds the
+// draft's own angle at the side itself (`followEdge` 0); every other formula its angle less FOLLOW_EDGE's share and no edge.
+function tiltValuesOf( f ) {
+	const straight = WHOLE.test( f ) && ! BENT.test( f );
+	return { maxAngle: straight ? angleOf( f ) : followAngle( angleOf( f ) ), followEdge: straight ? 0 : null };
+}
 
 // A script-written rotation from the pointer's position: a tilt (the hover state's followPointer), with a glare layer
 // when the same handler writes the pointer position into custom properties for a highlight. `glareValues` are read from
@@ -40,13 +54,13 @@ export function tiltOf( r, ctx = {} ) {
 		return null;
 	}
 	const f = words( rot.formula );
-	const angle = followAngle( angleOf( f ) );
+	const { maxAngle: angle, followEdge } = tiltValuesOf( f );
 	const own = list.filter( ( q ) => /^--/.test( nameOf( q ) ) && fromPointer( q ) );
 	const companions = ( ctx.records || [] ).filter( ( o ) => o !== r && pointerVarsOf( o ) && sameElement( o, r ) );
 	const glare = own.length > 0 || companions.length > 0;
 	const rows = null === angle ? [ { field: 'maxAngle', reason: `the tilt's formula "${ f }" states no largest angle Follow pointer can hold, so its own default angle stands` } ] : [];
 	const read = glare ? glareValuesOf( r, ctx, [ ...own, ...companions.flatMap( props ) ].map( nameOf ) ) : { values: {}, hostValues: {}, rows: [] };
-	return { hoverState: compact( { followPointer: true, maxAngle: angle } ), glare, glareValues: read.values, hostValues: read.hostValues, rows: [ ...rows, ...read.rows ] };
+	return { hoverState: compact( { followEdge, followPointer: true, maxAngle: angle } ), glare, glareValues: read.values, hostValues: read.hostValues, rows: [ ...rows, ...read.rows ] };
 }
 
 // The highlight a glare layer paints, from its declared `background`: `radial-gradient( <shape> at <x> <y>, <colour>,

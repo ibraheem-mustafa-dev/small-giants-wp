@@ -57,6 +57,9 @@ export const FIELD_LABELS = Object.freeze( {
 			{ value: 'y', label: __( 'Y only', 'sgs-blocks' ) },
 		],
 	},
+	followEdge: {
+		label: __( 'Distance from the edge at the full angle', 'sgs-blocks' ),
+	},
 	resetDuration: { label: __( 'Reset duration', 'sgs-blocks' ) },
 	resetEasing: { label: __( 'Reset easing', 'sgs-blocks' ) },
 	opacity: { label: __( 'Opacity on hover', 'sgs-blocks' ) },
@@ -134,6 +137,7 @@ export const HOVER_GROUPS = Object.freeze( [
 			pointerKeys: [
 				'maxAngle',
 				'axisLock',
+				'followEdge',
 				'resetDuration',
 				'resetEasing',
 			],

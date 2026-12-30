@@ -2782,6 +2782,18 @@
 						"perDevice": false
 					}
 				},
+				"followEdge": {
+					"$ref": "#/$defs/ratio",
+					"description": "How far in from each edge Follow pointer reaches its largest angle, as a fraction of the element: 0 is the very edge, empty is 0.05.",
+					"minimum": 0,
+					"maximum": 0.45,
+					"x-sgs-field": {
+						"fieldType": "ratio",
+						"cssProperty": "--sgs-tilt-edge",
+						"state": "active",
+						"perDevice": false
+					}
+				},
 				"resetDuration": {
 					"$ref": "#/$defs/duration",
 					"description": "How long Follow pointer's angles take to settle.",

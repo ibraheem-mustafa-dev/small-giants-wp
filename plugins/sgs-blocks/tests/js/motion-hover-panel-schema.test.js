@@ -87,6 +87,7 @@ describe( 'fields the schema may or may not hold', () => {
 			'followPointer',
 			'maxAngle',
 			'axisLock',
+			'followEdge',
 			'resetDuration',
 			'resetEasing',
 			'duration',
