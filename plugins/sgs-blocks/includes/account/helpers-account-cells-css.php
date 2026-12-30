@@ -244,6 +244,17 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 					return 'none';
 				},
 			);
+			// A link under a form is drawn as a box, so its rule counts in its height as a button's border does. The
+			// header's back link keeps its own box: above a title it would drop.
+			if ( 'headerBackRuleWidth' !== $attr ) {
+				$specs[] = array(
+					'value'     => $value,
+					'css'       => 'display',
+					'transform' => static function (): string {
+						return 'inline-block';
+					},
+				);
+			}
 		}
 		$css = sgs_emit_responsive_css( $selector, $specs );
 		if ( 'col' === $kind ) {

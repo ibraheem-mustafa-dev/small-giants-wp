@@ -75,7 +75,7 @@ $cases = array(
 	array( 'loginFormRowGap', '@r #customer_login form.woocommerce-form-login', array( 'row-gap:0px;' ) ),
 	array( 'loginRowMarginBottom', '@r #customer_login form.woocommerce-form-login > p.woocommerce-form-row,@r #customer_login form.woocommerce-form-login .woocommerce-form-login__rememberme,@r #customer_login form.woocommerce-form-login .lost_password', array( 'margin-bottom:14px;' ) ),
 	array( 'loginLinkPadding', '@r .woocommerce-form-login .lost_password', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),
-	array( 'loginLinkRuleWidth', '@r .woocommerce-form-login .lost_password a', array( 'border-bottom:1px solid currentColor;', 'text-decoration:none;' ) ),
+	array( 'loginLinkRuleWidth', '@r .woocommerce-form-login .lost_password a', array( 'border-bottom:1px solid currentColor;', 'text-decoration:none;', 'display:inline-block;' ) ),
 	array( 'loginRememberMinHeight', '@r .woocommerce-form-login__rememberme', array( 'min-height:44px;' ) ),
 	array( 'loginRememberGap', '@r .woocommerce-form-login__rememberme', array( 'gap:10px;' ) ),
 	array( 'rememberCheckboxSize', '@r .woocommerce-form-login__rememberme input[type="checkbox"]', array( 'width:16px;', 'height:16px;' ) ),
@@ -113,7 +113,7 @@ $cases = array(
 	array( 'addressTitleRowPadding', '@r .woocommerce-Address-title', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),
 	array( 'addressTitleMargin', '@r .woocommerce-Address-title :is(h2,h3)', array( 'margin-top:0px;', 'margin-right:0px;', 'margin-bottom:0px;', 'margin-left:0px;' ) ),
 	array( 'addressTitlePadding', '@r .woocommerce-Address-title :is(h2,h3)', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),
-	array( 'addressEditRuleWidth', '@r .woocommerce-Address-title a.edit', array( 'border-bottom:1px solid currentColor;', 'text-decoration:none;' ) ),
+	array( 'addressEditRuleWidth', '@r .woocommerce-Address-title a.edit', array( 'border-bottom:1px solid currentColor;', 'text-decoration:none;', 'display:inline-block;' ) ),
 	array( 'addressEditMargin', '@r .woocommerce-Address-title a.edit', array( 'margin-top:0px;', 'margin-right:0px;', 'margin-bottom:0px;', 'margin-left:0px;' ) ),
 	array( 'addressHelperMarginTop', '@r .sgs-account__address-helper', array( 'margin-top:16px;' ) ),
 	array( 'addressActionsMarginTop', '@r .sgs-account__addr-actions', array( 'margin-top:14px;' ) ),
@@ -185,6 +185,10 @@ $pair = static function ( $gap, $width = '1px' ) use ( $root ) { return sgs_acco
 $line = 'div{outline:1px solid var(--wp--preset--color--border);}';
 ok( false !== strpos( $pair( '1px' ), '.sgs-account:not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > ' . $line ), 'a 1px gap in a framed pair is drawn as a 1px line' );
 ok( false === strpos( $pair( '24px' ) . $pair( '0px' ) . $pair( '1px', '0px' ) . sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => '1px' ) ), $root ), 'box-shadow' ), 'a 24px gap, no gap or an unframed pair draws no line' );
+
+// A link under a form takes a box with its rule; the header's back link does not (above a title it would drop).
+$back = sgs_account_cell_css( array( 'headerBackRuleWidth', 'rule', '@r .sgs-account__header-back', array( 'border-bottom' ), '' ), array( 'headerBackRuleWidth' => array( 'desktop' => '1px' ) ), $ctx );
+ok( false !== strpos( $back, 'border-bottom:1px solid currentColor' ) && false === strpos( $back, 'display:' ), 'the header back link keeps its own box' );
 
 // 4c) The sign-in tabs' switch speed: a number, zero included, times the panels; unset keeps style.css's theme speed.
 $switch = static function ( $v ) use ( $root ) { return sgs_account_cells_css( array( 'authTabSwitchDuration' => $v ), $root ); };
