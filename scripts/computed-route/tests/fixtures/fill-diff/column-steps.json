@@ -1,6 +1,6 @@
 {
-	"commit": "4f1875810",
-	"what": "a grid's column list, already a setting, is written again as two width steps in pixels",
+	"commit": "4f1875810, by a one-off reading and not by its code",
+	"what": "one reading of the draft caught a grid before it settled, and its columns in pixels were saved from a wide width up",
 	"surface": "mamas-munches-redesign/shop",
 	"harm": {
 		"node": "Root/10#0",

@@ -1,0 +1,4872 @@
+{
+	"commit": "8b571d2d7",
+	"what": "a part's words whose setting paints another part are written on the whole block, in the heading's face and size",
+	"surface": "mamas-munches-redesign/template-checkout",
+	"harm": {
+		"node": "Root/71#0",
+		"path": "sgsCustomCss.font-size [&]",
+		"before": null,
+		"after": "\"var(--wp--preset--font-size--x-large)\""
+	},
+	"intent": {
+		"changes": [
+			{
+				"why": "a value refused because its setting paints another part goes to the fallback writer",
+				"fault": "other: known slip",
+				"surfaces": [
+					"mamas-munches-redesign/template-checkout"
+				],
+				"settings": [
+					"sgsCustomCssNote"
+				],
+				"nodes": [
+					"Root/71#0"
+				]
+			}
+		]
+	},
+	"before": {
+		"nodes": [
+			{
+				"id": "Root/7#0",
+				"block": "sgs/container",
+				"parent": null
+			},
+			{
+				"id": "Root/8#0",
+				"block": "sgs/container",
+				"parent": "Root/7#0"
+			},
+			{
+				"id": "Root/9#0",
+				"block": "sgs/button",
+				"parent": "Root/8#0"
+			},
+			{
+				"id": "Root/71#0",
+				"block": "sgs/gift-order",
+				"parent": null
+			}
+		],
+		"values": {
+			"Root/7#0\ttagName": [
+				"\"header\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/7#0\tlineHeight.desktop": [
+				"1.188",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\ttextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tbackgroundColour": [
+				"\"mm-pink-band\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.top": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.bottom": [
+				"\"2px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tminHeight.desktop": [
+				"\"0px\"",
+				"tiers; draft min-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-bottom-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tcontentWidth.desktop": [
+				"\"full\"",
+				"band; draft max-width; on .sgs-container__inner; 375: each child narrower than the content box is sized by itself or does not stretch; 768: each child narrower than the content box is sized by itself or does not stretch; 1440: each child narrower than the content box is sized by itself or does not stretch",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/7#0\tborderColourHover.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-bottom-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/7#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/7#0\t(for the site build) templatePart": [
+				"\"checkout-header\"",
+				"the tree's own note for the site build",
+				null,
+				[]
+			],
+			"Root/8#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tlayout": [
+				"\"grid\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tgridTemplateColumns.mobile": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\tgridTemplateColumns.tablet": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\tgridTemplateColumns.desktop": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\talignItems.desktop": [
+				"\"center\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tmaxWidth.desktop": [
+				"\"1160px\"",
+				"tiers; draft max-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/8#0\tpadding.desktop.right": [
+				"\"20px\"",
+				"width-ladder; draft padding-left; the draft's 20px does the same as \"20px\" at every width; written as that one value",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tpadding.desktop.left": [
+				"\"20px\"",
+				"width-ladder; draft padding-left; the draft's 20px does the same as \"20px\" at every width; written as that one value",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tminHeight.desktop": [
+				"\"72px\"",
+				"height-floor; draft min-height; the draft declares height 72px / 72px / 72px and the content fits at every width, so it is the block's minimum (the box paints the same and grows with longer content)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlabel": [
+				"\"← Basket\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/9#0\turl": [
+				"\"/cart/\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/9#0\tfontSize.desktop": [
+				"15",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tfontWeight": [
+				"\"700\"",
+				"single; draft font-weight; on .sgs-button__label",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlineHeight.desktop": [
+				"1.333",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tletterSpacing.desktop": [
+				"0",
+				"tiers; draft letter-spacing",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\ttextTransform": [
+				"\"none\"",
+				"single; draft text-transform",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\ttextAlign.desktop": [
+				"\"left\"",
+				"tiers; draft text-align",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tcolourText": [
+				"\"mm-cocoa\"",
+				"single; draft color; on .sgs-button__label",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tcolourBackground": [
+				"\"#00000000\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tstepTitle": [
+				"\"2 · Who’s it for?\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionMeLabel": [
+				"\"for me\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionMeText": [
+				"\"Send to my address\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionGiftLabel": [
+				"\"it’s a gift ♥\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionGiftText": [
+				"\"Send to someone else\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\trecipientLabel": [
+				"\"Her name\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\trecipientLimit": [
+				"40",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessageLabel": [
+				"\"Your note\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessagePlaceholder": [
+				"\"Congratulations, mama!\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessageLimit": [
+				"200",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tcharacterCountText": [
+				"\"\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftOnlyLine": [
+				"\"We’ll leave the prices off the packing slip\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftOnlyTick": [
+				"true",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftAddressTitle": [
+				"\"3 · Her address & delivery\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftCountLineHeight.desktop": [
+				"1.409",
+				"tiers; draft line-height; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__count",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftCountLineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__count",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tfieldTextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBackground": [
+				"\"mm-paper\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.right": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.left": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.top": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-top-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.topLeft": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.topRight": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.bottomRight": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.bottomLeft": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.top": [
+				"\"14px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.right": [
+				"\"16px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.bottom": [
+				"\"20px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.left": [
+				"\"16px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.top": [
+				"\"18px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.right": [
+				"\"22px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.bottom": [
+				"\"24px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.left": [
+				"\"22px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.top": [
+				"\"20px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.right": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.bottom": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.left": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.top": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.right": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.left": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftSwitchTextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.right": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.left": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.top": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.top": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.right": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.left": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.topLeft": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.topRight": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.bottomRight": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.bottomLeft": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.top": [
+				"\"0px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.right": [
+				"\"16px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.bottom": [
+				"\"0px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.left": [
+				"\"16px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftInputMinHeight.desktop": [
+				"\"54px\"",
+				"part-look-look; draft min-height; on field; part-look checkout-gift: the draft's field min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldGap.desktop": [
+				"\"14px\"",
+				"part-look-look; draft gap; on fields; part-look checkout-gift: the draft's fields gap",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldsBackground": [
+				"\"mm-paper\"",
+				"part-look-look; draft background-color; on fields; part-look checkout-gift: the draft's fields background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldsBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on fields; part-look checkout-gift: the draft's fields border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontSize.desktop": [
+				"14",
+				"part-look-look; draft font-size; on giftOnly; part-look checkout-gift: the draft's giftOnly font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftOnlyFontSize); on giftOnly; part-look checkout-gift: the draft's giftOnly font-size (companion of giftOnlyFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on giftOnly; part-look checkout-gift: the draft's giftOnly font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on giftOnly; part-look checkout-gift: the draft's giftOnly font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyLineHeight.desktop": [
+				"1.214",
+				"part-look-look; draft line-height; on giftOnly; part-look checkout-gift: the draft's giftOnly line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftOnlyLineHeight); on giftOnly; part-look checkout-gift: the draft's giftOnly line-height (companion of giftOnlyLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyTickBackground": [
+				"\"mm-yellow\"",
+				"part-look-look; draft background-color; on giftOnlyTick; part-look checkout-gift: the draft's giftOnlyTick background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyTickBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on giftOnlyTick; part-look checkout-gift: the draft's giftOnlyTick border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontSize.desktop": [
+				"15",
+				"part-look-look; draft font-size; on label; part-look checkout-gift: the draft's label font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on label; part-look checkout-gift: the draft's label font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on label; part-look checkout-gift: the draft's label font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelLineHeight.desktop": [
+				"1.2",
+				"part-look-look; draft line-height; on label; part-look checkout-gift: the draft's label line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelGap.desktop": [
+				"\"6px\"",
+				"part-look-look; draft margin-bottom; on label; part-look checkout-gift: the draft's label margin-bottom",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteMinHeight.desktop": [
+				"\"0px\"",
+				"part-look-look; draft min-height; on note; part-look checkout-gift: the draft's note min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontSize.desktop": [
+				"24",
+				"part-look-look; draft font-size; on note; part-look checkout-gift: the draft's note font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontFamily": [
+				"\"caveat\"",
+				"part-look-look; draft font-family; on note; part-look checkout-gift: the draft's note font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontWeight": [
+				"\"400\"",
+				"part-look-look; draft font-weight; on note; part-look checkout-gift: the draft's note font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteLineHeight.desktop": [
+				"1.2",
+				"part-look-look; draft line-height; on note; part-look checkout-gift: the draft's note line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.top": [
+				"\"12px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.right": [
+				"\"16px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.bottom": [
+				"\"12px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.left": [
+				"\"16px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBackground": [
+				"\"mm-white\"",
+				"part-look-look; draft background-color; on tile; part-look checkout-gift: the draft's tile background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.top": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.right": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.left": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderStyle.desktop": [
+				"\"solid\"",
+				"part-look-look; draft border-style; on tile; part-look checkout-gift: the draft's tile border-style",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderColour.desktop": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on tile; part-look checkout-gift: the draft's tile border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.topLeft": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.topRight": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.bottomRight": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.bottomLeft": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileMinHeight.desktop": [
+				"\"76px\"",
+				"part-look-look; draft min-height; on tile; part-look checkout-gift: the draft's tile min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.top": [
+				"\"1px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.right": [
+				"\"6px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.bottom": [
+				"\"1px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.left": [
+				"\"6px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontSize.desktop": [
+				"24",
+				"part-look-look; draft font-size; on tileLabel; part-look checkout-gift: the draft's tileLabel font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftTileLabelFontSize); on tileLabel; part-look checkout-gift: the draft's tileLabel font-size (companion of giftTileLabelFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontFamily": [
+				"\"caveat\"",
+				"part-look-look; draft font-family; on tileLabel; part-look checkout-gift: the draft's tileLabel font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontWeight": [
+				"\"600\"",
+				"part-look-look; draft font-weight; on tileLabel; part-look checkout-gift: the draft's tileLabel font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelLineHeight.desktop": [
+				"1.25",
+				"part-look-look; draft line-height; on tileLabel; part-look checkout-gift: the draft's tileLabel line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftTileLabelLineHeight); on tileLabel; part-look checkout-gift: the draft's tileLabel line-height (companion of giftTileLabelLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedBackground": [
+				"\"mm-yellow\"",
+				"part-look-look; draft background-color; on tileSelected; part-look checkout-gift: the draft's tileSelected background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on tileSelected; part-look checkout-gift: the draft's tileSelected border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedShadow": [
+				"\"4px 4px 0 0\"",
+				"part-look-look; draft box-shadow; on tileSelected; part-look checkout-gift: the draft's tileSelected box-shadow",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedShadowColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft box-shadow (companion of giftTileSelectedShadow); on tileSelected; part-look checkout-gift: the draft's tileSelected box-shadow (companion of giftTileSelectedShadow)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontSize.desktop": [
+				"16",
+				"part-look-look; draft font-size; on tileText; part-look checkout-gift: the draft's tileText font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftTileTextFontSize); on tileText; part-look checkout-gift: the draft's tileText font-size (companion of giftTileTextFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on tileText; part-look checkout-gift: the draft's tileText font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on tileText; part-look checkout-gift: the draft's tileText font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextLineHeight.desktop": [
+				"1.188",
+				"part-look-look; draft line-height; on tileText; part-look checkout-gift: the draft's tileText line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftTileTextLineHeight); on tileText; part-look checkout-gift: the draft's tileText line-height (companion of giftTileTextLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileGap.desktop": [
+				"\"10px\"",
+				"part-look-look; draft gap; on tiles; part-look checkout-gift: the draft's tiles gap",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileColumns.desktop": [
+				"2",
+				"part-look-mode; draft (content); part-look checkout-gift: the draft lays its tiles out in {\"desktop\":2} columns",
+				null,
+				[]
+			],
+			"Root/71#0\tsgsCustomCss": [
+				"\"& .sgs-gift-order__tile { min-height: 76px; } & .sgs-gift-order__tile--selected { min-height: 76px; } & .sgs-gift-order__input { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); font-weight: 400; line-height: 1.188; } & .sgs-gift-order__fields { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); line-height: 1.188; } & .sgs-gift-order__tick { font-family: var(--wp--preset--font-family--body); font-size: 11px; font-weight: 700; line-height: 1.182; border-radius: 99px; border-width: 2px; border-style: solid; } & .sgs-gift-order__tile:not(.sgs-gift-order__tile--selected) { box-shadow: 0 0 0 0 var(--wp--preset--color--mm-cocoa); } & .sgs-gift-order__tiles { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); line-height: 1.188; }\"",
+				"part-css; draft (part css) part looks: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tsgsCustomCssId": [
+				"\"cbda03b13dbc\"",
+				"part-css; draft (part css) part looks: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tsgsCustomCssNote": [
+				"\"Part looks no setting holds\"",
+				"part-css; draft (part css) part looks: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"text \"2 · Who’s it for? for meSend to my address it’s a gift ♥Send to someone else\": no setting of the block prints text in \"\" (calibration's text lists characterCountText)"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"font-family \"\\\"Young Serif\\\", serif\": unpaired-part: giftNoteFontFamily paints the note part (calibrated at \".sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea\"), but font-family \"Young Serif\", serif was read from \"\", an element the draft does not pair to that part (calibration measured a different font-family on each); a value from another box, a percentage included, is never written"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"font-size \"22px\": unpaired-part: giftNoteFontSize paints the note part (calibrated at \".sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea\"), but font-size 22px was read from \"\", an element the draft does not pair to that part (calibration measured a different font-size on each); a value from another box, a percentage included, is never written"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"row-gap \"14px\": unpaired-part: giftFieldGap paints the fields part (calibrated at \".sgs-gift-order__fields\"), but row-gap 14px was read from \"\", an element the draft does not pair to that part (calibration measured a different row-gap on each); a value from another box, a percentage included, is never written"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"fields border-width \"{\\\"top\\\":2,\\\"right\\\":2,\\\"bottom\\\":2,\\\"left\\\":2}\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"fields border-style \"\\\"solid\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"note border-color \"\\\"#3A2A22\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile text-align \"\\\"center\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-duration \"\\\"0.2s, 0.2s\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-delay \"\\\"0s, 0s\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-timing-function \"\\\"ease, ease\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tileText background-color \"null\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			]
+		],
+		"drafts": {
+			"Root/7#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/7#0\ttextColour": [
+				[
+					"color",
+					"default",
+					"",
+					375,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					768,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					1440,
+					"rgb(58, 42, 34)"
+				]
+			],
+			"Root/7#0\tbackgroundColour": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgb(245, 194, 200)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgb(245, 194, 200)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgb(245, 194, 200)"
+				]
+			],
+			"Root/7#0\tborderWidth": [
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				]
+			],
+			"Root/7#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/7#0\tborderStyle": [
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root/8#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"center"
+				]
+			],
+			"Root/8#0\tmaxWidth": [
+				[
+					"max-width",
+					"default",
+					"",
+					375,
+					"1160px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					768,
+					"1160px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					1440,
+					"1160px"
+				]
+			],
+			"Root/9#0\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"15px"
+				]
+			],
+			"Root/9#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\tletterSpacing": [
+				[
+					"letter-spacing",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\ttextTransform": [
+				[
+					"text-transform",
+					"default",
+					"",
+					375,
+					"none"
+				],
+				[
+					"text-transform",
+					"default",
+					"",
+					768,
+					"none"
+				],
+				[
+					"text-transform",
+					"default",
+					"",
+					1440,
+					"none"
+				]
+			],
+			"Root/9#0\ttextAlign": [
+				[
+					"text-align",
+					"default",
+					"",
+					375,
+					"start"
+				],
+				[
+					"text-align",
+					"default",
+					"",
+					768,
+					"start"
+				],
+				[
+					"text-align",
+					"default",
+					"",
+					1440,
+					"start"
+				]
+			],
+			"Root/9#0\tcolourBackground": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgba(0, 0, 0, 0)"
+				]
+			],
+			"Root/9#0\tborderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tborderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"none"
+				]
+			],
+			"Root/9#0\tborderRadius": [
+				[
+					"border-radius",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tpadding": [
+				[
+					"padding-right",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tcontentAlign": [
+				[
+					"justify-content",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"justify-content",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"justify-content",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"44px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"44px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"44px"
+				]
+			],
+			"Root/9#0\tlinkUnderline": [
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					375,
+					"underline"
+				],
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					768,
+					"underline"
+				],
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					1440,
+					"underline"
+				]
+			],
+			"Root/71#0\tgiftPanelBackground": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgb(255, 250, 240)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgb(255, 250, 240)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgb(255, 250, 240)"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius": [
+				[
+					"border-radius",
+					"default",
+					"",
+					375,
+					"26px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					768,
+					"26px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					1440,
+					"26px"
+				]
+			],
+			"Root/71#0\tgiftPanelPadding": [
+				[
+					"padding-top",
+					"default",
+					"",
+					375,
+					"14px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					768,
+					"18px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					1440,
+					"20px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					375,
+					"16px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					768,
+					"22px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					1440,
+					"26px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					375,
+					"20px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					1440,
+					"26px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					375,
+					"16px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					768,
+					"22px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					1440,
+					"26px"
+				]
+			],
+			"Root/8#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			]
+		},
+		"tokens": {
+			"10": "2px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "12px",
+			"60": "14px",
+			"70": "16px",
+			"80": "28px",
+			"mm-cocoa": "#3A2A22",
+			"mm-paper": "#FFFAF0",
+			"mm-cream": "#FBF3DC",
+			"mm-white": "#FFFFFF",
+			"mm-pink": "#EE8088",
+			"mm-pink-dark": "#A8404F",
+			"mm-pink-band": "#F5C2C8",
+			"mm-pink-soft": "#F9D5D3",
+			"mm-yellow": "#F9CF6E",
+			"mm-yellow-soft": "#FCEBBE",
+			"mm-body": "#4E3C31",
+			"mm-muted": "#5E4A3D",
+			"mm-muted-2": "#6B5646",
+			"mm-script": "#8E3444",
+			"mm-script-gold": "#7A5A12",
+			"mm-sparkle": "#E86A75",
+			"mm-image-bg": "#F3E6CC",
+			"mm-line": "#EADBC0",
+			"mm-line-dashed": "#E6D4B4",
+			"mm-rule": "#3A2A224D",
+			"mm-rule-soft": "#3A2A2247",
+			"mm-tape": "#F9CF6ED9",
+			"mm-underline": "#3A2A2259",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "24px",
+			"hero": "82px"
+		}
+	},
+	"after": {
+		"nodes": [
+			{
+				"id": "Root/7#0",
+				"block": "sgs/container",
+				"parent": null
+			},
+			{
+				"id": "Root/8#0",
+				"block": "sgs/container",
+				"parent": "Root/7#0"
+			},
+			{
+				"id": "Root/9#0",
+				"block": "sgs/button",
+				"parent": "Root/8#0"
+			},
+			{
+				"id": "Root/71#0",
+				"block": "sgs/gift-order",
+				"parent": null
+			}
+		],
+		"values": {
+			"Root/7#0\ttagName": [
+				"\"header\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/7#0\tlineHeight.desktop": [
+				"1.188",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\ttextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tbackgroundColour": [
+				"\"mm-pink-band\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.top": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderWidth.desktop.bottom": [
+				"\"2px\"",
+				"tiers; draft border-bottom-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tminHeight.desktop": [
+				"\"0px\"",
+				"tiers; draft min-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tborderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-bottom-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/7#0\tcontentWidth.desktop": [
+				"\"full\"",
+				"band; draft max-width; on .sgs-container__inner; 375: each child narrower than the content box is sized by itself or does not stretch; 768: each child narrower than the content box is sized by itself or does not stretch; 1440: each child narrower than the content box is sized by itself or does not stretch",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/7#0\tborderColourHover.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-bottom-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/7#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/7#0\t(for the site build) templatePart": [
+				"\"checkout-header\"",
+				"the tree's own note for the site build",
+				null,
+				[]
+			],
+			"Root/8#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tlayout": [
+				"\"grid\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tgridTemplateColumns.mobile": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\tgridTemplateColumns.tablet": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\tgridTemplateColumns.desktop": [
+				"\"minmax(min-content, 1fr) auto 1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\talignItems.desktop": [
+				"\"center\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tmaxWidth.desktop": [
+				"\"1160px\"",
+				"tiers; draft max-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/8#0\tpadding.desktop.right": [
+				"\"20px\"",
+				"width-ladder; draft padding-left; the draft's 20px does the same as \"20px\" at every width; written as that one value",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tpadding.desktop.left": [
+				"\"20px\"",
+				"width-ladder; draft padding-left; the draft's 20px does the same as \"20px\" at every width; written as that one value",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tminHeight.desktop": [
+				"\"72px\"",
+				"height-floor; draft min-height; the draft declares height 72px / 72px / 72px and the content fits at every width, so it is the block's minimum (the box paints the same and grows with longer content)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlabel": [
+				"\"← Basket\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/9#0\turl": [
+				"\"/cart/\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/9#0\tfontSize.desktop": [
+				"15",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tfontWeight": [
+				"\"700\"",
+				"single; draft font-weight; on .sgs-button__label",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlineHeight.desktop": [
+				"1.333",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tletterSpacing.desktop": [
+				"0",
+				"tiers; draft letter-spacing",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\ttextTransform": [
+				"\"none\"",
+				"single; draft text-transform",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\ttextAlign.desktop": [
+				"\"left\"",
+				"tiers; draft text-align",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tcolourText": [
+				"\"mm-cocoa\"",
+				"single; draft color; on .sgs-button__label",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tcolourBackground": [
+				"\"#00000000\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/9#0\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tstepTitle": [
+				"\"2 · Who’s it for?\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionMeLabel": [
+				"\"for me\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionMeText": [
+				"\"Send to my address\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionGiftLabel": [
+				"\"it’s a gift ♥\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\toptionGiftText": [
+				"\"Send to someone else\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\trecipientLabel": [
+				"\"Her name\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\trecipientLimit": [
+				"40",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessageLabel": [
+				"\"Your note\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessagePlaceholder": [
+				"\"Congratulations, mama!\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tmessageLimit": [
+				"200",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tcharacterCountText": [
+				"\"\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftOnlyLine": [
+				"\"We’ll leave the prices off the packing slip\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftOnlyTick": [
+				"true",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftAddressTitle": [
+				"\"3 · Her address & delivery\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/71#0\tgiftCountLineHeight.desktop": [
+				"1.409",
+				"tiers; draft line-height; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__count",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftCountLineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__count",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tfieldTextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color; on .sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBackground": [
+				"\"mm-paper\"",
+				"single; draft background-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.right": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.left": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth.desktop.top": [
+				"\"2px\"",
+				"tiers; draft border-right-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-top-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.topLeft": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.topRight": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.bottomRight": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius.desktop.bottomLeft": [
+				"\"26px\"",
+				"tiers; draft border-radius",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.top": [
+				"\"14px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.right": [
+				"\"16px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.bottom": [
+				"\"20px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.mobile.left": [
+				"\"16px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.top": [
+				"\"18px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.right": [
+				"\"22px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.bottom": [
+				"\"24px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.tablet.left": [
+				"\"22px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.top": [
+				"\"20px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.right": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.bottom": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelPadding.desktop.left": [
+				"\"26px\"",
+				"tiers; draft padding-left",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.top": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.right": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftPanelBorderColourHover.desktop.left": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tgiftSwitchTextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.right": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.left": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderWidth.desktop.top": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on field; part-look checkout-gift: the draft's field border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.top": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.right": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.bottom": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderColour.desktop.left": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on field; part-look checkout-gift: the draft's field border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.topLeft": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.topRight": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.bottomRight": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tfieldBorderRadius.desktop.bottomLeft": [
+				"\"14px\"",
+				"part-look-look; draft border-radius; on field; part-look checkout-gift: the draft's field border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.top": [
+				"\"0px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.right": [
+				"\"16px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.bottom": [
+				"\"0px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldPadding.desktop.left": [
+				"\"16px\"",
+				"part-look-look; draft padding; on field; part-look checkout-gift: the draft's field padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftInputMinHeight.desktop": [
+				"\"54px\"",
+				"part-look-look; draft min-height; on field; part-look checkout-gift: the draft's field min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldGap.desktop": [
+				"\"14px\"",
+				"part-look-look; draft gap; on fields; part-look checkout-gift: the draft's fields gap",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldsBackground": [
+				"\"mm-paper\"",
+				"part-look-look; draft background-color; on fields; part-look checkout-gift: the draft's fields background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftFieldsBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on fields; part-look checkout-gift: the draft's fields border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontSize.desktop": [
+				"14",
+				"part-look-look; draft font-size; on giftOnly; part-look checkout-gift: the draft's giftOnly font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftOnlyFontSize); on giftOnly; part-look checkout-gift: the draft's giftOnly font-size (companion of giftOnlyFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on giftOnly; part-look checkout-gift: the draft's giftOnly font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on giftOnly; part-look checkout-gift: the draft's giftOnly font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyLineHeight.desktop": [
+				"1.214",
+				"part-look-look; draft line-height; on giftOnly; part-look checkout-gift: the draft's giftOnly line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftOnlyLineHeight); on giftOnly; part-look checkout-gift: the draft's giftOnly line-height (companion of giftOnlyLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyTickBackground": [
+				"\"mm-yellow\"",
+				"part-look-look; draft background-color; on giftOnlyTick; part-look checkout-gift: the draft's giftOnlyTick background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftOnlyTickBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on giftOnlyTick; part-look checkout-gift: the draft's giftOnlyTick border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontSize.desktop": [
+				"15",
+				"part-look-look; draft font-size; on label; part-look checkout-gift: the draft's label font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on label; part-look checkout-gift: the draft's label font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on label; part-look checkout-gift: the draft's label font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelLineHeight.desktop": [
+				"1.2",
+				"part-look-look; draft line-height; on label; part-look checkout-gift: the draft's label line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftLabelGap.desktop": [
+				"\"6px\"",
+				"part-look-look; draft margin-bottom; on label; part-look checkout-gift: the draft's label margin-bottom",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteMinHeight.desktop": [
+				"\"0px\"",
+				"part-look-look; draft min-height; on note; part-look checkout-gift: the draft's note min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontSize.desktop": [
+				"24",
+				"part-look-look; draft font-size; on note; part-look checkout-gift: the draft's note font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontFamily": [
+				"\"caveat\"",
+				"part-look-look; draft font-family; on note; part-look checkout-gift: the draft's note font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteFontWeight": [
+				"\"400\"",
+				"part-look-look; draft font-weight; on note; part-look checkout-gift: the draft's note font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNoteLineHeight.desktop": [
+				"1.2",
+				"part-look-look; draft line-height; on note; part-look checkout-gift: the draft's note line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.top": [
+				"\"12px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.right": [
+				"\"16px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.bottom": [
+				"\"12px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftNotePadding.desktop.left": [
+				"\"16px\"",
+				"part-look-look; draft padding; on note; part-look checkout-gift: the draft's note padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBackground": [
+				"\"mm-white\"",
+				"part-look-look; draft background-color; on tile; part-look checkout-gift: the draft's tile background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.top": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.right": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.bottom": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderWidth.desktop.left": [
+				"\"2px\"",
+				"part-look-look; draft border-width; on tile; part-look checkout-gift: the draft's tile border-width",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderStyle.desktop": [
+				"\"solid\"",
+				"part-look-look; draft border-style; on tile; part-look checkout-gift: the draft's tile border-style",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderColour.desktop": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on tile; part-look checkout-gift: the draft's tile border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.topLeft": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.topRight": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.bottomRight": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileBorderRadius.desktop.bottomLeft": [
+				"\"20px\"",
+				"part-look-look; draft border-radius; on tile; part-look checkout-gift: the draft's tile border-radius",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileMinHeight.desktop": [
+				"\"76px\"",
+				"part-look-look; draft min-height; on tile; part-look checkout-gift: the draft's tile min-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.top": [
+				"\"1px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.right": [
+				"\"6px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.bottom": [
+				"\"1px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTilePadding.desktop.left": [
+				"\"6px\"",
+				"part-look-look; draft padding; on tile; part-look checkout-gift: the draft's tile padding",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontSize.desktop": [
+				"24",
+				"part-look-look; draft font-size; on tileLabel; part-look checkout-gift: the draft's tileLabel font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftTileLabelFontSize); on tileLabel; part-look checkout-gift: the draft's tileLabel font-size (companion of giftTileLabelFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontFamily": [
+				"\"caveat\"",
+				"part-look-look; draft font-family; on tileLabel; part-look checkout-gift: the draft's tileLabel font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelFontWeight": [
+				"\"600\"",
+				"part-look-look; draft font-weight; on tileLabel; part-look checkout-gift: the draft's tileLabel font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelLineHeight.desktop": [
+				"1.25",
+				"part-look-look; draft line-height; on tileLabel; part-look checkout-gift: the draft's tileLabel line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileLabelLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftTileLabelLineHeight); on tileLabel; part-look checkout-gift: the draft's tileLabel line-height (companion of giftTileLabelLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedBackground": [
+				"\"mm-yellow\"",
+				"part-look-look; draft background-color; on tileSelected; part-look checkout-gift: the draft's tileSelected background-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedBorderColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft border-color; on tileSelected; part-look checkout-gift: the draft's tileSelected border-color",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedShadow": [
+				"\"4px 4px 0 0\"",
+				"part-look-look; draft box-shadow; on tileSelected; part-look checkout-gift: the draft's tileSelected box-shadow",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileSelectedShadowColour": [
+				"\"mm-cocoa\"",
+				"part-look-look; draft box-shadow (companion of giftTileSelectedShadow); on tileSelected; part-look checkout-gift: the draft's tileSelected box-shadow (companion of giftTileSelectedShadow)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontSize.desktop": [
+				"16",
+				"part-look-look; draft font-size; on tileText; part-look checkout-gift: the draft's tileText font-size",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontSizeUnit": [
+				"\"px\"",
+				"part-look-look; draft font-size (companion of giftTileTextFontSize); on tileText; part-look checkout-gift: the draft's tileText font-size (companion of giftTileTextFontSize)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontFamily": [
+				"\"body\"",
+				"part-look-look; draft font-family; on tileText; part-look checkout-gift: the draft's tileText font-family",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextFontWeight": [
+				"\"700\"",
+				"part-look-look; draft font-weight; on tileText; part-look checkout-gift: the draft's tileText font-weight",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextLineHeight.desktop": [
+				"1.188",
+				"part-look-look; draft line-height; on tileText; part-look checkout-gift: the draft's tileText line-height",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileTextLineHeightUnit": [
+				"\"\"",
+				"part-look-look; draft line-height (companion of giftTileTextLineHeight); on tileText; part-look checkout-gift: the draft's tileText line-height (companion of giftTileTextLineHeight)",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileGap.desktop": [
+				"\"10px\"",
+				"part-look-look; draft gap; on tiles; part-look checkout-gift: the draft's tiles gap",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tgiftTileColumns.desktop": [
+				"2",
+				"part-look-mode; draft (content); part-look checkout-gift: the draft lays its tiles out in {\"desktop\":2} columns",
+				null,
+				[]
+			],
+			"Root/71#0\tsgsCustomCss": [
+				"\"& { font-family: var(--wp--preset--font-family--heading); font-size: var(--wp--preset--font-size--x-large); } & .sgs-gift-order__tile { min-height: 76px; } & .sgs-gift-order__tile--selected { min-height: 76px; } & .sgs-gift-order__input { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); font-weight: 400; line-height: 1.188; } & .sgs-gift-order__fields { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); line-height: 1.188; } & .sgs-gift-order__tick { font-family: var(--wp--preset--font-family--body); font-size: 11px; font-weight: 700; line-height: 1.182; border-radius: 99px; border-width: 2px; border-style: solid; } & .sgs-gift-order__tile:not(.sgs-gift-order__tile--selected) { box-shadow: 0 0 0 0 var(--wp--preset--color--mm-cocoa); } & .sgs-gift-order__tiles { font-family: var(--wp--preset--font-family--body); font-size: var(--wp--preset--font-size--regular); line-height: 1.188; }\"",
+				"part-css; draft (part css) part looks: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tsgsCustomCssId": [
+				"\"cbda03b13dbc\"",
+				"part-css; draft (part css) part looks: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/71#0\tsgsCustomCssNote": [
+				"\"Residual (no setting holds it): font-family, font-size; Part looks no setting holds\"",
+				"part-css; draft (part css) part looks: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"text \"2 · Who’s it for? for meSend to my address it’s a gift ♥Send to someone else\": no setting of the block prints text in \"\" (calibration's text lists characterCountText)"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"fields border-width \"{\\\"top\\\":2,\\\"right\\\":2,\\\"bottom\\\":2,\\\"left\\\":2}\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"fields border-style \"\\\"solid\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"note border-color \"\\\"#3A2A22\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile text-align \"\\\"center\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-duration \"\\\"0.2s, 0.2s\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-delay \"\\\"0s, 0s\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tile transition-timing-function \"\\\"ease, ease\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tileText background-color \"null\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tileText text-align \"\\\"center\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tileText border-color \"\\\"#3A2A22\\\"\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/71#0",
+				"sgs/gift-order",
+				"tileText box-shadow \"null\": part-look checkout-gift: a look the draft element carries and no setting of its part holds"
+			]
+		],
+		"drafts": {
+			"Root/7#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/7#0\ttextColour": [
+				[
+					"color",
+					"default",
+					"",
+					375,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					768,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					1440,
+					"rgb(58, 42, 34)"
+				]
+			],
+			"Root/7#0\tbackgroundColour": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgb(245, 194, 200)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgb(245, 194, 200)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgb(245, 194, 200)"
+				]
+			],
+			"Root/7#0\tborderWidth": [
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				]
+			],
+			"Root/7#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/7#0\tborderStyle": [
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-bottom-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root/8#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"center"
+				]
+			],
+			"Root/8#0\tmaxWidth": [
+				[
+					"max-width",
+					"default",
+					"",
+					375,
+					"1160px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					768,
+					"1160px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					1440,
+					"1160px"
+				]
+			],
+			"Root/9#0\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"15px"
+				]
+			],
+			"Root/9#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\tletterSpacing": [
+				[
+					"letter-spacing",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\ttextTransform": [
+				[
+					"text-transform",
+					"default",
+					"",
+					375,
+					"none"
+				],
+				[
+					"text-transform",
+					"default",
+					"",
+					768,
+					"none"
+				],
+				[
+					"text-transform",
+					"default",
+					"",
+					1440,
+					"none"
+				]
+			],
+			"Root/9#0\ttextAlign": [
+				[
+					"text-align",
+					"default",
+					"",
+					375,
+					"start"
+				],
+				[
+					"text-align",
+					"default",
+					"",
+					768,
+					"start"
+				],
+				[
+					"text-align",
+					"default",
+					"",
+					1440,
+					"start"
+				]
+			],
+			"Root/9#0\tcolourBackground": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgba(0, 0, 0, 0)"
+				]
+			],
+			"Root/9#0\tborderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tborderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"none"
+				]
+			],
+			"Root/9#0\tborderRadius": [
+				[
+					"border-radius",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tpadding": [
+				[
+					"padding-right",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					1440,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/9#0\tcontentAlign": [
+				[
+					"justify-content",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"justify-content",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"justify-content",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/9#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"44px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"44px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"44px"
+				]
+			],
+			"Root/9#0\tlinkUnderline": [
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					375,
+					"underline"
+				],
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					768,
+					"underline"
+				],
+				[
+					"text-decoration-line",
+					"default",
+					"",
+					1440,
+					"underline"
+				]
+			],
+			"Root/71#0\tgiftPanelBackground": [
+				[
+					"background-color",
+					"default",
+					"",
+					375,
+					"rgb(255, 250, 240)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					768,
+					"rgb(255, 250, 240)"
+				],
+				[
+					"background-color",
+					"default",
+					"",
+					1440,
+					"rgb(255, 250, 240)"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-left-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					375,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					768,
+					"2px"
+				],
+				[
+					"border-right-width",
+					"default",
+					"",
+					1440,
+					"2px"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root/71#0\tgiftPanelBorderRadius": [
+				[
+					"border-radius",
+					"default",
+					"",
+					375,
+					"26px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					768,
+					"26px"
+				],
+				[
+					"border-radius",
+					"default",
+					"",
+					1440,
+					"26px"
+				]
+			],
+			"Root/71#0\tgiftPanelPadding": [
+				[
+					"padding-top",
+					"default",
+					"",
+					375,
+					"14px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					768,
+					"18px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					1440,
+					"20px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					375,
+					"16px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					768,
+					"22px"
+				],
+				[
+					"padding-right",
+					"default",
+					"",
+					1440,
+					"26px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					375,
+					"20px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					"",
+					1440,
+					"26px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					375,
+					"16px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					768,
+					"22px"
+				],
+				[
+					"padding-left",
+					"default",
+					"",
+					1440,
+					"26px"
+				]
+			],
+			"Root/8#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			]
+		},
+		"tokens": {
+			"10": "2px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "12px",
+			"60": "14px",
+			"70": "16px",
+			"80": "28px",
+			"mm-cocoa": "#3A2A22",
+			"mm-paper": "#FFFAF0",
+			"mm-cream": "#FBF3DC",
+			"mm-white": "#FFFFFF",
+			"mm-pink": "#EE8088",
+			"mm-pink-dark": "#A8404F",
+			"mm-pink-band": "#F5C2C8",
+			"mm-pink-soft": "#F9D5D3",
+			"mm-yellow": "#F9CF6E",
+			"mm-yellow-soft": "#FCEBBE",
+			"mm-body": "#4E3C31",
+			"mm-muted": "#5E4A3D",
+			"mm-muted-2": "#6B5646",
+			"mm-script": "#8E3444",
+			"mm-script-gold": "#7A5A12",
+			"mm-sparkle": "#E86A75",
+			"mm-image-bg": "#F3E6CC",
+			"mm-line": "#EADBC0",
+			"mm-line-dashed": "#E6D4B4",
+			"mm-rule": "#3A2A224D",
+			"mm-rule-soft": "#3A2A2247",
+			"mm-tape": "#F9CF6ED9",
+			"mm-underline": "#3A2A2259",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "24px",
+			"hero": "82px"
+		}
+	}
+}
