@@ -206,6 +206,42 @@ class MediaLayoutSizesTest extends TestCase {
 		$this->assertSame( 'min(504px, 33.33vw)', $this->sizes( 'desktop' ) );
 	}
 
+	/** The chain a product list sits in, its list carrying `$list` and its section `$section`. */
+	private function open_product_list( array $list, array $section = array() ): void {
+		require_once __DIR__ . '/fixtures/border-parts/filter-look-stubs.php';
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/woocommerce/shop-settings/css.php';
+		Sgs_Layout_Width::reset();
+		$this->open(
+			$this->container( $section + array( 'contentWidth' => array( 'desktop' => 'full' ) ) ),
+			$this->leaf( array( 'displayLayout' => array( 'type' => 'flex', 'columns' => 3, 'shrinkColumns' => true ) ), 'woocommerce/product-collection' ),
+			$this->leaf( $list, 'woocommerce/product-template' ),
+			$this->leaf( array(), 'sgs/product-card' )
+		);
+	}
+
+	public function test_a_set_column_count_divides_the_row_on_each_device_it_covers(): void {
+		$this->open_product_list( array( 'sgsShopGridColumns' => array( 'desktop' => 3, 'mobile' => 2 ) ) );
+		$this->assertSame( '33.33vw', $this->sizes( 'desktop' ) );
+		$this->assertSame( '33.33vw', $this->sizes( 'tablet' ), 'a tablet with no count shows the desktop count' );
+		$this->assertSame( '50vw', $this->sizes( 'mobile' ), 'two across at every phone width, 530px to 767px included' );
+		// In the shop layout a set count replaces the tracks the two-minimums cap is worked out from.
+		$this->open_product_list( array( 'sgsShopGridColumns' => array( 'desktop' => 2, 'mobile' => 1 ) ), array( 'className' => 'sgs-shop-layout' ) );
+		$this->assertSame( '50vw', $this->sizes( 'desktop' ) );
+		$this->assertSame( '100vw', $this->sizes( 'mobile' ) );
+	}
+
+	public function test_a_list_or_device_with_no_column_count_keeps_its_cells(): void {
+		foreach ( array( array(), array( 'className' => 'sgs-shop-layout' ), array( 'className' => 'sgs-product-rail' ) ) as $section ) {
+			$this->open_product_list( array(), $section );
+			$plain = array( $this->sizes( 'desktop' ), $this->sizes( 'tablet' ), $this->sizes( 'mobile' ) );
+			$this->open_product_list( array( 'sgsShopGridColumns' => array( 'desktop' => '', 'tablet' => 0 ) ), $section );
+			$this->assertSame( $plain, array( $this->sizes( 'desktop' ), $this->sizes( 'tablet' ), $this->sizes( 'mobile' ) ) );
+			$this->open_product_list( array( 'sgsShopGridColumns' => array( 'mobile' => 2 ) ), $section );
+			$this->assertSame( array_slice( $plain, 0, 2 ), array( $this->sizes( 'desktop' ), $this->sizes( 'tablet' ) ) );
+		}
+		$this->assertSame( $plain[2], $this->sizes( 'mobile' ), 'a rail card has a fixed width, whatever the count' );
+	}
+
 	public function test_a_row_share_reads_px_percent_and_calc(): void {
 		$this->assertSame( array( 0.76, 0.0 ), Sgs_Layout_Width::row_share( '76%' ) );
 		$this->assertSame( array( 0.0, 220.0 ), Sgs_Layout_Width::row_share( '220px' ) );

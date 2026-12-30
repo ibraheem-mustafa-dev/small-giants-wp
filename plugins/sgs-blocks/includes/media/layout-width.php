@@ -206,7 +206,7 @@ if ( ! class_exists( 'Sgs_Layout_Width' ) ) {
 					}
 				}
 				if ( 'woocommerce/product-template' === $name ) {
-					$frame['cell'] = self::product_list_cells( $own, $layout, $parent, $attrs );
+					$frame['cell'] = self::set_column_cells( self::product_list_cells( $own, $layout, $parent, $attrs ), $own, $parent, $attrs );
 				}
 			}
 			$frame['display'] = $display;
@@ -883,6 +883,32 @@ if ( ! class_exists( 'Sgs_Layout_Width' ) ) {
 					}
 				} elseif ( 'mobile' !== $device && ! isset( $own[ $device ]['grid'] ) ) {
 					$cells[ $device ] = self::divided( self::shifted( $own[ $device ], -( $columns - 1 ) * $glo ), $columns );
+				}
+			}
+			return $cells;
+		}
+
+		/**
+		 * The cells of a product list whose own column count is set (`sgsShopGridColumns`), over the ones its layout gives.
+		 *
+		 * A set count is painted at every width of its device (woocommerce/shop-settings/css.php::sgs_shop_set_grid_css), over the
+		 * shop layout's and WooCommerce's own tracks, so each cell there is that share of the row. The gap is left on (its
+		 * phone and tablet values come from the theme), which keeps the figure at or above the drawn cell. A device with no
+		 * count, its own or a wider device's, keeps its cell; the product rail is a scrolling row a count does not lay out.
+		 *
+		 * @param array      $cells  Device => model, from `product_list_cells()`.
+		 * @param array      $own    The list's own models per device.
+		 * @param array|null $parent The parent frame.
+		 * @param array      $attrs  The list's parsed attributes.
+		 * @return array Device => model.
+		 */
+		private static function set_column_cells( array $cells, array $own, ?array $parent, array $attrs ): array {
+			if ( ! isset( $attrs['sgsShopGridColumns'] ) || ! empty( $parent['rail'] ) || ! function_exists( 'SGS\Blocks\sgs_shop_set_columns' ) ) {
+				return $cells;
+			}
+			foreach ( \SGS\Blocks\sgs_shop_set_columns( $attrs['sgsShopGridColumns'] ) as $device => $count ) {
+				if ( null !== $count ) {
+					$cells[ $device ] = self::divided( $own[ $device ], $count );
 				}
 			}
 			return $cells;
