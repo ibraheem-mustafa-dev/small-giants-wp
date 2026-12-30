@@ -11,7 +11,6 @@
 //                      twice for a change that does not touch how it is read. Each is taken with the page's dice fixed (lib/value-steady.mjs)
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { savedRows } from './value-agreed.mjs';
@@ -19,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
 import { mainCheckout, prefixOf } from './fill-read-cache.mjs';
 import { fillValues, tokensOf } from './fill-diff.mjs';
+import { frameworkDbPath } from './framework-db.mjs';
 import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
 import { pidAlive, tryTake } from './process-lock.mjs';
 import { readTargets, recordSites } from './site-targets.mjs';
@@ -35,8 +35,6 @@ const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.par
 const fileSha = ( file ) => ( fs.existsSync( file ) ? sha( fs.readFileSync( file ) ) : 'none' );
 
 export const storeDir = ( set = process.env.SGS_VALUE_CHECK_DIR ) => ( set ? path.resolve( set ) : path.join( mainCheckout( REPO ), 'scripts', 'computed-route', '.value-check' ) );
-// The framework database Fill reads (lib/db.mjs reads the same variable).
-export const frameworkDb = () => process.env.SGS_FRAMEWORK_DB || path.join( os.homedir(), '.claude', 'skills', 'sgs-wp-engine', 'sgs-framework.db' );
 
 // ---------------------------------------------------------------- records
 // Copies one client's records out of the checkout that ran its clone: the build folder without its run folders, the draft, the snapshot.
@@ -235,7 +233,7 @@ export function takeTurn( root, name ) {
 
 // A side's folder, made once: the code files, node_modules, and the records under sites/. Returns { dir, id, code, files, sha, overlay, db, variant }.
 // db: the framework database its Fill reads. reread: its own intake reads each draft again in place of the frozen readings (a folder of its own).
-export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread = false, log = () => {} } ) {
+export function makeSide( { repo = REPO, store, ref, db = frameworkDbPath(), reread = false, log = () => {} } ) {
 	const { sha: at, files, overlay } = codeFiles( repo, ref );
 	const records = recordsOf( store );
 	const id = sha( JSON.stringify( [ Object.entries( files ).sort(), Object.entries( records ).map( ( [ c, r ] ) => [ c, r.hash ] ), ...( reread ? [ 'reread', fileSha( db ) ] : [] ) ] ) ).slice( 0, 16 );

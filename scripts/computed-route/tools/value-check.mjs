@@ -24,7 +24,8 @@ import { readIntent, checkFaults, readerFaults, changeLine, compareFills, format
 import { judge, verdictOf, touchedOf, resultOf, VERDICTS } from '../lib/value-judge.mjs';
 import { agreedChanges, entriesOf } from '../lib/value-agreed.mjs';
 import { stageCode, stagesTouched, namedIn, changedRecords, registerAt, needsOf } from '../lib/value-needs.mjs';
-import { REPO, storeDir, frameworkDb, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides } from '../lib/value-run.mjs';
+import { frameworkDbPath } from '../lib/framework-db.mjs';
+import { REPO, storeDir, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides } from '../lib/value-run.mjs';
 
 const USAGE = 'usage: value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]  |  --kept [--only ...]  |  --freeze <client>:<checkout>...';
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -95,7 +96,7 @@ export const keptCode = ( surfaces ) => ( Object.values( surfaces ).length && ! 
 
 // Whether the offline Fill writes what the clone's own Fill wrote, surface by surface; the lines of every difference go to kept.txt.
 async function keptCheck( { o, repo, store, frozen, items, log } ) {
-	const db = path.resolve( frameworkDb() );
+	const db = path.resolve( frameworkDbPath() );
 	const pairs = Object.keys( frozen ).filter( ( c ) => items[ c ].length ).map( ( client ) => ( { client, side: makeSide( { repo, store, ref: frozen[ client ].commit, db, log } ) } ) );
 	for ( const { client, side } of pairs ) {
 		await prepareSideLooks( { store, side, clients: [ client ], log } );
@@ -160,7 +161,7 @@ async function run( o ) {
 	// ---- the sides
 	const cumulative = 'clones' === o.before;
 	const refBefore = cumulative ? 'clones' : o.before ?? ( o.after ? `${ o.after }^` : 'HEAD' );
-	const db = path.resolve( frameworkDb() );
+	const db = path.resolve( frameworkDbPath() );
 	const dbAfter = path.resolve( o[ 'db-after' ] ?? db );
 	const out = path.resolve( o.out ?? path.join( store, 'last' ) );
 	// A run that crashes leaves no answer of an earlier one behind.
