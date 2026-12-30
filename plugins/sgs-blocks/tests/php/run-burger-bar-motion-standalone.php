@@ -136,7 +136,7 @@ list( $html2 ) = render_burger( array( 'burger-bar-3' => bar_motion( '8px', '18p
 ok( false === strpos( $html2, 'burger-bar-3' ), 'two-bar glyph prints no Bar 3 element' );
 
 // Corner rounding and alignment, through the real trigger CSS emitter.
-foreach ( array( 'helpers-responsive.php', 'helpers-tokens.php' ) as $f ) {
+foreach ( array( 'helpers-responsive.php', 'helpers-tokens.php', 'helpers-colour-variants.php' ) as $f ) {
 	$path = dirname( __DIR__, 2 ) . '/includes/' . $f;
 	if ( is_file( $path ) ) {
 		require_once $path;

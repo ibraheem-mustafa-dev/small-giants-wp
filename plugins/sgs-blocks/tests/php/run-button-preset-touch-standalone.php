@@ -5,6 +5,9 @@
  * Run: php tests/php/run-button-preset-touch-standalone.php [path-to-helpers-button-preset.php]
  */
 define( 'ABSPATH', __DIR__ );
+// The preset-names helper hooks itself on load.
+function add_action() {}
+function add_filter() {}
 require dirname( __DIR__, 2 ) . '/includes/helpers-hover-state.php';
 require $argv[1] ?? dirname( __DIR__, 2 ) . '/includes/helpers-button-preset.php';
 

@@ -117,6 +117,8 @@ if ( ! function_exists( 'add_filter' ) ) {
 		return true;
 	}
 }
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-inline-formats.php';
 require_once dirname( __DIR__, 2 ) . '/includes/nav-menu-markup.php';
 
 // ══════════════════════════════════════════════════════════════════════════
