@@ -23,6 +23,7 @@ const SKIP_KEYS = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 
 // The 0.5s that are no length tolerance: `<file> <how the literal sits>` -> why.
 export const NOT_A_LENGTH = {
 	'lib/after-clone-own.mjs Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) > 0.5': 'an angle in degrees: how far one side is turned from the other, not a length',
+	'lib/after-clone-own.mjs Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) <= 0.5': 'an angle in degrees: two turns this close are one turn, not a length',
 	'lib/after-clone-own.mjs share( a, b ) < 0.5': 'the share of the words two boxes hold in common (0 to 1): under half, not a length',
 	'lib/after-clone-worse.mjs differ( was.clone, now.clone ) > 0.5': 'the share of a page\'s first words that differ (0 to 1): over half, not a length',
 	'lib/act-checks.mjs x + 0.5': 'the centre of a pixel column when it is asked whether the pixel lies inside a control\'s shape, not a tolerance',
