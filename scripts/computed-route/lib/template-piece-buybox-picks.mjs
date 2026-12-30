@@ -11,10 +11,14 @@
 // (`rule.label`, `rule.showPrice`) and a hidden price row or ladder (`rule.noPriceRow`, `rule.noLadder`). Those are read from
 // the shop parts record by Fill.
 //
+// The one value the verdict does not hold: a draft with no undo of its own has the picker's Undo row hidden (`rule.undo`).
+//
 // A product template serves every product, so the mode is written only where the verdict's region lies in the buy box's own
 // run (or holds it) and only when the block holds the setting (`attrExists`). A verdict whose notes say a builder shows part of
 // a product is reported, writing nothing.
 import fs from 'node:fs';
+import { openDb } from './db.mjs';
+import { settingDeclared } from './fill-part-look-modes.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { builderProducts, pickBuilders } from './skeleton-pick-builder.mjs';
@@ -23,8 +27,9 @@ const rulesOf = () => JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).ru
 
 // { attrs, notes } for the buy box a template piece placed. `ctx`: the piece context (ctx.inventory, ctx.catalogue); `found`:
 // lib/template-piece-buybox.mjs::locateRun's answer (its `index`, `run` and `inRun`); `attrExists( attr )` whether the block
-// holds a setting; `rules` the standing rules (read from the decisions file when absent).
-export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf() } ) {
+// holds a setting; `rules` the standing rules (read from the decisions file when absent). `declares( block, attr )` whether the
+// framework database holds the setting: Custom CSS is an extension setting that no block.json lists, so it is asked there.
+export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf(), declares = ( block, attr ) => settingDeclared( openDb() )( block, attr ) } ) {
 	const rule = rules.pickBuilder;
 	const none = { attrs: {}, notes: [] };
 	const products = rule && ctx.catalogue ? builderProducts( { catalogue: ctx.catalogue } ) : null;
@@ -41,10 +46,17 @@ export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf() } ) {
 	// The verdict's values that are the template buy box's own parts, read by Fill.
 	const parts = [ ...Object.keys( rule.noPicture || {} ), rule.label, rule.showPrice, ...Object.keys( rule.noPriceRow || {} ), ...Object.keys( rule.noLadder || {} ) ];
 	const attrs = Object.fromEntries( Object.entries( verdict.attributes ).filter( ( [ a ] ) => ! parts.includes( a ) && attrExists( a ) ) );
+	// The picker offers Undo once a new pick replaces an older one. A draft that shows no way to undo one (no element of the buy box's
+	// run or the builder's region says so) shows none, so the block's Custom CSS hides the whole row (rule.undo).
+	const undo = rule.undo;
+	const offered = undo && ctx.inventory.elements.some( ( e ) => ( inRun( e.key ) || index.within( e.key, key ) ) && new RegExp( undo.words, 'i' ).test( String( e.words ?? '' ) ) );
+	const hidden = undo && ! offered && declares( rule.block, 'sgsCustomCss' );
+	hidden && Object.assign( attrs, { sgsCustomCss: undo.css, sgsCustomCssNote: undo.note } );
 	return {
 		attrs,
 		notes: [
-			`${ ctx.key }: the draft's buy box shows every choice of the catalogue product ${ verdict.draftId } "${ verdict.name }" in loops beside the control that adds to the basket (${ key }), so sgs/buybox is set to ${ Object.entries( attrs ).map( ( [ a, v ] ) => ( 'object' === typeof v ? a : `${ a }=${ v }` ) ).join( ', ' ) }`,
+			`${ ctx.key }: the draft's buy box shows every choice of the catalogue product ${ verdict.draftId } "${ verdict.name }" in loops beside the control that adds to the basket (${ key }), so sgs/buybox is set to ${ Object.entries( attrs ).filter( ( [ a ] ) => ! /^sgsCustomCss/.test( a ) ).map( ( [ a, v ] ) => ( 'object' === typeof v ? a : `${ a }=${ v }` ) ).join( ', ' ) }`,
+			...( hidden ? [ `${ ctx.key }: ${ undo.note }` ] : [] ),
 			...( here.length > 1 ? [ `${ ctx.key }: the buy box's run holds ${ here.length } pick builders (${ here.map( ( [ k ] ) => k ).join( ', ' ) }); the first sets the template's mode` ] : [] ),
 		],
 	};

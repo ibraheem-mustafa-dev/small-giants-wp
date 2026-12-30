@@ -9,5 +9,7 @@
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": "...Object.keys( rule.noPriceRow || {} ), ...", "replace": "...", "why": "a hidden price row is the template's own part"},
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": ", ...Object.keys( rule.noLadder || {} ) ];", "replace": " ];", "why": "a hidden ladder is the template's own part"},
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": "! parts.includes( a ) && attrExists( a )", "replace": "! parts.includes( a ) && a !== rule.noTick && attrExists( a )", "why": "the groups drawn with no tick reach the block"},
-	{"file": "lib/template-piece-buybox.mjs", "find": "Object.assign( box.attributes, picks.attrs );", "replace": "", "why": "the placed buy box takes the mode"}
+	{"file": "lib/template-piece-buybox.mjs", "find": "Object.assign( box.attributes, picks.attrs );", "replace": "", "why": "the placed buy box takes the mode"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "const hidden = undo && ! offered && declares", "replace": "const hidden = false && declares", "why": "a draft with no undo hides the picker's Undo row"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "undo && ! offered && declares", "replace": "undo && declares", "why": "a draft that draws an undo keeps the row"}
 ]

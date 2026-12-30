@@ -226,6 +226,7 @@
 			"reason": "a tile of a priced loop on a page that is not a WooCommerce page, whose words name one product of the draft catalogue (its name, with its brand when the catalogue gives one), is the site's own product card bound to that product, the card the shop's collection draws, as the hand-built reference shop's home page has its best sellers (each an sgs/product-card in wc-product mode with its productId); found by structure and by the catalogue (lib/skeleton-product-tile.mjs), never by a draft's words; a loop any tile of which names no single product stays the draft's own blocks, because a card with no product prints nothing (2026-11-21)"
 		},
 		"pickBuilder": {
+			"undo": { "words": "\\bundo\\b", "css": "& .sgs-buybox-pick__undo-row{display:none}", "note": "The draft shows no way to undo a replaced pick: the picker's Undo row is not shown" },
 			"block": "sgs/buybox",
 			"attributes": { "buyboxLayout": "configurator" },
 			"productAttribute": "buyboxProductId",
