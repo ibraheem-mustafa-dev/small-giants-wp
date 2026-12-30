@@ -1,0 +1,11 @@
+[
+	{"file": "lib/value-needs.mjs", "find": "moved[ s ] = new Set( parts.filter( ( p ) => before[ s ][ p ] !== after[ s ][ p ] ).map( fileOf ) );", "replace": "moved[ s ] = new Set();", "why": "a changed later stage is never named"},
+	{"file": "lib/value-needs.mjs", "find": "mine.length || namers( at ).forEach( ( x ) => seen.add( x ) );", "replace": "", "why": "a table a stage reads by name is never named"},
+	{"file": "lib/value-needs.mjs", "find": "stages.length && left && add( 'pages',", "replace": "false && add( 'pages',", "why": "the later stages' code raises no need"},
+	{"file": "lib/value-needs.mjs", "find": "if ( 1 !== answer.format || answer.before !== before || answer.after !== after ) {", "replace": "if ( false ) {", "why": "the pages answer of another change settles this one"},
+	{"file": "lib/value-needs.mjs", "find": "const bad = ran.filter( ( s ) => ! s.ok || s.error );", "replace": "const bad = [];", "why": "a page that failed settles the change"},
+	{"file": "lib/value-needs.mjs", "find": "settled.database || add( 'database',", "replace": "false && add( 'database',", "why": "a change that needs a reseed raises no need"},
+	{"file": "lib/value-agreed.mjs", "find": "if ( Boolean( b ) === Boolean( a ) ) {", "replace": "if ( true ) {", "why": "what a new entry excuses is not listed"},
+	{"file": "lib/value-agreed.mjs", "find": "! id.startsWith( 'fill:' ) && ! flipped.has( id )", "replace": "false", "why": "an entry that matches nothing yet is not listed"},
+	{"file": "lib/value-agreed.mjs", "find": "export const EVERY = 'every surface';", "replace": "export const EVERY = 'home';", "why": "an entry for every page could be named by an intent"}
+]
