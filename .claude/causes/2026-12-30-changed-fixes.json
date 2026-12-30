@@ -26,17 +26,13 @@
   "29 December: \"don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
   "The launching session, 30 December: the differences of the Indus list no fault covers, the undecided entries, the unseen group, and numbers 40 to 42",
   "30 December: Why don't you go through those 20 fixes and see if you can reconcile them while you wait for the rest of the helpers.",
-  "30 December: Present the short list"
+  "30 December: Present the short list",
+  "30 December, after the list was proposed: 1A / 2 - The colour is correct, we banned that weird light grey from being cloned because it's awful to read. / 3 - What is the solution here? / 4 - ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible. / 5-8 - ok"
  ],
  "points": {
   "P1": "fix what was listed: some fixed, some not, and new ones",
   "P2": "investigate deeply, read Spec 48 and 48A, check the database before calling a setting missing",
   "P3": "universal but surgical fixes",
-  "P7": "Every registered item is to be fixed, not some fixed, some not and new ones",
-  "P8": "Investigate deeply, read Specs 48 and 48A and check the database before calling a setting missing",
-  "P9": "Each new difference: not called old; whose change made it show.",
-  "P10": "Check the specs and the database first; the settings mostly exist already.",
-  "P11": "Design universal but surgical fixes; the finished site is not the target.",
   "P14": "Some registered issues were fixed, some not, and new ones appeared: find why each",
   "P15": "Investigate deeply; check the specs and the database; matching the finished site is not a pass"
  },
@@ -51,30 +47,6 @@
    "where": "forgotten password",
    "to": "EC-BUY-14",
    "proof": "26px against 22px"
-  },
-  {
-   "what": "EC-N1 numbered steps 1px short",
-   "where": "home",
-   "to": "EC-REST-17",
-   "proof": "23.3 against 24.3px"
-  },
-  {
-   "what": "EC-N1: The three numbered steps on the dark prescription card are each 1px short, so the card and its photo are 3px shorter",
-   "where": "Eye Care: home; 1440/768/375; at rest (24 saved rows)",
-   "to": "EC-REST-17",
-   "proof": "draft against clone: home 1440, words 'Pick a frame, then “Add my p' inY 314.1 against 313.1; home 1440, words '2' inY 353.3 against 352.3; home 1440, words 'Tell me what they're for, ho' inY 354.3 against 352.3"
-  },
-  {
-   "what": "IN-N2 text, email, phone boxes 1.5px taller, file box 1px taller",
-   "where": "careers, catalogue; 375/768/1440",
-   "to": "IN-FORM-4",
-   "proof": "trials.mjs: 50.5/53 today; with line-height normal 49/52, the draft's numbers."
-  },
-  {
-   "what": "IN-N2: Text, email and phone boxes are 1.5px taller, the file box 1px",
-   "where": "Indus: apply, careers, catalogue; 1440/768/375; at rest, form steps 1, 2, 3, 4 (100 saved rows)",
-   "to": "IN-FORM-4",
-   "proof": "draft against clone: apply 1440, field 'Parking, loading bay, height' height against its words 0 against -2; apply 1440, field 'text' height against its words 0 against -2; apply 1440, field 'As it appears on official do' height against its words 0 against -2"
   },
   {
    "what": "Skip the lenses is 21.25px high for the draft's 19: line height 20.25px (inherited) for 'normal'",
@@ -172,145 +144,6 @@
    }
   },
   {
-   "id": "EC-REST-17",
-   "seen": "Home, the three numbered steps on the dark card: each row is 1px short (EC-N1).",
-   "measured": {
-    "draft": "row 24.3px, list 104.8px",
-    "clone": "row 23.3px at 1440, 46.5px at 375",
-    "finished": "rows 23.25px at 1440 and 46.5px at 375, list 104.8px and 174.5px (8130): the finished site has the same 1px-short rows with the draft's list height; it is not the target"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "91af0ce1e",
-    "how": "Rows were 26px on 1 December (other faults then); 23.3px now.",
-    "verdict": "none: looked up in sites/eye-care-ward-end/build/qa/divergences.json (B-1 to B-9, none names this part) and the reviewed register (git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json)",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "row 26px",
-      "right": false
-     },
-     {
-      "on": "2026-12-29",
-      "value": "23.3px",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "The approved rule: 'A draft alignment the setting's list lacks is written into Custom CSS, on the row and its direct children.' Evidence: CSS injected on the clone gave row 24.3px, list 104.8px. Built and unit tested (round one); it wrote nothing on the saved records because the value check had not been run and the fixture had no layout gate case: the residual writer's layout check (lib/fill-residual-css.mjs, the CONTAINER branch) runs after the list-gap test and refuses align-items before the rule's writes are made. The trial on the page injected CSS past that check, so it could not show the miss.",
-   "layer": "filling",
-   "faultPoint": "residual Custom CSS refusal for Root/222#0 .sgs-process-steps__step align-items: 'lays out children, and the block's part lays them out differently from the draft's element (display grid against the draft's flex, flex-direction column against the draft's row)'; written by the CONTAINER branch of lib/fill-residual-css.mjs.",
-   "cause": "The check decides whether a layout property means the same thing on the block and on the draft by comparing the display name and, for a flex draft, the flex-direction. align-items acts on one axis: down the page on a grid and on a flex row, across it on a flex column. The list layout is a grid (its calibrated flex-direction, column, does nothing on a grid), so the check reads two differences where the axis is the same.",
-   "twin": {
-    "where": "lib/fill-sole-axis.mjs writes a draft row's align-items as justify-content on a column, and lib/fill-centred-line.mjs judges centring across flex and grid: both compare the axis, not the display name.",
-    "difference": "Those decide by the direction the property acts in; the gate decides by the two names."
-   },
-   "reach": {
-    "how": "A:/sgs-tmp/b30/fix2/D/scratch/align-reach.py over the latest fill report of every surface of all three sites, then the rows where both sides are flex or grid boxes The draft alignment the setting cannot hold: 3 rows of one list on Eye Care, none on the other two sites, none written today.",
-    "places": 3,
-    "right": 0,
-    "wrong": 3,
-    "rollback": "the three steps go back to 1px short; no other row changes: 371 refused align-items rows were checked and each has one side that is not a flex or grid box, or axes that differ (buybox: flex column against a grid; choice-flow total: flex row against a column; timeline list: column against row, or flex against grid)"
-   },
-   "fix": {
-    "rule": "A draft alignment the setting's list lacks is written into Custom CSS, on the row and its direct children. For align-items, the block's row lays its children out as the draft's does when both are a flex or grid box and align-items acts on the same axis on both (grid: down; flex row: down; flex column: across), at every width.",
-    "reuses": "The residual writer's Custom CSS path and its existing layout check (lib/fill-residual-css.mjs, CONTAINER branch), changed for align-items only; the round-one code CHILD_ALIGN and unlistedAlignment (kept in A:/sgs-tmp/b30/fix2/D/scratch/residual.with-ec17.mjs, its test in residual-test.with-ec17.mjs).",
-    "home": {
-     "kind": "custom-css",
-     "name": "sgs/process-steps Custom CSS",
-     "tried": "the handoff file (li display:flex; align-items:baseline); the block's stepAlignItems setting holds flex-start, center, flex-end, stretch and no baseline; the motion panel holds no alignment; Custom CSS on the step plus its children draws the draft's 24.3px row"
-    }
-   },
-   "tried": {
-    "reported": "8189 home, injected CSS: row 23.3 to 24.3px at 1440, 46.5 to 47.5px at 375; the words move 1px down, the number stays Checker: baseline on the step alone changes nothing, because the block sets align-self: start on the children; on the step and its direct children all three rows are cured at 375, 768 and 1440.",
-    "second": "not tried: no second place on any of the three sites (one list uses the block's list layout with a draft baseline)",
-    "opposite": "8189 home, the step turned into a column: centring moves the number from x 0 to 246 and the words to 118, so the same word means a sideways move there; the comparison as a function refuses a flex column against a flex row or grid, a paragraph against a flex row, and buybox's column against a grid",
-    "invented": "the comparison as a function (scratch/ec17-trial.mjs): a row-reverse block against a draft grid is allowed (both act down); a column block against a draft grid is refused"
-   },
-   "check": {
-    "run": "node A:/sgs-tmp/b30/join/list/verify-list-2/strip2.mjs (clone 8189 against draft 5393, with a trial of baseline on the step and its direct children); value check with A:/sgs-tmp/b30/fixplan/intents/EC-REST-17.json on eye-care-ward-end/home",
-    "today": "rows 23.25px for 24.25px at 768 and 1440, 46.5px for 47.5px at 375; nothing written"
-   },
-   "verifier": {
-    "verdict": "corrected",
-    "said": "The numbers hold and the fix can be built. Measured, clone 8189 against draft 5393: rows 23.25 against 24.25px at 768 and 1440, 46.5 against 47.5px at 375; list 101.8 against 104.8px (768, 1440) and 171.5 against 174.5px (375). Injecting baseline on the step AND its direct children cures all three rows at 375, 768 and 1440; on the step alone it changes nothing, because the block sets align-self: start on the children, so the rule's 'and its direct children' half is needed. The gate exists and refuses for the stated reason. I re-ran the 371 kept refusals: only three have both sides flex or grid with the direction unstated (both buy boxes at 375, the Indus home timeline list), and each is a flex column at 375 against a grid, so the 'at every width' test still refuses them. No other row changes on the kept runs. CHANGE IN THE TEXT: (1) twin and lastFix-side wording: 'In the same gate, the row-gap exception already judges what the property does' is not true of the code. That exception (zeroGapOnClone in the CONTAINER branch) is in neither A:/sgs-tmp/wt-push-1219 nor the joined code A:/sgs-tmp/b30/join/wt; it exists only as uncommitted work in A:/sgs-tmp/b30/fix2/D/wt. Remove it, or say it must land first. The other two twins (lib/fill-sole-axis.mjs, lib/fill-centred-line.mjs) exist; fill-sole-axis does convert by axis. (2) 'finished: not measured' can be filled: Eye Care finished site 8130 has rows 23.25px at 1440 and 46.5px at 375, list 104.8 and 174.5px, so it has the same 1px-short rows with the draft's list height. (3) The check script n1b.mjs shows today's 23.3 against 24.3px, but its own trial sets the row only and prints 23.25 before and after: it cannot show the cure. Use the row-and-children trial (verify-list-2/strip2.mjs). No clash found with the other six."
-   },
-   "points": [
-    "P7",
-    "P8"
-   ]
-  },
-  {
-   "id": "IN-FORM-4",
-   "seen": "Careers and catalogue forms: text, email and phone boxes are 50.5px for 49px and the file box 53px for 52px, at every width.",
-   "measured": {
-    "draft": "49px; file 52px (line-height normal)",
-    "clone": "50.5px; 53px (line-height 1.5)",
-    "finished": "49px (8083 careers, offsetHeight)"
-   },
-   "since": {
-    "who": "mine",
-    "commit": "effd682ca",
-    "how": "The form system's field stylesheet has given inputs line-height 1.5 since 14 February (8114cbc7e only moved it); the route never saved the draft's \"normal\" over it.",
-    "verdict": "none: not on the reviewed register (IN-155 to IN-161 are other form parts).",
-    "kept": [
-     {
-      "on": "2026-12-01",
-      "value": "input 51px (8132)",
-      "right": false
-     },
-     {
-      "on": "2026-12-29",
-      "value": "input 50.5px",
-      "right": false
-     }
-    ]
-   },
-   "lastFix": "The approved rule: 'Where a draft form field computes line-height normal, the form saves its field line height as \"normal\" (the unit the typography helper already prints as the keyword); and a row is only marked held by an inner part when that part has a row or a write for the same property. The form setting paints every input including textareas, so a textarea whose draft differs keeps its own inputLineHeight (not tried on a page).' Built in round one. The second half broke two tests in tests/fill-residual-css.test.mjs ('MUST FAIL WITHOUT THE INNER-PAINT RULE: ...' and 'MUST FAIL: an inner part that reads only the properties it names ...'), so it was left out. It missed because a row or a write is not the only way an inner part holds a value: its calibrated default can already paint it, and then the root's copy of the row becomes a second box.",
-   "layer": "filling",
-   "faultPoint": "Fill report A:/sgs-tmp/run-in/sites/indus-foods/build/qa/fill/form-careers/2026-12-29T10-39-46/fill-report.json: cr-ref-form-careers-4 root line-height \"held on .sgs-form-field__input, the inner of the two\", and that input has no line-height row or write. The row is answered in lib/fill-residual-css.mjs::residualCssWrites (the \"inner\" branch).",
-   "cause": "Nothing saved the draft's keyword 'normal' on the form: the root's line-height row was marked held by the inner input, the input's own pass leaves no line-height row, and the form block's stylesheet gives inputs 1.5. 'normal' is a control's own line box, which no px value from a probe line equals, so only the keyword is faithful. The input's own pass leaves no row because a px read of 'normal' is treated as no value for line height (the note in lib/fill-residual-css.mjs beside the 'letter-spacing: normal' guard).",
-   "twin": {
-    "where": "The trade form's inputs (56px = draft).",
-    "difference": "The trade draft gives inputs a fixed height, so line height cannot change the box. The careers message box is not a twin: its draft is also line-height normal, and the clone saved 1.4 on it (inputLineHeight, written from the field root's read)."
-   },
-   "reach": {
-    "how": "The builder's value check of the joined tree against the change (A:/sgs-tmp/b30/fix2/D/vc-held/changes.txt), read by the checker: the rule saves the setting on six forms (Indus careers, catalogue, enquiry and trade application; Eye Care contact; Mama's contact). Each form's boxes then measured with a trial of line-height normal: on four the boxes are held by a set or minimum height and do not change (Indus 56 and 62, Eye Care 52, Mama's 54); on careers and catalogue 8 boxes change, to the draft's 49px and 52px. Message boxes: all six saved forms with one hold their own inputLineHeight and do not move.",
-    "places": 6,
-    "right": 4,
-    "wrong": 2,
-    "rollback": "Undoing it returns 1.5. The rule acts when a clone is made: saving the setting on the finished sites would move Indus's catalogue message box from 141px to 133px and Mama's from 124px to 123px, so finished sites are not changed."
-   },
-   "fix": {
-    "rule": "Where every one-line control of a form's draft computes line-height normal, the form saves its field line height as \"normal\". A textarea keeps its own line height, and a form that already states a field line height is left alone. Nothing changes about which part holds a shared element's row.",
-    "reuses": "sgs/form fieldLineHeightUnit = \"normal\" (includes/helpers-typography.php line_natural), the existing check in the box-holder branch.",
-    "home": {
-     "kind": "existing",
-     "name": "sgs/form fieldLineHeightUnit = normal",
-     "tried": "the draft files (inputs state no line-height, font-family inherit only), the form block's settings (fieldLineHeight / fieldLineHeightUnit), includes/helpers-typography.php line_natural"
-    }
-   },
-   "tried": {
-    "reported": "trials.mjs: careers inputs with line-height normal measure 49px and the file box 52px at 375 and 1440. Checker: fieldLineHeightUnit \"normal\" gives 49/52 on careers and 49 on catalogue at 375/768/1440.",
-    "second": "Catalogue: 49px at 375/768/1440 with the setting (checker).",
-    "opposite": "No message box moves on any clone with the setting, because each saves its own line height (checker).",
-    "invented": "trials.mjs injected the keyword on every input of the careers form, including the file input."
-   },
-   "check": {
-    "run": "node A:/sgs-tmp/b30/causes/in-form-scratch/trials.mjs",
-    "today": "input:text h48.5 lh 22.5px (49px wanted, both read mid-entrance at 0.96 scale: 50.5px unscaled)"
-   },
-   "verifier": {
-    "verdict": "corrected",
-    "said": "Cause and fix hold; the reach is wrong. Measured with animations off (offsetHeight, 375 and 1440): careers text, email and phone 51 against the draft's 49, file 53 against 52; catalogue's four boxes 51 against 49 (50.5 unrounded, as said). A trial of line-height normal on the form's one-line controls gives 49 and 52, equal to the draft, and moves nothing else: selects stay 51, both 133px message boxes stay 133. fieldLineHeight and fieldLineHeightUnit exist on sgs/form, helpers-typography.php prints the keyword from the unit alone, and the form's rule reaches .sgs-form-field__input. Message boxes are safe: all six saved forms with one hold their own inputLineHeight (1.4, 1.4, 1.412, 1.412, 1.2, 1.188), and that rule names the block's own class and the textarea, so it outranks the form's. CHANGE IN reach: 'Eye Care's inventories hold no input records' is false (I counted input records there, 2 of them in form-submit-contact), and the builder's own value check (A:/sgs-tmp/b30/fix2/D/vc-held/changes.txt) shows the rule saving the setting on SIX forms, not the two in the entry: Indus careers, catalogue, enquiry and trade application, Eye Care contact, Mama's contact. On the four extra forms the trial changes no box height (Indus 56 and 62, Eye Care 52, Mama's 54, each held by a set or minimum height), so only careers and catalogue change to the eye (8 boxes, confirmed). State the six forms, and explain the lines that check marks UNEXPLAINED. Cause is slightly thin: add why the input's own pass leaves no row, which is that a px read of 'normal' is treated as no value for line height (the note in lib/fill-residual-css.mjs beside the 'letter-spacing: normal' guard). No clash found: the joined textarea fix (9a10ec924) touches display and margin only."
-   },
-   "points": [
-    "P9",
-    "P10",
-    "P11"
-   ]
-  },
-  {
    "id": "MM-BUY-10B",
    "seen": "In Eye Care's lens finder 'Skip the lenses' stands 21.3px high for 19.",
    "measured": {
@@ -382,5 +215,10 @@
    ]
   }
  ],
- "proposed": "2026-12-30T17:39:48.000Z"
+ "proposed": "2026-12-30T17:39:48.000Z",
+ "approval": {
+  "quote": "1A\n2 - The colour is correct, we banned that weird light grey from being cloned because it's awful to read.\n3 - What is the solution here?\n4 - ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible.\n5-8 - ok",
+  "at": "2026-12-30T17:45:59.804Z",
+  "covers": "b450f2cdfb1cbfd9"
+ }
 }
