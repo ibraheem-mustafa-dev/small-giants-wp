@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "( banded( st, st.nodes[ i ].name ) && 'main' !== tag )",
+		"find": "( banded( st.db, st.nodes[ i ].name ) && 'main' !== tag )",
 		"replace": "false",
 		"why": "a container other than main does not stop the token"
 	},
