@@ -85,9 +85,9 @@ if ( ! function_exists( 'sgs_account_order_item_names' ) ) {
 	function sgs_account_order_item_names( $order ): string {
 		$names = array();
 		foreach ( $order->get_items() as $item ) {
-			$names[] = (string) $item->get_name();
+			$names[] = sgs_account_order_line_name( $item );
 		}
-		return implode( ', ', $names );
+		return sgs_account_order_names_line( $order, $names );
 	}
 }
 

@@ -141,4 +141,5 @@ test( 'MUST FAIL: the frame shop\'s words file takes the colour out of the bag l
 	const { set } = planWords( file.summary, {}, DEFAULTS );
 	assert.equal( set.nameAttribute, 'pa_colour' );
 	assert.equal( set.nameFormat, '{name}' );
+	assert.equal( set.orderEndingWithAddons, ', with prescription lenses' );
 } );
