@@ -178,5 +178,23 @@
 		"find": "needs.length || unread?.length",
 		"replace": "needs.length",
 		"why": "a surface read without one of its draft's readings passes"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": " ) ? unplaced( line, u.value ) : line );",
+		"replace": " ) ? line : line );",
+		"why": "where a running animation stood when it was read is listed as a change"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "\\t${ u.slot ?? '' }\\t${ u.property }` ) ? unplaced",
+		"replace": "\\t${ u.slot ?? '' }\\t${ u.property }` ) || moving.length ? unplaced",
+		"why": "a still part's changed place is hidden wherever something on the page moves"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": ".replace( TIMED, '$1(timed)' )",
+		"replace": "",
+		"why": "how long an unwritten entrance took is listed as a change"
 	}
 ]

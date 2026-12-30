@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -120,5 +120,16 @@ test( 'MUST FAIL: a side whose drafts of one client were read again reads the ne
 	await go( [ 'a' ] );
 	assert.deepEqual( await go( [ 'a', 'b' ] ), [ 'a/one', 'b/one' ] );
 	assert.deepEqual( read, [ 'a', 'b' ] );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: what an endless animation was moving is taken from the newest draft reading of the surface, by element, part and property', () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'value-moving-' ) );
+	const save = ( name, widths, at ) => ( fs.writeFileSync( path.join( dir, name ), JSON.stringify( { result: { widths } } ) ), fs.utimesSync( path.join( dir, name ), at, at ) );
+	save( 'draft-read.new.json', { 375: { 9: { moving: [ 'transform' ] }, '9:.set > .x': { moving: [ 'opacity' ] }, 8: {} }, 1440: { 9: { moving: [ 'transform' ] } } }, 2e9 );
+	save( 'draft-read.old.json', { 375: { 1: { moving: [ 'filter' ] } } }, 1e9 );
+	save( 'motion-sample.k.json', { 375: { 2: { moving: [ 'filter' ] } } }, 2.1e9 );
+	assert.deepEqual( movingIn( dir ), [ [ '9', '', 'transform' ], [ '9', '.set > .x', 'opacity' ] ] );
+	assert.deepEqual( [ movingIn( path.join( dir, 'none' ) ), movingIn( null ) ], [ [], [] ] );
 	fs.rmSync( dir, { recursive: true, force: true } );
 } );

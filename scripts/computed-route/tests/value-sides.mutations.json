@@ -40,5 +40,11 @@
 		"find": "[ 'ENOENT', 'EPERM',",
 		"replace": "[ 'EPERM',",
 		"why": "two checks that remove one old side at the same moment crash"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "fs.statSync( a ).mtimeMs - fs.statSync( b ).mtimeMs",
+		"replace": "fs.statSync( b ).mtimeMs - fs.statSync( a ).mtimeMs",
+		"why": "what moves is taken from an old reading of the draft"
 	}
 ]

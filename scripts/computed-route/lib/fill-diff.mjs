@@ -42,10 +42,26 @@ const placeless = ( line ) => String( line ).replace( REF, '' ).replace( SERVED,
 
 const reasonOf = ( w ) => [ w.how, w.prop && `draft ${ w.prop }`, w.slot && `on ${ w.slot }`, w.note, w.from && `from ${ text( w.from ) }`, w.group && `group ${ text( w.group ) }` ].filter( Boolean ).join( '; ' );
 
+// A problem line about a property an endless animation moves, with the numbers of its readings left out: where the animation stood when it was read is the moment's.
+const NUMBER = /-?\d*\.?\d+(?:e-?\d+)?/g;
+const unplaced = ( line, value ) => {
+	let read = value;
+	try {
+		read = JSON.parse( value );
+	} catch {
+		// One reading for every width is plain text.
+	}
+	const said = [ ...new Set( ( isPlain( read ) ? Object.values( read ) : [ value ] ).map( String ) ) ].filter( ( v ) => /\d/.test( v ) ).sort( ( a, b ) => b.length - a.length );
+	return said.reduce( ( s, v ) => s.replace( new RegExp( `(?<![\\d.])${ v.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }(?![\\d.])`, 'g' ), v.replace( NUMBER, '#' ) ), line );
+};
+// How long an entrance the sample saw took, in a note that says nothing was written for it: a stopwatch reading, never twice the same.
+const TIMED = /^(.*the render shows a \S+ entrance )\(\d+ms\)(?= that no code record explains)/;
+
 // run: { tree (filled.tree.json), report (fill-report.json), origin (<surface>.origin.json: ref -> { tpl }), siteOptions, stopped,
-//   agreed (the agreed differences this Fill wrote, qa/divergences.json), tokens ({ slug: value } of the theme's colours and sizes) }.
+//   agreed (the agreed differences this Fill wrote, qa/divergences.json), tokens ({ slug: value } of the theme's colours and sizes),
+//   moving ([ [ number of the draft element, slot, property ] ]: what an endless animation was moving when the draft was read) }.
 // Besides the lists, `drafts` holds what the draft renders for each setting: { '<block>\t<setting>': [ [ property, state, slot, width, value ] ] }.
-export function fillValues( { tree, report = {}, origin = {}, siteOptions = null, stopped = null, agreed = [], tokens = {} } ) {
+export function fillValues( { tree, report = {}, origin = {}, siteOptions = null, stopped = null, agreed = [], tokens = {}, moving = [] } ) {
 	const nodes = [];
 	const values = {};
 	const seen = new Map();
@@ -117,12 +133,16 @@ export function fillValues( { tree, report = {}, origin = {}, siteOptions = null
 			( drafts[ key ] ??= [] ).push( [ c.property, c.state, c.slot, c.width, String( c.renderedDraft ) ] );
 		}
 	}
+	const still = new Set( moving.map( ( [ index, slot, property ] ) => `${ index }\t${ slot }\t${ property }` ) );
 	const problems = [];
 	const add = ( kind, ref, block, line ) => problems.push( [ kind, at( ref ), block ?? '', placeless( line ) ] );
 	stopped && add( 'stopped', null, '', stopped );
-	( report.unmapped || [] ).forEach( ( u ) => add( 'unmapped', u.node, u.block, `${ u.state ? `${ u.state } ` : '' }${ u.slot ? `${ u.slot } ` : '' }${ u.property ?? '' } ${ text( u.value ) ?? '' }: ${ u.reason }` ) );
+	( report.unmapped || [] ).forEach( ( u ) => {
+		const line = `${ u.state ? `${ u.state } ` : '' }${ u.slot ? `${ u.slot } ` : '' }${ u.property ?? '' } ${ text( u.value ) ?? '' }: ${ u.reason }`;
+		add( 'unmapped', u.node, u.block, still.has( `${ /-(\d+)$/.exec( u.node ?? '' )?.[ 1 ] }\t${ u.slot ?? '' }\t${ u.property }` ) ? unplaced( line, u.value ) : line );
+	} );
 	( report.handover || [] ).forEach( ( h ) => add( 'handover', h.node, h.block, `${ h.owner } ${ h.kind } ${ h.slot ?? '' }: ${ h.reason ?? '' }` ) );
-	( report.notes || [] ).forEach( ( n ) => add( 'note', null, '', n ) );
+	( report.notes || [] ).forEach( ( n ) => add( 'note', null, '', String( n ).replace( TIMED, '$1(timed)' ) ) );
 	( report.missingPaint || [] ).forEach( ( m ) => add( 'missing paint', null, '', text( m ) ) );
 	( report.emptyPictures || [] ).forEach( ( m ) => add( 'empty picture', m?.node, m?.block, text( m ) ) );
 	( report.layoutGaps || [] ).forEach( ( m ) => add( 'layout gap', m?.node, m?.block, text( m ) ) );

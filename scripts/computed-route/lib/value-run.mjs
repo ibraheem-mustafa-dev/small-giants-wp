@@ -79,13 +79,28 @@ export function keptValues( src, agreed ) {
 	}
 	return out;
 }
-// One Fill's output folder as the record two runs are compared by, with the run it was read from. src: the client's folder; stopped: Fill's refusal.
-export function valuesOf( { out, src, surface, agreed, stopped = null } ) {
+// What an endless animation was moving when a surface's draft was read (lib/fill-read-collect.mjs marks it), from the reading its last Fill used in `reads`:
+// [ [ number of the draft element, slot, property ] ].
+export function movingIn( reads ) {
+	const saved = ( reads && fs.existsSync( reads ) ? fs.readdirSync( reads ) : [] ).filter( ( f ) => f.startsWith( prefixOf( 'draft-read' ) ) && f.endsWith( '.json' ) ).map( ( f ) => path.join( reads, f ) );
+	const last = saved.sort( ( a, b ) => fs.statSync( a ).mtimeMs - fs.statSync( b ).mtimeMs ).at( -1 );
+	const out = new Set();
+	for ( const width of Object.values( last ? readJson( last ).result.widths : {} ) ) {
+		for ( const [ at, snap ] of Object.entries( width ) ) {
+			const [ , index, slot ] = /^(\d+):?([\s\S]*)$/.exec( at ) ?? [];
+			index && ( snap?.moving ?? [] ).forEach( ( property ) => out.add( JSON.stringify( [ index, slot, property ] ) ) );
+		}
+	}
+	return [ ...out ].map( ( m ) => JSON.parse( m ) );
+}
+
+// One Fill's output folder as the record two runs are compared by, with the run it was read from. src: the client's folder; reads: the folder of the draft readings it used; stopped: Fill's refusal.
+export function valuesOf( { out, src, surface, agreed, reads = null, stopped = null } ) {
 	const report = readJson( path.join( out, 'fill-report.json' ), {} );
 	const run = {
 		tree: readJson( path.join( out, 'filled.tree.json' ) ), report, origin: readJson( path.join( src, 'build', `${ surface }.origin.json` ), {} ),
 		siteOptions: readJson( path.join( out, 'site-options.json' ) ), stopped, agreed: agreed.filter( ( e ) => 'fill' === e.by && surface === e.scope ),
-		tokens: tokensOf( readJson( path.join( src, 'theme-snapshot.json' ), {} ), report.snapshotPatch ),
+		tokens: tokensOf( readJson( path.join( src, 'theme-snapshot.json' ), {} ), report.snapshotPatch ), moving: movingIn( reads ),
 	};
 	return { run, values: fillValues( run ) };
 }

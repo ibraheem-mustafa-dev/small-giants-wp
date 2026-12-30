@@ -62,6 +62,20 @@ test( 'problem lines are compared by what they say of which draft element; a sto
 	assert.equal( compareFills( fillValues( { tree: [] } ), stopped ).changes[ 0 ].of, 'stopped' );
 } );
 
+test( 'MUST FAIL: where a running animation stood when it was read, and how long an unwritten entrance took, are no change; a still part\'s place and a lost reading are', () => {
+	const at = ( x, moving, value ) => {
+		const read = value ?? JSON.stringify( { 375: `matrix(1, 0, 0, 1, ${ x }, 0)`, 1440: `matrix(1, 0, 0, 1, ${ x - 5.25 }, 0)` } );
+		const reason = value ? 'no-setting: draft none' : `no-setting: draft matrix(1, 0, 0, 1, ${ x }, 0) at 375, matrix(1, 0, 0, 1, ${ x - 5.25 }, 0) at 1440`;
+		return fillValues( { tree: [ block( 'sgs/text', 2 ) ], origin: origin( 2 ), moving, report: { unmapped: [ { node: 'cr-ref-home-2', block: 'sgs/text', property: 'transform', value: read, reason } ], notes: [ `sgs/text (.x): the render shows a load entrance (${ Math.round( Math.abs( x ) ) }ms) that no code record explains, so nothing is written` ] } } );
+	};
+	const running = [ [ '2', '', 'transform' ] ];
+	assert.deepEqual( compareFills( at( -353.4, running ), at( -354.2, running ) ).changes, [] );
+	assert.equal( compareFills( at( -353.4, [] ), at( -354.2, [] ) ).changes.length, 2, 'a part no animation moves' );
+	assert.equal( compareFills( at( -353.4, [ [ '2', '.x', 'transform' ], [ '3', '', 'transform' ] ] ), at( -354.2, [ [ '2', '', 'opacity' ] ] ) ).changes.length, 2, 'another part, element or property' );
+	assert.equal( compareFills( at( -353.4, running ), at( -354.2, running, 'none' ) ).changes.length, 2, 'the animation no longer read' );
+	assert.match( at( -353.4, running ).problems[ 0 ][ 3 ], /375.*matrix\(#, #, #, #, #, #\).*at 1440/ );
+} );
+
 test( 'a value that stays while the write behind it changes is counted, never listed', () => {
 	const after = page( [ block( 'sgs/container', 1, { padding: { mobile: { top: '4px' } } }, [ block( 'sgs/text', 2, { fontSize: '15px' } ) ] ) ], { writes: [ write( 2, 'fontSize', '15px', { how: 'another rule' } ), write( 1, 'padding', { mobile: { top: '4px' } } ) ] } );
 	assert.deepEqual( compareFills( base(), after ), { changes: [], reasons: 1 } );
