@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // One piece of the check before a clone (tools/value-check.mjs starts it, one process each):
 //   value-check-worker.mjs looks <side> <client>                      builds the default look of every block; the last line printed is { missed }
+//   value-check-worker.mjs reread <side> <client>                     reads the client's draft again with the side's own intake; the last line printed is { kept }
 //   value-check-worker.mjs fill <side> <client> <surface> <out file>  proposes and Fills one surface with the side's own code, no site; writes <out file>.tmp
 import fs from 'node:fs';
 import path from 'node:path';
-import { fillValues } from '../lib/fill-diff.mjs';
+import { spawnSync } from 'node:child_process';
+import { fillValues, plantedFault, tokensOf } from '../lib/fill-diff.mjs';
 import { importFrom } from '../lib/value-run.mjs';
 
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -18,6 +20,28 @@ async function looks() {
 	db.close();
 	const missed = prepareLooks( blocks, client, { build: true, log: ( m ) => console.error( m ) } );
 	console.log( `\n${ JSON.stringify( { missed: missed.map( ( m ) => m.block ?? m ) } ) }` );
+}
+
+async function reread() {
+	const { savedInventoryOf } = await importFrom( dir, 'lib/skeleton-saved-inventory.mjs' );
+	const replay = path.join( build, 'intake', 'replay' );
+	const record = ! fs.existsSync( replay ) || ! fs.readdirSync( replay ).length;
+	const r = spawnSync( process.execPath, [ path.join( dir, 'scripts', 'computed-route', 'intake.mjs' ), client, '--repo', dir, ...( record ? [ '--record' ] : [] ) ], { stdio: [ 'ignore', 'inherit', 'inherit' ], env: process.env } );
+	if ( r.status ) {
+		throw new Error( `intake of ${ client } ended with ${ r.status }` );
+	}
+	const surfaces = readJson( path.join( build, 'surfaces.json' ) );
+	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
+	const kept = [];
+	for ( const file of fs.readdirSync( path.join( build, 'skeleton' ) ).filter( ( f ) => f.endsWith( '.inventory.json' ) ) ) {
+		const key = file.replace( '.inventory.json', '' );
+		try {
+			fs.writeFileSync( path.join( build, 'skeleton', file ), `${ JSON.stringify( savedInventoryOf( { repo: dir, client, surface: key, surfaces, intake } ), null, '\t' ) }\n` );
+		} catch ( e ) {
+			kept.push( { key: `${ client }/${ key }`, why: String( e.message ).split( '\n' )[ 0 ].slice( 0, 160 ) } );
+		}
+	}
+	console.log( `\n${ JSON.stringify( { kept } ) }` );
 }
 
 // The propose, with the allowed missing paint growing as the paint gate names blocks (the site run passes them by hand).
@@ -59,6 +83,7 @@ async function fill() {
 	const stamp = new Date().toISOString().slice( 0, 19 ).replace( /:/g, '-' );
 	const out = path.join( build, 'qa', 'fill', surface, stamp );
 	const reads = [];
+	const save = ( extra ) => fs.writeFileSync( `${ outFile }.tmp`, JSON.stringify( { ok: true, ms: Date.now() - t, proposeMs, reads, ...extra } ) );
 	const allow = [ ...allowed ];
 	for ( ;; ) {
 		try {
@@ -74,23 +99,31 @@ async function fill() {
 			}
 			// Fill writes every output before it refuses a surface: what it wrote is compared, and its refusal is a problem line.
 			if ( ! fs.existsSync( path.join( out, 'filled.tree.json' ) ) ) {
-				throw e;
+				if ( ! stopped ) {
+					throw e;
+				}
+				await served.close();
+				return save( { refused: [ stopped, `Fill: ${ String( e.message ) }` ].join( ' | ' ) } );
 			}
 			stopped = [ stopped, `Fill: ${ String( e.message ) }` ].filter( Boolean ).join( ' | ' );
 		}
 		break;
 	}
 	await served.close();
-	const values = fillValues( {
-		tree: readJson( path.join( out, 'filled.tree.json' ) ), report: readJson( path.join( out, 'fill-report.json' ), {} ), origin: readJson( path.join( build, `${ surface }.origin.json` ), {} ),
+	const report = readJson( path.join( out, 'fill-report.json' ), {} );
+	const run = {
+		tree: readJson( path.join( out, 'filled.tree.json' ) ), report, origin: readJson( path.join( build, `${ surface }.origin.json` ), {} ),
 		siteOptions: readJson( path.join( out, 'site-options.json' ) ), stopped,
-	} );
+		agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ).filter( ( e ) => 'fill' === e.by && surface === e.scope ),
+		tokens: tokensOf( readJson( path.join( dir, 'sites', client, 'theme-snapshot.json' ), {} ), report.snapshotPatch ),
+	};
+	const values = fillValues( run );
 	problems.forEach( ( line ) => values.problems.push( [ 'propose', '', '', String( line ) ] ) );
-	fs.writeFileSync( `${ outFile }.tmp`, JSON.stringify( { ok: true, ms: Date.now() - t, proposeMs, reads, allowed: allow, values } ) );
+	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, values } );
 }
 
 try {
-	await ( 'looks' === mode ? looks() : fill() );
+	await ( { looks, reread, fill } )[ mode ]();
 	process.exit( 0 );
 } catch ( e ) {
 	console.error( e.stack || e );

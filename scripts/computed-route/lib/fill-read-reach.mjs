@@ -35,14 +35,15 @@ export const READ_ROOTS = Object.freeze( {
 
 const parsed = new Map();
 // A module's top-level declarations and import map: { text, decls: Map name -> { start, end, uses: Set }, imports: Map local -> { from, name } | { from, ns: true },
-// exports: Map exported -> local name | { from, name }, stars: [ from ], whole: [ from ] (dynamic imports), packages: Set, bad: true when it did not parse }.
+// exports: Map exported -> local name | { from, name }, stars: [ from ], whole: [ from ] (dynamic imports), packages: Set, bad: true when it did not parse,
+// loose: [ { start, end, uses } ] the statements that declare nothing (a table filled in place, a command's own run) }.
 function moduleOf( file ) {
 	// The source as it is on disk: the offsets V8's coverage reports and the parser's are both into it; line endings are made equal only when a declaration is hashed.
 	const text = fs.readFileSync( file, 'utf8' );
 	if ( parsed.get( file )?.text === text ) {
 		return parsed.get( file );
 	}
-	const out = { file, text, decls: new Map(), imports: new Map(), exports: new Map(), stars: [], whole: [], packages: new Set(), bad: false };
+	const out = { file, text, decls: new Map(), imports: new Map(), exports: new Map(), stars: [], whole: [], loose: [], packages: new Set(), bad: false };
 	parsed.set( file, out );
 	let ast;
 	try {
@@ -162,8 +163,8 @@ function moduleOf( file ) {
 				declare( 'default', d );
 				out.exports.set( 'default', 'default' );
 			}
-		} else {
-			declaration( node );
+		} else if ( ! declaration( node ).length ) {
+			out.loose.push( { start: node.start, end: node.end, uses: uses( node ) } );
 		}
 	}
 	dynamic( ast.program );
@@ -202,7 +203,9 @@ function declaredAt( file, name, seen = new Set() ) {
 
 // The declarations a kind of read runs: { hash, modules: { <path relative to the repo>: [ names ] }, packages: { name: version } }. `roots` is [ [ file, [ names ] ] ] (READ_ROOTS' shape).
 // `stops`: [ [ file relative to the route folder, [ names ] ] ] not followed, for code that shapes no value of the read.
-export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
+// `parts`: also returns `parts` ({ '<path> <name>': hash } of each declaration reached) and follows and hashes the statements outside every declaration;
+// a command's own run (`if ( process.argv[ 1 ] ... )`) only in a root whose names are '*', which is followed whole.
+export function readerCode( roots, { route = ROUTE, stops = [], parts = false } = {} ) {
 	const repo = path.resolve( route, '..', '..' );
 	const reached = new Map();
 	const wholes = new Set();
@@ -228,10 +231,35 @@ export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
 			m.stars.forEach( addWhole );
 		}
 	};
+	const entries = new Set();
+	const loose = new Map();
 	for ( const [ file, names ] of roots ) {
-		names.forEach( ( n ) => add( path.join( route, file ), n ) );
+		if ( '*' === names ) {
+			entries.add( fileFor( path.join( route, file ) ) );
+			addWhole( path.join( route, file ) );
+		} else {
+			names.forEach( ( n ) => add( path.join( route, file ), n ) );
+		}
 	}
 	const packages = new Set();
+	const follow = ( m, names ) => {
+		for ( const used of names ) {
+			if ( m.decls.has( used ) ) {
+				add( m.file, used );
+			} else if ( m.imports.has( used ) ) {
+				const imp = m.imports.get( used );
+				imp.ns ? addWhole( imp.from ) : add( imp.from, imp.name );
+			}
+		}
+	};
+	const followLoose = ( m ) => {
+		if ( ! parts || loose.has( m.file ) ) {
+			return;
+		}
+		loose.set( m.file, m.loose.filter( ( x ) => entries.has( m.file ) || ! /^if\b[^{]*process\.argv/.test( m.text.slice( x.start, x.end ) ) ) );
+		loose.get( m.file ).forEach( ( x ) => follow( m, x.uses ) );
+	};
+	entries.forEach( ( f ) => f && followLoose( moduleOf( f ) ) );
 	while ( queue.length ) {
 		const { file, name } = queue.pop();
 		const m = moduleOf( file );
@@ -241,14 +269,8 @@ export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
 			continue;
 		}
 		m.whole.forEach( addWhole );
-		for ( const used of m.decls.get( name ).uses ) {
-			if ( m.decls.has( used ) ) {
-				add( file, used );
-			} else if ( m.imports.has( used ) ) {
-				const imp = m.imports.get( used );
-				imp.ns ? addWhole( imp.from ) : add( imp.from, imp.name );
-			}
-		}
+		followLoose( m );
+		follow( m, m.decls.get( name ).uses );
 	}
 	const rel = ( f ) => path.relative( repo, f ).replace( /\\/g, '/' );
 	const modules = Object.fromEntries( [ ...reached ].map( ( [ f, names ] ) => [ rel( f ), [ ...names ].sort() ] ).sort( ( a, b ) => ( a[ 0 ] < b[ 0 ] ? -1 : 1 ) ) );
@@ -257,7 +279,12 @@ export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
 		return names.map( ( n ) => [ f, n, ( m.bad ? m.text : m.text.slice( m.decls.get( n ).start, m.decls.get( n ).end ) ).replace( /\r\n/g, '\n' ) ] );
 	} );
 	const versions = Object.fromEntries( [ ...packages ].sort().map( ( p ) => [ p, packageVersion( p, route ) ] ) );
-	return { hash: sha( JSON.stringify( [ body, versions ] ) ), modules, packages: versions };
+	if ( ! parts ) {
+		return { hash: sha( JSON.stringify( [ body, versions ] ) ), modules, packages: versions };
+	}
+	const outside = [ ...loose ].filter( ( [ , list ] ) => list.length ).map( ( [ f, list ] ) => [ rel( f ), '(outside every declaration)', list.map( ( x ) => moduleOf( f ).text.slice( x.start, x.end ).replace( /\r\n/g, '\n' ) ).join( '\n' ) ] ).sort( ( a, b ) => ( a[ 0 ] < b[ 0 ] ? -1 : 1 ) );
+	const all = [ ...body, ...outside ];
+	return { hash: sha( JSON.stringify( [ all, versions ] ) ), modules, packages: versions, parts: Object.fromEntries( all.map( ( [ f, n, code ] ) => [ `${ f } ${ n }`, sha( code ).slice( 0, 16 ) ] ) ) };
 }
 
 function packageVersion( name, route ) {

@@ -3,6 +3,7 @@
 //
 // The store (SGS_VALUE_CHECK_DIR, else `.value-check/` of the main checkout's route folder, gitignored):
 //   records/<client>/  the clone records and draft every side reads (freezeRecords)
+//   rows/<client>.json  every difference the clone's own last comparison saved (lib/value-agreed.mjs judges them again)
 //   sides/<id>/        one version of the code with the records laid under sites/, named by the hash of its files
 //   reads/             the draft readings (lib/fill-read-cache.mjs), shared by every side: a reading taken by other reading code is never reused
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
@@ -10,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { savedRows } from './value-agreed.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
 import { mainCheckout } from './fill-read-cache.mjs';
@@ -50,8 +52,12 @@ export function freezeRecords( { store, client, from } ) {
 	fs.copyFileSync( path.join( src, 'theme-snapshot.json' ), path.join( dest, 'theme-snapshot.json' ) );
 	const files = filesUnder( dest ).sort();
 	const hash = sha( files.map( ( f ) => `${ f }:${ fileSha( path.join( dest, f ) ) }` ).join( '\n' ) );
-	fs.writeFileSync( path.join( dest, 'FROZEN.json' ), `${ JSON.stringify( { from: src, on: new Date().toISOString(), files: files.length, hash }, null, '\t' ) }\n` );
-	return { files: files.length, hash };
+	const commit = git( from, [ 'rev-parse', 'HEAD' ] ).trim();
+	const rows = savedRows( path.join( qa, 'parity', 'out' ) );
+	fs.mkdirSync( path.join( store, 'rows' ), { recursive: true } );
+	fs.writeFileSync( path.join( store, 'rows', `${ client }.json` ), JSON.stringify( rows ) );
+	fs.writeFileSync( path.join( dest, 'FROZEN.json' ), `${ JSON.stringify( { from: src, commit, on: new Date().toISOString(), files: files.length, hash }, null, '\t' ) }\n` );
+	return { files: files.length, hash, commit, rows: rows.length };
 }
 
 export function recordsOf( store ) {
@@ -79,7 +85,7 @@ export function surfacesOf( store, client ) {
 const CODE = [ 'scripts', 'plugins/sgs-blocks', 'theme' ];
 // Tests and Markdown shape nothing Fill writes.
 export const isCode = ( f ) => ! /(^|\/)(computed-route|parity)\/tests\/|\.md$|\/__pycache__\/|\/node_modules\//.test( f );
-const git = ( repo, args, opts = {} ) => {
+export const git = ( repo, args, opts = {} ) => {
 	const r = spawnSync( 'git', [ '-C', repo, ...args ], { encoding: 'utf8', maxBuffer: 1 << 28, ...opts } );
 	if ( r.status ) {
 		throw new Error( `git ${ args.slice( 0, 3 ).join( ' ' ) }: ${ String( r.stderr ).trim().slice( 0, 300 ) }` );
@@ -110,7 +116,8 @@ export function codeFiles( repo, ref ) {
 	return { sha: at, files, overlay };
 }
 
-const ROOTS = [ [ 'fill.mjs', [ 'fillSurface' ] ], [ 'skeleton.mjs', [ 'proposeSurface' ] ], [ 'site-run.mjs', [ 'surfaceReach' ] ], [ 'lib/draft.mjs', [ 'serveDraft', 'assertDraftPage' ] ] ];
+// The entry points a propose and a Fill start from (readerCode's shape).
+export const ROOTS = [ [ 'fill.mjs', [ 'fillSurface' ] ], [ 'skeleton.mjs', [ 'proposeSurface' ] ], [ 'site-run.mjs', [ 'surfaceReach' ] ], [ 'lib/draft.mjs', [ 'serveDraft', 'assertDraftPage' ] ] ];
 // What a propose and a Fill can run or read of a side's code, one hash: the declarations reached from their entry points (readerCode), and by content
 // every file that is no route module (its data, the blocks plugin, the theme, the look builder).
 export function fillCode( { files, route } ) {
@@ -119,11 +126,12 @@ export function fillCode( { files, route } ) {
 	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ) };
 }
 
-// A side's folder, made once: the code files, node_modules, and the records under sites/. Returns { dir, id, code, files }.
-export function makeSide( { repo = REPO, store, ref, log = () => {} } ) {
+// A side's folder, made once: the code files, node_modules, and the records under sites/. Returns { dir, id, code, files, sha, overlay, db, variant }.
+// db: the framework database its Fill reads. reread: its own intake reads each draft again in place of the frozen readings (a folder of its own).
+export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread = false, log = () => {} } ) {
 	const { sha: at, files, overlay } = codeFiles( repo, ref );
 	const records = recordsOf( store );
-	const id = sha( JSON.stringify( [ Object.entries( files ).sort(), Object.entries( records ).map( ( [ c, r ] ) => [ c, r.hash ] ) ] ) ).slice( 0, 16 );
+	const id = sha( JSON.stringify( [ Object.entries( files ).sort(), Object.entries( records ).map( ( [ c, r ] ) => [ c, r.hash ] ), ...( reread ? [ 'reread', fileSha( db ) ] : [] ) ] ) ).slice( 0, 16 );
 	const dir = path.join( store, 'sides', id );
 	const done = path.join( dir, 'SIDE.json' );
 	if ( ! fs.existsSync( done ) ) {
@@ -148,27 +156,28 @@ export function makeSide( { repo = REPO, store, ref, log = () => {} } ) {
 		log( `laid out ${ ref ?? 'the working folder' } (${ at.slice( 0, 9 ) }${ overlay.length ? ` and ${ overlay.length } changed file(s)` : '' }) in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
 	}
 	fs.utimesSync( done, new Date(), new Date() );
-	return { dir, id, files, code: fillCode( { files, route: path.join( dir, ROUTE_IN ) } ) };
+	return { dir, id, files, sha: at, overlay, db, reread, variant: reread ? `-reread-${ id }` : '', code: fillCode( { files, route: path.join( dir, ROUTE_IN ) } ) };
 }
 
-// What a run of this check cannot show, each with its reason: what the changed files reach beyond Fill, and what stands for every change.
-export function unseenOf( { before, after, unread = [], only = null } ) {
-	const changed = [ ...new Set( [ ...Object.keys( before.files ), ...Object.keys( after.files ) ] ) ].filter( ( f ) => before.files[ f ] !== after.files[ f ] ).sort();
-	const reached = new Set( [ ...before.code.modules, ...after.code.modules ] );
-	const list = ( files ) => `${ files.slice( 0, 12 ).join( ', ' ) }${ files.length > 12 ? ` and ${ files.length - 12 } more` : '' }`;
-	const beyond = changed.filter( ( f ) => /^scripts\/.*\.m?js$/.test( f ) && ! reached.has( f ) );
-	const drawn = changed.filter( ( f ) => /^(plugins\/sgs-blocks|theme)\//.test( f ) );
-	return [
-		beyond.length && { what: `${ beyond.length } changed file(s) no propose or Fill runs (${ list( beyond ) })`, why: 'they act in intake, the site build, Solve, Apply, its last pass or a check: run the pages step, or intake for a change to how a draft is first read' },
-		drawn.length && { what: `what ${ drawn.length } changed plugin or theme file(s) draw (${ list( drawn ) })`, why: 'only the settings Fill writes are compared, never the page a block prints: scripts/render-check compares that' },
-		{ what: 'the site build, Solve, Apply and its last pass', why: 'they need a site: the pages step runs them for the surfaces named above' },
-		{ what: 'how intake reads a draft, and the framework database', why: 'both sides use the same frozen records and the same database' },
-		unread.length && { what: `${ unread.length } surface(s) with nothing to Fill (${ list( unread.map( ( u ) => u.key ) ) })`, why: [ ...new Set( unread.map( ( u ) => u.why ) ) ].join( '; ' ) },
-		only && { what: 'every surface not named in --only', why: `only ${ only } surface(s) were asked for` },
-	].filter( Boolean );
+// Each client's draft read again by the side's own intake, then each surface's inventory taken from what intake saved. Returns the surfaces that kept the frozen one.
+export async function rereadSide( { store, side, clients, log = () => {} } ) {
+	const mark = path.join( side.dir, 'REREAD.json' );
+	if ( fs.existsSync( mark ) ) {
+		return readJson( mark );
+	}
+	const t = Date.now();
+	const runs = await Promise.all( clients.map( ( c ) => runWorker( [ 'reread', side.dir, c ], { env: sideEnv( { store, dir: side.dir, db: side.db } ), cwd: side.dir, limitMs: 60 * 60e3 } ) ) );
+	const bad = runs.findIndex( ( r ) => r.code );
+	if ( bad >= 0 ) {
+		throw new Error( `intake could not read ${ clients[ bad ] } again: ${ runs[ bad ].out.trim().slice( -600 ) }` );
+	}
+	const kept = runs.flatMap( ( r ) => JSON.parse( r.out.trim().split( '\n' ).at( -1 ) ).kept );
+	fs.writeFileSync( mark, JSON.stringify( kept ) );
+	log( `every draft read again by the side's own intake in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
+	return kept;
 }
 
-const KEEP_SIDES = 4;
+const KEEP_SIDES = 6;
 // Removes the sides used longest ago, never one of `inUse`.
 export function pruneSides( store, inUse, keep = KEEP_SIDES ) {
 	const root = path.join( store, 'sides' );
@@ -176,9 +185,9 @@ export function pruneSides( store, inUse, keep = KEEP_SIDES ) {
 	old.filter( ( [ d ] ) => ! inUse.includes( d ) ).forEach( ( [ d ] ) => fs.rmSync( path.join( root, d ), { recursive: true, force: true } ) );
 }
 
-export const sideEnv = ( { store, dir, env = process.env } ) => {
+export const sideEnv = ( { store, dir, db = frameworkDb(), env = process.env } ) => {
 	const modules = env.SGS_NODE_PATH || path.join( mainCheckout( REPO ), 'plugins', 'sgs-blocks', 'node_modules' );
-	const out = { ...env, SGS_NO_SITE: '1', SGS_DRAFT_READS_DIR: path.join( store, 'reads' ), SGS_FRAMEWORK_DB: frameworkDb(), SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
+	const out = { ...env, SGS_NO_SITE: '1', SGS_DRAFT_READS_DIR: path.join( store, 'reads' ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
 	delete out.SGS_LOOK_BUILD;
 	return out;
 };
@@ -200,17 +209,17 @@ export function runWorker( args, { env, cwd, limitMs = 30 * 60e3 } ) {
 
 // The default look of every block, built from the side's own plugin and theme; a side starts from the newest other side's looks and the builder keeps those still current.
 export async function prepareSideLooks( { store, side, clients, log = () => {} } ) {
-	const mark = path.join( side.dir, 'LOOKS.json' );
+	const mark = path.join( side.dir, `LOOKS-${ fileSha( side.db ).slice( 0, 8 ) }.json` );
 	if ( fs.existsSync( mark ) ) {
 		return readJson( mark ).missed;
 	}
 	const t = Date.now();
 	const looks = ( dir ) => path.join( dir, ROUTE_IN, 'site-look' );
 	const root = path.join( store, 'sides' );
-	const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.existsSync( path.join( d, 'LOOKS.json' ) ) ).sort( ( a, b ) => fs.statSync( path.join( b, 'LOOKS.json' ) ).mtimeMs - fs.statSync( path.join( a, 'LOOKS.json' ) ).mtimeMs );
+	const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.readdirSync( d ).some( ( f ) => /^LOOKS/.test( f ) ) ).sort( ( a, b ) => fs.statSync( path.join( b, 'SIDE.json' ) ).mtimeMs - fs.statSync( path.join( a, 'SIDE.json' ) ).mtimeMs ).filter( ( d ) => d !== side.dir );
 	const seed = others[ 0 ] ? looks( others[ 0 ] ) : [ REPO, mainCheckout( REPO ) ].map( looks ).find( ( d ) => fs.existsSync( d ) );
 	seed && fs.cpSync( seed, looks( side.dir ), { recursive: true } );
-	const results = await Promise.all( clients.map( ( c ) => runWorker( [ 'looks', side.dir, c ], { env: sideEnv( { store, dir: side.dir } ), cwd: side.dir } ) ) );
+	const results = await Promise.all( clients.map( ( c ) => runWorker( [ 'looks', side.dir, c ], { env: sideEnv( { store, dir: side.dir, db: side.db } ), cwd: side.dir } ) ) );
 	const bad = results.findIndex( ( r ) => r.code );
 	if ( bad >= 0 ) {
 		throw new Error( `the default looks of ${ clients[ bad ] } could not be built: ${ results[ bad ].out.trim().slice( -600 ) }` );
@@ -222,19 +231,24 @@ export async function prepareSideLooks( { store, side, clients, log = () => {} }
 }
 
 // ---------------------------------------------------------------- the saved results
+// How this check reads a Fill, one hash: a result saved by another reading is never compared.
+const readerTag = () => readerCode( [ [ 'lib/fill-diff.mjs', [ 'fillValues', 'plantedFault', 'tokensOf' ] ], [ 'tools/value-check-worker.mjs', [ 'fill' ] ] ], { route: ROUTE } ).hash.slice( 0, 8 );
 export const valuesDir = ( { store, code, records, db } ) => path.join( store, 'values', `${ code }-${ sha( JSON.stringify( [ records, db ] ) ).slice( 0, 12 ) }` );
 
-// Fills the named surfaces of each side that hold no saved result, all through one pool. sides: [ { name, side } ]; items: { client: [ surface ] }.
-// Returns { <side name>: { '<client>/<surface>': record } }; a record is { ok, values: fillValues(), ms, reads } or { ok: false, error }.
-export async function fillSides( { store, sides, items, jobs = null, fresh = false, log = () => {}, tag = '' } ) {
-	const db = fileSha( frameworkDb() );
+// Fills the named surfaces of each side that hold no saved result, all through one pool. sides: [ { name, side, clients (left out: every one) } ]; items: { client: [ surface ] }.
+// Returns { results: { <side name>: { '<client>/<surface>': record } }, stats }; a record is { ok, values: fillValues(), planted, ms, reads }, { ok, refused: words }
+// for a surface Fill refuses before writing anything, or { ok: false, error }.
+export async function fillSides( { store, sides, items, jobs = null, fresh = false, log = () => {} } ) {
+	const tag = readerTag();
+	const dbs = Object.fromEntries( [ ...new Set( sides.map( ( s ) => s.side.db ) ) ].map( ( d ) => [ d, fileSha( d ) ] ) );
+	const itemsOf = ( clients ) => Object.entries( items ).filter( ( [ c ] ) => ! clients || clients.includes( c ) );
 	const frozen = recordsOf( store );
 	const todo = [];
 	const gates = new Map();
-	const fileOf = ( side, client, surface ) => path.join( valuesDir( { store, code: `${ side.code.hash }${ tag }`, records: frozen[ client ].hash, db } ), client, `${ surface }.json` );
+	const fileOf = ( side, client, surface ) => path.join( valuesDir( { store, code: `${ side.code.hash }-${ tag }${ side.variant }`, records: frozen[ client ].hash, db: dbs[ side.db ] } ), client, `${ surface }.json` );
 	const queued = new Set();
-	for ( const { side } of sides ) {
-		for ( const [ client, wanted ] of Object.entries( items ) ) {
+	for ( const { side, clients } of sides ) {
+		for ( const [ client, wanted ] of itemsOf( clients ) ) {
 			const { keys, hostOf } = surfacesOf( store, client );
 			const need = keys.filter( ( k ) => wanted.includes( k ) && ( fresh || ! fs.existsSync( fileOf( side, client, k ) ) ) );
 			// A panel reads what its host's Fill saved in the side's folder.
@@ -260,7 +274,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 			host && await gate.wait( host );
 			const t = Date.now();
 			fs.mkdirSync( path.dirname( it.file ), { recursive: true } );
-			const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, dir: it.side.dir } ), cwd: it.side.dir } );
+			const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, dir: it.side.dir, db: it.side.db } ), cwd: it.side.dir } );
 			gate.done( key );
 			const file = `${ it.file }.tmp`;
 			if ( fs.existsSync( file ) ) {
@@ -275,13 +289,15 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 		} } );
 	}
 	const out = {};
-	for ( const { name, side } of sides ) {
-		out[ name ] = Object.fromEntries( Object.entries( items ).flatMap( ( [ client, wanted ] ) => wanted.map( ( k ) => [ `${ client }/${ k }`, readJson( fileOf( side, client, k ) ) ?? { ok: false, error: 'no result was saved' } ] ) ) );
-		stats.reused += Object.keys( out[ name ] ).length;
+	for ( const { name, side, clients } of sides ) {
+		out[ name ] ??= {};
+		const mine = Object.fromEntries( itemsOf( clients ).flatMap( ( [ client, wanted ] ) => wanted.map( ( k ) => [ `${ client }/${ k }`, readJson( fileOf( side, client, k ) ) ?? { ok: false, error: 'no result was saved' } ] ) ) );
+		Object.assign( out[ name ], mine );
+		stats.reused += Object.keys( mine ).length;
 	}
 	// A failed Fill is never kept as a baseline: the next run tries it again.
-	for ( const { side } of sides ) {
-		for ( const [ client, wanted ] of Object.entries( items ) ) {
+	for ( const { side, clients } of sides ) {
+		for ( const [ client, wanted ] of itemsOf( clients ) ) {
 			wanted.map( ( k ) => fileOf( side, client, k ) ).filter( ( f ) => fs.existsSync( f ) && ! readJson( f ).ok ).forEach( ( f ) => fs.rmSync( f ) );
 		}
 	}

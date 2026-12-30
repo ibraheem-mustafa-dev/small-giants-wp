@@ -1,8 +1,9 @@
 // What one Fill wrote, as a list two runs can be compared by, and the comparison (tools/value-check.mjs). Pure: records in, lists out.
 //
-//   fillValues( run )            one Fill's record: { nodes, values, problems }
-//   compareFills( before, after) every value, block and problem line that differs between two such records
-//   readIntent( json )           an intent file, checked; intentOf( intents, change ) the entry a change falls under, or null
+//   fillValues( run )            one Fill's record: { nodes, values, problems, drafts, tokens }
+//   compareFills( before, after) every value, block and problem line that differs between two such records, each value with its direction from the draft
+//   readIntent( json )           an intent file, checked; intentOf( intents, change ) the entry a change falls under, or null; unmetClaims() what an intent named and nothing changed
+//   readerFaults()               what a planted difference shows of a broken reader; floorFault() a record that reads too little to be compared
 //
 // A block is known by the draft element it stands for (its origin finder), so a block that joins or leaves a page does not turn every
 // later block into a change. A value's reason is what Fill's own report says of the write that set it.
@@ -37,8 +38,10 @@ const placeless = ( line ) => String( line ).replace( REF, '' );
 
 const reasonOf = ( w ) => [ w.how, w.prop && `draft ${ w.prop }`, w.slot && `on ${ w.slot }`, w.note, w.from && `from ${ text( w.from ) }`, w.group && `group ${ text( w.group ) }` ].filter( Boolean ).join( '; ' );
 
-// run: { tree (filled.tree.json), report (fill-report.json), origin (<surface>.origin.json: ref -> { tpl }), snapshotPatch, siteOptions, handover, stopped }.
-export function fillValues( { tree, report = {}, origin = {}, siteOptions = null, stopped = null } ) {
+// run: { tree (filled.tree.json), report (fill-report.json), origin (<surface>.origin.json: ref -> { tpl }), siteOptions, stopped,
+//   agreed (the agreed differences this Fill wrote, qa/divergences.json), tokens ({ slug: value } of the theme's colours and sizes) }.
+// Besides the lists, `drafts` holds what the draft renders for each setting: { '<block>\t<setting>': [ [ property, state, slot, width, value ] ] }.
+export function fillValues( { tree, report = {}, origin = {}, siteOptions = null, stopped = null, agreed = [], tokens = {} } ) {
 	const nodes = [];
 	const values = {};
 	const seen = new Map();
@@ -78,6 +81,10 @@ export function fillValues( { tree, report = {}, origin = {}, siteOptions = null
 			const why = whyOf( ref, path );
 			values[ `${ id }\t${ path }` ] = [ text( value ), why.reason, why.state, why.widths ];
 		}
+		// What the tree tells the site build about a block, beside its settings.
+		for ( const [ k, v ] of Object.entries( n ).filter( ( [ x ] ) => ! [ 'name', 'attributes', 'innerBlocks' ].includes( x ) ) ) {
+			values[ `${ id }\t(for the site build) ${ k }` ] = [ placeless( text( v ) ), 'the tree\'s own note for the site build', null, [] ];
+		}
 		walk( n.innerBlocks, id );
 	} );
 	walk( Array.isArray( tree ) ? tree : tree?.blocks || [], 'page' );
@@ -91,6 +98,21 @@ export function fillValues( { tree, report = {}, origin = {}, siteOptions = null
 		site( k, v, 'site option' );
 	}
 	const at = ( ref ) => idOfRef.get( ref ) ?? '';
+	for ( const e of agreed ) {
+		const base = `${ at( e.node ) || e.node }\tagreed ${ e.property }`;
+		let key = base;
+		for ( let n = 2; values[ key ]; n++ ) {
+			key = `${ base } (${ n })`;
+		}
+		values[ key ] = [ text( { expected: e.expected, state: e.state, ...( e.path ? { path: placeless( e.path ) } : {} ), widths: e.widths ?? 'every width' } ), `agreed difference Fill wrote: ${ e.reason }`, '*' === e.state ? null : e.state, e.widths ?? [] ];
+	}
+	const drafts = {};
+	for ( const c of report.confirm || [] ) {
+		if ( null !== c.renderedDraft && undefined !== c.renderedDraft && idOfRef.has( c.node ) ) {
+			const key = `${ at( c.node ) }\t${ c.attribute }`;
+			( drafts[ key ] ??= [] ).push( [ c.property, c.state, c.slot, c.width, String( c.renderedDraft ) ] );
+		}
+	}
 	const problems = [];
 	const add = ( kind, ref, block, line ) => problems.push( [ kind, at( ref ), block ?? '', placeless( line ) ] );
 	stopped && add( 'stopped', null, '', stopped );
@@ -100,7 +122,80 @@ export function fillValues( { tree, report = {}, origin = {}, siteOptions = null
 	( report.missingPaint || [] ).forEach( ( m ) => add( 'missing paint', null, '', text( m ) ) );
 	( report.emptyPictures || [] ).forEach( ( m ) => add( 'empty picture', m?.node, m?.block, text( m ) ) );
 	( report.layoutGaps || [] ).forEach( ( m ) => add( 'layout gap', m?.node, m?.block, text( m ) ) );
-	return { nodes, values, problems };
+	return { nodes, values, problems, drafts, tokens };
+}
+
+// The colours and sizes a theme's snapshot names, with what Fill would add to it: { slug: value }.
+export function tokensOf( ...sources ) {
+	const out = {};
+	const walk = ( v ) => {
+		if ( v && 'object' === typeof v ) {
+			const value = v.color ?? v.size;
+			'string' === typeof v.slug && [ 'string', 'number' ].includes( typeof value ) && ( out[ v.slug ] = String( value ) );
+			Object.values( v ).forEach( walk );
+		}
+	};
+	sources.forEach( walk );
+	return out;
+}
+
+// ---------------------------------------------------------------- nearer to the draft, or further from it
+const TIER_WIDTH = { mobile: 375, tablet: 768, desktop: 1440, wide: 1920 };
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const colourOf = ( v ) => {
+	const hex = /^#([0-9a-f]{3,8})$/i.exec( v )?.[ 1 ];
+	if ( hex ) {
+		const full = hex.length < 6 ? [ ...hex ].map( ( c ) => c + c ).join( '' ) : hex;
+		return [ 0, 2, 4 ].map( ( i ) => parseInt( full.slice( i, i + 2 ), 16 ) ).concat( full.length > 6 ? parseInt( full.slice( 6, 8 ), 16 ) / 255 * 100 : 100 );
+	}
+	const rgb = /^rgba?\(([^)]+)\)$/.exec( v )?.[ 1 ].split( /[\s,/]+/ ).filter( Boolean ).map( Number );
+	return rgb && ! rgb.some( Number.isNaN ) ? [ ...rgb.slice( 0, 3 ), ( rgb[ 3 ] ?? 1 ) * 100 ] : 'transparent' === v ? [ 0, 0, 0, 0 ] : null;
+};
+// A saved value as px, given the property and the font size its em and unitless forms rest on; null for one that is no length.
+const lengthOf = ( v, property, font ) => {
+	const m = /^(-?[\d.]+)(px|em|rem)?$/.exec( String( v ).trim() );
+	if ( ! m || Number.isNaN( Number( m[ 1 ] ) ) ) {
+		return null;
+	}
+	const n = Number( m[ 1 ] );
+	const unit = m[ 2 ] ?? ( ( 'line-height' === property && n < 5 ) || ( 'letter-spacing' === property && Math.abs( n ) < 1 ) ? 'em' : 'px' );
+	return 'px' === unit ? n : 'rem' === unit ? n * 16 : font ? n * font : 0 === n ? 0 : null;
+};
+const distance = ( v, draft, property, font, tokens ) => {
+	const plain = 'string' === typeof v ? tokens[ v.replace( /^var:preset\|[\w-]+\|/, '' ) ] ?? v : v;
+	const [ a, b ] = [ colourOf( String( plain ) ), colourOf( draft ) ];
+	if ( a && b ) {
+		return a.reduce( ( sum, x, i ) => sum + Math.abs( x - b[ i ] ), 0 );
+	}
+	if ( property.startsWith( 'grid-template' ) && 'number' === typeof v ) {
+		return Math.abs( v - draft.split( /\s+/ ).length );
+	}
+	const [ x, y ] = [ lengthOf( plain, property, font ), lengthOf( draft, property, font ) ];
+	return null !== x && null !== y ? Math.abs( x - y ) : String( plain ).toLowerCase() === draft.toLowerCase() ? 0 : null;
+};
+
+// Where a changed value went against what the draft renders for that setting: 'nearer', 'further', or null when the record cannot say
+// (no reading, a value of another form, one side not written). Read at the width of the tier the path names, and at the side it names.
+export function directionOf( c, { drafts = {}, tokens = {} } ) {
+	const [ attr, ...rest ] = c.path.split( '.' );
+	const side = rest.at( -1 );
+	const rows = ( drafts[ `${ c.node }\t${ attr }` ] || [] ).filter( ( [ property, , , width ] ) => ( ! c.tier || width === TIER_WIDTH[ c.tier ] ) && ( ! SIDES.includes( side ) || property.includes( side ) ) );
+	const parse = ( v ) => ( null === v ? null : JSON.parse( v ) );
+	const [ was, is ] = [ parse( c.before ), parse( c.after ) ];
+	const steps = rows.map( ( [ property, state, slot, width, draft ] ) => {
+		const font = parseFloat( Object.entries( drafts ).filter( ( [ k ] ) => k.startsWith( `${ c.node }\t` ) ).flatMap( ( [ , l ] ) => l ).find( ( r ) => 'font-size' === r[ 0 ] && r[ 1 ] === state && r[ 2 ] === slot && r[ 3 ] === width )?.[ 4 ] ) || null;
+		const [ a, b ] = [ was, is ].map( ( v ) => ( null === v || 'object' === typeof v ? null : distance( v, draft, property, font, tokens ) ) );
+		// A word that is not the draft's, beside one that is.
+		const [ x, y ] = [ a ?? ( 0 === b && null !== was ? Infinity : null ), b ?? ( 0 === a && null !== is ? Infinity : null ) ];
+		return { draft, by: null === x || null === y ? null : y - x };
+	} );
+	const told = steps.filter( ( s ) => null !== s.by );
+	if ( ! told.length || told.every( ( s ) => Math.abs( s.by ) <= 0.5 ) ) {
+		return null;
+	}
+	const far = told.filter( ( s ) => s.by > 0.5 );
+	const near = told.filter( ( s ) => s.by < -0.5 );
+	return far.length && ! near.length ? { to: 'further', draft: far[ 0 ].draft } : near.length && ! far.length ? { to: 'nearer', draft: near[ 0 ].draft } : null;
 }
 
 // The width tier and state a path names, with the report's own state and widths where the path names none.
@@ -116,6 +211,7 @@ const counted = ( list ) => list.reduce( ( m, p ) => m.set( lineKey( p ), ( m.ge
 // Every difference between two records of one surface, each { kind, node, block, ... }:
 //   value    a setting whose saved value differs: setting, path, tier, state, widths, before, after, reason (of the after side), wasReason
 //   block    a block that joined, left, or changed kind: before, after (block names, null for none)
+//            towards ('nearer' to or 'further' from the draft's own reading `draft`; absent when the record cannot say)
 //   problem  a problem line that is new or gone: line, before / after (how many times each side prints it), of (unmapped, note, ...)
 // `reasons` counts the values that stayed while the write behind them changed: nothing differs on the page, so none is listed.
 export function compareFills( before, after ) {
@@ -131,6 +227,19 @@ export function compareFills( before, after ) {
 			out.push( { kind: 'block', node: id, block: a.block, before: `${ b.block } in ${ b.parent }`, after: `${ a.block } in ${ a.parent }` } );
 		}
 	}
+	// The order of the blocks both sides hold in the same parent: one change per parent, an added block shifts none.
+	const inOrder = ( nodes ) => {
+		const byParent = new Map();
+		nodes.filter( ( n ) => was.get( n.id )?.parent === is.get( n.id )?.parent ).forEach( ( n ) => byParent.set( n.parent, [ ...( byParent.get( n.parent ) ?? [] ), n.id ] ) );
+		return byParent;
+	};
+	const orderIs = inOrder( after.nodes );
+	for ( const [ parent, ids ] of inOrder( before.nodes ) ) {
+		const now = orderIs.get( parent );
+		if ( ids.join( '\n' ) !== now.join( '\n' ) ) {
+			out.push( { kind: 'block', node: parent, block: is.get( parent )?.block ?? 'site', before: `holds in order ${ ids.join( ', ' ) }`, after: `holds in order ${ now.join( ', ' ) }` } );
+		}
+	}
 	let reasons = 0;
 	for ( const key of new Set( [ ...Object.keys( before.values ), ...Object.keys( after.values ) ] ) ) {
 		const b = before.values[ key ];
@@ -142,6 +251,8 @@ export function compareFills( before, after ) {
 		const [ node, path ] = key.split( '\t' );
 		const from = a ?? b;
 		out.push( { kind: 'value', node, block: ( is.get( node ) ?? was.get( node ) )?.block ?? 'site', path, ...placeOf( path, from[ 2 ], from[ 3 ] ), before: b ? b[ 0 ] : null, after: a ? a[ 0 ] : null, reason: a ? a[ 1 ] : 'no longer written', wasReason: b ? b[ 1 ] : null } );
+		const way = directionOf( out.at( -1 ), a ? after : before );
+		way && Object.assign( out.at( -1 ), { towards: way.to, draft: way.draft } );
 	}
 	const lb = counted( before.problems );
 	const la = counted( after.problems );
@@ -155,78 +266,157 @@ export function compareFills( before, after ) {
 }
 
 // ---------------------------------------------------------------- the intent of a change
-// { "changes": [ { "why", "surfaces", "blocks", "settings", "values", "nodes", "kinds" } ] }: every key but `why` narrows what the entry covers.
-//   surfaces  '<client>/<surface>', '<surface>' on any client, or '<client>/*'      blocks    'sgs/text'
-//   settings  a setting ('padding') or a path under it ('padding.mobile')            values    the after values allowed ("null" for one no longer written)
-//   nodes     draft finders ('Root/12#0')                                            kinds     'value', 'block', 'problem' (value and problem when absent)
-const LISTS = [ 'surfaces', 'blocks', 'settings', 'values', 'nodes', 'kinds' ];
+// { "changes": [ { "why", "fault", "surfaces", "settings", "nodes", "values", "blocks", "lines", "kinds" } ] }. Every entry names its fault, its surfaces and the
+// blocks' places or the values it writes, and every name in it must have changed: a wide entry explains nothing, and one that did not come true fails.
+//   why       what the change does                                 fault     '<cause record>#<id>', '<id>' when one record alone holds it, or 'other: <the work>'
+//   surfaces  '<client>/<surface>', each by name                   settings  a setting ('padding') or a path under it ('padding.mobile'); a property for an agreed difference
+//   nodes     draft finders ('Root/12#0')                          values    the after values ("null" for one no longer written, "agreed by D-4" for an agreed difference)
+//   blocks    'sgs/text'                                           lines     words a problem line holds
+//   kinds     'value', 'agreed', 'block', 'problem' ('value' and 'agreed' when absent, so a new problem line is never covered unasked)
+const LISTS = [ 'surfaces', 'blocks', 'settings', 'values', 'nodes', 'kinds', 'lines' ];
+const KINDS = [ 'value', 'agreed', 'block', 'problem' ];
+const kindsOf = ( e ) => e.kinds ?? [ 'value', 'agreed' ];
 
 export function readIntent( json ) {
 	const list = json?.changes;
 	if ( ! Array.isArray( list ) ) {
-		throw new Error( 'an intent file is { "changes": [ { "why": "...", "surfaces": [...], "blocks": [...], "settings": [...] } ] }' );
+		throw new Error( 'an intent file is { "changes": [ { "why": "...", "fault": "...", "surfaces": [...], "settings": [...], "nodes": [...] } ] }' );
 	}
 	list.forEach( ( e, i ) => {
-		const bad = Object.keys( e ).filter( ( k ) => 'why' !== k && ! LISTS.includes( k ) );
-		if ( bad.length ) {
-			throw new Error( `intent ${ i + 1 }: unknown key ${ bad.join( ', ' ) } (known: why, ${ LISTS.join( ', ' ) })` );
+		const say = ( words ) => {
+			throw new Error( `intent ${ i + 1 }${ words }` );
+		};
+		const bad = Object.keys( e ).filter( ( k ) => ! [ 'why', 'fault', ...LISTS ].includes( k ) );
+		bad.length && say( `: unknown key ${ bad.join( ', ' ) } (known: why, fault, ${ LISTS.join( ', ' ) })` );
+		for ( const k of [ 'why', 'fault' ] ) {
+			String( e[ k ] ?? '' ).trim() || say( ` has no "${ k }"` );
 		}
-		if ( ! String( e.why ?? '' ).trim() ) {
-			throw new Error( `intent ${ i + 1 } has no "why"` );
-		}
-		LISTS.forEach( ( k ) => {
-			if ( undefined !== e[ k ] && ( ! Array.isArray( e[ k ] ) || ! e[ k ].length ) ) {
-				throw new Error( `intent ${ i + 1 }: "${ k }" is a list with at least one entry, or left out` );
-			}
-		} );
-		// A change names what it is for: an entry open to any block and any setting would explain a slip as well.
-		if ( ! e.blocks && ! e.settings && ! e.nodes ) {
-			throw new Error( `intent ${ i + 1 } names no block, setting or node: it would explain every change` );
-		}
+		LISTS.forEach( ( k ) => undefined !== e[ k ] && ( ! Array.isArray( e[ k ] ) || ! e[ k ].length ) && say( `: "${ k }" is a list with at least one entry, or left out` ) );
+		( e.kinds ?? [] ).filter( ( k ) => ! KINDS.includes( k ) ).forEach( ( k ) => say( `: "${ k }" is no kind of change (${ KINDS.join( ', ' ) })` ) );
+		e.surfaces || say( ' names no surfaces' );
+		e.surfaces.filter( ( s ) => ! /^[\w-]+\/[\w-]+$/.test( s ) ).forEach( ( s ) => say( `: "${ s }" is no surface: name each as <client>/<surface>` ) );
+		kindsOf( e ).some( ( k ) => [ 'value', 'agreed' ].includes( k ) ) && ! e.settings && say( ' names no settings' );
+		e.nodes || e.values || e.lines || say( ' names neither the nodes nor the values it changes: it would explain a slip on the same pages' );
 	} );
 	return list;
 }
 
-const onSurface = ( key, s ) => s === key || s === key.split( '/' )[ 1 ] || ( s.endsWith( '/*' ) && key.startsWith( s.slice( 0, -1 ) ) );
+// Whether every fault an intent names is one a cause record holds. records: { '<record name>': [ ids ] }. Throws on one it cannot place.
+export function checkFaults( intents, records ) {
+	intents.forEach( ( e, i ) => {
+		if ( /^other: \S/.test( e.fault ) ) {
+			return;
+		}
+		const [ id, record = null ] = e.fault.split( '#' ).reverse();
+		const held = Object.keys( records ).filter( ( r ) => ( ! record || r === record ) && records[ r ].includes( id ) );
+		if ( 1 !== held.length ) {
+			throw new Error( `intent ${ i + 1 }: fault "${ e.fault }" is ${ held.length ? `in ${ held.length } cause records (${ held.join( ', ' ) }): write <record>#${ id }` : `in no cause record (${ Object.keys( records ).join( ', ' ) || 'none found' })` }` );
+		}
+	} );
+}
+
 // `padding` covers `padding.mobile.top`; `padding.top` covers it as well (the tier is no part of the setting); a problem line is covered by a setting it names.
 const onSetting = ( c, s ) => {
 	if ( 'problem' === c.kind ) {
 		return new RegExp( `(^|[^\\w-])${ s.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }($|[^\\w-])` ).test( c.line );
 	}
-	return [ c.path, c.setting ].some( ( p ) => p === s || p?.startsWith( `${ s }.` ) );
+	return [ c.path, c.setting ].some( ( p ) => p === s || p === `agreed ${ s }` || p?.startsWith( `${ s }.` ) );
 };
+const onValue = ( c, v ) => [ 'value', 'agreed' ].includes( c.kind ) && ( String( v ) === String( c.after ) || JSON.stringify( v ) === c.after );
+const onLine = ( c, l ) => 'problem' === c.kind && c.line.includes( l );
+const TESTS = { surfaces: ( key, c, x ) => x === key, blocks: ( key, c, x ) => x === c.block, nodes: ( key, c, x ) => x === c.node, settings: ( key, c, x ) => 'block' !== c.kind && onSetting( c, x ), values: ( key, c, x ) => onValue( c, x ), lines: ( key, c, x ) => onLine( c, x ) };
 
 export function intentOf( intents, key, c ) {
-	return intents.find( ( e ) => ( e.kinds ?? [ 'value', 'problem' ] ).includes( c.kind )
-		&& ( ! e.surfaces || e.surfaces.some( ( s ) => onSurface( key, s ) ) )
-		&& ( ! e.blocks || e.blocks.includes( c.block ) )
-		&& ( ! e.nodes || e.nodes.includes( c.node ) )
-		&& ( ! e.settings || ( 'block' !== c.kind && e.settings.some( ( s ) => onSetting( c, s ) ) ) )
-		&& ( ! e.values || ( 'value' === c.kind && e.values.some( ( v ) => String( v ) === String( c.after ) || JSON.stringify( v ) === c.after ) ) ) ) ?? null;
+	return intents.find( ( e ) => kindsOf( e ).includes( c.kind ) && Object.entries( TESTS ).every( ( [ k, on ] ) => ! e[ k ] || ( 'lines' === k && 'problem' !== c.kind ) || e[ k ].some( ( x ) => on( key, c, x ) ) ) ) ?? null;
+}
+
+// What each intent named that nothing covered by it changed: [ { why, claimed, unmet: [ '<list> <name>' ] } ], for the entries with a shortfall. matched: [ { key, c, entry } ].
+export function unmetClaims( intents, matched ) {
+	return intents.map( ( e ) => {
+		const mine = matched.filter( ( m ) => m.entry === e );
+		const names = Object.keys( TESTS ).flatMap( ( k ) => ( e[ k ] ?? [] ).map( ( x ) => [ k, x ] ) );
+		return { why: e.why, fault: e.fault, claimed: names.length, matched: mine.length, unmet: names.filter( ( [ k, x ] ) => ! mine.some( ( m ) => TESTS[ k ]( m.key, m.c, x ) ) ).map( ( [ k, x ] ) => `${ k.replace( /s$/, '' ) } ${ x }` ) };
+	} );
+}
+
+// ---------------------------------------------------------------- is the reader itself working
+// A small page read and compared with a copy that differs in four known ways: every fault the answer shows, [] when it finds exactly those four.
+export function readerFaults() {
+	const page = ( top, extra, words ) => fillValues( {
+		tree: { blocks: [ { name: 'sgs/container', attributes: { className: 'cr-ref-planted-0', padding: { mobile: { top }, desktop: { top: '8px' } } }, innerBlocks: [ { name: 'sgs/text', attributes: { className: 'cr-ref-planted-1', textColour: 'ink' }, innerBlocks: [] }, ...extra ] } ] },
+		report: {
+			writes: [ { node: 'cr-ref-planted-0', attr: 'padding', prop: 'padding-top', how: 'tiers', widths: [ 375 ], after: { mobile: { top } } } ],
+			confirm: [ { node: 'cr-ref-planted-0', attribute: 'padding', property: 'padding-top', state: 'default', slot: '', width: 375, renderedDraft: '4px' } ], notes: [ words ],
+		},
+		origin: { 'cr-ref-planted-0': { tpl: 'Root/1#0' }, 'cr-ref-planted-1': { tpl: 'Root/2#0' } },
+	} );
+	const { changes } = compareFills( page( '4px', [], 'one' ), page( '9px', [ { name: 'sgs/icon', attributes: {}, innerBlocks: [] } ], 'two' ) );
+	const found = changes.map( ( c ) => [ c.kind, c.path ?? c.block, c.before, c.after, c.towards ?? '' ].join( ' ' ) ).sort();
+	const planted = [ 'block sgs/icon  sgs/icon ', 'problem  0 1 ', 'problem  1 0 ', 'value padding.mobile.top "4px" "9px" further' ];
+	const faults = planted.filter( ( p ) => ! found.includes( p ) ).map( ( p ) => `planted and not found: ${ p }` ).concat( found.filter( ( f ) => ! planted.includes( f ) ).map( ( f ) => `found and not planted: ${ f }` ) );
+	changes.some( ( c ) => intentOf( [], 'a/b', c ) ) && faults.push( 'a change was explained with no intent' );
+	return faults;
+}
+
+// The same Fill read again with one setting added to a block of it and one problem line more: words when those two are not what the comparison finds, else null.
+export function plantedFault( run ) {
+	const copy = structuredClone( { tree: run.tree, report: { ...run.report, notes: [ ...( run.report.notes || [] ), 'a planted problem line' ] } } );
+	const blocks = [];
+	const walk = ( list ) => list.forEach( ( b ) => ( blocks.push( b ), walk( b.innerBlocks || [] ) ) );
+	walk( Array.isArray( copy.tree ) ? copy.tree : copy.tree.blocks || [] );
+	if ( ! blocks.length ) {
+		return 'the page Fill wrote holds no block';
+	}
+	const block = blocks[ Math.floor( blocks.length / 2 ) ];
+	block.attributes = { ...block.attributes, plantedSetting: { mobile: '9px' } };
+	const { changes } = compareFills( fillValues( run ), fillValues( { ...run, ...copy } ) );
+	const found = changes.map( ( c ) => ( 'value' === c.kind ? `${ c.path } ${ c.after }` : `${ c.kind } ${ c.line }` ) ).sort();
+	return 2 === found.length && 'plantedSetting.mobile "9px"' === found[ 0 ] && found[ 1 ].includes( 'a planted problem line' ) ? null : `two planted differences came back as ${ found.length } (${ clip( found.join( '; ' ), 200 ) })`;
+}
+
+// Why one surface's record cannot be compared, or null: it holds nothing, or a value changed in a copy of it is not found.
+export function recordFault( record ) {
+	const keys = Object.keys( record.values );
+	if ( ! record.nodes.length || ! keys.length ) {
+		return `it reads ${ record.nodes.length } block(s) and ${ keys.length } value(s)`;
+	}
+	const at = keys[ Math.floor( keys.length / 2 ) ];
+	const { changes } = compareFills( record, { ...record, values: { ...record.values, [ at ]: [ '"a planted value"', ...record.values[ at ].slice( 1 ) ] } } );
+	return 1 === changes.length && '"a planted value"' === changes[ 0 ].after ? null : `a value planted in it came back as ${ changes.length } change(s)`;
+}
+
+const FLOOR = 0.9;
+// Whether the after side reads far less of a surface than the before side: words, or null.
+export function floorFault( before, after ) {
+	const size = ( r ) => [ [ 'block', r.nodes.length ], [ 'value', Object.keys( r.values ).length ] ];
+	const fell = size( after ).map( ( [ what, n ], i ) => [ what, size( before )[ i ][ 1 ], n ] ).find( ( [ , was, n ] ) => n < was * FLOOR && was - n > 2 );
+	return fell ? `it reads ${ fell[ 2 ] } ${ fell[ 0 ] }(s) after and ${ fell[ 1 ] } before` : null;
 }
 
 // ---------------------------------------------------------------- the answer as text
 const clip = ( s, n ) => ( String( s ).length > n ? `${ String( s ).slice( 0, n - 1 ) }…` : String( s ) );
 const shown = ( v ) => ( null === v ? '(not written)' : clip( v, 90 ) );
+const drift = ( c ) => ( c.towards ? `, ${ c.towards } ${ 'nearer' === c.towards ? 'to' : 'from' } the draft's ${ c.draft }` : '' );
 const where = ( c ) => [ c.state && `state ${ c.state }`, c.tier && `at ${ c.tier }`, c.widths?.length && `read at ${ c.widths.join( ', ' ) }px` ].filter( Boolean ).join( ', ' );
 
 // The kind of change a line is counted under: many places that change one way read as one line of the summary.
-export const groupKey = ( c ) => ( 'value' === c.kind ? `${ c.block } ${ c.path }: ${ shown( c.before ) } -> ${ shown( c.after ) }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
+export const groupKey = ( c ) => ( [ 'value', 'agreed' ].includes( c.kind ) ? `${ 'agreed' === c.kind ? 'row excused or opened, ' : '' }${ c.block } ${ c.path }: ${ shown( c.before ) } -> ${ shown( c.after ) }${ 'further' === c.towards ? ' (AWAY FROM THE DRAFT)' : '' }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
 
 export function changeLine( key, c ) {
-	if ( 'value' === c.kind ) {
-		return `${ key } | ${ c.block } ${ c.node } | ${ c.path }${ where( c ) ? ` (${ where( c ) })` : '' } | ${ shown( c.before ) } -> ${ shown( c.after ) } | ${ clip( c.after === null ? `no longer written; was: ${ c.wasReason }` : c.reason, 160 ) }`;
+	if ( [ 'value', 'agreed' ].includes( c.kind ) ) {
+		return `${ key } | ${ c.block } ${ c.node } | ${ c.path }${ where( c ) ? ` (${ where( c ) })` : '' } | ${ shown( c.before ) } -> ${ shown( c.after ) }${ drift( c ) } | ${ clip( c.after === null ? `no longer written; was: ${ c.wasReason }` : c.reason, 160 ) }`;
 	}
 	return 'block' === c.kind ? `${ key } | block ${ c.node } | ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ key } | ${ c.of } line ${ c.before } -> ${ c.after } | ${ c.block } ${ c.node } | ${ clip( c.line, 200 ) }`;
 }
 
-// result: { surfaces: { key: { changes: [ { ..., intent } ], reasons } }, failed: [ { key, side, error } ], stopped, unseen: [ { what, why } ] }.
-export function formatResult( { surfaces, failed = [], unseen = [], filled = 0 }, { lines = 12 } = {} ) {
+// result: { surfaces: { key: { changes: [ { ..., intent, why } ], reasons, blocks, values } }, failed: [ { key, side, error } ], refused: [ key ], claims (unmetClaims), readers: [ faults ],
+//   needs: [ { what, files, check } ], unseen: [ { what, why } ], filled }. The verdict is judge()'s own (lib/value-judge.mjs).
+export function formatResult( { surfaces, failed = [], refused = [], claims = [], readers = [], needs = [], unseen = [], filled = 0 }, { lines = 12 } = {} ) {
 	const out = [];
 	const all = Object.entries( surfaces ).flatMap( ( [ key, s ] ) => s.changes.map( ( c ) => ( { key, c } ) ) );
 	const loose = all.filter( ( x ) => ! x.c.intent );
 	const count = ( list, kind ) => list.filter( ( x ) => kind === x.c.kind ).length;
-	const split = ( list ) => `${ count( list, 'value' ) } value(s), ${ count( list, 'block' ) } block(s), ${ count( list, 'problem' ) } problem line(s)`;
+	const split = ( list ) => `${ count( list, 'value' ) } value(s), ${ count( list, 'block' ) } block(s), ${ count( list, 'problem' ) } problem line(s)${ count( list, 'agreed' ) ? `, ${ count( list, 'agreed' ) } row(s) an agreed difference excuses or opens` : '' }`;
 	const table = ( title, list ) => {
 		const groups = new Map();
 		for ( const x of list ) {
@@ -235,26 +425,49 @@ export function formatResult( { surfaces, failed = [], unseen = [], filled = 0 }
 			groups.get( g ).push( x );
 		}
 		out.push( '', `${ title }: ${ split( list ) }, ${ groups.size } kind(s) of change` );
-		const order = { value: 0, block: 1, problem: 2 };
-		for ( const [ g, xs ] of [ ...groups ].sort( ( a, b ) => order[ a[ 1 ][ 0 ].c.kind ] - order[ b[ 1 ][ 0 ].c.kind ] || b[ 1 ].length - a[ 1 ].length ).slice( 0, lines ) ) {
-			out.push( `  ${ String( xs.length ).padStart( 4 ) } x ${ g }`, `         on ${ clip( [ ...new Set( xs.map( ( x ) => x.key ) ) ].join( ', ' ), 200 ) }; e.g. ${ xs[ 0 ].c.node || 'the page' }${ 'value' === xs[ 0 ].c.kind ? `: ${ clip( xs[ 0 ].c.after === null ? `was ${ xs[ 0 ].c.wasReason }` : xs[ 0 ].c.reason, 160 ) }` : '' }` );
+		const order = { value: 0, agreed: 1, block: 2, problem: 3 };
+		const away = ( xs ) => ( 'further' === xs[ 0 ].c.towards ? 0 : 1 );
+		for ( const [ g, xs ] of [ ...groups ].sort( ( a, b ) => away( a[ 1 ] ) - away( b[ 1 ] ) || order[ a[ 1 ][ 0 ].c.kind ] - order[ b[ 1 ][ 0 ].c.kind ] || b[ 1 ].length - a[ 1 ].length ).slice( 0, lines ) ) {
+			const c = xs[ 0 ].c;
+			out.push( `  ${ String( xs.length ).padStart( 4 ) } x ${ g }`, `         on ${ clip( [ ...new Set( xs.map( ( x ) => x.key ) ) ].join( ', ' ), 200 ) }; e.g. ${ c.node || 'the page' }${ [ 'value', 'agreed' ].includes( c.kind ) ? `${ drift( c ) }: ${ clip( null === c.after ? `was ${ c.wasReason }` : c.reason, 160 ) }` : '' }` );
 		}
 		groups.size > lines && out.push( `  and ${ groups.size - lines } more kind(s): see the full list` );
 	};
+	if ( readers.length ) {
+		out.push( `READER BROKEN, nothing below can be relied on: ${ readers.join( '; ' ) }`, '' );
+	}
 	const touched = Object.keys( surfaces ).filter( ( k ) => surfaces[ k ].changes.length );
+	const read = Object.values( surfaces );
+	const sum = ( k ) => read.reduce( ( n, s ) => n + ( s[ k ] ?? 0 ), 0 );
+	if ( filled ) {
+		out.push( `Compared: ${ filled } surface(s), ${ sum( 'blocks' ) } blocks, ${ sum( 'values' ) } saved values, a planted difference found in every one` );
+	}
 	if ( ! all.length && filled ) {
-		out.push( `NOTHING CHANGED: Fill writes the same values, blocks and problem lines before and after on all ${ filled } surface(s) compared` );
-	} else if ( filled ) {
-		out.push( `${ filled } surface(s) compared, ${ touched.length } changed: ${ clip( touched.join( ', ' ), 400 ) }` );
+		out.push( `NOTHING CHANGED in what Fill writes: the same values, blocks and problem lines before and after on all ${ filled }` );
+	} else if ( all.length ) {
+		out.push( `${ touched.length } surface(s) changed: ${ clip( touched.join( ', ' ), 400 ) }` );
 		all.length > loose.length && table( 'Inside the declared intent', all.filter( ( x ) => x.c.intent ) );
 		loose.length ? table( 'UNEXPLAINED', loose ) : out.push( '', 'Every change is inside the declared intent' );
 	}
+	const short = claims.filter( ( c ) => c.unmet.length );
+	if ( claims.length ) {
+		out.push( '', 'What each intent said, against what changed:' );
+		claims.forEach( ( c ) => out.push( `  ${ c.fault }: covers ${ c.matched } change(s); ${ c.claimed - c.unmet.length } of the ${ c.claimed } names in it changed${ c.unmet.length ? `. DID NOT CHANGE: ${ clip( c.unmet.join( ', ' ), 400 ) }` : '' }` ) );
+		short.length && out.push( '  An intent that names something the change does not alter is wrong, or the change did not act there' );
+	}
 	if ( failed.length ) {
-		out.push( '', `NOT COMPARED, a Fill ended without a result: ${ failed.length }` );
-		failed.forEach( ( f ) => out.push( `  ${ f.key } (${ f.side }): ${ clip( f.error, 200 ) }` ) );
+		out.push( '', `NOT COMPARED, no usable result: ${ failed.length }` );
+		failed.forEach( ( f ) => out.push( `  ${ f.key } (${ f.side }): ${ clip( f.error, 260 ) }` ) );
+	}
+	if ( refused.length ) {
+		out.push( '', `Fill refuses ${ refused.length } surface(s) with the same words before and after, so they hold no value to compare: ${ refused.map( ( x ) => `${ x.key } (${ clip( x.words, 140 ) })` ).join( '; ' ) }` );
+	}
+	if ( needs.length ) {
+		out.push( '', 'NOT JUDGED: the change also touches code or records this comparison cannot see' );
+		needs.forEach( ( n ) => out.push( `  - ${ n.what } (${ n.files.length } file(s): ${ clip( n.files.join( ', ' ), 300 ) })`, `    needs: ${ n.check }` ) );
 	}
 	if ( unseen.length ) {
-		out.push( '', 'This run could not see:' );
+		out.push( '', 'Never seen by this comparison, whatever the change:' );
 		unseen.forEach( ( u ) => out.push( `  - ${ u.what }: ${ u.why }` ) );
 	}
 	return `${ out.join( '\n' ) }\n`;
