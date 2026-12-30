@@ -12,6 +12,6 @@
  {"file":"lib/site-check-openers.mjs","find":"&& p?.draft && ! p.draft.missing );","replace":");","why":"a state the draft does not show at that width fails the walk"},
  {"file":"lib/site-check-openers.mjs","find":"\t\tif ( root?.[ 1 ]?.live?.missing ) {","replace":"\t\tif ( false ) {","why":"a walk whose live root is absent passes (the code before this rule)"},
  {"file":"lib/site-check-openers.mjs","find":"\tif ( absent ) {\n\t\tthrow new Error( `walk failed: ${ absent }` );\n\t}","replace":"","why":"the walk step reports ok over an absent surface"},
- {"file":"site-run.mjs","find":"\t\tawait step( 'walk', async () => walkChecked( path.join( parity, 'out', key, 'report.json' ), await exec( 'walk',","replace":"\t\tawait step( 'walk', async () => ( await exec( 'walk',","why":"site-run never reads the walk's report for an absent surface"},
+ {"file":"lib/run-result.mjs","find":"checked = walkChecked } )","replace":"checked = ( file, said ) => said } )","why":"a walk's report is never read for an absent surface"},
  {"file":"site-check.mjs","find":"\t\t\tloaded.filter( ( x ) => x.openers ).forEach( ( x ) => items.push( ...deadOpeners( rows, { key: x.key, url: x.finalUrl, ...x.openers } ) ) );\n","replace":"","why":"the site check never looks for dead openers"}
 ]

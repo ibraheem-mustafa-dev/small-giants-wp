@@ -13,14 +13,14 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "const label = record.skipped ? 'skip' : record.ok ? 'ok  ' : 'FAIL';",
-		"replace": "const label = record.ok ? 'ok  ' : 'FAIL';",
+		"find": "const label = record.skipped ? 'skip' : ! record.ok ?",
+		"replace": "const label = ! record.ok ?",
 		"why": "a skipped stage prints ok"
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "const label = record.skipped ? 'skip' : record.ok ? 'ok  ' : 'FAIL';",
-		"replace": "const label = record.skipped ? 'skip' : 'ok  ';",
+		"find": "const label = record.skipped ? 'skip' : ! record.ok ? 'FAIL' :",
+		"replace": "const label = record.skipped ? 'skip' :",
 		"why": "a failed stage prints ok"
 	},
 	{

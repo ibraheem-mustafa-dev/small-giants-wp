@@ -49,9 +49,9 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "open && note( key, COMPLETE_STAGE, ! open.length,",
-		"replace": "open && note( key, COMPLETE_STAGE, true,",
-		"why": "a run with leftovers passes"
+		"find": "open && note( key, COMPLETE_STAGE, true, Date.now() - from, open.length ?",
+		"replace": "open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from, open.length ?",
+		"why": "leftovers fail the run, though its stages did their work"
 	},
 	{
 		"file": "lib/leftovers.mjs",
@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from,",
-		"replace": "open && note( key, COMPLETE_STAGE, ! open.length, 0,",
+		"find": "open && note( key, COMPLETE_STAGE, true, Date.now() - from,",
+		"replace": "open && note( key, COMPLETE_STAGE, true, 0,",
 		"why": "the time the check took is not recorded"
 	}
 ]

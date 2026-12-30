@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/site-build-note-look.mjs",
-		"find": "if ( ! link || ! ( rows || [] ).some(",
-		"replace": "if ( false || ! ( rows || [] ).some(",
+		"find": "if ( ! alone || ! link || ! (",
+		"replace": "if ( ! alone || ! (",
 		"why": "no link in the note writes no link height"
 	},
 	{

@@ -127,9 +127,9 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": ".map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) )",
-		"replace": "",
-		"why": "the view button's arrow is written into its words"
+		"find": "rule.from.label ? labelOf( i.text ) : i.text ) ) ) ];",
+		"replace": "rule.from.label ? labelOf( i.text ) : bareOf( i.text ) ) ) ) ];",
+		"why": "an arrow typed in the view button's words is cut from them"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
