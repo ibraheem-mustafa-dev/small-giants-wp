@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { partCssWrites } from '../lib/fill-part-css.mjs';
+import { ruleMeets } from '../lib/part-look-fit.mjs';
 import { WIDTHS, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
 
 const at = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
@@ -36,4 +37,18 @@ test( 'a pointer the draft gives a part is written on it, once, and never on a c
 	assert.equal( write( looks ), '& .sgs-shop__tick { cursor: pointer; }' );
 	assert.equal( write( looks, { sheet: [ { selectors: [ '.sgs-shop__tick' ], body: 'cursor: pointer' } ] } ), '' );
 	assert.deepEqual( looksOf( reads, live, 'woocommerce/cart' ).filter( ( l ) => 'cursor' === l.property ), [] );
+} );
+
+test( 'a setting holds a part\'s look only where its recorded rule names the element the part names', () => {
+	const MAIN = [ 'addShadow', 'add', 'sgs-shop__add', [ 'box-shadow' ], '.sgs-shop.wp-block-sgs-shop .sgs-shop__add' ];
+	const shadow = 'rgba(0, 0, 0, 0.2) 0px 4px 10px 0px';
+	const looks = ( selector ) => looksOf( { bar: copy( 'p>0', { 'box-shadow': shadow }, 'button' ) }, { bar: selector } ).filter( ( l ) => 'box-shadow' === l.property );
+	const bar = '.sgs-shop__bar .sgs-shop__add';
+	assert.match( write( looks( bar ), { settings: [ MAIN ] } ), /& \.sgs-shop__bar \.sgs-shop__add \{ box-shadow: / );
+	assert.equal( write( looks( '.sgs-shop__add' ), { settings: [ MAIN ] } ), '', 'the main button is what the setting names' );
+	const kept = ( place ) => [ [ 'emptyShadow', 'empty', 'sgs-shop__add', [ 'box-shadow' ], `.sgs-shop.wp-block-sgs-shop ${ place } .sgs-shop__add` ] ];
+	assert.match( write( looks( bar ), { settings: kept( '.sgs-shop__empty' ) } ), /box-shadow: /, 'a rule kept to another place never paints it' );
+	assert.equal( write( looks( bar ), { settings: kept( '.sgs-shop__bar' ) } ), '', 'a rule for this very place holds it' );
+	assert.equal( ruleMeets( { block: 'sgs/shop', selector: bar, recorded: MAIN[ 4 ] } ), 'over' );
+	assert.equal( ruleMeets( { block: 'sgs/shop', selector: bar, recorded: undefined } ), 'own' );
 } );

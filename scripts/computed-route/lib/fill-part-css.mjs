@@ -31,6 +31,7 @@ import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 import { settingHolding } from './setting-holds.mjs';
+import { ruleMeets } from './part-look-fit.mjs';
 import { shadowColourAttr } from './shadow-setting.mjs';
 
 export const PASS = 'part-css';
@@ -201,9 +202,14 @@ export function partSelector( { db, block, part, named = null } ) {
 	return 1 === at.length && at[ 0 ].startsWith( `${ root.slice( 1 ) }__` ) && ! /\s/.test( at[ 0 ] ) ? `.${ at[ 0 ] }` : null;
 }
 
-// The settings that paint any of `props` at rest on the class or through the named parts, as `attr, attr`.
-const holders = ( db, block, cls, parts, props ) => {
-	const rows = [ ...( cls ? db.prepare( "SELECT setting, props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ) : [] ), ...parts.flatMap( ( part ) => db.prepare( "SELECT p.setting, p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ) ) ];
+// The placements at rest on the class a part's live selector ends on whose recorded rule meets that element in one of the ways `meets`
+// (lib/part-look-fit.mjs::ruleMeets).
+const onClass = ( { db, block, cls, sel, meets } ) => ( cls ? db.prepare( "SELECT * FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).filter( ( r ) => meets.includes( ruleMeets( { block, selector: sel, recorded: r.selector } ) ) ) : [] );
+const propsOf = ( rows ) => rows.flatMap( ( r ) => JSON.parse( r.props ) );
+
+// The settings that paint any of `props` at rest through the placements `placed` or the named parts, as `attr, attr`.
+const holders = ( db, block, placed, parts, props ) => {
+	const rows = [ ...placed, ...parts.flatMap( ( part ) => db.prepare( "SELECT p.setting, p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ) ) ];
 	return [ ...new Set( rows.filter( ( r ) => JSON.parse( r.props ).some( ( p ) => props.includes( p ) ) ).map( ( r ) => r.setting ) ) ].sort().join( ', ' );
 };
 
@@ -556,8 +562,9 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings is reached only by those of a
 			// part read from the same draft element that the block draws as the same live element (an order's card and its row).
 			const twins = look.beyond && ! look.direct ? ( look.shares || [] ).filter( ( p ) => partSelector( { db, block, part: p, named: list.find( ( l ) => l.part === p && ! l.beyond )?.selector ?? null } ) === sel ) : [];
+			const place = { db, block, cls, sel };
 			// No setting of the part paints its tick box.
-			const held = look.token ? new Set() : look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
+			const held = look.token ? new Set() : look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...propsOf( onClass( { ...place, meets: [ 'own' ] } ) ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
 			// A tick box look is the site's own token: a part writes it only where its draft differs from the token, on a site that uses the shared look.
 			if ( look.token ) {
 				const site = snapshot?.choice ? snapshot.choice[ look.token ] ?? TICK_DEFAULTS[ look.token ] : null;
@@ -567,7 +574,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				}
 			}
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
-				const names = holders( db, block, look.beyond || look.like ? null : cls, look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
+				const names = holders( db, block, look.beyond || look.like ? [] : onClass( { ...place, meets: [ 'own' ] } ), look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
 				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
 				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? [ painted[ 'font-size' ] ].find( ( v ) => /px$/.test( v ?? '' ) ) ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
 				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, fontPx } ) );
@@ -587,6 +594,15 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			const yielded = family ? Object.keys( node.attributes || {} ).filter( ( n ) => family.test( n ) && node.attributes[ n ] ).join( ', ' ) : '';
 			if ( yielded ) {
 				decline( look, 'a-setting-already-holds-it', yielded );
+				continue;
+			}
+			// A setting whose rule paints this element along with others holds the look only while it shows the draft's value here.
+			const wider = POINTED.has( look.state ) || look.token || look.like || look.beyond ? [] : onClass( { ...place, meets: [ 'over' ] } );
+			const over = wider.filter( ( r ) => JSON.parse( r.props ).some( ( p ) => ( COVERS[ look.property ] || [ look.property ] ).includes( p ) ) ).map( ( r ) => r.setting );
+			const names = new Set( Object.keys( node.attributes || {} ) );
+			const showing = over.find( ( n ) => settingShows( { property: look.property, saved: node.attributes?.[ n ], css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, colour: node.attributes?.[ shadowColourAttr( n, names ) ] } ) );
+			if ( showing ) {
+				decline( look, 'a-setting-already-holds-it', showing );
 				continue;
 			}
 			// One owner: a setting of the node that already states this on the very class written keeps it, whatever the part's
@@ -625,7 +641,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				decline( look, 'used-by-a-block-setting' );
 				continue;
 			}
-			const line = look.direct || look.token || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } );
+			const line = look.direct || look.token || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ) || propsOf( wider ).includes( 'border-width' ), own } );
 			if ( ! line || ( ! look.direct && ! look.token && ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
 				decline( look, look.usedAll ? 'used-by-a-block-setting' : line ? 'equal-to-block' : 'no-line' );
 				continue;
@@ -643,7 +659,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			at.props.push( { property: look.property, values: written } );
 			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
 			// ground of its own, is one already, and a link whose room is carried by its line's margin (`inLine`) takes none.
-			if ( 'padding' === look.property && ! look.inLine && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! painted.display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
+			if ( 'padding' === look.property && ! look.inLine && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! propsOf( wider ).includes( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! painted.display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
 				at.props.push( { property: 'display', values: { [ WIDTHS.at( -1 ) ]: 'inline-block' } } );
 			}
 			into.set( key, at );
