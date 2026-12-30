@@ -29,7 +29,7 @@ import { assertScratchRunPlace, assertUnprotected, readTargets, siteUrl, surface
 import { retargetLive } from '../parity/lib/helpers.mjs';
 import { applyReadDir, keepable } from './lib/apply-read-cache.mjs';
 import { FAMILIES, familyProps } from './lib/apply-families.mjs';
-import { clientLedger, ledgerMatch } from './lib/apply-ledger.mjs';
+import { clientLedger, ledgerMatch, ledgerNow } from './lib/apply-ledger.mjs';
 import { gateRows, gateSettingsOf } from './lib/apply-gate.mjs';
 import { summaryTable } from './lib/apply-summary.mjs';
 import { finish, noopWhy, rulingFor, same } from './lib/apply-rulings.mjs';
@@ -192,6 +192,8 @@ export const drawnRows = ( template, handoff, surface ) => ( {
 export function decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData = {}, closed = null, skeleton = [], snapshot = null, links = null, rawSnapshot = null, template = null } ) {
 	// A hover no pointer can reach never runs in the draft, so no family reads its record.
 	const index = reachableIndex( recordsIndex, drafts );
+	// Every family asks the agreed differences as their file states them when this surface is decided.
+	ledgerNow( ledger );
 	const rows = [];
 	const ops = [];
 	const widths = Object.keys( drafts );

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { decideSurface } from '../apply.mjs';
 import { pinnedGroundItem } from '../lib/apply-drawer-pin.mjs';
 import { clientLedger, ledgerIndex, ledgerMatch, ledgerNow, nameDifferences } from '../lib/apply-ledger.mjs';
 
@@ -66,6 +67,14 @@ test( 'MUST FAIL: a value named by one step is seen by the next, in the list bot
 	fs.writeFileSync( file, '[]' );
 	assert.equal( ask( ledgerNow( index ), { ref: 'cr-ref-1', prop: 'background-color', part: 'root ' } ), null );
 	assert.equal( ledgerNow( ledgerIndex( [ row( { id: 'D-5', property: 'color', node: 'cr-ref-1' } ) ] ) ).length, 1 );
+} );
+
+test( 'MUST FAIL: a surface is decided on the list as its file states it then, not as the run began', () => {
+	const build = buildOf( [ row( { id: 'D-1', node: 'cr-ref-1', property: 'background-color', part: 'root' } ) ] );
+	const ledger = clientLedger( build );
+	fs.writeFileSync( path.join( build, 'qa', 'divergences.json' ), '[]' );
+	decideSurface( { surface: { name: 'shop', postId: 7, pairs: [], coverage: false }, drafts: {}, lives: {}, blocks: {}, families: [], ledger } );
+	assert.equal( ask( ledger, { ref: 'cr-ref-1', prop: 'background-color', part: 'root ' } ), null );
 } );
 
 test( 'MUST FAIL: the drawer step names the solid ground it gives a pinned see-through band', () => {
