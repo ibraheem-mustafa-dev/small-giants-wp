@@ -84,3 +84,37 @@ test( 'a drawn plus in the toggle ring is the open icon', () => {
 test( 'MUST FAIL: a drawing the glyph list has no icon for leaves the toggle icon alone', () => {
 	assert.equal( faqs( DRAWN( '<circle cx="10" cy="10" r="7"></circle>' ) ).attributes.openIcon, undefined );
 } );
+
+// A mark the draft TYPES in its toggle ring is printed as that character by Custom CSS, the library drawing hidden.
+const typedFaqs = ( mark, ringStyle = 'width:36px;height:36px;border-radius:50%;font-size:22px' ) => {
+	const logic = `class Component {
+	state = { faq: null };
+	renderVals() {
+		const S = this.state;
+		return { faqs: [ 'a', 'b', 'c' ].map( ( q, i ) => ( { q, a: 'Answer ' + q, open: S.faq === i, toggle: () => this.setState( { faq: S.faq === i ? null : i } ) } ) ) };
+	}
+}`;
+	const unit = N( 'div', { loop: { list: 'faqs', as: 'f', copies: 3 } }, [
+		N( 'button', { click: 'f.toggle' }, [ N( 'span', { words: ( c ) => [ 'a', 'b', 'c' ][ c ], text: 'f.q' } ), N( 'span', { words: mark, style: ringStyle, box: [ 36, 36 ] } ) ] ),
+		N( 'p', { ifOn: '{{ f.open }}', shownIn: [], words: 'Answer a', text: 'f.a' } ),
+	] );
+	const r = run( N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unit ] ) ] ), logic );
+	return find( r.skeleton, ( x ) => 'sgs/accordion' === x.name )[ 0 ];
+};
+
+test( 'a typed plus is printed as the draft\'s character at its size, the library icon hidden', () => {
+	const a = typedFaqs( '+' ).attributes;
+	assert.equal( a.openIcon, 'plus' );
+	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"+";font-size:22px;line-height:1}' );
+	assert.ok( a.sgsCustomCssNote );
+} );
+
+test( 'a typed mark no icon is named for is printed too, with no size when none is declared', () => {
+	const a = typedFaqs( '~', 'width:36px;height:36px;border-radius:50%' ).attributes;
+	assert.equal( a.openIcon, undefined );
+	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"~";line-height:1}' );
+} );
+
+test( 'MUST FAIL: a mark the draft draws as a picture keeps the icon settings and no Custom CSS', () => {
+	assert.equal( faqs( PLUS ).attributes.sgsCustomCss, undefined );
+} );

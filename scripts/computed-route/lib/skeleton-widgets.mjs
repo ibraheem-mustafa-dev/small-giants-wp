@@ -797,9 +797,11 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 	// The accordion's toggle icon from what its units' controls draw (rules.accordion.toggle): the glyph typed in a closed
 	// unit's icon ring (or typed bare in its control where no ring is drawn) is the open icon, by the entry's glyph list; in the open unit's ring, a different glyph is the close
 	// icon, and the same glyph turned further (its declared rotate) is the close icon of the shape the turn ends on (turns). A
-	// glyph or turn the lists do not name, or neither a ring nor a typed glyph, writes nothing and is said. A ring that types no
+	// glyph or turn the lists do not name, or neither a ring nor a typed glyph, writes no icon and is said. A ring that types no
 	// character may draw its glyph (an svg the draft's code puts in it): the Lucide icon it follows (lib/fill-icon.mjs::lucideNearest),
-	// when the glyph list names that icon. Returns { attributes, notes }.
+	// when the glyph list names that icon. A mark the draft TYPES is its own: the block's Custom CSS prints that character at the
+	// draft's type size on the icon part, with the library drawing hidden (rules.accordion.toggle.typed), on the open part and on
+	// the close part where the open unit types another character or shows the same one unturned. Returns { attributes, notes }.
 	const toggleIcon = ( model ) => {
 		const T = R.accordion?.toggle;
 		const none = { attributes: {}, notes: [] };
@@ -826,11 +828,31 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		};
 		const shut = ringOf( model.units.find( ( u, i ) => ! model.open.includes( i ) ) );
 		const shown = ringOf( model.units.find( ( u, i ) => model.open.includes( i ) ) );
+		// A typed mark: words that hold no letter or digit. Its size is the nearest declared one in px or rem, from the mark up to
+		// the control; none declared is left to inherit.
+		const typedOf = ( r ) => ( glyphOf( r ) && ! /[\p{L}\p{N}]/u.test( glyphOf( r ) ) ? glyphOf( r ) : null );
+		const typeSizeOf = ( r ) => {
+			for ( let x = r; x; x = m.byKey[ x.parentKey ] ) {
+				const size = String( declared( x )[ 'font-size' ] ?? '' ).trim();
+				if ( size ) {
+					return /^[\d.]+(px|rem)$/.test( size ) ? size : null;
+				}
+			}
+			return null;
+		};
+		const printed = ( part, r ) => {
+			const size = typeSizeOf( r );
+			const content = typedOf( r ).replace( /["\\]/g, '\\$&' );
+			return `${ part } svg{display:none}${ part }::before{content:"${ content }";${ size ? `font-size:${ size };` : '' }line-height:1}`;
+		};
+		const turned = shut && shown && glyphOf( shown ) === glyphOf( shut ) && turnOf( shown ) !== turnOf( shut );
+		const css = T.typed && shut && typedOf( shut ) ? [ printed( T.typed.open, shut ), ...( shown && typedOf( shown ) && ! turned ? [ printed( T.typed.close, shown ) ] : [] ) ].join( '' ) : '';
+		const own = css ? { sgsCustomCss: css, sgsCustomCssNote: T.typed.note } : {};
 		const icon = shut ? iconOf( shut ) : null;
 		if ( ! icon ) {
-			return { attributes: {}, notes: [ shut ? `the closed unit's icon ring draws "${ glyphOf( shut ) }", which rules.accordion.toggle.glyphs names no icon for: the accordion keeps its toggle icon` : 'no closed unit draws an icon ring or a typed toggle glyph: the accordion keeps its toggle icon' ] };
+			return { attributes: own, notes: [ shut ? `the closed unit's icon ring draws "${ glyphOf( shut ) }", which rules.accordion.toggle.glyphs names no icon for: ${ css ? 'the typed mark is printed by Custom CSS' : 'the accordion keeps its toggle icon' }` : 'no closed unit draws an icon ring or a typed toggle glyph: the accordion keeps its toggle icon' ] };
 		}
-		const attributes = { [ T.settings.open ]: icon };
+		const attributes = { [ T.settings.open ]: icon, ...own };
 		const notes = [];
 		if ( ! shown ) {
 			notes.push( 'the draft shows no open unit, so what the toggle becomes when open is not read: the close icon stays' );
