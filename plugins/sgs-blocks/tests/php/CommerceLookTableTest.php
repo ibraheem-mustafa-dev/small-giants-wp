@@ -126,6 +126,11 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertStringNotContainsString( 'margin-bottom', $css );
 	}
 
+	public function test_the_sign_in_prompt_settings_paint_the_signed_in_line_too(): void {
+		$css = $this->css( array( 'sgsLoginPromptColour' => 'text-muted-shade' ) );
+		$this->assertStringContainsString( '.sgs-x .sgs-checkout-signed-in', $css, 'one slot, one look: signed out and signed in' );
+	}
+
 	public function test_a_column_on_the_block_root_prints_on_the_scope(): void {
 		$css = $this->css( array( 'sgsCheckoutRootPadding' => array( 'desktop' => array( 'top' => '0px' ) ) ) );
 		$this->assertStringContainsString( '.sgs-x{padding-top:0px;}', $css );
