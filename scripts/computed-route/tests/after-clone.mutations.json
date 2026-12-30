@@ -22,5 +22,7 @@
 	{"file": "lib/after-clone-act.mjs", "find": "come.length + gone.filter(", "replace": "come.length + [].filter(", "why": "a press after which things are gone says 0 things changed"},
 	{"file": "lib/after-clone-agreed.mjs", "find": "sided.filter( ( e ) => e.side === side ||", "replace": "sided.filter( ( e ) => true ||", "why": "an agreed thing is let off on the other side too"},
 	{"file": "lib/after-clone-agreed.mjs", "find": "&& ! ( e.notOn && hit( e.notOn, on ) )", "replace": "", "why": "an entry reaches the parts it says it must not"},
-	{"file": "lib/after-clone-agreed.mjs", "find": "String( draft ) !== String( clone ) && whole( draft ) === whole( clone )", "replace": "true", "why": "any two prices are let off as one price"}
+	{"file": "lib/after-clone-agreed.mjs", "find": "String( draft ) !== String( clone ) && whole( draft ) === whole( clone )", "replace": "true", "why": "any two prices are let off as one price"},
+	{"file": "lib/after-clone-health.mjs", "find": "! Number.isFinite( from ) || ! Number.isFinite( when )", "replace": "false", "why": "a walk report whose date nothing proves is taken for this run's own"},
+	{"file": "lib/after-clone-health.mjs", "find": "! report.runs?.length", "replace": "false", "why": "a walk report with no readings in it passes"}
 ]

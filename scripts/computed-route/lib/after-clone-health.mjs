@@ -1,6 +1,6 @@
 // Which stages of a clone run crashed, were refused or never ran: read from the run's own records, apart from any difference on the page.
 // A stage counts as done only by a record of the runs asked about, and a walk's report only when that walk wrote it: a report left on
-// disk by an earlier run answers for nothing.
+// disk by an earlier run, or one whose date nothing proves, answers for nothing.
 import fs from 'fs';
 import path from 'path';
 
@@ -87,14 +87,18 @@ export function runHealth( runs, walkReport ) {
 		}
 		if ( 'walk' === stage ) {
 			const report = walkReport( key );
-			const when = report?.when ? Date.parse( report.when ) : null;
+			const [ from, when ] = [ rec.startedAt, report?.when ].map( ( v ) => Date.parse( v ?? '' ) );
 			if ( ! report ) {
 				rec.ok && row( 'never ran', 'the stage was recorded as done and left no report' );
-			} else if ( rec.startedAt && when && when < Date.parse( rec.startedAt ) ) {
+			} else if ( ! Number.isFinite( from ) || ! Number.isFinite( when ) ) {
+				row( 'not known', `${ [ Number.isFinite( from ) ? '' : 'the run recorded no start time for this walk', Number.isFinite( when ) ? '' : 'the report on disk carries no date' ].filter( Boolean ).join( ' and ' ) }, so nothing shows that this walk wrote the report: none of its values were used` );
+			} else if ( when < from ) {
 				row( 'never ran', `the report on disk was written at ${ report.when }, before this walk started (${ rec.startedAt }): it is an older run's, and none of its values were used` );
+			} else if ( ! report.runs?.length ) {
+				row( 'not known', 'the walk\'s report holds no readings, so nothing was measured on this page' );
 			} else {
 				walks[ key ] = report;
-				const no = ( report.runs ?? [] ).filter( ( r ) => r.refused );
+				const no = report.runs.filter( ( r ) => r.refused );
 				no.length && row( 'refused', `the walk measured nothing in ${ no.length } of its ${ report.runs.length } readings: ${ no.slice( 0, 6 ).map( ( r ) => `${ r.state } at ${ r.width }` ).join( ', ' ) } (${ JSON.stringify( no[ 0 ].refused ).slice( 0, 160 ) })` );
 			}
 		}

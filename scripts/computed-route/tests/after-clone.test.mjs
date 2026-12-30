@@ -341,9 +341,20 @@ test( 'a walk report older than its walk answers for nothing; this run\'s own do
 	const old = runHealth( runOf( status ), () => ( { when: '2026-01-01T10:00:00Z', runs: [] } ) );
 	assert.ok( old.rows.some( ( r ) => 'walk' === r.stage && 'never ran' === r.kind ) );
 	assert.deepEqual( old.walks, {} );
-	const own = runHealth( runOf( status ), () => ( { when: '2026-01-02T10:05:00Z', runs: [] } ) );
+	const own = runHealth( runOf( status ), () => ( { when: '2026-01-02T10:05:00Z', runs: [ { width: 1440, state: 'rest' } ] } ) );
 	assert.ok( ! own.rows.some( ( r ) => 'walk' === r.stage ) );
 	assert.ok( own.walks.shop );
+} );
+
+test( 'a walk report whose date nothing proves, or with no readings in it, is not known and answers for nothing', () => {
+	const read = { when: '2026-01-02T10:05:00Z', runs: [ { width: 1440, state: 'rest' } ] };
+	const of = ( walk, report ) => runHealth( runOf( { shop: { fill: ok(), build: ok(), apply: ok(), walk } } ), () => report );
+	const { startedAt, ...undated } = ok();
+	for ( const h of [ of( undated, read ), of( { ...undated, ok: false, detail: 'browser closed' }, read ), of( ok(), { runs: read.runs } ), of( ok(), { ...read, runs: [] } ) ] ) {
+		assert.ok( h.rows.some( ( r ) => 'walk' === r.stage && 'not known' === r.kind ) );
+		assert.deepEqual( h.walks, {} );
+	}
+	assert.ok( startedAt && of( ok(), read ).walks.shop );
 } );
 
 test( 'only a report written since the work began counts as its own', ( t ) => {
