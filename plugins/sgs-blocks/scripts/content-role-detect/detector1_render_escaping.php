@@ -26,6 +26,7 @@
  *   php detector1_render_escaping.php <file1.php> [file2.php ...]
  *   php detector1_render_escaping.php --glob   (walks src/blocks/*\/render.php + includes/*.php)
  *   php detector1_render_escaping.php --self-test
+ *   php detector1_render_escaping.php --unknown-cleaners [file ...]
  *
  * A finding in a SHARED include (includes/**) is attributed to every block
  * that BOTH declares the attribute name AND can reach that file — see
@@ -35,6 +36,11 @@
  */
 
 error_reporting(E_ALL & ~E_DEPRECATED);
+
+// The plugin's own functions that clean words for print. A value printed through one is always words, never a drawing, so none
+// takes the "is it an SVG?" question wp_kses gets. classify_detector1.py::FUNC_CATEGORY names the same functions, and
+// `--unknown-cleaners` (unknown_word_cleaners()) refuses a function of this kind that is missing here.
+const OWN_WORD_CLEANERS = ['sgs_rich_text_kses'];
 
 function rglob_php(string $dir): array {
     $out = [];
@@ -384,7 +390,7 @@ function extract_attr_keys(string $expr): array {
  */
 function classify_call(string $func, string $stmt, ?string $printfContext = null, ?string $forwardContext = null): string {
     $lower = strtolower($func);
-    if (in_array($lower, ['esc_html', 'esc_html__', 'esc_html_e', 'esc_textarea'], true)) {
+    if (in_array($lower, ['esc_html', 'esc_html__', 'esc_html_e', 'esc_textarea', ...OWN_WORD_CLEANERS], true)) {
         return 'visible-text';
     }
     if ($lower === 'esc_url' || $lower === 'esc_url_raw') {
@@ -730,6 +736,48 @@ function collect_call_site_param_bindings(array $files, array $funcParams): arra
         }
     }
     return $bindings;
+}
+
+/**
+ * The functions of ours that clean words for print and that OWN_WORD_CLEANERS does not name: a function that returns its own first
+ * parameter cleaned (`return wp_kses( $html, ... )`) and that some file calls with a block setting. The cleaning is out of sight of
+ * the setting there, so a setting printed only that way would get no row at all. Returns name => 'file' of one call site.
+ */
+function unknown_word_cleaners(array $files): array {
+    $cleaners = [];
+    foreach ($files as $file) {
+        $function = $param = null;
+        foreach (is_file($file) ? tokenize_to_statements(file_get_contents($file)) : [] as $stmt) {
+            if (preg_match_all('/\bfunction\s*&?\s*([A-Za-z_]\w*)\s*\([^$)]*(?:\$(\w+))?/', $stmt['text'], $m, PREG_SET_ORDER)) {
+                [$function, $param] = [strtolower(end($m)[1]), end($m)[2] ?? null];
+            }
+            if ($param && preg_match('/\breturn\s+(?:\(\s*string\s*\)\s*)?wp_kses(?:_post)?\s*\(\s*(?:\(\s*string\s*\)\s*)?\$' . $param . '\b/i', $stmt['text'])) {
+                $cleaners[$function] = true;
+            }
+        }
+    }
+    $cleaners = array_diff_key($cleaners, array_flip(OWN_WORD_CLEANERS));
+    $unknown = [];
+    foreach ([] === $cleaners ? [] : $files as $file) {
+        $fromSetting = []; // variable name => true, for a variable assigned from a setting in this file
+        foreach (is_file($file) ? tokenize_to_statements(file_get_contents($file)) : [] as $stmt) {
+            $assigned = match_assignment($stmt['text']);
+            if (null !== $assigned && [] !== extract_attr_keys($assigned[1])) {
+                $fromSetting[$assigned[0]] = true;
+            }
+            preg_match_all('/(?<!function )\b(' . implode('|', array_keys($cleaners)) . ')\s*\(/i', $stmt['text'], $calls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($calls as $call) {
+                $open = $call[0][1] + strlen($call[0][0]) - 1;
+                $close = find_matching_close_paren($stmt['text'], $open);
+                $arg = null === $close ? '' : (split_top_level_args(substr($stmt['text'], $open + 1, $close - $open - 1), 0)[0]['text'] ?? '');
+                preg_match_all('/\$(\w+)/', $arg, $vars);
+                if ([] !== extract_attr_keys($arg) || [] !== array_intersect_key(array_flip($vars[1]), $fromSetting)) {
+                    $unknown[strtolower($call[1][0])] ??= $file;
+                }
+            }
+        }
+    }
+    return $unknown;
 }
 
 /**
@@ -1308,7 +1356,7 @@ function run(array $files, array $eligibleSet, array $attrIndex = [], string $re
             // already proven for printf() parsing — arbitrary nesting is no
             // longer a limit.
             if (preg_match_all(
-                '/\b(esc_html_e|esc_html__|esc_html|esc_textarea|esc_url_raw|esc_url|esc_attr_e|esc_attr__|esc_attr|wp_kses_post|wp_kses|sanitize_key|sanitize_html_class|wp_validate_redirect)\s*\(/',
+                '/\b(' . implode('|', OWN_WORD_CLEANERS) . '|esc_html_e|esc_html__|esc_html|esc_textarea|esc_url_raw|esc_url|esc_attr_e|esc_attr__|esc_attr|wp_kses_post|wp_kses|sanitize_key|sanitize_html_class|wp_validate_redirect)\s*\(/',
                 $text,
                 $calls,
                 PREG_SET_ORDER | PREG_OFFSET_CAPTURE
@@ -1796,6 +1844,14 @@ if (PHP_SAPI === 'cli' && isset($argv[0]) && realpath($argv[0]) === realpath(__F
 
     if (!empty($args) && $args[0] === '--self-test') {
         exit(d1_self_test($repoRoot));
+    }
+    // `--unknown-cleaners [file ...]`: exits 1 and names each function of ours that prints a setting's words and is not in OWN_WORD_CLEANERS.
+    if (!empty($args) && $args[0] === '--unknown-cleaners') {
+        $unknown = unknown_word_cleaners(array_slice($args, 1) ?: collect_default_files($repoRoot));
+        foreach ($unknown as $name => $file) {
+            echo "$name() cleans words for print and prints a block setting in $file: add it to OWN_WORD_CLEANERS in detector1_render_escaping.php and to FUNC_CATEGORY in classify_detector1.py\n";
+        }
+        exit([] === $unknown ? 0 : 1);
     }
 
     if (empty($args) || $args[0] === '--glob') {

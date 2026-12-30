@@ -27,6 +27,9 @@ FUNC_CATEGORY = {
     "esc_html__": "visible-text",  # added 2026-08-04, see wp_kses_post note below
     "esc_html_e": "visible-text",
     "esc_textarea": "visible-text",
+    # The plugin's own word cleaner (detector1_render_escaping.php::OWN_WORD_CLEANERS). It cleans words, never a drawing, so it
+    # takes no part in the "is it an SVG?" question asked of wp_kses.
+    "sgs_rich_text_kses": "visible-text",
     "esc_url": "link-href",
     "esc_url_raw": "link-href",
     # NOT-content by construction, added 2026-08-06 (Task: D1 token-normaliser
