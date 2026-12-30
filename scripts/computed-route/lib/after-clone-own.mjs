@@ -346,12 +346,24 @@ const lastOf = ( n, k ) => {
 	return x;
 };
 
-// Whether the box is given its size on an axis from outside: it keeps both spaces round it, or (down the page) it is as tall as a neighbour.
-const filled = ( box, k ) => !! box.root || ( chained( box, k, 'before' ) && chained( box, k, 'after' ) );
+// Whether the box is given its width from outside: it keeps both spaces round it. A height is given only by a neighbour (`twins`): a page or a
+// box that is taller with every space round it kept is taller because of something in it.
+const filled = ( box, k ) => 'x' === k && ( !! box.root || ( chained( box, k, 'before' ) && chained( box, k, 'after' ) ) );
 const twins = ( box, kids ) => ( box.root ? [] : ( kids.get( box.in ) ?? [] ).filter( ( m ) => m !== box && near( m.d.h, box.d.h, 1.5 ) && near( m.c.h, box.c.h, 1.5 ) && near( m.d.y, box.d.y, 1.5 ) && near( m.c.y, box.c.y, 1.5 ) ) );
 
+// Whether a box as tall as its neighbours has its height from one of them: one whose own content accounts for the change, or else the one with
+// the smallest space in the draft that changed by as much, the others having had room to spare.
+function heightFrom( n, kids, only ) {
+	const mates = twins( n.in, kids );
+	if ( mates.some( ( m ) => ( kids.get( m ) ?? [] ).some( ( x ) => ! near( x.y.grew, 0 ) ) || holdsLone( m, only ) ) ) {
+		return ! ( kids.get( n.in ) ?? [] ).some( ( x ) => ! near( x.y.grew, 0 ) );
+	}
+	const same = mates.flatMap( ( m ) => ( kids.get( m ) ?? [] ).filter( ( x ) => near( off( x.y.lead ), off( n.y.lead ), 1 ) ) );
+	return same.some( ( x ) => x.y.lead[ 0 ] < n.y.lead[ 0 ] - 0.5 || ( near( x.y.lead[ 0 ], n.y.lead[ 0 ], 0.5 ) && x.in.order < n.in.order ) );
+}
+
 // Why a changed space before a thing is not its own; '' when it is.
-function spaceOwner( n, k, kids ) {
+function spaceOwner( n, k, kids, only ) {
 	const [ at, size ] = AXES[ k ];
 	const cross = 'y' === k ? 'x' : 'y';
 	const me = n[ k ];
@@ -391,7 +403,7 @@ function spaceOwner( n, k, kids ) {
 		const sizes = mates.some( ( m ) => ! near( m[ k ].grew, 0 ) );
 		if ( Math.abs( tail ) <= TOL ) {
 			// Held to the far edge: the box was given another size from outside, or something else in it changed size.
-			if ( Math.abs( boxGrew ) > TOL ? filled( n.in, k ) || ( 'y' === k && twins( n.in, kids ).length > 0 ) : sizes || last[ k ].gapAfter ) {
+			if ( Math.abs( boxGrew ) > TOL ? filled( n.in, k ) || ( 'y' === k && heightFrom( n, kids, only ) ) : sizes || last[ k ].gapAfter ) {
 				return 'it keeps the space to the far edge';
 			}
 		} else if ( near( tail, off( me.lead ), 1 ) && ( sizes || Math.abs( boxGrew ) > TOL ) ) {
@@ -499,7 +511,7 @@ export function ownFaults( draft, clone ) {
 		}
 		if ( Math.abs( dh ) > TOL ) {
 			const byInside = inner.some( ( k ) => ! near( k.y.grew, 0 ) || ( ! kept( k.y.lead ) && ! near( off( k.y.lead ), off( k.y.trail ), 1 ) ) ) || holdsLone( n, only );
-			const mid = inner.length && inner.filter( ( k ) => ! k.y.before ).every( ( k ) => near( k.y.grew, 0 ) && near( off( k.y.lead ), off( ( lastOf( k, 'y' ) ?? k ).y.trail ), 1 ) );
+			const mid = inner.length && inner.filter( ( k ) => ! k.y.before ).every( ( k ) => near( k.y.grew, 0 ) && ! kept( k.y.lead ) && lastOf( k, 'y' ) && near( off( k.y.lead ), off( lastOf( k, 'y' ).y.trail ), 1 ) );
 			const beside = twins( n, groups );
 			const stretched = beside.some( ( m ) => ( groups.get( m ) ?? [] ).some( ( k ) => ! near( k.y.grew, 0 ) ) || holdsLone( m, only ) || sized.get( m )?.y );
 			own.y = stretched ? null : inner.length && ! mid && byInside ? null : [ 'height', d.h, c.h ];
@@ -557,7 +569,7 @@ export function ownFaults( draft, clone ) {
 				knockOn++;
 				continue;
 			}
-			const why = spaceOwner( n, k, groups );
+			const why = spaceOwner( n, k, groups, only );
 			// Words set in the middle or to the end of the room they have move when they are another width; what is in the middle of a box that is another height does too.
 			const middle = near( off( n[ k ].lead ), off( n[ k ].trail ), 1 ) || near( n.d[ k ] + n.d[ AXES[ k ][ 1 ] ] / 2 - n.in.d[ k ] - n.in.d[ AXES[ k ][ 1 ] ] / 2, n.c[ k ] + n.c[ AXES[ k ][ 1 ] ] / 2 - n.in.c[ k ] - n.in.c[ AXES[ k ][ 1 ] ] / 2, 1 );
 			const boxOwn = ! n.in.root && !! sized.get( n.in )?.[ k ];
@@ -574,8 +586,8 @@ export function ownFaults( draft, clone ) {
 			if ( undefined === s?.[ k ] ) {
 				continue;
 			}
-			// What stands beside it with the same change says the same thing: the first and largest says it.
-			const said1 = nodes.find( ( m ) => m !== n && m.in === n.in && undefined !== spaces.get( m )?.[ k ] && near( spaces.get( m )[ k ], s[ k ], 1 ) && over( m.d, n.d, k ) > 0.5 && ( m.d[ AXES[ k ][ 1 ] ] > n.d[ AXES[ k ][ 1 ] ] || ( m.d[ AXES[ k ][ 1 ] ] === n.d[ AXES[ k ][ 1 ] ] && m.order < n.order ) ) );
+			// What stands beside it with the same change says the same thing: the first and largest says it. So does what is counted from the same top.
+			const said1 = nodes.find( ( m ) => m !== n && m.in === n.in && undefined !== spaces.get( m )?.[ k ] && near( spaces.get( m )[ k ], s[ k ], 1 ) && ( ( 'y' === k && ! n.y.before && m.d.y < n.d.y - 0.5 ) || ( over( m.d, n.d, k ) > 0.5 && ( m.d[ AXES[ k ][ 1 ] ] > n.d[ AXES[ k ][ 1 ] ] || ( m.d[ AXES[ k ][ 1 ] ] === n.d[ AXES[ k ][ 1 ] ] && m.order < n.order ) ) ) ) );
 			if ( said1 ) {
 				knockOn++;
 				continue;

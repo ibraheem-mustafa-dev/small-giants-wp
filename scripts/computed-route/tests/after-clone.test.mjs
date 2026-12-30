@@ -1,0 +1,287 @@
+// The check after a clone (after-clone.mjs and lib/after-clone-*.mjs): the own-value rule, one row per fault, agreed differences, the walk's
+// values joined to what is seen, what got worse, the state of the run's stages, and the register's items. The basket view is a real reading:
+// an empty basket at 1440 whose picture is drawn 1,108px wide for 140, with everything under it lower and its card taller.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ownFaults } from '../lib/after-clone-own.mjs';
+import { agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
+import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
+import { joinWalk } from '../lib/after-clone-walk.mjs';
+import { runHealth } from '../lib/after-clone-health.mjs';
+import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
+import { judgeItems } from '../lib/after-clone-register.mjs';
+import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
+import { readView } from '../lib/after-clone-site.mjs';
+
+const HERE = path.dirname( fileURLToPath( import.meta.url ) );
+const basket = () => readView( path.join( HERE, 'fixtures', 'after-clone', 'empty-basket.1440.json.gz' ) );
+const copy = ( v ) => JSON.parse( JSON.stringify( v ) );
+const said = ( rows ) => rows.map( ( r ) => `${ r.kind } ${ r.what } ${ r.draft } -> ${ r.clone }` );
+const temp = ( t ) => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'after-clone-' ) );
+	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
+	return dir;
+};
+const write = ( file, v ) => {
+	fs.mkdirSync( path.dirname( file ), { recursive: true } );
+	fs.writeFileSync( file, JSON.stringify( v ) );
+};
+
+// --- the own-value rule
+
+test( 'a picture drawn too large is one row; the words, buttons and card it pushes are none', () => {
+	const f = viewFaults( basket() );
+	assert.deepEqual( said( f.rows ), [ 'box space before 15.6 -> 17', 'picture size 140 x 133 -> 1108 x 1055' ] );
+	assert.ok( f.knockOn >= 2, `the things it pushes are counted as knock-ons (${ f.knockOn })` );
+} );
+
+test( 'a reading compared with itself holds no difference', () => {
+	const { draft } = basket();
+	assert.deepEqual( ownFaults( draft, copy( draft ) ).rows, [] );
+} );
+
+test( 'a space with a wrong value of its own is said once, on the thing where the shift starts', () => {
+	const { draft } = basket();
+	const clone = copy( draft );
+	const from = clone.items.find( ( i ) => i.name.startsWith( 'Build your own box, or' ) ).y;
+	const card = clone.items.find( ( i ) => 'box' === i.kind && i.name.startsWith( 'Nothing in here yet' ) );
+	clone.items.filter( ( i ) => i !== card && i.y >= from && i.region === card.region ).forEach( ( i ) => ( i.y += 20 ) );
+	[ card, clone.root ].forEach( ( b ) => ( b.h += 20 ) );
+	clone.height += 20;
+	const { rows } = ownFaults( draft, clone );
+	assert.equal( rows.length, 1, said( rows ).join( '; ' ) );
+	assert.equal( rows[ 0 ].what, 'space above' );
+	assert.match( rows[ 0 ].name, /^Build your own box, or/ );
+} );
+
+// Every line of words in turn is given 20px more above it, and everything below moves down with it, as a browser would lay it out.
+test( 'a wrong space above any line of the page is said, once, near where it is', () => {
+	const { draft } = readView( path.join( HERE, 'fixtures', 'after-clone', 'long-page.768.json.gz' ) );
+	const page = draft.items.filter( ( i ) => ! i.held && ! i.moving && ! i.roughly && 'all' !== i.cut );
+	const alone = ( t ) => page.every( ( o ) => o === t || o.y + o.h <= t.y + 0.5 || o.y >= t.y - 0.5 || ( o.x <= t.x + 1 && o.x + o.w >= t.x + t.w - 1 && o.y <= t.y && o.y + o.h >= t.y + t.h - 1 ) );
+	const lines = page.filter( ( i ) => 'words' === i.kind && alone( i ) );
+	assert.ok( lines.length > 10, `${ lines.length } lines to try` );
+	const missed = lines.filter( ( t ) => {
+		const clone = copy( draft );
+		clone.items.filter( ( i ) => ! i.held ).forEach( ( i ) => ( i.y >= t.y - 0.5 ? ( i.y += 20 ) : i.y + i.h > t.y + 1 && ( i.h += 20 ) ) );
+		clone.root.h += 20;
+		clone.height += 20;
+		const { rows } = ownFaults( draft, clone );
+		return 1 !== rows.length || 'space above' !== rows[ 0 ].what || Math.abs( rows[ 0 ].at - t.y ) > 40;
+	} );
+	assert.ok( missed.length <= lines.length * 0.15, `${ missed.length } of ${ lines.length } missed: ${ missed.slice( 0, 5 ).map( ( i ) => i.name ).join( '; ' ) }` );
+} );
+
+test( 'NEGATIVE CONTROL: a thing with its own wrong look is still listed when something above pushes it', () => {
+	const v = basket();
+	v.clone.items.find( ( i ) => 'words' === i.kind && 'Build your box' === i.name ).colour = 'rgb(255, 0, 0)';
+	assert.ok( viewFaults( v ).rows.some( ( r ) => 'colour' === r.what && 'Build your box' === r.name ) );
+} );
+
+test( 'a thing only one side draws is said, and which side', () => {
+	const { draft } = basket();
+	const clone = copy( draft );
+	clone.items = clone.items.filter( ( i ) => 'Nothing in here yet' !== i.name );
+	assert.ok( ownFaults( draft, clone ).rows.some( ( r ) => 'missing on the clone' === r.what && 'Nothing in here yet' === r.name ) );
+	assert.ok( ownFaults( clone, draft ).rows.some( ( r ) => 'not in the draft' === r.what && 'Nothing in here yet' === r.name ) );
+} );
+
+// --- one row per fault
+
+const row = ( o = {} ) => ( { kind: 'words', region: 'page', name: 'Total', what: 'colour', draft: 'rgb(1, 1, 1)', clone: 'rgb(2, 2, 2)', at: 10, ref: 'cr-ref-shop-4', block: 'sgs-text', part: 'sgs-text', surface: 'shop', width: 375, state: 'rest', ...o } );
+
+test( 'the same fault at more widths and states is one row that lists every place', () => {
+	const list = oneEach( [ row(), row( { width: 1440 } ), row( { state: 'after pressing "Filter"' } ) ] );
+	assert.equal( list.length, 1 );
+	assert.deepEqual( list[ 0 ].places.map( ( p ) => [ p.width, p.states ] ), [ [ 375, [ 'rest', 'after pressing "Filter"' ] ], [ 1440, [ 'rest' ] ] ] );
+} );
+
+test( 'NEGATIVE CONTROL: another property, or the same change on another block, is another row', () => {
+	assert.equal( oneEach( [ row(), row( { what: 'weight', draft: '400', clone: '700' } ), row( { block: 'sgs-button', part: '', ref: 'cr-ref-shop-9', name: 'Buy' } ) ] ).length, 3 );
+} );
+
+// --- agreed differences
+
+const entry = ( o ) => ( { id: 'D-1', node: '*', state: '*', expected: { rule: 'any' }, reason: 'agreed', ...o } );
+const rest = { width: 1440, state: 'rest' };
+
+test( 'an entry about one side of a box does not cover a size whose other side differs too', () => {
+	const e = [ entry( { block: 'sgs/reviews', part: '*', property: 'height' } ) ];
+	const size = ( draft, clone ) => row( { what: 'size', kind: 'icon', block: 'sgs-reviews', part: 'sgs-reviews__card', draft, clone } );
+	assert.equal( agreed( e, size( '300 x 212', '300 x 210' ), rest )?.id, 'D-1' );
+	assert.equal( agreed( e, size( '18 x 18', '20 x 20' ), rest ), null );
+} );
+
+test( 'a ruled value covers a row only while the clone shows that value, and only at the widths it names', () => {
+	const e = [ entry( { node: 'cr-ref-shop-4', property: 'font-weight', expected: { value: '700' }, widths: [ 1440 ] } ) ];
+	const w = ( clone ) => row( { what: 'weight', draft: '400', clone } );
+	assert.equal( agreed( e, w( '700' ), rest )?.id, 'D-1' );
+	assert.equal( agreed( e, w( '900' ), rest ), null );
+	assert.equal( agreed( e, w( '700' ), { width: 375, state: 'rest' } ), null );
+} );
+
+test( 'an entry that names neither an element nor words covers no single thing', () => {
+	assert.equal( agreed( [ entry( { property: '*' } ) ], row(), rest ), null );
+} );
+
+// --- the walk's values joined to what is seen
+
+const walked = ( o ) => ( { ref: 'cr-ref-shop-4', kind: 'style', key: 'color', draft: 'rgb(1, 1, 1)', live: 'rgb(2, 2, 2)', block: 'sgs-text', path: '', ...o } );
+const reportOf = ( ...diffs ) => ( { runs: [ { state: 'rest', width: 375, pairs: [ { ref: 'cr-ref-shop-4', diffs } ] } ] } );
+
+test( 'a value the walk found on a thing already listed is its proof; a dropped value nothing shows is its own row; a box is only counted', async () => {
+	const { openIssueRows } = await import( '../lib/site-run-rank.mjs' );
+	const report = reportOf( walked(), walked( { key: 'box-shadow', draft: 'rgb(0, 0, 0) 0px 2px 4px 0px', live: 'none' } ), walked( { kind: 'box', key: 'h', draft: '20', live: '24' } ) );
+	assert.equal( openIssueRows( report ).length, 3, 'the saved shape of a walk report is still what is read here' );
+	const faults = oneEach( [ row() ] );
+	const j = joinWalk( faults, { shop: report } );
+	assert.equal( j.tied, 1 );
+	assert.equal( faults[ 0 ].computed[ 0 ].key, 'color' );
+	assert.equal( j.measures, 1 );
+	assert.deepEqual( j.unseen.map( ( u ) => [ u.change, u.key ] ), [ [ 'dropped', 'box-shadow' ] ] );
+} );
+
+// --- what got worse
+
+const sign = ( words = 100, first = [ 'a', 'b', 'c', 'd', 'e' ] ) => ( { draft: { words, first }, clone: { words, first } } );
+const result = ( rows, { views = [ [ 'shop', 375, 'rest' ] ], agreed: list = [], notChecked = [], signs = {} } = {} ) => ( {
+	when: 'x', site: 'http://localhost', from: 'x', faults: oneEach( rows ), surfaces: [ ...new Set( views.map( ( v ) => v[ 0 ] ) ) ], notChecked, agreed: list,
+	index: views.map( ( [ surface, width, state ] ) => ( { surface, width, state, kind: 'rest' === state ? 'rest' : 'press', sign: signs[ state ] ?? sign() } ) ),
+} );
+
+test( 'further from the draft is worse, nearer is not, as far off on the other side is wrong in another way', () => {
+	const at = ( clone ) => row( { what: 'height', draft: '50', clone } );
+	assert.equal( worsened( at( '54' ), at( '60' ) ), 'worse' );
+	assert.equal( worsened( at( '60' ), at( '54' ) ), null );
+	assert.equal( worsened( at( '54' ), at( '46' ) ), 'other' );
+	assert.equal( worsened( at( '54' ), at( '54' ) ), null );
+	assert.equal( worsened( row( { clone: 'none' } ), row( { clone: 'solid' } ) ), 'other' );
+	assert.equal( worsened( row( { what: 'missing on the clone', draft: 'words (2 things)', clone: '' } ), row( { what: 'missing on the clone', draft: 'words (5 things)', clone: '' } ) ), 'worse' );
+} );
+
+test( 'a new fault is said beside one that stayed, in every state read, not at rest alone', () => {
+	const views = [ [ 'shop', 375, 'rest' ], [ 'shop', 375, 'after pressing "Filter"' ] ];
+	const hidden = row( { state: 'after pressing "Filter"', name: 'Reset', ref: 'cr-ref-shop-8' } );
+	const w = gotWorse( result( [ row() ], { views } ), result( [ row(), hidden ], { views } ) );
+	assert.deepEqual( w.rows.map( ( r ) => [ r.name, r.change ] ), [ [ 'Reset', 'new' ] ] );
+} );
+
+test( 'one thing\'s old fault never answers for another thing\'s new one', () => {
+	const w = gotWorse( result( [ row( { name: 'One', ref: 'cr-ref-shop-1', block: 'a' } ) ] ), result( [ row( { name: 'One', ref: 'cr-ref-shop-1', block: 'a' } ), row( { name: 'Two', ref: 'cr-ref-shop-2', block: 'a' } ) ] ) );
+	assert.deepEqual( w.rows.map( ( r ) => r.name ), [ 'Two' ] );
+} );
+
+test( 'a page or state read last time and missing now is "not compared this time", with its reason', () => {
+	const was = result( [ row() ], { views: [ [ 'shop', 375, 'rest' ], [ 'shop', 375, 'after pressing "Filter"' ], [ 'cart', 375, 'rest' ] ] } );
+	const w = gotWorse( was, result( [], { notChecked: [ { surface: 'cart', state: 'every state', why: 'the clone answered 500' } ] } ) );
+	assert.deepEqual( w.notCompared.map( ( n ) => n.surface ), [ 'shop', 'cart' ] );
+	assert.deepEqual( w.notCompared[ 0 ].states, [ 'after pressing "Filter"' ] );
+	assert.equal( w.notCompared[ 1 ].why, 'the clone answered 500' );
+	assert.equal( w.readingsCured, 1, 'only what both read counts as cured' );
+} );
+
+test( 'a page read showing something else than last time is said so, and its rows are kept apart', () => {
+	const w = gotWorse( result( [] ), result( [ row() ], { signs: { rest: sign( 40, [ 'v', 'w', 'x', 'y', 'z' ] ) } } ) );
+	assert.equal( w.otherState.length, 1 );
+	assert.equal( w.rows[ 0 ].inAnotherState, true );
+	assert.equal( gotWorse( result( [] ), result( [ row() ] ) ).rows[ 0 ].inAnotherState, false );
+} );
+
+test( 'an agreed difference that covers more than last time is said; one on a page read for the first time is not', () => {
+	const list = ( views ) => [ { id: 'D-1', pages: {}, views, examples: [] } ];
+	const views = [ [ 'shop', 375, 'rest' ] ];
+	assert.deepEqual( gotWorse( result( [], { views, agreed: list( { 'shop|375|rest': 2 } ) } ), result( [], { views, agreed: list( { 'shop|375|rest': 5 } ) } ) ).agreedRise.map( ( a ) => [ a.was, a.now ] ), [ [ 2, 5 ] ] );
+	assert.deepEqual( gotWorse( result( [], { views, agreed: list( { 'shop|375|rest': 2 } ) } ), result( [], { views, agreed: list( { 'shop|375|rest': 2, 'cart|375|rest': 9 } ) } ) ).agreedRise, [] );
+} );
+
+// --- the run's stages
+
+const ok = ( o ) => ( { ok: true, startedAt: '2026-01-02T10:00:00Z', ...o } );
+const runOf = ( status, stages = [ 'fill', 'build', 'apply', 'walk' ] ) => [ { stamp: 's', run: { stages, surfaces: Object.keys( status ), endedAt: 'x' }, status } ];
+
+test( 'a stage that crashed, was refused or never ran is a row of its own, and names which', () => {
+	const h = runHealth( runOf( { shop: { fill: ok(), build: ok(), apply: { ok: false, detail: 'refused: the page is not at rest' } }, cart: { fill: { ok: false, detail: 'TypeError: x is undefined' } } } ), () => null );
+	const kinds = ( surface ) => h.rows.filter( ( r ) => r.surface === surface ).map( ( r ) => `${ r.stage }: ${ r.kind }` );
+	assert.ok( kinds( 'shop' ).includes( 'apply: refused' ) );
+	assert.ok( kinds( 'shop' ).includes( 'walk: never ran' ) );
+	assert.ok( kinds( 'cart' ).includes( 'fill: crashed' ) );
+	assert.ok( kinds( 'cart' ).includes( 'build, apply, walk: never ran' ) );
+} );
+
+test( 'a walk report older than its walk answers for nothing; this run\'s own does', () => {
+	const status = { shop: { fill: ok(), build: ok(), apply: ok(), walk: ok() } };
+	const old = runHealth( runOf( status ), () => ( { when: '2026-01-01T10:00:00Z', runs: [] } ) );
+	assert.ok( old.rows.some( ( r ) => 'walk' === r.stage && 'never ran' === r.kind ) );
+	assert.deepEqual( old.walks, {} );
+	const own = runHealth( runOf( status ), () => ( { when: '2026-01-02T10:05:00Z', runs: [] } ) );
+	assert.ok( ! own.rows.some( ( r ) => 'walk' === r.stage ) );
+	assert.ok( own.walks.shop );
+} );
+
+test( 'only a report written since the work began counts as its own', ( t ) => {
+	const file = path.join( temp( t ), 'report.json' );
+	assert.equal( ownReport( file, 0 ), false );
+	fs.writeFileSync( file, '{}' );
+	assert.equal( ownReport( file, Date.now() ), true );
+	assert.equal( ownReport( file, Date.now() + 60000 ), false );
+} );
+
+test( 'a run is compared with the newest earlier result of the same site that read all its surfaces', ( t ) => {
+	const root = temp( t );
+	const put = ( stamp, site, surfaces ) => write( path.join( root, stamp, 'read.json' ), { site, surfaces } );
+	put( '2026-01-01T00', 'http://a:1', [ 'shop', 'cart' ] );
+	put( '2026-01-02T00', 'http://a:1', [ 'shop' ] );
+	put( '2026-01-03T00', 'http://b:1', [ 'shop', 'cart' ] );
+	const last = ( keys ) => path.basename( lastResult( root, { before: '2026-01-09T00', keys, site: 'http://a:1/' } ) );
+	assert.equal( last( [ 'shop', 'cart' ] ), '2026-01-01T00' );
+	assert.equal( last( [ 'shop' ] ), '2026-01-02T00' );
+	assert.equal( lastResult( root, { before: '2026-01-01T00', keys: [ 'shop' ] } ), null );
+} );
+
+test( 'the stage fails when it writes no result of its own, and passes with differences on the page', async ( t ) => {
+	const build = temp( t );
+	const args = { repo: 'r', client: 'c', build, stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
+	const file = path.join( build, 'qa', 'after-clone', args.stamp, 'after-clone.json' );
+	write( file, { counts: { faults: 0, notChecked: 0 }, unseen: [] } );
+	fs.utimesSync( file, 1, 1 );
+	assert.equal( ( await checkStage( { ...args, run: async () => ( { code: 0, tail: '' } ) } ) ).ok, false, 'a result left by an earlier run is not this run\'s' );
+	const wrote = async () => {
+		write( file, { counts: { faults: 7, notChecked: 2 }, unseen: [], worse: null } );
+		return { code: 0, tail: '' };
+	};
+	const r = await checkStage( { ...args, run: wrote } );
+	assert.equal( r.ok, true );
+	assert.match( r.detail, /^7 differences/ );
+	assert.equal( ( await checkStage( { ...args, run: async () => ( await wrote(), { code: 1, tail: 'boom' } ) } ) ).ok, false );
+} );
+
+// --- the register's items
+
+const thing = ( o = {} ) => ( { surface: 'shop', name: 'Total', kind: 'words', ref: 'cr-ref-shop-4', block: 'sgs-text', part: 'sgs-text', seen: [], ...o } );
+const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] } } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw: 'the total', page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ] } )[ 0 ];
+const tie = { surface: 'shop', name: '^total$', what: '^colour$' };
+
+test( 'a tied item is cured when its thing was met and that kind of difference is gone, not cured while it stands', () => {
+	assert.equal( judgeOne( [ tie ] ).verdict, 'cured' );
+	assert.equal( judgeOne( [ tie ], { rows: [ row() ] } ).verdict, 'not cured' );
+	assert.equal( judgeOne( [ tie ], { rows: [ row( { what: 'weight' } ) ] } ).verdict, 'cured' );
+	assert.equal( judgeOne( [ tie, { ...tie, what: '^weight$' } ], { rows: [ row() ] } ).verdict, 'partly' );
+} );
+
+test( 'an item is never guessed: a thing not met, a state not read, or no tie at all could not be checked', () => {
+	assert.equal( judgeOne( [ tie ], { things: [] } ).verdict, 'could not be checked' );
+	assert.equal( judgeOne( [ { ...tie, state: '^pointing' } ] ).verdict, 'could not be checked' );
+	assert.equal( judgeOne( null ).verdict, 'could not be checked' );
+} );
+
+test( 'the register map ties an item to the words of the draft element it names', ( t ) => {
+	const build = temp( t );
+	write( path.join( build, 'skeleton', 'shop.inventory.json' ), { elements: [ { key: '12', words: 'Total' } ] } );
+	const ties = mapTies( { build, map: { items: { 'X-1': { rows: [ { surface: 'shop', draftKey: '12', property: 'color', note: 'draft #111 -> clone #222' } ] } } } } );
+	assert.deepEqual( [ ties[ 'X-1' ][ 0 ].words, ties[ 'X-1' ][ 0 ].was ], [ 'total', [ [ '#111', '#222' ] ] ] );
+	assert.ok( kindsOf( 'color' ).includes( 'colour' ) );
+} );

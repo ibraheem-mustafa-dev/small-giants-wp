@@ -1,0 +1,11 @@
+[
+	{"file": "lib/after-clone-own.mjs", "find": "const filled = ( box, k ) => 'x' === k && (", "replace": "const filled = ( box, k ) => (", "why": "a page or box that grew down the page is taken as given its height from outside, and the wrong space in it is dropped"},
+	{"file": "lib/after-clone-own.mjs", "find": "return 'the row above changed';", "replace": "return '';", "why": "everything below a thing that grew is a fault of its own"},
+	{"file": "lib/after-clone-judge.mjs", "find": "const k = `${ thing( r ) }|${ r.what }`;", "replace": "const k = `${ thing( r ) }|${ r.what }|${ r.width }|${ r.state }`;", "why": "the same fault at another width is another row"},
+	{"file": "lib/after-clone-walk.mjs", "find": "count.tied++;", "replace": "", "why": "a walk value that proves a listed fault is not counted as joined"},
+	{"file": "lib/after-clone-walk.mjs", "find": "if ( f ) {", "replace": "if ( false ) {", "why": "no walk value is joined to the fault it proves"},
+	{"file": "lib/after-clone-worse.mjs", "find": "if ( b > a + TOL ) {", "replace": "if ( false ) {", "why": "a value further from the draft than last time is not said"},
+	{"file": "lib/after-clone-worse.mjs", "find": "return things( now[ side ] ) > things( was[ side ] ) ? 'worse' : null;", "replace": "return null;", "why": "more things missing than last time is not said"},
+	{"file": "lib/after-clone-worse.mjs", "find": "const lost = was.index.filter( ( v ) => ! have.has( keyOf( v ) ) );", "replace": "const lost = [];", "why": "a page or state read last time and not this time is silently left out"},
+	{"file": "lib/after-clone-worse.mjs", "find": "near && found.set( n, near ) && left.delete( near );", "replace": "near && found.set( n, near );", "why": "one thing's old fault answers for another thing's new one"}
+]
