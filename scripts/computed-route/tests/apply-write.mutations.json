@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/apply-hold.mjs",
-		"find": " || placed.has( channel ) ) {",
+		"find": " && ! placed.has( channel ) ) {",
 		"replace": " ) {",
-		"why": "an applier's last pass asks for a place it already had, and dies"
+		"why": "an applier asks again, at its next write, for the place it already holds"
 	}
 ]
