@@ -1371,7 +1371,10 @@
   {
    "line": 92,
    "replaces": ".wc-block-components-totals-item",
-   "decl": "margin-bottom:8px"
+   "decl": "margin-bottom:8px",
+   "via": [
+    ".wc-block-components-totals-item:not(.wc-block-components-totals-footer-item)"
+   ]
   },
   {
    "line": 92,

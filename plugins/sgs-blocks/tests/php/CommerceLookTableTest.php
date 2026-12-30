@@ -126,6 +126,57 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertStringNotContainsString( 'margin-bottom', $css );
 	}
 
+	public function test_the_totals_line_margin_does_not_reach_the_total_line(): void {
+		$css = $this->css(
+			array(
+				'sgsTotalsItemMargin'  => array(
+					'desktop' => array( 'bottom' => '14px' ),
+					'tablet'  => array( 'bottom' => '12px' ),
+					'mobile'  => array( 'bottom' => '10px' ),
+				),
+				'sgsTotalsItemPadding' => array( 'desktop' => array( 'top' => '3px' ) ),
+			)
+		);
+		// WooCommerce gives the Total line the ordinary lines' class as well as its own.
+		$ordinary = array( 'wc-block-components-totals-item' );
+		$total    = array( 'wc-block-components-totals-item', 'wc-block-components-totals-footer-item' );
+		$reached  = array(
+			'margin ordinary'  => 0,
+			'margin total'     => 0,
+			'padding ordinary' => 0,
+			'padding total'    => 0,
+		);
+		preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $css, $rules, PREG_SET_ORDER );
+		foreach ( $rules as $rule ) {
+			foreach ( $this->split_top( trim( $rule[1] ) ) as $selector ) {
+				$parts = explode( ' ', trim( $selector ) );
+				$last  = (string) end( $parts );
+				foreach ( array( 'margin', 'padding' ) as $property ) {
+					if ( false === strpos( $rule[2], $property . '-' ) ) {
+						continue;
+					}
+					$reached[ "$property ordinary" ] += (int) $this->compound_matches( $last, $ordinary );
+					$reached[ "$property total" ]    += (int) $this->compound_matches( $last, $total );
+				}
+			}
+		}
+		$this->assertSame( 3, $reached['margin ordinary'], 'the ordinary lines take the margin on every device' );
+		$this->assertSame( 0, $reached['margin total'], 'a margin rule of the ordinary lines matches the Total line' );
+		$this->assertSame( 1, $reached['padding total'], 'the Total line takes its padding from the ordinary lines' );
+	}
+
+	/**
+	 * Whether a compound selector made of classes and `:not(.class)` matches an element with these classes.
+	 *
+	 * @param string   $compound Compound selector.
+	 * @param string[] $classes  The element's classes.
+	 */
+	private function compound_matches( string $compound, array $classes ): bool {
+		preg_match_all( '/:not\(\.([\w-]+)\)/', $compound, $not );
+		preg_match_all( '/\.([\w-]+)/', (string) preg_replace( '/:not\([^()]*\)/', '', $compound ), $has );
+		return array() !== $has[1] && array() === array_diff( $has[1], $classes ) && array() === array_intersect( $not[1], $classes );
+	}
+
 	public function test_the_sign_in_prompt_settings_paint_the_signed_in_line_too(): void {
 		$css = $this->css( array( 'sgsLoginPromptColour' => 'text-muted-shade' ) );
 		$this->assertStringContainsString( '.sgs-x .sgs-checkout-signed-in', $css, 'one slot, one look: signed out and signed in' );

@@ -2281,9 +2281,24 @@
 			"label": "Totals line",
 			"columns": [
 				"padding",
-				"margin",
 				"text",
 				"colour"
+			],
+			"root_repeat": 3,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"totals_item_space": {
+			"checkout": ".wc-block-components-totals-item:not(.wc-block-components-totals-footer-item)",
+			"label": "Totals line spacing",
+			"prefix": "sgsTotalsItem",
+			"element": "totals-item",
+			"columns": [
+				"margin"
 			],
 			"root_repeat": 3,
 			"wc_version": "11.2.1",
