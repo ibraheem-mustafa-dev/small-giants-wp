@@ -75,7 +75,7 @@ export function readCacheDir( buildDir, surface, { repo = REPO, shared = sharedR
 		: path.join( buildDir, 'qa', 'fill-reads', surface );
 }
 
-const prefixOf = ( kind ) => `${ kind.replace( /\W+/g, '-' ) }.`;
+export const prefixOf = ( kind ) => `${ kind.replace( /\W+/g, '-' ) }.`;
 // The saved files of one kind in a surface's folder, newest used first.
 const savedOf = ( dir, kind ) => {
 	try {

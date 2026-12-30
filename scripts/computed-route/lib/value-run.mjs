@@ -6,8 +6,9 @@
 //   rows/<client>.json  every difference the clone's own last comparison saved (lib/value-agreed.mjs judges them again)
 //   kept/<client>.json  what the clone's own last Fill of each surface wrote (keptValues); --kept Fills it again and compares
 //   sides/<id>/        one version of the code with the records laid under sites/, named by the hash of its files
-//   steady-reads/<id>/ the draft readings (lib/fill-read-cache.mjs) of one version of the reading code, shared by every side that has it,
-//                      and each is taken with the page's dice fixed (lib/value-steady.mjs)
+//   steady-reads/<id>/ the draft readings (lib/fill-read-cache.mjs) of one version of the reading code, shared by every side that has it; a kind
+//                      of reading whose own code is the same is copied across versions (seedReadings), so a busy machine never times an entrance
+//                      twice for a change that does not touch how it is read. Each is taken with the page's dice fixed (lib/value-steady.mjs)
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,7 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { savedRows } from './value-agreed.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
-import { mainCheckout } from './fill-read-cache.mjs';
+import { mainCheckout, prefixOf } from './fill-read-cache.mjs';
 import { fillValues, tokensOf } from './fill-diff.mjs';
 import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
 import { pidAlive, tryTake } from './process-lock.mjs';
@@ -170,11 +171,49 @@ export function codeFiles( repo, ref ) {
 export const ROOTS = [ [ 'fill.mjs', [ 'fillSurface' ] ], [ 'skeleton.mjs', [ 'proposeSurface' ] ], [ 'site-run.mjs', [ 'surfaceReach' ] ], [ 'lib/draft.mjs', [ 'serveDraft', 'assertDraftPage' ] ] ];
 // What a propose and a Fill can run or read of a side's code, one hash: the declarations reached from their entry points and the statements outside every
 // declaration (readerCode), and by content every file that is no route module (its data, the blocks plugin, the theme, the
-// look builder). `reads` is the same hash of the code that reads a draft: each has its own folder of saved readings.
-export function fillCode( { files, route, readRoots = Object.values( READ_ROOTS ).flat() } ) {
+// look builder) and every script that code loads by its name (createRequire, a command it starts), with the scripts those name in turn. `kinds` is the same hash for each kind of draft reading, `reads` one of them all: each has its own folder of saved readings.
+export function fillCode( { files, route, readRoots = READ_ROOTS } ) {
+	const repo = path.resolve( route, '..', '..' );
+	const isScript = ( f ) => /^scripts\/.*\.[mc]?js$/.test( f );
+	const loadedBy = ( { modules, written } ) => {
+		const loaded = new Set();
+		const queue = [ ...written ];
+		for ( const name of queue ) {
+			for ( const f of Object.keys( files ).filter( ( x ) => isScript( x ) && path.posix.basename( x ) === name && ! modules[ x ] && ! loaded.has( x ) ) ) {
+				loaded.add( f );
+				queue.push( ...[ ...fs.readFileSync( path.join( repo, f ), 'utf8' ).matchAll( /['"`/]([\w.-]+\.[mc]?js)['"`]/g ) ].map( ( m ) => m[ 1 ] ) );
+			}
+		}
+		return [ ...loaded ].sort();
+	};
+	const idsOf = ( list ) => list.map( ( f ) => `${ f }:${ files[ f ] }` ).sort();
 	const code = readerCode( ROOTS, { route, parts: true } );
-	const data = Object.entries( files ).filter( ( [ f ] ) => ! /^scripts\/.*\.m?js$/.test( f ) ).map( ( [ f, id ] ) => `${ f }:${ id }` ).sort();
-	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ), reads: readerCode( readRoots, { route, parts: true } ).hash.slice( 0, 12 ) };
+	const loaded = loadedBy( code );
+	const data = idsOf( Object.keys( files ).filter( ( f ) => ! isScript( f ) ).concat( loaded ) );
+	const kinds = Object.fromEntries( Object.entries( readRoots ).map( ( [ kind, roots ] ) => [ kind, readerCode( roots, { route, parts: true } ) ] ).map( ( [ kind, r ] ) => [ kind, sha( JSON.stringify( [ r.hash, idsOf( loadedBy( r ) ) ] ) ).slice( 0, 12 ) ] ) );
+	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ), loaded, kinds, reads: sha( JSON.stringify( kinds ) ).slice( 0, 12 ) };
+}
+
+// Copies into one version's folder of a surface's readings those another version holds of a kind both read with the same code. Returns whether the folder then holds one.
+export function seedReadings( { store, code, client, surface } ) {
+	const root = path.join( store, 'steady-reads' );
+	const mine = path.join( root, code.reads, client, surface );
+	const json = ( dir ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir ).filter( ( f ) => f.endsWith( '.json' ) ) : [] );
+	fs.mkdirSync( path.join( root, code.reads ), { recursive: true } );
+	fs.writeFileSync( path.join( root, code.reads, `KINDS.${ process.pid }.tmp` ), JSON.stringify( code.kinds ) );
+	fs.renameSync( path.join( root, code.reads, `KINDS.${ process.pid }.tmp` ), path.join( root, code.reads, 'KINDS.json' ) );
+	for ( const other of fs.readdirSync( root ).filter( ( d ) => d !== code.reads ) ) {
+		const kinds = readJson( path.join( root, other, 'KINDS.json' ), {} );
+		const same = Object.keys( code.kinds ).filter( ( k ) => code.kinds[ k ] === kinds[ k ] ).map( prefixOf );
+		const from = path.join( root, other, client, surface );
+		for ( const f of json( from ).filter( ( x ) => same.some( ( p ) => x.startsWith( p ) ) && ! fs.existsSync( path.join( mine, x ) ) ) ) {
+			fs.mkdirSync( mine, { recursive: true } );
+			const tmp = path.join( mine, `${ f }.${ process.pid }.tmp` );
+			fs.copyFileSync( path.join( from, f ), tmp );
+			fs.renameSync( tmp, path.join( mine, f ) );
+		}
+	}
+	return json( mine ).length > 0;
 }
 
 // The checks at work on a side, one file each named after its process, kept beside the side's folder.
@@ -357,8 +396,27 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 	todo.sort( ( a, b ) => Number( b.first ) - Number( a.first ) );
 	const stats = { filled: todo.length, reused: 0, most: 0 };
 	let ended = 0;
+	// The other side's Fill of a surface whose draft has no saved reading waits for the first one's, and takes its readings.
+	const turns = new Map();
+	const inTurn = async ( it, go ) => {
+		const key = `${ it.client }/${ it.surface }`;
+		const first = turns.get( key );
+		const seed = () => seedReadings( { store, code: it.side.code, client: it.client, surface: it.surface } );
+		if ( first ) {
+			seed() || ( await first, seed() );
+			return go();
+		}
+		let over;
+		turns.set( key, new Promise( ( r ) => ( over = r ) ) );
+		try {
+			seed();
+			return await go();
+		} finally {
+			over();
+		}
+	};
 	if ( todo.length ) {
-		await workerPool( todo, async ( it ) => {
+		await workerPool( todo, ( it ) => inTurn( it, async () => {
 			const { gate, host, key } = gates.get( it.file );
 			host && await gate.wait( host );
 			const t = Date.now();
@@ -372,7 +430,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 				fs.writeFileSync( it.file, JSON.stringify( { ok: false, error: r.out.trim().slice( -1500 ) || `ended with code ${ r.code } and no words` } ) );
 			}
 			log( `${ ++ended }/${ todo.length } ${ it.client }/${ it.surface } ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
-		}, { jobs, grew: ( n ) => ( stats.most = Math.max( stats.most, n ) ), failed: ( it, e ) => {
+		} ), { jobs, grew: ( n ) => ( stats.most = Math.max( stats.most, n ) ), failed: ( it, e ) => {
 			gates.get( it.file ).gate.done( it.surface );
 			fs.writeFileSync( it.file, JSON.stringify( { ok: false, error: String( e.stack || e ) } ) );
 		} } );

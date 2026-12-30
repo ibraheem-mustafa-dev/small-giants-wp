@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, holdSide, pruneSides, ROOTS, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, holdSide, pruneSides, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -70,10 +70,43 @@ test( 'a statement outside every declaration changes the code a Fill runs, and a
 		fs.mkdirSync( path.dirname( path.join( route, f ) ), { recursive: true } );
 		fs.writeFileSync( path.join( route, f ), text );
 	}
-	const code = () => fillCode( { files: {}, route, readRoots: ROOTS.slice( -1 ) } ).hash;
+	const code = () => fillCode( { files: {}, route, readRoots: { read: ROOTS.slice( -1 ) } } ).hash;
 	const before = code();
 	fs.appendFileSync( path.join( route, 'lib', 'widths.mjs' ), '// a note\n' );
 	assert.equal( code(), before );
 	fs.appendFileSync( path.join( route, 'lib', 'widths.mjs' ), 'WIDTHS.splice( 2, 1 );\n' );
 	assert.notEqual( code(), before );
+} );
+
+test( 'MUST FAIL: a script the Fill loads by its name is part of the code, with the scripts it names in turn', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'value-named-' ) );
+	const route = path.join( repo, 'scripts', 'computed-route' );
+	for ( const [ f, text ] of Object.entries( {
+		'fill.mjs': "import { createRequire } from 'node:module';\nexport function fillSurface() {\n\treturn createRequire( import.meta.url )( '../lib/one.js' );\n}\n// '../lib/said.js' is only a note\n",
+		'skeleton.mjs': 'export function proposeSurface() {}\n', 'site-run.mjs': 'export function surfaceReach() {}\n',
+		'lib/draft.mjs': 'export function serveDraft() {}\nexport function assertDraftPage() {}\n',
+		'../lib/one.js': "module.exports = require( './two.js' );\n", '../lib/two.js': '', '../lib/said.js': '',
+	} ) ) {
+		fs.mkdirSync( path.dirname( path.join( route, f ) ), { recursive: true } );
+		fs.writeFileSync( path.join( route, f ), text );
+	}
+	const files = { 'scripts/lib/one.js': '1', 'scripts/lib/two.js': '2', 'scripts/lib/said.js': '3' };
+	const code = ( more = {} ) => fillCode( { files: { ...files, ...more }, route, readRoots: { read: ROOTS.slice( -1 ) } } );
+	assert.deepEqual( code().loaded, [ 'scripts/lib/one.js', 'scripts/lib/two.js' ] );
+	assert.notEqual( code( { 'scripts/lib/two.js': '9' } ).hash, code().hash );
+	assert.equal( code( { 'scripts/lib/said.js': '9' } ).hash, code().hash );
+} );
+
+test( 'MUST FAIL: a side takes the readings another took with the same reading code, and never those of another code', () => {
+	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-seed-' ) );
+	const [ client, surface ] = [ 'a', 'home' ];
+	const one = { reads: 'r1', kinds: { 'motion sample': 'm', 'draft read': 'd1' } };
+	assert.equal( seedReadings( { store, code: one, client, surface } ), false );
+	const dir = ( id ) => path.join( store, 'steady-reads', id, client, surface );
+	fs.mkdirSync( dir( 'r1' ), { recursive: true } );
+	[ 'motion-sample.k.json', 'draft-read.k.json' ].forEach( ( f ) => fs.writeFileSync( path.join( dir( 'r1' ), f ), f ) );
+	assert.equal( seedReadings( { store, code: { reads: 'r2', kinds: { 'motion sample': 'm', 'draft read': 'd2' } }, client, surface } ), true );
+	assert.deepEqual( fs.readdirSync( dir( 'r2' ) ), [ 'motion-sample.k.json' ] );
+	assert.equal( seedReadings( { store, code: { reads: 'r3', kinds: { 'motion sample': 'n', 'draft read': 'd3' } }, client, surface } ), false );
+	fs.rmSync( store, { recursive: true, force: true } );
 } );

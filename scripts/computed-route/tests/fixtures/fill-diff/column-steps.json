@@ -4,9 +4,9 @@
 	"surface": "mamas-munches-redesign/shop",
 	"harm": {
 		"node": "Root/10#0",
-		"path": "sgsCustomCss",
-		"before": "\"& { width: 100%; }\"",
-		"after": "\"@media (min-width: 1328px) and (max-width: 1359px) { & { grid-template-columns: 992.172px 223.828px; } } @media (min-width: 1568px) and (max-width: 1775px) { & { grid-template-columns: 992.172px 223.828px; } } & { width: 100%; }\""
+		"path": "sgsCustomCss.grid-template-columns [@media (min-width: 1328px) and (max-width: 1359px) &]",
+		"before": null,
+		"after": "\"992.172px 223.828px\""
 	},
 	"intent": {
 		"changes": [

@@ -1,5 +1,32 @@
 [
-	{"file": "lib/value-run.mjs", "find": "readerCode( ROOTS, { route, parts: true } )", "replace": "readerCode( ROOTS, { route } )", "why": "a statement outside every declaration is invisible"},
-	{"file": "lib/value-run.mjs", "find": "for ( const [ d ] of old.filter( ( [ id ] ) => ! holders( root, id ).length ) ) {", "replace": "for ( const [ d ] of old ) {", "why": "a check's side is deleted by another check"},
-	{"file": "lib/value-run.mjs", "find": "if ( ! site || ! Object.hasOwn( targets, site ) ) {", "replace": "if ( false ) {", "why": "records whose pictures no Fill can find are frozen"}
+	{
+		"file": "lib/value-run.mjs",
+		"find": "readerCode( ROOTS, { route, parts: true } )",
+		"replace": "readerCode( ROOTS, { route } )",
+		"why": "a statement outside every declaration is invisible"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "for ( const [ d ] of old.filter( ( [ id ] ) => ! holders( root, id ).length ) ) {",
+		"replace": "for ( const [ d ] of old ) {",
+		"why": "a check's side is deleted by another check"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "if ( ! site || ! Object.hasOwn( targets, site ) ) {",
+		"replace": "if ( false ) {",
+		"why": "records whose pictures no Fill can find are frozen"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "concat( loaded ) )",
+		"replace": "concat( [] ) )",
+		"why": "a script the Fill loads by its name is not part of the code"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "code.kinds[ k ] === kinds[ k ]",
+		"replace": "true",
+		"why": "a side takes readings another reading code took"
+	}
 ]

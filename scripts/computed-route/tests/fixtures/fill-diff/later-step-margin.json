@@ -17,7 +17,7 @@
 					"indus-foods/form-trade-application"
 				],
 				"settings": [
-					"sgsCustomCss",
+					"sgsCustomCss.margin-bottom",
 					"sgsCustomCssId",
 					"sgsCustomCssNote"
 				],

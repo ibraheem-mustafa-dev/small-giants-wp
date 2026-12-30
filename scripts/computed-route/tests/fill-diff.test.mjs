@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fillValues, compareFills, placeOf, readIntent, intentOf, checkFaults, unmetClaims, directionOf, readerFaults, plantedFault, recordFault, floorFault, tokensOf, changeLine, shownChange, formatResult } from '../lib/fill-diff.mjs';
+import { fillValues, compareFills, placeOf, readIntent, intentOf, checkFaults, unmetClaims, directionOf, readerFaults, plantedFault, recordFault, floorFault, tokensOf, changeLine, shownChange, formatResult, cssChanges } from '../lib/fill-diff.mjs';
 import { judge, verdictOf, touchedOf, resultOf } from '../lib/value-judge.mjs';
-import { parseArgs } from '../tools/value-check.mjs';
+import { keptCode, parseArgs } from '../tools/value-check.mjs';
 
 const FIXTURES = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'fill-diff' );
 const block = ( name, ref, attributes = {}, innerBlocks = [] ) => ( { name, attributes: { ...attributes, className: `cr-ref-home-${ ref }` }, innerBlocks } );
@@ -132,7 +132,40 @@ test( 'MUST FAIL: an intent that would explain a slip on the same pages is refus
 	refused( claim( { block: [ 'sgs/text' ] } ), /unknown key block/ );
 	refused( claim( { kinds: [ 'everything' ] } ), /no kind of change/ );
 	refused( claim( { nodes: [] } ), /at least one entry/ );
+	refused( claim( { settings: [ 'sgsCustomCss' ] } ), /name each property it changes/ );
+	refused( claim( { values: [ 'null' ] } ), /would explain every setting that goes/ );
+	refused( claim( { values: [ null ] } ), /would explain every setting that goes/ );
+	refused( claim( { kinds: [ 'problem' ], lines: [ ' ' ] } ), /blank line/ );
+	assert.equal( readIntent( { changes: [ claim( { nodes: [ 'n' ], values: [ 'null' ] } ) ] } ).length, 1 );
 	assert.throws( () => readIntent( {} ), /an intent file is/ );
+} );
+
+test( 'MUST FAIL: a problem line is covered whole, or by its start in 30 characters or more, never by a word in it', () => {
+	const line = 'width "240px": no setting of this block holds a width';
+	const on = ( l ) => null !== intentOf( readIntent( { changes: [ { why: 'x', fault: 'F1', surfaces: [ 'a/home' ], kinds: [ 'problem' ], lines: [ l ] } ] } ), 'a/home', { kind: 'problem', of: 'unmapped', node: 'n', block: 'sgs/text', line, before: 0, after: 1 } );
+	assert.deepEqual( [ line, line.slice( 0, 34 ), line.slice( 0, 12 ), 'no setting', line.slice( 5 ) ].map( on ), [ true, true, false, false, false ] );
+} );
+
+const styled = ( sgsCustomCss ) => page( [ block( 'sgs/text', 2, { sgsCustomCss } ) ] );
+test( 'MUST FAIL: Custom CSS is compared one declaration at a time, so an intended one hides no other', () => {
+	const [ was, is ] = [ '& { width: 100%; gap: 4px; }', '@media (min-width: 900px) { & { width: 50%; } } & { width: 100%; gap: 8px; }' ];
+	const { changes } = compareFills( styled( was ), styled( is ) );
+	assert.deepEqual( changes.map( ( c ) => [ c.setting, c.path, c.before, c.after ] ), [ [ 'sgsCustomCss.gap', 'sgsCustomCss.gap [&]', '"4px"', '"8px"' ], [ 'sgsCustomCss.width', 'sgsCustomCss.width [@media (min-width: 900px) &]', null, '"50%"' ] ] );
+	const intents = readIntent( { changes: [ claim( { settings: [ 'sgsCustomCss.gap' ], values: undefined, nodes: [ 'Root/2#0' ] } ) ] } );
+	const j = both( ok( styled( was ) ), ok( styled( is ) ), intents );
+	assert.deepEqual( j.surfaces[ 'a/home' ].changes.map( ( c ) => c.intent ), [ 'x', null ] );
+	assert.equal( j.ok, false );
+} );
+
+test( 'Custom CSS: a quoted or bracketed mark ends nothing, a new order is a change, and a text that goes takes each declaration', () => {
+	const css = ( v ) => JSON.stringify( v );
+	const icon = "&::after { content: '; }'; background: url(data:image/svg;x); }";
+	assert.deepEqual( cssChanges( css( icon ), css( icon.replace( ';x', ';y' ) ) ).map( ( c ) => [ c.path, c.after ] ), [ [ 'sgsCustomCss.background [&::after]', '"url(data:image/svg;y)"' ] ] );
+	assert.deepEqual( cssChanges( css( '& { color: red; color: blue; }' ), css( '& { color: red; color: green; }' ) ).map( ( c ) => [ c.setting, c.path, c.after ] ), [ [ 'sgsCustomCss.color', 'sgsCustomCss.color (2) [&]', '"green"' ] ] );
+	assert.deepEqual( cssChanges( css( '& { gap: 1px; } &.a { gap: 2px; }' ), css( '&.a { gap: 2px; } & { gap: 1px; }' ) ).map( ( c ) => c.setting ), [ 'sgsCustomCss.(order)' ] );
+	assert.deepEqual( cssChanges( css( '& { gap: 1px; } &.a { gap: 2px; }' ), css( '&.a { gap: 2px; } & { gap: 1px; width: 3px; }' ) ).map( ( c ) => c.setting ), [ 'sgsCustomCss.width', 'sgsCustomCss.(order)' ] );
+	assert.deepEqual( cssChanges( css( '& { gap: 1px; width: 2px; }' ), null ).map( ( c ) => c.after ), [ null, null ] );
+	assert.equal( recordFault( styled( '& { gap: 1px; }' ) ), null );
 } );
 
 test( 'an intent\'s fault is one a cause record holds, named by record where two hold the id', () => {
@@ -216,11 +249,17 @@ test( 'arguments: an unknown option, a missing value and a job count of none are
 	assert.deepEqual( parseArgs( [ '--freeze', 'a:b', 'c:d', '--fresh' ] ).freeze, [ 'a:b', 'c:d' ] );
 } );
 
+test( 'MUST FAIL: a check of the kept Fills that compared nothing is no pass', () => {
+	assert.deepEqual( [ {}, { 'a/home': { changes: [] } }, { 'a/home': { changes: [] }, 'a/shop': { changes: [ {} ] } } ].map( keptCode ), [ 1, 0, 1 ] );
+} );
+
 // Each file: { commit, what, surface, harm: { node, path, before, after }, intent, before, after }, the two records cut to the blocks around the harm.
 const cases = fs.readdirSync( FIXTURES ).sort();
 test( 'MUST FAIL: the port the draft was served on is no difference', () => {
 	const served = ( port ) => page( [ block( 'sgs/text', 1, { url: `http://127.0.0.1:${ port }/assets/a.jpg` } ) ], { unmapped: [ { node: 'cr-ref-home-1', block: 'sgs/text', property: 'image', value: `http://127.0.0.1:${ port }/assets/a.jpg`, reason: `http://127.0.0.1:${ port }/assets/a.jpg is a picture` } ] } );
 	assert.deepEqual( compareFills( served( 51720 ), served( 54173 ) ).changes, [] );
+	const link = ( url ) => page( [ block( 'sgs/text', 1, { url } ) ] );
+	assert.equal( compareFills( link( '/assets/a.jpg' ), link( 'http://127.0.0.1:51720/assets/a.jpg' ) ).changes.length, 1, 'an address saved in place of a path is one' );
 } );
 
 test( 'MUST FAIL: two long texts that share their start show what differs', () => {

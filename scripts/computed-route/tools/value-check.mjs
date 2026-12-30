@@ -89,6 +89,9 @@ function agreedOf( { store, repo, pairs, afterRef, results } ) {
 
 const entryLines = ( entries ) => ( entries.length ? [ '', `Agreed differences this change adds, alters or removes: ${ entries.length }, judged against every difference the last clone saved`, ...entries.sort( ( a, b ) => b.rows - a.rows ).slice( 0, 20 ).map( ( e ) => `  ${ e.client } ${ e.id } ${ e.what }: ${ e.covers }. Accepts ${ e.rows } saved difference(s)${ e.pages.length ? ` on ${ e.pages.join( ', ' ) }: ${ e.examples.join( '; ' ) }` : '' }` ), ...( entries.length > 20 ? [ `  and ${ entries.length - 20 } more (changes.json)` ] : [] ) ] : [] );
 
+// The exit code of --kept: 0 only when at least one surface was compared and none differs.
+export const keptCode = ( surfaces ) => ( Object.values( surfaces ).length && ! Object.values( surfaces ).some( ( s ) => s.changes.length ) ? 0 : 1 );
+
 // Whether the offline Fill writes what the clone's own Fill wrote, surface by surface; the lines of every difference go to kept.txt.
 async function keptCheck( { o, repo, store, frozen, items, log } ) {
 	const db = path.resolve( frameworkDb() );
@@ -115,8 +118,8 @@ async function keptCheck( { o, repo, store, frozen, items, log } ) {
 	const file = path.join( store, 'kept', 'kept.txt' );
 	fs.writeFileSync( file, `${ Object.entries( surfaces ).flatMap( ( [ key, s ] ) => s.changes.map( ( c ) => changeLine( key, c ) ) ).join( '\n' ) }\n` );
 	const differ = Object.values( surfaces ).filter( ( s ) => s.changes.length ).length;
-	log( `\nThe clone's own Fill -> the Fill this check runs at the same commit\n${ text }\n${ differ } of ${ Object.keys( surfaces ).length } surface(s) differ. Every difference: ${ file }` );
-	return differ ? 1 : 0;
+	log( `\nThe clone's own Fill -> the Fill this check runs at the same commit\n${ text }\n${ Object.keys( surfaces ).length ? `${ differ } of ${ Object.keys( surfaces ).length } surface(s) differ` : 'NOTHING COMPARED: no surface has both a Fill the clone kept and one made here' }. Every difference: ${ file }` );
+	return keptCode( surfaces );
 }
 
 async function run( o ) {
@@ -213,9 +216,12 @@ async function run( o ) {
 	const { needs, stages, idle } = needsOf( { changed, touched, records, settled: { pages: answer, reread: o.reread, database: Boolean( o[ 'db-after' ] ) }, ...ids, surfaces: touchedOf( judged.surfaces ).map( ( x ) => `${ x.client }/${ x.surface }` ) } );
 	const left = clients.flatMap( ( c ) => surfaces[ c ].keys.filter( ( k ) => ! items[ c ].includes( k ) ).map( ( k ) => `${ c }/${ k }` ) );
 	left.length && needs.push( { kind: 'records', what: 'the surfaces --only leaves out', files: left, check: 'this check again without --only' } );
-	const apart = same ? [] : befores.filter( ( b ) => b.code.reads !== after.code.reads );
-	apart.length && unseen.push( { what: 'whether a motion timing changed by the change or by the moment it was read', why: `the change alters the code that reads a draft, so each side took its own readings, and a busy machine plays an entrance late. To tell, empty ${ path.join( store, 'steady-reads', after.code.reads ) } and run the surface again with --only and --fresh` } );
+	const apart = same ? [] : [ ...new Set( befores.flatMap( ( b ) => Object.keys( after.code.kinds ).filter( ( k ) => b.code.kinds[ k ] !== after.code.kinds[ k ] ) ) ) ];
+	apart.includes( 'motion sample' ) && unseen.push( { what: 'whether a motion timing changed by the change or by the moment it was read', why: `the change alters the code that times a draft's motion, so each side took its own readings, and a busy machine plays an entrance late. To tell, empty ${ path.join( store, 'steady-reads', after.code.reads ) } and run the surface again with --only and --fresh` } );
 	reread.length && needs.push( { kind: 'reread', what: 'surfaces whose draft reading could not be taken again, so both sides used the frozen one', files: [ ...new Set( reread.map( ( k ) => k.key ) ) ], check: 'read them by a run of site-run.mjs on a copy site' } );
+	// The records are one moment's: what later commits changed of them is on neither side.
+	const frozenAt = pairs.map( ( p ) => ( { ...p, at: frozen[ p.client ] } ) ).map( ( { client, before, at } ) => ( { client, at, files: changedRecords( { repo, before: at.commit, after: before.sha, clients: [ client ] } ).records } ) );
+	frozenAt.filter( ( f ) => f.files.length ).forEach( ( f ) => unseen.push( { what: `${ f.files.length } record file(s) of ${ f.client } that the commits between its frozen clone (${ f.at.commit.slice( 0, 9 ) }) and the before side changed: ${ f.files.slice( 0, 6 ).join( ', ' ) }${ f.files.length > 6 ? ', ...' : '' }`, why: 'both sides Fill the frozen ones; --freeze from a checkout that holds the newer ones' } ) );
 	idle.length && unseen.push( { what: `changed file(s) in which no stage runs anything that changed: ${ idle.join( ', ' ) }`, why: 'only comments, spacing or a declaration nothing calls changed, or no stage reaches the file by import or by name' } );
 	const unread = clients.flatMap( ( c ) => surfaces[ c ].unread );
 	unread.length && unseen.push( { what: `${ unread.length } surface(s) with nothing to Fill: ${ unread.map( ( u ) => u.key ).join( ', ' ) }`, why: [ ...new Set( unread.map( ( u ) => u.why ) ) ].join( '; ' ) } );
@@ -227,6 +233,7 @@ async function run( o ) {
 	const filled = Object.values( judged.surfaces ).filter( ( s ) => s.values ).length;
 	const words = [
 		`${ refBefore } -> ${ result.after.ref }${ after.overlay.length ? ` (${ after.overlay.length } uncommitted file(s))` : '' }: ${ changed.length } code file(s) differ`,
+		`Records Filled: ${ frozenAt.map( ( { client, at } ) => `${ client } as its clone at ${ at.commit.slice( 0, 9 ) } left them, frozen ${ at.on.slice( 0, 10 ) }` ).join( '; ' ) }`,
 		...( same ? [ 'NOTHING CHANGED in what Fill writes: no code or data that a propose or a Fill can run differs, so no Fill was run' ] : [] ),
 		formatResult( { ...judged, needs, unseen, filled }, { lines: o.lines ?? 12 } ).trimEnd(),
 		...entryLines( agreed.entries ),

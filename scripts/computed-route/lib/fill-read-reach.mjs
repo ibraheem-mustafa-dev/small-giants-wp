@@ -201,9 +201,12 @@ function declaredAt( file, name, seen = new Set() ) {
 	return m.decls.has( name ) ? { file: real, name } : null;
 }
 
+const withoutComments = ( code ) => code.replace( /^\s*\/\/.*$/gm, '' );
+
 // The declarations a kind of read runs: { hash, modules: { <path relative to the repo>: [ names ] }, packages: { name: version } }. `roots` is [ [ file, [ names ] ] ] (READ_ROOTS' shape).
 // `stops`: [ [ file relative to the route folder, [ names ] ] ] not followed, for code that shapes no value of the read.
 // `parts`: also returns `parts` ({ '<path> <name>': hash } of each declaration reached) and follows and hashes the statements outside every declaration;
+// `written` then lists the script files that code names in a string (one loaded by createRequire, a command it starts), which no import leads to;
 // a command's own run (`if ( process.argv[ 1 ] ... )`) only in a root whose names are '*', which is followed whole.
 export function readerCode( roots, { route = ROUTE, stops = [], parts = false } = {} ) {
 	const repo = path.resolve( route, '..', '..' );
@@ -284,7 +287,8 @@ export function readerCode( roots, { route = ROUTE, stops = [], parts = false } 
 	}
 	const outside = [ ...loose ].filter( ( [ , list ] ) => list.length ).map( ( [ f, list ] ) => [ rel( f ), '(outside every declaration)', list.map( ( x ) => moduleOf( f ).text.slice( x.start, x.end ).replace( /\r\n/g, '\n' ) ).join( '\n' ) ] ).sort( ( a, b ) => ( a[ 0 ] < b[ 0 ] ? -1 : 1 ) );
 	const all = [ ...body, ...outside ];
-	return { hash: sha( JSON.stringify( [ all, versions ] ) ), modules, packages: versions, parts: Object.fromEntries( all.map( ( [ f, n, code ] ) => [ `${ f } ${ n }`, sha( code ).slice( 0, 16 ) ] ) ) };
+	const written = [ ...new Set( all.flatMap( ( [ , , code ] ) => [ ...withoutComments( code ).matchAll( /['"`/]([\w.-]+\.[mc]?js)['"`]/g ) ].map( ( x ) => x[ 1 ] ) ) ) ].sort();
+	return { hash: sha( JSON.stringify( [ all, versions ] ) ), modules, packages: versions, written, parts: Object.fromEntries( all.map( ( [ f, n, code ] ) => [ `${ f } ${ n }`, sha( code ).slice( 0, 16 ) ] ) ) };
 }
 
 function packageVersion( name, route ) {

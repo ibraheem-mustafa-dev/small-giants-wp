@@ -9,9 +9,10 @@
 // later block into a change. A value's reason is what Fill's own report says of the write that set it.
 import { problemKind } from './route-sweep.mjs';
 
-// The draft is served on a port of its own each time, so its address is the draft's own path on either side.
+// The draft is served on a port of its own each time: its address reads as one mark, so the port is no change and an address in place of a path is one.
 const SERVED = /http:\/\/127\.0\.0\.1:\d+(?=\/)/g;
-const text = ( v ) => ( undefined === v ? undefined : JSON.stringify( v ).replace( SERVED, '' ) );
+const DRAFT = '(the served draft)';
+const text = ( v ) => ( undefined === v ? undefined : JSON.stringify( v ).replace( SERVED, DRAFT ) );
 const isPlain = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
 const REF = /\s*\bcr-ref-[\w-]+-\d+\b/g;
 
@@ -36,7 +37,7 @@ export function flatSettings( attributes, at = '' ) {
 const cleanClass = ( v ) => ( 'string' === typeof v ? v.replace( REF, '' ).trim() : v );
 export const refIn = ( attributes ) => /\bcr-ref-[\w-]+-\d+\b/.exec( attributes?.className || '' )?.[ 0 ] ?? null;
 // Text of a report that names blocks by their place in the page: the place is dropped, so a line about an unmoved block stays the same line.
-const placeless = ( line ) => String( line ).replace( REF, '' ).replace( SERVED, '' );
+const placeless = ( line ) => String( line ).replace( REF, '' ).replace( SERVED, DRAFT );
 
 const reasonOf = ( w ) => [ w.how, w.prop && `draft ${ w.prop }`, w.slot && `on ${ w.slot }`, w.note, w.from && `from ${ text( w.from ) }`, w.group && `group ${ text( w.group ) }` ].filter( Boolean ).join( '; ' );
 
@@ -207,11 +208,71 @@ export function placeOf( path, state = null, widths = [] ) {
 	return { setting: parts.filter( ( p ) => ! TIERS.includes( p ) ).join( '.' ), tier, state: state ?? ( STATE.exec( parts[ 0 ] )?.[ 1 ].toLowerCase() || null ), widths: widths || [] };
 }
 
+// ---------------------------------------------------------------- Custom CSS, one declaration at a time
+const CSS = 'sgsCustomCss';
+// CSS as { '<at-rule and selector>\t<property>': value } in its own order; a declaration written twice under one selector is counted, '(2)'.
+export function cssDeclarations( css ) {
+	const out = {};
+	const at = [];
+	let [ word, quote, depth ] = [ '', null, 0 ];
+	const end = () => {
+		const said = word.trim();
+		word = '';
+		if ( ! said ) {
+			return;
+		}
+		const colon = said.indexOf( ':' );
+		const key = `${ at.join( ' ' ) }\t${ colon > 0 ? said.slice( 0, colon ).trim() : said }`;
+		let one = key;
+		for ( let n = 2; Object.hasOwn( out, one ); n++ ) {
+			one = `${ key } (${ n })`;
+		}
+		out[ one ] = colon > 0 ? said.slice( colon + 1 ).trim() : '';
+	};
+	const list = css.replace( /\/\*[\s\S]*?\*\//g, ' ' );
+	for ( let i = 0; i < list.length; i++ ) {
+		const ch = list[ i ];
+		if ( quote ) {
+			quote = ch === quote && '\\' !== list[ i - 1 ] ? null : quote;
+			word += ch;
+		} else if ( '"' === ch || "'" === ch ) {
+			quote = ch;
+			word += ch;
+		} else if ( '{' === ch && ! depth ) {
+			at.push( word.trim().replace( /\s+/g, ' ' ) );
+			word = '';
+		} else if ( '}' === ch && ! depth ) {
+			end();
+			at.pop();
+		} else if ( ';' === ch && ! depth ) {
+			end();
+		} else {
+			depth += '(' === ch ? 1 : ')' === ch && depth ? -1 : 0;
+			word += ch;
+		}
+	}
+	end();
+	return out;
+}
+
+// What differs between two Custom CSS texts (as a record holds them), each { setting, path, before, after }: a declaration, or the order when the declarations are the same.
+export function cssChanges( before, after ) {
+	const [ b, a ] = [ before, after ].map( ( v ) => cssDeclarations( null === v ? '' : JSON.parse( v ) ) );
+	const said = ( v ) => ( undefined === v ? null : JSON.stringify( v ) );
+	const out = [ ...new Set( [ ...Object.keys( b ), ...Object.keys( a ) ] ) ].filter( ( k ) => b[ k ] !== a[ k ] ).map( ( k ) => {
+		const [ under, property ] = k.split( '\t' );
+		return { setting: `${ CSS }.${ property.replace( / \(\d+\)$/, '' ) }`, path: `${ CSS }.${ property } [${ under }]`, before: said( b[ k ] ), after: said( a[ k ] ) };
+	} );
+	const shared = ( one, other ) => Object.keys( one ).filter( ( k ) => Object.hasOwn( other, k ) ).join( '\n' );
+	return ! out.length || shared( b, a ) !== shared( a, b ) ? [ ...out, { setting: `${ CSS }.(order)`, path: `${ CSS }.(order)`, before, after } ] : out;
+}
+
 const lineKey = ( p ) => p.join( '\t' );
 const counted = ( list ) => list.reduce( ( m, p ) => m.set( lineKey( p ), ( m.get( lineKey( p ) ) || 0 ) + 1 ), new Map() );
 
 // Every difference between two records of one surface, each { kind, node, block, ... }:
-//   value    a setting whose saved value differs: setting, path, tier, state, widths, before, after, reason (of the after side), wasReason
+//   value    a setting whose saved value differs: setting, path, tier, state, widths, before, after, reason (of the after side), wasReason;
+//            Custom CSS is one change per declaration, setting `sgsCustomCss.<property>`, path `sgsCustomCss.<property> [<at-rule and selector>]`
 //   block    a block that joined, left, or changed kind: before, after (block names, null for none)
 //            towards ('nearer' to or 'further' from the draft's own reading `draft`; absent when the record cannot say)
 //   problem  a problem line that is new or gone: line, before / after (how many times each side prints it), of (unmapped, note, ...)
@@ -252,7 +313,12 @@ export function compareFills( before, after ) {
 		}
 		const [ node, path ] = key.split( '\t' );
 		const from = a ?? b;
-		out.push( { kind: 'value', node, block: ( is.get( node ) ?? was.get( node ) )?.block ?? 'site', path, ...placeOf( path, from[ 2 ], from[ 3 ] ), before: b ? b[ 0 ] : null, after: a ? a[ 0 ] : null, reason: a ? a[ 1 ] : 'no longer written', wasReason: b ? b[ 1 ] : null } );
+		const it = { kind: 'value', node, block: ( is.get( node ) ?? was.get( node ) )?.block ?? 'site', path, ...placeOf( path, from[ 2 ], from[ 3 ] ), before: b ? b[ 0 ] : null, after: a ? a[ 0 ] : null, reason: a ? a[ 1 ] : 'no longer written', wasReason: b ? b[ 1 ] : null };
+		if ( CSS === path ) {
+			out.push( ...cssChanges( it.before, it.after ).map( ( d ) => ( { ...it, ...d } ) ) );
+			continue;
+		}
+		out.push( it );
 		const way = directionOf( out.at( -1 ), a ? after : before );
 		way && Object.assign( out.at( -1 ), { towards: way.to, draft: way.draft } );
 	}
@@ -271,9 +337,10 @@ export function compareFills( before, after ) {
 // { "changes": [ { "why", "fault", "surfaces", "settings", "nodes", "values", "blocks", "lines", "kinds" } ] }. Every entry names its fault, its surfaces and the
 // blocks' places or the values it writes, and every name in it must have changed: a wide entry explains nothing, and one that did not come true fails.
 //   why       what the change does                                 fault     '<cause record>#<id>', '<id>' when one record alone holds it, or 'other: <the work>'
-//   surfaces  '<client>/<surface>', each by name                   settings  a setting ('padding') or a path under it ('padding.mobile'); a property for an agreed difference
+//   surfaces  '<client>/<surface>', each by name                   settings  a setting ('padding') or a path under it ('padding.mobile'); a property for an agreed difference;
+//                                                                            one declaration of a block's Custom CSS ('sgsCustomCss.gap', or its full path), never the whole text
 //   nodes     draft finders ('Root/12#0')                          values    the after values ("null" for one no longer written, "agreed by D-4" for an agreed difference)
-//   blocks    'sgs/text'                                           lines     words a problem line holds
+//   blocks    'sgs/text'                                           lines     a problem line whole, or its start in 30 characters or more
 //   kinds     'value', 'agreed', 'block', 'problem' ('value' and 'agreed' when absent, so a new problem line is never covered unasked)
 const LISTS = [ 'surfaces', 'blocks', 'settings', 'values', 'nodes', 'kinds', 'lines' ];
 const KINDS = [ 'value', 'agreed', 'block', 'problem' ];
@@ -299,6 +366,9 @@ export function readIntent( json ) {
 		e.surfaces.filter( ( s ) => ! /^[\w-]+\/[\w-]+$/.test( s ) ).forEach( ( s ) => say( `: "${ s }" is no surface: name each as <client>/<surface>` ) );
 		kindsOf( e ).some( ( k ) => [ 'value', 'agreed' ].includes( k ) ) && ! e.settings && say( ' names no settings' );
 		e.nodes || e.values || e.lines || say( ' names neither the nodes nor the values it changes: it would explain a slip on the same pages' );
+		e.settings?.includes( CSS ) && say( `: "${ CSS }" is the whole Custom CSS of a block: name each property it changes, ${ CSS }.<property>` );
+		! e.nodes && e.values?.some( ( v ) => 'null' === String( v ) ) && say( ': "null" would explain every setting that goes: name the nodes it goes from' );
+		e.lines?.some( ( l ) => ! String( l ).trim() ) && say( ': a blank line is in every problem line' );
 	} );
 	return list;
 }
@@ -325,7 +395,8 @@ const onSetting = ( c, s ) => {
 	return [ c.path, c.setting ].some( ( p ) => p === s || p === `agreed ${ s }` || p?.startsWith( `${ s }.` ) );
 };
 const onValue = ( c, v ) => [ 'value', 'agreed' ].includes( c.kind ) && ( String( v ) === String( c.after ) || JSON.stringify( v ) === c.after );
-const onLine = ( c, l ) => 'problem' === c.kind && c.line.includes( l );
+const LINE_START = 30;
+const onLine = ( c, l ) => 'problem' === c.kind && ( c.line === l || ( l.trim().length >= LINE_START && c.line.startsWith( l ) ) );
 const TESTS = { surfaces: ( key, c, x ) => x === key, blocks: ( key, c, x ) => x === c.block, nodes: ( key, c, x ) => x === c.node, settings: ( key, c, x ) => 'block' !== c.kind && onSetting( c, x ), values: ( key, c, x ) => onValue( c, x ), lines: ( key, c, x ) => onLine( c, x ) };
 
 export function intentOf( intents, key, c ) {
@@ -378,9 +449,13 @@ export function plantedFault( run ) {
 
 // Why one surface's record cannot be compared, or null: it holds nothing, or a value changed in a copy of it is not found.
 export function recordFault( record ) {
-	const keys = Object.keys( record.values );
-	if ( ! record.nodes.length || ! keys.length ) {
-		return `it reads ${ record.nodes.length } block(s) and ${ keys.length } value(s)`;
+	const all = Object.keys( record.values );
+	if ( ! record.nodes.length || ! all.length ) {
+		return `it reads ${ record.nodes.length } block(s) and ${ all.length } value(s)`;
+	}
+	const keys = all.filter( ( k ) => ! k.endsWith( `\t${ CSS }` ) );
+	if ( ! keys.length ) {
+		return null;
 	}
 	const at = keys[ Math.floor( keys.length / 2 ) ];
 	const { changes } = compareFills( record, { ...record, values: { ...record.values, [ at ]: [ '"a planted value"', ...record.values[ at ].slice( 1 ) ] } } );
