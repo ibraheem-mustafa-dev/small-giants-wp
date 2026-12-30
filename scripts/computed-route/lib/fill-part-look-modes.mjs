@@ -422,11 +422,11 @@ const parsed = ( s ) => {
 // entry (the surface's surfaces.json entry), nodes, flat, refOf, db (settings are checked in it; attrExists overrides), out (part-look's report folder), log, run
 // (runPartLook; a stand-in in tests), locators, pairedByFill and drawnAt (modeWrites), site (the site the run is aimed at: its products and uploaded
 // pictures are what a rule naming one reads; no live page of it is read) }. A read that throws, a refusal and a verify failure are notes, and nothing of that
-// surface is written.
+// surface is written; the surfaces whose read threw are `unread` ([ { surface, why } ]), which Fill stops on.
 export async function partLookModeWrites( o ) {
 	const locators = withEachNode( o.locators ?? readLocators(), o.nodes );
 	const wanted = partLookSurfacesFor( { locators, template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], moveLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], moveLooks: [], statuses: {}, layoutGaps: [], layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, unread: [], surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -436,7 +436,9 @@ export async function partLookModeWrites( o ) {
 		const run = o.run ?? ( await import( '../part-look.mjs' ) ).runPartLook;
 		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, inputSite: o.site ?? null, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), locators, surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
 	} catch ( e ) {
-		return { ...empty, notes: [ `part-look (${ wanted.map( ( w ) => w.surface ).join( ', ' ) }): the draft read failed, so no mode setting is written: ${ String( e.message || e ).split( '\n' )[ 0 ] }` ] };
+		const surface = wanted.map( ( w ) => w.surface ).join( ', ' );
+		const why = `the draft read failed, so no mode setting is written: ${ String( e.message || e ).split( '\n' )[ 0 ] }`;
+		return { ...empty, notes: [ `part-look (${ surface }): ${ why }` ], unread: [ { surface, why } ] };
 	}
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
 	// A refused surface's read is not evidence: its rules are not written.
@@ -472,7 +474,7 @@ export async function partLookModeWrites( o ) {
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, moveLooks, statuses, layoutGaps: gapsOfLayout, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, moveLooks, statuses, layoutGaps: gapsOfLayout, layouts, entrances, paints, signedIn, signedOut, unread: report.unread.map( ( u ) => ( { surface: u.surface, why: u.why } ) ), siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on
@@ -486,4 +488,15 @@ export function instanceOfLocators( { locators, db } ) {
 		const group = locators?.groups?.[ locators.surfaces?.[ surface ]?.group ];
 		return group ? { spec: { anchors: group.anchors, parts: group.parts, probe: group.probe, probePart: group.probePart }, owners: group.owners || {}, rows: db ? db.prepare( 'SELECT * FROM block_attributes WHERE block_slug = ?' ).all( block ) : [] } : null;
 	};
+}
+
+// Ends Fill when a part-look surface's draft read failed (partLookModeWrites `unread`): its settings were left undecided, so mark( why )
+// puts the reason on the run and the run stops. A part the draft does not draw is a note and ends nothing.
+export function stopOnUnread( { surface, unread, mark } ) {
+	if ( ! unread.length ) {
+		return;
+	}
+	const why = `${ surface }: ${ unread.map( ( u ) => `part-look ${ u.surface }: ${ u.why }` ).join( '; ' ) }`;
+	mark( why );
+	throw new Error( why );
 }

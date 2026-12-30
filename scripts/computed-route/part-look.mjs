@@ -119,7 +119,7 @@ export const logicRouteOf = ( route ) => ( route && '*' !== route && ! /\.html\b
 
 // A surface's draft read, guarded: with derive (Fill's read of several surfaces at once) a read that throws refuses its own surface
 // (a refusal line, and null) and the run goes on to the others; without it the error stops the run as before.
-export function guardRead( { derive, surface, refusals } ) {
+export function guardRead( { derive, surface, refusals, unread } ) {
 	return async ( fn ) => {
 		try {
 			return await fn();
@@ -127,7 +127,9 @@ export function guardRead( { derive, surface, refusals } ) {
 			if ( ! derive ) {
 				throw e;
 			}
-			refusals.push( `${ surface }: the draft read failed, so none of its settings is decided: ${ String( e.message || e ).split( '\n' )[ 0 ] }` );
+			const why = `the draft read failed, so none of its settings is decided: ${ String( e.message || e ).split( '\n' )[ 0 ] }`;
+			refusals.push( `${ surface }: ${ why }` );
+			unread.push( { surface, why } );
 			return null;
 		}
 	};
@@ -261,6 +263,8 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	const readsOf = {};
 	const failures = [];
 	const refusals = [];
+	// The surfaces whose draft read threw, [ { surface, why } ]: refused too, and Fill stops on them (a part the draft does not draw is no failed read).
+	const unread = [];
 	const notes = snapshotNote ? [ snapshotNote ] : [];
 	for ( const surface of wanted ) {
 		const loc = locators.surfaces[ surface ];
@@ -330,7 +334,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		let signedTabs = null;
 		let signedErrors = [];
 		let signedOutWords = null;
-		const guarded = guardRead( { derive, surface, refusals } );
+		const guarded = guardRead( { derive, surface, refusals, unread } );
 		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-derive-live.mjs): the
 		// surface's live page, opened as verify opens it, at 1440 (the signed-in views as the seeded customer, given --login and --seed).
 		// A page only a real order opens is not.
@@ -590,7 +594,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		results[ surface ] = result;
 	}
 	const totals = totalsOf( results );
-	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, failures, totals, surfaces: results };
+	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, unread, failures, totals, surfaces: results };
 	fs.writeFileSync( path.join( outDir, 'report.json' ), `${ JSON.stringify( report, null, '\t' ) }\n` );
 	fs.writeFileSync( path.join( outDir, 'report.md' ), reportMarkdown( { client, site, compare, generated: report.generated, surfaces: results, totals, notes, refusals, failures } ) );
 	return { outDir, totals, report, failures, refusals };

@@ -4,7 +4,7 @@
 // on that page. Tests marked MUST FAIL fail without the code they name. A stand-in for part-look's read; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boxShaped, fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, settingShape, siteOptionsOf } from '../lib/fill-part-look-modes.mjs';
+import { boxShaped, fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, settingShape, siteOptionsOf, stopOnUnread } from '../lib/fill-part-look-modes.mjs';
 import { openDb } from '../lib/db.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
 import { contentAlignWrite, PRICE_ALIGN } from '../lib/fill-builtin-button.mjs';
@@ -77,7 +77,7 @@ test( 'MUST FAIL: a page\'s product tiles take the card rules read on that page,
 	const entry = { draftDir: 'sites/x/handoff', draftIndex: 'Gifts.dc.html', target: { postId: 9 } };
 	const run = async ( args ) => {
 		asked = args;
-		return { report: { surfaces: results, refusals: [], failures: [], notes: [] } };
+		return { report: { surfaces: results, refusals: [], unread: [], failures: [], notes: [] } };
 	};
 	const f2 = flatOf( nodes );
 	const got = await partLookModeWrites( { client: 'x', repo: 'R', entry, nodes, flat: f2, refOf: refOf( f2 ), attrExists: () => true, out: 'O', run } );
@@ -100,20 +100,29 @@ test( 'MUST FAIL: part-look reads the Fill surface\'s own draft entry, and a ref
 		const flat = flatOf( nodes );
 		return { flat, out: await partLookModeWrites( { client: 'x', repo: 'R', entry, nodes, flat, refOf: refOf( flat ), attrExists: () => true, out: 'O', run: fake( report ), ...over } ) };
 	};
-	const ok = await run( { surfaces: RESULTS(), refusals: [], failures: [], notes: [ 'product: a note' ] } );
+	const ok = await run( { surfaces: RESULTS(), refusals: [], unread: [], failures: [], notes: [ 'product: a note' ] } );
 	assert.deepEqual( asked.surfaces, [ 'product', 'product-related' ] );
 	assert.deepEqual( asked.entries, { product: entry }, 'the related cards are read on this page\'s own draft (entryOf product), not the shop page' );
 	assert.deepEqual( [ asked.repo, asked.client, asked.out, asked.shots ], [ 'R', 'x', 'O', false ] );
 	assert.equal( ok.out.writes.length, 5 );
 	assert.ok( ok.out.notes.includes( 'part-look product: a note' ) );
-	const refused = await run( { surfaces: RESULTS(), refusals: [ 'product-related: the draft\'s wrapper was not located at any width' ], failures: [], notes: [] } );
+	const refused = await run( { surfaces: RESULTS(), refusals: [ 'product-related: the draft\'s wrapper was not located at any width' ], unread: [], failures: [], notes: [] } );
 	assert.deepEqual( refused.out.writes.map( ( w ) => w.attr ), [ 'addToCartLabel', 'addToCartStyle' ], 'the refused surface\'s rules are not written' );
 	assert.match( refused.out.notes[ 0 ], /^part-look refused product-related: / );
+	assert.deepEqual( refused.out.unread, [], 'a part the draft does not draw is no failed read' );
+	const failed = await run( { surfaces: RESULTS(), refusals: [ 'product-related: any words' ], unread: [ { surface: 'product-related', why: 'any words' } ], failures: [], notes: [] } );
+	assert.deepEqual( failed.out.unread, [ { surface: 'product-related', why: 'any words' } ] );
+	const marks = [];
+	const mark = ( why ) => marks.push( why );
+	stopOnUnread( { surface: 'template-single-product', unread: refused.out.unread, mark } );
+	assert.throws( () => stopOnUnread( { surface: 'template-single-product', unread: failed.out.unread, mark } ), /^Error: template-single-product: part-look product-related: any words$/ );
+	assert.deepEqual( marks, [ 'template-single-product: part-look product-related: any words' ], 'the run is marked once, with the reason' );
 	const thrown = await run( null, { run: async () => {
 		throw new Error( 'no browser' );
 	} } );
 	assert.deepEqual( thrown.out.writes, [] );
 	assert.match( thrown.out.notes[ 0 ], /the draft read failed, so no mode setting is written: no browser/ );
+	assert.throws( () => stopOnUnread( { surface: 'product', unread: thrown.out.unread, mark } ), /no browser/, 'a reading that throws ends Fill' );
 	asked = null;
 	assert.deepEqual( ( await run( { surfaces: RESULTS() }, { entry: { ...entry, noDraft: 'woo page' } } ) ).out.writes, [] );
 	assert.equal( asked, null, 'a surface with no draft page is not read' );
@@ -155,7 +164,7 @@ test( 'MUST FAIL: a setting is checked in the framework database, so WooCommerce
 	assert.deepEqual( [ has( 'woocommerce/product-filter-chips', 'sgsChipCountPill' ), has( 'woocommerce/cart', 'sgsFieldLabelPosition' ), has( 'sgs/account', 'strings' ), has( 'woocommerce/product-filter-chips', 'noSuchSetting' ) ], [ true, true, true, false ] );
 	const nodes = [ { index: 0, name: 'woocommerce/product-filter-chips', node: {} } ];
 	const flat = flatOf( nodes );
-	const report = { surfaces: { 'shop-chips': { block: 'woocommerce/product-filter-chips', build: { writes: [ mode( 'sgsChipCountPill', true ), mode( 'sgsChipSingle', true ), mode( 'noSuchSetting', 1 ) ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
+	const report = { surfaces: { 'shop-chips': { block: 'woocommerce/product-filter-chips', build: { writes: [ mode( 'sgsChipCountPill', true ), mode( 'sgsChipSingle', true ), mode( 'noSuchSetting', 1 ) ], gaps: [] } } }, refusals: [], unread: [], failures: [], notes: [] };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: { template: 'archive-product' } }, nodes, flat, refOf: refOf( flat ), db, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.writes.map( ( w ) => w.attr ), [ 'sgsChipCountPill', 'sgsChipSingle' ] );
 	assert.match( out.unmapped[ 0 ].reason, /has no noSuchSetting setting/ );
@@ -195,7 +204,7 @@ test( 'MUST FAIL: a block Fill\'s own pairing never reads takes part-look\'s loo
 test( 'MUST FAIL: partLookModeWrites hands Fill\'s pairing test to the writer', async () => {
 	const nodes = [ rec( 0, 'woocommerce/product-filter-chips' ) ];
 	const flat = flatOf( nodes );
-	const report = { surfaces: CHIP_RESULTS(), refusals: [], failures: [], notes: [] };
+	const report = { surfaces: CHIP_RESULTS(), refusals: [], unread: [], failures: [], notes: [] };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: { template: 'archive-product' } }, nodes, flat, refOf: refOf( flat ), attrExists: () => true, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.writes.map( ( w ) => w.attr ), [ 'sgsChipBorderWidth', 'sgsChipCountBackground', 'sgsChipSelectedShadow', 'sgsChipSelectedShadowColour', 'sgsChipCountPill' ] );
 } );
@@ -207,7 +216,7 @@ test( 'MUST FAIL: the hover move and paint timing of a loop-card read reach the 
 	const flat = flatOf( nodes );
 	const row = ( property, state ) => ( { block: 'sgs/product-card', part: 'cta', property, state } );
 	const surfaces = { 'product-related': { block: 'sgs/product-card', build: { writes: [], gaps: [] }, paint: { cta: {} }, cssLooks: [ row( 'transform', 'hover' ), row( 'transition', 'rest' ), row( 'color', 'hover' ), row( 'transform', 'active' ) ] } };
-	const report = { surfaces, refusals: [], failures: [], notes: [] };
+	const report = { surfaces, refusals: [], unread: [], failures: [], notes: [] };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: { template: 'single-product' } }, nodes, flat, refOf: refOf( flat ), attrExists: () => true, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.moveLooks.map( ( l ) => [ l.property, l.state, l.only ] ), [ [ 'transform', 'hover', [ 2 ] ], [ 'transition', 'rest', [ 2 ] ] ] );
 	assert.deepEqual( out.cssLooks, [] );

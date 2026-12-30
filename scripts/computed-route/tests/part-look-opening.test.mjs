@@ -146,13 +146,15 @@ test( 'MUST FAIL: the visitor\'s way in counts only when it opens at every width
 	assert.match( visitorAtEveryWidth( [ { label: '1440' }, { label: '768' }, { label: '375', error: 'no shown element stamped Root/44 to click' } ] ).why, /does not open at every width: no shown element stamped Root\/44/ );
 	assert.match( visitorAtEveryWidth( [] ).why, /it was not tried/ );
 	const refusals = [];
-	const guarded = guardRead( { derive: true, surface: 'header', refusals } );
+	const unread = [];
+	const guarded = guardRead( { derive: true, surface: 'header', refusals, unread } );
 	assert.equal( await guarded( async () => {
 		throw new Error( 'no shown element stamped Root/44 to click\nstack' );
 	} ), null );
 	assert.deepEqual( refusals, [ 'header: the draft read failed, so none of its settings is decided: no shown element stamped Root/44 to click' ] );
+	assert.deepEqual( unread, [ { surface: 'header', why: 'the draft read failed, so none of its settings is decided: no shown element stamped Root/44 to click' } ] );
 	assert.deepEqual( await guarded( async () => ( { reads: {} } ) ), { reads: {} } );
-	await assert.rejects( guardRead( { derive: false, surface: 'header', refusals } )( async () => {
+	await assert.rejects( guardRead( { derive: false, surface: 'header', refusals, unread } )( async () => {
 		throw new Error( 'boom' );
 	} ), /boom/, 'the standalone command still stops on a failed read' );
 } );

@@ -138,7 +138,7 @@ test( 'MUST FAIL: a planted checkout part setting is written by Fill onto the Ch
 	const refFor = ( n ) => refOf( n );
 	const entry = { target: { template: 'checkout' }, draftDir: 'sites/x/handoff', draftIndex: 'Checkout.dc.html' };
 	const planted = { attr: 'sgsFieldLabelPosition', value: 'above', part: 'field', property: 'position', draft: { 1440: 'above', 768: 'above', 375: 'above' } };
-	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
+	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], unread: [], failures: [], notes: [] };
 	const wanted = partLookSurfacesFor( { locators: readLocators(), template: 'checkout', nodes: nodesOf, surfaceKey: 'template-checkout' } );
 	assert.deepEqual( wanted.map( ( w ) => w.surface ), [ 'checkout', 'checkout-gift' ], 'the checkout and its gift step are Fill\'s to read on the checkout template' );
 	const calibrated = { settings: { sgsFieldLabelPosition: { slot: 'field' } } };
@@ -178,7 +178,7 @@ test( 'MUST FAIL: a size companion a part-look read gives as 13px is written to 
 	addRefs( tree, 'checkout' );
 	const entry = { target: { template: 'checkout' }, draftDir: 'sites/x/handoff', draftIndex: 'Checkout.dc.html' };
 	const planted = { attr: 'sgsTermsFontSizeTablet', value: '13px', part: 'terms', property: 'font-size (companion of sgsTermsFontSize)', draft: { 768: '13px' } };
-	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
+	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], unread: [], failures: [], notes: [] };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: nodesOf, flat, refOf, db, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.unmapped, [] );
 	assert.equal( flat.find( ( n ) => 'woocommerce/checkout' === n.name ).attributes.sgsTermsFontSizeTablet, 13 );

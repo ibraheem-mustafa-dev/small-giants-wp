@@ -146,7 +146,7 @@ import { filterBandWrites, filterClearCrossWrites, HOW as PASS_FILTER_BAND } fro
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
 import { dropGapTwins } from './lib/fill-gap-margin.mjs';
-import { answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
+import { answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, stopOnUnread, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -993,13 +993,8 @@ export async function fillSurface( o ) {
 			throw new Error( lostMessage( o.surface, lost ) );
 		}
 		// A part-look reading of the draft that failed left settings undecided: the outputs stay to look at, under the mark that keeps later stages
-		// off them. A part the draft does not draw is a note and ends nothing.
-		const unread = partLookRefusals( result.notes ).filter( ( n ) => n.includes( 'the draft read failed' ) );
-		if ( unread.length ) {
-			const why = `${ o.surface }: ${ unread.join( '; ' ) }`;
-			markFill( outDir, why );
-			throw new Error( why );
-		}
+		// off them.
+		stopOnUnread( { surface: o.surface, unread: partModes.unread, mark: ( why ) => markFill( outDir, why ) } );
 		clearFill( outDir );
 		log( laps.lines() );
 		return { ...report.json, outDir, tree };

@@ -43,7 +43,7 @@ for ( const [ surface, loc ] of Object.entries( locators.surfaces ) ) {
 		const wanted = partLookSurfacesFor( { locators, template, nodes: nodesOf, surfaceKey } );
 		assert.ok( wanted.some( ( w ) => w.surface === surface ), `${ surface } is Fill's to read on ${ template ? `the ${ template } template` : surfaceKey }` );
 		const planted = { attr: setting.attr_name, value, part: 'planted', property: 'planted', draft: { 1440: value } };
-		const report = { surfaces: { [ surface ]: { block: loc.block, build: { writes: [ planted ], gaps: [], noSetting: [ { part: 'planted', property: 'planted', draft: { 1440: 'x' } } ] } } }, refusals: [], failures: [], notes: [] };
+		const report = { surfaces: { [ surface ]: { block: loc.block, build: { writes: [ planted ], gaps: [], noSetting: [ { part: 'planted', property: 'planted', draft: { 1440: 'x' } } ] } } }, refusals: [], unread: [], failures: [], notes: [] };
 		const entry = { target: { template }, draftDir: 'sites/x/handoff', draftIndex: 'Index.dc.html' };
 		const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey, nodes: nodesOf, flat, refOf, db, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
 		assert.equal( out.writes.filter( ( w ) => w.attr === setting.attr_name ).length, 1, `${ surface }: one write of ${ setting.attr_name }` );

@@ -392,9 +392,9 @@ test( 'the site run checks before any write and keeps the versions in run.json',
 	assert.match( walker, /return tab\.draft\.load\( \(\) => \{/ );
 	const fill = fs.readFileSync( path.join( ROUTE, 'fill.mjs' ), 'utf8' );
 	assert.ok( fill.indexOf( 'markFill( outDir )' ) < fill.indexOf( "put( 'filled.tree.json'" ) && fill.indexOf( 'clearFill( outDir )' ) > fill.indexOf( 'throw new Error( lostMessage(' ) );
-	// A failed part-look reading of the draft ends Fill under its mark, with the reason; a part the draft does not draw does not.
-	const refused = fill.indexOf( "partLookRefusals( result.notes ).filter( ( n ) => n.includes( 'the draft read failed' ) )" );
-	assert.ok( refused > 0 && refused < fill.indexOf( 'markFill( outDir, why )' ) && fill.indexOf( 'markFill( outDir, why )' ) < fill.indexOf( 'clearFill( outDir )' ) );
+	// A failed part-look reading of the draft ends Fill under its mark (lib/fill-part-look-modes.mjs::stopOnUnread, tests/fill-part-look-modes.test.mjs) before the mark is taken off.
+	const stop = fill.indexOf( 'stopOnUnread( { surface: o.surface, unread: partModes.unread, mark: ( why ) => markFill( outDir, why ) } )' );
+	assert.ok( stop > 0 && stop < fill.indexOf( 'clearFill( outDir )' ) );
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'run-record-' ) );
 	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
 	openRunRecord( { dir, client: 'acme', versions: { allowOldCode: false, inputs: { draft: 'export x' } } } ).end();

@@ -35,7 +35,7 @@ test( 'MUST FAIL: the reader is handed every row, and each look goes to its own 
 	const look = ( size ) => ( { block: CHIPS, build: { writes: [ { attr: 'sgsChipFontSize', value: size, part: 'chip', property: 'font-size', draft: { 1440: size } } ], gaps: [] } } );
 	const run = async ( o ) => {
 		asked = o;
-		return { report: { surfaces: { 'page-chips': look( '15px' ), 'page-chips-2': look( '13px' ) } } };
+		return { report: { surfaces: { 'page-chips': look( '15px' ), 'page-chips-2': look( '13px' ) }, unread: [] } };
 	};
 	const got = await partLookModeWrites( { client: 'x', repo: '.', entry: { target: { template: 'page' } }, nodes, flat: list, refOf: ( n ) => `n${ list.indexOf( n ) }`, attrExists: () => true, attrType: () => 'string', attrShape: () => null, instanceOf: () => null, pairedByFill: () => false, run } );
 	assert.deepEqual( asked.surfaces, [ 'page-chips', 'page-chips-2' ] );

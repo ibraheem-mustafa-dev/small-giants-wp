@@ -22,7 +22,7 @@ const declares = ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHER
 
 test( 'MUST FAIL: the run\'s site is given to part-look for its products and uploaded pictures, and to no live read', async () => {
 	let asked = null;
-	const run = async ( args ) => ( ( asked = args ), { report: { surfaces: {}, refusals: [], failures: [], notes: [] } } );
+	const run = async ( args ) => ( ( asked = args ), { report: { surfaces: {}, refusals: [], unread: [], failures: [], notes: [] } } );
 	const nodes = [ { index: 0, name: 'sgs/cart', node: {} } ];
 	await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: {} }, surfaceKey: 'header', nodes, flat: [ { name: 'sgs/cart', attributes: {} } ], refOf: () => 'r', attrExists: () => true, out: 'O', run, site: 'local-x' } );
 	assert.equal( asked.inputSite, 'local-x' );
