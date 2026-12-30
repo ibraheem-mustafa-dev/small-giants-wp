@@ -944,6 +944,7 @@ The one list of the situations in which a clone deliberately differs from its dr
 | A fixed height whose content fits | A minimum height, so longer words can grow it | 4 December | FR-48-8 |
 | A layout change at a width of the draft's own | The exact width where the block has a setting for it, else our nearest tier within 5%, else a rule at the draft's width | 9 December, option A | FR-48-50 |
 | A colour within one step of 255 on every channel of a palette colour, same alpha | The palette colour | Bean, 30 December 2026 | R-47-7 |
+| Words in a pale tone the site's register rules out (an entry with `textColour`), at rest or in a state | The colour the entry names, the site's main text colour; backgrounds, borders, lines, icons and shadows of that tone stay the draft's | 30 December 2026: "The colour is correct, we banned that weird light grey from being cloned because it's awful to read." Eye Care only, two tones | this table (`scripts/parity/lib/text-colour-ruling.mjs`) |
 | Something above the fold that the draft fades in from nothing | It never starts fully invisible | 9 and 10 November | this table |
 
 **Done when:** every row's home is a requirement, and a step that writes a look asks the site's departures before it writes, for a part inside a block as well as for the block (today only the steps for a block's own box ask: `lib/fill-resolve-state.mjs::ledgerView`).
