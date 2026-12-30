@@ -178,21 +178,33 @@ const distance = ( v, draft, property, font, tokens, width ) => {
 	return null !== x && null !== y ? Math.abs( x - y ) : String( plain ).toLowerCase() === draft.toLowerCase() ? 0 : null;
 };
 
-// Where a changed value went against what the draft renders for that setting: 'nearer', 'further', or null when the record cannot say
-// (no reading, a value of another form, one side not written). Read at the width of the tier the path names, and at the side it names.
-export function directionOf( c, { drafts = {}, tokens = {} } ) {
+const parsed = ( v ) => ( null === v ? null : JSON.parse( v ) );
+// What the draft renders for a changed setting, at the width of the tier the path names and at the side it names, each with the font size its em rests on.
+function readingsOf( c, drafts ) {
 	const [ attr, ...rest ] = c.path.split( '.' );
 	const side = rest.at( -1 );
 	const rows = ( drafts[ `${ c.node }\t${ attr }` ] || [] ).filter( ( [ property, , , width ] ) => ( ! c.tier || width === TIER_WIDTH[ c.tier ] ) && ( ! SIDES.includes( side ) || property.includes( side ) ) );
-	const parse = ( v ) => ( null === v ? null : JSON.parse( v ) );
-	const [ was, is ] = [ parse( c.before ), parse( c.after ) ];
-	const steps = rows.map( ( [ property, state, slot, width, draft ] ) => {
-		const font = parseFloat( Object.entries( drafts ).filter( ( [ k ] ) => k.startsWith( `${ c.node }\t` ) ).flatMap( ( [ , l ] ) => l ).find( ( r ) => 'font-size' === r[ 0 ] && r[ 1 ] === state && r[ 2 ] === slot && r[ 3 ] === width )?.[ 4 ] ) || null;
-		const [ a, b ] = [ was, is ].map( ( v ) => ( null === v || 'object' === typeof v ? null : distance( v, draft, property, font, tokens, width ) ) );
+	const sizes = Object.entries( drafts ).filter( ( [ k ] ) => k.startsWith( `${ c.node }\t` ) ).flatMap( ( [ , l ] ) => l ).filter( ( r ) => 'font-size' === r[ 0 ] );
+	return rows.map( ( [ property, state, slot, width, draft ] ) => ( { property, width, draft, font: parseFloat( sizes.find( ( r ) => r[ 1 ] === state && r[ 2 ] === slot && r[ 3 ] === width )?.[ 4 ] ) || null } ) );
+}
+const farFrom = ( v, { property, draft, font, width }, tokens ) => ( null === v || 'object' === typeof v ? null : distance( v, draft, property, font, tokens, width ) );
+
+// Whether a changed value is now what the draft renders in every reading of that setting (at least one).
+export function onDraft( c, { drafts = {}, tokens = {} } ) {
+	const far = readingsOf( c, drafts ).map( ( r ) => farFrom( parsed( c.after ), r, tokens ) );
+	return far.length > 0 && far.every( ( x ) => null !== x && x <= 0.5 );
+}
+
+// Where a changed value went against what the draft renders for that setting: 'nearer', 'further', or null when the record cannot say
+// (no reading, a value of another form, one side not written).
+export function directionOf( c, { drafts = {}, tokens = {} } ) {
+	const [ was, is ] = [ parsed( c.before ), parsed( c.after ) ];
+	const steps = readingsOf( c, drafts ).map( ( r ) => {
+		const [ a, b ] = [ was, is ].map( ( v ) => farFrom( v, r, tokens ) );
 		// A word that is not the draft's, beside one that is. A share, a token or an expression nothing here can measure is no such word: no claim is made on it.
 		const apart = ( v ) => null !== v && ! /[(|%]/.test( String( v ) );
 		const [ x, y ] = [ a ?? ( 0 === b && apart( was ) ? Infinity : null ), b ?? ( 0 === a && apart( is ) ? Infinity : null ) ];
-		return { draft, by: null === x || null === y ? null : y - x };
+		return { draft: r.draft, by: null === x || null === y ? null : y - x };
 	} );
 	const told = steps.filter( ( s ) => null !== s.by );
 	if ( ! told.length || told.every( ( s ) => Math.abs( s.by ) <= 0.5 ) ) {
@@ -276,7 +288,7 @@ const counted = ( list ) => list.reduce( ( m, p ) => m.set( lineKey( p ), ( m.ge
 //   value    a setting whose saved value differs: setting, path, tier, state, widths, before, after, reason (of the after side), wasReason;
 //            Custom CSS is one change per declaration, setting `sgsCustomCss.<property>`, path `sgsCustomCss.<property> [<at-rule and selector>]`
 //   block    a block that joined, left, or changed kind: before, after (block names, null for none)
-//            towards ('nearer' to or 'further' from the draft's own reading `draft`; absent when the record cannot say)
+//            towards ('nearer' to or 'further' from the draft's own reading `draft`; absent when the record cannot say); onDraft (true when it now is that reading)
 //   problem  a problem line that is new or gone: line, before / after (how many times each side prints it), of (unmapped, note, ...)
 // `reasons` counts the values that stayed while the write behind them changed: nothing differs on the page, so none is listed.
 export function compareFills( before, after ) {
@@ -323,6 +335,7 @@ export function compareFills( before, after ) {
 		out.push( it );
 		const way = directionOf( out.at( -1 ), a ? after : before );
 		way && Object.assign( out.at( -1 ), { towards: way.to, draft: way.draft } );
+		a && onDraft( out.at( -1 ), after ) && ( out.at( -1 ).onDraft = true );
 	}
 	const lb = counted( before.problems );
 	const la = counted( after.problems );
@@ -337,10 +350,11 @@ export function compareFills( before, after ) {
 
 // ---------------------------------------------------------------- the intent of a change
 // { "changes": [ { "why", "fault", "surfaces", "settings", "nodes", "values", "blocks", "lines", "kinds" } ] }. Every entry names its fault, its surfaces and the
-// blocks' places or the values it writes, and every name in it must have changed: a wide entry explains nothing, and one that did not come true fails.
+// blocks' places or the values it writes, and every name in it must have changed: a wide entry explains nothing, and one that did not come true fails. A changed
+// value is explained by its own after value among `values`; one that now is what the draft renders needs only its node.
 //   why       what the change does                                 fault     '<cause record>#<id>', '<id>' when one record alone holds it, or 'other: <the work>'
 //   surfaces  '<client>/<surface>', each by name                   settings  a setting ('padding') or a path under it ('padding.mobile'); a property for an agreed difference;
-//                                                                            one declaration of a block's Custom CSS ('sgsCustomCss.gap', or its full path), never the whole text
+//                                                                            one declaration of a block's Custom CSS by its full path ('sgsCustomCss.gap [&]')
 //   nodes     draft finders ('Root/12#0')                          values    the after values ("null" for one no longer written, "agreed by D-4" for an agreed difference)
 //   blocks    'sgs/text'                                           lines     a problem line whole, or its start in 30 characters or more
 //   kinds     'value', 'agreed', 'block', 'problem' ('value' and 'agreed' when absent, so a new problem line is never covered unasked)
@@ -368,7 +382,7 @@ export function readIntent( json ) {
 		e.surfaces.filter( ( s ) => ! /^[\w-]+\/[\w-]+$/.test( s ) ).forEach( ( s ) => say( `: "${ s }" is no surface: name each as <client>/<surface>` ) );
 		kindsOf( e ).some( ( k ) => [ 'value', 'agreed' ].includes( k ) ) && ! e.settings && say( ' names no settings' );
 		e.nodes || e.values || e.lines || say( ' names neither the nodes nor the values it changes: it would explain a slip on the same pages' );
-		e.settings?.includes( CSS ) && say( `: "${ CSS }" is the whole Custom CSS of a block: name each property it changes, ${ CSS }.<property>` );
+		e.settings?.filter( ( s ) => CSS === s || ( s.startsWith( `${ CSS }.` ) && ! / \[.*\]$/.test( s ) && `${ CSS }.(order)` !== s ) ).forEach( ( s ) => say( `: "${ s }" covers more than one rule of a block's Custom CSS: name each property with its rule as the change list prints it, ${ CSS }.<property> [<selector>]` ) );
 		! e.nodes && e.values?.some( ( v ) => 'null' === String( v ) ) && say( ': "null" would explain every setting that goes: name the nodes it goes from' );
 		e.lines?.some( ( l ) => ! String( l ).trim() ) && say( ': a blank line is in every problem line' );
 	} );
@@ -401,9 +415,15 @@ const LINE_START = 30;
 const onLine = ( c, l ) => 'problem' === c.kind && ( c.line === l || ( l.trim().length >= LINE_START && c.line.startsWith( l ) ) );
 const TESTS = { surfaces: ( key, c, x ) => x === key, blocks: ( key, c, x ) => x === c.block, nodes: ( key, c, x ) => x === c.node, settings: ( key, c, x ) => 'block' !== c.kind && onSetting( c, x ), values: ( key, c, x ) => onValue( c, x ), lines: ( key, c, x ) => onLine( c, x ) };
 
+const isValue = ( c ) => [ 'value', 'agreed' ].includes( c.kind );
+const covers = ( e, key, c, but = null ) => kindsOf( e ).includes( c.kind ) && Object.entries( TESTS ).every( ( [ k, on ] ) => ! e[ k ] || k === but || ( 'lines' === k && 'problem' !== c.kind ) || e[ k ].some( ( x ) => on( key, c, x ) ) );
+
+// The entry that explains a change, or null. A value is explained when the entry names it, or names its node and the value is now the draft's own.
 export function intentOf( intents, key, c ) {
-	return intents.find( ( e ) => kindsOf( e ).includes( c.kind ) && Object.entries( TESTS ).every( ( [ k, on ] ) => ! e[ k ] || ( 'lines' === k && 'problem' !== c.kind ) || e[ k ].some( ( x ) => on( key, c, x ) ) ) ) ?? null;
+	return intents.find( ( e ) => ( isValue( c ) && ! e.values ? c.onDraft && covers( e, key, c ) : covers( e, key, c ) || ( isValue( c ) && c.onDraft && e.nodes && covers( e, key, c, 'values' ) ) ) ) ?? null;
 }
+// The entry that names a changed value's setting and node, whatever value it says.
+export const namedBy = ( intents, key, c ) => ( isValue( c ) ? intents.find( ( e ) => e.nodes && covers( e, key, c, 'values' ) ) ?? null : null );
 
 // What each intent named that nothing covered by it changed: [ { why, claimed, unmet: [ '<list> <name>' ] } ], for the entries with a shortfall. matched: [ { key, c, entry } ].
 export function unmetClaims( intents, matched ) {
@@ -498,7 +518,7 @@ const drift = ( c ) => ( c.towards ? `, ${ c.towards } ${ 'nearer' === c.towards
 const where = ( c ) => [ c.state && `state ${ c.state }`, c.tier && `at ${ c.tier }`, c.widths?.length && `read at ${ c.widths.join( ', ' ) }px` ].filter( Boolean ).join( ', ' );
 
 // The kind of change a line is counted under: many places that change one way read as one line of the summary.
-export const groupKey = ( c ) => ( [ 'value', 'agreed' ].includes( c.kind ) ? `${ 'agreed' === c.kind ? 'row excused or opened, ' : '' }${ c.block } ${ c.path }: ${ shownChange( c.before, c.after ) }${ 'further' === c.towards ? ' (AWAY FROM THE DRAFT)' : '' }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
+export const groupKey = ( c ) => ( [ 'value', 'agreed' ].includes( c.kind ) ? `${ 'agreed' === c.kind ? 'row excused or opened, ' : '' }${ c.block } ${ c.path }: ${ shownChange( c.before, c.after ) }${ 'further' === c.towards ? ' (AWAY FROM THE DRAFT)' : c.otherValue ? ' (an intent names this setting and not this value: add the value to its "values" if it is meant)' : '' }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
 
 export function changeLine( key, c ) {
 	if ( [ 'value', 'agreed' ].includes( c.kind ) ) {

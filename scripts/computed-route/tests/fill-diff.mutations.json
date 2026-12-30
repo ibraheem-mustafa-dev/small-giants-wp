@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "lib/value-judge.mjs",
-		"find": "( ! ok ? 'fail' : needs.length ? 'not judged' : 'pass' )",
-		"replace": "( ! ok ? 'fail' : 'pass' )",
+		"find": "needs.length || unread?.length",
+		"replace": "unread?.length",
 		"why": "code the check cannot see reads as a pass"
 	},
 	{
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/fill-diff.mjs",
-		"find": "e.settings?.includes( CSS ) && say(",
-		"replace": "false && say(",
+		"find": "( s ) => CSS === s || ( s.startsWith(",
+		"replace": "( s ) => ( s.startsWith(",
 		"why": "an intent may name a block's whole Custom CSS"
 	},
 	{
@@ -142,5 +142,41 @@
 		"find": "! /[(|%]/.test( String( v ) )",
 		"replace": "true",
 		"why": "a share or a token nothing can measure is told as going away from the draft"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "isValue( c ) && ! e.values ? c.onDraft && covers( e, key, c )",
+		"replace": "isValue( c ) && ! e.values ? covers( e, key, c )",
+		"why": "an intent naming a setting explains any value of it"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "far.every( ( x ) => null !== x && x <= 0.5 )",
+		"replace": "far.every( () => true )",
+		"why": "any value counts as the draft's own"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "c.onDraft && e.nodes && covers( e, key, c, 'values' )",
+		"replace": "c.onDraft && covers( e, key, c, 'values' )",
+		"why": "an entry with no node covers values it does not say"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "CSS === s || ( s.startsWith( `${ CSS }.` )",
+		"replace": "CSS === s || ( false && s.startsWith( `${ CSS }.` )",
+		"why": "a property named without its rule covers every rule of the block"
+	},
+	{
+		"file": "lib/value-judge.mjs",
+		"find": "r?.ok && r.unread?.length",
+		"replace": "false",
+		"why": "a page Filled without a reading of its draft is not named"
+	},
+	{
+		"file": "lib/value-judge.mjs",
+		"find": "needs.length || unread?.length",
+		"replace": "needs.length",
+		"why": "a surface read without one of its draft's readings passes"
 	}
 ]

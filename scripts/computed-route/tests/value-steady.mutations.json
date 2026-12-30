@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/value-steady.mjs",
+		"find": "if ( missing.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a page is read in a stand-in font"
+	},
+	{
+		"file": "lib/value-steady.mjs",
+		"find": "const FONT_WAIT_MS = 30000;",
+		"replace": "const FONT_WAIT_MS = 1500;",
+		"why": "a page's fonts are given the route's short wait"
+	},
+	{
+		"file": "lib/value-steady.mjs",
+		"find": "await c.addInitScript( DICE );",
+		"replace": "",
+		"why": "a draft that rolls dice differs between two readings"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "r?.ok ? r.unread?.length",
+		"replace": "r?.ok ? false",
+		"why": "a Fill that went on without a reading is kept as a baseline"
+	}
+]

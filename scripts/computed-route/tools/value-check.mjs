@@ -8,7 +8,8 @@
 //                                                                        Fill wrote. A difference is something this offline Fill lacks (exit 1), so nothing a change does there can be seen.
 // --before: the commit the change starts from (default: HEAD when the working folder is the after side, else the parent of --after). `clones`: each client from the commit its frozen clone ran on, so several joined changes are judged together.
 // --after: the commit the change ends at; left out, the working folder with its uncommitted files.
-// --intent: { "changes": [ { "why", "fault", "surfaces", "settings", "nodes" | "values" | "lines", ... } ] } (lib/fill-diff.mjs::readIntent). Left out, every change is unexplained.
+// --intent: { "changes": [ { "why", "fault", "surfaces", "settings", "nodes" | "values" | "lines", ... } ] } (lib/fill-diff.mjs::readIntent). A changed value is explained by its after value
+//           among `values`, or by being what the draft renders. Left out, every change is unexplained.
 // --pages: the pages step's answer for this very change ({ format, before, after, stages, surfaces }), which settles the later stages' code.
 // --reread: each side reads every draft again with its own intake. --db-after: the framework database the after side reads, seeded from the changed code.
 // --fresh: Fills every surface of both sides again, saved results or not. --out: where result.json, changes.txt, changes.json and SUMMARY.txt go (default <store>/last).
@@ -216,6 +217,7 @@ async function run( o ) {
 	const { needs, stages, idle } = needsOf( { changed, touched, records, settled: { pages: answer, reread: o.reread, database: Boolean( o[ 'db-after' ] ) }, ...ids, surfaces: touchedOf( judged.surfaces ).map( ( x ) => `${ x.client }/${ x.surface }` ) } );
 	const left = clients.flatMap( ( c ) => surfaces[ c ].keys.filter( ( k ) => ! items[ c ].includes( k ) ).map( ( k ) => `${ c }/${ k }` ) );
 	left.length && needs.push( { kind: 'records', what: 'the surfaces --only leaves out', files: left, check: 'this check again without --only' } );
+	judged.unread.length && needs.push( { kind: 'reread', what: 'surfaces Filled without a part reading of the draft (refused twice), so the values that rest on it are missing', files: judged.unread, check: 'this check again with --only on these surfaces, on a quieter machine' } );
 	const apart = same ? [] : [ ...new Set( befores.flatMap( ( b ) => Object.keys( after.code.kinds ).filter( ( k ) => b.code.kinds[ k ] !== after.code.kinds[ k ] ) ) ) ];
 	apart.length && unseen.push( { what: `whether a value that rests on a draft reading (${ apart.join( ', ' ) }) changed by the change or by the moment it was read`, why: `the change alters the code that takes these readings, so each side took its own, and a busy machine plays an entrance late or reads a layout before it settles. To tell, empty ${ path.join( store, 'steady-reads', after.code.reads ) } and run the surface again with --only and --fresh` } );
 	reread.length && needs.push( { kind: 'reread', what: 'surfaces whose draft reading could not be taken again, so both sides used the frozen one', files: [ ...new Set( reread.map( ( k ) => k.key ) ) ], check: 'read them by a run of site-run.mjs on a copy site' } );

@@ -1,11 +1,12 @@
 // The verdict of the check before a clone (tools/value-check.mjs), pure: the two sides' records in, each change with the intent it falls under, what stops
 // a pass, and the machine-read answer (result.json) out. Comparison: lib/fill-diff.mjs. What it cannot see: lib/value-needs.mjs.
-import { compareFills, intentOf, unmetClaims, recordFault, floorFault } from './fill-diff.mjs';
+import { compareFills, intentOf, namedBy, unmetClaims, recordFault, floorFault } from './fill-diff.mjs';
 
 export const VERDICTS = { pass: 0, fail: 1, 'not judged': 4 };
 
 // before, after: { '<client>/<surface>': record } (lib/value-run.mjs::fillSides); agreed: { key: [ kind 'agreed' changes ] } (lib/value-agreed.mjs);
 // readers: readerFaults(). A surface with no usable result on a side is failed, never compared. A value that moved away from the draft is inside no intent.
+// `unread`: the surfaces a side Filled without one of its draft's readings (lib/value-run.mjs::missedReading), whose values are missing.
 export function judge( { before, after, intents = [], agreed = {}, readers = [] } ) {
 	const surfaces = {};
 	const failed = [];
@@ -13,8 +14,9 @@ export function judge( { before, after, intents = [], agreed = {}, readers = [] 
 	const matched = [];
 	const explained = ( key, changes ) => changes.map( ( c ) => {
 		const entry = intentOf( intents, key, c );
-		entry && matched.push( { key, c, entry } );
-		return { ...c, intent: entry && 'further' !== c.towards ? entry.why : null };
+		const named = entry ?? namedBy( intents, key, c );
+		named && matched.push( { key, c, entry: named } );
+		return { ...c, intent: entry && 'further' !== c.towards ? entry.why : null, ...( named && ! entry ? { otherValue: true } : {} ) };
 	} );
 	for ( const key of new Set( [ ...Object.keys( after ), ...Object.keys( agreed ) ] ) ) {
 		const [ b, a ] = [ before[ key ], after[ key ] ];
@@ -50,12 +52,13 @@ export function judge( { before, after, intents = [], agreed = {}, readers = [] 
 	const all = Object.values( surfaces ).flatMap( ( s ) => s.changes );
 	const claims = unmetClaims( intents, matched );
 	const loose = all.filter( ( c ) => ! c.intent ).length;
-	const untold = all.filter( ( c ) => c.intent && 'value' === c.kind && ! c.towards ).length;
+	const untold = all.filter( ( c ) => c.intent && 'value' === c.kind && ! c.towards && ! c.onDraft ).length;
+	const unread = Object.keys( after ).filter( ( k ) => [ before[ k ], after[ k ] ].some( ( r ) => r?.ok && r.unread?.length ) );
 	const ok = ! loose && ! failed.length && ! readers.length && ! claims.some( ( c ) => c.unmet.length );
-	return { surfaces, failed, refused, claims, readers, loose, untold, ok };
+	return { surfaces, failed, refused, claims, readers, loose, untold, unread, ok };
 }
 
-export const verdictOf = ( { ok }, needs ) => ( ! ok ? 'fail' : needs.length ? 'not judged' : 'pass' );
+export const verdictOf = ( { ok, unread }, needs ) => ( ! ok ? 'fail' : needs.length || unread?.length ? 'not judged' : 'pass' );
 
 // The surfaces whose page can differ: one whose values or blocks changed.
 export function touchedOf( surfaces ) {

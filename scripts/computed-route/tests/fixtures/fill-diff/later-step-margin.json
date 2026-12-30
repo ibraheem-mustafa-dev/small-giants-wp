@@ -17,10 +17,10 @@
 					"indus-foods/form-trade-application"
 				],
 				"settings": [
-					"sgsCustomCss.margin-bottom",
+					"sgsCustomCss.margin-bottom [&]",
 					"sgsCustomCssId",
 					"sgsCustomCssNote"
-				],
+				], "values": [ "null" ],
 				"nodes": [
 					"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)"
 				]

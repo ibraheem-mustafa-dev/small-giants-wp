@@ -143,7 +143,9 @@ test( 'MUST FAIL: an intent that would explain a slip on the same pages is refus
 	refused( claim( { block: [ 'sgs/text' ] } ), /unknown key block/ );
 	refused( claim( { kinds: [ 'everything' ] } ), /no kind of change/ );
 	refused( claim( { nodes: [] } ), /at least one entry/ );
-	refused( claim( { settings: [ 'sgsCustomCss' ] } ), /name each property it changes/ );
+	for ( const s of [ 'sgsCustomCss', 'sgsCustomCss.gap' ] ) {
+		refused( claim( { settings: [ s ] } ), /covers more than one rule/ );
+	}
 	refused( claim( { values: [ 'null' ] } ), /would explain every setting that goes/ );
 	refused( claim( { values: [ null ] } ), /would explain every setting that goes/ );
 	refused( claim( { kinds: [ 'problem' ], lines: [ ' ' ] } ), /blank line/ );
@@ -162,7 +164,7 @@ test( 'MUST FAIL: Custom CSS is compared one declaration at a time, so an intend
 	const [ was, is ] = [ '& { width: 100%; gap: 4px; }', '@media (min-width: 900px) { & { width: 50%; } } & { width: 100%; gap: 8px; }' ];
 	const { changes } = compareFills( styled( was ), styled( is ) );
 	assert.deepEqual( changes.map( ( c ) => [ c.setting, c.path, c.before, c.after ] ), [ [ 'sgsCustomCss.gap', 'sgsCustomCss.gap [&]', '"4px"', '"8px"' ], [ 'sgsCustomCss.width', 'sgsCustomCss.width [@media (min-width: 900px) &]', null, '"50%"' ] ] );
-	const intents = readIntent( { changes: [ claim( { settings: [ 'sgsCustomCss.gap' ], values: undefined, nodes: [ 'Root/2#0' ] } ) ] } );
+	const intents = readIntent( { changes: [ claim( { settings: [ 'sgsCustomCss.gap [&]' ], values: [ '8px' ], nodes: [ 'Root/2#0' ] } ) ] } );
 	const j = both( ok( styled( was ) ), ok( styled( is ) ), intents );
 	assert.deepEqual( j.surfaces[ 'a/home' ].changes.map( ( c ) => c.intent ), [ 'x', null ] );
 	assert.equal( j.ok, false );
@@ -194,6 +196,27 @@ test( 'MUST FAIL: a value that goes away from the draft is unexplained whatever 
 	assert.deepEqual( [ j.ok, j.loose, j.claims[ 0 ].unmet ], [ false, 1, [] ] );
 	assert.match( formatResult( { ...j, filled: 1 } ), /UNEXPLAINED: 1 value[\s\S]*AWAY FROM THE DRAFT/ );
 	assert.equal( both( ok( sized( '25px' ) ), ok( sized( '20px' ) ), intents ).ok, true, 'the same value, reached from further off, is the intended one' );
+} );
+
+test( 'MUST FAIL: an intent that names the setting and not the value it came to explains only the draft\'s own', () => {
+	const by = ( more ) => readIntent( { changes: [ claim( { settings: [ 'fontSize' ], values: undefined, nodes: [ 'Root/2#0' ], ...more } ) ] } );
+	const to = ( v, more ) => both( ok( sized( '30px' ) ), ok( sized( v ) ), by( more ) );
+	assert.equal( to( '15px' ).ok, true, 'the draft renders 15px' );
+	const other = to( '20px' );
+	assert.deepEqual( [ other.ok, other.loose, other.claims[ 0 ].unmet ], [ false, 1, [] ] );
+	assert.match( formatResult( { ...other, filled: 1 } ), /names this setting and not this value/ );
+	assert.equal( to( '20px', { values: [ '20px' ] } ).ok, true, 'a value it says' );
+	assert.equal( to( '20px', { values: [ '21px' ] } ).ok, false );
+	assert.equal( to( '15px', { nodes: undefined, values: [ '17px' ] } ).loose, 1, 'an entry with no node covers its own values alone' );
+	const [ held, gone ] = [ 1, 2 ].map( () => sized( '20px', { textColour: 'ink' } ) );
+	delete gone.values[ 'Root/2#0\tfontSize' ];
+	assert.deepEqual( [ by(), by( { values: [ 'null' ] } ) ].map( ( i ) => both( ok( held ), ok( gone ), i ).ok ), [ false, true ], 'a value that goes is named "null"' );
+} );
+
+test( 'MUST FAIL: a surface Filled without one of its draft readings is named, on either side', () => {
+	const part = { ...ok( base() ), unread: [ 'part-look refused home: web fonts did not load after 3 tries' ] };
+	assert.deepEqual( [ both( part, part ), both( ok( base() ), part ), both( ok( base() ), ok( base() ) ) ].map( ( j ) => j.unread ), [ [ 'a/home' ], [ 'a/home' ], [] ] );
+	assert.equal( verdictOf( both( part, part ), [] ), 'not judged' );
 } );
 
 test( 'MUST FAIL: an intent that names something the change does not alter', () => {

@@ -366,6 +366,9 @@ export const valuesDir = ( { store, code, records, db } ) => path.join( store, '
 // Fills the named surfaces of each side that hold no saved result, all through one pool. sides: [ { name, side, clients (left out: every one) } ]; items: { client: [ surface ] }.
 // Returns { results: { <side name>: { '<client>/<surface>': record } }, stats }; a record is { ok, values: fillValues(), planted, ms, reads }, { ok, refused: words }
 // for a surface Fill refuses before writing anything, or { ok: false, error }.
+// Whether a Fill's result rests on a reading of the draft that did not arrive: its fonts or its page, or a part reading Fill went on without (`unread`).
+export const missedReading = ( r ) => Boolean( r?.ok ? r.unread?.length : /did not load (in|after) /.test( r?.error ?? '' ) );
+
 export async function fillSides( { store, sides, items, jobs = null, fresh = false, log = () => {} } ) {
 	const tag = readerTag();
 	const dbs = Object.fromEntries( [ ...new Set( sides.map( ( s ) => s.side.db ) ) ].map( ( d ) => [ d, fileSha( d ) ] ) );
@@ -421,14 +424,21 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 			host && await gate.wait( host );
 			const t = Date.now();
 			fs.mkdirSync( path.dirname( it.file ), { recursive: true } );
-			const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, side: it.side } ), cwd: it.side.dir } );
-			gate.done( key );
-			const file = `${ it.file }.tmp`;
-			if ( fs.existsSync( file ) ) {
-				fs.renameSync( file, it.file );
-			} else {
-				fs.writeFileSync( it.file, JSON.stringify( { ok: false, error: r.out.trim().slice( -1500 ) || `ended with code ${ r.code } and no words` } ) );
+			// A reading that did not arrive is tried once more: none of it was saved, so the second Fill reads it again.
+			for ( let turn = 1; turn <= 2; turn++ ) {
+				const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, side: it.side } ), cwd: it.side.dir } );
+				const file = `${ it.file }.tmp`;
+				if ( fs.existsSync( file ) ) {
+					fs.renameSync( file, it.file );
+				} else {
+					fs.writeFileSync( it.file, JSON.stringify( { ok: false, error: r.out.trim().slice( -1500 ) || `ended with code ${ r.code } and no words` } ) );
+				}
+				if ( ! missedReading( readJson( it.file ) ) ) {
+					break;
+				}
+				1 === turn && log( `${ it.client }/${ it.surface }: a reading of its draft did not arrive, so it is Filled once more` );
 			}
+			gate.done( key );
 			log( `${ ++ended }/${ todo.length } ${ it.client }/${ it.surface } ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
 		} ), { jobs, grew: ( n ) => ( stats.most = Math.max( stats.most, n ) ), failed: ( it, e ) => {
 			gates.get( it.file ).gate.done( it.surface );
@@ -442,10 +452,10 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 		Object.assign( out[ name ], mine );
 		stats.reused += Object.keys( mine ).length;
 	}
-	// A failed Fill is never kept as a baseline: the next run tries it again.
+	// A failed Fill, or one that went on without a reading, is never kept as a baseline: the next run tries it again.
 	for ( const { side, clients } of sides ) {
 		for ( const [ client, wanted ] of itemsOf( clients ) ) {
-			wanted.map( ( k ) => fileOf( side, client, k ) ).filter( ( f ) => fs.existsSync( f ) && ! readJson( f ).ok ).forEach( ( f ) => fs.rmSync( f ) );
+			wanted.map( ( k ) => fileOf( side, client, k ) ).filter( ( f ) => fs.existsSync( f ) && ( ! readJson( f ).ok || missedReading( readJson( f ) ) ) ).forEach( ( f ) => fs.rmSync( f ) );
 		}
 	}
 	stats.reused -= todo.length;
