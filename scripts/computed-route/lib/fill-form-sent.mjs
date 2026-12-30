@@ -318,6 +318,8 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 		}
 		out.set( form.index, {
 			...seen,
+			// Whether the draft shows the sent view outside the element the form block stands for (its card).
+			outsideCard: under.length > 0 && ! under.some( ( t ) => t.key === key || ( t.parentChain || [] ).includes( key ) ),
 			component: record.dc,
 			words: Object.fromEntries( under.map( ( t ) => [ numberOf( t.key ), String( t.words || '' ) ] ) ),
 			hovers: Object.fromEntries( under.filter( ( t ) => t.attrs?.[ 'style-hover' ] ).map( ( t ) => [ numberOf( t.key ), t.attrs[ 'style-hover' ] ] ) ),
@@ -326,6 +328,24 @@ export async function discoverFormSent( { nodes, facts, rootComponent = null, op
 	}
 	return { views: out, notes };
 }
+
+// The Custom CSS that takes the form block's card off once the form is sent: the fill, edge, shadow and padding of its root and
+// the padding of the container inside it (where the block's padding setting lands). `styles`: the card's computed styles in the
+// draft, one entry per width. Null when the sent view is drawn inside the card, or the card draws nothing.
+export function sentFrameCss( view, styles = [] ) {
+	const drawn = styles.filter( Boolean );
+	const lengthy = ( s, names ) => names.some( ( n ) => parseFloat( s[ n ] ) > 0 );
+	const image = drawn.some( ( s ) => s[ 'background-image' ] && 'none' !== s[ 'background-image' ] );
+	const framed = image || drawn.some( ( s ) => ( s[ 'background-color' ] && ! [ 'rgba(0, 0, 0, 0)', 'transparent' ].includes( s[ 'background-color' ] ) )
+		|| ( s[ 'box-shadow' ] && 'none' !== s[ 'box-shadow' ] )
+		|| lengthy( s, SIDE_NAMES.map( ( side ) => `border-${ side }-width` ) )
+		|| lengthy( s, SIDE_NAMES.map( ( side ) => `padding-${ side }` ) ) );
+	if ( ! view?.outsideCard || ! framed ) {
+		return null;
+	}
+	return `&.sgs-form--sent { background-color: transparent;${ image ? ' background-image: none;' : '' } border: 0; box-shadow: none; padding: 0; } &.sgs-form--sent > .sgs-container__inner { padding: 0; }`;
+}
+const SIDE_NAMES = [ 'top', 'right', 'bottom', 'left' ];
 
 // The id a sent view quotes: the hole `name` reads a value the draft's script makes up when it sends (from chance or the clock),
 // such as `'ABC-' + Math.random()`. Returns the fixed words before it ('' for none), or null when the hole is no such value.

@@ -36,7 +36,8 @@ import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites, questionPlacementWrites, questionLine } from './fill-form-behaviour.mjs';
-import { sentViewWrites, holeValue, madeUpPrefix, SENT_SETTINGS } from './fill-form-sent.mjs';
+import { sentViewWrites, sentFrameCss, holeValue, madeUpPrefix, SENT_SETTINGS } from './fill-form-sent.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 import { isFormFieldBlock } from './db.mjs';
@@ -536,6 +537,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const tokenOf = ( name ) => fieldToken( { form, idx: idxFor?.( view.component ), name, has, write: ( field, value ) => apply( out, field, refOf( field ), nodes[ flat.indexOf( field ) ], { attr: 'fieldName', value, merge: 'replace' } ) } );
 		const sent = sentViewWrites( { block: rec.name, attributes: node.attributes || {}, view, tokenOf, hasBack: ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ), snapshot, has } );
 		sent.writes.forEach( ( w ) => apply( out, node, refOf( node ), rec, w ) );
+		const card = ( rec.targets || [] ).find( ( t ) => '' === t.slot );
+		const frameOff = has( rec.name, 'sgsCustomCss' ) ? sentFrameCss( view, [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ card?.id ]?.styles ) ) : null;
+		frameOff && scopedCssPuts( node, { css: frameOff, index: rec.index, why: 'form sent view', label: 'Sent form: the card round the fields goes, the sent view stands alone' } ).forEach( ( { attr, value } ) => apply( out, node, refOf( node ), rec, { attr, value, merge: 'replace' } ) );
 		if ( sent.blocks ) {
 			// The blocks shown once sent replace any the form already holds.
 			node.innerBlocks = [ ...( node.innerBlocks || [] ).filter( ( k ) => 'sgs/form-sent' !== k.name ), ...sent.blocks ];

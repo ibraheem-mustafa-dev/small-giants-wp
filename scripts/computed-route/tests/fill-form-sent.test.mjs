@@ -8,7 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { successMessageOf, chipStateOf } from '../lib/fill-form-behaviour.mjs';
 import { templateKeyOf } from '../lib/form-scif-fields.mjs';
-import { sentText, sentViewWrites, madeUpPrefix } from '../lib/fill-form-sent.mjs';
+import { sentText, sentViewWrites, madeUpPrefix, discoverFormSent, sentFrameCss } from '../lib/fill-form-sent.mjs';
 import { logicReader } from '../lib/fill-list-content.mjs';
 
 const NOWHERE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'no-such-draft' );
@@ -136,4 +136,33 @@ test( 'MUST FAIL: a number the draft\'s script makes up is a reference with its 
 	const idx = logicReader( handoff )( 'TradeApplication' );
 	assert.equal( madeUpPrefix( idx, 'ref' ), 'IND-' );
 	assert.equal( madeUpPrefix( idx, 'firstName' ), null );
+} );
+
+// The draft's card is the element the form block stands for: a <form> inside a box that is either the whole card or one branch.
+const cardFacts = () => {
+	const f = facts( { formTag: true } );
+	f.elements[ 'Page/2' ] = { template: { key: 'Page/2', tag: 'div', attrs: {}, words: '', parentChain: [] } };
+	f.elements[ 'Page/1' ].template.parentChain = [ 'Page/2' ];
+	f.elements[ 'Page/9' ].template.parentChain = [ 'Page/2' ];
+	f.elements[ 'Page/10' ].template.parentChain = [ 'Page/9', 'Page/2' ];
+	f.surfaces[ 'S-1' ].roots = [ 'Page/2' ];
+	return f;
+};
+const outside = async ( tpl ) => {
+	const cache = { run: async () => ( { replaces: true, views: { desktop: { heading: { n: '10' }, paragraphs: [] } } } ) };
+	const { views } = await discoverFormSent( { nodes: [ { name: 'sgs/form', index: 0, node: { draftRef: { tpl } } } ], facts: cardFacts(), rootComponent: 'Page', read: { url: 'http://localhost/draft' }, folder: NOWHERE, cache } );
+	return views.get( 0 ).outsideCard;
+};
+
+test( 'MUST FAIL: a sent view drawn outside the form block\'s card is marked so; a card wrapping both states is not', async () => {
+	assert.equal( await outside( 'Root>Page@1#0/1#0' ), true );
+	assert.equal( await outside( 'Root>Page@1#0/2#0' ), false );
+} );
+
+test( 'MUST FAIL: a card the sent view is outside of comes off with its inner padding; an unframed or wrapping one writes nothing', () => {
+	const card = { 'background-color': 'rgb(255, 255, 255)', 'box-shadow': 'rgba(0, 0, 0, 0.2) 0px 4px 8px 0px', 'border-top-width': '1px', 'background-image': 'none' };
+	const bare = { 'background-color': 'rgba(0, 0, 0, 0)', 'box-shadow': 'none', 'border-top-width': '0px', 'padding-top': '0px', 'background-image': 'none' };
+	assert.equal( sentFrameCss( { outsideCard: true }, [ card ] ), '&.sgs-form--sent { background-color: transparent; border: 0; box-shadow: none; padding: 0; } &.sgs-form--sent > .sgs-container__inner { padding: 0; }' );
+	assert.equal( sentFrameCss( { outsideCard: false }, [ card ] ), null );
+	assert.equal( sentFrameCss( { outsideCard: true }, [ bare, undefined ] ), null );
 } );
