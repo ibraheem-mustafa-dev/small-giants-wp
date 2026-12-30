@@ -267,3 +267,21 @@ test( 'MUST FAIL: a part read from the same draft element as the block root hold
 	const other = run( 'Product>Head@7#0/50#0', lifted() );
 	assert.equal( other.doc.elements.root.hover.state.values.translateX, -3, 'a part that is another element leaves the root its move' );
 } );
+
+test( 'MUST FAIL: a part name that stands for two elements is not saved on the movement panel: the row stays for the CSS writer', () => {
+	const node = { index: 0, name: 'sgs/account', targets: [] };
+	const run = ( part ) => {
+		const row = move( { block: 'sgs/account', part } );
+		const flat = [ { name: 'sgs/account', attributes: {} } ];
+		const got = partHoverMotionWrites( { looks: [ row ], records: [], template: { elements: {} }, rawSnapshot: {}, nodes: [ node ], flat, refOf: () => 'cr-ref-0', mdb, schema } );
+		return { got, row, doc: flat[ 0 ].attributes.sgsMotion };
+	};
+	// The draft's card move is read on an order's card in the list; the panel's cardBox moves the account details cards.
+	const other = run( 'cardBox' );
+	assert.deepEqual( [ other.got.writes, other.doc, other.got.taken.size ], [ [], undefined, 0 ] );
+	assert.match( other.got.notes[ 0 ], /does not reach the element/ );
+	// A part whose two names are the one element is saved as before.
+	const same = run( 'heading' );
+	assert.equal( same.doc.elements.heading.hover.state.values.translateX, -3 );
+	assert.ok( same.got.taken.has( same.row ) );
+} );

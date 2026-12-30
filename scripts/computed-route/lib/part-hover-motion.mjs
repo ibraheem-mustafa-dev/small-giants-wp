@@ -19,6 +19,7 @@ import { writeNode } from './fill-motion.mjs';
 import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { splitList } from './fill-state-motion.mjs';
+import fs from 'node:fs';
 
 // The draft element a template finder names, without its entry component (`Root>Head@7#0/4#0` and `Cart>Head@7#0/4#0` are one element).
 const elementOf = ( tpl ) => ( tpl ? String( tpl ).replace( /^[^>/]+/, '' ) : null );
@@ -166,6 +167,19 @@ export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, 
 	return out;
 }
 
+// Where the draft's look of a part is read on the live page, where that is not the block's own declared place (the same file
+// lib/fill-part-css.mjs writes Custom CSS by).
+const LIVE = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) ).beyondSettings;
+const classesOfSubject = ( selector ) => String( selector ).split( /[\s>+~]+/ ).pop().match( /\.[\w-]+/g ) ?? [];
+// Whether the movement panel's selector for a part (the motion target's element) reaches the element the part's move was read
+// on: a part name can stand for two elements, and the panel then moves the wrong one.
+function panelReaches( block, part, panel ) {
+	const live = LIVE?.[ block ]?.[ part ];
+	const selector = 'string' === typeof live ? live : live?.selector;
+	const read = classesOfSubject( selector ?? '' );
+	return ! selector || ! panel || classesOfSubject( panel ).every( ( c ) => read.includes( c ) );
+}
+
 export function partHoverMotionWrites( { looks, records, template, rawSnapshot, draftCss = [], nodes, flat, refOf, mdb, schema, draws = () => true } ) {
 	const out = { writes: [], unmapped: [], notes: [], taken: new Set() };
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
@@ -189,6 +203,10 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 				const button = declaredButtons( block ).find( ( b ) => b.part === target );
 				if ( button && undefined !== node.attributes?.[ `${ button.prefix }HoverLiftDistance` ] ) {
 					out.notes.push( `${ where }: the lift distance ${ button.prefix }HoverLiftDistance holds this button's hover, so no motion hover is written` );
+					continue;
+				}
+				if ( ! panelReaches( block, target, mdb.targetsOf( block ).find( ( t ) => t.target === target )?.cssElement ) ) {
+					out.notes.push( `${ where }: the movement panel's selector for this part does not reach the element the move was read on, so the hover move is left to the CSS writer` );
 					continue;
 				}
 				// A wrapper part is the block's own box: a move the node's root already holds is that part's move.
