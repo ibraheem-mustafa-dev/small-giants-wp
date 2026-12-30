@@ -1000,7 +1000,7 @@
 					"from": {
 						"width": {
 							"part": "authPairCell",
-							"in": "authPair"
+							"in": [ "authPair", "authCellBox" ]
 						}
 					},
 					"whenFound": "authPairCell",

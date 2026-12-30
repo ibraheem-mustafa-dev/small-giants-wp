@@ -29,7 +29,8 @@
 //                           or a run with no resolver, is a gap
 //   from.width              { part, in }: the part's drawn width per device ({ desktop, tablet, mobile } of lengths, a tier only where it differs from
 //                           the tier above it), read at 1440, 768 and 375; undrawn at the widest width writes nothing. `in` names the row
-//                           that holds it: a width that fills that row is written as its share of it (shareOfRow), else in px
+//                           that holds it: a width that fills that row is written as its share of it (shareOfRow), else in px. A list of
+//                           parts is tried in order at each width (the frame round two panels, else the box that holds the one drawn)
 //   from.text.priceToken    with from.text: the amount in the words is put back as this token (an add button's "£5" as "{price}"), words with no
 //                           amount kept as they are
 //   whenSettingWritten      a setting (or several, any one) this rule table wrote earlier in the same run: the setting only has a meaning beside it
@@ -541,9 +542,11 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			// The drawn width of the part at each device, each tier written only where it differs from the one above. With `in` (the
 			// part that is the row holding it), a part that fills its row, alone or beside its copies, is written as that share.
 			const { part, in: row } = rule.from.width;
+			const rows = [ row ?? [] ].flat();
 			const px = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ].map( ( [ tier, w ] ) => {
 				const first = ( reads[ part ]?.[ w ] || [] ).find( drawn );
-				return [ tier, first?.box.w ?? null, first && row ? shareOfRow( reads[ part ][ w ].filter( drawn ), ( reads[ row ]?.[ w ] || [] ).find( drawn ) ) : null ];
+				const held = rows.find( ( r ) => ( reads[ r ]?.[ w ] || [] ).some( drawn ) );
+				return [ tier, first?.box.w ?? null, first && held ? shareOfRow( reads[ part ][ w ].filter( drawn ), reads[ held ][ w ].find( drawn ) ) : null, held ];
 			} );
 			if ( null === px[ 0 ][ 1 ] ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
@@ -558,7 +561,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 					above = to;
 				}
 			}
-			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w, share ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px${ share ? ` (${ share } of ${ row })` : '' } at` } ${ tier }` ).join( ', ' ) }`;
+			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w, share, held ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px${ share ? ` (${ share } of ${ held })` : '' } at` } ${ tier }` ).join( ', ' ) }`;
 		} else if ( rule.from?.declared ) {
 			const { part, property } = rule.from.declared;
 			const stated = ( w ) => {

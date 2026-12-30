@@ -2500,6 +2500,12 @@
 					"_comment": "Each of the two sign-in cards (Sign in, New here?): the form that holds a password field is the card the draft draws, so its padding, border and corner are the block's cell settings (authPairCell*, painted on WooCommerce's two column wrappers, EC-256).",
 					"sameAs": "authForm"
 				},
+				"authCellBox": {
+					"_comment": "The box that holds a sign-in form: what a panel is measured against where no frame holds both forms (a draft that shows one at a time).",
+					"fromPart": "authForm",
+					"self": true,
+					"rel": "parent"
+				},
 				"authPair": {
 					"_comment": "The frame the two sign-in cards sit in: the smallest element holding both forms, so the 1px gap between the cards and the border round them are the block's authPair settings (EC-256).",
 					"holderOf": {
@@ -4260,6 +4266,12 @@
 					},
 					"perRoot": true,
 					"pick": { "index": 1 }
+				},
+				"pick-box-sub-label": {
+					"_comment": "The second line of a pick box that is not a pack tile (the tiles' own parts hold theirs): only how faint it is drawn is read, and written beside the block's settings on every such box.",
+					"any": [
+						{ "from": "pickButtons", "match": { "tag": [ "span" ], "ownText": true, "notInAnchor": "packTiles" }, "perRoot": true, "pick": { "index": 1 }, "only": [ "opacity" ] }
+					]
 				},
 				"instalmentsLine": {
 					"from": "page",

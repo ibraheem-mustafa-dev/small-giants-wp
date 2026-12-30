@@ -163,3 +163,17 @@ test( 'MUST FAIL: a top margin read as one side takes the space the column draws
 	// Negative control: a part the locator does not flag reads its own margin.
 	assert.deepEqual( ( await written( {} ) ).registerHintMarginTop, { desktop: '0px' } );
 } );
+
+test( 'MUST FAIL: with no frame holding both panels, a panel filling the box that holds it is written as 100%, a narrower one keeps its px', () => {
+	const rule = [ MODES.blocks[ 'sgs/account' ] ].flat().flatMap( ( v ) => v.rules ?? v ).find( ( r ) => 'authPairCellMaxWidth' === r.setting );
+	const rows = [ { attr_name: 'authPairCellMaxWidth', attr_type: 'object', tier_shape: 'tier_object', is_responsive: 1 } ];
+	const at = ( x, w ) => [ { box: { x, y: 0, w, h: 400 }, styles: {} } ];
+	const value = ( holder ) => evaluateModes( {
+		block: 'sgs/account',
+		rules: [ rule ],
+		rows,
+		reads: { authPairCell: { 1440: at( 40, 566 ), 768: at( 40, 636 ), 375: at( 20, 295 ) }, authCellBox: holder },
+	} ).writes.find( ( w ) => 'authPairCellMaxWidth' === w.attr )?.value;
+	assert.deepEqual( value( { 1440: at( 40, 566 ), 768: at( 40, 636 ), 375: at( 20, 295 ) } ), { desktop: '100%' } );
+	assert.deepEqual( value( { 1440: at( 40, 900 ), 768: at( 40, 700 ), 375: at( 20, 335 ) } ), { desktop: '566px', tablet: '636px', mobile: '295px' } );
+} );
