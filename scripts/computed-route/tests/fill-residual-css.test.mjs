@@ -503,3 +503,25 @@ test( 'MUST FAIL: colour, weight and spacing of another part\'s row are written 
 	run( drawing, [ row( { property: 'font-weight', value: '700', reason: otherPart( 'font-weight' ) } ), row( { property: 'letter-spacing', value: '2px', reason: otherPart( 'letter-spacing' ) } ) ] );
 	assert.equal( css( drawing ), undefined );
 } );
+
+test( 'MUST FAIL: a hover transform the root\'s hover motion already holds for the same draft element is not written on the part', () => {
+	const hover = 'matrix(1.04425, 0.109755, -0.109755, 1.04425, 0, 0)';
+	const rows = () => [ row( { property: 'transform', state: 'hover', value: hover } ) ];
+	const made = ( { tpl = 't1', values = { rotate: 6, scale: 1.05 } } = {} ) => {
+		const w = world();
+		w.nodes[ 0 ].targets[ 0 ].finder = { tpl: 't1' };
+		w.nodes[ 0 ].targets[ 1 ].finder = { tpl };
+		w.flat[ 0 ].attributes.sgsMotion = { v: 1, elements: { root: { hover: { state: { values } } } } };
+		return w;
+	};
+	const held = made();
+	const r = run( held, rows() );
+	assert.equal( css( held ), undefined );
+	assert.equal( r.unmapped.length, 0 );
+	assert.equal( r.answered.length, 1 );
+	// Another draft element, or a pose that is not the draft's, keeps the rule.
+	for ( const other of [ made( { tpl: 't2' } ), made( { values: { rotate: 3, scale: 1.05 } } ), made( { values: { duration: 600 } } ) ] ) {
+		run( other, rows() );
+		assert.match( css( other ), /:hover \{ transform: matrix/ );
+	}
+} );

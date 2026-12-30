@@ -30,6 +30,7 @@
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
 import { presetSizeAt } from './fill-token-ref.mjs';
+import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
@@ -539,6 +540,18 @@ function sameElement( reads, a, b ) {
 	} );
 }
 
+// Whether the block's motion setting already moves this part on hover: the root and the part are one draft element (one template key)
+// and the root's hover pose is the draft's hover transform at every width the row states, so a rule on the part would move it twice.
+function heldByRootPose( { row, rec, target, node } ) {
+	const tpl = rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) )?.finder?.tpl;
+	const v = node?.attributes?.sgsMotion?.elements?.root?.hover?.state?.values;
+	if ( ! v || ! tpl || tpl !== target.finder?.tpl || v.rotateX || v.rotateY ) {
+		return false;
+	}
+	const pose = transformMatrix( `translate(${ v.translateX ?? 0 }px, ${ v.translateY ?? 0 }px) rotate(${ v.rotate ?? 0 }deg) scale(${ v.scale ?? 1 })` );
+	return ! sameMatrix( pose, transformMatrix( 'none' ), { tol: 0.002, tolPx: 0.5 } ) && Object.values( statedValues( row ) ).every( ( raw ) => sameMatrix( pose, transformMatrix( raw ), { tol: 0.002, tolPx: 0.5 } ) );
+}
+
 // Whether two targets read one draft element for the same-element rule: the same box, and, where the read records which element
 // it read (`el`, lib/fill-read-collect.mjs::collectMany), that element at every width. Two draft elements can share a box (a
 // logo's host sized by its own height and the svg inside it at 100% of that): each holds its own value, so neither row is the
@@ -890,6 +903,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		const tilt = tiltPerspective( { row, rec: hit.rec, nodes, flat } );
 		if ( tilt ) {
 			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `${ tilt.value }px is the perspective of the pointer tilt on ${ tilt.tilts.map( ( t ) => `${ refOf( flat[ t.index ] ) }${ null === t.kept ? '' : ` (kept ${ t.kept }px)` }` ).join( ', ' ) } (${ tilt.tilts.every( ( t ) => t.shared ) ? 'shared on their parent, as the draft has it' : 'each its own perspective field' }), so no rule is written on ${ row.node }` } );
+			continue;
+		}
+		if ( 'hover' === row.state && 'transform' === row.property && heldByRootPose( { row, rec: hit.rec, target: hit.target, node: flat[ hit.rec.index ] } ) ) {
+			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `the block's hover motion already moves this draft element on its root, so a rule on the part would move it twice; no rule` } );
 			continue;
 		}
 		const words = textHome( { db, rec: hit.rec, node: flat[ hit.rec.index ], reads, target: hit.target, cal: calFor( hit.rec.name, hit.rec ), prop: canonicalName( row.property ), state: row.state ?? null } );
