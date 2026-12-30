@@ -14,7 +14,9 @@ import { loadFacts, decisionsProblems } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 import { commerceOf } from '../lib/skeleton-commerce-region.mjs';
 import { carriedIds } from '../lib/skeleton-carried.mjs';
+import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
+import { N, build, draftRepo, facts as fixtureFacts } from './fixtures/skeleton-widgets/build.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
@@ -239,8 +241,80 @@ test( 'MUST FAIL: the same words in a group open at rest are placed; amounts, ti
 	const { skeleton, proposal } = run( SHOP.filter( ( e ) => ! /^Root\/(6|7|8|10|11|12|13)#0$/.test( e.key ) ).toSpliced( SHOP.findIndex( ( e ) => 'Root/6#0' === e.key ), 0, ...group( 0, 'Shade', body ) ), SHOP_ROLE() );
 	const pf = find( skeleton, named( 'woocommerce/product-filters' ) );
 	const found = pf.innerBlocks.flatMap( ( n ) => ( n.innerBlocks || [] ).filter( ( b ) => 'sgs/text' === b.name ).map( ( b ) => [ n.name, b.attributes.text, b.draftRef.tpl ] ) );
-	assert.deepEqual( found, [ [ 'woocommerce/product-filter-attribute', 'Dyes &amp; inks &lt;fade>', 'Root/14#0' ] ], 'never the price\'s "up to £40", "Acme 4" or the words of a tick box' );
+	assert.deepEqual( found, [ [ 'woocommerce/product-filter-attribute', 'Dyes & inks &lt;fade&gt;', 'Root/14#0' ] ], 'never the price\'s "up to £40", "Acme 4" or the words of a tick box' );
 	assert.match( proposal.filterRail.notes.join( '\n' ), /group Root\/6#0 "Shade" shows "Mint", no choice the catalogue holds, so not placed/ );
+} );
+
+// The same rail with every group of `closed` ([ number, label ]) shut at rest and no choices of its own; `revealed` are the records
+// a state adds. Returns the filter under a label, and the step's notes.
+const allClosed = ( revealed, closed = [ [ 2, 'Price' ], [ 3, 'Brand' ] ], filters = {} ) => {
+	const shut = closed.map( ( [ i ] ) => i );
+	const els = SHOP.filter( ( e ) => ! shut.some( ( i ) => new RegExp( `^Root/(6|7|8|10|1[1-3])#${ i }$` ).test( e.key ) ) );
+	els.splice( els.findIndex( ( e ) => 'Root/20#0' === e.key ), 0, ...closed.flatMap( ( [ i, label ] ) => group( i, label ) ) );
+	const role = SHOP_ROLE();
+	const { skeleton, proposal } = proposeSkeleton( { inventory: { ...inv( els ), revealed: revealed.map( ( e ) => ( { reveal: OPENED, ...e } ) ) }, facts: facts(), surface: 'test', commerce: { ...role, filters: { ...role.filters, ...filters } }, carried: CARRIED(), db } );
+	const rail = find( skeleton, named( 'woocommerce/product-filters' ) ).innerBlocks;
+	return { at: ( label ) => { const i = rail.findIndex( ( n ) => label === n.attributes.content ); return i < 0 ? null : rail[ i + 1 ]; }, notes: proposal.filterRail.notes.join( '\n' ) };
+};
+const BOX = { attrs: { type: 'search', placeholder: 'Find one' }, keep: true };
+
+test( 'MUST FAIL: a brand, a category and a price group closed at rest are read opened as a facet is: what they filter, counts, search box and words', () => {
+	const inBrand = [ el( 'Root/10#9', 'Root/6#3', 'div', '', { depth: 5, all: 'Acme Bolt' } ), el( 'Root/11#30', 'Root/10#9', 'input', '', BOX ), el( 'Root/12#30', 'Root/10#9', 'button', 'Acme' ), el( 'Root/12#31', 'Root/10#9', 'button', 'Bolt' ), el( 'Root/13#30', 'Root/10#9', 'p', LINE ), { ...el( 'Root/9#30', 'Root/7#3', 'span', 'Hide for now, please' ), within: [ 'Root/7#3', 'Root/6#3', 'Root/5#0', 'Root/4#0' ] } ];
+	const brand = allClosed( inBrand ).at( 'Brand' );
+	assert.equal( brand?.attributes.taxonomy, 'product_brand', 'MUST FAIL: a closed brand group says what it filters once opened' );
+	assert.equal( brand.attributes.showCounts, false );
+	assert.equal( brand.innerBlocks[ 0 ].name, 'sgs/filter-search' );
+	assert.deepEqual( texts( brand ).map( ( n ) => [ n.attributes.text, n.draftRef.tpl, n.draftReveal ] ), [ [ LINE, 'Root/13#30', OPENED ] ] );
+	const category = allClosed( inBrand, undefined, { brands: [], categories: [ 'Acme', 'Bolt' ] } ).at( 'Brand' );
+	assert.deepEqual( [ category.attributes.taxonomy, category.attributes.showCounts, texts( category ).length ], [ 'product_cat', false, 1 ] );
+	const price = allClosed( [ el( 'Root/10#9', 'Root/6#2', 'div', '', { depth: 5, all: `up to £40 ${ LINE }` } ), el( 'Root/11#30', 'Root/10#9', 'input', '', { attrs: { type: 'range' }, keep: true } ), el( 'Root/12#30', 'Root/10#9', 'span', 'up to £40' ), el( 'Root/14#30', 'Root/6#2', 'p', LINE ) ] ).at( 'Price' );
+	assert.equal( price?.name, 'woocommerce/product-filter-price' );
+	assert.deepEqual( texts( price ).map( ( n ) => n.attributes.text ), [ LINE ], 'the amount is the slider\'s own' );
+} );
+
+test( 'MUST FAIL: a later group whose wrapper was taken for another\'s is known by the elements it sat in; without them its words are said, never placed in the wrong group', () => {
+	const drawn = ( x ) => [ el( 'Root/11#30', 'Root/10#0', 'input', '', BOX ), el( 'Root/12#30', 'Root/10#0', 'button', 'Paper' ), el( 'Root/13#30', 'Root/10#0', 'p', LINE ) ].map( ( e ) => ( { ...e, ...x } ) );
+	const known = allClosed( drawn( { within: [ 'Root/10#0', 'Root/6#5', 'Root/5#0', 'Root/4#0' ] } ) );
+	assert.equal( known.at( 'Size' ).innerBlocks[ 0 ].name, 'sgs/filter-search' );
+	assert.equal( known.at( 'Size' ).attributes.showCounts, false );
+	assert.deepEqual( texts( known.at( 'Size' ) ).map( ( n ) => n.attributes.text ), [ LINE ] );
+	assert.deepEqual( texts( known.at( 'Shade' ) ), [], 'the group that has the number at rest gains nothing' );
+	assert.match( known.notes, /Root\/6#5 "Size" shows "Paper", no choice the catalogue holds/ );
+	const unknown = allClosed( drawn( {} ) );
+	assert.equal( unknown.at( 'Size' ).attributes.showCounts, true );
+	assert.deepEqual( [ 'Size', 'Shade' ].flatMap( ( l ) => texts( unknown.at( l ) ) ), [] );
+	assert.match( unknown.notes, new RegExp( `the rail shows "Paper", "${ LINE }" once opened, in a group this inventory does not name` ) );
+} );
+
+test( 'MUST FAIL: an element a second state numbers differently is the same element, placed once', () => {
+	const body = ( n, reveal ) => [ el( `Root/12#${ n }`, 'Root/6#3', 'button', 'Acme' ), el( `Root/12#${ n + 1 }`, 'Root/6#3', 'button', 'Bolt' ), el( `Root/13#${ n }`, 'Root/6#3', 'p', LINE ) ].map( ( e ) => ( { ...e, reveal } ) );
+	assert.equal( texts( allClosed( [ ...body( 30, OPENED ), ...body( 50, { component: 'Root', keys: { all: true } } ) ] ).at( 'Brand' ) ).length, 1 );
+} );
+
+test( 'MUST FAIL: the children of an element only a state shows are that state\'s, never those of the element with its number at rest', () => {
+	const other = { component: 'Root', keys: { open: { fit: true } } };
+	const revealed = [ el( 'Root/14#0', 'Root/10#3', 'p', 'Ask' ), { ...el( 'Root/15#9', 'Root/14#0', 'b', 'us' ) }, { ...el( 'Root/15#8', 'Root/14#0', 'b', 'them' ), reveal: other } ].map( ( e ) => ( { reveal: OPENED, ...e } ) );
+	const m = inventoryModel( { ...inv( [ ...SHOP, el( 'Root/14#0', 'Root/10#0', 'p', 'Dyes' ), el( 'Root/15#0', 'Root/14#0', 'b', 'fade' ) ] ), revealed } );
+	assert.deepEqual( m.kids( m.revealed[ 0 ] ).map( ( e ) => e.words ), [ 'us' ] );
+	assert.deepEqual( m.kids( m.byKey[ 'Root/14#0' ] ).map( ( e ) => e.words ), [ 'fade' ] );
+} );
+
+test( 'MUST FAIL: a line keeps its link and its bold words, as every text of the page does, and the link is no control the notes list', () => {
+	const words = ( t ) => N( 'span', { words: t } );
+	const shade = N( 'div', {}, [
+		N( 'button', {}, [ words( 'Shade' ) ] ),
+		N( 'div', {}, [ N( 'button', { words: 'Ink' } ), N( 'button', { words: 'Sand' } ), N( 'p', { words: 'See the for shades.', parts: [ 'See the ', 0, ' for ', 1, ' shades.' ] }, [ N( 'a', { words: 'shade card', attrs: { href: 'https://example.com/card' } } ), N( 'b', { words: 'true' } ) ] ) ] ),
+	] );
+	const b = build( N( 'section', {}, [ N( 'aside', {}, [ N( 'div', {}, [ shade, N( 'div', {}, [ N( 'button', {}, [ words( 'Fit' ) ] ) ] ) ] ) ] ), N( 'div' ) ] ) );
+	const grid = b.inventory.elements.at( -1 ).key;
+	b.inventory.elements.push( ...[ 0, 1, 2 ].flatMap( ( i ) => card( i, 200 ) ).map( ( e ) => ( 'Root/30#0' === e.parentKey ? { ...e, parentKey: grid } : e ) ) );
+	const draft = draftRepo( b.html, 'class Component { renderVals() { return {}; } }' );
+	const factRecord = { schema: '1', client: 'fixture-client', elements: b.recs, surfaces: {}, sources: { files: { 'Root.dc.html': draft.hash } } };
+	const { skeleton, proposal } = proposeSkeleton( { inventory: b.inventory, facts: fixtureFacts( draft.repo ), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', db, factRecord, openers: {}, carried: CARRIED(), commerce: SHOP_ROLE() } );
+	const [ line ] = texts( find( skeleton, named( 'woocommerce/product-filter-attribute' ) ) );
+	assert.match( line.attributes.text, /^See the <a href="https:\/\/example\.com\/card"[^>]*>shade card<\/a> for <strong>true<\/strong> shades\.$/ );
+	assert.equal( JSON.stringify( skeleton ).includes( '"says"' ), false, 'the marker never reaches the tree' );
+	assert.doesNotMatch( proposal.filterRail.notes.join( '\n' ), /shade card/ );
 } );
 
 test( 'MUST FAIL: a facet\'s attribute id comes from the site\'s record; a site without one is a problem, no site writes none', () => {

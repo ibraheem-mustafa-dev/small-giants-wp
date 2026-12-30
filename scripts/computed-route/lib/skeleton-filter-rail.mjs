@@ -17,14 +17,15 @@
 //   - each group is a heading (the label, read at the draft's label element so Fill takes its look) followed by its filter,
 //     in the draft's order; a group the draft shows open starts open (the heading's open class), a facet with swatches
 //     takes the swatch look, and a group showing checkboxes is a checkbox list, else chips;
-//   - each group is drawn the way the draft draws it (F-32), a group closed at rest read in the draft's opened view of it (the
-//     inventory's `revealed`, lib/skeleton-reveal.mjs): a number beside the label is the heading's count class, a group's options
+//   - each group is drawn the way the draft draws it (F-32), a group closed at rest, of any kind, read in the draft's opened view
+//     of it (lib/reveal-groups.mjs; what a state shows whose group cannot be known is listed in the notes): a number beside the label is the heading's count class, a group's options
 //     show counts only when two or more show a number (a closed group no opened view shows keeps the rule's own), a text box above the options is a search
 //     box (rules.filterRail.search, its placeholder the draft's, inside the filter it narrows, read at the draft's box), and a
 //     facet's row of three or more buttons whose first is no term of the facet (an "all") and the rest its terms is the
 //     heading's segmented class;
 //   - words a group shows besides its label, search box, choices and their counts (a line saying what the choices mean) are a text
-//     block after the choices, read at the draft's element; a control that is no choice the catalogue holds is listed in the notes.
+//     block after the choices, read at the draft's element and written as every text of the page is (its links and bold words
+//     kept, lib/skeleton-propose.mjs); a control that is no choice the catalogue holds is listed in the notes.
 // A facet's filter names its attribute by slug (`facet`); the site's attribute id is a carried id (lib/skeleton-carried.mjs),
 // recorded by the catalogue step for each written facet and for each variation axis a facet names (a product's colour
 // picker and the shop's Colour filter are one attribute, `pa_colour`).
@@ -37,7 +38,8 @@
 
 import { parseTemplate } from './shop-parts-read.mjs';
 import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
-import { revealId, stable } from './reveal-merge.mjs';
+import { escText } from './skeleton-inline-flow.mjs';
+import { openedGroups } from './reveal-groups.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
@@ -79,6 +81,8 @@ function templateHandlers( source, tpl, tag ) {
 	const node = find( parseTemplate( source ) );
 	return node && node.tag === tag ? all( node ).filter( ( c ) => 'button' === c.tag ).map( ( c ) => String( c.attrs.onClick || c.attrs.onclick || '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim() ).filter( Boolean ) : [];
 }
+
+const isControl = ( e ) => [ 'button', 'a', 'label', 'input', 'select', 'option', 'textarea' ].includes( e.tag ) || !! handlerOf( e );
 
 export function railToggle( { inventory, railKey, source = null } ) {
 	const all = [ ...( inventory?.elements || [] ), ...( inventory?.revealed || [] ) ];
@@ -180,18 +184,24 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	const parent = 1 === parents.size ? m.byKey[ [ ...parents ][ 0 ] ] : null;
 	const amount = new RegExp( money );
 	const named = ( text, list ) => ( list || [] ).filter( ( n ) => n && text.includes( n ) ).length >= 2;
-	const groups = [];
-	for ( const g of parent ? m.els.filter( ( e ) => e.parentKey === parent.key && shown( e ) ) : m.els.filter( ( e ) => found.some( ( x ) => x.group === e ) ) ) {
+	const all = ( parent ? m.els.filter( ( e ) => e.parentKey === parent.key && shown( e ) ) : m.els.filter( ( e ) => found.some( ( x ) => x.group === e ) ) ).map( ( g ) => {
 		const hit = found.find( ( x ) => x.group === g );
-		if ( hit ) {
-			groups.push( { kind: 'facet', group: g, label: hit.label, facet: hit.facet } );
-			continue;
-		}
 		// Another group of the rail: its label is its first shown element (in the draft's order) with words of its own.
-		const label = m.els.find( ( e ) => shown( e ) && squash( m.words( e ) ) && ( e === g || under( e, g ) ) );
-		const text = String( g.allText ?? '' );
-		const kind = amount.test( text ) ? 'price' : named( text, filters.brands ) ? 'brand' : named( text, filters.categories ) ? 'category' : null;
-		kind ? groups.push( { kind, group: g, label } ) : notes.push( `the rail's group ${ g.key }${ label ? ` "${ squash( m.words( label ) ) }"` : '' } filters nothing the catalogue holds, so it is not placed` );
+		const label = hit ? hit.label : m.els.find( ( e ) => shown( e ) && squash( m.words( e ) ) && ( e === g || under( e, g ) ) );
+		return { group: g, label, ...( hit ? { kind: 'facet', facet: hit.facet } : {} ) };
+	} );
+	const labelRow = ( x ) => ( x.label ? ancestors( x.label ).find( ( a ) => a.parentKey === x.group.key ) || x.label : null );
+	const opened = openedGroups( { m, list: rail, groups: all.map( ( x ) => ( { key: x.group.key, row: labelRow( x )?.key } ) ), isControl } );
+	// What a group filters by: a facet's terms, or the catalogue's names its kind lists.
+	const namesOf = ( x ) => new Set( { facet: ( x.facet?.terms || [] ).map( ( t ) => t.name ), brand: filters.brands, category: filters.categories }[ x.kind ]?.map( squash ) );
+	const groups = [];
+	for ( const x of all ) {
+		if ( ! x.kind ) {
+			// A group closed at rest says what it filters only once opened.
+			const text = [ x.group, ...opened.body( x.group.key ) ].map( ( e ) => String( e.allText ?? '' ) ).join( ' ' );
+			x.kind = amount.test( text ) ? 'price' : named( text, filters.brands ) ? 'brand' : named( text, filters.categories ) ? 'category' : null;
+		}
+		x.kind ? groups.push( x ) : notes.push( `the rail's group ${ x.group.key }${ x.label ? ` "${ squash( m.words( x.label ) ) }"` : '' } filters nothing the catalogue holds, so it is not placed` );
 	}
 	// A group is open when it shows anything beside the child holding its label.
 	const open = ( x ) => m.els.some( ( c ) => c.parentKey === x.group.key && shown( c ) && ! ( c === x.label || under( x.label, c ) ) );
@@ -199,44 +209,8 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
 	// How the draft draws a group (F-32), read from what it shows: the row holding its label, the numbers beside the label
 	// and beside its options, a text box above its options, and a one-choice row whose first option is no term (an "all").
-	const labelRow = ( x ) => ancestors( x.label ).find( ( a ) => a.parentKey === x.group.key ) || x.label;
 	const isNumber = ( c ) => /^\(?\d+\)?$/.test( squash( m.words( c ) ) );
-	// What the draft shows in a facet's group closed at rest once it is opened: in each state the inventory read, the options are the
-	// elements in the rail whose words are two or more of the facet's terms, and the body is what the state adds beside them. A state's
-	// records hold only what it adds and a list is numbered from the top of each read, so an element's place is followed through the
-	// state's own records and never through the element that has its parent's key at rest.
-	const states = new Map();
-	( m.revealed || [] ).filter( shown ).forEach( ( e ) => states.set( revealId( e.reveal ), [ ...( states.get( revealId( e.reveal ) ) || [] ), e ] ) );
-	const added = new Map( ( m.revealed || [] ).map( ( e ) => [ e.key, e ] ) );
-	const inRail = ( key, seen = [] ) => key === rail.key || ( !! key && ! seen.includes( key ) && inRail( ( m.byKey[ key ] ?? added.get( key ) )?.parentKey, [ ...seen, key ] ) );
-	const groupKeys = new Set( groups.map( ( x ) => x.group.key ) );
-	const views = [ ...states.values() ].map( ( records ) => {
-		const own = new Map( records.map( ( e ) => [ e.key, e ] ) );
-		// The element's highest ancestor the state adds within its group: what that hangs from (`from`) is the element's place.
-		const top = ( e ) => {
-			let at = e;
-			while ( own.has( at.parentKey ) && ! groupKeys.has( at.parentKey ) ) {
-				at = own.get( at.parentKey );
-			}
-			return at;
-		};
-		return records.map( ( e ) => ( { e, top: top( e ).key, from: top( e ).parentKey } ) ).filter( ( v ) => inRail( v.from ) );
-	} );
-	// One state for an element two states show (a phone's drawer, open, with the group open in it): both together where they agree.
-	const bothStates = ( a, b ) => ( a.component === b.component && Object.keys( b.keys ).every( ( k ) => ! ( k in a.keys ) || stable( a.keys[ k ] ) === stable( b.keys[ k ] ) ) ? { component: a.component, keys: { ...a.keys, ...b.keys } } : a );
-	const openedBody = ( x ) => {
-		const terms = new Set( ( x.facet?.terms || [] ).map( ( t ) => squash( t.name ) ) );
-		const seen = new Map();
-		for ( const view of views ) {
-			const options = view.filter( ( { e, from } ) => terms.has( squash( m.words( e ) ) ) && ( from === x.group.key || ! groupKeys.has( from ) ) );
-			for ( const place of new Set( options.map( ( o ) => o.from ) ) ) {
-				const words = new Set( options.filter( ( o ) => o.from === place ).map( ( o ) => squash( m.words( o.e ) ) ) );
-				words.size >= 2 && view.filter( ( v ) => v.from === place && v.top !== labelRow( x ).key ).forEach( ( { e } ) => seen.set( e.key, seen.has( e.key ) ? { ...seen.get( e.key ), reveal: bothStates( seen.get( e.key ).reveal, e.reveal ) } : e ) );
-			}
-		}
-		return [ ...seen.values() ];
-	};
-	const body = ( x ) => ( open( x ) ? m.els.filter( ( c ) => shown( c ) && c !== x.group && under( c, x.group ) && ! under( c, labelRow( x ) ) ) : openedBody( x ) );
+	const body = ( x ) => ( open( x ) ? m.els.filter( ( c ) => shown( c ) && c !== x.group && under( c, x.group ) && ! under( c, labelRow( x ) ) ) : opened.body( x.group.key, namesOf( x ) ) );
 	// Where Fill reads a node's look: at an element of the resting view by its key, at one only an opened view shows in that state.
 	const readAt = ( e ) => ( e.reveal ? { draftRef: m.tplFinder( e ), draftFingerprint: m.fingerprint( e ), draftReveal: { component: e.reveal.component, keys: e.reveal.keys } } : { draftKey: e.key } );
 	const headCount = ( x ) => m.els.some( ( c ) => shown( c ) && under( c, labelRow( x ) ) && isNumber( c ) );
@@ -265,13 +239,12 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	// What a group shows that is none of its parts: `lines`, words outside every control, each the outermost element saying them, and
 	// `controls`, the words of buttons and links that name nothing the group filters by. The choices are the controls, the names the
 	// group filters by, and the words beside a tick box; a price's amounts and what stands beside them are its slider's.
-	const isControl = ( e ) => [ 'button', 'a', 'label', 'input', 'select', 'option', 'textarea' ].includes( e.tag ) || !! handlerOf( e );
 	const others = ( x ) => {
 		const list = body( x );
 		const here = new Map( list.map( ( e ) => [ e.key, e ] ) );
 		const above = ( e ) => ( here.has( e.parentKey ) ? [ here.get( e.parentKey ), ...above( here.get( e.parentKey ) ) ] : [] );
 		const beside = ( e ) => list.filter( ( b ) => b !== e && b.parentKey === e.parentKey );
-		const names = new Set( { facet: ( x.facet?.terms || [] ).map( ( t ) => t.name ), brand: filters.brands, category: filters.categories }[ x.kind ]?.map( squash ) );
+		const names = namesOf( x );
 		const said = ( e ) => squash( m.words( e ) );
 		const isName = ( e ) => names.has( said( e ).replace( /\s*\(?\d+\)?$/, '' ) );
 		const isOwn = ( e ) => isName( e ) || isNumber( e ) || ( 'price' === x.kind && [ e, ...beside( e ) ].some( ( b ) => amount.test( said( b ) ) ) ) || [ 'checkbox', 'radio' ].includes( attr( list[ list.indexOf( e ) - 1 ] ?? {}, 'type' ).toLowerCase() );
@@ -279,14 +252,15 @@ export function filterRail( { m, region, filters, rule, money } ) {
 		const lines = worded.filter( ( e ) => ! [ e, ...above( e ) ].some( isControl ) );
 		return {
 			lines: lines.filter( ( e ) => ! above( e ).some( ( a ) => lines.includes( a ) ) ),
-			controls: 'price' === x.kind || segmented( x ) ? [] : worded.filter( ( e ) => ! lines.includes( e ) && ! [ e, ...above( e ) ].some( ( a ) => 'label' === a.tag ) ).map( said ),
+			controls: 'price' === x.kind || segmented( x ) ? [] : worded.filter( ( e ) => ! [ e, ...above( e ) ].some( ( a ) => 'label' === a.tag || lines.includes( a ) ) ).map( said ),
 		};
 	};
-	const esc = ( text ) => text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' );
 	const linesOf = ( x ) => {
 		const { lines, controls } = others( x );
 		controls.length && notes.push( `the rail's group ${ x.group.key } "${ squash( m.words( x.label ) ) }" shows ${ controls.map( ( t ) => `"${ t }"` ).join( ', ' ) }, no choice the catalogue holds, so not placed` );
-		return lines.map( ( e ) => ( { name: 'sgs/text', attributes: { text: esc( squash( e.allText ?? m.words( e ) ) ) }, innerBlocks: [], ...readAt( e ) } ) );
+		// `says`: the element whose words the skeleton writes as it writes every text of the page (links, bold and breaks kept,
+		// lib/skeleton-propose.mjs); the plain words stand where the draft's source cannot be read in order.
+		return lines.map( ( e ) => ( { name: 'sgs/text', attributes: { text: escText( squash( e.allText ?? m.words( e ) ) ) }, innerBlocks: [], says: e.record ?? e, ...readAt( e ) } ) );
 	};
 	const shaped = ( x, filter ) => {
 		const search = searchOf( x, filter );
@@ -302,6 +276,8 @@ export function filterRail( { m, region, filters, rule, money } ) {
 		return { ...shaped( x, { ...copy( rule.groups.facet ), attributes: { ...rule.groups.facet.attributes, displayStyle: style }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] } ), facet: x.facet.slug };
 	};
 	const inner = [ { ...copy( rule.filters ), innerBlocks: [ ...copy( rule.filters ).innerBlocks, ...groups.flatMap( ( x ) => [ heading( x, x.facet?.terms?.some( ( t ) => t.swatch ) ), filterOf( x ) ] ) ] } ];
+	const loose = opened.loose().map( ( e ) => `"${ squash( m.words( e ) ) }"` );
+	loose.length && notes.push( `the rail shows ${ loose.join( ', ' ) } once opened, in a group this inventory does not name, so not placed` );
 	const said = groups.map( ( x ) => ( x.facet ? `${ x.facet.label } (attribute ${ x.facet.slug })` : `${ squash( m.words( x.label ) ) } (${ x.kind })` ) );
 	return { key: rail.key, attributes: { ...rule.attributes }, ...( rule.ownAlternativeBelow ? { ownAlternativeBelow: { ...rule.ownAlternativeBelow } } : {} ), inner, groups: groups.map( ( x ) => ( { kind: x.kind, key: x.group.key, label: x.label.key, ...( x.facet ? { facet: x.facet.slug } : {} ) } ) ), notes, reason: `${ rule.reason } (${ groups.length } group(s): ${ said.join( ', ' ) })` };
 }

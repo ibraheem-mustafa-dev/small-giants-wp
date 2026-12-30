@@ -272,6 +272,14 @@ test( 'mergeRevealRecords keeps only what a nested state adds over its parent, t
 	assert.ok( plain.filter( ( r ) => r.reveal && revealId( r.reveal ) === revealId( child ) ).length > 1 );
 } );
 
+test( 'MUST FAIL: a record kept under a parent that was dropped says which elements it sat in, nearest first; one kept with its parent does not', () => {
+	const base = [ rec( 'k/list', 'div', '' ), rec( 'k/g#0', 'div', '', 'k/list' ), rec( 'k/body#0', 'div', '', 'k/g#0' ), rec( 'k/o#0', 'button', 'Ink', 'k/body#0' ), rec( 'k/g#1', 'div', '', 'k/list' ) ];
+	// Pressed open, the second group's body is the first copy of its template: its wrapper reads as the one at rest.
+	const read = [ rec( 'k/list', 'div', '' ), rec( 'k/g#1', 'div', '', 'k/list' ), rec( 'k/body#0', 'div', '', 'k/g#1' ), rec( 'k/o#0', 'button', 'Felt', 'k/body#0' ), rec( 'k/n#0', 'span', '3', 'k/o#0' ) ];
+	const kept = mergeRevealRecords( base, [ { reveal: { component: 'F', keys: { open: 1 } }, records: read } ] ).filter( ( r ) => r.reveal );
+	assert.deepEqual( kept.map( ( r ) => [ r.key, r.words, r.within ] ), [ [ 'k/o#0', 'Felt', [ 'k/body#0', 'k/g#1', 'k/list' ] ], [ 'k/n#0', '3', undefined ] ] );
+} );
+
 test( 'a nested state keeps an element whose key was renumbered under a new parent, and drops the one under the same parent', () => {
 	const rec = ( key, tag, words, allText, parentKey ) => ( { key, tag, words, allText, parentKey } );
 	const base = [ rec( 'k/root', 'div', '', '', null ) ];

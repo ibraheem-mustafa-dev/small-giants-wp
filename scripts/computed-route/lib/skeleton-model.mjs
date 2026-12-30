@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { parseTplKey } from './fill-skeleton.mjs';
 import { fingerprintOf } from './identity.mjs';
+import { revealId } from './reveal-merge.mjs';
 
 const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 // The most characters of an element's rendered text (`allText`) the inventory keeps (lib/skeleton-inventory.mjs::collect): a
@@ -16,7 +17,9 @@ export function inventoryModel( inventory ) {
 	// The model's own list: addRecords puts the elements a draft state shows into it, and the inventory's `elements` stay as they are.
 	const els = [ ...inventory.elements ];
 	const byKey = Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) );
-	const kids = ( e ) => els.filter( ( c ) => c.parentKey === e.key );
+	const revealed = inventory.revealed || [];
+	// The children of an element only a state shows are that state's own.
+	const kids = ( e ) => ( e.reveal && byKey[ e.key ] !== e ? revealed.filter( ( c ) => c.parentKey === e.key && revealId( c.reveal ) === revealId( e.reveal ) ) : els.filter( ( c ) => c.parentKey === e.key ) );
 	const inSvg = ( e ) => {
 		for ( let p = byKey[ e.parentKey ]; p; p = byKey[ p.parentKey ] ) {
 			if ( 'svg' === p.tag ) {
@@ -76,7 +79,6 @@ export function inventoryModel( inventory ) {
 	// The elements only a draft state shows (the inventory's `revealed`, each with the state in `reveal`), and the way to put the ones a
 	// widget rule takes (a tab's panel) into the model: after `after` (an element key) and everything under it, in the order given.
 	// A record whose key an element of the model already has is left out and returned, since a key names one element in the model.
-	const revealed = inventory.revealed || [];
 	const addRecords = ( records, after = null ) => {
 		const have = records.filter( ( r ) => ! byKey[ r.key ] );
 		const under = ( e, key ) => {

@@ -97,7 +97,9 @@ const adds = ( base, records ) => {
 // replaces the opening content (a form step, whose fields share keys with the step before), the same key, tag, own text and all
 // text under it, with its parent the same element too, so a field is not taken for the field that held its key before. The
 // opening records come back as the same objects, in the same order; a record kept is placed after its `after` record, and
-// after any records an earlier state placed there.
+// after any records an earlier state placed there. A record kept whose parent is dropped also carries `within`, the keys of the
+// elements it sat in in its own read, nearest first: a loop is numbered from the top of each read, so the dropped parent's key can
+// name another element at rest.
 export function mergeRevealRecords( base, reads ) {
 	const out = [ ...base ];
 	const byKey = new Map();
@@ -111,6 +113,8 @@ export function mergeRevealRecords( base, reads ) {
 		const additive = of || swap ? true : adds( base, records );
 		const twinOf = new Map();
 		const placedBy = new Map();
+		const inRead = new Map( records.map( ( r ) => [ r.key, r ] ) );
+		const above = ( r ) => ( inRead.has( r.parentKey ) ? [ r.parentKey, ...above( inRead.get( r.parentKey ) ) ] : [] );
 		records.forEach( ( r ) => {
 			const parentTwin = null === r.parentKey || undefined === r.parentKey || twinOf.has( r.parentKey ) && twinOf.get( r.parentKey );
 			// In a nested state a key can be renumbered (the copies of a template count from the top of each read), so an element is
@@ -128,7 +132,7 @@ export function mergeRevealRecords( base, reads ) {
 			while ( out[ at ]?.reveal && out[ at ].reveal !== reveal ) {
 				at++;
 			}
-			const kept = { ...r, reveal, after: before ? recId( before ) : null };
+			const kept = { ...r, reveal, after: before ? recId( before ) : null, ...( twinOf.get( r.parentKey ) ? { within: above( r ) } : {} ) };
 			out.splice( at, 0, kept );
 			note( kept );
 			placedBy.set( r.key, kept );

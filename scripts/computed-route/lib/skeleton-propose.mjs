@@ -444,15 +444,18 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			const mark = ( n ) => read( { ...n, innerBlocks: n.innerBlocks.map( mark ) } );
 			node.innerBlocks = r.inner.map( copy ).map( mark );
 		}
-		// The filter rail's groups (lib/skeleton-filter-rail.mjs): a heading reads the draft's group label (`draftKey`), and a
+		// The filter rail's groups (lib/skeleton-filter-rail.mjs): a heading reads the draft's group label (`draftKey`), a line
+		// of a group's own is written as every text is (`says`), and a
 		// facet's filter names the site's attribute id for its slug, a carried id (lib/skeleton-carried.mjs).
 		if ( 'filterRail' === r.rule && r.inner ) {
 			const ids = {};
 			const make = ( n ) => {
-				const { draftKey, facet, ...rest } = n;
+				const { draftKey, facet, says, ...rest } = n;
 				const out = { ...rest, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( make ) };
 				const at = draftKey ? m.byKey[ draftKey ] : null;
 				at && Object.assign( out, { draftRef: finder( at ), draftFingerprint: m.fingerprint( at ) } );
+				const text = says ? w.settingText( says, { block: n.name, attr: 'text' } ) : null;
+				text && ( out.attributes.text = text.html ) && text.handover.length && ( out.handover = text.handover );
 				const hit = facet && carried?.attribute ? carried.attribute( facet ) : null;
 				hit?.id && ( out.attributes.attributeId = hit.id ) && ( ids[ facet ] = hit.id );
 				hit?.reason && carryProblems.push( `${ e.key }: the filter for facet ${ facet } carries no attributeId: ${ hit.reason }` );
