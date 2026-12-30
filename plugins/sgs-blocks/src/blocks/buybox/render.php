@@ -878,32 +878,7 @@ $scoped_css[]     = $sgs_bb_frame_css;
 // The saving badge is the frame's sibling and counts its corner from inside the frame's border, so each border width
 // printed on the frame is also handed to the gallery column, device by device (style.css adds it to the offset).
 if ( ! empty( $attributes['gallerySavingBadge'] ) ) {
-	preg_match_all( '/(@media[^{]*\{)?\.' . preg_quote( $uid . '-frame', '/' ) . '\{([^{}]*)\}/', $sgs_bb_frame_css, $sgs_bb_frame_rules, PREG_SET_ORDER );
-	foreach ( $sgs_bb_frame_rules as $sgs_bb_rule ) {
-		$sgs_bb_widths = array();
-		// The shorthand (one to four values) first, then any single side's own width over it.
-		if ( preg_match( '/(?:^|;)border-width:([^;]+)/', $sgs_bb_rule[2], $sgs_bb_box ) ) {
-			$sgs_bb_box    = preg_split( '/\s+/', trim( $sgs_bb_box[1] ) );
-			$sgs_bb_widths = array(
-				'top'    => $sgs_bb_box[0],
-				'right'  => $sgs_bb_box[1] ?? $sgs_bb_box[0],
-				'bottom' => $sgs_bb_box[2] ?? $sgs_bb_box[0],
-				'left'   => $sgs_bb_box[3] ?? $sgs_bb_box[1] ?? $sgs_bb_box[0],
-			);
-		}
-		preg_match_all( '/(?:^|;)border-(top|right|bottom|left)-width:([^;]+)/', $sgs_bb_rule[2], $sgs_bb_sides, PREG_SET_ORDER );
-		foreach ( $sgs_bb_sides as $sgs_bb_side ) {
-			$sgs_bb_widths[ $sgs_bb_side[1] ] = $sgs_bb_side[2];
-		}
-		$sgs_bb_props = '';
-		foreach ( $sgs_bb_widths as $sgs_bb_name => $sgs_bb_width ) {
-			// A bare 0 cannot be added to a length inside calc().
-			$sgs_bb_props .= '--sgs-buybox-frame-' . $sgs_bb_name . ':' . ( '0' === $sgs_bb_width ? '0px' : $sgs_bb_width ) . ';';
-		}
-		if ( '' !== $sgs_bb_props ) {
-			$scoped_css[] = $sgs_bb_rule[1] . $root_sel . ' .sgs-buybox__gallery-col{' . $sgs_bb_props . '}' . ( '' !== $sgs_bb_rule[1] ? '}' : '' );
-		}
-	}
+	$scoped_css[] = sgs_pcm_border_width_props_css( $sgs_bb_frame_css, $uid . '-frame', $root_sel . ' .sgs-buybox__gallery-col', '--sgs-buybox-frame-' );
 }
 
 // Colours of the badge, thumbnails, ladder band, fields and buttons (part-colours.php). All empty prints nothing.

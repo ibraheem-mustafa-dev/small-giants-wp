@@ -482,6 +482,51 @@ if ( ! function_exists( 'sgs_pcm_chrome_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_pcm_border_width_props_css' ) ) {
+	/**
+	 * The border widths a slot's chrome CSS prints, as custom properties on another element, device by device.
+	 *
+	 * For an element drawn beside the box that has to count from inside its border. It reads the printed rules, so the
+	 * widths are the ones drawn (a mask, a style of none and a width of zero are already settled there).
+	 *
+	 * @param string $chrome_css The output of `sgs_pcm_chrome_css()`.
+	 * @param string $uid        The box's scope class it was printed with, without the dot.
+	 * @param string $selector   The element that receives the properties.
+	 * @param string $prefix     Property name start, such as `--frame-`; the side follows it.
+	 * @return string CSS, '' when the chrome prints no width.
+	 */
+	function sgs_pcm_border_width_props_css( string $chrome_css, string $uid, string $selector, string $prefix ): string {
+		$css = '';
+		preg_match_all( '/(@media[^{]*\{)?\.' . preg_quote( $uid, '/' ) . '\{([^{}]*)\}/', $chrome_css, $rules, PREG_SET_ORDER );
+		foreach ( $rules as $rule ) {
+			$widths = array();
+			// The shorthand (one to four values) first, then any single side's own width over it.
+			if ( preg_match( '/(?:^|;)border-width:([^;]+)/', $rule[2], $box ) ) {
+				$box    = preg_split( '/\s+/', trim( $box[1] ) );
+				$widths = array(
+					'top'    => $box[0],
+					'right'  => $box[1] ?? $box[0],
+					'bottom' => $box[2] ?? $box[0],
+					'left'   => $box[3] ?? $box[1] ?? $box[0],
+				);
+			}
+			preg_match_all( '/(?:^|;)border-(top|right|bottom|left)-width:([^;]+)/', $rule[2], $sides, PREG_SET_ORDER );
+			foreach ( $sides as $side ) {
+				$widths[ $side[1] ] = $side[2];
+			}
+			$props = '';
+			foreach ( $widths as $name => $width ) {
+				// A bare 0 cannot be added to a length inside calc().
+				$props .= $prefix . $name . ':' . ( '0' === $width ? '0px' : $width ) . ';';
+			}
+			if ( '' !== $props ) {
+				$css .= $rule[1] . $selector . '{' . $props . '}' . ( '' !== $rule[1] ? '}' : '' );
+			}
+		}
+		return $css;
+	}
+}
+
 if ( ! function_exists( 'sgs_pcm_fill_ratio' ) ) {
 	/**
 	 * The photo box's Ratio per device where the slot's Height is Fill.
