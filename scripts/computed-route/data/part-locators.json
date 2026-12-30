@@ -4432,7 +4432,7 @@
 					},
 					"smallest": true
 				},
-				"priceRow": {
+				"priceBox": {
 					"from": "cards",
 					"match": {
 						"tag": [
@@ -4453,6 +4453,16 @@
 					},
 					"smallest": true,
 					"perRoot": true
+				},
+				"priceRow": {
+					"_comment": "The price line a shopper sees: the outermost horizontal flex row inside the card that holds the price box, or the box itself where no row holds it.",
+					"from": "priceBox",
+					"self": true,
+					"match": {},
+					"perRoot": true,
+					"rel": {
+						"rowUp": "cards"
+					}
 				},
 				"photo": {
 					"from": "cards",
@@ -4601,7 +4611,7 @@
 					"sameAs": "desc"
 				},
 				"price": {
-					"from": "priceRow",
+					"from": "priceBox",
 					"match": {
 						"ownText": true,
 						"hasAmount": true
@@ -4619,7 +4629,7 @@
 					"keepInitial": [ "text-transform", "letter-spacing" ]
 				},
 				"price-note": {
-					"from": "priceRow",
+					"from": "priceBox",
 					"match": {
 						"ownText": true,
 						"not": {
@@ -4633,7 +4643,7 @@
 				},
 				"rrp": {
 					"_comment": "The recommended price beside the price: an amount in the card's price row drawn struck through (the card prints it from the product's recommended price, rrpMetaKey); the price note is never a struck amount.",
-					"from": "priceRow",
+					"from": "priceBox",
 					"match": {
 						"text": "currency",
 						"struck": true
@@ -4648,7 +4658,7 @@
 					"sameAs": "priceRow"
 				},
 				"price-group": {
-					"sameAs": "priceRow"
+					"sameAs": "priceBox"
 				},
 				"cta": {
 					"from": "cards",

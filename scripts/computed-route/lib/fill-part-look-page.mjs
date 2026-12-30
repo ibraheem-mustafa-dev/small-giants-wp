@@ -93,6 +93,7 @@
 //   rel       what to return for each match: 'self' (default), 'label', 'wrapper', 'parent', { childIndex, deepest },
 //             { child: matcher, deepest }, { ancestor: matcher }, { climb: matcher } (the outermost ancestor that satisfies the matcher
 //             through an unbroken chain of parents each holding the element below it alone: a picture's tile), { sibling: -1 or 1, deepest },
+//             { rowUp: anchor } (climbs from the match while its parent is a flex row, never to or past the anchor's elements),
 //             or a list of these applied in turn
 //   minCount  fewer matches than this and the part is not found
 //   fromPart  like from, a part's elements (a part found from another part: a derived locator, lib/part-derive-live.mjs)
@@ -745,6 +746,15 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( rel.climb ) {
 			let cur = el;
 			while ( cur.parentElement && 'BODY' !== cur.parentElement.tagName && 1 === [ ...cur.parentElement.children ].filter( shown ).length && test( cur.parentElement, rel.climb ) ) {
+				cur = cur.parentElement;
+			}
+			return cur;
+		}
+		if ( rel.rowUp ) {
+			const stop = anchorEls( rel.rowUp );
+			const isRow = ( e ) => /flex/.test( styleOf( e ).display ) && ! /^column/.test( styleOf( e ).flexDirection );
+			let cur = el;
+			while ( cur.parentElement && 'BODY' !== cur.parentElement.tagName && ! stop.includes( cur ) && ! stop.includes( cur.parentElement ) && isRow( cur.parentElement ) ) {
 				cur = cur.parentElement;
 			}
 			return cur;
