@@ -2,7 +2,8 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { readPage, settle } from '../lib/after-clone-read.mjs';
+import { quiet, readPage, settle } from '../lib/after-clone-read.mjs';
+import { formSteps } from '../lib/after-clone-act.mjs';
 import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
 
 const PICTURE = `data:image/svg+xml,${ encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="red"/></svg>' ) }`;
@@ -85,5 +86,41 @@ test( 'the page is counted a second time, kind by kind, leaving out what no visi
 		assert.ok( Object.values( besideCount( side ) ).every( ( [ read, of ] ) => read >= of ) );
 	} finally {
 		await page.close();
+	}
+} );
+
+test( 'a movement is let run to its end, however late a busy machine starts it', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setContent( '<body style="margin:0"><style>p{width:100px;transition:width 2.2s linear}.on p{width:300px}i{animation:turn 1s infinite}@keyframes turn{to{opacity:.5}}</style><main><p>Our people</p><i>Turning</i></main></body>', { waitUntil: 'load' } );
+		await page.evaluate( () => {
+			window.requestAnimationFrame = ( f ) => setTimeout( () => f( performance.now() ), 400 );
+			requestAnimationFrame( () => document.body.classList.add( 'on' ) );
+		} );
+		await quiet( page, 40 );
+		assert.equal( await page.evaluate( () => document.querySelector( 'p' ).getBoundingClientRect().width ), 300 );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a form is read with the mouse off it, not on the button that was pressed last', async () => {
+	const open = async () => {
+		const page = await browser.newPage();
+		await page.setContent( `<body style="margin:0"><style>button{display:block;margin-top:60px;width:200px;height:40px;border:0}button:hover{width:260px}</style><main><form onsubmit="return false">
+			<section class="a"><h2>About you</h2><input type="text" placeholder="Name"><button type="button" onclick="this.parentNode.hidden=true;document.querySelector('.b').hidden=false">Continue</button></section>
+			<section class="b" hidden><h2>Your order</h2><input type="text" placeholder="Items"><button type="button">Call us</button></section></form></main></body>`, { waitUntil: 'load' } );
+		await settle( page );
+		return { page };
+	};
+	const pages = { draft: await open(), clone: await open(), reroot: async () => {} };
+	try {
+		const { views } = await formSteps( pages );
+		const wide = views.map( ( v ) => [ v.state, v.clone.items.find( ( i ) => /Call us/.test( i.name ) && 'words' !== i.kind )?.w ] ).filter( ( x ) => x[ 1 ] );
+		assert.ok( wide.length, JSON.stringify( views.map( ( v ) => v.state ) ) );
+		assert.ok( wide.every( ( x ) => 200 === x[ 1 ] ), JSON.stringify( wide ) );
+	} finally {
+		await pages.draft.page.close();
+		await pages.clone.page.close();
 	}
 } );

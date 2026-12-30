@@ -46,5 +46,6 @@
 	{"file": "lib/after-clone-register.mjs", "find": "( broken ? items.map(", "replace": "( false ? items.map(", "why": "a check that read almost nothing still calls items cured"},
 	{"file": "after-clone.mjs", "find": "led.row && seen.push(", "replace": "false && seen.push(", "why": "a switch of another colour is hidden by a view too different to pair"},
 	{"file": "after-clone.mjs", "find": ".rows.filter( isLook )", "replace": ".rows", "why": "everything pushed or replaced in a view too different to pair is listed as a fault"},
-	{"file": "lib/after-clone-scene.mjs", "find": "return { why: `NOT COMPARED:", "replace": "return { y: `NOT COMPARED:", "why": "a view too different to pair counts as compared"}
+	{"file": "lib/after-clone-scene.mjs", "find": "return { why: `NOT COMPARED:", "replace": "return { y: `NOT COMPARED:", "why": "a view too different to pair counts as compared"},
+	{"file": "lib/after-clone-walk.mjs", "find": "|bottom|gap|row-gap|column-gap)$/", "replace": "|bottom)$/", "why": "a gap set on another box is listed as a dropped value though the space is drawn"}
 ]

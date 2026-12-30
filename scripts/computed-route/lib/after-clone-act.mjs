@@ -3,7 +3,7 @@
 // A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
 import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
-import { answered, markMoving, readPage, setLock } from './after-clone-read.mjs';
+import { answered, markMoving, quiet, readPage, setLock } from './after-clone-read.mjs';
 import { whyNotPressed } from './after-clone-reach.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
@@ -99,21 +99,16 @@ const pageRoot = () => {
 };
 const layerGone = () => ! window.__visitorRoot?.isConnected || ! window.__visitorRoot.checkVisibility( { checkOpacity: true, checkVisibilityCSS: true } ) || window.__visitorRoot.getBoundingClientRect().right <= 4 || window.__visitorRoot.getBoundingClientRect().left >= innerWidth - 4 || window.__visitorRoot.getBoundingClientRect().top >= innerHeight - 4;
 
-const quiet = async ( page, least = 200, most = 1800 ) => {
-	await page.waitForTimeout( least );
-	await page.evaluate( async ( most ) => {
-		const till = performance.now() + most;
-		const runs = () => document.getAnimations().some( ( a ) => a.timeline === document.timeline && 'running' === a.playState && Infinity !== a.effect?.getComputedTiming?.().iterations );
-		while ( runs() && performance.now() < till ) {
-			await new Promise( ( r ) => setTimeout( r, 50 ) );
-		}
-	}, most );
+// A filled field or a pressed button leaves the mouse where it was used: what then lies under it would be read as pointed at.
+export const letGo = async ( page, least = 200 ) => {
+	await page.mouse.move( 1, 1 );
+	await quiet( page, least );
 };
-// Waits until the part reads the same for `same` ms: its words, how solid each thing is and which are switched off. What only moves is not waited for.
+// Waits until the part reads the same for `same` ms: its words, its height, how solid each thing is and which are switched off. A thing that only moves is not waited for.
 const steady = ( page, same = 260, most = 5000 ) => page.evaluate( async ( { same, most } ) => {
 	const print = () => {
 		const top = window.__visitorRoot ?? document.body;
-		return [ top.innerText, ...[ ...top.querySelectorAll( '*' ) ].map( ( e ) => `${ getComputedStyle( e ).opacity }${ e.disabled ? 'x' : '' }${ e.getAttribute( 'aria-busy' ) ?? '' }` ) ].join( '|' );
+		return [ top.innerText, top.scrollHeight, ...[ ...top.querySelectorAll( '*' ) ].map( ( e ) => `${ getComputedStyle( e ).opacity }${ e.disabled ? 'x' : '' }${ e.getAttribute( 'aria-busy' ) ?? '' }` ) ].join( '|' );
 	};
 	const till = performance.now() + most;
 	let [ was, since ] = [ print(), performance.now() ];
@@ -327,7 +322,7 @@ export async function formSteps( pages ) {
 	for ( let step = 2; step < 9; step++ ) {
 		// What a choice looks like once made, and a field once filled.
 		await both( ( s ) => fillVisible( pages[ s ].page ).catch( () => {} ) );
-		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => letGo( pages[ s ].page ) );
 		out.views.push( { state: 2 === step ? 'form filled' : `form step ${ step - 1 } filled`, ...await viewsOf( pages ) } );
 		const moved = await both( ( s ) => nextStep( pages[ s ].page ).catch( () => false ) );
 		if ( moved[ 0 ] !== moved[ 1 ] ) {
@@ -337,13 +332,13 @@ export async function formSteps( pages ) {
 		if ( ! moved[ 0 ] ) {
 			break;
 		}
-		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => letGo( pages[ s ].page ) );
 		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		out.views.push( { state: `form step ${ step }`, ...await viewsOf( pages ) } );
 	}
 	const sent = await both( ( s ) => sendForm( pages[ s ].page ).catch( () => false ) );
 	if ( sent[ 0 ] && sent[ 1 ] ) {
-		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => letGo( pages[ s ].page ) );
 		await both( ( s ) => steady( pages[ s ].page, 700 ) );
 		// A page may answer with another part in the form's place.
 		await pages.reroot();
@@ -410,10 +405,10 @@ export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1,
 		const read = ( s ) => spot( pages[ s ].page );
 		const off = overlay ? await both( ( s ) => pages[ s ].page.evaluate( restingPlace ) ) : [ [ 1, 1 ], [ 1, 1 ] ];
 		await both( ( s ) => pages[ s ].page.mouse.move( ...off[ 'draft' === s ? 0 : 1 ] ) );
-		await both( ( s ) => quiet( pages[ s ].page, 40, 900 ) );
+		await both( ( s ) => quiet( pages[ s ].page, 40 ) );
 		const base = await both( read );
 		await both( ( s ) => pages[ s ].page.mouse.move( at[ 'draft' === s ? 0 : 1 ].x, at[ 'draft' === s ? 0 : 1 ].y ) );
-		await both( ( s ) => quiet( pages[ s ].page, 60, 1000 ) );
+		await both( ( s ) => quiet( pages[ s ].page, 60 ) );
 		const on = await both( read );
 		out.pointed++;
 		out.views.push( { state: `pointing at "${ v.d.words || v.part || v.d.tag.toLowerCase() }"`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words } } );

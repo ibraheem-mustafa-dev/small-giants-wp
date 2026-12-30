@@ -260,6 +260,12 @@ test( 'a value the walk found on a thing already listed is its proof; a dropped 
 	assert.deepEqual( j.unseen.map( ( u ) => [ u.change, u.key ] ), [ [ 'dropped', 'box-shadow' ] ] );
 } );
 
+test( 'a gap set on another box than the draft sets it on is no dropped value: the space drawn between the things is what is compared', () => {
+	const j = joinWalk( [], { shop: reportOf( ...[ 'gap', 'column-gap', 'row-gap', 'padding-left' ].map( ( key ) => walked( { key, draft: '30px', live: '0px' } ) ) ) } );
+	assert.deepEqual( j.unseen.map( ( u ) => u.key ), [ 'padding-left' ] );
+	assert.equal( j.measures, 3 );
+} );
+
 // --- what got worse
 
 const sign = ( words = 100, first = [ 'a', 'b', 'c', 'd', 'e' ] ) => ( { draft: { words, first }, clone: { words, first } } );

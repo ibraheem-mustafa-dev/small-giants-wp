@@ -4,5 +4,8 @@
 	{"file": "lib/after-clone-read.mjs", "find": "await Promise.all( [ drawn(), new Promise( ( r ) => setTimeout( r, 60 ) ) ] );", "replace": "await new Promise( ( r ) => setTimeout( r, 60 ) );", "why": "a busy machine draws no frame at a stop, so the page is never told that its part was in the window"},
 	{"file": "lib/after-clone-count.mjs", "find": "&& ! shut( e ) && inSight( e.parentElement )", "replace": "&& inSight( e.parentElement )", "why": "folded words are counted, so a whole reading looks short"},
 	{"file": "lib/after-clone-count.mjs", "find": "before + own.length > 90 ?", "replace": "false ?", "why": "the end of a long text, which no reading keeps, is counted"},
-	{"file": "lib/after-clone-read.mjs", "find": "now.count = await page.evaluate( countPage );", "replace": "", "why": "no second count is taken"}
+	{"file": "lib/after-clone-read.mjs", "find": "now.count = await page.evaluate( countPage );", "replace": "", "why": "no second count is taken"},
+	{"file": "lib/after-clone-read.mjs", "find": "await frames();", "replace": "", "why": "a movement a busy machine has not started yet is read as if there were none"},
+	{"file": "lib/after-clone-read.mjs", "find": "least = 200, most = 6000", "replace": "least = 200, most = 900", "why": "a slow movement is read half way"},
+	{"file": "lib/after-clone-act.mjs", "find": "await page.mouse.move( 1, 1 );", "replace": "", "why": "a form step is read with the mouse still on the button that was pressed"}
 ]

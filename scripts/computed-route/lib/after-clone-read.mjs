@@ -115,6 +115,29 @@ export async function answered( page, { quiet = 600, most = 12000 } = {} ) {
 	}
 }
 
+// Movement with an end is let run to it. A busy machine draws its first frame late, and a movement only starts with one: two frames are waited for,
+// then whatever is running by then, for as long as it says it still has to run. What starts over and over later is not waited for.
+export const quiet = async ( page, least = 200, most = 6000 ) => {
+	await page.waitForTimeout( least );
+	await page.evaluate( async ( most ) => {
+		const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
+		const frames = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), wait( 2000 ) ] );
+		const ends = ( a ) => a.timeline === document.timeline && 'running' === a.playState && Number.isFinite( a.effect?.getComputedTiming?.().endTime ?? Infinity );
+		const till = performance.now() + most;
+		// A second look meets what the end of the first set going.
+		for ( let look = 0; look < 2; look++ ) {
+			await frames();
+			const ran = document.getAnimations().filter( ends );
+			while ( ran.some( ends ) && performance.now() < till ) {
+				await wait( 50 );
+			}
+			if ( ! ran.length ) {
+				break;
+			}
+		}
+	}, most );
+};
+
 export async function settle( page, { scroll = true } = {} ) {
 	await page.evaluate( async ( scroll ) => {
 		await Promise.race( [ Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) ), new Promise( ( r ) => setTimeout( r, 5000 ) ) ] );
@@ -134,15 +157,7 @@ export async function settle( page, { scroll = true } = {} ) {
 		await page.waitForTimeout( 500 );
 	}
 	await page.evaluate( startRows );
-	// Movement with an end is let run to it.
-	await page.evaluate( async () => {
-		const till = performance.now() + 3000;
-		const runs = () => document.getAnimations().some( ( a ) => a.timeline === document.timeline && 'running' === a.playState && Infinity !== a.effect?.getComputedTiming?.().iterations );
-		await new Promise( ( r ) => setTimeout( r, 250 ) );
-		while ( runs() && performance.now() < till ) {
-			await new Promise( ( r ) => setTimeout( r, 100 ) );
-		}
-	} );
+	await quiet( page, 250 );
 	await page.evaluate( holdEndlessAnimations );
 	await page.evaluate( `window.__readVisitor = ${ readVisitor.toString() }` );
 	return { busy };

@@ -8,8 +8,9 @@ const plain = ( ref ) => String( ref ?? '' ).replace( /^cr-ref-/, '' );
 const path = ( p ) => String( p ?? '' ).replace( /:nth-[a-z-]+\([^)]*\)/g, '' ).replace( /\s+/g, ' ' ).trim();
 const RANKED = 4;
 const LIST = /^(missing on the clone|not in the draft)$/;
-// A size follows from what fills it: where the page comparison saw no difference, another width or height is only how it was reached.
-const MEASURE = /^(width|height|inline-size|block-size|top|left|right|bottom)$/;
+// A size follows from what fills it, and a gap is set on one box and drawn between the things another lays out: the page comparison measures the
+// space drawn between the things themselves, so where it saw no difference, another width, height or gap is only how it was reached.
+const MEASURE = /^(width|height|inline-size|block-size|top|left|right|bottom|gap|row-gap|column-gap)$/;
 const NONE = /^(|none|0|0s|0px|normal|auto|missing|ease|""|rgba\(0, 0, 0, 0\))$/;
 const ORDER = [ 'dropped', 'changed', 'added' ];
 const TIMED = /^(transition|animation)-/;
