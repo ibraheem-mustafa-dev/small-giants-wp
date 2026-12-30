@@ -2209,8 +2209,9 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 }
 
 /* The first group sits directly under the panel header, which already separates
-   it — a divider there would be separating nothing. */
-.sgs-shop-filters__group:first-of-type {
+   it — a divider there would be separating nothing. The class is set on the first
+   group shown by sgs-shop-filters-accordion.js. */
+.sgs-shop-filters__group--first {
 	border-top: 0;
 	padding-top: 0;
 	margin-top: 0;
@@ -2468,8 +2469,7 @@ body:not(.sgs-shop-filters-plain) .sgs-shop-filters .wc-block-product-filters__o
  * style setting: plain, body.sgs-shop-filters-plain): each group a 52px heading row
  * ruled below, its options 18px clear of the rule, and the one-switch toggle a
  * row of its own with the label left and the switch right. ── */
-.sgs-shop-filters-plain .sgs-shop-filters__group,
-.sgs-shop-filters-plain .sgs-shop-filters__group:first-of-type {
+.sgs-shop-filters-plain .sgs-shop-filters__group {
 	margin: 0;
 	padding: 0;
 	border-top: 0;
@@ -3423,7 +3423,8 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
  * the filter blocks that follow it, directly inside WooCommerce's overlay content) the same look, so nothing
  * changes when the script runs. Once the accordion has built a group, the heading sits inside its <summary>
  * and no rule below matches it. A group is open when its heading carries `sgs-filter-open`; with no heading
- * marked, the first group is open. The option count comes from `data-sgs-count`, printed by
+ * marked, the first group is open. A heading whose filter has nothing to offer is not shown, and
+ * inc/shop-filters-first-paint.php marks the first heading that is shown when the one that would open is not. The option count comes from `data-sgs-count`, printed by
  * inc/shop-filters-first-paint.php. */
 
 /* Below the drawer breakpoint the aside is hidden: shop-filters-drawer.css (8j). */
@@ -3449,10 +3450,16 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	user-select: none;
 }
 
-.sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading:not( .sgs-shop-filters__group-heading ~ .sgs-shop-filters__group-heading ) {
+.sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading:not( .sgs-shop-filters__group-heading:not( :has( + .wc-block-product-filter--hidden ) ) ~ .sgs-shop-filters__group-heading ) {
 	margin-top: 0;
 	padding-top: 0;
 	border-top: 0;
+}
+
+/* A heading followed only by filters WooCommerce hides (nothing to choose from) is not shown; the accordion makes
+ * no group for it. */
+.sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading:has( + .wc-block-product-filter--hidden ):not( :has( + .wc-block-product-filter--hidden + :not( .sgs-shop-filters__group-heading, .sgs-shop-filters__group, .sgs-filter-switch ) ) ) {
+	display: none;
 }
 
 .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading::after {

@@ -3,7 +3,8 @@
  * and sgs-shop-filters-groups.js on a small copy of WooCommerce's filter markup.
  *
  * - A switch block placed after a group's controls stays outside every group, so a closed group never hides it.
- * - A group whose filter WooCommerce hides is not shown, and follows the filter as it is hidden and shown.
+ * - A filter WooCommerce hides has no group: its heading is not shown before or after the script, the first group shown
+ *   opens and draws no divider above itself, and the group is made and taken apart as the filter is shown and hidden.
  * - The segmented row takes the chip background the chips block chose; a block that chose none leaves it transparent.
  * - Under a site's tick box look (choice-controls.css), WooCommerce's faint square over an unticked box is gone.
  *
@@ -41,7 +42,7 @@ const GROUND = 'data-custom-chip-background="#ffffff" style="--wc-product-filter
 /** The filter drawer with the given inner HTML, before the script and (with `run`) after it has built the groups. */
 async function drawer( inner, run = true ) {
 	const page = await browser.newPage();
-	await page.setContent( `<!doctype html><style>${ source( 'css/woocommerce.css' ) }</style>
+	await page.setContent( `<!doctype html><style>:root{--wp--preset--color--primary:#333;--wp--preset--color--surface:#fff;--wp--preset--color--border:#ccc}${ source( 'css/woocommerce.css' ) }</style>
 		<dialog id="sgs-shop-filters" class="sgs-shop-filters" open><div class="wc-block-product-filters__overlay-content">${ inner }</div></dialog>` );
 	if ( run ) {
 		await page.addScriptTag( { content: source( 'js/sgs-shop-filters-accordion.js' ) } );
@@ -105,21 +106,79 @@ const filter = ( name, extra = '' ) => `<div class="wp-block-woocommerce-product
 const WOO_HIDDEN = 'wc-block-product-filter--hidden';
 const shown = ( page ) => page.$$eval( '.sgs-shop-filters__group-heading', ( all ) => all.filter( ( h ) => h.getClientRects().length ).map( ( h ) => h.textContent ) );
 
-test( 'a filter WooCommerce hides has no group on screen, its heading included', async () => {
-	const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style', 'sgs-filter-open' ) }${ filter( 'styles' ) }` );
-	assert.deepEqual( await shown( page ), [ 'Style' ] );
+const groups = ( page ) => page.$$eval( 'details', ( all ) => all.map( ( d ) => ( {
+	name: d.querySelector( 'h3' ).textContent, open: d.open, divider: getComputedStyle( d ).borderTopWidth,
+} ) ) );
+
+test( 'a filter WooCommerce hides has no group, and its heading is not shown before or after the script', async () => {
+	const inner = `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style', 'sgs-filter-open' ) }${ filter( 'styles' ) }`;
+	for ( const run of [ false, true ] ) {
+		const page = await drawer( inner, run );
+		assert.deepEqual( await shown( page ), [ 'Style' ] );
+		assert.equal( await page.$$eval( 'details', ( all ) => all.length ), run ? 1 : 0 );
+		await page.close();
+	}
+} );
+
+test( 'a hidden first filter with no heading marked: the first group shown opens, with no divider above it', async () => {
+	const inner = `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style' ) }${ filter( 'styles' ) }${ heading( 'Colour' ) }${ filter( 'colours' ) }`;
+	const page = await drawer( inner );
+	assert.deepEqual( await groups( page ), [ { name: 'Style', open: true, divider: '0px' }, { name: 'Colour', open: false, divider: '1px' } ] );
+	await page.close();
+	const early = await drawer( inner, false );
+	assert.equal( await early.$eval( 'h3:nth-of-type(2)', ( el ) => getComputedStyle( el ).borderTopWidth ), '0px' );
+	await early.close();
+} );
+
+test( 'a marked group whose filter is hidden gives its place to the first group shown', async () => {
+	const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands' ) }${ heading( 'Style', 'sgs-filter-open' ) }${ filter( 'styles', WOO_HIDDEN ) }` );
+	assert.deepEqual( await groups( page ), [ { name: 'Brand', open: true, divider: '0px' } ] );
 	await page.close();
 } );
 
-test( 'a group follows its filter as WooCommerce hides and shows it in place', async () => {
-	const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style' ) }${ filter( 'styles' ) }` );
-	await page.evaluate( () => window.sgsShopFiltersAccordion.watch( document.getElementById( 'sgs-shop-filters' ) ) );
-	await page.evaluate( ( hidden ) => {
+test( 'nothing hidden: the first group opens alone, as the marked one does when there is one', async () => {
+	for ( const [ mark, opened ] of [ [ '', 'Brand' ], [ 'sgs-filter-open', 'Style' ] ] ) {
+		const page = await drawer( `${ heading( 'Brand' ) }${ filter( 'brands' ) }${ heading( 'Style', mark ) }${ filter( 'styles' ) }` );
+		assert.deepEqual( ( await groups( page ) ).filter( ( g ) => g.open ).map( ( g ) => g.name ), [ opened ] );
+		await page.close();
+	}
+} );
+
+test( 'a heading with one hidden and one shown filter keeps its group', async () => {
+	const inner = `${ heading( 'Fit' ) }${ filter( 'sizes', WOO_HIDDEN ) }${ filter( 'widths' ) }`;
+	for ( const run of [ false, true ] ) {
+		const page = await drawer( inner, run );
+		assert.deepEqual( await shown( page ), [ 'Fit' ] );
+		await page.close();
+	}
+} );
+
+test( 'a group is made and taken apart as WooCommerce shows and hides its filter in place', async () => {
+	const page = await drawer( `${ heading( 'Brand', 'sgs-filter-count' ) }${ filter( 'brands', WOO_HIDDEN ) }${ heading( 'Style', 'sgs-filter-count' ) }${ filter( 'styles' ) }` );
+	await page.evaluate( () => {
+		const drawerEl = document.getElementById( 'sgs-shop-filters' );
+		window.rebuilt = 0;
+		drawerEl.addEventListener( 'sgs-shop-filters:rebuilt', () => window.rebuilt++ );
+		window.sgsShopFiltersAccordion.watch( drawerEl );
+	} );
+	const swap = ( hide ) => page.evaluate( ( [ hidden, hideStyle ] ) => {
 		const [ brand, style ] = document.querySelectorAll( '.wp-block-woocommerce-product-filter-attribute' );
-		brand.classList.remove( hidden );
-		style.classList.add( hidden );
-	}, WOO_HIDDEN );
-	await page.waitForFunction( () => ! document.querySelector( 'details' ).hidden );
+		brand.classList.toggle( hidden, ! hideStyle );
+		style.classList.toggle( hidden, hideStyle );
+	}, [ WOO_HIDDEN, hide ] );
+	await swap( true );
+	await page.waitForFunction( () => window.rebuilt === 1 );
 	assert.deepEqual( await shown( page ), [ 'Brand' ] );
+	await swap( false );
+	await page.waitForFunction( () => window.rebuilt === 2 );
+	assert.deepEqual( await shown( page ), [ 'Style' ] );
+	assert.deepEqual( await page.$$eval( '.wc-block-product-filters__overlay-content > *', ( all ) => all.map( ( el ) => el.tagName ) ), [ 'H3', 'DIV', 'DETAILS' ] );
+	assert.equal( await page.$$eval( '[data-sgs-generated]', ( all ) => all.filter( ( el ) => ! el.closest( 'details' ) ).length ), 0 );
+	// A heading left loose beside its hidden filter does not make the watcher run again.
+	await page.evaluate( () => new Promise( ( done ) => {
+		document.querySelector( 'details' ).classList.add( 'touched' );
+		requestAnimationFrame( () => requestAnimationFrame( () => requestAnimationFrame( done ) ) );
+	} ) );
+	assert.equal( await page.evaluate( () => window.rebuilt ), 2 );
 	await page.close();
 } );

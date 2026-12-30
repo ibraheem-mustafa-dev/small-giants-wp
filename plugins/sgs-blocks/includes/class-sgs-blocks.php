@@ -183,6 +183,8 @@ final class SGS_Blocks {
 
 		// Links that clear filters from the "nothing matches" message (`#clear-filters`, `#clear-price`).
 		require_once SGS_BLOCKS_PATH . 'includes/product-filter-clear-links.php';
+		// The filters' choices and the sort menu while the chosen filters leave the shop listing empty.
+		require_once SGS_BLOCKS_PATH . 'includes/product-filter-no-results.php';
 		// The brand strip's cache of which brands the shop lists a product for, cleared when a product changes.
 		require_once SGS_BLOCKS_PATH . 'includes/brand-strip-visible-cache.php';
 

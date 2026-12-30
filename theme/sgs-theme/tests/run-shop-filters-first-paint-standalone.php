@@ -96,6 +96,19 @@ namespace SGS\Theme {
 	$check( shop_filters_toggle_printed(), 'an sgs/button carrying the toggle class is the one Filter button (no second one is printed)' );
 	$check( false !== strpos( $adopted, 'aria-controls="sgs-shop-filters"' ) && false !== strpos( $adopted, 'aria-expanded="false"' ), 'it gets aria-controls and aria-expanded' );
 
+	$group = static fn( string $name, string $mark, bool $hidden ): string => '<h3 class="wp-block-heading sgs-shop-filters__group-heading' . $mark . '">' . $name . '</h3><div class="wp-block-woocommerce-product-filter-attribute' . ( $hidden ? ' wc-block-product-filter--hidden' : '' ) . '"><div class="wp-block-woocommerce-product-filter-chips"></div></div>';
+	$open  = static function ( string $html ): array {
+		preg_match_all( '/<h3 class="[^"]*sgs-filter-open[^"]*">([^<]+)/', open_first_shown_shop_filter_group( $html ), $m );
+		return $m[1];
+	};
+	$check( array( 'Style' ) === $open( $group( 'Brand', '', true ) . $group( 'Style', '', false ) . $group( 'Fit', '', false ) ), 'a hidden first filter with no heading marked: the first group shown is marked open' );
+	$check( array( 'Fit', 'Style' ) === array_reverse( $open( $group( 'Style', '', false ) . $group( 'Brand', '', false ) . $group( 'Fit', ' sgs-filter-open', true ) ) ), 'a marked group with a hidden filter hands its place to the first group shown' );
+	$check( array( 'Fit' ) === $open( $group( 'Brand', '', true ) . $group( 'Style', '', false ) . $group( 'Fit', ' sgs-filter-open', false ) ), 'a marked group that is shown stays the only one marked' );
+	$same = $group( 'Brand', '', false ) . $group( 'Style', '', true );
+	$check( open_first_shown_shop_filter_group( $same ) === $same, 'the first group is shown: nothing is marked' );
+	$none = $group( 'Brand', '', true ) . $group( 'Style', '', true );
+	$check( open_first_shown_shop_filter_group( $none ) === $none, 'nothing to offer anywhere: nothing is marked' );
+
 	echo "{$pass} passed, {$fail} failed\n";
 	exit( $fail > 0 ? 1 : 0 );
 }

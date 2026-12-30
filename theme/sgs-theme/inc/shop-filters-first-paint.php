@@ -232,6 +232,50 @@ function add_shop_segmented_label_style(): void {
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\add_shop_segmented_label_style', 21 );
 
 /**
+ * The product filters block split at its group headings: the content before the first, then each heading's opening
+ * tag followed by its group's own content.
+ *
+ * @param string $content Rendered product filters block.
+ * @return string[] Empty when the block holds no group heading.
+ */
+function split_shop_filter_groups( string $content ): array {
+	$parts = preg_split( '/(<h[1-6]\b[^>]*\bsgs-shop-filters__group-heading\b[^>]*>)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+	return is_array( $parts ) && count( $parts ) >= 3 ? $parts : array();
+}
+
+/**
+ * Marks the first group that has something to offer as the open one (`sgs-filter-open` on its heading) when
+ * WooCommerce hides the filter of the group that would otherwise open: the marked one, or the first.
+ *
+ * @param string $content Rendered product filters block.
+ * @return string
+ */
+function open_first_shown_shop_filter_group( $content ) {
+	if ( ! is_string( $content ) || false === strpos( $content, 'wc-block-product-filter--hidden' ) ) {
+		return $content;
+	}
+	$parts = split_shop_filter_groups( $content );
+	$first = 0;
+	for ( $i = 1, $n = count( $parts ); $i < $n; $i += 2 ) {
+		preg_match_all( '/<div\b[^>]*\bclass="([^"]*\bwp-block-woocommerce-product-filter-(?:attribute|price|rating|status|taxonomy)(?=[\s"])[^"]*)"/', $parts[ $i + 1 ], $filters );
+		$shown = array_filter( $filters[1], static fn( string $classes ): bool => false === strpos( $classes, 'wc-block-product-filter--hidden' ) );
+		if ( $filters[1] && ! $shown ) {
+			continue;
+		}
+		if ( 1 === preg_match( '/\bclass="[^"]*\bsgs-filter-open\b/', $parts[ $i ] ) ) {
+			return $content;
+		}
+		$first = $first ? $first : $i;
+	}
+	if ( $first > 1 || ( $first && false !== strpos( $content, 'sgs-filter-open' ) ) ) {
+		$parts[ $first ] = preg_replace( '/\bclass="/', 'class="sgs-filter-open ', $parts[ $first ], 1 );
+		return implode( '', $parts );
+	}
+	return $content;
+}
+add_filter( 'render_block_woocommerce/product-filters', __NAMESPACE__ . '\open_first_shown_shop_filter_group', 19 );
+
+/**
  * Prints each counted group's option number on its heading (`data-sgs-count`), for the stylesheet to draw
  * beside the heading before the script builds the group's own count.
  *
@@ -245,8 +289,8 @@ function add_shop_filter_group_counts( $content ) {
 	if ( ! is_string( $content ) || false === strpos( $content, 'sgs-filter-count' ) ) {
 		return $content;
 	}
-	$parts = preg_split( '/(<h[1-6]\b[^>]*\bsgs-shop-filters__group-heading\b[^>]*>)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
-	if ( ! is_array( $parts ) || count( $parts ) < 3 ) {
+	$parts = split_shop_filter_groups( $content );
+	if ( ! $parts ) {
 		return $content;
 	}
 	$out = $parts[0];
