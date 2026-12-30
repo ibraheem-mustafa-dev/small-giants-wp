@@ -1256,9 +1256,11 @@ export function ownFaults( draft, clone, leave = null ) {
 	// The part's own ground and, where each side has a ground of its own (a panel), its edge, corners and shadow.
 	// Where one side was read as its whole page and the other as the part alone, a box both draw is the part: its look is compared as that box's.
 	const partOf = ( one, other ) => other.root.h > 2 * one.root.h && one.items.some( ( i ) => 'box' === i.kind && by.has( i ) && [ 'x', 'y', 'w', 'h' ].every( ( k ) => near( i[ k ], one.root[ k ], 3 ) ) );
+	// A box of the whole page as wide as the part, about as tall and looking the same is that part, paired or not.
+	const sameIn = ( one, other, prop ) => other.root.h > 2 * one.root.h && other.items.some( ( i ) => 'box' === i.kind && near( i.x, one.root.x, 3 ) && near( i.w, one.root.w, 3 ) && near( i.h, one.root.h, one.root.h / 4 ) && undefined !== i[ prop ] && reads( prop, i[ prop ], one.root.look[ prop ] ) );
 	const [ paintD, paintC ] = partOf( draft, clone ) || partOf( clone, draft ) ? [] : [ draft.root.look, clone.root.look ];
 	for ( const prop of paintD && paintC ? [ 'ground', 'border', 'corners', 'shadow' ] : [] ) {
-		if ( undefined !== paintD[ prop ] && undefined !== paintC[ prop ] && ! reads( prop, paintD[ prop ], paintC[ prop ] ) && solid( paintD[ prop ] ) !== solid( paintC[ prop ] ) ) {
+		if ( undefined !== paintD[ prop ] && undefined !== paintC[ prop ] && ! reads( prop, paintD[ prop ], paintC[ prop ] ) && solid( paintD[ prop ] ) !== solid( paintC[ prop ] ) && ! sameIn( clone, draft, prop ) && ! sameIn( draft, clone, prop ) ) {
 			rows.push( { kind: 'box', region: 'page', name: 'the whole of this part', what: prop, draft: paintD[ prop ], clone: paintC[ prop ], at: Math.round( draft.root.y ), box: [ draft.root, clone.root ].map( ( z ) => [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( { id: paintC.id } ) } );
 		}
 	}

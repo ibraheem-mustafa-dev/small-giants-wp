@@ -180,11 +180,12 @@
 	{"file": "lib/after-clone-own.mjs", "find": "( two ? side : [ n ] ).forEach(", "replace": "( [ n ] ).forEach(", "why": "a pair that is not level is said twice"},
 	{"file": "lib/after-clone-own.mjs", "find": "/^(height|size)/.test( r.what ) ) || ( all.some( accounted ) ?", "replace": "/^(height|size)/.test( r.what ) ) || ( all.some( ( m ) => accounted( m ) || holdsLone( m, only ) ) ?", "why": "anything one side alone draws in a box hides the change of its height"},
 	{"file": "lib/after-clone-own.mjs", "find": "had < Math.min( above, below ) ? above + below - had : Math.min( above, below )", "replace": "above + below", "why": "a small thing in a large space answers for the whole growth of the space"},
+	{"file": "lib/after-clone-own.mjs", "find": " && ! sameIn( clone, draft, prop )", "replace": "", "why": "a part whose box was not paired is given the ground of the whole page"},
 	{"file": "lib/after-clone-own.mjs", "find": "told.has( k ) || rows.some(", "replace": "rows.some(", "why": "the height of a box is said again on every box round it"},
 	{"file": "lib/after-clone-own.mjs", "find": "kids.filter( said ).map(", "replace": "kids.map(", "why": "growth that no row explains hides the change of the box round it"},
 	{"file": "lib/after-clone-own.mjs", "find": "holds( k[ s ], i ) || over( k[ s ], i, 'y' ) > Math.min( k[ s ].h, i.h ) / 2 )", "replace": "holds( k[ s ], i ) )", "why": "a thing beside what both sides draw answers for the height of the box"},
 	{"file": "lib/after-clone-own.mjs", "find": "const [ paintD, paintC ] = partOf( draft, clone ) || partOf( clone, draft ) ? [] :", "replace": "const [ paintD, paintC ] =", "why": "a part read alone is given the ground of the other side's whole page"},
-	{"file": "lib/after-clone-own.mjs", "find": "other.root.h > 2 * one.root.h &&", "replace": "", "why": "a part read by itself on both sides never says its ground differs"},
+	{"file": "lib/after-clone-own.mjs", "find": "partOf = ( one, other ) => other.root.h > 2 * one.root.h &&", "replace": "partOf = ( one, other ) => ", "why": "a part read by itself on both sides never says its ground differs"},
 	{"file": "lib/after-clone-judge.mjs", "find": "if ( splitRuled( [ row ], [ e ] ).agreed.length ) {", "replace": "if ( true ) {", "why": "an entry about the colour of words agrees every difference"},
 	{"file": "lib/after-clone-judge.mjs", "find": "if ( e.textColour ) {", "replace": "if ( false ) {", "why": "a colour of words the register rules is listed as a difference"}
 ]

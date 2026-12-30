@@ -1276,6 +1276,9 @@ test( 'a part read as its whole page on one side and by itself on the other is n
 	const said = ( d ) => only( kinds( d, alone ), /the whole of this part/ );
 	assert.deepEqual( said( whole( 0, 5000 ) ), [] );
 	assert.equal( said( whole( 0, 300 ) ).length, 1, 'both by themselves' );
+	const page = ( ground ) => ( { ...page1( boxed( '', 0, 4000, 1440, 330, { ground } ), text( 'Contact us', 4040 ) ), root: { x: 0, y: 0, w: 1440, h: 5000, look: { ground: 'white' } } } );
+	const lone1 = { ...page1( text( 'Contact us', 40 ) ), root: { x: 0, y: 0, w: 1440, h: 300, look: { ground: 'navy' } } };
+	assert.deepEqual( [ 'navy', 'red' ].map( ( g ) => only( kinds( page( g ), lone1 ), /the whole of this part/ ).length ), [ 0, 1 ], 'the part found in the page by its place and its look' );
 } );
 
 test( 'a box of another height with nothing in it that says why says it itself; not where what it grew by lies under a band both sides show', () => {
