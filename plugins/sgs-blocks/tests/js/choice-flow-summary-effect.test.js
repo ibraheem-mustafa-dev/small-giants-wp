@@ -1,6 +1,7 @@
 /**
  * A chosen option's photo treatment (Spec 43 FR-43-24) reaches every summary picture: the stage photo and the narrow
- * row's thumbnail each get the effect class and the tag that names it.
+ * row's thumbnail each get the effect class and the tag that names it. What the class draws is tested in a browser
+ * (scripts/tests/test-choice-flow-summary-effect.mjs).
  */
 import { renderSummaryPanel } from '../../src/blocks/choice-flow/summary.js';
 import { buildSummary } from '../../src/blocks/choice-flow/summary-lines.js';
@@ -9,11 +10,6 @@ jest.mock( '../../src/blocks/choice-flow/summary-lines.js', () => ( {
 	buildSummary: jest.fn(),
 	formatMinor: () => '',
 } ) );
-
-const fs = require( 'fs' );
-const path = require( 'path' );
-
-const css = fs.readFileSync( path.resolve( __dirname, '../../src/blocks/choice-flow/style.css' ), 'utf8' );
 
 const PICTURES = [ 'sgs-choice-flow__summary-summary-media', 'sgs-choice-flow__summary-media' ];
 
@@ -50,13 +46,4 @@ test( 'a flow with no effect adds no tag', () => {
 	const flow = flowWithPictures();
 	render( flow, '', '' );
 	expect( flow.querySelector( '.sgs-choice-flow__summary-effect' ) ).toBeNull();
-} );
-
-test( 'the thumbnail holds the tag, and the showcase treatments cover it', () => {
-	const bare = css.replace( /\/\*[\s\S]*?\*\//g, '' );
-	const rule = bare.match( /\.sgs-choice-flow--layout-showcase \.sgs-choice-flow__summary-summary-media \{([^}]*)\}/ );
-	expect( rule[ 1 ] ).toMatch( /position:\s*relative/ );
-	[ 'dim', 'deepen', 'soften', 'brighten' ].forEach( ( effect ) => {
-		expect( bare ).toContain( `:is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-${ effect } ` );
-	} );
 } );

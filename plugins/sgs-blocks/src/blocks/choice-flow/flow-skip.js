@@ -41,6 +41,20 @@ export function updateSkipVisibility( flowRoot, targetIndex ) {
 }
 
 /**
+ * Add the product with no extras and close the pop-up the flow sits in: the
+ * skip link's press, and the pick of an "add to bag now" option. A failed add
+ * shows its error and leaves the pop-up open.
+ *
+ * @param {HTMLElement} flowRoot Flow wrapper element.
+ * @param {HTMLElement} buttonEl The pressed control.
+ */
+export async function addFrameAndClose( flowRoot, buttonEl ) {
+	if ( await addFrameToBag( buttonEl ) ) {
+		closeEnclosingModal( flowRoot );
+	}
+}
+
+/**
  * @param {HTMLElement} buttonEl The clicked `.sgs-choice-flow__skip-button`.
  */
 export async function handleSkipClick( buttonEl ) {
@@ -49,9 +63,7 @@ export async function handleSkipClick( buttonEl ) {
 		flowRoot &&
 		'1' === flowRoot.getAttribute( 'data-skip-adds-to-bag' )
 	) {
-		if ( await addFrameToBag( buttonEl ) ) {
-			closeEnclosingModal( flowRoot );
-		}
+		await addFrameAndClose( flowRoot, buttonEl );
 		return;
 	}
 	const optionEl = flowRoot

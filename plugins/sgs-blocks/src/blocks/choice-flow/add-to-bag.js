@@ -266,6 +266,18 @@ async function handleTerminalPurchase( buttonEl, redirectToCheckout ) {
 }
 
 /**
+ * The flow's add-to-bag ending, the one part that can put the product in the bag.
+ *
+ * @param {HTMLElement} flowRoot Flow wrapper element.
+ * @return {HTMLElement|null} The ending, or null when the flow has none.
+ */
+export function bagResultOf( flowRoot ) {
+	return flowRoot.querySelector(
+		'[data-action="add-to-bag"][data-endpoint]'
+	);
+}
+
+/**
  * N38 — the skip link's add: the bare frame (product and chosen variation,
  * no add-ons) goes to the bag through the same request the footer's "Add to
  * basket" sends.
@@ -278,9 +290,7 @@ export async function addFrameToBag( buttonEl ) {
 		return false;
 	}
 	const flowRoot = buttonEl.closest( FLOW_SELECTOR );
-	const resultEl = flowRoot
-		? flowRoot.querySelector( '[data-action="add-to-bag"][data-endpoint]' )
-		: null;
+	const resultEl = flowRoot ? bagResultOf( flowRoot ) : null;
 	if ( ! resultEl ) {
 		toastActions.showError(
 			'Sorry, this item could not be added to your bag.'

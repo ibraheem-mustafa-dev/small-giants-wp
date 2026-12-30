@@ -40,8 +40,8 @@ import {
 	routesToQuestionStep,
 } from './flow-routing.js';
 import { QUESTION_SELECTOR } from './flow-constants.js';
-import { addFrameToBag } from './add-to-bag.js';
-import { closeEnclosingModal } from './flow-modal.js';
+import { bagResultOf } from './add-to-bag.js';
+import { addFrameAndClose } from './flow-skip.js';
 import {
 	isMultiQuestion,
 	questionLimits,
@@ -87,22 +87,8 @@ function addsAtOnce( flowRoot, buttonEl ) {
 	return (
 		'pick' === advanceModeOf( flowRoot ) &&
 		buttonEl.hasAttribute( 'data-add-to-bag-now' ) &&
-		!! flowRoot.querySelector( '[data-action="add-to-bag"][data-endpoint]' )
+		!! bagResultOf( flowRoot )
 	);
-}
-
-/**
- * Add the product with no extras and close the pop-up the flow sits in, by the
- * calls the skip link makes (`flow-skip.js::handleSkipClick`). A failed add
- * shows its error and leaves the option picked, so Continue still works.
- *
- * @param {HTMLElement} flowRoot Flow wrapper element.
- * @param {HTMLElement} buttonEl The picked option.
- */
-async function addAndClose( flowRoot, buttonEl ) {
-	if ( await addFrameToBag( buttonEl ) ) {
-		closeEnclosingModal( flowRoot );
-	}
 }
 
 /**
@@ -163,7 +149,7 @@ export function handleOptionClick( buttonEl ) {
 	refreshPricePanel( flowRoot );
 
 	if ( addsAtOnce( flowRoot, buttonEl ) ) {
-		addAndClose( flowRoot, buttonEl );
+		addFrameAndClose( flowRoot, buttonEl );
 		return;
 	}
 	openInlineStep( flowRoot, currentStepEl );

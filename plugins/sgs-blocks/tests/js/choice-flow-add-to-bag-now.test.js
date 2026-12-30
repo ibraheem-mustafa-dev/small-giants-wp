@@ -7,6 +7,8 @@
 
 jest.mock( '../../src/blocks/choice-flow/add-to-bag.js', () => ( {
 	addFrameToBag: jest.fn(),
+	bagResultOf: ( flow ) =>
+		flow.querySelector( '[data-action="add-to-bag"][data-endpoint]' ),
 } ) );
 jest.mock( '../../src/blocks/choice-flow/flow-modal.js', () => ( {
 	closeEnclosingModal: jest.fn(),

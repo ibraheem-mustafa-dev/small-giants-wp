@@ -212,26 +212,36 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
-					<ResponsiveOverride
-						label={ __( 'Link tap height', 'sgs-blocks' ) }
-						value={ attributes.commerceNoteLinkMinHeight }
-						onChange={ ( obj ) =>
-							setAttributes( { commerceNoteLinkMinHeight: obj } )
-						}
-					>
-						{ ( { ownValue, setOwnValue } ) => (
-							<SgsLengthControl
-								presets={ false }
-								scale="spacing"
-								label={ __( 'Link tap height', 'sgs-blocks' ) }
-								hideLabelFromVision
-								value={ ownValue || '' }
-								placeholder="44px"
-								units={ TAP_UNITS }
-								onChange={ ( val ) => setOwnValue( val || '' ) }
-							/>
-						) }
-					</ResponsiveOverride>
+					{ /* Only a note that is just its link has a tap box; a link after words wraps with them (style.css). */ }
+					{ ! text && (
+						<ResponsiveOverride
+							label={ __( 'Link tap height', 'sgs-blocks' ) }
+							value={ attributes.commerceNoteLinkMinHeight }
+							onChange={ ( obj ) =>
+								setAttributes( {
+									commerceNoteLinkMinHeight: obj,
+								} )
+							}
+						>
+							{ ( { ownValue, setOwnValue } ) => (
+								<SgsLengthControl
+									presets={ false }
+									scale="spacing"
+									label={ __(
+										'Link tap height',
+										'sgs-blocks'
+									) }
+									hideLabelFromVision
+									value={ ownValue || '' }
+									placeholder="44px"
+									units={ TAP_UNITS }
+									onChange={ ( val ) =>
+										setOwnValue( val || '' )
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+					) }
 					<TextControl
 						label={ __( 'Link text', 'sgs-blocks' ) }
 						value={ linkLabel }
