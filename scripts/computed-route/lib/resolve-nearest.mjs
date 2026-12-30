@@ -30,12 +30,14 @@ export function nearestHome( rows, homeOf, slot ) {
 // Two settings can name their own element (`css_element`) on parts the block keeps apart while one placement set holds the
 // other's: a note box's own padding (the textarea) beside a fields' padding (the inputs and the textarea). The setting whose
 // placed parts are a strict subset of every rival's parts paints only what they share, so it is the narrower home.
+// Settings naming one element between them are left to the other tie rules.
 // rows: the settings a tie leaves (a flat tier row counts as its base setting); partsOf: base name -> Set of placed parts.
 // Returns the winning setting's rows, else every row.
 export function narrowestParts( rows, partsOf ) {
 	const base = ( r ) => ( 'flat_sibling' === r.tier_shape ? r.attr_name.replace( /(Tablet|Mobile)$/, '' ) : r.attr_name );
 	const names = [ ...new Set( rows.map( base ) ) ];
-	if ( names.length < 2 || ! rows.every( ( r ) => r.css_element ) ) {
+	const elements = new Set( rows.map( ( r ) => r.css_element ) );
+	if ( names.length < 2 || ! rows.every( ( r ) => r.css_element ) || elements.size < names.length ) {
 		return rows;
 	}
 	const parts = names.map( partsOf );

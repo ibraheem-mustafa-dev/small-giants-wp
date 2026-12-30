@@ -59,13 +59,15 @@ test( 'MUST FAIL: of two settings painting the note box, the one placed on the n
 	assert.deepEqual( [ ...new Set( r.writes.map( ( w ) => w.attr ) ) ], [ 'giftNotePadding' ] );
 } );
 
-test( 'negative control: equal or crossing part sets, and a setting naming no element, break no tie', () => {
+test( 'negative control: equal or crossing part sets, a shared element, and a setting naming no element, break no tie', () => {
 	const rows = [ { attr_name: 'a', css_element: 'x' }, { attr_name: 'b', css_element: 'y' } ];
 	const placed = ( sets ) => ( name ) => new Set( sets[ name ] );
 	assert.deepEqual( narrowestParts( rows, placed( { a: [ 'p' ], b: [ 'p', 'q' ] } ) ), [ rows[ 0 ] ] );
 	assert.equal( narrowestParts( rows, placed( { a: [ 'p' ], b: [ 'p' ] } ) ), rows );
 	assert.equal( narrowestParts( rows, placed( { a: [ 'p', 'r' ], b: [ 'p', 'q', 's' ] } ) ), rows );
 	assert.equal( narrowestParts( rows, placed( { a: [], b: [ 'p' ] } ) ), rows );
+	const shared = [ { attr_name: 'a', css_element: 'x' }, { attr_name: 'b', css_element: 'x' } ];
+	assert.equal( narrowestParts( shared, placed( { a: [ 'p' ], b: [ 'p', 'q' ] } ) ), shared, 'one element between them: a longhand beside its shorthand' );
 	const bare = [ { attr_name: 'columns' }, { attr_name: 'b', css_element: 'y' } ];
 	assert.equal( narrowestParts( bare, placed( { columns: [ 'p' ], b: [ 'p', 'q' ] } ) ), bare );
 } );
