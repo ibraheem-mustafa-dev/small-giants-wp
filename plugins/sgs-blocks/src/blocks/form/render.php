@@ -100,19 +100,33 @@ if ( $form_is_linked && null === $referenced_form ) {
 }
 
 if ( null !== $referenced_form ) {
-	// The saved form's slug IS its identity (Spec 42 §2): the definition's
-	// root sgs/form block renders with formId set to the post's slug, whatever
-	// its stored Form ID says, so submissions, rate limits and the submit
-	// handler's resolve_form() lookup always key on the slug.
-	$form_markup = '';
-	foreach ( parse_blocks( $referenced_form->post_content ) as $definition_block ) {
-		if ( 'sgs/form' === $definition_block['blockName'] ) {
-			$definition_block['attrs']['formId']       = $referenced_form->post_name;
-			$definition_block['attrs']['formIsLinked'] = false;
-			// A link can land on this form: its `arrived` state (view.js) is published through this module, for the Custom CSS of
-			// the box holding the form to paint.
-			wp_enqueue_script_module( '@sgs/motion-state-loader' );
+	// The saved form's slug IS its identity (Spec 42 §2): the first sgs/form block in the definition, however deeply a
+	// box holds it, renders with formId set to the post's slug, whatever its stored Form ID says, so submissions, rate
+	// limits and the submit handler's resolve_form() lookup always key on the slug. The walk edits the parsed blocks in
+	// place, so whatever holds the form renders round it (Sgs_Nav_Menu_Source::find_block_recursive returns a copy).
+	$sgs_name_form = static function ( array &$blocks ) use ( &$sgs_name_form, $referenced_form ): bool {
+		foreach ( $blocks as &$definition_block ) {
+			if ( 'sgs/form' === $definition_block['blockName'] ) {
+				$definition_block['attrs']['formId']       = $referenced_form->post_name;
+				$definition_block['attrs']['formIsLinked'] = false;
+				return true;
+			}
+			if ( ! empty( $definition_block['innerBlocks'] ) && $sgs_name_form( $definition_block['innerBlocks'] ) ) {
+				return true;
+			}
 		}
+		return false;
+	};
+
+	$definition_blocks = parse_blocks( $referenced_form->post_content );
+	if ( $sgs_name_form( $definition_blocks ) ) {
+		// A link can land on this form: its `arrived` state (view.js) is published through this module, for the Custom CSS
+		// of the box holding the form to paint.
+		wp_enqueue_script_module( '@sgs/motion-state-loader' );
+	}
+
+	$form_markup = '';
+	foreach ( $definition_blocks as $definition_block ) {
 		$form_markup .= render_block( $definition_block );
 	}
 	echo $form_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_block() output is core-trusted block HTML, same provenance as modalRef's do_blocks() pattern (modal/render.php).

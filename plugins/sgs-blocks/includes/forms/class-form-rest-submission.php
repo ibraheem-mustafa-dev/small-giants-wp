@@ -18,6 +18,8 @@ namespace SGS\Blocks\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/class-sgs-nav-menu-source.php';
+
 /**
  * Public form submission REST handler.
  */
@@ -30,7 +32,8 @@ class Form_REST_Submission {
 	 *   1. Honeypot trap     — return fake 200.
 	 *   2. Form-config fetch — CPT-linked forms (Spec 42 Phase 1) read requireLogin/
 	 *                          rateLimit straight from the published `sgs_form` post's
-	 *                          `sgs/form` block attrs (durable, cache-independent);
+	 *                          first `sgs/form` block at any depth (durable,
+	 *                          cache-independent);
 	 *                          unlinked forms fall through to the existing transient
 	 *                          lookup. Both sources refuse 503 if unresolvable (FR-42-0
 	 *                          — never guess requireLogin true or false when the config
@@ -106,14 +109,8 @@ class Form_REST_Submission {
 				'confirmationMessage' => (string) ( $form_config['confirmationMessage'] ?? '' ),
 			);
 		} else {
-			$form_block = null;
-
-			foreach ( \parse_blocks( $cpt_form_post->post_content ) as $block ) {
-				if ( 'sgs/form' === $block['blockName'] ) {
-					$form_block = $block;
-					break;
-				}
-			}
+			// The first sgs/form block however deeply a box holds it: the same block render.php names with the post's slug.
+			$form_block = \SGS_Nav_Menu_Source::find_block_recursive( \parse_blocks( $cpt_form_post->post_content ), 'sgs/form' );
 
 			if ( null === $form_block ) {
 				return new \WP_Error(
