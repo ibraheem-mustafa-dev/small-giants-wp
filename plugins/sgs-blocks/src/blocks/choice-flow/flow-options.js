@@ -95,8 +95,8 @@ function addsAtOnce( flowRoot, buttonEl ) {
  * An option that has been added to the bag is no longer the pending pick: it is
  * unmarked, its answer leaves the stage and Continue goes back to waiting, so
  * the next press (on the page, or in the pop-up opened again) does not carry the
- * same option on to a second add. A shopper who has moved to another step while
- * the add ran keeps that step as it is.
+ * same option on to a second add. A shopper who has picked another option, or
+ * moved to another step, while the add ran keeps that pick or step as it is.
  *
  * @param {HTMLElement} flowRoot  Flow wrapper element.
  * @param {HTMLElement} buttonEl  The added option.
@@ -104,6 +104,9 @@ function addsAtOnce( flowRoot, buttonEl ) {
  * @param {number}      stepIndex The option's step index.
  */
 function releaseAddedPick( flowRoot, buttonEl, stepEl, stepIndex ) {
+	if ( ! buttonEl.classList.contains( SELECTED_CLASS ) ) {
+		return;
+	}
 	buttonEl.classList.remove( SELECTED_CLASS );
 	buttonEl.setAttribute( 'aria-pressed', 'false' );
 	if ( stepEl.hidden ) {

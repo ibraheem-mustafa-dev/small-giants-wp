@@ -43,6 +43,11 @@ const {
 	handleContinueClick,
 } = require( '../../src/blocks/choice-flow/flow-options.js' );
 
+const {
+	getPlainAnswers,
+	recordPlainAnswer,
+} = require( '../../src/blocks/choice-flow/flow-fields.js' );
+
 const SELECTED = 'sgs-choice-flow-question__option-button--selected';
 
 /**
@@ -121,6 +126,35 @@ describe( 'an option that adds the product with no extras', () => {
 		await settle();
 		expect( bare.classList.contains( SELECTED ) ).toBe( false );
 		expect( next.hidden ).toBe( false );
+	} );
+
+	it( 'keeps the answer of another option the shopper picked while the add ran', async () => {
+		let finish;
+		addFrameToBag.mockReturnValue(
+			new Promise( ( done ) => ( finish = done ) )
+		);
+		recordOptionAnswer.mockImplementation( ( root, button, index ) =>
+			recordPlainAnswer(
+				root,
+				index,
+				button.closest( '.sgs-form-step' ),
+				button
+			)
+		);
+		const { bare, lens } = flow( 'pick' );
+		const root = document.querySelector( '[data-advance-mode]' );
+		bare.closest( '.sgs-form-step' ).dataset.stepLabel = 'Lens';
+		bare.dataset.value = 'Frame only';
+		lens.dataset.value = 'Reading';
+		handleOptionClick( bare );
+		handleOptionClick( lens );
+		finish( true );
+		await settle();
+		recordOptionAnswer.mockReset();
+		expect( lens.classList.contains( SELECTED ) ).toBe( true );
+		expect( getPlainAnswers( root ).map( ( a ) => a.value ) ).toEqual(
+			[ 'Reading' ]
+		);
 	} );
 
 	it( 'leaves the pop-up open with the option picked when the add fails', async () => {
