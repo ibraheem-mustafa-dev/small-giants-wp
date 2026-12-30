@@ -6,9 +6,6 @@ import path from 'node:path';
 import { DRAWN_PX } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 
-// Most rounds of reading every view again after a rule was dropped.
-const ROUNDS = 3;
-
 // The measures of one view that stand further from the draft than on the page without the pass, as [ { key, id } ]. A space over `most` is
 // a layout or a wrong pairing, which says nothing about a rule.
 export const worseThan = ( none, now, most ) => Object.entries( none ).flatMap( ( [ key, was ] ) => Object.entries( was )
@@ -16,14 +13,16 @@ export const worseThan = ( none, now, most ) => Object.entries( none ).flatMap( 
 	.map( ( [ id ] ) => ( { key, id } ) ) );
 
 // All kept rules of one width together in every view, as the block will print them. A view that stands worse than the page without the
-// pass loses the one rule whose absence leaves the fewest measures worse, until none is worse or no single rule explains it.
+// pass loses the one rule whose absence leaves the fewest measures worse, until none is worse or no single rule explains it. Every view is
+// read again until a round drops nothing, so `off` always holds the rules that stay; a round only takes rules away, so it ends.
 // `views( visit )` opens the views; `read( pages, rules )` resolves { key: { id: distance } }. Resolves the rules that stay and, for the
 // check after the write, what every view reads with exactly those: { rules, off: { view: distances } }.
 export async function keepTogether( { views, rules, read, most, log = () => {} } ) {
 	let kept = rules;
-	let off = {};
-	for ( let round = 0; round < ROUNDS; round++ ) {
-		const before = kept.length;
+	let off;
+	let before;
+	do {
+		before = kept.length;
 		off = {};
 		await views( async ( { draft, live, view } ) => {
 			const pages = { draft, live };
@@ -55,10 +54,7 @@ export async function keepTogether( { views, rules, read, most, log = () => {} }
 			}
 			off[ view ] = now;
 		} );
-		if ( kept.length === before ) {
-			break;
-		}
-	}
+	} while ( kept.length < before );
 	return { rules: kept, off };
 }
 

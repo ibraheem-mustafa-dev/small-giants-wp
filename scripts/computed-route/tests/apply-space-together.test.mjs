@@ -45,6 +45,24 @@ test( 'MUST FAIL: rules judged one view at a time are judged together in every v
 	assert.deepEqual( off, { rest: { r: { 'gapy1>2': 6 } }, step: { r: { 'gapy1>2': 0 } } } );
 } );
 
+test( 'MUST FAIL: a rule dropped in the third round leaves no view measured with it', async () => {
+	// Each round the later view speaks against one more rule, because the one before it hid the harm.
+	const rules = [ '.a', '.b', '.c' ].map( ( selector ) => ( { key: 'r', selector, prop: 'margin-top', value: 4 } ) );
+	let round = 0;
+	const views = async ( visit ) => {
+		round++;
+		await visit( { live: 'rest', view: 'rest' } );
+		await visit( { live: 'step', view: 'step' } );
+	};
+	const read = async ( { live }, list ) => ( { r: { 'gapy1>2': 'step' === live && list.length > 3 - round ? 9 : list.length } } );
+	const { rules: kept, off } = await keepTogether( { views, rules, most: 48, read: async ( p, list ) => {
+		const of = await read( p, list );
+		return list.length ? of : { r: { 'gapy1>2': 3 } };
+	} } );
+	assert.deepEqual( [ kept.length, round ], [ 0, 4 ] );
+	assert.deepEqual( off, { rest: { r: { 'gapy1>2': 3 } }, step: { r: { 'gapy1>2': 3 } } } );
+} );
+
 test( 'negative control: rules that harm no view all stay, and a space too large to be one says nothing', async () => {
 	const rules = [ { key: 'r', selector: '.a' }, { key: 'r', selector: '.b' } ];
 	const { rules: kept } = await keepTogether( { views: ( visit ) => visit( { view: 'rest' } ), rules, most: 48, read: async ( p, list ) => ( { r: { 'gapy1>2': 5 - list.length, 'gapy2>3': list.length ? 300 : 200 } } ) } );
@@ -64,6 +82,7 @@ test( 'MUST FAIL: after the write a failed reading takes back the rule it names 
 	assert.equal( out.ok, true );
 	assert.deepEqual( out.rewrite.writes, [ '.a' ] );
 	assert.match( said.join(), /takes back \.b\{color:red\}/ );
+	assert.match( out.note, /not read again/ );
 	assert.deepEqual( judged( 'gapy1>2', 5 ).out.rewrite.writes, [ '.b' ] );
 } );
 
@@ -72,6 +91,7 @@ test( 'negative control: a reading no rule holds takes nothing back and is named
 	assert.equal( out.ok, true );
 	assert.equal( out.rewrite, undefined );
 	assert.match( said.join(), /no rule holds them: 1440 rest h9/ );
+	assert.match( out.note, /reads 1 measures further .* 1440 rest h9/ );
 	assert.deepEqual( rulesNamed( [ { width: 768, view: 'rest', id: 'h9' } ], [ { width: '1440', view: 'rest', prop: 'h9' } ] ), [] );
 } );
 

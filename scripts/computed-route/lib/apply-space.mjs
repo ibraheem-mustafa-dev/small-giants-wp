@@ -521,8 +521,8 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 	'y' === axis && down.forEach( ( e, i ) => {
 		const first = down[ i - 1 ] ?? e.firstElementChild;
 		first && ( forcedBy( e, 'margin-top' ) || forcedBy( e, 'padding-top' ) ) && push( first, 'margin-top', margin( first, 'top' ) + delta );
-	} );	last && push( last, `margin-${ end }`, margin( last, end ) + delta );
-
+	} );
+	last && push( last, `margin-${ end }`, margin( last, end ) + delta );
 	return out;
 };
 
@@ -865,7 +865,8 @@ export function judgeSpaces( ops, before, after ) {
 }
 
 // The verdict on one block's write, rule by rule. A failed reading takes back the rules it names (apply-space-close.mjs::rulesNamed) and
-// the block keeps the rest, as the op `rebuild( rules )` gives; one that names no rule takes nothing back.
+// the block keeps the rest, as the op `rebuild( rules )` gives; one that names no rule takes nothing back. `note` says, for the block's row,
+// what its write leaves open: the measures no rule holds, and that a block written again was not read again.
 export function judgeRules( { op, before, after, rules, rebuild, log = () => {} } ) {
 	const [ judged ] = judgeSpaces( [ op ], before, after );
 	if ( judged.ok ) {
@@ -874,13 +875,14 @@ export function judgeRules( { op, before, after, rules, rebuild, log = () => {} 
 	const mine = rules.filter( ( r ) => r.key === op.ref );
 	const named = rulesNamed( mine, judged.results );
 	const loose = judged.results.filter( ( r ) => ! rulesNamed( mine, [ r ] ).length );
-	loose.length && log( `${ op.surface }: ${ op.ref } reads ${ loose.length } measures further from the draft than when tried, and no rule holds them: ${ loose.slice( 0, 3 ).map( ( r ) => `${ r.width } ${ r.view } ${ r.prop }` ).join( ', ' ) }` );
+	const open = loose.length ? `reads ${ loose.length } measures further from the draft than when tried, and no rule holds them: ${ loose.slice( 0, 3 ).map( ( r ) => `${ r.width } ${ r.view } ${ r.prop }` ).join( ', ' ) }` : '';
+	open && log( `${ op.surface }: ${ op.ref } ${ open }` );
 	if ( ! named.length ) {
-		return { ...judged, ok: true };
+		return { ...judged, ok: true, note: open };
 	}
 	log( `${ op.surface }: ${ op.ref } takes back ${ named.map( ( r ) => `${ ruleText( r ) } at ${ r.width }` ).join( ', ' ) }` );
 	const rewrite = rebuild( mine.filter( ( r ) => ! named.includes( r ) ) );
-	return rewrite ? { ...judged, ok: true, rewrite } : judged;
+	return rewrite ? { ...judged, ok: true, rewrite, note: [ open, 'written again without the rules taken back, and not read again' ].filter( Boolean ).join( '; ' ) } : judged;
 }
 
 // The whole step for a run's surfaces, after every other write: measure, write, measure the written page and take back what did
@@ -920,8 +922,8 @@ export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, 
 			return judgeRules( { op, before: off, after: reads[ op.surface ].off, rules, log, rebuild: ( left ) => spaceOps( { surface: s, rules: left, words: words[ op.ref ] ? { [ op.ref ]: words[ op.ref ] } : {}, saved: savedOn( s ), db } )[ 0 ] } );
 		} ),
 	} );
-	for ( const { op, rewrite } of judged.filter( ( j ) => j.rewrite ) ) {
-		rows.filter( ( r ) => r.ref === op.ref && r.surface === op.surface && 'written' === r.status ).forEach( ( r ) => ( r.why = rewrite.why ) );
+	for ( const { op, rewrite, note } of judged.filter( ( j ) => j.note ) ) {
+		rows.filter( ( r ) => r.ref === op.ref && r.surface === op.surface && 'written' === r.status ).forEach( ( r ) => ( r.why = `${ ( rewrite ?? op ).why } (${ note })` ) );
 	}
 	for ( const { op } of judged.filter( ( j ) => ! j.ok ) ) {
 		rows.filter( ( r ) => r.ref === op.ref && r.surface === op.surface ).forEach( ( r ) => ( r.status = 'no-effect' ) );
