@@ -254,8 +254,43 @@ function tiers( widths, valueAt ) {
 // The dot's press box where the block saves no size for it (the block's style.css).
 const DOT_BOX = 44;
 
+// The bottom padding of the draft's cards row (the block's own element as read) where the dots stand below that row: the space
+// measured from the cards to the dots then holds it.
+function paddingInGap( row, dot ) {
+	return drawn( row ) && row.rect.y + row.rect.h <= dot.rect.y + TOL ? parseFloat( row.styles?.[ 'padding-bottom' ] ) || 0 : 0;
+}
+
+// Takes that padding off the block's own bottom padding, which would otherwise hold it a second time under the dots. `held`:
+// per width the padding now inside the gap; a width with none measured keeps the wider one's. A tier is written where its
+// result differs from what it would inherit.
+function takeHeldPadding( { out, node, rec, ref, held, widths } ) {
+	const saved = node.attributes?.padding;
+	if ( ! saved || ! Object.values( held ).some( Boolean ) ) {
+		return;
+	}
+	const next = structuredClone( saved );
+	let [ own, inGap, written ] = [ null, 0, null ];
+	for ( const w of widths.filter( ( x ) => TIER_OF[ x ] ) ) {
+		const tier = TIER_OF[ w ];
+		own = saved[ tier ]?.bottom ?? own;
+		inGap = held[ w ] ?? inGap;
+		const px = /^(\d*\.?\d+)px$/.exec( String( own ?? '' ) );
+		const value = px ? `${ Math.max( 0, Math.round( 100 * ( px[ 1 ] - inGap ) ) / 100 ) }px` : own;
+		if ( px && value !== ( written ?? own ) || saved[ tier ]?.bottom !== undefined ) {
+			next[ tier ] = { ...( next[ tier ] || {} ), bottom: value };
+		}
+		written = value;
+	}
+	if ( JSON.stringify( next ) === JSON.stringify( saved ) ) {
+		return;
+	}
+	const set = setAttr( node, { attr: 'padding', value: next, merge: 'replace' } );
+	out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-bottom', attr: 'padding', before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: 'the cards row\'s bottom padding, now inside the dots gap' } );
+}
+
 // The space between the cards and the dots under them, on a block whose dots declaration names the setting that holds it. The
-// cards are the block's child records; where the dots stand above a card's foot, or are not drawn, nothing is written.
+// cards are the block's child records; where the dots stand above a card's foot, or are not drawn, nothing is written. A card's
+// foot is its laid-out one (`layoutRect`), not that of a tilted card's drawn box.
 function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, dotsRowOf } ) {
 	const widths = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a );
 	for ( const rec of nodes ) {
@@ -266,12 +301,17 @@ function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, d
 		}
 		const dots = rec.targets.filter( ( t ) => atPart( String( t.slot ?? '' ).replace( /::(before|after)$/, '' ), rec.name, row.part ) );
 		const cards = ( rec.children || [] ).map( ( i ) => nodes[ i ]?.targets.find( ( t ) => ! t.slot ) ).filter( Boolean );
+		const root = rec.targets.find( ( t ) => ! t.slot && ! t.state );
+		const held = {};
 		let box = DOT_BOX;
 		const value = tiers( widths, ( w ) => {
 			box = parseFloat( node.attributes?.[ `${ row.prefix }ButtonSize` ]?.[ TIER_OF[ w ] ] ) || box;
 			const dot = dots.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).find( drawn );
-			const feet = cards.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).filter( drawn ).map( ( s ) => s.rect.y + s.rect.h );
+			const feet = cards.map( ( t ) => reads.widths[ w ]?.[ t.id ] ).filter( drawn ).map( ( s ) => ( s.layoutRect ?? s.rect ) ).map( ( r ) => r.y + r.h );
 			const space = dot && feet.length ? dot.rect.y - Math.max( ...feet ) : -1;
+			if ( space >= 0 ) {
+				held[ w ] = paddingInGap( root && reads.widths[ w ]?.[ root.id ], dot );
+			}
 			return space >= 0 ? `${ Math.max( 0, Math.round( space - Math.max( 0, box - dot.rect.h ) / 2 ) ) }px` : null;
 		} );
 		if ( ! Object.keys( value ).length ) {
@@ -279,6 +319,7 @@ function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, d
 		}
 		const set = setAttr( node, { attr: row.gapAttr, value, merge: 'replace' } );
 		out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'margin-top', attr: row.gapAttr, before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: 'the space between the cards and the dots row under them' } );
+		declares( rec.name, 'padding' ) && takeHeldPadding( { out, node, rec, ref: refOf( node ), held, widths } );
 	}
 }
 

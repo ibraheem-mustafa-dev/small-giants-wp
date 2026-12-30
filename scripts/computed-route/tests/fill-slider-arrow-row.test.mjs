@@ -317,3 +317,23 @@ test( 'MUST FAIL: the space between the cards and the dots is written to the dot
 	assert.equal( at( { set: { showDots: false } } ), undefined );
 	assert.equal( at( { row: () => null } ), undefined );
 } );
+
+test( 'MUST FAIL: the dots gap is measured from the cards\' laid-out foot, and the row padding it holds leaves the block padding', () => {
+	const at = ( { dotY = 624, rowBottom = 24, padding = { desktop: { top: '14px', bottom: '24px' } }, narrow = null } = {} ) => {
+		const nodes = [
+			{ index: 0, name: NAME, targets: [ { id: 'row', slot: '' }, { id: 'd', slot: `.sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > ${ nth( NAME, 'dot', 1 ) }::before` } ], children: [ 1 ] },
+			{ index: 1, name: 'sgs/testimonial', targets: [ { id: 'card', slot: '' } ] },
+		];
+		const flat = [ { ref: 's', attributes: { dotButtonSize: { desktop: '12px' }, padding: structuredClone( padding ) } }, { ref: 'c', attributes: {} } ];
+		const read = ( y, pad ) => ( { row: { ...R( 80, 280, 440, 344 ), styles: { 'padding-bottom': `${ pad }px` } }, d: R( 500, y, 12, 12 ), card: { rect: { x: 98, y: 296, w: 404, h: 308 }, layoutRect: { x: 100, y: 300, w: 400, h: 300 } } } );
+		const reads = { widths: { 1440: read( dotY, rowBottom ), ...( narrow ? { 375: read( narrow.dotY, narrow.rowBottom ) } : {} ) } };
+		sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: () => true, defaultOf: () => undefined, arrowRowOf: () => null } );
+		return [ flat[ 0 ].attributes.gap, flat[ 0 ].attributes.padding ];
+	};
+	assert.deepEqual( at(), [ { desktop: '24px' }, { desktop: { top: '14px', bottom: '0px' } } ] );
+	// Opposite: a row with no bottom padding, and dots that stand inside the row's own padded box.
+	assert.deepEqual( at( { rowBottom: 0 } )[ 1 ], { desktop: { top: '14px', bottom: '24px' } } );
+	assert.deepEqual( at( { dotY: 610 } )[ 1 ], { desktop: { top: '14px', bottom: '24px' } } );
+	// A narrower width whose dots stand inside the row keeps its padding.
+	assert.deepEqual( at( { narrow: { dotY: 610, rowBottom: 24 } } )[ 1 ], { desktop: { top: '14px', bottom: '0px' }, mobile: { bottom: '24px' } } );
+} );
