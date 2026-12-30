@@ -2,14 +2,37 @@
 // among them), and the block prints that part as a wrapping flex row, where each piece drops to a line of its own as one box. The
 // part is written back to running text in the block's Custom CSS: the part a block, its children inline, with a space between them
 // in place of the row's gap. Only a part the block's own stylesheet lays out as a wrapping row, and the draft draws as a block with
-// its own words and inline pieces, is written.
+// its own words and inline pieces, is written. The box that holds the line takes the draft line's own type: a text box draws its
+// words on its own font's line, which the wrapping row it replaces did not.
 import { setAttr } from './tree.mjs';
 import { sheetOf, lastOf, wordsOf } from './block-sheet.mjs';
-import { scopedCssPuts } from './fill-width-gate.mjs';
+import { scopedCssPuts, mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
 
 const PART = /^\.sgs-[\w-]+__[\w-]+$/;
 const found = ( reads, w, id ) => ( reads.widths[ w ]?.[ id ]?.missing ? null : reads.widths[ w ]?.[ id ]?.styles );
 const finderOf = ( t ) => ( 'string' === typeof t.finder ? t.finder : JSON.stringify( t.finder ) );
+const TIER_OF = { 768: 'tablet', 375: 'mobile' };
+
+// The line's own font size, and its font family where the block's own box is read in another, on `sel`: the widest look, then a
+// media rule for each narrower width that reads another size or family.
+function lineType( looks, rootStyles, sel ) {
+	const typed = ( { w, s } ) => {
+		const family = s.styles[ 'font-family' ];
+		const own = family && rootStyles( w )?.[ 'font-family' ];
+		return [ s.styles[ 'font-size' ] ? `font-size:${ s.styles[ 'font-size' ] } !important;` : '', own && own !== family ? `font-family:${ family } !important;` : '' ].join( '' );
+	};
+	const [ widest, ...narrower ] = looks.map( ( l ) => ( { w: l.w, body: typed( l ) } ) );
+	if ( ! widest.body && narrower.every( ( l ) => ! l.body ) ) {
+		return '';
+	}
+	let held = widest.body;
+	const rules = widest.body ? [ `${ sel }{${ widest.body }}` ] : [];
+	for ( const { w, body } of narrower ) {
+		body && body !== held && TIER_OF[ w ] && rules.push( mediaRule( TIER_RANGES[ TIER_OF[ w ] ], `${ sel }{${ body }}` ) );
+		held = body || held;
+	}
+	return rules.join( ' ' );
+}
 
 // Whether the block's stylesheet lays the part, plain or as one of its modifiers, out as a flex row that wraps.
 export function wrapsAsRow( block, part, sheet = sheetOf( block ) ) {
@@ -39,7 +62,9 @@ export function runningLineWrites( { nodes, flat, refOf, reads, declares, sheet 
 			}
 			const height = looks[ 0 ].s.styles[ 'line-height' ] || 'normal';
 			const sel = `& ${ part.slot }`;
-			const css = `${ sel }{display:block !important;line-height:${ height } !important;} ${ sel }>*{display:inline !important;line-height:inherit !important;} ${ sel }>*+*::before{content:" ";}`;
+			const root = rec.targets.find( ( t ) => ! t.state && '' === ( t.slot ?? '' ) );
+			const type = lineType( looks, ( w ) => ( root ? found( reads, w, root.id ) : null ), sel );
+			const css = `${ sel }{display:block !important;line-height:${ height } !important;} ${ sel }>*{display:inline !important;line-height:inherit !important;} ${ sel }>*+*::before{content:" ";}${ type ? ` ${ type }` : '' }`;
 			const puts = scopedCssPuts( node, { css, label: `${ part.slot }: one running line of words`, index: rec.index, why: 'running-line' } );
 			for ( const put of puts ) {
 				const set = setAttr( node, { attr: put.attr, value: put.value, merge: 'replace' } );

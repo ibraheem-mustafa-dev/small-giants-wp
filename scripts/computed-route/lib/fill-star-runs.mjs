@@ -2,11 +2,15 @@
 // one that makes the block's row as wide as the draft's typed stars. A typed star is narrower than its font size, and a picture
 // fills its box, so the font size read off the draft would draw the row wider than the draft does. On a setting held per device
 // a run repeated card after card sizes the card stars (`starSize`) and a run drawn once the header's (`aggregateStarSize`); a
-// setting that holds one number takes the desktop size of the node's run.
+// setting that holds one number takes the desktop size of the node's run. A typed run is also a line of text, taller than its
+// pictures: the block's rating row takes that line's height as its minimum, unless another element on the run's own line already
+// makes the row as tall.
 import { templateKey } from './fact-key.mjs';
 import { setAttr } from './tree.mjs';
+import { scopedCssPuts, mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
 
 const RUN = /^[\u2605\u2606]{3,}$/;
+const RATING_SLOT = /^\.sgs-[\w-]+__(rating|stars)$/;
 const TIERS = [ [ '1440', 'desktop' ], [ '768', 'tablet' ], [ '375', 'mobile' ] ];
 
 // The gap the block's own star row draws between two stars (calibrated default paint), in px: the row is the slot named
@@ -40,6 +44,46 @@ export function starRuns( inventory, root ) {
 // The settings that size a block's drawn stars: whether each takes the run repeated card after card (`aggregateStarSize` the
 // one drawn once). A setting holding one number takes either.
 const SIZES = [ [ 'starSize', true ], [ 'aggregateStarSize', false ], [ 'ratingSize', true ] ];
+
+// The typed line's height at `width` where the row drawn for the block's stars would otherwise be shorter, else null: the pictures
+// (`size`px) do not fill it, and no sibling on the run's own line (one that spans the run's middle) is as tall.
+const lineOfRun = ( inventory, e, width, size ) => {
+	const height = parseFloat( e.resolved?.[ width ]?.height );
+	const box = e.box?.[ width ];
+	if ( ! ( height > size + 0.5 ) ) {
+		return null;
+	}
+	const middle = box?.y + box?.h / 2;
+	const beside = ( inventory?.elements || [] ).some( ( s ) => s.parentKey === e.parentKey && s.key !== e.key && s.box?.[ width ] && s.box[ width ].y <= middle && s.box[ width ].y + s.box[ width ].h >= middle && s.box[ width ].h >= height );
+	return beside ? null : e.resolved[ width ].height;
+};
+
+// The rating row's minimum height on one node: the desktop rule, then a media rule for a narrower width whose typed line differs.
+function rowHeightWrites( out, { n, node, ref, inventory, run, size } ) {
+	const slot = ( n.targets || [] ).find( ( t ) => ! t.state && RATING_SLOT.test( String( t.slot ?? '' ) ) )?.slot;
+	if ( ! slot ) {
+		return;
+	}
+	let held = null;
+	const rules = [];
+	const widths = [];
+	for ( const [ width, tier ] of TIERS ) {
+		const height = lineOfRun( inventory, run, width, size );
+		if ( height && height !== held ) {
+			const rule = `& ${ slot }{min-height:${ height };}`;
+			rules.push( held || 'desktop' !== tier ? mediaRule( TIER_RANGES[ tier ], rule ) : rule );
+		}
+		height && widths.push( Number( width ) );
+		held = height || held;
+	}
+	if ( ! rules.length ) {
+		return;
+	}
+	for ( const put of scopedCssPuts( node, { css: rules.join( ' ' ), label: `${ slot }: the typed stars' line`, index: n.index, why: 'star-run' } ) ) {
+		const set = setAttr( node, { attr: put.attr, value: put.value, merge: 'replace' } );
+		out.writes.push( { node: ref, index: n.index, block: n.name, slot, prop: 'min-height', attr: put.attr, before: set.before, after: set.after, widths, how: 'star-run', note: put.prop } );
+	}
+}
 
 // Writes the star sizes on every node whose block has them. nodes: skeletonNodes(); flat: tree nodes by index; refOf: tree
 // node to ref; inventory: the surface's skeleton inventory; schemaOf( block ): its attributes; calFor( name, rec ): its
@@ -79,6 +123,7 @@ export function starRunWrites( { nodes, flat, refOf, inventory, schemaOf, calFor
 			const node = flat[ n.index ];
 			const { before, after } = setAttr( node, { attr, value: one ? parseFloat( value.desktop ) : value } );
 			out.writes.push( { node: refOf( node ), index: n.index, block: n.name, slot: '', prop: `text star run (${ count } stars, ${ lettersWide( e, '1440' ) }px wide)`, attr, before, after, widths: ( one ? [ TIERS[ 0 ] ] : TIERS ).map( ( [ w ] ) => Number( w ) ), how: 'star-run' } );
+			'ratingSize' === attr && rowHeightWrites( out, { n, node, ref: refOf( node ), inventory, run: e, size: parseFloat( value.desktop ) } );
 		}
 	}
 	return out;

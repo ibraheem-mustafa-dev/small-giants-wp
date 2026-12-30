@@ -26,3 +26,15 @@ test( 'a draft row, a part with no words of its own, a boxed piece and a block t
 	assert.equal( run( { sheet: () => [ { selectors: [ '.sgs-card__footer' ], body: 'display:flex;' } ] } ), '' );
 	assert.equal( wrapsAsRow( 'sgs/card', PART, SHEET() ), true );
 } );
+
+test( 'MUST FAIL: the box that holds the line takes the draft line\'s own font size, and its family where the block reads another', () => {
+	const flat = [ { name: 'sgs/card', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/card', targets: [ { id: 'r', slot: '', finder: 'card' }, { id: 'p', slot: PART, finder: 'line' }, { id: 'n', slot: `${ PART } > .sgs-card__name`, finder: 'name' } ] } ];
+	const at = ( size, family = 'Inter' ) => ( { r: { styles: { 'font-family': 'Inter' } }, p: { directText: true, styles: { display: 'block', 'line-height': 'normal', 'font-size': size, 'font-family': family } }, n: { styles: { display: 'inline' } } } );
+	runningLineWrites( { nodes, flat, refOf: () => 'cr-ref-x-0', reads: { widths: { 1440: at( '14px' ), 768: at( '14px' ), 375: at( '13px', 'Lora' ) } }, sheet: SHEET, declares: () => true } );
+	const css = flat[ 0 ].attributes.sgsCustomCss;
+	assert.match( css, /& \.sgs-card__footer\{font-size:14px !important;\}/ );
+	assert.match( css, /@media \(max-width: \d+px\) \{ & \.sgs-card__footer\{font-size:13px !important;font-family:Lora !important;\} \}/ );
+	assert.equal( ( css.match( /font-family/g ) || [] ).length, 1 );
+	assert.equal( ( css.match( /font-size/g ) || [] ).length, 2 );
+} );

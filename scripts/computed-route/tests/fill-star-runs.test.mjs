@@ -52,3 +52,20 @@ test( 'MUST FAIL: a star row named otherwise gives its gap, found as the parent 
 	starRunWrites( { nodes: [ { index: 0, name: 'sgs/any', node: { draftRef: { tpl: 'Root/1#0' } } } ], flat, refOf: () => 'r', inventory, schemaOf: () => ( { ratingSize: { type: 'number' } } ), calFor: () => cal } );
 	assert.equal( flat[ 0 ].attributes.ratingSize, 13.8 );
 } );
+
+const typedRow = ( beside ) => {
+	const star = { key: 'Root/2#0', parentKey: 'Root/1#0', words: '★★★★★', template: 'Root', tpl: 2, box: { 1440: { y: 100, w: 77, h: 24 }, 768: { y: 100, w: 77, h: 24 }, 375: { y: 100, w: 77, h: 24 } }, resolved: { 1440: { height: '21px' }, 768: { height: '21px' }, 375: { height: '21px' } } };
+	const other = ( y, h ) => ( { key: 'Root/3#0', parentKey: 'Root/1#0', words: 'Words', template: 'Root', tpl: 3, box: { 1440: { y, w: 50, h }, 768: { y, w: 50, h }, 375: { y, w: 50, h } } } );
+	const flat = [ { name: 'sgs/any', attributes: {} } ];
+	const targets = [ { id: '0:', slot: '' }, { id: '0:r', slot: '.sgs-any__rating' } ];
+	starRunWrites( { nodes: [ { index: 0, name: 'sgs/any', node: { draftRef: { tpl: 'Root/1#0' } }, targets } ], flat, refOf: () => 'cr-ref-x-0', inventory: { elements: [ INVENTORY.elements[ 0 ], star, beside ? other( 98, 28 ) : other( 121, 40 ) ] }, schemaOf: () => ( { ratingSize: { type: 'number' }, sgsCustomCss: { type: 'string' } } ), calFor: () => CAL } );
+	return flat[ 0 ].attributes.sgsCustomCss || '';
+};
+
+test( 'MUST FAIL: the typed line\'s height is the rating row\'s minimum height', () => {
+	assert.match( typedRow( false ), /^& \.sgs-any__rating\{min-height:21px;\}$/ );
+} );
+
+test( 'opposite: a row that another element on the same line already makes as tall is left alone', () => {
+	assert.equal( typedRow( true ), '' );
+} );
