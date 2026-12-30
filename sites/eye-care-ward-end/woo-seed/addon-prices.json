@@ -35,6 +35,8 @@
 		"leadWithoutAddons": "Frame only",
 		"labelSeparator": " ",
 		"answerSeparator": ": ",
+		"nameAttribute": "pa_colour",
+		"nameFormat": "{name}",
 		"attributeLabels": {
 			"pa_frame-size": "Size"
 		},
