@@ -426,3 +426,9 @@ test( 'MUST FAIL in a real browser: a stamped element owns the endless animation
 		await served.close();
 	}
 } );
+
+test( 'Fill lists each measured time it did not use in its report, on a reused reading too', () => {
+	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
+	assert.match( fill, /opened: motionOpened, unsettled \} = await laps\.lap\( 'motion sample', \(\) => sampleMotionCached\(/ );
+	assert.match( fill, /result\.notes\.push\( \.\.\.unsettled\.map\(/ );
+} );

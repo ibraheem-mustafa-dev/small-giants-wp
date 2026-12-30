@@ -724,7 +724,8 @@ export async function fillSurface( o ) {
 		// node's sgsMotion, with every target's entrance and endless animations sampled at 375, 768 and 1440 as the render
 		// check (and the source of the values the code computes at run time).
 		const jobs = nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) );
-		const { entrances: sampled, loops, opened: motionOpened } = await laps.lap( 'motion sample', () => sampleMotionCached( readCache, { url: readUrl, jobs, open: o.open || null, opener, headless: o.headless ?? true, external: !! o.external, mirror: o.mirror || {} } ) );
+		const { entrances: sampled, loops, opened: motionOpened, unsettled } = await laps.lap( 'motion sample', () => sampleMotionCached( readCache, { url: readUrl, jobs, open: o.open || null, opener, headless: o.headless ?? true, external: !! o.external, mirror: o.mirror || {} } ) );
+		result.notes.push( ...unsettled.map( ( line ) => `motion sample: ${ line }` ) );
 		// A state the motion sampler could not open at a width sampled nothing there: a row naming the state and the widths.
 		const motionRefused = opener ? openerRefusals( { opener, motionWidths: motionOpened } ) : [];
 		result.unmapped.push( ...refusalRows( { opener: { ...opener, refused: motionRefused }, nodes, flat, refOf } ) );
