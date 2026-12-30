@@ -9,6 +9,7 @@
 //   line       all the words on its line, read across               notOn    as `on`, and must not match
 //   apart      true: there is nothing for it on the other side at all, so it is taken out, with everything in it, before the two sides are paired
 //   what       the kind of difference (rows only)                   now      what the clone has (rows only), as a pattern
+//   look       true: the ruling is about the thing being there and not about how it looks, so its look is handed to a person (with `side` only)
 //   unchecked  true: no ruling but a gap: the clone holds nothing to draw it with yet, so it is left out of the list and handed to a person
 //   kind     words, box, field, picture, icon, control …
 //   surfaces   the pages it holds for                               numbers  true: the two sides differ in their figures only

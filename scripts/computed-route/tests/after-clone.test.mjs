@@ -7,14 +7,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { choiceOf, ownFaults } from '../lib/after-clone-own.mjs';
+import { choiceOf, measuresOf, ownFaults } from '../lib/after-clone-own.mjs';
 import { changed, shares } from '../lib/after-clone-act.mjs';
 import { actedFaults, agreed, drifts, noteGrowth, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
 import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
-import { judgeItems, unanswered } from '../lib/after-clone-register.mjs';
+import { judgeItems, note, unanswered } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { argsOf, brokenBy, emptyMain, judged, partBy, stampOf } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
@@ -488,7 +488,17 @@ test( 'a check that could compare too little says it did not work, whatever it f
 
 // --- the register's items
 
-const thing = ( o = {} ) => ( { surface: 'shop', name: 'Total', kind: 'words', ref: 'cr-ref-shop-4', block: 'sgs-text', part: 'sgs-text', seen: [], ...o } );
+// A thing as the readings gave it: what it measured on each side in every state it was met in, alike unless `seen` says otherwise.
+const thing = ( { round, ...o } = {} ) => {
+	const t = { surface: 'shop', name: 'Total', kind: 'words', ref: 'cr-ref-shop-4', block: 'sgs-text', part: 'sgs-text', seen: [], measured: new Map(), off: new Map(), ...o };
+	const item = ( { height = 20, ...f } = {} ) => ( { kind: t.kind, x: 0, y: 0, w: 50, h: height, size: 16, weight: 400, colour: 'rgb(1, 1, 1)', ground: 'none', lead: 20, lines: 1, ...f } );
+	for ( const state of t.states ?? [ 'rest' ] ) {
+		const at = t.seen.find( ( s ) => s.state === state ) ?? { width: 375 };
+		const { alike, apart } = measuresOf( [ item( at.d ), item( at.c ) ], undefined === round ? { 'space above': [ 14, 14 ], long: {} } : round );
+		note( t, state, { alike, apart: Object.fromEntries( Object.entries( apart ).map( ( [ k, v ] ) => [ k, [ ...v, at.width ] ] ) ) } );
+	}
+	return t;
+};
 const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] }, raw = 'the total' } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw, page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ] } )[ 0 ];
 const tie = { surface: 'shop', name: '^total$', what: '^colour$' };
 
@@ -1245,9 +1255,9 @@ test( 'a view that was taken and is no longer there is named: by its index entry
 } );
 
 test( 'the result hands a person what it could not say itself, each kind with its reason and count', () => {
-	const list = toCheck( leftBy( { baskets: [ 'basket' ], items: [ { id: 'F1', verdict: 'could not be checked', why: 'no such thing' }, { id: 'F2', verdict: 'cured' } ], stages: { rows: [ { surface: 'home', stage: 'fill', kind: 'crashed', why: 'x' }, { surface: 'home', stage: 'solve', kind: 'no such stage' } ] }, agreed: [ { id: 'dot', reason: 'Bean, 28 December', rows: 3, pages: { home: 1 } } ], unseen: [ { change: 'dropped' }, { change: 'added' } ] } ) );
+	const list = toCheck( leftBy( { baskets: [ 'basket' ], items: [ { id: 'F1', verdict: 'could not be checked', why: 'no such thing' }, { id: 'F2', verdict: 'cured' } ], stages: { rows: [ { surface: 'home', stage: 'fill', kind: 'crashed', why: 'x' }, { surface: 'home', stage: 'solve', kind: 'no such stage' } ] }, agreed: [ { id: 'dot', reason: 'Bean, 28 December', rows: 3, taken: [ { surface: 'home', widths: [ 375 ], text: '"Total" (weight)' } ] } ], unseen: [ { change: 'dropped' }, { change: 'added' } ] } ) );
 	const say = JSON.stringify( list );
-	for ( const re of [ /filled anew each time/, /registers that could not be checked/, /crashed, refused or never ran/, /taken out as agreed[^"]*Bean, 28 December: 3 readings on 1 page/, /2 computed values differ where nothing was seen to, 1 of them dropped/ ] ) {
+	for ( const re of [ /filled anew each time/, /registers that could not be checked/, /crashed, refused or never ran/, /taken out as agreed[^"]*Bean, 28 December: ."Total." \(weight\)/, /2 computed values differ where nothing was seen to, 1 of them dropped/ ] ) {
 		assert.match( say, re );
 	}
 	assert.doesNotMatch( say, /F2|solve/ );
@@ -1286,4 +1296,82 @@ test( 'a thing rolled far out to the side is given no space nobody can read, and
 	const page = ( x ) => page1( text( 'Top', 0 ), at( text( 'Second card', 100 ), x, 40 ) );
 	assert.deepEqual( only( kinds( page( 458 ), page( -383 ) ), /space before/ ), [] );
 	assert.deepEqual( only( kinds( page( 20 ), page( -30 ) ), /space before/ ), [ 'space before Second card 20 > -30' ] );
+} );
+
+// --- what a rule leaves out is never silent, and never proof of a cure
+
+const DOTS = ( y ) => [ 0, 1, 2 ].map( ( n ) => ( { ...boxed( '', 100 + n * 20, y, 12, 12 ), roughly: true, id: { ref: 'slides', block: 'slider', part: 'sgs-review-slider__dot' } } ) );
+// A review card 100px high, its words, the slider's dots under them, and the heading `under` below the dots' foot.
+const upTo = ( v ) => ( { ...v, root: { ...v.root, h: Math.max( ...v.items.map( ( i ) => i.y + i.h ) ) } } );
+const reviews = ( under, room = 90 ) => upTo( page1( boxed( 'She loved it', 20, 40, 300, 60, { ground: 'white' } ), text( 'She loved it', 60 ), ...DOTS( 100 + room ), text( 'ask away', 112 + room + under ) ) );
+
+test( 'a space over 100px with a slider\'s dots in it is counted from the dots, so it is said; other things in it still leave it out, and it is named', () => {
+	for ( const [ d, c ] of [ [ 60, 84 ], [ 76, 100 ], [ 108, 132 ] ] ) {
+		const f = ownFaults( reviews( d ), reviews( c ) );
+		assert.deepEqual( f.rows.map( ( r ) => [ r.what, r.part, r.draft, r.clone ] ), [ [ 'space below', 'sgs-review-slider__dot', d, c ] ] );
+		assert.deepEqual( f.far, [] );
+	}
+	// The draft's sliding row ends beside the dots and says nothing of what is under them; one that ends under them does.
+	const rail = ( v, foot ) => ( { ...v, items: [ ...v.items, { ...boxed( 'Rail', 20, 30, 340, foot - 30 ), moving: true } ] } );
+	assert.deepEqual( ownFaults( rail( reviews( 60 ), 110 ), rail( reviews( 84 ), 110 ) ).rows.map( ( r ) => r.what ), [ 'space below' ] );
+	const crossed = ( y ) => page1( { ...text( 'Top', 0 ), w: 300 }, { ...text( 'Rolling', 200 ), x: 180, w: 300, moving: true }, { ...text( 'Foot', y ), w: 300 } );
+	const f = ownFaults( crossed( 400 ), crossed( 460 ) );
+	assert.deepEqual( f.rows.filter( ( r ) => 'space above' === r.what ), [] );
+	assert.deepEqual( f.far.map( ( s ) => [ s.name, s.what, s.draft, s.clone, s.to ] ), [ [ 'Foot', 'space above', 380, 440, 'Top' ] ] );
+} );
+
+test( '"cured" is said only when what the item is about was measured on both sides and came out alike', () => {
+	const space = { ...tie, what: '^space above$' };
+	const cured = ( o ) => judgeOne( [ space ], { things: [ thing( o ) ] } );
+	assert.equal( cured( {} ).verdict, 'cured' );
+	assert.equal( cured( { round: { 'space above': [ 14, 40 ], long: {} } } ).verdict, 'could not be checked', 'it differs and no row says so' );
+	const none = cured( { round: null } );
+	assert.deepEqual( [ none.verdict, /not measured/.test( none.why ) ], [ 'could not be checked', true ] );
+	assert.equal( judgeOne( [ { ...tie, what: '^corners$' } ] ).verdict, 'could not be checked', 'nothing read its corners' );
+	assert.equal( judgeOne( [ { ...tie, what: null, kinds: [ 'letter spacing' ] } ], { things: [ thing( { seen: [ { state: 'rest', width: 375, d: { spacing: 1 }, c: { spacing: 1 } } ] } ) ] } ).verdict, 'cured', 'a kind goes by the name the walk gives it too' );
+} );
+
+test( 'a difference a ruling took out of the list is not one that is gone', () => {
+	const of = ( dropped ) => judgeItems( [ { id: 'X-1', list: 'register', raw: 'the total', page: 'shop', state: '', ties: [ { ...tie, what: '^words$' } ], by: 'a tie a person wrote' } ], { things: [ thing() ], faults: [], states: { shop: [ 'rest' ] }, surfaces: [ 'shop' ], dropped } )[ 0 ];
+	assert.equal( of( [] ).verdict, 'cured' );
+	const r = of( [ row( { what: 'words', by: 'whole-pounds', draft: '£38.00', clone: '£38' } ) ] );
+	assert.deepEqual( [ r.verdict, /whole-pounds/.test( r.why ), /£38.00/.test( String( r.values ) ) ], [ 'could not be checked', true, true ] );
+} );
+
+const gapsOf = ( t, views, rules = [] ) => judged( folderOf( t, views ), [], null, rules );
+const linesOf = ( r, re ) => r.notChecked.filter( ( m ) => re.test( m.why ) );
+
+test( 'the hand list names every long space and every estimated place that was left out, with its page and widths', ( t ) => {
+	const crossed = ( y ) => page1( { ...text( 'Top', 0 ), w: 300 }, { ...text( 'Rolling', 200 ), x: 180, w: 300, moving: true }, ...DOTS( 300 ), { ...text( 'Foot', y ), w: 300, x: 700 }, { ...text( 'Head', 0 ), x: 700, w: 300 }, { ...text( 'Drift', 200 ), x: 900, w: 200, moving: true } );
+	const view = ( width ) => [ 'home', width, 'rest', { state: 'rest', draft: crossed( 400 ), clone: crossed( 460 ) } ];
+	const r = gapsOf( t, [ view( 375 ), view( 1440 ) ] );
+	const [ far ] = linesOf( r, /long space with other things in it/ );
+	assert.deepEqual( [ far?.surface, far?.widths ], [ 'home', [ 375, 1440 ] ] );
+	assert.match( far.why, /"Foot" \(space above from "Head"\) 380 > 440/ );
+	const [ rough ] = linesOf( r, /only estimated/ );
+	assert.deepEqual( [ rough?.surface, rough?.widths, /review slider dot/.test( rough?.why ) ], [ 'home', [ 375, 1440 ], true ] );
+} );
+
+test( 'a shop part the draft does not draw is agreed for being there and not for its look: the hand list says it with its page, widths and colours', ( t ) => {
+	const rule = everywhere().find( ( e ) => 'shop-features' === e.id );
+	assert.equal( rule.look, true );
+	const base = LEFT.map( ( w, n ) => text( w, 40 * n ) );
+	const coupon = { ...text( 'Add coupons', 400, '13px' ), w: 74, colour: 'rgb(250, 248, 245)', ground: 'rgb(255, 255, 255)', id: { block: 'wc-block-components-totals-coupon', ref: '', part: '' } };
+	const view = ( width, more ) => [ 'checkout', width, 'rest', { state: 'rest', draft: page1( ...base ), clone: page1( ...base, { ...coupon, ...more } ) } ];
+	const mine = { id: 'mine', reason: 'a shop part stays', side: 'clone', name: '^Add coupons$', look: true, by: 'c' };
+	const r = gapsOf( t, [ view( 375 ), view( 768 ), view( 1440, { colour: 'rgb(20, 20, 20)' } ) ], [ mine ] );
+	assert.deepEqual( r.faults, [] );
+	const [ look ] = linesOf( r, /its look is not/ );
+	assert.deepEqual( [ look?.surface, look?.widths ], [ 'checkout', [ 375, 768, 1440 ] ] );
+	assert.match( look.why, /words "Add coupons" 74 x 20, letters 13px rgb\(250, 248, 245\), ground rgb\(255, 255, 255\), HARD TO READ, contrast 1.06 to 1 at 375, 768/ );
+	assert.equal( ( look.why.match( /HARD TO READ/g ) ?? [] ).length, 1 );
+	assert.deepEqual( linesOf( gapsOf( t, [ view( 375 ) ], [ { ...mine, look: undefined } ] ), /its look is not/ ), [], 'an entry that agrees the look too says nothing' );
+	assert.deepEqual( r.agreed[ 0 ].taken.map( ( p ) => [ p.surface, p.widths, p.text ] ), [ [ 'checkout', [ 375, 768, 1440 ], '"Add coupons" (not in the draft)' ] ] );
+} );
+
+test( 'every thing an agreed entry took out is named to a person, with the widths where they are not the page\'s own', ( t ) => {
+	const at1 = ( width, more = [] ) => [ 'shop', width, 'rest', { state: 'rest', draft: page1( ...LEFT.map( ( w, n ) => text( w, 40 * n ) ), text( '(24)', 400 ), ...more ), clone: page1( ...LEFT.map( ( w, n ) => text( w, 40 * n ) ) ) } ];
+	const r = gapsOf( t, [ at1( 375 ), at1( 1440, [ at( text( '(7)', 400 ), 600, 30 ) ] ) ], [ { id: 'stock', reason: 'less stock', side: 'draft', name: '^\\(\\d+\\)$', by: 'c' } ] );
+	const say = JSON.stringify( toCheck( leftBy( r ) ) );
+	assert.match( say, /less stock: .*\(24\).*\(missing on the clone\).*\(7\).*at 1440/ );
 } );

@@ -432,6 +432,15 @@ export function pairReadings( draft, clone ) {
 	return { pairs, marks, signs, pieces, only, words: words.pairs.length, out, unread };
 }
 
+// The lowest row of small marks whose place is only estimated (a slider's dots) between the thing above (`before`; `top`: its foot on each side)
+// and a node. One in another column, clear of both, stands between nothing.
+function marksOver( n, before, pairs, top ) {
+	const facing = ( i, s ) => ! before || [ n, before ].some( ( m ) => over( i, m[ s ], 'x' ) > PX_TOL );
+	const marks = pairs.filter( ( [ d, c ] ) => ( d.roughly || c.roughly ) && d.y > top[ 0 ] - 1 && c.y > top[ 1 ] - 1 && d.y + d.h < n.d.y + 1 && c.y + c.h < n.c.y + 1 && facing( d, 'd' ) && facing( c, 'c' ) );
+	const low = marks.sort( ( a, b ) => b[ 0 ].y + b[ 0 ].h - a[ 0 ].y - a[ 0 ].h || a[ 0 ].x - b[ 0 ].x )[ 0 ];
+	return low && marks.filter( ( [ d, c ] ) => near( d.y, low[ 0 ].y, 1 ) && near( c.y, low[ 1 ].y, 1 ) ).length > 1 ? low : null;
+}
+
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis. `agreed`: the things on one
 // side only that a ruling leaves out; a space that holds nothing else of one side keeps them (`left`).
 function layout( pairs, only, agreed, draft, clone ) {
@@ -477,9 +486,13 @@ function layout( pairs, only, agreed, draft, clone ) {
 				const from = ( s ) => ( before ? end( before[ s ] ) : box[ s ][ at ] );
 				// A long space with other things in it says nothing about the two things at its ends.
 				// So does one longer than the window (what a part held in place while the page rolls stands in), and one that says a thing lies far over its neighbour.
-				const crossed = ( 'y' === k && Math.min( ...lead ) > ( draft.screen?.[ 1 ] ?? 900 ) ) || ( Math.min( ...lead ) < -NEXT && Math.abs( lead[ 1 ] - lead[ 0 ] ) > FAR ) || Math.max( ...lead ) > FAR && [ draft, clone ].some( ( r, j ) => r.items.some( ( i ) => {
+				// Where a row of marks stands in it, the space is counted from their foot: what ends above them says nothing about it.
+				const marks = 'y' === k && Math.max( ...lead ) > FAR ? marksOver( n, before, pairs, [ n.d.y - lead[ 0 ], n.c.y - lead[ 1 ] ] ) : null;
+				const start = ( s ) => ( marks ? Math.max( from( s ), end( marks[ 'd' === s ? 0 : 1 ] ) ) : from( s ) );
+				const long = marks ? [ 'd', 'c' ].map( ( s ) => n[ s ][ at ] - start( s ) ) : lead;
+				const crossed = ( 'y' === k && Math.min( ...lead ) > ( draft.screen?.[ 1 ] ?? 900 ) ) || ( Math.min( ...lead ) < -NEXT && Math.abs( lead[ 1 ] - lead[ 0 ] ) > FAR ) || Math.max( ...long ) > FAR && [ draft, clone ].some( ( r, j ) => r.items.some( ( i ) => {
 					const [ s, own ] = [ 'dc'[ j ], n.pair?.[ j ] ];
-					return i !== own && ! i.roughly && ! i.held === ! own.held && 'all' !== i.cut && over( i, n[ s ], cross ) > PX_TOL && end( i ) > from( s ) + 3 && end( i ) <= n[ s ][ at ] + 1 && ! holds( i, own ) && ( ! box.pair || holds( box.pair[ j ], i ) );
+					return i !== own && ! i.roughly && ! i.held === ! own.held && 'all' !== i.cut && over( i, n[ s ], cross ) > PX_TOL && end( i ) > start( s ) + 3 && end( i ) <= n[ s ][ at ] + 1 && ! holds( i, own ) && ( ! box.pair || holds( box.pair[ j ], i ) );
 				} ) );
 				const taken = [ 0, 1 ].map( ( j ) => Math.max( 0, ...[ alone[ j ], left[ j ] ].flat().map( ( i ) => Math.min( end( i ), n[ 'dc'[ j ] ][ at ] ) - Math.max( i[ at ], from( 'dc'[ j ] ) ) ) ) );
 				n[ k ] = { before, after, lead, trail, grew: n.c[ size ] - n.d[ size ], gap: Number.isFinite( free ), free, taken, crossed, left: alone.flat().length ? null : left, gapAfter: behind( lonely ) || behind( ruled1 ) };
@@ -618,9 +631,8 @@ function spaceBetween( n, pairs ) {
 	const [ from, to ] = n.y.lead;
 	const by = to - from;
 	const top = [ n.d.y - from, n.c.y - to ];
-	const marks = pairs.filter( ( [ d, c ] ) => ( d.roughly || c.roughly ) && d.y > top[ 0 ] - 1 && c.y > top[ 1 ] - 1 && d.y + d.h < n.d.y + 1 && c.y + c.h < n.c.y + 1 );
-	const low = marks.sort( ( a, b ) => b[ 0 ].y + b[ 0 ].h - a[ 0 ].y - a[ 0 ].h || a[ 0 ].x - b[ 0 ].x )[ 0 ];
-	if ( low && marks.filter( ( [ d, c ] ) => near( d.y, low[ 0 ].y, 1 ) && near( c.y, low[ 1 ].y, 1 ) ).length > 1 ) {
+	const low = marksOver( n, n.y.before, pairs, top );
+	if ( low ) {
 		const under = [ n.d.y - low[ 0 ].y - low[ 0 ].h, n.c.y - low[ 1 ].y - low[ 1 ].h ];
 		const over1 = [ low[ 0 ].y - top[ 0 ], low[ 1 ].y - top[ 1 ] ];
 		const most = ( v ) => ( v[ 1 ] - v[ 0 ] ) / by > 0.8;
@@ -882,8 +894,9 @@ export function ownFaults( draft, clone, leave = null ) {
 		add( n.pair, 'how it stands', ...[ 'd', 'c' ].map( ( s ) => `${ onLine( m, n, s ) ? 'beside' : 'under' } "${ name }"` ) );
 	}
 
-	// Spaces.
+	// Spaces. `far`: the changed ones left out only because something else stands in so long a space, for a person to look at.
 	const spaces = new Map();
+	const far = [];
 	for ( const n of nodes ) {
 		for ( const k of [ 'y', 'x' ] ) {
 			if ( kept( n[ k ].lead ) ) {
@@ -911,8 +924,14 @@ export function ownFaults( draft, clone, leave = null ) {
 			const middle = near( off( n[ k ].lead ), off( n[ k ].trail ), 1 ) || near( n.d[ k ] + n.d[ AXES[ k ][ 1 ] ] / 2 - n.in.d[ k ] - n.in.d[ AXES[ k ][ 1 ] ] / 2, n.c[ k ] + n.c[ AXES[ k ][ 1 ] ] / 2 - n.in.c[ k ] - n.in.c[ AXES[ k ][ 1 ] ] / 2, 1 );
 			// Between two others it is in no middle of the box: the space is its own.
 			const boxOwn = ! n.in.root && ! ( n[ k ].before && n[ k ].after ) && !! sized.get( n.in )?.[ k ];
-			if ( why || ( middle && ( boxOwn || ! near( n[ k ].grew, 0 ) || ( Math.abs( n.in.c[ AXES[ k ][ 1 ] ] - n.in.d[ AXES[ k ][ 1 ] ] ) > TOL && filled( n.in, k ) ) ) ) ) {
+			const centred = middle && ( boxOwn || ! near( n[ k ].grew, 0 ) || ( Math.abs( n.in.c[ AXES[ k ][ 1 ] ] - n.in.d[ AXES[ k ][ 1 ] ] ) > TOL && filled( n.in, k ) ) );
+			if ( why || centred ) {
 				knockOn++;
+				if ( n[ k ].crossed && ! centred ) {
+					n[ k ].crossed = false;
+					spaceOwner( n, k, groups, only ) || far.push( { n, k } );
+					n[ k ].crossed = true;
+				}
 				continue;
 			}
 			spaces.set( n, { ...spaces.get( n ), [ k ]: off( n[ k ].lead ) } );
@@ -1092,7 +1111,58 @@ export function ownFaults( draft, clone, leave = null ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs, out, unread, unsure, left: left.map( ( { i, side, e } ) => ( { e, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
+	return { rows, words, knockOn, pairs, out, unread, unsure, spaced: spacesRound( nodes, pairs ), far: far.map( ( { n, k } ) => ( { name: n.pair[ 0 ].name || nameIn( n.pair[ 0 ], draft ) || n.kind, what: 'y' === k ? 'space above' : 'space before', draft: round( n[ k ].lead[ 0 ] ), clone: round( n[ k ].lead[ 1 ] ), to: n[ k ].before ? n[ k ].before.pair[ 0 ].name || n[ k ].before.kind : '' } ) ), left: left.map( ( { i, side, e } ) => ( { e, i, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
+}
+
+// The spaces round every paired thing as they measure on each side, listed or not: Map( the draft's thing, { 'space above', 'space before', 'space
+// below' } ), each [ draft, clone ]. A thing whose place is only estimated (a slider's dot) stands against what ends over it and starts under it;
+// one that moves by itself, or lies outside what is seen, has none.
+function spacesRound( nodes, pairs ) {
+	const out = new Map( nodes.map( ( n ) => [ n.pair[ 0 ], { 'space above': n.y.lead, 'space before': n.x.lead, 'space below': n.y.trail, long: { 'space above': n.y.crossed, 'space before': n.x.crossed } } ] ) );
+	for ( const [ d, c ] of pairs.filter( ( [ a, b ] ) => ! out.has( a ) && ( a.roughly || b.roughly ) && ! a.moving && ! b.moving && 'all' !== a.cut && 'all' !== b.cut ) ) {
+		const facing = nodes.filter( ( n ) => over( n.d, d, 'x' ) > PX_TOL && over( n.c, c, 'x' ) > PX_TOL );
+		const above = facing.filter( ( n ) => n.d.y + n.d.h <= d.y + 1 && n.c.y + n.c.h <= c.y + 1 ).reduce( ( a, n ) => ( ! a || n.d.y + n.d.h > a.d.y + a.d.h ? n : a ), null );
+		const below1 = facing.filter( ( n ) => n.d.y >= d.y + d.h - 1 && n.c.y >= c.y + c.h - 1 ).reduce( ( a, n ) => ( ! a || n.d.y < a.d.y ? n : a ), null );
+		out.set( d, { ...( above ? { 'space above': [ d.y - above.d.y - above.d.h, c.y - above.c.y - above.c.h ] } : {} ), ...( below1 ? { 'space below': [ below1.d.y - d.y - d.h, below1.c.y - c.y - c.h ] } : {} ) } );
+	}
+	return out;
+}
+
+// What one pair of things measures, whether or not a difference is listed: { alike, apart }, the kinds of difference that read the same on both
+// sides and, by kind, [ draft, clone ] of those that do not. A kind in neither was not measured on it.
+export function measuresOf( [ d, c ], spaces = null ) {
+	const alike = [ 'missing on the clone', 'not in the draft', 'words' ];
+	const apart1 = {};
+	const put = ( kind, a, b, same ) => ( same ? alike.push( kind ) : ( apart1[ kind ] = [ round( a ), round( b ) ] ) );
+	const loose = d.roughly || c.roughly || d.moving || c.moving;
+	for ( const prop of Object.keys( d ) ) {
+		if ( ! PLACE.has( prop ) && undefined !== d[ prop ] && undefined !== c[ prop ] && ! ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) && ! ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) ) {
+			put( prop, d[ prop ], c[ prop ], d[ prop ] === c[ prop ] || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) );
+		}
+	}
+	if ( 'words' === d.kind ) {
+		d.lead && c.lead && put( 'line height', d.lead, c.lead, near( d.lead, c.lead ) );
+		for ( const kind of d.lines && c.lines ? [ 'lines', 'where its lines break' ] : [] ) {
+			put( kind, d.lines, c.lines, d.lines === c.lines );
+		}
+		put( 'width of its words', d.w, c.w, near( d.w, c.w, 1 ) );
+	} else if ( ! d.moving && ! c.moving ) {
+		put( 'height', d.h, c.h, near( d.h, c.h, 1 ) );
+		put( 'width', d.w, c.w, near( d.w, c.w, 1 ) );
+		put( 'size', `${ round( d.w ) } x ${ round( d.h ) }`, `${ round( c.w ) } x ${ round( c.h ) }`, near( d.h, c.h, 1 ) && near( d.w, c.w, 1 ) );
+	}
+	if ( d.press && c.press ) {
+		put( 'height of the part that is pressed', d.press[ 3 ], c.press[ 3 ], near( d.press[ 3 ], c.press[ 3 ], 1 ) );
+		put( 'width of the part that is pressed', d.press[ 2 ], c.press[ 2 ], near( d.press[ 2 ], c.press[ 2 ], 1 ) );
+	}
+	d.sig && c.sig && 'unread' !== d.sig && 'unread' !== c.sig && put( 'icon' === d.kind ? 'drawing' : 'picture shown', d.src || 'one drawing', c.src || 'another drawing', apart( d.sig, c.sig ) < ( 'icon' === d.kind ? 0.09 : 0.07 ) );
+	undefined !== d.turn && undefined !== c.turn && put( 'turn', d.turn, c.turn, Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) <= 0.5 );
+	for ( const kind of spaces ? [ 'space above', 'space before', 'space below' ].filter( ( k ) => spaces[ k ] ) : [] ) {
+		put( kind, ...spaces[ kind ], near( ...spaces[ kind ], 1 ) );
+	}
+	// How it stands among its neighbours is looked at for everything that has a place among them.
+	spaces?.long && alike.push( 'covered by something else', 'how it stands', 'columns', 'level with the others in its row', 'seen only by scrolling to it' );
+	return { alike, apart: apart1 };
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.

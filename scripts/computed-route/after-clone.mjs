@@ -31,6 +31,7 @@ import { kindsOf, neverSeen, outOfSight, restApart, standInFonts, unfit, viewKey
 import { absentViews, landedOn, leftBy, limitsOf, readAs, showing, toCheck } from './lib/after-clone-reach.mjs';
 import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
+import { gapLines, gaps, noteAgreed, noteGaps, placesOf } from './lib/after-clone-gaps.mjs';
 import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -185,6 +186,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const unread = new Set();
 	const seen = [];
 	const far = new Map();
+	const gone = gaps();
 	let knockOn = 0;
 	let counted = false;
 	const things = new Map();
@@ -192,9 +194,10 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const on = new Map();
 	const rulesOn = ( surface ) => on.get( surface ) ?? on.set( surface, agreedOn( rulings, surface ) ).get( surface );
 	const count = ( e, r ) => {
-		const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, ...( e.unchecked ? { unchecked: true } : {} ), rows: 0, pages: {}, views: {}, examples: [] } ).get( e.id );
+		const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, ...( e.unchecked ? { unchecked: true } : {} ), rows: 0, pages: {}, taken: new Map(), views: {}, examples: [] } ).get( e.id );
 		const view = `${ r.surface }|${ r.width }|${ r.state }`;
 		u.rows++;
+		noteAgreed( u.taken, r );
 		u.pages[ r.surface ] = ( u.pages[ r.surface ] ?? 0 ) + 1;
 		u.views[ view ] = ( u.views[ view ] ?? 0 ) + 1;
 		const said = `${ r.name.slice( 0, 40 ) }: ${ r.what } ${ r.draft } -> ${ r.clone }`;
@@ -240,16 +243,17 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		const f = viewFaults( view, rulesOn( v.surface ).thing );
 		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
 		outOfSight( far, v, f );
+		noteGaps( gone, v, view, f );
 		for ( const [ side, texts ] of Object.entries( f.unread ?? {} ) ) {
 			texts.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `not read on the ${ side }: still see-through after it was scrolled to and waited for, so neither compared nor called missing: ${ [ ...new Set( texts ) ].join( '; ' ) }` } );
 		}
 		knockOn += f.knockOn;
-		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
+		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs, f.spaced );
 		f.unsure?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `something agreed to be left out stood there, so a person says how the rest should stand: ${ [ ...new Set( f.unsure ) ].join( '; ' ) }` } );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
 		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
-	got.missing.push( ...neverSeen( far ) );
+	got.missing.push( ...neverSeen( far ), ...gapLines( gone ) );
 	for ( const a of got.alone ?? [] ) {
 		const as = readAs( a, index, load );
 		as ? elsewhereRead.push( { surface: a.surface, state: a.state, as } ) : got.missing.push( { surface: a.surface, state: a.state, width: a.width, why: 'the walker switches this state on in the draft only, and no press led both sides to it' } );
@@ -265,16 +269,18 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	}
 	const kept = index.filter( ( v ) => ! standIn.has( viewKey( v ) ) );
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen.filter( ( r ) => ! standIn.has( viewKey( r ) ) ) ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) && ! drifts( growth, r ) );
+	const ruled = [];
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
-		e && count( e, r );
+		e && ( count( e, r ), ruled.push( { ...r, by: e.id } ) );
 		return ! e;
 	} );
 	const faults = oneEach( open );
 	// What the clone holds nothing to draw with yet is no agreed look: a person looks at it once it does.
+	const byPage = ( u ) => [ ...u.taken ].map( ( [ surface, page ] ) => ( { surface, ...placesOf( page ) } ) );
 	const waiting = [ ...used.values() ].filter( ( u ) => u.unchecked );
-	waiting.forEach( ( u ) => Object.keys( u.pages ).forEach( ( surface ) => got.missing.push( { surface, state: u.id, width: null, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }` } ) ) );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
+	waiting.forEach( ( u ) => byPage( u ).forEach( ( { surface, widths, text } ) => got.missing.push( { surface, state: u.id, width: null, widths, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }: ${ text }` } ) ) );
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -317,12 +323,12 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries, null, rulings ) : null ) );
-	const { index, things, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
+	const { index, things, ruled, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
 	result.broken = brokenBy( { ...result, surfaces: result.surfaces.filter( ( s ) => ! leftOut( rulings, s ) ) }, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
-	result.items = unanswered( judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } ), result.broken );
+	result.items = unanswered( judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces, dropped: ruled } ), result.broken );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
 	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );
