@@ -1,0 +1,1473 @@
+{
+	"commit": "4f1875810",
+	"what": "a grid's column list, already a setting, is written again as two width steps in pixels",
+	"surface": "mamas-munches-redesign/shop",
+	"harm": {
+		"node": "Root/10#0",
+		"path": "sgsCustomCss",
+		"before": "\"& { width: 100%; }\"",
+		"after": "\"@media (min-width: 1328px) and (max-width: 1359px) { & { grid-template-columns: 992.172px 223.828px; } } @media (min-width: 1568px) and (max-width: 1775px) { & { grid-template-columns: 992.172px 223.828px; } } & { width: 100%; }\""
+	},
+	"intent": {
+		"changes": [
+			{
+				"why": "a draft's natural line is written as Automatic",
+				"fault": "other: known slip",
+				"surfaces": [
+					"mamas-munches-redesign/shop"
+				],
+				"settings": [
+					"lineHeight",
+					"lineHeightUnit"
+				],
+				"nodes": [
+					"Root/8#0"
+				]
+			}
+		]
+	},
+	"before": {
+		"nodes": [
+			{
+				"id": "Root/8#0",
+				"block": "sgs/container",
+				"parent": "page"
+			},
+			{
+				"id": "Root/10#0",
+				"block": "sgs/container",
+				"parent": "Root/9#0"
+			},
+			{
+				"id": "Root/11#0",
+				"block": "sgs/container",
+				"parent": "Root/10#0"
+			},
+			{
+				"id": "Root/15#0",
+				"block": "sgs/container",
+				"parent": "Root/10#0"
+			}
+		],
+		"values": {
+			"Root/8#0\ttagName": [
+				"\"main\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tlineHeight.desktop": [
+				"1.188",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\ttextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tminHeight.desktop": [
+				"\"0px\"",
+				"tiers; draft min-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tcontentWidth.desktop": [
+				"\"full\"",
+				"band; draft max-width; on .sgs-container__inner; 375: the children span the content box; 768: the children span the content box; 1440: the children span the content box",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/10#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/10#0\tlayout": [
+				"\"grid\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/10#0\tgridTemplateColumns.mobile": [
+				"\"1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgridTemplateColumns.tablet": [
+				"\"1fr auto\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgridTemplateColumns.desktop": [
+				"\"1fr auto\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgap.desktop": [
+				"\"24px\"",
+				"tiers; draft column-gap",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\talignItems.desktop": [
+				"\"end\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\tmaxWidth.desktop": [
+				"\"1240px\"",
+				"tiers; draft max-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCss": [
+				"\"& { width: 100%; }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCssId": [
+				"\"c6ca43225be8\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCssNote": [
+				"\"Residual (no setting holds it): width\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/11#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/11#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/15#0\tlayout": [
+				"\"flex\"",
+				"single; draft display; on .sgs-container__inner",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tfontSize.desktop": [
+				"15",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tfontWeight": [
+				"\"700\"",
+				"single; draft font-weight",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tlineHeight.desktop": [
+				"1.2",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tgap.desktop": [
+				"\"10px\"",
+				"tiers; draft column-gap",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\talignItems.desktop": [
+				"\"center\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tmargin.mobile.left": [
+				"\"0px\"",
+				"tiers; draft margin-left",
+				null,
+				[
+					375,
+					1440
+				]
+			],
+			"Root/15#0\tmargin.desktop.left": [
+				"\"auto\"",
+				"tiers; draft margin-left",
+				null,
+				[
+					375,
+					1440
+				]
+			],
+			"Root/15#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/15#0\tsgsMotion.v": [
+				"1",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.trigger": [
+				"\"scroll\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.opacity": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.translateX": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.translateY": [
+				"\"token:entrance.distance\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.opacity": [
+				"1",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.translateX": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.translateY": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.duration": [
+				"\"token:entrance.duration\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.easing": [
+				"\"token:entrance.easing\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.preset": [
+				"\"entrance-fade-up\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsCustomCss": [
+				"\"@media (max-width: 767px) { & { justify-self: start; } }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375
+				]
+			],
+			"Root/15#0\tsgsCustomCssId": [
+				"\"c8235abd0202\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375
+				]
+			],
+			"Root/15#0\tsgsCustomCssNote": [
+				"\"Residual (no setting holds it): justify-self\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375
+				]
+			],
+			"Root/10#0\tagreed breakpoint": [
+				"{\"expected\":{\"rule\":\"breakpoint-snap\"},\"state\":\"*\",\"widths\":\"every width\"}",
+				"agreed difference Fill wrote: the draft's width threshold 1008px snapped to the 1024px tier (distance 16px, within 5% of the tier)",
+				null,
+				[]
+			],
+			"Root/10#0\tagreed breakpoint (2)": [
+				"{\"expected\":{\"rule\":\"breakpoint-snap\"},\"state\":\"*\",\"widths\":\"every width\"}",
+				"agreed difference Fill wrote: the draft's width threshold 752px snapped to the 768px tier (distance 16px, within 5% of the tier)",
+				null,
+				[]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/10#0",
+				"sgs/container",
+				">band-wrapper:0 presence \"shown\": the draft shows \">band-wrapper:0\" and no setting of the block shows it (calibration found it in no default render and in no presence list)"
+			],
+			[
+				"unmapped",
+				"Root/10#0",
+				"sgs/container",
+				">band-wrapper:0 (element) \"{\\\"tpl\\\":\\\"Root/15#0\\\"}\": unmapped-element: sgs/container path \">band-wrapper:0\" is not a calibrated element"
+			],
+			[
+				"unmapped",
+				"Root/15#0 > woocommerce/catalog-sorting",
+				"woocommerce/catalog-sorting",
+				"sort-select padding \"{\\\"top\\\":0,\\\"right\\\":18,\\\"bottom\\\":0,\\\"left\\\":18}\": part-look shop-sort: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/15#0 > woocommerce/catalog-sorting",
+				"woocommerce/catalog-sorting",
+				"wrapper (part) \"null\": part-look shop-sort: no locator for the part, so the draft was not read for it (3 settings)"
+			]
+		],
+		"drafts": {
+			"Root/8#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/8#0\ttextColour": [
+				[
+					"color",
+					"default",
+					"",
+					375,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					768,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					1440,
+					"rgb(58, 42, 34)"
+				]
+			],
+			"Root/8#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/10#0\tgridTemplateColumns": [
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					375,
+					"335px"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					768,
+					"457.141px 222.859px"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					1440,
+					"993.141px 222.859px"
+				]
+			],
+			"Root/10#0\tgap": [
+				[
+					"column-gap",
+					"default",
+					"",
+					375,
+					"24px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					1440,
+					"24px"
+				]
+			],
+			"Root/10#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"end"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"end"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"end"
+				]
+			],
+			"Root/10#0\tmaxWidth": [
+				[
+					"max-width",
+					"default",
+					"",
+					375,
+					"1240px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					768,
+					"1240px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					1440,
+					"1240px"
+				]
+			],
+			"Root/15#0\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"15px"
+				]
+			],
+			"Root/15#0\tfontWeight": [
+				[
+					"font-weight",
+					"default",
+					"",
+					375,
+					"700"
+				],
+				[
+					"font-weight",
+					"default",
+					"",
+					768,
+					"700"
+				],
+				[
+					"font-weight",
+					"default",
+					"",
+					1440,
+					"700"
+				]
+			],
+			"Root/15#0\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root/15#0\tgap": [
+				[
+					"column-gap",
+					"default",
+					"",
+					375,
+					"10px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					768,
+					"10px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					1440,
+					"10px"
+				]
+			],
+			"Root/15#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"center"
+				]
+			],
+			"Root/15#0\tmargin": [
+				[
+					"margin-left",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"margin-left",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"margin-left",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			]
+		},
+		"tokens": {
+			"10": "2px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "12px",
+			"60": "14px",
+			"70": "16px",
+			"80": "28px",
+			"mm-cocoa": "#3A2A22",
+			"mm-paper": "#FFFAF0",
+			"mm-cream": "#FBF3DC",
+			"mm-white": "#FFFFFF",
+			"mm-pink": "#EE8088",
+			"mm-pink-dark": "#A8404F",
+			"mm-pink-band": "#F5C2C8",
+			"mm-pink-soft": "#F9D5D3",
+			"mm-yellow": "#F9CF6E",
+			"mm-yellow-soft": "#FCEBBE",
+			"mm-body": "#4E3C31",
+			"mm-muted": "#5E4A3D",
+			"mm-muted-2": "#6B5646",
+			"mm-script": "#8E3444",
+			"mm-script-gold": "#7A5A12",
+			"mm-sparkle": "#E86A75",
+			"mm-image-bg": "#F3E6CC",
+			"mm-line": "#EADBC0",
+			"mm-line-dashed": "#E6D4B4",
+			"mm-rule": "#3A2A224D",
+			"mm-rule-soft": "#3A2A2247",
+			"mm-tape": "#F9CF6ED9",
+			"mm-underline": "#3A2A2259",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "24px",
+			"hero": "82px"
+		}
+	},
+	"after": {
+		"nodes": [
+			{
+				"id": "Root/8#0",
+				"block": "sgs/container",
+				"parent": "page"
+			},
+			{
+				"id": "Root/10#0",
+				"block": "sgs/container",
+				"parent": "Root/9#0"
+			},
+			{
+				"id": "Root/11#0",
+				"block": "sgs/container",
+				"parent": "Root/10#0"
+			},
+			{
+				"id": "Root/15#0",
+				"block": "sgs/container",
+				"parent": "Root/10#0"
+			}
+		],
+		"values": {
+			"Root/8#0\ttagName": [
+				"\"main\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/8#0\tlineHeightUnit": [
+				"\"normal\"",
+				"single; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\ttextColour": [
+				"\"mm-cocoa\"",
+				"single; draft color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tminHeight.desktop": [
+				"\"0px\"",
+				"tiers; draft min-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/8#0\tcontentWidth.desktop": [
+				"\"full\"",
+				"band; draft max-width; on .sgs-container__inner; 375: the children span the content box; 768: the children span the content box; 1440: the children span the content box",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/8#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/10#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/10#0\tlayout": [
+				"\"grid\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/10#0\tgridTemplateColumns.mobile": [
+				"\"1fr\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgridTemplateColumns.tablet": [
+				"\"1fr auto\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgridTemplateColumns.desktop": [
+				"\"1fr auto\"",
+				"tiers; draft grid-template-columns",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tgap.desktop": [
+				"\"24px\"",
+				"tiers; draft column-gap",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\talignItems.desktop": [
+				"\"end\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\tmaxWidth.desktop": [
+				"\"1240px\"",
+				"tiers; draft max-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/10#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCss": [
+				"\"@media (min-width: 1328px) and (max-width: 1359px) { & { grid-template-columns: 992.172px 223.828px; } } @media (min-width: 1568px) and (max-width: 1775px) { & { grid-template-columns: 992.172px 223.828px; } } & { width: 100%; }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCssId": [
+				"\"c6ca43225be8\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/10#0\tsgsCustomCssNote": [
+				"\"Step ladder: root 1328-1359px grid-template-columns: 992.172px 223.828px;, root 1568-1775px grid-template-columns: 992.172px 223.828px;; Residual (no setting holds it): width\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/11#0\ttagName": [
+				"\"div\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root/11#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/15#0\tlayout": [
+				"\"flex\"",
+				"single; draft display; on .sgs-container__inner",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tfontSize.desktop": [
+				"15",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tfontWeight": [
+				"\"700\"",
+				"single; draft font-weight",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tlineHeightUnit": [
+				"\"normal\"",
+				"single; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tgap.desktop": [
+				"\"10px\"",
+				"tiers; draft column-gap",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\talignItems.desktop": [
+				"\"center\"",
+				"tiers; draft align-items",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/15#0\tmargin.mobile.left": [
+				"\"0px\"",
+				"tiers; draft margin-left",
+				null,
+				[
+					375,
+					1440
+				]
+			],
+			"Root/15#0\tmargin.desktop.left": [
+				"\"auto\"",
+				"tiers; draft margin-left",
+				null,
+				[
+					375,
+					1440
+				]
+			],
+			"Root/15#0\ttextColourHover": [
+				"\"mm-cocoa\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/15#0\tsgsMotion.v": [
+				"1",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.trigger": [
+				"\"scroll\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.opacity": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.translateX": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.from.translateY": [
+				"\"token:entrance.distance\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.opacity": [
+				"1",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.translateX": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.to.translateY": [
+				"0",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.duration": [
+				"\"token:entrance.duration\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.values.easing": [
+				"\"token:entrance.easing\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsMotion.elements.root.entrance.base.preset": [
+				"\"entrance-fade-up\"",
+				"motion; draft motion root",
+				null,
+				[]
+			],
+			"Root/15#0\tsgsCustomCss": [
+				"\"@media (max-width: 767px) { & { justify-self: start; } }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375
+				]
+			],
+			"Root/15#0\tsgsCustomCssId": [
+				"\"c8235abd0202\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375
+				]
+			],
+			"Root/15#0\tsgsCustomCssNote": [
+				"\"Residual (no setting holds it): justify-self\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375
+				]
+			],
+			"Root/10#0\tagreed breakpoint": [
+				"{\"expected\":{\"rule\":\"breakpoint-snap\"},\"state\":\"*\",\"widths\":\"every width\"}",
+				"agreed difference Fill wrote: the draft's width threshold 1008px snapped to the 1024px tier (distance 16px, within 5% of the tier)",
+				null,
+				[]
+			],
+			"Root/10#0\tagreed breakpoint (2)": [
+				"{\"expected\":{\"rule\":\"breakpoint-snap\"},\"state\":\"*\",\"widths\":\"every width\"}",
+				"agreed difference Fill wrote: the draft's width threshold 752px snapped to the 768px tier (distance 16px, within 5% of the tier)",
+				null,
+				[]
+			],
+			"Root/10#0\tagreed breakpoint (3)": [
+				"{\"expected\":{\"rule\":\"breakpoint-snap\"},\"state\":\"*\",\"widths\":\"every width\"}",
+				"agreed difference Fill wrote: the draft's width threshold 784px snapped to the 768px tier (distance 16px, within 5% of the tier)",
+				null,
+				[]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/10#0",
+				"sgs/container",
+				">band-wrapper:0 presence \"shown\": the draft shows \">band-wrapper:0\" and no setting of the block shows it (calibration found it in no default render and in no presence list)"
+			],
+			[
+				"unmapped",
+				"Root/10#0",
+				"sgs/container",
+				">band-wrapper:0 (element) \"{\\\"tpl\\\":\\\"Root/15#0\\\"}\": unmapped-element: sgs/container path \">band-wrapper:0\" is not a calibrated element"
+			],
+			[
+				"unmapped",
+				"Root/15#0 > woocommerce/catalog-sorting",
+				"woocommerce/catalog-sorting",
+				"sort-select padding \"{\\\"top\\\":0,\\\"right\\\":18,\\\"bottom\\\":0,\\\"left\\\":18}\": part-look shop-sort: a look the draft element carries and no setting of its part holds"
+			],
+			[
+				"unmapped",
+				"Root/15#0 > woocommerce/catalog-sorting",
+				"woocommerce/catalog-sorting",
+				"wrapper (part) \"null\": part-look shop-sort: no locator for the part, so the draft was not read for it (3 settings)"
+			]
+		],
+		"drafts": {
+			"Root/8#0\ttextColour": [
+				[
+					"color",
+					"default",
+					"",
+					375,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					768,
+					"rgb(58, 42, 34)"
+				],
+				[
+					"color",
+					"default",
+					"",
+					1440,
+					"rgb(58, 42, 34)"
+				]
+			],
+			"Root/8#0\tminHeight": [
+				[
+					"min-height",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"min-height",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root/10#0\tgridTemplateColumns": [
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					375,
+					"335px"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					768,
+					"457.141px 222.859px"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					"",
+					1440,
+					"993.141px 222.859px"
+				]
+			],
+			"Root/10#0\tgap": [
+				[
+					"column-gap",
+					"default",
+					"",
+					375,
+					"24px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					1440,
+					"24px"
+				]
+			],
+			"Root/10#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"end"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"end"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"end"
+				]
+			],
+			"Root/10#0\tmaxWidth": [
+				[
+					"max-width",
+					"default",
+					"",
+					375,
+					"1240px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					768,
+					"1240px"
+				],
+				[
+					"max-width",
+					"default",
+					"",
+					1440,
+					"1240px"
+				]
+			],
+			"Root/15#0\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"15px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"15px"
+				]
+			],
+			"Root/15#0\tfontWeight": [
+				[
+					"font-weight",
+					"default",
+					"",
+					375,
+					"700"
+				],
+				[
+					"font-weight",
+					"default",
+					"",
+					768,
+					"700"
+				],
+				[
+					"font-weight",
+					"default",
+					"",
+					1440,
+					"700"
+				]
+			],
+			"Root/15#0\tgap": [
+				[
+					"column-gap",
+					"default",
+					"",
+					375,
+					"10px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					768,
+					"10px"
+				],
+				[
+					"column-gap",
+					"default",
+					"",
+					1440,
+					"10px"
+				]
+			],
+			"Root/15#0\talignItems": [
+				[
+					"align-items",
+					"default",
+					"",
+					375,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					768,
+					"center"
+				],
+				[
+					"align-items",
+					"default",
+					"",
+					1440,
+					"center"
+				]
+			],
+			"Root/15#0\tmargin": [
+				[
+					"margin-left",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"margin-left",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"margin-left",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			]
+		},
+		"tokens": {
+			"10": "2px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "12px",
+			"60": "14px",
+			"70": "16px",
+			"80": "28px",
+			"mm-cocoa": "#3A2A22",
+			"mm-paper": "#FFFAF0",
+			"mm-cream": "#FBF3DC",
+			"mm-white": "#FFFFFF",
+			"mm-pink": "#EE8088",
+			"mm-pink-dark": "#A8404F",
+			"mm-pink-band": "#F5C2C8",
+			"mm-pink-soft": "#F9D5D3",
+			"mm-yellow": "#F9CF6E",
+			"mm-yellow-soft": "#FCEBBE",
+			"mm-body": "#4E3C31",
+			"mm-muted": "#5E4A3D",
+			"mm-muted-2": "#6B5646",
+			"mm-script": "#8E3444",
+			"mm-script-gold": "#7A5A12",
+			"mm-sparkle": "#E86A75",
+			"mm-image-bg": "#F3E6CC",
+			"mm-line": "#EADBC0",
+			"mm-line-dashed": "#E6D4B4",
+			"mm-rule": "#3A2A224D",
+			"mm-rule-soft": "#3A2A2247",
+			"mm-tape": "#F9CF6ED9",
+			"mm-underline": "#3A2A2259",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "24px",
+			"hero": "82px"
+		}
+	}
+}

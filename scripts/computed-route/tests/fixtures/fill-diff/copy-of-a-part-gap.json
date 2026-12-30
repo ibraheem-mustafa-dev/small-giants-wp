@@ -1,0 +1,2852 @@
+{
+	"commit": "e8e90e3cc undone",
+	"what": "the gap of a part the block already spaces is written on every review as a rule of its own",
+	"surface": "eye-care-ward-end/home",
+	"harm": {
+		"node": "Root/174#0",
+		"path": "sgsCustomCss",
+		"before": "\"& .sgs-google-reviews__list::-webkit-scrollbar-track { background-color: #F1F3F4; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb { border: 0; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb:hover { background-color: #BDC1C6; } & .sgs-google-reviews__aggregate { margin-bottom: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__source-label { min-height: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review:hover { background-clip: border-box; } & .sgs-google-reviews__slider { padding-top: 22px; } & .sgs-google-reviews__slider > .sgs-google-reviews__arrow { padding-top: var(--wp--preset--spacing--10); padding-right: var(--wp--preset--spacing--20); padding-bottom: var(--wp--preset--spacing--10); padding-left: var(--wp--preset--spacing--20); } & .sgs-google-reviews__slider > .sgs-google-reviews__footnote { margin-top: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list { scroll-padding-left: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content > .sgs-google-reviews__text { max-height: 186px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__author { text-overflow: ellipsis; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__avatar > .sgs-google-reviews__avatar-initials { flex-shrink: 0; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__card-logo-link > .sgs-google-reviews__card-logo { aspect-ratio: auto 17 / 17; margin-left: 0px; cursor: auto; } @media (max-width: 767px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 270px; } } @media (min-width: 768px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 340px; } }\"",
+		"after": "\"& .sgs-google-reviews__list::-webkit-scrollbar-track { background-color: #F1F3F4; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb { border: 0; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb:hover { background-color: #BDC1C6; } & .sgs-google-reviews__aggregate { margin-bottom: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__source-label { min-height: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review:hover { background-clip: border-box; } & .sgs-google-reviews__slider { padding-top: 22px; } & .sgs-google-reviews__slider > .sgs-google-reviews__arrow { padding-top: var(--wp--preset--spacing--10); padding-right: var(--wp--preset--spacing--20); padding-bottom: var(--wp--preset--spacing--10); padding-left: var(--wp--preset--spacing--20); } & .sgs-google-reviews__slider > .sgs-google-reviews__footnote { margin-top: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list { scroll-padding-left: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content { row-gap: 9px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content > .sgs-google-reviews__text { max-height: 186px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__author { text-overflow: ellipsis; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__avatar > .sgs-google-reviews__avatar-initials { flex-shrink: 0; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__card-logo-link > .sgs-google-reviews__card-logo { aspect-ratio: auto 17 / 17; margin-left: 0px; cursor: auto; } @media (max-width: 767px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 270px; } } @media (min-width: 768px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 340px; } }\""
+	},
+	"intent": {
+		"changes": [
+			{
+				"why": "a part's words are written on the part",
+				"fault": "other: known slip",
+				"surfaces": [
+					"eye-care-ward-end/home"
+				],
+				"settings": [
+					"sgsCustomCssNote"
+				],
+				"nodes": [
+					"Root/174#0"
+				]
+			}
+		]
+	},
+	"before": {
+		"nodes": [
+			{
+				"id": "Root/174#0",
+				"block": "sgs/google-reviews",
+				"parent": "Root/170#0"
+			}
+		],
+		"values": {
+			"Root/174#0\taverageRating": [
+				"4.7",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewCount": [
+				"15",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tsourceLabel": [
+				"\"Google Reviews\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tfootnote": [
+				"\"Scroll for more — 13 of the 15 reviews left a comment.\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\twriteReviewLabel": [
+				"\"Write a review\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tseeAllLabel": [
+				"\"See all reviews\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewRequestUrl": [
+				"\"https://share.google/9YZzTiRj2gvW1Xrpr\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tseeAllUrl": [
+				"\"https://share.google/9YZzTiRj2gvW1Xrpr\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tfontFamily": [
+				"\"roboto\"",
+				"single; draft font-family",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\theaderDividerWidth": [
+				"\"1px\"",
+				"single; draft border-bottom-width; on .sgs-google-reviews__aggregate",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\theaderGap.desktop": [
+				"\"22px\"",
+				"tiers; draft column-gap; on .sgs-google-reviews__aggregate",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.top": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderStyle.desktop": [
+				"\"none\"",
+				"tiers; draft border-top-style; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllPadding.desktop.top": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllPadding.desktop.bottom": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBackground": [
+				"\"#00000000\"",
+				"single; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewPadding.desktop.top": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewPadding.desktop.bottom": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\trailPadding.desktop.top": [
+				"\"0px\"",
+				"tiers; draft padding-top; on .sgs-google-reviews__slider > .sgs-google-reviews__list",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.right": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.bottom": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.left": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.top": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorLineHeight.desktop": [
+				"1.5",
+				"tiers; draft line-height; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorLineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tmetaColour": [
+				"\"#70757A\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tdateColour": [
+				"\"#70757A\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\ttextColour": [
+				"\"#3C4043\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllColourBackgroundHover": [
+				"\"#1765CC\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllColourTextHover": [
+				"\"white\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tbuttonHoverLift": [
+				"0",
+				"fill-state-cover; draft transform; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[]
+			],
+			"Root/174#0\twriteReviewColourBackgroundHover": [
+				"\"#F1F6FE\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourTextHoverGradient": [
+				"\"none\"",
+				"fill-state; draft background-image; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourTextHover": [
+				"\"#1A73E8\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBackgroundHover": [
+				"\"#F1F6FE\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(2)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourTextHover": [
+				"\"#1A73E8\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tsgsFocusRests": [
+				"true",
+				"fill-state-focus-rests; draft background-color, background-image; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"focus",
+				[]
+			],
+			"Root/174#0\tshowReviewLink": [
+				"true",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewLinkLabel": [
+				"\"Read the full review\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewLinkTextDecoration": [
+				"\"none\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviews": [
+				"[{\"meta\":\"6 reviews\",\"date\":\"2 years ago\",\"text\":\"Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming.\",\"avatarColour\":\"#1A73E8\",\"author\":\"Anonymous M.\",\"rating\":5,\"_key\":\"anonymous-m\"},{\"meta\":\"Local Guide · 11 reviews · 8 photos\",\"date\":\"a year ago\",\"text\":\"Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍\",\"avatarColour\":\"#E8710A\",\"author\":\"Neelum Mushtaq\",\"rating\":5,\"_key\":\"neelum-mushtaq\"},{\"meta\":\"Local Guide · 60 reviews · 28 photos\",\"date\":\"5 years ago\",\"text\":\"I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount.\",\"avatarColour\":\"#A142F4\",\"author\":\"Hanif Ur-Rehman\",\"rating\":5,\"url\":\"https://share.google/9YZzTiRj2gvW1Xrpr\",\"_key\":\"hanif-ur-rehman\"},{\"meta\":\"Local Guide · 24 reviews\",\"date\":\"4 years ago\",\"text\":\"Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend\",\"avatarColour\":\"#34A853\",\"author\":\"Sadia K\",\"rating\":5,\"_key\":\"sadia-k\"},{\"meta\":\"6 reviews\",\"date\":\"2 years ago\",\"text\":\"The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice.\",\"avatarColour\":\"#D93025\",\"author\":\"Ajmal Mohammed\",\"rating\":5,\"_key\":\"ajmal-mohammed\"},{\"meta\":\"Local Guide · 25 reviews\",\"date\":\"6 years ago\",\"text\":\"Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience.\",\"avatarColour\":\"#00897B\",\"author\":\"Aamer\",\"rating\":5,\"_key\":\"aamer\"},{\"meta\":\"1 review\",\"date\":\"6 years ago\",\"text\":\"Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care.\",\"avatarColour\":\"#F09300\",\"author\":\"Arab-akh Akh\",\"rating\":5,\"_key\":\"arab-akh-akh\"},{\"meta\":\"Local Guide · 11 reviews · 1 photo\",\"date\":\"11 months ago\",\"text\":\"Excellent professional service. Would definitely recommend.\",\"avatarColour\":\"#1A73E8\",\"author\":\"Adeel Najib\",\"rating\":5,\"_key\":\"adeel-najib\"},{\"meta\":\"Local Guide · 17 reviews\",\"date\":\"4 years ago\",\"text\":\"Very professional and lovely opticians highly recommended Thank you!\",\"avatarColour\":\"#7B1FA2\",\"author\":\"Bushra Yasin\",\"rating\":5,\"_key\":\"bushra-yasin\"},{\"meta\":\"Local Guide · 21 reviews · 3 photos\",\"date\":\"6 years ago\",\"text\":\"Brilliant service! Optician was very welcoming and helpful.\",\"avatarColour\":\"#0B8043\",\"author\":\"Azim Aftab\",\"rating\":5,\"_key\":\"azim-aftab\"},{\"meta\":\"Local Guide · 14 reviews · 2 photos\",\"date\":\"a year ago\",\"text\":\"Couldn’t be more pleased with the service and professionalism I received.\",\"avatarColour\":\"#C5221F\",\"author\":\"Eshii X\",\"rating\":5,\"_key\":\"eshii-x\"},{\"meta\":\"4 reviews\",\"date\":\"2 years ago\",\"text\":\"Great professional service. Thank you.\",\"avatarColour\":\"#3949AB\",\"author\":\"L. K.B\",\"rating\":5,\"_key\":\"l-k-b\"},{\"meta\":\"1 review\",\"date\":\"3 years ago\",\"text\":\"Great service! Best in the Ward End area!\",\"avatarColour\":\"#E8710A\",\"author\":\"Christopher Ebanks\",\"rating\":5,\"_key\":\"christopher-ebanks\"}]",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tscrollbarColour": [
+				"\"#DADCE0\"",
+				"scrollbar; draft (scrollbar thumb)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCss": [
+				"\"& .sgs-google-reviews__list::-webkit-scrollbar-track { background-color: #F1F3F4; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb { border: 0; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb:hover { background-color: #BDC1C6; } & .sgs-google-reviews__aggregate { margin-bottom: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__source-label { min-height: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review:hover { background-clip: border-box; } & .sgs-google-reviews__slider { padding-top: 22px; } & .sgs-google-reviews__slider > .sgs-google-reviews__arrow { padding-top: var(--wp--preset--spacing--10); padding-right: var(--wp--preset--spacing--20); padding-bottom: var(--wp--preset--spacing--10); padding-left: var(--wp--preset--spacing--20); } & .sgs-google-reviews__slider > .sgs-google-reviews__footnote { margin-top: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list { scroll-padding-left: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content > .sgs-google-reviews__text { max-height: 186px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__author { text-overflow: ellipsis; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__avatar > .sgs-google-reviews__avatar-initials { flex-shrink: 0; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__card-logo-link > .sgs-google-reviews__card-logo { aspect-ratio: auto 17 / 17; margin-left: 0px; cursor: auto; } @media (max-width: 767px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 270px; } } @media (min-width: 768px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 340px; } }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCssId": [
+				"\"c7dae7700a6c\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCssNote": [
+				"\"Scrollbar: the draft's track, corners and pointed-at thumb; Residual (no setting holds it): margin-bottom, scroll-padding-left, width, flex-shrink, padding-top, padding-right, padding-bottom, padding-left, min-height, text-overflow, aspect-ratio, margin-left, cursor, max-height, margin-top, background-clip\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsMotion.v": [
+				"1",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.trigger": [
+				"\"scroll\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.from.opacity": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.from.translateY": [
+				"\"token:distance.xl\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.to.opacity": [
+				"1",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.to.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.duration": [
+				"460",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.delay": [
+				"70",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.easing": [
+				"\"cubic-bezier(0.215, 0.61, 0.355, 1)\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.devices.tablet.delay": [
+				"770",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.arrow.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.arrow.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tstarSize.desktop": [
+				"\"12.7px\"",
+				"star-run; draft text star run (5 stars, 71.5px wide)",
+				null,
+				[
+					1440,
+					768,
+					375
+				]
+			],
+			"Root/174#0\taggregateStarSize.desktop": [
+				"\"15.6px\"",
+				"star-run; draft text star run (5 stars, 85.8px wide)",
+				null,
+				[
+					1440,
+					768,
+					375
+				]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__stars > .sgs-google-reviews__star:nth-of-type(1) presence \"hidden\": the draft hides \".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__stars > .sgs-google-reviews__star:nth-of-type(1)\" and no setting of the block hides it (calibration found it in the default render and in no presence list)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				"text \"Google Reviews 4.7 ★★★★★★★★★★ 15 reviews See all reviews Write a review A Anonymous M. 6 reviews ★★★★★ 2 years ago Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming. N Neelum Mushtaq Local Guide · 11 reviews · 8 photos ★★★★★ a year ago Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍 H Hanif Ur-Rehman Local Guide · 60 reviews · 28 photos ★★★★★ 5 years ago I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount. Read the full review S Sadia K Local Guide · 24 reviews ★★★★★ 4 years ago Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend A Ajmal Mohammed 6 reviews ★★★★★ 2 years ago The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice. A Aamer Local Guide · 25 reviews ★★★★★ 6 years ago Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience. A Arab-akh Akh 1 review ★★★★★ 6 years ago Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care. A Adeel Najib Local Guide · 11 reviews · 1 photo ★★★★★ 11 months ago Excellent professional service. Would definitely recommend. B Bushra Yasin Local Guide · 17 reviews ★★★★★ 4 years ago Very professional and lovely opticians highly recommended Thank you! A Azim Aftab Local Guide · 21 reviews · 3 photos ★★★★★ 6 years ago Brilliant service! Optician was very welcoming and helpful. E Eshii X Local Guide · 14 reviews · 2 photos ★★★★★ a year ago Couldn’t be more pleased with the service and professionalism I received. L L. K.B 4 reviews ★★★★★ 2 years ago Great professional service. Thank you. C Christopher Ebanks 1 review ★★★★★ 3 years ago Great service! Best in the Ward End area! Scroll for more — 13 of the 15 reviews left a comment.\": no setting of the block prints text in \"\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__aggregate text \"Google Reviews 4.7 ★★★★★★★★★★ 15 reviews See all reviews Write a review\": no setting of the block prints text in \".sgs-google-reviews__aggregate\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__slider > .sgs-google-reviews__list text \"A Anonymous M. 6 reviews ★★★★★ 2 years ago Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming. N Neelum Mushtaq Local Guide · 11 reviews · 8 photos ★★★★★ a year ago Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍 H Hanif Ur-Rehman Local Guide · 60 reviews · 28 photos ★★★★★ 5 years ago I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount. Read the full review S Sadia K Local Guide · 24 reviews ★★★★★ 4 years ago Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend A Ajmal Mohammed 6 reviews ★★★★★ 2 years ago The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice. A Aamer Local Guide · 25 reviews ★★★★★ 6 years ago Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience. A Arab-akh Akh 1 review ★★★★★ 6 years ago Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care. A Adeel Najib Local Guide · 11 reviews · 1 photo ★★★★★ 11 months ago Excellent professional service. Would definitely recommend. B Bushra Yasin Local Guide · 17 reviews ★★★★★ 4 years ago Very professional and lovely opticians highly recommended Thank you! A Azim Aftab Local Guide · 21 reviews · 3 photos ★★★★★ 6 years ago Brilliant service! Optician was very welcoming and helpful. E Eshii X Local Guide · 14 reviews · 2 photos ★★★★★ a year ago Couldn’t be more pleased with the service and professionalism I received. L L. K.B 4 reviews ★★★★★ 2 years ago Great professional service. Thank you. C Christopher Ebanks 1 review ★★★★★ 3 years ago Great service! Best in the Ward End area!\": no setting of the block prints text in \".sgs-google-reviews__slider > .sgs-google-reviews__list\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			]
+		],
+		"drafts": {
+			"Root/174#0\tfontFamily": [
+				[
+					"font-family",
+					"default",
+					"",
+					375,
+					"Roboto, Arial, sans-serif"
+				],
+				[
+					"font-family",
+					"default",
+					"",
+					768,
+					"Roboto, Arial, sans-serif"
+				],
+				[
+					"font-family",
+					"default",
+					"",
+					1440,
+					"Roboto, Arial, sans-serif"
+				]
+			],
+			"Root/174#0\theaderDividerWidth": [
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					1440,
+					"1px"
+				]
+			],
+			"Root/174#0\theaderGap": [
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					375,
+					"22px"
+				],
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					768,
+					"22px"
+				],
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					1440,
+					"22px"
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				]
+			],
+			"Root/174#0\tseeAllBorderStyle": [
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"none"
+				]
+			],
+			"Root/174#0\tseeAllPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"10px"
+				]
+			],
+			"Root/174#0\tseeAllTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\twriteReviewColourBackground": [
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"rgba(0, 0, 0, 0)"
+				]
+			],
+			"Root/174#0\twriteReviewPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"10px"
+				]
+			],
+			"Root/174#0\twriteReviewTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\trailPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					375,
+					"0px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					768,
+					"0px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					1440,
+					"0px"
+				]
+			],
+			"Root/174#0\tcardBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				]
+			],
+			"Root/174#0\tauthorLineHeight": [
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					375,
+					"21px"
+				],
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					768,
+					"21px"
+				],
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					1440,
+					"21px"
+				]
+			],
+			"Root/174#0\tauthorTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\tmetaColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					375,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					768,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					1440,
+					"rgb(112, 117, 122)"
+				]
+			],
+			"Root/174#0\tdateColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					375,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					768,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					1440,
+					"rgb(112, 117, 122)"
+				]
+			],
+			"Root/174#0\ttextColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					375,
+					"rgb(60, 64, 67)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					768,
+					"rgb(60, 64, 67)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					1440,
+					"rgb(60, 64, 67)"
+				]
+			]
+		},
+		"tokens": {
+			"10": "1px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "14px",
+			"60": "16px",
+			"70": "20px",
+			"80": "64px",
+			"ink": "#141414",
+			"ink-hover": "#2A2A2A",
+			"paper": "#FAF8F5",
+			"white": "#FFFFFF",
+			"surface-alt-shade": "#F3F0EB",
+			"surface-soft": "#F0EBE3",
+			"hairline": "#E6E1DA",
+			"border-strong": "#D8D2C8",
+			"border-warm": "#D5CCBD",
+			"control-off": "#C9C2B8",
+			"text-strong": "#4A453E",
+			"text-2": "#5E584F",
+			"text-muted-shade": "#6B655E",
+			"text-3": "#77716A",
+			"text-4": "#8B8478",
+			"text-faint": "#A39C90",
+			"acc": "#9C8B78",
+			"acc-ink": "#6F6152",
+			"acc-soft": "#EFEAE2",
+			"success": "#1B7F43",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "28px",
+			"hero": "clamp(42px,4.4vw,72px)"
+		}
+	},
+	"after": {
+		"nodes": [
+			{
+				"id": "Root/174#0",
+				"block": "sgs/google-reviews",
+				"parent": "Root/170#0"
+			}
+		],
+		"values": {
+			"Root/174#0\taverageRating": [
+				"4.7",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewCount": [
+				"15",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tsourceLabel": [
+				"\"Google Reviews\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tfootnote": [
+				"\"Scroll for more — 13 of the 15 reviews left a comment.\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\twriteReviewLabel": [
+				"\"Write a review\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tseeAllLabel": [
+				"\"See all reviews\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewRequestUrl": [
+				"\"https://share.google/9YZzTiRj2gvW1Xrpr\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tseeAllUrl": [
+				"\"https://share.google/9YZzTiRj2gvW1Xrpr\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tfontFamily": [
+				"\"roboto\"",
+				"single; draft font-family",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\theaderDividerWidth": [
+				"\"1px\"",
+				"single; draft border-bottom-width; on .sgs-google-reviews__aggregate",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\theaderGap.desktop": [
+				"\"22px\"",
+				"tiers; draft column-gap; on .sgs-google-reviews__aggregate",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth.desktop.top": [
+				"\"0px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllBorderStyle.desktop": [
+				"\"none\"",
+				"tiers; draft border-top-style; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllPadding.desktop.top": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllPadding.desktop.bottom": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBackground": [
+				"\"#00000000\"",
+				"single; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewPadding.desktop.top": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewPadding.desktop.bottom": [
+				"\"10px\"",
+				"tiers; draft padding-bottom; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\trailPadding.desktop.top": [
+				"\"0px\"",
+				"tiers; draft padding-top; on .sgs-google-reviews__slider > .sgs-google-reviews__list",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.right": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.bottom": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.left": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tcardBorderWidth.desktop.top": [
+				"\"1px\"",
+				"tiers; draft border-right-width; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorLineHeight.desktop": [
+				"1.5",
+				"tiers; draft line-height; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorLineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tauthorTextWrap": [
+				"\"nowrap\"",
+				"single; draft text-wrap; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tmetaColour": [
+				"\"#70757A\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tdateColour": [
+				"\"#70757A\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\ttextColour": [
+				"\"#3C4043\"",
+				"single; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tborderColourHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllColourBackgroundHover": [
+				"\"#1765CC\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tseeAllColourTextHover": [
+				"\"white\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tbuttonHoverLift": [
+				"0",
+				"fill-state-cover; draft transform; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"hover",
+				[]
+			],
+			"Root/174#0\twriteReviewColourBackgroundHover": [
+				"\"#F1F6FE\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourTextHoverGradient": [
+				"\"none\"",
+				"fill-state; draft background-image; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourBorderHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\twriteReviewColourTextHover": [
+				"\"#1A73E8\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBackgroundHover": [
+				"\"#F1F6FE\"",
+				"fill-state; draft background-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(2)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.top": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.bottom": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.right": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourBorderHover.desktop.left": [
+				"\"#DADCE0\"",
+				"fill-state-hold; draft border-left-color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tarrowColourTextHover": [
+				"\"#1A73E8\"",
+				"fill-state-hold; draft color; on .sgs-google-reviews__slider > .sgs-google-reviews__arrow:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root/174#0\tsgsFocusRests": [
+				"true",
+				"fill-state-focus-rests; draft background-color, background-image; on .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+				"focus",
+				[]
+			],
+			"Root/174#0\tshowReviewLink": [
+				"true",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewLinkLabel": [
+				"\"Read the full review\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviewLinkTextDecoration": [
+				"\"none\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\treviews": [
+				"[{\"meta\":\"6 reviews\",\"date\":\"2 years ago\",\"text\":\"Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming.\",\"avatarColour\":\"#1A73E8\",\"author\":\"Anonymous M.\",\"rating\":5,\"_key\":\"anonymous-m\"},{\"meta\":\"Local Guide · 11 reviews · 8 photos\",\"date\":\"a year ago\",\"text\":\"Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍\",\"avatarColour\":\"#E8710A\",\"author\":\"Neelum Mushtaq\",\"rating\":5,\"_key\":\"neelum-mushtaq\"},{\"meta\":\"Local Guide · 60 reviews · 28 photos\",\"date\":\"5 years ago\",\"text\":\"I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount.\",\"avatarColour\":\"#A142F4\",\"author\":\"Hanif Ur-Rehman\",\"rating\":5,\"url\":\"https://share.google/9YZzTiRj2gvW1Xrpr\",\"_key\":\"hanif-ur-rehman\"},{\"meta\":\"Local Guide · 24 reviews\",\"date\":\"4 years ago\",\"text\":\"Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend\",\"avatarColour\":\"#34A853\",\"author\":\"Sadia K\",\"rating\":5,\"_key\":\"sadia-k\"},{\"meta\":\"6 reviews\",\"date\":\"2 years ago\",\"text\":\"The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice.\",\"avatarColour\":\"#D93025\",\"author\":\"Ajmal Mohammed\",\"rating\":5,\"_key\":\"ajmal-mohammed\"},{\"meta\":\"Local Guide · 25 reviews\",\"date\":\"6 years ago\",\"text\":\"Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience.\",\"avatarColour\":\"#00897B\",\"author\":\"Aamer\",\"rating\":5,\"_key\":\"aamer\"},{\"meta\":\"1 review\",\"date\":\"6 years ago\",\"text\":\"Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care.\",\"avatarColour\":\"#F09300\",\"author\":\"Arab-akh Akh\",\"rating\":5,\"_key\":\"arab-akh-akh\"},{\"meta\":\"Local Guide · 11 reviews · 1 photo\",\"date\":\"11 months ago\",\"text\":\"Excellent professional service. Would definitely recommend.\",\"avatarColour\":\"#1A73E8\",\"author\":\"Adeel Najib\",\"rating\":5,\"_key\":\"adeel-najib\"},{\"meta\":\"Local Guide · 17 reviews\",\"date\":\"4 years ago\",\"text\":\"Very professional and lovely opticians highly recommended Thank you!\",\"avatarColour\":\"#7B1FA2\",\"author\":\"Bushra Yasin\",\"rating\":5,\"_key\":\"bushra-yasin\"},{\"meta\":\"Local Guide · 21 reviews · 3 photos\",\"date\":\"6 years ago\",\"text\":\"Brilliant service! Optician was very welcoming and helpful.\",\"avatarColour\":\"#0B8043\",\"author\":\"Azim Aftab\",\"rating\":5,\"_key\":\"azim-aftab\"},{\"meta\":\"Local Guide · 14 reviews · 2 photos\",\"date\":\"a year ago\",\"text\":\"Couldn’t be more pleased with the service and professionalism I received.\",\"avatarColour\":\"#C5221F\",\"author\":\"Eshii X\",\"rating\":5,\"_key\":\"eshii-x\"},{\"meta\":\"4 reviews\",\"date\":\"2 years ago\",\"text\":\"Great professional service. Thank you.\",\"avatarColour\":\"#3949AB\",\"author\":\"L. K.B\",\"rating\":5,\"_key\":\"l-k-b\"},{\"meta\":\"1 review\",\"date\":\"3 years ago\",\"text\":\"Great service! Best in the Ward End area!\",\"avatarColour\":\"#E8710A\",\"author\":\"Christopher Ebanks\",\"rating\":5,\"_key\":\"christopher-ebanks\"}]",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root/174#0\tscrollbarColour": [
+				"\"#DADCE0\"",
+				"scrollbar; draft (scrollbar thumb)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCss": [
+				"\"& .sgs-google-reviews__list::-webkit-scrollbar-track { background-color: #F1F3F4; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb { border: 0; border-radius: 4px; } & .sgs-google-reviews__list::-webkit-scrollbar-thumb:hover { background-color: #BDC1C6; } & .sgs-google-reviews__aggregate { margin-bottom: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__source-label { min-height: 0px; } & .sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review:hover { background-clip: border-box; } & .sgs-google-reviews__slider { padding-top: 22px; } & .sgs-google-reviews__slider > .sgs-google-reviews__arrow { padding-top: var(--wp--preset--spacing--10); padding-right: var(--wp--preset--spacing--20); padding-bottom: var(--wp--preset--spacing--10); padding-left: var(--wp--preset--spacing--20); } & .sgs-google-reviews__slider > .sgs-google-reviews__footnote { margin-top: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list { scroll-padding-left: 0px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content { row-gap: 9px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-content > .sgs-google-reviews__text { max-height: 186px; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__author { text-overflow: ellipsis; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__avatar > .sgs-google-reviews__avatar-initials { flex-shrink: 0; } & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review > .sgs-google-reviews__review-header > .sgs-google-reviews__card-logo-link > .sgs-google-reviews__card-logo { aspect-ratio: auto 17 / 17; margin-left: 0px; cursor: auto; } @media (max-width: 767px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 270px; } } @media (min-width: 768px) { & .sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review { width: 340px; } }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCssId": [
+				"\"c7dae7700a6c\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsCustomCssNote": [
+				"\"Scrollbar: the draft's track, corners and pointed-at thumb; Residual (no setting holds it): margin-bottom, scroll-padding-left, width, flex-shrink, padding-top, padding-right, padding-bottom, padding-left, min-height, text-overflow, aspect-ratio, margin-left, cursor, row-gap, max-height, margin-top, background-clip\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root/174#0\tsgsMotion.v": [
+				"1",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.trigger": [
+				"\"scroll\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.from.opacity": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.from.translateY": [
+				"\"token:distance.xl\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.to.opacity": [
+				"1",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.to.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.duration": [
+				"460",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.delay": [
+				"70",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.values.easing": [
+				"\"cubic-bezier(0.215, 0.61, 0.355, 1)\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.root.entrance.base.devices.tablet.delay": [
+				"770",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.see-all.hover.state.values.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.write-review.hover.state.values.translateY": [
+				"0",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.arrow.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tsgsMotion.elements.arrow.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion root, see-all, write-review, arrow",
+				null,
+				[]
+			],
+			"Root/174#0\tstarSize.desktop": [
+				"\"12.7px\"",
+				"star-run; draft text star run (5 stars, 71.5px wide)",
+				null,
+				[
+					1440,
+					768,
+					375
+				]
+			],
+			"Root/174#0\taggregateStarSize.desktop": [
+				"\"15.6px\"",
+				"star-run; draft text star run (5 stars, 85.8px wide)",
+				null,
+				[
+					1440,
+					768,
+					375
+				]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__stars > .sgs-google-reviews__star:nth-of-type(1) presence \"hidden\": the draft hides \".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__stars > .sgs-google-reviews__star:nth-of-type(1)\" and no setting of the block hides it (calibration found it in the default render and in no presence list)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				"text \"Google Reviews 4.7 ★★★★★★★★★★ 15 reviews See all reviews Write a review A Anonymous M. 6 reviews ★★★★★ 2 years ago Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming. N Neelum Mushtaq Local Guide · 11 reviews · 8 photos ★★★★★ a year ago Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍 H Hanif Ur-Rehman Local Guide · 60 reviews · 28 photos ★★★★★ 5 years ago I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount. Read the full review S Sadia K Local Guide · 24 reviews ★★★★★ 4 years ago Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend A Ajmal Mohammed 6 reviews ★★★★★ 2 years ago The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice. A Aamer Local Guide · 25 reviews ★★★★★ 6 years ago Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience. A Arab-akh Akh 1 review ★★★★★ 6 years ago Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care. A Adeel Najib Local Guide · 11 reviews · 1 photo ★★★★★ 11 months ago Excellent professional service. Would definitely recommend. B Bushra Yasin Local Guide · 17 reviews ★★★★★ 4 years ago Very professional and lovely opticians highly recommended Thank you! A Azim Aftab Local Guide · 21 reviews · 3 photos ★★★★★ 6 years ago Brilliant service! Optician was very welcoming and helpful. E Eshii X Local Guide · 14 reviews · 2 photos ★★★★★ a year ago Couldn’t be more pleased with the service and professionalism I received. L L. K.B 4 reviews ★★★★★ 2 years ago Great professional service. Thank you. C Christopher Ebanks 1 review ★★★★★ 3 years ago Great service! Best in the Ward End area! Scroll for more — 13 of the 15 reviews left a comment.\": no setting of the block prints text in \"\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__aggregate text \"Google Reviews 4.7 ★★★★★★★★★★ 15 reviews See all reviews Write a review\": no setting of the block prints text in \".sgs-google-reviews__aggregate\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			],
+			[
+				"unmapped",
+				"Root/174#0",
+				"sgs/google-reviews",
+				".sgs-google-reviews__slider > .sgs-google-reviews__list text \"A Anonymous M. 6 reviews ★★★★★ 2 years ago Had a lovely experience taking my daughter here. The optician Fatima is very good with children and made the experience enjoyable for my daughter. The receptionist was also very welcoming. N Neelum Mushtaq Local Guide · 11 reviews · 8 photos ★★★★★ a year ago Took my mum as emergency appointment. A day before spoke to fatima on call, fatima also did a video call for my mum. Got an urgent appointment next morning. Explained next few steps and booked my mum for a follow up appointment for a next week. Highly recommended, great service. 👍 H Hanif Ur-Rehman Local Guide · 60 reviews · 28 photos ★★★★★ 5 years ago I have had the pleasure of being a patient of Ward End Eye Care since it first opened a few years ago. I have been extremely impressed by Fatima (the optician), as she has always ensured that she thoroughly checks my eyes during my eye tests. The equipment that Fatima uses is state of the art and the health of her patients is paramount. Read the full review S Sadia K Local Guide · 24 reviews ★★★★★ 4 years ago Wow very kind and knows how to treat children of all ages. They will aways fit you in and Fatimah the optometrist will go above and beyond to help with you eye check ups. Definitely recommend A Ajmal Mohammed 6 reviews ★★★★★ 2 years ago The best optician in birmingham, great customer service from the whole team. Went out they way to see me and my mum and gave great advice. A Aamer Local Guide · 25 reviews ★★★★★ 6 years ago Optician was very knowledgable and friendly. Appointment was on time and thorough. Overall a great customer experience. A Arab-akh Akh 1 review ★★★★★ 6 years ago Brought my mom here and she loved it. Got a pair of ray bans for my self aswel for cheap! Thanks for everything Ward end eye care. A Adeel Najib Local Guide · 11 reviews · 1 photo ★★★★★ 11 months ago Excellent professional service. Would definitely recommend. B Bushra Yasin Local Guide · 17 reviews ★★★★★ 4 years ago Very professional and lovely opticians highly recommended Thank you! A Azim Aftab Local Guide · 21 reviews · 3 photos ★★★★★ 6 years ago Brilliant service! Optician was very welcoming and helpful. E Eshii X Local Guide · 14 reviews · 2 photos ★★★★★ a year ago Couldn’t be more pleased with the service and professionalism I received. L L. K.B 4 reviews ★★★★★ 2 years ago Great professional service. Thank you. C Christopher Ebanks 1 review ★★★★★ 3 years ago Great service! Best in the Ward End area!\": no setting of the block prints text in \".sgs-google-reviews__slider > .sgs-google-reviews__list\" (calibration's text lists averageRating, reviewCount, sourceLabel, reviewLinkLabel, footnote, writeReviewLabel, seeAllLabel)"
+			]
+		],
+		"drafts": {
+			"Root/174#0\tfontFamily": [
+				[
+					"font-family",
+					"default",
+					"",
+					375,
+					"Roboto, Arial, sans-serif"
+				],
+				[
+					"font-family",
+					"default",
+					"",
+					768,
+					"Roboto, Arial, sans-serif"
+				],
+				[
+					"font-family",
+					"default",
+					"",
+					1440,
+					"Roboto, Arial, sans-serif"
+				]
+			],
+			"Root/174#0\theaderDividerWidth": [
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate",
+					1440,
+					"1px"
+				]
+			],
+			"Root/174#0\theaderGap": [
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					375,
+					"22px"
+				],
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					768,
+					"22px"
+				],
+				[
+					"column-gap",
+					"default",
+					".sgs-google-reviews__aggregate",
+					1440,
+					"22px"
+				]
+			],
+			"Root/174#0\tseeAllBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"0px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"0px"
+				]
+			],
+			"Root/174#0\tseeAllBorderStyle": [
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"none"
+				],
+				[
+					"border-top-style",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"none"
+				]
+			],
+			"Root/174#0\tseeAllPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"10px"
+				]
+			],
+			"Root/174#0\tseeAllTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__see-all",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\twriteReviewColourBackground": [
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"rgba(0, 0, 0, 0)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"rgba(0, 0, 0, 0)"
+				]
+			],
+			"Root/174#0\twriteReviewPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"10px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"10px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"10px"
+				]
+			],
+			"Root/174#0\twriteReviewTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\trailPadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					375,
+					"0px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					768,
+					"0px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list",
+					1440,
+					"0px"
+				]
+			],
+			"Root/174#0\tcardBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1)",
+					1440,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(2)",
+					1440,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					375,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					768,
+					"1px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(3)",
+					1440,
+					"1px"
+				]
+			],
+			"Root/174#0\tauthorLineHeight": [
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					375,
+					"21px"
+				],
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					768,
+					"21px"
+				],
+				[
+					"line-height",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					1440,
+					"21px"
+				]
+			],
+			"Root/174#0\tauthorTextWrap": [
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					375,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					768,
+					"nowrap"
+				],
+				[
+					"text-wrap",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__author",
+					1440,
+					"nowrap"
+				]
+			],
+			"Root/174#0\tmetaColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					375,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					768,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-header > .sgs-google-reviews__meta",
+					1440,
+					"rgb(112, 117, 122)"
+				]
+			],
+			"Root/174#0\tdateColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					375,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					768,
+					"rgb(112, 117, 122)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__date",
+					1440,
+					"rgb(112, 117, 122)"
+				]
+			],
+			"Root/174#0\ttextColour": [
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					375,
+					"rgb(60, 64, 67)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					768,
+					"rgb(60, 64, 67)"
+				],
+				[
+					"color",
+					"default",
+					".sgs-google-reviews__slider > .sgs-google-reviews__list > .sgs-google-reviews__review:nth-of-type(1) > .sgs-google-reviews__review-content > .sgs-google-reviews__text",
+					1440,
+					"rgb(60, 64, 67)"
+				]
+			]
+		},
+		"tokens": {
+			"10": "1px",
+			"20": "6px",
+			"30": "8px",
+			"40": "10px",
+			"50": "14px",
+			"60": "16px",
+			"70": "20px",
+			"80": "64px",
+			"ink": "#141414",
+			"ink-hover": "#2A2A2A",
+			"paper": "#FAF8F5",
+			"white": "#FFFFFF",
+			"surface-alt-shade": "#F3F0EB",
+			"surface-soft": "#F0EBE3",
+			"hairline": "#E6E1DA",
+			"border-strong": "#D8D2C8",
+			"border-warm": "#D5CCBD",
+			"control-off": "#C9C2B8",
+			"text-strong": "#4A453E",
+			"text-2": "#5E584F",
+			"text-muted-shade": "#6B655E",
+			"text-3": "#77716A",
+			"text-4": "#8B8478",
+			"text-faint": "#A39C90",
+			"acc": "#9C8B78",
+			"acc-ink": "#6F6152",
+			"acc-soft": "#EFEAE2",
+			"success": "#1B7F43",
+			"small": "13px",
+			"regular": "16px",
+			"large": "17px",
+			"x-large": "22px",
+			"xx-large": "28px",
+			"hero": "clamp(42px,4.4vw,72px)"
+		}
+	}
+}

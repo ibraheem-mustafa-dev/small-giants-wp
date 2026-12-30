@@ -1,0 +1,2010 @@
+{
+	"commit": "ab4cfca3a",
+	"what": "a field on a later form step is measured with that step open; the step's heading takes the 20px of the open state",
+	"surface": "indus-foods/form-trade-application",
+	"harm": {
+		"node": "Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading",
+		"path": "margin.desktop.bottom",
+		"before": "\"0px\"",
+		"after": "\"20px\""
+	},
+	"intent": {
+		"changes": [
+			{
+				"why": "the needless 10px under a field on a later step goes",
+				"fault": "other: known slip",
+				"surfaces": [
+					"indus-foods/form-trade-application"
+				],
+				"settings": [
+					"sgsCustomCss",
+					"sgsCustomCssId",
+					"sgsCustomCssNote"
+				],
+				"nodes": [
+					"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)"
+				]
+			}
+		]
+	},
+	"before": {
+		"nodes": [
+			{
+				"id": "Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading",
+				"block": "sgs/heading",
+				"parent": "Root>TradeApplication@466#0/7#0 > sgs/form-step (2)"
+			},
+			{
+				"id": "Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"block": "sgs/form-field-tiles",
+				"parent": "Root>TradeApplication@466#0/7#0 > sgs/form-step (4)"
+			}
+		],
+		"values": {
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tcontent": [
+				"\"Delivery address\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tfontSize.desktop": [
+				"18",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeight.desktop": [
+				"1.5",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tletterSpacing.desktop": [
+				"0",
+				"tiers; draft letter-spacing",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.top": [
+				"\"1px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-top-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColour.desktop.top": [
+				"\"surface-cool\"",
+				"tiers; draft border-top-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tpadding.desktop.top": [
+				"\"24px\"",
+				"tiers; draft padding-top",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin.desktop.top": [
+				"\"4px\"",
+				"tiers; draft margin-bottom",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft margin-bottom",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\ttextColourHover": [
+				"\"slate\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColourHover.desktop.top": [
+				"\"surface-cool\"",
+				"fill-state-hold; draft border-top-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tsgsConditionFormField": [
+				"\"samedelivery\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tsgsConditionFormOperator": [
+				"\"is_empty\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlabel": [
+				"\"Brands you stock or use\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tfieldName": [
+				"\"brands\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlayout": [
+				"\"flex\"",
+				"single; draft display; on .sgs-form-field__group > .sgs-container",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBackgroundColour": [
+				"\"surface-white\"",
+				"single; draft background-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileBackgroundColour\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.right": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.bottom": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.left": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.top": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.topLeft": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.topRight": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.bottomRight": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.bottomLeft": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.top": [
+				"\"11px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.right": [
+				"\"18px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.bottom": [
+				"\"11px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.left": [
+				"\"18px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tselectedCheckPosition": [
+				"\"inline-start\"",
+				"single; draft flex-direction; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|selectedCheckPosition\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttextColourHover": [
+				"\"slate\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.bottom": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.left": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.right": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.top": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsFocusRests": [
+				"true",
+				"fill-state-focus-rests; draft border-bottom-color, border-left-color, border-right-color, border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"focus",
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttiles": [
+				"[{\"label\":\"Sanam\",\"value\":\"Sanam\"},{\"label\":\"Shan\",\"value\":\"Shan\"},{\"label\":\"Green Leaf\",\"value\":\"Green Leaf\"},{\"label\":\"The Lemon Tree\",\"value\":\"The Lemon Tree\"},{\"label\":\"Others\",\"value\":\"Others\"}]",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tmultiSelect": [
+				"true",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.v": [
+				"1",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.translateY": [
+				"\"-token:distance.xs\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.duration": [
+				"200",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.easing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsCustomCss": [
+				"\"& { margin-bottom: var(--wp--preset--spacing--10); }\"",
+				"residual-css; draft (residual css) residual: scoped @media rule",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsCustomCssId": [
+				"\"cf80c99a2c1c\"",
+				"residual-css; draft (residual css) residual: scope key",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsCustomCssNote": [
+				"\"Residual (no setting holds it): margin-bottom\"",
+				"residual-css; draft (residual css) residual: label",
+				null,
+				[
+					375,
+					768,
+					1440
+				]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				"text \"Sanam Shan Green Leaf The Lemon Tree Others\": no setting of the block prints text in \"\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container text \"Sanam Shan Green Leaf The Lemon Tree Others\": no setting of the block prints text in \".sgs-form-field__group > .sgs-container\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1) text \"Sanam\": no setting of the block prints text in \".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1) transition-duration \"0.2s, 0.2s, 0.2s, 0.3s\": no-setting: sgs/form-field-tiles has no setting for transition-duration; equivalence: 1 spelling: shorthands transition | 2 values: draft 0.2s, 0.2s, 0.2s, 0.3s (canonical 200, 200, 200, 300); default paint 0.25s, 0.25s, 0.25s | 3 inert: no (transition-duration applies at 1440 (allElementsAndPseudos)) | 4 effect: no setting's measured effect reaches transition-duration on this element | 5 judges: nothing written, so the walker judges the row; ancestor: sgs/form has no setting for transition-duration"
+			]
+		],
+		"drafts": {
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"18px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"18px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"18px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"27px"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"27px"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"27px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tletterSpacing": [
+				[
+					"letter-spacing",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"1px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColour": [
+				[
+					"border-top-color",
+					"default",
+					"",
+					375,
+					"rgb(238, 242, 245)"
+				],
+				[
+					"border-top-color",
+					"default",
+					"",
+					768,
+					"rgb(238, 242, 245)"
+				],
+				[
+					"border-top-color",
+					"default",
+					"",
+					1440,
+					"rgb(238, 242, 245)"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tpadding": [
+				[
+					"padding-top",
+					"default",
+					"",
+					375,
+					"24px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					1440,
+					"24px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin": [
+				[
+					"margin-top",
+					"default",
+					"",
+					375,
+					"4px"
+				],
+				[
+					"margin-top",
+					"default",
+					"",
+					768,
+					"4px"
+				],
+				[
+					"margin-top",
+					"default",
+					"",
+					1440,
+					"4px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlayout": [
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					375,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					768,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					1440,
+					"flex"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					375,
+					"wrap"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					768,
+					"wrap"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					1440,
+					"wrap"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBackgroundColour": [
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"rgb(255, 255, 255)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"rgb(255, 255, 255)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"rgb(255, 255, 255)"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius": [
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"999px"
+				],
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"999px"
+				],
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"999px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"11px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"11px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"11px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"18px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"18px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"18px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"11px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"11px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"11px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"18px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"18px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"18px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tselectedCheckPosition": [
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"row"
+				],
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"row"
+				],
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"row"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"flex"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"none"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"none"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"none"
+				]
+			]
+		},
+		"tokens": {
+			"10": "8px",
+			"20": "10px",
+			"30": "14px",
+			"40": "18px",
+			"50": "22px",
+			"60": "28px",
+			"70": "40px",
+			"80": "64px",
+			"brand-blue": "#0A7EA8",
+			"brand-blue-hover": "#075E80",
+			"brand-blue-light": "#2EADE2",
+			"brand-gold": "#D8CA50",
+			"brand-gold-light": "#E7D768",
+			"brand-gold-mid": "#E3D35F",
+			"brand-gold-pale": "#EBDD78",
+			"ink": "#1E2A3C",
+			"slate": "#2C3E50",
+			"grey-body": "#4A5563",
+			"grey-muted": "#68727C",
+			"surface-white": "#FFFFFF",
+			"surface-warm": "#FAFAF8",
+			"surface-cool": "#F2F5F7",
+			"tint-on-blue": "#E3EFF4",
+			"focus-color": "#101010",
+			"custom-0-a-6-e-93": "#0A6E93",
+			"custom-5-e-6873": "#5E6873",
+			"custom-dcebf-1": "#DCEBF1",
+			"small": "13px",
+			"regular": "19px",
+			"large": "20px",
+			"x-large": "22px",
+			"xx-large": "clamp(28px,3.4vw,40px)",
+			"hero": "clamp(36px,5vw,62px)"
+		}
+	},
+	"after": {
+		"nodes": [
+			{
+				"id": "Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading",
+				"block": "sgs/heading",
+				"parent": "Root>TradeApplication@466#0/7#0 > sgs/form-step (2)"
+			},
+			{
+				"id": "Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"block": "sgs/form-field-tiles",
+				"parent": "Root>TradeApplication@466#0/7#0 > sgs/form-step (4)"
+			}
+		],
+		"values": {
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tcontent": [
+				"\"Delivery address\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tfontSize.desktop": [
+				"18",
+				"tiers; draft font-size",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeight.desktop": [
+				"1.5",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeightUnit": [
+				"\"\"",
+				"tiers; draft line-height",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tletterSpacing.desktop": [
+				"0",
+				"tiers; draft letter-spacing",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.right": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.bottom": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.left": [
+				"\"0px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth.desktop.top": [
+				"\"1px\"",
+				"tiers; draft border-top-width",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderStyle.desktop": [
+				"\"solid\"",
+				"tiers; draft border-top-style",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColour.desktop.top": [
+				"\"surface-cool\"",
+				"tiers; draft border-top-color",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tpadding.desktop.top": [
+				"\"24px\"",
+				"tiers; draft padding-top",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin.desktop.top": [
+				"\"4px\"",
+				"tiers; draft margin-bottom",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin.desktop.bottom": [
+				"\"20px\"",
+				"tiers; draft margin-bottom",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\ttextColourHover": [
+				"\"slate\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColourHover.desktop.top": [
+				"\"surface-cool\"",
+				"fill-state-hold; draft border-top-color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tsgsConditionFormField": [
+				"\"samedelivery\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tsgsConditionFormOperator": [
+				"\"is_empty\"",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlabel": [
+				"\"Brands you stock or use\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tfieldName": [
+				"\"brands\"",
+				"the skeleton's own setting (no write in Fill's report)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlayout": [
+				"\"flex\"",
+				"single; draft display; on .sgs-form-field__group > .sgs-container",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBackgroundColour": [
+				"\"surface-white\"",
+				"single; draft background-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileBackgroundColour\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.right": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.bottom": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.left": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth.desktop.top": [
+				"\"1.5px\"",
+				"tiers; draft border-right-width; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.topLeft": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.topRight": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.bottomRight": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius.desktop.bottomLeft": [
+				"\"999px\"",
+				"tiers; draft border-radius; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|tileRadius\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.top": [
+				"\"11px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.right": [
+				"\"18px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.bottom": [
+				"\"11px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding.desktop.left": [
+				"\"18px\"",
+				"tiers; draft padding-left; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tselectedCheckPosition": [
+				"\"inline-start\"",
+				"single; draft flex-direction; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1); group \"c.fg|selectedCheckPosition\"",
+				null,
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttextColourHover": [
+				"\"slate\"",
+				"fill-state-hold; draft color",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.bottom": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.left": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.right": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderColourHover.desktop.top": [
+				"\"brand-blue\"",
+				"fill-state; draft border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"hover",
+				[
+					1440
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsFocusRests": [
+				"true",
+				"fill-state-focus-rests; draft border-bottom-color, border-left-color, border-right-color, border-top-color; on .sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+				"focus",
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttiles": [
+				"[{\"label\":\"Sanam\",\"value\":\"Sanam\"},{\"label\":\"Shan\",\"value\":\"Shan\"},{\"label\":\"Green Leaf\",\"value\":\"Green Leaf\"},{\"label\":\"The Lemon Tree\",\"value\":\"The Lemon Tree\"},{\"label\":\"Others\",\"value\":\"Others\"}]",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tmultiSelect": [
+				"true",
+				"content; draft (content)",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.v": [
+				"1",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.translateY": [
+				"\"-token:distance.xs\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.duration": [
+				"200",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.easing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.paintDuration": [
+				"200",
+				"motion; draft motion tile",
+				null,
+				[]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tsgsMotion.elements.tile.hover.state.values.paintEasing": [
+				"\"token:easing.ease\"",
+				"motion; draft motion tile",
+				null,
+				[]
+			]
+		},
+		"problems": [
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				"text \"Sanam Shan Green Leaf The Lemon Tree Others\": no setting of the block prints text in \"\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container text \"Sanam Shan Green Leaf The Lemon Tree Others\": no setting of the block prints text in \".sgs-form-field__group > .sgs-container\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1) text \"Sanam\": no setting of the block prints text in \".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)\" (calibration's text lists label)"
+			],
+			[
+				"unmapped",
+				"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)",
+				"sgs/form-field-tiles",
+				".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1) transition-duration \"0.2s, 0.2s, 0.2s, 0.3s\": no-setting: sgs/form-field-tiles has no setting for transition-duration; equivalence: 1 spelling: shorthands transition | 2 values: draft 0.2s, 0.2s, 0.2s, 0.3s (canonical 200, 200, 200, 300); default paint 0.25s, 0.25s, 0.25s | 3 inert: no (transition-duration applies at 1440 (allElementsAndPseudos)) | 4 effect: no setting's measured effect reaches transition-duration on this element | 5 judges: nothing written, so the walker judges the row; ancestor: sgs/form has no setting for transition-duration"
+			]
+		],
+		"drafts": {
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tfontSize": [
+				[
+					"font-size",
+					"default",
+					"",
+					375,
+					"18px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					768,
+					"18px"
+				],
+				[
+					"font-size",
+					"default",
+					"",
+					1440,
+					"18px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tlineHeight": [
+				[
+					"line-height",
+					"default",
+					"",
+					375,
+					"27px"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					768,
+					"27px"
+				],
+				[
+					"line-height",
+					"default",
+					"",
+					1440,
+					"27px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tletterSpacing": [
+				[
+					"letter-spacing",
+					"default",
+					"",
+					375,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					768,
+					"normal"
+				],
+				[
+					"letter-spacing",
+					"default",
+					"",
+					1440,
+					"normal"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderWidth": [
+				[
+					"border-top-width",
+					"default",
+					"",
+					375,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					768,
+					"1px"
+				],
+				[
+					"border-top-width",
+					"default",
+					"",
+					1440,
+					"1px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderStyle": [
+				[
+					"border-top-style",
+					"default",
+					"",
+					375,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					768,
+					"solid"
+				],
+				[
+					"border-top-style",
+					"default",
+					"",
+					1440,
+					"solid"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tborderColour": [
+				[
+					"border-top-color",
+					"default",
+					"",
+					375,
+					"rgb(238, 242, 245)"
+				],
+				[
+					"border-top-color",
+					"default",
+					"",
+					768,
+					"rgb(238, 242, 245)"
+				],
+				[
+					"border-top-color",
+					"default",
+					"",
+					1440,
+					"rgb(238, 242, 245)"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tpadding": [
+				[
+					"padding-top",
+					"default",
+					"",
+					375,
+					"24px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					768,
+					"24px"
+				],
+				[
+					"padding-top",
+					"default",
+					"",
+					1440,
+					"24px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (2) > sgs/heading\tmargin": [
+				[
+					"margin-top",
+					"default",
+					"",
+					375,
+					"4px"
+				],
+				[
+					"margin-top",
+					"default",
+					"",
+					768,
+					"4px"
+				],
+				[
+					"margin-top",
+					"default",
+					"",
+					1440,
+					"4px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					375,
+					"0px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					768,
+					"0px"
+				],
+				[
+					"margin-bottom",
+					"default",
+					"",
+					1440,
+					"0px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tlayout": [
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					375,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					768,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					1440,
+					"flex"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					375,
+					"wrap"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					768,
+					"wrap"
+				],
+				[
+					"flex-wrap",
+					"default",
+					".sgs-form-field__group > .sgs-container",
+					1440,
+					"wrap"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBackgroundColour": [
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"rgb(255, 255, 255)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"rgb(255, 255, 255)"
+				],
+				[
+					"background-color",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"rgb(255, 255, 255)"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileBorderWidth": [
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-top-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-bottom-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-left-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"1.5px"
+				],
+				[
+					"border-right-width",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"1.5px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttileRadius": [
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"999px"
+				],
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"999px"
+				],
+				[
+					"border-radius",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"999px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\ttilePadding": [
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"11px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"11px"
+				],
+				[
+					"padding-top",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"11px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"18px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"18px"
+				],
+				[
+					"padding-right",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"18px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"11px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"11px"
+				],
+				[
+					"padding-bottom",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"11px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"18px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"18px"
+				],
+				[
+					"padding-left",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"18px"
+				]
+			],
+			"Root>TradeApplication@466#0/7#0 > sgs/form-step (4) > sgs/form-field-tiles (2)\tselectedCheckPosition": [
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"row"
+				],
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"row"
+				],
+				[
+					"flex-direction",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"row"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"flex"
+				],
+				[
+					"display",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"flex"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					375,
+					"none"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					768,
+					"none"
+				],
+				[
+					"grid-template-columns",
+					"default",
+					".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					1440,
+					"none"
+				]
+			]
+		},
+		"tokens": {
+			"10": "8px",
+			"20": "10px",
+			"30": "14px",
+			"40": "18px",
+			"50": "22px",
+			"60": "28px",
+			"70": "40px",
+			"80": "64px",
+			"brand-blue": "#0A7EA8",
+			"brand-blue-hover": "#075E80",
+			"brand-blue-light": "#2EADE2",
+			"brand-gold": "#D8CA50",
+			"brand-gold-light": "#E7D768",
+			"brand-gold-mid": "#E3D35F",
+			"brand-gold-pale": "#EBDD78",
+			"ink": "#1E2A3C",
+			"slate": "#2C3E50",
+			"grey-body": "#4A5563",
+			"grey-muted": "#68727C",
+			"surface-white": "#FFFFFF",
+			"surface-warm": "#FAFAF8",
+			"surface-cool": "#F2F5F7",
+			"tint-on-blue": "#E3EFF4",
+			"focus-color": "#101010",
+			"custom-0-a-6-e-93": "#0A6E93",
+			"custom-5-e-6873": "#5E6873",
+			"custom-dcebf-1": "#DCEBF1",
+			"small": "13px",
+			"regular": "19px",
+			"large": "20px",
+			"x-large": "22px",
+			"xx-large": "clamp(28px,3.4vw,40px)",
+			"hero": "clamp(36px,5vw,62px)"
+		}
+	}
+}

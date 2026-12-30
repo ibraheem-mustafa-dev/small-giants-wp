@@ -9,7 +9,9 @@
 // later block into a change. A value's reason is what Fill's own report says of the write that set it.
 import { problemKind } from './route-sweep.mjs';
 
-const text = ( v ) => ( undefined === v ? undefined : JSON.stringify( v ) );
+// The draft is served on a port of its own each time, so its address is the draft's own path on either side.
+const SERVED = /http:\/\/127\.0\.0\.1:\d+(?=\/)/g;
+const text = ( v ) => ( undefined === v ? undefined : JSON.stringify( v ).replace( SERVED, '' ) );
 const isPlain = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
 const REF = /\s*\bcr-ref-[\w-]+-\d+\b/g;
 
@@ -34,7 +36,7 @@ export function flatSettings( attributes, at = '' ) {
 const cleanClass = ( v ) => ( 'string' === typeof v ? v.replace( REF, '' ).trim() : v );
 export const refIn = ( attributes ) => /\bcr-ref-[\w-]+-\d+\b/.exec( attributes?.className || '' )?.[ 0 ] ?? null;
 // Text of a report that names blocks by their place in the page: the place is dropped, so a line about an unmoved block stays the same line.
-const placeless = ( line ) => String( line ).replace( REF, '' );
+const placeless = ( line ) => String( line ).replace( REF, '' ).replace( SERVED, '' );
 
 const reasonOf = ( w ) => [ w.how, w.prop && `draft ${ w.prop }`, w.slot && `on ${ w.slot }`, w.note, w.from && `from ${ text( w.from ) }`, w.group && `group ${ text( w.group ) }` ].filter( Boolean ).join( '; ' );
 
@@ -396,15 +398,34 @@ export function floorFault( before, after ) {
 // ---------------------------------------------------------------- the answer as text
 const clip = ( s, n ) => ( String( s ).length > n ? `${ String( s ).slice( 0, n - 1 ) }…` : String( s ) );
 const shown = ( v ) => ( null === v ? '(not written)' : clip( v, 90 ) );
+// A change of value as words. Two long texts that share most of themselves (a block's Custom CSS) show the rules or words that differ, in full as far as 240 characters.
+export function shownChange( before, after ) {
+	if ( null === before || null === after || Math.max( before.length, after.length ) <= 90 ) {
+		return `${ shown( before ) } -> ${ shown( after ) }`;
+	}
+	const least = Math.min( before.length, after.length );
+	let from = 0;
+	while ( from < least && before[ from ] === after[ from ] ) {
+		from++;
+	}
+	let end = 0;
+	while ( end < least - from && before.at( -1 - end ) === after.at( -1 - end ) ) {
+		end++;
+	}
+	// Back to the start of the rule or word the difference is in.
+	from = Math.max( before.lastIndexOf( '& ', from ), before.lastIndexOf( '; ', from ) + 1, before.lastIndexOf( ' ', from - 1 ) - 20, 0 );
+	const part = ( v ) => clip( v.slice( from, v.length - end ).trim(), 240 ) || '(nothing)';
+	return `${ from ? '…' : '' }${ part( before ) } -> ${ from ? '…' : '' }${ part( after ) }`;
+}
 const drift = ( c ) => ( c.towards ? `, ${ c.towards } ${ 'nearer' === c.towards ? 'to' : 'from' } the draft's ${ c.draft }` : '' );
 const where = ( c ) => [ c.state && `state ${ c.state }`, c.tier && `at ${ c.tier }`, c.widths?.length && `read at ${ c.widths.join( ', ' ) }px` ].filter( Boolean ).join( ', ' );
 
 // The kind of change a line is counted under: many places that change one way read as one line of the summary.
-export const groupKey = ( c ) => ( [ 'value', 'agreed' ].includes( c.kind ) ? `${ 'agreed' === c.kind ? 'row excused or opened, ' : '' }${ c.block } ${ c.path }: ${ shown( c.before ) } -> ${ shown( c.after ) }${ 'further' === c.towards ? ' (AWAY FROM THE DRAFT)' : '' }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
+export const groupKey = ( c ) => ( [ 'value', 'agreed' ].includes( c.kind ) ? `${ 'agreed' === c.kind ? 'row excused or opened, ' : '' }${ c.block } ${ c.path }: ${ shownChange( c.before, c.after ) }${ 'further' === c.towards ? ' (AWAY FROM THE DRAFT)' : '' }` : 'block' === c.kind ? `block ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ c.after > c.before ? 'new' : 'gone' } ${ c.of } line, ${ c.block || 'no block' }: ${ problemKind( c.line.replace( /^.*?: /, '' ) ) }` );
 
 export function changeLine( key, c ) {
 	if ( [ 'value', 'agreed' ].includes( c.kind ) ) {
-		return `${ key } | ${ c.block } ${ c.node } | ${ c.path }${ where( c ) ? ` (${ where( c ) })` : '' } | ${ shown( c.before ) } -> ${ shown( c.after ) }${ drift( c ) } | ${ clip( c.after === null ? `no longer written; was: ${ c.wasReason }` : c.reason, 160 ) }`;
+		return `${ key } | ${ c.block } ${ c.node } | ${ c.path }${ where( c ) ? ` (${ where( c ) })` : '' } | ${ shownChange( c.before, c.after ) }${ drift( c ) } | ${ clip( c.after === null ? `no longer written; was: ${ c.wasReason }` : c.reason, 160 ) }`;
 	}
 	return 'block' === c.kind ? `${ key } | block ${ c.node } | ${ c.before ?? '(none)' } -> ${ c.after ?? '(gone)' }` : `${ key } | ${ c.of } line ${ c.before } -> ${ c.after } | ${ c.block } ${ c.node } | ${ clip( c.line, 200 ) }`;
 }

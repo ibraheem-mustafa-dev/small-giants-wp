@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fillValues, compareFills, placeOf, readIntent, intentOf, changeLine, formatResult } from '../lib/fill-diff.mjs';
-import { parseArgs, judge } from '../tools/value-check.mjs';
+import { fillValues, compareFills, placeOf, readIntent, intentOf, checkFaults, unmetClaims, directionOf, readerFaults, plantedFault, recordFault, floorFault, tokensOf, changeLine, shownChange, formatResult } from '../lib/fill-diff.mjs';
+import { judge, verdictOf, touchedOf, resultOf } from '../lib/value-judge.mjs';
+import { parseArgs } from '../tools/value-check.mjs';
 
 const FIXTURES = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'fill-diff' );
 const block = ( name, ref, attributes = {}, innerBlocks = [] ) => ( { name, attributes: { ...attributes, className: `cr-ref-home-${ ref }` }, innerBlocks } );
@@ -72,38 +73,140 @@ test( 'the width tier and the state are read out of a path', () => {
 	assert.equal( placeOf( 'columnsMobile' ).tier, 'mobile' );
 } );
 
+const reading = ( attribute, property, width, renderedDraft, slot = 'text' ) => ( { node: 'cr-ref-home-2', attribute, property, state: 'default', slot, width, renderedDraft } );
+const sized = ( fontSize, extra = {} ) => page( [ block( 'sgs/container', 1, {}, [ block( 'sgs/text', 2, { fontSize, ...extra } ) ] ) ], { confirm: [ reading( 'fontSize', 'font-size', 1440, '15px' ), reading( 'lineHeight', 'line-height', 1440, '30px' ), reading( 'textColour', 'color', 1440, 'rgb(20, 20, 20)' ), reading( 'columns', 'grid-template-columns', 1440, '200px 200px 200px' ) ] } );
+const way = ( before, after ) => compareFills( before, after ).changes.map( ( c ) => c.towards ?? null );
+
+test( 'MUST FAIL: a value is told as further from, or nearer to, what the draft renders', () => {
+	assert.deepEqual( way( sized( '15px' ), sized( '20px' ) ), [ 'further' ] );
+	assert.deepEqual( way( sized( '20px' ), sized( '16px' ) ), [ 'nearer' ] );
+	assert.deepEqual( way( sized( '15px', { lineHeight: 2 } ), sized( '15px', { lineHeight: 3 } ) ), [ 'further' ], 'a unitless line height counts by its font size' );
+	assert.deepEqual( way( sized( '15px', { textColour: '#141414' } ), sized( '15px', { textColour: '#ffffff' } ) ), [ 'further' ] );
+	assert.deepEqual( way( sized( '15px', { columns: 2 } ), sized( '15px', { columns: 3 } ) ), [ 'nearer' ], 'a column count is held beside the draft\'s tracks' );
+	assert.deepEqual( way( sized( '15px', { gap: '4px' } ), sized( '15px', { gap: '9px' } ) ), [ null ], 'no reading: nothing is claimed' );
+} );
+
+test( 'a token stands for the colour or size the theme gives it, and a side of a value is read at that side', () => {
+	assert.deepEqual( tokensOf( { settings: { color: { palette: [ { slug: 'ink', color: '#141414' } ] }, sizes: [ { slug: 'm', size: 16 } ] } } ), { ink: '#141414', m: '16' } );
+	const drafts = { 'n\tpadding': [ [ 'padding-top', 'default', '', 375, '4px' ], [ 'padding-left', 'default', '', 375, '20px' ] ], 'n\ttextColour': [ [ 'color', 'default', '', 375, '#141414' ] ] };
+	const c = ( path, tier, before, after ) => directionOf( { node: 'n', path, tier, before: JSON.stringify( before ), after: JSON.stringify( after ) }, { drafts, tokens: { ink: '#141414', sky: '#00aaff' } } )?.to;
+	assert.equal( c( 'padding.mobile.top', 'mobile', '20px', '4px' ), 'nearer' );
+	assert.equal( c( 'padding.mobile.left', 'mobile', '20px', '4px' ), 'further' );
+	assert.equal( c( 'textColour', null, 'ink', 'sky' ), 'further' );
+	assert.equal( c( 'padding.tablet.top', 'tablet', '20px', '4px' ), undefined, 'no reading at that width' );
+} );
+
+test( 'Fill\'s own agreed differences and the tree\'s notes for the site build are values of the page', () => {
+	const run = { tree: [ block( 'sgs/text', 2, {} ) ], origin: origin( 2 ) };
+	const with_ = fillValues( { ...run, tree: [ { ...run.tree[ 0 ], marks: { flow: 'x' } } ], agreed: [ { node: 'cr-ref-home-2', property: 'margin-bottom', state: '*', expected: { value: '-1px' }, reason: 'inline words' } ] } );
+	assert.deepEqual( compareFills( fillValues( run ), with_ ).changes.map( ( c ) => [ c.path, c.node ] ), [ [ '(for the site build) marks', 'Root/2#0' ], [ 'agreed margin-bottom', 'Root/2#0' ] ] );
+} );
+
+test( 'blocks that swap places in one parent are one change', () => {
+	const two = ( a, b ) => page( [ block( 'sgs/container', 1, {}, [ block( 'sgs/text', a ), block( 'sgs/text', b ) ] ) ] );
+	const { changes } = compareFills( two( 2, 3 ), two( 3, 2 ) );
+	assert.deepEqual( changes.map( ( c ) => [ c.kind, c.node, c.after ] ), [ [ 'block', 'Root/1#0', 'holds in order Root/3#0, Root/2#0' ] ] );
+} );
+
 const change = ( extra = {} ) => ( { kind: 'value', node: 'Root/2#0', block: 'sgs/text', path: 'padding.mobile.top', setting: 'padding.top', before: '"4px"', after: '"8px"', ...extra } );
+const claim = ( extra = {} ) => ( { why: 'x', fault: 'F1', surfaces: [ 'a/home' ], settings: [ 'padding' ], values: [ '8px' ], ...extra } );
 test( 'an intent covers only what every one of its keys names', () => {
-	const [ e ] = readIntent( { changes: [ { why: 'x', surfaces: [ 'a/home' ], blocks: [ 'sgs/text' ], settings: [ 'padding' ], values: [ '8px' ] } ] } );
+	const [ e ] = readIntent( { changes: [ claim( { blocks: [ 'sgs/text' ] } ) ] } );
 	assert.equal( intentOf( [ e ], 'a/home', change() ), e );
 	assert.equal( intentOf( [ e ], 'b/home', change() ), null );
 	assert.equal( intentOf( [ e ], 'a/home', change( { block: 'sgs/heading' } ) ), null );
 	assert.equal( intentOf( [ e ], 'a/home', change( { path: 'paddingInline', setting: 'paddingInline' } ) ), null, 'a longer name is another setting' );
 	assert.equal( intentOf( [ e ], 'a/home', change( { after: '"9px"' } ) ), null );
 	assert.equal( intentOf( [ e ], 'a/home', { kind: 'block', node: 'Root/2#0', block: 'sgs/text', before: null, after: 'sgs/text' } ), null, 'a block joining is only covered by an intent of that kind' );
+	assert.equal( intentOf( [ e ], 'a/home', { kind: 'problem', of: 'unmapped', node: '', block: '', line: 'padding 8px: no setting', before: 0, after: 1 } ), null, 'nor is a new problem line' );
 } );
 
-test( 'an intent that would explain every change is refused, as is an unknown key', () => {
-	assert.throws( () => readIntent( { changes: [ { why: 'everything', surfaces: [ 'a/*' ] } ] } ), /names no block, setting or node/ );
-	assert.throws( () => readIntent( { changes: [ { why: 'x', block: [ 'sgs/text' ] } ] } ), /unknown key block/ );
-	assert.throws( () => readIntent( { changes: [ { blocks: [ 'sgs/text' ] } ] } ), /no "why"/ );
+test( 'MUST FAIL: an intent that would explain a slip on the same pages is refused', () => {
+	const refused = ( e, words ) => assert.throws( () => readIntent( { changes: [ e ] } ), words );
+	refused( { why: 'x', fault: 'F1', settings: [ 'padding' ], values: [ '8px' ] }, /names no surfaces/ );
+	refused( claim( { surfaces: [ 'a/*' ] } ), /"a\/\*" is no surface/ );
+	refused( claim( { settings: undefined } ), /names no settings/ );
+	refused( claim( { values: undefined } ), /neither the nodes nor the values/ );
+	refused( claim( { fault: undefined } ), /no "fault"/ );
+	refused( claim( { why: ' ' } ), /no "why"/ );
+	refused( claim( { block: [ 'sgs/text' ] } ), /unknown key block/ );
+	refused( claim( { kinds: [ 'everything' ] } ), /no kind of change/ );
+	refused( claim( { nodes: [] } ), /at least one entry/ );
 	assert.throws( () => readIntent( {} ), /an intent file is/ );
 } );
 
+test( 'an intent\'s fault is one a cause record holds, named by record where two hold the id', () => {
+	const records = { one: [ 'F1', 'F2' ], two: [ 'F1' ] };
+	checkFaults( [ claim( { fault: 'F2' } ), claim( { fault: 'two#F1' } ), claim( { fault: 'other: speed' } ) ], records );
+	assert.throws( () => checkFaults( [ claim() ], records ), /in 2 cause records \(one, two\): write <record>#F1/ );
+	assert.throws( () => checkFaults( [ claim( { fault: 'F9' } ) ], records ), /in no cause record/ );
+} );
+
+const ok = ( values ) => ( { ok: true, values } );
+const both = ( before, after, intents = [], more = {} ) => judge( { before: { 'a/home': before }, after: { 'a/home': after }, intents, ...more } );
+test( 'MUST FAIL: a value that goes away from the draft is unexplained whatever the intent says', () => {
+	const intents = readIntent( { changes: [ claim( { settings: [ 'fontSize' ], values: [ '20px' ] } ) ] } );
+	const j = both( ok( sized( '15px' ) ), ok( sized( '20px' ) ), intents );
+	assert.deepEqual( [ j.ok, j.loose, j.claims[ 0 ].unmet ], [ false, 1, [] ] );
+	assert.match( formatResult( { ...j, filled: 1 } ), /UNEXPLAINED: 1 value[\s\S]*AWAY FROM THE DRAFT/ );
+	assert.equal( both( ok( sized( '25px' ) ), ok( sized( '20px' ) ), intents ).ok, true, 'the same value, reached from further off, is the intended one' );
+} );
+
+test( 'MUST FAIL: an intent that names something the change does not alter', () => {
+	const intents = readIntent( { changes: [ claim( { settings: [ 'fontSize' ], values: [ '16px', '17px' ] } ) ] } );
+	const j = both( ok( sized( '20px' ) ), ok( sized( '16px' ) ), intents );
+	assert.deepEqual( [ j.loose, j.ok, j.claims[ 0 ].unmet ], [ 0, false, [ 'value 17px' ] ] );
+	assert.equal( both( ok( base() ), ok( base() ), intents ).ok, false, 'nor does a change that alters nothing pass' );
+	assert.deepEqual( unmetClaims( intents, [] )[ 0 ].unmet.length, 4 );
+} );
+
 test( 'MUST FAIL: a surface one side could not Fill is never a clean result', () => {
-	const ok = { ok: true, values: base() };
-	const j = judge( { before: { 'a/home': ok }, after: { 'a/home': { ok: false, error: 'browser closed' } }, intents: [] } );
+	const j = both( ok( base() ), { ok: false, error: 'browser closed' } );
 	assert.equal( j.ok, false );
 	assert.deepEqual( j.failed, [ { key: 'a/home', side: 'after', error: 'browser closed' } ] );
 	assert.match( formatResult( { ...j, filled: 0 } ), /NOT COMPARED.*1\n {2}a\/home \(after\): browser closed/ );
 	assert.doesNotMatch( formatResult( { ...j, filled: 0 } ), /NOTHING CHANGED/ );
 } );
 
-test( 'an intent entry no change matched is reported', () => {
-	const ok = { ok: true, values: base() };
-	const intents = readIntent( { changes: [ { why: 'the heading grows', blocks: [ 'sgs/heading' ] } ] } );
-	const j = judge( { before: { 'a/home': ok }, after: { 'a/home': ok }, intents } );
-	assert.deepEqual( [ j.ok, j.unused ], [ true, [ 'the heading grows' ] ] );
+test( 'a surface Fill refuses: the same words twice are named, a new refusal fails, one that ends is a change', () => {
+	const no = ( refused ) => ( { ok: true, refused } );
+	assert.deepEqual( [ both( no( 'x' ), no( 'x' ) ).ok, both( no( 'x' ), no( 'x' ) ).refused.length ], [ true, 1 ] );
+	assert.match( both( ok( base() ), no( 'x' ) ).failed[ 0 ].error, /filled it before: x/ );
+	assert.match( both( no( 'x' ), no( 'y' ) ).failed[ 0 ].error, /in other words than before \(x\): y/ );
+	const j = both( no( 'x' ), ok( base() ) );
+	assert.deepEqual( [ j.ok, j.surfaces[ 'a/home' ].changes[ 0 ].kind ], [ false, 'block' ] );
+} );
+
+test( 'MUST FAIL: an empty record, a reader that finds no planted difference, and a page that lost most of itself', () => {
+	const empty = fillValues( { tree: [] } );
+	assert.match( recordFault( empty ), /reads 0 block\(s\) and 0 value\(s\)/ );
+	assert.equal( both( ok( empty ), ok( empty ) ).ok, false );
+	assert.equal( recordFault( base() ), null );
+	const odd = base();
+	let n = 0;
+	Object.defineProperty( odd.values[ Object.keys( odd.values )[ 0 ] ], 0, { get: () => String( n++ ) } );
+	assert.match( recordFault( { ...odd, values: { ...odd.values, 'Root/2#0\tz': [ '1', '' ] } } ), /came back as 2 change/, 'a value that differs from itself hides a planted one' );
+	assert.deepEqual( readerFaults(), [] );
+	assert.equal( plantedFault( { tree: [ block( 'sgs/text', 2 ) ], report: {}, origin: origin( 2 ) } ), null );
+	assert.match( plantedFault( { tree: [], report: {} } ), /holds no block/ );
+	assert.equal( both( { ...ok( base() ), planted: 'lost' }, ok( base() ) ).failed[ 0 ].error, 'lost' );
+	assert.equal( both( ok( base() ), ok( base() ), [], { readers: [ 'planted and not found' ] } ).ok, false );
+	const many = page( [ block( 'sgs/container', 1, { gap: '4px' }, Array.from( { length: 9 }, () => block( 'sgs/icon', 3 ) ) ) ] );
+	assert.match( floorFault( many, page( [ block( 'sgs/container', 1, { gap: '4px' } ) ] ) ), /reads 1 block\(s\) after and 10 before/ );
+	assert.equal( floorFault( many, many ), null );
+	assert.ok( both( ok( many ), ok( page( [ block( 'sgs/container', 1, { gap: '4px' } ) ] ) ) ).surfaces[ 'a/home' ].changes.some( ( c ) => /far less than before/.test( c.line ) ) );
+} );
+
+test( 'the verdict: a need left is not judged, never a pass, and a fault outranks it', () => {
+	assert.equal( verdictOf( { ok: true }, [] ), 'pass' );
+	assert.equal( verdictOf( { ok: true }, [ {} ] ), 'not judged' );
+	assert.equal( verdictOf( { ok: false }, [ {} ] ), 'fail' );
+} );
+
+test( 'the answer for the pages step names the pages whose values or blocks changed, not those with a problem line alone', () => {
+	const judged = { surfaces: { 'a/home': { changes: [ change( { intent: null } ), { kind: 'block', node: 'n', block: 'sgs/icon', intent: 'x' } ] }, 'a/shop': { changes: [ { kind: 'problem', line: 'x', intent: null } ] } } };
+	assert.deepEqual( touchedOf( judged.surfaces ), [ { client: 'a', surface: 'home', changes: 2, unexplained: 1, blocks: [ 'sgs/icon', 'sgs/text' ], settings: [ 'padding.top' ] } ] );
+	assert.deepEqual( Object.keys( resultOf( { verdict: 'fail', before: {}, after: {}, judged, stages: [], needs: [ { kind: 'pages', what: 'w', files: [], check: 'c', stages: [] } ] } ) ), [ 'format', 'verdict', 'before', 'after', 'touched', 'stages', 'needs' ] );
 } );
 
 test( 'arguments: an unknown option, a missing value and a job count of none are refused', () => {
@@ -113,17 +216,32 @@ test( 'arguments: an unknown option, a missing value and a job count of none are
 	assert.deepEqual( parseArgs( [ '--freeze', 'a:b', 'c:d', '--fresh' ] ).freeze, [ 'a:b', 'c:d' ] );
 } );
 
-// Each file: { commit, surface, harm: { node, path, before, after }, intent, before, after }, the two records cut to the blocks around the harm.
-for ( const f of fs.readdirSync( FIXTURES ).sort() ) {
+// Each file: { commit, what, surface, harm: { node, path, before, after }, intent, before, after }, the two records cut to the blocks around the harm.
+const cases = fs.readdirSync( FIXTURES ).sort();
+test( 'MUST FAIL: the port the draft was served on is no difference', () => {
+	const served = ( port ) => page( [ block( 'sgs/text', 1, { url: `http://127.0.0.1:${ port }/assets/a.jpg` } ) ], { unmapped: [ { node: 'cr-ref-home-1', block: 'sgs/text', property: 'image', value: `http://127.0.0.1:${ port }/assets/a.jpg`, reason: `http://127.0.0.1:${ port }/assets/a.jpg is a picture` } ] } );
+	assert.deepEqual( compareFills( served( 51720 ), served( 54173 ) ).changes, [] );
+} );
+
+test( 'MUST FAIL: two long texts that share their start show what differs', () => {
+	const css = '& .a { color: red; } '.repeat( 8 );
+	const words = shownChange( JSON.stringify( css ), JSON.stringify( `${ css }& .b { row-gap: 9px; }` ) );
+	assert.match( words, /row-gap: 9px/ );
+	assert.ok( words.length < 90, words );
+	assert.equal( shownChange( null, '"4px"' ), '(not written) -> "4px"' );
+} );
+
+test( 'at least three known slips are held', () => assert.ok( cases.length >= 3 ) );
+for ( const f of cases ) {
 	const c = JSON.parse( fs.readFileSync( path.join( FIXTURES, f ), 'utf8' ) );
 	test( `known slip ${ c.commit }: ${ c.what }`, () => {
-		const record = ( values ) => ( { [ c.surface ]: { ok: true, values } } );
-		const j = judge( { before: record( c.before ), after: record( c.after ), intents: readIntent( c.intent ) } );
+		const run = ( after, intents ) => judge( { before: { [ c.surface ]: ok( c.before ) }, after: { [ c.surface ]: ok( after ) }, intents } );
+		const j = run( c.after, readIntent( c.intent ) );
 		const hit = j.surfaces[ c.surface ].changes.filter( ( x ) => x.node === c.harm.node && x.path === c.harm.path );
 		assert.equal( hit.length, 1, 'the harmful value is among the changes' );
 		assert.deepEqual( [ hit[ 0 ].before, hit[ 0 ].after ], [ c.harm.before, c.harm.after ] );
 		assert.equal( hit[ 0 ].intent, null, 'what the commit said it was for does not cover it' );
 		assert.equal( j.ok, false );
-		assert.deepEqual( judge( { before: record( c.after ), after: record( c.after ), intents: [] } ).ok, true, 'the same record twice passes' );
+		assert.equal( run( c.before, [] ).ok, true, 'the same record twice passes' );
 	} );
 }

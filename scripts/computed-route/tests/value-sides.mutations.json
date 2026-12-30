@@ -1,0 +1,5 @@
+[
+	{"file": "lib/value-run.mjs", "find": "readerCode( ROOTS, { route, parts: true } )", "replace": "readerCode( ROOTS, { route } )", "why": "a statement outside every declaration is invisible"},
+	{"file": "lib/value-run.mjs", "find": "for ( const [ d ] of old.filter( ( [ id ] ) => ! holders( root, id ).length ) ) {", "replace": "for ( const [ d ] of old ) {", "why": "a check's side is deleted by another check"},
+	{"file": "lib/value-run.mjs", "find": "if ( ! site || ! Object.hasOwn( targets, site ) ) {", "replace": "if ( false ) {", "why": "records whose pictures no Fill can find are frozen"}
+]

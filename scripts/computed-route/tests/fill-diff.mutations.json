@@ -1,0 +1,17 @@
+[
+	{"file": "lib/fill-diff.mjs", "find": "if ( b?.[ 0 ] === a?.[ 0 ] ) {", "replace": "if ( true ) {", "why": "no changed value is ever listed"},
+	{"file": "lib/fill-diff.mjs", "find": "for ( const key of new Set( [ ...Object.keys( before.values ), ...Object.keys( after.values ) ] ) ) {", "replace": "for ( const key of new Set( Object.keys( after.values ) ) ) {", "why": "a value that is gone is not listed"},
+	{"file": "lib/fill-diff.mjs", "find": "if ( b?.block !== a?.block ) {", "replace": "if ( false ) {", "why": "a block that appears, goes or changes kind is not listed"},
+	{"file": "lib/fill-diff.mjs", "find": "if ( ids.join( '\\n' ) !== now.join( '\\n' ) ) {", "replace": "if ( false ) {", "why": "blocks that swap places are not listed"},
+	{"file": "lib/fill-diff.mjs", "find": "if ( ( lb.get( k ) || 0 ) !== ( la.get( k ) || 0 ) ) {", "replace": "if ( false ) {", "why": "a problem line that is new is not listed"},
+	{"file": "lib/fill-diff.mjs", "find": "return far.length && ! near.length ? { to: 'further'", "replace": "return false ? { to: 'further'", "why": "a value going away from the draft is not told"},
+	{"file": "lib/fill-diff.mjs", "find": "return 1 === changes.length && '\"a planted value\"' === changes[ 0 ].after ? null :", "replace": "return true ? null :", "why": "a record whose planted value is lost passes"},
+	{"file": "lib/fill-diff.mjs", "find": "const FLOOR = 0.9;", "replace": "const FLOOR = 0;", "why": "a page that lost most of itself is compared as if whole"},
+	{"file": "lib/fill-diff.mjs", "find": "e.surfaces || say( ' names no surfaces' );", "replace": "e.surfaces ??= [];", "why": "an intent for every page is taken"},
+	{"file": "lib/value-judge.mjs", "find": "intent: entry && 'further' !== c.towards ? entry.why : null", "replace": "intent: entry ? entry.why : null", "why": "an intent excuses a value that goes away from the draft"},
+	{"file": "lib/value-judge.mjs", "find": "&& ! claims.some( ( c ) => c.unmet.length )", "replace": "", "why": "an intent that matched nothing passes"},
+	{"file": "lib/value-judge.mjs", "find": "const ok = ! loose && ! failed.length &&", "replace": "const ok = ! loose &&", "why": "a surface that could not be compared passes"},
+	{"file": "lib/value-judge.mjs", "find": "( ! ok ? 'fail' : needs.length ? 'not judged' : 'pass' )", "replace": "( ! ok ? 'fail' : 'pass' )", "why": "code the check cannot see reads as a pass"},
+	{"file": "lib/fill-diff.mjs", "find": ".replace( REF, '' ).replace( SERVED, '' );", "replace": ".replace( REF, '' );", "why": "the port the draft is served on reads as a changed line"},
+	{"file": "lib/fill-diff.mjs", "find": "while ( from < least && before[ from ] === after[ from ] ) {", "replace": "while ( false ) {", "why": "two long texts print their shared start, not what differs"}
+]
