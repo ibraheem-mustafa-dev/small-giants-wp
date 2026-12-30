@@ -543,7 +543,9 @@ final class CommerceLookBorderPartsTest extends TestCase {
 		}
 		$got = $this->look( $cases, array( 'only-hover' ) );
 		foreach ( array_keys( $cases ) as $name ) {
-			$this->assertSame( array( 'border-color:#b0306a' ), $got[ $name ], $name . ' paints its hover colour on :hover, and nothing else there' );
+			// A field also keeps its own frame on the box being typed in, which is a focus rule.
+			$typed = 'sgsField' === $name ? array( 'border-style:solid', 'border-width:2px 2px 2px 2px' ) : array();
+			$this->assertSame( array_merge( array( 'border-color:#b0306a' ), $typed ), $got[ $name ], $name . ' paints its hover colour on :hover, and no other colour there' );
 		}
 		// Negative control: no hover colour, no hover rule.
 		$none = $this->look(

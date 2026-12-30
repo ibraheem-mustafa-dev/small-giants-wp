@@ -114,6 +114,28 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringNotContainsString( 'login-prefix', $this->css( array( 'sgsLoginLinkColour' => '#141414' ) ) );
 	}
 
+	public function test_the_box_being_typed_in_keeps_its_text_colour_and_its_frame(): void {
+		$attrs = array(
+			'sgsFieldColour'      => '#3A2A22',
+			'sgsFieldBorderStyle' => 'solid',
+			'sgsFieldBorderWidth' => array( 'desktop' => array( 'top' => '2px', 'right' => '2px', 'bottom' => '2px', 'left' => '2px' ) ),
+		);
+		$text  = '.sgs-x .wc-block-components-form .wc-block-components-text-input.is-active input[type]:focus,.sgs-x .wc-block-components-form .wc-block-components-text-input input:-webkit-autofill:focus';
+		$typed = $text . ',.sgs-x.sgs-x .wc-blocks-components-select__select:focus,.sgs-x.sgs-x .wc-block-components-textarea:focus';
+		$css   = $this->css( $attrs );
+		$this->assertStringContainsString( "{$typed}{color:#3A2A22;}", $css );
+		$this->assertStringContainsString( "{$typed}{border-style:solid;border-width:2px 2px 2px 2px;}", $css );
+
+		// The basket has text boxes only, with a selector of its own.
+		$cart = '.sgs-x .wc-block-components-text-input.is-active input[type]:focus,.sgs-x .wc-block-components-text-input input:-webkit-autofill:focus';
+		$css  = $this->css( $attrs, 'cart' );
+		$this->assertStringContainsString( "{$cart}{color:#3A2A22;}", $css );
+		$this->assertStringNotContainsString( 'textarea:focus', $css );
+
+		// A field look without its own text colour or frame leaves typing as WooCommerce draws it.
+		$this->assertStringNotContainsString( 'input[type]:focus{', $this->css( array( 'sgsFieldBorderRadius' => array( 'desktop' => '14px' ) ) ) );
+	}
+
 	public function test_a_zero_field_padding_leaves_the_floating_label_its_room(): void {
 		$zero  = array(
 			'desktop' => array(

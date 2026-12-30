@@ -161,9 +161,49 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	);
 	$css .= implode( '', $border['rules'] );
 	$css .= sgs_hover_state_rules( $controls, implode( ';', $border['hover'] ), ':focus-visible' );
+	$css .= sgs_commerce_look_typing_css( $block, $root, $colour, $border );
 
 	$css .= sgs_commerce_look_label_position_css( $attrs, $block, $root );
 	return $switches . $css . sgs_commerce_look_select_space_css( $attrs, $block, $root );
+}
+
+/**
+ * The field's own text colour and frame width and style on the box being typed in. WooCommerce paints a focused box with a
+ * heavier rule of its own (dark words, a thinner frame), so the resting box's rules do not reach it. The theme holds the
+ * frame's colour there through `--sgs-field-edge-colour`.
+ *
+ * @param string                  $block  'cart' or 'checkout'.
+ * @param string                  $root   Scope selector.
+ * @param string                  $colour The text colour; '' when unset.
+ * @param array<string, string[]> $border The field border's declarations: `base`, `tablet` and `mobile`.
+ * @return string CSS text; '' without a colour, width or style.
+ */
+function sgs_commerce_look_typing_css( string $block, string $root, string $colour, array $border ): string {
+	$selector = implode(
+		',',
+		array_filter(
+			array(
+				sgs_commerce_look_selector( 'field_text_active', $block, $root, ':focus' ),
+				sgs_commerce_look_selector( 'field_text_active_basket', $block, $root, ':focus' ),
+				// The scope class twice: a select's and a textarea's own selectors are one class long.
+				sgs_commerce_look_selector( 'field_select', $block, $root . $root, ':focus' ),
+				sgs_commerce_look_selector( 'field_textarea', $block, $root . $root, ':focus' ),
+			)
+		)
+	);
+	if ( '' === $selector ) {
+		return '';
+	}
+	$frame = static fn( array $decls ): array => array_values( preg_grep( '/^border-(?:(?:top|right|bottom|left)-)?(?:width|style):/', $decls ) );
+	$css   = '' === $colour ? '' : $selector . '{color:' . $colour . ';}';
+	return $css . sgs_emit_tier_decls(
+		$selector,
+		array(
+			'desktop' => $frame( $border['base'] ),
+			'tablet'  => $frame( $border['tablet'] ),
+			'mobile'  => $frame( $border['mobile'] ),
+		)
+	);
 }
 
 /**
