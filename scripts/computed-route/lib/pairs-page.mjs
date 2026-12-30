@@ -267,6 +267,20 @@ async function closeOnError( page, setUp ) {
 	}
 }
 
+// Scrolls a page once through and back to the top, so everything waiting to be scrolled to has played its entrance, and waits until it
+// has. Each step jumps: a page that glides (`scroll-behavior: smooth`) would never reach its foot in this time.
+export async function playEntrances( page ) {
+	await page.evaluate( async () => {
+		for ( let y = 0; y < document.body.scrollHeight; y += 600 ) {
+			window.scrollTo( { top: y, behavior: 'instant' } );
+			// A deliberate dwell between scroll steps, so the observers and lazy loads a step triggers fire before the next step.
+			await new Promise( ( r ) => setTimeout( r, 120 ) );
+		}
+		window.scrollTo( { top: 0, behavior: 'instant' } );
+	} );
+	await settleAfter( page, 1500 );
+}
+
 // Opens the surface's draft at a width, through its navigation, with every scroll reveal fired. A state-page draft's route
 // (`#@state/page=<route>` in the address, lib/state-route.mjs) is set on the loaded page first: the draft ignores the fragment,
 // so without it the page is the entry route and a surface of any other route reads nothing of its own.
@@ -284,15 +298,7 @@ export async function openDraft( browser, cfg, width, state = null ) {
 		if ( cfg.draft.open ) {
 			await cfg.draft.open( h );
 		}
-		await page.evaluate( async () => {
-			for ( let y = 0; y < document.body.scrollHeight; y += 600 ) {
-				window.scrollTo( 0, y );
-				// A deliberate dwell between scroll steps, so the observers and lazy loads a step triggers fire before the next step.
-				await new Promise( ( r ) => setTimeout( r, 120 ) );
-			}
-			window.scrollTo( 0, 0 );
-		} );
-		await settleAfter( page, 1500 );
+		await playEntrances( page );
 		if ( state ) {
 			await state.draft( h );
 			await settleAfter( page, 700 );
@@ -319,6 +325,7 @@ export async function openLive( browser, cfg, width, state = null ) {
 		if ( cfg.live.open ) {
 			await cfg.live.open( h );
 		}
+		await playEntrances( page );
 		if ( state ) {
 			await state.live( h );
 			await settleAfter( page, 700 );
