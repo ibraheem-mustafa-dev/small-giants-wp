@@ -101,7 +101,7 @@ final class Cart_Line_Replace {
 		$cart->set_cart_contents( $working );
 
 		$carried = self::carried( $line );
-		$data    = self::with_carried( $new_data, $carried );
+		$data    = self::with_carried( $new_data, $carried, $product_id );
 		$answers = self::keep_answers( (array) ( $carried[ Flow_Fields_Cart::KEY ] ?? array() ) );
 		\add_filter( 'woocommerce_add_cart_item_data', $answers, 13 );
 
@@ -165,18 +165,9 @@ final class Cart_Line_Replace {
 	 * @param array<string,mixed> $carried  The old line's data.
 	 * @return array<string,mixed>
 	 */
-	private static function with_carried( array $new_data, array $carried ): array {
+	private static function with_carried( array $new_data, array $carried, int $product_id ): array {
 		if ( \class_exists( Configurator_Picks::class ) && ! isset( $new_data[ Configurator_Picks::RAW_KEY ] ) && ! empty( $carried[ Configurator_Picks::KEY ] ) ) {
-			$submitted = array();
-			foreach ( (array) $carried[ Configurator_Picks::KEY ] as $group => $counts ) {
-				foreach ( (array) $counts as $slug => $count ) {
-					$submitted[ $group ][] = array(
-						'slug'  => (string) $slug,
-						'count' => (int) $count,
-					);
-				}
-			}
-			$new_data[ Configurator_Picks::RAW_KEY ] = $submitted;
+			$new_data[ Configurator_Picks::RAW_KEY ] = sgs_picks_as_submitted( (array) $carried[ Configurator_Picks::KEY ], Configurator_Groups::for_product( $product_id ) );
 		}
 		if ( \class_exists( Configurator_Picks::class ) ) {
 			unset( $carried[ Configurator_Picks::KEY ] );

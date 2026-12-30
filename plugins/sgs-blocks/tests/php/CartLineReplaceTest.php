@@ -154,6 +154,18 @@ final class CartLineReplaceTest extends TestCase {
 			array(
 				'bag'     => $this->bag( 1, $data ),
 				'request' => $this->request( array( 'addons' => array(), 'fields' => array( array( 'label' => 'Engraving', 'value' => 'new' ) ) ) ),
+				'groups'  => array(
+					array(
+						'key'   => 'pa_flavour',
+						'label' => 'Flavour',
+						'role'  => 'answer',
+						'terms' => array( array( 'slug' => 'mint' ), array( 'slug' => 'lemon' ) ),
+						'flags' => array(
+							'multi' => true,
+							'share' => 'counts',
+						),
+					),
+				),
 			)
 		);
 		$this->assertNull( $out['error'] );

@@ -27,6 +27,12 @@ namespace SGS\Blocks {
 		}
 		return array( 'lines' => $lines, 'total' => $total );
 	}
+	// The groups of the product on the line, as the test's state gives them; the pick rules themselves are the real ones.
+	class Configurator_Groups {
+		public static function for_product( $product_id ) {
+			return $GLOBALS['sgs_t']['groups'] ?? array();
+		}
+	}
 	class Configurator_Picks {
 		const RAW_KEY = 'sgs_picks_raw';
 		const KEY     = 'sgs_picks';
@@ -168,6 +174,7 @@ namespace {
 	}
 
 	$includes = getenv( 'SGS_T_INCLUDES' ) ?: dirname( __DIR__, 3 ) . '/includes';
+	require dirname( __DIR__, 3 ) . '/includes/configurator-picks/functions.php';
 	require $includes . '/class-cart-proxy.php';
 	require $includes . '/addon-price-list/class-addon-price-list-cart.php';
 	require $includes . '/flow-fields/class-flow-fields-cart.php';

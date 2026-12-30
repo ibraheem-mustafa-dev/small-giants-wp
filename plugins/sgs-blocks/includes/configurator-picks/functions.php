@@ -326,6 +326,32 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_check' ) ) {
 	}
 }
 
+if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_as_submitted' ) ) {
+	/**
+	 * Accepted picks turned back into what a shopper sends, for adding the same choice again. A group takes numbers from
+	 * the shopper only in share mode `counts`; in the other modes sgs_picks_check() works them out itself and refuses any
+	 * that are sent.
+	 *
+	 * @param array<string,array<string,int>> $accepted Picks as accepted: {attrKey: {slug: count}}.
+	 * @param array<int,array>                $groups   Resolver output for the product.
+	 * @return array<string,array<int,array{slug:string,count:int}>>
+	 */
+	function sgs_picks_as_submitted( array $accepted, array $groups ): array {
+		$active = sgs_picks_active_groups( $groups );
+		$out    = array();
+		foreach ( $accepted as $key => $counts ) {
+			$numbers = 'counts' === sgs_picks_share_mode( $active[ (string) $key ]['flags']['share'] ?? 'none' );
+			foreach ( (array) $counts as $slug => $count ) {
+				$out[ (string) $key ][] = array(
+					'slug'  => (string) $slug,
+					'count' => $numbers ? (int) $count : 0,
+				);
+			}
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_order_terms' ) ) {
 	/**
 	 * Put terms in the order the owner set on the product's Attributes tab (the attribute's own option order, as

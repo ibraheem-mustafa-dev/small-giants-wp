@@ -212,6 +212,48 @@ namespace SGS\Blocks\Tests {
 			}
 		}
 
+		/**
+		 * "Order again" and editing a basket line send accepted picks back through the same check: a group takes numbers
+		 * from the shopper only in `counts` mode, so what was accepted must be accepted again in all three modes.
+		 */
+		public function test_accepted_picks_sent_again_are_accepted_in_every_share_mode(): void {
+			require_once dirname( __DIR__, 2 ) . '/includes/account/helpers-account-order-detail.php';
+			require_once dirname( __DIR__, 2 ) . '/includes/class-cart-line-replace.php';
+			$with_carried = new \ReflectionMethod( \SGS\Blocks\Cart_Line_Replace::class, 'with_carried' );
+			$with_carried->setAccessible( true );
+			foreach ( array( 'equal' => 0, 'counts' => 1, 'none' => 0 ) as $mode => $numbered ) {
+				$GLOBALS['sgs_t_groups'][1]['flags']['share'] = $mode;
+				$sent = self::pick( 'strawberry', 'mango' );
+				if ( $numbered ) {
+					$sent['flavour'][0]['count'] = 14;
+					$sent['flavour'][1]['count'] = 6;
+				}
+				$first = sgs_picks_check( $GLOBALS['sgs_t_groups'], $sent, 20, true );
+				$this->assertSame( '', $first['error'], $mode );
+
+				$carried = $with_carried->invoke( null, array(), array( Configurator_Picks::KEY => $first['picks'] ), 7 );
+				$item    = new class( $first['picks'] ) {
+					public function __construct( private array $picks ) {}
+					public function get_product() { return new \stdClass(); }
+					public function get_quantity() { return 1; }
+					public function get_product_id() { return 7; }
+					public function get_variation_id() { return 0; }
+					public function get_meta( $key ) { return '_sgs_picks' === $key ? $this->picks : ''; }
+				};
+				$order = new class( $item ) {
+					public function __construct( private object $item ) {}
+					public function get_items() { return array( $this->item ); }
+				};
+				$lines = sgs_account_order_again_lines( $order );
+
+				foreach ( array( 'basket edit' => $carried[ Configurator_Picks::RAW_KEY ], 'order again' => $lines[0]['picks'] ) as $caller => $again ) {
+					$second = sgs_picks_check( $GLOBALS['sgs_t_groups'], $again, 20, true );
+					$this->assertSame( '', $second['error'], "$caller, share mode $mode" );
+					$this->assertSame( $first['picks'], $second['picks'], "$caller, share mode $mode" );
+				}
+			}
+		}
+
 		public function test_the_same_variation_with_different_picks_is_a_different_cart_line(): void {
 			$a = $this->item( self::pick( 'mango' ) );
 			$b = $this->item( self::pick( 'mint' ) );

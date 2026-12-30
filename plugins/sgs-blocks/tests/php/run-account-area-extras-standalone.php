@@ -34,6 +34,8 @@ require $root . '/account/helpers-account-orders-list.php';
 require $root . '/account/helpers-account-defaults.php';
 require $root . '/account/helpers-account-order-detail.php';
 require $root . '/account/class-account-strings.php';
+require $root . '/configurator-picks/functions.php';
+require $root . '/configurator-picks/class-configurator-groups.php';
 
 $failures = 0;
 function ok( bool $cond, string $label ): void {
@@ -183,10 +185,10 @@ ok(
 		array(
 			'id'       => 4,
 			'quantity' => 2,
-			'picks'    => array( 'pa_flavour' => array( array( 'slug' => 'lemon', 'count' => 6 ), array( 'slug' => '12', 'count' => 0 ) ) ),
+			'picks'    => array( 'pa_flavour' => array( array( 'slug' => 'lemon', 'count' => 0 ), array( 'slug' => '12', 'count' => 0 ) ) ),
 		),
 	) === sgs_account_order_again_lines( new Picked_Order() ),
-	'4b again: the picks saved with the order line are sent back in the shape the cart proxy takes'
+	'4b again: the picks saved with the order line are sent back in the shape the cart proxy takes, with no number where the group does not ask for one'
 );
 $html = sgs_account_order_detail_html( $o, array( 'orderDetailOrderAgain' => true ) );
 ok( str_contains( $html, 'data-sgs-again-url="https://example.test/wp-json/sgs/v1/cart/add-item"' ) && str_contains( $html, 'data-sgs-again-done="In your basket' ) && str_contains( $html, 'od-again-status" role="status"' ), '4b again: the link carries the items and the words for after' );
