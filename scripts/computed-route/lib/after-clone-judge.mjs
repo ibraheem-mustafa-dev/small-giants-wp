@@ -3,11 +3,12 @@
 import { DRAWN_PX } from '../../parity/lib/visitor-diff.mjs';
 import { blockClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { ownFaults, pairReadings } from './after-clone-own.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The CSS properties a visible difference stands for: what an agreed difference, or a computed value of the walk, is tied to it by.
 export const PROPERTIES = {
 	'space above': [ 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'row-gap', 'gap', 'top', 'y' ], 'space before': [ 'margin-left', 'margin-right', 'padding-left', 'padding-right', 'column-gap', 'gap', 'left', 'x', 'justify-content', 'text-align' ],
-	'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
+	'space below': [ 'margin-bottom', 'padding-bottom', 'row-gap', 'gap', 'height', 'min-height', 'h' ], 'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
 	height: [ 'height', 'min-height', 'max-height', 'padding-top', 'padding-bottom', 'line-height', 'aspect-ratio', 'h' ], width: [ 'width', 'min-width', 'max-width', 'flex-basis', 'flex-grow', 'padding-left', 'padding-right', 'grid-template-columns', 'w' ],
 	columns: [ 'grid-template-columns', 'columns', 'width', 'flex-basis' ], size: [ 'width', 'height', 'max-width', 'max-height', 'font-size', 'aspect-ratio', 'w', 'h' ], 'line height': [ 'line-height' ], lines: [ 'max-width', 'white-space', 'width', 'w' ], 'lines (the room they have differs)': [ 'max-width', 'width', 'white-space', 'w' ],
 	'width of its words': [ 'letter-spacing', 'word-spacing', 'font-family', 'width', 'w' ], ground: [ 'background-color', 'background-image', 'background' ], picture: [ 'background-image', 'background' ], colour: [ 'color', 'fill', 'stroke' ],
@@ -84,10 +85,10 @@ const way = ( [ x, y, w, h ] ) => {
 };
 
 // What pointing at (or typing in) a thing changes on one side and not the other: its looks, and how far it or anything in it moves.
-export function actedFaults( view ) {
+export function actedFaults( view, leave = null ) {
 	const { draft, clone, base } = view;
-	const before = ownFaults( base.draft, base.clone ).rows;
-	const rows = ownFaults( draft, clone ).rows.filter( ( r ) => looksOnly( r ) && ! before.some( ( b ) => same( b, r ) && String( b.clone ) === String( r.clone ) && String( b.draft ) === String( r.draft ) ) );
+	const before = ownFaults( base.draft, base.clone, leave ).rows;
+	const rows = ownFaults( draft, clone, leave ).rows.filter( ( r ) => looksOnly( r ) && ! before.some( ( b ) => same( b, r ) && String( b.clone ) === String( r.clone ) && String( b.draft ) === String( r.draft ) ) );
 	const moves = ( was, now ) => {
 		const level = was.items.length === now.items.length;
 		const by = ( i ) => {
@@ -98,7 +99,7 @@ export function actedFaults( view ) {
 		const steps = now.items.map( ( i ) => [ i, by( i ) ] ).filter( ( [ , m ] ) => m && Math.abs( m[ 0 ] ) > 1 && m.slice( 1 ).every( ( v ) => Math.abs( v ) < 0.3 ) );
 		return ( i ) => {
 			const m = by( i );
-			return m && steps.some( ( [ o, k ] ) => ( o.x >= i.x + i.w || o.x + o.w <= i.x ) && Math.abs( k[ 0 ] - m[ 0 ] ) < 0.5 ) ? null : m;
+			return m && steps.some( ( [ o, k ] ) => ( o.x >= i.x + i.w || o.x + o.w <= i.x ) && Math.abs( k[ 0 ] - m[ 0 ] ) < PX_TOL ) ? null : m;
 		};
 	};
 	const [ d, c ] = [ moves( base.draft, draft ), moves( base.clone, clone ) ];
@@ -127,8 +128,9 @@ export function actedFaults( view ) {
 }
 
 // The rows of one view.
-export function viewFaults( view ) {
-	const f = facts( view );
+// `leave( item, side, items )` gives the entry by which a thing drawn on one side only is agreed (after-clone-agreed.mjs).
+export function viewFaults( view, leave = null ) {
+	const f = facts( view, leave );
 	if ( ! /^signed in/.test( view.state ) ) {
 		return f;
 	}
@@ -136,11 +138,11 @@ export function viewFaults( view ) {
 	const own = f.rows.filter( ( r ) => 'words' === r.what || ( /^(missing on|not in)/.test( r.what ) && 'words' === r.kind && /\d|@/.test( `${ r.draft }${ r.clone }` ) ) );
 	return { ...f, rows: f.rows.filter( ( r ) => ! own.includes( r ) ), words: own.map( ( r ) => [ r.draft, r.clone ].map( ( w ) => String( w ).replace( /^words [\d. x]+: /, '' ) || 'nothing' ).join( ' -> ' ) ) };
 }
-function facts( view ) {
+function facts( view, leave ) {
 	if ( view.base ) {
-		return { rows: actedFaults( view ), knockOn: 0, pairs: [] };
+		return { rows: actedFaults( view, leave ), knockOn: 0, pairs: [] };
 	}
-	const f = ownFaults( view.draft, view.clone );
+	const f = ownFaults( view.draft, view.clone, leave );
 	return view.held ? { rows: f.rows.filter( ( r ) => r.box?.some( ( b ) => b?.held ) ), knockOn: 0 } : f;
 }
 

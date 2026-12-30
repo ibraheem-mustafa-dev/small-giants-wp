@@ -19,6 +19,7 @@ import { playwrightIndex } from '../parity/lib/playwright-path.mjs';
 import { jobsFlag, workerCeiling, workerPool } from './lib/worker-pool.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
+import { agreedOn, everywhere, ofSite } from './lib/after-clone-agreed.mjs';
 import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
@@ -129,7 +130,7 @@ export async function read( args, log = console.log ) {
 // site's agreed differences; the views each one accepted rows in are kept, so a rise can be told from a page read for the first time.
 // A view that cannot be judged (`unfit`) is listed as not checked and leaves the index, so nothing in it is a fault, cured, or read.
 // `sizesWas`: how much each view held in the runs this one is compared with.
-export function judged( folder, entries, sizesWas = null ) {
+export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const got = readJson( path.join( folder, 'read.json' ) );
 	if ( ! got ) {
 		return null;
@@ -141,6 +142,18 @@ export function judged( folder, entries, sizesWas = null ) {
 	const far = new Map();
 	let knockOn = 0;
 	const things = new Map();
+	const used = new Map();
+	const on = new Map();
+	const rulesOn = ( surface ) => on.get( surface ) ?? on.set( surface, agreedOn( rulings, surface ) ).get( surface );
+	const count = ( e, r ) => {
+		const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, rows: 0, pages: {}, views: {}, examples: [] } ).get( e.id );
+		const view = `${ r.surface }|${ r.width }|${ r.state }`;
+		u.rows++;
+		u.pages[ r.surface ] = ( u.pages[ r.surface ] ?? 0 ) + 1;
+		u.views[ view ] = ( u.views[ view ] ?? 0 ) + 1;
+		const said = `${ r.name.slice( 0, 40 ) }: ${ r.what } ${ r.draft } -> ${ r.clone }`;
+		u.examples.length < 4 && ! u.examples.includes( said ) && u.examples.push( said );
+	};
 	const load = ( v ) => readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
 	const elsewhere = restApart( got.index, load );
 	const starts = startsOf( got.index, load );
@@ -155,7 +168,8 @@ export function judged( folder, entries, sizesWas = null ) {
 		index.push( v );
 		sizes.set( viewKey( v ), sizesOf( view ) );
 		const led = ledApart( view, starts.get( startOf( v ) ) )?.row;
-		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view );
+		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view, rulesOn( v.surface ).thing );
+		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
 		outOfSight( far, v, f );
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
@@ -164,18 +178,9 @@ export function judged( folder, entries, sizesWas = null ) {
 	}
 	got.missing.push( ...neverSeen( far ) );
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ];
-	const used = new Map();
 	const open = all.filter( ( r ) => {
-		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r );
-		if ( e ) {
-			const u = used.get( e.id ) ?? used.set( e.id, { id: e.id, reason: e.reason, rows: 0, pages: {}, views: {}, examples: [] } ).get( e.id );
-			const view = `${ r.surface }|${ r.width }|${ r.state }`;
-			u.rows++;
-			u.pages[ r.surface ] = ( u.pages[ r.surface ] ?? 0 ) + 1;
-			u.views[ view ] = ( u.views[ view ] ?? 0 ) + 1;
-			const said = `${ r.name.slice( 0, 40 ) }: ${ r.what } ${ r.draft } -> ${ r.clone }`;
-			u.examples.length < 4 && ! u.examples.includes( said ) && u.examples.push( said );
-		}
+		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
+		e && count( e, r );
 		return ! e;
 	} );
 	const faults = oneEach( open );
@@ -203,8 +208,9 @@ function siteOf( buildDir ) {
 export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
-	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries ) : null ) );
-	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ) );
+	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
+	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries, null, rulings ) : null ) );
+	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );

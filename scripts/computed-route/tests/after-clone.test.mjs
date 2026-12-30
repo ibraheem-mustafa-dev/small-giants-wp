@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownFaults } from '../lib/after-clone-own.mjs';
+import { changed } from '../lib/after-clone-act.mjs';
 import { actedFaults, agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
@@ -18,6 +19,7 @@ import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
+import { agreedOn, everywhere, ofSite } from '../lib/after-clone-agreed.mjs';
 import { ledApart, startIn } from '../lib/after-clone-scene.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -548,4 +550,89 @@ test( 'which cards of a moving row are in view is not said to be missing or adde
 	const gone = ( o ) => said( ownFaults( strip( 0, o ), other( o ) ).rows ).filter( ( r ) => /missing/.test( r ) ).length;
 	assert.equal( gone( { moving: true } ), 0 );
 	assert.equal( gone( {} ), 1 );
+} );
+
+// --- what is agreed to differ, and known false readings
+
+const SITES = path.join( HERE, '..', '..', '..', 'sites' );
+const lists = [ [ 'every site', everywhere() ], ...fs.readdirSync( SITES ).map( ( s ) => [ s, ofSite( path.join( SITES, s, 'build' ) ) ] ).filter( ( [ , l ] ) => l.length ) ];
+const pageFor = ( e ) => [ 'home', 'header', 'template-cart', 'template-checkout', 'shop', 'product' ].find( ( s ) => ! e.surfaces || new RegExp( e.surfaces, 'iu' ).test( s ) );
+const answers = ( e, x ) => {
+	const on = agreedOn( [ e ], pageFor( e ) );
+	const i = { region: 'page', x: 0, y: 0, w: 50, h: 20, ...x };
+	return !! ( e.side ? on.thing( i, 'either' === e.side ? 'draft' : e.side, [ i ] ) : on.row( { ref: '', block: '', part: '', draft: '', clone: '', ...x } ) );
+};
+for ( const [ whose, entries ] of lists ) {
+	for ( const e of entries ) {
+		test( `agreed on ${ whose }: ${ e.id } takes out what it covers and nothing like it`, () => {
+			assert.ok( e.reason && e.covers?.length && e.not?.length, 'a reason, and an example each way' );
+			assert.ok( e.name || e.on || e.line, 'tied to a thing' );
+			e.covers.forEach( ( x ) => assert.equal( answers( e, x ), true, JSON.stringify( x ) ) );
+			e.not.forEach( ( x ) => assert.equal( answers( e, x ), false, JSON.stringify( x ) ) );
+			if ( e.side && 'either' !== e.side ) {
+				const i = { region: 'page', x: 0, y: 0, w: 50, h: 20, ...e.covers[ 0 ] };
+				assert.equal( agreedOn( [ e ], pageFor( e ) ).thing( i, 'draft' === e.side ? 'clone' : 'draft', [ i ] ), null, 'the other side drawing it alone is a fault' );
+			}
+		} );
+	}
+}
+
+const page1 = ( ...items ) => ( { root: { x: 0, y: 0, w: 1440, h: 900 }, screen: { w: 1440, h: 900 }, height: 900, sideways: 0, items: items.map( ( i ) => ( 'words' === i.kind ? { lead: 20, lines: 1, ...i } : i ) ) } );
+const boxed = ( name, x, y, w, h, o = {} ) => ( { ...text( name, y ), kind: 'box', x, w, h, ...o } );
+const none = ( e ) => ( i, side ) => ( e.side === side && new RegExp( e.name ).test( i.name ) ? e : null );
+
+test( 'an agreed box goes with everything in it, so its price is not paired with another price; without the entry it is said to be missing', () => {
+	const at = ( i, x, size ) => ( { ...i, x, w: 40, size } );
+	const draft = page1( text( 'Our boxes', 10 ), boxed( 'One-off box£21.50', 0, 100, 400, 60 ), text( 'One-off box', 110 ), at( text( '£21.50', 112 ), 300, '13px' ) );
+	const clone = page1( text( 'Our boxes', 10 ), at( text( '£21.50', 700 ), 16, '20px' ) );
+	const e = { id: 'x', side: 'draft', apart: true, name: '^One-off box' };
+	const r = ownFaults( draft, clone, none( e ) );
+	assert.deepEqual( said( r.rows ).filter( ( v ) => /size/.test( v ) ), [] );
+	assert.equal( r.left.length, 3 );
+	assert.equal( r.rows.filter( ( v ) => 'not in the draft' === v.what ).length, 1 );
+	assert.ok( ownFaults( draft, clone ).rows.some( ( v ) => /size/.test( v.what ) || 'missing on the clone' === v.what ) );
+	const both = page1( ...clone.items, text( 'One-off box', 740 ) );
+	assert.ok( ! ownFaults( draft, both, none( e ) ).left.some( ( l ) => 'One-off box' === l.name ), 'the clone has these words too: they are compared' );
+} );
+
+test( 'a price with and without its pence, and a line with and without its dot, are the same words; another price is not', () => {
+	const pair = ( a, b ) => ownFaults( page1( text( 'Our boxes', 10 ), text( a, 100 ) ), page1( text( 'Our boxes', 10 ), text( b, 100 ) ) );
+	assert.equal( pair( 'Add to basket · £21.50', 'Add to basket £21.50' ).rows.filter( ( r ) => /missing|not in/.test( r.what ) ).length, 0 );
+	assert.deepEqual( pair( '£38.00', '£38' ).rows.map( ( r ) => [ r.what, r.draft, r.clone ] ), [ [ 'words', '£38.00', '£38' ] ] );
+	const larger = ownFaults( page1( text( 'Our boxes', 10 ), text( '£38.00', 100 ) ), page1( text( 'Our boxes', 10 ), text( '£38', 100, '30px' ) ) ).rows;
+	assert.ok( larger.some( ( r ) => 'size' === r.what ) && ! larger.some( ( r ) => /missing|not in/.test( r.what ) ), 'a price in another size is that price in another size, not one gone and one added' );
+	assert.ok( pair( '£38.00', '£36' ).rows.length > 0 );
+	assert.ok( ! pair( '£38.00', '£36' ).rows.some( ( r ) => 'words' === r.what && '£38' === r.clone ) );
+} );
+
+test( 'the space over a line is said by the slider dots that stand in it, when it is theirs', () => {
+	const dots = ( y, o ) => [ 0, 1, 2 ].map( ( n ) => ( { ...boxed( '', 100 + n * 20, y, 12, 12 ), id: { ref: 'slides', block: 'slider', part: 'slider__dot' }, ...o } ) );
+	const at = ( y, words ) => page1( text( 'What they say', 10 ), ...dots( y, { roughly: true } ), text( 'ask away', words ) );
+	const r = ownFaults( at( 70, 142 ), at( 70, 166 ) ).rows;
+	assert.deepEqual( r.map( ( v ) => [ v.what, v.part, v.draft, v.clone ] ), [ [ 'space below', 'slider__dot', 60, 84 ] ] );
+	const lone = ( y, words ) => page1( text( 'What they say', 10 ), dots( y, { roughly: true } )[ 0 ], text( 'ask away', words ) );
+	assert.deepEqual( ownFaults( lone( 70, 142 ), lone( 70, 166 ) ).rows.map( ( v ) => v.what ), [ 'space above' ], 'one mark is no row of dots' );
+} );
+
+test( 'a space kept inside the thing above is said on that thing; any other on the thing below', () => {
+	const at = ( y, room ) => page1( { ...text( 'Where we are', 10 ), room: [ 0, room ] }, { ...text( 'Clinic', y ), room: [ 0, 0 ] } );
+	assert.deepEqual( ownFaults( at( 60, 4 ), at( 66, 10 ) ).rows.map( ( r ) => [ r.name, r.what ] ), [ [ 'Where we are', 'space below' ] ] );
+	assert.deepEqual( ownFaults( at( 60, 4 ), at( 66, 4 ) ).rows.map( ( r ) => [ r.name, r.what ] ), [ [ 'Clinic', 'space above' ] ] );
+	const two = ( y, room ) => page1( { ...text( 'Phone', 10 ), w: 90, room: [ 0, room ] }, { ...text( 'Email', 10 ), x: 200, w: 90, room: [ 0, 2.5 ] }, { ...text( 'Clinic', y ), room: [ 0, 0 ] } );
+	assert.deepEqual( ownFaults( two( 60, 0 ), two( 61, 3.5 ) ).rows.map( ( r ) => [ r.name, r.what, r.draft, r.clone ] ), [ [ 'Phone', 'space below', 2.5, 3.5 ] ], 'the thing that holds the row above open says it' );
+} );
+
+test( 'tabs as wide together as the field under them are not a fault of their own; tabs that end elsewhere are', () => {
+	const form = ( w, tab ) => page1( text( 'Welcome', 10 ), boxed( 'Sign in', 40, 100, tab, 50 ), boxed( 'Create account', 40 + tab + 10, 100, tab, 50 ), { ...text( 'Sign in', 115 ), x: 60, w: 50 }, { ...text( 'Create account', 115 ), x: 60 + tab + 10, w: 70 }, { ...boxed( 'Email', 40, 200, w, 54 ), kind: 'field' } );
+	const wide = ( r ) => r.rows.filter( ( v ) => 'width' === v.what ).map( ( v ) => v.name );
+	assert.deepEqual( wide( ownFaults( form( 690, 340 ), form( 300, 145 ) ) ), [ 'Email' ] );
+	assert.ok( wide( ownFaults( form( 690, 340 ), form( 690, 145 ) ) ).some( ( n ) => /Sign in|Create/.test( n ) ) );
+} );
+
+test( 'a press after which things are gone says how many differ', () => {
+	const was = page1( text( 'Opening times', 10 ), text( 'Where we are', 60 ) );
+	const now = page1( text( 'Opening times', 10 ) );
+	const v = changed( was, now );
+	assert.match( String( v ), /1 things/ );
+	assert.doesNotMatch( String( v ), /\(0 things/ );
 } );

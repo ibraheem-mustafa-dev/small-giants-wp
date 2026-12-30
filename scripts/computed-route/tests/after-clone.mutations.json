@@ -13,5 +13,14 @@
 	{"file": "lib/after-clone-list.mjs", "find": "const inBox = gone.map(", "replace": "const inBox = [].map(", "why": "every line of a missing box is a row of its own"},
 	{"file": "lib/after-clone-list.mjs", "find": "list.length >= ONE_VIEW &&", "replace": "false &&", "why": "one changed view fills the list"},
 	{"file": "lib/after-clone-judge.mjs", "find": "return m && steps.some(", "replace": "return m && [].some(", "why": "a row that steps along by itself is an answer to the mouse"},
-	{"file": "lib/after-clone-own.mjs", "find": "i.moving && facing[ side ]", "replace": "false && facing[ side ]", "why": "cards of a moving row are said to be missing"}
+	{"file": "lib/after-clone-own.mjs", "find": "i.moving && facing[ side ]", "replace": "false && facing[ side ]", "why": "cards of a moving row are said to be missing"},
+	{"file": "lib/after-clone-own.mjs", "find": "[ without( draft, 'draft', clone ), without( clone, 'clone', draft ) ]", "replace": "[ draft, clone ]", "why": "an agreed box's price is paired with another price"},
+	{"file": "lib/after-clone-own.mjs", "find": "const words = pairAlike(", "replace": "const words = pairWords(", "why": "one price written with and without its pence is two things"},
+	{"file": "lib/after-clone-own.mjs", "find": "return most( under ) ?", "replace": "return false ?", "why": "a space is said by the line under the dots it belongs to"},
+	{"file": "lib/after-clone-own.mjs", "find": "return row.length &&", "replace": "return false &&", "why": "a space inside the thing above is said on the thing pushed by it"},
+	{"file": "lib/after-clone-own.mjs", "find": "row.length > 1 && wider.some(", "replace": "false && wider.some(", "why": "tabs that follow the form's width are faults of their own"},
+	{"file": "lib/after-clone-act.mjs", "find": "come.length + gone.filter(", "replace": "come.length + [].filter(", "why": "a press after which things are gone says 0 things changed"},
+	{"file": "lib/after-clone-agreed.mjs", "find": "sided.filter( ( e ) => e.side === side ||", "replace": "sided.filter( ( e ) => true ||", "why": "an agreed thing is let off on the other side too"},
+	{"file": "lib/after-clone-agreed.mjs", "find": "&& ! ( e.notOn && hit( e.notOn, on ) )", "replace": "", "why": "an entry reaches the parts it says it must not"},
+	{"file": "lib/after-clone-agreed.mjs", "find": "String( draft ) !== String( clone ) && whole( draft ) === whole( clone )", "replace": "true", "why": "any two prices are let off as one price"}
 ]

@@ -76,6 +76,29 @@ export function readVisitor( { full = false } = {} ) {
 		const [ w, h ] = [ e.offsetWidth || parseFloat( c.width ) || r.width, e.offsetHeight || parseFloat( c.height ) || r.height ];
 		return new DOMRect( r.x + ( r.width - w ) / 2, r.y + ( r.height - h ) / 2, w, h );
 	};
+	// The words of an element as a visitor could read them: what a script or a style sheet in it says is not among them.
+	const saidIn = ( e ) => {
+		if ( ! full || ! e.querySelector( 'script,style,noscript,template' ) ) {
+			return e.textContent;
+		}
+		const walk = document.createTreeWalker( e, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, ( n ) => ( 1 === n.nodeType ? ( TEXT_SKIP.test( n.tagName ) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP ) : NodeFilter.FILTER_ACCEPT ) );
+		let text = '';
+		while ( walk.nextNode() ) {
+			text += walk.currentNode.data;
+		}
+		return text;
+	};
+	// The room above and below a thing inside the wrappers that hold nothing but it.
+	const roomOf = ( e, r ) => {
+		const only = ( x ) => `${ x.textContent.replace( /\s+/g, '' ).length }|${ x.querySelectorAll( 'img,svg,video,input,select,textarea,canvas,iframe' ).length }`;
+		const mine = only( e );
+		let x = e;
+		while ( x.parentElement && x.parentElement !== top && x.parentElement !== document.body && only( x.parentElement ) === mine ) {
+			x = x.parentElement;
+		}
+		const o = x.getBoundingClientRect();
+		return [ r.top - o.top, o.bottom - r.bottom ].map( ( v ) => +v.toFixed( 1 ) );
+	};
 	const more = ( e, r, words = false ) => {
 		if ( ! full ) {
 			return {};
@@ -93,7 +116,7 @@ export function readVisitor( { full = false } = {} ) {
 			}
 			line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 1.2 * parseFloat( getComputedStyle( e ).fontSize ) );
 		}
-		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) && ! /url\(/.test( getComputedStyle( e ).backgroundImage ) ) ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
+		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) && ! /url\(/.test( getComputedStyle( e ).backgroundImage ) ) ), ...( words ? { lead: +line.toFixed( 2 ), room: roomOf( e, r ) } : {} ) };
 	};
 	const TEXT_SKIP = /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE|TITLE)$/;
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );
@@ -305,7 +328,7 @@ export function readVisitor( { full = false } = {} ) {
 		const label = full && typed ? e.placeholder?.trim() || [ ...( e.labels ?? [] ) ].map( ( l ) => l.innerText.replace( /\s+/g, ' ' ).replace( /\s*\*?\s*(\(required\))?\s*$/i, '' ).trim() ).find( Boolean ) || e.getAttribute( 'aria-label' ) || e.type : null;
 		items.push( {
 			kind, region: region( e ), ...round( r ), ...more( e, r ), cut: cut( e, r ), ...drawn, opacity: ( +c.opacity ).toFixed( 2 ),
-			name: ( label ? label : typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
+			name: ( label ? label : typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || saidIn( e ).replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
 			...( label ? { hinted: e.placeholder?.trim() ?? '' } : {} ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
 			...( 'picture' === kind ? { fit: fitOf( e, c ), at: c.objectPosition, filter: c.filter } : {} ),
@@ -352,7 +375,7 @@ export function readVisitor( { full = false } = {} ) {
 	}
 	// How far each sideways-scrolling row reaches: the edge a card is cut at.
 	const rows = [ ...parts ].filter( ( e ) => e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test( style( e ).overflowX ) && ! hiddenBy( e ) );
-	rows.forEach( ( e ) => items.push( { kind: 'sliding row', name: e.textContent.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), region: region( e ), ...round( e.getBoundingClientRect() ), run: +e.scrollWidth.toFixed( 0 ), ...more( e, e.getBoundingClientRect() ) } ) );
+	rows.forEach( ( e ) => items.push( { kind: 'sliding row', name: saidIn( e ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), region: region( e ), ...round( e.getBoundingClientRect() ), run: +e.scrollWidth.toFixed( 0 ), ...more( e, e.getBoundingClientRect() ) } ) );
 	if ( full ) {
 		window.__visitorSeen = seen;
 		// A thing in reach by scrolling is read as shown where the panel lays it out: what is drawn over that spot now is not over it.

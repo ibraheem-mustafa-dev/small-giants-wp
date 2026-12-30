@@ -122,7 +122,7 @@ const steady = ( page, same = 260, most = 5000 ) => page.evaluate( async ( { sam
 const shapeOf = ( i ) => JSON.stringify( [ i.kind, i.name, i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] );
 const still = ( i ) => ! i.moving && ! i.roughly;
 // What a press changed, in words: '' when nothing did.
-function changed( was, now ) {
+export function changed( was, now ) {
 	const [ a, b ] = [ was, now ].map( ( r ) => {
 		const by = new Map();
 		r.items.filter( still ).forEach( ( i ) => by.set( shapeOf( i ), [ ...( by.get( shapeOf( i ) ) ?? [] ), i ] ) );
@@ -131,7 +131,7 @@ function changed( was, now ) {
 	const unmet = ( from, to ) => [ ...from ].flatMap( ( [ k, list ] ) => list.filter( ( i ) => ! ( to.get( k ) ?? [] ).some( ( o ) => [ 'x', 'w', 'h' ].every( ( p ) => Math.abs( o[ p ] - i[ p ] ) < 2 ) ) ) );
 	const [ come, gone ] = [ unmet( b, a ), unmet( a, b ) ];
 	const first = come.find( ( i ) => i.name ) ?? gone.find( ( i ) => i.name ) ?? come[ 0 ] ?? gone[ 0 ];
-	return first ? `the page changes (${ come.length } things look different, first: ${ first.kind } "${ first.name.slice( 0, 40 ) }")` : '';
+	return first ? `the page changes (${ come.length + gone.filter( ( i ) => ! come.some( ( o ) => o.kind === i.kind && o.name === i.name ) ).length } things look different, first: ${ first.kind } "${ first.name.slice( 0, 40 ) }")` : '';
 }
 
 // Presses what can be pressed in place, one thing after another without going back, and reads both sides after each press.

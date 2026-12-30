@@ -1,0 +1,10 @@
+[
+	{ "id": "subscribe-and-save", "reason": "subscriptions are not sold on the site yet, so the subscribe choice and the one-off box beside it are left out", "side": "draft", "apart": true, "name": "^(subscribe\\b|skip, swap( flavours)? or cancel|every \\d weeks|one-off box|see your bake dates and manage subscri|subscriptions ?\\d*$)",
+		"covers": [ { "kind": "box", "name": "Subscribe & save 10%Skip, swap flavours or cancel any time" } ], "not": [ { "kind": "words", "name": "Save this address" } ] },
+	{ "id": "discount-code", "reason": "the words over the discount box are the shop's own", "side": "clone", "name": "^discount code$", "surfaces": "cart|checkout",
+		"covers": [ { "kind": "words", "name": "Discount code" } ], "not": [ { "kind": "words", "name": "Discount applied" } ] },
+	{ "id": "discount-code-hint", "reason": "the words over the discount box are the shop's own, so its field needs no hint", "name": "^discount code$", "surfaces": "cart|checkout", "what": "^hinted$",
+		"covers": [ { "kind": "field", "name": "Discount code", "what": "hinted" } ], "not": [ { "kind": "field", "name": "Discount code", "what": "height" } ] },
+	{ "id": "whole-pounds", "reason": "a price in whole pounds is written without its pence on the size choices", "on": "option-picker__sub-label", "what": "^words$", "pence": true,
+		"covers": [ { "kind": "words", "name": "£38.00", "what": "words", "draft": "£38.00", "clone": "£38", "part": "sgs-option-picker__sub-label" } ], "not": [ { "kind": "words", "name": "£38.00", "what": "words", "draft": "£38.00", "clone": "£36", "part": "sgs-option-picker__sub-label" } ] }
+]
