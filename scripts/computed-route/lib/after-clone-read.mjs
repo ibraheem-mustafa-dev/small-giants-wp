@@ -8,12 +8,12 @@ import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { readVisitor } from '../../parity/lib/visitor-read.mjs';
 import { serveInternet } from './draft-internet.mjs';
 import { holdEndlessAnimations } from './ledger-page.mjs';
-import { readLooks } from './after-clone-looks.mjs';
+import { isMark, readLooks } from './after-clone-looks.mjs';
 
 const RESOLVE = resolveFinder.toString();
 const LOAD_MS = 45000;
 // What the shop would store or send: a basket is the visitor's own (its requests go through); an order, a payment and a form's send are answered here.
-const BASKET = /\/wc\/store\/(v1\/)?(cart|batch)|wc-ajax=(?!checkout)|add-to-cart/;
+const BASKET = /\/wc\/store\/(v1\/)?(cart|batch)|\/sgs\/v1\/cart\b|wc-ajax=(?!checkout)|add-to-cart/;
 const ORDER = /\/checkout(\b|%2F)|wc-ajax=checkout|order-received/;
 export const ANSWER = JSON.stringify( { success: true, submissionId: 1, message: '', data: {} } );
 
@@ -63,6 +63,26 @@ export const setLock = async ( page, on ) => {
 	}
 	locks.set( page, on );
 };
+
+// The requests a page has out: a press that changes the basket shows its result only once the shop has answered.
+const out = new WeakMap();
+const countRequests = ( page ) => {
+	out.set( page, 0 );
+	const own = ( q ) => /^(fetch|xhr)$/.test( q.resourceType() );
+	page.on( 'request', ( q ) => own( q ) && out.set( page, out.get( page ) + 1 ) );
+	const back = ( q ) => own( q ) && out.set( page, Math.max( 0, out.get( page ) - 1 ) );
+	page.on( 'requestfinished', back );
+	page.on( 'requestfailed', back );
+};
+export async function answered( page, { quiet = 600, most = 12000 } = {} ) {
+	const till = Date.now() + most;
+	for ( let since = Date.now(); Date.now() < till && Date.now() - since < quiet; ) {
+		await page.waitForTimeout( 80 );
+		if ( out.get( page ) || await page.evaluate( loading ) ) {
+			since = Date.now();
+		}
+	}
+}
 
 export async function settle( page, { scroll = true } = {} ) {
 	await page.evaluate( async ( scroll ) => {
@@ -115,18 +135,18 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 	const not = new Set( await page.evaluate( outside ) );
 	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
 	if ( looks ) {
-		const drawn = now.items.filter( ( i ) => /^(picture|icon)$/.test( i.kind ) && undefined !== i.n );
-		const seen = await page.evaluate( readLooks, drawn.map( ( i ) => i.n ) );
+		const drawn = now.items.filter( ( i ) => undefined !== i.n && ( /^(picture|icon)$/.test( i.kind ) || isMark( i ) ) );
+		const seen = await page.evaluate( readLooks, drawn.map( ( i ) => ( { n: i.n, turn: i.turn ?? 0, mark: 'words' === i.kind ? i.name : '' } ) ) );
 		drawn.forEach( ( i ) => Object.assign( i, seen[ i.n ] ?? {} ) );
 	}
 	return now;
 }
 
 // One side of one surface, opened. `open` describes it: { cfg (walker config), url, side: 'draft' | 'live', width, state (a state of the config, or
-// null), steps (what is done before the page is loaded: an async function of the page), cookies, touch }. Returns { page, h, close, missing }.
-export async function openSide( browser, { cfg, url, side, width, state = null, before = null, cookies = null } ) {
+// null), before (what is done before the page is loaded: an async function of the page), storage (a browser's saved storage: a filled basket), empty, cookies }. Returns { page, h, close, missing }.
+export async function openSide( browser, { cfg, url, side, width, state = null, before = null, storage = null, empty = false, cookies = null } ) {
 	for ( let i = 1; ; i++ ) {
-		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 } } );
+		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 }, ...( storage ? { storageState: storage } : {} ) } );
 		try {
 			const draft = 'draft' === side;
 			if ( draft ) {
@@ -140,12 +160,13 @@ export async function openSide( browser, { cfg, url, side, width, state = null, 
 			page.setDefaultTimeout( 15000 );
 			page.setDefaultNavigationTimeout( LOAD_MS );
 			await holdSends( page );
+			countRequests( page );
 			const h = makeHelpers( page, side, { cb: ( u ) => u, RESOLVE, onAction: null } );
 			if ( draft ) {
 				const guard = guardDraft( page, { what: `${ cfg.name } ${ width }px draft`, log: () => {} } );
 				const goto = h.goto;
 				h.goto = ( to ) => guard.load( () => goto( to ) );
-			} else if ( cfg.live.prime && ! before && false !== state?.primed ) {
+			} else if ( cfg.live.prime && ! storage && ! empty ) {
 				await primeLive( page, cfg.live.prime, url );
 			}
 			before && await before( page, h );

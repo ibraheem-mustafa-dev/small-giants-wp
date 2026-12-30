@@ -10,12 +10,14 @@
 // A size is its own only where nothing inside it, beside it or around it accounts for the change. What is missing is listed once, as the
 // outermost missing part, and the space round it is not listed as well.
 import { DRAWN_PX, pairPlaces, pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
-import { apart } from './after-clone-looks.mjs';
+import { apart, isMark } from './after-clone-looks.mjs';
 
 const TOL = DRAWN_PX;
 const near = ( a, b, by = TOL ) => Math.abs( a - b ) <= by;
-const kindsOf = [ 'field', 'picture', 'icon', 'box', 'sliding row' ];
+const KINDS = [ 'field', 'picture', 'icon', 'box', 'sliding row' ];
 const AXES = { y: [ 'y', 'h' ], x: [ 'x', 'w' ] };
+// A shadow or colour caught in the last moments of a change is the one it is changing to.
+const solid = ( v ) => ( 'string' === typeof v ? v.replace( /rgba\((\d+), (\d+), (\d+), 0?\.9[89]\d*\)/g, 'rgb($1, $2, $3)' ).replace( /-?\d+\.\d+px/g, ( n ) => ( Math.abs( parseFloat( n ) - Math.round( parseFloat( n ) ) ) < 0.15 ? `${ Math.round( parseFloat( n ) ) }px` : n ) ) : v );
 const say = ( s ) => String( s ).toLowerCase().replace( /\s+/g, ' ' ).trim();
 const round = ( v ) => ( 'number' === typeof v ? +v.toFixed( 1 ) : v );
 
@@ -45,6 +47,37 @@ const driftOf = ( pairs ) => ( item ) => {
 	return best?.by ?? 0;
 };
 
+// A price one side writes in two pieces (the sign, then the figure) reads as one word.
+const CURRENCY = /^\p{Sc}$/u;
+function wholePrices( items ) {
+	const gone = new Set();
+	const out = items.map( ( i ) => {
+		const next = 'words' === i.kind && CURRENCY.test( i.name ) && items.find( ( o ) => 'words' === o.kind && o !== i && /^[\d.,]+/.test( o.name ) && Math.abs( o.x - i.x - i.w ) < 3 && Math.abs( o.y - i.y ) < i.h / 2 );
+		if ( ! next ) {
+			return i;
+		}
+		gone.add( next );
+		return { ...next, name: i.name + next.name, x: i.x, w: next.x + next.w - i.x, ...( undefined === next.inX ? {} : { inX: i.inX } ) };
+	} );
+	return out.filter( ( i ) => ! gone.has( i ) );
+}
+
+const paint = ( i ) => [ i.ground, i.picture, i.border, i.corners, i.shadow ].join( '|' );
+// Boxes with nothing of their own to be known by (a track and the bar in it): the same paint and height, near one another, is the same box.
+function pairPaint( left, right, drift ) {
+	const pairs = [];
+	for ( const d of [ ...left ] ) {
+		const y = d.y + drift( d );
+		const fit = d.name ? null : right.filter( ( c ) => ! c.name && near( c.h, d.h ) && Math.abs( c.y - y ) < 40 && Math.min( d.x + d.w, c.x + c.w ) > Math.max( d.x, c.x ) && paint( c ) === paint( d ) ).sort( ( a, b ) => Math.hypot( a.x - d.x, a.y - y, a.w - d.w ) - Math.hypot( b.x - d.x, b.y - y, b.w - d.w ) )[ 0 ];
+		if ( fit ) {
+			pairs.push( [ d, fit ] );
+			left.splice( left.indexOf( d ), 1 );
+			right.splice( right.indexOf( fit ), 1 );
+		}
+	}
+	return pairs;
+}
+
 // Pairs what is left of a kind by what it is: the same picture, icon drawing or name, then (boxes) the same paired things inside.
 function pairWhat( kind, left, right, inside ) {
 	const pairs = [];
@@ -73,14 +106,16 @@ function pairWhat( kind, left, right, inside ) {
 
 // Every pair of the two readings, and what only one side draws.
 export function pairReadings( draft, clone ) {
-	const shown = ( r ) => r.items.filter( ( i ) => ! ( 'field' === i.kind && 'all' === i.cut ) );
+	const shown = ( r ) => wholePrices( r.items.filter( ( i ) => ! ( /^(field|words)$/.test( i.kind ) && 'all' === i.cut ) ) );
 	const [ D, C ] = [ shown( draft ), shown( clone ) ];
 	const of = ( list, kind ) => list.filter( ( i ) => kind === i.kind );
 	const words = pairWords( of( D, 'words' ), of( C, 'words' ) );
 	const drift = driftOf( words.pairs );
-	// Words that say something else in the same place are one pair, whose words differ.
+	// Words that say something else in the same place are one pair, whose words differ, where they are written in much the same way.
 	const said = pairPlaces( words.left, words.right, drift );
-	const other = said.pairs.filter( ( [ d, c ] ) => near( parseFloat( d.size ), parseFloat( c.size ), 4 ) );
+	const shares = ( d, c ) => say( d.name ).split( ' ' ).some( ( w ) => w.length > 2 && say( c.name ).split( ' ' ).includes( w ) );
+	const alike = ( [ d, c ] ) => near( parseFloat( d.size ), parseFloat( c.size ), 4 ) && [ 'size', 'weight', 'font', 'colour' ].filter( ( p ) => ! reads( p, d[ p ], c[ p ] ) ).length < ( shares( d, c ) ? 2 : 1 );
+	const other = said.pairs.filter( alike );
 	const lone = ( list, side ) => list.filter( ( i ) => ! other.some( ( p ) => p[ side ] === i ) );
 	const pairs = [ ...words.pairs, ...other ];
 	const left = lone( words.left, 0 );
@@ -90,8 +125,18 @@ export function pairReadings( draft, clone ) {
 	const only = { draft: joined( left, of( C, 'words' ), drift ), clone: joined( right, of( D, 'words' ), ( i ) => -drift( i ) ) };
 	const index = new Map( pairs.flatMap( ( p, n ) => [ [ p[ 0 ], n ], [ p[ 1 ], n ] ] ) );
 	const within = ( list ) => ( b ) => list.filter( ( i ) => i !== b && index.has( i ) && holds( b, i ) ).map( ( i ) => index.get( i ) );
-	for ( const kind of [ 'field', 'picture', 'icon', 'box', 'sliding row' ] ) {
-		const p = pairPlaces( of( D, kind ), of( C, kind ), drift );
+	for ( const kind of KINDS ) {
+		const [ from, to ] = [ of( D, kind ), of( C, kind ) ];
+		const first = 'box' === kind ? pairPaint( from, to, drift ) : [];
+		const p = pairPlaces( from, to, drift );
+		// Two boxes in one place that hold other things are two boxes.
+		const strangers = 'box' !== kind ? [] : p.pairs.filter( ( [ d, c ] ) => {
+			const [ a, b ] = [ within( D )( d ), within( C )( c ) ];
+			return a.length && b.length ? ! a.some( ( x ) => b.includes( x ) ) : ( a.length || b.length ) && say( d.name ) !== say( c.name );
+		} );
+		p.pairs = [ ...first, ...p.pairs.filter( ( q ) => ! strangers.includes( q ) ) ];
+		p.left.push( ...strangers.map( ( q ) => q[ 0 ] ) );
+		p.right.push( ...strangers.map( ( q ) => q[ 1 ] ) );
 		const more = pairWhat( kind, p.left, p.right, { draft: within( D ), clone: within( C ) } );
 		for ( const q of [ ...p.pairs, ...more ] ) {
 			index.set( q[ 0 ], pairs.length ).set( q[ 1 ], pairs.length );
@@ -100,7 +145,21 @@ export function pairReadings( draft, clone ) {
 		only.draft.push( ...p.left );
 		only.clone.push( ...p.right );
 	}
-	return { pairs, only, words: words.pairs.length };
+	// A sign one side writes and the other draws, in the same place.
+	const marks = [];
+	for ( const [ from, to, turn ] of [ [ only.draft, only.clone, false ], [ only.clone, only.draft, true ] ] ) {
+		for ( const w of from.filter( isMark ) ) {
+			const by = turn ? -drift( w ) : drift( w );
+			const drawn = to.filter( ( i ) => 'icon' === i.kind && Math.abs( i.x + i.w / 2 - w.x - w.w / 2 ) < 16 && Math.abs( i.y + i.h / 2 - w.y - w.h / 2 - by ) < 16 );
+			// Two drawings laid over one another, one of them shown at a time, are one sign.
+			if ( drawn.length ) {
+				marks.push( turn ? [ drawn[ 0 ], w ] : [ w, drawn[ 0 ] ] );
+				from.splice( from.indexOf( w ), 1 );
+				drawn.forEach( ( i ) => to.splice( to.indexOf( i ), 1 ) );
+			}
+		}
+	}
+	return { pairs, marks, only, words: words.pairs.length };
 }
 
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis.
@@ -126,13 +185,20 @@ function layout( pairs, only, draft, clone ) {
 				const facing = kids.filter( ( m ) => m !== n && m.fixed === n.fixed && over( m.d, n.d, cross ) > 0.5 && over( m.c, n.c, cross ) > 0.5 );
 				const before = facing.filter( ( m ) => end( m.d ) <= n.d[ at ] + 1 && end( m.c ) <= n.c[ at ] + Math.max( 1, n.c[ size ] / 2 ) ).sort( ( a, b ) => end( b.d ) - end( a.d ) )[ 0 ] ?? null;
 				const after = facing.filter( ( m ) => m.d[ at ] >= end( n.d ) - 1 && m.c[ at ] >= end( n.c ) - Math.max( 1, m.c[ size ] / 2 ) ).sort( ( a, b ) => a.d[ at ] - b.d[ at ] )[ 0 ] ?? null;
-				const lead = ( s ) => n[ s ][ at ] - ( before ? end( before[ s ] ) : box[ s ][ at ] );
-				const trail = ( s ) => ( after ? after[ s ][ at ] : end( box[ s ] ) ) - end( n[ s ] );
+				// Down the page a space is counted to the line boxes and to the letters: where either is as drawn, the space is.
+				const either = ( f ) => {
+					const [ a, b ] = [ [ f( 'd', lay ), f( 'c', lay ) ], [ f( 'd', raw ), f( 'c', raw ) ] ];
+					return near( ...b ) && ! near( ...a ) ? b : a;
+				};
+				const lay = ( m, s ) => m[ s ];
+				const raw = ( m, s ) => ( m.pair ? m.pair[ 'd' === s ? 0 : 1 ] : m[ s ] );
+				const lead = either( ( s, on ) => on( n, s )[ at ] - ( before ? end( on( before, s ) ) : box[ s ][ at ] ) );
+				const trail = either( ( s, on ) => ( after ? on( after, s )[ at ] : end( box[ s ] ) ) - end( on( n, s ) ) );
 				// Something only one side draws stands in the space: the space is that thing's.
 				const between = ( s, from, to ) => lonely[ s ].some( ( i ) => ( 'd' === s ? holds( box.d, i ) : holds( box.c, i ) ) && over( i, n[ s ], cross ) > 0.5 && i[ at ] + i[ size ] / 2 > from && i[ at ] + i[ size ] / 2 < to );
 				const gap = [ 'd', 'c' ].some( ( s ) => between( s, before ? end( before[ s ] ) : box[ s ][ at ], n[ s ][ at ] ) );
 				const gapAfter = [ 'd', 'c' ].some( ( s ) => between( s, end( n[ s ] ), after ? after[ s ][ at ] : end( box[ s ] ) ) );
-				n[ k ] = { before, after, lead: [ lead( 'd' ), lead( 'c' ) ], trail: [ trail( 'd' ), trail( 'c' ) ], grew: n.c[ size ] - n.d[ size ], gap, gapAfter };
+				n[ k ] = { before, after, lead, trail, grew: n.c[ size ] - n.d[ size ], gap, gapAfter };
 			}
 		}
 	}
@@ -210,24 +276,21 @@ function spaceOwner( n, k, kids ) {
 			if ( Math.abs( boxGrew ) > TOL ? filled( n.in, k ) || ( 'y' === k && twins( n.in, kids ).length > 0 ) : sizes || last[ k ].gapAfter ) {
 				return 'it keeps the space to the far edge';
 			}
-		} else if ( near( tail, off( me.lead ), 1 ) && ( sizes || ( Math.abs( boxGrew ) > TOL && ! hugs( n, k ) ) ) ) {
+		} else if ( near( tail, off( me.lead ), 1 ) && ( sizes || Math.abs( boxGrew ) > TOL ) ) {
 			return 'it keeps the middle of its box';
 		}
 	}
 	return '';
 }
-// Both spaces of the only thing in a box grew alike: the box's own size changed (its height row says it), whatever holds the thing in the middle.
-const hugs = () => false;
-
 const evidence = ( i ) => ( { ref: i.id?.ref ?? '', block: i.id?.block ?? '', part: `${ i.id?.part ?? '' }${ i.id?.pseudo ?? '' }` } );
 
 // The looks compared between two paired things, and where a looks row says the same as another already listed.
-const PLACE = new Set( [ 'kind', 'name', 'region', 'x', 'y', 'w', 'h', 'inX', 'inY', 'around', 'roughly', 'moving', 'n', 'id', 'above', 'held', 'lead', 'lines', 'sig', 'src', 'hidden', 'run', 'at', 'ratio' ] );
+const PLACE = new Set( [ 'kind', 'name', 'region', 'x', 'y', 'w', 'h', 'inX', 'inY', 'around', 'roughly', 'moving', 'n', 'id', 'above', 'held', 'lead', 'lines', 'sig', 'src', 'hidden', 'run', 'at', 'ratio', 'ink', 'turn' ] );
 
 // Every fault of one page in one state: { rows, words, knockOn }. A row is { kind, region, name, what, draft, clone, at, ref, block, part, why? };
 // `knockOn` counts the changed spaces and sizes something else accounts for.
 export function ownFaults( draft, clone ) {
-	const { pairs, only, words } = pairReadings( draft, clone );
+	const { pairs, marks, only, words } = pairReadings( draft, clone );
 	const { nodes, groups, root } = layout( pairs, only, draft, clone );
 	const rows = [];
 	let knockOn = 0;
@@ -246,7 +309,7 @@ export function ownFaults( draft, clone ) {
 	for ( const [ d, c ] of pairs ) {
 		for ( const prop of new Set( [ ...Object.keys( d ), ...Object.keys( c ) ] ) ) {
 			const loose = d.roughly || c.roughly || d.moving || c.moving;
-			if ( PLACE.has( prop ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || reads( prop, d[ prop ], c[ prop ] ) ) {
+			if ( PLACE.has( prop ) || undefined === d[ prop ] || undefined === c[ prop ] || ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) ) {
 				continue;
 			}
 			looks.push( { pair: [ d, c ], prop, from: d[ prop ] ?? '', to: c[ prop ] ?? '' } );
@@ -254,11 +317,27 @@ export function ownFaults( draft, clone ) {
 		if ( d.sig && c.sig && 'unread' !== d.sig && 'unread' !== c.sig && apart( d.sig, c.sig ) >= ( 'icon' === d.kind ? 0.09 : 0.07 ) ) {
 			looks.push( { pair: [ d, c ], prop: 'icon' === d.kind ? 'drawing' : 'picture shown', from: d.src || 'another drawing', to: c.src || 'another drawing', by: apart( d.sig, c.sig ) } );
 		}
+		if ( /^(box|picture)$/.test( d.kind ) && ! d.moving && ! c.moving && undefined !== d.turn && undefined !== c.turn && Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) > 0.5 ) {
+			looks.push( { pair: [ d, c ], prop: 'turn', from: `${ d.turn } degrees`, to: `${ c.turn } degrees` } );
+		}
 		if ( 'words' === d.kind && say( d.name ) !== say( c.name ) ) {
 			looks.push( { pair: [ d, c ], prop: 'words', from: d.name, to: c.name } );
 		}
-		if ( !! d.hidden !== !! c.hidden ) {
+		// Hidden under something held to the window that only one side draws: that thing's own row says it.
+		const under = [ [ d, only.draft ], [ c, only.clone ] ].some( ( [ i, list ] ) => i.hidden && list.some( ( o ) => o.held && 'box' === o.kind ) );
+		if ( !! d.hidden !== !! c.hidden && ! under ) {
 			looks.push( { pair: [ d, c ], prop: 'covered by something else', from: !! d.hidden, to: !! c.hidden } );
+		}
+	}
+	for ( const [ d, c ] of marks ) {
+		if ( ! reads( 'colour', d.colour, c.colour ) ) {
+			looks.push( { pair: [ d, c ], prop: 'colour', from: d.colour, to: c.colour } );
+		}
+		if ( d.ink && c.ink && ( ! near( d.ink.w, c.ink.w, 1.5 ) || ! near( d.ink.h, c.ink.h, 1.5 ) ) ) {
+			looks.push( { pair: [ d, c ], prop: 'size', from: `${ d.ink.w } x ${ d.ink.h }`, to: `${ c.ink.w } x ${ c.ink.h }` } );
+		}
+		if ( d.ink && c.ink && apart( d.ink.sig, c.ink.sig ) > 0.3 ) {
+			looks.push( { pair: [ d, c ], prop: 'drawing', from: d.name || 'another drawing', to: c.name || 'another drawing', by: apart( d.ink.sig, c.ink.sig ) } );
 		}
 	}
 	const changed = ( p, prop ) => looks.some( ( l ) => l.pair[ 0 ] === p[ 0 ] && l.prop === prop );
@@ -288,7 +367,7 @@ export function ownFaults( draft, clone ) {
 			continue;
 		}
 		if ( Math.abs( dh ) > TOL ) {
-			const byInside = inner.some( ( k ) => ! near( k.y.grew, 0 ) || ( ! kept( k.y.lead ) && ( ! k.y.before || true ) && ! near( off( k.y.lead ), off( k.y.trail ), 1 ) ) ) || holdsLone( n, only );
+			const byInside = inner.some( ( k ) => ! near( k.y.grew, 0 ) || ( ! kept( k.y.lead ) && ! near( off( k.y.lead ), off( k.y.trail ), 1 ) ) ) || holdsLone( n, only );
 			const mid = inner.length && inner.filter( ( k ) => ! k.y.before ).every( ( k ) => near( k.y.grew, 0 ) && near( off( k.y.lead ), off( ( lastOf( k, 'y' ) ?? k ).y.trail ), 1 ) );
 			const beside = twins( n, groups );
 			const stretched = beside.some( ( m ) => ( groups.get( m ) ?? [] ).some( ( k ) => ! near( k.y.grew, 0 ) ) || holdsLone( m, only ) || sized.get( m )?.y );
@@ -447,4 +526,4 @@ const unseen = ( n ) => {
 };
 // A thing cut off by a different amount because it, or what cuts it, stands or measures differently: that has its own row.
 const cutElsewhere = ( n, d, c ) => ! n || ! near( d.w, c.w ) || ! near( d.h, c.h ) || ! near( d.x, c.x );
-export const KINDS = kindsOf;
+

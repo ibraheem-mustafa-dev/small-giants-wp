@@ -1,11 +1,13 @@
 // Reads one surface of the clone beside its draft, in every state that applies: the jobs of a surface, and what one job does. A job
 // opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
-import { openSide, readPage, rootOf, settle, signature } from './after-clone-read.mjs';
+import { openSide, readPage, rootOf, setLock, settle, signature } from './after-clone-read.mjs';
 import { focusTour, formSteps, hoverTour, pressTour, scrolled } from './after-clone-act.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 const ACT_WIDTHS = [ 1440, 375 ];
+// A visitor new to the clone has an empty basket, so the draft's own empty state needs nothing done on the clone.
+const EMPTY = /^empty$/i;
 const both = ( f ) => Promise.all( [ f( 'draft' ), f( 'clone' ) ] );
 const sideOf = ( s ) => ( 'draft' === s ? 'draft' : 'live' );
 
@@ -28,7 +30,12 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
 			1440 === w && jobs.push( { key, kind: 'point', width: w, part: 0, parts: 2 }, { key, kind: 'point', width: w, part: 1, parts: 2 } );
 		}
 	}
-	for ( const s of cfg.states.slice( 1 ) ) {
+	// A state only the draft is put in by the walker (a component's own switch) has no second side here: where a button leads to it, pressing
+	// that button on both sides reads it. A state that is another width's layout is read at that width.
+	const alone = ( s ) => /^async \(\s*\w*\s*\) => \{\s*\}$/.test( String( s.live ?? 'async () => {}' ) ) && ! EMPTY.test( s.name );
+	const later = cfg.states.slice( 1 );
+	later.filter( ( s ) => alone( s ) && ! /^(mobile|tablet|desktop)$/i.test( s.name ) ).forEach( ( s ) => missing.push( { surface: key, state: s.name, width: null, reached: true, why: 'the walker switches this state on in the draft only; it is read where pressing a button leads to it on both sides (see the "after pressing" states of this page)' } ) );
+	for ( const s of later.filter( ( x ) => ! alone( x ) ) ) {
 		for ( const w of widths.filter( ( x ) => fits( x ) && ( ! s.widths || s.widths.includes( x ) ) ) ) {
 			jobs.push( { key, kind: 'state', width: w, state: s.name } );
 		}
@@ -43,11 +50,13 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
 }
 
 // Opens both sides of a surface at a width, in a named state (the first when none), at rest and ready to read.
-async function open( browser, surface, { width, state = null } ) {
-	const { cfg, draftUrl, liveUrl, before, cookies } = surface;
+async function open( browser, surface, { width, state = null, fresh = false } ) {
+	const { cfg, draftUrl, liveUrl, basket, cookies } = surface;
 	const first = cfg.states[ 0 ];
 	const one = async ( s, to = state ) => {
-		const o = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: to ?? first, before: before?.[ s ] ?? null, cookies } );
+		const empty = EMPTY.test( to?.name ?? '' );
+		const storage = basket && ! empty ? await basket[ s ]( browser, fresh ) : null;
+		const o = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: to ?? first, storage, empty, cookies } );
 		try {
 			o.busy = ( await settle( o.page, { scroll: ! isOverlay( cfg ) } ) ).busy;
 			o.root = await rootOf( o, cfg );
@@ -68,6 +77,7 @@ async function open( browser, surface, { width, state = null } ) {
 	// Goes back to the page as it was first opened, in the same browser session.
 	pages.reload = () => both( async ( s ) => {
 		const o = pages[ s ];
+		await setLock( o.page, false );
 		await o.h.goto( 'draft' === s ? draftUrl : liveUrl );
 		cfg[ sideOf( s ) ].open && await cfg[ sideOf( s ) ].open( o.h );
 		( state ?? first )?.[ sideOf( s ) ] && await ( state ?? first )[ sideOf( s ) ]( o.h );
@@ -92,7 +102,7 @@ export async function runJob( browser, surface, job ) {
 	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing' }[ kind ];
 	let pages;
 	try {
-		pages = await open( browser, surface, { width, state } );
+		pages = await open( browser, surface, { width, state, fresh: 'press' === kind } );
 	} catch ( e ) {
 		miss( name, `the page did not open: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
 		return out;

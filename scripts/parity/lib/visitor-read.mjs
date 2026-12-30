@@ -12,7 +12,7 @@ export function readVisitor( { full = false } = {} ) {
 	// A field inside a part hidden from every reader is a trap for robots, and a loading placeholder is no content yet.
 	const unshown = ( e ) => full && ( ( e.matches( 'input,select,textarea' ) && !! e.closest( '[aria-hidden=true]' ) ) || !! e.closest( '[class*="honeypot"],[class*="skeleton"],[class*="screen-reader-text"]' ) );
 	const named = ( e ) => {
-		const cls = ( x ) => [ ...x.classList ];
+		const cls = ( x ) => [ ...x.classList ].filter( ( k ) => ! /^sgs-c-[0-9a-f]+$/.test( k ) );
 		const part = cls( e ).find( ( k ) => /^sgs-[a-z0-9-]+__/.test( k ) ) ?? cls( e.parentElement ?? e ).find( ( k ) => /^sgs-[a-z0-9-]+__/.test( k ) ) ?? '';
 		const held = e.closest( '[class*="cr-ref-"]' );
 		const block = e.closest( '[class*="wp-block-"],[class^="sgs-"],[class*=" sgs-"]' );
@@ -55,6 +55,25 @@ export function readVisitor( { full = false } = {} ) {
 			return ! k.contains( e ) && ! e.contains( k ) && +c.opacity > 0.9 && ( /rgb\(/.test( c.backgroundColor ) || /url\(/.test( c.backgroundImage ) || /^(IMG|VIDEO)$/.test( k.tagName ) );
 		} );
 	};
+	// How far a thing is turned on the page, its parents' turns with it, in whole degrees.
+	const turned = ( e, up = true ) => {
+		let sum = 0;
+		for ( let x = e; x && x !== document.body; x = up ? x.parentElement : null ) {
+			const c = getComputedStyle( x );
+			const m = /^matrix\(([^,]+),([^,]+)/.exec( c.transform );
+			sum += ( m ? Math.atan2( +m[ 2 ], +m[ 1 ] ) * 180 / Math.PI : 0 ) + ( parseFloat( c.rotate ) || 0 );
+		}
+		return ( Math.round( sum ) % 360 + 360 ) % 360;
+	};
+	// The box of a thing before its own turn: a square stood on its corner measures 1.4 times itself.
+	const placed = ( e, r ) => {
+		if ( ! full || ! ( turned( e, false ) % 90 ) ) {
+			return r;
+		}
+		const c = getComputedStyle( e );
+		const [ w, h ] = [ e.offsetWidth || parseFloat( c.width ) || r.width, e.offsetHeight || parseFloat( c.height ) || r.height ];
+		return new DOMRect( r.x + ( r.width - w ) / 2, r.y + ( r.height - h ) / 2, w, h );
+	};
 	const more = ( e, r, words = false ) => {
 		if ( ! full ) {
 			return {};
@@ -72,7 +91,7 @@ export function readVisitor( { full = false } = {} ) {
 			}
 			line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 1.2 * parseFloat( getComputedStyle( e ).fontSize ) );
 		}
-		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
+		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) ) ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
 	};
 	const TEXT_SKIP = /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE|TITLE)$/;
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );
@@ -166,7 +185,9 @@ export function readVisitor( { full = false } = {} ) {
 		}
 		l = Math.max( l, 0 );
 		R = Math.min( R, document.documentElement.clientWidth );
-		return R - l < 1 || b - t < 1 ? 'all' : [ l - r.left, t - r.top, r.right - R, r.bottom - b ].map( ( v ) => +Math.max( 0, v ).toFixed( 1 ) ).join( ' ' );
+		// Words kept for a screen reader lie in a clipped point one pixel wide.
+		const least = full ? 1.5 : 1;
+		return R - l < least || b - t < least ? 'all' : [ l - r.left, t - r.top, r.right - R, r.bottom - b ].map( ( v ) => +Math.max( 0, v ).toFixed( 1 ) ).join( ' ' );
 	};
 	const region = ( e ) => ( e.closest( 'header' ) && ! e.closest( 'main' ) ? 'header' : e.closest( 'footer' ) && ! e.closest( 'main' ) ? 'footer' : e.closest( 'dialog,[role=dialog]' ) ? 'dialog' : 'page' );
 	const round = ( r ) => ( { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height } );
@@ -222,7 +243,7 @@ export function readVisitor( { full = false } = {} ) {
 		if ( ! kind ) {
 			continue;
 		}
-		const r = e.getBoundingClientRect();
+		const r = placed( e, e.getBoundingClientRect() );
 		if ( r.width < 1.5 || r.height < 0.5 || r.width * r.height < 3 || hiddenBy( e ) ) {
 			continue;
 		}
@@ -234,16 +255,30 @@ export function readVisitor( { full = false } = {} ) {
 			items.push( { kind, name: e.getAttribute( 'alt' ) ?? '', region: region( e ), x: r.x + scrollX + l, y: r.y + scrollY + t, w: r.width - l - R, h: r.height - t - b, fit: c.objectFit, at: c.objectPosition, filter: c.filter, ...more( e, r ) } );
 			continue;
 		}
+		// A field with no box of its own shows only what is typed in it: to an eye that is a word.
+		if ( full && 'field' === kind && 'SELECT' !== e.tagName && e.value.trim() && ! /^(checkbox|radio|range|color|file)$/.test( e.type ) && ! paints( e ) ) {
+			const pen = document.createElement( 'canvas' ).getContext( '2d' );
+			pen.font = `${ c.fontStyle } ${ c.fontWeight } ${ c.fontSize } ${ c.fontFamily }`;
+			const m = pen.measureText( e.value.trim() );
+			const tall = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+			const [ from, to ] = [ r.x + px( c.paddingLeft ), r.right - px( c.paddingRight ) ];
+			const x = 'center' === c.textAlign ? ( from + to - m.width ) / 2 : /right|end/.test( c.textAlign ) ? to - m.width : from;
+			const at = new DOMRect( x, r.y + ( r.height - tall ) / 2, m.width, tall );
+			items.push( { kind: 'words', name: e.value.trim().slice( 0, 120 ), region: region( e ), ...round( at ), lines: 1, size: c.fontSize, weight: c.fontWeight, font: c.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ), slant: c.fontStyle, colour: c.color, spacing: 'normal' === c.letterSpacing ? '0px' : c.letterSpacing, ...more( e, r ), caps: c.textTransform, line: 'none', opacity: ( +c.opacity ).toFixed( 2 ), cut: cut( e, r ), ground: behind( e ) } );
+			continue;
+		}
 		const typed = 'field' === kind;
 		const drawn = look( e, r );
 		// A box that paints the colour already behind it, with no edge, shadow or picture, is not there to an eye.
 		if ( 'box' === kind && drawn.ground === behind( e.parentElement ) && ! drawn.picture && 'none' === drawn.shadow && '0 / 0 / 0 / 0' === drawn.border ) {
 			continue;
 		}
-		const hint = typed && e.placeholder ? style( e, '::placeholder' ) : null;
+		const hint = typed && ( full ? e.placeholder?.trim() : e.placeholder ) ? style( e, '::placeholder' ) : null;
+		const label = full && typed ? e.placeholder?.trim() || [ ...( e.labels ?? [] ) ].map( ( l ) => l.innerText.replace( /\s+/g, ' ' ).replace( /\s*\*?\s*(\(required\))?\s*$/i, '' ).trim() ).find( Boolean ) || e.getAttribute( 'aria-label' ) || e.type : null;
 		items.push( {
 			kind, region: region( e ), ...round( r ), ...more( e, r ), cut: cut( e, r ), ...drawn, opacity: ( +c.opacity ).toFixed( 2 ),
-			name: ( typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
+			name: ( label ? label : typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
+			...( label ? { hinted: e.placeholder?.trim() ?? '' } : {} ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
 			...( 'picture' === kind ? { fit: c.objectFit, at: c.objectPosition, filter: c.filter } : {} ),
 			...( 'icon' === kind ? { colour: inkColour( e ) } : {} ),

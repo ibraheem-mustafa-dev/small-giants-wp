@@ -13,7 +13,7 @@ export const PROPERTIES = {
 	'width of its words': [ 'letter-spacing', 'word-spacing', 'font-family', 'width', 'w' ], ground: [ 'background-color', 'background-image', 'background' ], picture: [ 'background-image', 'background' ], colour: [ 'color', 'fill', 'stroke' ],
 	border: [ 'border', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-style', 'border-bottom-style', 'outline' ],
 	corners: [ 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius' ], shadow: [ 'box-shadow' ], weight: [ 'font-weight' ], font: [ 'font-family' ], slant: [ 'font-style' ],
-	spacing: [ 'letter-spacing' ], caps: [ 'text-transform' ], line: [ 'text-decoration-line', 'text-decoration' ], opacity: [ 'opacity' ], fit: [ 'object-fit' ], words: [ 'text', 'content' ], pads: [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
+	spacing: [ 'letter-spacing' ], caps: [ 'text-transform' ], line: [ 'text-decoration-line', 'text-decoration' ], opacity: [ 'opacity' ], fit: [ 'object-fit' ], turn: [ 'transform', 'rotate' ], hinted: [ 'placeholder' ], hint: [ 'placeholder', '::placeholder', 'color' ], value: [ 'value' ], filter: [ 'filter' ], cut: [ 'overflow' ], words: [ 'text', 'content' ], pads: [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
 	'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
 	'missing on the clone': [ 'presence', 'display', 'text' ], 'not in the draft': [ 'presence', 'display', 'text' ],
 };

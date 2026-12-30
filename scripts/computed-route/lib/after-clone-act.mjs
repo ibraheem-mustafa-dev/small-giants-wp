@@ -3,11 +3,13 @@
 // A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
 import { nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
-import { readPage, setLock } from './after-clone-read.mjs';
+import { answered, readPage, setLock } from './after-clone-read.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
 const PRESS_MOST = 36;
+// A press the shop answers: what it changes is there only after the answer.
+const SHOP = /cart|basket|\bbag\b|quantity|checkout|coupon|discount|\badd\b|woocommerce/i;
 const both = ( f ) => Promise.all( [ f( 'draft' ), f( 'clone' ) ] );
 
 // In-page: for each item number, the thing a visitor would press or point at there. The things found are kept in window.__pressed.
@@ -129,6 +131,7 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			e?.scrollIntoView( { block: 'nearest', behavior: 'instant' } );
 			e?.click();
 		}, v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` ) && await answered( pages.clone.page );
 		await both( ( s ) => quiet( pages[ s ].page ) );
 		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
 		const where = { kind: 'control', region: 'page', name, ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', at: Math.round( v.y ), state };

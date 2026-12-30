@@ -7,6 +7,7 @@ import { pathToFileURL } from 'url';
 import { retargetLive } from '../../parity/lib/helpers.mjs';
 import { loadDivergences } from '../../parity/lib/divergences.mjs';
 import { serveSurfaceDraft } from './solve-draft.mjs';
+import { holdSends, openSide } from './after-clone-read.mjs';
 
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 export const saveView = ( dir, name, view ) => {
@@ -20,21 +21,83 @@ const addInPage = ( words ) => {
 	const shown = ( e ) => e.getClientRects().length && ! e.disabled && 'true' !== e.getAttribute( 'aria-disabled' );
 	const all = [ ...document.querySelectorAll( 'main button, main [role=button], main input[type=submit], button' ) ].filter( shown );
 	const said = ( e ) => ( e.innerText || e.value || '' ).replace( /\s+/g, ' ' ).trim();
-	const b = document.querySelector( '.single_add_to_cart_button,[name="add-to-cart"]' ) ?? all.find( ( e ) => words && said( e ) === words ) ?? all.find( ( e ) => /^add .*(basket|bag|cart)/i.test( said( e ) ) );
+	const b = all.find( ( e ) => e.matches( '.single_add_to_cart_button,[name="add-to-cart"]' ) ) ?? all.find( ( e ) => words && said( e ) === words ) ?? all.find( ( e ) => /^add .*(basket|bag|cart)/i.test( said( e ) ) );
 	b?.click();
 	return b ? said( b ) : null;
 };
-const fillFrom = ( url ) => async ( page, h ) => {
-	await h.goto( url );
-	await page.waitForTimeout( 1500 );
+// In the page: the products a basket page of the draft lists, each with the words of its line. A line starts with the thing's name and
+// holds the controls of a line (one fewer, one more, remove) before the next one starts.
+const listed = ( names ) => {
+	const lines = ( document.querySelector( 'main' ) ?? document.body ).innerText.split( '\n' ).map( ( l ) => l.trim() ).filter( Boolean );
+	const starts = lines.flatMap( ( l, i ) => {
+		const name = names.filter( ( n ) => l.toLowerCase() === n.toLowerCase() || l.toLowerCase().startsWith( `${ n.toLowerCase() } ` ) ).sort( ( a, b ) => b.length - a.length )[ 0 ];
+		return name && lines.slice( i + 1, i + 9 ).some( ( x ) => /^(remove|[−–-]|\+)$/i.test( x ) ) ? [ { name, i } ] : [];
+	} );
+	return [ ...new Set( starts.map( ( s ) => s.name ) ) ];
+};
+const press = async ( page, url ) => {
+	await page.goto( url, { waitUntil: 'load' } );
+	await page.waitForTimeout( 1200 );
 	const pressed = await page.evaluate( addInPage, null );
 	if ( ! pressed ) {
 		throw new Error( `no add-to-basket button on ${ url }` );
 	}
-	await page.waitForTimeout( 2500 );
+	return pressed;
 };
+const count = ( page ) => page.evaluate( () => fetch( '/wp-json/wc/store/v1/cart' ).then( ( r ) => r.json() ).then( ( j ) => j.items_count ).catch( () => 0 ) );
 
-// { surfaces: [ { key, cfg, draftUrl, liveUrl, before, entries, shopForm } ], missing, close }
+// The filled basket of both sides, the same products in each: { draft(), clone( fresh ) }, each a browser's saved storage to open a page
+// with. The draft's basket is its own, or is filled on its product page; the clone's is filled by pressing the add button of each product
+// the draft's basket page lists, in its order. Pages that only look at the basket share one; a page that changes it asks for a `fresh` one.
+function basketOf( { home, product, draftProduct, cart } ) {
+	const memo = {};
+	const once = ( k, make ) => ( memo[ k ] ??= make() );
+	const products = () => fetch( `${ home }/wp-json/wc/store/v1/products?per_page=100` ).then( ( r ) => r.json() ).then( ( l ) => l.map( ( p ) => ( { name: p.name.replace( /&#?\w+;/g, ' ' ).trim(), url: p.permalink } ) ) ).catch( () => [] );
+	const draft = ( browser ) => once( 'draft', async () => {
+		const before = draftProduct ? async ( page, h ) => {
+			await h.goto( draftProduct );
+			await page.waitForTimeout( 1200 );
+			await page.evaluate( addInPage, null );
+			await page.waitForTimeout( 1500 );
+		} : null;
+		const o = await openSide( browser, { cfg: cart.cfg, url: cart.draftUrl, side: 'draft', width: 1440, state: cart.cfg.states[ 0 ], before } );
+		try {
+			await o.page.waitForTimeout( 800 );
+			const list = await products();
+			const names = await o.page.evaluate( listed, list.map( ( p ) => p.name ) );
+			return { storage: draftProduct ? await o.page.context().storageState() : null, wanted: names.map( ( n ) => list.find( ( p ) => p.name === n ) ) };
+		} finally {
+			await o.close();
+		}
+	} );
+	const fill = async ( browser ) => {
+		const { wanted } = await draft( browser );
+		const ctx = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+		try {
+			const page = await ctx.newPage();
+			await holdSends( page );
+			let held = 0;
+			for ( const url of wanted.length ? wanted.map( ( p ) => p.url ) : [ product ] ) {
+				const pressed = await press( page, url );
+				let now = held;
+				for ( let i = 0; i < 24 && now <= held; i++ ) {
+					await page.waitForTimeout( 400 );
+					now = await count( page );
+				}
+				if ( now <= held ) {
+					throw new Error( `the basket did not take the product after pressing "${ pressed }" on ${ url }` );
+				}
+				held = now;
+			}
+			return await ctx.storageState();
+		} finally {
+			await ctx.close();
+		}
+	};
+	return { draft: async ( browser ) => ( await draft( browser ) ).storage, clone: ( browser, fresh ) => ( fresh ? fill( browser ) : once( 'clone', () => fill( browser ) ) ) };
+}
+
+// { surfaces: [ { key, cfg, draftUrl, liveUrl, basket, entries, shopForm } ], missing, close }
 export async function siteSurfaces( { repo, client, origin = null, only = null, cookies = null } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const list = readJson( path.join( build, 'surfaces.json' ) );
@@ -74,16 +137,19 @@ export async function siteSurfaces( { repo, client, origin = null, only = null, 
 		const recorded = new URL( s.cfg.draft.url );
 		const draftUrl = `${ new URL( server.url ).origin }${ recorded.pathname }${ recorded.search }${ recorded.hash }`;
 		const cfg = retargetLive( s.cfg, home );
-		surfaces.push( { key: s.key, entry: s.entry, cfg, draftUrl, liveUrl: cfg.live.url, server, cookies, before: null, shopForm: 'checkout' === template( s ), entries: loadDivergences( s.file, s.cfg ), } );
+		surfaces.push( { key: s.key, entry: s.entry, cfg, draftUrl, liveUrl: cfg.live.url, server, cookies, basket: null, shopForm: 'checkout' === template( s ), entries: loadDivergences( s.file, s.cfg ) } );
 	}
 	const product = surfaces.find( ( s ) => 'single-product' === s.entry.target?.template ) ?? null;
 	const productEntry = list[ Object.keys( list ).find( ( k ) => 'single-product' === list[ k ].target?.template ) ];
 	const productFile = productEntry?.walker && path.join( build, productEntry.walker );
 	const productCfg = product?.cfg ?? ( productFile && fs.existsSync( productFile ) ? retargetLive( ( await import( pathToFileURL( productFile ) ) ).default, home ) : null );
-	for ( const s of surfaces.filter( ( x ) => /^(cart|checkout)$/.test( x.entry.target?.template ?? '' ) && productCfg ) ) {
+	const shops = surfaces.filter( ( x ) => /^(cart|checkout)$/.test( x.entry.target?.template ?? '' ) && productCfg );
+	const cart = shops.find( ( x ) => 'cart' === template( x ) ) ?? shops[ 0 ];
+	if ( cart ) {
 		// A page of its own keeps its basket in the browser, filled on the draft's product page; a draft of one page holds its own.
-		const own = productEntry.draftIndex !== s.entry.draftIndex && s.entry.draftIndex;
-		s.before = { draft: own ? fillFrom( `${ new URL( s.draftUrl ).origin }/${ encodeURIComponent( productEntry.draftIndex ) }` ) : null, clone: fillFrom( productCfg.live.url ) };
+		const own = productEntry.draftIndex !== cart.entry.draftIndex && cart.entry.draftIndex;
+		const basket = basketOf( { home, cart, product: productCfg.live.url, draftProduct: own ? `${ new URL( cart.draftUrl ).origin }/${ encodeURIComponent( productEntry.draftIndex ) }` : null } );
+		shops.forEach( ( s ) => ( s.basket = basket ) );
 	}
 	return { surfaces, missing, home, close: () => Promise.all( [ ...servers.values() ].map( ( s ) => s?.close() ) ) };
 }
