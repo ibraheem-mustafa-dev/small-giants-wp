@@ -248,6 +248,34 @@ describe( 'ambient float animation', () => {
 		);
 	} );
 
+	test( 'built while the entrance still holds the element smaller, the movement is the stored travel at rest', () => {
+		props = { '--sgs-float-travel': '12px', '--sgs-me-s': '0.8' };
+		style.scale = '0.8';
+		const { el } = mount();
+		boot();
+		expect( el.animate.mock.calls[ 0 ][ 0 ] ).toEqual( [
+			tf( '0px', '0px' ),
+			tf( '0px', '12px' ),
+		] );
+	} );
+
+	test( 'a turned element floats straight along the screen axis', () => {
+		props = { '--sgs-float-travel': '-10px' };
+		style.rotate = '12deg';
+		const { el } = mount();
+		boot();
+		expect( el.animate.mock.calls[ 0 ][ 0 ] ).toEqual( [
+			{
+				transform:
+					'rotate(-12deg) translate(0px, 0px) rotate(12deg) scale(1)',
+			},
+			{
+				transform:
+					'rotate(-12deg) translate(0px, -10px) rotate(12deg) scale(1)',
+			},
+		] );
+	} );
+
 	test( 'NEGATIVE CONTROL: an element without ambient-float in data-sgs-fx is never animated', () => {
 		const { el } = mount( { effectToken: 'sheen magnet' } );
 		boot();

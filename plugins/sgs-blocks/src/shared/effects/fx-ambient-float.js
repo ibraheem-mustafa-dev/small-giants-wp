@@ -33,7 +33,12 @@
 // eslint-disable-next-line import/no-unresolved -- a webpack external (script module `@sgs/loop-control`).
 import { animateLoop, parseLength, readLoopTiming } from '@sgs/loop-control';
 import { bootGated } from './off-switch';
-import { readChannel, readLift, transformFrame } from './loop-transform';
+import {
+	readChannel,
+	readLift,
+	readTurn,
+	transformFrame,
+} from './loop-transform';
 
 const SELECTOR = '[data-sgs-fx~="ambient-float"]';
 const PREFIX = 'data-sgs-fx-ambient-float-';
@@ -64,7 +69,8 @@ let stopGated = () => {};
  *
  * @param {HTMLElement} el The floating element.
  * @return {Object} Timing from `readLoopTiming` plus `axis`, `travel`, `travelY`, `scaleFrom`, `scaleTo`, `channel`
- *                  and `base` (as `readChannel` returns them) and `lift` (the element's own computed `scale`).
+ *                  and `base` (as `readChannel` returns them), `lift` and `turn` (the element's own resting `scale`
+ *                  and `rotate`).
  */
 export function readFloat( el ) {
 	const style = window.getComputedStyle( el );
@@ -77,6 +83,7 @@ export function readFloat( el ) {
 		...readLoopTiming( el, 'float' ),
 		...readChannel( el ),
 		lift: readLift( el ),
+		turn: readTurn( el ),
 		axis: axis === 'x' || axis === 'both' ? axis : 'y',
 		travel,
 		travelY: parseLength(
@@ -104,14 +111,15 @@ export function floatKeyframes( values ) {
 	const moveY = values.axis !== 'x';
 	const travelY = values.axis === 'both' ? values.travelY : values.travel;
 	if ( values.channel !== 'property' ) {
-		const { lift, base } = values;
+		const { lift, turn, base } = values;
 		return [
-			transformFrame( { scale: values.scaleFrom, lift, base } ),
+			transformFrame( { scale: values.scaleFrom, lift, turn, base } ),
 			transformFrame( {
 				scale: values.scaleTo,
 				x: moveX ? values.travel : '0px',
 				y: moveY ? travelY : '0px',
 				lift,
+				turn,
 				base,
 			} ),
 		];
