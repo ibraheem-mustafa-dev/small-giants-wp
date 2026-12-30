@@ -773,6 +773,16 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	margin: 1rem 0 0;
 }
 
+/* A back link on its own line under a form: the line is exactly as tall as the link, so the saved gap above it is the gap drawn. The link stays text-like, so the line's alignment still places it, and a line height saved on the link wins. */
+.sgs-account__header-backline:not(.sgs-account__header-backline--above):not(.sgs-account__header-backline--again) {
+	line-height: 0;
+}
+
+:where(.sgs-account__header-backline:not(.sgs-account__header-backline--above):not(.sgs-account__header-backline--again)) > .sgs-account__header-back {
+	display: inline-block;
+	line-height: normal;
+}
+
 .sgs-account__header-backline--above {
 	margin: 0 0 1rem;
 }
