@@ -120,5 +120,10 @@
    ]
   }
  ],
- "proposed": "2026-12-30T18:02:20.000Z"
+ "proposed": "2026-12-30T18:02:20.000Z",
+ "approval": {
+  "quote": "1. Ok\n2. Maybe it should be a one-off rule for this site or specified to muting colours where we can see that the draft takes the regular black or whatever colour and applies some sort of effect like transparency or lightening or something similar to wash it out / mute it.\n3. For the scroll bar on tablets point - Isn't there a reason that the draft hides it?",
+  "at": "2026-12-30T19:41:08.639Z",
+  "covers": "82a578d4a2a9791c"
+ }
 }
