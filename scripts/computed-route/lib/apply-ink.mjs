@@ -7,10 +7,18 @@ import { pairWords } from '../../parity/lib/visitor-diff.mjs';
 // A size is saved to the half pixel, so a drawing this near is the draft's.
 const INK_TOL = 0.5;
 
+// The drawing with every line that keeps its width at any size (`vector-effect: non-scaling-stroke`, a width in screen pixels) given that
+// width in the drawing's own units, as every other line of it is.
+const ownUnits = ( markup, size ) => {
+	const [ , , w, h ] = ( /\bviewBox="([^"]*)"/.exec( markup )?.[ 1 ] ?? '' ).trim().split( /[\s,]+/ ).map( Number );
+	const scale = size ? Math.min( size.w / w, size.h / h ) : NaN;
+	return scale > 0 && Number.isFinite( scale ) ? markup.replace( /<[a-z][^>]*\bvector-effect="non-scaling-stroke"[^>]*>/gi, ( tag ) => tag.replace( /\bstroke-width="([\d.]+)(?:px)?"/, ( all, n ) => `stroke-width="${ n / scale }"` ) ) : markup;
+};
+
 // The part of a picture's box its drawing fills, and how far the drawing's middle stands from the box's, in shares of the drawn viewBox;
-// null where the drawing cannot be read, or is its own tile.
-export function inkOfMarkup( markup ) {
-	const ink = markup && ! drawsOwnGround( markup ) ? svgInkExtent( markup ) : null;
+// null where the drawing cannot be read, or is its own tile. `size` is the box it is drawn in ({ w, h }, px).
+export function inkOfMarkup( markup, size = null ) {
+	const ink = markup && ! drawsOwnGround( markup ) ? svgInkExtent( ownUnits( markup, size ) ) : null;
 	if ( ! ink ) {
 		return null;
 	}
@@ -49,7 +57,7 @@ const padded = ( box, icons ) => {
 
 // The two readings of one block, with every paired icon both sides draw as a readable drawing given that drawing's size and place.
 export function asDrawn( draft, clone ) {
-	const icons = ( read ) => read.items.map( ( it, i ) => ( { i, name: `${ it.kind }:${ it.as ?? it.name }`, region: 'page', ink: 'picture' === it.kind && ! it.boxed ? inkOfMarkup( it.markup ) : null } ) );
+	const icons = ( read ) => read.items.map( ( it, i ) => ( { i, name: `${ it.kind }:${ it.as ?? it.name }`, region: 'page', ink: 'picture' === it.kind && ! it.boxed ? inkOfMarkup( it.markup, it ) : null } ) );
 	const [ d, c ] = [ icons( draft ), icons( clone ) ];
 	if ( ! d.some( ( i ) => i.ink ) || ! c.some( ( i ) => i.ink ) ) {
 		return [ draft, clone ];

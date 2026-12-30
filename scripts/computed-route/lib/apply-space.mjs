@@ -228,7 +228,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			}
 			const copy = e.cloneNode( true );
 			const own = [ e, ...e.querySelectorAll( '*' ) ];
-			[ copy, ...copy.querySelectorAll( '*' ) ].forEach( ( x, i ) => [ 'fill', 'stroke', 'stroke-width' ].forEach( ( p ) => x.setAttribute( p, getComputedStyle( own[ i ] ).getPropertyValue( p ) ) ) );
+			[ copy, ...copy.querySelectorAll( '*' ) ].forEach( ( x, i ) => [ 'fill', 'stroke', 'stroke-width', 'vector-effect' ].forEach( ( p ) => x.setAttribute( p, getComputedStyle( own[ i ] ).getPropertyValue( p ) ) ) );
 			return { markup: new XMLSerializer().serializeToString( copy ), boxed };
 		};
 		const add = ( e, kind, name, r, extra = {} ) => {

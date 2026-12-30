@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asDrawn, inkOfMarkup } from '../lib/apply-ink.mjs';
 import { lookDiffs } from '../lib/apply-looks.mjs';
-import { spaceDiffs } from '../lib/apply-space.mjs';
+import { selectorKit, spaceDiffs, spaceRead } from '../lib/apply-space.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
+import { resolveFinder } from '../../parity/lib/collect.mjs';
 
 const mark = ( from, to, tile = '' ) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ tile }<path fill="#fff" d="M${ from } ${ from }H${ to }V${ to }H${ from }Z"/></svg>`;
 const icon = ( x, size, markup, extra = {} ) => ( { kind: 'picture', name: '', tag: 'svg', x, y: 100 - size / 2, w: size, h: size, lh: 0, sel: '.sgs-x__icon', variant: '', state: '', part: 'sgs-x__icon', look: { width: `${ size }px`, height: `${ size }px`, color: 'rgb(255, 255, 255)' }, ...( markup ? { markup } : {} ), ...extra } );
@@ -51,4 +53,34 @@ test( 'a drawing off the middle of its box is placed where it is drawn', () => {
 	const off = '<svg viewBox="0 0 24 24"><path d="M0 6H12V18H0Z"/></svg>';
 	const [ d ] = asDrawn( read( icon( 10, 24, off ) ), read( icon( 10, 24, off ) ) );
 	assert.deepEqual( [ d.items[ 0 ].x, d.items[ 0 ].w ], [ 10, 12 ] );
+} );
+
+// One arrow drawn in a 16 unit grid whose line grows with it, and the same arrow in a 24 unit grid whose line stays 1.24px at any size.
+const arrow16 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><polyline points="4,6 8,10 12,6" stroke="rgb(0, 0, 0)" stroke-width="1.8px" fill="none"/></svg>';
+const arrow24 = ( effect ) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" vector-effect="none" fill="none"><path d="m6 9 6 6 6-6" fill="none" stroke="rgb(0, 0, 0)" stroke-width="1.24px" vector-effect="${ effect }"/></svg>`;
+
+test( 'MUST FAIL: a line that keeps its width at any size is counted in the units of its drawing', () => {
+	const size = { w: 11, h: 11 };
+	assert.equal( inkOfMarkup( arrow24( 'non-scaling-stroke' ), size ).share.toFixed( 4 ), '0.6127' );
+	const one = ( markup ) => read( button( '0px 18px 0px 14px' ), icon( 14, 11, markup ), words( 46 ) );
+	assert.deepEqual( lookDiffs( one( arrow16 ), one( arrow24( 'non-scaling-stroke' ) ) ).fix.map( ( f ) => f.prop ), [] );
+} );
+
+test( 'negative control: a line that grows with its drawing is counted as it is written', () => {
+	assert.equal( inkOfMarkup( arrow24( 'none' ), { w: 11, h: 11 } ).share.toFixed( 4 ), '0.5517' );
+	assert.equal( inkOfMarkup( arrow24( 'none' ) ).share.toFixed( 4 ), '0.5517' );
+} );
+
+test( 'MUST FAIL: a page\'s drawing is handed over with the word that its line keeps its width', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage( { viewport: { width: 600, height: 400 } } );
+		await page.setContent( `<div class="root"><span>Menu</span><svg viewBox="0 0 24 24" width="11" height="11" style="color:#000"><path style="vector-effect:non-scaling-stroke;stroke:#000;stroke-width:1.24px;fill:none" d="m6 9 6 6 6-6"/></svg></div>` );
+		const read = await page.evaluate( spaceRead, { roots: [ { key: 'r', finder: '.root' } ], resolveSrc: resolveFinder.toString(), kitSrc: selectorKit.toString() } );
+		const drawn = read.r.items.find( ( i ) => 'picture' === i.kind );
+		assert.match( drawn.markup, /vector-effect="non-scaling-stroke"/ );
+	} finally {
+		await browser.close();
+	}
 } );
