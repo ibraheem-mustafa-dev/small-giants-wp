@@ -57,6 +57,7 @@ if ( ! function_exists( 'sgs_account_address_card_html' ) ) {
 			$value = trim( (string) ( $attributes[ $key ] ?? '' ) );
 			return '' !== $value ? $value : $fallback;
 		};
+		$btn_el   = (string) wc_wp_theme_get_element_class_name( 'button' );
 		$edit_url = wc_get_endpoint_url( 'edit-address', $type );
 		$list_url = wc_get_endpoint_url( 'edit-address' );
 		$edit     = '' !== trim( $saved )
@@ -92,7 +93,7 @@ if ( ! function_exists( 'sgs_account_address_card_html' ) ) {
 			. '<form class="sgs-account__addr-form" id="' . esc_attr( $form_id ) . '" method="post" action="' . esc_url( $edit_url ) . '" data-sgs-addr-form' . ( $open ? '' : ' hidden' ) . '>'
 			. '<div class="woocommerce-address-fields"><div class="woocommerce-address-fields__field-wrapper sgs-account__addr-fields">' . $before . $rows . $after . '</div>'
 			. '<div class="sgs-account__addr-actions">'
-			. '<button type="submit" class="button sgs-account__addr-save" name="save_address" value="' . esc_attr( $text( 'addressSaveLabel', __( 'Save address', 'woocommerce' ) ) ) . '">' . esc_html( $text( 'addressSaveLabel', __( 'Save address', 'woocommerce' ) ) ) . '</button>' // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own text.
+			. '<button type="submit" class="button sgs-account__addr-save' . ( '' !== $btn_el ? ' ' . esc_attr( $btn_el ) : '' ) . '" name="save_address" value="' . esc_attr( $text( 'addressSaveLabel', __( 'Save address', 'woocommerce' ) ) ) . '">' . esc_html( $text( 'addressSaveLabel', __( 'Save address', 'woocommerce' ) ) ) . '</button>' // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own text.
 			. '<a class="sgs-account__addr-cancel" href="' . esc_url( $list_url ) . '" data-sgs-addr-cancel>' . esc_html( $text( 'addressCancelLabel', __( 'Cancel', 'sgs-blocks' ) ) ) . '</a>'
 			. '</div>'
 			. '<input type="hidden" name="woocommerce-edit-address-nonce" value="' . esc_attr( wp_create_nonce( 'woocommerce-edit_address' ) ) . '" />'

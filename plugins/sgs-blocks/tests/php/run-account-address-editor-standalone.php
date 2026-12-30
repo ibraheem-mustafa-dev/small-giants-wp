@@ -34,7 +34,7 @@ if ( ! function_exists( 'wc_get_post_data_by_key' ) ) { function wc_get_post_dat
 if ( ! function_exists( 'wc_get_account_formatted_address' ) ) { function wc_get_account_formatted_address( $t ) { return $GLOBALS['saved'][ $t ] ?? ''; } }
 if ( ! function_exists( 'get_user_meta' ) ) { function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['meta'][ $k ] ?? ''; } }
 if ( ! function_exists( 'is_wc_endpoint_url' ) ) { function is_wc_endpoint_url( $e = '' ) { return ! empty( $GLOBALS['on_endpoint'] ); } }
-if ( ! function_exists( 'wc_wp_theme_get_element_class_name' ) ) { function wc_wp_theme_get_element_class_name( $e ) { return ''; } }
+if ( ! function_exists( 'wc_wp_theme_get_element_class_name' ) ) { function wc_wp_theme_get_element_class_name( $e ) { return $GLOBALS['element_class'][ $e ] ?? ''; } }
 
 class Fake_Countries {
 	public $asked = array();
@@ -112,6 +112,10 @@ $has  = function_exists( 'sgs_account_addresses_html' );
 $html = $has ? sgs_account_addresses_html( $attrs ) : '';
 
 ok( $has && 2 === substr_count( $html, 'data-sgs-addr="' ), 'one card per address type' );
+$GLOBALS['element_class'] = array( 'button' => 'wp-element-button' );
+ok( $has && 2 === substr_count( sgs_account_addresses_html( $attrs ), '<button type="submit" class="button sgs-account__addr-save wp-element-button" name="save_address"' ), 'both Save buttons carry the element class WordPress gives buttons, as WooCommerce prints it' );
+$GLOBALS['element_class'] = array();
+ok( $has && 2 === substr_count( $html, '<button type="submit" class="button sgs-account__addr-save" name="save_address"' ), 'and none where the theme has no button element class' );
 ok( $has && strpos( $html, 'data-sgs-addr="shipping"' ) < strpos( $html, 'data-sgs-addr="billing"' ), 'delivery comes first' );
 ok( false !== strpos( $html, 'name="shipping_vat"' ) && false !== strpos( $html, 'name="billing_vat"' ), 'a field another plugin adds through get_address_fields appears on both forms' );
 ok( in_array( 'shipping_', WC()->countries->asked, true ) && in_array( 'billing_', WC()->countries->asked, true ), 'the fields were asked of WooCommerce with each type prefix' );
