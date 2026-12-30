@@ -25,11 +25,11 @@ import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
-import { neverSeen, outOfSight, restApart, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
-import { LIMITS, readAs, toCheck } from './lib/after-clone-reach.mjs';
+import { kindsOf, neverSeen, outOfSight, restApart, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { limitsOf, readAs, toCheck } from './lib/after-clone-reach.mjs';
 import { ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
-import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
+import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -153,7 +153,7 @@ export async function read( args, log = console.log ) {
 // The visible faults of the views saved in a folder, by the rules as they are now: { faults, agreed, counts, index, … }. `entries` are the
 // site's agreed differences; the views each one accepted rows in are kept, so a rise can be told from a page read for the first time.
 // A view that cannot be judged (`unfit`) is listed as not checked and leaves the index, so nothing in it is a fault, cured, or read.
-// `sizesWas`: how much each view held in the runs this one is compared with.
+// `sizesWas`: how much of each kind each view held in the runs this one is compared with.
 export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const got = readJson( path.join( folder, 'read.json' ) );
 	if ( ! got ) {
@@ -165,6 +165,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const seen = [];
 	const far = new Map();
 	let knockOn = 0;
+	let counted = false;
 	const things = new Map();
 	const used = new Map();
 	const on = new Map();
@@ -190,7 +191,8 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 			continue;
 		}
 		index.push( v );
-		sizes.set( viewKey( v ), sizesOf( view ) );
+		counted ||= !! ( view.draft?.count && view.clone?.count );
+		sizes.set( viewKey( v ), kindsOf( view ) );
 		const led = ledApart( view, starts.get( startOf( v ) ) )?.row;
 		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view, rulesOn( v.surface ).thing );
 		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
@@ -219,7 +221,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -251,14 +253,14 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries, null, rulings ) : null ) );
-	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
+	const { index, things, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
-	result.toCheck = toCheck( [ ...result.notChecked.filter( ( m ) => ! m.agreed ), ...LIMITS ] );
+	result.toCheck = toCheck( [ ...result.notChecked.filter( ( m ) => ! m.agreed ), ...limitsOf( counted ) ] );
 	result.counts.toCheck = result.toCheck.length;
 	result.broken = brokenBy( { ...result, surfaces: result.surfaces.filter( ( s ) => ! leftOut( rulings, s ) ) }, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
-	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
+	result.items = unanswered( judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } ), result.broken );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
 	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );

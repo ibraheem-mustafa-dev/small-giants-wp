@@ -1,5 +1,8 @@
 [
 	{"file": "lib/after-clone-read.mjs", "find": "await page.evaluate( comeIn, ! quick );", "replace": "", "why": "a part that comes in when it is looked at is read before it has"},
 	{"file": "lib/after-clone-read.mjs", "find": "now.unread = await page.evaluate( comeIn, false );", "replace": "now.unread = [];", "why": "a part that stays see-through is not told"},
-	{"file": "lib/after-clone-read.mjs", "find": "await Promise.all( [ drawn(), new Promise( ( r ) => setTimeout( r, 60 ) ) ] );", "replace": "await new Promise( ( r ) => setTimeout( r, 60 ) );", "why": "a busy machine draws no frame at a stop, so the page is never told that its part was in the window"}
+	{"file": "lib/after-clone-read.mjs", "find": "await Promise.all( [ drawn(), new Promise( ( r ) => setTimeout( r, 60 ) ) ] );", "replace": "await new Promise( ( r ) => setTimeout( r, 60 ) );", "why": "a busy machine draws no frame at a stop, so the page is never told that its part was in the window"},
+	{"file": "lib/after-clone-count.mjs", "find": "&& ! shut( e ) && inSight( e.parentElement )", "replace": "&& inSight( e.parentElement )", "why": "folded words are counted, so a whole reading looks short"},
+	{"file": "lib/after-clone-count.mjs", "find": "before + own.length > 90 ?", "replace": "false ?", "why": "the end of a long text, which no reading keeps, is counted"},
+	{"file": "lib/after-clone-read.mjs", "find": "now.count = await page.evaluate( countPage );", "replace": "", "why": "no second count is taken"}
 ]

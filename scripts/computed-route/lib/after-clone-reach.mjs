@@ -63,3 +63,6 @@ export function toCheck( missing ) {
 	}
 	return [ ...out.values() ].map( ( g ) => ( { ...g, widths: g.widths.sort( ( a, b ) => a - b ) } ) );
 }
+const UNCOUNTED = { surface: 'every page', state: 'every state', width: null, why: 'this reading carries no second count of what the page shows, so a kind of thing the reader is blind to on both sides would not be told: read the pages again' };
+// What no reading can say, with a line of its own for a folder read without the page's own count (after-clone-count.mjs).
+export const limitsOf = ( counted ) => ( counted ? LIMITS : [ UNCOUNTED, ...LIMITS ] );

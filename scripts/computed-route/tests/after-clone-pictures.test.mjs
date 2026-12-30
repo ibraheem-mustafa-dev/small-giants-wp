@@ -3,6 +3,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { readPage, settle } from '../lib/after-clone-read.mjs';
+import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
 
 const PICTURE = `data:image/svg+xml,${ encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="red"/></svg>' ) }`;
 let browser;
@@ -65,6 +66,23 @@ test( 'every stop on the way down is drawn before the next, however long a drawn
 		} );
 		await settle( page );
 		assert.deepEqual( await page.evaluate( () => [ ...window.shown ].sort().slice( 0, 7 ) ), [ 0, 1, 2, 3, 4, 5, 6 ] );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'the page is counted a second time, kind by kind, leaving out what no visitor sees, and the reading agrees with it', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setContent( `<body style="margin:0"><main><h1>Our shop</h1><p>${ 'Baked fresh every morning before the doors open. '.repeat( 6 ) }unread ending</p>
+			<div style="border:1px solid #333;width:300px;height:80px"><p>Biscuits</p></div><div style="background:#fcc;width:300px;height:80px">Cakes</div>
+			<a style="display:block;background:linear-gradient(red,red) 0 100% / 0 1px no-repeat">Quiet link</a>
+			<img src="${ PICTURE }" alt="" width="90" height="60"><svg width="24" height="24"><path d="M0 0h24v24H0z"/></svg><input type="text" style="width:200px;height:40px">
+			<div hidden><p>Secret</p><img src="${ PICTURE }" alt="" width="90" height="60"></div><div style="height:0;overflow:hidden"><p>Folded</p></div><p style="opacity:0">Faint</p></main></body>`, { waitUntil: 'load' } );
+		const side = await readPage( page );
+		assert.deepEqual( { ...side.count, words: side.count.words.filter( ( w ) => /shop|biscuits|cakes|quiet|secret|folded|faint|ending/.test( w ) ) }, { words: [ 'shop', 'biscuits', 'cakes', 'quiet' ], boxes: 2, pictures: 1, icons: 1, fields: 1, wide: 1280 } );
+		assert.equal( shortBy( side ), null );
+		assert.ok( Object.values( besideCount( side ) ).every( ( [ read, of ] ) => read >= of ) );
 	} finally {
 		await page.close();
 	}

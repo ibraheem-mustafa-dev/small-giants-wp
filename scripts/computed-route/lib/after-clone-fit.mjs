@@ -1,14 +1,26 @@
 // Whether a saved view can be judged at all. A side that read nothing, or far fewer things than the other side or than the same view of the
 // last run, was not read in the state its name says (a page still empty, a menu that closed, a page that failed): comparing it would call
 // every fault in it cured, or every thing in it missing. Such a view is handed to a person and counts as not read.
+//
+// Two floors hold for each kind of thing by itself (words, boxes, pictures, icons, fields), since a reader blind to one kind is as blind on both
+// sides and no difference shows it: what the page itself counted (after-clone-count.mjs), and what the same view held in the run it is compared with.
+import { blindTo, shortBy } from './after-clone-count.mjs';
+
 const LEAST = 0.4;
 const APART = 8;
 const few = ( n, of ) => 0 === n || ( n < of * LEAST && of - n >= APART );
 
 const countsOf = ( side ) => side?.items?.length ?? 0;
 export const sizesOf = ( view ) => [ countsOf( view.draft ), countsOf( view.clone ) ];
+const NAMES = { words: 'words', box: 'boxes', picture: 'pictures', icon: 'icons', field: 'fields' };
+// How many things of each kind each side held: { all: [ draft, clone ], draft: { words, boxes, … }, clone: { … } }.
+export function kindsOf( view ) {
+	const by = ( side ) => ( side?.items ?? [] ).reduce( ( m, i ) => ( { ...m, [ NAMES[ i.kind ] ]: ( m[ NAMES[ i.kind ] ] ?? 0 ) + 1 } ), {} );
+	return { all: sizesOf( view ), draft: by( view.draft ), clone: by( view.clone ) };
+}
 
-// Why this view cannot be judged, or null. `was`: the sizes of the same view in the run it is compared with, where that view could be judged.
+// Why this view cannot be judged, or null. `was`: what the same view held in the run it is compared with (`kindsOf`), where that view could be
+// judged. The draft is the same page in both runs, so the draft's own count may not fall; the clone's may, for a thing it really lost, where the page's own count vouches for the reading.
 export function unfit( view, was = null ) {
 	for ( const [ when, v ] of [ [ '', view ], [ ' before it was acted on', view.base ] ] ) {
 		if ( ! v ) {
@@ -32,9 +44,17 @@ export function unfit( view, was = null ) {
 			return `${ state }${ when }`;
 		}
 	}
-	const now = sizesOf( view );
-	const lost = was ? [ 0, 1 ].filter( ( i ) => few( now[ i ], was[ i ] ) ) : [];
-	return lost.length ? `far less was read than last time: ${ lost.map( ( i ) => `${ now[ i ] } things on the ${ i ? 'clone' : 'draft' }, ${ was[ i ] } then` ).join( '; ' ) }` : null;
+	const blind = [ 'draft', 'clone' ].map( ( side ) => [ side, shortBy( view[ side ] ) ] ).filter( ( [ , why ] ) => why );
+	if ( blind.length ) {
+		return `the reader did not see the whole of it: ${ blind.map( ( [ side, why ] ) => `${ why } on the ${ side }` ).join( '; ' ) }`;
+	}
+	const now = kindsOf( view );
+	const lost = was ? [ 0, 1 ].filter( ( i ) => few( now.all[ i ], was.all[ i ] ) ) : [];
+	if ( lost.length ) {
+		return `far less was read than last time: ${ lost.map( ( i ) => `${ now.all[ i ] } things on the ${ i ? 'clone' : 'draft' }, ${ was.all[ i ] } then` ).join( '; ' ) }`;
+	}
+	const gone = was ? Object.keys( was.draft ).filter( ( k ) => blindTo( k, now.draft[ k ] ?? 0, was.draft[ k ] ) ) : [];
+	return gone.length ? `less was read of the draft, which has not changed, than last time: ${ gone.map( ( k ) => `${ now.draft[ k ] ?? 0 } ${ k }, ${ was.draft[ k ] } then` ).join( '; ' ) }` : null;
 }
 
 // What state a side's page is in, as its own words say it: what the basket comes to, how many lines it has, and whether someone is signed in.
@@ -84,10 +104,14 @@ export function apart( view ) {
 }
 
 const spotOf = ( v ) => ( /^(pointing at|typing in|reaching) /.test( v.state ) ? `${ v.surface }|${ v.width }` : null );
-// The pages whose two sides stand in different states at rest: the answer for a view is why, or null. What is pointed at on such a page is not judged either.
+// The pages whose two sides stand in different states at rest, or that were not read whole: the answer for a view is why, or null. What is pointed at on such a page is not judged either.
 export function restApart( index, load ) {
 	const spots = new Set( index.map( spotOf ) );
-	const why = new Map( index.filter( ( v ) => 'rest' === v.state && spots.has( `${ v.surface }|${ v.width }` ) ).map( ( v ) => [ `${ v.surface }|${ v.width }`, apart( load( v ) ) ] ).filter( ( [ , w ] ) => w ) );
+	const said = ( view ) => {
+		const blind = [ 'draft', 'clone' ].map( ( side ) => shortBy( view[ side ] ) ).find( Boolean );
+		return blind ? `the reader did not see the whole of the page it is on: ${ blind }` : apart( view );
+	};
+	const why = new Map( index.filter( ( v ) => 'rest' === v.state && spots.has( `${ v.surface }|${ v.width }` ) ).map( ( v ) => [ `${ v.surface }|${ v.width }`, said( load( v ) ) ] ).filter( ( [ , w ] ) => w ) );
 	return ( v ) => why.get( spotOf( v ) ) ?? null;
 }
 

@@ -14,11 +14,11 @@ import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
 import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
-import { judgeItems } from '../lib/after-clone-register.mjs';
+import { judgeItems, unanswered } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { brokenBy, emptyMain, judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
-import { LIMITS, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
+import { LIMITS, limitsOf, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
 import { unfit } from '../lib/after-clone-fit.mjs';
 import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
@@ -470,6 +470,20 @@ test( 'NEGATIVE CONTROL: a thing that still measures differently, was met only i
 	assert.match( judgeOne( [ { ...on, was: [ [ 'rgb(7, 7, 7)', 'rgb(5, 5, 5)' ] ] } ], { states, things: [ box( grey, grey ) ] } ).why, /another thing/ );
 } );
 
+test( 'an item whose own words speak of a state is not cured by the thing met at rest', () => {
+	const raw = 'the total turns grey when hovered';
+	const met = ( ...states ) => judgeOne( [ tie ], { raw, states: { shop: [ 'rest', 'pointing at "Total"' ] }, things: [ thing( { states: new Set( states ) } ) ] } );
+	assert.match( met( 'rest' ).why, /speak of a state/ );
+	assert.equal( met( 'rest', 'pointing at "Total"' ).verdict, 'cured' );
+} );
+
+test( 'a check that did not work calls nothing cured, and keeps what it saw still differing', () => {
+	const items = [ { id: 'X-1', verdict: 'cured', values: [ 'a' ] }, { id: 'X-2', verdict: 'not cured', values: [ 'b' ] } ];
+	assert.equal( unanswered( items, null ), items );
+	const [ one, two ] = unanswered( items, 'only 4 of 90 readings could be compared' );
+	assert.deepEqual( [ one.verdict, one.values, two ], [ 'could not be checked', undefined, items[ 1 ] ] );
+} );
+
 test( 'an item is never guessed: a thing not met, a state not read, or no tie at all could not be checked', () => {
 	assert.equal( judgeOne( [ tie ], { things: [] } ).verdict, 'could not be checked' );
 	assert.equal( judgeOne( [ { ...tie, state: '^pointing' } ] ).verdict, 'could not be checked' );
@@ -736,6 +750,40 @@ test( 'a thing pointed at whose surroundings held as many more before is judged;
 	const v = { state: 'pointing at "Email"', draft: of( 4 ), clone: of( 25 ), base: { draft: of( 4 ), clone: of( 25 ) } };
 	assert.equal( unfit( v ), null );
 	assert.match( unfit( { ...v, base: { draft: of( 25 ), clone: of( 25 ) } } ), /too different an amount/ );
+} );
+
+// A page of 20 lines, 12 boxes and 4 icons, with what the page itself counted (`count`) unless `counted` is false.
+const wholePage = ( counted = true ) => {
+	const items = [ ...Array.from( { length: 20 }, ( _, i ) => text( `Line number${ i }`, 10 + ( 30 * i ) ) ), ...Array.from( { length: 12 }, ( _, i ) => boxed( '', 0, 700 + ( 60 * i ), 400, 50 ) ), ...Array.from( { length: 4 }, ( _, i ) => ( { ...boxed( '', 0, 1500 + ( 40 * i ), 20, 20 ), kind: 'icon' } ) ) ];
+	return { ...page1( ...items ), ...( counted ? { count: { words: [ 'line', ...Array.from( { length: 20 }, ( _, i ) => `number${ i }` ) ], boxes: 12, pictures: 0, icons: 4, fields: 0, wide: 1440 } } : {} ) };
+};
+const blinded = ( side, keep ) => ( { ...side, items: side.items.filter( keep ) } );
+
+test( 'a reader blind to one kind of thing on both sides alike is told by the count of the page itself: the view is not judged, nor what is pointed at on that page', ( t ) => {
+	const side = wholePage();
+	assert.equal( unfit( { state: 'rest', draft: side, clone: side } ), null );
+	for ( const [ keep, why ] of [ [ ( i ) => 'box' !== i.kind, /only 0 of the 12 boxes/ ], [ ( i ) => 'words' !== i.kind, /only 0 of the 21 words/ ], [ ( i ) => 'icon' !== i.kind, /only 0 of the 4 icons/ ], [ ( i, n ) => n % 2, /only 6 of the 12 boxes/ ] ] ) {
+		const v = { state: 'rest', draft: blinded( side, keep ), clone: blinded( side, keep ) };
+		assert.match( unfit( v ), why );
+		const near = { ...v, state: 'pointing at "Line number1"', draft: blinded( wholePage( false ), keep ), clone: blinded( wholePage( false ), keep ) };
+		const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ], [ 'basket', 1440, near.state, near ] ] ), [] );
+		assert.deepEqual( [ r.index.length, r.counts.viewsUnread ], [ 0, 2 ] );
+		assert.match( r.notChecked[ 1 ].why, /the whole of the page it is on/ );
+	}
+	const one = blinded( side, ( i ) => 'number3' !== i.name.slice( 5 ) );
+	assert.equal( unfit( { state: 'rest', draft: one, clone: one } ), null, 'one line the two counts disagree on' );
+} );
+
+test( 'without that count, less of any kind read of the draft than last time is told, a thing the clone lost is not, and the result says the count is missing', ( t ) => {
+	const side = wholePage( false );
+	const last = judged( folderOf( t, [ [ 'basket', 1440, 'rest', { draft: side, clone: side } ] ] ), [] );
+	assert.match( limitsOf( last.counted )[ 0 ].why, /no second count/ );
+	const noIcons = blinded( side, ( i ) => 'icon' !== i.kind );
+	const was = last.sizes.get( 'basket|1440|rest' );
+	assert.match( unfit( { state: 'rest', draft: noIcons, clone: noIcons }, was ), /less was read of the draft, which has not changed, than last time: 0 icons, 4 then/ );
+	assert.equal( unfit( { state: 'rest', draft: side, clone: noIcons }, was ), null );
+	const whole = wholePage();
+	assert.equal( limitsOf( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { draft: whole, clone: whole } ] ] ), [] ).counted ), LIMITS );
 } );
 
 test( 'a page a ruling leaves out is named once with the ruling, gives no fault and is no gap; another page is untouched', ( t ) => {

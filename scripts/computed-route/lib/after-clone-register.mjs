@@ -156,7 +156,7 @@ function byTie( item, { things, faults, states } ) {
 		// Reported with a colour the draft has: what was met must have that colour in the draft, or it is another thing of the same name.
 		const reported = ( t.was ?? [] ).flatMap( ( [ d ] ) => valuesOf( d ).colours );
 		const stranger = reported.length > 0 && showing.length > 0 && ! showing.some( ( x ) => x.seen.some( ( s ) => reported.some( ( v ) => valuesOf( Object.values( s.d ).join( ' ' ) ).colours.includes( v ) ) ) );
-		return { t, read, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at };
+		return { t, read, holds, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at };
 	} );
 	const values = [ ...new Set( parts.flatMap( ( p ) => p.open ) ) ].slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
 	const wrong = parts.filter( ( p ) => 'same' === p.how || 'less' === p.how );
@@ -182,6 +182,11 @@ function byTie( item, { things, faults, states } ) {
 		const why = loose ? 'what ties it to the page names no single thing, page and kind of difference, so no difference there proves nothing' : other ? `only words were met where it is about the box they stand in ("${ other.t.name ?? other.t.words ?? other.t.part ?? other.t.ref }")` : null;
 		if ( why ) {
 			return { ...base, verdict: 'could not be checked', why };
+		}
+		// An item that speaks of a state is answered in that state only: the thing at rest says nothing of it.
+		const spokenIn = statesSaid( fold( `${ item.raw } ${ item.state }` ) );
+		if ( spokenIn && ! parts.some( ( p ) => p.t.state || p.holds.some( ( x ) => [ ...( x.states ?? [] ) ].some( ( s ) => spokenIn.test( s ) ) ) ) ) {
+			return { ...base, verdict: 'could not be checked', why: 'its words speak of a state in which the thing was not met: it was read only in others' };
 		}
 		const strange = parts.find( ( p ) => p.stranger );
 		if ( strange ) {
@@ -251,3 +256,6 @@ export function gather( things, view, pairs ) {
 		( same ? t.seen.length < 6 && ! t.seen.some( ( s ) => s.width === view.width ) : t.seen.length < 40 ) && t.seen.push( now );
 	}
 }
+
+// A check that did not work answers for no item: what it happened to read is no ground for "cured".
+export const unanswered = ( items, broken ) => ( broken ? items.map( ( { values, ...i } ) => ( 'cured' === i.verdict ? { ...i, verdict: 'could not be checked', why: `the check did not work: ${ broken }` } : { ...i, ...( values ? { values } : {} ) } ) ) : items );

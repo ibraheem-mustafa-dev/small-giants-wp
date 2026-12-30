@@ -6,6 +6,7 @@ import { guardDraft } from '../../parity/lib/draft-guard.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { readVisitor } from '../../parity/lib/visitor-read.mjs';
+import { countPage } from './after-clone-count.mjs';
 import { serveInternet } from './draft-internet.mjs';
 import { holdEndlessAnimations } from './ledger-page.mjs';
 import { isMark, readLooks } from './after-clone-looks.mjs';
@@ -265,6 +266,7 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 	}
 	await markMoving( page, now );
 	now.unread = await page.evaluate( comeIn, false );
+	now.count = await page.evaluate( countPage );
 	const not = new Set( await page.evaluate( outside ) );
 	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
 	const shapes = await page.evaluate( pointers );
