@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { place } from '../lib/template-piece-related.mjs';
-import { gridKind, minWidthAt, gridOf } from '../lib/grid-track.mjs';
+import { columnsAt, gridKind, minWidthAt, gridOf } from '../lib/grid-track.mjs';
 import { inventoryIndex } from '../lib/template-piece-draft.mjs';
 
 const PIECE = { id: 'related', block: 'woocommerce/product-collection', required: false, once: false, kind: 'related' };
@@ -125,6 +125,29 @@ test( 'MUST FAIL: a fixed grid the draft re-declares per device is its column co
 test( 'MUST FAIL: a count no minimum card width could give is still written: one card a row, and six narrow ones', () => {
 	assert.deepEqual( listColumns( run( { style: FIXED( 3 ), cards: 3, layout: { 1440: row( 1240, 3 ), 768: row( 704, 3 ), 375: row( 335, 1 ) } } ) ), { desktop: 3, mobile: 1 } );
 	assert.deepEqual( listColumns( run( { style: FIXED( 6 ), cards: 6, layout: { 1440: row( 700, 6 ), 768: row( 700, 6 ), 375: row( 335, 2 ) } } ) ), { desktop: 6, mobile: 2 } );
+} );
+
+test( 'MUST FAIL: a width that does not tell its columns takes the one above, and the widths that tell theirs are still written', () => {
+	const got = run( { style: FIXED( 3 ), cards: 3, layout: { 1440: row( 1240, 3 ), 768: row( 704, 2 ), 375: { W: 335, gap: 10, per: 3, w: 160 } } } );
+	assert.deepEqual( listColumns( got ), { desktop: 3, tablet: 2 }, 'three 160px cards share no 335px grid, so the phone inherits the tablet count' );
+	assert.match( got.notes.join( '\n' ), /no column count at mobile, which takes the one above: 3 cards of 160px/ );
+} );
+
+test( 'MUST FAIL: cards of uneven columns never count fewer columns than the row draws', () => {
+	const index = inventoryIndex( { elements: elements( { style: FIXED( 3 ), cards: 3, layout: { ...LAYOUT, 1440: { W: 1240, gap: 28, per: 3, w: 600 } } } ) } );
+	const g = gridOf( { index, listing: index.byKey.get( 'Root/3#0' ) } );
+	assert.match( columnsAt( g, 'Desktop' ).why, /do not share the tracks/ );
+	assert.equal( listColumns( run( { style: FIXED( 3 ), cards: 3, layout: { ...LAYOUT, 1440: { W: 1240, gap: 28, per: 3, w: 600 } } } ) ), undefined );
+} );
+
+test( 'one count for both kinds of grid: the columns a minimum card width is read from are the ones a fixed grid is given', () => {
+	for ( const cards of [ 2, 4, 7 ] ) {
+		const index = inventoryIndex( { elements: elements( { style: FILL, cards } ) } );
+		const g = gridOf( { index, listing: index.byKey.get( 'Root/3#0' ) } );
+		assert.equal( columnsAt( g, 'Desktop' ).columns, 5 );
+		assert.equal( minWidthAt( g, 'Desktop', { sparse: true } ).columns, 5 );
+		assert.equal( columnsAt( { ...g, kind: 'fixed' }, 'Desktop' ).columns, 5 );
+	}
 } );
 
 test( 'NEGATIVE: a fixed grid showing one card tells no count per device: its declared columns stand and the note says why', () => {

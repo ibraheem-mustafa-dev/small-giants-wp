@@ -37,20 +37,20 @@
 	},
 	{
 		"file": "lib/grid-track.mjs",
-		"find": "\t\tif ( ! sparse ) {",
-		"replace": "\t\tif ( false ) {",
+		"find": "if ( r.cards <= r.count && ! sparse ) {",
+		"replace": "if ( false ) {",
 		"why": "the shop decides a minimum from a listing whose cards all sit in one row"
 	},
 	{
 		"file": "lib/grid-track.mjs",
-		"find": "columns = Math.round( ( r.W + r.colGap ) / ( r.cardW + r.colGap ) );",
-		"replace": "columns = r.count;",
+		"find": "const columns = Math.round( ( r.W + r.colGap ) / ( r.cardW + r.colGap ) );",
+		"replace": "const columns = r.count;",
 		"why": "a sparse row's tracks are the cards drawn, not what the card's width gives"
 	},
 	{
 		"file": "lib/grid-track.mjs",
-		"find": "\t\tif ( columns < r.count ) {",
-		"replace": "\t\tif ( false ) {",
+		"find": "return columns < r.count",
+		"replace": "return false",
 		"why": "cards that cannot share the grid's tracks decide a minimum"
 	},
 	{
@@ -85,19 +85,19 @@
 	},
 	{
 		"file": "lib/template-piece-related.mjs",
-		"find": "n !== counts[ i - 1 ] && (",
-		"replace": "( ",
+		"find": "n !== above && ( gridColumns[ tier ] = n );",
+		"replace": "gridColumns[ tier ] = n;",
 		"why": "a tier with the count of the one above is written, not left to inherit"
 	},
 	{
 		"file": "lib/template-piece-related.mjs",
-		"find": "return tier.cards > tier.count ? tier.count : Math.round( ( tier.W + tier.colGap ) / ( tier.cardW + tier.colGap ) );",
-		"replace": "return tier.count;",
-		"why": "a fixed grid drawing fewer cards than it has columns takes the cards drawn"
+		"find": "columns: n = above, why",
+		"replace": "columns: n = 1, why",
+		"why": "a width that does not tell its columns invents a count instead of taking the one above"
 	},
 	{
 		"file": "lib/template-piece-related.mjs",
-		"find": "if ( ! counts.includes( null ) ) {",
+		"find": "if ( ! counts[ 0 ].why ) {",
 		"replace": "if ( true ) {",
 		"why": "a width too bare to count writes a count"
 	}

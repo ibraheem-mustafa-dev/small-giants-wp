@@ -75,11 +75,29 @@ export function roundest( lo, hi ) {
 
 const firstRow = ( r, width ) => `at ${ width } the listing (${ r.W }px wide) shows ${ r.count } card${ 1 === r.count ? '' : 's' } a row`;
 
+// How many columns a holder's grid has at one tier, whichever kind of grid it is, as { columns, how } or { why }. `g`: gridOf's result,
+// `name` the tier ('Desktop', 'Tablet', 'Mobile'). A row that wraps is full, so its cards are its columns. Where every card sits in the
+// first row the draft draws too few to count, so the columns are the track count the card's own width gives: the grid's cards share its
+// tracks, so (W + gap) / (cardW + gap) tracks, which holds whether or not the row is full. Fewer tracks than cards in the row means the
+// cards do not share the tracks evenly, and nothing is counted.
+export function columnsAt( g, name ) {
+	const r = g.tiers[ name ];
+	if ( r.why ) {
+		return no( r.why );
+	}
+	if ( r.cards > r.count ) {
+		return { columns: r.count, how: `${ r.count } columns` };
+	}
+	const columns = Math.round( ( r.W + r.colGap ) / ( r.cardW + r.colGap ) );
+	return columns < r.count
+		? no( `${ r.cards } cards of ${ r.cardW }px with ${ r.colGap }px gaps do not share the tracks of a ${ r.W }px grid at ${ Object.fromEntries( GRID_TIERS )[ name ] }` )
+		: { columns, how: `${ columns } columns (the ${ r.cards } cards are ${ r.cardW }px wide, ${ r.colGap }px apart, in ${ r.W }px)` };
+}
+
 // The minimum card width of an auto-fill grid at one tier, as { value, evidence } or { why }. `g`: gridOf's result, `name` the tier
 // ('Desktop', 'Tablet', 'Mobile'). A listing whose cards all sit in the first row (the draft shows few cards) does not say how many
 // columns the grid holds by counting them, so the shop (`sparse` false) leaves it undecided. A related list draws few cards by
-// design, so with `sparse` the columns are the track count the card's own width gives: the grid's cards share its tracks, so
-// (W + gap) / (cardW + gap) tracks, which holds whether or not the row is full.
+// design, so with `sparse` the columns are the track count columnsAt reads from the card's own width.
 export function minWidthAt( g, name, { sparse = false } = {} ) {
 	const r = g.tiers[ name ];
 	const width = Object.fromEntries( GRID_TIERS )[ name ];
@@ -92,17 +110,12 @@ export function minWidthAt( g, name, { sparse = false } = {} ) {
 	if ( null === r.colGap ) {
 		return no( `one card a row at ${ width }: no gap between two cards to read, so the minimum card width is not decided` );
 	}
-	let columns = r.count;
-	let how = `${ r.count } columns`;
-	if ( r.cards <= r.count ) {
-		if ( ! sparse ) {
-			return no( `every card sits in the first row at ${ width } (${ r.cards } cards), so more columns than cards may fit and the minimum is not decided` );
-		}
-		columns = Math.round( ( r.W + r.colGap ) / ( r.cardW + r.colGap ) );
-		how = `${ columns } columns (the ${ r.cards } cards are ${ r.cardW }px wide, ${ r.colGap }px apart, in ${ r.W }px)`;
-		if ( columns < r.count ) {
-			return no( `${ r.cards } cards of ${ r.cardW }px with ${ r.colGap }px gaps do not share the tracks of a ${ r.W }px grid at ${ width }` );
-		}
+	if ( r.cards <= r.count && ! sparse ) {
+		return no( `every card sits in the first row at ${ width } (${ r.cards } cards), so more columns than cards may fit and the minimum is not decided` );
+	}
+	const { columns, how, why } = columnsAt( g, name );
+	if ( why ) {
+		return no( why );
 	}
 	const [ lo, hi ] = minInterval( r.W, columns, r.colGap );
 	if ( lo > hi ) {

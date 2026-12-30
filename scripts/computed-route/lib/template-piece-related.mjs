@@ -20,7 +20,7 @@ import { recordRoots } from './template-piece-product-field.mjs';
 import { blockSchema } from './resolve.mjs';
 import { valuesOf } from './shop-parts-logic.mjs';
 import { resolveName } from './intake-ast.mjs';
-import { GAP_MAX, GRID_TIERS, gridOf, minWidthAt } from './grid-track.mjs';
+import { GAP_MAX, GRID_TIERS, columnsAt, gridOf, minWidthAt } from './grid-track.mjs';
 
 const RELATED_COLLECTION = 'woocommerce/product-collection/related';
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
@@ -291,22 +291,14 @@ export function visibleCardsOf( counts, perPage ) {
 	return out;
 }
 
-// The columns a fixed grid holds at one width, from `tier` (lib/grid-track.mjs::gridAt): the cards of its first row or, where every card
-// sits in that row, the tracks a card's own width gives. null where the draft shows too few cards to tell.
-function fixedColumnsAt( tier ) {
-	if ( tier.why ) {
-		return null;
-	}
-	return tier.cards > tier.count ? tier.count : Math.round( ( tier.W + tier.colGap ) / ( tier.cardW + tier.colGap ) );
-}
-
 // The columns the draft's grid gives the related list, read from the holder's own grid (lib/grid-track.mjs):
 //   - an auto-fill grid (repeat(auto-fill, minmax(<minimum>, 1fr))) is the collection's minimum card width per device
 //     (`sgsCardMinWidth`, a tier equal to the one above left blank so it inherits) and its desktop track count, however few cards the
 //     list draws: the tracks are counted from the card's own width, never from the cards in the row;
 //   - a fixed grid (repeat(n, ...)) is its column count per device (`sgsShopGridColumns` of the product template, a tier equal to the
-//     one above left blank so it inherits), as the row draws it at each width: a grid the draft re-declares per device shows only one
-//     count in its static style. Where a width shows too few cards to tell, only the n columns are written;
+//     one above left blank so it inherits), as the row draws it at each width (lib/grid-track.mjs::columnsAt, the count the minimum
+//     card width is read from too): a grid the draft re-declares per device shows only one count in its static style. A narrower width
+//     that shows too few cards to tell inherits the one above; where 1440 does not tell, only the n columns are written;
 //   - a holder with no grid template of its own is the cards the first row draws at 1440, as the list shows no more.
 // Returns { columns, cardMinWidth, gridColumns, gridNotes }.
 function columnsOf( index, loop ) {
@@ -316,16 +308,19 @@ function columnsOf( index, loop ) {
 	const reads = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, sized( name ) ] ) );
 	const gridNotes = [];
 	if ( 'fixed' === g.kind ) {
-		const counts = GRID_TIERS.map( ( [ name ] ) => fixedColumnsAt( g.tiers[ name ] ) );
-		if ( ! counts.includes( null ) ) {
+		const counts = GRID_TIERS.map( ( [ name ] ) => ( { tier: name.toLowerCase(), ...columnsAt( g, name ) } ) );
+		if ( ! counts[ 0 ].why ) {
 			const gridColumns = {};
-			counts.forEach( ( n, i ) => {
-				n !== counts[ i - 1 ] && ( gridColumns[ GRID_TIERS[ i ][ 0 ].toLowerCase() ] = n );
-			} );
-			gridNotes.push( `the draft's fixed grid holds ${ counts.join( ', ' ) } columns at 1440, 768 and 375: writes the column count per device (${ JSON.stringify( gridColumns ) })` );
-			return { columns: counts[ 0 ], cardMinWidth: null, gridColumns, gridNotes };
+			let above = null;
+			for ( const { tier, columns: n = above, why } of counts ) {
+				why && gridNotes.push( `no column count at ${ tier }, which takes the one above: ${ why }` );
+				n !== above && ( gridColumns[ tier ] = n );
+				above = n;
+			}
+			gridNotes.push( `the draft's fixed grid holds ${ counts.map( ( c ) => c.columns ?? 'no countable' ).join( ', ' ) } columns at 1440, 768 and 375: writes the column count per device (${ JSON.stringify( gridColumns ) })` );
+			return { columns: counts[ 0 ].columns, cardMinWidth: null, gridColumns, gridNotes };
 		}
-		gridNotes.push( `no column count per device: the draft shows too few cards to count the columns at every width, so its ${ g.fixedCount } columns are written` );
+		gridNotes.push( `no column count per device: the draft shows too few cards to count the columns at 1440 (${ counts[ 0 ].why }), so its ${ g.fixedCount } columns are written` );
 		return { columns: g.fixedCount, cardMinWidth: null, gridNotes };
 	}
 	if ( 'auto' === g.kind && ! reads.Desktop.why ) {
