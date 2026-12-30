@@ -405,7 +405,8 @@ function spaceOwner( n, k, kids, only ) {
 	const stack = 'y' === k ? beside.find( ( m ) => {
 		const own = mates.filter( ( o ) => o !== m && over( o.d, n.d, cross ) > 0.5 && over( o.d, m.d, cross ) <= 0.5 && over( o.d, m.d, k ) > 0.5 );
 		const mid = ( s ) => ( Math.min( ...own.map( ( o ) => o[ s ][ at ] ) ) + Math.max( ...own.map( ( o ) => end( o[ s ] ) ) ) ) / 2 - m[ s ][ at ] - m[ s ][ size ] / 2;
-		return own.length > 1 && near( mid( 'd' ), mid( 'c' ) );
+		// The middle accounts for where the group starts, never for a space between two things of it.
+		return own.length > 1 && ! own.includes( me.before ) && near( mid( 'd' ), mid( 'c' ) );
 	} ) : null;
 	if ( stack ) {
 		return 'the group it is in keeps the middle of a neighbour';

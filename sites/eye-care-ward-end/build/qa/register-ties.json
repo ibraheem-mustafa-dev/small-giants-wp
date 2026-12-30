@@ -39,7 +39,7 @@
 		{"surface": "my-account", "what": "^line height|^space above", "name": "Forgot", "list": "older", "was": [["19px words at y685.9 (375)"]]}
 	],
 	"F37": [
-		{"surface": "shop", "what": "ground|^size|^(size|width|height)", "name": "Polarised", "state": "Filter", "list": "older", "was": [["#C9C2B8, knob 18px", "#E6E1DA, knob 20px"]]}
+		{"surface": "shop", "what": "ground|^size|^(size|width|height)", "part": "bool-filter-switch", "state": "after pressing", "list": "older", "was": [["#C9C2B8, knob 18px", "#E6E1DA, knob 20px"]]}
 	],
 	"F39": [
 		{"surface": "product", "what": "^line height|^(height|size)", "name": "^(Pilot shape|Tinted lenses|Boxed with|Prescription lenses av)", "list": "older", "was": [["252.3 / 178 / 195.5px"]]}

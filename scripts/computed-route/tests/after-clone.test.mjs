@@ -363,6 +363,20 @@ test( '"cured" needs the exact thing, page and kind of difference the item names
 	assert.equal( judgeOne( [ { surface: 'shop', name: '^total$' } ] ).verdict, 'could not be checked', 'a tie without a kind of difference' );
 } );
 
+test( 'NEGATIVE CONTROL: a thing that still measures differently, was met only in another state, or never had the reported colour is not cured', () => {
+	const box = ( d, c, states = [ 'after pressing "Filter"' ] ) => thing( { kind: 'box', states: new Set( states ), seen: [ { width: 375, state: states[ 0 ], d, c } ] } );
+	const states = { shop: [ 'rest', 'after pressing "Filter"' ] };
+	const on = { ...tie, what: '^(ground|height)', state: 'after pressing' };
+	const grey = { height: 24, ground: 'rgb(9, 9, 9)' };
+	assert.equal( judgeOne( [ on ], { states, things: [ box( grey, grey ) ] } ).verdict, 'cured' );
+	const taller = judgeOne( [ on ], { states, things: [ box( grey, { ...grey, height: 27 } ) ] } );
+	assert.equal( taller.verdict, 'could not be checked' );
+	assert.match( taller.values[ 0 ], /draft 24, clone 27/ );
+	assert.equal( judgeOne( [ on ], { states, things: [ box( grey, grey, [ 'rest' ] ) ] } ).verdict, 'could not be checked' );
+	assert.equal( judgeOne( [ { ...on, was: [ [ 'rgb(9, 9, 9)', 'rgb(5, 5, 5)' ] ] } ], { states, things: [ box( grey, grey ) ] } ).verdict, 'cured' );
+	assert.match( judgeOne( [ { ...on, was: [ [ 'rgb(7, 7, 7)', 'rgb(5, 5, 5)' ] ] } ], { states, things: [ box( grey, grey ) ] } ).why, /another thing/ );
+} );
+
 test( 'an item is never guessed: a thing not met, a state not read, or no tie at all could not be checked', () => {
 	assert.equal( judgeOne( [ tie ], { things: [] } ).verdict, 'could not be checked' );
 	assert.equal( judgeOne( [ { ...tie, state: '^pointing' } ] ).verdict, 'could not be checked' );
@@ -388,4 +402,17 @@ test( 'a box given another width says so where only what fills it changed with i
 	const item = ( o ) => ( { ...copy( draft.items.find( ( i ) => 'box' === i.kind ) ), roughly: false, moving: false, held: false, cut: '0 0 0 0', picture: '', ...o } );
 	const side = ( w ) => ( { ...draft, root: { ...draft.root, x: 0, y: 0, w: 1000, h: 600 }, items: [ item( { n: 0, name: 'Summary Checkout', x: 600, y: 0, w, h: 300 } ), item( { n: 1, name: 'Checkout', x: 620, y: 20, w: w - 40, h: 50 } ), item( { n: 2, name: 'Keep looking', x: 620, y: 90, w: w - 40, h: 50 } ) ] } );
 	assert.deepEqual( said( ownFaults( side( 360 ), side( 400 ) ).rows ), [ 'box width 360 -> 400' ] );
+} );
+
+test( 'a space between two lines set beside a picture is said, though the two together keep its middle', () => {
+	const { draft } = basket();
+	const words = copy( draft.items.find( ( i ) => 'words' === i.kind ) );
+	const box = copy( draft.items.find( ( i ) => 'box' === i.kind ) );
+	const item = ( base, o ) => ( { ...base, roughly: false, moving: false, held: false, cut: '0 0 0 0', picture: '', ...o } );
+	const side = ( gap ) => ( { ...draft, root: { ...draft.root, x: 0, y: 0, w: 1000, h: 600 }, items: [
+		item( box, { n: 0, name: '', x: 0, y: 0, w: 60, h: 100 } ),
+		item( words, { n: 1, name: 'Choose a file', x: 80, y: 30 - gap / 2, w: 200, h: 20, lead: 20, lines: 1 } ),
+		item( words, { n: 2, name: 'Up to ten', x: 80, y: 50 + gap / 2, w: 180, h: 20, lead: 20, lines: 1 } ),
+	] } );
+	assert.deepEqual( said( ownFaults( side( 2 ), side( 8 ) ).rows ), [ 'words space above 2 -> 8' ] );
 } );

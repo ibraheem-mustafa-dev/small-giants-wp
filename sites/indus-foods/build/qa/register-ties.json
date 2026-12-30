@@ -75,8 +75,8 @@
 		{"surface": "form-trade-application", "what": "^space (above|before)|^(size|width|height)", "name": "Check|Review|^Edit$|Owner or director", "state": "after pressing", "list": "reclone", "was": [["rows 55px apart (375 and 1440), Edit 37px tall, upload box 84.5px, line rgb(238,242,245)", "rows 63px apart at 1440 and 71px at 375, Edit 38.5px, upload box 86.5px, line rgb(242,245,247)"]]}
 	],
 	"F62": [
-		{"surface": "form-trade-application", "what": "^(height|size)|^(size|width|height)", "name": "upload|Choose|drag|file", "state": "after pressing", "list": "older", "was": [["84.5px (1440, 768), 108.5px (375)", "86.5px, 110.5px"]]},
-		{"surface": "form-trade-application", "what": "^(missing on|not in)", "name": "Supporting document|VAT", "state": "after pressing", "list": "reclone"}
+		{"surface": "form-trade-application", "what": "^(height|size)|^(size|width|height)", "name": "upload|Choose|drag|file", "state": "form step", "list": "older", "was": [["84.5px (1440, 768), 108.5px (375)", "86.5px, 110.5px"]]},
+		{"surface": "form-trade-application", "what": "^(missing on|not in)", "name": "Supporting document|VAT", "state": "after pressing|form step", "list": "reclone"}
 	],
 	"GC4": [
 		{"surface": "form-careers", "what": "ground", "name": "^(Name|Your name|Email|Phone|Message|Full name)", "list": "older", "was": [["rgb(251,252,253) and rgb(247,249,250)"]]},

@@ -119,6 +119,22 @@ const spokenOf = ( raw ) => SPEAKS.filter( ( [ re ] ) => re.test( raw ?? '' ) ).
 // Words show their own look and place; a size, an edge or a ground is seen on the box, field or picture that has it.
 const shows = ( kind, t ) => 'words' !== kind || ! ( t.kinds ? t.kinds.every( ( k ) => /^(height|width|size|border|corners|shadow|space inside)$/.test( k ) ) : /height|width|size|border|corners|shadow/.test( t.what ?? '' ) && ! /line|weight|words|space (above|before)|space$|colour|missing/.test( t.what ) );
 
+// What the pairs themselves measured, for the kinds of difference that are one plain value: a thing whose height, width, ground, edge, corners or
+// shadow still differs is not cured, even where the difference is put down to something in it.
+const MEASURED = { height: 'height|size', width: 'width|size', ground: 'ground', colour: 'colour', border: 'border', corners: 'corners', shadow: 'shadow', size: 'line height|text size', weight: 'weight' };
+const stillOff = ( t, p ) => {
+	const asked = ( k ) => ( t.kinds ? t.kinds.some( ( x ) => new RegExp( `^(${ MEASURED[ k ] })$` ).test( x ) ) : MEASURED[ k ].split( '|' ).some( ( x ) => new RegExp( t.what ?? '^$', 'i' ).test( x ) ) );
+	for ( const s of p.seen.filter( ( x ) => ! t.state || new RegExp( t.state, 'i' ).test( x.state ) ) ) {
+		for ( const k of Object.keys( MEASURED ).filter( ( x ) => ( ( /height|width/.test( x ) ? 'words' !== p.kind : true ) && asked( x ) ) ) ) {
+			const [ d, c ] = [ s.d[ k ], s.c[ k ] ];
+			if ( 'number' === typeof d ? Math.abs( d - c ) > 1 : undefined !== d && undefined !== c && String( d ) !== String( c ) ) {
+				return `${ k } of "${ p.name.slice( 0, 30 ) }" at ${ s.width }, ${ s.state }: draft ${ d }, clone ${ c }`;
+			}
+		}
+	}
+	return null;
+};
+
 // `things`: every pair read, { surface, name, kind, ref, block, part, seen: [ { width, state, d: facts, c: facts } ] }. `states`: surface to its read states.
 function byTie( item, { things, faults, states } ) {
 	const like = ( pattern, v ) => ! pattern || new RegExp( pattern, 'i' ).test( v ?? '' );
@@ -135,7 +151,12 @@ function byTie( item, { things, faults, states } ) {
 		const at = ( f ) => f.places.filter( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) );
 		const open = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length && ! /^(missing on|not in)/.test( f.what ) ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
 		const how = open.flatMap( ( x ) => x.how );
-		return { t, read, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: things.some( ( x ) => met( t, x ) ), exact: things.some( ( x ) => met( t, x ) && shows( x.kind, t ) ), at };
+		const holds = things.filter( ( x ) => met( t, x ) && ( ! t.state || [ ...( x.states ?? [] ) ].some( ( s ) => like( t.state, s ) ) ) );
+		const showing = holds.filter( ( x ) => shows( x.kind, t ) );
+		// Reported with a colour the draft has: what was met must have that colour in the draft, or it is another thing of the same name.
+		const reported = ( t.was ?? [] ).flatMap( ( [ d ] ) => valuesOf( d ).colours );
+		const stranger = reported.length > 0 && showing.length > 0 && ! showing.some( ( x ) => x.seen.some( ( s ) => reported.some( ( v ) => valuesOf( Object.values( s.d ).join( ' ' ) ).colours.includes( v ) ) ) );
+		return { t, read, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at };
 	} );
 	const values = [ ...new Set( parts.flatMap( ( p ) => p.open ) ) ].slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
 	const wrong = parts.filter( ( p ) => 'same' === p.how || 'less' === p.how );
@@ -161,6 +182,14 @@ function byTie( item, { things, faults, states } ) {
 		const why = loose ? 'what ties it to the page names no single thing, page and kind of difference, so no difference there proves nothing' : other ? `only words were met where it is about the box they stand in ("${ other.t.name ?? other.t.words ?? other.t.part ?? other.t.ref }")` : null;
 		if ( why ) {
 			return { ...base, verdict: 'could not be checked', why };
+		}
+		const strange = parts.find( ( p ) => p.stranger );
+		if ( strange ) {
+			return { ...base, verdict: 'could not be checked', why: `nothing met by "${ strange.t.name ?? strange.t.words ?? strange.t.part ?? strange.t.ref }" has the draft's value it was reported with (${ strange.t.was.map( ( w ) => w[ 0 ] ).join( ', ' ) }), so it is another thing` };
+		}
+		const off = parts.flatMap( ( { t } ) => things.filter( ( x ) => met( t, x ) ).map( ( x ) => stillOff( t, x ) ) ).filter( Boolean );
+		if ( off.length ) {
+			return { ...base, verdict: 'could not be checked', why: 'no fault of that kind is listed on the thing, but it does not measure the same: a person should look', values: off.slice( 0, 6 ) };
 		}
 		const spoken = spokenOf( item.raw );
 		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => spoken.some( ( re ) => re.test( f.what ) ) && p.at( f ).length ) ) ) ];
@@ -215,7 +244,10 @@ export function gather( things, view, pairs ) {
 			continue;
 		}
 		const key = [ view.surface, d.kind, name, c.id?.ref, c.id?.part ].join( '|' );
-		const t = things.get( key ) ?? things.set( key, { surface: view.surface, name, kind: d.kind, ref: c.id?.ref ?? '', block: c.id?.block ?? '', part: c.id?.part ?? '', seen: [] } ).get( key );
-		t.seen.length < 6 && ! t.seen.some( ( s ) => s.width === view.width ) && t.seen.push( { width: view.width, state: view.state, d: near( d ), c: near( c ) } );
+		const t = things.get( key ) ?? things.set( key, { surface: view.surface, name, kind: d.kind, ref: c.id?.ref ?? '', block: c.id?.block ?? '', part: c.id?.part ?? '', states: new Set(), seen: [] } ).get( key );
+		t.states.add( view.state );
+		const now = { width: view.width, state: view.state, d: near( d ), c: near( c ) };
+		const same = JSON.stringify( now.d ) === JSON.stringify( now.c );
+		( same ? t.seen.length < 6 && ! t.seen.some( ( s ) => s.width === view.width ) : t.seen.length < 40 ) && t.seen.push( now );
 	}
 }
