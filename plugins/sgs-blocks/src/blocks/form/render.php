@@ -67,9 +67,9 @@ $form_name = $attributes['formName'] ?? '';
 // definition block (which legitimately carries the SAME formId as the slug
 // it is published under) would resolve itself and recurse into do_blocks()
 // forever — a real "Maximum call stack size" fatal, caught live during
-// Phase 1 QA, not a hypothetical. formIsLinked is only ever set true by the
-// picker's onChange (edit.js) on the EMBEDDING block, never on the CPT's
-// own content, so this gate breaks the cycle by construction.
+// Phase 1 QA, not a hypothetical. The picker's onChange (edit.js) sets
+// formIsLinked on the EMBEDDING block. A definition can hold such a link too;
+// the walk below switches off any link back to a form being rendered.
 $form_is_linked  = ! empty( $attributes['formIsLinked'] );
 $referenced_form = null;
 if ( $form_is_linked && '' !== $form_id && class_exists( '\SGS\Blocks\Sgs_Block_CPTs' ) ) {
@@ -100,26 +100,42 @@ if ( $form_is_linked && null === $referenced_form ) {
 }
 
 if ( null !== $referenced_form ) {
-	// The saved form's slug IS its identity (Spec 42 §2): the first sgs/form block in the definition, however deeply a
+	// The saved forms being rendered, outermost first: a link back to one of them would never end.
+	global $sgs_forms_rendering;
+	$sgs_outer_forms     = is_array( $sgs_forms_rendering ) ? $sgs_forms_rendering : array();
+	$sgs_forms_rendering = $sgs_outer_forms + array( $referenced_form->post_name => true );
+
+	// The saved form's slug IS its identity (Spec 42 §2): the definition's own first sgs/form block, however deeply a
 	// box holds it, renders with formId set to the post's slug, whatever its stored Form ID says, so submissions, rate
-	// limits and the submit handler's resolve_form() lookup always key on the slug. The walk edits the parsed blocks in
-	// place, so whatever holds the form renders round it (Sgs_Nav_Menu_Source::find_block_recursive returns a copy).
-	$sgs_name_form = static function ( array &$blocks ) use ( &$sgs_name_form, $referenced_form ): bool {
+	// limits and the submit handler's resolve_form() lookup always key on the slug (Form_REST_Submission::find_own_form
+	// picks the same block). A link to a different saved form is not the definition's own and renders that form; a link
+	// back to a saved form being rendered is switched off. The walk edits the parsed blocks in place, so whatever holds
+	// a form renders round it.
+	$sgs_named      = false;
+	$sgs_open_forms = $sgs_forms_rendering;
+	$sgs_name_form  = static function ( array &$blocks ) use ( &$sgs_name_form, &$sgs_named, $sgs_open_forms, $referenced_form ): void {
 		foreach ( $blocks as &$definition_block ) {
 			if ( 'sgs/form' === $definition_block['blockName'] ) {
-				$definition_block['attrs']['formId']       = $referenced_form->post_name;
-				$definition_block['attrs']['formIsLinked'] = false;
-				return true;
+				$linked    = ! empty( $definition_block['attrs']['formIsLinked'] );
+				$target    = (string) ( $definition_block['attrs']['formId'] ?? '' );
+				$elsewhere = $linked && '' !== $target && $referenced_form->post_name !== $target;
+				if ( ! $elsewhere && ! $sgs_named ) {
+					$definition_block['attrs']['formId']       = $referenced_form->post_name;
+					$definition_block['attrs']['formIsLinked'] = false;
+					$sgs_named                                 = true;
+				} elseif ( $linked && ( ! $elsewhere || isset( $sgs_open_forms[ $target ] ) ) ) {
+					$definition_block['attrs']['formIsLinked'] = false;
+				}
 			}
-			if ( ! empty( $definition_block['innerBlocks'] ) && $sgs_name_form( $definition_block['innerBlocks'] ) ) {
-				return true;
+			if ( ! empty( $definition_block['innerBlocks'] ) ) {
+				$sgs_name_form( $definition_block['innerBlocks'] );
 			}
 		}
-		return false;
 	};
 
 	$definition_blocks = parse_blocks( $referenced_form->post_content );
-	if ( $sgs_name_form( $definition_blocks ) ) {
+	$sgs_name_form( $definition_blocks );
+	if ( $sgs_named ) {
 		// A link can land on this form: its `arrived` state (view.js) is published through this module, for the Custom CSS
 		// of the box holding the form to paint.
 		wp_enqueue_script_module( '@sgs/motion-state-loader' );
@@ -129,6 +145,7 @@ if ( null !== $referenced_form ) {
 	foreach ( $definition_blocks as $definition_block ) {
 		$form_markup .= render_block( $definition_block );
 	}
+	$sgs_forms_rendering = $sgs_outer_forms;
 	echo $form_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_block() output is core-trusted block HTML, same provenance as modalRef's do_blocks() pattern (modal/render.php).
 	return;
 }

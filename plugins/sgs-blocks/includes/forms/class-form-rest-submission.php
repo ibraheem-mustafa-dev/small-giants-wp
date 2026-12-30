@@ -18,8 +18,6 @@ namespace SGS\Blocks\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
-require_once dirname( __DIR__ ) . '/class-sgs-nav-menu-source.php';
-
 /**
  * Public form submission REST handler.
  */
@@ -32,7 +30,7 @@ class Form_REST_Submission {
 	 *   1. Honeypot trap     — return fake 200.
 	 *   2. Form-config fetch — CPT-linked forms (Spec 42 Phase 1) read requireLogin/
 	 *                          rateLimit straight from the published `sgs_form` post's
-	 *                          first `sgs/form` block at any depth (durable,
+	 *                          own first `sgs/form` block at any depth (durable,
 	 *                          cache-independent);
 	 *                          unlinked forms fall through to the existing transient
 	 *                          lookup. Both sources refuse 503 if unresolvable (FR-42-0
@@ -70,10 +68,11 @@ class Form_REST_Submission {
 		// slug. When it resolves to a published post, requireLogin/rateLimit are
 		// read directly from that post's `sgs/form` block attrs — a durable
 		// source that does not depend on render.php having run or any transient
-		// still being warm. If the post's content no longer contains a root
-		// `sgs/form` block (e.g. hand-edited into something else), refuse the
-		// submission outright using the same FR-42-0 discipline as the legacy
-		// path below — never guess requireLogin true or false.
+		// still being warm. If the post's content no longer contains an
+		// `sgs/form` block of its own at any depth (e.g. hand-edited into
+		// something else), refuse the submission outright using the same
+		// FR-42-0 discipline as the legacy path below — never guess requireLogin
+		// true or false.
 		$cpt_form_post = null;
 
 		if ( class_exists( '\SGS\Blocks\Sgs_Block_CPTs' ) ) {
@@ -109,8 +108,8 @@ class Form_REST_Submission {
 				'confirmationMessage' => (string) ( $form_config['confirmationMessage'] ?? '' ),
 			);
 		} else {
-			// The first sgs/form block however deeply a box holds it: the same block render.php names with the post's slug.
-			$form_block = \SGS_Nav_Menu_Source::find_block_recursive( \parse_blocks( $cpt_form_post->post_content ), 'sgs/form' );
+			// The post's own first form: the same block render.php names with the post's slug.
+			$form_block = self::find_own_form( \parse_blocks( $cpt_form_post->post_content ), (string) $cpt_form_post->post_name );
 
 			if ( null === $form_block ) {
 				return new \WP_Error(
@@ -297,5 +296,29 @@ class Form_REST_Submission {
 		$ip = filter_var( $ip, FILTER_VALIDATE_IP );
 
 		return $ip ?: '0.0.0.0';
+	}
+
+	/**
+	 * The first sgs/form block, however deeply a box holds it, that is not a link to a different saved form: the block
+	 * render.php names with the saved form's slug (src/blocks/form/render.php).
+	 *
+	 * @param array  $blocks Parsed blocks.
+	 * @param string $slug   The saved form's slug.
+	 * @return array|null The block, or null when the post holds no form of its own.
+	 */
+	private static function find_own_form( array $blocks, string $slug ): ?array {
+		foreach ( $blocks as $block ) {
+			if ( 'sgs/form' === $block['blockName'] ) {
+				$target = (string) ( $block['attrs']['formId'] ?? '' );
+				if ( empty( $block['attrs']['formIsLinked'] ) || '' === $target || $slug === $target ) {
+					return $block;
+				}
+			}
+			$found = self::find_own_form( $block['innerBlocks'] ?? array(), $slug );
+			if ( null !== $found ) {
+				return $found;
+			}
+		}
+		return null;
 	}
 }
