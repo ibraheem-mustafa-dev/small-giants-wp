@@ -23,6 +23,7 @@ import { normalLineBox } from './fill-normal-keywords.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
+import { pageBaseline } from './fill-page.mjs';
 
 const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
 
@@ -419,14 +420,18 @@ const tiered = ( views, of ) => {
 	return Object.keys( out ).length ? out : null;
 };
 
-// The settings one text of the sent view takes (prefix successHeading or successText) from its read at each width.
-function typeWrites( prefix, views, partOf, snapshot ) {
+// The settings one text of the sent view takes (prefix successHeading or successText) from its read at each width. `tag` is the
+// element the block prints it in and `rawSnapshot` the site's theme snapshot: where the draft draws `normal` letter spacing and the
+// site's stylesheet spaces that element, 0 is written, since writing nothing would leave the site's spacing on it.
+function typeWrites( prefix, views, partOf, snapshot, { tag, rawSnapshot } ) {
 	const look = partOf( views.desktop )?.look;
 	if ( ! look ) {
 		return [];
 	}
 	const of = ( fn ) => tiered( views, ( v ) => ( partOf( v ) ? fn( partOf( v ).look ) : null ) );
-	const spacing = of( ( l ) => px( l[ 'letter-spacing' ] ) );
+	const site = rawSnapshot ? pageBaseline( rawSnapshot, tag ) : null;
+	const spacedBySite = ( l ) => !! parseFloat( site?.value( 'letter-spacing', null, px( l[ 'font-size' ] ) ) );
+	const spacing = of( ( l ) => ( 'normal' === l[ 'letter-spacing' ] && spacedBySite( l ) ? 0 : px( l[ 'letter-spacing' ] ) ) );
 	const line = of( ( l ) => ( px( l[ 'line-height' ] ) && px( l[ 'font-size' ] ) ? Math.round( 1000 * px( l[ 'line-height' ] ) / px( l[ 'font-size' ] ) ) / 1000 : null ) );
 	const family = look[ 'font-family' ];
 	return [
@@ -591,7 +596,7 @@ export function typedMarkCss( views, glyph ) {
 // The success settings of a form node from the sent view read for it: { writes, unmapped, notes, named }, with `blocks` where
 // the view holds blocks of its own. tokenOf( name ) gives
 // the token of a value the visitor gave, or null. hasBack: the form has a Previous button. has( block, attr ).
-export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack = false, snapshot = null, has } ) {
+export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack = false, snapshot = null, rawSnapshot = null, has } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const { views, words, replaces, hovers = {} } = view;
 	const at = views.desktop;
@@ -611,7 +616,7 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 		if ( boxed ) {
 			const ground = boxed[ 'background-color' ];
 			const filled = ground && ! CLEAR.includes( ground );
-			want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ] || v.heading, snapshot ),
+			want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ] || v.heading, snapshot, { tag: 'div', rawSnapshot } ),
 				[ 'successBackground', filled ? colourValue( ground, snapshot ) : 'transparent' ],
 				[ 'successPadding', tiered( views, ( v ) => ( messageLook( v ) ? box( messageLook( v ), ( s ) => `padding-${ s }`, sides ) : null ) ) ],
 				...( filled || Object.values( CORNERS ).some( ( c ) => px( boxed[ `border-${ c }-radius` ] ) ) ? [ [ 'successBorderRadius', { desktop: box( boxed, ( c ) => `border-${ c }-radius`, Object.entries( CORNERS ) ) } ] ] : [] ),
@@ -620,8 +625,8 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 		}
 	} else {
 		want.push( [ 'successDisplay', 'replace' ], [ 'successHeading', htmlText( heading ) ], [ 'successMessage', message.map( htmlText ).join( '<br>' ) ] );
-		heading && want.push( ...typeWrites( 'successHeading', views, ( v ) => v.heading, snapshot ) );
-		message.length && want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ], snapshot ) );
+		heading && want.push( ...typeWrites( 'successHeading', views, ( v ) => v.heading, snapshot, { tag: 'h3', rawSnapshot } ) );
+		message.length && want.push( ...typeWrites( 'successText', views, ( v ) => v.paragraphs[ 0 ], snapshot, { tag: 'div', rawSnapshot } ) );
 		if ( at.icon ) {
 			const { slug, svg, reason } = at.icon.glyph ? { slug: GLYPHS[ at.icon.glyph ] } : navIconOf( at.icon.markup );
 			if ( reason ) {

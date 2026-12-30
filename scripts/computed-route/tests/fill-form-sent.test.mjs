@@ -124,6 +124,16 @@ test( 'the icon\'s box keeps the draft\'s square or rounded corners; a circle an
 	assert.equal( corners( {}, '0px' ), undefined );
 } );
 
+test( 'MUST FAIL: a normal letter spacing is written as 0 only on an element the site\'s stylesheet spaces', () => {
+	const flat = ( extra ) => look( { 'letter-spacing': 'normal', ...extra } );
+	const view = { replaces: true, views: { desktop: { ...read, heading: { ...read.heading, look: flat() }, paragraphs: [ { ...paragraph, look: flat( { 'font-size': '17px' } ) } ] } }, words };
+	const spacing = ( rawSnapshot ) => Object.fromEntries( sent( { view, rawSnapshot } ).filter( ( w ) => w.attr.endsWith( 'LetterSpacing' ) ).map( ( w ) => [ w.attr, w.value ] ) );
+	const spaced = { styles: { elements: { heading: { typography: { letterSpacing: '-1.24px' } } } } };
+	assert.deepEqual( spacing( spaced ), { successHeadingLetterSpacing: { desktop: 0 } } );
+	assert.deepEqual( spacing( { styles: { elements: { h6: { typography: { letterSpacing: '0.08em' } } } } } ), {} );
+	assert.deepEqual( spacing( null ), {} );
+} );
+
 test( 'MUST FAIL: words the view cannot hold, and a value nothing gives, are reported', () => {
 	const view = { replaces: true, views: { desktop: { ...read, rest: [ 'Step one: we call you' ] } }, words };
 	const { unmapped } = sentViewWrites( { block: 'sgs/form', view, tokenOf: () => null, has: () => true } );

@@ -319,7 +319,7 @@ export function draftComponentOf( target, facts, fallback = null ) {
 // idxFor( component ): the parsed logic of a draft component (lib/fill-list-content.mjs::logicReader); buttonRules: rules.formSteps.
 // Returns { writes, unmapped, notes, settled }: `settled` is one row (reason `row-held`) for each node on or inside a linked
 // reference block that the draft read, naming the linked form that holds its settings, so no read there ends silent.
-export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null } ) {
+export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null, rawSnapshot = null } ) {
 	const has = ( block, attr ) => !! attrDef( db, block, attr );
 	const out = { writes: [], unmapped: [], notes: [], settled: [], starts: new Map() };
 	// The nodes of every linked reference block and the blocks inside it, each with the form its reference names.
@@ -535,7 +535,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		}
 		const form = formOf( rec );
 		const tokenOf = ( name ) => fieldToken( { form, idx: idxFor?.( view.component ), name, has, write: ( field, value ) => apply( out, field, refOf( field ), nodes[ flat.indexOf( field ) ], { attr: 'fieldName', value, merge: 'replace' } ) } );
-		const sent = sentViewWrites( { block: rec.name, attributes: node.attributes || {}, view, tokenOf, hasBack: ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ), snapshot, has } );
+		const sent = sentViewWrites( { block: rec.name, attributes: node.attributes || {}, view, tokenOf, hasBack: ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ), snapshot, rawSnapshot, has } );
 		sent.writes.forEach( ( w ) => apply( out, node, refOf( node ), rec, w ) );
 		const card = ( rec.targets || [] ).find( ( t ) => '' === t.slot );
 		const frameOff = has( rec.name, 'sgsCustomCss' ) ? sentFrameCss( view, [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ card?.id ]?.styles ) ) : null;
