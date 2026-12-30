@@ -106,20 +106,6 @@ function against( was, d, c ) {
 	return mine.some( ( [ , clone ] ) => undefined === clone ) || mine.some( ( [ draft, clone ] ) => alike( clone, c ) || off( d, c ) >= off( draft, clone ) - 1 ) ? 'same' : 'less';
 }
 
-// The kinds of difference an item's own words speak of, and the kinds of thing each can be seen on.
-const SPEAKS = [
-	[ /\b(?:lighter|darker|paler|colou?rs?|coloured|tints?|white|grey|gr[ae]y|cream|green|gold|teal|pink)\b|#[0-9a-f]{3,6}\b/i, /^(ground|colour|border|picture)$/ ],
-	[ /\b(?:taller|shorter|height|tall|squash\w*)\b/i, /^(height|size|line height)$/ ],
-	[ /\b(?:wider|narrower|width|wide)\b/i, /^(width|size|columns)$/ ],
-	[ /\b(?:larger|smaller|bigger|size)\b/i, /^(size|height|width)$/ ],
-	[ /\b(?:gaps?|spaces?|spacing|padding|margins?|closer|apart|edge)\b/i, /^space/ ],
-	[ /\b(?:bold\w*|weight|thinner|heavier)\b/i, /^weight$/ ],
-	[ /\bshadows?\b/i, /^shadow$/ ],
-	[ /\b(?:round\w*|corners?|square)\b/i, /^corners$/ ],
-	[ /\b(?:borders?|outline|edges)\b/i, /^border$/ ],
-	[ /\bunderlin\w+/i, /^line$/ ],
-];
-const spokenOf = ( raw ) => SPEAKS.filter( ( [ re ] ) => re.test( raw ?? '' ) ).map( ( [ , what ] ) => what );
 // Words show their own look and place; a size, an edge or a ground is seen on the box, field or picture that has it.
 const shows = ( kind, t ) => 'words' !== kind || ! ( t.kinds ? t.kinds.every( ( k ) => /^(height|width|size|border|corners|shadow|space inside)$/.test( k ) ) : /height|width|size|border|corners|shadow/.test( t.what ?? '' ) && ! /line|weight|words|space (above|before)|space$|colour|missing/.test( t.what ) );
 
@@ -204,10 +190,9 @@ function byTie( item, { things, faults, states } ) {
 		if ( off.length ) {
 			return { ...base, verdict: 'could not be checked', why: 'no fault of that kind is listed on the thing, but it does not measure the same: a person should look', values: off.slice( 0, 6 ) };
 		}
-		const spoken = spokenOf( item.raw );
-		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => spoken.some( ( re ) => re.test( f.what ) ) && ! p.gone.includes( f ) && p.at( f ).length ) ) ) ];
+		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => ! p.gone.includes( f ) && p.at( f ).length ) ) ) ];
 		if ( still.length ) {
-			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way its words speak of: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
+			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
 		}
 	}
 	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read && blind.seen && ! blind.pressed ? 'the control it is about was seen but not pressed' : blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }

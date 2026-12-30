@@ -1,6 +1,7 @@
 // The list a person works through: one row for each thing that looks wrong, holding every value of it that differs. `faults` stays the
 // full record, one row per value; nothing is dropped here, only gathered, and each row says how many faults it holds and where.
 const SAME_CAUSE = new Set( [ 'focus ring', 'fit' ] );
+const SHOWN = 'what is shown after it';
 const GONE = new Set( [ 'missing on the clone', 'not in the draft' ] );
 // A part whose name only says "what is inside a box" names no one thing.
 const GENERIC = /(^|__)(inner|content|wrap(per)?|body|col)$/;
@@ -17,6 +18,14 @@ function keyOf( f ) {
 	}
 	if ( 'line height' === f.what && d ) {
 		return `lines ${ f.places[ 0 ].surface }|${ ( c / d ).toFixed( 1 ) }`;
+	}
+	// The choices of one filter that only one side offers, however many, are one difference: another list of choices.
+	if ( GONE.has( f.what ) && f.group ) {
+		return `choices ${ f.places[ 0 ].surface }|${ words( f.group ) }`;
+	}
+	// Presses after which a part shows too much else to compare (each choice of a filter, where the two shops hold other things) are one difference of it.
+	if ( SHOWN === f.what ) {
+		return `shown ${ f.places[ 0 ].surface }`;
 	}
 	if ( f.block && f.part && ! GENERIC.test( f.part ) ) {
 		return `part ${ f.region }|${ f.block }|${ f.part }`;
@@ -66,7 +75,7 @@ export function listOf( faults ) {
 		const view = oneView.get( g[ 0 ] );
 		const set = ( list ) => [ ...new Set( list ) ];
 		return {
-			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
+			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : all.every( ( f ) => f.group ) ? `the choices under "${ first.group }"` : all.length > 1 && all.every( ( f ) => SHOWN === f.what ) ? `what ${ all.length } presses show, each with its own values` : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
 			surfaces: set( places.map( ( p ) => p.surface ) ), widths: set( places.map( ( p ) => p.width ) ).sort( ( a, b ) => a - b ), state: places.some( ( p ) => p.states.includes( 'rest' ) ) ? 'rest' : places[ 0 ]?.states[ 0 ],
 			faults: all.length, things: set( all.map( ( f ) => f.name ) ).slice( 0, 6 ), values: all.map( ( f ) => ( { name: f.name, what: f.what, draft: f.draft, clone: f.clone } ) ),
 		};

@@ -15,6 +15,10 @@ import { thingOf } from './after-clone-fit.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const TOL = DRAWN_PX;
+// A space longer than this is told by the things at its ends only while nothing else stands in it.
+const FAR = 100;
+// The most room between two things that stand one right under the other.
+const NEXT = 40;
 const near = ( a, b, by = TOL ) => Math.abs( a - b ) <= by;
 const KINDS = [ 'field', 'picture', 'icon', 'box', 'sliding row' ];
 const AXES = { y: [ 'y', 'h' ], x: [ 'x', 'w' ] };
@@ -233,6 +237,9 @@ const ruled = ( i ) => {
 	return ! drawn.length && i.h <= 4 && i.w > 20 ? i : null;
 };
 
+// The letters of a reference the site gives out ("ORD-10452"), or undefined for any other words.
+const codeOf = ( i ) => /^(\p{L}{1,6}[-#])\d+$/u.exec( i.name.trim() )?.[ 1 ].toLowerCase();
+
 // Every pair of the two readings, what only one side draws, and what neither a glance nor scrolling shows on one side or both (`out`: words, and
 // the cards, pictures and icons no words out of sight say already).
 export function pairReadings( draft, clone ) {
@@ -255,9 +262,11 @@ export function pairReadings( draft, clone ) {
 	// Words that say something else in the same place are one pair, whose words differ, where they are written in much the same way.
 	const said = pairPlaces( words.left, words.right, drift );
 	const shares = ( d, c ) => say( d.name ).split( ' ' ).some( ( w ) => w.length > 2 && say( c.name ).split( ' ' ).includes( w ) );
-	const alike = ( [ d, c ] ) => near( parseFloat( d.size ), parseFloat( c.size ), 4 ) && [ 'size', 'weight', 'font', 'colour' ].filter( ( p ) => ! reads( p, d[ p ], c[ p ] ) ).length < ( shares( d, c ) ? 2 : 1 );
+	// A price and a plain number never are.
+	const priced = ( i ) => ( /^[\p{Sc}\d.,\s]+$/u.test( i.name ) ? /\p{Sc}/u.test( i.name ) : null );
+	const alike = ( [ d, c ] ) => ! [ d, c ].map( priced ).every( ( v, n, all ) => null !== v && v !== all[ 1 - n ] ) && near( parseFloat( d.size ), parseFloat( c.size ), 4 ) && [ 'size', 'weight', 'font', 'colour' ].filter( ( p ) => ! reads( p, d[ p ], c[ p ] ) ).length < ( shares( d, c ) ? 2 : 1 );
 	// A reference the site gave out (letters, then a number) is another one on each side: the same thing, however it is written.
-	const code = ( i ) => /^(\p{L}{1,6}[-#])\d+$/u.exec( i.name.trim() )?.[ 1 ].toLowerCase();
+	const code = codeOf;
 	const given = words.left.map( ( d ) => [ d, words.right.filter( ( c ) => code( d ) && code( c ) === code( d ) && c.region === d.region ) ] ).filter( ( [ d, c ] ) => 1 === c.length && 1 === words.left.filter( ( o ) => code( o ) === code( d ) ).length ).map( ( [ d, c ] ) => [ d, c[ 0 ] ] );
 	const other = [ ...given, ...said.pairs.filter( ( p ) => alike( p ) && ! given.some( ( g ) => g[ 0 ] === p[ 0 ] || g[ 1 ] === p[ 1 ] ) ) ];
 	const lone = ( list, side ) => list.filter( ( i ) => ! other.some( ( p ) => p[ side ] === i ) );
@@ -464,7 +473,16 @@ function layout( pairs, only, agreed, draft, clone ) {
 				const [ alone, left ] = [ inFront( lonely ), inFront( ruled1 ) ];
 				// How far from the thing the nearest of them ends.
 				const free = Math.min( ...[ ...alone, ...left ].flatMap( ( list, j ) => list.map( ( i ) => n[ 'dc'[ j % 2 ] ][ at ] - end( i ) ) ) );
-				n[ k ] = { before, after, lead, trail, grew: n.c[ size ] - n.d[ size ], gap: Number.isFinite( free ), free, left: alone.flat().length ? null : left, gapAfter: behind( lonely ) || behind( ruled1 ) };
+				// What they take up of the space, on each side.
+				const from = ( s ) => ( before ? end( before[ s ] ) : box[ s ][ at ] );
+				// A long space with other things in it says nothing about the two things at its ends.
+				// So does one longer than the window (what a part held in place while the page rolls stands in), and one that says a thing lies far over its neighbour.
+				const crossed = ( 'y' === k && Math.min( ...lead ) > ( draft.screen?.[ 1 ] ?? 900 ) ) || ( Math.min( ...lead ) < -NEXT && Math.abs( lead[ 1 ] - lead[ 0 ] ) > FAR ) || Math.max( ...lead ) > FAR && [ draft, clone ].some( ( r, j ) => r.items.some( ( i ) => {
+					const [ s, own ] = [ 'dc'[ j ], n.pair?.[ j ] ];
+					return i !== own && ! i.roughly && ! i.held === ! own.held && 'all' !== i.cut && over( i, n[ s ], cross ) > PX_TOL && end( i ) > from( s ) + 3 && end( i ) <= n[ s ][ at ] + 1 && ! holds( i, own ) && ( ! box.pair || holds( box.pair[ j ], i ) );
+				} ) );
+				const taken = [ 0, 1 ].map( ( j ) => Math.max( 0, ...[ alone[ j ], left[ j ] ].flat().map( ( i ) => Math.min( end( i ), n[ 'dc'[ j ] ][ at ] ) - Math.max( i[ at ], from( 'dc'[ j ] ) ) ) ) );
+				n[ k ] = { before, after, lead, trail, grew: n.c[ size ] - n.d[ size ], gap: Number.isFinite( free ), free, taken, crossed, left: alone.flat().length ? null : left, gapAfter: behind( lonely ) || behind( ruled1 ) };
 			}
 		}
 	}
@@ -510,6 +528,27 @@ function heightFrom( n, kids, only ) {
 	return same.some( ( x ) => x.y.lead[ 0 ] < n.y.lead[ 0 ] - PX_TOL || ( near( x.y.lead[ 0 ], n.y.lead[ 0 ], 0.5 ) && x.in.order < n.in.order ) );
 }
 
+// Whether what one side alone draws in the space accounts for the change: the space is wider on its side, by at least half of what it takes up.
+const explains = ( { lead, taken: [ d, c ] } ) => ( d && c ) || ( off( lead ) < 0 ? d && -off( lead ) >= d / 2 : c && off( lead ) >= c / 2 );
+
+// The heading over the group of choices a thing is one of (the ticks of a filter, or its small buttons, with their words); '' for any other thing.
+// A choice further down a list that scrolls is in the group of the ones above it.
+export function choiceOf( i, items ) {
+	const seat = i.away ? items.filter( ( o ) => ! o.away && o.kind === i.kind && near( o.x, i.x, 2 ) && near( o.h, i.h, 1 ) && o.y < i.y ).sort( ( a, b ) => b.y - a.y )[ 0 ] : i;
+	const tick = ( o ) => 'field' === o.kind && !! o.name && o.w <= 24 && o.h <= 24;
+	for ( const g of seat ? items.filter( ( o ) => 'box' === o.kind && o.w <= 480 && area( o ) > area( seat ) && holds( o, seat ) ).sort( ( a, b ) => area( a ) - area( b ) ) : [] ) {
+		const inIt = items.filter( ( o ) => o !== g && ! o.away && holds( g, o ) );
+		const small = inIt.filter( ( o ) => 'box' === o.kind && !! o.name && o.h <= 60 && o.w <= g.w * 0.75 );
+		const choices = inIt.filter( ( o ) => tick( o ) || ( small.includes( o ) && small.filter( ( b ) => near( b.h, o.h, 1 ) ).length > 2 ) );
+		const head = inIt.filter( ( o ) => 'words' === o.kind ).sort( ( a, b ) => a.y - b.y || a.x - b.x )[ 0 ];
+		if ( choices.length > 2 && head && choices.every( ( o ) => o.y >= head.y + head.h - 1 ) ) {
+			const mid = seat.y + seat.h / 2;
+			return choices.some( ( o ) => o === seat || ( 'words' === seat.kind && mid > o.y && mid < o.y + o.h && seat.h <= o.h + 8 ) ) ? head.name : '';
+		}
+	}
+	return '';
+}
+
 // Why a changed space before a thing is not its own; '' when it is.
 function spaceOwner( n, k, kids, only ) {
 	const [ at, size ] = AXES[ k ];
@@ -517,7 +556,10 @@ function spaceOwner( n, k, kids, only ) {
 	const me = n[ k ];
 	const mates = kids.get( n.in ) ?? [];
 	const end = ( i ) => i[ at ] + i[ size ];
-	if ( me.gap ) {
+	if ( me.crossed ) {
+		return 'other things stand in the space';
+	}
+	if ( me.gap && explains( me ) ) {
 		return 'something only one side draws stands in the space';
 	}
 	// The row above, by its lowest thing.
@@ -590,6 +632,11 @@ function spaceBetween( n, pairs ) {
 	const rooms = [ 0, 1 ].map( ( k ) => Math.max( ...row.map( ( p ) => p[ k ].room[ 1 ] ) ) );
 	return row.length && Math.abs( rooms[ 1 ] - rooms[ 0 ] - by ) < 0.3 ? { pair: row.find( ( p ) => p[ by > 0 ? 1 : 0 ].room[ 1 ] === rooms[ by > 0 ? 1 : 0 ] ), node: n.y.before, below: true, lead: rooms } : null;
 }
+// Whether a row is about something in a box, and whether what it says can change a height.
+const within1 = ( r, n ) => r.box && [ n.d, n.c ].some( ( b, j ) => r.box[ j ] && holds( b, { x: r.box[ j ][ 0 ], y: r.box[ j ][ 1 ], w: r.box[ j ][ 2 ], h: r.box[ j ][ 3 ] }, 2 ) );
+const upright = ( r ) => /^(space (above|below)|height|size|line|columns|how it stands|missing on|not in the draft|words|level)/.test( r.what );
+// Whether nothing stands between two things one under the other.
+const b0 = ( m, n, s, kids ) => ! kids.some( ( o ) => o !== m && o !== n && over( o[ s ], n[ s ], 'x' ) > PX_TOL && o[ s ].y >= m[ s ].y + m[ s ].h - 1 && o[ s ].y + o[ s ].h <= n[ s ].y + 1 );
 const evidence = ( i ) => ( { ref: i.id?.ref ?? '', block: i.id?.block ?? '', part: `${ i.id?.part ?? '' }${ i.id?.pseudo ?? '' }` } );
 
 // The looks compared between two paired things, and where a looks row says the same as another already listed.
@@ -621,6 +668,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	const add = ( [ d, c ], what, from, to, extra = {} ) => {
 		const i = c ?? d;
 		const row = { kind: ( d ?? c ).kind, region: ( d ?? c ).region, name: ( ( d ?? c ).name || nameIn( d ?? c, d ? draft : clone ) ).slice( 0, 90 ), what, draft: round( from ), clone: round( to ), at: Math.round( ( d ?? c ).y ), box: [ d, c ].map( ( z ) => z && [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( i ), ...extra };
+		Object.defineProperty( row, 'of', { value: d ?? c } );
 		row.name || ( row.near = wordsBy( d ?? c, d ? draft : clone ) );
 		rows.push( row );
 		return row;
@@ -636,9 +684,11 @@ export function ownFaults( draft, clone, leave = null ) {
 	// A disc looks the same however it is turned; what is on it is compared by itself.
 	const disc = ( i ) => 'box' === i.kind && ! i.picture && near( i.w, i.h, 1 ) && String( i.corners ).split( ' ' ).every( ( v ) => +v >= i.w / 2 - 1 ) && 1 === new Set( String( i.border ).split( ' / ' ) ).size;
 	for ( const [ d, c ] of pairs ) {
+		// In a panel that scrolls, what shows of a thing is how far the panel is scrolled.
+		const rolling = d.rolls || c.rolls;
 		for ( const prop of new Set( [ ...Object.keys( d ), ...Object.keys( c ) ] ) ) {
 			const loose = d.roughly || c.roughly || d.moving || c.moving;
-			if ( PLACE.has( prop ) || undefined === d[ prop ] || undefined === c[ prop ] || ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || behindPicture( prop, d, c ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) ) {
+			if ( PLACE.has( prop ) || undefined === d[ prop ] || undefined === c[ prop ] || ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || behindPicture( prop, d, c ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || ( 'cut' === prop && rolling ) || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) ) {
 				continue;
 			}
 			looks.push( { pair: [ d, c ], prop, from: d[ prop ] ?? '', to: c[ prop ] ?? '' } );
@@ -649,15 +699,21 @@ export function ownFaults( draft, clone, leave = null ) {
 		if ( /^(box|picture)$/.test( d.kind ) && ! ( disc( d ) && disc( c ) ) && ! d.moving && ! c.moving && undefined !== d.turn && undefined !== c.turn && Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) > 0.5 ) {
 			looks.push( { pair: [ d, c ], prop: 'turn', from: `${ d.turn } degrees`, to: `${ c.turn } degrees` } );
 		}
-		if ( 'words' === d.kind && say( d.name ).replace( /\s*·\s*/g, ' ' ) !== say( c.name ).replace( /\s*·\s*/g, ' ' ) ) {
+		if ( 'words' === d.kind && ! ( codeOf( d ) && codeOf( d ) === codeOf( c ) ) && say( d.name ).replace( /\s*·\s*/g, ' ' ) !== say( c.name ).replace( /\s*·\s*/g, ' ' ) ) {
 			looks.push( { pair: [ d, c ], prop: 'words', from: d.name, to: c.name } );
 		}
 		// Hidden under something held to the window (a bar, a panel): what lies under it is only where the page stands. A bar one side draws has its own row.
 		const under = [ [ d, draft, only.draft ], [ c, clone, only.clone ] ].some( ( [ i, r, list ] ) => i.hidden && ! i.held && ( list.some( ( o ) => o.held && 'box' === o.kind ) || r.items.some( ( o ) => o.held && 'box' === o.kind && 'all' !== o.cut && over( o, i, 'x' ) > PX_TOL && over( o, i, 'y' ) > PX_TOL ) ) );
 		// Only where it stands in one place on both sides: elsewhere the other place is what differs.
-		if ( !! d.hidden !== !! c.hidden && ! under && near( d.x, c.x, 3 ) && near( d.y, c.y, 3 ) ) {
+		if ( !! d.hidden !== !! c.hidden && ! under && ! rolling && near( d.x, c.x, 3 ) && near( d.y, c.y, 3 ) ) {
 			looks.push( { pair: [ d, c ], prop: 'covered by something else', from: !! d.hidden, to: !! c.hidden } );
 		}
+	}
+	// A panel that scrolls shows more of itself on one side: said once, on the first thing a visitor must scroll to there and not on the other side.
+	const scrolledTo = new Set();
+	for ( const [ d, c ] of pairs.filter( ( [ a, b ] ) => !! a.away !== !! b.away && ! a.moving && ! b.moving && near( a.x, b.x, 3 ) && near( a.y, b.y, 3 ) ).sort( ( a, b ) => a[ 0 ].y - b[ 0 ].y || a[ 0 ].x - b[ 0 ].x ) ) {
+		scrolledTo.has( d.region ) || looks.push( { pair: [ d, c ], prop: 'seen only by scrolling to it', from: !! d.away, to: !! c.away } );
+		scrolledTo.add( d.region );
 	}
 	// A box takes its mouse shape to everything in it: said once, on the outermost.
 	const shaped = looks.filter( ( l ) => 'mouse shape' === l.prop );
@@ -712,7 +768,7 @@ export function ownFaults( draft, clone, leave = null ) {
 				const room = Math.abs( n.in.c.w - n.in.d.w ) > TOL || Math.abs( c.w - d.w ) > 0.2 * d.w;
 				own.y = fontOff( n.pair ) ? null : [ room ? 'lines (the room they have differs)' : 'lines', d.lines, c.lines ];
 			}
-			if ( Math.abs( dw ) > 1 && d.lines === c.lines && 1 === d.lines && ! fontOff( n.pair ) ) {
+			if ( Math.abs( dw ) > 1 && d.lines === c.lines && 1 === d.lines && ! fontOff( n.pair ) && ! ( codeOf( d ) && d.name !== c.name ) ) {
 				own.x = [ 'width of its words', d.w, c.w ];
 			}
 			// The same words on as many lines, broken elsewhere: the longest line is another length. The room its box gives them is the box's own.
@@ -788,14 +844,42 @@ export function ownFaults( draft, clone, leave = null ) {
 	}
 	columns.forEach( ( [ n, from, to ] ) => add( n.pair, 'columns', from, to ) );
 
+	// Two things that share a line on one side and stand one right under the other on the other side: said once for a box, of the first such thing,
+	// where nothing in the line before it is another width and nothing one side alone draws stands in it.
+	const turned = new Map();
+	for ( const kids of groups.values() ) {
+		const onLine = ( a, b, s ) => over( a[ s ], b[ s ], 'y' ) > Math.min( a[ s ].h, b[ s ].h ) / 2 && over( a[ s ], b[ s ], 'x' ) <= PX_TOL;
+		const under = ( a, b, s ) => over( a[ s ], b[ s ], 'x' ) > PX_TOL && b[ s ].y >= a[ s ].y + a[ s ].h - 1 && b[ s ].y - Math.max( a[ s ].y + a[ s ].h, ...left.filter( ( { i, side } ) => ( 'd' === s ) === ( 'draft' === side ) && over( i, b[ s ], 'x' ) > PX_TOL && i.y >= a[ s ].y + a[ s ].h - 1 && i.y + i.h <= b[ s ].y + 1 ).map( ( { i } ) => i.y + i.h ) ) <= NEXT;
+		const alike = ( a, b ) => ( 'box' === a.kind && 'box' === b.kind && Math.min( a.d.w, b.d.w ) > 100 ) || Math.max( a.d.h, b.d.h ) <= 3 * Math.min( a.d.h, b.d.h );
+		const overOf = ( n ) => kids.find( ( m ) => m !== n && m.fixed === n.fixed && m.order < n.order && ! dealt.has( m ) && alike( m, n ) && [ [ 'd', 'c' ], [ 'c', 'd' ] ].some( ( [ one, two ] ) => under( m, n, one ) && onLine( m, n, two ) && b0( m, n, one, kids ) ) );
+		const found = kids.filter( ( x ) => ! dealt.has( x ) ).map( ( x ) => [ x, overOf( x ) ] ).filter( ( [ , m ] ) => m );
+		found.forEach( ( [ n, m ] ) => turned.set( n, m ) );
+		const n = found[ 0 ]?.[ 0 ];
+		if ( ! n ) {
+			continue;
+		}
+		const m = turned.get( n );
+		const inLine = kids.filter( ( x ) => x !== n && [ 'd', 'c' ].some( ( s ) => onLine( m, n, s ) && ( x === m || onLine( x, n, s ) ) ) );
+		// Whether the line above has too little room left for it, where it stands under that line.
+		const low = under( m, n, 'd' ) ? 'd' : 'c';
+		const full = n.in[ low ].x + n.in[ low ].w - Math.max( ...kids.filter( ( x ) => x === m || onLine( m, x, low ) || onLine( x, m, low ) ).map( ( x ) => x[ low ].x + x[ low ].w ) ) < n[ low ].w;
+		if ( wrapped( n, kids ) || ! near( n.in.d.w, n.in.c.w ) || ( full && ( [ n, ...inLine ].some( ( x ) => ! near( x.x.grew, 0, 1.5 ) ) || [ n, ...inLine ].some( ( x ) => x.x.gap ) ) ) ) {
+			knockOn++;
+			continue;
+		}
+		const name = ( m.pair[ 0 ].name || nameIn( m.pair[ 0 ], draft ) || m.kind ).slice( 0, 40 );
+		add( n.pair, 'how it stands', ...[ 'd', 'c' ].map( ( s ) => `${ onLine( m, n, s ) ? 'beside' : 'under' } "${ name }"` ) );
+	}
+
 	// Spaces.
 	const spaces = new Map();
+	const unsure = [];
 	for ( const n of nodes ) {
 		for ( const k of [ 'y', 'x' ] ) {
 			if ( kept( n[ k ].lead ) ) {
 				continue;
 			}
-			if ( dealt.has( n ) || wrapped( n, groups.get( n.in ) ?? [] ) ) {
+			if ( dealt.has( n ) || turned.has( n ) || wrapped( n, groups.get( n.in ) ?? [] ) ) {
 				knockOn++;
 				continue;
 			}
@@ -803,6 +887,20 @@ export function ownFaults( draft, clone, leave = null ) {
 			if ( ! n.in.root && ! n[ k ].before && near( n.d[ k ] - root.d[ k ], n.c[ k ] - root.c[ k ], TOL ) ) {
 				knockOn++;
 				continue;
+			}
+			// The words before it are a reference, another one on each side and as long as its number.
+			const ref = 'x' === k ? n.x.before?.pair : null;
+			if ( ref && ref[ 0 ].name !== ref[ 1 ].name && codeOf( ref[ 0 ] ) && codeOf( ref[ 0 ] ) === codeOf( ref[ 1 ] ) ) {
+				knockOn++;
+				continue;
+			}
+			// What is agreed to be on one side only stood in the space, and what is left is no space the draft has there: nobody can say which it should be.
+			const [ gone1, kept1 ] = 'y' === k && ! n.y.crossed && n.y.left ? n.y.left[ 0 ].length ? [ n.y.left[ 0 ], 0 ] : [ n.y.left[ 1 ], 1 ] : [ [], 0 ];
+			if ( gone1.length && explains( n.y ) ) {
+				const [ s, here ] = [ 'dc'[ kept1 ], 1 - kept1 ];
+				const [ first, last ] = [ Math.min( ...gone1.map( ( i ) => i.y ) ), Math.max( ...gone1.map( ( i ) => i.y + i.h ) ) ];
+				const either = [ n[ s ].y - last, first - ( n[ s ].y - n.y.lead[ kept1 ] ) ];
+				either.some( ( v ) => Math.abs( v - n.y.lead[ here ] ) <= 1 ) || unsure.push( `"${ ( n.pair[ 0 ].name || n.kind ).slice( 0, 40 ) }" has ${ round( n.y.lead[ here ] ) } above it, ${ [ 'the clone', 'the draft' ][ kept1 ] } ${ either.map( round ).join( ' and ' ) } round what is left out` );
 			}
 			const why = spaceOwner( n, k, groups, only );
 			// Words set in the middle or to the end of the room they have move when they are another width; what is in the middle of a box that is another height does too.
@@ -856,6 +954,60 @@ export function ownFaults( draft, clone, leave = null ) {
 			}
 			add( n.pair, what, from, to );
 		}
+	}
+
+	// The box of a pressable thing that paints nothing (a step, a menu entry): the part a visitor presses, where its words account for no difference in it.
+	const pressed = new Set();
+	for ( const n of nodes.filter( ( m ) => m.pair.every( ( i ) => i.press ) ) ) {
+		const [ d, c ] = n.pair;
+		const key = d.press.map( Math.round ).join();
+		// A label round its field is the field's size.
+		const holding = n.pair.some( ( i, j ) => [ draft, clone ][ j ].items.some( ( o ) => 'field' === o.kind && over( o, { x: i.press[ 0 ], y: i.press[ 1 ], w: i.press[ 2 ], h: i.press[ 3 ] }, 'x' ) > PX_TOL && over( o, { x: i.press[ 0 ], y: i.press[ 1 ], w: i.press[ 2 ], h: i.press[ 3 ] }, 'y' ) > PX_TOL ) );
+		if ( holding || pressed.has( key ) || rows.some( ( r ) => r.of === d && ! /^space/.test( r.what ) ) ) {
+			continue;
+		}
+		pressed.add( key );
+		Math.min( Math.abs( c.press[ 3 ] - d.press[ 3 ] ), Math.abs( c.press[ 3 ] - d.press[ 3 ] - n.y.grew ) ) > TOL && add( n.pair, 'height of the part that is pressed', d.press[ 3 ], c.press[ 3 ] );
+		// Its width is its own where it is its words and as much room before them as after; one that fills its column has the column's.
+		const pads = n.pair.map( ( i ) => [ i.x - i.press[ 0 ], i.press[ 0 ] + i.press[ 2 ] - i.x - i.w ] );
+		pads.every( ( [ a, b ] ) => near( a, b, 1.5 ) && a <= NEXT ) && Math.abs( pads[ 1 ][ 0 ] + pads[ 1 ][ 1 ] - pads[ 0 ][ 0 ] - pads[ 0 ][ 1 ] ) > 1 && add( n.pair, 'width of the part that is pressed', d.press[ 2 ], c.press[ 2 ] );
+		// The room it has over and under its words is part of the spaces round them: that change is said here.
+		const [ over1, under1 ] = [ off( n.pair.map( ( i ) => i.y - i.press[ 1 ] ) ), off( n.pair.map( ( i ) => i.press[ 1 ] + i.press[ 3 ] - i.y - i.h ) ) ];
+		for ( const [ m, by1 ] of [ [ n, over1 ], [ n.y.after, under1 ] ] ) {
+			const at = m && Math.abs( by1 ) > PX_TOL ? rows.findIndex( ( r ) => r.of === m.pair[ 0 ] && 'space above' === r.what && ( near( off( m.y.lead ), by1, 1 ) || near( off( m.y.lead ), over1 + under1, 1 ) ) ) : -1;
+			at < 0 || ( rows.splice( at, 1 ), knockOn++ );
+		}
+	}
+
+	// Alike things in cards side by side (each card's price), level with one another in the draft and not on the clone: the topmost such thing of each card.
+	const alikeIn = ( n ) => [ n.kind, n.pair[ 1 ].id?.block, n.pair[ 1 ].id?.part, n.pair[ 1 ].id?.ref || n.pair[ 0 ].size ].join( '|' );
+	for ( const cards of groups.values() ) {
+		const uneven = new Set();
+		for ( const n of cards.filter( ( m ) => 'box' === m.kind && m.d.w > 100 && ! dealt.has( m ) ) ) {
+			const side = cards.filter( ( m ) => 'box' === m.kind && ! dealt.has( m ) && near( m.d.w, n.d.w, 1.5 ) && near( m.c.w, n.c.w, 1.5 ) && near( m.d.y, n.d.y, 1 ) && near( m.c.y, n.c.y, 1 ) );
+			for ( const k of side.length > 2 ? groups.get( n ) ?? [] : [] ) {
+				const level = side.map( ( m ) => ( groups.get( m ) ?? [] ).find( ( o ) => alikeIn( o ) === alikeIn( k ) && near( o.d.y, k.d.y, 0.5 ) && near( o.d.x - m.d.x, k.d.x - n.d.x, 2 ) ) ).filter( Boolean );
+				const ys = level.map( ( o ) => o.pair[ 1 ].y ).sort( ( a, b ) => a - b );
+				const by1 = k.pair[ 1 ].y - ys[ ys.length >> 1 ];
+				if ( uneven.has( n ) || level.length < 3 || level.length < side.length || Math.abs( by1 ) <= TOL || ys.filter( ( y ) => near( y, ys[ ys.length >> 1 ] ) ).length <= ys.length / 2 || rows.some( ( r ) => within1( r, n ) && upright( r ) ) ) {
+					continue;
+				}
+				uneven.add( n );
+				add( k.pair, 'level with the others in its row', 0, by1 );
+			}
+		}
+	}
+
+	// A box that is another height with nothing in it, or in a neighbour as tall, listed that could make it so: the innermost says it itself.
+	const ruledIn = ( n ) => left.some( ( { i, side } ) => holds( 'draft' === side ? n.d : n.c, i ) ) || holdsLone( n, only );
+	// Nor is it another height to a visitor where what it grew by lies under a band of another colour that both sides show in the same place.
+	const underBand = ( n ) => {
+		const [ low, tall ] = [ n.d, n.c ].sort( ( a, b ) => a.h - b.h );
+		return pairs.some( ( [ d, c ] ) => 'words' === d.kind && d.ground && d.ground === c.ground && d.ground !== n.pair[ 0 ].ground && near( d.x, c.x, 1 ) && near( d.y, c.y, 1 ) && holds( tall, d ) && over( low, d, 'y' ) <= PX_TOL );
+	};
+	for ( const n of smallFirst.filter( ( m ) => 'box' === m.kind && Math.abs( m.y.grew ) > TOL && ! dealt.has( m ) && ! underBand( m ) ) ) {
+		const all = [ n, ...twins( n, groups ) ];
+		all.some( ( m ) => ruledIn( m ) || ( groups.get( m ) ?? [] ).some( ( k ) => wrapped( k, groups.get( m ) ) ) || rows.some( ( r ) => within1( r, m ) && upright( r ) ) ) || add( n.pair, 'height', n.d.h, n.c.h );
 	}
 
 	// Looks, each on the thing that owns it: the colour behind words is the box's, a round corner follows the size.
@@ -912,7 +1064,7 @@ export function ownFaults( draft, clone, leave = null ) {
 			const drawn = `${ head.kind } ${ Math.round( head.w ) } x ${ Math.round( head.h ) }${ text ? `: ${ text }` : head.name ? `: ${ head.name }` : '' }${ parts.length > 1 ? ` (${ parts.length } things)` : '' }`;
 			// What the clone has of it names the block a missing thing belongs to.
 			const inside = 'draft' === side ? pairs.find( ( [ i, c ] ) => c.id?.block && holds( head, i ) )?.[ 1 ] : null;
-			add( 'draft' === side ? [ head, null ] : [ null, head ], 'draft' === side ? 'missing on the clone' : 'not in the draft', 'draft' === side ? drawn : '', 'draft' === side ? '' : drawn, inside ? evidence( inside ) : {} );
+			add( 'draft' === side ? [ head, null ] : [ null, head ], 'draft' === side ? 'missing on the clone' : 'not in the draft', 'draft' === side ? drawn : '', 'draft' === side ? '' : drawn, { ...( inside ? evidence( inside ) : {} ), ...( ( group ) => ( group ? { group } : {} ) )( choiceOf( head, items ) ) } );
 			run = [];
 		};
 		inReading.forEach( ( [ i, alone ] ) => ( alone ? ( run.length && ( i.y - ( run.at( -1 ).y + run.at( -1 ).h ) > 40 ) && out(), run.push( i ) ) : out() ) );
@@ -936,7 +1088,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs, out, unread, left: left.map( ( { i, side, e } ) => ( { e, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
+	return { rows, words, knockOn, pairs, out, unread, unsure, left: left.map( ( { i, side, e } ) => ( { e, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.
