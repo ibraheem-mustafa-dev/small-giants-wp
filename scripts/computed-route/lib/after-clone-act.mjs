@@ -1,13 +1,16 @@
 // The states a visitor makes on a page, made on the draft and the clone alike: scrolling, pressing, pointing, typing. Each returns the
 // views it read, { state, draft, clone, base? }, for after-clone-judge.mjs; a press that does something on one side only is a row of its own.
 // A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
-import { nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
+import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
 import { answered, readPage, setLock } from './after-clone-read.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
 const PRESS_MOST = 36;
+// What closes a part is pressed after everything else in it.
+const CLOSES = /^(close|[×✕✖x])(\s|$)|(\s|^)close(\s|$)|^dismiss/i;
+const ONWARD = /^(next|continue|skip|back|carry on)\b/i;
 // A press the shop answers: what it changes is there only after the answer.
 const SHOP = /cart|basket|\bbag\b|quantity|checkout|coupon|discount|\badd\b|woocommerce/i;
 const both = ( f ) => Promise.all( [ f( 'draft' ), f( 'clone' ) ] );
@@ -33,9 +36,10 @@ function pressables( ns ) {
 		id = id < 0 ? all.push( found ) - 1 : id;
 		const href = found.getAttribute( 'href' ) ?? '';
 		const r = found.getBoundingClientRect();
+		const c = getComputedStyle( found );
 		const field = found.matches( 'select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])' );
 		out[ n ] = {
-			id, words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), field, type: found.type ?? '',
+			id, href: href ? found.href : '', look: [ c.backgroundColor, c.color, c.borderTopColor, c.borderTopWidth, c.borderRadius, c.fontSize ].join( ' ' ), words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), field, type: found.type ?? '',
 			leaves: 'A' === found.tagName && !! href && ! href.startsWith( '#' ) && ! /^javascript:/i.test( href ), off: !! found.disabled || 'true' === found.getAttribute( 'aria-disabled' ),
 			tag: found.tagName, cls: [ ...found.classList ].filter( ( k ) => ! /^cr-ref|^wp-(elements|container)|\d{3,}/.test( k ) ).join( '.' ), form: !! found.closest( 'form' ), w: Math.round( r.width ), h: Math.round( r.height ),
 		};
@@ -116,7 +120,9 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 	const out = { views: [], rows: [], pressed: 0, left: [] };
 	let now = first;
 	const done = new Set();
-	const keyOf = ( v ) => [ v.d.words.replace( /\d+/g, '#' ), v.c.part || v.c.cls, v.d.tag ].join( '|' );
+	// A button that takes the visitor on a step is another press on each step: the step is named by the largest words on show.
+	const stepNow = () => now.draft.items.filter( ( i ) => 'words' === i.kind ).reduce( ( m, i ) => ( parseFloat( i.size ) > parseFloat( m?.size ?? 0 ) ? i : m ), null )?.name ?? '';
+	const keyOf = ( v ) => [ v.d.words.replace( /\d+/g, '#' ), v.c.part || v.c.cls, v.d.tag, ONWARD.test( v.d.words ) ? stepNow() : '' ].join( '|' );
 	const ready = async () => {
 		await both( ( s ) => pages[ s ].page.evaluate( newLayer, true ) );
 		await both( ( s ) => setLock( pages[ s ].page, true ) );
@@ -132,7 +138,8 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 	const queueOf = async ( depth ) => {
 		const list = listed( await controlsOf( pages, now ) ).filter( ( v ) => ! done.has( keyOf( v ) ) );
 		const forms = list.filter( ( v ) => LAST.test( v.d.words ) && ( v.d.form || v.c.form || /submit/.test( v.c.type ) ) );
-		return [ ...list.filter( ( v ) => ! forms.includes( v ) ), ...( depth ? [] : forms ) ];
+		const closes = list.filter( ( v ) => CLOSES.test( v.d.words ) && ! forms.includes( v ) );
+		return [ ...list.filter( ( v ) => ! forms.includes( v ) && ! closes.includes( v ) ), ...( depth ? [] : forms ), ...closes ];
 	};
 	const press = async ( v, depth, trail ) => {
 		done.add( keyOf( v ) );
@@ -229,6 +236,10 @@ export const viewsOf = async ( pages, opt ) => {
 export async function formSteps( pages ) {
 	const out = { views: [], rows: [], left: [] };
 	for ( let step = 2; step < 9; step++ ) {
+		// What a choice looks like once made, and a field once filled.
+		await both( ( s ) => fillVisible( pages[ s ].page ).catch( () => {} ) );
+		await both( ( s ) => quiet( pages[ s ].page ) );
+		out.views.push( { state: 2 === step ? 'form filled' : `form step ${ step - 1 } filled`, ...await viewsOf( pages ) } );
 		const moved = await both( ( s ) => nextStep( pages[ s ].page ).catch( () => false ) );
 		if ( moved[ 0 ] !== moved[ 1 ] ) {
 			out.left.push( `form step ${ step }: the ${ moved[ 0 ] ? 'clone' : 'draft' } would not go on from step ${ step - 1 }` );
@@ -262,7 +273,7 @@ function zoneOf( id ) {
 	let zone = e;
 	for ( let x = e.parentElement; x && x !== window.__pageRoot && x !== document.body; x = x.parentElement ) {
 		const r = x.getBoundingClientRect();
-		if ( r.width > 700 || r.height > 700 ) {
+		if ( r.height > ( r.width > 700 ? 320 : 700 ) ) {
 			break;
 		}
 		zone = x;
@@ -278,7 +289,7 @@ export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 
 	const out = { views: [], left: [], pointed: 0 };
 	const seen = new Set();
 	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => {
-		const k = [ v.block, v.part, v.c.cls, v.d.tag, v.c.w > 250, v.d.w === v.c.w ? '' : v.d.words ].join( '|' );
+		const k = [ v.block, v.part, v.c.cls, v.d.tag, v.c.w > 250, v.d.look, v.c.look, v.d.w === v.c.w ? '' : v.d.words ].join( '|' );
 		const n = ( [ ...seen ].filter( ( x ) => x.startsWith( `${ k }#` ) ) ).length;
 		return ! v.d.off && ! v.c.off && n < 2 && seen.add( `${ k }#${ n }` );
 	} );
@@ -335,4 +346,103 @@ export async function scrolled( pages, by ) {
 	await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 	await both( ( s ) => quiet( pages[ s ].page, 300 ) );
 	return views;
+}
+
+// In-page, on the draft: signs in with the draft's own form, which keeps what is typed in the browser. False when no form was found.
+function draftSignIn() {
+	const pass = [ ...document.querySelectorAll( 'input[type=password]' ) ].find( ( e ) => e.checkVisibility() );
+	const mail = [ ...( pass?.closest( 'form,section,main' ) ?? document ).querySelectorAll( 'input[type=email],input[type=text]' ) ].find( ( e ) => e.checkVisibility() );
+	if ( ! pass || ! mail ) {
+		return false;
+	}
+	for ( const [ e, v ] of [ [ mail, 'visitor@example.com' ], [ pass, 'practice-only-1' ] ] ) {
+		Object.getOwnPropertyDescriptor( HTMLInputElement.prototype, 'value' ).set.call( e, v );
+		e.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		e.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	}
+	const on = [ ...( pass.closest( 'form' ) ?? document ).querySelectorAll( 'button,[role=button],input[type=submit]' ) ].filter( ( e ) => e.checkVisibility() && /^(sign|log) ?in\b/i.test( ( e.innerText || e.value ).trim() ) );
+	on.at( -1 )?.click();
+	return !! on.length;
+}
+const atRest = async ( pages ) => {
+	await both( ( s ) => answered( pages[ s ].page, { quiet: 400 } ) );
+	await both( ( s ) => pages.renew( s ) );
+	await both( ( s ) => quiet( pages[ s ].page ) );
+	await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+};
+export async function signInDraft( pages, address ) {
+	const page = pages.draft.page;
+	if ( ! await page.evaluate( draftSignIn ) ) {
+		// A draft whose sign-in form is on a page of its own, which its account page links to.
+		const to = await page.evaluate( () => [ ...document.querySelectorAll( 'main a[href],a[href]' ) ].find( ( e ) => e.checkVisibility() && /^(sign|log) ?in\b/i.test( e.innerText.trim() ) )?.href ?? '' );
+		if ( ! to || new URL( to ).origin !== new URL( address ).origin ) {
+			return false;
+		}
+		await page.goto( to, { waitUntil: 'load' } );
+		await page.waitForFunction( () => [ ...document.querySelectorAll( 'input[type=password]' ) ].some( ( e ) => e.checkVisibility() ), null, { timeout: 10000 } ).catch( () => {} );
+		if ( ! await page.evaluate( draftSignIn ) ) {
+			return false;
+		}
+		await page.waitForTimeout( 1200 );
+		await pages.draft.h.goto( address );
+	}
+	await page.waitForTimeout( 400 );
+	await atRest( pages );
+	await pages.reroot();
+	return ! await page.evaluate( () => [ ...document.querySelectorAll( 'main a,main button,input[type=password]' ) ].some( ( e ) => e.checkVisibility() && ( 'INPUT' === e.tagName || /^(sign|log) ?in\b/i.test( e.innerText.trim() ) ) ) );
+}
+
+// The clone keeps some parts of a page at an address of their own under the page's (an account's orders, a forgotten password) where the draft
+// changes in place: each is opened by its own link on the clone and by the same button on the draft. `start` puts both back at the first part.
+export async function followTour( pages, { start, trail = '', most = 10, never = NEVER } ) {
+	const out = { views: [], left: [] };
+	const seen = new Set();
+	const under = ( v ) => {
+		const [ to, now ] = [ v.c.href, pages.clone.page.url() ].map( ( u ) => ( URL.canParse( u ) ? new URL( u ) : null ) );
+		return to && now && to.origin === now.origin && ! to.hash && to.pathname !== now.pathname && to.pathname.startsWith( pages.under ) && ! never.test( v.d.words ) && ! never.test( v.c.words ) && ! /log-?out/i.test( to.href ) ? to.pathname.replace( /\d+/g, '#' ) : '';
+	};
+	const linked = async ( views ) => ( await controlsOf( pages, views ) ).map( ( v ) => ( { ...v, path: under( v ) } ) ).filter( ( v ) => v.path && ! seen.has( v.path ) );
+	const follow = async ( v, state ) => {
+		seen.add( v.path );
+		await both( ( s ) => ( 'draft' === s ? pages.draft.page.evaluate( ( id ) => window.__pressed[ id ].click(), v.d.id ) : pages.clone.h.goto( v.c.href ) ) );
+		await pages.draft.page.waitForTimeout( 300 );
+		await atRest( pages );
+		await pages.reroot();
+		const views = await viewsOf( pages );
+		out.views.push( { state, ...views } );
+		return views;
+	};
+	const first = await viewsOf( pages );
+	const names = ( await linked( first ) ).map( ( v ) => v.path );
+	for ( const path of names.slice( 0, most ) ) {
+		try {
+			await start();
+			const v = ( await linked( await viewsOf( pages ) ) ).find( ( x ) => x.path === path );
+			if ( ! v ) {
+				continue;
+			}
+			const state = `${ trail }after pressing "${ v.d.words }"`;
+			const views = await follow( v, state );
+			const inner = ( await linked( views ) ).find( ( x ) => ! names.includes( x.path ) );
+			inner && await follow( inner, `${ state }, after pressing "${ inner.d.words }"` );
+		} catch ( e ) {
+			out.left.push( `${ path }: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 120 ) }` );
+		}
+	}
+	return out;
+}
+
+// Types words nothing matches into a page's own search field.
+export async function searchNothing( pages, first ) {
+	const field = ( await controlsOf( pages, first ) ).find( ( v ) => v.d.field && v.c.field && /search|text/.test( v.d.type ) && /search|find|looking for/i.test( `${ v.d.words } ${ v.c.words } ${ v.c.cls } ${ v.part } ${ v.name ?? '' }` ) );
+	if ( ! field ) {
+		return [];
+	}
+	await both( ( s ) => pages[ s ].page.evaluate( ( id ) => {
+		const e = window.__pressed[ id ];
+		Object.getOwnPropertyDescriptor( HTMLInputElement.prototype, 'value' ).set.call( e, 'zzqqxx' );
+		e.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+	}, field[ 'draft' === s ? 'd' : 'c' ].id ) );
+	await atRest( pages );
+	return [ { state: 'searching for words nothing matches', ...await viewsOf( pages ) } ];
 }

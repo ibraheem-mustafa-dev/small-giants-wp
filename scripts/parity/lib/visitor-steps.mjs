@@ -15,7 +15,7 @@ const forward = async ( page ) => {
 	return null;
 };
 
-async function fillVisible( page ) {
+export async function fillVisible( page ) {
 	const typed = { email: 'visitor@example.com', tel: '07123456789', number: '1', date: '2027-01-15', time: '10:00', url: 'https://example.com' };
 	for ( const e of await page.locator( 'main input:visible, main textarea:visible' ).all() ) {
 		const f = await e.evaluate( ( x ) => ( { type: x.type, value: x.value, said: `${ x.name } ${ x.autocomplete } ${ x.placeholder } ${ x.labels?.[ 0 ]?.textContent ?? x.parentElement?.textContent ?? '' }`.toLowerCase() } ) ).catch( () => null );

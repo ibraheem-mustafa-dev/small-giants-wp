@@ -447,6 +447,10 @@ export function ownFaults( draft, clone ) {
 			looks.push( { pair: [ d, c ], prop: 'covered by something else', from: !! d.hidden, to: !! c.hidden } );
 		}
 	}
+	// A box takes its mouse shape to everything in it: said once, on the outermost.
+	const shaped = looks.filter( ( l ) => 'mouse shape' === l.prop );
+	const inIt = ( o, i ) => o !== i && o.x <= i.x + 1 && o.y <= i.y + 1 && o.x + o.w >= i.x + i.w - 1 && o.y + o.h >= i.y + i.h - 1 && o.w * o.h > i.w * i.h;
+	shaped.filter( ( l ) => shaped.some( ( o ) => 'box' === o.pair[ 0 ].kind && o.from === l.from && o.to === l.to && inIt( o.pair[ 0 ], l.pair[ 0 ] ) ) ).forEach( ( l ) => looks.splice( looks.indexOf( l ), 1 ) );
 	// Part of a line that looks another way than the line does on the other side (a link inside a sentence).
 	for ( const [ d, c ] of pieces ) {
 		for ( const prop of [ 'size', 'weight', 'font', 'slant', 'caps', 'colour', 'line' ] ) {
@@ -657,7 +661,7 @@ export function ownFaults( draft, clone ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs: pairs.length };
+	return { rows, words, knockOn, pairs };
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.

@@ -1,7 +1,7 @@
 // Reads one surface of the clone beside its draft, in every state that applies: the jobs of a surface, and what one job does. A job
 // opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
 import { openSide, readPage, rootOf, setLock, settle, signature } from './after-clone-read.mjs';
-import { focusTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled } from './after-clone-act.mjs';
+import { focusTour, followTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled, searchNothing, signInDraft, viewsOf } from './after-clone-act.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
@@ -19,7 +19,7 @@ export const ownWidths = ( intake ) => {
 };
 
 // Every job of a surface, the longest first.
-export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
+export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false } ) {
 	const jobs = [];
 	const missing = [];
 	const fits = ( w ) => ! notApplicableAt( cfg, w );
@@ -27,9 +27,11 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
 	if ( act ) {
 		for ( const w of ACT_WIDTHS.filter( ( x ) => widths.includes( x ) && fits( x ) ) ) {
 			jobs.push( { key, kind: 'press', width: w } );
+			account && jobs.push( { key, kind: 'parts', width: w }, ...( member ? [ { key, kind: 'member', width: w } ] : [] ) );
 			1440 === w && jobs.push( { key, kind: 'point', width: w, part: 0, parts: 2 }, { key, kind: 'point', width: w, part: 1, parts: 2 } );
 		}
 	}
+	account && ! member && ! signedOut && missing.push( { surface: key, state: 'signed in', width: null, why: 'no practice sign-in was given (--signed-in)' } );
 	// A state only the draft is put in by the walker (a component's own switch) has no second side here: where a button leads to it, pressing
 	// that button on both sides reads it. A state that is another width's layout is read at that width.
 	const alone = ( s ) => /^async \(\s*\w*\s*\) => \{\s*\}$/.test( String( s.live ?? 'async () => {}' ) ) && ! EMPTY.test( s.name );
@@ -50,8 +52,9 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
 }
 
 // Opens both sides of a surface at a width, in a named state (the first when none), at rest and ready to read.
-async function open( browser, surface, { width, state = null, fresh = false } ) {
-	const { cfg, draftUrl, liveUrl, basket, cookies } = surface;
+async function open( browser, surface, { width, state = null, fresh = false, member = false } ) {
+	const { cfg, draftUrl, liveUrl, basket } = surface;
+	const cookies = member ? surface.cookies : null;
 	const first = cfg.states[ 0 ];
 	const one = async ( s, to = state ) => {
 		const empty = EMPTY.test( to?.name ?? '' );
@@ -73,6 +76,7 @@ async function open( browser, surface, { width, state = null, fresh = false } ) 
 		throw bad.reason;
 	}
 	const pages = { draft: opened[ 0 ].value, clone: opened[ 1 ].value };
+	pages.under = new URL( liveUrl ).pathname;
 	pages.close = () => both( ( s ) => pages[ s ].close() );
 	// Goes back to the page as it was first opened, in the same browser session.
 	pages.reload = () => both( async ( s ) => {
@@ -93,6 +97,8 @@ async function open( browser, surface, { width, state = null, fresh = false } ) 
 			await pages[ s ].page.evaluate( layersKnown, true );
 		}
 	};
+	// The part to read is found again after a page was taken elsewhere or drawn anew.
+	pages.reroot = () => both( ( s ) => rootOf( pages[ s ], cfg ) );
 	return pages;
 }
 
@@ -111,7 +117,7 @@ export async function runJob( browser, surface, job ) {
 	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing' }[ kind ];
 	let pages;
 	try {
-		pages = await open( browser, surface, { width, state, fresh: 'press' === kind } );
+		pages = await open( browser, surface, { width, state, fresh: 'press' === kind, member: 'member' === kind } );
 	} catch ( e ) {
 		miss( name, `the page did not open: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
 		return out;
@@ -126,6 +132,25 @@ export async function runJob( browser, surface, job ) {
 		const first = { draft, clone };
 		if ( 'rest' === kind || 'state' === kind ) {
 			out.views.push( { state: name, ...first, sign: { draft: signature( draft ), clone: signature( clone ) } } );
+			return out;
+		}
+		if ( 'parts' === kind || 'member' === kind ) {
+			const member = 'member' === kind;
+			if ( member && ! await signInDraft( pages, surface.draftUrl ) ) {
+				miss( 'signed in', 'the draft\'s own sign-in form did not sign in' );
+				return out;
+			}
+			if ( member ) {
+				out.views.push( { state: 'signed in', ...await viewsOf( pages ) } );
+			}
+			const start = async () => {
+				await pages.reload();
+				member && await signInDraft( pages, surface.draftUrl );
+			};
+			const f = await followTour( pages, { start, trail: member ? 'signed in, ' : '' } );
+			out.views.push( ...f.views );
+			f.left.length && miss( member ? 'signed in' : 'parts of the page', `not opened: ${ f.left.join( '; ' ) }` );
+			member && miss( 'signed in: pressing and pointing', 'the pages of a signed-in customer are read as they open; nothing on them is pressed or pointed at' );
 			return out;
 		}
 		if ( 'point' === kind ) {
@@ -147,6 +172,10 @@ export async function runJob( browser, surface, job ) {
 		out.rows.push( ...p.rows );
 		out.pressed = p.pressed;
 		p.left.length && miss( 'pressing', `not pressed: ${ p.left.slice( 0, 12 ).join( '; ' ) }` );
+		if ( first.draft.items.some( ( i ) => 'field' === i.kind ) && ! surface.shopForm ) {
+			await pages.reload();
+			out.views.push( ...await searchNothing( pages, await viewsOf( pages ) ) );
+		}
 		const form = first.draft.items.some( ( i ) => 'field' === i.kind && ! /search|quantity|qty/i.test( i.name ) ) && ! surface.shopForm;
 		if ( form ) {
 			await pages.reload();

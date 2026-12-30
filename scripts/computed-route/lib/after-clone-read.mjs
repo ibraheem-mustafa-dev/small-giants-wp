@@ -15,6 +15,8 @@ const LOAD_MS = 45000;
 // What the shop would store or send: a basket is the visitor's own (its requests go through); an order, a payment and a form's send are answered here.
 const BASKET = /\/wc\/store\/(v1\/)?(cart|batch)|\/sgs\/v1\/cart\b|wc-ajax=(?!checkout)|add-to-cart/;
 const ORDER = /\/checkout(\b|%2F)|wc-ajax=checkout|order-received/;
+// Reading by POST: a list too long for an address.
+const READS = /\/sgs\/v1\/[\w/-]*cards\b/;
 export const ANSWER = JSON.stringify( { success: true, submissionId: 1, message: '', data: {} } );
 
 export async function holdSends( page ) {
@@ -26,7 +28,7 @@ export async function holdSends( page ) {
 		}
 		const batch = /batch/.test( url ) && /checkout/.test( q.postData() ?? '' );
 		const own = BASKET.test( `${ url } ${ q.postData()?.slice( 0, 2000 ) ?? '' }` ) && ! batch && ! ( ORDER.test( new URL( url ).pathname ) && ! /cart/.test( url ) );
-		return own ? route.fallback() : route.fulfill( { status: 200, contentType: 'application/json', body: ANSWER } );
+		return own || READS.test( decodeURIComponent( url ) ) ? route.fallback() : route.fulfill( { status: 200, contentType: 'application/json', body: ANSWER } );
 	} );
 }
 
@@ -38,6 +40,13 @@ function setRoot( [ find, not ] ) {
 	};
 	const all = [ ...document.querySelectorAll( find ) ];
 	window.__visitorRoot = all.find( shown ) ?? null;
+	const home = window.__rootHome;
+	if ( window.__visitorRoot?.parentElement ) {
+		window.__rootHome = { of: window.__visitorRoot.parentElement, beside: [ ...window.__visitorRoot.parentElement.children ].filter( ( e ) => e !== window.__visitorRoot ) };
+	} else if ( home?.of.isConnected ) {
+		// The page drew another part in the root's place (signing in does): that part is read, not what stood beside it all along.
+		window.__visitorRoot = [ ...home.of.children ].filter( ( e ) => shown( e ) && ! home.beside.includes( e ) ).sort( ( a, b ) => b.getBoundingClientRect().height - a.getBoundingClientRect().height )[ 0 ] ?? null;
+	}
 	window.__visitorNot = ( not ?? [] ).flatMap( ( s ) => {
 		try {
 			return [ ...document.querySelectorAll( s ) ];
@@ -134,6 +143,12 @@ export async function settle( page, { scroll = true } = {} ) {
 	return { busy };
 }
 
+// In-page: the shape the mouse takes over each thing read.
+const pointers = () => window.__visitorSeen.map( ( e ) => {
+	const c = getComputedStyle( e ).cursor;
+	return /^(auto|default|text|initial)$/.test( c ) ? 'plain' : c;
+} );
+
 const PLACES = [ 'x', 'y', 'w', 'h' ];
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.
 export async function readPage( page, { looks = true, quick = false } = {} ) {
@@ -154,6 +169,8 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 	}
 	const not = new Set( await page.evaluate( outside ) );
 	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
+	const shapes = await page.evaluate( pointers );
+	now.items.forEach( ( i ) => shapes[ i.n ] && ( i[ 'mouse shape' ] = shapes[ i.n ] ) );
 	if ( looks ) {
 		const drawn = now.items.filter( ( i ) => undefined !== i.n && ( /^(picture|icon)$/.test( i.kind ) || isMark( i ) ) );
 		const seen = await page.evaluate( readLooks, drawn.map( ( i ) => ( { n: i.n, turn: i.turn ?? 0, mark: 'words' === i.kind ? i.name : '' } ) ) );

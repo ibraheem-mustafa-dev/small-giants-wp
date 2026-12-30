@@ -14,7 +14,7 @@ export const PROPERTIES = {
 	border: [ 'border', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-style', 'border-bottom-style', 'outline' ],
 	corners: [ 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius' ], shadow: [ 'box-shadow' ], weight: [ 'font-weight' ], font: [ 'font-family' ], slant: [ 'font-style' ],
 	spacing: [ 'letter-spacing' ], caps: [ 'text-transform' ], line: [ 'text-decoration-line', 'text-decoration' ], opacity: [ 'opacity' ], fit: [ 'object-fit' ], turn: [ 'transform', 'rotate' ], hinted: [ 'placeholder' ], hint: [ 'placeholder', '::placeholder', 'color' ], value: [ 'value' ], filter: [ 'filter' ], cut: [ 'overflow' ], words: [ 'text', 'content' ], pads: [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
-	'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
+	'mouse shape': [ 'cursor' ], 'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
 	'missing on the clone': [ 'presence', 'display', 'text' ], 'not in the draft': [ 'presence', 'display', 'text' ],
 };
 const partName = ( cls ) => ( /__([a-z0-9-]+)/.exec( cls ?? '' )?.[ 1 ] ?? '' );
@@ -28,14 +28,26 @@ export function agreed( entries, row, { width, state } ) {
 	for ( const e of entries ) {
 		const m = /^(?:style:|box:)?([\w-]+)(?:\s+"(.+)")?$/.exec( e.property ?? '' );
 		const prop = '*' === e.property ? '*' : m?.[ 1 ];
+		if ( e.snap ) {
+			// Between the draft's own width threshold and the tier it was snapped to, the two lay the thing out in different ways.
+			if ( e.node === row.ref && ! looksOnly( row ) && width >= Math.min( e.snap.draft, e.snap.tier ) - 1 && width <= Math.max( e.snap.draft, e.snap.tier ) ) {
+				return { id: e.id, reason: e.reason };
+			}
+			continue;
+		}
+		const cls = e.block && blockClass( e.block );
 		const onNode = '*' === e.node || e.node === row.ref || ( String( e.node ).includes( '/' ) && blockClass( e.node ) === row.block );
-		const onBlock = ! e.block || ( blockClass( e.block ) === row.block && partCovers( e.part, part ) ) || ( e.on && String( row.part ).includes( e.on ) );
+		const onBlock = ! e.block || ( ( cls === row.block || String( row.part ).startsWith( `${ cls }__` ) ) && partCovers( e.part, part ) ) || ( e.on && String( row.part ).includes( e.on ) );
 		const onPath = undefined === e.path || ( '' === e.path ? ! part : !! row.part && e.path.includes( row.part ) );
-		const named = ! m?.[ 2 ] || String( row.name ).toLowerCase().includes( m[ 2 ].toLowerCase() );
+		const said = String( row.name ).toLowerCase();
+		const named = ! m?.[ 2 ] || m[ 2 ].toLowerCase().split( /\s+/ ).every( ( w ) => said.includes( w ) );
+		const byName = !! m?.[ 2 ] && said === m[ 2 ].toLowerCase();
+		// An entry about a thing's content covers the thing being there on one side only when it names the thing.
+		const there = 'content' === prop && !! m?.[ 2 ] && /^(missing|not in)/.test( row.what );
 		const inState = '*' === e.state || ( 'hover' === e.state ? hover : ! hover );
 		// An entry that says neither element nor name rules on a whole page, which a row of one thing is not.
 		const tied = '*' !== e.node || e.block || e.on || m?.[ 2 ];
-		if ( ! tied || ! onNode || ! onBlock || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! props.includes( prop ) ) ) {
+		if ( ! tied || ! onNode || ( ! onBlock && ! byName ) || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! there && ! props.includes( prop ) ) ) {
 			continue;
 		}
 		const want = e.expected?.value;
@@ -73,6 +85,10 @@ export function actedFaults( view ) {
 	const said = new Set();
 	for ( const [ [ i, j ], a, b ] of off ) {
 		const [ from, to ] = [ way( a ), way( b ) ];
+		// A form that is still coming in when its field is typed in moves by itself, not because of the typing.
+		if ( /^typing/.test( view.state ) && i.w * i.h > 60000 && 'box' === i.kind ) {
+			continue;
+		}
 		if ( from === to || said.has( `${ from }|${ to }` ) || said.size > 1 ) {
 			continue;
 		}
@@ -84,6 +100,15 @@ export function actedFaults( view ) {
 
 // The rows of one view.
 export function viewFaults( view ) {
+	const f = facts( view );
+	if ( ! /^signed in/.test( view.state ) ) {
+		return f;
+	}
+	// Each side is signed in as its own practice customer, so names, orders, dates and amounts differ by right: they are handed to a person.
+	const own = f.rows.filter( ( r ) => 'words' === r.what || ( /^(missing on|not in)/.test( r.what ) && 'words' === r.kind && /\d|@/.test( `${ r.draft }${ r.clone }` ) ) );
+	return { ...f, rows: f.rows.filter( ( r ) => ! own.includes( r ) ), words: own.map( ( r ) => [ r.draft, r.clone ].map( ( w ) => String( w ).replace( /^words [\d. x]+: /, '' ) || 'nothing' ).join( ' -> ' ) ) };
+}
+function facts( view ) {
 	if ( view.base ) {
 		return { rows: actedFaults( view ), knockOn: 0 };
 	}

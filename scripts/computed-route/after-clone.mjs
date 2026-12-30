@@ -21,6 +21,7 @@ import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
+import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -66,16 +67,19 @@ export async function read( args, log = console.log ) {
 	const { chromium } = await import( pathToFileURL( playwrightIndex( { here: HERE } ) ) ).then( ( m ) => m.default ?? m );
 	const site = await siteSurfaces( { repo: args.repo, client: args.client, origin: args.open, only: args.surfaces } );
 	const cookies = args.signedIn ? cookiesOf( args.signedIn, site.home ) : null;
-	site.surfaces.forEach( ( s ) => ( s.cookies = cookies && /account|header/.test( `${ s.key } ${ s.liveUrl }` ) ? cookies : null ) );
+	const isAccount = ( s ) => /account|sign-?in/.test( `${ s.key } ${ s.liveUrl }` );
+	// The sign-in page of a site that also has an account page is not opened signed in: a signed-in customer never sees it.
+	const mine = site.surfaces.filter( ( s ) => /account/.test( s.key ) );
+	site.surfaces.forEach( ( s ) => ( s.cookies = ( mine.length ? mine.includes( s ) : isAccount( s ) ) ? cookies : null ) );
 	const own = ownWidths( readJson( path.join( args.repo, 'sites', args.client, 'build', 'intake', 'intake.json' ) ) );
 	const missing = [ ...site.missing ];
 	const jobs = [];
 	for ( const s of site.surfaces ) {
-		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest } );
+		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies } );
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
 	}
-	const RANK = { press: 0, point: 1, state: 2, rest: 3 };
+	const RANK = { press: 0, member: 0, parts: 0, point: 1, state: 2, rest: 3 };
 	jobs.sort( ( a, b ) => RANK[ a.kind ] - RANK[ b.kind ] );
 	const views = path.join( args.out, 'views' );
 	fs.mkdirSync( views, { recursive: true } );
@@ -117,9 +121,12 @@ export function judged( folder, entries ) {
 	}
 	const all = got.rows.map( ( r ) => ( { ...r, rest: false } ) );
 	let knockOn = 0;
+	const things = new Map();
 	for ( const v of got.index ) {
 		const f = viewFaults( readView( path.join( folder, 'views', `${ v.file }.json.gz` ) ) );
 		knockOn += f.knockOn;
+		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
+		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
 		all.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
 	const used = new Map();
@@ -137,7 +144,7 @@ export function judged( folder, entries ) {
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index: got.index, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: got.index.length }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index: got.index, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: got.index.length }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
 }
 
 // The site the newest run of the client wrote to.
@@ -148,7 +155,9 @@ function siteOf( buildDir ) {
 export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
-	const { index, ...result } = judged( args.out, entries );
+	const { index, things, ...result } = judged( args.out, entries );
+	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
+	result.items = judgeItems( itemsFor( { root: path.resolve( HERE, '..', '..' ), client: args.client } ), { things: [ ...things.values() ], faults: result.faults, agreed: result.agreed, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
 	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );
@@ -164,6 +173,8 @@ export async function judge( args, log = console.log ) {
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
 	log( `${ c.faults } faults (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
+	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
+	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
 	for ( const [ said, w ] of [ [ 'the last clone', result.worse ], [ 'the fixed reference', result.worseThanReference ] ] ) {
 		w && log( w.unread ? `against ${ said }: not compared, ${ w.unread }` : `against ${ said } (${ w.against.from }): ${ w.rows.length } new, worse or wrong in another way, ${ w.readingsCured } readings cured, ${ w.notCompared.length } not compared this time, ${ w.otherState.length } read in another state` );
