@@ -20,7 +20,7 @@ import { argsOf, brokenBy, emptyMain, judged, partBy, stampOf } from '../after-c
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { absentViews, LIMITS, leftBy, limitsOf, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
 import { neverSeen, standInFonts, unfit } from '../lib/after-clone-fit.mjs';
-import { jobsOf } from '../lib/after-clone-surface.mjs';
+import { isBag, jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from '../lib/after-clone-agreed.mjs';
 import { isLook, ledApart, startIn } from '../lib/after-clone-scene.mjs';
@@ -909,6 +909,15 @@ test( 'pages are pressed at the three widths, and a state the walker sets in the
 	assert.equal( jobsOf( { key: 'help', cfg, act: false } ).missing[ 0 ].state, 'topic chosen' );
 } );
 
+test( 'the header\'s basket button is opened with goods in the basket too, at every pressed width, by its words, its label or its part', () => {
+	const cfg = { states: [ { name: 'rest' } ], auto: {} };
+	assert.deepEqual( jobsOf( { key: 'header', cfg, bag: true } ).jobs.filter( ( j ) => 'bag' === j.kind ).map( ( j ) => j.width ), [ 1440, 768, 375 ] );
+	assert.equal( jobsOf( { key: 'header', cfg } ).jobs.filter( ( j ) => 'bag' === j.kind ).length, 0 );
+	const c = ( o ) => ( { words: '1', label: '', cls: '', ...o } );
+	assert.ok( isBag( { d: c( { words: 'BAG 1' } ), c: c(), part: '' } ) && isBag( { d: c(), c: c( { label: 'Open the basket' } ), part: '' } ) && isBag( { d: c(), c: c(), part: 'sgs-cart__toggle' } ) );
+	assert.ok( ! isBag( { d: c( { words: 'Baggy jumpers' } ), c: c( { words: 'Menu' } ), part: 'sgs-button' } ) );
+} );
+
 test( 'a state set in the draft alone is found in the pressed view that shows it, and never taken for the page at rest when one line of it differs', () => {
 	const lines = Array.from( { length: 20 }, ( _, i ) => text( `Line ${ i }`, 10 + ( 30 * i ) ) );
 	const [ rest, pressed ] = [ page1( ...lines ), page1( ...lines, text( 'Thank you', 700 ) ) ];
@@ -1231,6 +1240,8 @@ test( 'a view that was taken and is no longer there is named: by its index entry
 	assert.deepEqual( absentViews( { ...got, index: [ v( 'a' ) ] } ), [ { surface: 'shop', state: 'b', width: 1440 } ] );
 	assert.deepEqual( absentViews( { ...got, openings: [ ...got.openings, { surface: 'cart', kind: 'rest', width: 375 } ] } ), [ { surface: 'cart', state: 'rest', width: 375, whole: true } ] );
 	assert.equal( absentViews( { ...got, index: [ v( 'a' ) ], times: [ { surface: 'shop', kind: 'press', width: 1440, views: 2 } ] } ).length, 1, 'a reading that kept only a count' );
+	const listed = { ...got, surfaces: [ 'shop', 'cart', 'blog' ] };
+	assert.deepEqual( absentViews( listed, undefined, ( x ) => 'blog' !== x ), [ { surface: 'cart', state: 'the whole page', width: null, unopened: true } ], 'a page of the list nothing opened; one a ruling leaves out is no gap' );
 } );
 
 test( 'the result hands a person what it could not say itself, each kind with its reason and count', () => {

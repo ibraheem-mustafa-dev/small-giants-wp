@@ -48,7 +48,7 @@ function pressables( ns ) {
 			return Math.max( q.width * q.height, 'absolute' === getComputedStyle( a, '::after' ).position ? z || 0 : 0 ) > 0.8 * r.width * r.height;
 		} );
 		out[ n ] = {
-			id, href: href ? found.href : '', look: [ c.backgroundColor, c.color, c.borderTopColor, c.borderTopWidth, c.borderRadius, c.fontSize ].join( ' ' ), words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), field, type: found.type ?? '',
+			id, href: href ? found.href : '', look: [ c.backgroundColor, c.color, c.borderTopColor, c.borderTopWidth, c.borderRadius, c.fontSize ].join( ' ' ), words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), label: found.getAttribute( 'aria-label' ) ?? '', field, type: found.type ?? '',
 			leaves: ( !! over && ! /^(#|javascript:)/i.test( over.getAttribute( 'href' ) ) ) || 'A' === found.tagName && !! href && ! href.startsWith( '#' ) && ! /^javascript:/i.test( href ), off: !! found.disabled || 'true' === found.getAttribute( 'aria-disabled' ),
 			tag: found.tagName, cls: [ ...found.classList ].filter( ( k ) => ! /^cr-ref|^wp-(elements|container)|\d{3,}/.test( k ) ).join( '.' ), form: !! found.closest( 'form' ), w: Math.round( r.width ), h: Math.round( r.height ),
 		};
@@ -157,7 +157,7 @@ export function shares( keys, { each = PRESS_SHARE, most = PRESS_MOST } = {} ) {
 }
 
 // `share( lists )`: told once of the controls other openings of the page are to press (`shares`). `only`: this opening is such a one, { mine, all }.
-export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST, share = null, only = null } ) {
+export async function pressTour( pages, first, { reload, never = NEVER, pick = () => true, most = PRESS_MOST, share = null, only = null } ) {
 	// `spared`: what is never pressed, by reason, each named once.
 	const out = { views: [], rows: [], pressed: 0, left: [], spared: new Map() };
 	let now = first;
@@ -191,7 +191,7 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 		}
 	};
 	await ready();
-	const listed = ( list ) => list.filter( ( v ) => ! v.d.field && ! v.d.leaves && ! v.c.leaves && ! v.d.off && ! v.c.off && ! never.test( v.d.words ) && ! never.test( v.c.words ) );
+	const listed = ( list ) => list.filter( ( v ) => ! v.d.field && ! v.d.leaves && ! v.c.leaves && ! v.d.off && ! v.c.off && ! never.test( v.d.words ) && ! never.test( v.c.words ) && pick( v ) );
 	const queueOf = async ( depth ) => {
 		const met = await controlsOf( pages, now );
 		met.forEach( ( v ) => {

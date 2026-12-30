@@ -113,11 +113,11 @@ export async function read( args, log = console.log ) {
 		const part = partsOut( rulings, s.key, s.cfg );
 		s.cfg = part.cfg;
 		missing.push( ...part.missing );
-		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies } );
+		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies, bag: !! s.bag } );
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
 	}
-	const RANK = { press: 0, member: 0, parts: 0, point: 1, state: 2, alone: 2, rest: 3 };
+	const RANK = { press: 0, bag: 0, member: 0, parts: 0, point: 1, state: 2, alone: 2, rest: 3 };
 	jobs.sort( ( a, b ) => RANK[ a.kind ] - RANK[ b.kind ] );
 	const views = path.join( args.out, 'views' );
 	fs.mkdirSync( views, { recursive: true } );
@@ -202,12 +202,12 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	};
 	const fileOf = ( v ) => path.join( folder, 'views', `${ v.file }.json.gz` );
 	const load = ( v ) => readView( fileOf( v ) );
-	for ( const { whole, ...v } of absentViews( got, ( v ) => fs.existsSync( fileOf( v ) ) ) ) {
+	for ( const { whole, unopened, ...v } of absentViews( got, ( v ) => fs.existsSync( fileOf( v ) ), ( x ) => ! leftOut( rulings, x ) ) ) {
 		if ( whole && got.missing.some( ( m ) => m.surface === v.surface && m.width === v.width && /^the reading failed/.test( m.why ) ) ) {
 			continue;
 		}
 		unread.add( `${ viewKey( v ) }|absent ${ unread.size }` );
-		got.missing.push( { ...v, why: whole ? 'this opening was asked for and nothing says it was read' : 'this view was read and is not in the reading' } );
+		got.missing.push( { ...v, why: unopened ? 'this page is on the list of pages to read and nothing says it was ever opened' : whole ? 'this opening was asked for and nothing says it was read' : 'this view was read and is not in the reading' } );
 	}
 	got.index = got.index.filter( ( v ) => fs.existsSync( fileOf( v ) ) );
 	const elsewhere = restApart( got.index, load );

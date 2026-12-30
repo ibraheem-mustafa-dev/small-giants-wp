@@ -28,8 +28,14 @@ export const between = ( list ) => {
 	return at.slice( 1 ).flatMap( ( v, i ) => ( v - at[ i ] > BETWEEN_PX ? [ Math.round( ( v + at[ i ] ) / 2 ) ] : [] ) );
 };
 
+// The filled basket the header's button opens: only a control that names the basket, in its words, its label or its part, is pressed there
+// (on a phone the button may say no more than how many things are in it).
+const FILLED = 'with goods in the basket';
+const NOT_BAG = /check ?out|remove|clear|empty/i;
+export const isBag = ( v ) => /(?<![a-z])(bag|basket|cart)(?![a-z])/i.test( [ v.d.words, v.c.words, v.d.label, v.c.label, v.d.cls, v.c.cls, v.part ].join( ' ' ) );
+
 // Every job of a surface, the longest first.
-export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false } ) {
+export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false, bag = false } ) {
 	const jobs = [];
 	const missing = [];
 	const fits = ( w ) => ! notApplicableAt( cfg, w );
@@ -37,6 +43,7 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 	if ( act ) {
 		for ( const w of ACT_WIDTHS.filter( ( x ) => widths.includes( x ) && fits( x ) ) ) {
 			jobs.push( { key, kind: 'press', width: w } );
+			bag && jobs.push( { key, kind: 'bag', width: w } );
 			account && jobs.push( { key, kind: 'parts', width: w }, ...( member ? [ { key, kind: 'member', width: w } ] : [] ) );
 			1440 === w && jobs.push( { key, kind: 'point', width: w, part: 0, parts: 2 }, { key, kind: 'point', width: w, part: 1, parts: 2 } );
 		}
@@ -129,7 +136,7 @@ export async function runJob( browser, surface, job, more = null ) {
 	const out = { views: [], rows: [], missing: [], alone: [] };
 	const miss = ( state, why ) => out.missing.push( { surface: key, state, width, why } );
 	const state = job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
-	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing' }[ kind ];
+	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', bag: FILLED }[ kind ];
 	let pages;
 	if ( 'alone' === kind ) {
 		// The draft by itself, in a state only the walker can set: kept to be found among the views both sides were read in.
@@ -148,7 +155,7 @@ export async function runJob( browser, surface, job, more = null ) {
 		return out;
 	}
 	try {
-		pages = await open( browser, surface, { width, state, fresh: 'press' === kind, member: 'member' === kind } );
+		pages = await open( browser, 'bag' === kind ? { ...surface, basket: surface.bag } : surface, { width, state, fresh: 'press' === kind, member: 'member' === kind } );
 	} catch ( e ) {
 		miss( name, `the page did not open: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
 		return out;
@@ -182,6 +189,13 @@ export async function runJob( browser, surface, job, more = null ) {
 			out.views.push( ...f.views );
 			f.left.length && miss( member ? 'signed in' : 'parts of the page', `not opened: ${ f.left.join( '; ' ) }` );
 			member && miss( 'signed in: pressing', 'on the pages of a signed-in customer only the menu and the links that open its own parts (orders, addresses, a list, one order) are pressed; every other button there would change the customer and is not' );
+			return out;
+		}
+		if ( 'bag' === kind ) {
+			const p = await pressTour( pages, first, { reload: pages.reload, never: NOT_BAG, pick: isBag, most: 1 } );
+			out.views.push( ...p.views.map( ( v ) => ( { ...v, state: `${ FILLED }, ${ v.state }` } ) ) );
+			out.rows.push( ...p.rows.map( ( r ) => ( { ...r, state: `${ FILLED }, ${ r.state }` } ) ) );
+			miss( FILLED, p.views.length ? 'the panel the header\'s basket button opens was read once; the controls inside it (one more, one fewer, remove) were not pressed' : 'the header\'s basket button opened nothing that could be read on both sides' );
 			return out;
 		}
 		if ( 'point' === kind ) {

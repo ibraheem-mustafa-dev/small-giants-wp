@@ -164,6 +164,8 @@ export async function siteSurfaces( { repo, client, origin = null, only = null, 
 		const own = productEntry.draftIndex !== cart.entry.draftIndex && cart.entry.draftIndex;
 		const basket = basketOf( { home, cart, product: productCfg.live.url, draftProduct: own ? `${ new URL( cart.draftUrl ).origin }/${ encodeURIComponent( productEntry.draftIndex ) }` : null, draftState: own ? null : productCfg.states[ 0 ]?.draft ?? null } );
 		shops.forEach( ( s ) => ( s.basket = basket ) );
+		// A basket the draft fills in the page is one with no page of its own: with goods in it, it is drawn only by the header's own button.
+		basket.first && surfaces.filter( ( s ) => /(^|\/)sgs_header\//.test( s.entry.tree ?? '' ) ).forEach( ( s ) => ( s.bag = basket ) );
 	}
 	return { surfaces, missing, home, close: () => Promise.all( [ ...servers.values() ].map( ( s ) => s?.close() ) ) };
 }

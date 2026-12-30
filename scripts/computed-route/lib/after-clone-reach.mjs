@@ -73,15 +73,18 @@ export function readAs( alone, index, load ) {
 }
 
 // The views the reading was asked for and does not hold: an opening that gave none and says no reason, a view an opening read that the index does
-// not name, and a view the index names that is not on the disk (`there`: whether its file is). `got`: read.json.
-export function absentViews( got, there = () => true ) {
-	const nameOf = ( o ) => o.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', member: 'signed in', parts: 'parts of the page' }[ o.kind ] ?? o.kind;
+// not name, a view the index names that is not on the disk (`there`: whether its file is), and a page of the reading's own list that was never
+// opened (`expected`: whether it should have been; no ruling leaves it out). `got`: read.json.
+export function absentViews( got, there = () => true, expected = () => true ) {
+	const nameOf = ( o ) => o.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', bag: 'with goods in the basket', member: 'signed in', parts: 'parts of the page' }[ o.kind ] ?? o.kind;
 	const keyOf = ( o ) => [ o.surface, o.kind, o.width ].join( '|' );
 	const out = ( got.index ?? [] ).filter( ( v ) => ! there( v ) ).map( ( v ) => ( { surface: v.surface, state: v.state, width: v.width } ) );
 	const took = new Map();
 	( got.times ?? [] ).forEach( ( t ) => ( took.get( keyOf( t ) ) ?? took.set( keyOf( t ), [] ).get( keyOf( t ) ) ).push( t ) );
 	const same = ( a, b ) => keyOf( a ) === keyOf( b ) && ( a.state ?? '' ) === ( b.state ?? '' ) && ( a.part ?? 0 ) === ( b.part ?? 0 );
 	( got.openings ?? [] ).filter( ( o ) => ! ( took.get( keyOf( o ) ) ?? [] ).some( ( t ) => same( t, o ) ) ).forEach( ( o ) => out.push( { surface: o.surface, state: nameOf( o ), width: o.width, whole: true } ) );
+	const opened = new Set( ( got.openings ?? [] ).map( ( o ) => o.surface ) );
+	( got.openings ? got.surfaces ?? [] : [] ).filter( ( x ) => ! opened.has( x ) && expected( x ) ).forEach( ( surface ) => out.push( { surface, state: 'the whole page', width: null, unopened: true } ) );
 	const held = new Map();
 	( got.index ?? [] ).forEach( ( v ) => ( held.get( keyOf( v ) ) ?? held.set( keyOf( v ), [] ).get( keyOf( v ) ) ).push( v.state ) );
 	for ( const [ key, all ] of took ) {
