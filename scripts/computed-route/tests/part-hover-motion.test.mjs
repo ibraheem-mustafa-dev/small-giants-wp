@@ -248,3 +248,22 @@ test( 'MUST FAIL: a wrapper part whose move the root already holds is not writte
 	// With no move on the root, the wrapper part holds it.
 	assert.equal( run( {} ).writes.length, 1 );
 } );
+
+test( 'MUST FAIL: a part read from the same draft element as the block root holds the move alone; the root loses its translate and the timing of it', () => {
+	const lifted = () => ( { sgsMotion: { v: 1, elements: { root: { hover: { state: { values: { translateX: -3, translateY: -3, duration: 200, easing: 'ease' } } } } } } } );
+	const rested = ( at ) => ( { block: 'sgs/buybox', part: PART, selector: '.buybox__add-to-cart', property: 'color', draft: {}, state: 'rest', at: [ at ] } );
+	const node = { index: 0, name: 'sgs/buybox', targets: [], node: { draftRef: { tpl: 'Root>Head@7#0/49#0' } } };
+	const run = ( at, attributes ) => {
+		const flat = [ { name: 'sgs/buybox', attributes } ];
+		const got = partHoverMotionWrites( { looks: [ move(), rested( at ) ], records: [], template: { elements: {} }, rawSnapshot: {}, nodes: [ node ], flat, refOf: () => 'cr-ref-0', mdb, schema } );
+		return { got, doc: flat[ 0 ].attributes.sgsMotion };
+	};
+	const same = run( 'Product>Head@7#0/49#0', lifted() );
+	assert.equal( same.doc.elements.root, undefined );
+	assert.equal( same.doc.elements[ PART ].hover.state.values.translateX, -3 );
+	const painted = lifted();
+	painted.sgsMotion.elements.root.hover.state.values.paintDuration = 200;
+	assert.deepEqual( run( 'Product>Head@7#0/49#0', painted ).doc.elements.root.hover.state.values, { paintDuration: 200 }, 'the root keeps its paint timing' );
+	const other = run( 'Product>Head@7#0/50#0', lifted() );
+	assert.equal( other.doc.elements.root.hover.state.values.translateX, -3, 'a part that is another element leaves the root its move' );
+} );

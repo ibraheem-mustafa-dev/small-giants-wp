@@ -8,7 +8,7 @@
 // One owner per move: a built-in kit button's straight-up lift is its `<prefix>HoverLiftDistance` (lib/fill-builtin-button.mjs::hoverMoveOwner
 // says which of the two holds a move, and leaves the distance unwritten for the motion hover's), so no row arrives here for a move the
 // distance holds, a matched preset gives, or an element whose hover the node's motion document already holds (a wrapper part's on the
-// root); a part whose distance is set is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
+// root; a part read from the block root's own draft element holds the move, and the root's is taken off); a part whose distance is set is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
 // resting transform.
 // Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
 import { elementMotion, paintLayer } from './fill-motion-element.mjs';
@@ -19,6 +19,32 @@ import { writeNode } from './fill-motion.mjs';
 import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { splitList } from './fill-state-motion.mjs';
+
+// The draft element a template finder names, without its entry component (`Root>Head@7#0/4#0` and `Cart>Head@7#0/4#0` are one element).
+const elementOf = ( tpl ) => ( tpl ? String( tpl ).replace( /^[^>/]+/, '' ) : null );
+
+const ROOT_MOVES = /^(?:translate|scale|rotate)/;
+const MOVE_TIMING = /^(?:duration|delay|easing)$/;
+
+// Takes the translate, scale and rotate off a document's root hover, and the movement timing where no movement or size is left to time;
+// a paint timing stays. A hover, and a root, left with nothing goes. Returns whether the root held a move.
+function withoutRootMove( doc ) {
+	const root = doc.elements.root;
+	const state = root?.hover?.state;
+	const maps = state ? [ state.values, ...Object.values( state.devices || {} ) ].filter( Boolean ) : [];
+	if ( ! maps.some( ( v ) => Object.keys( v ).some( ( k ) => ROOT_MOVES.test( k ) ) ) ) {
+		return false;
+	}
+	maps.forEach( ( v ) => Object.keys( v ).filter( ( k ) => ROOT_MOVES.test( k ) ).forEach( ( k ) => delete v[ k ] ) );
+	const timedOnly = maps.every( ( v ) => Object.keys( v ).every( ( k ) => MOVE_TIMING.test( k ) || k.startsWith( 'paint' ) ) );
+	timedOnly && maps.forEach( ( v ) => Object.keys( v ).filter( ( k ) => MOVE_TIMING.test( k ) ).forEach( ( k ) => delete v[ k ] ) );
+	if ( maps.every( ( v ) => ! Object.keys( v ).length ) ) {
+		delete root.hover.state;
+		! Object.keys( root.hover ).some( ( k ) => 'source' !== k ) && delete root.hover;
+		! Object.keys( root ).length && delete doc.elements.root;
+	}
+	return true;
+}
 
 const WIDEST = 1440;
 const TIERS = { tablet: 768, mobile: 375 };
@@ -193,6 +219,14 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 				pending.push( target );
 				mine.set( target, rows );
 				out.notes.push( `${ where }: the draft's hover move ${ move.base } is the part's motion hover${ Object.keys( move.tiers ).length ? ` (${ Object.keys( move.tiers ).join( ', ' ) } differ)` : '' }` );
+			}
+			// A part read from the same draft element as the block root holds that element's move alone: the root's would move it twice,
+			// and everything else the block draws with it. A wrapper part is the other way round (below): the root holds its move.
+			const own = elementOf( rec.node?.draftRef?.tpl );
+			const shared = own && moving.filter( ( l ) => readHere( l ) && ! wrappers.has( l.part ) ).find( ( l ) => looks.some( ( r ) => r.block === block && r.part === l.part && readHere( r ) && r.at?.some( ( a ) => elementOf( a ) === own ) ) );
+			if ( shared && withoutRootMove( doc ) ) {
+				pending.push( 'root' );
+				out.notes.push( `${ refOf( node ) } ${ block } root: the ${ shared.part } part is the same draft element, so the hover move is the part's and the root does not move` );
 			}
 			if ( pending.length ) {
 				const before = out.writes.length;
