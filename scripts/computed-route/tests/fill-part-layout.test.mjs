@@ -330,3 +330,12 @@ test( 'MUST FAIL: a line of words its row stretches is measured from the foot of
 	assert.deepEqual( partLayouts( { layouts, reads: r( 33 ) } ).rules, [], 'two lines of words fill their box' );
 	assert.deepEqual( partLayouts( { layouts, reads: { itemName: r( 21 ).itemName } } ).rules, [], 'no brand drawn' );
 } );
+
+test( 'MUST FAIL: the panel a folding order summary opens stands the draft\'s space below its bar, at the widths that fold', () => {
+	const layouts = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ), 'utf8' ) ).blocks[ 'woocommerce/checkout' ];
+	const folded = ( y ) => ( { 'summary-bar': { 375: [ inst( 'p>0', 0, 0, 340, 56 ) ] }, 'summary-panel': { 375: [ inst( 'p>1', 0, y, 340, 300 ) ] } } );
+	const got = partLayouts( { layouts, reads: folded( 72 ) } );
+	assert.deepEqual( got.rules.map( ( r ) => [ r.sel, r.css ] ), [ [ '.wc-block-components-checkout-order-summary__content.is-open', { 375: { 'margin-top': '16px' } } ] ] );
+	assert.deepEqual( partLayouts( { layouts, reads: folded( 56 ) } ).rules, [], 'a panel drawn flush under its bar takes no margin' );
+	assert.deepEqual( partLayouts( { layouts, reads: { 'summary-panel': { 1440: [ inst( 'p>1', 0, 0, 340, 300 ) ] } } } ).rules, [], 'a layout with no bar takes none' );
+} );
