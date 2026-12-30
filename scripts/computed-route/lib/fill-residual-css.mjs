@@ -63,6 +63,7 @@ import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
 import { textareaBox, ownMarginsInGap } from './fill-own-part-looks.mjs';
+import { ALIGN, CHILD_ALIGN, unlistedAlignment, sameAlignAxis } from './fill-align-row.mjs';
 import { onRootClass, scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
 export { onRootClass };
 import { reachesChildren } from './fill-parent-preset.mjs';
@@ -88,7 +89,6 @@ export const centringShift = ( v ) => {
 	const t = String( v ?? '' ).replace( /\s+/g, '' );
 	return /^(translate[XY]?\((-50%|0(px|%)?)(,(-50%|0(px|%)?))?\))+$/.test( t ) && t.includes( '-50%' );
 };
-const ALIGN = /^(justify-content|align-items|align-content|justify-items|align-self|justify-self)$/;
 // The properties the motion layer holds at rest: its `rest` fields' CSS properties, and `transform` (with `rotate`) where
 // a rest field is a rotation custom property the transform reads (`--sgs-rot-rest`). Read once per database.
 const rests = new WeakMap();
@@ -416,7 +416,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 		return { cls: 'outside', cause: 'default-state: the block paints a state look the draft lacks (the gap is a setting that turns it off)' };
 	}
 	// A position keyword the setting's list of choices cannot hold has no setting: written as CSS with the offsets it places.
-	const unlisted = 'position' === canonicalName( prop ) && / is not one of /.test( reason );
+	// So is an alignment word the list lacks.
+	const unlisted = ( 'position' === canonicalName( prop ) && / is not one of /.test( reason ) ) || unlistedAlignment( row, Object.values( statedValues( row ) ) );
 	// Not a state's look on the root: that is its parts' own (lib/fill-text-home.mjs judges root text at rest only).
 	const unpaired = /^unpaired-part:/.test( reason ) && ! ( row.state && '' === ( row.slot ?? '' ) );
 	if ( ! /^no-setting:/.test( reason ) && ! unlisted && ! unpaired ) {
@@ -1228,7 +1229,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			// A property that lays out the element's children acts only where the block's part lays them out as the draft's
 			// element does: the same display (and flex direction) at every width, by calibration's default paint. An `inline-flex`
-			// or `inline-grid` box lays its children out as a `flex` or `grid` one does.
+			// or `inline-grid` box lays its children out as a `flex` or `grid` one does. `align-items` needs only the same axis on
+			// both boxes, each a flex or grid one.
 			if ( CONTAINER.test( prop ) ) {
 				const differs = widths.map( ( w ) => {
 					const at = reads.widths?.[ w ]?.[ target.id ] || {};
@@ -1237,7 +1239,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 					// A row gap of nothing from a draft block onto the block's column closes the column's own gap.
 					const closes = 'row-gap' === prop && 'block' === draft.display && zeroGapOnClone( { prop, value: all[ w ], children: at.layoutChildren, cal, slot: target.slot, width: w } );
 					const off = closes ? [] : keys.filter( ( k ) => undefined === draft[ k ] || innerDisplay( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== innerDisplay( draft[ k ] ) );
-					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
+					const alike = 'align-items' === prop && sameAlignAxis( draft, ( k ) => paintAt( cal, target.slot, k, w )?.value );
+					return off.length && ! alike ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
 				} ).filter( Boolean );
 				if ( differs.length ) {
 					refuse( r, `${ prop } lays out children, and the block's part lays them out differently from the draft's element (${ differs.join( '; ' ) })` );
@@ -1334,6 +1337,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				continue;
 			}
 			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			// A block's own layout can set the children's alignment, which outranks the row's: an alignment word no setting holds is
+			// written on the direct children too.
+			const child = ! r.pin && ! state && ! cssSlot.includes( '::' ) && unlistedAlignment( row, Object.values( statedValues( row ) ) ) ? CHILD_ALIGN[ prop ] : undefined;
+			child && decls.push( { goesWith: prop, r: { row: { ...row, property: child }, target, pin: true }, prop: child, state, pseudo, guard, over, slot: `${ cssSlot } > *`.trim(), ranges, widths: stated, refs } );
 			// A margin of the block's own between two children the gap spaces goes with the gap (lib/fill-own-part-looks.mjs).
 			for ( const m of state ? [] : ownMarginsInGap( { prop, slot: cssSlot, cal, widths: stated, targets: rec.targets, reads } ) ) {
 				decls.push( { r: { row: { ...row, property: m.prop }, target, pin: true }, prop: m.prop, state, pseudo, guard, over, slot: m.slot, ranges: ranges.map( ( s ) => ( { range: s.range, value: '0px' } ) ), widths: stated, refs: [], goesWith: prop } );
@@ -1345,7 +1352,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 		}
 		// A rule written on a repeated part's class paints every copy, so a property that lays out children, once refused on any copy,
-		// is written on none; what is written only with it (`goesWith`: the margins a gap takes off) goes too, under its one refusal.
+		// is written on none; what is written only with it (`goesWith`: the margins a gap takes off, the children's own alignment) goes too, under its one refusal.
 		const copyKey = ( slot, prop, state ) => JSON.stringify( [ LOOSE( slot ), prop, state ?? null ] );
 		const refusedCopies = new Set( out.refused.filter( ( x ) => x.node === refOf( node ) && /:nth-of-type\(/.test( x.slot ) ).map( ( x ) => copyKey( x.slot, canonicalName( x.property ), x.state ) ) );
 		decls.splice( 0, decls.length, ...decls.filter( ( d ) => {
