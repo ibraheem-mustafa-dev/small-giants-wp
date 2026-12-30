@@ -17,7 +17,7 @@
 //     written all the same.
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
-import { apartFromHolder } from './part-holder.mjs';
+import { apartFromHolder } from './part-holder.mjs'; import { ownPointer } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
@@ -39,7 +39,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
 // of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
 const PART_PROPS = [
-	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom', 'font-variant-numeric',
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom', 'font-variant-numeric', 'cursor',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
@@ -50,7 +50,7 @@ export const READ_PROPS = [ ...new Set( [ ...DEFAULT_PROPS.filter( ( p ) => ! /^
 export const FAMILY = {
 	color: 'colour', 'background-color': 'colour', 'border-color': 'colour', 'border-top-color': 'colour', 'border-right-color': 'colour', 'border-bottom-color': 'colour', 'border-left-color': 'colour',
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
-	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-wrap': 'keyword', 'flex-grow': 'keyword', position: 'keyword', 'font-variant-numeric': 'keyword',
+	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-wrap': 'keyword', 'flex-grow': 'keyword', position: 'keyword', 'font-variant-numeric': 'keyword', cursor: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
 	'stroke-width': 'length', width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'margin-left': 'length', 'margin-right': 'length', 'padding-top': 'length', 'padding-right': 'length', 'padding-bottom': 'length', 'padding-left': 'length', 'border-top-width': 'length', 'border-right-width': 'length', 'border-bottom-width': 'length', 'border-left-width': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
@@ -117,7 +117,7 @@ const UA_BUTTON_PADDING = { top: 1, right: 6, bottom: 1, left: 6 };
 const BORDER_SIDE = { border: 'top', 'border-top': 'top', 'border-bottom': 'bottom', 'border-top-style': 'top' };
 
 // A value that paints nothing (the CSS initial of a look): never written.
-const INITIAL = { 'font-style': 'normal', 'text-transform': 'none', 'text-decoration': 'none', 'text-align': 'left', 'box-shadow': 'none' };
+const INITIAL = { 'font-style': 'normal', 'text-transform': 'none', 'text-decoration': 'none', 'text-align': 'left', 'box-shadow': 'none', cursor: 'auto' };
 // A position is read as whether the part takes room in its parent's flow: static, relative and sticky keep its place (`static`),
 // absolute and fixed lift it out (`absolute`), so a count nudged in place reads the same as one left in place. `static` is a
 // value, not a look that paints nothing: a count in the flow on a desktop and on the corner on a phone writes both devices.
@@ -1206,7 +1206,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		}
 		// A current-state part's other looks are its menu item's, held by that part's rest settings: no Custom CSS row for them.
 		const drawnOutside = look.some( ( r ) => r.css_element === loc.insideOf && ! r.css_state ) && oneWithHolder( part, loc.insideOf, reads );
-		partRows.some( ( r ) => ! r.css_state ) && out.noSetting.push( ...noSettingFor( { block, part, partRows, instances, selector: selectorOf( part ) } ).filter( ( n ) => ! ( drawnOutside && BOX_PAINT.has( n.property ) ) ) );
+		partRows.some( ( r ) => ! r.css_state ) && out.noSetting.push( ...noSettingFor( { block, part, partRows, instances, selector: selectorOf( part ) } ).filter( ( n ) => ! ( drawnOutside && BOX_PAINT.has( n.property ) ) && ownPointer( { block, reads } )( n ) ) );
 	}
 	out.counts = {
 		parts: parts.length,
@@ -1228,7 +1228,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 export const LOOKS = [
 	[ 'color', 'colour' ], [ 'background-color', 'colour' ], [ 'font-family', 'font' ], [ 'font-size', 'number' ], [ 'font-weight', 'keyword' ], [ 'font-style', 'keyword' ], [ 'line-height', 'number' ],
 	[ 'letter-spacing', 'number' ], [ 'text-transform', 'keyword' ], [ 'text-decoration', 'keyword' ], [ 'text-align', 'keyword' ], [ 'border-radius', 'radius' ], [ 'border-width', 'box' ],
-	[ 'border-style', 'keyword' ], [ 'border-color', 'colour' ], [ 'box-shadow', 'shadow' ], [ 'padding', 'box' ], [ 'margin', 'box' ],
+	[ 'border-style', 'keyword' ], [ 'border-color', 'colour' ], [ 'box-shadow', 'shadow' ], [ 'padding', 'box' ], [ 'margin', 'box' ], [ 'cursor', 'keyword' ],
 	// the computed text of what no family converts, less the offsets a layout places (left, top, right, bottom)
 	...[ ...RAW_PROPS ].filter( ( p ) => ! [ 'left', 'top', 'right', 'bottom' ].includes( p ) ).map( ( p ) => [ p, 'raw' ] ),
 ];
@@ -1287,7 +1287,7 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {}, 
 	// A control drawn as the whole of a line that carries its padding in the line's margin (`padInMargin`): the padding takes no room of its own.
 	const lines = Object.keys( locators ).filter( ( p ) => locators[ p ].padInMargin );
 	const inLine = ( part ) => lines.some( ( line ) => line !== part && oneWithHolder( part, line, reads ) );
-	return all.map( ( l ) => ( { ...l, ...( apart( l.part, l.property ) ? { apart: true } : {} ), ...( inLine( l.part ) ? { inLine: true } : {} ) } ) );
+	return all.filter( ownPointer( { block, reads } ) ).map( ( l ) => ( { ...l, ...( apart( l.part, l.property ) ? { apart: true } : {} ), ...( inLine( l.part ) ? { inLine: true } : {} ) } ) );
 }
 
 // The look name of a drawing a draft element carries beside its words that the live block draws no mark for (data/part-locators.json `iconMark`).

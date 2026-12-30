@@ -1,0 +1,39 @@
+// What a part's look is measured against before it is written (lib/part-look-fit.mjs) and the writers that use it.
+// Run: node --test tests/part-look-fit.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { partCssWrites } from '../lib/fill-part-css.mjs';
+import { WIDTHS, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
+
+const at = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
+const ROUND = { color: 'rgb(20, 20, 20)', 'font-size': '16px', 'line-height': '24px', 'font-family': 'Outfit', 'font-weight': '400', 'letter-spacing': 'normal', 'text-transform': 'none', 'font-style': 'normal', cursor: 'auto' };
+// A block with a Custom CSS setting and `settings` ([ name, part, class, props, selector ]).
+const dbOf = ( settings = [] ) => {
+	const db = new DatabaseSync( ':memory:' );
+	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT, css_property TEXT, css_state TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT, selector TEXT)' );
+	db.prepare( "INSERT INTO block_attributes (block_slug, attr_name) VALUES ('sgs/shop', 'sgsCustomCss')" ).run();
+	for ( const [ name, part, cls, props, selector = null ] of settings ) {
+		db.prepare( "INSERT INTO block_attributes (block_slug, attr_name, css_element) VALUES ('sgs/shop', ?, ?)" ).run( name, part );
+		db.prepare( "INSERT INTO setting_placements VALUES ('sgs/shop', ?, ?, ?, '', ?)" ).run( name, cls, JSON.stringify( props ), selector );
+	}
+	return db;
+};
+const write = ( looks, { settings = [], sheet = [], markup = '' } = {} ) => {
+	const flat = [ { name: 'sgs/shop', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/shop', parent: null, targets: [ { id: '0:', slot: '' } ] } ];
+	partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: at( { '0:': { styles: ROUND } } ) }, db: dbOf( settings ), unmapped: [], sheet: () => sheet, markup: () => markup } );
+	return flat[ 0 ].attributes.sgsCustomCss ?? '';
+};
+const copy = ( key, styles, tag = 'div' ) => at( [ { key, tag, styles: { display: 'block', ...styles } } ] );
+const looksOf = ( reads, live, block = 'sgs/shop' ) => cssLooksOf( { block, reads, live, build: { noSetting: Object.entries( reads ).flatMap( ( [ part, instances ] ) => noSettingFor( { block, part, partRows: [], instances, selector: null } ) ) } } );
+
+test( 'a pointer the draft gives a part is written on it, once, and never on a control, where the block paints it or on a block that is not ours', () => {
+	const live = { tick: '.sgs-shop__tick', words: '.sgs-shop__words', link: '.sgs-shop__link', field: '.sgs-shop__field', name: '.sgs-shop__name' };
+	const reads = { card: copy( 'p>0', { cursor: 'auto' } ), tick: copy( 'p>0>1', { cursor: 'pointer' }, 'label' ), words: copy( 'p>0>1>0', { cursor: 'pointer' }, 'span' ), link: copy( 'p>0>2', { cursor: 'pointer' }, 'a' ), field: copy( 'p>0>3', { cursor: 'text' }, 'input' ), name: copy( 'p>0>4', { cursor: 'default' }, 'label' ) };
+	const looks = looksOf( reads, live ).filter( ( l ) => 'cursor' === l.property );
+	assert.deepEqual( looks.map( ( l ) => l.part ), [ 'tick' ], 'the words carry the box\'s pointer, a link and a field have their own, and a label has the browser\'s arrow' );
+	assert.equal( write( looks ), '& .sgs-shop__tick { cursor: pointer; }' );
+	assert.equal( write( looks, { sheet: [ { selectors: [ '.sgs-shop__tick' ], body: 'cursor: pointer' } ] } ), '' );
+	assert.deepEqual( looksOf( reads, live, 'woocommerce/cart' ).filter( ( l ) => 'cursor' === l.property ), [] );
+} );
