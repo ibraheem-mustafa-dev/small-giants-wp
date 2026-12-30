@@ -2,7 +2,8 @@
 // Mutation check for a MUST FAIL test (a delivery plan's closing standard):
 //   node scripts/computed-route/tools/mutate.mjs <route dir> <mutations.json> <test file>
 // mutations.json is an array of { file, find, replace, why }, `file` relative to the route dir and `find` occurring
-// exactly once in it (line endings ignored). Runs the unmodified test first (must be green), then each mutation alone:
+// exactly once in it (line endings ignored). An entry may also name its `test` (part of one test's title): only that test is
+// run for it, for a list whose test file takes long as a whole. Runs the unmodified test first (must be green), then each mutation alone:
 // KILLED when an assertion turns red, BROKEN when the mutated code no longer loads (fewer tests ran), SURVIVED when
 // nothing turned red. The file is backed up to <file>.mutate-bak before each write and restored after each run and on
 // exit; a backup left by a killed run stops the next run until it is restored. Exit 0 every mutation killed,
@@ -35,8 +36,9 @@ function restore() {
 process.on( 'exit', restore );
 
 // { tests, fail } from one TAP run of the test file; null when the run did not finish.
-function runTests() {
-	const r = spawnSync( process.execPath, [ '--test', '--import', TEMP_CLEANUP, '--test-reporter=tap', testFile ], { cwd: dir, maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, SGS_NO_SITE: '1' } } );
+function runTests( name = '' ) {
+	const only = name ? [ `--test-name-pattern=${ name.replace( /[.*+?^${}()|[\]\\/]/g, '\\$&' ) }` ] : [];
+	const r = spawnSync( process.execPath, [ '--test', ...only, '--import', TEMP_CLEANUP, '--test-reporter=tap', testFile ], { cwd: dir, maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, SGS_NO_SITE: '1' } } );
 	const out = Buffer.from( r.stdout || '' ).toString( 'utf8' ) + Buffer.from( r.stderr || '' ).toString( 'utf8' );
 	const tests = out.match( /^# tests (\d+)$/m );
 	const fail = out.match( /^# fail (\d+)$/m );
@@ -46,12 +48,16 @@ function runTests() {
 	return { tests: Number( tests[ 1 ] ), fail: Number( fail[ 1 ] ) };
 }
 
-const base = runTests();
-if ( ! base || 0 !== base.fail ) {
-	console.log( `BASELINE RED: ${ base ? `${ base.fail } failing` : 'the test run did not finish' } before any mutation` );
-	process.exit( 2 );
+const bases = new Map();
+for ( const name of new Set( list.map( ( m ) => m.test ?? '' ) ) ) {
+	const base = runTests( name );
+	if ( ! base || 0 !== base.fail || 0 === base.tests ) {
+		console.log( `BASELINE RED${ name ? ` (${ name })` : '' }: ${ ! base ? 'the test run did not finish' : 0 === base.tests ? 'no test has that title' : `${ base.fail } failing` } before any mutation` );
+		process.exit( 2 );
+	}
+	bases.set( name, base );
+	console.log( `baseline green (${ base.tests } tests${ name ? `: ${ name }` : '' })` );
 }
-console.log( `baseline green (${ base.tests } tests)` );
 let bad = 0;
 const skipped = [];
 for ( const m of list ) {
@@ -74,11 +80,11 @@ for ( const m of list ) {
 	writeFileSync( path, crlf ? mutated.replace( /\n/g, '\r\n' ) : mutated, 'utf8' );
 	let r;
 	try {
-		r = runTests();
+		r = runTests( m.test );
 	} finally {
 		restore();
 	}
-	const verdict = ! r || r.tests < base.tests ? 'BROKEN' : r.fail > 0 ? 'KILLED' : 'SURVIVED';
+	const verdict = ! r || r.tests < bases.get( m.test ?? '' ).tests ? 'BROKEN' : r.fail > 0 ? 'KILLED' : 'SURVIVED';
 	console.log( `${ verdict }${ r ? ` (${ r.fail } red of ${ r.tests })` : '' }: ${ m.why }` );
 	if ( 'KILLED' !== verdict ) {
 		bad++;
