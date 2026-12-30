@@ -898,6 +898,7 @@ The one list of the situations in which a clone deliberately differs from its dr
 |---|---|---|---|
 | A price filter compares only a product's lowest price | A product shows under every price choice that any of its variations fits, and a gift card under every choice its amounts reach, so it can appear under more choices than in the draft | 29 December: "Show a variable under every condition that applies to any of its variations" | FR-48-99 |
 | Basket, checkout and account forms | WooCommerce's working blocks draw them, in the draft's look | 26 October | FR-48-87 |
+| A working WooCommerce feature the draft does not draw (billing fields and the same-address tick, a coupon or gift card row, an account notice) | It stays, in the draft's look; never put to Bean as a choice. A display-only part the block can hide follows FR-48-87 | 30 December: "just woocommerce features that the draft doesn't have which we just make sure it matches the styling of the draft and fits in" | FR-48-87 |
 | Wallet buttons, the card form, address lookup by postcode, payment options | The provider's or WooCommerce's own; never a difference | 17 and 18 December: "dependent on plugins so can be accepted different" | FR-48-87 |
 | Shop addresses | WooCommerce's own, `/shop/` and its product base | 23 October | FR-48-30 |
 | The review line and stars | Shown only when the product has reviews | 15 December: "This is supposed to be hidden unless there are reviews on the product" | this table |
