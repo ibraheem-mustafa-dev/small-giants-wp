@@ -4,6 +4,8 @@
 // verdict: lib/value-judge.mjs; what the comparison cannot see and the check that settles it: lib/value-needs.mjs.
 //   node tools/value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]
 //   node tools/value-check.mjs --freeze <client>:<checkout that ran its clone> ...
+//   node tools/value-check.mjs --kept [--only <client>/<surface>,...]    run once after a freeze: each surface Filled here at its clone's own commit, against what the clone's own
+//                                                                        Fill wrote. A difference is something this offline Fill lacks (exit 1), so nothing a change does there can be seen.
 // --before: the commit the change starts from (default: HEAD when the working folder is the after side, else the parent of --after). `clones`: each client from the commit its frozen clone ran on, so several joined changes are judged together.
 // --after: the commit the change ends at; left out, the working folder with its uncommitted files.
 // --intent: { "changes": [ { "why", "fault", "surfaces", "settings", "nodes" | "values" | "lines", ... } ] } (lib/fill-diff.mjs::readIntent). Left out, every change is unexplained.
@@ -17,18 +19,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertTempOffC } from '../lib/temp-guard.mjs';
 import { machineLoad } from '../lib/machine-load.mjs';
-import { readIntent, checkFaults, readerFaults, changeLine, formatResult } from '../lib/fill-diff.mjs';
+import { readIntent, checkFaults, readerFaults, changeLine, compareFills, formatResult } from '../lib/fill-diff.mjs';
 import { judge, verdictOf, touchedOf, resultOf, VERDICTS } from '../lib/value-judge.mjs';
 import { agreedChanges, entriesOf } from '../lib/value-agreed.mjs';
 import { stageCode, stagesTouched, namedIn, changedRecords, registerAt, needsOf } from '../lib/value-needs.mjs';
 import { REPO, storeDir, frameworkDb, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides } from '../lib/value-run.mjs';
 
-const USAGE = 'usage: value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]  |  --freeze <client>:<checkout>...';
+const USAGE = 'usage: value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]  |  --kept [--only ...]  |  --freeze <client>:<checkout>...';
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
 
 export function parseArgs( argv ) {
 	const value = [ '--before', '--after', '--intent', '--pages', '--db-after', '--only', '--out', '--jobs', '--lines', '--repo' ];
-	const o = { freeze: [], fresh: false, reread: false };
+	const o = { freeze: [], fresh: false, reread: false, kept: false };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const a = argv[ i ];
 		if ( '--freeze' === a ) {
@@ -38,7 +40,7 @@ export function parseArgs( argv ) {
 			if ( ! o.freeze.length ) {
 				return { error: USAGE };
 			}
-		} else if ( [ '--fresh', '--reread' ].includes( a ) ) {
+		} else if ( [ '--fresh', '--reread', '--kept' ].includes( a ) ) {
 			o[ a.slice( 2 ) ] = true;
 		} else if ( value.includes( a ) && argv[ i + 1 ] && ! argv[ i + 1 ].startsWith( '--' ) ) {
 			o[ a.slice( 2 ) ] = argv[ ++i ];
@@ -87,6 +89,36 @@ function agreedOf( { store, repo, pairs, afterRef, results } ) {
 
 const entryLines = ( entries ) => ( entries.length ? [ '', `Agreed differences this change adds, alters or removes: ${ entries.length }, judged against every difference the last clone saved`, ...entries.sort( ( a, b ) => b.rows - a.rows ).slice( 0, 20 ).map( ( e ) => `  ${ e.client } ${ e.id } ${ e.what }: ${ e.covers }. Accepts ${ e.rows } saved difference(s)${ e.pages.length ? ` on ${ e.pages.join( ', ' ) }: ${ e.examples.join( '; ' ) }` : '' }` ), ...( entries.length > 20 ? [ `  and ${ entries.length - 20 } more (changes.json)` ] : [] ) ] : [] );
 
+// Whether the offline Fill writes what the clone's own Fill wrote, surface by surface; the lines of every difference go to kept.txt.
+async function keptCheck( { o, repo, store, frozen, items, log } ) {
+	const db = path.resolve( frameworkDb() );
+	const pairs = Object.keys( frozen ).filter( ( c ) => items[ c ].length ).map( ( client ) => ( { client, side: makeSide( { repo, store, ref: frozen[ client ].commit, db, log } ) } ) );
+	for ( const { client, side } of pairs ) {
+		await prepareSideLooks( { store, side, clients: [ client ], log } );
+	}
+	const { results } = await fillSides( { store, sides: pairs.map( ( { client, side } ) => ( { name: 'made', side, clients: [ client ] } ) ), items, jobs: o.jobs ?? null, fresh: o.fresh, log } );
+	const surfaces = {};
+	const none = [];
+	for ( const { client } of pairs ) {
+		const kept = readJson( path.join( store, 'kept', `${ client }.json` ), {} );
+		for ( const key of items[ client ] ) {
+			const made = results.made[ `${ client }/${ key }` ];
+			if ( ! kept[ key ] || ! made.values ) {
+				none.push( `${ client }/${ key } (${ kept[ key ] ? made.error ?? made.refused : 'the clone kept no Fill' })` );
+				continue;
+			}
+			const values = { ...made.values, problems: made.values.problems.filter( ( [ of ] ) => 'propose' !== of ) };
+			surfaces[ `${ client }/${ key }` ] = { ...compareFills( kept[ key ].values, values ), values: Object.keys( values.values ).length };
+		}
+	}
+	const text = formatResult( { surfaces, filled: Object.keys( surfaces ).length, unseen: none.length ? [ { what: none.join( ', ' ), why: 'nothing to compare' } ] : [] }, { lines: o.lines ?? 25 } );
+	const file = path.join( store, 'kept', 'kept.txt' );
+	fs.writeFileSync( file, `${ Object.entries( surfaces ).flatMap( ( [ key, s ] ) => s.changes.map( ( c ) => changeLine( key, c ) ) ).join( '\n' ) }\n` );
+	const differ = Object.values( surfaces ).filter( ( s ) => s.changes.length ).length;
+	log( `\nThe clone's own Fill -> the Fill this check runs at the same commit\n${ text }\n${ differ } of ${ Object.keys( surfaces ).length } surface(s) differ. Every difference: ${ file }` );
+	return differ ? 1 : 0;
+}
+
 async function run( o ) {
 	const t0 = Date.now();
 	const store = storeDir();
@@ -110,6 +142,17 @@ async function run( o ) {
 	const answer = o.pages ? JSON.parse( fs.readFileSync( o.pages, 'utf8' ) ) : null;
 	const readers = readerFaults();
 
+	const surfaces = Object.fromEntries( clients.map( ( c ) => [ c, surfacesOf( store, c ) ] ) );
+	const only = o.only?.split( ',' );
+	const items = Object.fromEntries( clients.map( ( c ) => [ c, surfaces[ c ].keys.filter( ( k ) => ! only || only.includes( `${ c }/${ k }` ) || only.includes( `${ c }/*` ) ) ] ) );
+	const count = Object.values( items ).flat().length;
+	if ( ! count ) {
+		throw new Error( `--only ${ o.only } names no surface with a draft reading` );
+	}
+	if ( o.kept ) {
+		return keptCheck( { o, repo, store, frozen, items, log } );
+	}
+
 	// ---- the sides
 	const cumulative = 'clones' === o.before;
 	const refBefore = cumulative ? 'clones' : o.before ?? ( o.after ? `${ o.after }^` : 'HEAD' );
@@ -128,13 +171,6 @@ async function run( o ) {
 	const after = makeSide( { repo, store, ref: o.after ?? null, db: dbAfter, reread: o.reread, log } );
 	const befores = [ ...new Set( pairs.map( ( p ) => p.before ) ) ];
 	pruneSides( store );
-	const surfaces = Object.fromEntries( clients.map( ( c ) => [ c, surfacesOf( store, c ) ] ) );
-	const only = o.only?.split( ',' );
-	const items = Object.fromEntries( clients.map( ( c ) => [ c, surfaces[ c ].keys.filter( ( k ) => ! only || only.includes( `${ c }/${ k }` ) || only.includes( `${ c }/*` ) ) ] ) );
-	const count = Object.values( items ).flat().length;
-	if ( ! count ) {
-		throw new Error( `--only ${ o.only } names no surface with a draft reading` );
-	}
 
 	// ---- what Fill writes on each side
 	const same = ! o.fresh && ! o.reread && db === dbAfter && befores.every( ( b ) => b.code.hash === after.code.hash );
@@ -146,7 +182,8 @@ async function run( o ) {
 	if ( ! same ) {
 		for ( const side of new Set( [ ...befores, after ] ) ) {
 			o.reread && reread.push( ...await rereadSide( { store, side, clients, log } ) );
-			const missed = await prepareSideLooks( { store, side, clients, log } );
+			const wanted = clients.filter( ( c ) => items[ c ].length && ( side === after || pairs.some( ( p ) => p.client === c && p.before === side ) ) );
+			const missed = await prepareSideLooks( { store, side, clients: wanted, log } );
 			missed.forEach( ( m ) => lookless.add( m ) );
 		}
 		lookless.size && unseen.push( { what: `the default look of ${ [ ...lookless ].join( ', ' ) }`, why: 'none could be built, so a value that rests on it is not told apart from a default' } );
@@ -177,7 +214,7 @@ async function run( o ) {
 	const left = clients.flatMap( ( c ) => surfaces[ c ].keys.filter( ( k ) => ! items[ c ].includes( k ) ).map( ( k ) => `${ c }/${ k }` ) );
 	left.length && needs.push( { kind: 'records', what: 'the surfaces --only leaves out', files: left, check: 'this check again without --only' } );
 	reread.length && needs.push( { kind: 'reread', what: 'surfaces whose draft reading could not be taken again, so both sides used the frozen one', files: [ ...new Set( reread.map( ( k ) => k.key ) ) ], check: 'read them by a run of site-run.mjs on a copy site' } );
-	idle.length && unseen.push( { what: `changed file(s) nothing in a clone runs: ${ idle.join( ', ' ) }`, why: 'no stage reaches them, by import or by name' } );
+	idle.length && unseen.push( { what: `changed file(s) in which no stage runs anything that changed: ${ idle.join( ', ' ) }`, why: 'only comments, spacing or a declaration nothing calls changed, or no stage reaches the file by import or by name' } );
 	const unread = clients.flatMap( ( c ) => surfaces[ c ].unread );
 	unread.length && unseen.push( { what: `${ unread.length } surface(s) with nothing to Fill: ${ unread.map( ( u ) => u.key ).join( ', ' ) }`, why: [ ...new Set( unread.map( ( u ) => u.why ) ) ].join( '; ' ) } );
 
@@ -202,12 +239,12 @@ async function run( o ) {
 }
 
 if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( import.meta.url ) ) {
-	assertTempOffC( 'value-check' );
 	const o = parseArgs( process.argv.slice( 2 ) );
 	if ( o.error ) {
 		process.stderr.write( `${ o.error }\n` );
 		process.exit( 2 );
 	}
+	assertTempOffC( 'value-check' );
 	try {
 		process.exitCode = await run( o );
 	} catch ( e ) {

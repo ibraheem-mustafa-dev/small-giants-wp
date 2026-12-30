@@ -4,8 +4,9 @@
 // The store (SGS_VALUE_CHECK_DIR, else `.value-check/` of the main checkout's route folder, gitignored):
 //   records/<client>/  the clone records and draft every side reads (freezeRecords)
 //   rows/<client>.json  every difference the clone's own last comparison saved (lib/value-agreed.mjs judges them again)
+//   kept/<client>.json  what the clone's own last Fill of each surface wrote (keptValues); --kept Fills it again and compares
 //   sides/<id>/        one version of the code with the records laid under sites/, named by the hash of its files
-//   steady-reads/      the draft readings (lib/fill-read-cache.mjs), shared by every side: a reading taken by other reading code is never reused,
+//   steady-reads/<id>/ the draft readings (lib/fill-read-cache.mjs) of one version of the reading code, shared by every side that has it,
 //                      and each is taken with the page's dice fixed (lib/value-steady.mjs)
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
 import fs from 'node:fs';
@@ -16,7 +17,10 @@ import { savedRows } from './value-agreed.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
 import { mainCheckout } from './fill-read-cache.mjs';
-import { readerCode } from './fill-read-reach.mjs';
+import { fillValues, tokensOf } from './fill-diff.mjs';
+import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
+import { pidAlive, tryTake } from './process-lock.mjs';
+import { readTargets, recordSites } from './site-targets.mjs';
 import { hostSurfaceKey } from './fill-host-paint.mjs';
 import { hostsFirst, fillGate } from './site-run-order.mjs';
 import { filesUnder } from './route-sweep.mjs';
@@ -51,14 +55,59 @@ export function freezeRecords( { store, client, from } ) {
 	}
 	fs.cpSync( path.join( src, 'handoff' ), path.join( dest, 'handoff' ), { recursive: true } );
 	fs.copyFileSync( path.join( src, 'theme-snapshot.json' ), path.join( dest, 'theme-snapshot.json' ) );
+	fs.writeFileSync( path.join( dest, 'SITES.json' ), JSON.stringify( sitesOf( { from, src } ), null, '\t' ) );
 	const files = filesUnder( dest ).sort();
 	const hash = sha( files.map( ( f ) => `${ f }:${ fileSha( path.join( dest, f ) ) }` ).join( '\n' ) );
 	const commit = git( from, [ 'rev-parse', 'HEAD' ] ).trim();
 	const rows = savedRows( path.join( qa, 'parity', 'out' ) );
+	fs.mkdirSync( path.join( store, 'kept' ), { recursive: true } );
+	fs.writeFileSync( path.join( store, 'kept', `${ client }.json` ), JSON.stringify( keptValues( src, readJson( path.join( qa, 'divergences.json' ), [] ) ) ) );
 	fs.mkdirSync( path.join( store, 'rows' ), { recursive: true } );
 	fs.writeFileSync( path.join( store, 'rows', `${ client }.json` ), JSON.stringify( rows ) );
 	fs.writeFileSync( path.join( dest, 'FROZEN.json' ), `${ JSON.stringify( { from: src, commit, on: new Date().toISOString(), files: files.length, hash }, null, '\t' ) }\n` );
 	return { files: files.length, hash, commit, rows: rows.length };
+}
+
+// { '<surface>': { run, values: fillValues() } } of the clone's own last Fill of each surface, its records under `src` (sites/<client> of its checkout).
+export function keptValues( src, agreed ) {
+	const root = path.join( src, 'build', 'qa', 'fill' );
+	const out = {};
+	for ( const surface of fs.existsSync( root ) ? fs.readdirSync( root ) : [] ) {
+		const run = fs.readdirSync( path.join( root, surface ) ).filter( ( d ) => fs.existsSync( path.join( root, surface, d, 'filled.tree.json' ) ) ).sort().at( -1 );
+		if ( run ) {
+			out[ surface ] = { run, values: valuesOf( { out: path.join( root, surface, run ), src, surface, agreed } ).values };
+		}
+	}
+	return out;
+}
+// One Fill's output folder as the record two runs are compared by, with the run it was read from. src: the client's folder; stopped: Fill's refusal.
+export function valuesOf( { out, src, surface, agreed, stopped = null } ) {
+	const report = readJson( path.join( out, 'fill-report.json' ), {} );
+	const run = {
+		tree: readJson( path.join( out, 'filled.tree.json' ) ), report, origin: readJson( path.join( src, 'build', `${ surface }.origin.json` ), {} ),
+		siteOptions: readJson( path.join( out, 'site-options.json' ) ), stopped, agreed: agreed.filter( ( e ) => 'fill' === e.by && surface === e.scope ),
+		tokens: tokensOf( readJson( path.join( src, 'theme-snapshot.json' ), {} ), report.snapshotPatch ),
+	};
+	return { run, values: fillValues( run ) };
+}
+
+// The site the clone's last run built, and which site it copies, by name alone: { site, sites: { site: { mirrorOf, scratchOf } } }. A picture's media id and
+// a menu are found under the copied site's name (lib/cache.mjs::paintSite), and the names of scratch sites are kept only on the machine that made them.
+export function sitesOf( { from, src, targets = readTargets( { repo: from } ) } ) {
+	const runs = path.join( src, 'build', 'qa', 'site-run' );
+	const last = ( fs.existsSync( runs ) ? fs.readdirSync( runs ) : [] ).filter( ( d ) => fs.existsSync( path.join( runs, d, 'run.json' ) ) ).sort().at( -1 );
+	const site = last && readJson( path.join( runs, last, 'run.json' ) ).site;
+	if ( ! site || ! Object.hasOwn( targets, site ) ) {
+		throw new Error( `${ site ? `${ site }, the site ${ src } was last cloned to, is in neither calibration-targets file of ${ from }` : `${ runs } holds no run` }: a Fill of these records would find no picture` );
+	}
+	const named = recordSites( site, targets ).filter( ( s ) => Object.hasOwn( targets, s ) );
+	return { site, sites: Object.fromEntries( named.map( ( s ) => [ s, Object.fromEntries( [ 'mirrorOf', 'scratchOf' ].filter( ( k ) => targets[ s ][ k ] ).map( ( k ) => [ k, targets[ s ][ k ] ] ) ) ] ) ) };
+}
+// The scratch sites of every client's records, written beside a side's committed targets.
+function layTargets( { store, clients, route } ) {
+	const committed = readTargets( { repo: path.resolve( route, '..', '..' ), local: false } );
+	const sites = Object.assign( {}, ...clients.map( ( c ) => readJson( path.join( store, 'records', c, 'SITES.json' ) ).sites ) );
+	fs.writeFileSync( path.join( route, 'calibration-targets.local.json' ), JSON.stringify( Object.fromEntries( Object.entries( sites ).filter( ( [ s ] ) => ! Object.hasOwn( committed, s ) ) ), null, '\t' ) );
 }
 
 export function recordsOf( store ) {
@@ -119,23 +168,17 @@ export function codeFiles( repo, ref ) {
 
 // The entry points a propose and a Fill start from (readerCode's shape).
 export const ROOTS = [ [ 'fill.mjs', [ 'fillSurface' ] ], [ 'skeleton.mjs', [ 'proposeSurface' ] ], [ 'site-run.mjs', [ 'surfaceReach' ] ], [ 'lib/draft.mjs', [ 'serveDraft', 'assertDraftPage' ] ] ];
-// What a propose and a Fill can run or read of a side's code, one hash: the declarations reached from their entry points (readerCode), and by content
-// every file that is no route module (its data, the blocks plugin, the theme, the look builder).
-export function fillCode( { files, route } ) {
-	const code = readerCode( ROOTS, { route } );
+// What a propose and a Fill can run or read of a side's code, one hash: the declarations reached from their entry points and the statements outside every
+// declaration (readerCode), and by content every file that is no route module (its data, the blocks plugin, the theme, the
+// look builder). `reads` is the same hash of the code that reads a draft: each has its own folder of saved readings.
+export function fillCode( { files, route, readRoots = Object.values( READ_ROOTS ).flat() } ) {
+	const code = readerCode( ROOTS, { route, parts: true } );
 	const data = Object.entries( files ).filter( ( [ f ] ) => ! /^scripts\/.*\.m?js$/.test( f ) ).map( ( [ f, id ] ) => `${ f }:${ id }` ).sort();
-	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ) };
+	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ), reads: readerCode( readRoots, { route, parts: true } ).hash.slice( 0, 12 ) };
 }
 
-const alive = ( pid ) => {
-	try {
-		return process.kill( pid, 0 );
-	} catch ( e ) {
-		return 'EPERM' === e.code;
-	}
-};
 // The checks at work on a side, one file each named after its process, kept beside the side's folder.
-const holders = ( root, id ) => ( fs.existsSync( path.join( root, `${ id }.held` ) ) ? fs.readdirSync( path.join( root, `${ id }.held` ) ).filter( ( pid ) => alive( Number( pid ) ) ) : [] );
+const holders = ( root, id ) => ( fs.existsSync( path.join( root, `${ id }.held` ) ) ? fs.readdirSync( path.join( root, `${ id }.held` ) ).filter( ( pid ) => pidAlive( Number( pid ) ) ) : [] );
 export function holdSide( store, id, pid = process.pid ) {
 	const dir = path.join( store, 'sides', `${ id }.held` );
 	fs.mkdirSync( dir, { recursive: true } );
@@ -143,19 +186,12 @@ export function holdSide( store, id, pid = process.pid ) {
 }
 
 // One check at a time lays a side out; another that needs it waits. Returns the release.
-export function takeTurn( file ) {
-	for ( ;; ) {
-		try {
-			fs.writeFileSync( file, String( process.pid ), { flag: 'wx' } );
-			return () => fs.rmSync( file, { force: true } );
-		} catch ( e ) {
-			if ( ! [ 'EEXIST', 'EPERM', 'EBUSY' ].includes( e.code ) ) {
-				throw e;
-			}
-		}
-		const by = fs.existsSync( file ) ? fs.readFileSync( file, 'utf8' ) : '';
-		by && ! alive( Number( by ) ) ? fs.rmSync( file, { force: true } ) : Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 500 );
+export function takeTurn( root, name ) {
+	let lock = null;
+	while ( ! ( lock = tryTake( root, name, { label: 'value-check', pid: process.pid } ) ) ) {
+		Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 500 );
 	}
+	return () => fs.rmSync( lock, { recursive: true, force: true } );
 }
 
 // A side's folder, made once: the code files, node_modules, and the records under sites/. Returns { dir, id, code, files, sha, overlay, db, variant }.
@@ -167,7 +203,7 @@ export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread 
 	const dir = path.join( store, 'sides', id );
 	const done = path.join( dir, 'SIDE.json' );
 	holdSide( store, id );
-	const release = takeTurn( path.join( store, 'sides', `${ id }.turn` ) );
+	const release = takeTurn( path.join( store, 'sides' ), `${ id }.turn` );
 	if ( ! fs.existsSync( done ) ) {
 		const t = Date.now();
 		fs.rmSync( dir, { recursive: true, force: true } );
@@ -186,6 +222,7 @@ export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread 
 		for ( const c of Object.keys( records ) ) {
 			fs.cpSync( path.join( store, 'records', c ), path.join( dir, 'sites', c ), { recursive: true } );
 		}
+		layTargets( { store, clients: Object.keys( records ), route: path.join( dir, ROUTE_IN ) } );
 		fs.writeFileSync( done, JSON.stringify( { sha: at, ref: ref ?? 'the working folder' } ) );
 		log( `laid out ${ ref ?? 'the working folder' } (${ at.slice( 0, 9 ) }${ overlay.length ? ` and ${ overlay.length } changed file(s)` : '' }) in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
 	}
@@ -201,7 +238,7 @@ export async function rereadSide( { store, side, clients, log = () => {} } ) {
 		return readJson( mark );
 	}
 	const t = Date.now();
-	const runs = await Promise.all( clients.map( ( c ) => runWorker( [ 'reread', side.dir, c ], { env: sideEnv( { store, dir: side.dir, db: side.db } ), cwd: side.dir, limitMs: 60 * 60e3 } ) ) );
+	const runs = await Promise.all( clients.map( ( c ) => runWorker( [ 'reread', side.dir, c ], { env: sideEnv( { store, side } ), cwd: side.dir, limitMs: 60 * 60e3 } ) ) );
 	const bad = runs.findIndex( ( r ) => r.code );
 	if ( bad >= 0 ) {
 		throw new Error( `intake could not read ${ clients[ bad ] } again: ${ runs[ bad ].out.trim().slice( -600 ) }` );
@@ -232,9 +269,9 @@ export function pruneSides( store, keep = KEEP_SIDES ) {
 	}
 }
 
-export const sideEnv = ( { store, dir, db = frameworkDb(), env = process.env } ) => {
+export const sideEnv = ( { store, side: { dir, db, code }, env = process.env } ) => {
 	const modules = env.SGS_NODE_PATH || path.join( mainCheckout( REPO ), 'plugins', 'sgs-blocks', 'node_modules' );
-	const out = { ...env, SGS_NO_SITE: '1', SGS_VALUE_STEADY: '1', SGS_DRAFT_READS_DIR: path.join( store, 'steady-reads' ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
+	const out = { ...env, SGS_NO_SITE: '1', SGS_VALUE_STEADY: '1', SGS_DRAFT_READS_DIR: path.join( store, 'steady-reads', code.reads ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
 	delete out.SGS_LOOK_BUILD;
 	return out;
 };
@@ -254,26 +291,31 @@ export function runWorker( args, { env, cwd, limitMs = 30 * 60e3 } ) {
 	} );
 }
 
-// The default look of every block, built from the side's own plugin and theme; a side starts from the newest other side's looks and the builder keeps those still current.
+// The default look of every block for the named clients, built from the side's own plugin and theme; a side starts from the newest other side's looks and the builder keeps those still current.
 export async function prepareSideLooks( { store, side, clients, log = () => {} } ) {
-	const mark = path.join( side.dir, `LOOKS-${ fileSha( side.db ).slice( 0, 8 ) }.json` );
-	if ( fs.existsSync( mark ) ) {
-		return readJson( mark ).missed;
+	const markOf = ( c ) => path.join( side.dir, `LOOKS-${ fileSha( side.db ).slice( 0, 8 ) }-${ c }.json` );
+	const named = () => clients.flatMap( ( c ) => readJson( markOf( c ) ).missed.map( ( b ) => `${ c }: ${ b }` ) );
+	const wanted = clients.filter( ( c ) => ! fs.existsSync( markOf( c ) ) );
+	if ( ! wanted.length ) {
+		return named();
 	}
 	const t = Date.now();
 	const looks = ( dir ) => path.join( dir, ROUTE_IN, 'site-look' );
-	const root = path.join( store, 'sides' );
-	const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.existsSync( path.join( d, 'SIDE.json' ) ) && fs.readdirSync( d ).some( ( f ) => /^LOOKS/.test( f ) ) ).sort( ( a, b ) => fs.statSync( path.join( b, 'SIDE.json' ) ).mtimeMs - fs.statSync( path.join( a, 'SIDE.json' ) ).mtimeMs ).filter( ( d ) => d !== side.dir );
-	const seed = others[ 0 ] ? looks( others[ 0 ] ) : [ REPO, mainCheckout( REPO ) ].map( looks ).find( ( d ) => fs.existsSync( d ) );
-	seed && fs.cpSync( seed, looks( side.dir ), { recursive: true } );
-	const results = await Promise.all( clients.map( ( c ) => runWorker( [ 'looks', side.dir, c ], { env: sideEnv( { store, dir: side.dir, db: side.db } ), cwd: side.dir } ) ) );
+	if ( ! fs.existsSync( looks( side.dir ) ) ) {
+		const root = path.join( store, 'sides' );
+		const usedAt = ( d ) => fs.statSync( path.join( d, 'SIDE.json' ) ).mtimeMs;
+		const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.existsSync( path.join( d, 'SIDE.json' ) ) && fs.readdirSync( d ).some( ( f ) => /^LOOKS/.test( f ) ) ).sort( ( a, b ) => usedAt( b ) - usedAt( a ) );
+		const seed = others[ 0 ] ? looks( others[ 0 ] ) : [ REPO, mainCheckout( REPO ) ].map( looks ).find( ( d ) => fs.existsSync( d ) );
+		seed && fs.cpSync( seed, looks( side.dir ), { recursive: true } );
+	}
+	const results = await Promise.all( wanted.map( ( c ) => runWorker( [ 'looks', side.dir, c ], { env: sideEnv( { store, side } ), cwd: side.dir } ) ) );
 	const bad = results.findIndex( ( r ) => r.code );
 	if ( bad >= 0 ) {
-		throw new Error( `the default looks of ${ clients[ bad ] } could not be built: ${ results[ bad ].out.trim().slice( -600 ) }` );
+		throw new Error( `the default looks of ${ wanted[ bad ] } could not be built: ${ results[ bad ].out.trim().slice( -600 ) }` );
 	}
-	const missed = results.flatMap( ( r, i ) => JSON.parse( r.out.trim().split( '\n' ).at( -1 ) ).missed.map( ( b ) => `${ clients[ i ] }: ${ b }` ) );
-	fs.writeFileSync( mark, JSON.stringify( { missed } ) );
-	log( `default looks ready in ${ Math.round( ( Date.now() - t ) / 1000 ) }s${ missed.length ? `; none built for ${ missed.join( ', ' ) }` : '' }` );
+	results.forEach( ( r, i ) => fs.writeFileSync( markOf( wanted[ i ] ), JSON.stringify( { missed: JSON.parse( r.out.trim().split( '\n' ).at( -1 ) ).missed } ) ) );
+	const missed = named();
+	log( `default looks of ${ wanted.join( ', ' ) } ready in ${ Math.round( ( Date.now() - t ) / 1000 ) }s${ missed.length ? `; none built for ${ missed.join( ', ' ) }` : '' }` );
 	return missed;
 }
 
@@ -321,7 +363,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 			host && await gate.wait( host );
 			const t = Date.now();
 			fs.mkdirSync( path.dirname( it.file ), { recursive: true } );
-			const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, dir: it.side.dir, db: it.side.db } ), cwd: it.side.dir } );
+			const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, side: it.side } ), cwd: it.side.dir } );
 			gate.done( key );
 			const file = `${ it.file }.tmp`;
 			if ( fs.existsSync( file ) ) {

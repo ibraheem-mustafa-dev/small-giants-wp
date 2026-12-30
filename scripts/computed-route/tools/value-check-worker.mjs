@@ -6,8 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fillValues, plantedFault, tokensOf } from '../lib/fill-diff.mjs';
-import { importFrom, routeOf } from '../lib/value-run.mjs';
+import { plantedFault } from '../lib/fill-diff.mjs';
+import { importFrom, routeOf, valuesOf } from '../lib/value-run.mjs';
 import { steadyRoute } from '../lib/value-steady.mjs';
 
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -67,8 +67,7 @@ async function fill() {
 	const [ { fillSurface }, { surfaceReach }, { serveDraft, assertDraftPage } ] = await Promise.all( [ importFrom( dir, 'fill.mjs' ), importFrom( dir, 'site-run.mjs' ), importFrom( dir, 'lib/draft.mjs' ) ] );
 	const entry = readJson( path.join( build, 'surfaces.json' ) )[ surface ];
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
-	const siteFile = path.join( build, 'page-map.site' );
-	const site = fs.existsSync( siteFile ) ? fs.readFileSync( siteFile, 'utf8' ).trim() : entry.site;
+	const { site } = readJson( path.join( dir, 'sites', client, 'SITES.json' ) );
 	const allowed = [ 'sgs/whatsapp-cta', 'sgs/product-card' ];
 	const t = Date.now();
 	let stopped = null;
@@ -113,14 +112,7 @@ async function fill() {
 		break;
 	}
 	await served.close();
-	const report = readJson( path.join( out, 'fill-report.json' ), {} );
-	const run = {
-		tree: readJson( path.join( out, 'filled.tree.json' ) ), report, origin: readJson( path.join( build, `${ surface }.origin.json` ), {} ),
-		siteOptions: readJson( path.join( out, 'site-options.json' ) ), stopped,
-		agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ).filter( ( e ) => 'fill' === e.by && surface === e.scope ),
-		tokens: tokensOf( readJson( path.join( dir, 'sites', client, 'theme-snapshot.json' ), {} ), report.snapshotPatch ),
-	};
-	const values = fillValues( run );
+	const { run, values } = valuesOf( { out, src: path.join( dir, 'sites', client ), surface, agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ), stopped } );
 	problems.forEach( ( line ) => values.problems.push( [ 'propose', '', '', String( line ) ] ) );
 	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, values } );
 }
