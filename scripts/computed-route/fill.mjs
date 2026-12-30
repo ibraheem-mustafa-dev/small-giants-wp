@@ -495,7 +495,7 @@ export async function fillSurface( o ) {
 		result.settled.push( ...passSettled( result.unmapped, columns.remaining, 'buybox-columns', columns.answered ) );
 		result.unmapped = [ ...columns.remaining, ...columns.unmapped ];
 		result.notes.push( ...columns.notes );
-		// A per-width difference no single setting holds, then a block's built-in size against the draft's (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs); their divergence-ledger entries are added to the client's ledger.
+		// A per-width difference no single setting holds, then a block's built-in size against the draft's (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs); the ladder's divergence-ledger entries are added to the client's ledger.
 		// The passes that ask the resolver again judge each node against its own per-width view (lib/fill-resolve.mjs::nodeCalFor), as the main pass does.
 		const nodeCal = nodeCalFor( { raw: calFor, flatOf: () => flat, fixtures, draft: { nodes, reads }, db } );
 		// A panel the header opens leaves its offset below the header to the header's menu (lib/fill-panel-gap.mjs).
@@ -511,8 +511,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...holds.notes );
 		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, earlier: result.writes } );
 		divergenceLedger.add( ladder.ledger );
-		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries() } );
-		divergenceLedger.add( dims.ledger );
+		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot } );
 		// A margin the draft states on a part only at some widths, where the part is the block's only visible element there, is the block's own margin (lib/fill-part-margin.mjs).
 		const partMargins = partMarginWrites( { nodes, flat, refOf, reads, db, unmapped: dims.unmapped, calFor: nodeCal, snapshot } );
 		result.writes.push( ...ladder.writes, ...dims.writes, ...partMargins.writes );
