@@ -41,3 +41,32 @@ test( 'control: undoing the gap cured neither node, so the write is innocent and
 	assert.equal( g.gap(), '0px' );
 	assert.equal( g.writes[ 0 ].restored, true );
 } );
+
+// A picture opened past its size (its own shape row and its height) pushes the part after it down and makes its box taller; the box's
+// own write, made in the same round, is innocent.
+const grown = ( ref, key, draft, live, kind = 'style' ) => ( { kind, key, draft, live, ref, path: '' } );
+const opened = () => {
+	const tree = [ node( BANNER, { textWrap: 'pretty' }, [ node( PICTURE, { maxWidth: { desktop: '100%' } } ), node( TEXT ) ] ) ];
+	const of = ( ref, attr, prop, before, after ) => ( { round: 1, group: `g-${ attr }`, ref, block: 'sgs/container', attr, prop, before, after } );
+	const writes = [ of( PICTURE, 'maxWidth', 'max-width', { desktop: '140px' }, { desktop: '100%' } ), of( BANNER, 'textWrap', 'text-wrap', null, 'pretty' ) ];
+	const all = [ grown( BANNER, 'h', 200, 500, 'box' ), grown( PICTURE, 'aspect-ratio', '1', '2' ), grown( PICTURE, 'h', 140, 440, 'box' ), grown( TEXT, 'y-after-row', 20, 320, 'box' ) ];
+	const report = ( rows ) => ( { runs: [ { state: 'opening', width: 1440, pairs: { row: { diffs: rows } } } ] } );
+	const trials = new Map();
+	return { round: ( rows ) => guardRound( report( [] ), report( rows ), tree, writes, new Map(), cal, trials ).map( ( w ) => w.attr ), all, writes, tree };
+};
+
+test( 'MUST FAIL: a box that grew is not tried while the part inside it that got worse holds an untried write; undoing that write cures both and the box keeps its own', () => {
+	const g = opened();
+	assert.deepEqual( g.round( g.all ), [ 'maxWidth' ] );
+	assert.deepEqual( g.round( [] ), [ 'maxWidth' ] );
+	assert.deepEqual( g.writes.map( ( w ) => !! w.reverted ), [ true, false ] );
+	assert.equal( g.tree[ 0 ].attributes.textWrap, 'pretty' );
+} );
+
+test( 'control: the part inside is innocent, so its write goes back and the box is tried next', () => {
+	const g = opened();
+	g.round( g.all );
+	assert.deepEqual( g.round( g.all ), [ 'maxWidth', 'textWrap' ] );
+	assert.equal( g.writes[ 0 ].restored, true );
+	assert.equal( g.writes[ 1 ].trial, true );
+} );

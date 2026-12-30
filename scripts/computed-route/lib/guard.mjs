@@ -13,8 +13,10 @@
 // nearest first.
 // A node's own height or width row sums everything inside it, so it judges no single write: a setting on or inside that
 // node whose own rows closed (its property now reads the draft's) is not a suspect for it (`ownSizeRow`, `landed`).
-import { refAncestors, nodeByRef } from './tree.mjs';
-import { regressedRows, openRows } from './solve-rows.mjs';
+// A box is tried only after the parts inside it that got worse in their own right have no write left to try (`holdsOne`): a picture
+// opened past its size pushes its box taller, and the box's own write is then innocent.
+import { refAncestors, nodeByRef } from 'file:///A:/sgs-tmp/wt-push-1219/scripts/computed-route/lib/tree.mjs';
+import { regressedRows, openRows } from 'file:///A:/sgs-tmp/wt-push-1219/scripts/computed-route/lib/solve-rows.mjs';
 
 const LAYOUT_PROP = /^(display|flex|justify|align|place|grid|gap|row-gap|column-gap|order|width|max-width|min-width|height|min-height|margin|padding|w|h)\b/;
 
@@ -134,8 +136,16 @@ export function guardRound( base, report, tree, lastWrites, blocked, calFor, tri
 			t.setting = null;
 		}
 	}
+	// The parts that got worse in their own right and hold a write not tried yet. A box holding one is not tried before it: what grew the
+	// box is more likely that write than the box's own.
+	const untried = ( ref ) => settingsOf( lastWrites.filter( ( w ) => w.ref === ref && ! w.reverted ) ).filter( ( s ) => ! trials.get( ref )?.tried.has( nameOf( s ) ) );
+	const own = new Set( bad.filter( ( r ) => 'style' === r.kind && ! ownSizeRow( r ) && untried( r.ref ).length ).map( ( r ) => r.ref ) );
+	const holdsOne = ( box ) => [ ...own ].some( ( ref ) => ref !== box && under( ref, box ) );
 	const handled = new Set();
 	for ( const r of bad ) {
+		if ( ! own.has( r.ref ) && holdsOne( r.ref ) ) {
+			continue;
+		}
 		if ( [ ...handled ].some( ( h ) => under( r.ref, h ) ) ) {
 			continue;
 		}
@@ -155,7 +165,7 @@ export function guardRound( base, report, tree, lastWrites, blocked, calFor, tri
 			tiers = [
 				judged( settingsOf( live.filter( ( w ) => under( w.ref, r.ref ) || ( from && under( w.ref, from ) ) ) ) ),
 				...[ ...( anc.get( r.ref ) || [] ) ].reverse().map( ( a ) => settingsOf( live.filter( ( w ) => w.ref === a ) ) ),
-			].filter( ( tier ) => tier.length );
+			].map( ( tier ) => tier.filter( ( s ) => ! holdsOne( s.ref ) ) ).filter( ( tier ) => tier.length );
 			open = tiers.flat();
 		}
 		if ( ! open.length ) {
