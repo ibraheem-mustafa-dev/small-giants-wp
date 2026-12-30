@@ -1,7 +1,79 @@
 // What a visitor sees on a page, read in the page itself: every drawn word, control, picture, icon and painted box, with its
 // place, its look, the box it sits on and how much of it is cut off by a scrolling or clipping parent.
 // Runs inside the browser (page.evaluate), so it uses nothing from outside the function.
-export function readVisitor() {
+//
+// `full` adds what the check after a clone needs (computed-route/lib/after-clone-own.mjs): the element behind each item (`n`, its place
+// in window.__visitorSeen), the block and part it belongs to on the clone, its line height, what makes the space above it, whether it is
+// held to the window, and whether something else is drawn over it. With `full`, only what lies inside window.__visitorRoot (an element; the
+// page when unset) is read, and what is never shown to a visitor (a spam trap's field) is left out. Without it the reading is the plain one.
+export function readVisitor( { full = false } = {} ) {
+	const top = full && window.__visitorRoot?.isConnected ? window.__visitorRoot : document.body;
+	const seen = [];
+	// A field inside a part hidden from every reader is a trap for robots, and a loading placeholder is no content yet.
+	const unshown = ( e ) => full && ( ( e.matches( 'input,select,textarea' ) && !! e.closest( '[aria-hidden=true]' ) ) || !! e.closest( '[class*="honeypot"],[class*="skeleton"],[class*="screen-reader-text"]' ) );
+	const named = ( e ) => {
+		const cls = ( x ) => [ ...x.classList ];
+		const part = cls( e ).find( ( k ) => /^sgs-[a-z0-9-]+__/.test( k ) ) ?? cls( e.parentElement ?? e ).find( ( k ) => /^sgs-[a-z0-9-]+__/.test( k ) ) ?? '';
+		const held = e.closest( '[class*="cr-ref-"]' );
+		const block = e.closest( '[class*="wp-block-"],[class^="sgs-"],[class*=" sgs-"]' );
+		return {
+			ref: held ? cls( held ).find( ( k ) => k.startsWith( 'cr-ref-' ) ) ?? '' : '', part,
+			block: held ? cls( held ).find( ( k ) => /^(wp-block-|sgs-)/.test( k ) ) ?? '' : block ? cls( block ).find( ( k ) => /^(wp-block-|sgs-)/.test( k ) ) ?? '' : '',
+		};
+	};
+	// The settings that make the space over an element: its own and those of every parent it is the first thing in.
+	const above = ( e ) => {
+		const out = [];
+		for ( let x = e, k = 0; x && x !== document.body && k < 8; x = x.parentElement, k++ ) {
+			const c = getComputedStyle( x );
+			const name = x.classList[ 0 ] ?? x.tagName.toLowerCase();
+			parseFloat( c.marginTop ) && out.push( `margin-top ${ c.marginTop } (${ name })` );
+			x !== e && parseFloat( c.paddingTop ) && out.push( `padding-top ${ c.paddingTop } (${ name })` );
+			const before = x.previousElementSibling;
+			const p = x.parentElement && getComputedStyle( x.parentElement );
+			if ( before && before.getClientRects().length ) {
+				const g = p && /flex|grid/.test( p.display ) ? p.rowGap : '';
+				parseFloat( g ) && out.push( `gap ${ g } (${ x.parentElement.classList[ 0 ] ?? x.parentElement.tagName.toLowerCase() })` );
+				const m = getComputedStyle( before ).marginBottom;
+				parseFloat( m ) && out.push( `margin-bottom ${ m } (${ before.classList[ 0 ] ?? before.tagName.toLowerCase() })` );
+				break;
+			}
+		}
+		return out.join( ', ' );
+	};
+	// Whether something that is neither the element, its parent nor its child is drawn over its middle. Only what is on the screen can be asked.
+	const covered = ( e, r ) => {
+		const x = r.x + r.width / 2;
+		const y = r.y + r.height / 2;
+		if ( x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || 'none' === getComputedStyle( e ).pointerEvents ) {
+			return false;
+		}
+		const over = document.elementsFromPoint( x, y );
+		const at = over.findIndex( ( k ) => k === e || e.contains( k ) );
+		return over.slice( 0, at < 0 ? over.length : at ).some( ( k ) => {
+			const c = getComputedStyle( k );
+			return ! k.contains( e ) && ! e.contains( k ) && +c.opacity > 0.9 && ( /rgb\(/.test( c.backgroundColor ) || /url\(/.test( c.backgroundImage ) || /^(IMG|VIDEO)$/.test( k.tagName ) );
+		} );
+	};
+	const more = ( e, r, words = false ) => {
+		if ( ! full ) {
+			return {};
+		}
+		let held = false;
+		for ( let x = e; x && x !== top; x = x.parentElement ) {
+			held = held || 'fixed' === getComputedStyle( x ).position;
+		}
+		let line = 0;
+		if ( words ) {
+			let x = e;
+			while ( x.parentElement && /^(inline|contents)$/.test( getComputedStyle( x ).display ) ) {
+				line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 0 );
+				x = x.parentElement;
+			}
+			line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 1.2 * parseFloat( getComputedStyle( e ).fontSize ) );
+		}
+		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
+	};
 	const TEXT_SKIP = /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE|TITLE)$/;
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );
 	const clear = ( v ) => ! v || 'transparent' === v || /^rgba\(.*, 0\)$/.test( v );
@@ -99,11 +171,11 @@ export function readVisitor() {
 	const region = ( e ) => ( e.closest( 'header' ) && ! e.closest( 'main' ) ? 'header' : e.closest( 'footer' ) && ! e.closest( 'main' ) ? 'footer' : e.closest( 'dialog,[role=dialog]' ) ? 'dialog' : 'page' );
 	const round = ( r ) => ( { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height } );
 	const items = [];
-	const words = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
+	const words = document.createTreeWalker( top, NodeFilter.SHOW_TEXT );
 	for ( let n = words.nextNode(); n; n = words.nextNode() ) {
 		const said = n.textContent.replace( /[‘’]/g, "'" ).replace( /\s+/g, ' ' ).trim();
 		const e = n.parentElement;
-		if ( ! said || /^[·/|]$/.test( said ) || TEXT_SKIP.test( e.tagName ) || e.closest( 'svg' ) ) {
+		if ( ! said || /^[·/|]$/.test( said ) || TEXT_SKIP.test( e.tagName ) || e.closest( 'svg' ) || unshown( e ) ) {
 			continue;
 		}
 		const range = document.createRange();
@@ -134,15 +206,16 @@ export function readVisitor() {
 		items.push( {
 			kind: 'words', name: said.slice( 0, 120 ), region: region( e ), ...round( r ), lines: new Set( [ ...range.getClientRects() ].map( ( z ) => Math.round( z.top / 4 ) ) ).size,
 			size: c.fontSize, weight: c.fontWeight, font: c.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ), slant: c.fontStyle, colour: c.webkitTextFillColor || c.color, spacing: 'normal' === c.letterSpacing ? '0px' : c.letterSpacing,
-			caps: c.textTransform, line, opacity: opacity.toFixed( 2 ), cut: cut( e, r, e ), ground: behind( e ),
+			...more( e, r, true ), caps: c.textTransform, line, opacity: opacity.toFixed( 2 ), cut: cut( e, r, e ), ground: behind( e ),
 			...( q && q.height < 900 ? { inX: r.x - q.x, inY: r.y - q.y, around: [ q.width, q.height ] } : {} ),
 		} );
 	}
 	const FIELD = 'input:not([type=hidden]),select,textarea';
 	const PICTURE = 'img,video,iframe,canvas';
 	const DRAWN = 'svg';
-	for ( const e of document.body.querySelectorAll( '*' ) ) {
-		if ( ( e.closest( 'svg' ) && 'svg' !== e.tagName.toLowerCase() ) || TEXT_SKIP.test( e.tagName ) ) {
+	const parts = full ? [ top, ...top.querySelectorAll( '*' ) ] : document.body.querySelectorAll( '*' );
+	for ( const e of parts ) {
+		if ( ( e.closest( 'svg' ) && 'svg' !== e.tagName.toLowerCase() ) || TEXT_SKIP.test( e.tagName ) || unshown( e ) ) {
 			continue;
 		}
 		const kind = e.matches( DRAWN ) ? 'icon' : e.matches( PICTURE ) || /url\(/.test( style( e ).backgroundImage ) ? 'picture' : e.matches( FIELD ) ? 'field' : paints( e ) ? 'box' : null;
@@ -156,9 +229,9 @@ export function readVisitor() {
 		const c = style( e );
 		// A frame on the picture itself and a frame on a box around it are the same frame: the picture is what lies inside it.
 		if ( 'picture' === kind && ( borders( c ).some( ( b ) => '0' !== b ) || 'none' !== shadow( c.boxShadow ) ) ) {
-			items.push( { kind: 'box', name: '', region: region( e ), ...round( r ), cut: cut( e, r ), ...look( e, r ), picture: '', opacity: ( +c.opacity ).toFixed( 2 ) } );
+			items.push( { kind: 'box', name: '', region: region( e ), ...round( r ), cut: cut( e, r ), ...look( e, r ), picture: '', opacity: ( +c.opacity ).toFixed( 2 ), ...more( e, r ) } );
 			const [ t, R, b, l ] = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( s ) => px( c[ `border${ s }Width` ] ) );
-			items.push( { kind, name: e.getAttribute( 'alt' ) ?? '', region: region( e ), x: r.x + scrollX + l, y: r.y + scrollY + t, w: r.width - l - R, h: r.height - t - b, fit: c.objectFit, at: c.objectPosition, filter: c.filter } );
+			items.push( { kind, name: e.getAttribute( 'alt' ) ?? '', region: region( e ), x: r.x + scrollX + l, y: r.y + scrollY + t, w: r.width - l - R, h: r.height - t - b, fit: c.objectFit, at: c.objectPosition, filter: c.filter, ...more( e, r ) } );
 			continue;
 		}
 		const typed = 'field' === kind;
@@ -169,7 +242,7 @@ export function readVisitor() {
 		}
 		const hint = typed && e.placeholder ? style( e, '::placeholder' ) : null;
 		items.push( {
-			kind, region: region( e ), ...round( r ), cut: cut( e, r ), ...drawn, opacity: ( +c.opacity ).toFixed( 2 ),
+			kind, region: region( e ), ...round( r ), ...more( e, r ), cut: cut( e, r ), ...drawn, opacity: ( +c.opacity ).toFixed( 2 ),
 			name: ( typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
 			...( 'picture' === kind ? { fit: c.objectFit, at: c.objectPosition, filter: c.filter } : {} ),
@@ -178,7 +251,10 @@ export function readVisitor() {
 	}
 	// A dot, line or mark drawn by ::before or ::after has no element to measure: its look and size are read, and its place is worked
 	// out from its offsets where it is laid over its element, else taken as its element's leading edge and not compared (`roughly`).
-	for ( const e of document.body.querySelectorAll( '*' ) ) {
+	for ( const e of parts ) {
+		if ( unshown( e ) ) {
+			continue;
+		}
 		for ( const z of [ '::before', '::after' ] ) {
 			const c = style( e, z );
 			const w = px( c.width );
@@ -196,7 +272,7 @@ export function readVisitor() {
 				continue;
 			}
 			const r = { x, y, width: w, height: h };
-			items.push( { kind: image.includes( 'picture' ) ? 'picture' : 'box', name: '', region: region( e ), ...round( r ), ground: image ? 'under its picture' : clear( c.backgroundColor ) ? behind( e ) : c.backgroundColor, picture: image, border, corners: corners( c, r ), shadow: shadow( c.boxShadow ), opacity: ( +c.opacity ).toFixed( 2 ), roughly: true } );
+			items.push( { kind: image.includes( 'picture' ) ? 'picture' : 'box', name: '', region: region( e ), ...round( r ), ground: image ? 'under its picture' : clear( c.backgroundColor ) ? behind( e ) : c.backgroundColor, picture: image, border, corners: corners( c, r ), shadow: shadow( c.boxShadow ), opacity: ( +c.opacity ).toFixed( 2 ), roughly: true, ...( full ? { id: { ...named( e ), pseudo: z }, held: false } : {} ) } );
 		}
 	}
 	// Boxes laid exactly on one another (a frame, its ground and its shadow on three elements) are one box to an eye.
@@ -212,7 +288,11 @@ export function readVisitor() {
 		}
 	}
 	// How far each sideways-scrolling row reaches: the edge a card is cut at.
-	const rows = [ ...document.body.querySelectorAll( '*' ) ].filter( ( e ) => e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test( style( e ).overflowX ) && ! hiddenBy( e ) );
-	rows.forEach( ( e ) => items.push( { kind: 'sliding row', name: e.textContent.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), region: region( e ), ...round( e.getBoundingClientRect() ), run: +e.scrollWidth.toFixed( 0 ) } ) );
-	return { items, height: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+	const rows = [ ...parts ].filter( ( e ) => e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test( style( e ).overflowX ) && ! hiddenBy( e ) );
+	rows.forEach( ( e ) => items.push( { kind: 'sliding row', name: e.textContent.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), region: region( e ), ...round( e.getBoundingClientRect() ), run: +e.scrollWidth.toFixed( 0 ), ...more( e, e.getBoundingClientRect() ) } ) );
+	if ( full ) {
+		window.__visitorSeen = seen;
+	}
+	const whole = full ? { root: round( top.getBoundingClientRect() ), screen: [ innerWidth, innerHeight, Math.round( scrollY ) ] } : {};
+	return { ...whole, items, height: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }

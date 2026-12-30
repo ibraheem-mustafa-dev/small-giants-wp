@@ -1,0 +1,184 @@
+// Opens a page of the draft and the same page of the clone in one state, and reads both as a visitor sees them (parity/lib/visitor-read.mjs).
+// Everything a reading depends on is made the same on both sides first: fonts there, entrances run, endless movement held at its start,
+// loading placeholders gone, the page at its top, the mouse away. A page that never comes to rest says so instead of being compared.
+import { makeHelpers } from '../../parity/lib/helpers.mjs';
+import { guardDraft } from '../../parity/lib/draft-guard.mjs';
+import { primeLive } from '../../parity/lib/prime.mjs';
+import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { readVisitor } from '../../parity/lib/visitor-read.mjs';
+import { serveInternet } from './draft-internet.mjs';
+import { holdEndlessAnimations } from './ledger-page.mjs';
+import { readLooks } from './after-clone-looks.mjs';
+
+const RESOLVE = resolveFinder.toString();
+const LOAD_MS = 45000;
+// What the shop would store or send: a basket is the visitor's own (its requests go through); an order, a payment and a form's send are answered here.
+const BASKET = /\/wc\/store\/(v1\/)?(cart|batch)|wc-ajax=(?!checkout)|add-to-cart/;
+const ORDER = /\/checkout(\b|%2F)|wc-ajax=checkout|order-received/;
+export const ANSWER = JSON.stringify( { success: true, submissionId: 1, message: '', data: {} } );
+
+export async function holdSends( page ) {
+	await page.route( '**/*', ( route ) => {
+		const q = route.request();
+		const url = q.url();
+		if ( /^(GET|HEAD|OPTIONS)$/.test( q.method() ) ) {
+			return route.fallback();
+		}
+		const batch = /batch/.test( url ) && /checkout/.test( q.postData() ?? '' );
+		const own = BASKET.test( `${ url } ${ q.postData()?.slice( 0, 2000 ) ?? '' }` ) && ! batch && ! ( ORDER.test( new URL( url ).pathname ) && ! /cart/.test( url ) );
+		return own ? route.fallback() : route.fulfill( { status: 200, contentType: 'application/json', body: ANSWER } );
+	} );
+}
+
+// In-page: marks the surface's own element as what is read, and the parts of it another surface owns.
+function setRoot( [ find, not ] ) {
+	const shown = ( e ) => {
+		const r = e.getBoundingClientRect();
+		return r.width > 0 && r.height > 0;
+	};
+	const all = [ ...document.querySelectorAll( find ) ];
+	window.__visitorRoot = all.find( shown ) ?? null;
+	window.__visitorNot = ( not ?? [] ).flatMap( ( s ) => {
+		try {
+			return [ ...document.querySelectorAll( s ) ];
+		} catch {
+			return [];
+		}
+	} );
+	return { found: all.length, shown: !! window.__visitorRoot };
+}
+const outside = () => window.__visitorSeen.map( ( e, i ) => ( ( window.__visitorNot ?? [] ).some( ( x ) => x.contains( e ) ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
+
+// In-page: what still says it is loading. A placeholder drawn for good is the page itself, so the wait has an end.
+const loading = () => [ ...document.querySelectorAll( '[class*="skeleton"],[aria-busy="true"],[class*="is-loading"]' ) ].filter( ( e ) => {
+	const r = e.getBoundingClientRect();
+	return r.width > 4 && r.height > 4 && 'hidden' !== getComputedStyle( e ).visibility;
+} ).length;
+
+// While locked, a press that would take the page elsewhere leaves it where it is.
+const locks = new WeakMap();
+export const setLock = async ( page, on ) => {
+	if ( ! locks.has( page ) ) {
+		await page.route( '**/*', ( route ) => ( locks.get( page ) && route.request().isNavigationRequest() && route.request().frame() === page.mainFrame() ? route.abort( 'aborted' ) : route.fallback() ) );
+	}
+	locks.set( page, on );
+};
+
+export async function settle( page, { scroll = true } = {} ) {
+	await page.evaluate( async ( scroll ) => {
+		await Promise.race( [ Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) ), new Promise( ( r ) => setTimeout( r, 5000 ) ) ] );
+		if ( scroll ) {
+			for ( let y = 0; y < document.documentElement.scrollHeight; y += 600 ) {
+				window.scrollTo( { top: y, behavior: 'instant' } );
+				await new Promise( ( r ) => setTimeout( r, 60 ) );
+			}
+			window.scrollTo( { top: 0, behavior: 'instant' } );
+		}
+	}, scroll );
+	scroll && await page.mouse.move( 0, 0 );
+	let busy = 0;
+	for ( let i = 0; i < 30 && ( busy = await page.evaluate( loading ) ); i++ ) {
+		await page.waitForTimeout( 500 );
+	}
+	// Movement with an end is let run to it.
+	await page.evaluate( async () => {
+		const till = performance.now() + 3000;
+		const runs = () => document.getAnimations().some( ( a ) => a.timeline === document.timeline && 'running' === a.playState && Infinity !== a.effect?.getComputedTiming?.().iterations );
+		await new Promise( ( r ) => setTimeout( r, 250 ) );
+		while ( runs() && performance.now() < till ) {
+			await new Promise( ( r ) => setTimeout( r, 100 ) );
+		}
+	} );
+	await page.evaluate( holdEndlessAnimations );
+	await page.evaluate( `window.__readVisitor = ${ readVisitor.toString() }` );
+	return { busy };
+}
+
+const PLACES = [ 'x', 'y', 'w', 'h' ];
+// Reads until two readings agree; what still moves after that is marked, and its place takes no part.
+export async function readPage( page, { looks = true, quick = false } = {} ) {
+	let was = await page.evaluate( readVisitor, { full: true } );
+	let now = was;
+	for ( let i = 0; i < 9; i++ ) {
+		await page.waitForTimeout( quick ? 120 : 250 );
+		now = await page.evaluate( readVisitor, { full: true } );
+		const level = was.items.length === now.items.length;
+		const moving = level ? now.items.filter( ( n, k ) => PLACES.some( ( p ) => Math.abs( n[ p ] - was.items[ k ][ p ] ) > 0.2 ) ) : now.items;
+		if ( level && ( ! moving.length || i >= 5 ) ) {
+			moving.forEach( ( n ) => ( n.moving = true ) );
+			now.moving = moving.length;
+			break;
+		}
+		was = now;
+		now.moving = moving.length;
+	}
+	const not = new Set( await page.evaluate( outside ) );
+	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
+	if ( looks ) {
+		const drawn = now.items.filter( ( i ) => /^(picture|icon)$/.test( i.kind ) && undefined !== i.n );
+		const seen = await page.evaluate( readLooks, drawn.map( ( i ) => i.n ) );
+		drawn.forEach( ( i ) => Object.assign( i, seen[ i.n ] ?? {} ) );
+	}
+	return now;
+}
+
+// One side of one surface, opened. `open` describes it: { cfg (walker config), url, side: 'draft' | 'live', width, state (a state of the config, or
+// null), steps (what is done before the page is loaded: an async function of the page), cookies, touch }. Returns { page, h, close, missing }.
+export async function openSide( browser, { cfg, url, side, width, state = null, before = null, cookies = null } ) {
+	for ( let i = 1; ; i++ ) {
+		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 } } );
+		try {
+			const draft = 'draft' === side;
+			if ( draft ) {
+				await serveInternet( ctx );
+				await ctx.addInitScript( () => {
+					Math.random = () => 0.5;
+				} );
+			}
+			cookies && ! draft && await ctx.addCookies( cookies );
+			const page = await ctx.newPage();
+			page.setDefaultTimeout( 15000 );
+			page.setDefaultNavigationTimeout( LOAD_MS );
+			await holdSends( page );
+			const h = makeHelpers( page, side, { cb: ( u ) => u, RESOLVE, onAction: null } );
+			if ( draft ) {
+				const guard = guardDraft( page, { what: `${ cfg.name } ${ width }px draft`, log: () => {} } );
+				const goto = h.goto;
+				h.goto = ( to ) => guard.load( () => goto( to ) );
+			} else if ( cfg.live.prime && ! before && false !== state?.primed ) {
+				await primeLive( page, cfg.live.prime, url );
+			}
+			before && await before( page, h );
+			await h.goto( url );
+			const missing = await page.evaluate( async () => {
+				await Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) );
+				return [ ...new Set( [ ...document.fonts ].filter( ( f ) => 'error' === f.status ).map( ( f ) => `${ f.family } ${ f.weight }` ) ) ];
+			} );
+			if ( missing.length && i < 3 ) {
+				await ctx.close();
+				continue;
+			}
+			cfg[ side ].open && await cfg[ side ].open( h );
+			state?.[ side ] && await state[ side ]( h );
+			return { page, h, side, missing, close: () => ctx.close().catch( () => {} ) };
+		} catch ( e ) {
+			await ctx.close().catch( () => {} );
+			if ( i >= 2 ) {
+				throw new Error( `${ side }: ${ String( e.message ).split( '\n' )[ 0 ] }` );
+			}
+		}
+	}
+}
+
+export async function rootOf( opened, cfg ) {
+	const { page, side } = opened;
+	const find = cfg.auto?.root?.[ side ];
+	return find ? page.evaluate( setRoot, [ find, cfg.auto.exclude?.[ side ] ?? [] ] ) : { found: 1, shown: true };
+}
+
+// What was on show when a page was read, in words another run can be held to: the headings, how many words and the number of listed things.
+export const signature = ( reading ) => ( {
+	words: reading.items.filter( ( i ) => 'words' === i.kind ).length,
+	first: reading.items.filter( ( i ) => 'words' === i.kind ).slice( 0, 12 ).map( ( i ) => i.name.slice( 0, 40 ) ),
+	pictures: reading.items.filter( ( i ) => 'picture' === i.kind ).length,
+} );

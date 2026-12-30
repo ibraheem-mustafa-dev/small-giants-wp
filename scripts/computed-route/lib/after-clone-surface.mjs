@@ -1,0 +1,145 @@
+// Reads one surface of the clone beside its draft, in every state that applies: the jobs of a surface, and what one job does. A job
+// opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
+import { openSide, readPage, rootOf, settle, signature } from './after-clone-read.mjs';
+import { focusTour, formSteps, hoverTour, pressTour, scrolled } from './after-clone-act.mjs';
+import { isOverlay, notApplicableAt } from './ledger-states.mjs';
+
+export const WIDTHS = [ 375, 768, 1440 ];
+const ACT_WIDTHS = [ 1440, 375 ];
+const both = ( f ) => Promise.all( [ f( 'draft' ), f( 'clone' ) ] );
+const sideOf = ( s ) => ( 'draft' === s ? 'draft' : 'live' );
+
+// The widths the draft itself changes at, each read on both sides of the change.
+export const ownWidths = ( intake ) => {
+	const at = ( intake?.breakpoints ?? [] ).flatMap( ( b ) => ( b.thresholds ?? [] ).map( ( t ) => ( /^</.test( t.operator ?? '' ) && ! /=/.test( t.operator ) ? t.value : /^<=/.test( t.operator ?? '' ) ? t.value + 1 : t.value ) ) ).filter( ( v ) => v > 375 && v <= 1440 );
+	const edges = [ ...new Set( at ) ].flatMap( ( v ) => [ v - 1, v ] );
+	return [ ...new Set( edges ) ].filter( ( v ) => ! WIDTHS.includes( v ) ).sort( ( a, b ) => a - b );
+};
+
+// Every job of a surface, the longest first.
+export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true } ) {
+	const jobs = [];
+	const missing = [];
+	const fits = ( w ) => ! notApplicableAt( cfg, w );
+	const overlay = isOverlay( cfg );
+	if ( act ) {
+		for ( const w of ACT_WIDTHS.filter( ( x ) => widths.includes( x ) && fits( x ) ) ) {
+			jobs.push( { key, kind: 'press', width: w } );
+			1440 === w && jobs.push( { key, kind: 'point', width: w, part: 0, parts: 2 }, { key, kind: 'point', width: w, part: 1, parts: 2 } );
+		}
+	}
+	for ( const s of cfg.states.slice( 1 ) ) {
+		for ( const w of widths.filter( ( x ) => fits( x ) && ( ! s.widths || s.widths.includes( x ) ) ) ) {
+			jobs.push( { key, kind: 'state', width: w, state: s.name } );
+		}
+	}
+	for ( const w of [ ...widths, ...( overlay ? [] : own ) ].filter( fits ) ) {
+		jobs.push( { key, kind: 'rest', width: w } );
+	}
+	for ( const u of cfg.unwalked ?? [] ) {
+		missing.push( { surface: key, state: u.state, width: null, why: u.reason ?? 'the walker configuration leaves this state out' } );
+	}
+	return { jobs, missing };
+}
+
+// Opens both sides of a surface at a width, in a named state (the first when none), at rest and ready to read.
+async function open( browser, surface, { width, state = null } ) {
+	const { cfg, draftUrl, liveUrl, before, cookies } = surface;
+	const first = cfg.states[ 0 ];
+	const one = async ( s, to = state ) => {
+		const o = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: to ?? first, before: before?.[ s ] ?? null, cookies } );
+		try {
+			o.busy = ( await settle( o.page, { scroll: ! isOverlay( cfg ) } ) ).busy;
+			o.root = await rootOf( o, cfg );
+			return o;
+		} catch ( e ) {
+			await o.close();
+			throw e;
+		}
+	};
+	const opened = await Promise.allSettled( [ one( 'draft' ), one( 'clone' ) ] );
+	const bad = opened.find( ( o ) => 'rejected' === o.status );
+	if ( bad ) {
+		await Promise.all( opened.map( ( o ) => o.value?.close() ) );
+		throw bad.reason;
+	}
+	const pages = { draft: opened[ 0 ].value, clone: opened[ 1 ].value };
+	pages.close = () => both( ( s ) => pages[ s ].close() );
+	// Goes back to the page as it was first opened, in the same browser session.
+	pages.reload = () => both( async ( s ) => {
+		const o = pages[ s ];
+		await o.h.goto( 'draft' === s ? draftUrl : liveUrl );
+		cfg[ sideOf( s ) ].open && await cfg[ sideOf( s ) ].open( o.h );
+		( state ?? first )?.[ sideOf( s ) ] && await ( state ?? first )[ sideOf( s ) ]( o.h );
+		await settle( o.page, { scroll: ! isOverlay( cfg ) } );
+		await rootOf( o, cfg );
+	} );
+	return pages;
+}
+
+// Why two opened pages cannot be compared, or ''.
+function refusal( pages ) {
+	const { draft, clone } = pages;
+	return ! draft.root.shown ? 'the draft does not draw this part here' : ! clone.root.shown ? `the clone does not draw this part here (${ clone.root.found ? 'it is there and hidden' : 'nothing on the page carries it' })`
+		: draft.missing.length || clone.missing.length ? `fonts did not load: ${ [ ...draft.missing, ...clone.missing ].join( ', ' ) }` : clone.busy || draft.busy ? 'a part of the page was still loading after 15 seconds' : '';
+}
+
+export async function runJob( browser, surface, job ) {
+	const { key, kind, width } = job;
+	const out = { views: [], rows: [], missing: [] };
+	const miss = ( state, why ) => out.missing.push( { surface: key, state, width, why } );
+	const state = job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
+	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing' }[ kind ];
+	let pages;
+	try {
+		pages = await open( browser, surface, { width, state } );
+	} catch ( e ) {
+		miss( name, `the page did not open: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
+		return out;
+	}
+	try {
+		const why = refusal( pages );
+		if ( why ) {
+			miss( name, why );
+			return out;
+		}
+		const [ draft, clone ] = await both( ( s ) => readPage( pages[ s ].page ) );
+		const first = { draft, clone };
+		if ( 'rest' === kind || 'state' === kind ) {
+			out.views.push( { state: name, ...first, sign: { draft: signature( draft ), clone: signature( clone ) } } );
+			return out;
+		}
+		if ( 'point' === kind ) {
+			const h = await hoverTour( pages, first, job );
+			out.views.push( ...h.views );
+			0 === job.part && h.left.length && miss( 'pointing', `past the most things pointed at on one page: ${ h.left.slice( 0, 12 ).join( '; ' ) }` );
+			if ( 0 === job.part ) {
+				const f = await focusTour( pages, first );
+				out.views.push( ...f.views );
+			}
+			return out;
+		}
+		if ( draft.height > 1300 || 'header' === draft.items[ 0 ]?.region ) {
+			const v = await scrolled( pages, 700 );
+			out.views.push( { state: 'scrolled down', held: true, ...v } );
+		}
+		const p = await pressTour( pages, first, { reload: pages.reload } );
+		out.views.push( ...p.views );
+		out.rows.push( ...p.rows );
+		out.pressed = p.pressed;
+		p.left.length && miss( 'pressing', `not pressed: ${ p.left.slice( 0, 12 ).join( '; ' ) }` );
+		const form = first.draft.items.some( ( i ) => 'field' === i.kind && ! /search|quantity|qty/i.test( i.name ) ) && ! surface.shopForm;
+		if ( form ) {
+			await pages.reload();
+			const f = await formSteps( pages );
+			out.views.push( ...f.views );
+			f.left.forEach( ( w ) => miss( 'form', w ) );
+		}
+		surface.shopForm && miss( 'form errors and order sent', 'the shop\'s own checkout: pressing its order button is never done here' );
+	} catch ( e ) {
+		miss( name, `stopped part way: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
+	} finally {
+		await pages.close();
+	}
+	return out;
+}

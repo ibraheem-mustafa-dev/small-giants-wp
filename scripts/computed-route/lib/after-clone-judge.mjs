@@ -1,0 +1,118 @@
+// Turns the views the check after a clone read (after-clone-surface.mjs) into its list: one row per fault, on the thing whose own value is
+// wrong, with every page, state and width it was seen at. Works on saved views alone, so a changed rule is tried without a browser.
+import { DRAWN_PX } from '../../parity/lib/visitor-diff.mjs';
+import { blockClass, partCovers } from '../../parity/lib/divergences.mjs';
+import { ownFaults, pairReadings } from './after-clone-own.mjs';
+
+// The CSS properties a visible difference stands for: what an agreed difference, or a computed value of the walk, is tied to it by.
+export const PROPERTIES = {
+	'space above': [ 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'row-gap', 'gap', 'top', 'y' ], 'space before': [ 'margin-left', 'margin-right', 'padding-left', 'padding-right', 'column-gap', 'gap', 'left', 'x', 'justify-content', 'text-align' ],
+	'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
+	height: [ 'height', 'min-height', 'max-height', 'padding-top', 'padding-bottom', 'line-height', 'aspect-ratio', 'h' ], width: [ 'width', 'min-width', 'max-width', 'flex-basis', 'flex-grow', 'padding-left', 'padding-right', 'grid-template-columns', 'w' ],
+	size: [ 'width', 'height', 'max-width', 'max-height', 'font-size', 'aspect-ratio', 'w', 'h' ], 'line height': [ 'line-height' ], lines: [ 'max-width', 'white-space', 'width', 'w' ], 'lines (the room they have differs)': [ 'max-width', 'width', 'white-space', 'w' ],
+	'width of its words': [ 'letter-spacing', 'word-spacing', 'font-family', 'width', 'w' ], ground: [ 'background-color', 'background-image', 'background' ], picture: [ 'background-image', 'background' ], colour: [ 'color', 'fill', 'stroke' ],
+	border: [ 'border', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-style', 'border-bottom-style', 'outline' ],
+	corners: [ 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius' ], shadow: [ 'box-shadow' ], weight: [ 'font-weight' ], font: [ 'font-family' ], slant: [ 'font-style' ],
+	spacing: [ 'letter-spacing' ], caps: [ 'text-transform' ], line: [ 'text-decoration-line', 'text-decoration' ], opacity: [ 'opacity' ], fit: [ 'object-fit' ], words: [ 'text', 'content' ], pads: [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
+	'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
+	'missing on the clone': [ 'presence', 'display', 'text' ], 'not in the draft': [ 'presence', 'display', 'text' ],
+};
+const partName = ( cls ) => ( /__([a-z0-9-]+)/.exec( cls ?? '' )?.[ 1 ] ?? '' );
+const number = ( v ) => ( /^-?[\d.]+(px)?$/.test( String( v ).trim() ) ? parseFloat( v ) : null );
+
+// The agreed difference that covers a row at a width, or null. A ruled value covers it only while the clone shows that value.
+export function agreed( entries, row, { width, state } ) {
+	const props = PROPERTIES[ row.what ] ?? [];
+	const part = partName( row.part );
+	const hover = /^pointing/.test( state );
+	for ( const e of entries ) {
+		const m = /^(?:style:|box:)?([\w-]+)(?:\s+"(.+)")?$/.exec( e.property ?? '' );
+		const prop = '*' === e.property ? '*' : m?.[ 1 ];
+		const onNode = '*' === e.node || e.node === row.ref || ( String( e.node ).includes( '/' ) && blockClass( e.node ) === row.block );
+		const onBlock = ! e.block || ( blockClass( e.block ) === row.block && partCovers( e.part, part ) ) || ( e.on && String( row.part ).includes( e.on ) );
+		const onPath = undefined === e.path || ( '' === e.path ? ! part : !! row.part && e.path.includes( row.part ) );
+		const named = ! m?.[ 2 ] || String( row.name ).toLowerCase().includes( m[ 2 ].toLowerCase() );
+		const inState = '*' === e.state || ( 'hover' === e.state ? hover : ! hover );
+		// An entry that says neither element nor name rules on a whole page, which a row of one thing is not.
+		const tied = '*' !== e.node || e.block || e.on || m?.[ 2 ];
+		if ( ! tied || ! onNode || ! onBlock || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! props.includes( prop ) ) ) {
+			continue;
+		}
+		const want = e.expected?.value;
+		if ( e.expected?.rule || String( want ) === String( row.clone ) || ( null !== number( want ) && null !== number( row.clone ) && Math.abs( number( want ) - number( row.clone ) ) <= 1 ) ) {
+			return { id: e.id, reason: e.reason };
+		}
+	}
+	return null;
+}
+
+const looksOnly = ( r ) => ! /^(space|height|width|size|line height|lines|scrolls)/.test( r.what );
+const same = ( a, b ) => a.what === b.what && a.kind === b.kind && a.name === b.name && a.ref === b.ref && a.part === b.part;
+const way = ( [ x, y, w, h ] ) => {
+	const f = ( v, plus, minus ) => ( Math.abs( v ) < 0.3 ? '' : `${ v > 0 ? plus : minus } ${ Math.abs( +v.toFixed( 1 ) ) }px` );
+	// A thing that grows moves its corner by half of it: that is the growth, said once.
+	const grows = Math.abs( w ) >= 0.3 || Math.abs( h ) >= 0.3;
+	return [ f( x + ( grows ? w / 2 : 0 ), 'right', 'left' ), f( y + ( grows ? h / 2 : 0 ), 'down', 'up' ), f( w, 'wider by', 'narrower by' ), f( h, 'taller by', 'shorter by' ) ].filter( Boolean ).join( ', ' ) || 'stays';
+};
+
+// What pointing at (or typing in) a thing changes on one side and not the other: its looks, and how far it or anything in it moves.
+export function actedFaults( view ) {
+	const { draft, clone, base } = view;
+	const before = ownFaults( base.draft, base.clone ).rows;
+	const rows = ownFaults( draft, clone ).rows.filter( ( r ) => looksOnly( r ) && ! before.some( ( b ) => same( b, r ) && String( b.clone ) === String( r.clone ) && String( b.draft ) === String( r.draft ) ) );
+	const moves = ( was, now ) => {
+		const level = was.items.length === now.items.length;
+		return ( i ) => {
+			const o = level ? was.items[ now.items.indexOf( i ) ] : was.items.find( ( x ) => x.kind === i.kind && x.name === i.name && Math.abs( x.x - i.x ) < 12 && Math.abs( x.y - i.y ) < 12 );
+			return o && ! i.moving && ! i.roughly ? [ i.x - o.x, i.y - o.y, i.w - o.w, i.h - o.h ] : null;
+		};
+	};
+	const [ d, c ] = [ moves( base.draft, draft ), moves( base.clone, clone ) ];
+	const off = pairReadings( draft, clone ).pairs.map( ( p ) => [ p, d( p[ 0 ] ), c( p[ 1 ] ) ] )
+		.filter( ( [ , a, b ] ) => a && b && a.some( ( v, k ) => Math.abs( v - b[ k ] ) > DRAWN_PX ) ).sort( ( a, b ) => b[ 0 ][ 0 ].w * b[ 0 ][ 0 ].h - a[ 0 ][ 0 ].w * a[ 0 ][ 0 ].h );
+	const said = new Set();
+	for ( const [ [ i, j ], a, b ] of off ) {
+		const [ from, to ] = [ way( a ), way( b ) ];
+		if ( from === to || said.has( `${ from }|${ to }` ) || said.size > 1 ) {
+			continue;
+		}
+		said.add( `${ from }|${ to }` );
+		rows.push( { kind: i.kind, region: i.region, name: i.name || view.on.name, what: 'moves when pointed at', draft: from, clone: to, at: Math.round( i.y ), ref: j.id?.ref ?? '', block: j.id?.block ?? '', part: j.id?.part ?? '' } );
+	}
+	return rows.map( ( r ) => ( { ...r, ref: r.ref || view.on.ref, block: r.block || view.on.block, part: r.part || view.on.part } ) );
+}
+
+// The rows of one view.
+export function viewFaults( view ) {
+	if ( view.base ) {
+		return { rows: actedFaults( view ), knockOn: 0 };
+	}
+	const f = ownFaults( view.draft, view.clone );
+	return view.held ? { rows: f.rows.filter( ( r ) => r.box?.some( ( b ) => b?.held ) ), knockOn: 0 } : f;
+}
+
+// The same thing met again: by its block and part where it has them, else by its words.
+const thing = ( r ) => ( r.ref ? [ r.ref, r.part || r.name, r.kind ] : [ r.surface, r.region, r.block, r.part, r.kind, r.name ] ).join( '|' );
+const value = ( r ) => `${ r.draft } -> ${ r.clone }`;
+
+// One row per fault from rows of many views ({ …row, surface, state, width }): first the same thing and value kind across states and
+// widths, then the same change on the same part of the same block on other pages. `at` lists every place.
+export function oneEach( rows ) {
+	const byThing = new Map();
+	for ( const r of rows ) {
+		const k = `${ thing( r ) }|${ r.what }`;
+		const g = byThing.get( k ) ?? byThing.set( k, { ...r, places: [], rest: false } ).get( k );
+		const at = g.places.find( ( p ) => p.surface === r.surface && p.width === r.width && p.draft === r.draft && p.clone === r.clone );
+		at ? at.states.includes( r.state ) || at.states.push( r.state ) : g.places.push( { surface: r.surface, width: r.width, states: [ r.state ], draft: r.draft, clone: r.clone, y: r.at } );
+		if ( ! g.rest && 'rest' === r.state ) {
+			Object.assign( g, { ...r, places: g.places, rest: true } );
+		}
+	}
+	const byChange = new Map();
+	for ( const g of byThing.values() ) {
+		const k = g.block && ( g.part || g.what.length ) ? [ g.block, g.part, g.kind, g.what, value( g ) ].join( '|' ) : `${ thing( g ) }|${ g.what }`;
+		const f = byChange.get( k );
+		f ? ( f.places.push( ...g.places ), f.things.push( g.name ), f.refs.push( g.ref ) ) : byChange.set( k, { ...g, things: [ g.name ], refs: [ g.ref ] } );
+	}
+	return [ ...byChange.values() ];
+}

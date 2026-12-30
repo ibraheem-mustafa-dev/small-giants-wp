@@ -1,0 +1,318 @@
+// The states a visitor makes on a page, made on the draft and the clone alike: scrolling, pressing, pointing, typing. Each returns the
+// views it read, { state, draft, clone, base? }, for after-clone-judge.mjs; a press that does something on one side only is a row of its own.
+// A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
+import { nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
+import { pairReadings } from './after-clone-own.mjs';
+import { readPage, setLock } from './after-clone-read.mjs';
+
+const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
+const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
+const PRESS_MOST = 36;
+const both = ( f ) => Promise.all( [ f( 'draft' ), f( 'clone' ) ] );
+
+// In-page: for each item number, the thing a visitor would press or point at there. The things found are kept in window.__pressed.
+function pressables( ns ) {
+	const all = ( window.__pressed ||= [] );
+	const top = window.__visitorRoot ?? document.body;
+	const own = 'button,[role=button],[role=tab],[role=radio],[role=checkbox],[role=switch],[role=option],[role=menuitem],summary,select,textarea,input,a,label';
+	const out = {};
+	for ( const n of ns ) {
+		const e = window.__visitorSeen[ n ];
+		let found = e?.closest( own );
+		if ( e && ! found ) {
+			for ( let x = e; x && x !== top && 'pointer' === getComputedStyle( x ).cursor; x = x.parentElement ) {
+				found = x;
+			}
+		}
+		if ( ! found || ! top.contains( found ) ) {
+			continue;
+		}
+		let id = all.indexOf( found );
+		id = id < 0 ? all.push( found ) - 1 : id;
+		const href = found.getAttribute( 'href' ) ?? '';
+		const r = found.getBoundingClientRect();
+		const field = found.matches( 'select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])' );
+		out[ n ] = {
+			id, words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), field, type: found.type ?? '',
+			leaves: 'A' === found.tagName && !! href && ! href.startsWith( '#' ) && ! /^javascript:/i.test( href ), off: !! found.disabled || 'true' === found.getAttribute( 'aria-disabled' ),
+			tag: found.tagName, cls: [ ...found.classList ].filter( ( k ) => ! /^cr-ref|^wp-(elements|container)|\d{3,}/.test( k ) ).join( '.' ), form: !! found.closest( 'form' ), w: Math.round( r.width ), h: Math.round( r.height ),
+		};
+	}
+	return out;
+}
+
+// The things both sides have a visitor press, in reading order.
+export async function controlsOf( pages, views ) {
+	const { pairs } = pairReadings( views.draft, views.clone );
+	const [ d, c ] = await both( ( s ) => pages[ s ].page.evaluate( pressables, views[ s ].items.map( ( i ) => i.n ).filter( ( n ) => undefined !== n ) ) );
+	const votes = new Map();
+	for ( const [ a, b ] of pairs ) {
+		const [ x, y ] = [ d[ a.n ], c[ b.n ] ];
+		if ( x && y ) {
+			const k = `${ x.id } ${ y.id }`;
+			votes.set( k, { d: x, c: y, y: Math.min( a.y, votes.get( k )?.y ?? 1e9 ), n: ( votes.get( k )?.n ?? 0 ) + 1, block: b.id?.block, part: b.id?.part, ref: b.id?.ref } );
+		}
+	}
+	const used = { d: new Set(), c: new Set() };
+	return [ ...votes.values() ].sort( ( a, b ) => b.n - a.n ).filter( ( v ) => ! used.d.has( v.d.id ) && ! used.c.has( v.c.id ) && used.d.add( v.d.id ) && used.c.add( v.c.id ) ).sort( ( a, b ) => a.y - b.y );
+}
+
+// In-page: the layer that came over the page since the last look (a panel, drawer, dialog or notice), made the part that is read.
+function newLayer( mark ) {
+	const known = ( window.__layers ||= new WeakSet() );
+	window.__pageRoot ??= window.__visitorRoot ?? document.body;
+	const shown = ( e ) => {
+		const r = e.getBoundingClientRect();
+		return r.width > 40 && r.height > 24 && r.right > 4 && r.left < innerWidth - 4 && r.bottom > 4 && r.top < innerHeight - 4 && e.checkVisibility( { checkOpacity: true, checkVisibilityCSS: true } );
+	};
+	const list = [ ...document.querySelectorAll( 'body *' ) ].filter( ( e ) => ( e.matches( 'dialog[open],[role=dialog],[popover]' ) || 'fixed' === getComputedStyle( e ).position ) && shown( e ) && e.innerText?.trim() );
+	const fresh = list.filter( ( e ) => ! known.has( e ) );
+	if ( mark ) {
+		list.forEach( ( e ) => known.add( e ) );
+		return { found: false };
+	}
+	const area = ( e ) => e.getBoundingClientRect().width * e.getBoundingClientRect().height;
+	// The panel, not the shade behind it: the innermost of the new ones that still holds all the words.
+	const most = fresh.sort( ( a, b ) => b.innerText.length - a.innerText.length || area( a ) - area( b ) )[ 0 ];
+	if ( most ) {
+		window.__visitorRoot = most;
+	}
+	return { found: !! most, words: most?.innerText.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ) ?? '' };
+}
+const pageRoot = () => {
+	window.__visitorRoot = window.__pageRoot ?? window.__visitorRoot;
+};
+const layerGone = () => ! window.__visitorRoot?.isConnected || ! window.__visitorRoot.checkVisibility( { checkOpacity: true, checkVisibilityCSS: true } ) || window.__visitorRoot.getBoundingClientRect().right <= 4 || window.__visitorRoot.getBoundingClientRect().left >= innerWidth - 4 || window.__visitorRoot.getBoundingClientRect().top >= innerHeight - 4;
+
+const quiet = async ( page, least = 200, most = 1800 ) => {
+	await page.waitForTimeout( least );
+	await page.evaluate( async ( most ) => {
+		const till = performance.now() + most;
+		const runs = () => document.getAnimations().some( ( a ) => a.timeline === document.timeline && 'running' === a.playState && Infinity !== a.effect?.getComputedTiming?.().iterations );
+		while ( runs() && performance.now() < till ) {
+			await new Promise( ( r ) => setTimeout( r, 50 ) );
+		}
+	}, most );
+};
+const shape = ( r ) => JSON.stringify( r.items.map( ( i ) => [ i.kind, i.name, Math.round( i.x ), Math.round( i.w ), Math.round( i.h ), i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] ) );
+
+// Presses what can be pressed in place, one thing after another without going back, and reads both sides after each press.
+export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST } ) {
+	const out = { views: [], rows: [], pressed: 0, left: [] };
+	let now = first;
+	const done = new Set();
+	const keyOf = ( v ) => [ v.d.words.replace( /\d+/g, '#' ), v.c.part || v.c.cls, v.d.tag ].join( '|' );
+	const ready = async () => {
+		await both( ( s ) => pages[ s ].page.evaluate( newLayer, true ) );
+		await both( ( s ) => setLock( pages[ s ].page, true ) );
+	};
+	const again = async () => {
+		await both( ( s ) => setLock( pages[ s ].page, false ) );
+		await reload();
+		await ready();
+		now = await viewsOf( pages );
+	};
+	await ready();
+	const listed = ( list ) => list.filter( ( v ) => ! v.d.field && ! v.d.leaves && ! v.c.leaves && ! v.d.off && ! v.c.off && ! never.test( v.d.words ) && ! never.test( v.c.words ) );
+	const queueOf = async ( depth ) => {
+		const list = listed( await controlsOf( pages, now ) ).filter( ( v ) => ! done.has( keyOf( v ) ) );
+		const forms = list.filter( ( v ) => LAST.test( v.d.words ) && ( v.d.form || v.c.form || /submit/.test( v.c.type ) ) );
+		return [ ...list.filter( ( v ) => ! forms.includes( v ) ), ...( depth ? [] : forms ) ];
+	};
+	const press = async ( v, depth, trail ) => {
+		done.add( keyOf( v ) );
+		out.pressed++;
+		const name = v.d.words || v.c.words || v.part || 'a button with no words';
+		const state = `${ trail }after pressing "${ name }"`;
+		await both( ( s ) => pages[ s ].page.evaluate( ( id ) => {
+			const e = window.__pressed[ id ];
+			e?.scrollIntoView( { block: 'nearest', behavior: 'instant' } );
+			e?.click();
+		}, v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		await both( ( s ) => quiet( pages[ s ].page ) );
+		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
+		const where = { kind: 'control', region: 'page', name, ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', at: Math.round( v.y ), state };
+		if ( layers[ 0 ].found !== layers[ 1 ].found ) {
+			out.rows.push( { ...where, what: 'what pressing it opens', draft: layers[ 0 ].found ? `opens: ${ layers[ 0 ].words }` : 'opens nothing over the page', clone: layers[ 1 ].found ? `opens: ${ layers[ 1 ].words }` : 'opens nothing over the page' } );
+			await again();
+			return;
+		}
+		if ( ! layers[ 0 ].found ) {
+			await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+		}
+		const was = now;
+		const next = await viewsOf( pages );
+		if ( layers[ 0 ].found ) {
+			out.views.push( { state, ...next } );
+			await both( ( s ) => pages[ s ].page.evaluate( newLayer, true ) );
+			if ( ! depth ) {
+				now = next;
+				for ( const inner of ( await queueOf( 1 ) ).slice( 0, 8 ) ) {
+					if ( out.pressed >= most ) {
+						break;
+					}
+					await press( inner, 1, `${ state }, ` );
+				}
+			}
+			await both( ( s ) => pages[ s ].page.keyboard.press( 'Escape' ) );
+			await both( ( s ) => quiet( pages[ s ].page, 350 ) );
+			const gone = await both( ( s ) => pages[ s ].page.evaluate( layerGone ) );
+			if ( gone[ 0 ] && gone[ 1 ] && ! depth ) {
+				await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
+				now = await viewsOf( pages );
+			} else {
+				! depth && await again();
+			}
+			return;
+		}
+		const moved = [ 'draft', 'clone' ].map( ( s ) => shape( was[ s ] ) !== shape( next[ s ] ) );
+		if ( moved[ 0 ] !== moved[ 1 ] ) {
+			out.rows.push( { ...where, what: 'what pressing it changes', draft: moved[ 0 ] ? 'the page changes' : 'nothing changes', clone: moved[ 1 ] ? 'the page changes' : 'nothing changes' } );
+			! depth && await again();
+			return;
+		}
+		if ( moved[ 0 ] ) {
+			out.views.push( { state, ...next } );
+			now = next;
+		}
+	};
+	for ( let round = 0; round < 3; round++ ) {
+		const queue = await queueOf( 0 );
+		if ( ! queue.length ) {
+			break;
+		}
+		for ( const v of queue ) {
+			if ( out.pressed >= most ) {
+				out.left.push( v.d.words );
+				continue;
+			}
+			try {
+				await press( v, 0, '' );
+			} catch ( e ) {
+				out.left.push( `${ v.d.words } (${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 100 ) })` );
+				await again();
+			}
+			// A press that drew the page again leaves the rest of the list pointing at things that are gone.
+			if ( ! await pages.draft.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.d.id ).catch( () => false ) || ! await pages.clone.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.c.id ).catch( () => false ) ) {
+				break;
+			}
+		}
+	}
+	return out;
+}
+export const viewsOf = async ( pages, opt ) => {
+	const [ draft, clone ] = await both( ( s ) => readPage( pages[ s ].page, { quick: true, ...opt } ) );
+	return { draft, clone };
+};
+
+// Fills a form and goes through its steps to the end, the send answered in the browser.
+export async function formSteps( pages ) {
+	const out = { views: [], rows: [], left: [] };
+	for ( let step = 2; step < 9; step++ ) {
+		const moved = await both( ( s ) => nextStep( pages[ s ].page ).catch( () => false ) );
+		if ( moved[ 0 ] !== moved[ 1 ] ) {
+			out.left.push( `form step ${ step }: the ${ moved[ 0 ] ? 'clone' : 'draft' } would not go on from step ${ step - 1 }` );
+			return out;
+		}
+		if ( ! moved[ 0 ] ) {
+			break;
+		}
+		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+		out.views.push( { state: `form step ${ step }`, ...await viewsOf( pages ) } );
+	}
+	const sent = await both( ( s ) => sendForm( pages[ s ].page ).catch( () => false ) );
+	if ( sent[ 0 ] && sent[ 1 ] ) {
+		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+		out.views.push( { state: 'form sent', ...await viewsOf( pages ) } );
+	} else if ( sent[ 0 ] !== sent[ 1 ] ) {
+		out.left.push( `form sent: no send button was found on the ${ sent[ 0 ] ? 'clone' : 'draft' }` );
+	}
+	return out;
+}
+
+// In-page: the part of the page round a thing that its own hover can change: the largest parent no bigger than a card.
+function zoneOf( id ) {
+	const e = window.__pressed[ id ];
+	if ( ! e?.isConnected ) {
+		return null;
+	}
+	window.__pageRoot ??= window.__visitorRoot ?? document.body;
+	let zone = e;
+	for ( let x = e.parentElement; x && x !== window.__pageRoot && x !== document.body; x = x.parentElement ) {
+		const r = x.getBoundingClientRect();
+		if ( r.width > 700 || r.height > 700 ) {
+			break;
+		}
+		zone = x;
+	}
+	e.scrollIntoView( { block: 'center', behavior: 'instant' } );
+	window.__visitorRoot = zone;
+	const r = e.getClientRects()[ 0 ] ?? e.getBoundingClientRect();
+	return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+}
+
+// Points at each paired thing in turn. A card, button or link met many times over is pointed at once: `keyOf` says when two are the same.
+export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 } = {} ) {
+	const out = { views: [], left: [], pointed: 0 };
+	const seen = new Set();
+	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => {
+		const k = [ v.block, v.part, v.c.cls, v.d.tag, v.c.w > 250, v.d.w === v.c.w ? '' : v.d.words ].join( '|' );
+		const n = ( [ ...seen ].filter( ( x ) => x.startsWith( `${ k }#` ) ) ).length;
+		return ! v.d.off && ! v.c.off && n < 2 && seen.add( `${ k }#${ n }` );
+	} );
+	list.slice( most ).forEach( ( v ) => out.left.push( v.d.words ) );
+	for ( const v of list.slice( 0, most ).filter( ( _, i ) => i % parts === part ) ) {
+		const at = await both( ( s ) => pages[ s ].page.evaluate( zoneOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		if ( ! at[ 0 ] || ! at[ 1 ] ) {
+			continue;
+		}
+		const read = ( s ) => pages[ s ].page.evaluate( window_read );
+		await both( ( s ) => pages[ s ].page.mouse.move( 1, 1 ) );
+		await both( ( s ) => quiet( pages[ s ].page, 40, 900 ) );
+		const base = await both( read );
+		await both( ( s ) => pages[ s ].page.mouse.move( at[ 'draft' === s ? 0 : 1 ].x, at[ 'draft' === s ? 0 : 1 ].y ) );
+		await both( ( s ) => quiet( pages[ s ].page, 60, 1000 ) );
+		const on = await both( read );
+		out.pointed++;
+		out.views.push( { state: `pointing at "${ v.d.words || v.part || v.d.tag.toLowerCase() }"`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words } } );
+	}
+	await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
+	return out;
+}
+const window_read = () => window.__readVisitor( { full: true } );
+
+// Puts the cursor in one field of each kind.
+export async function focusTour( pages, first, { most = 6 } = {} ) {
+	const out = { views: [], left: [] };
+	const seen = new Set();
+	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => v.d.field && v.c.field && ! seen.has( `${ v.d.tag }${ v.c.part }${ v.c.cls }` ) && seen.add( `${ v.d.tag }${ v.c.part }${ v.c.cls }` ) );
+	for ( const v of list.slice( 0, most ) ) {
+		const at = await both( ( s ) => pages[ s ].page.evaluate( zoneOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		if ( ! at[ 0 ] || ! at[ 1 ] ) {
+			continue;
+		}
+		const base = await both( ( s ) => pages[ s ].page.evaluate( window_read ) );
+		await both( ( s ) => pages[ s ].page.evaluate( ( id ) => window.__pressed[ id ].focus( { preventScroll: true } ), v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		await both( ( s ) => quiet( pages[ s ].page, 60, 800 ) );
+		const on = await both( ( s ) => pages[ s ].page.evaluate( window_read ) );
+		out.views.push( { state: 'typing in the field', draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words } } );
+	}
+	await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
+	return out;
+}
+
+// Down the page: what is held to the window (a header that changes, a bar that slides in) is read there; the rest was read at the top.
+export async function scrolled( pages, by ) {
+	await both( ( s ) => pages[ s ].page.evaluate( async ( by ) => {
+		window.scrollTo( { top: by - 60, behavior: 'instant' } );
+		await new Promise( ( r ) => setTimeout( r, 80 ) );
+		window.scrollTo( { top: by, behavior: 'instant' } );
+	}, by ) );
+	await both( ( s ) => quiet( pages[ s ].page, 500 ) );
+	const views = await viewsOf( pages );
+	await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+	await both( ( s ) => quiet( pages[ s ].page, 300 ) );
+	return views;
+}
