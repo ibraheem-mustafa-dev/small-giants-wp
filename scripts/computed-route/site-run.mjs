@@ -131,6 +131,7 @@ import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
 import { shopCopyTree, switchTermSlug } from './lib/site-build-shop-options.mjs';
+import { withListWords } from './lib/site-build-shop-blocks.mjs';
 import { placePictures } from './lib/choice-flow-pictures.mjs';
 import { placeTileGlyphs } from './lib/tile-glyphs.mjs';
 import { readMap, siteCredentials, uploadMedia } from './lib/media-upload.mjs';
@@ -948,9 +949,13 @@ async function siteRun( argv, openRecord ) {
 		if ( tree ) {
 			const read = readJson( path.join( REPO, tree ) );
 			const bare = withoutSiteTrail( read );
-			if ( bare !== read ) {
+			// A page's own filtered list says its draft's words for the chosen term and the number of results, as the site build places them on
+			// the same page (lib/site-build-plan.mjs): the Filled tree holds the words of one choice only.
+			const listed = slug || ! ctx.row ? { tree: bare, notes: [] } : withListWords( bare, ctx.row, { repo: REPO, client } );
+			listed.notes.forEach( ( n ) => console.log( `${ key } note: ${ n }` ) );
+			if ( listed.tree !== read ) {
 				const file = slug ? path.join( dir, `${ key }.page.tree.json` ) : path.join( ctx.out, 'page.tree.json' );
-				fs.writeFileSync( file, `${ JSON.stringify( bare, null, 2 ) }\n` );
+				fs.writeFileSync( file, `${ JSON.stringify( listed.tree, null, 2 ) }\n` );
 				tree = path.relative( REPO, file );
 			}
 		}

@@ -76,3 +76,15 @@ test( 'a choice on the length that is no plain plural is left as the draft words
 	const repo = site( `{ resultTitle: 'Gifts', findLabel: results.length + (results.length === 1 ? ' box' : ' boxes'), other: '' }` );
 	assert.deepEqual( listWordsOf( { folder: path.join( repo, 'sites', 'c', 'handoff' ), file: 'Gifts.dc.html', keys: [ 'occ' ] } ), { headings: [], counts: [] } );
 } );
+
+// A site run builds a page from its Filled tree, which holds the words of the draft's one drawn choice; the site build placed the list's words on the
+// same page, and the run then posted the page without them.
+test( 'MUST FAIL: a site run places the list words on the page tree it posts, and the site build finds nothing more to place on it', () => {
+	const run1 = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	assert.match( run1, /const listed = slug \|\| ! ctx\.row \? \{ tree: bare, notes: \[\] \} : withListWords\( bare, ctx\.row, \{ repo: REPO, client \} \);/ );
+	const posted = run1.indexOf( 'JSON.stringify( listed.tree, null, 2 )' );
+	assert.ok( posted > 0 && posted < run1.indexOf( 'const builder = builderArgs( entry, tree );' ), 'the words are in the file the builder is given' );
+	const repo = site( GIFTS );
+	const once = run( repo, page() ).tree;
+	assert.deepEqual( run( repo, once ).tree, once, 'a second pass changes nothing, so the run and the site build record one tree' );
+} );
