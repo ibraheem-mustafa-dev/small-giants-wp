@@ -102,7 +102,11 @@ if ( $form_is_linked && null === $referenced_form ) {
 if ( null !== $referenced_form ) {
 	// The saved forms being rendered, outermost first: a link back to one of them would never end.
 	global $sgs_forms_rendering;
-	$sgs_outer_forms     = is_array( $sgs_forms_rendering ) ? $sgs_forms_rendering : array();
+	$sgs_outer_forms = is_array( $sgs_forms_rendering ) ? $sgs_forms_rendering : array();
+	// A link the walk below cannot see or match (typed in another letter case, or inside a saved modal) renders nothing.
+	if ( isset( $sgs_outer_forms[ $referenced_form->post_name ] ) ) {
+		return;
+	}
 	$sgs_forms_rendering = $sgs_outer_forms + array( $referenced_form->post_name => true );
 
 	// The saved form's slug IS its identity (Spec 42 §2): the definition's own first sgs/form block, however deeply a

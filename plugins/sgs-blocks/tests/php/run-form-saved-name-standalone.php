@@ -68,13 +68,16 @@ namespace {
 	$fixtures['self-twice']    = array( link_to( 'self-twice' ), link_to( 'self-twice' ) );
 	$fixtures['ring-a']        = array( link_to( 'ring-b' ) );
 	$fixtures['ring-b']        = array( link_to( 'ring-a' ) );
+	$fixtures['case']          = array( link_to( 'Case' ) );
+	// `savedModalLinks` stands for a saved modal's own content: a link the parsed blocks of this form never hold.
+	$fixtures['modal-back']    = array( block_of( 'sgs/modal', array( 'savedModalLinks' => 'modal-back' ) ) );
 
 	// render.php, the saved-form path: parse_blocks() gives the fixture and render_block() prints the block tree it got.
 	$stubs = tempnam( sys_get_temp_dir(), 'sgsst' );
 	file_put_contents(
 		$stubs,
 		'<?php
-namespace SGS\Blocks { class Sgs_Block_CPTs { public static function resolve_form( $slug ) { return (object) array( "post_name" => $slug, "post_content" => $slug ); } } }
+namespace SGS\Blocks { class Sgs_Block_CPTs { public static function resolve_form( $slug ) { $slug = strtolower( $slug ); return (object) array( "post_name" => $slug, "post_content" => $slug ); } } }
 namespace {
 function parse_blocks( $content ) { $f = json_decode( ' . var_export( (string) json_encode( $fixtures ), true ) . ', true ); return $f[ $content ]; }
 function sgs_test_nested( $b ) {
@@ -84,6 +87,9 @@ function sgs_test_nested( $b ) {
 		$attributes = $b["attrs"]; $content = ""; $block = null;
 		ob_start(); include ' . var_export( dirname( __DIR__, 2 ) . '/src/blocks/form/render.php', true ) . '; ob_end_clean();
 		--$depth;
+	}
+	if ( "sgs/modal" === $b["blockName"] ) {
+		sgs_test_nested( array( "blockName" => "sgs/form", "attrs" => array( "formId" => $b["attrs"]["savedModalLinks"], "formIsLinked" => true ), "innerBlocks" => array() ) );
 	}
 	foreach ( $b["innerBlocks"] as $inner ) { sgs_test_nested( $inner ); }
 }
@@ -211,6 +217,8 @@ function wp_enqueue_script_module( $id ) {}
 	$twice = rendered_trees( 'self-twice' );
 	check( 'block: two outermost links to their own post are both switched off', null !== $twice && false === ( $twice[0]['attrs']['formIsLinked'] ?? null ) && false === ( $twice[1]['attrs']['formIsLinked'] ?? null ) );
 	check( 'block: two saved forms that link each other end', null !== rendered_trees( 'ring-a' ) );
+	check( 'block: a link to its own post in another letter case ends', null !== rendered_trees( 'case' ) );
+	check( 'block: a saved modal that links back to the form ends', null !== rendered_trees( 'modal-back' ) );
 
 	exit( $failed ? 1 : 0 );
 }
