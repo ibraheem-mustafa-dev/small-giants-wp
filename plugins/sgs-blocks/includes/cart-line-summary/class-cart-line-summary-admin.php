@@ -87,6 +87,10 @@ final class Cart_Line_Summary_Admin {
 				\__( 'Added-to-bag message (with add-ons)', 'sgs-blocks' ),
 				\__( 'Shown instead when the added item carries add-ons. Leave empty to use the message above.', 'sgs-blocks' ),
 			),
+			'orderEndingWithAddons' => array(
+				\__( 'Order summary ending for items with add-ons', 'sgs-blocks' ),
+				\__( 'Ends the one-line summary of an account order that holds an item with add-ons, as typed. Empty adds nothing.', 'sgs-blocks' ),
+			),
 		);
 	}
 
