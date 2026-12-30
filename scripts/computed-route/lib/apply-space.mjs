@@ -418,7 +418,8 @@ export function better( was, now, id ) {
 const together = ( was, now ) => Object.keys( was.off ).reduce( ( sum, k ) => sum + Math.min( MOST, now.off[ k ] ?? MOST ), 0 );
 
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
-// facing sides, a doubled line, the parent's gap, then a margin on either neighbour.
+// facing sides, a doubled line, the parent's gap, then a margin on either neighbour, and where another sheet forces the space over a part,
+// a margin from zero on the first part inside it: two margins that touch add up. `forced` is the forcing rule a declaration stands against.
 export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => {
 	const store = window.__space[ key ];
 	const { root } = store;
@@ -440,6 +441,29 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 	// eslint-disable-next-line no-new-func
 	const { pick, selector, variant, chain } = new Function( `return ${ kitSrc }` )()( root );
 	const out = [];
+	// The last `!important` rule of the page's sheets that sets this property on this part, as it is written.
+	const forcedBy = ( e, prop ) => {
+		let found = '';
+		const walk = ( list ) => [ ...list ].forEach( ( r ) => {
+			if ( ( r.media && ! window.matchMedia( r.media.mediaText ).matches ) || ( 'CSSSupportsRule' === r.constructor.name && ! CSS.supports( r.conditionText ) ) ) {
+				return;
+			}
+			if ( r.selectorText && 'important' === r.style.getPropertyPriority( prop ) && e.matches( r.selectorText ) ) {
+				found = `${ r.selectorText }{${ prop }:${ r.style.getPropertyValue( prop ) } !important}`;
+			}
+			r.cssRules && walk( r.cssRules );
+		} );
+		for ( const sheet of document.styleSheets ) {
+			let list = [];
+			try {
+				list = sheet.cssRules;
+			} catch {
+				// A sheet of another host cannot be read.
+			}
+			walk( list );
+		}
+		return found;
+	};
 	const push = ( e, prop, value, pseudo = '' ) => {
 		if ( ! Number.isFinite( value ) || ( /padding|gap|border/.test( prop ) && value < 0 ) ) {
 			return;
@@ -447,8 +471,10 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 		const sel = selector( e ) + pseudo;
 		const v = Math.round( value * 2 ) / 2;
 		const part = e === root ? 'root' : pick( e ) ?? '';
-		out.push( { selector: sel, prop, value: v, part, chain: chain( e ) } );
-		variant( e ) && out.push( { selector: variant( e ) + sel, prop, value: v, part, chain: chain( e ) } );
+		const forced = pseudo ? '' : forcedBy( e, prop );
+		const rule = { prop, value: v, part, chain: chain( e ), ...( forced ? { forced } : {} ) };
+		out.push( { selector: sel, ...rule } );
+		variant( e ) && out.push( { selector: variant( e ) + sel, ...rule } );
 	};
 	const margin = ( e, side, pseudo = '' ) => px( getComputedStyle( e, pseudo || null ).getPropertyValue( `margin-${ side }` ) );
 	const pad = ( e, side ) => px( getComputedStyle( e ).getPropertyValue( `padding-${ side }` ) );
@@ -486,7 +512,11 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 	const next = down[ down.length - 1 ];
 	const last = up[ up.length - 1 ];
 	next && push( next, `margin-${ start }`, margin( next, start ) + delta );
-	last && push( last, `margin-${ end }`, margin( last, end ) + delta );
+	'y' === axis && down.forEach( ( e, i ) => {
+		const first = down[ i - 1 ] ?? e.firstElementChild;
+		first && ( forcedBy( e, 'margin-top' ) || forcedBy( e, 'padding-top' ) ) && push( first, 'margin-top', margin( first, 'top' ) + delta );
+	} );	last && push( last, `margin-${ end }`, margin( last, end ) + delta );
+
 	return out;
 };
 
@@ -553,6 +583,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 			looks.alone.forEach( ( name ) => log( `${ root.key }: no partner in the draft for ${ name }` ) );
 		}
 		const tried = new Set();
+		const beaten = new Set();
 		let now = spaceDiffs( d, lives[ root.key ] );
 		for ( let round = 0; round < 40; round++ ) {
 			const space = now.fix.find( ( s ) => ! tried.has( s.id ) );
@@ -563,7 +594,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 			// The first try that closes the space is taken; with none, the one that brings it nearest.
 			let best = null;
 			for ( const c of candidates ) {
-				const rule = { ...c, key: root.key };
+				const { forced, ...rule } = { ...c, key: root.key };
 				const same = rules.find( ( r ) => r.key === rule.key && r.selector === rule.selector && r.prop === rule.prop );
 				// A rule an earlier view kept stays as that view needs it.
 				if ( ( same && ! kept.some( ( k ) => k.rule === same ) ) || ruled( root, rule ) ) {
@@ -572,6 +603,9 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 				await live.evaluate( injectInPage, { rules: [ ...rules.filter( ( r ) => r !== same ), rule ] } );
 				const read = ( await readLive( [ root ] ) )[ root.key ];
 				const after = spaceDiffs( d, read );
+				if ( forced && Math.abs( ( after.off[ space.id ] ?? Infinity ) - now.off[ space.id ] ) < PX_TOL ) {
+					beaten.add( `${ root.key }: space ${ space.said }: ${ ruleText( rule ) } changes nothing, ${ forced } beats it` );
+				}
 				// One rule serves every copy of a part: its value changes where that brings all copies nearer together.
 				if ( same ) {
 					if ( after.off[ space.id ] <= DRAWN_PX && keptStill( now.still, after.still ) && together( now, after ) < together( now, now ) - DRAWN_PX ) {
@@ -601,6 +635,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 			// A space part closed is tried again with what remains of it.
 			best || tried.add( space.id );
 		}
+		beaten.forEach( ( line ) => log( line ) );
 		for ( const s of now.fix ) {
 			log( `${ root.key }: space ${ s.said } stays ${ Math.round( s.delta * 10 ) / 10 }px from the draft` );
 		}
