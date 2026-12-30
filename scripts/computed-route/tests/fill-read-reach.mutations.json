@@ -52,5 +52,11 @@
 		"find": "'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotion' ] ] ],",
 		"replace": "'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotionX' ] ] ],",
 		"why": "the motion sample's code is not hashed"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "if ( loose.has( m.file ) ) {",
+		"replace": "if ( true ) {",
+		"why": "the statements outside every declaration are left out of the key"
 	}
 ]

@@ -4,7 +4,8 @@
 // every module the route's relative imports reach, and hashes the text of each declaration reached. A module that only consumes a saved
 // read (Fill's resolve logic: fill-resolve-state, fill-prop, fill-held, resolve-*) is reached only for a name a reader imports from it
 // (a table, a helper), so editing the rest of it leaves the saved read valid, and editing a reader declaration, an in-page function or a widths
-// constant is a change. Over-approximating by name is safe (a declaration named like a property is hashed too); a name resolved by
+// constant is a change. A statement outside every declaration of a module reached (a table filled in place, a list cut) has no name to be followed to and
+// runs when the module loads: it is hashed too, and what it uses followed. Over-approximating by name is safe (a declaration named like a property is hashed too); a name resolved by
 // string or by property of an object alone is not followed, which tests/fill-read-cache.test.mjs checks against the functions a real read executes.
 // A namespace import, a dynamic import and a module that does not parse are followed whole. Node built-ins are not hashed; the version of every
 // other package a reached module imports is.
@@ -204,11 +205,12 @@ function declaredAt( file, name, seen = new Set() ) {
 const withoutComments = ( code ) => code.replace( /^\s*\/\/.*$/gm, '' );
 
 // The declarations a kind of read runs: { hash, modules: { <path relative to the repo>: [ names ] }, packages: { name: version } }. `roots` is [ [ file, [ names ] ] ] (READ_ROOTS' shape).
+// The statements outside every declaration of each module reached are hashed and followed with them; a command's own run
+// (`if ( process.argv[ 1 ] ... )`) only in a root whose names are '*', which is followed whole.
 // `stops`: [ [ file relative to the route folder, [ names ] ] ] not followed, for code that shapes no value of the read.
-// `parts`: also returns `parts` ({ '<path> <name>': hash } of each declaration reached) and follows and hashes the statements outside every declaration;
-// `written` then lists the script files that code names in a string (one loaded by createRequire, a command it starts), which no import leads to;
-// a command's own run (`if ( process.argv[ 1 ] ... )`) only in a root whose names are '*', which is followed whole.
-export function readerCode( roots, { route = ROUTE, stops = [], parts = false } = {} ) {
+// Also returned: `parts`, { '<path> <name>': hash } of each declaration reached and of each module's statements outside them, and `written`, the
+// script files that code names in a string (one loaded by createRequire, a command it starts), which no import leads to.
+export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
 	const repo = path.resolve( route, '..', '..' );
 	const reached = new Map();
 	const wholes = new Set();
@@ -256,7 +258,7 @@ export function readerCode( roots, { route = ROUTE, stops = [], parts = false } 
 		}
 	};
 	const followLoose = ( m ) => {
-		if ( ! parts || loose.has( m.file ) ) {
+		if ( loose.has( m.file ) ) {
 			return;
 		}
 		loose.set( m.file, m.loose.filter( ( x ) => entries.has( m.file ) || ! /^if\b[^{]*process\.argv/.test( m.text.slice( x.start, x.end ) ) ) );
@@ -282,9 +284,6 @@ export function readerCode( roots, { route = ROUTE, stops = [], parts = false } 
 		return names.map( ( n ) => [ f, n, ( m.bad ? m.text : m.text.slice( m.decls.get( n ).start, m.decls.get( n ).end ) ).replace( /\r\n/g, '\n' ) ] );
 	} );
 	const versions = Object.fromEntries( [ ...packages ].sort().map( ( p ) => [ p, packageVersion( p, route ) ] ) );
-	if ( ! parts ) {
-		return { hash: sha( JSON.stringify( [ body, versions ] ) ), modules, packages: versions };
-	}
 	const outside = [ ...loose ].filter( ( [ , list ] ) => list.length ).map( ( [ f, list ] ) => [ rel( f ), '(outside every declaration)', list.map( ( x ) => moduleOf( f ).text.slice( x.start, x.end ).replace( /\r\n/g, '\n' ) ).join( '\n' ) ] ).sort( ( a, b ) => ( a[ 0 ] < b[ 0 ] ? -1 : 1 ) );
 	const all = [ ...body, ...outside ];
 	const written = [ ...new Set( all.flatMap( ( [ , , code ] ) => [ ...withoutComments( code ).matchAll( /['"`/]([\w.-]+\.[mc]?js)['"`]/g ) ].map( ( x ) => x[ 1 ] ) ) ) ].sort();

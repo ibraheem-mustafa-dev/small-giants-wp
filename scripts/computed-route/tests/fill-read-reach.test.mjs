@@ -10,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readerCode, READ_ROOTS, declarationAt } from '../lib/fill-read-reach.mjs';
+import { applyReadDir } from '../lib/apply-read-cache.mjs';
+import { recordReader, RECORD_READERS } from '../lib/record-reader.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { readDraft } from '../lib/fill-read.mjs';
 import { sampleMotion } from '../lib/fill-entrance.mjs';
@@ -151,6 +153,29 @@ test( 'MUST FAIL: the code key follows the call path: an imported helper and wha
 	assert.equal( changed( 'lib/lib-a.mjs', ( t ) => t.replace( 'unused = () => 1', 'unused = () => 99' ) ), false );
 	assert.equal( changed( 'lib/reader.mjs', ( t ) => t.replace( 'return resolveOnly();', 'return 5;' ) ), false, 'a function of the reading module no read calls' );
 	assert.equal( changed( 'lib/reader.mjs', ( t ) => t.replace( 'return [ used()', 'return [ 7, used()' ) ), true );
+} );
+
+test( 'MUST FAIL: a statement outside every declaration of a file the reading runs changes the key of every kind of reading, of the readings Apply saves and of the draft records; a comment, or one in a file that only decides, changes none', () => {
+	const route = copyRoute();
+	fs.cpSync( path.join( ROUTE, 'data' ), path.join( route, 'data' ), { recursive: true } );
+	const kinds = Object.keys( READ_ROOTS );
+	const readers = { ...RECORD_READERS };
+	const keys = () => Object.fromEntries( [
+		...kinds.map( ( k ) => [ k, hashOf( route, k ) ] ),
+		[ 'apply', applyReadDir( { base: 'x', handoff: 'no such folder', route } ) ],
+		...Object.keys( readers ).map( ( k ) => [ k, recordReader( k, { route, readers } ) ] ),
+	] );
+	const base = keys();
+	const files = [ ...new Set( [ ...kinds.map( ( k ) => READ_ROOTS[ k ][ 0 ][ 0 ] ), 'lib/apply-read.mjs', ...Object.values( readers ).map( ( v ) => v.roots[ 0 ][ 0 ] ) ] ) ];
+	const plant = ( list, text ) => list.forEach( ( f ) => edit( route, f, ( t ) => t + text ) );
+	plant( files, '\n// A comment between two functions.\n' );
+	assert.deepEqual( keys(), base, 'a comment is no code' );
+	plant( [ 'lib/fill-prop.mjs' ], '\n[ 1, 2, 3 ].splice( 2, 1 );\n' );
+	const decided = keys();
+	kinds.forEach( ( k ) => assert.equal( decided[ k ], base[ k ], `${ k }: a file that only decides` ) );
+	plant( files, '\n[ 1, 2, 3 ].splice( 2, 1 );\n' );
+	const now = keys();
+	assert.deepEqual( Object.keys( base ).filter( ( k ) => now[ k ] === base[ k ] ), [] );
 } );
 
 test( 'line endings do not change the key (the same checkout on another machine)', () => {
