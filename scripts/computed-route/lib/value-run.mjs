@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
 import { mainCheckout, prefixOf } from './fill-read-cache.mjs';
 import { fillValues, tokensOf } from './fill-diff.mjs';
+import { savedCount } from './value-count.mjs';
 import { frameworkDbPath } from './framework-db.mjs';
 import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
 import { pidAlive, tryTake } from './process-lock.mjs';
@@ -60,25 +61,42 @@ export function freezeRecords( { store, client, from } ) {
 	const commit = git( from, [ 'rev-parse', 'HEAD' ] ).trim();
 	const rows = savedRows( path.join( qa, 'parity', 'out' ) );
 	fs.mkdirSync( path.join( store, 'kept' ), { recursive: true } );
-	fs.writeFileSync( path.join( store, 'kept', `${ client }.json` ), JSON.stringify( keptValues( src, readJson( path.join( qa, 'divergences.json' ), [] ) ) ) );
+	const kept = keptValues( src, readJson( path.join( qa, 'divergences.json' ), [] ) );
+	fs.writeFileSync( path.join( store, 'kept', `${ client }.json` ), JSON.stringify( kept ) );
+	fs.writeFileSync( path.join( store, 'kept', `${ client }.counts.json` ), JSON.stringify( Object.fromEntries( Object.entries( kept ).map( ( [ surface, k ] ) => [ surface, k.counted ] ) ) ) );
 	fs.mkdirSync( path.join( store, 'rows' ), { recursive: true } );
 	fs.writeFileSync( path.join( store, 'rows', `${ client }.json` ), JSON.stringify( rows ) );
 	fs.writeFileSync( path.join( dest, 'FROZEN.json' ), `${ JSON.stringify( { from: src, commit, on: new Date().toISOString(), files: files.length, hash }, null, '\t' ) }\n` );
 	return { files: files.length, hash, commit, rows: rows.length };
 }
 
-// { '<surface>': { run, values: fillValues() } } of the clone's own last Fill of each surface, its records under `src` (sites/<client> of its checkout).
+// { '<surface>': { run, counted: savedCount(), values: fillValues() } } of the clone's own last Fill of each surface, its records under `src` (sites/<client> of its checkout).
 export function keptValues( src, agreed ) {
 	const root = path.join( src, 'build', 'qa', 'fill' );
 	const out = {};
 	for ( const surface of fs.existsSync( root ) ? fs.readdirSync( root ) : [] ) {
 		const run = fs.readdirSync( path.join( root, surface ) ).filter( ( d ) => fs.existsSync( path.join( root, surface, d, 'filled.tree.json' ) ) ).sort().at( -1 );
 		if ( run ) {
-			out[ surface ] = { run, values: valuesOf( { out: path.join( root, surface, run ), src, surface, agreed } ).values };
+			out[ surface ] = { run, counted: savedCount( readJson( path.join( root, surface, run, 'filled.tree.json' ) ) ), values: valuesOf( { out: path.join( root, surface, run ), src, surface, agreed } ).values };
 		}
 	}
 	return out;
 }
+// How many values the clone's own last Fill saved: { last: { '<client>/<surface>': count }, older: [ the clients whose change starts from code older than their clone,
+// which no such count speaks for ] }. pairs: [ { client, before: side } ].
+export function lastCounts( { store, repo, frozen, pairs } ) {
+	const older = pairs.filter( ( { client, before } ) => spawnSync( 'git', [ '-C', repo, 'merge-base', '--is-ancestor', frozen[ client ].commit, before.sha ] ).status ).map( ( p ) => p.client );
+	const last = {};
+	for ( const { client } of pairs.filter( ( p ) => ! older.includes( p.client ) ) ) {
+		const counts = readJson( path.join( store, 'kept', `${ client }.counts.json` ) );
+		if ( ! counts ) {
+			throw new Error( `the frozen records of ${ client } hold no count of what its clone saved: run --freeze ${ client }:<checkout that ran its clone> again` );
+		}
+		Object.entries( counts ).forEach( ( [ surface, n ] ) => ( last[ `${ client }/${ surface }` ] = n ) );
+	}
+	return { last, older };
+}
+
 // What an endless animation was moving when a surface's draft was read (lib/fill-read-collect.mjs marks it), from the reading its last Fill used in `reads`:
 // [ [ number of the draft element, slot, property ] ].
 export function movingIn( reads ) {

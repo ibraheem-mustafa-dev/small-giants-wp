@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { plantedFault } from '../lib/fill-diff.mjs';
 import { partLookRefusals } from '../lib/fill-part-look-modes.mjs';
 import { importFrom, routeOf, valuesOf } from '../lib/value-run.mjs';
+import { savedCount } from '../lib/value-count.mjs';
 import { steadyRoute } from '../lib/value-steady.mjs';
 
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -115,7 +116,7 @@ async function fill() {
 	await served.close();
 	const { run, values } = valuesOf( { out, src: path.join( dir, 'sites', client ), surface, reads: process.env.SGS_DRAFT_READS_DIR && path.join( process.env.SGS_DRAFT_READS_DIR, client, surface ), agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ), stopped } );
 	problems.forEach( ( line ) => values.problems.push( [ 'propose', '', '', String( line ) ] ) );
-	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, unread: partLookRefusals( run.report.notes ), values } );
+	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, unread: partLookRefusals( run.report.notes ), counted: savedCount( readJson( path.join( out, 'filled.tree.json' ) ) ), values } );
 }
 
 try {

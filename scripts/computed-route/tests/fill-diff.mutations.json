@@ -196,5 +196,29 @@
 		"find": ".replace( TIMED, '$1(timed)' )",
 		"replace": "",
 		"why": "how long an unwritten entrance took is listed as a change"
+	},
+	{
+		"file": "lib/value-judge.mjs",
+		"find": "recordFault( r.values ) ?? readFault( r )",
+		"replace": "recordFault( r.values )",
+		"why": "a reader that loses the same values on both sides passes"
+	},
+	{
+		"file": "lib/value-judge.mjs",
+		"find": "'before' === side || b.refused ? lastFault( r, last[ key ] ) : null",
+		"replace": "null",
+		"why": "a page that saves far less than the clone's own Fill on both sides passes"
+	},
+	{
+		"file": "lib/value-judge.mjs",
+		"find": "'before' === side || b.refused ?",
+		"replace": "'before' === side ?",
+		"why": "a page Fill refused before is never held against the clone's own Fill"
+	},
+	{
+		"file": "lib/value-count.mjs",
+		"find": "Object.keys( beside ).length + ",
+		"replace": "",
+		"why": "what the tree tells the site build is not counted, so every page that has any is refused"
 	}
 ]

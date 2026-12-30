@@ -1,13 +1,19 @@
 // The verdict of the check before a clone (tools/value-check.mjs), pure: the two sides' records in, each change with the intent it falls under, what stops
 // a pass, and the machine-read answer (result.json) out. Comparison: lib/fill-diff.mjs. What it cannot see: lib/value-needs.mjs.
-import { compareFills, intentOf, namedBy, unmetClaims, recordFault, floorFault } from './fill-diff.mjs';
+import { compareFills, intentOf, namedBy, unmetClaims, recordFault, floorFault, farLess } from './fill-diff.mjs';
 
 export const VERDICTS = { pass: 0, fail: 1, 'not judged': 4 };
 
+// Whether the reader made one value of each value the page saves (lib/value-count.mjs counts them apart from it), and, on the side the change starts from,
+// whether the page saves about as many as the clone's own last Fill of it did.
+const treeValues = ( { values } ) => Object.keys( values ).filter( ( k ) => ! k.startsWith( 'site: ' ) && ! k.includes( '\tagreed ' ) ).length;
+const readFault = ( { values, counted } ) => ( counted === treeValues( values ) ? null : undefined === counted ? 'its saved values were never counted apart from the reader' : `the reader makes ${ treeValues( values ) } value(s) of the ${ counted } this page saves` );
+const lastFault = ( { counted }, last ) => ( farLess( counted, last ?? 0 ) ? `it saves ${ counted } value(s) where the clone's own last Fill saved ${ last }: something is not read or not written on either side. If the code since that clone truly writes this much less, clone again and --freeze` : null );
+
 // before, after: { '<client>/<surface>': record } (lib/value-run.mjs::fillSides); agreed: { key: [ kind 'agreed' changes ] } (lib/value-agreed.mjs);
 // readers: readerFaults(). A surface with no usable result on a side is failed, never compared. A value that moved away from the draft is inside no intent.
-// `unread`: the surfaces a side Filled without one of its draft's readings (lib/value-run.mjs::missedReading), whose values are missing.
-export function judge( { before, after, intents = [], agreed = {}, readers = [] } ) {
+// last: { key: how many values the clone's own last Fill of that surface saved }. `unread`: the surfaces a side Filled without one of its draft's readings (lib/value-run.mjs::missedReading), whose values are missing.
+export function judge( { before, after, intents = [], agreed = {}, readers = [], last = {} } ) {
 	const surfaces = {};
 	const failed = [];
 	const refused = [];
@@ -38,7 +44,7 @@ export function judge( { before, after, intents = [], agreed = {}, readers = [] 
 			}
 			continue;
 		}
-		const faults = [ [ 'before', b ], [ 'after', a ] ].filter( ( [ , r ] ) => ! r.refused ).map( ( [ side, r ] ) => ( { key, side, error: r.planted ?? recordFault( r.values ) } ) ).filter( ( f ) => f.error );
+		const faults = [ [ 'before', b ], [ 'after', a ] ].filter( ( [ , r ] ) => ! r.refused ).map( ( [ side, r ] ) => ( { key, side, error: r.planted ?? recordFault( r.values ) ?? readFault( r ) ?? ( 'before' === side || b.refused ? lastFault( r, last[ key ] ) : null ) } ) ).filter( ( f ) => f.error );
 		if ( faults.length ) {
 			failed.push( ...faults );
 			continue;

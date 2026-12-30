@@ -25,7 +25,7 @@ import { judge, verdictOf, touchedOf, resultOf, VERDICTS } from '../lib/value-ju
 import { agreedChanges, entriesOf } from '../lib/value-agreed.mjs';
 import { stageCode, stagesTouched, namedIn, changedRecords, registerAt, needsOf } from '../lib/value-needs.mjs';
 import { frameworkDbPath } from '../lib/framework-db.mjs';
-import { REPO, storeDir, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides } from '../lib/value-run.mjs';
+import { REPO, storeDir, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides, lastCounts } from '../lib/value-run.mjs';
 
 const USAGE = 'usage: value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]  |  --kept [--only ...]  |  --freeze <client>:<checkout>...';
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -203,7 +203,10 @@ async function run( o ) {
 
 	// ---- the comparison, and what it cannot see
 	const agreed = agreedOf( { store, repo, pairs, afterRef: o.after ? after.sha : null, results } );
-	const judged = judge( { ...results, intents, agreed: agreed.byKey, readers } );
+	const { last, older } = lastCounts( { store, repo, frozen, pairs } );
+	const judged = judge( { ...results, intents, agreed: agreed.byKey, readers, last } );
+	const uncounted = Object.keys( judged.surfaces ).filter( ( k ) => judged.surfaces[ k ].values && ! last[ k ] );
+	uncounted.length && unseen.push( { what: `whether both sides lose the same values on ${ uncounted.join( ', ' ) }`, why: `there is no count of the clone's own Fill to hold them against${ older.length ? ` (the change starts from code older than the clone of ${ older.join( ', ' ) })` : '' }` } );
 	const changed = [ ...new Set( befores.flatMap( ( b ) => Object.keys( { ...b.files, ...after.files } ).filter( ( f ) => b.files[ f ] !== after.files[ f ] ) ) ) ].sort();
 	const touched = {};
 	for ( const b of changed.length ? befores : [] ) {

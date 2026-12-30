@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fillValues, compareFills, placeOf, readIntent, intentOf, checkFaults, unmetClaims, directionOf, readerFaults, plantedFault, recordFault, floorFault, tokensOf, changeLine, shownChange, formatResult, cssChanges } from '../lib/fill-diff.mjs';
 import { judge, verdictOf, touchedOf, resultOf } from '../lib/value-judge.mjs';
+import { savedCount } from '../lib/value-count.mjs';
 import { keptCode, parseArgs } from '../tools/value-check.mjs';
 
 const FIXTURES = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'fill-diff' );
@@ -202,7 +203,7 @@ test( 'an intent\'s fault is one a cause record holds, named by record where two
 	assert.throws( () => checkFaults( [ claim( { fault: 'F9' } ) ], records ), /in no cause record/ );
 } );
 
-const ok = ( values ) => ( { ok: true, values } );
+const ok = ( values, counted = Object.keys( values.values ).filter( ( k ) => ! /^site: |\tagreed /.test( k ) ).length ) => ( { ok: true, values, counted } );
 const both = ( before, after, intents = [], more = {} ) => judge( { before: { 'a/home': before }, after: { 'a/home': after }, intents, ...more } );
 test( 'MUST FAIL: a value that goes away from the draft is unexplained whatever the intent says', () => {
 	const intents = readIntent( { changes: [ claim( { settings: [ 'fontSize' ], values: [ '20px' ] } ) ] } );
@@ -247,6 +248,21 @@ test( 'MUST FAIL: a surface one side could not Fill is never a clean result', ()
 	assert.deepEqual( j.failed, [ { key: 'a/home', side: 'after', error: 'browser closed' } ] );
 	assert.match( formatResult( { ...j, filled: 0 } ), /NOT COMPARED.*1\n {2}a\/home \(after\): browser closed/ );
 	assert.doesNotMatch( formatResult( { ...j, filled: 0 } ), /NOTHING CHANGED/ );
+} );
+
+test( 'MUST FAIL: a reader blind in the same way on both sides, and a page that saves far less than the clone\'s own Fill of it did', () => {
+	const tree = [ block( 'sgs/container', 1, { padding: { mobile: { top: '4px', left: '2px' } }, empty: {}, list: [ 1, 2 ] }, [ { ...block( 'sgs/text', 2, { fontSize: '15px' } ), pages: [ 'x' ] }, { name: 'sgs/icon', attributes: { className: 'is-wide cr-ref-home-3' } } ] ) ];
+	const seen = page( tree );
+	assert.deepEqual( [ savedCount( tree ), savedCount( { blocks: tree } ), savedCount( null ) ], [ 7, 7, 0 ] );
+	assert.equal( both( ok( seen, 7 ), ok( seen, 7 ) ).ok, true );
+	const blind = { ...seen, values: Object.fromEntries( Object.entries( seen.values ).filter( ( x, i ) => i % 2 ) ) };
+	const j = both( ok( blind, 7 ), ok( blind, 7 ) );
+	assert.deepEqual( [ j.ok, j.failed.map( ( f ) => f.side ) ], [ false, [ 'before', 'after' ] ] );
+	assert.match( j.failed[ 0 ].error, /makes 3 value\(s\) of the 7 this page saves/ );
+	assert.match( both( ok( seen, 7 ), { ok: true, values: seen } ).failed[ 0 ].error, /never counted/ );
+	assert.match( both( ok( seen, 7 ), ok( seen, 7 ), [], { last: { 'a/home': 12 } } ).failed[ 0 ].error, /saves 7 value\(s\) where the clone's own last Fill saved 12/ );
+	assert.equal( both( ok( seen, 7 ), ok( seen, 7 ), [], { last: { 'a/home': 7, 'a/shop': 90 } } ).ok, true );
+	assert.equal( both( { ok: true, refused: 'x' }, ok( seen, 7 ), [], { last: { 'a/home': 12 } } ).failed[ 0 ].side, 'after' );
 } );
 
 test( 'a surface Fill refuses: the same words twice are named, a new refusal fails, one that ends is a change', () => {

@@ -505,10 +505,11 @@ export function recordFault( record ) {
 }
 
 const FLOOR = 0.9;
+export const farLess = ( n, was ) => n < was * FLOOR && was - n > 2;
 // Whether the after side reads far less of a surface than the before side: words, or null.
 export function floorFault( before, after ) {
 	const size = ( r ) => [ [ 'block', r.nodes.length ], [ 'value', Object.keys( r.values ).length ] ];
-	const fell = size( after ).map( ( [ what, n ], i ) => [ what, size( before )[ i ][ 1 ], n ] ).find( ( [ , was, n ] ) => n < was * FLOOR && was - n > 2 );
+	const fell = size( after ).map( ( [ what, n ], i ) => [ what, size( before )[ i ][ 1 ], n ] ).find( ( [ , was, n ] ) => farLess( n, was ) );
 	return fell ? `it reads ${ fell[ 2 ] } ${ fell[ 0 ] }(s) after and ${ fell[ 1 ] } before` : null;
 }
 
