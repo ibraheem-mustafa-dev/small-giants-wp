@@ -193,7 +193,7 @@ async function run( o ) {
 		const filled = await fillSides( { store, sides: [ ...sides, { name: 'after', side: after } ], items, jobs: o.jobs ?? null, fresh: o.fresh, log } );
 		results = filled.results;
 		const freshReads = Object.values( results.after ).filter( ( r ) => r.reads?.some( ( l ) => /read fresh/.test( l ) ) ).length;
-		filling = `${ filled.stats.filled } Fill(s) run and ${ filled.stats.reused } reused in ${ Math.round( ( Date.now() - t1 ) / 1000 ) }s, at most ${ filled.stats.most || o.jobs || 'the first' } at once (processor ${ Math.round( load.cpuBusy * 100 ) }% busy at the start); ${ freshReads } surface(s) read their draft afresh. `;
+		filling = `${ filled.stats.filled } Fill(s) run and ${ filled.stats.reused } reused in ${ Math.round( ( Date.now() - t1 ) / 1000 ) }s, at most ${ filled.stats.most || o.jobs || 'three' } at once (processor ${ Math.round( load.cpuBusy * 100 ) }% busy at the start); ${ freshReads } surface(s) read their draft afresh. `;
 	}
 
 	// ---- the comparison, and what it cannot see
