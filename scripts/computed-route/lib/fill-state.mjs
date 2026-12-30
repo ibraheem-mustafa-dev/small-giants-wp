@@ -61,7 +61,7 @@ import { partStateSlots } from './fill-state-parts.mjs';
 import { partPresent } from './fill-part-present.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
-import { focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
+import { focusInside, focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
 import { linkHoverResult, sweepResult } from './fill-underline-sweep.mjs';
 import { ownerOf } from './fill-resolve-element.mjs';
@@ -710,6 +710,14 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			const ctx = stateContext( reads, target.id );
 			const hidden = SURFACE_BLOCKS.includes( rec.name ) && hiddenAtRest( reads, target.id );
 			const tokenLooks = {};
+			// Asks of a hover look the finished block shows on this target whether the draft makes it on keyboard focus too, and keeps the
+			// row where it does not. attrs: the settings written for it, or what already gives it.
+			const askFocus = ( { prop, pseudo, perWidth, slot, attrs, inside = false } ) => {
+				const reason = focusSharesHover( { drafts, pseudo, prop, snap: snapOf( target ), attrs, inside } );
+				reason && shares.push( { node, ref, rec, row: { node: ref, block: rec.name, slot, property: prop, state: 'focus', value: JSON.stringify( perWidth ), reason } } );
+			};
+			// Whether a state look differs from the element's resting look at any width.
+			const changes = ( prop, perWidth ) => ( ( rest ) => Object.entries( perWidth ).some( ( [ w, v ] ) => undefined !== rest[ w ] && ! sameValue( prop, canon( prop, v, ctx.at( w ) ), canon( prop, rest[ w ], ctx.at( w ) ), PX_TOL ) ) )( restValue( reads, target.id, prop ) );
 			// A link whose underline is the block's `sweep` (lib/fill-underline-sweep.mjs): the looks its hover grows are the setting's own,
 			// so they are settled as held by it, never written to another setting or raised as a gap.
 			const snaps = Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, reads.widths?.[ w ]?.[ target.id ] ] ).filter( ( [ , s ] ) => s && ! s.missing ) );
@@ -722,6 +730,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			for ( const { state, prop, pseudo, perWidth, read, draftDefect, script } of [ ...drafts.values() ].map( ( d, i ) => [ d, i ] ).sort( ( a, b ) => rank( a[ 0 ] ) - rank( b[ 0 ] ) || a[ 1 ] - b[ 1 ] ).map( ( [ d ] ) => d ) ) {
 				if ( sweep && 'hover' === state && ( pseudo ? sweep.kinds.includes( 'layer' ) : sweep.kinds.includes( 'background' ) && [ 'background-size', 'background-image', 'background-position' ].includes( prop ) ) ) {
 					out.ledger.push( { node: ref, block: rec.name, slot: `${ target.slot }${ pseudo }`, property: prop, state, value: JSON.stringify( perWidth ), kind: 'judged-equal', reason: `held-by-setting: ${ sweep.writes[ 0 ].attr } sweep draws this look (its line grows on hover)` } );
+					askFocus( { prop, pseudo, perWidth, slot: `${ target.slot }${ pseudo }`, attrs: [ sweep.writes[ 0 ].attr ] } );
 					continue;
 				}
 				// A look of the current item while hovered is written once the node's settings are known (lib/fill-current-hover.mjs), below.
@@ -745,6 +754,8 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 					const held = stateHover( reads, target );
 					if ( held.base ) {
 						held.gaps.forEach( ( reason ) => out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( perWidth ), reason: `hover-motion: ${ reason }` } ) );
+						// The motion layer or the button preset gives this look, and plays it on keyboard focus too.
+						changes( prop, perWidth ) && askFocus( { prop, pseudo, perWidth, slot, attrs: [ 'the hover movement' ] } );
 						continue;
 					}
 				}
@@ -793,8 +804,8 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 						lineDetail && lineTaken.set( w.attr, { value: w.value, state } );
 						out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, state: writeState, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-state', ...( 'code' === read ? { read } : {} ), ...( draftDefect ? { draftDefect } : {} ), ...( script ? { script: script.kind } : {} ), ...( atRest ? { surface: 'open look written as the resting look' } : {} ), ...( asHover ? { via: 'the draft shows this while the panel is open; the block holds no open setting for it, so its hover setting takes it' } : {} ), ...( lineDetail ? { via: `line-detail: the draft draws no line at rest and sets ${ prop } only on ${ state }, where the line is drawn; the resting setting paints the line in every mode that draws one` } : {} ) } );
 					}
-					const shared = 'hover' === state ? focusSharesHover( { drafts, pseudo, prop, snap: snapOf( target ), attrs: res.writes.map( ( w ) => w.attr ) } ) : null;
-					shared && shares.push( { node, ref, rec, row: { node: ref, block: rec.name, slot, property: prop, state: 'focus', value: JSON.stringify( perWidth ), reason: shared } } );
+					const attrs = res.writes.map( ( w ) => w.attr );
+					'hover' === state && askFocus( { prop, pseudo, perWidth, slot, attrs, inside: ! pseudo && focusInside( { db, rec, target, nodes, snapOf, cal, attrs } ) } );
 				} else if ( 'equal' === res.status ) {
 					out.ledger.push( { node: ref, block: rec.name, slot, property: prop, state, value: JSON.stringify( perWidth ), kind: 'judged-equal', reason: `lib/fill-prop.mjs::resolveProperty returned equal: no tier of the draft's ${ state } value differs from what the node shows (lib/fill-prop.mjs::tiersDiffering), so nothing is written` } );
 				} else if ( 'gap' === res.status ) {
