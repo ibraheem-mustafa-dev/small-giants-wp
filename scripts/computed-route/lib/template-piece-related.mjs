@@ -20,7 +20,7 @@ import { recordRoots } from './template-piece-product-field.mjs';
 import { blockSchema } from './resolve.mjs';
 import { valuesOf } from './shop-parts-logic.mjs';
 import { resolveName } from './intake-ast.mjs';
-import { GAP_MAX, GRID_TIERS, gridOf, minInterval, minWidthAt, roundest } from './grid-track.mjs';
+import { GAP_MAX, GRID_TIERS, gridOf, minWidthAt } from './grid-track.mjs';
 
 const RELATED_COLLECTION = 'woocommerce/product-collection/related';
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
@@ -291,68 +291,24 @@ export function visibleCardsOf( counts, perPage ) {
 	return out;
 }
 
-// The far end of each device from the width it is read at.
-const DEVICE_END = { Desktop: 1024, Tablet: 1023, Mobile: 767 };
-
-// The holder's width in a `viewport` the draft was not read at, worked out from the read at `width`: the viewport less the side padding
-// of every box round it, and no wider than a box the draft caps and centres. null where a box shares its row, as no width follows then.
-export function holderWidthAt( index, holder, width, viewport ) {
-	const chain = [];
-	for ( let e = holder; e; e = index.byKey.get( e.parentKey ) ) {
-		chain.unshift( e );
+// The columns a fixed grid holds at one width, from `tier` (lib/grid-track.mjs::gridAt): the cards of its first row or, where every card
+// sits in that row, the tracks a card's own width gives. null where the draft shows too few cards to tell.
+function fixedColumnsAt( tier ) {
+	if ( tier.why ) {
+		return null;
 	}
-	let room = viewport;
-	let inside = null;
-	for ( const e of chain ) {
-		const box = e.box?.[ width ];
-		if ( ! box ) {
-			return null;
-		}
-		if ( inside ) {
-			const short = inside.w - box.w;
-			if ( short > 8 && Math.abs( box.x - inside.x - short / 2 ) > 4 ) {
-				return null;
-			}
-			room = short > 8 ? Math.min( room, box.w ) : room - short;
-		}
-		if ( e !== holder ) {
-			const side = ( p ) => parseFloat( e.resolved?.[ width ]?.[ p ] ) || 0;
-			room -= side( 'padding-left' ) + side( 'padding-right' );
-			inside = { x: box.x + side( 'padding-left' ), w: box.w - side( 'padding-left' ) - side( 'padding-right' ) };
-		}
-	}
-	return Math.round( room );
-}
-
-// A fixed grid's minimum for one device, held to every width of it: `read` (lib/grid-track.mjs::minWidthAt at the width read) where it
-// also gives the count at `end`, the roundest minimum that does both where it does not, and `read` with a note where none does.
-function acrossDevice( read, tier, end, name, gridNotes ) {
-	if ( read.why ) {
-		return read;
-	}
-	const device = name.toLowerCase();
-	if ( null === end ) {
-		gridNotes.push( `the minimum card width at ${ device } is the read width's: the grid shares its row, so its width elsewhere on that device is not known` );
-		return read;
-	}
-	const lo = minInterval( Math.max( tier.W, end ), read.columns, tier.colGap )[ 0 ];
-	const hi = minInterval( Math.min( tier.W, end ), read.columns, tier.colGap )[ 1 ];
-	if ( lo > hi ) {
-		gridNotes.push( `no single minimum card width gives ${ read.columns } columns across every ${ device } width (the grid is ${ Math.min( tier.W, end ) }px to ${ Math.max( tier.W, end ) }px wide): the read width's is kept` );
-		return read;
-	}
-	return read.value >= lo && read.value <= hi ? read : { ...read, value: roundest( lo, hi ) };
+	return tier.cards > tier.count ? tier.count : Math.round( ( tier.W + tier.colGap ) / ( tier.cardW + tier.colGap ) );
 }
 
 // The columns the draft's grid gives the related list, read from the holder's own grid (lib/grid-track.mjs):
 //   - an auto-fill grid (repeat(auto-fill, minmax(<minimum>, 1fr))) is the collection's minimum card width per device
 //     (`sgsCardMinWidth`, a tier equal to the one above left blank so it inherits) and its desktop track count, however few cards the
 //     list draws: the tracks are counted from the card's own width, never from the cards in the row;
-//   - a fixed grid (repeat(n, ...)) is its n columns, unless the row holds a different number of cards at another width (a grid the
-//     draft re-declares per device, which the one static style cannot show): then the minimum card width that gives each width's
-//     count is written the same way, so the row keeps each device's count from that device's narrowest width to its widest;
+//   - a fixed grid (repeat(n, ...)) is its column count per device (`sgsShopGridColumns` of the product template, a tier equal to the
+//     one above left blank so it inherits), as the row draws it at each width: a grid the draft re-declares per device shows only one
+//     count in its static style. Where a width shows too few cards to tell, only the n columns are written;
 //   - a holder with no grid template of its own is the cards the first row draws at 1440, as the list shows no more.
-// Returns { columns, cardMinWidth, gridNotes }.
+// Returns { columns, cardMinWidth, gridColumns, gridNotes }.
 function columnsOf( index, loop ) {
 	const listing = index.byKey.get( loop.holder );
 	const g = gridOf( { index, listing } );
@@ -360,15 +316,16 @@ function columnsOf( index, loop ) {
 	const reads = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, sized( name ) ] ) );
 	const gridNotes = [];
 	if ( 'fixed' === g.kind ) {
-		// The same read as an auto-fill grid's, with no declared minimum: the columns each width draws.
-		const own = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, minWidthAt( { ...g, kind: 'auto', declaredMin: null }, name, { sparse: true } ) ] ) );
-		const counts = Object.values( own ).map( ( r ) => r.columns );
-		if ( ! Object.values( own ).some( ( r ) => r.why ) && new Set( counts ).size > 1 ) {
-			const held = Object.fromEntries( GRID_TIERS.map( ( [ name, width ] ) => [ name, acrossDevice( own[ name ], g.tiers[ name ], holderWidthAt( index, listing, width, DEVICE_END[ name ] ), name, gridNotes ) ] ) );
-			const cardMinWidth = cardMinWidthOf( held, gridNotes );
-			gridNotes.push( `the draft's fixed grid holds ${ counts.join( ', ' ) } columns at 1440, 768 and 375: writes the minimum card width per device that gives each (${ JSON.stringify( cardMinWidth ) })` );
-			return { columns: own.Desktop.columns, cardMinWidth, gridNotes };
+		const counts = GRID_TIERS.map( ( [ name ] ) => fixedColumnsAt( g.tiers[ name ] ) );
+		if ( ! counts.includes( null ) ) {
+			const gridColumns = {};
+			counts.forEach( ( n, i ) => {
+				n !== counts[ i - 1 ] && ( gridColumns[ GRID_TIERS[ i ][ 0 ].toLowerCase() ] = n );
+			} );
+			gridNotes.push( `the draft's fixed grid holds ${ counts.join( ', ' ) } columns at 1440, 768 and 375: writes the column count per device (${ JSON.stringify( gridColumns ) })` );
+			return { columns: counts[ 0 ], cardMinWidth: null, gridColumns, gridNotes };
 		}
+		gridNotes.push( `no column count per device: the draft shows too few cards to count the columns at every width, so its ${ g.fixedCount } columns are written` );
 		return { columns: g.fixedCount, cardMinWidth: null, gridNotes };
 	}
 	if ( 'auto' === g.kind && ! reads.Desktop.why ) {
@@ -424,7 +381,7 @@ export function place( ctx, piece ) {
 			notes.push( `${ key }: piece "${ piece.id }": ${ where } has ${ nodes.length ? 'nodes in more than one place' : 'no node' }, so it stays as drawn` );
 			continue;
 		}
-		const { columns, cardMinWidth, gridNotes } = columnsOf( index, loop );
+		const { columns, cardMinWidth, gridColumns, gridNotes } = columnsOf( index, loop );
 		// The space between the cards and the number the draft draws at each width (a list cut to `m ? 2 : 3` draws two at 375).
 		const cardGap = cardGapOf( index, loop );
 		const counts = drawnCounts( index, loop.copies, rel.count ) ?? rel.counts;
@@ -435,7 +392,7 @@ export function place( ctx, piece ) {
 		// The card is read at the root of the card the first copy mounts (lib/template-piece-draft.mjs::mountedRoot), and stands for
 		// every product the collection lists (`itemTemplate`), each drawn with its one set of settings (`eachRecord`), so Fill never
 		// takes one product's variant for it.
-		// The minimum card width and the space between the cards paint (R-47-10), so they travel as `decided`, which Fill writes as it stands.
+		// The minimum card width, the column count per device and the space between the cards paint (R-47-10), so they travel as `decided`, which Fill writes as it stands.
 		const decided = {
 			...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),
 			...( Object.keys( cardGap ).length ? { sgsCardGap: cardGap } : {} ),
@@ -451,7 +408,7 @@ export function place( ctx, piece ) {
 				...( tax ? { sgsSameTermAs: tax } : { collection: RELATED_COLLECTION } ),
 			},
 			...( Object.keys( decided ).length ? { decided } : {} ),
-			innerBlocks: [ { name: 'woocommerce/product-template', attributes: {}, innerBlocks: [ { name: 'sgs/product-card', attributes: { sourceMode: 'wc-product' }, innerBlocks: [], draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true } ] } ],
+			innerBlocks: [ { name: 'woocommerce/product-template', attributes: {}, ...( gridColumns ? { decided: { sgsShopGridColumns: gridColumns } } : {} ), innerBlocks: [ { name: 'sgs/product-card', attributes: { sourceMode: 'wc-product' }, innerBlocks: [], draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true } ] } ],
 		};
 		const list = nodes[ 0 ].list;
 		const at = Math.min( ...nodes.map( ( r ) => list.indexOf( r.node ) ) );
@@ -463,7 +420,7 @@ export function place( ctx, piece ) {
 		const words = roots ? sectionWords( { L, index, roots, tree, holder: loop.holder, field: rel.field, tax, queryId } ) : { bound: [], section: null, notes: [] };
 		words.section && ( node.attributes.queryId = queryId );
 		notes.push( ...words.notes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ x }` ) );
-		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( cardMinWidth ? { cardMinWidth } : {} ), ...( Object.keys( cardGap ).length ? { cardGap } : {} ), ...( Object.keys( visibleCards ).length ? { visibleCards } : {} ), ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
+		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( cardMinWidth ? { cardMinWidth } : {} ), ...( gridColumns ? { gridColumns } : {} ), ...( Object.keys( cardGap ).length ? { cardGap } : {} ), ...( Object.keys( visibleCards ).length ? { visibleCards } : {} ), ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
 		notes.push( ...gridNotes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ where }: ${ x }` ) );
 		notes.push( `${ key }: piece "${ piece.id }": ${ where } lists ${ tax ? `the products sharing the shown product's ${ rel.field } (sgsSameTermAs ${ tax })` : 'the other products (WooCommerce\'s Related Products collection)' }, ${ rel.count } at most, as product cards` );
 	}

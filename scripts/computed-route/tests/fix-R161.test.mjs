@@ -54,6 +54,8 @@ const tree = ( cards ) => [ n( 'sgs/container', 'Root/1#0', [ n( 'sgs/heading', 
 const run = ( { style = FILL, cards = 4, layout = LAYOUT, source = SOURCE, drawn = null } = {} ) => place( { key: 'single-product', tree: tree( cards ), inventory: { elements: elements( { style, cards, layout, drawn } ) }, draftSource: source, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
 // The collection's settings: what it carries and what the builder decided (the painting ones travel as `decided`).
 const collection = ( got ) => ( { ...got.tree[ 0 ].innerBlocks[ 1 ].attributes, ...got.tree[ 0 ].innerBlocks[ 1 ].decided } );
+// The column count per device of the product list inside it.
+const listColumns = ( got ) => got.tree[ 0 ].innerBlocks[ 1 ].innerBlocks[ 0 ].decided?.sgsShopGridColumns;
 const text = ( got ) => JSON.stringify( [ collection( got ), got.placed?.[ 0 ] ] );
 const has = ( s, n ) => new RegExp( `(?<![\\d.])${ n }(?:px)?(?![\\d.])` ).test( s );
 
@@ -73,17 +75,14 @@ test( 'MUST FAIL: the third card is hidden at 375 where the draft draws two (a w
 const EVENLY = ( gap ) => Object.fromEntries( Object.entries( LAYOUT ).map( ( [ w, l ] ) => [ w, { ...l, gap, per: 2, w: ( l.W + gap ) / 2 - gap } ] ) );
 const EVEN = EVENLY( 18 );
 
-test( 'the settings carry the draft\'s gap per device, the count its code gives per device, and the card width that gives each width\'s row', () => {
-	const c = collection( run( { style: FIXED( 3 ), cards: 3, drawn: TWO_ON_A_PHONE } ) );
+test( 'the settings carry the draft\'s gap per device, the count its code gives per device, and the columns of each width\'s row', () => {
+	const got = run( { style: FIXED( 3 ), cards: 3, drawn: TWO_ON_A_PHONE } );
+	const c = collection( got );
 	assert.deepEqual( c.sgsCardGap, { desktop: '28px', tablet: '22px', mobile: '14px' } );
 	assert.deepEqual( c.sgsVisibleCards, { mobile: 2 }, 'two cards at 375 (m ? 2 : 3 with m = window.innerWidth < 768), the page size elsewhere' );
 	assert.equal( c.query.perPage, 3 );
-	// The minimum card width gives 3, 3 and 2 cards a row in 1336, 664 and 335px with those gaps.
-	for ( const [ tier, cols ] of [ [ 'desktop', 3 ], [ 'tablet', 3 ], [ 'mobile', 2 ] ] ) {
-		const w = parseFloat( c.sgsCardMinWidth?.[ tier ] ?? c.sgsCardMinWidth?.desktop );
-		const { W, gap } = { desktop: { W: 1336, gap: 28 }, tablet: { W: 664, gap: 22 }, mobile: { W: 335, gap: 14 } }[ tier ];
-		assert.equal( Math.floor( ( W + gap ) / ( w + gap ) ), cols, `${ tier }: ${ JSON.stringify( c.sgsCardMinWidth ) }` );
-	}
+	assert.deepEqual( listColumns( got ), { desktop: 3, mobile: 2 }, 'three cards a row at 1440 and 768, two at 375' );
+	assert.equal( c.sgsCardMinWidth, undefined );
 } );
 
 // The shown product has two others, fewer than the three its list is cut to, so the rendered page tells no cut and the code is read.
@@ -93,12 +92,14 @@ test( 'a condition written the other way round, or kept inline, gives the same c
 	}
 } );
 
-test( 'negative control: the same count at every width writes no per-device count, no minimum card width, and one gap', () => {
-	const c = collection( run( { style: FIXED( 3 ), cards: 3, layout: EVEN, source: SRC( 'const m = false;', '0, 3' ) } ) );
+test( 'negative control: the same count at every width writes one count, no minimum card width, and one gap', () => {
+	const got = run( { style: FIXED( 2 ), cards: 3, layout: EVEN, source: SRC( 'const m = false;', '0, 3' ) } );
+	const c = collection( got );
 	assert.equal( c.sgsVisibleCards, undefined );
 	assert.equal( c.sgsCardMinWidth, undefined );
 	assert.deepEqual( c.sgsCardGap, { desktop: '18px' }, 'the gap is the same at every width, so only the first tier is written' );
-	assert.equal( c.displayLayout.columns, 3 );
+	assert.equal( c.displayLayout.columns, 2 );
+	assert.deepEqual( listColumns( got ), { desktop: 2 }, 'the same count at every width, so only the first tier is written' );
 } );
 
 test( 'negative control: a count that depends on something other than the window\'s width is not read per device', () => {

@@ -76,5 +76,29 @@
 		"find": "\tif ( 'auto' !== g.kind ) {",
 		"replace": "\tif ( false ) {",
 		"why": "a fixed grid has a minimum card width"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "...( gridColumns ? { decided: { sgsShopGridColumns: gridColumns } } : {} ),",
+		"replace": "",
+		"why": "a fixed grid's column count per device never reaches the product list"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "n !== counts[ i - 1 ] && (",
+		"replace": "( ",
+		"why": "a tier with the count of the one above is written, not left to inherit"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "return tier.cards > tier.count ? tier.count : Math.round( ( tier.W + tier.colGap ) / ( tier.cardW + tier.colGap ) );",
+		"replace": "return tier.count;",
+		"why": "a fixed grid drawing fewer cards than it has columns takes the cards drawn"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "if ( ! counts.includes( null ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a width too bare to count writes a count"
 	}
 ]

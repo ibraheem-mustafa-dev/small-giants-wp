@@ -49,11 +49,14 @@ const tree = ( cards ) => [ n( 'sgs/container', 'Root/1#0', [ n( 'sgs/heading', 
 const run = ( { style = FILL, cards = 4, layout = LAYOUT } = {} ) => place( { key: 'single-product', tree: tree( cards ), inventory: { elements: elements( { style, cards, layout } ) }, draftSource: SOURCE, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
 // The collection's settings: what it carries and what the builder decided (the painting ones travel as `decided`).
 const collection = ( got ) => ( { ...got.tree[ 0 ].innerBlocks[ 1 ].attributes, ...got.tree[ 0 ].innerBlocks[ 1 ].decided } );
+// The column count per device of the product list inside it.
+const listColumns = ( got ) => got.tree[ 0 ].innerBlocks[ 1 ].innerBlocks[ 0 ].decided?.sgsShopGridColumns;
 
 test( 'MUST FAIL: an auto-fill grid of 4 cards is the collection\'s minimum card width per device, not a column count of the cards drawn', () => {
 	const a = collection( run() );
 	assert.deepEqual( a.sgsCardMinWidth, { desktop: '250px', mobile: '150px' }, 'tablet holds the desktop minimum, so it is left blank and inherits' );
 	assert.equal( a.displayLayout.columns, 4, 'the column count is the list\'s own count, never the cards a row happens to draw' );
+	assert.equal( listColumns( run() ), undefined, 'a grid stating a minimum width states no count' );
 } );
 
 test( 'MUST FAIL: an auto-fill grid drawing only 2 cards reads its track count from the card\'s width, so the minimum is the same as the 4-card grid\'s', () => {
@@ -64,8 +67,10 @@ test( 'MUST FAIL: an auto-fill grid drawing only 2 cards reads its track count f
 } );
 
 test( 'MUST FAIL: a fixed grid of 4 columns drawing 2 cards is 4 columns, with no minimum card width', () => {
-	const layout = { 1440: { W: 1336, w: 319, gap: 20, per: 4 }, 768: { W: 664, w: 319, gap: 20, per: 4 }, 375: { W: 335, w: 319, gap: 20, per: 4 } };
-	const a = collection( run( { style: FIXED( 4 ), layout, cards: 2 } ) );
+	const layout = { 1440: { W: 1336, w: 319, gap: 20, per: 4 }, 768: { W: 664, w: 151, gap: 20, per: 4 }, 375: { W: 335, w: 68.75, gap: 20, per: 4 } };
+	const got = run( { style: FIXED( 4 ), layout, cards: 2 } );
+	const a = collection( got );
+	assert.deepEqual( listColumns( got ), { desktop: 4 }, 'the tablet and the phone inherit the same count' );
 	assert.equal( a.displayLayout.columns, 4, 'the draft\'s own count, not the 2 cards it drew' );
 	assert.equal( a.sgsCardMinWidth, undefined, 'a fixed grid has no minimum card width' );
 	const index = inventoryIndex( { elements: elements( { style: FIXED( 4 ), cards: 2, layout } ) } );
@@ -107,19 +112,24 @@ test( 'gridKind reads a fixed count and an auto-fill minimum from the holder\'s 
 	assert.deepEqual( gridKind( el( 1, null, 'div', { style: 'display: flex;' } ) ), { kind: null, template: '', declaredMin: null, fixedCount: null } );
 } );
 
-// A fixed grid of 3 columns at 1440 (in a capped, centred 1240px box inside 40px page padding), 2 below.
-test( 'MUST FAIL: a fixed grid\'s desktop minimum holds its count down to 1024, not only at 1440', () => {
-	const layout = { 1440: { W: 1240, w: 394, gap: 28, per: 3 }, 768: { W: 704, w: 338, gap: 28, per: 2 }, 375: { W: 335, w: 153.5, gap: 28, per: 2 } };
-	const inventory = { elements: elements( { style: FIXED( 3 ), cards: 3, layout } ) };
-	const shell = ( key, parentKey, box, pad ) => ( { key, parentKey, tag: 'div', template: 'Root', tpl: key, attrs: {}, visible: VIS, membership: [], box, resolved: { 1440: { 'padding-left': pad, 'padding-right': pad } } } );
-	inventory.elements[ 0 ].parentKey = 'Root/0#0';
-	inventory.elements[ 0 ].box = { 375: { x: 20, w: 335 }, 768: { x: 32, w: 704 }, 1440: { x: 100, w: 1240 } };
-	inventory.elements[ 2 ].box = { 375: { x: 20, w: 335 }, 768: { x: 32, w: 704 }, 1440: { x: 100, w: 1240 } };
-	inventory.elements.push( shell( 'Root/0#0', null, { 375: { x: 0, w: 375 }, 768: { x: 0, w: 768 }, 1440: { x: 0, w: 1440 } }, '40px' ) );
-	inventory.elements.filter( ( e ) => 'Root/4' === e.key.split( '#' )[ 0 ] ).forEach( ( e, i ) => {
-		e.box = { 375: { x: 20 + ( i % 2 ) * 181.5, y: 900 + Math.floor( i / 2 ) * 420, w: 153.5, h: 400 }, 768: { x: 32 + ( i % 2 ) * 366, y: 900 + Math.floor( i / 2 ) * 420, w: 338, h: 400 }, 1440: { x: 100 + i * 422, y: 900, w: 394.7, h: 400 } };
-	} );
-	const got = place( { key: 'single-product', tree: tree( 3 ), inventory, draftSource: SOURCE, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
-	const min = parseFloat( collection( got ).sgsCardMinWidth.desktop );
-	assert.ok( min <= 296 && min >= 290, `3 columns in 944px and in 1240px, got ${ min }` );
+const row = ( W, per, gap = 28 ) => ( { W, gap, per, w: ( W + gap ) / per - gap } );
+
+test( 'MUST FAIL: a fixed grid the draft re-declares per device is its column count per device on the product list, with no minimum card width', () => {
+	const got = run( { style: FIXED( 3 ), cards: 3, layout: { 1440: row( 1240, 3 ), 768: row( 704, 2 ), 375: row( 335, 2 ) } } );
+	assert.deepEqual( listColumns( got ), { desktop: 3, tablet: 2 }, 'the phone draws the same count as the tablet, so it is left blank and inherits' );
+	assert.equal( collection( got ).sgsCardMinWidth, undefined );
+	assert.deepEqual( got.placed[ 0 ].gridColumns, { desktop: 3, tablet: 2 } );
+	assert.match( got.notes.join( '\n' ), /writes the column count per device/ );
+} );
+
+test( 'MUST FAIL: a count no minimum card width could give is still written: one card a row, and six narrow ones', () => {
+	assert.deepEqual( listColumns( run( { style: FIXED( 3 ), cards: 3, layout: { 1440: row( 1240, 3 ), 768: row( 704, 3 ), 375: row( 335, 1 ) } } ) ), { desktop: 3, mobile: 1 } );
+	assert.deepEqual( listColumns( run( { style: FIXED( 6 ), cards: 6, layout: { 1440: row( 700, 6 ), 768: row( 700, 6 ), 375: row( 335, 2 ) } } ) ), { desktop: 6, mobile: 2 } );
+} );
+
+test( 'NEGATIVE: a fixed grid showing one card tells no count per device: its declared columns stand and the note says why', () => {
+	const got = run( { style: FIXED( 3 ), cards: 1 } );
+	assert.equal( listColumns( got ), undefined );
+	assert.equal( collection( got ).displayLayout.columns, 3 );
+	assert.match( got.notes.join( '\n' ), /no column count per device: the draft shows too few cards/ );
 } );
