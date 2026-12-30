@@ -5,6 +5,7 @@
 // the summary) and Eye Care's (a line below the button). Run: node tools/run-tests.mjs tests/site-build-checkout-note-look.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOTE, checkoutDraft, checkoutPlanFor, planCheckoutContent, readCheckoutArtefacts } from '../lib/site-build-checkout-content.mjs';
@@ -35,7 +36,7 @@ test( 'MUST FAIL: every placed note carries the draft element it was read from, 
 	}
 } );
 
-test( 'the note\'s link look (its colour and height) is the builder\'s decision: it travels as `decided`, not as an attribute', () => {
+test( 'the note\'s link look (its colour) is the builder\'s decision: it travels as `decided`, not as an attribute', () => {
 	const { plan } = planFor( MM );
 	const withLink = notesOf( plan ).find( ( n ) => n.attrs.linkUrl );
 	assert.ok( withLink, 'Mama\'s allergy note holds a link' );
@@ -55,8 +56,18 @@ test( 'MUST FAIL: a note that is nothing but its link keeps the link\'s press he
 	const rows = [ { attr_name: 'padding' }, { attr_name: 'commerceNoteLinkMinHeight' } ];
 	const sides = ( n ) => ( { top: '0px', right: `${ n }px`, bottom: '0px', left: `${ n }px` } );
 	assert.deepEqual( noteLinkAttrs( { rows, link, alone: true } ).attrs, { padding: { desktop: sides( 0 ), mobile: sides( 4 ) }, commerceNoteLinkMinHeight: { desktop: '31px' } } );
-	assert.equal( 'padding' in noteLinkAttrs( { rows, link } ).attrs, false, 'a note with words beside its link keeps what Fill reads' );
+	assert.deepEqual( noteLinkAttrs( { rows, link } ).attrs, {}, 'a note with words beside its link keeps what Fill reads' );
 	assert.equal( 'padding' in noteLinkAttrs( { rows: rows.slice( 1 ), link, alone: true } ).attrs, false, 'no such setting, nothing written' );
 	const bare = { ...link, resolved: { 1440: padded( 0, 0 ), 768: padded( 0, 0 ), 375: padded( 0, 0 ) } };
 	assert.equal( 'padding' in noteLinkAttrs( { rows, link: bare, alone: true } ).attrs, false, 'a link with no padding needs no correction' );
+} );
+
+test( 'MUST FAIL: a link that follows words is drawn as words are: the builder writes it no height, and the stylesheet gives the tap box only to a note that is its link alone', () => {
+	const { plan } = planFor( MM );
+	const withLink = notesOf( plan ).find( ( n ) => n.attrs.linkUrl );
+	assert.notEqual( withLink.attrs.text, withLink.attrs.linkLabel );
+	assert.equal( 'commerceNoteLinkMinHeight' in withLink.decided, false );
+	const css = fs.readFileSync( path.join( REPO, 'plugins/sgs-blocks/src/blocks/commerce-note/style.css' ), 'utf8' ).replace( /\/\*[\s\S]*?\*\//g, '' );
+	const boxed = [ ...css.matchAll( /([^{}]+)\{([^{}]*)\}/g ) ].filter( ( m ) => /sgs-commerce-note__link/.test( m[ 1 ] ) && /display|min-height/.test( m[ 2 ] ) ).map( ( m ) => m[ 1 ].trim() );
+	assert.deepEqual( boxed, [ '.sgs-commerce-note__link:first-child' ] );
 } );

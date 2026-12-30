@@ -7,7 +7,8 @@
 	margin: 0 0 1em;
 }
 
-.sgs-commerce-note__link {
+/* A link that follows words is drawn as words are, so it wraps with them. A note that is only its link is a control: it keeps a tap box, whose height is the Link tap height setting. */
+.sgs-commerce-note__link:first-child {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--sgs-commerce-note-link-min-height, 44px);
