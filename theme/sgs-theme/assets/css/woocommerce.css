@@ -574,9 +574,11 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 /* Below the drawer breakpoint the layout is one column: shop-filters-drawer.css (8a). */
 
 /* WooCommerce gives its product collection a fixed 30px bottom margin and no
-   spacing control: in the shop layout the space after the grid comes from the
-   layout container and the block that follows, which both have controls. */
-.sgs-shop-layout .wp-block-woocommerce-product-collection {
+   spacing control: in the shop layout, and under a row that closes its section,
+   the space after the grid comes from the layout container, the section and the
+   block that follows, which have controls. */
+.sgs-shop-layout .wp-block-woocommerce-product-collection,
+.wp-block-woocommerce-product-collection:last-child {
 	margin-bottom: 0;
 }
 
