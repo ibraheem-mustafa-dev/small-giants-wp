@@ -99,7 +99,13 @@ final class BuyboxInstalmentsAndLookTest extends TestCase {
 
 	public function test_the_separator_prints_between_label_and_price(): void {
 		$html = $this->priced( array( 'addToCartShowPrice' => true, 'addToCartPriceSeparator' => '·' ) );
-		$this->assertMatchesRegularExpression( '#</span>\s*<span class="buybox__cart-separator" aria-hidden="true">·</span>\s*<span class="buybox__cart-price"#', $html );
+		$this->assertMatchesRegularExpression( '#</span>\s*<span class="buybox__cart-separator" aria-hidden="true"> · </span>\s*<span class="buybox__cart-price"#', $html );
+	}
+
+	public function test_a_button_with_a_separator_takes_no_flex_gap(): void {
+		$css = str_replace( "\r", '', (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/buybox/style.css' ) );
+		$this->assertStringContainsString( ".sgs-buybox .buybox__add-to-cart:where(:has(> .buybox__cart-separator)) {\n\tgap: 0;\n}", $css );
+		$this->assertMatchesRegularExpression( '#\.buybox__cart-separator \{[^}]*white-space: pre;#', $css );
 	}
 
 	public function test_no_separator_by_default(): void {

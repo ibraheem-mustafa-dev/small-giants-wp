@@ -1847,7 +1847,7 @@ if ( $buybox_side_cart ) {
 				// own re-render logic to stay in sync.
 				?>
 				<?php if ( '' !== $add_to_cart_price_separator ) : ?>
-				<span class="buybox__cart-separator" aria-hidden="true"><?php echo esc_html( $add_to_cart_price_separator ); ?></span>
+				<span class="buybox__cart-separator" aria-hidden="true"> <?php echo esc_html( $add_to_cart_price_separator ); ?> </span>
 				<?php endif; ?>
 				<span class="buybox__cart-price" data-wp-text="context.priceDisplay"><?php echo esc_html( $price_display ); ?></span>
 			<?php else : ?>

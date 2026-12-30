@@ -331,9 +331,15 @@
 	white-space: nowrap;
 }
 
-/* The joiner between the label and the price (addToCartPriceSeparator); it takes the button's type by inheritance. */
+/* The joiner between the label and the price (addToCartPriceSeparator); it takes the button's type by inheritance.
+   It carries its own word spaces, so a button with one is spaced as text and takes no flex gap. */
 .sgs-buybox .buybox__cart-separator {
 	flex: none;
+	white-space: pre;
+}
+
+.sgs-buybox .buybox__add-to-cart:where(:has(> .buybox__cart-separator)) {
+	gap: 0;
 }
 
 /* The instalments note under the button (instalmentsNote): a plain line; its type and colour come from the
