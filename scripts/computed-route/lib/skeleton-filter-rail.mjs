@@ -17,8 +17,9 @@
 //   - each group is a heading (the label, read at the draft's label element so Fill takes its look) followed by its filter,
 //     in the draft's order; a group the draft shows open starts open (the heading's open class), a facet with swatches
 //     takes the swatch look, and a group showing checkboxes is a checkbox list, else chips;
-//   - each group is drawn the way the draft draws it at rest (F-32): a number beside the label is the heading's count class,
-//     an open group's options show counts only when two or more show a number (a closed group keeps the rule's own), a text box above the options is a search
+//   - each group is drawn the way the draft draws it (F-32), a group closed at rest read in the draft's opened view of it (the
+//     inventory's `revealed`, lib/skeleton-reveal.mjs): a number beside the label is the heading's count class, a group's options
+//     show counts only when two or more show a number (a closed group no opened view shows keeps the rule's own), a text box above the options is a search
 //     box (rules.filterRail.search, its placeholder the draft's, inside the filter it narrows, read at the draft's box), and a
 //     facet's row of three or more buttons whose first is no term of the facet (an "all") and the rest its terms is the
 //     heading's segmented class.
@@ -34,6 +35,7 @@
 
 import { parseTemplate } from './shop-parts-read.mjs';
 import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
+import { revealId } from './reveal-merge.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
@@ -191,13 +193,48 @@ export function filterRail( { m, region, filters, rule, money } ) {
 	}
 	// A group is open when it shows anything beside the child holding its label.
 	const open = ( x ) => m.els.some( ( c ) => c.parentKey === x.group.key && shown( c ) && ! ( c === x.label || under( x.label, c ) ) );
-	const checkboxes = ( x ) => m.els.some( ( c ) => shown( c ) && under( c, x.group ) && 'input' === c.tag && 'checkbox' === attr( c, 'type' ).toLowerCase() );
+	const checkboxes = ( x ) => [ ...m.els.filter( ( c ) => under( c, x.group ) ), ...body( x ) ].some( ( c ) => shown( c ) && 'input' === c.tag && 'checkbox' === attr( c, 'type' ).toLowerCase() );
 	const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
-	// How the draft draws a group (F-32), read from what it shows at rest: the row holding its label, the numbers beside the label
+	// How the draft draws a group (F-32), read from what it shows: the row holding its label, the numbers beside the label
 	// and beside its options, a text box above its options, and a one-choice row whose first option is no term (an "all").
 	const labelRow = ( x ) => ancestors( x.label ).find( ( a ) => a.parentKey === x.group.key ) || x.label;
 	const isNumber = ( c ) => /^\(?\d+\)?$/.test( squash( m.words( c ) ) );
-	const body = ( x ) => m.els.filter( ( c ) => shown( c ) && c !== x.group && under( c, x.group ) && ! under( c, labelRow( x ) ) );
+	// What the draft shows in a facet's group closed at rest once it is opened: in each state the inventory read, the options are the
+	// elements in the rail whose words are two or more of the facet's terms, and the body is what the state adds beside them. A state's
+	// records hold only what it adds and a list is numbered from the top of each read, so an element's place is followed through the
+	// state's own records and never through the element that has its parent's key at rest.
+	const states = new Map();
+	( m.revealed || [] ).filter( shown ).forEach( ( e ) => states.set( revealId( e.reveal ), [ ...( states.get( revealId( e.reveal ) ) || [] ), e ] ) );
+	const added = new Map( ( m.revealed || [] ).map( ( e ) => [ e.key, e ] ) );
+	const inRail = ( key, seen = [] ) => key === rail.key || ( !! key && ! seen.includes( key ) && inRail( ( m.byKey[ key ] ?? added.get( key ) )?.parentKey, [ ...seen, key ] ) );
+	const groupKeys = new Set( groups.map( ( x ) => x.group.key ) );
+	const views = [ ...states.values() ].map( ( records ) => {
+		const own = new Map( records.map( ( e ) => [ e.key, e ] ) );
+		// The element's highest ancestor the state adds within its group: what that hangs from (`from`) is the element's place.
+		const top = ( e ) => {
+			let at = e;
+			while ( own.has( at.parentKey ) && ! groupKeys.has( at.parentKey ) ) {
+				at = own.get( at.parentKey );
+			}
+			return at;
+		};
+		return records.map( ( e ) => ( { e, top: top( e ).key, from: top( e ).parentKey } ) ).filter( ( v ) => inRail( v.from ) );
+	} );
+	const openedBody = ( x ) => {
+		const terms = new Set( ( x.facet?.terms || [] ).map( ( t ) => squash( t.name ) ) );
+		const seen = new Map();
+		for ( const view of views ) {
+			const options = view.filter( ( { e, from } ) => terms.has( squash( m.words( e ) ) ) && ( from === x.group.key || ! groupKeys.has( from ) ) );
+			for ( const place of new Set( options.map( ( o ) => o.from ) ) ) {
+				const words = new Set( options.filter( ( o ) => o.from === place ).map( ( o ) => squash( m.words( o.e ) ) ) );
+				words.size >= 2 && view.filter( ( v ) => v.from === place && v.top !== labelRow( x ).key ).forEach( ( { e } ) => seen.has( e.key ) || seen.set( e.key, e ) );
+			}
+		}
+		return [ ...seen.values() ];
+	};
+	const body = ( x ) => ( open( x ) ? m.els.filter( ( c ) => shown( c ) && c !== x.group && under( c, x.group ) && ! under( c, labelRow( x ) ) ) : openedBody( x ) );
+	// Where Fill reads a node's look: at an element of the resting view by its key, at one only an opened view shows in that state.
+	const readAt = ( e ) => ( e.reveal ? { draftRef: m.tplFinder( e ), draftFingerprint: m.fingerprint( e ), draftReveal: { component: e.reveal.component, keys: e.reveal.keys } } : { draftKey: e.key } );
 	const headCount = ( x ) => m.els.some( ( c ) => shown( c ) && under( c, labelRow( x ) ) && isNumber( c ) );
 	const optionCounts = ( x ) => body( x ).filter( isNumber ).length >= 2;
 	const searchBox = ( x ) => body( x ).find( ( c ) => 'input' === c.tag && [ '', 'text', 'search' ].includes( attr( c, 'type' ).toLowerCase() ) ) || null;
@@ -219,12 +256,12 @@ export function filterRail( { m, region, filters, rule, money } ) {
 			return null;
 		}
 		const placeholder = attr( box, 'placeholder' );
-		return { name: rule.search.block, attributes: { ...rule.search.attributes, ...( placeholder ? { placeholder } : {} ), ...( filter.attributes.taxonomy ? { taxonomy: filter.attributes.taxonomy } : {} ) }, innerBlocks: [], draftKey: box.key, ...( x.facet ? { facet: x.facet.slug } : {} ) };
+		return { name: rule.search.block, attributes: { ...rule.search.attributes, ...( placeholder ? { placeholder } : {} ), ...( filter.attributes.taxonomy ? { taxonomy: filter.attributes.taxonomy } : {} ) }, innerBlocks: [], ...readAt( box ), ...( x.facet ? { facet: x.facet.slug } : {} ) };
 	};
 	const shaped = ( x, filter ) => {
 		const search = searchOf( x, filter );
-		// Counts are read only from a group the draft shows open: a closed group shows no options at rest, which is no evidence.
-		const counts = 'price' !== x.kind && open( x ) && 'showCounts' in ( filter.attributes || {} ) ? { showCounts: optionCounts( x ) } : {};
+		// Counts are read where the draft shows the group's options, at rest or opened: a group it never shows open is no evidence.
+		const counts = 'price' !== x.kind && body( x ).length && 'showCounts' in ( filter.attributes || {} ) ? { showCounts: optionCounts( x ) } : {};
 		return { ...filter, attributes: { ...filter.attributes, ...counts }, innerBlocks: [ ...( search ? [ search ] : [] ), ...filter.innerBlocks ] };
 	};
 	const filterOf = ( x ) => {

@@ -171,6 +171,45 @@ test( 'MUST FAIL: each group is built the way the draft draws it: heading count,
 	assert.equal( pf2.innerBlocks[ pf2.innerBlocks.indexOf( pf2.innerBlocks.find( ( n ) => 'Brand' === n.attributes.content ) ) + 1 ].attributes.showCounts, false, '"Acme 4" in one word run is no count' );
 } );
 
+// The rail with the Kind group (closed at rest, terms Felt and Straw) opened by a state: `list` is the element the state's options
+// hang from, `options` its records.
+const OPENED = { component: 'Root', keys: { open: { kind: true } } };
+const opened = ( list, options, extra = [], elements = SHOP ) => {
+	const facets = FACETS.map( ( f ) => ( 'kind' === f.slug ? { ...f, terms: [ { name: 'Felt', swatch: null }, { name: 'Straw', swatch: null } ] } : f ) );
+	const revealed = [ ...options.map( ( [ tag, words, x ], i ) => el( `Root/11#${ 20 + i }`, x?.parent ?? list, tag, words, { depth: 6, ...x } ) ), ...extra ].map( ( e ) => ( { ...e, reveal: OPENED } ) );
+	const { skeleton } = proposeSkeleton( { inventory: { ...inv( elements ), revealed }, facts: facts(), surface: 'test', commerce: SHOP_ROLE( facets ), carried: CARRIED(), db } );
+	const rail = find( skeleton, named( 'woocommerce/product-filters' ) ).innerBlocks;
+	return ( label ) => rail[ rail.findIndex( ( n ) => label === n.attributes.content ) + 1 ];
+};
+
+test( 'MUST FAIL: a group closed at rest is read in the draft\'s opened view: no number beside its choices, no counts; numbers, counts', () => {
+	const body = el( 'Root/10#9', 'Root/6#1', 'div', '', { depth: 5 } );
+	assert.equal( opened( 'Root/10#9', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ] ], [ body ] )( 'Kind' ).attributes.showCounts, false );
+	const four = [ [ 'button', 'Felt' ], [ 'span', '12', { parent: 'Root/11#20' } ], [ 'button', 'Straw' ], [ 'span', '3', { parent: 'Root/11#22' } ] ];
+	assert.equal( opened( 'Root/10#9', four, [ body ] )( 'Kind' ).attributes.showCounts, true );
+	// Only the opened group's own numbers count: another group's in the same view are its own.
+	const other = [ el( 'Root/40#0', 'Root/6#4', 'span', '7', { depth: 5 } ), el( 'Root/40#1', 'Root/6#4', 'span', '9', { depth: 5 } ) ];
+	assert.equal( opened( 'Root/10#9', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ] ], [ body, ...other ] )( 'Kind' ).attributes.showCounts, false );
+} );
+
+test( 'MUST FAIL: the opened group is known by its own choices where a state numbers its list as another group\'s at rest', () => {
+	const at = opened( 'Root/10#3', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ] ] );
+	assert.equal( at( 'Kind' ).attributes.showCounts, false );
+	assert.equal( at( 'Size' ).attributes.showCounts, true, 'the group nothing opened keeps the rule\'s own' );
+} );
+
+test( 'NEGATIVE: one matching word, or choices outside the rail, open no group', () => {
+	assert.equal( opened( 'Root/10#3', [ [ 'button', 'Felt' ], [ 'button', 'Paper' ] ] )( 'Kind' ).attributes.showCounts, true );
+	assert.equal( opened( 'Root/29#0', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ] ] )( 'Kind' ).attributes.showCounts, true );
+} );
+
+test( 'MUST FAIL: an opened group\'s search box is built and read in the state that shows it', () => {
+	const box = opened( 'Root/10#9', [ [ 'input', '', { attrs: { type: 'search' }, keep: true } ], [ 'button', 'Felt' ], [ 'button', 'Straw' ] ], [ el( 'Root/10#9', 'Root/6#1', 'div', '', { depth: 5 } ) ] )( 'Kind' ).innerBlocks[ 0 ];
+	assert.equal( box.name, 'sgs/filter-search' );
+	assert.equal( box.draftRef.tpl, 'Root/11#20' );
+	assert.deepEqual( box.draftReveal, OPENED );
+} );
+
 test( 'MUST FAIL: a facet\'s attribute id comes from the site\'s record; a site without one is a problem, no site writes none', () => {
 	const missing = run( SHOP, SHOP_ROLE(), CARRIED( { shade: 21 } ) );
 	assert.deepEqual( missing.problems, [ 'Root/4#0: the filter for facet kind carries no attributeId: no attribute for kind', 'Root/4#0: the filter for facet fit carries no attributeId: no attribute for fit', 'Root/4#0: the filter for facet size carries no attributeId: no attribute for size' ] );

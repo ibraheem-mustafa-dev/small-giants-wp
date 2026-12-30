@@ -7,6 +7,11 @@
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "const box = rule.search ? searchBox( x ) : null;", "replace": "const box = null;", "why": "the draft's search box is not built"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "[ '', 'text', 'search' ].includes( attr( c, 'type' ).toLowerCase() )", "replace": "true", "why": "a checkbox is taken for a search box"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "...( placeholder ? { placeholder } : {} ),", "replace": "", "why": "the search box loses the draft's placeholder"},
-	{"file": "lib/skeleton-filter-rail.mjs", "find": "innerBlocks: [], draftKey: box.key, ...( x.facet ? { facet: x.facet.slug } : {} ) };", "replace": "innerBlocks: [], draftKey: box.key };", "why": "the search box carries no attribute id"},
-	{"file": "lib/skeleton-filter-rail.mjs", "find": "'price' !== x.kind && open( x ) && 'showCounts' in", "replace": "'price' !== x.kind && 'showCounts' in", "why": "a closed group's counts are turned off from no evidence"}
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "innerBlocks: [], ...readAt( box ), ...( x.facet ? { facet: x.facet.slug } : {} ) };", "replace": "innerBlocks: [], draftKey: box.key };", "why": "the search box carries no attribute id"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "'price' !== x.kind && body( x ).length && 'showCounts' in", "replace": "'price' !== x.kind && 'showCounts' in", "why": "a closed group's counts are turned off from no evidence"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "labelRow( x ) ) ) : openedBody( x ) );", "replace": "labelRow( x ) ) ) : [] );", "why": "a group closed at rest is never read opened"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "words.size >= 2 && view", "replace": "words.size >= 1 && view", "why": "one word that is a term opens the group"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "v.from === place && v.top !== labelRow( x ).key )", "replace": "true )", "why": "the numbers of every group in the view are the opened group's"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": ".filter( ( v ) => inRail( v.from ) );", "replace": ";", "why": "the same words outside the rail open the group"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "...readAt( box ), ...( x.facet", "replace": "draftKey: box.key, ...( x.facet", "why": "an opened group's search box is not read in its state"}
 ]
