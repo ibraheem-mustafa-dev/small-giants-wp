@@ -323,6 +323,11 @@
 	font-family: inherit;
 }
 
+/* A step later than the current one cannot be opened. */
+.sgs-form__progress-step:disabled {
+	cursor: default;
+}
+
 .sgs-form__progress-step-number {
 	width: var(--sgs-progress-step-number-size, 28px);
 	height: var(--sgs-progress-step-number-size, 28px);

@@ -183,6 +183,14 @@ const { state } = store( 'sgs/form', {
 			const ctx = getContext();
 			return ctx.stepIndex < ctx.currentStep;
 		},
+
+		/**
+		 * Whether the step marker is later than the current step, so it cannot be opened (see `goToStep`).
+		 */
+		get isStepLocked() {
+			const ctx = getContext();
+			return ctx.stepIndex > ctx.currentStep;
+		},
 	},
 
 	actions: {

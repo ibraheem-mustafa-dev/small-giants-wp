@@ -1581,6 +1581,7 @@ if ( $is_multi_step ) :
 					data-wp-class--sgs-form__progress-step--completed="state.isStepCompleted"
 					aria-label="<?php echo esc_attr( sprintf( 'Go to %s', sgs_authored_text_plain( $step['label'] ) ) ); ?>"
 					data-wp-bind--aria-current="state.isStepActive"
+					data-wp-bind--disabled="state.isStepLocked"
 				>
 					<span class="sgs-form__progress-step-number"><span class="sgs-form__progress-step-numeral"><?php echo absint( $index + 1 ); ?></span><?php if ( 'tick' === (string) ( $attributes['stepCompletedIcon'] ?? '' ) ) : ?><svg class="sgs-form__progress-step-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><?php endif; ?></span>
 					<span class="sgs-form__progress-step-label"><?php echo sgs_rich_text_kses( $step['label'], false ); ?></span>
