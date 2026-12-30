@@ -1,4 +1,6 @@
 [
 	{ "file": "lib/fill-width-ladder.mjs", "find": " && ! ( reads.widths?.[ w ]?.[ home.id ]?.missing && givenAt( w ) )", "replace": "", "why": "a width the draft does not draw the element at never replaces another element's value" },
-	{ "file": "lib/fill-width-ladder.mjs", "find": "?.missing && givenAt( w ) )", "replace": "&& givenAt( w ) )", "why": "an element drawn at a width keeps its own say there" }
+	{ "file": "lib/fill-width-ladder.mjs", "find": "?.missing && givenAt( w ) )", "replace": "&& givenAt( w ) )", "why": "an element drawn at a width keeps its own say there" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": " && ! ownAt( attr, w );", "replace": ";", "why": "one box's sides are split between two devices: the first side saved turns the others away" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "by.every( ( s ) => s === ( row.slot ?? '' ) )", "replace": "true", "why": "another element's value counts as the box's own and is replaced" }
 ]

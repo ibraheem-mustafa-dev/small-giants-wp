@@ -272,12 +272,13 @@ export function restingHeld( { widths, prop, state, base, hasSetting, raw = null
 	return paints.every( ( b ) => undefined !== b && sameCanonical( prop, b, initial ) ) && ( null === raw || ! sameCanonical( prop, raw, initial ) );
 }
 
-export function widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), facts = null, rootComponent = null, resolver } ) {
+// earlier: the writes of Fill's steps before this one, so a value the row's own element was given there is known as its own.
+export function widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), facts = null, rootComponent = null, earlier = [], resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [] };
 	const ctx = { reads, db, calFor, snapshot };
 	for ( const row of perNode( unmapped ) ) {
 		const hit = isLadderRow( row ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
-		const done = hit ? ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collapse, facts, rootComponent, resolver } ) : false;
+		const done = hit ? ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collapse, facts, rootComponent, earlier, resolver } ) : false;
 		done ? out.answered.push( answer( row, done ) ) : out.unmapped.push( row );
 	}
 	out.unmapped = regroup( out.unmapped );
@@ -286,7 +287,7 @@ export function widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 
 // The read widths a row is settled at when it is written or its effect is the block's own (truthy), or false.
 
-function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collapse, facts, rootComponent, resolver } ) {
+function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collapse, facts, rootComponent, earlier, resolver } ) {
 	const { rec, target } = hit;
 	const { reads, db } = ctx;
 	const node = flat[ rec.index ];
@@ -300,10 +301,17 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const home = writtenTarget( rec, target, slot, out.notes );
 	const raw = valuesAt( row, reads, target, home );
 	// A width the draft does not draw the element at (a pinned row's card on a phone) says nothing: it never replaces the value another
-	// element of the part already gave that device.
+	// element of the part already gave that device. A value this same element was given in this Fill (another side of its box, by this pass
+	// or an `earlier` step) is its own, so every side goes to the same devices; a value no write accounts for is another element's.
+	const writtenBy = ( attr, w ) => [ ...earlier, ...out.writes ].filter( ( x ) => x.index === rec.index && x.attr === attr && ( ! x.widths?.length || x.widths.includes( w ) ) ).map( ( x ) => x.readSlot ?? x.slot ?? '' );
+	const ownAt = ( attr, w ) => {
+		const by = writtenBy( attr, w );
+		return by.length > 0 && by.every( ( s ) => s === ( row.slot ?? '' ) );
+	};
 	const givenAt = ( w ) => candidates( db, rec.name, prop, state ).some( ( r ) => {
-		const tier = 'flat_sibling' === r.tier_shape ? node.attributes?.[ siblings( db, rec.name, r.attr_name ).find( ( x ) => x.css_tier === TIER_OF[ w ] )?.attr_name ] : node.attributes?.[ r.attr_name ]?.[ TIER_OF[ w ] ];
-		return [ 'tier_object', 'flat_sibling' ].includes( r.tier_shape ) && undefined !== tier && '' !== tier;
+		const attr = 'flat_sibling' === r.tier_shape ? siblings( db, rec.name, r.attr_name ).find( ( x ) => x.css_tier === TIER_OF[ w ] )?.attr_name : r.attr_name;
+		const tier = 'flat_sibling' === r.tier_shape ? node.attributes?.[ attr ] : node.attributes?.[ attr ]?.[ TIER_OF[ w ] ];
+		return [ 'tier_object', 'flat_sibling' ].includes( r.tier_shape ) && undefined !== tier && '' !== tier && ! ownAt( attr, w );
 	} );
 	const widths = WIDTHS.filter( ( w ) => undefined !== raw[ w ] && ! ( reads.widths?.[ w ]?.[ home.id ]?.missing && givenAt( w ) ) );
 	if ( ! widths.length ) {
