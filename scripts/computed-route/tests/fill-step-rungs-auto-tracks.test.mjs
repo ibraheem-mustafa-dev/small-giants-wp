@@ -9,6 +9,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
 import { autoTrackList } from '../lib/fill-auto-tracks.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const AUTO = 'repeat(auto-fill, minmax(150px, 1fr))';
 const widthsOf = Array.from( { length: 101 }, ( _, i ) => 320 + i * 16 );
@@ -28,7 +31,7 @@ function run( { declared = AUTO, perWidth = null, after = { mobile: 1, tablet: 4
 		declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { 'grid-template-columns': perWidth ? perWidth[ w ] : declared } } ] ) ),
 	};
 	const writes = [ { node: 'n0', slot: SLOT, prop, how: 'tiers', attr: 'listColumns', after } ];
-	return { flat, ...stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes, scope: 'brands', entries: [], date: '2026-12-21' } ) };
+	return { flat, ...stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes, scope: 'brands', entries: [], date: '2026-12-21' } ) };
 }
 const css = ( r ) => String( r.flat[ 0 ].attributes.sgsCustomCss ?? '' );
 
@@ -109,7 +112,7 @@ test( 'MUST FAIL: a count the draft holds over a stretch is written over the who
 	const flat = [ { name: 'sgs/card-grid', ref: 'n0', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/card-grid', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
 	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '0:': { styles: { 'grid-template-columns': equal( w, counts( w ) ) } } } ] ) ), declared: {} };
-	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 4 } } ] } );
+	stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 4 } } ] } );
 	assert.match( css( { flat } ), /\(min-width: 1024px\) and \(max-width: 1279px\) \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/ );
 } );
 
@@ -126,7 +129,7 @@ test( 'a step is not snapped onto a tier boundary where the draft shows other co
 	const flat = [ { name: 'sgs/card-grid', ref: 'n0', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/card-grid', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
 	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '0:': { styles: { 'grid-template-columns': equal( w, w < 768 ? 1 : 3 ) } } } ] ) ), declared: {} };
-	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 3 } } ] } );
+	stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'grid-template-columns', how: 'tiers', attr: 'columns', after: { desktop: 3 } } ] } );
 	assert.match( css( { flat } ), /\(min-width: 1072px\) and \(max-width: 1279px\) \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/ );
 	assert.ok( ! /min-width: 1024px/.test( css( { flat } ) ), css( { flat } ) );
 } );

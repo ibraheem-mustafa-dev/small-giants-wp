@@ -7,6 +7,8 @@ import { openDb } from '../lib/db.mjs';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
 import { SWEEP_WIDTHS } from '../lib/fill-values.mjs';
 
+const DB = openDb();
+
 const YEAR = 'clamp(96px,10vw,160px)';
 const year = ( w ) => ( w < 1024 ? 88 : Math.min( 160, Math.max( 96, w / 10 ) ) );
 const draft = ( px ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, `${ px( w ) }px` ] ) );
@@ -51,7 +53,7 @@ const ladder = ( after, r = reads() ) => {
 		r.widths[ w ].t.rect = { w: 1, h: 1 };
 	}
 	const writes = [ { node: 'n0', slot: '', prop: 'font-size', how: 'declared-device', attr: 'fontSize', after } ];
-	return stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: r, writes, scope: 'x', entries: [], date: '2026-12-28' } ).writes.map( ( w ) => JSON.stringify( w.after ) ).join( ' ' );
+	return stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads: r, writes, scope: 'x', entries: [], date: '2026-12-28' } ).writes.map( ( w ) => JSON.stringify( w.after ) ).join( ' ' );
 };
 
 // A title whose share of the screen sits on its floor up to 1100px: a flat stretch the ladder would otherwise hold in px.

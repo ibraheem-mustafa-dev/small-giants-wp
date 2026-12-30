@@ -25,26 +25,29 @@ const px = ( v ) => {
 // Whether the block declares the content width and the padding that make it a banded block, by the framework database, with the
 // variants whose wrapper prints no band (`supports.sgs.elements.content-band.absentIn`: a split hero runs the wrapper with wrap_inner
 // false, so it carries neither `has-global-padding` nor `sgs-band-gutter` and pays no gutter) and the attribute that names the variant.
-function banded( st, block ) {
-	const key = `gutter|${ block }`;
-	st.gutterBlocks ??= new Map();
-	if ( ! st.gutterBlocks.has( key ) ) {
-		const names = new Set( attrsFor( st.db, block ).map( ( r ) => r.attr_name ) );
+const BAND_FACTS = new WeakMap();
+function banded( db, block ) {
+	if ( ! BAND_FACTS.has( db ) ) {
+		BAND_FACTS.set( db, new Map() );
+	}
+	const known = BAND_FACTS.get( db );
+	if ( ! known.has( block ) ) {
+		const names = new Set( attrsFor( db, block ).map( ( r ) => r.attr_name ) );
 		const dfltOf = ( attr ) => {
 			try {
-				return JSON.parse( st.db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.default_value ?? 'null' );
+				return JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.default_value ?? 'null' );
 			} catch {
 				return null;
 			}
 		};
 		let sgs = {};
 		try {
-			sgs = JSON.parse( st.db.prepare( 'SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = ?' ).get( block, 'sgs' )?.support_value ?? '{}' );
+			sgs = JSON.parse( db.prepare( 'SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = ?' ).get( block, 'sgs' )?.support_value ?? '{}' );
 		} catch {}
 		const variantAttr = 'string' === typeof sgs?.variantAttr ? sgs.variantAttr : null;
-		st.gutterBlocks.set( key, names.has( 'contentWidth' ) && names.has( 'padding' ) ? { dflt: desktopOf( dfltOf( 'contentWidth' ) ), absentIn: sgs?.elements?.[ 'content-band' ]?.absentIn ?? [], variantAttr, variantDflt: variantAttr ? dfltOf( variantAttr ) : null } : null );
+		known.set( block, names.has( 'contentWidth' ) && names.has( 'padding' ) ? { dflt: desktopOf( dfltOf( 'contentWidth' ) ), absentIn: sgs?.elements?.[ 'content-band' ]?.absentIn ?? [], variantAttr, variantDflt: variantAttr ? dfltOf( variantAttr ) : null } : null );
 	}
-	return st.gutterBlocks.get( key );
+	return known.get( block );
 }
 
 // The desktop tier of a per-device value (a plain string is the desktop one): the wrapper reads a band's content width from it alone.
@@ -52,11 +55,11 @@ const desktopOf = ( v ) => ( isObj( v ) ? v.desktop : v );
 const filled = ( v ) => 'string' === typeof v && '' !== v;
 
 // Whether a node's attributes make the wrapper print a content band, and so the gutter class (class-sgs-container-wrapper.php:
-// `$has_band_props` with wrap_inner not false): a content width other than `full` at the desktop tier (its own, else the one Fill's
+// `$has_band_props` with wrap_inner not false): a content width other than `full` at the desktop tier (its own, an empty one drawing no band, else the one Fill's
 // band pass is about to write for it (`pending`), else the block's default), or a padding value on any side at any tier, and a variant
-// whose wrapper draws a band.
-function hasBand( st, node, name, draftVertical, pending = null ) {
-	const b = banded( st, name );
+// whose wrapper draws a band. Asked of settings already written (lib/fill-step-rungs.mjs), nothing is pending and the padding speaks for itself.
+export function hasBand( db, node, name, draftVertical = false, pending = null ) {
+	const b = banded( db, name );
 	if ( ! b ) {
 		return false;
 	}
@@ -64,9 +67,10 @@ function hasBand( st, node, name, draftVertical, pending = null ) {
 	if ( b.variantAttr && b.absentIn.includes( variant ) ) {
 		return false;
 	}
-	const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );
+	const own = node.attributes?.contentWidth;
+	const width = undefined !== own ? desktopOf( own ) : [ pending, b.dflt ].find( filled );
 	const padded = Object.values( isObj( node.attributes?.padding ) ? node.attributes.padding : {} ).some( ( t ) => ( isObj( t ) ? Object.values( t ).some( filled ) : filled( t ) ) );
-	return ( undefined !== width && 'full' !== width ) || padded || draftVertical;
+	return ( filled( width ) && 'full' !== width ) || padded || draftVertical;
 }
 
 // Whether the draft sets a vertical padding that is not 0 at any width: the vertical padding is written onto the band, so it
@@ -96,12 +100,11 @@ function pendingWidth( st, rec, cal ) {
 export function paysGutter( st, rec, allDrafts, cal = null ) {
 	const gutter = st.rawSnapshot?.settings?.custom?.gutter;
 	const node = st.flat[ rec.index ];
-	if ( ! isObj( gutter ) || ! hasBand( st, node, rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {
+	if ( ! isObj( gutter ) || ! hasBand( st.db, node, rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {
 		return null;
 	}
 	for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {
-		//( "anc", rec.index, "->", i, st.flat[ i ].attributes?.tagName, hasBand( st, st.flat[ i ], st.nodes[ i ].name, false ) );
-		if ( hasBand( st, st.flat[ i ], st.nodes[ i ].name, ancestorVertical( st, i ) ) ) {
+		if ( hasBand( st.db, st.flat[ i ], st.nodes[ i ].name, ancestorVertical( st, i ) ) ) {
 			return null;
 		}
 	}
@@ -173,7 +176,7 @@ const insideNoPad = ( st, rec ) => {
 // does not: it is not a section block, has no content band, or sits inside a header, a footer or a container other than main.
 export function paysSectionPadding( st, rec, allDrafts, cal = null ) {
 	const tokens = st.rawSnapshot?.settings?.custom?.section?.padding;
-	if ( ! isObj( tokens ) || ! sectionRole( st, rec.name ) || ! hasBand( st, st.flat[ rec.index ], rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {
+	if ( ! isObj( tokens ) || ! sectionRole( st, rec.name ) || ! hasBand( st.db, st.flat[ rec.index ], rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {
 		return null;
 	}
 	return insideNoPad( st, rec ) ? null : tokens;

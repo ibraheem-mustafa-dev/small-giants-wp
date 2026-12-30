@@ -6,6 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const SLOT = '.sgs-container__grid';
 const tracks = ( n, px ) => Array.from( { length: n }, () => `${ px }px` ).join( ' ' );
@@ -22,7 +25,7 @@ const run = ( { prop = 'grid-template-columns', sweep = gridSweep, tiers = gridT
 	const nodes = [ { index: 0, name: 'sgs/container', children: [], targets: [ { id: '0:grid', slot: SLOT } ] } ];
 	const at = ( v ) => ( { '0:grid': { styles: { [ prop ]: v }, rect: { w: 1, h: 1 } } } );
 	const reads = { sweep: { '0:grid': { [ prop ]: sweep } }, widths: Object.fromEntries( Object.entries( tiers ).map( ( [ w, v ] ) => [ w, at( v ) ] ) ) };
-	return { flat, ...stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop, how, after } ], scope: 'brands', entries: [], date: '2026-12-12' } ) };
+	return { flat, ...stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop, how, after } ], scope: 'brands', entries: [], date: '2026-12-12' } ) };
 };
 const rung = ( r ) => r.flat[ 0 ].attributes.sgsCustomCss;
 

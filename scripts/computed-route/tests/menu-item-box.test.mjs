@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
 import { menuBoxSlot, onItemBoxes, ruleSlot } from '../lib/menu-item-box.mjs';
 import { scopedCssPuts } from '../lib/fill-width-gate.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const bar = ( path ) => `.sgs-nav-bar-menu__bar > ${ path }`;
 const item = ( n, via = '' ) => bar( `.sgs-nav-bar-menu__item:nth-of-type(${ n }) > ${ via }.sgs-nav-bar-menu__link` );
@@ -22,7 +25,7 @@ const run = ( slots, prop ) => {
 		reads.widths[ 1440 ][ `0:${ i }` ] = { styles: { [ prop ]: '15px' }, rect: { w: 1, h: 1 } };
 	} );
 	const writes = slots.map( ( slot ) => ( { node: 'n0', slot, prop, attr: 'itemPadding', how: 'tiers' } ) );
-	stepRungWrites( { nodes, flat, refOf: ( x ) => x.ref, reads, writes, scope: 'header', entries: [], date: '2026-12-23' } );
+	stepRungWrites( { db: DB, nodes, flat, refOf: ( x ) => x.ref, reads, writes, scope: 'header', entries: [], date: '2026-12-23' } );
 	return flat[ 0 ].attributes.sgsCustomCss;
 };
 const media = ( slot, decl ) => `@media (min-width: 1024px) and (max-width: 1199px) { & ${ slot } { ${ decl } } }`;

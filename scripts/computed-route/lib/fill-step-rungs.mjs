@@ -20,6 +20,8 @@ import { autoTrackRanges } from './fill-auto-tracks.mjs';
 import { declaredTracks, statedTrackList, tierValueAt, tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
 import { blockSchema } from './resolve.mjs';
+import { hasBand } from './fill-gutter.mjs';
+import { needsArgument } from './needs-argument.mjs';
 import { isAbsent } from './fill-read-alternates.mjs';
 import { PRESENT } from './fill-read.mjs';
 
@@ -27,14 +29,12 @@ import { PRESENT } from './fill-read.mjs';
 const BAND_PROPS = /^(?:grid-template-(?:columns|rows)|(?:row-|column-)?gap|flex-(?:direction|wrap)|justify-(?:content|items)|align-(?:items|content))$/;
 const BAND_SLOT = '> .sgs-container__inner';
 
-// Where this block instance paints a root layout property: its content band when it lays its items out (`layout`) and holds a
-// content width (its own or the block's default), else the root.
-function paintSlot( name, attributes, slot, prop ) {
+// Where this block instance paints a root layout property: its content band when it lays its items out (`layout`) and draws
+// a band (lib/fill-gutter.mjs::hasBand: a content width other than `full`, or a padding), else the root.
+function paintSlot( db, name, attributes, slot, prop ) {
 	const schema = blockSchema( name );
-	const held = ( key ) => attributes?.[ key ] ?? schema?.[ key ]?.default;
-	const width = held( 'contentWidth' );
-	const banded = !! schema?.contentWidth && [ 'grid', 'flex', 'stack' ].includes( held( 'layout' ) ) && !! ( width && 'object' === typeof width ? width.desktop : width );
-	return '' === slot && banded && BAND_PROPS.test( prop ) ? BAND_SLOT : slot;
+	const laidOut = [ 'grid', 'flex', 'stack' ].includes( attributes?.layout ?? schema?.layout?.default );
+	return '' === slot && BAND_PROPS.test( prop ) && laidOut && hasBand( db, { attributes }, name ) ? BAND_SLOT : slot;
 }
 
 // A property's sweep with no value at the widths the draft does not show the element: what a hidden element reads (a gap of 0 below
@@ -184,7 +184,7 @@ function placeRules( members ) {
 }
 
 // held: more devices a property is already held on, by `node|slot|property` (a strip side the root holds).
-export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new Map(), scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+export function stepRungWrites( { db = needsArgument( 'stepRungWrites', 'db' ), nodes, flat, refOf, reads, writes, held = new Map(), scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { writes: [], notes: [], ledger: [], gaps: [] };
 	const rules = new Map();
 	const sets = new Map();
@@ -215,7 +215,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new 
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
 		// The rule goes where the property paints (a menu item's box, not its link; a laid-out container's content band, not its
 		// root), so items measured through different wrappers are one set.
-		const slot = ruleSlot( paintSlot( hit.rec.name, flat[ hit.rec.index ]?.attributes, g.slot, g.prop ), g.prop );
+		const slot = ruleSlot( paintSlot( db, hit.rec.name, flat[ hit.rec.index ]?.attributes, g.slot, g.prop ), g.prop );
 		const key = `${ g.node }|${ siblingSlot( slot ) }|${ g.prop }`;
 		sets.set( key, [ ...( sets.get( key ) || [] ), { g: { ...g, slot }, hit, stretches } ] );
 	}

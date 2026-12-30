@@ -8,6 +8,9 @@ import { baselineFn } from '../lib/fill-resolve-state.mjs';
 import { contextDiffs } from '../lib/equal-context.mjs';
 import { apply } from '../lib/fill-resolve-element.mjs';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const ICON = '.sgs-button__icon > svg';
 const WIDTHS = [ 375, 768, 1440 ];
@@ -76,7 +79,7 @@ test( 'MUST FAIL before the fix: a write that only restores the default gets no 
 		const nodes = [ { index: 0, name: 'sgs/button', children: [], targets: [ { id: '0:1', slot: ICON } ] } ];
 		const tier = { '0:1': { styles: { width: '15px' }, rect: { w: 15, h: 15 } } };
 		const reads = { sweep: { '0:1': { width: sweep } }, widths: { 375: tier, 768: tier, 1440: tier } };
-		return stepRungWrites( { nodes, flat, refOf: () => 'n0', reads, writes: [ { node: 'n0', slot: ICON, prop: 'width', attr: 'iconSize', how: 'tiers', after: { desktop: '15px' }, ...write } ], scope: 'about', entries: [], date: '2026-12-23' } ).writes.length;
+		return stepRungWrites( { db: DB, nodes, flat, refOf: () => 'n0', reads, writes: [ { node: 'n0', slot: ICON, prop: 'width', attr: 'iconSize', how: 'tiers', after: { desktop: '15px' }, ...write } ], scope: 'about', entries: [], date: '2026-12-23' } ).writes.length;
 	};
 	assert.ok( ladder( {} ) > 0, 'a draft value written as usual keeps its rule' );
 	assert.equal( ladder( { restores: true } ), 0 );

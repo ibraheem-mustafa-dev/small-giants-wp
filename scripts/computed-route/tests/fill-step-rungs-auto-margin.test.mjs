@@ -5,6 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepRungWrites, holdsAuto } from '../lib/fill-step-rungs.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const SLOT = '';
 const widthsOf = Array.from( { length: 101 }, ( _, i ) => 320 + i * 16 );
@@ -17,7 +20,7 @@ const run = ( { after } ) => {
 	const nodes = [ { index: 0, name: 'sgs/container', children: [], targets: [ { id: '0:', slot: SLOT } ] } ];
 	const at = ( v ) => ( { '0:': { styles: { 'margin-top': v }, rect: { w: 1, h: 1 } } } );
 	const reads = { sweep: { '0:': { 'margin-top': sweep } }, widths: Object.fromEntries( Object.entries( tiers ).map( ( [ w, v ] ) => [ w, at( v ) ] ) ) };
-	return { flat, ...stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'margin-top', attr: 'margin', how: 'tiers', after } ], scope: 'drawer', entries: [], date: '2026-12-18' } ) };
+	return { flat, ...stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: SLOT, prop: 'margin-top', attr: 'margin', how: 'tiers', after } ], scope: 'drawer', entries: [], date: '2026-12-18' } ) };
 };
 const rung = ( r ) => r.flat[ 0 ].attributes.sgsCustomCss;
 

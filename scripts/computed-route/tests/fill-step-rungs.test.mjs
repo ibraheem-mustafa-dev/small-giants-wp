@@ -4,6 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepRungWrites, stepStretches } from '../lib/fill-step-rungs.mjs';
+import { openDb } from '../lib/db.mjs';
+
+const DB = openDb();
 
 const LINK = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link';
 // A padding rule goes on the item's box (lib/menu-item-box.mjs), so it reaches an item with an arrow too.
@@ -16,7 +19,7 @@ const run = ( series, { how = 'tiers', styles = { 1440: '15px' }, prop = 'paddin
 	const flat = [ { name: 'sgs/nav-bar-menu', ref: 'n0', attributes } ];
 	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', children: [], targets: [ { id: '0:', slot: '' }, { id: '0:link', slot: LINK } ] } ];
 	const reads = { sweep: { '0:link': { [ prop ]: series } }, widths: { 375: { '0:link': { missing: true } }, 768: { '0:link': { missing: true } }, 1440: { '0:link': { styles: { [ prop ]: styles[ 1440 ] }, rect: { w: 1, h: 1 } } } } };
-	return { flat, ...stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: LINK, prop, how } ], scope: 'header', entries: [], date: '2026-10-23' } ) };
+	return { flat, ...stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: LINK, prop, how } ], scope: 'header', entries: [], date: '2026-10-23' } ) };
 };
 
 test( 'MUST FAIL: a draft step the desktop tier read cannot hold is a scoped @media rule over the stretch the tier read does not represent', () => {
@@ -63,7 +66,7 @@ const runItems = ( items, { prop = 'padding-left', attr = 'itemPadding' } = {} )
 		reads.widths[ 1440 ][ `0:link${ n }` ] = { styles: { [ prop ]: '15px' }, rect: { w: 1, h: 1 } };
 	}
 	const writes = items.map( ( [ n ] ) => ( { node: 'n0', slot: itemLink( n ), prop, attr, how: 'tiers' } ) );
-	return { flat, ...stepRungWrites( { nodes, flat, refOf: ( x ) => x.ref, reads, writes, scope: 'header', entries: [], date: '2026-10-23' } ) };
+	return { flat, ...stepRungWrites( { db: DB, nodes, flat, refOf: ( x ) => x.ref, reads, writes, scope: 'header', entries: [], date: '2026-10-23' } ) };
 };
 
 test( 'MUST FAIL: measured items that agree get one rule on every item of the set, not one rule per measured item', () => {
@@ -93,7 +96,7 @@ test( 'MUST FAIL: a snap the ledger already holds, followed by another snap, wri
 	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', children: [], targets: [ { id: '0:', slot: '' }, { id: '0:link', slot: LINK } ] } ];
 	const other = sweep( ( w ) => ( w < 1024 ? undefined : ( w < 1056 ? '10px' : '15px' ) ) );
 	const reads = { sweep: { '0:link': { 'padding-left': series, 'padding-right': other } }, widths: { 375: {}, 768: {}, 1440: { '0:link': { styles: { 'padding-left': '15px', 'padding-right': '15px' }, rect: { w: 1, h: 1 } } } } };
-	const r = stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: props.map( ( prop ) => ( { node: 'n0', slot: LINK, prop, how: 'tiers' } ) ), scope: 'header', entries: held, date: '2026-10-23' } );
+	const r = stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: props.map( ( prop ) => ( { node: 'n0', slot: LINK, prop, how: 'tiers' } ) ), scope: 'header', entries: held, date: '2026-10-23' } );
 	assert.deepEqual( r.ledger.map( ( e ) => e.snap.draft ), [ 1056 ] );
 } );
 
@@ -105,7 +108,7 @@ const runGrid = ( attributes ) => {
 	const px = ( n ) => Array( n ).fill( `${ 1200 / n }px` ).join( ' ' );
 	const series = sweep( ( w ) => ( w < 1024 ? undefined : ( w < 1280 ? px( 3 ) : px( 4 ) ) ) );
 	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: { 375: { '0:': { missing: true } }, 768: { '0:': { missing: true } }, 1440: { '0:': { styles: { 'grid-template-columns': px( 4 ) }, rect: { w: 1, h: 1 } } } } };
-	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: '', prop: 'grid-template-columns', attr: 'gridTemplateColumns', after: { desktop: columns( 4 ) }, how: 'tiers' } ], scope: 'home', entries: [], date: '2026-10-23' } );
+	stepRungWrites( { db: DB, nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: '', prop: 'grid-template-columns', attr: 'gridTemplateColumns', after: { desktop: columns( 4 ) }, how: 'tiers' } ], scope: 'home', entries: [], date: '2026-10-23' } );
 	return flat[ 0 ].attributes.sgsCustomCss;
 };
 
@@ -114,13 +117,18 @@ test( 'MUST FAIL: a step on the grid of a container that draws a content band is
 	assert.match( runGrid( { layout: 'grid', contentWidth: { desktop: '' } } ), /\{ & \{ grid-template-columns: / );
 } );
 
+test( 'MUST FAIL: a full-width grid draws no band, so its step stays on the root; a padding draws one with no content width', () => {
+	assert.match( runGrid( { layout: 'grid', contentWidth: { desktop: 'full' } } ), /\{ & \{ grid-template-columns: / );
+	assert.match( runGrid( { layout: 'grid', contentWidth: { desktop: 'full' }, padding: { desktop: { top: '20px' } } } ), /\{ & > \.sgs-container__inner \{ grid-template-columns: / );
+} );
+
 
 test( 'MUST FAIL: a width at which the draft does not show the element gives the step reader no value', () => {
 	// A link hidden below 1160 reads a padding of 0 there; shown, it holds what the desktop read holds, so nothing steps.
 	const padding = sweep( ( w ) => ( w < 1160 ? '0px' : '8px' ) );
 	const flat = [ { name: 'sgs/nav-bar-menu', ref: 'n0', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', children: [], targets: [ { id: '0:', slot: '' }, { id: '0:link', slot: LINK } ] } ];
-	const steps = ( byProp ) => stepRungWrites( { nodes, flat: structuredClone( flat ), refOf: ( n ) => n.ref, reads: { sweep: { '0:link': byProp }, widths: { 375: {}, 768: {}, 1440: { '0:link': { styles: { 'padding-left': '8px' } } } } }, writes: [ { node: 'n0', slot: LINK, prop: 'padding-left', how: 'tiers' } ], scope: 'header', entries: [], date: '2026-10-23' } ).writes;
+	const steps = ( byProp ) => stepRungWrites( { db: DB, nodes, flat: structuredClone( flat ), refOf: ( n ) => n.ref, reads: { sweep: { '0:link': byProp }, widths: { 375: {}, 768: {}, 1440: { '0:link': { styles: { 'padding-left': '8px' } } } } }, writes: [ { node: 'n0', slot: LINK, prop: 'padding-left', how: 'tiers' } ], scope: 'header', entries: [], date: '2026-10-23' } ).writes;
 	assert.deepEqual( steps( { 'padding-left': padding, display: sweep( ( w ) => ( w < 1160 ? 'none' : 'flex' ) ) } ), [] );
 	assert.deepEqual( steps( { 'padding-left': padding, '(rendered)': sweep( ( w ) => ( w < 1160 ? 'absent' : 'present' ) ) } ), [] );
 	// The same values on an element the draft shows at every width are a step.
