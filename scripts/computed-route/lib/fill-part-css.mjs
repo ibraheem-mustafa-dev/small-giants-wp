@@ -31,7 +31,7 @@ import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 import { settingHolding } from './setting-holds.mjs';
-import { ruleMeets } from './part-look-fit.mjs';
+import { INHERITED, ruleMeets } from './part-look-fit.mjs';
 import { shadowColourAttr } from './shadow-setting.mjs';
 
 export const PASS = 'part-css';
@@ -66,7 +66,6 @@ const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
 export const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
-const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'cursor' ] );
 export const WRITES = [ 'color', 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'padding', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration', 'cursor' ];
 const REPO = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 

@@ -56,6 +56,8 @@ test( 'a setting holds a part\'s look only where its recorded rule names the ele
 const row = ( attr, property, part, extra = {} ) => ( { attr_name: attr, attr_type: 'object', css_property: property, css_element: part, css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null, ...extra } );
 const build = ( rows, reads, extra = {} ) => buildLook( { block: 'sgs/shop', rows, names: [ ...rows.map( ( r ) => r.attr_name ), ...( extra.units || [] ) ], locators: { anchors: {}, parts: Object.fromEntries( Object.keys( reads ).map( ( p ) => [ p, { from: 'page', match: {} } ] ) ) }, reads, ...extra } );
 const valueOf = ( out, attr ) => out.writes.find( ( w ) => w.attr === attr )?.value;
+// A resolver whose block draws the draft's value for every setting in `equal` by default.
+const equalFor = ( equal ) => ( { holds: ( r ) => equal.includes( r.attr_name ), paintsOwn: () => false, cal: { settings: {}, elements: {} }, placement: () => ( { slots: [ '' ] } ), log: [], resolve: () => ( { status: 'equal' } ) } );
 
 test( 'a height is no padding on a control that holds a taller line than its own words and whose minimum height is written', () => {
 	const BAR = { 'font-size': '16px', 'line-height': '24px', height: '60px', 'decl:height': '60px', 'padding-top': '0px', 'padding-bottom': '0px', 'padding-left': '18px', 'padding-right': '18px' };
@@ -64,4 +66,13 @@ test( 'a height is no padding on a control that holds a taller line than its own
 	assert.equal( parseFloat( top( '20px', { bar: '.sgs-shop__bar' } ) || 0 ), 0, 'its minimum height keeps it as tall' );
 	assert.equal( top( '20px', {} ), '15px', 'half of 60 less the price\'s 30px line' );
 	assert.equal( top( '14px', { bar: '.sgs-shop__bar' } ), '18px', 'its own words are its tallest line' );
+} );
+
+test( 'an inherited property at its initial value is written where the box holding the part states another value', () => {
+	const reads = ( spacing ) => ( { heading: copy( 'p>0', { 'font-size': '13px', 'letter-spacing': spacing } ), number: copy( 'p>0>0', { 'font-size': '13px', 'letter-spacing': 'normal' }, 'span' ) } );
+	const rows = [ row( 'numberSpacing', 'letter-spacing', 'number', { attr_type: 'string', tier_shape: null, is_responsive: 0 } ) ];
+	for ( const resolver of [ null, equalFor( [ 'numberSpacing' ] ) ] ) {
+		assert.equal( valueOf( build( rows, reads( '2.6px' ), { resolver } ), 'numberSpacing' ), '0px' );
+		assert.equal( build( rows, reads( 'normal' ), { resolver } ).writes.length, 0, 'a part that wears its box\'s look says nothing' );
+	}
 } );

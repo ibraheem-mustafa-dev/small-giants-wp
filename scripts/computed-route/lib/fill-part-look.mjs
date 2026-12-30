@@ -18,7 +18,7 @@
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { apartFromHolder } from './part-holder.mjs';
-import { heightPadded, ownPointer, tallerInside } from './part-look-fit.mjs';
+import { heightPadded, initialApart, ownPointer, tallerInside } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
@@ -916,6 +916,7 @@ export function holdsColumn( part, reads, liveSelectors = {} ) {
 export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [], resolver = null, bodyLineHeight = null } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
+	const apart = apartFromHolder( reads );
 	const look = lookRowsOf( rows, locators );
 	// `hoverSkip`: parts whose hover look another reader owns (a built-in button's preset match, lib/fill-builtin-button.mjs).
 	const hoverRows = hoverRowsOf( rows ).filter( ( r ) => ! hoverSkip.includes( r.css_element ) && ! look.includes( r ) );
@@ -1047,7 +1048,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the draft shows no chosen element for, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
-			const asked = !! force?.has( row.attr_name ) || !! resolver?.paintsOwn?.( row, primitive, inst );
+			const own = !! force?.has( row.attr_name ) || !! resolver?.paintsOwn?.( row, primitive, inst );
+			const initial = ! own && initialApart( { row: stored, part, plain: readPart( row.css_property, inst, row, false, loc.instances || policy ).perWidth, apart } );
+			const asked = own || initial;
 			let { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, loc.instances || policy );
 			// What only a press shows does not unsettle what the page shows as it opens: a width read that way whose copies differ stays unread.
 			const unsettled = conflicts.filter( ( c ) => inst[ c.width ].every( ( i ) => i.folded ) ).map( ( c ) => c.width );
@@ -1126,7 +1129,10 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 					out.noSetting.push( { block, part, selector: selectorOf( part ), property: stored.css_property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), state: stored.css_state || 'rest', why: res.detail } );
 					mark( row, 'not-written', res.detail, { code: 'resolverGap', gap: res.gap } );
 				}
-				continue;
+				// An initial value the part's own box does not give it is written though the resolver measured no difference from the block.
+				if ( ! initial || 'equal' !== res.status ) {
+					continue;
+				}
 			}
 			const t = tiersFor( row, perWidth );
 			if ( t.skip ) {

@@ -3,6 +3,9 @@
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { WIDTHS } from './fill-regap.mjs';
 
+// The properties an element takes from the box holding it where nothing states them on it.
+export const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'cursor' ] );
+
 const CONTROLS = new Set( [ 'a', 'button', 'input', 'select', 'textarea' ] );
 
 // `( look )`: whether a pointer shape is the draft element's own, for the writer to state. One carried from the read box that holds the part is
@@ -80,3 +83,7 @@ export function tallerInside( { reads, lineHeight, held } ) {
 		return tallest - line( own.styles ) < 1 ? 0 : held ? Infinity : tallest;
 	};
 }
+
+// Whether a rest setting of an inherited property states something by its initial value: the draft gives the part that value inside a box that
+// states another (`apart`, lib/part-holder.mjs), so a setting left empty would take the box's. `plain` is the part's reading, null at its initial value.
+export const initialApart = ( { row, part, plain, apart } ) => ! row.css_state && INHERITED.has( row.css_property ) && WIDTHS.some( ( w ) => null === plain[ w ] ) && WIDTHS.every( ( w ) => null === ( plain[ w ] ?? null ) ) && apart( part, row.css_property );
