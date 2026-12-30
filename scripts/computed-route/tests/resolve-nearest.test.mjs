@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { resolve } from '../lib/resolve.mjs';
-import { nearestHome, encloses } from '../lib/resolve-nearest.mjs';
+import { nearestHome, encloses, narrowestParts } from '../lib/resolve-nearest.mjs';
 
 const db = openDb();
 const snapshot = { palette: [ { slug: 'primary', colour: { r: 10, g: 126, b: 168, a: 1 } } ], spacing: [], fontSizes: [] };
@@ -47,4 +47,25 @@ test( 'negative control: a tied setting whose own element is not an ancestor, or
 	assert.equal( resolve( { block: 'sgs/nav-bar-menu', slot: BAR, prop: 'width', perWidth: every( '18px' ) }, { db, snapshot, calibration: level } ).gap, 'ambiguous' );
 	assert.equal( nearestHome( [ { attr_name: 'a' }, { attr_name: 'b' } ], ( r ) => ( 'a' === r.attr_name ? ICON : undefined ), BAR ), null, 'an uncalibrated home breaks no tie' );
 	assert.ok( encloses( '', BAR ) && encloses( BAR, BAR ) && encloses( ICON, BAR ) && ! encloses( BAR, ICON ) && ! encloses( `${ ICON } > .x`, `${ ICON } > .xy` ) );
+} );
+
+const TEXTAREA = '.sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea';
+const painted = { slot: TEXTAREA, slots: [ TEXTAREA ], property: 'padding' };
+
+test( 'MUST FAIL: of two settings painting the note box, the one placed on the note alone wins over the one placed on every field', () => {
+	const calibration = { settings: { giftFieldPadding: painted, giftNotePadding: painted } };
+	const r = resolve( { block: 'sgs/gift-order', slot: TEXTAREA, prop: 'padding-top', perWidth: every( '12px' ) }, { db, snapshot, calibration } );
+	assert.equal( r.gap, undefined, r.detail );
+	assert.deepEqual( [ ...new Set( r.writes.map( ( w ) => w.attr ) ) ], [ 'giftNotePadding' ] );
+} );
+
+test( 'negative control: equal or crossing part sets, and a setting naming no element, break no tie', () => {
+	const rows = [ { attr_name: 'a', css_element: 'x' }, { attr_name: 'b', css_element: 'y' } ];
+	const placed = ( sets ) => ( name ) => new Set( sets[ name ] );
+	assert.deepEqual( narrowestParts( rows, placed( { a: [ 'p' ], b: [ 'p', 'q' ] } ) ), [ rows[ 0 ] ] );
+	assert.equal( narrowestParts( rows, placed( { a: [ 'p' ], b: [ 'p' ] } ) ), rows );
+	assert.equal( narrowestParts( rows, placed( { a: [ 'p', 'r' ], b: [ 'p', 'q', 's' ] } ) ), rows );
+	assert.equal( narrowestParts( rows, placed( { a: [], b: [ 'p' ] } ) ), rows );
+	const bare = [ { attr_name: 'columns' }, { attr_name: 'b', css_element: 'y' } ];
+	assert.equal( narrowestParts( bare, placed( { columns: [ 'p' ], b: [ 'p', 'q' ] } ) ), bare );
 } );

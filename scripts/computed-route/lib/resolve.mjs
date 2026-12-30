@@ -3,7 +3,7 @@
 // block's storage shape, or a gap with its reason. Candidates come from the framework database (source 'sgs' only);
 // calibration decides which candidate paints that slot (R-47-6); values snap to the site's tokens (R-47-7).
 import { LAYOUT_EFFECTS, mayAnswer, outvoted, childAxis, columnTracks, layoutContradicts, heldElsewhere } from './discovered-layout.mjs';
-import { nearestHome } from './resolve-nearest.mjs';
+import { nearestHome, narrowestParts } from './resolve-nearest.mjs';
 import { sideEffectFree, backgroundBehindBox } from './resolve-side-effects.mjs';
 import { shorthandTie } from './resolve-shorthand.mjs';
 import fs from 'fs';
@@ -1093,6 +1093,15 @@ function resolveUnowned( input, ctx ) {
 	// A shorthand setting and a longhand setting tied on one property go by the draft's other longhands (lib/resolve-shorthand.mjs).
 	if ( others.length + bases.size > 1 ) {
 		tied = shorthandTie( tied, { prop, perWidth, siblings: input.siblings || {}, equal: sameMeasured, listed: listedProperties } );
+		( { flat, others, bases } = split( tied ) );
+	}
+	// Settings still tied that each name their own element go to the one placed on fewer of the same parts (lib/resolve-nearest.mjs).
+	if ( others.length + bases.size > 1 ) {
+		const placed = ctx.db.prepare( 'SELECT DISTINCT part FROM setting_placements WHERE block_slug = ? AND setting = ?' );
+		const all = [ ...others, ...flat ];
+		const narrow = narrowestParts( all, ( attr ) => new Set( placed.all( block, attr ).map( ( r ) => r.part ) ) );
+		// A narrower setting whose value list cannot hold the draft's value wins nothing: the tie stays.
+		tied = narrow.every( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth, input.stated ?? {} ) ) ? narrow : all;
 		( { flat, others, bases } = split( tied ) );
 	}
 	if ( others.length + bases.size > 1 ) {
