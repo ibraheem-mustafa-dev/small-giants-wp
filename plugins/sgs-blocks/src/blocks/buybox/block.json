@@ -1270,7 +1270,7 @@
 					"_note": "The background and border colour here are the SELECTED look: one pair of custom properties (--sgs-pick-sel-bg, --sgs-pick-sel-border) that a checked pick-several option and every option picker in the box read."
 				},
 				"pick-tile": {
-					"selector": ".sgs-buybox .sgs-option-picker--tile .sgs-option-picker__pill--tile",
+					"selector": ".sgs-option-picker--tile .sgs-option-picker__pill--tile",
 					"label": "Option tiles",
 					"order": 22,
 					"clusters": [

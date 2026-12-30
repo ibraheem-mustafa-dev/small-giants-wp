@@ -28,7 +28,7 @@ HOW A PART RESOLVES (a part keyed `root`, or with `isWrapper: true`, is the root
 MODES
   --survey [--json]  every part with how it resolves, and the counts
   --check            exit 1 on any unresolved part not in the allow-list, on a `motion` value other than false, and on a
-                     declared selector that is not a class selector, or whose last class neither the block's render
+                     declared selector that is not a class selector, begins with the block's own root class, or whose last class neither the block's render
                      source, a shared include, a helper that builds it from a BEM root argument (BUILT), nor the
                      container wrapper's band class prints (a whole class token: not after a dot, which is a CSS
                      selector, and not part of a longer class name)
@@ -38,7 +38,8 @@ MODES
                      (passes), the same without the wrapper's motion band force (caught), a declared selector naming the
                      wrapper's band class (passes), a declared class that is only a prefix of a printed class (caught)
                      a declared class printed only after a dot, in a CSS selector string (caught) and a declared selector
-                     whose last compound is another block's class behind a block-owned ancestor (caught)
+                     whose last compound is another block's class behind a block-owned ancestor (caught) and a declared selector
+                     beginning with the block's own root class (caught)
 
 EXCEPTIONS live in plugins/sgs-blocks/scripts/data/motion-gate-allowlist.json (gate "motion-part-selectors"; pattern is
 `<block slug>:<part>`). An entry that matches no unresolved part is an error, and so is one whose delete_in_unit landed.
@@ -276,6 +277,9 @@ def declared_problems(rows: list[dict], blocks: Path, includes: Path) -> list[st
             continue
         compounds = [c[1:] for c in sel.split(" ")]
         last = compounds[-1]
+        if len(compounds) > 1 and compounds[0] in (f"sgs-{r['block']}", f"wp-block-sgs-{r['block']}"):
+            problems.append(f"{r['block']}:{r['part']} declared selector {sel!r} begins with the block's own root class: the motion runtime puts the instance class in front as an ancestor, so it matches nothing")
+            continue
         if last == SHARED_MEDIA_CLASS and r.get("key") == "motionSelector" and (
                 r.get("root_slot") or any(owns_class(r["block"], c) for c in compounds[:-1])):
             pass  # the shared media element, scoped to this part by an owned ancestor class or as the block's own media
@@ -414,6 +418,7 @@ def self_test() -> int:
         _plant(tmp, "skipped", {"label": "Thing", "motion": False}, "<?php echo '<div></div>';")
         _plant(tmp, "badflag", {"label": "Thing", "motion": "no"}, "<?php echo '<i class=\"sgs-badflag__thing\"></i>';")
         _plant(tmp, "banded", {"label": "Thing", "selector": ".sgs-banded__content-band"}, "<?php echo SGS_Container_Wrapper::render( $a, $b, $c );")
+        _plant(tmp, "rooted", {"label": "Thing", "selector": ".sgs-rooted .sgs-rooted__thing"}, "<?php echo '<i class=\"sgs-rooted__thing\"></i>';")
         _plant(tmp, "shared", {"label": "Thing", "selector": ".sgs-shared__thing"}, "<?php echo sgs_helper_markup();")
         (empty_includes / "helper.php").write_text("<?php function sgs_helper_markup() { return '<i class=\"sgs-shared__thing\"></i>'; }", encoding="utf-8")
         _plant(tmp, "prefix", {"label": "Thing", "selector": ".sgs-prefix__pan"}, "<?php echo '<ul class=\"sgs-prefix__panel-items\"></ul>';")
@@ -450,6 +455,7 @@ def self_test() -> int:
             ("a declared selector a shared include prints passes", not any(p.startswith("shared:") for p in problems)),
             ("a declared class that is only a prefix of a printed class is caught", any(p.startswith("prefix:") for p in problems)),
             ("a declared selector whose last compound is not a class of the block is caught", any(p.startswith("foreign:") and "not a class of the block" in p for p in problems)),
+            ("a declared selector beginning with the block's own root class is caught", any(p.startswith("rooted:") and "own root class" in p for p in problems)),
             ("a declared selector ending in the block's own class passes the ownership rule", not any("not a class of the block" in p for p in problems if not p.startswith(("foreign:", "shared:", "loosemedia:")))),
             ("a motionSelector is read before selector (as the motion runtime does)", rows["rootmedia"]["how"] == "declared"),
             ("a root-slot part's motionSelector naming the shared media element passes", not any(p.startswith("rootmedia:") for p in problems)),
