@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { copyClientData, fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { copyClientData, fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn, WORKER } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -195,4 +195,19 @@ test( 'a freeze takes every data file of the client folder, so the skeleton choo
 	copyClientData( src, dest );
 	assert.deepEqual( fs.readdirSync( dest ).sort(), [ 'site-info-placeholder-map.json', 'theme-snapshot.json' ] );
 	[ src, dest ].forEach( ( d ) => fs.rmSync( d, { recursive: true, force: true } ) );
+} );
+
+test( 'a surface is proposed on the site its clone was built on, whose menu and post ids are its own', () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'value-propose-' ) );
+	const put = ( f, text ) => ( fs.mkdirSync( path.dirname( path.join( dir, f ) ), { recursive: true } ), fs.writeFileSync( path.join( dir, f ), text ) );
+	Object.entries( {
+		'fill.mjs': 'export function fillSurface() {}\n', 'site-run.mjs': 'export function surfaceReach() {}\n', 'lib/draft.mjs': 'export function serveDraft() {}\nexport function assertDraftPage() {}\n',
+		'skeleton.mjs': 'export function proposeSurface( { site } ) {\n\tconsole.log( `proposed on ${ site }` );\n\tprocess.exit( 0 );\n}\n',
+	} ).forEach( ( [ f, text ] ) => put( `scripts/computed-route/${ f }`, text ) );
+	put( 'sites/shop/build/surfaces.json', '{"page":{"site":"mirror"}}' );
+	put( 'sites/shop/build/intake/intake.json', '{}' );
+	put( 'sites/shop/SITES.json', '{"site":"scratch"}' );
+	const r = spawnSync( process.execPath, [ WORKER, 'fill', dir, 'shop', 'page', path.join( dir, 'out' ) ], { encoding: 'utf8', env: { ...process.env, SGS_VALUE_STEADY: '' } } );
+	assert.match( r.stdout, /proposed on scratch/, r.stderr );
+	fs.rmSync( dir, { recursive: true, force: true } );
 } );

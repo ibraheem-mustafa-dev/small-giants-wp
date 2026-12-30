@@ -88,5 +88,11 @@
 		"find": "f.isFile() && f.name.endsWith( '.json' )",
 		"replace": "'theme-snapshot.json' === f.name",
 		"why": "a freeze leaves out the client's placeholder map, so a phone line is judged as plain text"
+	},
+	{
+		"file": "tools/value-check-worker.mjs",
+		"find": "allowMissingPaint: allowed, site }",
+		"replace": "allowMissingPaint: allowed }",
+		"why": "a surface is proposed on the site its record names, with another site's menu ids"
 	}
 ]

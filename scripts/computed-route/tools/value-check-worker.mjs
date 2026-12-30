@@ -48,12 +48,12 @@ async function reread() {
 	console.log( `\n${ JSON.stringify( { kept } ) }` );
 }
 
-// The propose, with the allowed missing paint growing as the paint gate names blocks (the site run passes them by hand).
-async function propose( allowed ) {
+// The propose, with the allowed missing paint growing as the paint gate names blocks (the site run passes them by hand). It reads the site the clone was built on, as the clone's own did: menu and post ids differ per site.
+async function propose( allowed, site ) {
 	const { proposeSurface } = await importFrom( dir, 'skeleton.mjs' );
 	for ( ;; ) {
 		try {
-			return proposeSurface( { client, surface, repo: dir, allowMissingPaint: allowed } );
+			return proposeSurface( { client, surface, repo: dir, allowMissingPaint: allowed, site } );
 		} catch ( e ) {
 			const named = /--allow-missing-paint (\S+) to resolve/.exec( String( e.message ) )?.[ 1 ]?.split( ',' ).filter( ( x ) => ! allowed.includes( x ) ) ?? [];
 			if ( ! named.length ) {
@@ -74,7 +74,7 @@ async function fill() {
 	const t = Date.now();
 	let stopped = null;
 	try {
-		const p = await propose( allowed );
+		const p = await propose( allowed, site );
 		fs.writeFileSync( `${ outFile }.propose`, JSON.stringify( p.problems ) );
 	} catch ( e ) {
 		stopped = `propose: ${ String( e.message ) }`;
