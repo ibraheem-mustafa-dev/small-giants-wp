@@ -231,7 +231,15 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 	if ( looks ) {
 		const drawn = now.items.filter( ( i ) => undefined !== i.n && ( /^(picture|icon)$/.test( i.kind ) || isMark( i ) ) );
 		const seen = await page.evaluate( readLooks, drawn.map( ( i ) => ( { n: i.n, turn: i.turn ?? 0, mark: 'words' === i.kind ? i.name : '' } ) ) );
-		drawn.forEach( ( i ) => Object.assign( i, seen[ i.n ] ?? {} ) );
+		for ( const i of drawn ) {
+			const { lies = null, ...look } = seen[ i.n ] ?? {};
+			Object.assign( i, look );
+			// A picture that does not fill its element is where, and as large as, the picture itself is drawn.
+			if ( lies ) {
+				const [ x, y ] = [ i.x + i.w / 2 + lies.dx, i.y + i.h / 2 + lies.dy ];
+				Object.assign( i, { x: x - lies.w / 2, y: y - lies.h / 2, w: lies.w, h: lies.h } );
+			}
+		}
 	}
 	return now;
 }

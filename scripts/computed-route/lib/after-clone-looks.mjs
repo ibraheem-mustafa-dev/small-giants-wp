@@ -90,6 +90,42 @@ export async function readLooks( wanted ) {
 			return null;
 		}
 	};
+	// Where the picture itself lies in an element it does not fill: its size, and how far its middle is from the element's. Null where it fills it.
+	const lies = ( e, natural, back ) => {
+		const c = getComputedStyle( e );
+		const v = ( p ) => parseFloat( c[ p ] ) || 0;
+		const edge = ( s, inside ) => v( `border${ s }Width` ) + ( inside ? v( `padding${ s }` ) : 0 );
+		const [ l, t, r, b ] = [ 'Left', 'Top', 'Right', 'Bottom' ].map( ( s ) => edge( s, ! back ) );
+		const [ W, H ] = [ e.offsetWidth - l - r, e.offsetHeight - t - b ];
+		const [ nw, nh ] = natural;
+		if ( ! ( W > 1 && H > 1 && nw && nh ) ) {
+			return null;
+		}
+		const how = back ? c.backgroundSize.split( ',' )[ 0 ] : c.objectFit;
+		const by = ( k ) => [ nw * k, nh * k ];
+		const inside = Math.min( W / nw, H / nh );
+		let size = null;
+		if ( 'contain' === how ) {
+			size = by( inside );
+		} else if ( 'none' === how ) {
+			size = by( 1 );
+		} else if ( 'scale-down' === how ) {
+			size = by( Math.min( 1, inside ) );
+		} else if ( back && 'cover' !== how ) {
+			const [ a, z = 'auto' ] = how.split( ' ' );
+			const long = ( x, room ) => ( 'auto' === x ? null : x.endsWith( '%' ) ? parseFloat( x ) * room / 100 : parseFloat( x ) );
+			const [ w, h ] = [ long( a, W ), long( z, H ) ];
+			size = null === w && null === h ? by( 1 ) : [ w ?? h * nw / nh, h ?? w * nh / nw ];
+		}
+		if ( ! size || size.some( ( x ) => ! ( x > 1 ) ) || ( size[ 0 ] > W - 1 && size[ 1 ] > H - 1 ) || ( back && ( size[ 0 ] < W - 1 && /^repeat(-x)?$/.test( c.backgroundRepeat ) || size[ 1 ] < H - 1 && /^repeat(-y)?$/.test( c.backgroundRepeat ) ) ) ) {
+			return null;
+		}
+		const at = ( back ? c.backgroundPosition.split( ',' )[ 0 ] : c.objectPosition ).split( ' ' );
+		const [ x, y ] = [ [ at[ 0 ], W - size[ 0 ] ], [ at[ 1 ] ?? '50%', H - size[ 1 ] ] ].map( ( [ p, spare ] ) => ( String( p ).endsWith( '%' ) ? parseFloat( p ) * spare / 100 : parseFloat( p ) || 0 ) );
+		const seen = ( from, long, room ) => [ Math.max( 0, from ), Math.min( room, from + long ) ];
+		const [ [ x0, x1 ], [ y0, y1 ] ] = [ seen( x, size[ 0 ], W ), seen( y, size[ 1 ], H ) ];
+		return { w: x1 - x0, h: y1 - y0, dx: l + ( x0 + x1 ) / 2 - e.offsetWidth / 2, dy: t + ( y0 + y1 ) / 2 - e.offsetHeight / 2 };
+	};
 	const out = {};
 	await Promise.all( wanted.map( async ( { n, turn, mark } ) => {
 		const e = window.__visitorSeen?.[ n ];
@@ -121,14 +157,16 @@ export async function readLooks( wanted ) {
 		if ( 'img' === tag ) {
 			const src = e.currentSrc || e.src;
 			out[ n ] = e.naturalWidth ? await once( src, async () => ( { src: file( src ), sig: taken( () => pen.drawImage( e, 0, 0, side, side ) ) } ) ) : { src: file( src ), sig: '' };
+			out[ n ] = { ...out[ n ], lies: lies( e, [ e.naturalWidth, e.naturalHeight ], false ) };
 			return;
 		}
 		const back = /url\("?([^")]+)"?\)/.exec( getComputedStyle( e ).backgroundImage )?.[ 1 ];
 		if ( back ) {
-			out[ n ] = await once( back, async () => {
+			const { natural, ...drawn } = await once( back, async () => {
 				const img = await load( back );
-				return { src: file( back ), sig: img ? taken( () => pen.drawImage( img, 0, 0, side, side ) ) : '' };
+				return { src: file( back ), sig: img ? taken( () => pen.drawImage( img, 0, 0, side, side ) ) : '', natural: [ img?.naturalWidth, img?.naturalHeight ] };
 			} );
+			out[ n ] = { ...drawn, ...( natural[ 1 ] ? { ratio: +( natural[ 0 ] / natural[ 1 ] ).toFixed( 3 ) } : {} ), lies: lies( e, natural, true ) };
 			return;
 		}
 		out[ n ] = { src: tag, sig: 'unread' };
