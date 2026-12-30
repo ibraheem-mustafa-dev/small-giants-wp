@@ -2,8 +2,10 @@
  * SGS SVG part animation: animates named parts of an inlined SVG.
  *
  * An element carrying `data-sgs-svg-parts` (a JSON document written by `sgs_svg_parts_data()` in
- * includes/helpers-svg-parts.php) holds an inline `<svg>`. The document lists parts; each part names an element of the
- * SVG by id (or by a CSS selector starting with `.`, `[` or `:`) and says how it behaves:
+ * includes/helpers-svg-parts.php) holds one or more inline `<svg>` drawings (a background holds one per device size).
+ * The document lists parts; each part names an element of an SVG by id (or by a CSS selector starting with `.`, `[` or
+ * `:`) and is looked up in every outermost svg the element holds, so each drawing is animated on its own. A part says
+ * how it behaves:
  *
  * - an entrance: the part starts from an opacity, scale, offset, rotation, colour, clip wipe and/or an undrawn stroke and
  *   settles into its own resting look (`fromOpacity`, `fromScale`, `fromX`, `fromY`, `fromRotate`, `fromFill`, `fromClip`,
@@ -71,6 +73,23 @@ function readConfig( el ) {
 }
 
 /**
+ * The drawings an element holds: itself when it is an svg, else every outermost svg under it (one nested inside another
+ * belongs to that drawing).
+ *
+ * @param {Element} root The element carrying `data-sgs-svg-parts`.
+ * @return {Element[]} The drawings, in document order.
+ */
+function drawingsOf( root ) {
+	if ( 'svg' === root.localName ) {
+		return [ root ];
+	}
+	return Array.from( root.querySelectorAll( 'svg' ) ).filter( ( svg ) => {
+		const outer = svg.parentElement.closest( 'svg' );
+		return ! outer || ! root.contains( outer );
+	} );
+}
+
+/**
  * The elements of the SVG a part names.
  *
  * @param {Element} svg    The inline SVG.
@@ -129,18 +148,22 @@ function copyShape( svg, els, source ) {
  */
 function boot( root ) {
 	const cfg = readConfig( root );
-	const svg = 'svg' === root.localName ? root : root.querySelector( 'svg' );
-	if ( ! cfg || ! svg ) {
+	const drawings = drawingsOf( root );
+	if ( ! cfg || ! drawings.length ) {
 		return;
 	}
-	const resolved = cfg.parts.map( ( part ) => ( {
-		part,
-		els: resolveTargets( svg, part, part.target ),
-	} ) );
+	// One entry per part per drawing, so a stagger counts the matches of its own drawing.
+	const resolved = drawings.flatMap( ( svg ) =>
+		cfg.parts.map( ( part ) => ( {
+			svg,
+			part,
+			els: resolveTargets( svg, part, part.target ),
+		} ) )
+	);
 	const entrance = new Map();
 	const loops = [];
 
-	const prepare = ( { part, els } ) => {
+	const prepare = ( { svg, part, els } ) => {
 		els.forEach( ( el ) => {
 			// A pivot on an element that carries its own `transform` attribute would shift that matrix, so only
 			// an element without one gets the fill-box pivot.
@@ -162,7 +185,8 @@ function boot( root ) {
 	const playEntrance = ( onlyHover ) => {
 		// The server holds a gated SVG hidden until this attribute is set, in the same tick the from-states apply.
 		root.setAttribute( ARMED_ATTR, '' );
-		resolved.forEach( ( { part, els } ) => {
+		resolved.forEach( ( entry ) => {
+			const { part, els } = entry;
 			if ( onlyHover && ! part.hoverReplay ) {
 				return;
 			}
@@ -170,11 +194,11 @@ function boot( root ) {
 			if ( ! frames ) {
 				return;
 			}
-			( entrance.get( part ) || [] ).forEach( ( animation ) =>
+			( entrance.get( entry ) || [] ).forEach( ( animation ) =>
 				animation.cancel()
 			);
 			entrance.set(
-				part,
+				entry,
 				els.map( ( el, index ) =>
 					el.animate( frames, {
 						duration: Math.max( 1, part.duration || 600 ),
@@ -370,16 +394,17 @@ function boot( root ) {
  */
 function settle( root ) {
 	const cfg = readConfig( root );
-	const svg = 'svg' === root.localName ? root : root.querySelector( 'svg' );
-	if ( ! cfg || ! svg ) {
+	if ( ! cfg ) {
 		return;
 	}
-	cfg.parts.forEach( ( part ) => {
-		const els = resolveTargets( svg, part, part.target );
-		if ( part.copyShapeFrom ) {
-			copyShape( svg, els, part.copyShapeFrom );
-		}
-		applyEndLook( els, part );
+	drawingsOf( root ).forEach( ( svg ) => {
+		cfg.parts.forEach( ( part ) => {
+			const els = resolveTargets( svg, part, part.target );
+			if ( part.copyShapeFrom ) {
+				copyShape( svg, els, part.copyShapeFrom );
+			}
+			applyEndLook( els, part );
+		} );
 	} );
 }
 
