@@ -62,6 +62,7 @@ import '../../shared/wishlist-store';
 import { toastActions } from '../../shared/toast/store.js';
 import { renderThumbStrip } from './thumb-strip';
 import { applyPhoto } from './photo-source';
+import { applyHolder } from './express-holder';
 import { pulseState } from '../../shared/motion-state-publish';
 import { fetchWithNonce } from '../../shared/rest-nonce';
 import { instalmentMinor } from '../../shared/cart-live/instalments';
@@ -1027,7 +1028,8 @@ function buildAddBody( ctx ) {
  * Payment Plugins for Stripe prints its wallet buttons under the buy box (`.sgs-buybox__express`, printed by
  * extras.php::sgs_buybox_after_cart_form_action) and adds the product on a tap through its own route, from its own idea
  * of the product (`wcStripe.product`) plus the fields its filters return. The buy box keeps the choices in this store,
- * so `applyExpress` keeps that idea in step and makes the buttons inert whenever "Add to basket" would not be allowed.
+ * so `applyExpress` keeps that idea in step, and the buttons are inert whenever "Add to basket" would not be allowed
+ * (`express-holder.js`, which also hides the holder while no wallet shows).
  * Everything is feature-detected: without the plugin nothing here runs.
  *
  *   wcStripe.actions.doAction( 'single_product_variation_changed', variationId, { attributes, prices, is_in_stock } )
@@ -1039,8 +1041,6 @@ function buildAddBody( ctx ) {
  *   wcStripe.cart.cartCalculation()                           re-runs the calculation when the choices become complete.
  * ---------------------------------------------------------------------------------------------------------------- */
 
-const EXPRESS_BOX = '.sgs-buybox__express';
-const EXPRESS_NOTE = '.sgs-buybox__express-note';
 /** The card whose choices the payment plugin's filters read: a product page has one buy box. */
 let expressActive = null;
 let expressFiltersAdded = false;
@@ -1174,30 +1174,10 @@ function expressSyncProduct( wc, ctx ) {
  * @param {HTMLElement} ref The card root.
  */
 function applyExpress( ctx, ref ) {
-	const box = ref.querySelector( EXPRESS_BOX );
-	if ( ! box ) {
-		return;
-	}
 	const usable = expressUsable( ctx, ref );
-	const wasInert = box.hasAttribute( 'inert' );
-	box.hidden = ! ctx.inStock;
-	box.toggleAttribute( 'inert', ! usable );
-	box.dataset.state = usable ? 'ready' : 'unavailable';
-	// An inert wrapper is invisible to assistive technology, so the reason sits beside it in a visually hidden note, shown
-	// only while the buttons are unavailable and the product is in stock (out of stock hides the wrapper itself).
-	const note = ref.querySelector( EXPRESS_NOTE );
-	if ( note ) {
-		note.hidden = usable || ! ctx.inStock;
-	}
-	// Going inert drops focus to the page body; the buy box's own Add button is where the shopper carries on.
-	if ( ! usable && ! wasInert && box.contains( document.activeElement ) ) {
-		const add = ref.querySelector( '.buybox__add-to-cart' );
-		if ( add ) {
-			add.focus();
-		}
-	}
 	const wc = expressPlugin();
-	if ( ! wc ) {
+	const state = { usable, inStock: !! ctx.inStock, loaded: !! wc };
+	if ( ! applyHolder( ref, state ) || ! wc ) {
 		return;
 	}
 	expressActive = { ctx, ref };
