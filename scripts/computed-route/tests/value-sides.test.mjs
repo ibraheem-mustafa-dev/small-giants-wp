@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -132,4 +132,31 @@ test( 'MUST FAIL: what an endless animation was moving is taken from the newest 
 	assert.deepEqual( movingIn( dir ), [ [ '9', '', 'transform' ], [ '9', '.set > .x', 'opacity' ] ] );
 	assert.deepEqual( [ movingIn( path.join( dir, 'none' ) ), movingIn( null ) ], [ [], [] ] );
 	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
+// A store holding one client `a` with the surfaces named, and a side to Fill them with; `values` finds the results it saved.
+const smallStore = ( surfaces ) => {
+	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-fills-' ) );
+	const build = path.join( store, 'records', 'a', 'build' );
+	fs.mkdirSync( path.join( build, 'skeleton' ), { recursive: true } );
+	fs.writeFileSync( path.join( store, 'records', 'a', 'FROZEN.json' ), JSON.stringify( { hash: 'h', commit: 'c' } ) );
+	fs.writeFileSync( path.join( build, 'surfaces.json' ), JSON.stringify( Object.fromEntries( surfaces.map( ( s ) => [ s, {} ] ) ) ) );
+	surfaces.forEach( ( s ) => fs.writeFileSync( path.join( build, 'skeleton', `${ s }.inventory.json` ), '{}' ) );
+	const side = { dir: path.join( store, 'side' ), db: path.join( store, 'none.db' ), variant: '', code: { hash: 'code', reads: 'r', kinds: {} } };
+	fs.mkdirSync( side.dir );
+	return { store, side, go: ( run, more = {} ) => fillSides( { store, sides: [ { name: 'one', side } ], items: { a: surfaces }, jobs: 1, run, ...more } ) };
+};
+
+test( 'MUST FAIL: a surface whose Fill was stopped half way is Filled again by the next run, never reported from what the stopped one left', async () => {
+	const { store, go } = smallStore( [ 'home' ] );
+	let file;
+	const filled = async ( [ , , , , out ] ) => ( file = out, fs.writeFileSync( `${ out }.tmp`, '{"ok":true}' ), { code: 0, out: '' } );
+	assert.deepEqual( ( await go( filled ) ).results.one, { 'a/home': { ok: true } } );
+	assert.equal( ( await go( filled ) ).stats.filled, 0 );
+	fs.writeFileSync( file, JSON.stringify( { ok: false, error: 'ended with code 143 and no words' } ) );
+	assert.deepEqual( ( await go( filled ) ).results.one, { 'a/home': { ok: true } } );
+	fs.rmSync( file );
+	fs.writeFileSync( `${ file }.tmp`, '{"ok":true}' );
+	assert.deepEqual( ( await go( async () => ( { code: 1, out: 'closed' } ) ) ).results.one, { 'a/home': { ok: false, error: 'closed' } } );
+	fs.rmSync( store, { recursive: true, force: true } );
 } );

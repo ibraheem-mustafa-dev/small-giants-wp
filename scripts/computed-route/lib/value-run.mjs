@@ -399,8 +399,10 @@ export const valuesDir = ( { store, code, records, db } ) => path.join( store, '
 // for a surface Fill refuses before writing anything, or { ok: false, error }.
 // Whether a Fill's result rests on a reading of the draft that did not arrive: its fonts or its page, or a part reading Fill went on without (`unread`).
 export const missedReading = ( r ) => Boolean( r?.ok ? r.unread?.length : /did not load (in|after) /.test( r?.error ?? '' ) );
+// Whether a saved result is an answer: a Fill that failed, was stopped half way or went on without a reading is run again.
+export const settled = ( r ) => Boolean( r?.ok ) && ! missedReading( r );
 
-export async function fillSides( { store, sides, items, jobs = null, fresh = false, log = () => {} } ) {
+export async function fillSides( { store, sides, items, jobs = null, fresh = false, log = () => {}, run = runWorker } ) {
 	const tag = readerTag();
 	const dbs = Object.fromEntries( [ ...new Set( sides.map( ( s ) => s.side.db ) ) ].map( ( d ) => [ d, fileSha( d ) ] ) );
 	const itemsOf = ( clients ) => Object.entries( items ).filter( ( [ c ] ) => ! clients || clients.includes( c ) );
@@ -412,7 +414,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 	for ( const { side, clients } of sides ) {
 		for ( const [ client, wanted ] of itemsOf( clients ) ) {
 			const { keys, hostOf } = surfacesOf( store, client );
-			const need = keys.filter( ( k ) => wanted.includes( k ) && ( fresh || ! fs.existsSync( fileOf( side, client, k ) ) ) );
+			const need = keys.filter( ( k ) => wanted.includes( k ) && ( fresh || ! settled( readJson( fileOf( side, client, k ) ) ) ) );
 			// A panel reads what its host's Fill saved in the side's folder.
 			const hostSaved = ( h ) => fs.existsSync( path.join( side.dir, 'sites', client, 'build', 'qa', 'fill', h ) );
 			const all = hostsFirst( [ ...new Set( [ ...need, ...need.map( hostOf ).filter( ( h ) => h && ! hostSaved( h ) ) ] ) ], hostOf );
@@ -457,8 +459,9 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 			fs.mkdirSync( path.dirname( it.file ), { recursive: true } );
 			// A reading that did not arrive is tried once more: none of it was saved, so the second Fill reads it again.
 			for ( let turn = 1; turn <= 2; turn++ ) {
-				const r = await runWorker( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, side: it.side } ), cwd: it.side.dir } );
 				const file = `${ it.file }.tmp`;
+				fs.rmSync( file, { force: true } );
+				const r = await run( [ 'fill', it.side.dir, it.client, it.surface, it.file ], { env: sideEnv( { store, side: it.side } ), cwd: it.side.dir } );
 				if ( fs.existsSync( file ) ) {
 					fs.renameSync( file, it.file );
 				} else {
@@ -486,7 +489,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 	// A failed Fill, or one that went on without a reading, is never kept as a baseline: the next run tries it again.
 	for ( const { side, clients } of sides ) {
 		for ( const [ client, wanted ] of itemsOf( clients ) ) {
-			wanted.map( ( k ) => fileOf( side, client, k ) ).filter( ( f ) => fs.existsSync( f ) && ( ! readJson( f ).ok || missedReading( readJson( f ) ) ) ).forEach( ( f ) => fs.rmSync( f ) );
+			wanted.map( ( k ) => fileOf( side, client, k ) ).filter( ( f ) => fs.existsSync( f ) && ! settled( readJson( f ) ) ).forEach( ( f ) => fs.rmSync( f ) );
 		}
 	}
 	stats.reused -= todo.length;

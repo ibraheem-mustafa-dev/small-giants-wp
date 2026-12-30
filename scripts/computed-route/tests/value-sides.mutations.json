@@ -46,5 +46,17 @@
 		"find": "fs.statSync( a ).mtimeMs - fs.statSync( b ).mtimeMs",
 		"replace": "fs.statSync( b ).mtimeMs - fs.statSync( a ).mtimeMs",
 		"why": "what moves is taken from an old reading of the draft"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "( fresh || ! settled( readJson( fileOf( side, client, k ) ) ) )",
+		"replace": "( fresh || ! fs.existsSync( fileOf( side, client, k ) ) )",
+		"why": "a page whose Fill was stopped half way is reported from what the stopped one left"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "fs.rmSync( file, { force: true } );",
+		"replace": "",
+		"why": "a Fill that fails is answered by the half-done file of a stopped one"
 	}
 ]
