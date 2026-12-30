@@ -195,6 +195,9 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view, rulesOn( v.surface ).thing );
 		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
 		outOfSight( far, v, f );
+		for ( const [ side, texts ] of Object.entries( f.unread ?? {} ) ) {
+			texts.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `not read on the ${ side }: still see-through after it was scrolled to and waited for, so neither compared nor called missing: ${ [ ...new Set( texts ) ].join( '; ' ) }` } );
+		}
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );

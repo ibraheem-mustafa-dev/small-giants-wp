@@ -34,5 +34,8 @@
 	{"file": "lib/after-clone-surface.mjs", "find": "const ACT_WIDTHS = [ 1440, 768, 375 ];", "replace": "const ACT_WIDTHS = [ 1440, 375 ];", "why": "nothing is pressed on a tablet"},
 	{"file": "lib/after-clone-fit.mjs", "find": "if ( ! alike && (", "replace": "if ( (", "why": "a field with other surroundings on each side is never judged when it is pointed at"},
 	{"file": "after-clone.mjs", "find": "! by.some( ( x ) => x.surface === m.surface )", "replace": "true", "why": "a page Bean left out is handed to a person as a gap"},
-	{"file": "lib/after-clone-act.mjs", "find": "i === n - 1 ? all.length : ( i + 1 ) * each", "replace": "( i + 1 ) * each", "why": "controls past the last share are pressed by no opening and said by none"}
+	{"file": "lib/after-clone-act.mjs", "find": "i === n - 1 ? all.length : ( i + 1 ) * each", "replace": "( i + 1 ) * each", "why": "controls past the last share are pressed by no opening and said by none"},
+	{"file": "lib/after-clone-own.mjs", "find": "for ( const part of dim ?? [] )", "replace": "for ( const part of [] )", "why": "words the clone had not yet brought into sight are said to be missing"},
+	{"file": "after-clone.mjs", "find": "texts.length && got.missing.push(", "replace": "false && got.missing.push(", "why": "words that were not read are left out without a word"},
+	{"file": "lib/after-clone-own.mjs", "find": "|| ! inner.length ? null : footOf(", "replace": "|| true ? null : footOf(", "why": "a box with more room under its words is let off because its words grew too"}
 ]

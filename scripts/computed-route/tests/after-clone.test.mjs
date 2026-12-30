@@ -766,3 +766,28 @@ test( 'a page with many controls is split between openings that together press e
 	const many = Array.from( { length: 90 }, ( _, i ) => `Card ${ i }` );
 	assert.deepEqual( shares( many ).flat(), many, 'those past the most pressed on a page stay with an opening that says so' );
 } );
+
+// --- what was still see-through when it was read
+
+test( 'words the other side held see-through are not read there: neither they nor their card are missing, and the view says so', ( t ) => {
+	const draft = page1( text( 'Careers', 10 ), boxed( '', 0, 300, 400, 120 ), text( 'Fresh every day', 320 ), text( 'Paid on time', 360 ), text( 'Our story', 700 ) );
+	const clone = page1( text( 'Careers', 10 ) );
+	const some = { ...clone, unread: [ [ 'Fresh every day', 'Paid on time' ] ] };
+	const r = ownFaults( draft, some );
+	assert.deepEqual( r.rows.map( ( v ) => [ v.what, v.name ] ), [ [ 'missing on the clone', 'Our story' ] ] );
+	assert.deepEqual( r.unread, { draft: [], clone: [ 'Fresh every day', 'Paid on time' ] } );
+	assert.ok( ownFaults( draft, clone ).rows.some( ( v ) => /Paid on time/.test( v.draft ) ), 'NEGATIVE CONTROL: words nobody saw see-through are missing' );
+	assert.deepEqual( ownFaults( some, draft ).rows.map( ( v ) => [ v.what, v.name ] ), [ [ 'not in the draft', 'Our story' ] ], 'the same with the sides changed over' );
+	const more = Array.from( { length: 9 }, ( _, i ) => text( `Line ${ i }`, 800 + i * 30 ) );
+	const v = { draft: page1( ...draft.items, ...more ), clone: { ...page1( ...clone.items, ...more ), unread: some.unread } };
+	const got = judged( folderOf( t, [ [ 'careers', 1440, 'rest', v ] ] ), [] ).notChecked.filter( ( m ) => /see-through/.test( m.why ) );
+	assert.equal( got.length, 1 );
+	assert.match( got[ 0 ].why, /clone.*Fresh every day; Paid on time/ );
+} );
+
+test( 'a box taller by more than what is in it says the room under it too; one that only follows its words does not', () => {
+	const total = ( tall, foot ) => page1( text( 'Your order', 10 ), boxed( '', 0, 100, 400, 10 + tall + foot ), { ...text( 'Total', 110 ), h: tall, lead: tall } );
+	const foot = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.draft, v.clone ] );
+	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 41 ) ) ), [] );
+	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 55 ) ) ), [ [ 41, 55 ] ] );
+} );

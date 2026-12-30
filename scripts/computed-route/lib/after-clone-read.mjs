@@ -118,9 +118,11 @@ export async function settle( page, { scroll = true } = {} ) {
 	await page.evaluate( async ( scroll ) => {
 		await Promise.race( [ Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) ), new Promise( ( r ) => setTimeout( r, 5000 ) ) ] );
 		if ( scroll ) {
+			// What comes in when it is scrolled to is told so by a drawn frame: a busy machine draws none for a while, so each stop waits for two.
+			const drawn = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), new Promise( ( r ) => setTimeout( r, 2000 ) ) ] );
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += 600 ) {
 				window.scrollTo( { top: y, behavior: 'instant' } );
-				await new Promise( ( r ) => setTimeout( r, 60 ) );
+				await Promise.all( [ drawn(), new Promise( ( r ) => setTimeout( r, 60 ) ) ] );
 			}
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		}
@@ -204,10 +206,48 @@ export const markMoving = async ( page, view ) => {
 	return view;
 };
 
+// In-page: the parts that hold words, have their place in the page and are drawn see-through: what comes in only once it is scrolled to. Each is
+// gone to (`go`) and given time to come in; what stays unseen is told, so that nobody calls it missing. A part gone to is not gone to again.
+export const comeIn = async ( go ) => {
+	const top = window.__visitorRoot?.isConnected ? window.__visitorRoot : document.body;
+	const been = ( window.__visitorBeen ??= new WeakSet() );
+	const thin = ( e ) => +getComputedStyle( e ).opacity < 0.02;
+	const faint = () => {
+		const all = [ ...top.querySelectorAll( '*' ) ].filter( ( e ) => e.textContent.trim() && ! e.closest( 'svg' ) && thin( e ) && e.checkVisibility( { visibilityProperty: true } ) );
+		return all.filter( ( e ) => ! all.some( ( o ) => o !== e && o.contains( e ) ) && e.getBoundingClientRect().height > 2 );
+	};
+	const [ x, y ] = [ scrollX, scrollY ];
+	const drawn = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), new Promise( ( r ) => setTimeout( r, 1000 ) ) ] );
+	const till = performance.now() + 8000;
+	let came = false;
+	for ( let left = go ? faint() : []; ( left = left.filter( ( e ) => ! been.has( e ) && thin( e ) ) ).length && performance.now() < till; ) {
+		left[ 0 ].scrollIntoView( { block: 'center', inline: 'nearest', behavior: 'instant' } );
+		const here = left.filter( ( e, i ) => {
+			const r = e.getBoundingClientRect();
+			return ! i || ( r.top >= 0 && r.bottom <= innerHeight );
+		} );
+		here.forEach( ( e ) => been.add( e ) );
+		for ( const end = performance.now() + 700; performance.now() < end && here.some( thin ); ) {
+			await drawn();
+		}
+		came ||= ! here.every( thin );
+	}
+	if ( scrollX !== x || scrollY !== y ) {
+		window.scrollTo( { left: x, top: y, behavior: 'instant' } );
+		await drawn();
+	}
+	const runs = () => document.getAnimations().some( ( a ) => a.timeline === document.timeline && 'running' === a.playState && Infinity !== a.effect?.getComputedTiming?.().iterations );
+	while ( came && runs() && performance.now() < till + 3000 ) {
+		await drawn();
+	}
+	return faint().map( ( e ) => [ ...new Set( e.innerText.split( /\n/ ).map( ( t ) => t.replace( /[‘’]/g, "'" ).replace( /\s+/g, ' ' ).trim() ).filter( Boolean ) ) ] ).filter( ( t ) => t.length );
+};
+
 const PLACES = [ 'x', 'y', 'w', 'h' ];
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.
 export async function readPage( page, { looks = true, quick = false } = {} ) {
 	await page.evaluate( runPanels );
+	await page.evaluate( comeIn, ! quick );
 	let was = await page.evaluate( readVisitor, { full: true } );
 	let now = was;
 	for ( let i = 0; i < 9; i++ ) {
@@ -224,6 +264,7 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 		now.moving = moving.length;
 	}
 	await markMoving( page, now );
+	now.unread = await page.evaluate( comeIn, false );
 	const not = new Set( await page.evaluate( outside ) );
 	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
 	const shapes = await page.evaluate( pointers );

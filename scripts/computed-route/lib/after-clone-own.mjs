@@ -303,7 +303,23 @@ export function pairReadings( draft, clone ) {
 	const facing = [ clone, draft ].map( ( o ) => o.items );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.moving && facing[ side ].some( ( o ) => o.kind === i.kind && o.region === i.region && ( o.moving || ( worded( i ) && bare( o ) === bare( i ) ) ) ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
-	return { pairs, marks, pieces, only, words: words.pairs.length, out };
+	// What the other side still held see-through when it was read (`unread`: the words of each such part) was not read there, so nothing says it is
+	// missing: neither its words nor the card, picture or icon that stands with them.
+	const unread = { draft: [], clone: [] };
+	for ( const [ side, list, dim ] of [ [ 'clone', only.draft, clone.unread ], [ 'draft', only.clone, draft.unread ] ] ) {
+		for ( const part of dim ?? [] ) {
+			const texts = part.map( ( name ) => bare( { name } ) );
+			const said = list.filter( ( i ) => worded( i ) && bare( i ) && texts.some( ( t ) => t === bare( i ) || ( bare( i ).length > 3 && t.includes( bare( i ) ) ) ) );
+			if ( said.length ) {
+				const [ x, y ] = [ Math.min( ...said.map( ( i ) => i.x ) ) - 40, Math.min( ...said.map( ( i ) => i.y ) ) - 40 ];
+				const about = { x, y, w: Math.max( ...said.map( ( i ) => i.x + i.w ) ) + 40 - x, h: Math.max( ...said.map( ( i ) => i.y + i.h ) ) + 40 - y };
+				const beside = list.filter( ( i ) => ! worded( i ) && over( i, about, 'x' ) > 0 && over( i, about, 'y' ) > 0 );
+				[ ...said, ...beside ].forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) );
+				unread[ side ].push( ...said.map( ( i ) => i.name ) );
+			}
+		}
+	}
+	return { pairs, marks, pieces, only, words: words.pairs.length, out, unread };
 }
 
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis.
@@ -482,7 +498,7 @@ export function ownFaults( draft, clone, leave = null ) {
 		return gone.length ? { ...reading, items } : reading;
 	};
 	[ draft, clone ] = [ without( draft, 'draft', clone ), without( clone, 'clone', draft ) ];
-	const { pairs, marks, pieces, only, words, out } = pairReadings( draft, clone );
+	const { pairs, marks, pieces, only, words, out, unread } = pairReadings( draft, clone );
 	const { nodes, groups, root } = layout( pairs, { draft: [ ...only.draft, ...left.filter( ( l ) => 'draft' === l.side ).map( ( l ) => l.i ) ], clone: [ ...only.clone, ...left.filter( ( l ) => 'clone' === l.side ).map( ( l ) => l.i ) ] }, draft, clone );
 	const rows = [];
 	let knockOn = 0;
@@ -583,6 +599,12 @@ export function ownFaults( draft, clone, leave = null ) {
 			const stretched = beside.some( ( m ) => ( groups.get( m ) ?? [] ).some( ( k ) => ! near( k.y.grew, 0 ) ) || holdsLone( m, only ) || sized.get( m )?.y );
 			own.y = stretched ? null : inner.length && ! mid && byInside ? null : [ 'height', d.h, c.h ];
 			own.y && inner.length && ! mid && ( own.y = [ 'space below what is in it', ...below( n, inner ) ] );
+			// What is in it accounts for its own growth only: more room left under all of it, in a box taller by at least as much and level with nothing beside it, is the box's own.
+			const mate = dh > 0 ? clone : draft;
+			const roomy = n.pair[ dh > 0 ? 1 : 0 ];
+			const levelled = mate.items.some( ( i ) => i !== roomy && 'words' !== i.kind && near( i.y, roomy.y, 1.5 ) && near( i.h, roomy.h, 1.5 ) && over( i, roomy, 'x' ) <= PX_TOL );
+			const foot = own.y || stretched || levelled || ! inner.length ? null : footOf( n, inner, pairs, only );
+			foot && off( foot ) * dh > 0 && Math.abs( off( foot ) ) <= Math.abs( dh ) + TOL && ! inner.some( ( k ) => ! k.y.before && near( off( k.y.lead ), off( foot ), 1 ) ) && ( own.y = [ 'space below what is in it', ...foot ] );
 		}
 		if ( Math.abs( dw ) > TOL ) {
 			const full = filled( n, 'x' ) && Math.abs( n.in.c.w - n.in.d.w ) > TOL;
@@ -777,7 +799,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs, out, left: left.map( ( { i, side, e } ) => ( { e, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
+	return { rows, words, knockOn, pairs, out, unread, left: left.map( ( { i, side, e } ) => ( { e, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.
@@ -785,6 +807,14 @@ const nameIn = ( i, reading ) => reading.items.find( ( o ) => o !== i && o.name 
 const holdsLone = ( n, only ) => only.draft.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.d, i ) ) || only.clone.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.c, i ) );
 const lone = ( d, c, only ) => only.draft.some( ( b ) => 'box' === b.kind && holds( b, d ) ) || only.clone.some( ( b ) => 'box' === b.kind && holds( b, c ) );
 const below = ( n, inner ) => [ 'd', 'c' ].map( ( s ) => n[ s ].y + n[ s ].h - Math.max( ...inner.map( ( k ) => k[ s ].y + k[ s ].h ) ) );
+// The room under everything in the box, to the line boxes or to the letters, where either differs in both; null where it is kept or where something
+// that was not placed (a mark, a row that moves, a thing only one side draws) stands lowest.
+const footOf = ( n, inner, pairs, only ) => {
+	const raw = [ 0, 1 ].map( ( k ) => n.pair[ k ].y + n.pair[ k ].h - Math.max( ...inner.map( ( m ) => m.pair[ k ].y + m.pair[ k ].h ) ) );
+	const lay = below( n, inner );
+	const lower = ( i, k ) => i !== n.pair[ k ] && holds( n.pair[ k ], i ) && area( i ) < area( n.pair[ k ] ) && i.y + i.h > n.pair[ k ].y + n.pair[ k ].h - raw[ k ] + 1;
+	return kept( raw ) || kept( lay ) || pairs.some( ( p ) => p.some( lower ) ) || only.draft.some( ( i ) => lower( i, 0 ) ) || only.clone.some( ( i ) => lower( i, 1 ) ) ? null : lay;
+};
 // Everything in the box, taken together, keeps the box's sides: its width is what is in it.
 const spanned = ( inner ) => {
 	if ( inner.length < 2 ) {
