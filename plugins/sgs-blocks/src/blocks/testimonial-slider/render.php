@@ -513,9 +513,9 @@ if ( $autoplay && ! empty( $attributes['pauseButton'] ) && $total_testimonials >
 	);
 }
 
-// ── Controls bar (dots + pause button) — rendered when there are slides.
+// ── Controls bar (dots + pause button) — rendered when it holds one of them: its top margin would draw on an empty box.
 $controls_html = '';
-if ( $total_testimonials > 0 ) {
+if ( '' !== $dots_html . $pause_html ) {
 	$controls_html = '<div class="sgs-testimonial-slider__controls">' . $dots_html . $pause_html . '</div>';
 }
 
