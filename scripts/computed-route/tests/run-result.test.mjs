@@ -26,6 +26,8 @@ test( 'MUST FAIL: a walk that wrote nothing is not passed by the report an earli
 		throw new Error( 'exit 1: 4 open' );
 	};
 	assert.match( await freshWalk( { reportFile, walk, checked: ( f, said ) => said } ), /^report written \(exit 1: 4 open\)$/ );
+	// The report the walk wrote is read for an absent surface by default.
+	await assert.rejects( freshWalk( { reportFile, walk: async () => fs.writeFileSync( reportFile, JSON.stringify( { runs: [ { state: 'default', width: 1440, pairs: { 'gen-x-0': { draft: { w: 1 }, live: { missing: true } } } } ] } ) ) } ), /the live page has no element/ );
 } );
 
 const complete = async ( check ) => {
