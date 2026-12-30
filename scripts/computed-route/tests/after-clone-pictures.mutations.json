@@ -24,5 +24,7 @@
 	{"file": "lib/after-clone-count.mjs", "find": "cutAway( css( e ).clipPath ) ||", "replace": "", "why": "a layer waiting to open is counted, so a whole reading looks short"},
 	{"file": "../parity/lib/visitor-read.mjs", "find": "|| ( full && /^0( |$)/.test( c.scale ) )", "replace": "", "why": "a mark drawn down to nothing by its scale is read as a box in sight"},
 	{"file": "lib/after-clone-read.mjs", "find": "// What moves without end can start after the page has settled (once it is scrolled to, or after a press): it is held at its start again.\n\tawait page.evaluate( holdEndlessAnimations );", "replace": "// What moves without end can start after the page has settled (once it is scrolled to, or after a press): it is held at its start again.", "why": "a ring that swells without end is read wherever it had got to"},
-	{"file": "lib/after-clone-read.mjs", "find": "back.forEach( ( [ r, [ l, t ] ] ) => r.scrollTo( { left: l, top: t, behavior: 'instant' } ) );", "replace": "", "why": "a row that had to be turned to look at a card is read turned"}
+	{"file": "lib/after-clone-read.mjs", "find": "back.forEach( ( [ r, [ l, t ] ] ) => r.scrollTo( { left: l, top: t, behavior: 'instant' } ) );", "replace": "", "why": "a row that had to be turned to look at a card is read turned"},
+	{ "file": "lib/after-clone-browsers.mjs", "find": "} else if ( Date.now() - since > silent ) {", "replace": "} else if ( false ) {", "why": "a page that never answers keeps the run waiting for ever" },
+	{ "file": "lib/after-clone-browsers.mjs", "find": "if ( set.gone( browser ) ) {", "replace": "if ( got.error ) {", "why": "work that fails by itself is done twice" }
 ]

@@ -22,6 +22,7 @@ import { jobsFlag, liveList, workerCeiling, workerPool } from './lib/worker-pool
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from './lib/after-clone-agreed.mjs';
+import { againIfLost, browserSet } from './lib/after-clone-browsers.mjs';
 import { agreed, drifts, noteGrowth, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
@@ -38,7 +39,7 @@ const REPO = path.resolve( HERE, '..', '..' );
 const versionOf = ( ...f ) => crypto.createHash( 'sha1' ).update( fs.readFileSync( path.join( HERE, ...f ), 'utf8' ).replace( /\r/g, '' ) ).digest( 'hex' ).slice( 0, 12 );
 const PRESS_RULES = versionOf( 'lib', 'after-clone-act.mjs' );
 // Which reader read the pages: two readers see another number of things on one unchanged page.
-const READ_BY = [ ...[ 'read', 'surface', 'count', 'reach', 'looks', 'site' ].map( ( n ) => [ 'lib', `after-clone-${ n }.mjs` ] ), ...[ 'steps', 'read' ].map( ( n ) => [ '..', 'parity', 'lib', `visitor-${ n }.mjs` ] ) ];
+const READ_BY = [ ...[ 'read', 'surface', 'count', 'reach', 'looks', 'site', 'browsers' ].map( ( n ) => [ 'lib', `after-clone-${ n }.mjs` ] ), ...[ 'steps', 'read' ].map( ( n ) => [ '..', 'parity', 'lib', `visitor-${ n }.mjs` ] ) ];
 export const stampOf = ( files, version = versionOf ) => crypto.createHash( 'sha1' ).update( files.map( ( f ) => version( ...f ) ).join() ).digest( 'hex' ).slice( 0, 12 );
 const READER = stampOf( READ_BY );
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
@@ -125,9 +126,7 @@ export async function read( args, log = console.log ) {
 	const alone = [];
 	const times = [];
 	let most = 0;
-	const browsers = [];
-	// One browser for every four pages: a crash takes few of them with it.
-	const browserFor = async ( n ) => ( browsers[ Math.floor( n / 4 ) ] ??= chromium.launch() );
+	const browsers = browserSet( () => chromium.launch() );
 	let turn = 0;
 	log( `${ site.surfaces.length } surfaces, ${ jobs.length } openings, widths ${ [ ...args.widths, ...own ].sort( ( a, b ) => a - b ).join( ', ' ) }, up to ${ workerCeiling() } at once` );
 	// A page with many buttons asks for further openings of itself while it is read.
@@ -136,11 +135,17 @@ export async function read( args, log = console.log ) {
 	// Every opening asked for, and what each gave: a view that is in neither the index nor the list of what could not be read is known by name.
 	const openings = [];
 	const openingOf = ( { key, kind, width, state, part } ) => ( { surface: key, kind, width, state, part } );
-	const add = ( list ) => list.forEach( ( j ) => ( open++, openings.push( openingOf( j ) ), queue.push( j ) ) );
+	const known = new Set();
+	const isNew = ( j ) => {
+		const name = JSON.stringify( openingOf( j ) );
+		return ! known.has( name ) && known.add( name );
+	};
+	const add = ( list ) => list.filter( isNew ).forEach( ( j ) => ( open++, openings.push( openingOf( j ) ), queue.push( j ) ) );
 	const readJob = async ( job ) => {
 		const at = Date.now();
 		const s = site.surfaces.find( ( x ) => x.key === job.key );
-		const got = await runJob( await browserFor( turn++ % Math.max( 4, workerCeiling() ) ), s, job, add );
+		// An opening whose browser was lost while it was read is read again, whole, in another one, once.
+		const got = await againIfLost( browsers, () => turn++ % Math.max( 4, workerCeiling() ), ( browser ) => runJob( browser, s, job, add ) );
 		got.views.forEach( ( v, i ) => {
 			const file = `${ job.key }.${ job.width }.${ job.kind }${ job.part ?? '' }${ job.state ? `-${ job.state.replace( /[^\w-]+/g, '-' ) }` : '' }.${ i }`;
 			saveView( views, file, v );
@@ -154,7 +159,7 @@ export async function read( args, log = console.log ) {
 	add( jobs );
 	jobs.length || queue.close();
 	await workerPool( queue, ( job ) => readJob( job ).finally( () => --open || queue.close() ), { jobs: args.jobs, failed: ( job, e ) => missing.push( { surface: job.key, state: job.state ?? job.kind, width: job.width, why: `the reading failed: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` } ), grew: ( n ) => ( most = Math.max( most, n ) ) } );
-	await Promise.all( browsers.map( async ( b ) => ( await b )?.close() ) );
+	await browsers.close();
 	await site.close();
 	// In one order, whichever page finished first.
 	index.sort( ( a, b ) => ( a.file < b.file ? -1 : 1 ) );

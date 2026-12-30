@@ -333,7 +333,9 @@ export async function openSide( browser, { cfg, url, side, width, state = null, 
 				} );
 			}
 			cookies && ! draft && await ctx.addCookies( cookies );
-			const page = await ctx.newPage();
+			// A machine short of memory can start no process for the page, and says nothing: the browser is given up, and with it this opening.
+			const late = setTimeout( () => browser.close().catch( () => {} ), LOAD_MS );
+			const page = await ctx.newPage().finally( () => clearTimeout( late ) );
 			page.setDefaultTimeout( 15000 );
 			page.setDefaultNavigationTimeout( LOAD_MS );
 			await holdSends( page );
@@ -349,8 +351,8 @@ export async function openSide( browser, { cfg, url, side, width, state = null, 
 			before && await before( page, h );
 			await h.goto( url );
 			const missing = await page.evaluate( async () => {
-				await Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) );
-				return [ ...new Set( [ ...document.fonts ].filter( ( f ) => 'error' === f.status ).map( ( f ) => `${ f.family } ${ f.weight }` ) ) ];
+				await Promise.race( [ Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) ), new Promise( ( r ) => setTimeout( r, 15000 ) ) ] );
+				return [ ...new Set( [ ...document.fonts ].filter( ( f ) => /^(error|loading)$/.test( f.status ) ).map( ( f ) => `${ f.family } ${ f.weight }` ) ) ];
 			} );
 			if ( missing.length && i < 3 ) {
 				await ctx.close();

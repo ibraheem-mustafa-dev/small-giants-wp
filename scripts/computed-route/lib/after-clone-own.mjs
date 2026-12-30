@@ -888,12 +888,6 @@ export function ownFaults( draft, clone, leave = null ) {
 				knockOn++;
 				continue;
 			}
-			// The words before it are a reference, another one on each side and as long as its number.
-			const ref = 'x' === k ? n.x.before?.pair : null;
-			if ( ref && ref[ 0 ].name !== ref[ 1 ].name && codeOf( ref[ 0 ] ) && codeOf( ref[ 0 ] ) === codeOf( ref[ 1 ] ) ) {
-				knockOn++;
-				continue;
-			}
 			// What is agreed to be on one side only stood in the space, and what is left is no space the draft has there: nobody can say which it should be.
 			const [ gone1, kept1 ] = 'y' === k && ! n.y.crossed && n.y.left ? n.y.left[ 0 ].length ? [ n.y.left[ 0 ], 0 ] : [ n.y.left[ 1 ], 1 ] : [ [], 0 ];
 			if ( gone1.length && explains( n.y ) ) {

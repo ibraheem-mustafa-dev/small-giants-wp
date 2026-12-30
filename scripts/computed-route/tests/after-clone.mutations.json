@@ -100,7 +100,6 @@
 	{"file": "lib/after-clone-own.mjs", "find": "scrolledTo.has( d.region ) || looks.push(", "replace": "true || looks.push(", "why": "what must be scrolled to on one side only is not listed"},
 	{"file": "lib/after-clone-own.mjs", "find": "! ( codeOf( d ) && codeOf( d ) === codeOf( c ) ) && say(", "replace": "say(", "why": "two order numbers are other words"},
 	{"file": "lib/after-clone-own.mjs", "find": "&& ! ( codeOf( d ) && d.name !== c.name ) ) {", "replace": ") {", "why": "a shorter order number is a narrower thing"},
-	{"file": "lib/after-clone-own.mjs", "find": "if ( ref && ref[ 0 ].name !== ref[ 1 ].name &&", "replace": "if ( false &&", "why": "the words after a shorter order number are said to stand elsewhere"},
 	{"file": "lib/after-clone-own.mjs", "find": "add( n.pair, 'how it stands',", "replace": "false && add( n.pair, 'how it stands',", "why": "a thing pushed under its neighbour is not listed"},
 	{"file": "lib/after-clone-own.mjs", "find": "|| ( full && (", "replace": "|| ( false && (", "why": "a thing the longer words before it left no room for is listed as its own"},
 	{"file": "lib/after-clone-own.mjs", "find": "|| unsure.push(", "replace": "|| void (", "why": "what is left of a space once an agreed thing is out of it is handed to nobody"},

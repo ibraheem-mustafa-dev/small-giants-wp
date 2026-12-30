@@ -2,6 +2,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { againIfLost, browserSet } from '../lib/after-clone-browsers.mjs';
 import { quiet, readPage, setLock, settle } from '../lib/after-clone-read.mjs';
 import { asksFor, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
 import { sendForm } from '../../parity/lib/visitor-steps.mjs';
@@ -310,4 +311,34 @@ test( 'a ring that swells without end is read at its start, though it began only
 	} finally {
 		await page.close();
 	}
+} );
+
+test( 'a page that stops answering loses its browser, and its work is done again, once, in another', { timeout: 60000 }, async ( t ) => {
+	const { chromium } = await loadChromium();
+	const set = browserSet( () => chromium.launch(), { every: 200, silent: 1500 } );
+	t.after( () => set.close() );
+	const used = [];
+	const got = await againIfLost( set, () => 0, async ( b ) => {
+		used.push( b );
+		const page = await b.newPage();
+		return page.evaluate( ( first ) => {
+			while ( first ) {}
+			return 'read';
+		}, 1 === used.length );
+	} );
+	assert.equal( got, 'read' );
+	assert.equal( used.length, 2 );
+	assert.deepEqual( used.map( set.gone ), [ true, false ] );
+} );
+
+test( 'work that fails in a browser that still answers is not done again', async () => {
+	const { chromium } = await loadChromium();
+	const set = browserSet( () => chromium.launch() );
+	let times = 0;
+	await assert.rejects( againIfLost( set, () => 0, async () => {
+		times++;
+		throw new Error( 'the page is wrong' );
+	} ), /the page is wrong/ );
+	assert.equal( times, 1 );
+	await set.close();
 } );

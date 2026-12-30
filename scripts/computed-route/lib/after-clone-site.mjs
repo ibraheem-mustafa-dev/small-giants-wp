@@ -61,7 +61,11 @@ export const fillInPage = ( state ) => async ( page, h ) => {
 // the draft's basket page lists, in its order. Pages that only look at the basket share one; a page that changes it asks for a `fresh` one.
 function basketOf( { home, product, draftProduct, draftState, cart } ) {
 	const memo = {};
-	const once = ( k, make ) => ( memo[ k ] ??= make() );
+	// A basket that could not be filled is filled anew for the next page that asks.
+	const once = ( k, make ) => ( memo[ k ] ??= make().catch( ( e ) => {
+		delete memo[ k ];
+		throw e;
+	} ) );
 	const products = () => fetch( `${ home }/wp-json/wc/store/v1/products?per_page=100` ).then( ( r ) => r.json() ).then( ( l ) => l.map( ( p ) => ( { name: p.name.replace( /&#?\w+;/g, ' ' ).trim(), url: p.permalink } ) ) ).catch( () => [] );
 	const draft = ( browser ) => once( 'draft', async () => {
 		const before = draftProduct ? async ( page, h ) => {

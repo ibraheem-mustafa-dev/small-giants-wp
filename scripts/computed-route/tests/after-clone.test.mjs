@@ -950,7 +950,7 @@ test( 'a button several cards say is not taken for one far away when its own pla
 
 test( 'words pushed under their neighbour by a narrower column above say nothing: the column does', () => {
 	const at = ( i, x, w ) => ( { ...i, x, w } );
-	const form = ( wide, under ) => page1( boxed( 'Sign in', 20, 0, 530, under ? 200 : 160 ), at( text( 'Your account', 10 ), 40, 120 ), { ...boxed( 'Email', 40, 50, wide, 50 ), kind: 'field' }, at( text( 'Send', 121 ), 40, 100 ), at( text( 'Forgotten your password?', under ? 160 : 121 ), under ? 40 : 340, 184 ) );
+	const form = ( wide, under ) => page1( boxed( 'Sign in', 20, 0, 530, under ? 230 : 160 ), at( text( 'Your account', 10 ), 40, 120 ), { ...boxed( 'Email', 40, 50, wide, 50 ), kind: 'field' }, at( text( 'Send', 121 ), 40, 100 ), at( text( 'Forgotten your password?', under ? 190 : 121 ), under ? 40 : 340, 184 ) );
 	assert.deepEqual( ownFaults( form( 490, false ), form( 295, true ) ).rows.map( ( r ) => `${ r.what } ${ r.name }` ), [ 'width Email' ] );
 	assert.ok( ownFaults( form( 490, false ), form( 490, true ) ).rows.some( ( r ) => /space|how it stands/.test( r.what ) ), 'with no narrower column it is its own' );
 } );
@@ -1246,4 +1246,10 @@ test( 'a thing left out because the clone holds nothing to draw it with is hande
 test( 'a ground that differs where the page shows none to differ is one of the values nobody sees', () => {
 	const j = joinWalk( [], { shop: reportOf( walked( { key: 'background-color', draft: 'rgb(231, 215, 104)', live: 'rgb(255, 255, 255)' } ) ) } );
 	assert.deepEqual( j.unseen.map( ( u ) => [ u.key, u.change ] ), [ [ 'background-color', 'changed' ] ] );
+} );
+
+test( 'a thing rolled far out to the side is given no space nobody can read, and one a little way out is', () => {
+	const page = ( x ) => page1( text( 'Top', 0 ), at( text( 'Second card', 100 ), x, 40 ) );
+	assert.deepEqual( only( kinds( page( 458 ), page( -383 ) ), /space before/ ), [] );
+	assert.deepEqual( only( kinds( page( 20 ), page( -30 ) ), /space before/ ), [ 'space before Second card 20 > -30' ] );
 } );
