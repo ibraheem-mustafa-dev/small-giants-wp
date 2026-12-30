@@ -7,7 +7,6 @@ import http from 'node:http';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { openDraft, openLive } from '../lib/pairs-page.mjs';
 import { fontsArrived, fontsMissing, onFreshPage, watchFonts } from '../lib/page-fonts.mjs';
-import { fontsMissing as asked } from '../lib/part-look-run.mjs';
 import { placeholdersGone, UNLOADED } from '../lib/live-placeholders.mjs';
 import { lettersIn, readLettersTwice } from '../lib/fill-read-letters.mjs';
 
@@ -79,10 +78,6 @@ test( 'MUST FAIL: a face missing at a later moment starts the reading again on a
 	assert.equal( read, 'read 2' );
 	assert.deepEqual( seen, [ 'open 1', 'open 2' ] );
 	await Promise.all( browser.contexts().map( ( c ) => c.close() ) );
-} );
-
-test( 'the openers and the measuring helper ask a page for its fonts in the same words', () => {
-	assert.equal( fontsMissing.toString(), asked.toString() );
 } );
 
 test( 'any other failure is not tried again', async () => {

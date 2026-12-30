@@ -2,8 +2,8 @@
 // a line height would all be read wrong with nothing said. Both openers (lib/pairs-page.mjs, lib/fill-read.mjs) ask here.
 import { FONT_HOSTS } from './intake-census-template.mjs';
 
-// The question lib/part-look-run.mjs::fontsMissing asks, word for word (tests/page-fonts.test.mjs holds the two equal): that module loads the
-// readers that open their pages through here, so it cannot be loaded from here.
+// The web fonts a page asked for and does not have: a font service's stylesheet that never loaded, and every face that failed or is still on
+// its way `wait` ms after the page was opened. lib/part-look-run.mjs hands the same function on to its readers.
 export const fontsMissing = ( page, wait, hosts = FONT_HOSTS ) => page.evaluate( async ( { ms, known } ) => {
 	await Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] );
 	return [
