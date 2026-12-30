@@ -13,7 +13,7 @@ const db = openDb( fixtureDb( {
 } ) );
 const resolver = () => ( { status: 'gap', gap: 'shape', detail: 'cannot be held' } );
 // One strip whose second card is drawn at `shown`; the first card's widths are saved already in `saved`.
-const run = ( { shown, saved, value = '72vw', earlier } ) => {
+const run = ( { shown, saved, value = '72vw', earlier = [] } ) => {
 	const node = { name: 'sgs/strip', attributes: saved ? { stripBasis: saved } : {}, ref: 'n0' };
 	const target = { id: '0:.s__card:nth-of-type(2)', index: 0, slot: '.s__card:nth-of-type(2)', finder: 'y' };
 	const nodes = [ { index: 0, name: node.name, parent: null, node, children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' }, target ] } ];
@@ -44,7 +44,7 @@ const sideResolver = ( { prop, draft } ) => {
 	return { status: 'written', writes: [ { attr: 'padding', value: { [ TIER[ widest ] ]: { [ prop.replace( 'padding-', '' ) ]: draft[ widest ] } }, merge: 'deep' } ], included: draft };
 };
 // A box drawn at 375 and 768 only, its `sides` still to be saved; `saved` and `earlier`: what this Fill saved before the pass, and its writes.
-const padded = ( { sides = SIDES, saved, earlier } = {} ) => {
+const padded = ( { sides = SIDES, saved, earlier = [] } = {} ) => {
 	const node = { name: 'sgs/box', attributes: saved ? { padding: saved } : {}, ref: 'n0' };
 	const nodes = [ { index: 0, name: node.name, parent: null, node, children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' } ] } ];
 	const styles = Object.fromEntries( SIDES.map( ( s ) => [ `padding-${ s }`, '22px' ] ) );
