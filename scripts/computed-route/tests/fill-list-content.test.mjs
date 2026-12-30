@@ -12,7 +12,9 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { listItems, loopItems, currentItems, holeField } from '../lib/fill-list-items.mjs';
-import { listContentWrites, listTarget, matchFields, laterRole, listDecisions, withPictures, applyChildren, keyRole, keyRoles, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
+import { contentKeysSql, listContentWrites, listTarget, matchFields, laterRole, listDecisions, withPictures, applyChildren, keyRole, keyRoles, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
+import { loadFacts, MAIN_SETTINGS } from '../lib/skeleton-facts.mjs';
+import { openDb, NO_PAINT_SQL } from '../lib/db.mjs';
 import { pictureSettles } from '../lib/fill-media.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { blockMediaSlots } from '../lib/media/slots.mjs';
@@ -486,3 +488,48 @@ test( 'a printed star run is the item rating, and a link only some items draw is
 	] );
 } );
 
+// A block's main words and link are stated (plugins/sgs-blocks/scripts/data/main-content-settings.json), never the order of rows.
+const kindsDb = ( block, names, role ) => {
+	const db = new DatabaseSync( ':memory:' );
+	db.exec( 'CREATE TABLE block_attributes ( block_slug, attr_name, attr_type, default_value, enum_values, role, css_property, css_state );'
+		+ 'CREATE TABLE block_composition ( block_slug, wraps_block, composition_role, accepts_allowed_blocks, container_kind );'
+		+ 'CREATE TABLE html_tag_to_core_block ( html_tag, core_block_slug, note );'
+		+ 'CREATE TABLE block_capabilities ( block_slug, capability ); CREATE TABLE blocks ( slug, replaces );' );
+	names.forEach( ( n ) => db.prepare( "INSERT INTO block_attributes VALUES ( ?, ?, 'string', NULL, NULL, ?, NULL, NULL )" ).run( block, n, role ) );
+	return db;
+};
+
+test( 'MUST FAIL: the main words and the main link of a block are the stated ones in whatever order the database holds its settings; a block that states none gives its only one', () => {
+	for ( const [ role, stated ] of Object.entries( MAIN_SETTINGS ) ) {
+		for ( const [ block, main ] of Object.entries( stated ).filter( ( [ , name ] ) => name ) ) {
+			for ( const names of [ [ main, 'aaOther', 'zzOther' ], [ 'zzOther', 'aaOther', main ] ] ) {
+				const db = kindsDb( block, names, role );
+				assert.equal( loadFacts( { db, client: 'none' } ).firstAttrByRole( block, role ), main, `${ block } ${ role }` );
+				'text-content' === role && assert.equal( db.prepare( contentKeysSql() ).all( block )[ 0 ].attr_name, main, `${ block } keys` );
+			}
+		}
+	}
+	const [ without ] = Object.entries( MAIN_SETTINGS[ 'link-href' ] ).find( ( [ , name ] ) => null === name );
+	assert.equal( loadFacts( { db: kindsDb( without, [ 'words', 'more' ], 'link-href' ), client: 'none' } ).firstAttrByRole( without, 'link-href' ), null, 'a block stated to have no link gives none' );
+	const db = kindsDb( 'x/one', [ 'only' ], 'text-content' );
+	assert.equal( loadFacts( { db, client: 'none' } ).firstAttrByRole( 'x/one', 'text-content' ), 'only' );
+	assert.deepEqual( db.prepare( contentKeysSql() ).all( 'x/one' ).map( ( r ) => r.attr_name ), [ 'only' ] );
+} );
+
+test( 'MUST FAIL: the stated words come first of the words only; a content setting declared before them keeps its place', () => {
+	const [ block, main ] = Object.entries( MAIN_SETTINGS[ 'text-content' ] )[ 0 ];
+	const db = kindsDb( block, [ 'list' ], 'content' );
+	[ 'other', main, 'last' ].forEach( ( n ) => db.prepare( "INSERT INTO block_attributes VALUES ( ?, ?, 'string', NULL, NULL, 'text-content', NULL, NULL )" ).run( block, n ) );
+	assert.deepEqual( db.prepare( contentKeysSql() ).all( block ).map( ( r ) => r.attr_name ), [ 'list', main, 'other', 'last' ] );
+} );
+
+test( 'MUST FAIL: every block of ours with several words or link settings states its main one, and every stated setting exists', () => {
+	const db = openDb();
+	const missing = [];
+	for ( const [ role, stated ] of Object.entries( MAIN_SETTINGS ) ) {
+		const rows = db.prepare( `SELECT block_slug FROM block_attributes WHERE role = ? AND block_slug LIKE 'sgs/%' AND ${ NO_PAINT_SQL } GROUP BY block_slug HAVING COUNT( * ) > 1` ).all( role );
+		rows.filter( ( r ) => ! ( r.block_slug in stated ) ).forEach( ( r ) => missing.push( `${ r.block_slug }: several ${ role } settings, none stated as the main one` ) );
+		Object.entries( stated ).filter( ( [ b, a ] ) => a && ! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) ).forEach( ( [ b, a ] ) => missing.push( `${ b }: ${ a } is stated for ${ role } and is no setting of the block` ) );
+	}
+	assert.deepEqual( missing, [], 'state it in plugins/sgs-blocks/scripts/data/main-content-settings.json' );
+} );

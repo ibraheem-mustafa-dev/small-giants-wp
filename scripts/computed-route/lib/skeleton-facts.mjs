@@ -12,6 +12,9 @@ import { paintsCss, NO_PAINT_SQL } from './db.mjs';
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '../../..' );
 export const DECISIONS_FILE = path.resolve( HERE, '../data/skeleton-decisions.json' );
+// The main setting of a kind (a role) of every block with several of that kind: { [role]: { [block]: setting } }. A block with one
+// states nothing; null states that the block has no setting of that kind, whatever role a database gives one. The order of rows is no fact about a block: it is the order in which one database happened to receive them.
+export const MAIN_SETTINGS = JSON.parse( fs.readFileSync( path.join( REPO, 'plugins/sgs-blocks/scripts/data/main-content-settings.json' ), 'utf8' ) );
 
 // The regular expressions of a { patterns, flags } spec, and the first text any of them matches (else null).
 export const rxList = ( spec ) => ( spec?.patterns || [] ).map( ( p ) => new RegExp( p, spec.flags || '' ) );
@@ -32,8 +35,12 @@ export function loadFacts( { db, client, repo = REPO, siteName = null, decisions
 	const blocksWithCap = ( cap ) => q( 'SELECT DISTINCT block_slug FROM block_capabilities WHERE capability = ?', cap ).map( ( r ) => r.block_slug );
 	const attr = ( slug, name ) => q( 'SELECT attr_name, attr_type, default_value, enum_values, role, css_property FROM block_attributes WHERE block_slug = ? AND attr_name = ?', slug, name )[ 0 ] || null;
 	const attrsByRole = ( slug, role ) => q( `SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ? AND role = ? AND ${ NO_PAINT_SQL }`, slug, role );
-	// The first (by declaration order) content setting of a role: a block's primary text and link settings.
-	const firstAttrByRole = ( slug, role ) => q( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND ${ NO_PAINT_SQL } ORDER BY rowid LIMIT 1`, slug, role )[ 0 ]?.attr_name || null;
+	// A block's main content setting of a role, its primary text and link settings: the stated one (MAIN_SETTINGS), else the only one.
+	const firstAttrByRole = ( slug, role ) => {
+		const stated = MAIN_SETTINGS[ role ]?.[ slug ];
+		return null === stated || ( stated && attr( slug, stated ) ) ? stated : onlyAttrByRole( slug, role );
+	};
+	const onlyAttrByRole = ( slug, role ) => q( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND ${ NO_PAINT_SQL } ORDER BY rowid LIMIT 1`, slug, role )[ 0 ]?.attr_name || null;
 	const blocksWithDisplayType = ( kind ) => q( "SELECT block_slug FROM block_attributes WHERE attr_name = 'displayType' AND enum_values LIKE ?", `%"${ kind }"%` ).map( ( r ) => r.block_slug );
 	const enumOf = ( slug, name ) => {
 		const a = attr( slug, name );

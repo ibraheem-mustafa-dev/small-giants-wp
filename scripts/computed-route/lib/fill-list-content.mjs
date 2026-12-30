@@ -26,7 +26,7 @@ import { hoverDeclarations } from './apply-hover-span.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { listItems } from './fill-list-items.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
-import { DECISIONS_FILE } from './skeleton-facts.mjs';
+import { DECISIONS_FILE, MAIN_SETTINGS } from './skeleton-facts.mjs';
 import { variantSpec, coveringVariant } from './fill-item-variant.mjs';
 import { NO_PAINT_SQL, paintsCss } from './db.mjs';
 import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
@@ -162,9 +162,12 @@ const one = ( t ) => [].concat( t ?? [] )[ 0 ] ?? null;
 
 // The SQL for a block's content settings an item's fields can fill, with the block slug as its one parameter: the text-content,
 // content and image-object settings that paint no CSS property (lib/db.mjs::NO_PAINT_SQL), in declaration order; `types` narrows
-// attr_type. The one definition the list pass, the current-slide reader and the slider reader share.
+// attr_type. A block's stated main words (lib/skeleton-facts.mjs::MAIN_SETTINGS) come first of its text-content settings. The one
+// definition the list pass, the current-slide reader and the slider reader share.
+const MAIN_WORDS = `( block_slug || ' ' || attr_name ) IN ( ${ Object.entries( MAIN_SETTINGS[ 'text-content' ] ).map( ( [ block, name ] ) => `'${ block } ${ name }'` ).join( ', ' ) } ) AND role = 'text-content'`;
+const FIRST_WORDS = `( SELECT MIN( first.rowid ) FROM block_attributes first WHERE first.block_slug = block_attributes.block_slug AND first.role = 'text-content' AND ( first.css_property IS NULL OR first.css_property LIKE 'input:%' OR first.css_property = '' ) )`;
 export const contentKeysSql = ( types = null ) => "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( " + NO_PAINT_SQL + " OR css_property = '' )"
-	+ ( types ? ` AND attr_type IN ( ${ types.map( ( t ) => `'${ t }'` ).join( ', ' ) } )` : '' ) + ' ORDER BY rowid';
+	+ ( types ? ` AND attr_type IN ( ${ types.map( ( t ) => `'${ t }'` ).join( ', ' ) } )` : '' ) + ` ORDER BY CASE WHEN ${ MAIN_WORDS } THEN ${ FIRST_WORDS } ELSE rowid END, CASE WHEN ${ MAIN_WORDS } THEN 0 ELSE 1 END`;
 
 // Where a block keeps its list: { kind: 'attr', attr, keys } or { kind: 'children', child, keys }, keys [{ key, type, html }];
 // null when it keeps none. schemaOf( block ): the block.json attributes.
