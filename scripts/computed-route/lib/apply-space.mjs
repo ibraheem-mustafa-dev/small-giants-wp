@@ -15,7 +15,9 @@ import { openDraft, openLive } from './pairs-page.mjs';
 import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
 import { ledgerMatch } from './apply-ledger.mjs';
+import { placeBack } from './apply-hold.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
+import { siteCeiling, workerPool } from './worker-pool.mjs';
 
 export const WIDTHS = [ 1440, 768, 375 ];
 const EMPTY_VIEWS = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) ).emptyView;
@@ -600,29 +602,54 @@ async function eachView( { browser, surface, width, forms, searched, visit } ) {
 export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.ref && ( t.key ?? t.ref ) === t.ref && ! t.slot && ! t.part && ! t.reveal && t.tpl && saved[ t.ref ] )
 	.map( ( t ) => ( { key: t.ref, block: saved[ t.ref ].block, draft: { tpl: t.tpl }, live: t.live ?? `.${ t.ref }`, empty: EMPTY_VIEWS[ saved[ t.ref ].block ] } ) );
 
-// Measures a surface at every width and keeps the rules that closed a look or a space:
-// { rules: [ { key, selector, prop, value, width } ], off, words: { key: [ { attr, value } ] } }.
-export async function measureSpaces( { browser, surface, saved, ledger = [], links, widths = WIDTHS, measure = false, log = () => {} } ) {
+// Measures a surface at one width, on its own rules alone, and keeps the rules that closed a look or a space:
+// { rules: [ { key, selector, prop, value, width } ], off, words: { key: [ { attr, value } ] }, said: [ log lines ] }.
+export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false } ) {
 	const roots = rootsOf( surface, saved );
 	const forms = roots.filter( ( r ) => 'sgs/form' === r.block );
 	const ruled = ( root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }` } );
 	const rules = [];
 	const off = {};
 	const words = {};
-	for ( const width of widths ) {
-		let atRest;
-		await eachView( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( { draft, live, view } ) => {
-			const run = rules.filter( ( r ) => r.width === width );
-			const found = await closeSpaces( { draft, live, roots, rules: run, ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => log( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
-			'rest' === view && ( atRest = found.drafts );
-			Object.assign( words, found.words );
-			Object.entries( found.off ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) );
-			for ( const r of found.kept ) {
-				rules.some( ( x ) => x.width === width && x.key === r.key && x.selector === r.selector && x.prop === r.prop ) || rules.push( { ...r, width } );
-			}
-		} } );
+	const said = [];
+	let atRest;
+	await eachView( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( { draft, live, view } ) => {
+		const found = await closeSpaces( { draft, live, roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+		'rest' === view && ( atRest = found.drafts );
+		Object.assign( words, found.words );
+		Object.entries( found.off ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) );
+		for ( const r of found.kept ) {
+			rules.some( ( x ) => x.key === r.key && x.selector === r.selector && x.prop === r.prop ) || rules.push( { ...r, width } );
+		}
+	} } );
+	return { rules, off, words, said };
+}
+
+// Measures `surfaces` at every width, side by side as far as the machine has room (a hosted site is opened by few at a time), in one browser:
+// { surface: { rules, off, words } }. Each width reads and closes on its own; what they found is joined in the order of `widths`, and that order
+// decides the order of the rules a block is given and which width's words stand. A width that could not be measured stops the step.
+// `one` is for tests.
+export async function measureSurfaces( { surfaces, blocks, launch, site, widths = WIDTHS, log = () => {}, one = measureWidth, ...how } ) {
+	const read = new Map();
+	const stopped = new Map();
+	const tasks = surfaces.flatMap( ( surface ) => widths.map( ( width ) => ( { surface, width } ) ) );
+	const browser = await launch();
+	try {
+		await workerPool( tasks, async ( task ) => {
+			read.set( task, await one( { browser, ...task, saved: blocks[ task.surface.postId ]?.blocks ?? {}, ...how } ) );
+		}, { ceiling: siteCeiling( site ), failed: ( task, e ) => stopped.set( task, e ) } );
+	} finally {
+		await browser.close();
 	}
-	return { rules, off, words };
+	tasks.forEach( ( task ) => read.get( task )?.said.forEach( ( l ) => log( l ) ) );
+	const first = tasks.find( ( task ) => stopped.has( task ) );
+	if ( first ) {
+		throw stopped.get( first );
+	}
+	return Object.fromEntries( surfaces.map( ( surface ) => {
+		const of = tasks.filter( ( task ) => task.surface === surface ).map( ( task ) => read.get( task ) );
+		return [ surface.name, { rules: of.flatMap( ( w ) => w.rules ), off: Object.assign( {}, ...of.map( ( w ) => w.off ) ), words: Object.assign( {}, ...of.map( ( w ) => w.words ) ) } ];
+	} ) );
 }
 
 // The setting of the block that paints exactly this declaration on this part, when it holds a plain number or one colour:
@@ -694,21 +721,12 @@ export function judgeSpaces( ops, before, after ) {
 }
 
 // The whole step for a run's surfaces, after every other write: measure, write, measure the written page and take back what did
-// not land. `save` is the applier's own writing half ({ writeAndCheck, patchesFor, patch, keyOf }); `undone` names the writes an
-// earlier run took back (no-effect.json). Resolves the run's rows.
-export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, write, site, outDir, stamp, save, undone = {}, log = console.log } ) {
-	const measure = async ( list, extra ) => {
-		const browser = await launch();
-		const found = {};
-		try {
-			for ( const surface of list ) {
-				found[ surface.name ] = await measureSpaces( { browser, surface, saved: blocks[ surface.postId ]?.blocks ?? {}, ledger, links, log, ...extra } );
-			}
-		} finally {
-			await browser.close();
-		}
-		return found;
-	};
+// not land. The first measuring changes nothing, so it is done outside the run's place to write (lib/apply-hold.mjs::placeBack); the write and
+// the measuring that checks it take a place of their own. `save` is the applier's own writing half ({ writeAndCheck, patchesFor, patch, keyOf });
+// `undone` names the writes an earlier run took back (no-effect.json); `giveBack` is for tests. Resolves the run's rows.
+export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, write, site, outDir, stamp, save, undone = {}, log = console.log, giveBack = placeBack } ) {
+	const measure = ( list, how ) => measureSurfaces( { surfaces: list, blocks, launch, site, ledger, links, log, ...how } );
+	write && await giveBack();
 	const found = await measure( surfaces, {} );
 	const planned = surfaces.flatMap( ( s ) => spaceOps( { surface: s, rules: found[ s.name ].rules, words: found[ s.name ].words, saved: blocks[ s.postId ]?.blocks ?? {}, db } ) );
 	const back = ( o ) => Object.hasOwn( undone, save.keyOf( o ) );

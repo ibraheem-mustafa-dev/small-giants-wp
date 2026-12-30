@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "const of = tasks.filter( ( task ) => task.surface === surface ).map( ( task ) => read.get( task ) );",
+		"replace": "const of = [ ...read ].filter( ( [ task ] ) => task.surface === surface ).map( ( [ , w ] ) => w );",
+		"why": "the rules of a block follow the order the widths ended in"
+	},
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "tasks.forEach( ( task ) => read.get( task )?.said.forEach( ( l ) => log( l ) ) );",
+		"replace": "read.forEach( ( w ) => w.said.forEach( ( l ) => log( l ) ) );",
+		"why": "the log lines follow the order the widths ended in"
+	},
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "\t\tthrow stopped.get( first );",
+		"replace": "\t\tvoid first;",
+		"why": "a width that could not be measured is passed over"
+	},
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "\twrite && await giveBack();\n",
+		"replace": "",
+		"why": "a page is measured while the surface holds the run's place to write"
+	}
+]
