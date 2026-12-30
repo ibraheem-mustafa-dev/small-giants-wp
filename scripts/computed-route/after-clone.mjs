@@ -32,7 +32,7 @@ import { absentViews, landedOn, leftBy, limitsOf, readAs, showing, toCheck } fro
 import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
 import { gapLines, gaps, noteAgreed, noteGaps, placesOf } from './lib/after-clone-gaps.mjs';
-import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-register.mjs';
+import { gather, itemsFor, judgeItems, leftOpen, unanswered } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -184,6 +184,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const index = [];
 	const sizes = new Map();
 	const unread = new Set();
+	const blank = [];
 	const seen = [];
 	const far = new Map();
 	const gone = gaps();
@@ -210,6 +211,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 			continue;
 		}
 		unread.add( `${ viewKey( v ) }|absent ${ unread.size }` );
+		blank.push( leftOpen( v, 'it was never read' ) );
 		got.missing.push( { ...v, why: unopened ? 'this page is on the list of pages to read and nothing says it was ever opened' : whole ? 'this opening was asked for and nothing says it was read' : 'this view was read and is not in the reading' } );
 	}
 	got.index = got.index.filter( ( v ) => fs.existsSync( fileOf( v ) ) );
@@ -232,6 +234,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		if ( why ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
+			blank.push( leftOpen( v, why, view, view.draft?.items && view.clone?.items ? viewFaults( view, rulesOn( v.surface ).thing ).rows : [] ) );
 			// Too much differs to say what is missing or moved, but how a thing both sides hold looks is still said.
 			( led.row || STILL.test( why ) ) && seen.push( ...[ ...( led.row ? [ led.row ] : [] ), ...viewFaults( view, rulesOn( v.surface ).thing ).rows.filter( isLook ) ].map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 			continue;
@@ -267,6 +270,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		unread.add( viewKey( v ) );
 		got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: 'one side was drawn in a stand-in font, because its own had not come: nearly every word has another width here, and not at the page\'s other widths' } );
 	}
+	blank.push( ...index.filter( ( v ) => standIn.has( viewKey( v ) ) ).map( ( v ) => leftOpen( v, 'one side was drawn in a stand-in font', load( v ) ) ), ...got.missing.filter( ( m ) => m.width && /^(the reading failed|stopped part way)/.test( m.why ) ).map( ( m ) => leftOpen( m, m.why ) ) );
 	const kept = index.filter( ( v ) => ! standIn.has( viewKey( v ) ) );
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen.filter( ( r ) => ! standIn.has( viewKey( r ) ) ) ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) && ! drifts( growth, r ) );
 	const ruled = [];
@@ -280,7 +284,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const byPage = ( u ) => [ ...u.taken ].map( ( [ surface, page ] ) => ( { surface, ...placesOf( page ) } ) );
 	const waiting = [ ...used.values() ].filter( ( u ) => u.unchecked );
 	waiting.forEach( ( u ) => byPage( u ).forEach( ( { surface, widths, text } ) => got.missing.push( { surface, state: u.id, width: null, widths, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }: ${ text }` } ) ) );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, blank, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -323,12 +327,12 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries, null, rulings ) : null ) );
-	const { index, things, ruled, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
+	const { index, things, ruled, blank, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
 	result.broken = brokenBy( { ...result, surfaces: result.surfaces.filter( ( s ) => ! leftOut( rulings, s ) ) }, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
-	result.items = unanswered( judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces, dropped: ruled } ), result.broken );
+	result.items = unanswered( judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces, dropped: ruled, unanswered: blank } ), result.broken );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
 	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );

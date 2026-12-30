@@ -142,9 +142,31 @@ function unmeasured( t, kinds ) {
 	return BY_DOING.some( ( k ) => asks( t, k ) ) ? null : ! kinds.size ? `the thing was met, but what the item is about (${ what }) was not measured on it` : wants && ! SPACES.some( ( k ) => kinds.has( k ) ) ? 'the thing was met, but the space round it was not measured: it moves by itself, or lies where nobody sees it' : null;
 }
 
+// The first view an item was recorded in that has no answer, or null. An item is recorded in every state its tie names; without one, in the page
+// at rest, and at a width whose resting page does not show the thing, in whatever opening does. A view that shows the thing with the very kind of
+// difference it asks for counts in any state. `unanswered`: the views not read or not compared, { surface, state, width, why, holds, rows }:
+// what stood in each on either side and what differed there, or null where nothing was read.
+const RESTING = /^(rest|form\b.*|signed in)$/;
+function unansweredIn( t, met, holds, unanswered ) {
+	const like = ( s ) => ! t.state || new RegExp( t.state, 'i' ).test( s );
+	const lost = new Set( unanswered.map( ( u ) => `${ u.surface }|${ u.state }|${ u.width }` ) );
+	const shown = new Set( holds.flatMap( ( x ) => [ ...( x.at ?? [] ) ].filter( ( at ) => ! lost.has( `${ x.surface }|${ at }` ) && RESTING.test( at.split( '|' )[ 0 ] ) ).map( ( at ) => `${ x.surface }|${ at.split( '|' ).at( -1 ) }` ) ) );
+	return unanswered.find( ( u ) => {
+		if ( t.surface && u.surface !== t.surface || ! like( u.state ) ) {
+			return false;
+		}
+		if ( ! u.holds ) {
+			return !! t.state || RESTING.test( u.state );
+		}
+		const there = u.holds.some( ( x ) => met( t, x ) );
+		return there && ( !! t.state || RESTING.test( u.state ) || ! shown.has( `${ u.surface }|${ u.width }` ) || u.rows.some( ( r ) => asks( t, r.what ) && met( t, r ) ) );
+	} ) ?? null;
+}
+
 // `things`: every pair read, { surface, name, kind, ref, block, part, seen: [ { width, state, d: facts, c: facts } ],
-// measured, off (`note`) }. `dropped`: the differences a ruling took out of the list. `states`: surface to its read states.
-function byTie( item, { things, faults, states, dropped = [] } ) {
+// measured, off (`note`), at: "state|width" of every view that showed it }. `dropped`: the differences a ruling took out of the list.
+// `states`: surface to its read states. `unanswered`: see `unansweredIn`.
+function byTie( item, { things, faults, states, dropped = [], unanswered = [] } ) {
 	const like = ( pattern, v ) => ! pattern || new RegExp( pattern, 'i' ).test( v ?? '' );
 	const says = ( name, words ) => {
 		const n = bare( name );
@@ -222,17 +244,21 @@ function byTie( item, { things, faults, states, dropped = [] } ) {
 		if ( still.length ) {
 			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
 		}
+		const lost = parts.map( ( { t, holds } ) => unansweredIn( t, met, holds, unanswered ) ).find( Boolean );
+		if ( lost ) {
+			return { ...base, verdict: 'could not be checked', why: `no difference was found where it was compared, but a view it was recorded in has no answer: ${ lost.surface } at ${ lost.width }, ${ lost.state } (${ String( lost.why ).slice( 0, 160 ) })` };
+		}
 	}
 	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read && blind.seen && ! blind.pressed ? 'the control it is about was seen but not pressed' : blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }
 		: { ...base, verdict: 'cured', values: [ ...new Set( parts.map( ( p ) => `${ p.t.surface ?? 'every page' }: no difference in ${ p.t.what ?? p.t.kinds.join( ', ' ) } on "${ p.t.name ?? p.t.words ?? p.t.part ?? p.t.ref }"` ) ) ].slice( 0, 6 ) };
 }
 
-export function judgeItems( items, { things, faults, states, surfaces, dropped = [] } ) {
+export function judgeItems( items, { things, faults, states, surfaces, dropped = [], unanswered = [] } ) {
 	things.forEach( ( t ) => ( t.said = bare( t.name ) ) );
 	const lost = faults.filter( ( f ) => /^(missing on|not in)/.test( f.what ) ).flatMap( ( f ) => f.places.map( ( p ) => ( { surface: p.surface, name: p.name || f.name, said: bare( p.name || f.name ) } ) ) );
 	return items.map( ( item ) => {
 		if ( item.ties ) {
-			return byTie( item, { things, faults, states, dropped } );
+			return byTie( item, { things, faults, states, dropped, unanswered } );
 		}
 		const text = fold( `${ item.raw } ${ item.state }` );
 		const cannot = ( why, more = {} ) => ( { id: item.id, list: item.list, verdict: 'could not be checked', why, ...more } );
@@ -262,6 +288,12 @@ export function judgeItems( items, { things, faults, states, surfaces, dropped =
 
 const FACTS = { size: 'size', weight: 'weight', colour: 'colour', ground: 'ground', border: 'border', corners: 'corners', pads: 'space inside', shadow: 'shadow', hint: 'hint' };
 const near = ( i ) => ( { width: Math.round( i.w ), height: Math.round( i.h ), ...Object.fromEntries( Object.entries( FACTS ).filter( ( [ k ] ) => i[ k ] ).map( ( [ k, v ] ) => [ v, i[ k ] ] ) ) } );
+// What stood in a view that was not compared, for `unansweredIn`: the things on either side, and what differed on them.
+export const leftOpen = ( { surface, state, width }, why, view, rows ) => {
+	const thing = ( i ) => ( { surface, name: i.name ?? '', ref: i.id?.ref ?? '', part: i.id?.part ?? '' } );
+	return { surface, state, width, why, holds: view ? [ ...( view.draft?.items ?? [] ), ...( view.clone?.items ?? [] ) ].map( thing ) : null, rows: ( rows ?? [] ).map( ( r ) => ( { ...r, surface } ) ) };
+};
+
 // Adds one view's pairs to the things a register item can be tied to. `spaced`: the spaces round each, as ownFaults measured them.
 export function gather( things, view, pairs, spaced = new Map() ) {
 	for ( const [ d, c ] of pairs ) {
@@ -270,8 +302,9 @@ export function gather( things, view, pairs, spaced = new Map() ) {
 			continue;
 		}
 		const key = [ view.surface, d.kind, name, c.id?.ref, c.id?.part ].join( '|' );
-		const t = things.get( key ) ?? things.set( key, { surface: view.surface, name, kind: d.kind, ref: c.id?.ref ?? '', block: c.id?.block ?? '', part: c.id?.part ?? '', states: new Set(), seen: [], measured: new Map(), off: new Map() } ).get( key );
+		const t = things.get( key ) ?? things.set( key, { surface: view.surface, name, kind: d.kind, ref: c.id?.ref ?? '', block: c.id?.block ?? '', part: c.id?.part ?? '', states: new Set(), at: new Set(), seen: [], measured: new Map(), off: new Map() } ).get( key );
 		t.states.add( view.state );
+		t.at.add( `${ view.state }|${ view.width }` );
 		const { alike, apart } = measuresOf( [ d, c ], spaced.get( d ) );
 		note( t, view.state, { alike, apart: Object.fromEntries( Object.entries( apart ).map( ( [ k, v ] ) => [ k, [ ...v, view.width ] ] ) ) } );
 		t.seen.length < 6 && ! t.seen.some( ( s ) => s.width === view.width ) && t.seen.push( { width: view.width, state: view.state, d: near( d ), c: near( c ) } );

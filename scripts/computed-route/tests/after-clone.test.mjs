@@ -14,7 +14,7 @@ import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
 import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
-import { judgeItems, note, unanswered } from '../lib/after-clone-register.mjs';
+import { judgeItems, leftOpen, note, unanswered } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { argsOf, brokenBy, emptyMain, judged, partBy, stampOf } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
@@ -499,8 +499,28 @@ const thing = ( { round, ...o } = {} ) => {
 	}
 	return t;
 };
-const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] }, raw = 'the total' } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw, page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ] } )[ 0 ];
+const judgeOne = ( ties, { rows = [], things = [ thing() ], states = { shop: [ 'rest' ] }, raw = 'the total', blank = [] } = {} ) => judgeItems( [ { id: 'X-1', list: 'register', raw, page: 'shop', state: '', ties, by: 'a tie a person wrote' } ], { things, faults: oneEach( rows ), states, surfaces: [ 'shop' ], unanswered: blank } )[ 0 ];
 const tie = { surface: 'shop', name: '^total$', what: '^colour$' };
+
+test( 'an item is not called cured while a view it was recorded in was not read or not compared, and the view is named', () => {
+	const total = { name: 'Total', id: {} };
+	const lost = ( state, width, { items = [ total ], rows = [] } = {} ) => leftOpen( { surface: 'shop', state, width }, 'too much differs', { draft: { items }, clone: { items: [] } }, rows );
+	const met = ( ...at ) => [ { ...thing(), at: new Set( at ) } ];
+	const judged = ( blank, { things = met( 'rest|1440', 'rest|375' ), t = tie } = {} ) => judgeOne( [ t ], { things, blank: [ blank ], states: { shop: [ 'rest', 'after pressing "Show"' ] } } );
+	const folded = judged( lost( 'after pressing "Show"', 375 ), { things: met( 'rest|1440' ) } );
+	assert.equal( folded.verdict, 'could not be checked', 'at 375 it stands only in what that press opens' );
+	assert.match( folded.why, /shop at 375, after pressing "Show" \(too much differs\)/ );
+	assert.equal( judged( lost( 'after pressing "Show"', 375 ) ).verdict, 'cured', 'at rest at 375 it was compared' );
+	assert.equal( judged( lost( 'after pressing "Show"', 375, { rows: [ { name: 'Total', what: 'colour' } ] } ) ).verdict, 'could not be checked', 'it differs there' );
+	assert.equal( judged( lost( 'after pressing "Show"', 375, { items: [ { name: 'Basket', id: {} } ] } ), { things: met( 'rest|1440' ) } ).verdict, 'cured', 'it does not stand there' );
+	assert.equal( judged( lost( 'rest', 768 ) ).verdict, 'could not be checked' );
+	assert.equal( judged( leftOpen( { surface: 'shop', state: 'rest', width: 768 }, 'the reading failed' ) ).verdict, 'could not be checked', 'nothing says what stood there' );
+	assert.equal( judged( leftOpen( { surface: 'home', state: 'rest', width: 768 }, 'the reading failed' ) ).verdict, 'cured', 'another page' );
+	const pressing = { ...tie, state: 'after pressing' };
+	const opened = [ { ...thing( { states: [ 'after pressing "Show"' ] } ), at: new Set( [ 'after pressing "Show"|1440' ] ), states: new Set( [ 'after pressing "Show"' ] ) } ];
+	assert.equal( judged( lost( 'rest', 375 ), { things: opened, t: pressing } ).verdict, 'cured', 'it was not recorded at rest' );
+	assert.equal( judged( lost( 'after pressing "Show"', 375 ), { things: opened, t: pressing } ).verdict, 'could not be checked' );
+} );
 
 test( 'a tied item is cured when its thing was met with no open row, not cured while its difference stands, and cannot be checked while another row on that thing is open', () => {
 	assert.equal( judgeOne( [ tie ] ).verdict, 'cured' );

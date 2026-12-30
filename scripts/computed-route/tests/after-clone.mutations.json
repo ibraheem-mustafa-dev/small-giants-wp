@@ -165,5 +165,10 @@
 	{"file": "lib/after-clone-own.mjs", "find": "|| ( o.y + o.h > i.y + i.h + 3 && o.y + o.h <= n[ s ].y + 1 ) );", "replace": "|| false );", "why": "dots with a caption under them own the space under the caption"},
 	{"file": "lib/after-clone-own.mjs", "find": "lead: under ? long : lead, under,", "replace": "lead, under,", "why": "the space from the dots' foot is given as the whole space over the heading"},
 	{"file": "lib/after-clone-own.mjs", "find": "if ( n.y.under ) {", "replace": "if ( false ) {", "why": "a space counted from the dots is said on the heading"},
-	{"file": "lib/after-clone-own.mjs", "find": "n.y.top && far.push(", "replace": "false && far.push(", "why": "what changed over the dots is named nowhere"}
+	{"file": "lib/after-clone-own.mjs", "find": "n.y.top && far.push(", "replace": "false && far.push(", "why": "what changed over the dots is named nowhere"},
+	{"file": "lib/after-clone-register.mjs", "find": "\t\tif ( lost ) {\n\t\t\treturn", "replace": "\t\tif ( false ) {\n\t\t\treturn", "why": "an item is cured while the only view it stands in was not compared"},
+	{"file": "lib/after-clone-register.mjs", "find": "! shown.has( `${ u.surface }|${ u.width }` ) ||", "replace": "", "why": "a thing that stands at one width only in an opening counts as answered there"},
+	{"file": "lib/after-clone-register.mjs", "find": "|| u.rows.some( ( r ) => asks( t, r.what ) && met( t, r ) ) );", "replace": ");", "why": "a difference seen in a view that was not compared is no ground against a cure"},
+	{"file": "lib/after-clone-register.mjs", "find": "\t\treturn there && (", "replace": "\t\treturn (", "why": "a view the thing does not stand in keeps it from being cured"},
+	{"file": "lib/after-clone-register.mjs", "find": "return !! t.state || RESTING.test( u.state );", "replace": "return false;", "why": "a page whose reading failed is no ground against a cure"}
 ]
