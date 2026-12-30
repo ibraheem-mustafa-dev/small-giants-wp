@@ -61,7 +61,7 @@ import { lineHeld } from './fill-item-lines.mjs';
 import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
-import { textareaBox } from './fill-own-part-looks.mjs';
+import { textareaBox, ownMarginsInGap } from './fill-own-part-looks.mjs';
 import { onRootClass, scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
 export { onRootClass };
 import { reachesChildren } from './fill-parent-preset.mjs';
@@ -1342,6 +1342,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				continue;
 			}
 			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			// A margin of the block's own between two children the gap spaces goes with the gap (lib/fill-own-part-looks.mjs).
+			for ( const m of state ? [] : ownMarginsInGap( { prop, slot: cssSlot, cal, widths: stated, targets: rec.targets, reads } ) ) {
+				decls.push( { r: { row: { ...row, property: m.prop }, target, pin: true }, prop: m.prop, state, pseudo, guard, over, slot: m.slot, ranges: ranges.map( ( s ) => ( { range: s.range, value: '0px' } ) ), widths: stated, refs: [] } );
+			}
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
 			for ( const pin of state || r.pin ? [] : inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row, written: out.pinned } ) ) {

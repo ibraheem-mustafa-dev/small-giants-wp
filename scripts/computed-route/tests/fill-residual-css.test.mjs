@@ -539,3 +539,22 @@ test( 'MUST FAIL: a draft textarea drawn inline-block saves that display on the 
 	assert.equal( made( 'textarea', 'flex' ), undefined );
 	assert.equal( made( 'input', 'inline-block' ), undefined );
 } );
+
+test( 'MUST FAIL: a gap written on a column takes the block\'s own margin between two children the draft has no partner for', () => {
+	const made = ( { direction = 'column', property = 'row-gap', margin = '1px' } = {} ) => {
+		const w = world();
+		w.nodes[ 0 ].targets.push( { id: '0:t', index: 0, slot: '.f__input > .f__title', finder: 'c' } );
+		for ( const x of W ) {
+			w.reads.widths[ x ][ '0:t' ] = { rect: { x: 0, y: 0, w: 300, h: 20 }, styles: { display: 'block' } };
+			Object.assign( w.reads.widths[ x ][ '0:.f__input' ], { styles: { display: 'flex', 'flex-direction': 'column', [ property ]: '10px' }, layoutDisplay: 'flex', layoutChildren: 2 } );
+		}
+		const child = perW( { 'margin-top': '0px', 'margin-bottom': margin } );
+		const elements = { ...paint, '.f__input': perW( { display: 'flex', 'flex-direction': direction, 'row-gap': '16px' } ), '.f__input > .f__glyph': child, '.f__input > .f__title': child, '.f__input > .f__last': child };
+		run( w, [ row( { property, value: '10px' } ) ], { calFor: () => ( { settings: {}, elements } ) } );
+		return css( w );
+	};
+	assert.equal( made(), '& .f__input { row-gap: 10px; } & .f__input > .f__glyph { margin-bottom: 0px; }' );
+	assert.equal( made( { margin: '0px' } ), '& .f__input { row-gap: 10px; }' );
+	assert.doesNotMatch( String( made( { direction: 'row' } ) ), /margin/ );
+	assert.doesNotMatch( String( made( { property: 'column-gap' } ) ), /margin/ );
+} );
