@@ -21,7 +21,10 @@ export function unfit( view, was = null ) {
 		if ( ! draft || ! clone ) {
 			return `nothing could be read on the ${ draft ? 'clone' : 'draft' }${ when }, and ${ draft || clone } things on the ${ draft ? 'draft' : 'clone' }`;
 		}
-		if ( few( draft, clone ) || few( clone, draft ) ) {
+		// What stands round a thing that is pointed at is measured on each side by itself: as many more before as after is how the pages are built.
+		const [ far, near ] = view.base ? [ sizesOf( view.base ), sizesOf( view ) ] : [];
+		const alike = !! far && [ 0, 1 ].some( ( i ) => few( far[ i ], far[ 1 - i ] ) && few( near[ i ], near[ 1 - i ] ) );
+		if ( ! alike && ( few( draft, clone ) || few( clone, draft ) ) ) {
 			return `the two sides show too different an amount to be the same thing${ when }: ${ draft } things read on the draft, ${ clone } on the clone`;
 		}
 		const state = apart( { ...v, state: view.state } );

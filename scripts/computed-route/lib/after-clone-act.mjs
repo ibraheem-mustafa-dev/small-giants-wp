@@ -4,10 +4,12 @@
 import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
 import { answered, markMoving, readPage, setLock } from './after-clone-read.mjs';
+import { whyNotPressed } from './after-clone-reach.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
 const PRESS_MOST = 36;
+const INNER_MOST = 8;
 // What closes a part is pressed after everything else in it.
 const CLOSES = /^(close|[×✕✖x])(\s|$)|(\s|^)close(\s|$)|^dismiss/i;
 const ONWARD = /^(next|continue|skip|back|carry on)\b/i;
@@ -136,9 +138,12 @@ export function changed( was, now ) {
 
 // Presses what can be pressed in place, one thing after another without going back, and reads both sides after each press.
 export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST } ) {
-	const out = { views: [], rows: [], pressed: 0, left: [] };
+	// `spared`: what is never pressed, by reason, each named once.
+	const out = { views: [], rows: [], pressed: 0, left: [], spared: new Map() };
 	let now = first;
 	const done = new Set();
+	const failed = new Set();
+	const spare = ( v, why, within = '' ) => ( out.spared.get( why ) ?? out.spared.set( why, new Set() ).get( why ) ).add( `${ v.d.words || v.c.words || v.part || 'a thing with no words' }${ within }` );
 	// A button that takes the visitor on a step is another press on each step: the step is named by the largest words on show.
 	const stepNow = () => now.draft.items.filter( ( i ) => 'words' === i.kind ).reduce( ( m, i ) => ( parseFloat( i.size ) > parseFloat( m?.size ?? 0 ) ? i : m ), null )?.name ?? '';
 	const keyOf = ( v ) => [ v.d.words.replace( /\d+/g, '#' ), v.c.part || v.c.cls, v.d.tag, ONWARD.test( v.d.words ) ? stepNow() : '' ].join( '|' );
@@ -147,15 +152,30 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 		await both( ( s ) => setLock( pages[ s ].page, true ) );
 	};
 	const again = async () => {
-		await both( ( s ) => setLock( pages[ s ].page, false ) );
-		await reload();
-		await ready();
-		now = await viewsOf( pages );
+		for ( let i = 1; ; i++ ) {
+			try {
+				await both( ( s ) => setLock( pages[ s ].page, false ) );
+				await reload();
+				await ready();
+				now = await viewsOf( pages );
+				return;
+			} catch ( e ) {
+				// A page that went on loading by itself (a shop's filter) is opened once more.
+				if ( i > 1 ) {
+					throw e;
+				}
+			}
+		}
 	};
 	await ready();
 	const listed = ( list ) => list.filter( ( v ) => ! v.d.field && ! v.d.leaves && ! v.c.leaves && ! v.d.off && ! v.c.off && ! never.test( v.d.words ) && ! never.test( v.c.words ) );
 	const queueOf = async ( depth ) => {
-		const list = listed( await controlsOf( pages, now ) ).filter( ( v ) => ! done.has( keyOf( v ) ) );
+		const met = await controlsOf( pages, now );
+		met.forEach( ( v ) => {
+			const why = whyNotPressed( v, never );
+			why && spare( v, why );
+		} );
+		const list = listed( met ).filter( ( v ) => ! done.has( keyOf( v ) ) );
 		const forms = list.filter( ( v ) => LAST.test( v.d.words ) && ( v.d.form || v.c.form || /submit/.test( v.c.type ) ) );
 		const closes = list.filter( ( v ) => CLOSES.test( v.d.words ) && ! forms.includes( v ) );
 		return [ ...list.filter( ( v ) => ! forms.includes( v ) && ! closes.includes( v ) ), ...( depth ? [] : forms ), ...closes ];
@@ -203,7 +223,9 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			await both( ( s ) => pages[ s ].page.evaluate( newLayer, true ) );
 			if ( ! depth ) {
 				now = next;
-				for ( const inner of ( await queueOf( 1 ) ).slice( 0, 8 ) ) {
+				const within = await queueOf( 1 );
+				within.slice( INNER_MOST ).forEach( ( v ) => spare( v, `past the ${ INNER_MOST } things pressed inside one opened part`, ` (${ state })` ) );
+				for ( const inner of within.slice( 0, INNER_MOST ) ) {
 					if ( out.pressed >= most ) {
 						break;
 					}
@@ -236,7 +258,13 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 	};
 	// Each round presses at least one thing not pressed before.
 	for ( let round = 0; round < most; round++ ) {
-		const queue = await queueOf( 0 );
+		let queue;
+		try {
+			queue = await queueOf( 0 );
+		} catch {
+			await again();
+			queue = await queueOf( 0 );
+		}
 		if ( out.pressed >= most ) {
 			out.left.push( ...queue.map( ( v ) => v.d.words ) );
 		}
@@ -250,8 +278,15 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			try {
 				await press( v, 0, '' );
 			} catch ( e ) {
-				out.left.push( `${ v.d.words } (${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 100 ) })` );
+				// A page that moved under the press is opened anew and the press made once more.
+				if ( failed.has( keyOf( v ) ) ) {
+					out.left.push( `${ v.d.words } (${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 100 ) })` );
+				} else {
+					failed.add( keyOf( v ) );
+					done.delete( keyOf( v ) );
+				}
 				await again();
+				break;
 			}
 			// A press that drew the page again leaves the rest of the list pointing at things that are gone.
 			if ( ! await pages.draft.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.d.id ).catch( () => false ) || ! await pages.clone.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.c.id ).catch( () => false ) ) {

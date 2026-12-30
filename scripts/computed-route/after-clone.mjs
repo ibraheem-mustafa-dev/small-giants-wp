@@ -26,6 +26,7 @@ import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
 import { neverSeen, outOfSight, restApart, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { LIMITS, readAs, toCheck } from './lib/after-clone-reach.mjs';
 import { ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
 import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
@@ -94,12 +95,13 @@ export async function read( args, log = console.log ) {
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
 	}
-	const RANK = { press: 0, member: 0, parts: 0, point: 1, state: 2, rest: 3 };
+	const RANK = { press: 0, member: 0, parts: 0, point: 1, state: 2, alone: 2, rest: 3 };
 	jobs.sort( ( a, b ) => RANK[ a.kind ] - RANK[ b.kind ] );
 	const views = path.join( args.out, 'views' );
 	fs.mkdirSync( views, { recursive: true } );
 	const index = [];
 	const rows = [];
+	const alone = [];
 	const times = [];
 	let most = 0;
 	const browsers = [];
@@ -118,12 +120,13 @@ export async function read( args, log = console.log ) {
 		} );
 		rows.push( ...got.rows.map( ( r ) => ( { ...r, surface: job.key, width: job.width } ) ) );
 		missing.push( ...got.missing );
+		alone.push( ...got.alone );
 		times.push( { surface: job.key, kind: job.kind, width: job.width, state: job.state, seconds: Math.round( ( Date.now() - at ) / 100 ) / 10, views: got.views.length, pressed: got.pressed } );
 	}, { jobs: args.jobs, failed: ( job, e ) => missing.push( { surface: job.key, state: job.state ?? job.kind, width: job.width, why: `the reading failed: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` } ), grew: ( n ) => ( most = Math.max( most, n ) ) } );
 	await Promise.all( browsers.map( async ( b ) => ( await b )?.close() ) );
 	await site.close();
 	const seconds = Math.round( ( Date.now() - started ) / 1000 );
-	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, missing, times } );
+	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, alone, missing, times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
@@ -178,6 +181,11 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
 	got.missing.push( ...neverSeen( far ) );
+	const elsewhereRead = [];
+	for ( const a of got.alone ?? [] ) {
+		const as = readAs( a, index, load );
+		as ? elsewhereRead.push( { surface: a.surface, state: a.state, as } ) : got.missing.push( { surface: a.surface, state: a.state, width: a.width, why: 'the walker switches this state on in the draft only, and no press led both sides to it' } );
+	}
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ];
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
@@ -185,7 +193,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -220,6 +228,8 @@ export async function judge( args, log = console.log ) {
 	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
+	result.toCheck = toCheck( [ ...result.notChecked, ...LIMITS ] );
+	result.counts.toCheck = result.toCheck.length;
 	result.broken = brokenBy( result, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
@@ -237,7 +247,7 @@ export async function judge( args, log = console.log ) {
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
 	result.broken && log( `THE CHECK DID NOT WORK: ${ result.broken }. Nothing below says how the clone looks` );
-	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
+	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.toCheck } things for a person to check (toCheck)` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );

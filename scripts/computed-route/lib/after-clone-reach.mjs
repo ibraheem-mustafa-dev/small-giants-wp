@@ -1,0 +1,65 @@
+// What the check did not read, said in full: what was left unpressed and why, what is read at one width only, and the states the walker can
+// set in the draft alone, each looked for among the views read on both sides.
+import { viewKey } from './after-clone-fit.mjs';
+
+// Names in the order met, each once, with how many there were. None is left off.
+export const counted = ( names ) => {
+	const n = new Map();
+	names.map( ( x ) => x || 'a thing with no words' ).forEach( ( x ) => n.set( x, ( n.get( x ) ?? 0 ) + 1 ) );
+	return [ ...n ].map( ( [ x, k ] ) => ( k > 1 ? `${ x } (${ k } of them)` : x ) ).join( '; ' );
+};
+
+// Why a control both sides have is never pressed here, or null. A link to another page on both sides is no gap: that page is read as its own.
+export const whyNotPressed = ( v, never ) => {
+	const { d, c } = v;
+	return never.test( d.words ) || never.test( c.words ) ? 'it would order, pay, remove something, sign out or go on to the checkout'
+		: d.leaves !== c.leaves ? `it is a link to another page on the ${ d.leaves ? 'draft' : 'clone' } only, so pressing it gives nothing to set side by side`
+			: ! d.leaves && d.off !== c.off ? `it cannot be pressed on the ${ d.off ? 'draft' : 'clone' }`
+				: ! d.leaves && d.off ? 'it cannot be pressed on either side as the page stands'
+					: ! d.field && ! d.leaves ? null : 'SELECT' === d.tag ? 'the list it opens is drawn by the browser and cannot be read' : null;
+};
+
+// What no page is read for, whatever the site.
+export const LIMITS = [
+	{ state: 'pointing', why: 'pointing at things is read at 1440px only: phones and tablets have no mouse, so a look on hover that is wrong at a narrower window is not seen' },
+	{ state: 'by keyboard', why: 'the ring round what the keyboard reaches is read at 1440px only, on one thing of each kind' },
+	{ state: 'opened lists', why: 'the list a drop-down field opens, a date picker and the browser\'s own error bubbles are drawn by the browser and cannot be read' },
+	{ state: 'other browsers', why: 'the pages are read in Chromium only, not in Safari or Firefox' },
+	{ state: 'movement', why: 'a movement is read by where it ends: its speed and its path are not compared' },
+].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
+
+const words = ( side ) => new Set( side.items.filter( ( i ) => ! i.hidden && 'all' !== i.cut ).map( ( i ) => [ i.kind, i.name.toLowerCase(), i.colour ?? '', i.ground ?? '', i.size ?? '' ].join( '|' ) ) );
+export const showing = ( reading ) => [ ...words( reading ) ];
+const shared = ( a, b ) => ( 2 * [ ...a ].filter( ( x ) => b.has( x ) ).length ) / ( a.size + b.size || 1 );
+
+// A state set in the draft alone (`alone`: { surface, width, state, shows }) that a view read on both sides shows: the view's key, or null. The
+// view must show nearly all of it, and of what sets the state apart from the page at rest nearly all too, so a state that changes one line
+// is not taken for the page at rest.
+export function readAs( alone, index, load ) {
+	const a = new Set( alone.shows );
+	const here = index.filter( ( v ) => v.surface === alone.surface && ! /^(pointing at|typing in|reaching) /.test( v.state ) );
+	const rest = here.find( ( v ) => 'rest' === v.state && v.width === alone.width );
+	const r = rest ? words( load( rest ).draft ) : new Set();
+	const own = [ ...a ].filter( ( x ) => ! r.has( x ) );
+	const gone = [ ...r ].filter( ( x ) => ! a.has( x ) );
+	const best = here.map( ( v ) => {
+		const b = words( load( v ).draft );
+		const kept = own.filter( ( x ) => b.has( x ) ).length + gone.filter( ( x ) => ! b.has( x ) ).length;
+		return { v, like: shared( a, b ), apart: own.length + gone.length ? kept / ( own.length + gone.length ) : 1 };
+	} ).filter( ( x ) => x.like >= 0.9 && x.apart >= 0.8 ).sort( ( x, y ) => ( y.like + y.apart ) - ( x.like + x.apart ) )[ 0 ];
+	return best ? viewKey( best.v ) : null;
+}
+
+// The list for a person to work through: one row a page and reason, with every state and width it covers.
+export function toCheck( missing ) {
+	const out = new Map();
+	for ( const m of missing ) {
+		const k = `${ m.surface }|${ m.why }`;
+		const g = out.get( k ) ?? out.set( k, { surface: m.surface, states: [], widths: [], why: m.why } ).get( k );
+		g.states.includes( m.state ) || g.states.push( m.state );
+		for ( const w of m.widths ?? [ m.width ] ) {
+			null === ( w ?? null ) || g.widths.includes( w ) || g.widths.push( w );
+		}
+	}
+	return [ ...out.values() ].map( ( g ) => ( { ...g, widths: g.widths.sort( ( a, b ) => a - b ) } ) );
+}

@@ -2,10 +2,11 @@
 // opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
 import { openSide, readPage, rootOf, setLock, settle, signature } from './after-clone-read.mjs';
 import { focusTour, followTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled, searchNothing, signInDraft, viewsOf } from './after-clone-act.mjs';
+import { counted, showing } from './after-clone-reach.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
-const ACT_WIDTHS = [ 1440, 375 ];
+const ACT_WIDTHS = [ 1440, 768, 375 ];
 // A visitor new to the clone has an empty basket, so the draft's own empty state needs nothing done on the clone.
 const EMPTY = /^empty$/i;
 // A state named for a layout is the draft's own at the widths that have it: the page is left to lay itself out by its width.
@@ -45,7 +46,8 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 	// that button on both sides reads it. A state that is another width's layout is read at that width.
 	const alone = ( s ) => /^async \(\s*\w*\s*\) => \{\s*\}$/.test( String( s.live ?? 'async () => {}' ) ) && ! EMPTY.test( s.name );
 	const later = cfg.states.slice( 1 );
-	later.filter( ( s ) => alone( s ) && ! LAYOUT.test( s.name ) ).forEach( ( s ) => missing.push( { surface: key, state: s.name, width: null, reached: true, why: 'the walker switches this state on in the draft only; it is read where pressing a button leads to it on both sides (see the "after pressing" states of this page)' } ) );
+	const wide = [ 1440, 768, 375 ].find( ( w ) => widths.includes( w ) && fits( w ) );
+	later.filter( ( s ) => alone( s ) && ! LAYOUT.test( s.name ) ).forEach( ( s ) => ( act && wide ? jobs.push( { key, kind: 'alone', width: wide, state: s.name } ) : missing.push( { surface: key, state: s.name, width: null, why: 'the walker switches this state on in the draft only, and nothing was pressed in this reading' } ) ) );
 	for ( const s of later.filter( ( x ) => ! alone( x ) ) ) {
 		for ( const w of widths.filter( ( x ) => fits( x ) && ( ! s.widths || s.widths.includes( x ) ) ) ) {
 			jobs.push( { key, kind: 'state', width: w, state: s.name } );
@@ -113,19 +115,36 @@ async function open( browser, surface, { width, state = null, fresh = false, mem
 }
 
 // Why two opened pages cannot be compared, or ''.
-function refusal( pages ) {
+async function refusal( pages ) {
 	const { draft, clone } = pages;
-	return ! draft.root.shown ? 'the draft does not draw this part here' : ! clone.root.shown ? `the clone does not draw this part here (${ clone.root.found ? 'it is there and hidden' : 'nothing on the page carries it' })`
+	const answer = clone.root.found ? 200 : await clone.page.evaluate( () => performance.getEntriesByType( 'navigation' )[ 0 ]?.responseStatus ?? 200 ).catch( () => 200 );
+	return ! draft.root.shown ? 'the draft does not draw this part here' : ! clone.root.shown ? `the clone does not draw this part here (${ clone.root.found ? 'it is there and hidden' : answer >= 400 ? `it answers ${ answer } at ${ new URL( clone.page.url() ).pathname }: the page is not on this clone` : 'nothing on the page carries it' })`
 		: draft.missing.length || clone.missing.length ? `fonts did not load: ${ [ ...draft.missing, ...clone.missing ].join( ', ' ) }` : clone.busy || draft.busy ? 'a part of the page was still loading after 15 seconds' : '';
 }
 
 export async function runJob( browser, surface, job ) {
 	const { key, kind, width } = job;
-	const out = { views: [], rows: [], missing: [] };
+	const out = { views: [], rows: [], missing: [], alone: [] };
 	const miss = ( state, why ) => out.missing.push( { surface: key, state, width, why } );
 	const state = job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
 	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing' }[ kind ];
 	let pages;
+	if ( 'alone' === kind ) {
+		// The draft by itself, in a state only the walker can set: kept to be found among the views both sides were read in.
+		const { cfg, draftUrl, basket } = surface;
+		let one;
+		try {
+			one = await openSide( browser, { cfg, url: draftUrl, side: 'draft', width, state, storage: basket ? await basket.draft( browser, false ) : null, first: basket?.first } );
+			await settle( one.page, { scroll: ! isOverlay( cfg ) } );
+			const root = await rootOf( one, cfg );
+			root.shown ? out.alone.push( { surface: key, width, state: name, shows: showing( await readPage( one.page ) ) } ) : miss( name, 'the draft does not draw this part in this state' );
+		} catch ( e ) {
+			miss( name, `the draft did not open in this state: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
+		} finally {
+			await one?.close();
+		}
+		return out;
+	}
 	try {
 		pages = await open( browser, surface, { width, state, fresh: 'press' === kind, member: 'member' === kind } );
 	} catch ( e ) {
@@ -133,7 +152,7 @@ export async function runJob( browser, surface, job ) {
 		return out;
 	}
 	try {
-		const why = refusal( pages );
+		const why = await refusal( pages );
 		if ( why ) {
 			miss( name, why );
 			return out;
@@ -166,10 +185,11 @@ export async function runJob( browser, surface, job ) {
 		if ( 'point' === kind ) {
 			const h = await hoverTour( pages, first, { ...job, overlay: isOverlay( surface.cfg ) } );
 			out.views.push( ...h.views );
-			0 === job.part && h.left.length && miss( 'pointing', `past the most things pointed at on one page: ${ h.left.slice( 0, 12 ).join( '; ' ) }` );
+			0 === job.part && h.left.length && miss( 'pointing', `past the most things pointed at on one page: ${ counted( h.left ) }` );
 			if ( 0 === job.part ) {
 				const f = await focusTour( pages );
 				out.views.push( ...f.views );
+				f.left.length && miss( 'by keyboard', `past the most things reached by keyboard on one page: ${ counted( f.left ) }` );
 			}
 			return out;
 		}
@@ -181,7 +201,8 @@ export async function runJob( browser, surface, job ) {
 		out.views.push( ...p.views );
 		out.rows.push( ...p.rows );
 		out.pressed = p.pressed;
-		p.left.length && miss( 'pressing', `not pressed: ${ p.left.slice( 0, 12 ).join( '; ' ) }` );
+		p.left.length && miss( 'pressing', `not pressed: ${ counted( p.left ) }` );
+		p.spared.forEach( ( names, why ) => miss( 'pressing', `not pressed, as ${ why }: ${ counted( [ ...names ] ) }` ) );
 		if ( first.draft.items.some( ( i ) => 'field' === i.kind ) && ! surface.shopForm ) {
 			await pages.reload();
 			out.views.push( ...await searchNothing( pages, await viewsOf( pages ) ) );

@@ -18,6 +18,9 @@ import { judgeItems } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { brokenBy, judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
+import { LIMITS, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
+import { unfit } from '../lib/after-clone-fit.mjs';
+import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
 import { agreedOn, everywhere, ofSite } from '../lib/after-clone-agreed.mjs';
 import { ledApart, startIn } from '../lib/after-clone-scene.mjs';
@@ -679,4 +682,56 @@ test( 'a press after which things are gone says how many differ', () => {
 	const v = changed( was, now );
 	assert.match( String( v ), /1 things/ );
 	assert.doesNotMatch( String( v ), /\(0 things/ );
+} );
+
+// --- what was not read
+
+test( 'everything left unpressed is named, each once with its count, however many there are', () => {
+	const said1 = counted( [ ...Array.from( { length: 14 }, ( _, i ) => `Colour ${ i }` ), 'Saved', 'Saved', '' ] );
+	assert.match( said1, /Colour 13/ );
+	assert.match( said1, /Saved \(2 of them\)/ );
+	assert.match( said1, /a thing with no words/ );
+} );
+
+test( 'a control is spared for a reason that is said; a link to another page on both sides is no gap, nor is a button that is pressed', () => {
+	const c = ( words, more = {} ) => ( { words, tag: 'BUTTON', ...more } );
+	const why = ( d, k ) => whyNotPressed( { d, c: k }, /^remove/i );
+	assert.match( why( c( 'Remove' ), c( 'Remove' ) ), /remove something/ );
+	assert.match( why( c( 'Edit' ), c( 'Edit', { leaves: true } ) ), /link to another page on the clone only/ );
+	assert.match( why( c( 'Next', { off: true } ), c( 'Next' ) ), /cannot be pressed on the draft/ );
+	assert.match( why( c( 'Sort', { tag: 'SELECT', field: true } ), c( 'Sort', { tag: 'SELECT', field: true } ) ), /drawn by the browser/ );
+	assert.equal( why( c( 'Shop', { leaves: true } ), c( 'Shop', { leaves: true } ) ), null );
+	assert.equal( why( c( 'More' ), c( 'More' ) ), null );
+} );
+
+test( 'pages are pressed at the three widths, and a state the walker sets in the draft alone is looked for, never dropped', () => {
+	const cfg = { states: [ { name: 'rest' }, { name: 'topic chosen', draft: async () => {}, live: async () => {} } ], auto: {} };
+	const { jobs } = jobsOf( { key: 'help', cfg } );
+	assert.deepEqual( jobs.filter( ( j ) => 'press' === j.kind ).map( ( j ) => j.width ), [ 1440, 768, 375 ] );
+	assert.deepEqual( jobs.filter( ( j ) => 'alone' === j.kind ).map( ( j ) => j.state ), [ 'topic chosen' ] );
+	assert.equal( jobsOf( { key: 'help', cfg, act: false } ).missing[ 0 ].state, 'topic chosen' );
+} );
+
+test( 'a state set in the draft alone is found in the pressed view that shows it, and never taken for the page at rest when one line of it differs', () => {
+	const lines = Array.from( { length: 20 }, ( _, i ) => text( `Line ${ i }`, 10 + ( 30 * i ) ) );
+	const [ rest, pressed ] = [ page1( ...lines ), page1( ...lines, text( 'Thank you', 700 ) ) ];
+	const index = [ [ 'rest', rest ], [ 'after pressing "Send"', pressed ] ].map( ( [ state, side ] ) => ( { surface: 'help', width: 1440, state, side } ) );
+	const load = ( v ) => ( { draft: v.side } );
+	const alone = ( side ) => ( { surface: 'help', width: 1440, state: 'sent', shows: showing( side ) } );
+	assert.equal( readAs( alone( pressed ), index, load ), 'help|1440|after pressing "Send"' );
+	assert.equal( readAs( alone( pressed ), index.slice( 0, 1 ), load ), null );
+	assert.equal( readAs( alone( rest ), index, load ), 'help|1440|rest' );
+} );
+
+test( 'the list for a person has one row a page and reason, with every width and state', () => {
+	const list = toCheck( [ ...[ 375, 768 ].map( ( width ) => ( { surface: 'blog', state: 'rest', width, why: 'no such page' } ) ), { surface: 'blog', state: 'pressing', width: 375, why: 'no such page' }, ...LIMITS ] );
+	assert.deepEqual( list[ 0 ], { surface: 'blog', states: [ 'rest', 'pressing' ], widths: [ 375, 768 ], why: 'no such page' } );
+	assert.equal( list.length, 1 + LIMITS.length );
+} );
+
+test( 'a thing pointed at whose surroundings held as many more before is judged; one that emptied while it was pointed at is not', () => {
+	const of = ( n ) => page1( ...Array.from( { length: n }, ( _, i ) => text( `Line ${ i }`, 10 + ( 30 * i ) ) ) );
+	const v = { state: 'pointing at "Email"', draft: of( 4 ), clone: of( 25 ), base: { draft: of( 4 ), clone: of( 25 ) } };
+	assert.equal( unfit( v ), null );
+	assert.match( unfit( { ...v, base: { draft: of( 25 ), clone: of( 25 ) } } ), /too different an amount/ );
 } );
