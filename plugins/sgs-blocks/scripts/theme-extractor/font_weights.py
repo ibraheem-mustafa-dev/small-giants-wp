@@ -4,9 +4,10 @@ A VARIABLE font face must declare a weight RANGE ("300 900"). Declared as a sing
 browser synthesises bold for every weight above it, so the framework's own precedent
 (Inter "100 900", Fraunces "300 900", DM Sans "400 700") is always a range.
 
-The weight of a self-hosted variable face is decided from evidence in this order:
-  1. the range Google's own CSS response declares for the face (``font-weight: 400 900;``);
-  2. else the weights the draft's font ``<link>`` requests for that family (min and max);
+A face is declared for the range of weights the draft loads, so a heavier weight asked for on the page draws
+as it does on the draft. The weight of a self-hosted variable face is decided from evidence in this order:
+  1. the weights the draft's font ``<link>`` requests for that family (min and max, two or more);
+  2. else the range Google's own CSS response declares for the face (``font-weight: 400 900;``);
   3. else the weights measured as used for that family on the rendered draft.
 A STATIC face (Google refuses the variable-axis request) keeps the single weight it always had.
 
@@ -163,16 +164,18 @@ def _as_range(weights: list[int]) -> str | None:
 
 def choose_weight(block_weight: str, variable: bool, links: list, facts: dict | None,
                   family: str) -> tuple[str, str]:
-    """``(fontWeight, source)`` for the emitted fontFace. ``source`` is one of ``google-css``,
-    ``draft-link``, ``measured``, ``static`` (Google refused the variable axis) or ``single-weight``
-    (variable, but no evidence of a second weight)."""
-    if parse_range(block_weight):
-        return block_weight.strip(), "google-css"
-    if not variable:
+    """``(fontWeight, source)`` for the emitted fontFace. ``source`` is one of ``draft-link``, ``google-css``
+    (Google's own range, also when the link requests exactly it), ``measured``, ``static`` (Google refused
+    the variable axis) or ``single-weight`` (variable, but no evidence of a second weight)."""
+    google = block_weight.strip() if parse_range(block_weight) else None
+    if not variable and not google:
         return block_weight, "static"
-    for source, weights in (("draft-link", requested_weights(links, family)),
-                            ("measured", used_weights(facts, family))):
-        rng = _as_range(weights)
-        if rng:
-            return rng, source
+    requested = _as_range(requested_weights(links, family))
+    if requested:
+        return requested, "google-css" if requested == google else "draft-link"
+    if google:
+        return google, "google-css"
+    measured = _as_range(used_weights(facts, family))
+    if measured:
+        return measured, "measured"
     return block_weight, "single-weight"

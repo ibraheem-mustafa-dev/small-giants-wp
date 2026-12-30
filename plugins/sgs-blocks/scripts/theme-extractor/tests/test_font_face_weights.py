@@ -238,7 +238,7 @@ def test_retry_extents_run_in_order_after_the_link_extent(monkeypatch, tmp_path,
         PF_FILE: b"p",
     })
     faces, _ = run(PF, [OUTFIT_LINK], tmp_path)
-    assert faces[0]["fontWeight"] == "400 900"
+    assert faces[0]["fontWeight"] == "500 700"      # the draft's link, not the probed axis
     assert net.requested[1:4] == [pf_axis("100..900"), pf_axis("500..700"), pf_axis("400..900")]
 
 
@@ -252,7 +252,7 @@ def test_last_extent_300_700_is_tried_last(monkeypatch, tmp_path, real_fonts_sna
         PF_FILE: b"p",
     })
     faces, _ = run(PF, [OUTFIT_LINK], tmp_path)
-    assert faces[0]["fontWeight"] == "300 700"
+    assert faces[0]["fontWeight"] == "500 700"      # the draft's link, not the probed axis
     assert net.requested[1:5] == [pf_axis(e) for e in ("100..900", "500..700", "400..900", "300..700")]
 
 
@@ -283,7 +283,7 @@ def test_an_unreachable_network_is_not_retried(monkeypatch, tmp_path, real_fonts
 def test_playfair_shape_end_to_end_with_the_file_already_on_disk(monkeypatch, tmp_path,
                                                                  real_fonts_snapshot):
     """The re-extraction case: both woff2 files already exist, so nothing is downloaded, yet the
-    weights must still be decided (Playfair via the retry, Outfit via the full axis)."""
+    weights must still be decided, both from the draft's link (Playfair after the retry, Outfit after the full axis)."""
     baseline = json.loads((REPO / "theme/sgs-theme/theme.json").read_text(encoding="utf-8"))
     facts = json.loads((HERE / "fixtures/eye-care-computed-facts.json").read_text(encoding="utf-8"))
     for slug, name in (("outfit", "outfit-variable-latin.woff2"),
@@ -302,7 +302,7 @@ def test_playfair_shape_end_to_end_with_the_file_already_on_disk(monkeypatch, tm
     by_slug = {f["slug"]: f for f in baseline["settings"]["typography"]["fontFamilies"]}
     assert by_slug["heading"]["fontFace"][0]["fontWeight"] == "500 700"
     assert by_slug["display"]["fontFace"][0]["fontWeight"] == "500 700"
-    assert by_slug["body"]["fontFace"][0]["fontWeight"] == "100 900"
+    assert by_slug["body"]["fontFace"][0]["fontWeight"] == "300 600"
     assert PF_FILE not in net.requested and LATIN_URL not in net.requested
 
 
@@ -324,7 +324,7 @@ def test_a_link_on_another_host_is_never_fetched(monkeypatch, tmp_path, real_fon
     })
     faces, _ = run("Outfit", [evil], tmp_path)
     assert evil not in net.requested
-    assert faces[0]["fontWeight"] == "400 900"
+    assert faces[0]["fontWeight"] == "300 600"      # its requested weights are still what the draft loads
 
 
 # ── the bakery client's output stays byte-identical ────────────────────────────────────────────────────────────────
@@ -388,3 +388,28 @@ def test_parse_range():
     assert font_weights.parse_range("400 900") == (400, 900)
     assert font_weights.parse_range("400") is None
     assert font_weights.parse_range("500 500") is None
+
+
+# ── the draft's loaded range comes before Google's full axis ───────────────────────────────────
+def test_the_draft_links_weights_narrow_googles_full_axis(monkeypatch, tmp_path, real_fonts_snapshot):
+    """The draft loads 300 to 600 and Google's variable axis is 100..900: a face declared 100 900 draws a
+    700 heading heavier than the draft, which draws it at 600."""
+    host(monkeypatch, {
+        OUTFIT_LINK: face("Outfit", "300", LATIN_URL),    # discrete request: one weight per block
+        AXIS_OUTFIT: face("Outfit", "100 900", LATIN_URL),
+        LATIN_URL: b"x",
+    })
+    faces, trace = run("Outfit", [OUTFIT_LINK], tmp_path)
+    assert faces[0]["fontWeight"] == "300 600"
+    assert trace[-1]["weight_source"] == "draft-link"
+
+
+@pytest.mark.parametrize("block, variable, links, expected", [
+    ("100 900", True, ["https://x/css2?family=Lobster+Two:wght@400;500"], ("400 500", "draft-link")),
+    ("300 900", True, ["https://x/css2?family=Lobster+Two:wght@300..900"], ("300 900", "google-css")),
+    ("100 900", True, ["https://x/css2?family=Lobster+Two:wght@700"], ("100 900", "google-css")),  # one weight
+    ("100 900", True, [], ("100 900", "google-css")),
+    ("400", False, ["https://x/css2?family=Lobster+Two:wght@400;700"], ("400", "static")),  # static keeps one
+])
+def test_weight_evidence_order(block, variable, links, expected):
+    assert font_weights.choose_weight(block, variable, links, None, "Lobster Two") == expected
