@@ -208,6 +208,17 @@ if ( ! function_exists( 'sgs_account_order_again_lines' ) ) {
 					);
 				}
 			}
+			// Pick-and-mix choices saved with the order line, in the shape the cart proxy's `picks` argument takes. A line
+			// without them is sent bare, and the proxy refuses a product that needs them, so the link is followed instead.
+			$picks = is_callable( array( $item, 'get_meta' ) ) ? $item->get_meta( '_sgs_picks', true ) : array();
+			foreach ( is_array( $picks ) ? $picks : array() as $group => $counts ) {
+				foreach ( (array) $counts as $slug => $count ) {
+					$line['picks'][ (string) $group ][] = array(
+						'slug'  => (string) $slug,
+						'count' => (int) $count,
+					);
+				}
+			}
 			$lines[] = $line;
 		}
 		return $lines;

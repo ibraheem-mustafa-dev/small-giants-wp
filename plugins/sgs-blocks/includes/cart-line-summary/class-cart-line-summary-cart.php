@@ -206,6 +206,12 @@ final class Cart_Line_Summary_Cart {
 	public static function copy_to_order_line_item( \WC_Order_Item_Product $item, string $cart_item_key, array $values, \WC_Order $order ): void {
 		unset( $cart_item_key, $order );
 
+		// The accepted pick-and-mix choices (Configurator_Picks::KEY), hidden on the order: "order again" sends them back
+		// (sgs_account_order_again_lines).
+		if ( ! empty( $values['sgs_picks'] ) && \is_array( $values['sgs_picks'] ) ) {
+			$item->add_meta_data( '_sgs_picks', $values['sgs_picks'], true );
+		}
+
 		$lines   = sgs_cart_line_summary_for_cart_item( $values );
 		$named   = sgs_cart_line_summary_name_part( $values );
 		$product = $values['data'] ?? null;

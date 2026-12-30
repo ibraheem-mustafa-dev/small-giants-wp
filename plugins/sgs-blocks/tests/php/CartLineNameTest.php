@@ -117,6 +117,15 @@ final class CartLineNameTest extends TestCase {
 		$this->assertSame( array( 'Zookies - 20', 'Pack size: 20' ), $this->run_php( array(), $body ), 'unset leaves the order as WooCommerce writes it' );
 	}
 
+	public function test_the_purchased_line_saves_the_accepted_picks(): void {
+		$body = ' class WC_Order { } class WC_Order_Item { } class WC_Order_Item_Product extends WC_Order_Item { public $meta = array(); public function set_name( $n ) { }'
+			. ' public function add_meta_data( $k, $v, $u = false ) { $this->meta[ $k ] = $v; } }'
+			. ' $line = new WC_Order_Item_Product();'
+			. ' \SGS\Blocks\Cart_Line_Summary_Cart::copy_to_order_line_item( $line, "k", array( "data" => new Product(), "sgs_picks" => array( "pa_flavour" => array( "lemon" => 6, "plum" => 14 ) ) ), new WC_Order() );'
+			. ' $out = $line->meta;';
+		$this->assertSame( array( '_sgs_picks' => array( 'pa_flavour' => array( 'lemon' => 6, 'plum' => 14 ) ) ), $this->run_php( array(), $body ), 'saved under a hidden key, on a line with no summary too' );
+	}
+
 	public function test_the_wording_stores_the_two_new_keys_as_plain_text(): void {
 		$out = $this->run_php( array(), '$out = \SGS\Blocks\sgs_cart_line_summary_wording_normalise( array( "nameAttribute" => "Pack Size", "nameFormat" => "{name} · {value} pack<script>" ) );' );
 		$this->assertSame( 'pack-size', $out['nameAttribute'] );

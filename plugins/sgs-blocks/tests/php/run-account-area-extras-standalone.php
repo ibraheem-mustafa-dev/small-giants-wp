@@ -174,6 +174,20 @@ ok(
 	) === sgs_account_order_again_lines( new Again_Order() ),
 	'4b again: simple and variation lines, an open attribute takes the chosen value, a deleted product is left out'
 );
+class Picked_Item extends Again_Item {
+	public function get_meta( $k ) { return '_sgs_picks' === $k ? array( 'pa_flavour' => array( 'lemon' => 6, '12' => 0 ) ) : ''; }
+}
+class Picked_Order { public function get_items() { return array( new Picked_Item( 4, 0 ) ); } }
+ok(
+	array(
+		array(
+			'id'       => 4,
+			'quantity' => 2,
+			'picks'    => array( 'pa_flavour' => array( array( 'slug' => 'lemon', 'count' => 6 ), array( 'slug' => '12', 'count' => 0 ) ) ),
+		),
+	) === sgs_account_order_again_lines( new Picked_Order() ),
+	'4b again: the picks saved with the order line are sent back in the shape the cart proxy takes'
+);
 $html = sgs_account_order_detail_html( $o, array( 'orderDetailOrderAgain' => true ) );
 ok( str_contains( $html, 'data-sgs-again-url="https://example.test/wp-json/sgs/v1/cart/add-item"' ) && str_contains( $html, 'data-sgs-again-done="In your basket' ) && str_contains( $html, 'od-again-status" role="status"' ), '4b again: the link carries the items and the words for after' );
 
