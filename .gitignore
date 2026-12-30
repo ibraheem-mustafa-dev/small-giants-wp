@@ -211,3 +211,6 @@ sites/*/build/intake/intake.prev.json
 sites/*/build/qa/fill-reads/
 scripts/computed-route/.draft-internet/
 scripts/computed-route/.draft-reads/
+
+# The check before a clone (scripts/computed-route/tools/value-check.mjs): frozen records, code sides, draft readings and saved results of one machine.
+scripts/computed-route/.value-check/
