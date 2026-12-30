@@ -47,6 +47,7 @@ function setRoot( [ find, not ] ) {
 		// The page drew another part in the root's place (signing in does): that part is read, not what stood beside it all along.
 		window.__visitorRoot = [ ...home.of.children ].filter( ( e ) => shown( e ) && ! home.beside.includes( e ) ).sort( ( a, b ) => b.getBoundingClientRect().height - a.getBoundingClientRect().height )[ 0 ] ?? null;
 	}
+	window.__pageRoot = window.__visitorRoot;
 	window.__visitorNot = ( not ?? [] ).flatMap( ( s ) => {
 		try {
 			return [ ...document.querySelectorAll( s ) ];
@@ -56,7 +57,8 @@ function setRoot( [ find, not ] ) {
 	} );
 	return { found: all.length, shown: !! window.__visitorRoot };
 }
-const outside = () => window.__visitorSeen.map( ( e, i ) => ( ( window.__visitorNot ?? [] ).some( ( x ) => x.contains( e ) ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
+// A layer being read can lie inside such a part, and is read whole.
+const outside = () => window.__visitorSeen.map( ( e, i ) => ( ( window.__visitorNot ?? [] ).some( ( x ) => x.contains( e ) && ! x.contains( window.__visitorRoot ) ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
 
 // In-page: what still says it is loading. A placeholder drawn for good is the page itself, so the wait has an end.
 const loading = () => [ ...document.querySelectorAll( '[class*="skeleton"],[aria-busy="true"],[class*="is-loading"]' ) ].filter( ( e ) => {

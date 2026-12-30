@@ -2,7 +2,7 @@
 // still shows it. An item is answered only through a tie: what on the page it is about, and which kinds of difference would show it still
 // stands. Ties are read from the records (after-clone-ties.mjs), or written once by a person in
 // sites/<client>/build/qa/register-ties.json: { "<id>": [ { surface, what, name?, part?, ref?, state?, list? } ] }, where `what`, `name` and
-// `state` are patterns; an item tied by hand is answered from that tie alone, on every later clone. An item with no tie is "could not be
+// `state` are patterns and `list` is part of the name of the list it is on (one id can stand on two); an item tied by hand is answered from that tie alone, on every later clone. An item with no tie is "could not be
 // checked", with what the reading says of the words it quotes, for a person to finish.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,9 +61,9 @@ export function itemsFor( { root, client, build = path.join( root, 'sites', clie
 		}
 	}
 	return out.map( ( { found, ...i } ) => {
-		const hand = ties[ i.id ] && ( ! ties[ i.id ][ 0 ]?.list || i.list.includes( ties[ i.id ][ 0 ].list ) ) ? ties[ i.id ] : null;
-		const tie = hand ?? ( 'register' === i.list ? recorded[ i.id ] : found );
-		return tie?.length ? { ...i, ties: tie, loose: ! hand && 'register' !== i.list, by: hand ? 'a tie a person wrote' : 'register' === i.list ? 'the draft element its record names' : 'the rows its cause record answered' } : i;
+		const hand = ( ties[ i.id ] ?? [] ).filter( ( t ) => ! t.list || i.list.includes( t.list ) );
+		const tie = hand.length ? hand : ( 'register' === i.list ? recorded[ i.id ] : found );
+		return tie?.length ? { ...i, ties: tie, loose: ! hand.length && 'register' !== i.list, by: hand.length ? 'a tie a person wrote' : 'register' === i.list ? 'the draft element its record names' : 'the rows its cause record answered' } : i;
 	} );
 }
 

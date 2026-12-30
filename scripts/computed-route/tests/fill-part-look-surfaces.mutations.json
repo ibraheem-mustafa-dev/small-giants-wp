@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', SITE_CHECK ];",
-		"replace": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk', SITE_CHECK ];",
+		"find": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', 'check', SITE_CHECK ];",
+		"replace": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk', 'check', SITE_CHECK ];",
 		"why": "the shop-look stage is back in the list of stages"
 	}
 ]

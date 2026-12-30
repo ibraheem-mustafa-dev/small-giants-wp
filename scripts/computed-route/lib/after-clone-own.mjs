@@ -81,27 +81,31 @@ function wholePrices( items ) {
 }
 
 // One side writes a line in pieces (a date, then what follows it) the other writes whole: the pieces are one where they look alike.
+// A mark between two pieces (a dot) is not read as words, so the pieces may stand a mark's width and its two spaces apart.
 function wholeLines( items, others ) {
 	const flat = ( v ) => say( v ).replace( / /g, '' );
+	const bare = ( v ) => flat( v ).replace( /[^\p{L}\p{N}\p{Sc}]/gu, '' );
 	const words = items.filter( ( i ) => 'words' === i.kind );
 	const own = new Set( words.map( ( i ) => flat( i.name ) ) );
-	const wanted = new Set( others.filter( ( i ) => 'words' === i.kind && ! own.has( flat( i.name ) ) ).map( ( i ) => flat( i.name ) ) );
+	const whole = others.filter( ( i ) => 'words' === i.kind && ! own.has( flat( i.name ) ) ).map( ( i ) => i.name );
+	const wanted = new Set( whole.map( flat ) );
+	const wantedBare = new Set( whole.map( bare ).filter( Boolean ) );
 	const gone = new Map();
 	for ( const i of words ) {
 		let [ run, text ] = [ [ i ], flat( i.name ) ];
 		while ( ! gone.has( i ) && run.length < 6 ) {
 			const end = run.at( -1 );
-			const next = words.find( ( o ) => ! gone.has( o ) && ! run.includes( o ) && o.x - end.x - end.w > -2 && o.x - end.x - end.w < Math.max( 8, end.h * 0.6 ) && Math.abs( o.y + o.h / 2 - end.y - end.h / 2 ) < 3 && [ 'size', 'weight', 'font', 'colour', 'line', 'slant' ].every( ( p ) => reads( p, o[ p ], i[ p ] ) ) );
+			const next = words.find( ( o ) => ! gone.has( o ) && ! run.includes( o ) && o.x - end.x - end.w > -2 && o.x - end.x - end.w < Math.max( 8, end.h * 1.2 ) && Math.abs( o.y + o.h / 2 - end.y - end.h / 2 ) < 3 && [ 'size', 'weight', 'font', 'colour', 'line', 'slant' ].every( ( p ) => reads( p, o[ p ], i[ p ] ) ) );
 			if ( ! next ) {
 				break;
 			}
 			run = [ ...run, next ];
 			text += flat( next.name );
-			if ( wanted.has( text ) ) {
+			if ( wanted.has( text ) || ( bare( next.name ) && bare( i.name ) && wantedBare.has( bare( text ) ) ) ) {
 				const y = Math.min( ...run.map( ( o ) => o.y ) );
-				const whole = { ...i, name: run.map( ( o ) => o.name ).join( ' ' ), y, w: next.x + next.w - i.x, h: Math.max( ...run.map( ( o ) => o.y + o.h ) ) - y };
+				const line = { ...i, name: run.map( ( o ) => o.name ).join( ' ' ), y, w: next.x + next.w - i.x, h: Math.max( ...run.map( ( o ) => o.y + o.h ) ) - y };
 				run.forEach( ( o ) => gone.set( o, null ) );
-				gone.set( i, whole );
+				gone.set( i, line );
 			}
 		}
 	}

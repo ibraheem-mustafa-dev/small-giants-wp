@@ -14,7 +14,7 @@ export const PROPERTIES = {
 	border: [ 'border', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-style', 'border-bottom-style', 'outline' ],
 	corners: [ 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius' ], shadow: [ 'box-shadow' ], weight: [ 'font-weight' ], font: [ 'font-family' ], slant: [ 'font-style' ],
 	spacing: [ 'letter-spacing' ], caps: [ 'text-transform' ], line: [ 'text-decoration-line', 'text-decoration' ], opacity: [ 'opacity' ], fit: [ 'object-fit' ], turn: [ 'transform', 'rotate' ], hinted: [ 'placeholder' ], hint: [ 'placeholder', '::placeholder', 'color' ], value: [ 'value' ], filter: [ 'filter' ], cut: [ 'overflow' ], words: [ 'text', 'content' ], pads: [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
-	'mouse shape': [ 'cursor' ], 'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
+	'mouse shape': [ 'cursor' ], 'focus ring': [ 'outline', 'outline-width', 'outline-color', 'outline-offset', 'outline-style' ], 'moves when pointed at': [ 'transform', 'translate', 'scale', 'top' ], drawing: [ 'icon', 'src' ], 'picture shown': [ 'src', 'object-position', 'image' ],
 	'missing on the clone': [ 'presence', 'display', 'text' ], 'not in the draft': [ 'presence', 'display', 'text' ],
 };
 const partName = ( cls ) => ( /__([a-z0-9-]+)/.exec( cls ?? '' )?.[ 1 ] ?? '' );
@@ -37,7 +37,7 @@ function coversSize( prop, row ) {
 export function agreed( entries, row, { width, state } ) {
 	const props = PROPERTIES[ row.what ] ?? [];
 	const part = partName( row.part );
-	const hover = /^pointing/.test( state );
+	const hover = /pointing at "[^"]*"$/.test( state );
 	for ( const e of entries ) {
 		const m = /^(?:style:|box:)?([\w-]+)(?:\s+"(.+)")?$/.exec( e.property ?? '' );
 		const prop = '*' === e.property ? '*' : m?.[ 1 ];
@@ -109,6 +109,12 @@ export function actedFaults( view ) {
 		said.add( `${ from }|${ to }` );
 		rows.push( { kind: i.kind, region: i.region, name: i.name || view.on.name, what: 'moves when pointed at', draft: from, clone: to, at: Math.round( i.y ), ref: j.id?.ref ?? '', block: j.id?.block ?? '', part: j.id?.part ?? '' } );
 	}
+	// A draft that leaves the ring to the browser has designed none: any ring will do.
+	const ring = view.on.ring;
+	if ( ring && ring[ 0 ] !== ring[ 1 ] && ( 'none' === ring[ 1 ] || /px/.test( ring[ 0 ] ) ) ) {
+		const i = draft.items.find( ( x ) => x.name && view.on.name.startsWith( x.name ) ) ?? draft.items[ 0 ];
+		rows.push( { kind: 'control', region: i?.region ?? 'page', name: view.on.name, what: 'focus ring', draft: ring[ 0 ], clone: ring[ 1 ], at: Math.round( i?.y ?? 0 ), ref: '', block: '', part: '' } );
+	}
 	return rows.map( ( r ) => ( { ...r, ref: r.ref || view.on.ref, block: r.block || view.on.block, part: r.part || view.on.part } ) );
 }
 
@@ -124,7 +130,7 @@ export function viewFaults( view ) {
 }
 function facts( view ) {
 	if ( view.base ) {
-		return { rows: actedFaults( view ), knockOn: 0 };
+		return { rows: actedFaults( view ), knockOn: 0, pairs: [] };
 	}
 	const f = ownFaults( view.draft, view.clone );
 	return view.held ? { rows: f.rows.filter( ( r ) => r.box?.some( ( b ) => b?.held ) ), knockOn: 0 } : f;

@@ -314,11 +314,25 @@ export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 
 }
 const window_read = () => window.__readVisitor( { full: true } );
 
-// Puts the cursor in one field of each kind.
-export async function focusTour( pages, first, { most = 6 } = {} ) {
+// In-page: the ring drawn round what the keyboard has reached, on the thing itself or on what it sits in.
+function ringOf( id ) {
+	for ( let e = window.__pressed[ id ], i = 0; e && i < 4; e = e.parentElement, i++ ) {
+		const c = getComputedStyle( e );
+		if ( 'none' !== c.outlineStyle && parseFloat( c.outlineWidth ) > 0 && ! /, 0\)$|^transparent$/.test( c.outlineColor ) ) {
+			return 'auto' === c.outlineStyle ? 'the browser\'s own' : `${ c.outlineWidth } ${ c.outlineStyle } ${ c.outlineColor }, ${ c.outlineOffset } out`;
+		}
+	}
+	return 'none';
+}
+
+// Goes with the keyboard to one field, button and link of each kind.
+export async function focusTour( pages, first, { most = 24 } = {} ) {
 	const out = { views: [], left: [] };
 	const seen = new Set();
-	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => v.d.field && v.c.field && ! seen.has( `${ v.d.tag }${ v.c.part }${ v.c.cls }` ) && seen.add( `${ v.d.tag }${ v.c.part }${ v.c.cls }` ) );
+	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => v.d.field === v.c.field && ! v.d.off && ! v.c.off && ! seen.has( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) && seen.add( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) ).sort( ( a, b ) => b.d.field - a.d.field );
+	// A page that has seen the keyboard used shows its rings.
+	await both( ( s ) => pages[ s ].page.keyboard.press( 'Tab' ) );
+	list.slice( most ).forEach( ( v ) => out.left.push( v.d.words ) );
 	for ( const v of list.slice( 0, most ) ) {
 		const at = await both( ( s ) => pages[ s ].page.evaluate( zoneOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		if ( ! at[ 0 ] || ! at[ 1 ] ) {
@@ -328,7 +342,8 @@ export async function focusTour( pages, first, { most = 6 } = {} ) {
 		await both( ( s ) => pages[ s ].page.evaluate( ( id ) => window.__pressed[ id ].focus( { preventScroll: true } ), v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		await both( ( s ) => quiet( pages[ s ].page, 60, 800 ) );
 		const on = await both( ( s ) => pages[ s ].page.evaluate( window_read ) );
-		out.views.push( { state: 'typing in the field', draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words } } );
+		const ring = await both( ( s ) => pages[ s ].page.evaluate( ringOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		out.views.push( { state: v.d.field ? 'typing in the field' : `reaching "${ v.d.words || v.part || v.d.tag.toLowerCase() }" by keyboard`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words, ring } } );
 	}
 	await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
 	return out;
@@ -394,12 +409,14 @@ export async function signInDraft( pages, address ) {
 
 // The clone keeps some parts of a page at an address of their own under the page's (an account's orders, a forgotten password) where the draft
 // changes in place: each is opened by its own link on the clone and by the same button on the draft. `start` puts both back at the first part.
-export async function followTour( pages, { start, trail = '', most = 10, never = NEVER } ) {
+export async function followTour( pages, { start, trail = '', most = 10, never = NEVER, inPlace = false, point = 0 } ) {
 	const out = { views: [], left: [] };
 	const seen = new Set();
 	const under = ( v ) => {
 		const [ to, now ] = [ v.c.href, pages.clone.page.url() ].map( ( u ) => ( URL.canParse( u ) ? new URL( u ) : null ) );
-		return to && now && to.origin === now.origin && ! to.hash && to.pathname !== now.pathname && to.pathname.startsWith( pages.under ) && ! never.test( v.d.words ) && ! never.test( v.c.words ) && ! /log-?out/i.test( to.href ) ? to.pathname.replace( /\d+/g, '#' ) : '';
+		const place = to && now && to.origin === now.origin && ! to.hash && to.pathname.startsWith( pages.under ) && ! /log-?out|add-to-cart|remove_item|_wpnonce/i.test( to.href ) && ! never.test( v.d.words ) && ! never.test( v.c.words );
+		const other = place && ( to.pathname !== now.pathname || ( ! v.d.leaves && to.search !== now.search ) );
+		return other && ! ( inPlace && ( v.d.leaves || '/' === pages.under ) ) ? `${ to.pathname }${ to.pathname === now.pathname ? to.search : '' }`.replace( /\d+/g, '#' ) : '';
 	};
 	const linked = async ( views ) => ( await controlsOf( pages, views ) ).map( ( v ) => ( { ...v, path: under( v ) } ) ).filter( ( v ) => v.path && ! seen.has( v.path ) );
 	const follow = async ( v, state ) => {
@@ -410,6 +427,10 @@ export async function followTour( pages, { start, trail = '', most = 10, never =
 		await pages.reroot();
 		const views = await viewsOf( pages );
 		out.views.push( { state, ...views } );
+		if ( point ) {
+			const h = await hoverTour( pages, views, { most: point } );
+			out.views.push( ...h.views.map( ( x ) => ( { ...x, state: `${ state }, ${ x.state }` } ) ) );
+		}
 		return views;
 	};
 	const first = await viewsOf( pages );
