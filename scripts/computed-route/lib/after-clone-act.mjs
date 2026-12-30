@@ -131,12 +131,15 @@ const steady = ( page, same = 260, most = 5000 ) => page.evaluate( async ( { sam
 	}
 }, { same, most } ).catch( () => {} );
 const shapeOf = ( i ) => JSON.stringify( [ i.kind, i.name, i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] );
-const still = ( i ) => ! i.moving && ! i.roughly;
-// What a press changed, in words: '' when nothing did.
+const restless = ( i ) => !! ( i.moving || i.roughly );
+const whose = ( i ) => JSON.stringify( [ i.kind, i.name, i.id?.block, i.id?.part ] );
+// What a press changed, in words: '' when nothing did. A thing that moves by itself in either reading (a strip that drifts while the page is
+// at its top, and stood still when it was read first) is no answer to the press.
 export function changed( was, now ) {
+	const stirs = new Set( [ was, now ].flatMap( ( r ) => r.items.filter( restless ).map( whose ) ) );
 	const [ a, b ] = [ was, now ].map( ( r ) => {
 		const by = new Map();
-		r.items.filter( still ).forEach( ( i ) => by.set( shapeOf( i ), [ ...( by.get( shapeOf( i ) ) ?? [] ), i ] ) );
+		r.items.filter( ( i ) => ! restless( i ) && ! stirs.has( whose( i ) ) ).forEach( ( i ) => by.set( shapeOf( i ), [ ...( by.get( shapeOf( i ) ) ?? [] ), i ] ) );
 		return by;
 	} );
 	const unmet = ( from, to ) => [ ...from ].flatMap( ( [ k, list ] ) => list.filter( ( i ) => ! ( to.get( k ) ?? [] ).some( ( o ) => [ 'x', 'w', 'h' ].every( ( p ) => Math.abs( o[ p ] - i[ p ] ) < 2 ) ) ) );
@@ -499,7 +502,8 @@ export async function focusTour( pages, { most = 24 } = {} ) {
 		}
 		const base = await both( ( s ) => spot( pages[ s ].page ) );
 		await both( ( s ) => pages[ s ].page.evaluate( reach, v[ 'draft' === s ? 'd' : 'c' ].id ) );
-		await both( ( s ) => quiet( pages[ s ].page, 60 ) );
+		// What opens for the keyboard can be put on the page by a script a little later.
+		await both( ( s ) => quiet( pages[ s ].page, 250 ) );
 		const on = await both( ( s ) => spot( pages[ s ].page ) );
 		const ring = await both( ( s ) => pages[ s ].page.evaluate( ringOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		out.views.push( { state: v.d.field ? 'typing in the field' : `reaching "${ v.d.words || v.part || v.d.tag.toLowerCase() }" by keyboard`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words, ring } } );

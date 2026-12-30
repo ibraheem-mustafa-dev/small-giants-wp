@@ -141,15 +141,25 @@ export const quiet = async ( page, least = 200, most = 6000 ) => {
 export async function settle( page, { scroll = true } = {} ) {
 	await page.evaluate( async ( scroll ) => {
 		await Promise.race( [ Promise.all( [ ...document.fonts ].map( ( f ) => f.load().catch( () => {} ) ) ), new Promise( ( r ) => setTimeout( r, 5000 ) ) ] );
+		// A picture fetched only once it is near is waited for where it stands: arriving later it would push down what is under it, as if a press had.
+		const till = performance.now() + 8000;
+		const pictures = async () => {
+			const [ list, near ] = [ [ ...document.images ].filter( ( i ) => ! i.complete ), ( r ) => r.bottom >= 0 && r.top <= innerHeight && r.right >= 0 && r.left <= innerWidth ];
+			while ( performance.now() < till && list.some( ( i ) => ! i.complete && i.checkVisibility() && near( i.getBoundingClientRect() ) ) ) {
+				await new Promise( ( r ) => setTimeout( r, 50 ) );
+			}
+		};
 		if ( scroll ) {
 			// What comes in when it is scrolled to is told so by a drawn frame: a busy machine draws none for a while, so each stop waits for two.
 			const drawn = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), new Promise( ( r ) => setTimeout( r, 2000 ) ) ] );
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += 600 ) {
 				window.scrollTo( { top: y, behavior: 'instant' } );
 				await Promise.all( [ drawn(), new Promise( ( r ) => setTimeout( r, 60 ) ) ] );
+				await pictures();
 			}
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		}
+		await pictures();
 	}, scroll );
 	scroll && await page.mouse.move( 0, 0 );
 	let busy = 0;

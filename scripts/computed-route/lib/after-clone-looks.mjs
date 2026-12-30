@@ -90,7 +90,8 @@ export async function readLooks( wanted ) {
 			return null;
 		}
 	};
-	// Where the picture itself lies in an element it does not fill: its size, and how far its middle is from the element's. Null where it fills it.
+	// Where the picture itself lies in an element it does not fill: its size, and how far its middle is from the element's. Null where it fills it,
+	// to the whole pixel a browser rounds a picture's own size down to.
 	const lies = ( e, natural, back ) => {
 		const c = getComputedStyle( e );
 		const v = ( p ) => parseFloat( c[ p ] ) || 0;
@@ -117,7 +118,7 @@ export async function readLooks( wanted ) {
 			const [ w, h ] = [ long( a, W ), long( z, H ) ];
 			size = null === w && null === h ? by( 1 ) : [ w ?? h * nw / nh, h ?? w * nh / nw ];
 		}
-		if ( ! size || size.some( ( x ) => ! ( x > 1 ) ) || ( size[ 0 ] > W - 1 && size[ 1 ] > H - 1 ) || ( back && ( size[ 0 ] < W - 1 && /^repeat(-x)?$/.test( c.backgroundRepeat ) || size[ 1 ] < H - 1 && /^repeat(-y)?$/.test( c.backgroundRepeat ) ) ) ) {
+		if ( ! size || size.some( ( x ) => ! ( x > 1 ) ) || ( size[ 0 ] > W - 1.01 && size[ 1 ] > H - 1.01 ) || ( back && ( size[ 0 ] < W - 1 && /^repeat(-x)?$/.test( c.backgroundRepeat ) || size[ 1 ] < H - 1 && /^repeat(-y)?$/.test( c.backgroundRepeat ) ) ) ) {
 			return null;
 		}
 		const at = ( back ? c.backgroundPosition.split( ',' )[ 0 ] : c.objectPosition ).split( ' ' );
