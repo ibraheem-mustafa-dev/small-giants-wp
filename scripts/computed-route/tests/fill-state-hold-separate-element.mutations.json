@@ -1,5 +1,8 @@
 [
-	{ "file": "lib/fill-state.mjs", "find": "return slots.filter( ( p ) => ! separate.some(", "replace": "return slots.filter( () => true || ! separate.some(", "why": "a slot inside another target's element is written through again, so the step counter's colour reaches the Next button's hover label" },
-	{ "file": "lib/fill-state.mjs", "find": "|| LOOSE( p ).startsWith( `${ other } > ` )", "replace": "", "why": "only the separate element's own slot is left to it, so the counter's colour reaches the label span inside the Next button" },
-	{ "file": "lib/fill-state.mjs", "find": "[ ...apart ].filter( ( other ) => ! nested( other, slot ) )", "replace": "[ ...apart ]", "why": "an element holding the held one, or inside it, is taken for a separate one, so a hold never reaches a setting they share" }
+	{ "file": "lib/fill-state.mjs", "find": "alternateSlots( cal, prop, rest ).filter( mine )", "replace": "alternateSlots( cal, prop, rest )", "why": "a part drawn beside the held element is written through again, so a date's colour is saved in the organisation's hover setting" },
+	{ "file": "lib/fill-state.mjs", "find": "wrote( attr ) || mine( p )", "replace": "true", "why": "a saved organisation colour carries the date's hold into the organisation's hover setting" },
+	{ "file": "lib/fill-state.mjs", "find": "wrote( attr ) || mine( p )", "replace": "mine( p )", "why": "a setting the element itself wrote no longer holds it where its record was measured on another frame" },
+	{ "file": "lib/fill-state.mjs", "find": "nested( p, slot ) || ( partOf( p ) === partOf( slot ) && ! inSeparate( p ) )", "replace": "nested( p, slot )", "why": "one part drawn in two places is taken for two, so its own setting no longer holds it" },
+	{ "file": "lib/fill-state.mjs", "find": "nested( p, slot ) || ( partOf( p ) === partOf( slot ) && ! inSeparate( p ) )", "replace": "partOf( p ) === partOf( slot )", "why": "an element no longer holds a setting that paints a part inside it" },
+	{ "file": "lib/fill-state.mjs", "find": "partOf( slot ) && ! inSeparate( p )", "replace": "partOf( slot )", "why": "the same part inside another element the draft shows is held from this one" }
 ]
