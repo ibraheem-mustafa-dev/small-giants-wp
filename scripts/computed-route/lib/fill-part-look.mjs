@@ -41,7 +41,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
 // of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
 const PART_PROPS = [
-	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'align-self', 'position', 'right', 'bottom', 'font-variant-numeric', 'background-size', 'cursor',
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'flex-wrap', 'overflow-x', 'scrollbar-width', 'align-self', 'position', 'right', 'bottom', 'font-variant-numeric', 'background-size', 'cursor',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
@@ -1246,6 +1246,10 @@ export const controlHeight = ( byWidth ) => statedAcross( byWidth, ( i ) => {
 	return [ 'button', 'a' ].includes( i.tag ) ? stated ?? '' : '';
 } );
 
+// A part's look that hides the scroll bar of a row sliding sideways (lib/fill-part-css.mjs writes both engines' rules).
+export const HIDDEN_BAR = '(hidden-bar)';
+const hidBar = ( i ) => /^(auto|scroll)$/.test( clean( i.styles?.[ 'overflow-x' ] ) ) && 'none' === clean( i.styles?.[ 'scrollbar-width' ] );
+
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
 // A tick's size, gap and margin land on the part's live selector, else the one `beyondSettings` names for it.
@@ -1263,6 +1267,10 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {}, 
 			[ 'margin', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:margin' ] ), { token: 'margin', inner: 'input[type="checkbox"]' } ],
 		].flatMap( ( [ property, draft, how ] ) => ( draft ? [ { block, part, selector: how.token ? tickSelector( part ) : live[ part ] ?? null, property, draft, state: 'rest', ...how, ...where( part ) } ] : [] ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
+		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
+			const draft = Object.fromEntries( WIDTHS.filter( ( w ) => byWidth[ w ]?.length ).map( ( w ) => [ w, byWidth[ w ].every( hidBar ) ? 'none' : null ] ) );
+			return live[ part ] && Object.values( draft ).includes( 'none' ) ? [ { block, part, selector: live[ part ], property: HIDDEN_BAR, draft, state: 'rest', ...where( part ) } ] : [];
+		} ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
 			const mark = iconMarkOf( byWidth );
 			return mark && live[ part ] ? [ { block, part, selector: live[ part ], property: ICON_MARK, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, mark ] ) ), state: 'rest', ...where( part ) } ] : [];

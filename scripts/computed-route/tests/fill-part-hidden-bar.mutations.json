@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'overflow-x', 'scrollbar-width', 'align-self'",
+		"replace": "'overflow-x', 'align-self'",
+		"why": "the draft's hidden bar is never read"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "&& 'none' === clean( i.styles?.[ 'scrollbar-width' ] );",
+		"replace": "&& true;",
+		"why": "a bar the draft shows is hidden"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "/^(auto|scroll)$/.test( clean( i.styles?.[ 'overflow-x' ] ) ) && ",
+		"replace": "",
+		"why": "a piece the draft does not slide gets the rule"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "/^(auto|scroll)/.test( painted[ 'overflow-x' ] ?? painted.overflow ?? '' ) && ",
+		"replace": "",
+		"why": "a piece the block does not make slide gets the rule"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "! stated && ",
+		"replace": "",
+		"why": "a second writer for a bar already stated"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "&& ! blockSchema( block )?.scrollbarStyle",
+		"replace": "",
+		"why": "a block with a bar setting gets a rule as well"
+	}
+]

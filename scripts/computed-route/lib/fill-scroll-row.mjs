@@ -121,6 +121,12 @@ const slides = ( styles ) => {
 		|| ( GRID.test( display ) && /^column\b/.test( styles[ 'grid-auto-flow' ] ?? '' ) ) );
 };
 
+// The rules that hide the scroll bar of `selector` in both engines, at `widths` of the `readAt` widths the row was read at.
+export function hiddenBarCss( selector, widths, readAt ) {
+	const body = `${ selector } { scrollbar-width: none; } ${ selector }::-webkit-scrollbar { display: none; }`;
+	return widths.length === readAt.length ? body : tierRanges( widths ).map( ( range ) => mediaRule( range, body ) ).join( ' ' );
+}
+
 // Where the draft hides the scrollbar of a row that slides, the rule goes in the block's own Custom CSS on the element that
 // slides (Spec 48 FR-48-109): the one part the framework DB places the block's sideways overflow on, which is not the block's
 // outer box. A block with a scrollbar setting keeps using it.
@@ -152,8 +158,7 @@ function hiddenBar( st, rec, ref ) {
 	// Directly under the block's root where its own stylesheet says so, which leaves a nested block of the same kind alone.
 	const child = rows.some( ( r ) => new RegExp( `>\\s*\\.${ part }$` ).test( r.selector ?? '' ) );
 	const selector = `& ${ child ? '> ' : '' }.${ part }`;
-	const body = `${ selector } { scrollbar-width: none; } ${ selector }::-webkit-scrollbar { display: none; }`;
-	const css = widths.length === readAt.length ? body : tierRanges( widths ).map( ( range ) => mediaRule( range, body ) ).join( ' ' );
+	const css = hiddenBarCss( selector, widths, readAt );
 	const written = [];
 	for ( const { attr, value, prop } of scopedCssPuts( node, { css, label: "Scrollbar: hidden on the row that slides, as the draft's is", index: rec.index, why: 'hidden scrollbar' } ) ) {
 		const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );

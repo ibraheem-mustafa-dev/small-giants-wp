@@ -23,7 +23,9 @@ import { setAttr } from './tree.mjs';
 import { reaches, sheetOf } from './block-sheet.mjs';
 import { onRootClass } from './fill-scoped-selector.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
-import { COVERS, ICON_MARK } from './fill-part-look.mjs';
+import { COVERS, HIDDEN_BAR, ICON_MARK } from './fill-part-look.mjs';
+import { hiddenBarCss } from './fill-scroll-row.mjs';
+import { blockSchema } from './resolve.mjs';
 import { GLYPH, glyphRules, OWN_RULE } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
@@ -524,6 +526,21 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				}
 				continue;
 			}
+			// The draft's sliding row shows no scroll bar. Written only where the block's own stylesheet makes this element slide (elsewhere
+			// it has no bar here), and only where nothing has stated the bar of this element already.
+			if ( HIDDEN_BAR === look.property ) {
+				const sel = partSelector( { db, block, part: look.part, named: look.selector } );
+				const painted = sel ? restingPaint( sel, block, sheet ) : {};
+				const cls = /\.([\w-]+)$/.exec( sel ?? '' )?.[ 1 ];
+				const stated = cls && new RegExp( `\\.${ cls }(?![\\w-])[^{}]*\\{[^}]*scrollbar-width` ).test( String( node.attributes?.sgsCustomCss ?? '' ) );
+				if ( sel && /^(auto|scroll)/.test( painted[ 'overflow-x' ] ?? painted.overflow ?? '' ) && ! stated && ! blockSchema( block )?.scrollbarStyle ) {
+					const readAt = Object.keys( look.draft ).map( Number );
+					const rule = hiddenBarCss( `& ${ sel }`, readAt.filter( ( w ) => look.draft[ w ] ), readAt );
+					icons.some( ( i ) => i.rule === rule ) || icons.push( { sel, rule, what: `the hidden scroll bar of ${ block } ${ sel }`, states: 'scrollbar-width' } );
+					rows.push( { look, sel } );
+				}
+				continue;
+			}
 			if ( OWN_RULE === look.property ) {
 				const rule = look.draft[ WIDTHS.at( -1 ) ];
 				icons.some( ( i ) => i.rule === rule ) || icons.push( { sel: look.selector, rule, what: `an order of ${ block } ${ look.selector }` } );
@@ -689,10 +706,10 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), state, range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a ${ 'hover' === state ? 'hover' : 'pressed' } ${ d.property } setting on ${ block } ${ sel }` ) } );
 		}
 		const css = [ rulesText( ordered ), hoverText( [ ...hovers.values() ] ), pressText( [ ...presses.values() ] ) ].filter( Boolean );
-		for ( const { sel, rule, what = null } of icons ) {
+		for ( const { sel, rule, what = null, states = null } of icons ) {
 			css.push( rule );
-			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
-			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ what ?? `a drawing beside the words of ${ block } ${ sel }` ] } );
+			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ states ?? 'icon-mark' ], css: rule } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ states ?? 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ what ?? `a drawing beside the words of ${ block } ${ sel }` ] } );
 		}
 		const whole = onRootClass( css.join( ' ' ), block );
 		const all = out.bytes + Buffer.byteLength( whole ) > cap ? tight( whole ) : whole;
