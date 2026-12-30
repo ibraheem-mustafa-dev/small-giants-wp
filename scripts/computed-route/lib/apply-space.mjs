@@ -363,9 +363,12 @@ export function spaceDiffs( from, to ) {
 			return;
 		}
 		const before = [ top, ...pairs.slice( 0, k ) ].filter( ( [ , a ] ) => ! a.nested );
-		// The box a part stands in is the smallest one holding it, drawn before it or under it (a field behind its own icon).
+		// The box a part stands in is the smallest one holding it, drawn before it or under it (a field behind its own icon). A box that holds
+		// a part above this one on one side alone is not the same place on both, so the next larger box is taken.
 		const area = ( [ e ] ) => e.w * e.h;
-		const outer = pairs.filter( ( o ) => o !== B && ! o[ 1 ].nested && area( o ) > area( B ) && holds( o[ 0 ], d ) && holds( o[ 1 ], c ) ).sort( ( p, q ) => area( p ) - area( q ) )[ 0 ] ?? top;
+		const above = pairs.filter( ( o ) => o !== B && ! o[ 1 ].nested && o[ 0 ].y <= d.y && o[ 1 ].y <= c.y );
+		const samePlace = ( o ) => above.every( ( q ) => q === o || holds( o[ 0 ], q[ 0 ] ) === holds( o[ 1 ], q[ 1 ] ) );
+		const outer = pairs.filter( ( o ) => o !== B && ! o[ 1 ].nested && area( o ) > area( B ) && holds( o[ 0 ], d ) && holds( o[ 1 ], c ) && samePlace( o ) ).sort( ( p, q ) => area( p ) - area( q ) )[ 0 ] ?? top;
 		// A neighbour is a part beside this one in the same box, taken whole: never a word inside another box.
 		const inside = before.slice( 1 ).filter( ( o ) => o !== outer && holds( outer[ 0 ], o[ 0 ] ) && holds( outer[ 1 ], o[ 1 ] ) && ! holds( o[ 0 ], d ) && ! holds( d, o[ 0 ] ) && ! holds( o[ 1 ], c ) && ! holds( c, o[ 1 ] ) );
 		const near = [ ...inside ].reverse().find( ( [ e, a ], n, list ) => ! list.some( ( [ o, q ] ) => o !== e && holds( o, e ) && holds( q, a ) && ! holds( e, o ) ) );
