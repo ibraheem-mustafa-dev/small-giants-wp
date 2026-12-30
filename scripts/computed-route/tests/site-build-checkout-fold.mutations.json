@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "worded.every( ( n ) => price( n ) || n === worded[ 0 ] )",
+		"replace": "true",
+		"why": "a delivery line naming its method loses the name"
+	}
+]

@@ -23,7 +23,8 @@
 //     carrying an amount the pay-later message (`sgs/pay-later-message`); a loop line whose first text line is set in capitals
 //     above the name shows the brand (`sgsItemShowBrand`);
 //   - the bar a phone folds the summary behind (a button drawn at 375 and not at 1440, holding words and then an amount):
-//     its words are `summaryShowLabel`, and the other half of the script's choice naming them `summaryHideLabel`;
+//     its words are `summaryShowLabel`, and the other half of the script's choice naming them `summaryHideLabel`; the
+//     delivery method's name is lib/site-build-checkout-fold.mjs's;
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
 //     line under it `createAccountNote`, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
@@ -62,6 +63,7 @@ import { loadSnapshot } from './normalise.mjs';
 import { blockRows } from './db.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, removeBlock, wrapBlocks } from './checkout-content-markup.mjs';
+import { summaryRead, summarySets } from './site-build-checkout-fold.mjs';
 
 export const WC = {
 	checkout: 'woocommerce/checkout',
@@ -103,7 +105,7 @@ const squashAll = ( s ) => String( s ?? '' ).replace( /&amp;/g, '&' ).replace( /
 const HEADING = /^(h[1-6]|legend)$/;
 const STEP_TAGS = [ 'section', 'fieldset', 'article' ];
 const NOT_TYPED = [ 'checkbox', 'radio', 'hidden', 'submit', 'button', 'reset', 'image', 'file', 'range', 'color' ];
-const AMOUNT_IN = /[£$€]\s?\d|\d\s?[£$€]/;
+export const AMOUNT_IN = /[£$€]\s?\d|\d\s?[£$€]/;
 const LETTER = /\p{L}/u;
 // A field that asks for the town or city, where it states no autocomplete token.
 const TOWN = /\b(town|city)\b/i;
@@ -488,6 +490,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const open = otherHalf( logicOf( source || '' ), strings.summaryShowLabel );
 		open && ( strings.summaryHideLabel = open );
 	}
+	const summaryRows = summaryRead( { summary, rendered } );
 	const divider = all.find( ( n ) => rank.get( n ) < rank.get( steps[ 0 ] ) && hasWords( n ) && n.children.length >= 2 && n.children.every( ( c ) => ! rendered( c ) && ! c.children.length ) );
 	divider && ( strings.expressDivider = words( divider ) );
 	let signup = false;
@@ -618,7 +621,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		options: delivery.options.map( ( { name, line, collect } ) => ( { name, line, collect } ) ),
 	} : null;
 
-	return { delivery: cards, mobile, hidePhone, hideLine2, oneCountry, steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
+	return { delivery: cards, mobile, hidePhone, hideLine2, oneCountry, steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, summaryRows, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
 }
 
 // The draft's two words for the summary's delivery line: `name: <x> === 'collect' ? 'Collection' : 'Delivery'` in its logic.
@@ -701,6 +704,7 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) ) );
 	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.summary, anchor: null, before: false, draftKey: draft.payLaterKey, why: 'the summary\'s line carrying an instalment amount' } );
 	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.summary, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
+	sets.push( ...summarySets( draft.summaryRows ) );
 	draft.signup && options.push( { name: SIGNUP_OPTION, value: 'yes', why: 'the contact step draws a tick box to create an account' } );
 	draft.reminder && options.push( { name: REMINDER_OPTION, value: 'yes', why: 'the contact step draws a sign-in link' } );
 	if ( draft.delivery?.toggle ) {
