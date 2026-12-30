@@ -1,4 +1,16 @@
 [
+	{
+		"file": "lib/fill-filter-band.mjs",
+		"find": "if ( place && place !== shown ) {",
+		"replace": "if ( false ) {",
+		"why": "a phone where the search box fills its row takes the desktop's centring, whatever the draft states"
+	},
+	{
+		"file": "lib/fill-filter-band.mjs",
+		"find": "m[ tier ].search.w >= m[ tier ].chips.w - 1 ? statedPlace(",
+		"replace": "true ? statedPlace(",
+		"why": "a box with room beside it is aligned by the rule and not by where it is drawn"
+	},
 	{ "file": "lib/fill-filter-band.mjs", "find": "while ( own && ! holdsBar( before( own ) ) ) {", "replace": "while ( own && ! before( own ) ) {", "why": "a filter in the accordion's own section is taken for the one above" },
 	{ "file": "lib/fill-filter-band.mjs", "find": "! above || ! fill ||", "replace": "! above ||", "why": "a section with no fill is banded" },
 	{ "file": "lib/fill-filter-band.mjs", "find": "px( num( b.top ) + Math.max( 0, t.between ) )", "replace": "px( Math.max( 0, t.between ) )", "why": "the chip row loses its own top padding" },

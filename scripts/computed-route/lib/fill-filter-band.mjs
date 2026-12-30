@@ -57,6 +57,16 @@ export function filterClearCrossWrites( { nodes, flat, refOf, facts, rootCompone
 	return out;
 }
 
+// The place the draft's layout rule gives a box: the `align-items` of the innermost read column (a flex box that stacks its children)
+// round it, as a filterSearchAlign value. Null where no column is read round it or its rule names no side.
+const PLACES = { start: 'left', 'flex-start': 'left', center: 'center', end: 'right', 'flex-end': 'right' };
+function statedPlace( snaps, b ) {
+	const round = ( { rect } ) => b.x >= rect.x - PX_TOL && b.x + b.w <= rect.x + rect.w + PX_TOL && b.y >= rect.y - PX_TOL && bottom( b ) <= bottom( rect ) + PX_TOL;
+	const columns = snaps.filter( ( s ) => s && round( s ) && 'flex' === s.styles?.display && /^column/.test( s.styles[ 'flex-direction' ] ?? '' ) );
+	const inner = columns.sort( ( x, y ) => x.rect.w * x.rect.h - y.rect.w * y.rect.h )[ 0 ];
+	return PLACES[ inner?.styles[ 'align-items' ] ] ?? null;
+}
+
 // nodes: Fill's records; flat: the tree's nodes by index; refOf( node ); reads: Fill's draft reads; filter: { node, located } the
 // accordion whose filter part-look read and its parts' draft boxes ({ part: { width: [ { box } ] } }), or null; scope: the surface;
 // entries: the divergence ledger's; date. Returns { writes, notes, ledger }.
@@ -142,7 +152,16 @@ export function filterBandWrites( { nodes, flat, refOf, reads, filter, scope, en
 	// A search box narrower than the chip row and centred over it.
 	const centred = tiers( ( t ) => !! t.search && !! t.chips && t.search.w < t.chips.w - 1 && Math.abs( t.search.x + t.search.w / 2 - t.chips.x - t.chips.w / 2 ) <= 1 );
 	if ( centred.desktop && undefined === flat[ acc.index ].attributes.filterSearchAlign ) {
-		put( acc, 'filterSearchAlign', { desktop: 'center' }, 'margin' );
+		const align = { desktop: 'center' };
+		let shown = 'center';
+		for ( const [ tier, w ] of TIERS.slice( 1 ) ) {
+			// A box as wide as its row stands the same however it is aligned, so its place is the one the draft's own layout rule gives it.
+			const place = m[ tier ].search && m[ tier ].chips && m[ tier ].search.w >= m[ tier ].chips.w - 1 ? statedPlace( [ above, ...below( above ) ].map( ( r ) => snap( r, w ) ), m[ tier ].search ) : null;
+			if ( place && place !== shown ) {
+				align[ tier ] = shown = place;
+			}
+		}
+		put( acc, 'filterSearchAlign', align, 'margin' );
 	}
 	const setSide = ( rec, side, value ) => {
 		const had = flat[ rec.index ].attributes?.padding;

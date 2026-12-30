@@ -147,3 +147,22 @@ test( 'a search-type draft field keeps the browser\'s cross, and an accordion th
 	assert.equal( clearCross( {}, { ref: null } ).writes.length, 0 );
 	assert.equal( clearCross( {}, { ref: { dc: 'Root', tpl: '99' } } ).writes.length, 0 );
 } );
+
+// The search box fills its row on phones, where its place cannot be read off the page: the column round it (`2:`) states it.
+const stated = ( at ) => ( { widths: ( widths ) => W.forEach( ( w ) => ( widths[ w ][ '2:' ] = { rect: { ...widths[ w ][ '2:' ].rect, w: 1440 }, styles: { display: 'flex', 'flex-direction': 'column', 'align-items': at[ w ] } } ) ) } );
+
+test( 'a search box that fills its row on phones is aligned there as the draft states', () => {
+	assert.deepEqual( help( stated( { 1440: 'center', 768: 'center', 375: 'start' } ) ).at( 5 ).filterSearchAlign, { desktop: 'center', mobile: 'left' } );
+	assert.deepEqual( help( stated( { 1440: 'center', 768: 'center', 375: 'flex-end' } ) ).at( 5 ).filterSearchAlign, { desktop: 'center', mobile: 'right' } );
+} );
+
+test( 'a draft that centres it at every width, or whose rule names no side, saves one value', () => {
+	assert.deepEqual( help( stated( { 1440: 'center', 768: 'center', 375: 'center' } ) ).at( 5 ).filterSearchAlign, { desktop: 'center' } );
+	assert.deepEqual( help( stated( { 1440: 'center', 768: 'center', 375: 'normal' } ) ).at( 5 ).filterSearchAlign, { desktop: 'center' } );
+} );
+
+test( 'a device where the box is narrower than its row keeps the place it is drawn at, and a value already saved stands', () => {
+	assert.deepEqual( help( stated( { 1440: 'center', 768: 'start', 375: 'center' } ) ).at( 5 ).filterSearchAlign, { desktop: 'center' } );
+	const saved = help( { ...stated( { 1440: 'center', 768: 'center', 375: 'start' } ), flat: ( f ) => ( f[ 5 ].attributes.filterSearchAlign = { desktop: 'right' } ) } );
+	assert.deepEqual( saved.at( 5 ).filterSearchAlign, { desktop: 'right' } );
+} );
