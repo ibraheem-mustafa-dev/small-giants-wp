@@ -39,7 +39,12 @@ const fileSha = ( file ) => ( fs.existsSync( file ) ? sha( fs.readFileSync( file
 export const storeDir = ( set = process.env.SGS_VALUE_CHECK_DIR ) => ( set ? path.resolve( set ) : path.join( mainCheckout( REPO ), 'scripts', 'computed-route', '.value-check' ) );
 
 // ---------------------------------------------------------------- records
-// Copies one client's records out of the checkout that ran its clone: the build folder without its run folders, the draft, the snapshot.
+// The theme snapshot and every other data file in the client's own folder (its map of draft placeholders to site details, its stand-in pictures): the skeleton and Fill read them there.
+export function copyClientData( src, dest ) {
+	fs.readdirSync( src, { withFileTypes: true } ).filter( ( f ) => f.isFile() && f.name.endsWith( '.json' ) ).forEach( ( f ) => fs.copyFileSync( path.join( src, f.name ), path.join( dest, f.name ) ) );
+}
+
+// Copies one client's records out of the checkout that ran its clone: the build folder without its run folders, the draft, the snapshot and the data files beside it.
 export function freezeRecords( { store, client, from } ) {
 	const src = path.join( from, 'sites', client );
 	const dest = path.join( store, 'records', client );
@@ -55,7 +60,7 @@ export function freezeRecords( { store, client, from } ) {
 		fs.copyFileSync( register, path.join( dest, 'build', 'qa', 'divergences.json' ) );
 	}
 	fs.cpSync( path.join( src, 'handoff' ), path.join( dest, 'handoff' ), { recursive: true } );
-	fs.copyFileSync( path.join( src, 'theme-snapshot.json' ), path.join( dest, 'theme-snapshot.json' ) );
+	copyClientData( src, dest );
 	fs.writeFileSync( path.join( dest, 'SITES.json' ), JSON.stringify( sitesOf( { from, src } ), null, '\t' ) );
 	const files = filesUnder( dest ).sort();
 	const hash = sha( files.map( ( f ) => `${ f }:${ fileSha( path.join( dest, f ) ) }` ).join( '\n' ) );

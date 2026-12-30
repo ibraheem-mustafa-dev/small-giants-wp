@@ -82,5 +82,11 @@
 		"find": "variant: `${ side.variant }-kept`",
 		"replace": "variant: side.variant",
 		"why": "a Fill of the clone's readings and one of this check's own are saved as the same result"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "f.isFile() && f.name.endsWith( '.json' )",
+		"replace": "'theme-snapshot.json' === f.name",
+		"why": "a freeze leaves out the client's placeholder map, so a phone line is judged as plain text"
 	}
 ]

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { copyClientData, fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -186,4 +186,13 @@ test( 'MUST FAIL: a clone Filled again takes the readings its own last Fill used
 	assert.equal( ( await go( run ) ).stats.filled, 2, 'a side that reads for itself never takes these results' );
 	assert.deepEqual( [ kept, side ].map( ( x ) => sideEnv( { store, side: x, env: {} } ).SGS_VALUE_SAME_READS ), [ '1', undefined ] );
 	fs.rmSync( store, { recursive: true, force: true } );
+} );
+
+test( 'a freeze takes every data file of the client folder, so the skeleton chooses the blocks the clone chose', () => {
+	const [ src, dest ] = [ 'value-from-', 'value-to-' ].map( ( n ) => fs.mkdtempSync( path.join( os.tmpdir(), n ) ) );
+	[ 'theme-snapshot.json', 'site-info-placeholder-map.json', 'notes.md' ].forEach( ( f ) => fs.writeFileSync( path.join( src, f ), '{}' ) );
+	fs.mkdirSync( path.join( src, 'old.json' ) );
+	copyClientData( src, dest );
+	assert.deepEqual( fs.readdirSync( dest ).sort(), [ 'site-info-placeholder-map.json', 'theme-snapshot.json' ] );
+	[ src, dest ].forEach( ( d ) => fs.rmSync( d, { recursive: true, force: true } ) );
 } );
