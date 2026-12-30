@@ -1166,6 +1166,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	// What is listed in it, and what one side alone draws there, accounts for its height only by its measured size: the growth of what stands straight
 	// in it, the spaces listed over that, and the height a one-sided thing takes up beside nothing both sides draw, with the spaces round it.
 	const alone = { draft: [ ...only.draft, ...left.filter( ( l ) => 'draft' === l.side ).map( ( l ) => l.i ) ], clone: [ ...only.clone, ...left.filter( ( l ) => 'draft' !== l.side ).map( ( l ) => l.i ) ] };
+	const told = new Set();
 	const accounted = ( n ) => {
 		const kids = groups.get( n ) ?? [];
 		if ( kids.some( ( k ) => wrapped( k, kids ) ) || rows.some( ( r ) => /^(how it stands|columns)/.test( r.what ) && within1( r, n ) ) ) {
@@ -1174,7 +1175,9 @@ export function ownFaults( draft, clone, leave = null ) {
 		const grew = Math.sign( n.y.grew );
 		const [ s, of ] = grew > 0 ? [ 'c', alone.clone ] : [ 'd', alone.draft ];
 		const spaces = rows.filter( ( r ) => /^space (above|below)/.test( r.what ) && ( r.of === n.pair[ 0 ] || ( within1( r, n ) && ! kids.some( ( k ) => 'box' === k.kind && k.pair[ 0 ] !== r.of && within1( r, k ) ) ) ) );
-		const most = [ ...kids.map( ( k ) => k.y.grew ), ...spaces.map( tallBy ) ].reduce( ( a, v ) => a + Math.max( 0, v * grew ), 0 );
+		// Growth nothing says the reason of (no row on it or in it, no look of its own, nothing one side alone draws) is not an account: the box says it.
+		const said = ( k ) => told.has( k ) || rows.some( ( r ) => r.of === k.pair[ 0 ] || within1( r, k ) ) || looks.some( ( l ) => l.pair[ 0 ] === k.pair[ 0 ] );
+		const most = [ ...kids.filter( said ).map( ( k ) => k.y.grew ), ...spaces.map( tallBy ) ].reduce( ( a, v ) => a + Math.max( 0, v * grew ), 0 );
 		return most + lonely( n, s, of.filter( ( i ) => ! i.roughly && 'all' !== i.cut ), kids ) >= Math.abs( n.y.grew ) - TOL;
 	};
 	// Nor is it another height to a visitor where what it grew by lies under a band of another colour that both sides show in the same place.
@@ -1184,7 +1187,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	};
 	for ( const n of smallFirst.filter( ( m ) => 'box' === m.kind && Math.abs( m.y.grew ) > TOL && ! dealt.has( m ) && ! underBand( m ) ) ) {
 		const all = [ n, ...twins( n, groups ) ];
-		rows.some( ( r ) => r.of === n.pair[ 0 ] && /^(height|size)/.test( r.what ) ) || all.some( accounted ) || add( n.pair, 'height', n.d.h, n.c.h );
+		rows.some( ( r ) => r.of === n.pair[ 0 ] && /^(height|size)/.test( r.what ) ) || ( all.some( accounted ) ? told.add( n ) : add( n.pair, 'height', n.d.h, n.c.h ) );
 	}
 
 	// Looks, each on the thing that owns it: the colour behind words is the box's, a round corner follows the size.
