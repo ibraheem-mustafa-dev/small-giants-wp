@@ -158,5 +158,12 @@
 	{"file": "lib/after-clone-own.mjs", "find": "! ( c.name || nameIn( c, clone ) ) ? ''", "replace": "0 ? ''", "why": "a box is named by words that only lie over it on one side"},
 	{"file": "lib/after-clone-own.mjs", "find": "near( v, place( d, home[ 0 ] )[ k ], 2 )", "replace": "0", "why": "a repainted thing at the same place in the same box is two things, and its ground is never compared"},
 	{"file": "lib/after-clone-own.mjs", "find": "\tif ( home ) {\n\t\treturn home[ 0 ].name;", "replace": "\tif ( 0 ) {\n\t\treturn '';", "why": "a switch is named by the count of a choice that lies near it"},
-	{"file": "lib/after-clone-list.mjs", "find": "chosen.has( choice( f ) ) && ( key[ i ] = chosen.get( choice( f ) ) )", "replace": "0", "why": "a choice one view could not place stands apart from its filter's list"}
+	{"file": "lib/after-clone-list.mjs", "find": "chosen.has( choice( f ) ) && ( key[ i ] = chosen.get( choice( f ) ) )", "replace": "0", "why": "a choice one view could not place stands apart from its filter's list"},
+	{"file": "lib/after-clone-own.mjs", "find": "> PX_TOL ) || last( i, s );", "replace": "> PX_TOL );", "why": "dots in the middle of a phone page say nothing of the short heading under them"},
+	{"file": "lib/after-clone-own.mjs", "find": "!! after && over( i, after[ s ], 'x' ) > PX_TOL && ! pairs.some(", "replace": "! pairs.some(", "why": "dots of a column far from a line own the space over it"},
+	{"file": "lib/after-clone-own.mjs", "find": "( over( o, i, 'x' ) > PX_TOL && over( o, n[ s ], 'y' ) > PX_TOL ) ||", "replace": "", "why": "the dots on a picture beside a heading own the space over the heading"},
+	{"file": "lib/after-clone-own.mjs", "find": "|| ( o.y + o.h > i.y + i.h + 3 && o.y + o.h <= n[ s ].y + 1 ) );", "replace": "|| false );", "why": "dots with a caption under them own the space under the caption"},
+	{"file": "lib/after-clone-own.mjs", "find": "lead: under ? long : lead, under,", "replace": "lead, under,", "why": "the space from the dots' foot is given as the whole space over the heading"},
+	{"file": "lib/after-clone-own.mjs", "find": "if ( n.y.under ) {", "replace": "if ( false ) {", "why": "a space counted from the dots is said on the heading"},
+	{"file": "lib/after-clone-own.mjs", "find": "n.y.top && far.push(", "replace": "false && far.push(", "why": "what changed over the dots is named nowhere"}
 ]

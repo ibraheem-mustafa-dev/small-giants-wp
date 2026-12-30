@@ -506,9 +506,14 @@ export function pairReadings( draft, clone ) {
 }
 
 // The lowest row of small marks whose place is only estimated (a slider's dots) between the thing above (`before`; `top`: its foot on each side)
-// and a node. One in another column, clear of both, stands between nothing.
-function marksOver( n, before, pairs, top ) {
-	const facing = ( i, s ) => ! before || [ n, before ].some( ( m ) => over( i, m[ s ], 'x' ) > PX_TOL );
+// and a node. A row clear of both stands between them only where it is the last thing over the node and what comes under the node (`after`) lies across
+// the two (dots in the middle of the page over a short heading at its edge). Any other belongs to another column.
+function marksOver( n, before, after, pairs, top ) {
+	const last = ( i, s ) => !! after && over( i, after[ s ], 'x' ) > PX_TOL && ! pairs.some( ( p ) => {
+		const o = p[ 'd' === s ? 0 : 1 ];
+		return ! o.roughly && ! holds( o, n[ s ] ) && ( ( over( o, i, 'x' ) > PX_TOL && over( o, n[ s ], 'y' ) > PX_TOL ) || ( o.y + o.h > i.y + i.h + 3 && o.y + o.h <= n[ s ].y + 1 ) );
+	} );
+	const facing = ( i, s ) => ! before || [ n, before ].some( ( m ) => over( i, m[ s ], 'x' ) > PX_TOL ) || last( i, s );
 	const marks = pairs.filter( ( [ d, c ] ) => ( d.roughly || c.roughly ) && d.y > top[ 0 ] - 1 && c.y > top[ 1 ] - 1 && d.y + d.h < n.d.y + 1 && c.y + c.h < n.c.y + 1 && facing( d, 'd' ) && facing( c, 'c' ) );
 	const low = marks.sort( ( a, b ) => b[ 0 ].y + b[ 0 ].h - a[ 0 ].y - a[ 0 ].h || a[ 0 ].x - b[ 0 ].x )[ 0 ];
 	return low && marks.filter( ( [ d, c ] ) => near( d.y, low[ 0 ].y, 1 ) && near( c.y, low[ 1 ].y, 1 ) ).length > 1 ? low : null;
@@ -580,7 +585,7 @@ function layout( pairs, only, agreed, draft, clone ) {
 				// A long space with other things in it says nothing about the two things at its ends.
 				// So does one longer than the window (what a part held in place while the page rolls stands in), and one that says a thing lies far over its neighbour.
 				// Where a row of marks stands in it, the space is counted from their foot: what ends above them says nothing about it.
-				const marks = 'y' === k && Math.max( ...lead ) > FAR ? marksOver( n, before, pairs, [ n.d.y - lead[ 0 ], n.c.y - lead[ 1 ] ] ) : null;
+				const marks = 'y' === k && Math.max( ...lead ) > FAR ? marksOver( n, before, after, pairs, [ n.d.y - lead[ 0 ], n.c.y - lead[ 1 ] ] ) : null;
 				const start = ( s ) => ( marks ? Math.max( from( s ), end( marks[ 'd' === s ? 0 : 1 ] ) ) : from( s ) );
 				const long = marks ? [ 'd', 'c' ].map( ( s ) => n[ s ][ at ] - start( s ) ) : lead;
 				const crossed = ( 'y' === k && Math.min( ...lead ) > ( draft.screen?.[ 1 ] ?? 900 ) ) || ( Math.min( ...lead ) < -NEXT && Math.abs( lead[ 1 ] - lead[ 0 ] ) > FAR ) || Math.max( ...long ) > FAR && [ draft, clone ].some( ( r, j ) => r.items.some( ( i ) => {
@@ -588,7 +593,10 @@ function layout( pairs, only, agreed, draft, clone ) {
 					return i !== own && ! i.roughly && ! i.held === ! own.held && 'all' !== i.cut && over( i, n[ s ], cross ) > PX_TOL && end( i ) > start( s ) + 3 && end( i ) <= n[ s ][ at ] + 1 && ! holds( i, own ) && ( ! box.pair || holds( box.pair[ j ], i ) );
 				} ) );
 				const taken = [ 0, 1 ].map( ( j ) => Math.max( 0, ...[ alone[ j ], left[ j ] ].flat().map( ( i ) => Math.min( end( i ), n[ 'dc'[ j ] ][ at ] ) - Math.max( i[ at ], from( 'dc'[ j ] ) ) ) ) );
-				n[ k ] = { before, after, lead, trail, grew: n.c[ size ] - n.d[ size ], gap: Number.isFinite( free ), free, taken, crossed, left: alone.flat().length ? null : left, gapAfter: behind( lonely ) || behind( ruled1 ) };
+				// The space from the marks' foot, where it changed, is the one the node has; what is over the marks is named by itself.
+				const under = marks && Math.abs( long[ 1 ] - long[ 0 ] ) > TOL ? marks : null;
+				const top = under ? under.map( ( i, j ) => i.y - from( 'dc'[ j ] ) ) : null;
+				n[ k ] = { before, after, lead: under ? long : lead, under, top: top && Math.abs( top[ 1 ] - top[ 0 ] ) > TOL ? top : null, trail, grew: n.c[ size ] - n.d[ size ], gap: Number.isFinite( free ), free, taken, crossed, left: alone.flat().length ? null : left, gapAfter: behind( lonely ) || behind( ruled1 ) };
 			}
 		}
 	}
@@ -721,10 +729,13 @@ function wrapped( n, mates ) {
 // Which of the things round a changed space it belongs to, where it is not the lower one's own: a row of small
 // marks whose place is only estimated (a slider's dots) stands in it, or the thing above keeps the space inside its own wrapper (`room`, visitor-read.mjs).
 function spaceBetween( n, pairs ) {
+	if ( n.y.under ) {
+		return { pair: n.y.under, below: true, lead: n.y.lead };
+	}
 	const [ from, to ] = n.y.lead;
 	const by = to - from;
 	const top = [ n.d.y - from, n.c.y - to ];
-	const low = marksOver( n, n.y.before, pairs, top );
+	const low = marksOver( n, n.y.before, n.y.after, pairs, top );
 	if ( low ) {
 		const under = [ n.d.y - low[ 0 ].y - low[ 0 ].h, n.c.y - low[ 1 ].y - low[ 1 ].h ];
 		const over1 = [ low[ 0 ].y - top[ 0 ], low[ 1 ].y - top[ 1 ] ];
@@ -1024,6 +1035,7 @@ export function ownFaults( draft, clone, leave = null ) {
 		orders.filter( ( o, i ) => ( o.letters ? orders.findIndex( ( x ) => x.key === o.key ) === i : ! orders.some( ( x ) => x.letters ) ) ).forEach( ( o ) => add( o.pair, 'the order they stand in', ...[ o.was, o.now ].map( ( l ) => l.join( ', ' ).slice( 0, 120 ) ) ) );
 	}
 	for ( const n of nodes ) {
+		n.y.top && far.push( { n: { pair: n.y.under, y: { ...n.y, lead: n.y.top } }, k: 'y' } );
 		for ( const k of [ 'y', 'x' ] ) {
 			if ( kept( n[ k ].lead ) ) {
 				continue;

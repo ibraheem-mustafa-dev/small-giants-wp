@@ -1323,6 +1323,23 @@ test( 'a space over 100px with a slider\'s dots in it is counted from the dots, 
 	assert.deepEqual( f.far.map( ( s ) => [ s.name, s.what, s.draft, s.clone, s.to ] ), [ [ 'Foot', 'space above', 380, 440, 'Top' ] ] );
 } );
 
+test( 'dots in the middle of a phone page own the space to a short heading at its edge; dots of another column do not', () => {
+	const short = ( name, y, h = 28 ) => ( { ...text( name, y ), x: 20, w: 86, h, lead: h } );
+	// The mark, a slider whose card is not read as one box, its dots clear of the heading, the heading and the line under it.
+	const phone = ( card, under, more = [] ) => upTo( page1( short( '4.3', 20 ), ...DOTS( 60 + card ).map( ( i ) => ( { ...i, x: i.x + 40 } ) ), short( 'ask away', 72 + card + under ), { ...text( 'Questions we are asked', 112 + card + under ), x: 20, w: 280 }, ...more ) );
+	const said = ( ...v ) => { const f = ownFaults( ...v ); return [ f.rows.filter( ( r ) => /^space (above|below)$/.test( r.what ) ).map( ( r ) => [ r.what, r.part, r.draft, r.clone ] ), f.far.map( ( r ) => [ r.what, r.draft, r.clone ] ) ]; };
+	const dot = 'sgs-review-slider__dot';
+	assert.deepEqual( said( phone( 440, 60 ), phone( 440, 84 ) ), [ [ [ 'space below', dot, 60, 84 ] ], [] ] );
+	// The card is shorter by what the space grew: the whole space is the same, the one under the dots is not, and what is over them is named.
+	assert.deepEqual( said( phone( 440, 60 ), phone( 416, 84 ) )[ 0 ], [] );
+	assert.deepEqual( said( phone( 440, 60 ), phone( 437, 84 ) ), [ [ [ 'space below', dot, 60, 84 ] ], [ [ 'space above', 452, 449 ] ] ] );
+	// A picture beside the heading with dots of its own, and a caption that ends under the dots: neither says what the heading has over it.
+	const picture = ( under ) => [ { ...boxed( 'Shop front', 130, 100, 200, 600, { ground: 'red' } ), kind: 'picture', src: 'a.jpg' } ];
+	assert.deepEqual( said( phone( 440, 60, picture() ), phone( 440, 84, picture() ) )[ 0 ].filter( ( r ) => dot === r[ 1 ] ), [] );
+	const caption = ( y ) => [ { ...text( 'See them all', y ), x: 130, w: 90 } ];
+	assert.deepEqual( said( phone( 440, 60, caption( 520 ) ), phone( 440, 84, caption( 520 ) ) )[ 0 ].filter( ( r ) => dot === r[ 1 ] ), [] );
+} );
+
 test( '"cured" is said only when what the item is about was measured on both sides and came out alike', () => {
 	const space = { ...tie, what: '^space above$' };
 	const cured = ( o ) => judgeOne( [ space ], { things: [ thing( o ) ] } );
