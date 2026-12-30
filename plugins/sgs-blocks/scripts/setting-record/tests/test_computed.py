@@ -78,6 +78,62 @@ def test_other_shorthands():
     assert K.expand('overflow', 'hidden auto') == {'overflow-x': 'hidden', 'overflow-y': 'auto'}
 
 
+FONT = ('font-style', 'font-weight', 'font-size', 'line-height', 'font-family')
+
+
+def button(css):
+    """The reading of a button in a parent of 13.5px type on a 1.5 line: (declared, computed)."""
+    p = page('<div class="sgs-t"><button class="b">x</button></div>', '.sgs-t{font-size:13.5px;line-height:1.5;font-weight:500}' + css)
+    return p.raw(el(p, '.b'), None, 1440), p.computed(el(p, '.b'), None, 1440)
+
+
+def test_font_inherit_reaches_every_longhand():
+    # MUST FAIL if `font` is kept as one unread value: the button would keep the browser's 13.333px, 400 and normal.
+    raw, comp = button('.b{font:inherit}')
+    assert {p: raw[p] for p in FONT} == dict.fromkeys(FONT, 'inherit')
+    assert (comp['font-size'], comp['line-height'], comp['font-weight']) == ('13.5px', '20.25px', '500')
+
+
+def test_a_longhand_after_font_inherit_wins():
+    raw, comp = button('.b{font:inherit;line-height:1.2}')
+    assert raw['line-height'] == '1.2' and comp['line-height'] == '16.2px'
+    assert comp['font-size'] == '13.5px'
+
+
+def test_font_inherit_after_a_longhand_wipes_it():
+    assert button('.b{line-height:1.2;font:inherit}')[1]['line-height'] == '20.25px'
+
+
+def test_a_button_with_no_font_keeps_the_browser_default():
+    comp = button('.b{color:red}')[1]
+    assert (comp['font-size'], comp['line-height'], comp['font-weight']) == ('13.333px', 'normal', '400')
+
+
+def test_font_revert_is_not_inherit():
+    assert K.expand('font', 'revert') == {'font': 'revert'}
+    comp = button('.b{font:revert}')[1]
+    assert (comp['font-size'], comp['line-height'], comp['font-weight']) == ('13.333px', 'normal', '400')
+
+
+def test_font_initial_and_unset():
+    assert K.expand('font', 'initial') == dict.fromkeys(FONT, 'initial')
+    assert button('.b{font:initial}')[1]['font-size'] == '16px'
+    assert button('.b{font:unset}')[1]['line-height'] == '20.25px'
+
+
+def test_a_full_font_value_sets_every_longhand():
+    def font(v):
+        got = K.expand('font', v)
+        return tuple(got.get(p) for p in FONT)
+    assert font('italic 600 14px/20px Outfit') == ('italic', '600', '14px', '20px', 'Outfit')
+    assert font('14px "Open Sans", serif') == ('normal', 'normal', '14px', 'normal', '"Open Sans", serif')
+    assert font('700 clamp(1.75rem, 5vw, 2.5rem) / 1.2 system-ui, sans-serif') == (
+        'normal', '700', 'clamp(1.75rem, 5vw, 2.5rem)', '1.2', 'system-ui, sans-serif')
+    assert font('bold calc(1rem / 2)/calc(3 / 2) serif') == ('normal', 'bold', 'calc(1rem / 2)', 'calc(3 / 2)', 'serif')
+    # a system font name, and values a browser refuses, set nothing
+    assert [K.expand('font', v) for v in ('caption', '14px', '600 serif')] == [{'font': v} for v in ('caption', '14px', '600 serif')]
+
+
 def test_pseudo_element_with_content_none_is_absent():
     p = page('<div class="sgs-t"></div>', '.sgs-t::before{content:none;color:red} .sgs-t::after{content:"x"}')
     root = p.root

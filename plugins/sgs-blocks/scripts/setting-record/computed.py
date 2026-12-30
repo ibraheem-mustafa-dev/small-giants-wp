@@ -197,6 +197,31 @@ def border_parts(v):
     return w, s, c
 
 
+FONT_LONGHANDS = ('font-style', 'font-weight', 'font-size', 'line-height', 'font-family')
+FONT_SIZE = re.compile(r'[\d.]+(?:[a-z]+|%)|(?:calc|clamp|min|max)\(.*\)|(?:xx?-)?(?:small|large)|xxx-large|medium|smaller|larger', re.I)
+FONT_WEIGHT = re.compile(r'[\d.]+|bold|bolder|lighter', re.I)
+
+
+def font_parts(v: str):
+    """The longhands of a `font` value: a global keyword goes to every one; a full value sets each, those it leaves out to
+    their initial value. None for a value read as the browser's own (revert, revert-layer, a system font name) or one no
+    browser accepts (no size, or no family)."""
+    v = v.strip()
+    if v in CSS_WIDE:
+        return None if v.startswith('revert') else dict.fromkeys(FONT_LONGHANDS, v)
+    head, *line = split_top(v, '/')
+    toks = split_top(head)
+    at = next((i for i, t in enumerate(toks) if FONT_SIZE.fullmatch(t)), None)
+    after = split_top(' '.join(line)) if line else toks[at + 1:] if at is not None else []
+    height, family = (after[0], after[1:]) if line and after else ('normal', after)
+    if at is None or not family or len(line) > 1 or line and at != len(toks) - 1:
+        return None
+    before = toks[:at]
+    return {'font-style': next((t for t in before if t in ('italic', 'oblique')), 'normal'),
+            'font-weight': next((t for t in before if FONT_WEIGHT.fullmatch(t)), 'normal'),
+            'font-size': toks[at], 'line-height': height, 'font-family': ' '.join(family)}
+
+
 @functools.lru_cache(maxsize=1 << 16)
 def expand(prop: str, v: str) -> dict:
     logical = {'inline-start': 'left', 'inline-end': 'right', 'block-start': 'top', 'block-end': 'bottom'}
@@ -245,6 +270,8 @@ def expand(prop: str, v: str) -> dict:
                         out['background-color'] = t
         out['background-image'] = ', '.join(imgs)
         return out
+    if prop == 'font':
+        return font_parts(v) or {prop: v}
     if prop == 'gap':
         t = split_top(v)
         return {'row-gap': t[0], 'column-gap': t[1] if len(t) > 1 else t[0]}
