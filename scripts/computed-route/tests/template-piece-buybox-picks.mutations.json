@@ -10,8 +10,9 @@
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": ", ...Object.keys( rule.noLadder || {} ) ];", "replace": " ];", "why": "a hidden ladder is the template's own part"},
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": "! parts.includes( a ) && (", "replace": "! parts.includes( a ) && a !== rule.noTick && (", "why": "the groups drawn with no tick reach the block"},
 	{"file": "lib/template-piece-buybox.mjs", "find": "Object.assign( box.attributes, picks.attrs );", "replace": "", "why": "the placed buy box takes the mode"},
-	{"file": "lib/skeleton-pick-builder.mjs", "find": "noUndo && Object.assign( attributes,", "replace": "false && Object.assign( attributes,", "why": "a draft with no undo hides the picker's Undo row"},
-	{"file": "lib/skeleton-pick-builder.mjs", "find": "&& ! new RegExp( rule.undo.words, 'i' ).test( source )", "replace": "", "why": "a draft that says undo anywhere in its file keeps the row"},
-	{"file": "lib/skeleton-pick-builder.mjs", "find": "!! source && !", "replace": "!", "why": "with no file read the block keeps its default"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "noUndo( region ) && Object.assign( attributes,", "replace": "false && Object.assign( attributes,", "why": "a draft with no undo hides the picker's Undo row"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "&& ! new RegExp( rule.undo.words, 'i' ).test( words )", "replace": "", "why": "a builder one of whose states says undo keeps the row"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "templateWords( byTpl, region )", "replace": "source", "why": "an undo elsewhere in the draft file is not the builder's"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "null !== words && !", "replace": "!", "why": "with no file read the block keeps its default"},
 	{"file": "lib/template-piece-buybox-picks.mjs", "find": "source: ctx.draftSource", "replace": "source: null", "why": "the template's buy box is judged from the surface's draft file"}
 ]

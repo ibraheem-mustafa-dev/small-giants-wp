@@ -77,14 +77,18 @@ test( 'MUST FAIL: a product page drawing every group of a product with a pick gr
 const UNDO = { words: '\\bundo\\b', css: '& .sgs-buybox-pick__undo-row{display:none}', note: 'no undo' };
 const withUndo = { ...RULES, pickBuilder: { ...RULES.pickBuilder, undo: UNDO } };
 
-test( 'MUST FAIL: a draft whose file says no undo has the picker\'s Undo row hidden; one that draws it in a state the page does not open in keeps it', () => {
-	const source = '<div><button onClick="{{ add }}">Add to basket</button></div>';
+// The builder's own template, its elements stamped as the fixture's keys are (the k-th start tag is element k): `within` stands
+// inside the builder, `after` outside it.
+const draft = ( { within = '', after = '' } = {} ) => `<div><section><div><button onClick="{{ add }}">Add to basket</button>${ within }</div></section>${ after }</div>`;
+test( 'MUST FAIL: a draft whose builder says no undo has the picker\'s Undo row hidden; one that draws it in a state the page does not open in keeps it', () => {
+	const source = draft();
 	const got = pick( builder(), { rules: withUndo, source } );
 	assert.equal( got.attrs.sgsCustomCss, UNDO.css );
 	assert.equal( got.attrs.sgsCustomCssNote, UNDO.note );
 	// The draft offers Undo only once a pick is replaced: no element of the page at rest holds the word.
-	const later = `${ source }<sc-if value="{{ replaced }}"><button onClick="{{ back }}">Undo</button></sc-if>`;
+	const later = draft( { within: '<sc-if value="{{ replaced }}"><button onClick="{{ back }}">Undo</button></sc-if>' } );
 	assert.equal( pick( builder(), { rules: withUndo, source: later } ).attrs.sgsCustomCss, undefined );
+	assert.equal( pick( builder(), { rules: withUndo, source: draft( { after: '<button>Undo</button>' } ) } ).attrs.sgsCustomCss, UNDO.css, 'an undo outside the builder is not its own' );
 	// No file read: the block keeps its default.
 	assert.equal( pick( builder(), { rules: withUndo } ).attrs.sgsCustomCss, undefined );
 	// Custom CSS is in no block.json, so the caller's own attribute test refuses it: the database is what holds it.

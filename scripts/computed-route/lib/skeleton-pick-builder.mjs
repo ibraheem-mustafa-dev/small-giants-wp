@@ -31,6 +31,8 @@ import { specHit } from './skeleton-facts.mjs';
 import { SHOP_TEMPLATES, loopOf } from './skeleton-product-tile.mjs';
 import { MEDIA_SELF_TAGS } from './skeleton-part-slots.mjs';
 import { handlerNamed } from './skeleton-picture-tiles.mjs';
+import { SERVED_ROOT } from './key-space.mjs';
+import { templateByTpl } from './template-piece-draft.mjs';
 
 const norm = ( s ) => String( s ?? '' ).normalize( 'NFKC' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
@@ -60,6 +62,14 @@ export function builderProducts( { catalogue, template = null, commerce = null }
 	} ) );
 }
 
+// The words the draft's template writes in and on an element of the inventory, whatever state shows them (its text and its
+// attributes; a comment and a script are neither); null where the template holds no such element. `byTpl`: templateByTpl's map.
+function templateWords( byTpl, e ) {
+	const node = SERVED_ROOT === e.template ? byTpl.get( Number( e.tpl ) ) : null;
+	const walk = ( n ) => ( n.tag ? [ ...Object.values( n.attrs ), ...n.children.flatMap( walk ) ] : [ n.text ] );
+	return node && [ e.tag, e.srcTag ].includes( node.tag ) ? walk( node ).join( ' ' ) : null;
+}
+
 // { anchors: Map( key -> { draftId, name, attributes, reason } ), absorbed: Map( key -> anchor key ), notes: [ text ] } for one
 // surface. `products` is builderProducts's list (null: none), `rule` rules.pickBuilder, `add` rules.choiceFlow.addToBag, `source`
 // the text of the surface's draft file (null: not read).
@@ -84,10 +94,14 @@ export function pickBuilders( { m, products, rule, add, source = null } ) {
 	};
 	const within = ( e, a ) => chain( e ).includes( a );
 	const common = ( list ) => list.map( chain ).reduce( ( acc, c ) => acc.filter( ( x ) => c.includes( x ) ) )[ 0 ] ?? null;
-	// The picker offers Undo once a new pick replaces an older one, so the page at rest never shows it: the draft's own file, which
-	// holds the words of every state, is asked (rule.undo). One that says it nowhere draws no way to undo a pick, and the block's
-	// Custom CSS hides the row. With no file to read, the block keeps its default.
-	const noUndo = !! rule.undo && !! source && ! new RegExp( rule.undo.words, 'i' ).test( source );
+	// The picker offers Undo once a new pick replaces an older one, so the page at rest never shows it: the draft's template,
+	// which holds every state's words, is asked for the builder's own element (rule.undo). One that says it nowhere inside draws no
+	// way to undo a pick, and the block's Custom CSS hides the row; with no template element to read, the block keeps its default.
+	const byTpl = rule.undo ? templateByTpl( source ) : new Map();
+	const noUndo = ( region ) => {
+		const words = templateWords( byTpl, region );
+		return null !== words && ! new RegExp( rule.undo.words, 'i' ).test( words );
+	};
 
 	// The loops: each loop's items, the elements of the loop whose parent is not of it.
 	const loops = new Map();
@@ -151,7 +165,7 @@ export function pickBuilders( { m, products, rule, add, source = null } ) {
 		const anchor = still.length ? ordered[ 0 ] : region;
 		const inside = [ ...boxes ].flatMap( ( b ) => [ b, ...below( b ) ] );
 		const attributes = { ...( rule.attributes || {} ) };
-		noUndo && Object.assign( attributes, { sgsCustomCss: rule.undo.css, sgsCustomCssNote: rule.undo.note } );
+		noUndo( region ) && Object.assign( attributes, { sgsCustomCss: rule.undo.css, sgsCustomCssNote: rule.undo.note } );
 		inside.some( ( x ) => MEDIA_SELF_TAGS.has( x.tag ) ) || Object.assign( attributes, rule.noPicture || {} );
 		const label = literal( adder ) || below( adder ).map( literal ).filter( Boolean ).join( ' ' );
 		label && rule.label && ( attributes[ rule.label ] = label );

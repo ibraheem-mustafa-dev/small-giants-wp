@@ -196,10 +196,16 @@ test( 'MUST FAIL: where one group ticks its dots, a group of dots with no tick i
 	assert.equal( boxOf( builder( { baseDots: true } ) ).pickNoTickGroups, undefined, 'no group draws a tick, so the box\'s own tick setting stands' );
 } );
 
-test( 'MUST FAIL: a page\'s builder has the Undo row hidden when the draft file says no undo, and keeps it when one state draws one', () => {
+// The builder's own template, its elements stamped as the fixture's keys are (the k-th start tag is element k): `within` stands
+// inside the builder, `after` outside it.
+const draft = ( { within = '', after = '' } = {} ) => `<div><section><div><button onClick="{{ add }}">Add to basket</button>${ within }</div></section>${ after }</div>`;
+test( 'MUST FAIL: a page\'s builder has the Undo row hidden when its part of the draft says no undo, and keeps it when one state draws one', () => {
 	const css = ( source ) => all( run( builder(), { source } ).skeleton, 'sgs/buybox' )[ 0 ].attributes.sgsCustomCss;
-	const source = '<div><button onClick="{{ add }}">Add to basket</button></div>';
-	assert.match( css( source ), /undo-row\{display:none\}/ );
-	assert.equal( css( `${ source }<sc-if value="{{ replaced }}"><button>Undo</button></sc-if>` ), undefined );
+	assert.match( css( draft() ), /undo-row\{display:none\}/ );
+	assert.equal( css( draft( { within: '<sc-if value="{{ replaced }}"><button>Undo</button></sc-if>' } ) ), undefined );
+	// The word elsewhere in the file (another screen, a comment, the script) is not the builder's.
+	assert.match( css( draft( { after: '<p>Removed. <button>Undo</button></p><script>// undo the last filter</script>' } ) ), /undo-row\{display:none\}/ );
+	assert.match( css( draft( { within: '<!-- undo -->' } ) ), /undo-row\{display:none\}/ );
 	assert.equal( css( null ), undefined );
+	assert.equal( css( '<p>Another draft</p>' ), undefined, 'the builder\'s element is not in this file: the block keeps its default' );
 } );
