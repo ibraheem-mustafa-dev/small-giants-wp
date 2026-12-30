@@ -369,18 +369,22 @@ final class Account_Endpoints {
 			);
 		}
 		if ( is_array( self::$active ) && 'product-cards' === ( self::$active['wishlistLayout'] ?? '' ) ) {
-			// The site's own product card for each saved product: a three-column grid (two on a phone).
+			// The site's own product card for each saved product: a three-column grid (two on a phone), no sort and none
+			// of the list's own lines (date saved, price drop, stock).
 			$attrs = array_merge(
 				$attrs,
 				array(
-					'layout'    => 'product-cards',
-					'columns'   => array(
+					'layout'        => 'product-cards',
+					'columns'       => array(
 						'desktop' => 3,
 						'tablet'  => 3,
 						'mobile'  => 2,
 					),
-					'showSort'  => false,
-					'showCount' => false,
+					'showSort'      => false,
+					'showDateSaved' => false,
+					'showPriceDrop' => false,
+					'showStock'     => false,
+					'showCount'     => false,
 				)
 			);
 			$inner = array( self::saved_item_card() );

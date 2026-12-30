@@ -186,6 +186,7 @@ Account_Endpoints::render_saved_items_endpoint( '' );
 $own = ob_get_clean();
 SGS\Blocks\Account_Strings::end();
 ok( false !== strpos( $own, ' inner=[{"blockName":"sgs\/product-card","attrs":{"cardStyle":"own","sgsHeartRemoves":true}' ), "product-cards: the panel gets the Saved items page's card" );
+ok( false !== strpos( $own, '"showDateSaved":false' ) && false !== strpos( $own, '"showPriceDrop":false' ) && false !== strpos( $own, '"showStock":false' ), 'product-cards: the panel adds no date saved, price drop or stock line' );
 ok( false !== strpos( $own, '<p class="sgs-account__saved-hint">Tap the heart to remove it.</p>' ), 'the hint prints under the list' );
 Account_Endpoints::$active = array( 'wishlistLayout' => 'product-cards' );
 $GLOBALS['saved_page']     = 0;
