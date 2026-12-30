@@ -176,7 +176,7 @@ test( 'MUST FAIL: each group is built the way the draft draws it: heading count,
 const OPENED = { component: 'Root', keys: { open: { kind: true } } };
 const opened = ( list, options, extra = [], elements = SHOP ) => {
 	const facets = FACETS.map( ( f ) => ( 'kind' === f.slug ? { ...f, terms: [ { name: 'Felt', swatch: null }, { name: 'Straw', swatch: null } ] } : f ) );
-	const revealed = [ ...options.map( ( [ tag, words, x ], i ) => el( `Root/11#${ 20 + i }`, x?.parent ?? list, tag, words, { depth: 6, ...x } ) ), ...extra ].map( ( e ) => ( { ...e, reveal: OPENED } ) );
+	const revealed = [ ...options.map( ( [ tag, words, x ], i ) => el( `Root/11#${ 20 + i }`, x?.parent ?? list, tag, words, { depth: 6, ...x } ) ), ...extra ].map( ( e ) => ( { ...e, reveal: e.other ?? OPENED } ) );
 	const { skeleton } = proposeSkeleton( { inventory: { ...inv( elements ), revealed }, facts: facts(), surface: 'test', commerce: SHOP_ROLE( facets ), carried: CARRIED(), db } );
 	const rail = find( skeleton, named( 'woocommerce/product-filters' ) ).innerBlocks;
 	return ( label ) => rail[ rail.findIndex( ( n ) => label === n.attributes.content ) + 1 ];
@@ -208,6 +208,39 @@ test( 'MUST FAIL: an opened group\'s search box is built and read in the state t
 	assert.equal( box.name, 'sgs/filter-search' );
 	assert.equal( box.draftRef.tpl, 'Root/11#20' );
 	assert.deepEqual( box.draftReveal, OPENED );
+} );
+
+const LINE = 'Measured across the brim';
+const texts = ( filter ) => filter.innerBlocks.filter( ( n ) => 'sgs/text' === n.name );
+
+test( 'MUST FAIL: words an opened group shows beside its choices are a text block after them, read in the state that shows them', () => {
+	const body = el( 'Root/10#9', 'Root/6#1', 'div', '', { depth: 5 } );
+	const kind = opened( 'Root/10#9', [ [ 'button', 'Felt' ], [ 'span', '12', { parent: 'Root/11#20' } ], [ 'button', 'Straw' ], [ 'span', '3', { parent: 'Root/11#22' } ], [ 'p', LINE ] ], [ body ] )( 'Kind' );
+	assert.deepEqual( kind.innerBlocks.map( ( n ) => n.name ), [ 'woocommerce/product-filter-chips', 'sgs/text' ], 'the choices and their counts are the filter\'s own' );
+	const [ line ] = texts( kind );
+	assert.deepEqual( line.attributes, { text: LINE } );
+	assert.equal( line.draftRef.tpl, 'Root/11#24' );
+	assert.deepEqual( line.draftReveal, OPENED );
+	assert.deepEqual( texts( opened( 'Root/10#9', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ] ], [ body ] )( 'Kind' ) ), [], 'a group with no such words gains nothing' );
+} );
+
+test( 'MUST FAIL: words two agreeing states show are read with both on; the state they disagree in is left out', () => {
+	const read = ( other ) => {
+		const again = [ [ 'Root/11#20', 'button', 'Felt' ], [ 'Root/11#21', 'button', 'Straw' ], [ 'Root/11#22', 'p', LINE ] ].map( ( [ key, tag, words ] ) => ( { ...el( key, 'Root/10#3', tag, words, { depth: 6 } ), other } ) );
+		return texts( opened( 'Root/10#3', [ [ 'button', 'Felt' ], [ 'button', 'Straw' ], [ 'p', LINE ] ], again )( 'Kind' ) );
+	};
+	const drawer = { component: 'Root', keys: { drawer: true, open: { kind: true } } };
+	assert.deepEqual( read( drawer ).map( ( n ) => n.draftReveal ), [ drawer ] );
+	assert.deepEqual( read( { component: 'Root', keys: { drawer: true, open: { kind: 2 } } } ).map( ( n ) => n.draftReveal ), [ OPENED ] );
+} );
+
+test( 'MUST FAIL: the same words in a group open at rest are placed; amounts, tick box words and choices are not, and a control naming no choice is said', () => {
+	const body = [ { tag: 'input', attrs: { type: 'search' } }, { tag: 'button', words: 'Ink' }, { tag: 'button', words: 'Mint' }, { tag: 'p', words: 'Dyes & inks <fade>' } ];
+	const { skeleton, proposal } = run( SHOP.filter( ( e ) => ! /^Root\/(6|7|8|10|11|12|13)#0$/.test( e.key ) ).toSpliced( SHOP.findIndex( ( e ) => 'Root/6#0' === e.key ), 0, ...group( 0, 'Shade', body ) ), SHOP_ROLE() );
+	const pf = find( skeleton, named( 'woocommerce/product-filters' ) );
+	const found = pf.innerBlocks.flatMap( ( n ) => ( n.innerBlocks || [] ).filter( ( b ) => 'sgs/text' === b.name ).map( ( b ) => [ n.name, b.attributes.text, b.draftRef.tpl ] ) );
+	assert.deepEqual( found, [ [ 'woocommerce/product-filter-attribute', 'Dyes &amp; inks &lt;fade>', 'Root/14#0' ] ], 'never the price\'s "up to £40", "Acme 4" or the words of a tick box' );
+	assert.match( proposal.filterRail.notes.join( '\n' ), /group Root\/6#0 "Shade" shows "Mint", no choice the catalogue holds, so not placed/ );
 } );
 
 test( 'MUST FAIL: a facet\'s attribute id comes from the site\'s record; a site without one is a problem, no site writes none', () => {

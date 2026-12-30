@@ -13,5 +13,15 @@
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "words.size >= 2 && view", "replace": "words.size >= 1 && view", "why": "one word that is a term opens the group"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": "v.from === place && v.top !== labelRow( x ).key )", "replace": "true )", "why": "the numbers of every group in the view are the opened group's"},
 	{"file": "lib/skeleton-filter-rail.mjs", "find": ".filter( ( v ) => inRail( v.from ) );", "replace": ";", "why": "the same words outside the rail open the group"},
-	{"file": "lib/skeleton-filter-rail.mjs", "find": "...readAt( box ), ...( x.facet", "replace": "draftKey: box.key, ...( x.facet", "why": "an opened group's search box is not read in its state"}
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "...readAt( box ), ...( x.facet", "replace": "draftKey: box.key, ...( x.facet", "why": "an opened group's search box is not read in its state"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "...filter.innerBlocks, ...linesOf( x ) ]", "replace": "...filter.innerBlocks ]", "why": "words beside a group's choices are lost"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "...filter.innerBlocks, ...linesOf( x ) ]", "replace": "...linesOf( x ), ...filter.innerBlocks ]", "why": "the words come before the choices"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "reveal: bothStates( seen.get( e.key ).reveal, e.reveal )", "replace": "reveal: seen.get( e.key ).reveal", "why": "words two states show are read in one of them alone"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "! ( k in a.keys ) || stable( a.keys[ k ] ) === stable( b.keys[ k ] )", "replace": "true", "why": "two states that disagree are put together"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "! [ e, ...above( e ) ].some( isControl )", "replace": "true", "why": "a choice's words are taken for a line of text"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "( 'price' === x.kind && [ e, ...beside( e ) ].some( ( b ) => amount.test( said( b ) ) ) ) || ", "replace": "", "why": "a price's own words are placed as text"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "|| [ 'checkbox', 'radio' ].includes( attr( list[ list.indexOf( e ) - 1 ] ?? {}, 'type' ).toLowerCase() )", "replace": "", "why": "the words beside a tick box are placed as text"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "said( e ).replace( /\\s*\\(?\\d+\\)?$/, '' )", "replace": "said( e )", "why": "a choice with its count in one run of words is placed as text"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "controls.length && notes.push(", "replace": "false && notes.push(", "why": "a choice left out is not said"},
+	{"file": "lib/skeleton-filter-rail.mjs", "find": "text: esc( squash(", "replace": "text: ( squash(", "why": "the words are written as markup"}
 ]

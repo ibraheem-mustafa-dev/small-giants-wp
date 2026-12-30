@@ -22,7 +22,9 @@
 //     show counts only when two or more show a number (a closed group no opened view shows keeps the rule's own), a text box above the options is a search
 //     box (rules.filterRail.search, its placeholder the draft's, inside the filter it narrows, read at the draft's box), and a
 //     facet's row of three or more buttons whose first is no term of the facet (an "all") and the rest its terms is the
-//     heading's segmented class.
+//     heading's segmented class;
+//   - words a group shows besides its label, search box, choices and their counts (a line saying what the choices mean) are a text
+//     block after the choices, read at the draft's element; a control that is no choice the catalogue holds is listed in the notes.
 // A facet's filter names its attribute by slug (`facet`); the site's attribute id is a carried id (lib/skeleton-carried.mjs),
 // recorded by the catalogue step for each written facet and for each variation axis a facet names (a product's colour
 // picker and the shop's Colour filter are one attribute, `pa_colour`).
@@ -35,7 +37,7 @@
 
 import { parseTemplate } from './shop-parts-read.mjs';
 import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
-import { revealId } from './reveal-merge.mjs';
+import { revealId, stable } from './reveal-merge.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
@@ -220,6 +222,8 @@ export function filterRail( { m, region, filters, rule, money } ) {
 		};
 		return records.map( ( e ) => ( { e, top: top( e ).key, from: top( e ).parentKey } ) ).filter( ( v ) => inRail( v.from ) );
 	} );
+	// One state for an element two states show (a phone's drawer, open, with the group open in it): both together where they agree.
+	const bothStates = ( a, b ) => ( a.component === b.component && Object.keys( b.keys ).every( ( k ) => ! ( k in a.keys ) || stable( a.keys[ k ] ) === stable( b.keys[ k ] ) ) ? { component: a.component, keys: { ...a.keys, ...b.keys } } : a );
 	const openedBody = ( x ) => {
 		const terms = new Set( ( x.facet?.terms || [] ).map( ( t ) => squash( t.name ) ) );
 		const seen = new Map();
@@ -227,7 +231,7 @@ export function filterRail( { m, region, filters, rule, money } ) {
 			const options = view.filter( ( { e, from } ) => terms.has( squash( m.words( e ) ) ) && ( from === x.group.key || ! groupKeys.has( from ) ) );
 			for ( const place of new Set( options.map( ( o ) => o.from ) ) ) {
 				const words = new Set( options.filter( ( o ) => o.from === place ).map( ( o ) => squash( m.words( o.e ) ) ) );
-				words.size >= 2 && view.filter( ( v ) => v.from === place && v.top !== labelRow( x ).key ).forEach( ( { e } ) => seen.has( e.key ) || seen.set( e.key, e ) );
+				words.size >= 2 && view.filter( ( v ) => v.from === place && v.top !== labelRow( x ).key ).forEach( ( { e } ) => seen.set( e.key, seen.has( e.key ) ? { ...seen.get( e.key ), reveal: bothStates( seen.get( e.key ).reveal, e.reveal ) } : e ) );
 			}
 		}
 		return [ ...seen.values() ];
@@ -258,11 +262,37 @@ export function filterRail( { m, region, filters, rule, money } ) {
 		const placeholder = attr( box, 'placeholder' );
 		return { name: rule.search.block, attributes: { ...rule.search.attributes, ...( placeholder ? { placeholder } : {} ), ...( filter.attributes.taxonomy ? { taxonomy: filter.attributes.taxonomy } : {} ) }, innerBlocks: [], ...readAt( box ), ...( x.facet ? { facet: x.facet.slug } : {} ) };
 	};
+	// What a group shows that is none of its parts: `lines`, words outside every control, each the outermost element saying them, and
+	// `controls`, the words of buttons and links that name nothing the group filters by. The choices are the controls, the names the
+	// group filters by, and the words beside a tick box; a price's amounts and what stands beside them are its slider's.
+	const isControl = ( e ) => [ 'button', 'a', 'label', 'input', 'select', 'option', 'textarea' ].includes( e.tag ) || !! handlerOf( e );
+	const others = ( x ) => {
+		const list = body( x );
+		const here = new Map( list.map( ( e ) => [ e.key, e ] ) );
+		const above = ( e ) => ( here.has( e.parentKey ) ? [ here.get( e.parentKey ), ...above( here.get( e.parentKey ) ) ] : [] );
+		const beside = ( e ) => list.filter( ( b ) => b !== e && b.parentKey === e.parentKey );
+		const names = new Set( { facet: ( x.facet?.terms || [] ).map( ( t ) => t.name ), brand: filters.brands, category: filters.categories }[ x.kind ]?.map( squash ) );
+		const said = ( e ) => squash( m.words( e ) );
+		const isName = ( e ) => names.has( said( e ).replace( /\s*\(?\d+\)?$/, '' ) );
+		const isOwn = ( e ) => isName( e ) || isNumber( e ) || ( 'price' === x.kind && [ e, ...beside( e ) ].some( ( b ) => amount.test( said( b ) ) ) ) || [ 'checkbox', 'radio' ].includes( attr( list[ list.indexOf( e ) - 1 ] ?? {}, 'type' ).toLowerCase() );
+		const worded = list.filter( ( e ) => /\p{L}/u.test( said( e ) ) && ! isOwn( e ) );
+		const lines = worded.filter( ( e ) => ! [ e, ...above( e ) ].some( isControl ) );
+		return {
+			lines: lines.filter( ( e ) => ! above( e ).some( ( a ) => lines.includes( a ) ) ),
+			controls: 'price' === x.kind || segmented( x ) ? [] : worded.filter( ( e ) => ! lines.includes( e ) && ! [ e, ...above( e ) ].some( ( a ) => 'label' === a.tag ) ).map( said ),
+		};
+	};
+	const esc = ( text ) => text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' );
+	const linesOf = ( x ) => {
+		const { lines, controls } = others( x );
+		controls.length && notes.push( `the rail's group ${ x.group.key } "${ squash( m.words( x.label ) ) }" shows ${ controls.map( ( t ) => `"${ t }"` ).join( ', ' ) }, no choice the catalogue holds, so not placed` );
+		return lines.map( ( e ) => ( { name: 'sgs/text', attributes: { text: esc( squash( e.allText ?? m.words( e ) ) ) }, innerBlocks: [], ...readAt( e ) } ) );
+	};
 	const shaped = ( x, filter ) => {
 		const search = searchOf( x, filter );
 		// Counts are read where the draft shows the group's options, at rest or opened: a group it never shows open is no evidence.
 		const counts = 'price' !== x.kind && body( x ).length && 'showCounts' in ( filter.attributes || {} ) ? { showCounts: optionCounts( x ) } : {};
-		return { ...filter, attributes: { ...filter.attributes, ...counts }, innerBlocks: [ ...( search ? [ search ] : [] ), ...filter.innerBlocks ] };
+		return { ...filter, attributes: { ...filter.attributes, ...counts }, innerBlocks: [ ...( search ? [ search ] : [] ), ...filter.innerBlocks, ...linesOf( x ) ] };
 	};
 	const filterOf = ( x ) => {
 		if ( 'facet' !== x.kind ) {
