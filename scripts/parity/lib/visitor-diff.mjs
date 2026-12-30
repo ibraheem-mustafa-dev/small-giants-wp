@@ -46,7 +46,7 @@ export function pairWords( a, b ) {
 }
 
 // How far down the clone sits from the draft at a height, from the nearest paired words.
-function driftAt( pairs ) {
+export function driftAt( pairs ) {
 	const marks = pairs.map( ( [ d, c ] ) => ( { x: d.x + d.w / 2, y: d.y + d.h / 2, by: c.y - d.y } ) );
 	return ( item ) => {
 		const cx = item.x + item.w / 2;
