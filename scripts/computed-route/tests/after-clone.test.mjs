@@ -1375,3 +1375,97 @@ test( 'every thing an agreed entry took out is named to a person, with the width
 	const say = JSON.stringify( toCheck( leftBy( r ) ) );
 	assert.match( say, /less stock: .*\(24\).*\(missing on the clone\).*\(7\).*at 1440/ );
 } );
+
+// --- one fault said once
+
+const dialog = ( i, o = {} ) => ( { ...i, region: 'dialog', ...o } );
+// A menu panel with its own bar that stands still, and entries that roll under it: `by` is how far it stands scrolled, `gap` the space over the last entry.
+const menu = ( by, gap = 20, roll = true ) => page1( text( 'Behind the panel', 10 ), dialog( boxed( 'Close', 10, 0, 40, 40, { ground: 'white' } ) ), dialog( { ...text( 'Our menu', 10 ), x: 80 } ), ...[ 'About', 'Trade', 'Sectors', 'Contact', 'Stores' ].map( ( w, n ) => {
+	const y = 60 + 40 * n + ( 4 === n ? gap - 20 : 0 ) - by;
+	return dialog( { ...text( w, y ), x: 80 }, { ...( roll ? { rolls: true } : {} ), ...( y + 20 < 50 ? { away: true } : {} ) } );
+} ) );
+
+test( 'a panel that stands scrolled further on one side is no list of moved entries; a space inside what rolls is still said', () => {
+	assert.deepEqual( kinds( menu( 90 ), menu( 60 ) ), [] );
+	assert.deepEqual( kinds( menu( 90 ), menu( 60, 36 ) ), [ 'space above Stores 20 > 36' ] );
+	assert.ok( kinds( menu( 0 ), menu( 0, 36 ) ).includes( 'space above Stores 20 > 36' ), 'nothing scrolled: as before' );
+	assert.ok( only( kinds( menu( 0 ), menu( -16, 20, false ) ), /space above/ ).length, 'entries that do not roll have moved' );
+} );
+
+test( 'a panel one side marks as a dialog and the other writes into the page is compared with that panel, never with the goods beside it', () => {
+	const names = [ 'Search brands', 'Gucci', 'Prada', 'Versace', '(6)' ];
+	const goods = [ 'Gucci', 'Prada', 'Versace' ].map( ( w, n ) => ( { ...text( w, 60 + n * 200, '12px' ), x: 700, w: 60 } ) );
+	const panel = ( wrap, list = names ) => list.map( ( w, n ) => wrap( { ...text( w, 60 + 30 * n ), w: 120, colour: 'black' } ) );
+	const inPage = ( list, o ) => page1( ...panel( ( i ) => i, list ).map( ( i ) => ( { ...i, ...o } ) ), ...goods );
+	const inDialog = ( list ) => page1( ...panel( dialog, list ), ...goods );
+	assert.deepEqual( kinds( inPage(), inDialog() ), [] );
+	assert.deepEqual( kinds( inDialog(), inPage() ), [] );
+	assert.deepEqual( only( kinds( inPage( names, { colour: 'red' } ), inDialog() ), /colour/ ).length > 0, true, 'and its own differences are said' );
+	const { draft } = ( () => {
+		const [ d, c ] = [ inPage( [ 'Every flavour', 'Box of six', 'Gucci' ] ), inDialog( [ 'Search brands', 'Prada', 'Gucci' ] ) ];
+		ownFaults( d, c );
+		return { draft: d };
+	} )();
+	assert.ok( draft.items.every( ( i ) => 'page' === i.region ), 'too few of its words stand there' );
+} );
+
+test( 'a thing alone on both sides with the same words, kind and size is one thing wherever it was put; unequal counts and other paint are said', () => {
+	const alone = ( ...things ) => page1( text( 'Top', 0 ), ...things );
+	const box = ( y, name = 'Back', o = {} ) => boxed( name, 20, y, 300, 85, { ground: 'red', ...o } );
+	const gone = ( d, c ) => only( kinds( d, c ), /missing|not in the draft/ );
+	assert.deepEqual( gone( alone( box( 60 ) ), alone( box( 700 ) ) ), [] );
+	assert.equal( gone( alone( box( 60 ), box( 160 ) ), alone( box( 700 ) ) ).length, 2, 'two here and one there are not matched by guess' );
+	const blank = ( y, ground ) => boxed( '', 20, y, 30, 30, { ground } );
+	assert.equal( gone( alone( blank( 60, 'red' ) ), alone( blank( 700, 'blue' ) ) ).length, 2, 'two boxes with nothing in common but their size' );
+} );
+
+test( 'words a band says over and over are not missing while the other side holds a copy out of sight, nor is the mark beside them; words said once are', () => {
+	const words = ( x, o = {} ) => ( { ...text( 'Free delivery', 100 ), x, w: 100, ...o } );
+	const mark = ( x ) => ( { ...boxed( '', x - 24, 101, 18, 18 ), kind: 'icon' } );
+	const hidden = { cut: 'all' };
+	const page = ( ...items ) => page1( text( 'Top', 0 ), ...items );
+	assert.deepEqual( kinds( page( words( 60 ), mark( 60 ), words( 500, hidden ) ), page( words( 60, hidden ), words( 500, hidden ) ) ), [] );
+	const once = kinds( page( words( 60 ), mark( 60 ) ), page( words( 60, hidden ) ) );
+	assert.ok( once.some( ( r ) => /^missing on the clone Free delivery/.test( r ) ), JSON.stringify( once ) );
+	assert.ok( kinds( page( words( 60 ), words( 500, hidden ), mark( 900 ) ), page( words( 60, hidden ), words( 500, hidden ) ) ).some( ( r ) => /icon 18 x 18/.test( r ) ), 'a mark elsewhere is its own' );
+} );
+
+test( 'a box with no words is not named by words that only lie over it on one side', () => {
+	const side = ( over, ground ) => page1( text( 'Polarised only', 100 ), boxed( '', 230, 100, 42, 24, { ground } ), ...( over ? [ { ...text( '4', 102, '11px' ), x: 240, w: 8, h: 12 } ] : [] ) );
+	const row = ownFaults( side( true, 'rgb(201, 194, 184)' ), side( false, 'rgb(230, 225, 218)' ) ).rows.find( ( r ) => 'ground' === r.what );
+	assert.deepEqual( [ row?.name, row?.near ], [ '', 'Polarised only' ] );
+} );
+
+test( 'a list in another order is said once, with both orders and no spaces; the same order, a short list and a looser one are not', () => {
+	const list = ( names, step = 30 ) => page1( { ...text( 'Brand', 0 ), x: 400 }, ...names.flatMap( ( w, n ) => [ { ...text( w, 60 + step * n ), w: 100 }, { ...text( `(${ w.length })`, 60 + step * n ), x: 300, w: 20 } ] ) );
+	const [ was, now ] = [ [ 'Ray-Ban', 'Gucci', 'Oakley', 'Prada', 'Versace' ], [ 'Gucci', 'Oakley', 'Prada', 'Ray-Ban', 'Versace' ] ];
+	assert.deepEqual( kinds( list( was ), list( now ) ), [ `the order they stand in Ray-Ban ${ was.join( ', ' ) } > ${ now.join( ', ' ) }` ] );
+	assert.deepEqual( kinds( list( was ), list( was ) ), [] );
+	assert.deepEqual( only( kinds( list( was.slice( 0, 3 ) ), list( [ 'Oakley', 'Gucci', 'Ray-Ban' ] ) ), /the order/ ), [] );
+	const loose = kinds( list( was ), list( now, 44 ) );
+	assert.ok( only( loose, /the order/ ).length && only( loose, /space above/ ).length, 'the wider steps are said too' );
+} );
+
+test( 'a bracket is never read as a sign the other side draws', () => {
+	const side = ( thing ) => page1( text( 'Size', 0 ), { ...text( 'Small', 60 ), w: 60 }, thing );
+	const icon = { ...boxed( '', 90, 65, 9, 5 ), kind: 'icon' };
+	assert.deepEqual( kinds( side( icon ), side( { ...text( '(', 60 ), x: 92, w: 3, h: 16 } ) ), [ 'missing on the clone  icon 9 x 5 > ', 'not in the draft (  > words 3 x 16: (' ] );
+	assert.deepEqual( kinds( side( icon ), side( { ...text( '+', 60 ), x: 92, w: 3, h: 16 } ) ), [], 'a plus is' );
+} );
+
+test( 'a choice of a filter that one view could not place joins its list; the same words elsewhere do not', () => {
+	const gone = ( name, o ) => ( { kind: 'words', region: 'page', width: 1440, state: 'rest', surface: 'shop', name, ref: name, block: 'sgs-shop-layout', part: '', what: 'missing on the clone', draft: `words 40 x 19: ${ name }`, clone: '', at: 10, ...o } );
+	const rows = ( ...l ) => listOf( oneEach( l ) ).map( ( r ) => [ r.name, r.faults ] );
+	const two = [ gone( 'Gucci', { group: 'Brand' } ), gone( 'Farah', { group: 'Brand' } ) ];
+	assert.deepEqual( rows( ...two, gone( 'Farah', { width: 1099, ref: 'other', draft: 'words 41 x 25: Farah' } ) ), [ [ 'the choices under "Brand"', 3 ] ] );
+	assert.equal( rows( ...two, gone( 'Farah', { surface: 'product', ref: 'other', draft: 'words 41 x 25: Farah' } ) ).length, 2 );
+} );
+
+test( 'a thing with no words at the same place in the same box is one thing whatever stands nearer on one side, so its paint is compared', () => {
+	const row = ( y, ground, x = 700 ) => [ boxed( 'Polarised only', 20, y, 740, 52, { ground: 'white' } ), text( 'Polarised only', y + 16 ), boxed( '', x, y + 14, 42, 24, { ground } ) ];
+	const count = ( y ) => ( { ...text( 'Lens type', y ), x: 640, w: 40 } );
+	const page = ( y, ground, x, near = y - 60 ) => page1( text( 'Top', 0 ), count( near ), ...row( y, ground, x ) );
+	const rows = ownFaults( page( 600, 'grey' ), page( 555, 'cream', 700, 540 ) ).rows.filter( ( r ) => 'words' !== r.kind );
+	assert.deepEqual( rows.filter( ( r ) => ! /space/.test( r.what ) ).map( ( r ) => [ r.what, r.near, r.draft, r.clone ] ), [ [ 'ground', 'Polarised only', 'grey', 'cream' ] ] );
+	assert.equal( only( kinds( page( 600, 'grey' ), page( 555, 'cream', 400, 540 ) ), /missing|not in the draft|space before/ ).length > 0, true, 'elsewhere in the box it has moved' );
+} );

@@ -129,7 +129,7 @@ export async function read( args, log = console.log ) {
 	let most = 0;
 	const browsers = browserSet( () => chromium.launch() );
 	let turn = 0;
-	log( `${ site.surfaces.length } surfaces, ${ jobs.length } openings, widths ${ [ ...args.widths, ...own ].sort( ( a, b ) => a - b ).join( ', ' ) }, up to ${ workerCeiling() } at once` );
+	log( `${ site.surfaces.length } surfaces, ${ jobs.length } openings, widths ${ [ ...args.widths, ...own ].sort( ( a, b ) => a - b ).join( ', ' ) }, up to ${ args.jobs ?? workerCeiling() } at once` );
 	// A page with many buttons asks for further openings of itself while it is read.
 	const queue = liveList();
 	let open = 0;

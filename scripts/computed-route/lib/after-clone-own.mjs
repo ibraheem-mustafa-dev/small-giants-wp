@@ -55,10 +55,19 @@ const over = ( a, b, k ) => {
 	return Math.min( a[ at ] + a[ size ], b[ at ] + b[ size ] ) - Math.max( a[ at ], b[ at ] );
 };
 
+// The pairs that move with a thing: what rolls in a panel goes by what rolls with it, a panel by what stands in it, and the page by the page, where
+// there are any such words. `side` is the side the thing is on.
+const layerOf = ( i ) => ( i.rolls ? `rolls ${ i.region }` : 'dialog' === i.region ? 'dialog' : '' );
+function movingWith( pairs, side = 0 ) {
+	const layers = new Map();
+	pairs.forEach( ( p ) => ( layers.get( layerOf( p[ side ] ) ) ?? layers.set( layerOf( p[ side ] ), [] ).get( layerOf( p[ side ] ) ) ).push( p ) );
+	return ( i ) => layers.get( layerOf( i ) ) ?? pairs;
+}
+
 // How far down the clone sits from the draft at a height, by the nearest paired words.
-const driftOf = ( pairs ) => ( item ) => {
+const driftOf = ( pairs, own = movingWith( pairs ) ) => ( item ) => {
 	let best = null;
-	for ( const [ d, c ] of pairs ) {
+	for ( const [ d, c ] of own( item ) ) {
 		const far = Math.abs( d.y + d.h / 2 - item.y - item.h / 2 ) + Math.abs( d.x + d.w / 2 - item.x - item.w / 2 ) * 0.3;
 		best = ! best || far < best.far ? { far, by: c.y - d.y } : best;
 	}
@@ -70,10 +79,11 @@ const edges = ( w, i ) => Math.hypot( Math.max( 0, w.x - i.x - i.w, i.x - w.x - 
 // (a card in another column).
 function standsAt( pairs, side ) {
 	const known = pairs.map( ( p ) => ( side ? [ p[ 1 ], p[ 0 ] ] : p ) );
-	const drift = driftOf( known );
+	const own = movingWith( known );
+	const drift = driftOf( known, own );
 	return ( i ) => {
 		let best = null;
-		for ( const [ a, b ] of known ) {
+		for ( const [ a, b ] of own( i ) ) {
 			const far = edges( a, i );
 			best = ! best || far < best.far ? { far, x: b.x - a.x, y: b.y - a.y } : best;
 		}
@@ -240,9 +250,37 @@ const ruled = ( i ) => {
 // The letters of a reference the site gives out ("ORD-10452"), or undefined for any other words.
 const codeOf = ( i ) => /^(\p{L}{1,6}[-#])\d+$/u.exec( i.name.trim() )?.[ 1 ].toLowerCase();
 
+// A part one side marks as a dialog and the other writes straight into the page (a filter panel that stands beside the goods) is one part: where only
+// one side has a dialog at all, and at least half of its words (counts aside) stand at the same distance from the left on the other side, what stands in that place
+// there is that dialog too, so the panel is compared with the panel and never with the goods beside it.
+function samePart( draft, clone ) {
+	for ( const [ one, other ] of [ [ draft, clone ], [ clone, draft ] ] ) {
+		const panel = one.items.filter( ( i ) => 'dialog' === i.region );
+		const said = panel.filter( ( i ) => 'words' === i.kind && /\p{L}/u.test( i.name ) );
+		if ( ! said.length || other.items.some( ( i ) => 'dialog' === i.region ) ) {
+			continue;
+		}
+		const same = said.flatMap( ( i ) => {
+			const o = other.items.find( ( x ) => 'words' === x.kind && say( x.name ) === say( i.name ) && near( x.x, i.x, 4 ) );
+			return o ? [ [ i, o ] ] : [];
+		} );
+		if ( same.length < said.length / 2 ) {
+			continue;
+		}
+		const [ x, end ] = [ Math.min( ...panel.map( ( i ) => i.x ) ), Math.max( ...panel.map( ( i ) => i.x + i.w ) ) ];
+		const above = Math.min( ...same.map( ( p ) => p[ 0 ].y ) ) - Math.min( ...panel.map( ( i ) => i.y ) );
+		const below = Math.max( ...panel.map( ( i ) => i.y + i.h ) ) - Math.max( ...same.map( ( p ) => p[ 0 ].y ) );
+		const [ y, foot ] = [ Math.min( ...same.map( ( p ) => p[ 1 ].y ) ) - above, Math.max( ...same.map( ( p ) => p[ 1 ].y ) ) + below ];
+		other.items.filter( ( o ) => o.region === same[ 0 ][ 1 ].region && o.x >= x - 4 && o.x + o.w <= end + 4 && ( o.rolls || ( o.y >= y - 4 && o.y + o.h <= foot + 4 ) ) ).forEach( ( o ) => {
+			o.region = 'dialog';
+		} );
+	}
+}
+
 // Every pair of the two readings, what only one side draws, and what neither a glance nor scrolling shows on one side or both (`out`: words, and
 // the cards, pictures and icons no words out of sight say already).
 export function pairReadings( draft, clone ) {
+	samePart( draft, clone );
 	const worded = ( i ) => /^(field|words)$/.test( i.kind );
 	const unseenIn = ( r ) => r.items.filter( ( i ) => worded( i ) && 'all' === i.cut && ! i.kept && i.name );
 	const bare = ( i ) => say( i.name ).replace( /[^\p{L}\p{N}\p{Sc}]/gu, '' );
@@ -320,6 +358,34 @@ export function pairReadings( draft, clone ) {
 		only.draft.push( ...p.left );
 		only.clone.push( ...p.right );
 	}
+	// A thing with no words that stands at the same place in the same box on both sides, in the same size, is one thing, however it is painted.
+	const boxed = pairs.filter( ( p ) => 'box' === p[ 0 ].kind && 'box' === p[ 1 ].kind ).sort( ( a, b ) => area( a[ 0 ] ) - area( b[ 0 ] ) );
+	for ( const d of only.draft.filter( ( i ) => ! worded( i ) && ! bare( i ) ) ) {
+		const home = boxed.find( ( p ) => area( p[ 0 ] ) > area( d ) && holds( p[ 0 ], d ) );
+		const place = ( i, b ) => [ i.x - b.x, i.y + i.h / 2 - b.y - b.h / 2 ];
+		const c = home && only.clone.find( ( o ) => o.kind === d.kind && ! bare( o ) && near( o.w, d.w, 2 ) && near( o.h, d.h, 2 ) && holds( home[ 1 ], o ) && place( o, home[ 1 ] ).every( ( v, k ) => near( v, place( d, home[ 0 ] )[ k ], 2 ) ) );
+		if ( c ) {
+			pairs.push( [ d, c ] );
+			only.draft.splice( only.draft.indexOf( d ), 1 );
+			only.clone.splice( only.clone.indexOf( c ), 1 );
+		}
+	}
+	// What is still alone on both sides with the same words, kind and size is one thing, wherever the readings put it: as many on each side, taken in
+	// reading order. Things with no words must also be painted alike and stand near the same words.
+	// Two boxes of one size in one place are one box, whatever each holds.
+	const one = ( d, c ) => 'box' === d.kind && near( stands( d ).x, c.x, 2 ) && near( stands( d ).y, c.y, 2 );
+	const twin = ( d, c ) => d.kind === c.kind && d.region === c.region && near( d.w, c.w, 1 ) && near( d.h, c.h, 1 ) && ( bare( d ) ? bare( d ) === bare( c ) || one( d, c ) : ! bare( c ) && [ 'ground', 'border', 'picture', 'src' ].every( ( p ) => solid( d[ p ] ?? '' ) === solid( c[ p ] ?? '' ) ) && beside( d, c ) );
+	for ( const d of [ ...only.draft ] ) {
+		const all = [ only.draft.filter( ( o ) => twin( o, d ) || o === d ), only.clone.filter( ( c ) => twin( d, c ) ) ];
+		if ( only.draft.includes( d ) && all[ 0 ].length === all[ 1 ].length ) {
+			const [ from, to ] = all.map( ( l ) => l.sort( ( a, b ) => a.y - b.y || a.x - b.x ) );
+			from.forEach( ( o, n ) => {
+				pairs.push( [ o, to[ n ] ] );
+				only.draft.splice( only.draft.indexOf( o ), 1 );
+				only.clone.splice( only.clone.indexOf( to[ n ] ), 1 );
+			} );
+		}
+	}
 	// A line ruled as one edge of a box with no other paint, and one drawn as a thin box, are one line where they stand at the same height.
 	for ( const d of only.draft.filter( ruled ) ) {
 		const [ a, at ] = [ ruled( d ), stands( d ) ];
@@ -351,10 +417,10 @@ export function pairReadings( draft, clone ) {
 			}
 		}
 	}
-	// A sign one side writes and the other draws, in the same place.
+	// A sign one side writes and the other draws, in the same place. A bracket is part of the words, never a sign.
 	const marks = [];
 	for ( const [ from, to, turn ] of [ [ only.draft, only.clone, false ], [ only.clone, only.draft, true ] ] ) {
-		for ( const w of from.filter( isMark ) ) {
+		for ( const w of from.filter( ( i ) => isMark( i ) && ! /[\p{Ps}\p{Pe}]/u.test( i.name ) ) ) {
 			const at = ( turn ? back : stands )( w );
 			const drawn = to.filter( ( i ) => 'icon' === i.kind && Math.abs( i.x + i.w / 2 - at.x - w.w / 2 ) < 16 && Math.abs( i.y + i.h / 2 - at.y - w.h / 2 ) < 16 );
 			// Two drawings laid over one another, one of them shown at a time, are one sign.
@@ -409,6 +475,13 @@ export function pairReadings( draft, clone ) {
 	// Which of a row's things are in view as it steps along depends on the moment, wherever the row moves on both sides or shows the same words on both.
 	const facing = [ clone, draft ].map( ( o ) => o.items );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.moving && facing[ side ].some( ( o ) => o.kind === i.kind && o.region === i.region && ( o.moving || ( worded( i ) && bare( o ) === bare( i ) ) ) ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
+	// A band that says the same words again and again along one line on both sides runs round: which copy is in view depends on the moment, so words
+	// one side shows are not missing while the other's band holds them out of sight (`out` names them).
+	const rounds = ( i, r ) => r.items.filter( ( o ) => 'words' === o.kind && o.region === i.region && bare( o ) === bare( i ) && near( o.w, i.w, 3 ) ).some( ( o, n, all ) => all.some( ( x ) => x !== o && near( x.y, o.y, 2 ) && Math.abs( x.x - o.x ) > o.w ) );
+	// The mark drawn right beside such words goes with them.
+	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => 'words' === i.kind && bare( i ) && outside[ side ? 0 : 1 ].includes( bare( i ) ) && rounds( i, draft ) && rounds( i, clone ) ).forEach( ( i ) => {
+		list.filter( ( o ) => o === i || ( ! worded( o ) && ! bare( o ) && o.region === i.region && o.h <= NEXT && over( o, i, 'y' ) > PX_TOL && edges( o, i ) <= NEXT ) ).forEach( ( o ) => list.splice( list.indexOf( o ), 1 ) );
+	} ) );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => {
 		list.splice( list.indexOf( i ), 1 );
 		unsaid( i ) && ! out.includes( thingOf( i ) ) && out.push( thingOf( i ) );
@@ -441,16 +514,36 @@ function marksOver( n, before, pairs, top ) {
 	return low && marks.filter( ( [ d, c ] ) => near( d.y, low[ 0 ].y, 1 ) && near( c.y, low[ 1 ].y, 1 ) ).length > 1 ? low : null;
 }
 
+// The regions in which a panel stands scrolled on either side: a thing that rolls with it has gone over its top.
+const scrolledIn = ( ...sides ) => new Set( sides.flatMap( ( { items } ) => {
+	const rolling = items.filter( ( i ) => i.rolls && 'all' !== i.cut );
+	const showing = rolling.filter( ( i ) => ! i.away );
+	return rolling.filter( ( i ) => i.away && showing.some( ( o ) => o.region === i.region && over( o, i, 'x' ) > PX_TOL && o.y > i.y + i.h - 1 ) ).map( ( i ) => i.region );
+} ) );
+
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis. `agreed`: the things on one
 // side only that a ruling leaves out; a space that holds nothing else of one side keeps them (`left`).
 function layout( pairs, only, agreed, draft, clone ) {
-	const fixed = ( [ d, c ] ) => !! ( d.held || c.held );
+	const rolled = scrolledIn( draft, clone );
+	const fixed = ( [ d, c ] ) => ( d.held || c.held ? 'held' : rolled.has( c.region ) && ( d.rolls || c.rolls ) ? `rolls ${ c.region } ${ !! d.rolls } ${ !! c.rolls }` : false );
 	const root = { d: draft.root, c: clone.root, root: true, kind: 'page', n: -1 };
+	// What rolls in a panel that stands scrolled is measured from the first of it, whatever the panel stands scrolled to.
+	const tops = new Map();
+	const topOf = ( n ) => {
+		if ( ! /^rolls/.test( n.fixed ) ) {
+			return root;
+		}
+		return tops.get( n.fixed ) ?? tops.set( n.fixed, { root: true, kind: 'page', n: -1, ...Object.fromEntries( [ 'd', 'c' ].map( ( s ) => {
+			const mates = nodes.filter( ( m ) => m.fixed === n.fixed );
+			const y = Math.min( ...mates.map( ( m ) => m[ s ].y ) );
+			return [ s, { ...root[ s ], y, h: Math.max( ...mates.map( ( m ) => m[ s ].y + m[ s ].h ) ) - y } ];
+		} ) ) } ).get( n.fixed );
+	};
 	const nodes = pairs.filter( ( [ d, c ] ) => ! d.roughly && ! c.roughly && ! d.moving && ! c.moving && 'all' !== d.cut && 'all' !== c.cut )
 		.map( ( p, n ) => ( { n, pair: p, kind: p[ 0 ].kind, d: lined( p[ 0 ] ), c: lined( p[ 1 ] ), fixed: fixed( p ) } ) );
 	const boxes = nodes.filter( ( n ) => /^(box|field|picture)$/.test( n.kind ) ).sort( ( a, b ) => area( a.d ) - area( b.d ) );
 	for ( const n of nodes ) {
-		n.in = boxes.find( ( b ) => b !== n && b.fixed === n.fixed && area( b.d ) > area( n.d ) && holds( b.d, n.pair[ 0 ] ) && holds( b.c, n.pair[ 1 ] ) ) ?? root;
+		n.in = boxes.find( ( b ) => b !== n && b.fixed === n.fixed && area( b.d ) > area( n.d ) && holds( b.d, n.pair[ 0 ] ) && holds( b.c, n.pair[ 1 ] ) ) ?? topOf( n );
 	}
 	const groups = new Map();
 	nodes.forEach( ( n ) => groups.set( n.in, [ ...( groups.get( n.in ) ?? [] ), n ] ) );
@@ -677,11 +770,14 @@ export function ownFaults( draft, clone, leave = null ) {
 	const { nodes, groups, root } = layout( [ ...pairs, ...marks.filter( ( [ d ] ) => d.row ) ], only, { draft: ruledOut( 'draft' ), clone: ruledOut( 'clone' ) }, draft, clone );
 	const rows = [];
 	let knockOn = 0;
+	// A box with no words is named by the first words in it. Where the other side's holds none, they only happen to lie over it (a long list that rolls
+	// under a switch), so the words beside it name it.
+	const heldBy = ( d, c ) => ( d && c && ! ( c.name || nameIn( c, clone ) ) ? '' : nameIn( d ?? c, d ? draft : clone ) );
 	const add = ( [ d, c ], what, from, to, extra = {} ) => {
 		const i = c ?? d;
-		const row = { kind: ( d ?? c ).kind, region: ( d ?? c ).region, name: ( ( d ?? c ).name || nameIn( d ?? c, d ? draft : clone ) ).slice( 0, 90 ), what, draft: round( from ), clone: round( to ), at: Math.round( ( d ?? c ).y ), box: [ d, c ].map( ( z ) => z && [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( i ), ...extra };
+		const row = { kind: ( d ?? c ).kind, region: ( d ?? c ).region, name: ( ( d ?? c ).name || heldBy( d, c ) ).slice( 0, 90 ), what, draft: round( from ), clone: round( to ), at: Math.round( ( d ?? c ).y ), box: [ d, c ].map( ( z ) => z && [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( i ), ...extra };
 		Object.defineProperty( row, 'of', { value: d ?? c } );
-		row.name || ( row.near = wordsBy( d ?? c, d ? draft : clone ) );
+		row.name || ( row.near = ( d && c && wordsByBoth( d, c, pairs ) ) || ( d && c && nameIn( d, draft ) ? wordsBy( c, clone ) : wordsBy( d ?? c, d ? draft : clone ) ) );
 		rows.push( row );
 		return row;
 	};
@@ -722,7 +818,8 @@ export function ownFaults( draft, clone, leave = null ) {
 		}
 	}
 	// A panel that scrolls shows more of itself on one side: said once, on the first thing a visitor must scroll to there and not on the other side.
-	const scrolledTo = new Set();
+	// One that stands scrolled shows what it is scrolled to.
+	const scrolledTo = scrolledIn( draft, clone );
 	for ( const [ d, c ] of pairs.filter( ( [ a, b ] ) => !! a.away !== !! b.away && ! a.moving && ! b.moving && near( a.x, b.x, 3 ) && near( a.y, b.y, 3 ) ).sort( ( a, b ) => a[ 0 ].y - b[ 0 ].y || a[ 0 ].x - b[ 0 ].x ) ) {
 		scrolledTo.has( d.region ) || looks.push( { pair: [ d, c ], prop: 'seen only by scrolling to it', from: !! d.away, to: !! c.away } );
 		scrolledTo.add( d.region );
@@ -897,12 +994,39 @@ export function ownFaults( draft, clone, leave = null ) {
 	// Spaces. `far`: the changed ones left out only because something else stands in so long a space, for a person to look at.
 	const spaces = new Map();
 	const far = [];
+	// The same things in a column, one over another in another order: the order is said once for the list, and no space between two that were not
+	// neighbours before, as long as the column is as tightly spaced as in the draft.
+	const shuffled = new Map();
+	// A list that rolls in a panel is one list, the choices a visitor scrolls to with it.
+	const lists = new Map();
+	nodes.forEach( ( n ) => ( ( k ) => ( lists.get( k ) ?? lists.set( k, [] ).get( k ) ).push( n ) )( n.pair[ 0 ].rolls && n.pair[ 1 ].rolls ? `rolls ${ n.pair[ 1 ].region }` : n.in ) );
+	for ( const kids of lists.values() ) {
+		const columns = [];
+		kids.filter( ( n ) => /^(words|field)$/.test( n.kind ) && n.pair[ 0 ].name ).forEach( ( n ) => {
+			const column = columns.find( ( [ o ] ) => o.kind === n.kind && o.fixed === n.fixed && [ 'd', 'c' ].every( ( s ) => near( o[ s ].x, n[ s ].x, 1 ) && near( o[ s ].h, n[ s ].h, 1 ) ) );
+			column ? column.push( n ) : columns.push( [ n ] );
+		} );
+		const orders = [];
+		for ( const column of columns.filter( ( l ) => l.length > 3 ) ) {
+			const sides = [ 'd', 'c' ].map( ( s ) => [ ...column ].sort( ( a, b ) => a[ s ].y - b[ s ].y ) );
+			const [ was, now ] = sides.map( ( l ) => l.map( ( n ) => n.pair[ 0 ].name ) );
+			if ( was.join( '|' ) === now.join( '|' ) ) {
+				continue;
+			}
+			const moved = sides[ 0 ].filter( ( n, i ) => sides[ 0 ][ i - 1 ] !== sides[ 1 ][ sides[ 1 ].indexOf( n ) - 1 ] );
+			const steps = sides.map( ( l, side ) => l.slice( 1 ).map( ( n, i ) => n[ side ? 'c' : 'd' ].y - l[ i ][ side ? 'c' : 'd' ].y ).sort( ( a, b ) => a - b )[ ( l.length - 1 ) >> 1 ] );
+			near( ...steps ) && moved.forEach( ( n ) => shuffled.set( n, column ) );
+			// Known by its names without the count beside each: a tick box and its words are one list, and a column of counts moves with the names beside it.
+			orders.push( { pair: moved[ 0 ].pair, was, now, key: was.map( ( w ) => w.replace( /[\s\d()]+$/, '' ) ).join( '|' ), letters: was.some( ( w ) => /\p{L}/u.test( w ) ) } );
+		}
+		orders.filter( ( o, i ) => ( o.letters ? orders.findIndex( ( x ) => x.key === o.key ) === i : ! orders.some( ( x ) => x.letters ) ) ).forEach( ( o ) => add( o.pair, 'the order they stand in', ...[ o.was, o.now ].map( ( l ) => l.join( ', ' ).slice( 0, 120 ) ) ) );
+	}
 	for ( const n of nodes ) {
 		for ( const k of [ 'y', 'x' ] ) {
 			if ( kept( n[ k ].lead ) ) {
 				continue;
 			}
-			if ( dealt.has( n ) || turned.has( n ) || wrapped( n, groups.get( n.in ) ?? [] ) ) {
+			if ( ( 'y' === k && shuffled.has( n ) && ( ! n.y.before || shuffled.get( n ).includes( n.y.before ) ) ) || dealt.has( n ) || turned.has( n ) || wrapped( n, groups.get( n.in ) ?? [] ) ) {
 				knockOn++;
 				continue;
 			}
@@ -1165,12 +1289,19 @@ export function measuresOf( [ d, c ], spaces = null ) {
 	return { alike, apart: apart1 };
 }
 
-// The words, picture or icon a nameless box is known by: the first named thing in it.
 // The words that stand nearest to a thing without a name, so that a person can find it on the page.
-const wordsBy = ( i, reading ) => {
-	const far = ( o ) => Math.hypot( Math.max( o.x - i.x - i.w, i.x - o.x - o.w, 0 ), Math.max( o.y - i.y - i.h, i.y - o.y - o.h, 0 ) );
-	return reading.items.filter( ( o ) => 'words' === o.kind && o.name && o.region === i.region && 'all' !== o.cut ).reduce( ( a, o ) => ( ! a || far( o ) < far( a ) ? o : a ), null )?.name.slice( 0, 60 ) ?? '';
+const wordsBy = ( i, reading ) => reading.items.filter( ( o ) => 'words' === o.kind && o.name && o.region === i.region && 'all' !== o.cut ).reduce( ( a, o ) => ( ! a || edges( o, i ) < edges( a, i ) ? o : a ), null )?.name.slice( 0, 60 ) ?? '';
+// The same for a thing both sides draw: the words of the smallest box they both draw round it, else the words nearest to it on the two sides
+// together, never some that only lie by it on one.
+const wordsByBoth = ( d, c, pairs ) => {
+	const home = pairs.filter( ( [ a, b ] ) => 'box' === a.kind && 'box' === b.kind && a.name && a.name.length <= 60 && holds( a, d ) && holds( b, c ) ).sort( ( a, b ) => area( a[ 0 ] ) - area( b[ 0 ] ) )[ 0 ];
+	if ( home ) {
+		return home[ 0 ].name;
+	}
+	const far = ( [ a, b ] ) => edges( a, d ) + edges( b, c );
+	return pairs.filter( ( [ a, b ] ) => 'words' === a.kind && a.name && a.region === d.region && 'all' !== a.cut && 'all' !== b.cut ).reduce( ( a, o ) => ( ! a || far( o ) < far( a ) ? o : a ), null )?.[ 0 ].name.slice( 0, 60 ) ?? '';
 };
+// The words, picture or icon a nameless box is known by: the first named thing in it.
 const nameIn = ( i, reading ) => reading.items.find( ( o ) => o !== i && o.name && holds( i, o ) )?.name ?? '';
 const holdsLone = ( n, only ) => only.draft.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.d, i ) ) || only.clone.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.c, i ) );
 const lone = ( d, c, only ) => only.draft.some( ( b ) => 'box' === b.kind && holds( b, d ) ) || only.clone.some( ( b ) => 'box' === b.kind && holds( b, c ) );

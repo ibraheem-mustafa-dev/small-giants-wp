@@ -11,7 +11,7 @@ export const PROPERTIES = {
 	'space below': [ 'margin-bottom', 'padding-bottom', 'row-gap', 'gap', 'height', 'min-height', 'h' ], 'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
 	height: [ 'height', 'min-height', 'max-height', 'padding-top', 'padding-bottom', 'line-height', 'aspect-ratio', 'h' ], width: [ 'width', 'min-width', 'max-width', 'flex-basis', 'flex-grow', 'padding-left', 'padding-right', 'grid-template-columns', 'w' ],
 	'where its lines break': [ 'max-width', 'white-space', 'width', 'w' ], 'level with the others in its row': [ 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'align-items', 'align-self', 'y' ],
-	'how it stands': [ 'display', 'flex-direction', 'flex-wrap', 'grid-template-columns', 'width', 'x', 'y' ], 'seen only by scrolling to it': [ 'height', 'max-height', 'overflow', 'overflow-y' ],
+	'how it stands': [ 'display', 'flex-direction', 'flex-wrap', 'grid-template-columns', 'width', 'x', 'y' ], 'the order they stand in': [ 'order', 'text', 'y' ], 'seen only by scrolling to it': [ 'height', 'max-height', 'overflow', 'overflow-y' ],
 	'height of the part that is pressed': [ 'height', 'min-height', 'padding-top', 'padding-bottom', 'line-height', 'h' ], 'width of the part that is pressed': [ 'width', 'min-width', 'padding-left', 'padding-right', 'w' ],
 	columns: [ 'grid-template-columns', 'columns', 'width', 'flex-basis' ], size: [ 'width', 'height', 'max-width', 'max-height', 'font-size', 'aspect-ratio', 'w', 'h' ], 'line height': [ 'line-height' ], lines: [ 'max-width', 'white-space', 'width', 'w' ], 'lines (the room they have differs)': [ 'max-width', 'width', 'white-space', 'w' ],
 	'width of its words': [ 'letter-spacing', 'word-spacing', 'font-family', 'width', 'w' ], ground: [ 'background-color', 'background-image', 'background' ], picture: [ 'background-image', 'background' ], colour: [ 'color', 'fill', 'stroke' ],
@@ -78,7 +78,7 @@ export function agreed( entries, row, { width, state } ) {
 	return null;
 }
 
-const looksOnly = ( r ) => ! /^(space|height|width|size|line height|lines|columns|scrolls|level|how it stands|where its lines|seen only by scrolling)/.test( r.what );
+const looksOnly = ( r ) => ! /^(space|height|width|size|line height|lines|columns|scrolls|level|how it stands|the order they|where its lines|seen only by scrolling)/.test( r.what );
 const same = ( a, b ) => a.what === b.what && a.kind === b.kind && a.name === b.name && a.ref === b.ref && a.part === b.part;
 const way = ( [ x, y, w, h ] ) => {
 	const f = ( v, plus, minus ) => ( Math.abs( v ) < 0.3 ? '' : `${ v > 0 ? plus : minus } ${ Math.abs( +v.toFixed( 1 ) ) }px` );

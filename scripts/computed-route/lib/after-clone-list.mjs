@@ -49,6 +49,10 @@ const others = ( f ) => [ ...new Map( f.places.filter( ( p ) => p.name && p.name
 
 export function listOf( faults ) {
 	const key = faults.map( keyOf );
+	// A choice that is one of a filter's in one view is one of them in the others too, where the reading shows too little of the list to say so.
+	const choice = ( f ) => `${ f.places[ 0 ].surface }|${ f.what }|${ words( f.name ).replace( /[\s\d()]+$/, '' ) }`;
+	const chosen = new Map( faults.map( ( f, i ) => [ f, key[ i ] ] ).filter( ( [ f ] ) => GONE.has( f.what ) && f.group && words( f.name ) ).map( ( [ f, k ] ) => [ choice( f ), k ] ) );
+	faults.forEach( ( f, i ) => GONE.has( f.what ) && ! f.group && ! f.part && chosen.has( choice( f ) ) && ( key[ i ] = chosen.get( choice( f ) ) ) );
 	// Words that went, or came, with the box they stand in are said by the smallest such box.
 	const gone = faults.map( ( f, i ) => ( { f, i, w: words( f.name ) } ) ).filter( ( x ) => GONE.has( x.f.what ) && x.w.length > 1 );
 	const holds = ( b, a ) => b.f.what === a.f.what && b.w.length > a.w.length && b.w.includes( a.w ) && b.f.places.some( ( p ) => a.f.places.some( ( q ) => q.surface === p.surface && q.width === p.width ) );
@@ -78,7 +82,7 @@ export function listOf( faults ) {
 		const view = oneView.get( g[ 0 ] );
 		const set = ( list ) => [ ...new Set( list ) ];
 		return {
-			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : all.every( ( f ) => f.group ) ? `the choices under "${ first.group }"` : all.length > 1 && all.every( ( f ) => SHOWN === f.what ) ? `what ${ all.length } presses show, each with its own values` : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
+			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : all.every( ( f ) => f.group || chosen.has( choice( f ) ) ) && all.some( ( f ) => f.group ) ? `the choices under "${ all.find( ( f ) => f.group ).group }"` : all.length > 1 && all.every( ( f ) => SHOWN === f.what ) ? `what ${ all.length } presses show, each with its own values` : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
 			surfaces: set( places.map( ( p ) => p.surface ) ), widths: set( places.map( ( p ) => p.width ) ).sort( ( a, b ) => a - b ), state: places.some( ( p ) => p.states.includes( 'rest' ) ) ? 'rest' : places[ 0 ]?.states[ 0 ],
 			faults: all.length, things: set( all.flatMap( ( f ) => [ f.name, ...others( f ).map( ( o ) => o.name ) ] ) ), values: all.map( ( f ) => ( { name: f.name, what: f.what, draft: f.draft, clone: f.clone, ...( others( f ).length ? { also: others( f ) } : {} ) } ) ),
 		};
