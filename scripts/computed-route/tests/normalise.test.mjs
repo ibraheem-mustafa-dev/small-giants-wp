@@ -1,4 +1,4 @@
-// Proves R-47-7: tokens before literals, exact then nearest within tolerance, every snap logged with its distance.
+// Proves R-47-7: tokens before literals, exact then within one step per channel, every snap logged with its distance.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLength, toPx, pxTo, parseColour, deltaE, snapColour, snapLength, snapFontFamily } from '../lib/normalise.mjs';
@@ -21,11 +21,24 @@ test( 'snaps an exact colour to its slug and prefers the slug the node holds on 
 	assert.equal( log[ 0 ].kind, 'exact' );
 } );
 
-test( 'snaps a near colour within ΔE 2 and logs the distance', () => {
+test( 'snaps a colour within one step per channel and logs the distance', () => {
 	const log = [];
 	const s = snapColour( 'rgb(139, 130, 120)', snapshot, { log } );
 	assert.equal( s.value, 'text-label' );
 	assert.ok( log[ 0 ].distance > 0 && log[ 0 ].distance <= 2 );
+} );
+
+test( 'MUST FAIL TO SNAP: a colour two steps off a theme colour is saved as the draft states it, though it is within ΔE 2', () => {
+	const log = [];
+	const s = snapColour( 'rgb(140, 132, 122)', snapshot, { log } );
+	assert.ok( deltaE( parseColour( '#8C847A' ), parseColour( '#8A8278' ) ) <= 2 );
+	assert.equal( s.form, 'hex' );
+	assert.equal( s.value, '#8C847A' );
+	assert.equal( log[ 0 ].kind, 'literal' );
+} );
+
+test( 'MUST FAIL TO SNAP: the same channels at another alpha are another colour', () => {
+	assert.equal( snapColour( 'rgba(138, 130, 120, 0.99)', snapshot ).form, 'hex' );
 } );
 
 test( 'MUST FAIL TO SNAP: a colour just beyond ΔE 2 (2.72 from text-label) stays a flagged literal', () => {

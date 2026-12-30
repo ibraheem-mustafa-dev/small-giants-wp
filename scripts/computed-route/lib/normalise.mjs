@@ -1,6 +1,6 @@
 // Value normalisation and token snapping (R-47-7). Measured values arrive as computed styles (px lengths, rgb()
-// colours). Tokens come from the site's theme-snapshot.json. Snap order: exact token, then (a colour only) the nearest within
-// ΔE 2, then a literal flagged in the log: a length takes a token only when equal (Spec 48 R-47-7). Every snap is logged with its distance.
+// colours). Tokens come from the site's theme-snapshot.json. Snap order: exact token, then (a colour only) one within one step of 255 per
+// channel, then a literal flagged in the log: a length takes a token only when equal (Spec 48 R-47-7). Every snap is logged with its distance.
 import fs from 'fs';
 import path from 'path';
 import { parseRatio, sameRatio, trackRatios } from '../../parity/lib/ratio.mjs';
@@ -301,20 +301,29 @@ export function snapFontFamily( value, snapshot, { log = [], where = '', prefer 
 	return out;
 }
 
-// Snaps a colour to a palette slug: exact first (ΔE 0, alpha equal), then nearest within ΔE 2; `prefer` (the slug the
-// node already holds) wins a tie. Otherwise a hex literal, flagged. Logs every result to `log` with `where`.
+// How far a colour is from a palette colour, in steps out of 255: the channel that differs most, then all three. Alpha within
+// one step is the same alpha; any other alpha is another colour.
+const stepsFrom = ( a, b ) => {
+	const d = [ 'r', 'g', 'b' ].map( ( k ) => Math.abs( Math.round( a[ k ] ) - Math.round( b[ k ] ) ) );
+	return Math.abs( a.a - b.a ) <= 1 / 255 ? { max: Math.max( ...d ), sum: d[ 0 ] + d[ 1 ] + d[ 2 ] } : null;
+};
+
+// Snaps a colour to a palette slug where every channel is within one step of that palette colour and the alpha is the same
+// (an exact match first); `prefer` (the slug the node already holds) wins a tie. Any other colour is a hex literal, flagged:
+// a slug paints the token's colour, so a merely similar token is not the draft's. Logs every result to `log` with `where`
+// and the ΔE to the nearest palette colour.
 export function snapColour( value, snapshot, { log = [], where = '', prefer = null } = {} ) {
 	const c = parseColour( value );
 	if ( ! c ) {
 		return null;
 	}
-	const ranked = snapshot.palette.filter( ( t ) => Math.abs( t.colour.a - c.a ) < 0.02 )
-		.map( ( t ) => ( { slug: t.slug, d: round( deltaE( t.colour, c ) ) } ) )
-		.sort( ( a, b ) => a.d - b.d || ( b.slug === prefer ) - ( a.slug === prefer ) );
+	const ranked = snapshot.palette.map( ( t ) => ( { slug: t.slug, steps: stepsFrom( t.colour, c ), d: round( deltaE( t.colour, c ) ) } ) )
+		.filter( ( t ) => t.steps )
+		.sort( ( a, b ) => a.steps.max - b.steps.max || a.steps.sum - b.steps.sum || ( b.slug === prefer ) - ( a.slug === prefer ) );
 	const best = ranked[ 0 ];
-	const out = best && best.d <= COLOUR_DE
-		? { form: 'slug', value: best.slug, distance: best.d, kind: 0 === best.d ? 'exact' : 'nearest' }
-		: { form: 'hex', value: toHex( c ), distance: best ? best.d : null, kind: 'literal' };
+	const out = best && best.steps.max <= 1
+		? { form: 'slug', value: best.slug, distance: best.d, kind: 0 === best.steps.max ? 'exact' : 'nearest' }
+		: { form: 'hex', value: toHex( c ), distance: ranked.length ? Math.min( ...ranked.map( ( t ) => t.d ) ) : null, kind: 'literal' };
 	log.push( { where, from: value, to: out.value, distance: out.distance, kind: out.kind } );
 	return out;
 }
