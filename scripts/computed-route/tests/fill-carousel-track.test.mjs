@@ -83,3 +83,36 @@ test( 'opposite: a slider that is a grid at every width scrolls nowhere, so it i
 	assert.deepEqual( written, [] );
 	assert.deepEqual( node.attributes, { gap: { desktop: '22px' } } );
 } );
+
+// A snapping row with side padding and no scroll-padding: the first card (tilted 1 degree) rests 17px past the padding edge.
+const SNAP = { ...ROW, 'scroll-snap-type': 'x mandatory', 'scroll-padding-left': 'auto' };
+const resting = ( { row = SNAP, cardX = -0.199, grid = false } = {} ) => {
+	const node = { attributes: { padding: { mobile: { top: '6px', right: '20px', bottom: '14px', left: '20px' } } } };
+	const snap = ( w ) => ( {
+		t: { styles: grid && w > 375 ? { display: 'grid', 'padding-left': '20px', 'padding-right': '20px' } : row, rect: { x: 0, y: 0, w: 375, h: 389 } },
+		c: { styles: {}, rect: { x: cardX, y: 4, w: 294.493, h: 374.128 }, layoutRect: { x: 0, y: 6, w: 288.094, h: 369.156 } },
+	} );
+	const st = {
+		db, flat: [ node, { attributes: {} } ], nodes: [ null, { targets: [ { slot: '', id: 'c' } ] } ],
+		reads: { widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, snap( w ) ] ) ) },
+		out: { writes: [], unmapped: [] },
+	};
+	const written = carouselTrack( st, { index: 0, name: BLOCK, targets: [ { slot: '', id: 't' } ], children: [ 1 ] }, 'n' );
+	return { written, node };
+};
+
+test( 'MUST FAIL: a snapping row that rests off its padding moves the side padding by the resting offset and widens the room', () => {
+	const { written, node } = resting( { grid: true } );
+	assert.deepEqual( written, [ 'padding', 'slideGap', 'slideBleed' ] );
+	assert.deepEqual( node.attributes.padding, { mobile: { top: '6px', right: '37px', bottom: '14px', left: '3px' } } );
+	assert.deepEqual( node.attributes.slideBleed, { mobile: '37px' } );
+} );
+
+test( 'opposite: a row that states its scroll-padding, one with no snap and one resting on its padding keep the padding', () => {
+	for ( const given of [ { row: { ...SNAP, 'scroll-padding-left': '20px' } }, { row: { ...SNAP, 'scroll-snap-type': 'none' } }, { cardX: 16.8 } ] ) {
+		const { written, node } = resting( given );
+		assert.equal( written.includes( 'padding' ), false );
+		assert.deepEqual( node.attributes.padding.mobile.left, '20px' );
+		assert.deepEqual( node.attributes.slideBleed, { desktop: '20px' } );
+	}
+} );

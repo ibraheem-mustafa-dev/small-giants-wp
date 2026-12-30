@@ -11,9 +11,13 @@
 //   still paint before the box clips it, so the track's room setting takes it (the block prints it with an equal negative
 //   margin, and the root keeps its own padding); and the box's scrolling and snapping are what the block's track already does,
 //   so they are settled, never Custom CSS. At a width where the same slider lays its items out as a grid, the gap between them
-//   is still the list's: that width's column gap is written too (the room is the sideways row's alone). Returns the settings
-//   written.
+//   is still the list's: that width's column gap is written too (the room is the sideways row's alone).
+//   A row that snaps, has side padding and states no scroll-padding rests with its first item short of that padding, by the
+//   distance it scrolls to snap. The block's track holds the item where its padding puts it, so there the root's side padding
+//   moves by that resting offset (left less it, right plus it) and the room takes the larger side, so the track still reaches
+//   both screen edges. Returns the settings written.
 import { setAttr } from './tree.mjs';
+import { blockSchema } from './resolve.mjs';
 import { settled } from './fill-resolve-element.mjs';
 import { TIERS, cascade } from './fill-scroll-row.mjs';
 
@@ -43,6 +47,60 @@ export function isSidewaysRow( styles ) {
 
 const isItemGrid = ( styles ) => /^(?:inline-)?grid$/.test( styles?.display ?? '' ) && ! /^column\b/.test( styles[ 'grid-auto-flow' ] ?? '' );
 
+// How far short of the row's left padding its first item rests, in whole px; 0 where the row does not snap, states a
+// scroll-padding (the block's track keeps to that itself) or has no side padding. The item's resting left is where layout
+// puts it with its tilt left out: the centre of its drawn box less half its layout width.
+export function restingOffset( row, item ) {
+	const s = row?.styles;
+	const pad = parseFloat( s?.[ 'padding-left' ] );
+	if ( ! ( pad > 0 ) || 'auto' !== s[ 'scroll-padding-left' ] || ! /^(?:x|inline|both)\b/.test( s[ 'scroll-snap-type' ] ?? '' ) || ! row.rect || ! item?.rect || ! item.layoutRect ) {
+		return 0;
+	}
+	const rests = item.rect.x + ( item.rect.w - item.layoutRect.w ) / 2 - row.rect.x;
+	return Math.min( pad, Math.max( 0, Math.round( pad - rests ) ) );
+}
+
+// The root's side padding per tier where a sideways row rests off its padding, and the track's room for those tiers. A tier
+// narrower than a moved one is written with its own padding, so it does not take the moved values over.
+function restingSides( st, rec, rows, read ) {
+	const items = ( rec.children ?? [] ).map( ( i ) => st.nodes[ i ]?.targets.find( ( t ) => '' === t.slot ) ).filter( Boolean );
+	const sides = {};
+	const rooms = {};
+	let moved = false;
+	for ( const [ tier, w ] of TIERS ) {
+		const row = read( w );
+		if ( ! row || row.missing ) {
+			continue;
+		}
+		const sideways = rows.some( ( [ t ] ) => t === tier );
+		const item = items.map( ( t ) => st.reads.widths[ w ][ t.id ] ).find( ( x ) => x && ! x.missing && x.rect );
+		const by = sideways ? restingOffset( row, item ) : 0;
+		const left = parseFloat( row.styles?.[ 'padding-left' ] );
+		const right = parseFloat( row.styles?.[ 'padding-right' ] );
+		if ( ( by || moved ) && Number.isFinite( left ) && Number.isFinite( right ) ) {
+			sides[ tier ] = { left: `${ left - by }px`, right: `${ right + by }px`, by, w };
+			by && ( rooms[ tier ] = `${ Math.max( left - by, right + by ) }px` );
+		}
+		moved = moved || by > 0;
+	}
+	return { sides, rooms };
+}
+
+// Writes the moved side padding over the tiers it belongs to; the root's other sides stay as they are.
+function moveSidePadding( st, rec, ref, node, sides ) {
+	const tiers = Object.entries( sides );
+	if ( ! tiers.length || ! blockSchema( rec.name )?.padding ) {
+		return false;
+	}
+	const value = structuredClone( node.attributes.padding ?? {} );
+	for ( const [ tier, { left, right } ] of tiers ) {
+		value[ tier ] = { ...value[ tier ], left, right };
+	}
+	const { before, after } = setAttr( node, { attr: 'padding', value, merge: 'replace' } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-left', attr: 'padding', before, after, widths: tiers.map( ( [ , s ] ) => s.w ).sort( ( a, b ) => a - b ), how: 'carousel-track', note: `side padding moved by where the draft's row rests: ${ tiers.map( ( [ , s ] ) => `${ s.w } ${ s.by }px` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
+	return true;
+}
+
 export function carouselTrack( st, rec, ref ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
 	const attrs = root && st.db ? trackSettings( st.db, rec.name ) : null;
@@ -60,8 +118,11 @@ export function carouselTrack( st, rec, ref ) {
 	// The narrower side, so the room never carries the track past the draft's own box.
 	const side = ( s ) => [ s[ 'padding-left' ], s[ 'padding-right' ] ].sort( ( a, b ) => parseFloat( a ) - parseFloat( b ) )[ 0 ];
 	const written = [];
+	const resting = restingSides( st, rec, rows, read );
+	const moved = moveSidePadding( st, rec, ref, node, resting.sides );
+	moved && written.push( 'padding' );
 	for ( const [ attr, tiers, value, prop, note ] of [ [ attrs.gap, spaced, ( s ) => s[ 'column-gap' ], 'column-gap', 'space between slides' ], [ attrs.room, rows, side, 'padding-left', 'room round the track' ] ] ) {
-		const values = by( tiers, value );
+		const values = { ...by( tiers, value ), ...( moved && attr === attrs.room ? resting.rooms : {} ) };
 		const widths = tiers.map( ( [ , w ] ) => w ).sort( ( a, b ) => a - b );
 		if ( ! Object.values( values ).some( ( v ) => parseFloat( v ) > 0 ) ) {
 			continue;
