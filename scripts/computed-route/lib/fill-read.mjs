@@ -32,6 +32,8 @@ import { showBranches } from './fill-data-branches.mjs';
 import { setDraftState, reachDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
 import { viewportAt } from './length-expression.mjs';
 import { picturesReady } from './pictures-ready.mjs';
+import { fontsArrived, onFreshPage, watchFonts } from './page-fonts.mjs';
+import { readLettersTwice } from './fill-read-letters.mjs';
 
 const RESOLVE = resolveFinder.toString();
 const COLLECT = collectPair.toString();
@@ -185,7 +187,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 				continue;
 			}
 			await settleAnimations( page, { floor: 120, cap: 3000 } );
-			await fontsReady( page );
+			await fontsArrived( page, { what: 'Fill read of a revealed state', log } );
 			await picturesReady( page );
 			Object.assign( out.widths, await page.evaluate( collectMany, [ g.jobs, COLLECT, RESOLVE, PAINT_SRC, props, pseudo, SCOPE_ATTR ] ) );
 			null !== measure && Object.assign( out.items ??= {}, await page.evaluate( flexItemsInPage, [ g.jobs, RESOLVE, measure ] ) );
@@ -343,18 +345,16 @@ export function applyFlexItems( widths, jobs, items ) {
 	}
 }
 
-// Words a state or a width first draws ask for their font only then: waited for briefly, so they are not measured in a stand-in.
-const FONT_WAIT_MS = 1500;
-const fontsReady = ( page ) => page.evaluate( ( ms ) => Promise.race( [ document.fonts.ready.then( () => true ), new Promise( ( r ) => setTimeout( r, ms ) ) ] ), FONT_WAIT_MS );
-
 // Opens one page on the draft at a width (a phone at 375, as the walker reads it), runs the draft's open step (a click
 // on the text of a navigation link in a single-page draft), applies the surface's state opener when it has one
-// (lib/fill-open.mjs::openState: `opened` is its verdict, null without one) and waits for its animations to finish.
+// (lib/fill-open.mjs::openState: `opened` is its verdict, null without one) and waits for its animations to finish. A page whose web
+// fonts are missing throws, and so does a later wait on it (a state or a width that first draws words asks for their font only then):
+// every caller reads inside lib/page-fonts.mjs::onFreshPage, which starts that reading again on a fresh page.
 async function openPage( browser, devices, { url, open, opener = null, width, origin, external, mirror, aborted, branches = [], trouble = [], log = () => {} } ) {
 	const phone = width < 500 ? devices[ 'iPhone 13' ] : {};
 	const ctx = await browser.newContext( { ...phone, viewport: viewportAt( width ) } );
 	await routeDraft( ctx, { origin, external, mirror, aborted } );
-	const page = await ctx.newPage();
+	const page = watchFonts( await ctx.newPage() );
 	const h = makeHelpers( page, 'draft', { cb: ( u ) => u, RESOLVE, onAction: null } );
 	// A page whose runtime did not start would read every target missing, as if the surface were hidden at this width.
 	const { pictures } = await loadDraft( page, () => h.goto( url ), { what: `Fill read ${ width }px`, refused: aborted, log } );
@@ -373,7 +373,7 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 	opened && await settleAnimations( page, { floor: 300 } );
 	// The data branches the surface's inventory read show for this read too (lib/fill-data-branches.mjs).
 	await showBranches( page, branches ) && await settleAnimations( page, { floor: 300 } );
-	await fontsReady( page );
+	await fontsArrived( page, { what: `Fill read ${ width }px`, log } );
 	// A picture's natural size is read with the rest, so every picture on its way has to have arrived.
 	await picturesReady( page );
 	return { ctx, page, h, opened, controls };
@@ -385,12 +385,14 @@ export async function withDraftPage( { url, open = null, width = 1440, external 
 	const { chromium, devices } = await loadChromium();
 	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
 	try {
-		const { ctx, page } = await openPage( browser, devices, { url, open, width, origin: new URL( url ).origin, external, mirror, aborted: new Set(), branches } );
-		try {
-			return await use( page );
-		} finally {
-			await ctx.close();
-		}
+		return await onFreshPage( browser, async ( own ) => {
+			const { ctx, page } = await openPage( own, devices, { url, open, width, origin: new URL( url ).origin, external, mirror, aborted: new Set(), branches } );
+			try {
+				return await use( page );
+			} finally {
+				await ctx.close();
+			}
+		}, { what: `Fill read ${ width }px` } );
 	} finally {
 		await browser.close();
 	}
@@ -452,8 +454,14 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 	const emptyWidths = [];
 	const flexItems = {};
 	try {
-		// Each width is read on a page of its own, all of them at once; `record` collects what one width logs and records as failed.
-		const readWidth = async ( width, record ) => {
+		// Each width is read on a page of its own, all of them at once; `record` collects what one width logs and records as failed. What a
+		// turn whose fonts did not arrive recorded goes with it.
+		const readWidth = ( width, own ) => onFreshPage( browser, async ( tabs ) => {
+			const record = { ...own, trouble: [], emptyWidths: [], failures: [] };
+			await readWidthOnce( tabs, width, record );
+			[ 'trouble', 'emptyWidths', 'failures' ].forEach( ( k ) => own[ k ].push( ...record[ k ] ) );
+		}, { what: `Fill read ${ width }px`, log: own.log } );
+		const readWidthOnce = async ( browser, width, record ) => {
 			const { log, trouble, emptyWidths } = record;
 			const widthFrom = Date.now();
 			const full = READ_WIDTHS.includes( width );
@@ -571,13 +579,20 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					// A list item whose current value the draft binds as an attribute (lib/fill-current-attr.mjs), read on the draft's other pages.
 					const attrJobs = currentAttr.keys.length ? currentAttrJobs( currentAttr.keys, jobs.filter( ( j ) => ! result.widths[ width ][ j.id ]?.missing ), currentAttr.rootComponent ) : [];
 					if ( attrJobs.length ) {
+						let unfonted = null;
 						const attr = await readCurrentAttr( {
 							jobs: attrJobs, pages: currentAttr.pages.map( ( r ) => new URL( r, url ).href ).filter( ( u ) => u !== url ), resolveSrc: RESOLVE, log,
 							openSibling: async ( u ) => {
-								const s = await openPage( browser, devices, { url: u, open: null, opener, width, origin, external, mirror, aborted, branches, trouble, log } );
+								const s = await openPage( browser, devices, { url: u, open: null, opener, width, origin, external, mirror, aborted, branches, trouble, log } ).catch( ( e ) => {
+									e.fonts && ( unfonted = e );
+									throw e;
+								} );
 								return { page: s.page, cdp: await openDevtools( s.page ), close: () => s.ctx.close() };
 							},
 						} );
+						if ( unfonted ) {
+							throw unfonted;
+						}
 						for ( const [ id, looks ] of Object.entries( attr.looks ) ) {
 							( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
 						}
@@ -597,22 +612,32 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		if ( jobs.length && emptyWidths.length === new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ).size ) {
 			throw emptyReadError( emptyWidths.join( '/' ), jobs.length, aborted );
 		}
+		// A width stated in letters is read a second time on a page opened afresh; one that differs is named and not used.
+		! ( opener && ! opener.state ) && await readLettersTwice( {
+			result, jobs, widths: READ_WIDTHS, trouble, log,
+			again: ( width, list ) => onFreshPage( browser, async ( tabs ) => {
+				const { ctx, page } = await openPage( tabs, devices, { url, open, opener, width, origin, external, mirror, aborted, branches, trouble, log } );
+				const read = await page.evaluate( collectMany, [ list, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] );
+				await ctx.close();
+				return read;
+			}, { what: `Fill read ${ width }px, again`, log } ),
+		} );
 		// A property the code declares beyond PROPS at one width is read at every read width, so its value at the others
 		// (a default, or another declaration) is known and one width's value is never carried to the rest.
 		const missing = missingExtras( result, PROPS, READ_WIDTHS );
-		if ( Object.keys( missing ).length && ! ( opener && ! opener.state ) ) {
-			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
+		Object.keys( missing ).length && ! ( opener && ! opener.state ) && await onFreshPage( browser, async ( tabs ) => {
+			const { ctx, page } = await openPage( tabs, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
 			for ( const width of READ_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
 				await settleAfter( page, 80 );
-				await fontsReady( page );
+				await fontsArrived( page, { what: `Fill read ${ width }px`, log } );
 				const want = Object.fromEntries( Object.entries( missing ).map( ( [ id, by ] ) => [ id, Object.fromEntries( ( by[ width ] || [] ).map( ( p ) => [ p, true ] ) ) ] ) );
 				for ( const [ id, styles ] of Object.entries( await readExtras( page, jobs.filter( ( j ) => ! j.reveal && result.widths[ width ][ j.id ] && ! result.widths[ width ][ j.id ].missing ), want, RESOLVE ) ) ) {
 					result.widths[ width ][ id ].styles = { ...result.widths[ width ][ id ].styles, ...styles };
 				}
 			}
 			await ctx.close();
-		}
+		}, { what: 'Fill read of the declared properties', log } );
 		// A fraction of a px in a line width (a 1.5px border) is the declared value, not the snapped computed one: at rest and
 		// in every state look (lib/fill-declared.mjs::declaredLine).
 		for ( const width of READ_WIDTHS ) {
@@ -634,16 +659,16 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			// The widths are shared between pages that resize side by side; their series are built in width order below.
 			const swept = new Map();
 			const share = Math.ceil( SWEEP_WIDTHS.length / SWEEP_PAGES );
-			await Promise.all( Array.from( { length: SWEEP_PAGES }, async ( _, n ) => {
-				const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
+			await Promise.all( Array.from( { length: SWEEP_PAGES }, ( _, n ) => onFreshPage( browser, async ( tabs ) => {
+				const { ctx, page } = await openPage( tabs, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
 				for ( const width of SWEEP_WIDTHS.slice( n * share, ( n + 1 ) * share ) ) {
 					await page.setViewportSize( { width, height: 900 } );
 					await settleAfter( page, 80 );
-					await fontsReady( page );
+					await fontsArrived( page, { what: `Fill sweep ${ width }px`, log } );
 					swept.set( width, await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] ) );
 				}
 				await ctx.close();
-			} ) );
+			}, { what: 'Fill sweep', log } ) ) );
 			for ( const width of SWEEP_WIDTHS ) {
 				for ( const [ id, s ] of Object.entries( swept.get( width ) ) ) {
 					const series = ( result.sweep[ id ] ??= {} );

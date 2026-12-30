@@ -36,9 +36,11 @@ test( 'MUST FAIL: a page whose fonts did not arrive is a failed reading, never r
 	assert.equal( await page( [ 'Sans 400' ] ).evaluate( () => 1, 2 ), 'read', 'any other call is the page\'s own' );
 } );
 
-test( 'the route waits for its fonts in the form the check answers for', () => {
-	const words = fs.readFileSync( new URL( '../lib/fill-read.mjs', import.meta.url ), 'utf8' );
-	assert.match( words, /page\.evaluate\( \( ms \) => Promise\.race\( \[ document\.fonts\.ready.*FONT_WAIT_MS \)/ );
+test( 'Fill refuses a page without its fonts by the same question the check asks', () => {
+	const words = [ 'fill-read', 'page-fonts' ].map( ( f ) => fs.readFileSync( new URL( `../lib/${ f }.mjs`, import.meta.url ), 'utf8' ) );
+	assert.match( words[ 0 ], /fontsArrived\( page/ );
+	assert.match( words[ 1 ], /missingOn = fontsMissing/ );
+	assert.match( words[ 1 ], /web fonts did not load after/ );
 } );
 
 test( 'a reading that did not arrive is told from any other failure', () => {

@@ -9,6 +9,8 @@ import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { fontsArrived, onFreshPage, watchFonts } from './page-fonts.mjs';
+import { placeholdersGone } from './live-placeholders.mjs';
 
 // The words (tagged with their elements) of the page, as the walker's automatic check collects them.
 export function collectTagged( page, side, cfg, lifted = [], state = null ) {
@@ -283,9 +285,12 @@ export async function playEntrances( page ) {
 
 // Opens the surface's draft at a width, through its navigation, with every scroll reveal fired. A state-page draft's route
 // (`#@state/page=<route>` in the address, lib/state-route.mjs) is set on the loaded page first: the draft ignores the fragment,
-// so without it the page is the entry route and a surface of any other route reads nothing of its own.
-export async function openDraft( browser, cfg, width, state = null ) {
-	const page = await browser.newPage( { viewport: { width, height: 900 } } );
+// so without it the page is the entry route and a surface of any other route reads nothing of its own. A page whose web fonts are missing is
+// opened again, and refused after the last try (lib/page-fonts.mjs).
+export const openDraft = ( browser, cfg, width, state = null ) => onFreshPage( browser, ( tabs ) => openDraftOnce( tabs, cfg, width, state ), { what: `draft page ${ width }px`, log: console.log } );
+
+async function openDraftOnce( browser, cfg, width, state ) {
+	const page = watchFonts( await browser.newPage( { viewport: { width, height: 900 } } ) );
 	return closeOnError( page, async () => {
 		const RESOLVE = resolveFinder.toString();
 		const h = makeHelpers( page, 'draft', { cb: ( u ) => u.replace( '{cb}', String( Date.now() ) ), RESOLVE, onAction: null } );
@@ -303,14 +308,20 @@ export async function openDraft( browser, cfg, width, state = null ) {
 			await state.draft( h );
 			await settleAfter( page, 700 );
 		}
+		await fontsArrived( page, { what: `draft page ${ width }px`, log: console.log } );
 	} );
 }
 
 // A live page that cannot be opened is a failure, never an empty report (lib/pairs.mjs::assertReachable). Only a
-// networkidle timeout is tolerated (a page with a long-poll still paints).
+// networkidle timeout is tolerated (a page with a long-poll still paints). It is opened again while its web fonts are missing or a part of it
+// still shows a loading placeholder (lib/live-placeholders.mjs).
 export async function openLive( browser, cfg, width, state = null ) {
 	assertReachable( { url: cfg.live?.url, blocks: 1 } );
-	const page = await browser.newPage( { viewport: { width, height: 900 } } );
+	return onFreshPage( browser, ( tabs, turn ) => openLiveOnce( tabs, cfg, width, state, turn ), { what: `live page ${ width }px`, log: console.log } );
+}
+
+async function openLiveOnce( browser, cfg, width, state, turn ) {
+	const page = watchFonts( await browser.newPage( { viewport: { width, height: 900 } } ) );
 	return closeOnError( page, async () => {
 		await page.goto( cfg.live.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } ).catch( ( e ) => {
 			if ( 'TimeoutError' !== e?.name ) {
@@ -325,11 +336,13 @@ export async function openLive( browser, cfg, width, state = null ) {
 		if ( cfg.live.open ) {
 			await cfg.live.open( h );
 		}
+		await placeholdersGone( page, { address: cfg.live.url, turn, log: console.log } );
 		await playEntrances( page );
 		if ( state ) {
 			await state.live( h );
 			await settleAfter( page, 700 );
 		}
+		await fontsArrived( page, { what: `live page ${ width }px`, log: console.log } );
 	} );
 }
 
