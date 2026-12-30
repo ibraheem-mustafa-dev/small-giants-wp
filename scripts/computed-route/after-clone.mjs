@@ -21,6 +21,7 @@ import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
+import { sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
 import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -114,21 +115,36 @@ export async function read( args, log = console.log ) {
 
 // The visible faults of the views saved in a folder, by the rules as they are now: { faults, agreed, counts, index, … }. `entries` are the
 // site's agreed differences; the views each one accepted rows in are kept, so a rise can be told from a page read for the first time.
-export function judged( folder, entries ) {
+// A view that cannot be judged (`unfit`) is listed as not checked and leaves the index, so nothing in it is a fault, cured, or read.
+// `sizesWas`: how much each view held in the runs this one is compared with.
+export function judged( folder, entries, sizesWas = null ) {
 	const got = readJson( path.join( folder, 'read.json' ) );
 	if ( ! got ) {
 		return null;
 	}
-	const all = got.rows.map( ( r ) => ( { ...r, rest: false } ) );
+	const index = [];
+	const sizes = new Map();
+	const unread = new Set();
+	const seen = [];
 	let knockOn = 0;
 	const things = new Map();
 	for ( const v of got.index ) {
-		const f = viewFaults( readView( path.join( folder, 'views', `${ v.file }.json.gz` ) ) );
+		const view = readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
+		const why = unfit( view, sizesWas?.get( viewKey( v ) ) );
+		if ( why ) {
+			unread.add( viewKey( v ) );
+			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
+			continue;
+		}
+		index.push( v );
+		sizes.set( viewKey( v ), sizesOf( view ) );
+		const f = viewFaults( view );
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
-		all.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
+		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
+	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ];
 	const used = new Map();
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r );
@@ -144,7 +160,7 @@ export function judged( folder, entries ) {
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index: got.index, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: got.index.length }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
 }
 
 // The site the newest run of the client wrote to.
@@ -155,7 +171,8 @@ function siteOf( buildDir ) {
 export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
-	const { index, things, ...result } = judged( args.out, entries );
+	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries ) : null ) );
+	const { index, things, sizes, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ) );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
@@ -166,8 +183,7 @@ export async function judge( args, log = console.log ) {
 	result.walk = { surfaces: Object.keys( walks ).length, rows: walk.rows, tied: walk.tied, measures: walk.measures };
 	result.unseen = walk.unseen;
 	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
-	for ( const [ name, folder ] of [ [ 'worse', args.was ], [ 'worseThanReference', args.reference ] ] ) {
-		const was = folder ? judged( folder, entries ) : null;
+	for ( const [ name, folder, was ] of [ [ 'worse', args.was, last[ 0 ] ], [ 'worseThanReference', args.reference, last[ 1 ] ] ] ) {
 		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index } ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
 	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );

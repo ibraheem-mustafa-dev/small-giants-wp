@@ -15,7 +15,8 @@ import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
 import { judgeItems } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
-import { readView } from '../lib/after-clone-site.mjs';
+import { judged } from '../after-clone.mjs';
+import { readView, saveView } from '../lib/after-clone-site.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const basket = () => readView( path.join( HERE, 'fixtures', 'after-clone', 'empty-basket.1440.json.gz' ) );
@@ -30,6 +31,54 @@ const write = ( file, v ) => {
 	fs.mkdirSync( path.dirname( file ), { recursive: true } );
 	fs.writeFileSync( file, JSON.stringify( v ) );
 };
+
+// A folder as a reading leaves it: { views: [ [ surface, width, state, view ] ], rows, missing }.
+const folderOf = ( t, views, { rows = [], missing = [] } = {} ) => {
+	const dir = temp( t );
+	fs.mkdirSync( path.join( dir, 'views' ) );
+	const index = views.map( ( [ surface, width, state, view ], i ) => {
+		saveView( path.join( dir, 'views' ), `v${ i }`, { ...view, state } );
+		return { file: `v${ i }`, surface, width, state, kind: 'rest', sign: view.sign };
+	} );
+	write( path.join( dir, 'read.json' ), { client: 'c', site: 's', when: '2026-12-30T00:00:00Z', seconds: 1, workers: 1, surfaces: [ ...new Set( views.map( ( v ) => v[ 0 ] ) ) ], index, rows, missing, times: [] } );
+	return dir;
+};
+const emptied = ( side ) => ( { ...side, items: [] } );
+
+// --- whether a view can be judged at all
+
+test( 'a view with nothing on it, on either side or both, is not checked: no fault, no thing met, not read', ( t ) => {
+	const v = basket();
+	for ( const [ view, why ] of [ [ { ...v, draft: emptied( v.draft ), clone: emptied( v.clone ) }, /nothing could be read on either side/ ], [ { ...v, clone: emptied( v.clone ) }, /nothing could be read on the clone/ ], [ { ...v, draft: emptied( v.draft ) }, /nothing could be read on the draft/ ] ] ) {
+		const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', view ] ], { rows: [ { surface: 'basket', width: 1440, state: 'rest', name: 'x', kind: 'box', what: 'what pressing it opens', draft: 'a', clone: 'b' } ] } ), [] );
+		assert.equal( r.faults.length, 0 );
+		assert.equal( r.things.size, 0 );
+		assert.deepEqual( r.index, [] );
+		assert.match( r.notChecked[ 0 ].why, why );
+	}
+} );
+
+test( 'a side that holds far fewer things than the other, or than last time, is not checked', ( t ) => {
+	const v = basket();
+	const part = ( side ) => ( { ...side, items: side.items.slice( 0, 3 ) } );
+	assert.match( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, clone: part( v.clone ) } ] ] ), [] ).notChecked[ 0 ].why, /too different an amount/ );
+	const both = folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, draft: part( v.draft ), clone: part( v.clone ) } ] ] );
+	assert.equal( judged( both, [] ).notChecked.length, 0 );
+	const last = judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ] ] ), [] );
+	const now = judged( both, [], last.sizes );
+	assert.match( now.notChecked[ 0 ].why, /far less was read than last time/ );
+	const w = gotWorse( last, now );
+	assert.equal( w.readingsCured, 0 );
+	assert.equal( w.notCompared.length, 1 );
+} );
+
+test( 'NEGATIVE CONTROL: a view missing one thing is judged, and the thing is said to be missing', ( t ) => {
+	const v = basket();
+	const words = v.clone.items.find( ( i ) => 'words' === i.kind && /^Nothing in here/.test( i.name ) );
+	const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, clone: { ...v.clone, items: v.clone.items.filter( ( i ) => i !== words ) } } ] ] ), [] );
+	assert.equal( r.notChecked.length, 0 );
+	assert.ok( r.faults.some( ( f ) => 'missing on the clone' === f.what && /^Nothing in here/.test( f.name ) ) );
+} );
 
 // --- the own-value rule
 
