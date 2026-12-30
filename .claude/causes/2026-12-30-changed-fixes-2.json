@@ -235,5 +235,10 @@
    ]
   }
  ],
- "proposed": "2026-12-30T19:30:28.000Z"
+ "proposed": "2026-12-30T19:30:28.000Z",
+ "approval": {
+  "quote": "Here is a note offered by a side agent:\n\n> Heads up · Your \"2A\" did not cover the two reworked fixes in point 3, so they still wait on an \"ok\" and may miss tonight's clone.\n> \n> **Two fixes still need your \"ok\"**\n> * The main agent asked for an \"ok\" on three things. You answered the numbered steps (\"Ok\") and the grey text (\"2A\"), and asked a question about the third.\n> * The third is two reworked fixes: the **extra space under the checkout's Total**, and the **scroll bar under Mama's product thumbnails** on tablets.\n> * Your scroll bar question was answered: the draft hides the bar for looks, and the fix hides it again while the row still slides.\n> * Nothing gets built without your explicit words, so neither fix is being built yet.\n> * The Total fix changes the plugin, so it has to go in before the joined code is finalised, or **tonight's clone will still show both problems**.\n> * **A reply of \"3 ok\" is enough** if you are happy with both.\n3 ok",
+  "at": "2026-12-30T20:00:06.703Z",
+  "covers": "138a0930f927ea12"
+ }
 }
