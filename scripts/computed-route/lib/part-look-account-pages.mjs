@@ -4,10 +4,15 @@
 // form's labels and password group. Each part is found by structure (data/part-locators.json `accountIn`); this module only reads the
 // located parts' words, boxes and styles. A value the draft states and the block holds no setting for is a gap row, never a guess.
 // Pure: reads in, { writes, gaps, settings } out, in lib/part-look-modes.mjs::evaluateModes' shape.
+import fs from 'node:fs';
+import { partLayouts } from './fill-part-layout.mjs';
 import { isLine, placeOf } from './part-look-modes.mjs';
 import { WIDTHS } from './fill-part-look.mjs';
 import { parseColour, snapColour } from './normalise.mjs';
 import { formErrorModes } from './part-look-form-errors.mjs';
+
+// The arrangement rule that writes the order page's head as a row (data/part-layouts.json `row`).
+const HEAD_ROW = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ), 'utf8' ) ).blocks?.[ 'sgs/account' ]?.filter( ( l ) => 'orderHeadRow' === l.row ) ?? [];
 
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -267,7 +272,12 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 			}
 			const title = first( 'od-title' )?.box;
 			if ( title && placed.box && 'below' === placeOf( title, placed.box ) ) {
-				write( 'orderDetailTitleMarginBottom', { desktop: px( Math.max( 0, Math.round( placed.box.y - title.y - title.h ) ) ) }, 'the space the draft leaves between the order page title and the line under it' );
+				// Where the head is written as a wrapping row (lib/fill-part-layout.mjs, `row`), the row's own gap already stands between the two.
+				const head = first( 'orderHeadRow' )?.styles;
+				const wraps = /flex/.test( head?.display ?? '' ) && /^row/.test( head[ 'flex-direction' ] ?? '' ) && 'wrap' === head[ 'flex-wrap' ];
+				const written = wraps && partLayouts( { layouts: HEAD_ROW, reads } ).rules.length > 0;
+				const gapped = written ? num( head[ 'row-gap' ] ) ?? 0 : 0;
+				write( 'orderDetailTitleMarginBottom', { desktop: px( Math.max( 0, Math.round( placed.box.y - title.y - title.h - gapped ) ) ) }, 'the space the draft leaves between the order page title and the line under it' );
 			}
 		}
 		if ( steps.length ) {

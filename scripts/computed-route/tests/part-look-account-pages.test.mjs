@@ -483,3 +483,14 @@ test( 'the password boxes: which two share a row, and the side the helper line i
 	assert.deepEqual( ( ( v ) => [ v.accountPasswordPairs, v.accountPasswordHelperPlacement ] )( p( [ 0, 30 ], [ 0, 100 ], [ 216, 100 ], 0 ) ), [ 'new-repeat', undefined ] );
 	assert.equal( p( [ 0, 30 ], [ 0, 100 ], [ 0, 170 ], 0 ).accountPasswordPairs, undefined );
 } );
+
+test( 'MUST FAIL: where the order head is a wrapping row, the title margin is what the draft\'s space exceeds the row\'s gap by', () => {
+	// The draft draws the badge on the title's row and the line under them, which is not how the block's own head stands, so the head is written.
+	const head = ( y, styles, w = 400 ) => ( { 'od-title': el( 'Order 12', { key: 'a.0', box: { x: 0, y: 0, w: 200, h: 30 } } ), orderDetailPlacedLine: el( 'Placed 5 Dec 2026', { key: 'a.1', box: { x: 0, y, w, h: 20 } } ), chip: el( 'Sent', { key: 'a.2', box: { x: 212, y: 0, w: 80, h: 30 } } ), orderHeadRow: el( '', { key: 'a', styles, box: { x: 0, y: 0, w: 600, h: 70 } } ) } );
+	const row = { display: 'flex', 'flex-direction': 'row', 'flex-wrap': 'wrap', 'row-gap': '10px' };
+	assert.deepEqual( values( run( head( 40, row ) ) ).orderDetailTitleMarginBottom, { desktop: '0px' }, 'the gap is the whole space' );
+	assert.deepEqual( values( run( head( 46, row ) ) ).orderDetailTitleMarginBottom, { desktop: '6px' } );
+	assert.deepEqual( values( run( head( 40, { ...row, 'flex-wrap': 'nowrap' } ) ) ).orderDetailTitleMarginBottom, { desktop: '10px' }, 'a head that does not wrap is not written as a row' );
+	assert.deepEqual( values( run( head( 40, { display: 'block' } ) ) ).orderDetailTitleMarginBottom, { desktop: '10px' } );
+	assert.deepEqual( values( run( head( 40, row, 200 ) ) ).orderDetailTitleMarginBottom, { desktop: '10px' }, 'a head drawn as the block draws it is not written, so no row gap stands there' );
+} );
