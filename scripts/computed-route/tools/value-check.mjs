@@ -184,8 +184,8 @@ async function run( o ) {
 	const reread = [];
 	if ( ! same ) {
 		for ( const side of new Set( [ ...befores, after ] ) ) {
-			o.reread && reread.push( ...await rereadSide( { store, side, clients, log } ) );
 			const wanted = clients.filter( ( c ) => items[ c ].length && ( side === after || pairs.some( ( p ) => p.client === c && p.before === side ) ) );
+			o.reread && reread.push( ...await rereadSide( { store, side, clients: wanted, log } ) );
 			const missed = await prepareSideLooks( { store, side, clients: wanted, log } );
 			missed.forEach( ( m ) => lookless.add( m ) );
 		}
