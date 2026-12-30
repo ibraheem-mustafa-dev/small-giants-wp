@@ -287,9 +287,9 @@ test( 'the register map ties an item to the words of the draft element it names'
 } );
 
 test( 'a tie that names no thing, or meets several, is for a person and never says "not cured"', () => {
-	const things = [ thing(), thing( { name: 'Total today', ref: 'cr-ref-shop-5' } ), thing( { name: 'Total saved', ref: 'cr-ref-shop-6' } ) ];
+	const things = [ 'Total', 'Total today', 'Total saved' ].map( ( name, i ) => thing( { name, ref: `cr-ref-shop-${ i }`, part: `part-${ i }` } ) );
 	assert.equal( judgeOne( [ { surface: 'shop', what: '^colour$' } ], { rows: [ row() ] } ).verdict, 'could not be checked' );
-	assert.equal( judgeOne( [ { ...tie, name: '^total' } ], { things, rows: things.map( ( t ) => row( { name: t.name, ref: t.ref } ) ) } ).verdict, 'could not be checked' );
+	assert.equal( judgeOne( [ { ...tie, name: '^total' } ], { things, rows: things.map( ( t, i ) => row( { name: t.name, ref: t.ref, part: `part-${ i }`, clone: `rgb(${ i }, 9, 9)` } ) ) } ).verdict, 'could not be checked' );
 } );
 
 test( 'a box given another width says so where only what fills it changed with it', () => {
