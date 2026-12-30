@@ -28,7 +28,7 @@ import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
 import { kindsOf, neverSeen, outOfSight, restApart, standInFonts, unfit, viewKey } from './lib/after-clone-fit.mjs';
-import { absentViews, landedOn, leftBy, limitsOf, readAs, showing, toCheck } from './lib/after-clone-reach.mjs';
+import { absentViews, landedOn, leftBy, limitsOf, notCompared, readAs, showing, toCheck } from './lib/after-clone-reach.mjs';
 import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
 import { gapLines, gaps, noteAgreed, noteGaps, placesOf } from './lib/after-clone-gaps.mjs';
@@ -184,7 +184,8 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const index = [];
 	const sizes = new Map();
 	const unread = new Set();
-	const blank = [];
+	// Every view that was not compared, whatever the reason: the ones the reader gave up here, the rest below as they are met.
+	const blank = got.missing.filter( notCompared ).map( ( m ) => ( { ...leftOpen( m, m.why ), opening: true } ) );
 	const seen = [];
 	const far = new Map();
 	const gone = gaps();
@@ -206,8 +207,8 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	};
 	const fileOf = ( v ) => path.join( folder, 'views', `${ v.file }.json.gz` );
 	const load = ( v ) => readView( fileOf( v ) );
-	for ( const { whole, unopened, ...v } of absentViews( got, ( v ) => fs.existsSync( fileOf( v ) ), ( x ) => ! leftOut( rulings, x ) ) ) {
-		if ( whole && got.missing.some( ( m ) => m.surface === v.surface && m.width === v.width && /^the reading failed/.test( m.why ) ) ) {
+	for ( const { whole, unopened, kind, ...v } of absentViews( got, ( v ) => fs.existsSync( fileOf( v ) ), ( x ) => ! leftOut( rulings, x ) ) ) {
+		if ( whole && blank.some( ( m ) => m.opening && m.surface === v.surface && m.width === v.width && [ v.state, kind ].includes( m.state ) ) ) {
 			continue;
 		}
 		unread.add( `${ viewKey( v ) }|absent ${ unread.size }` );
@@ -234,7 +235,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		if ( why ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
-			blank.push( leftOpen( v, why, view, view.draft?.items && view.clone?.items ? viewFaults( view, rulesOn( v.surface ).thing ).rows : [] ) );
+			blank.push( leftOpen( v, why, view ) );
 			// Too much differs to say what is missing or moved, but how a thing both sides hold looks is still said.
 			( led.row || STILL.test( why ) ) && seen.push( ...[ ...( led.row ? [ led.row ] : [] ), ...viewFaults( view, rulesOn( v.surface ).thing ).rows.filter( isLook ) ].map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 			continue;
@@ -270,7 +271,8 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		unread.add( viewKey( v ) );
 		got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: 'one side was drawn in a stand-in font, because its own had not come: nearly every word has another width here, and not at the page\'s other widths' } );
 	}
-	blank.push( ...index.filter( ( v ) => standIn.has( viewKey( v ) ) ).map( ( v ) => leftOpen( v, 'one side was drawn in a stand-in font', load( v ) ) ), ...got.missing.filter( ( m ) => m.width && /^(the reading failed|stopped part way)/.test( m.why ) ).map( ( m ) => leftOpen( m, m.why ) ) );
+	blank.push( ...index.filter( ( v ) => standIn.has( viewKey( v ) ) ).map( ( v ) => leftOpen( v, 'one side was drawn in a stand-in font', load( v ) ) ) );
+	const lostViews = blank.filter( ( u ) => ! by.some( ( x ) => x.surface === u.surface ) );
 	const kept = index.filter( ( v ) => ! standIn.has( viewKey( v ) ) );
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen.filter( ( r ) => ! standIn.has( viewKey( r ) ) ) ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) && ! drifts( growth, r ) );
 	const ruled = [];
@@ -284,7 +286,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const byPage = ( u ) => [ ...u.taken ].map( ( [ surface, page ] ) => ( { surface, ...placesOf( page ) } ) );
 	const waiting = [ ...used.values() ].filter( ( u ) => u.unchecked );
 	waiting.forEach( ( u ) => byPage( u ).forEach( ( { surface, widths, text } ) => got.missing.push( { surface, state: u.id, width: null, widths, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }: ${ text }` } ) ) );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, blank, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, blank: lostViews, notCompared: lostViews.map( ( { holds, ...u } ) => u ), counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: lostViews.length }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -294,13 +296,13 @@ export function brokenBy( { counts, surfaces }, index ) {
 }
 
 // What a result that worked still has no answer for, a line each: a clean exit says every stage ran and every view was compared.
-export function partBy( { stages, counts, notChecked } ) {
+export function partBy( { stages, counts, notCompared: gone } ) {
 	const failed = ( stages?.rows ?? [] ).filter( ( r ) => 'no such stage' !== r.kind );
-	const lost = [ ...new Set( ( notChecked ?? [] ).filter( ( m ) => /^(the reading failed|stopped part way)/.test( m.why ) ).map( ( m ) => `${ m.surface } at ${ m.width }` ) ) ];
+	const lost = [ ...new Set( ( gone ?? [] ).filter( ( m ) => m.opening ).map( ( m ) => `${ m.surface } at ${ m.width }` ) ) ];
 	return [
 		failed.length && `${ failed.length } ${ 1 === failed.length ? 'stage' : 'stages' } crashed, refused or never ran`,
 		counts.viewsUnread && `${ counts.viewsUnread } of ${ counts.views + counts.viewsUnread } views were not compared`,
-		lost.length && `the reading stopped on ${ lost.length } ${ 1 === lost.length ? 'opening' : 'openings' }: ${ lost.slice( 0, 6 ).join( ', ' ) }`,
+		lost.length && `nothing, or not everything, was read on ${ lost.length } ${ 1 === lost.length ? 'opening' : 'openings' }: ${ lost.slice( 0, 6 ).join( ', ' ) }`,
 	].filter( Boolean );
 }
 

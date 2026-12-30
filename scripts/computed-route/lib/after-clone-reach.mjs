@@ -28,6 +28,9 @@ export const LIMITS = [
 	{ state: 'two choices together', why: 'each control is pressed by itself, on the page as it opens: two filters at once, or a search and a filter that leave nothing to show, are not read' },
 	{ state: 'other settings of the device', why: 'reduced motion, dark mode, print, a phone on its side and other window heights are not read' },
 	{ state: 'other browsers', why: 'the pages are read in Chromium only, not in Safari or Firefox' },
+	{ state: 'a space with something in it', why: 'where one side alone draws something between two things, the tool says the space there is wrong only when it changed the other way, or by more than twice what that thing takes up' },
+	{ state: 'a box without words under a see-through picture', why: 'the tool does not check a colour under a gradient or a picture that lets it through (a glow, a brand plate, the track of a slider)' },
+	{ state: 'a missing label', why: 'the tool does not check it: a label that is not drawn is not said to be missing where the field beside it goes by the same word' },
 	{ state: 'movement', why: 'a movement is read by where it ends: its speed, its path, and whether what moves without end (a row that rolls by, a mark that swells and shrinks) does so on both sides, are not compared' },
 ].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
 
@@ -72,6 +75,11 @@ export function readAs( alone, index, load ) {
 	return best ? viewKey( best.v ) : null;
 }
 
+// Whether an entry of the reader's list says that a view, or a whole opening, was not compared, whatever the reason: every entry does that names a
+// width, but the ones that only add what was left undone in a view that was.
+const BESIDE = /^(not pressed|not opened|past the most|on the pages of a signed-in customer|the panel the header's basket button opens was read once|the shop's own checkout)/;
+export const notCompared = ( m ) => !! m.width && ! BESIDE.test( m.why );
+
 // The views the reading was asked for and does not hold: an opening that gave none and says no reason, a view an opening read that the index does
 // not name, a view the index names that is not on the disk (`there`: whether its file is), and a page of the reading's own list that was never
 // opened (`expected`: whether it should have been; no ruling leaves it out). `got`: read.json.
@@ -82,7 +90,7 @@ export function absentViews( got, there = () => true, expected = () => true ) {
 	const took = new Map();
 	( got.times ?? [] ).forEach( ( t ) => ( took.get( keyOf( t ) ) ?? took.set( keyOf( t ), [] ).get( keyOf( t ) ) ).push( t ) );
 	const same = ( a, b ) => keyOf( a ) === keyOf( b ) && ( a.state ?? '' ) === ( b.state ?? '' ) && ( a.part ?? 0 ) === ( b.part ?? 0 );
-	( got.openings ?? [] ).filter( ( o ) => ! ( took.get( keyOf( o ) ) ?? [] ).some( ( t ) => same( t, o ) ) ).forEach( ( o ) => out.push( { surface: o.surface, state: nameOf( o ), width: o.width, whole: true } ) );
+	( got.openings ?? [] ).filter( ( o ) => ! ( took.get( keyOf( o ) ) ?? [] ).some( ( t ) => same( t, o ) ) ).forEach( ( o ) => out.push( { surface: o.surface, state: nameOf( o ), kind: o.kind, width: o.width, whole: true } ) );
 	const opened = new Set( ( got.openings ?? [] ).map( ( o ) => o.surface ) );
 	( got.openings ? got.surfaces ?? [] : [] ).filter( ( x ) => ! opened.has( x ) && expected( x ) ).forEach( ( surface ) => out.push( { surface, state: 'the whole page', width: null, unopened: true } ) );
 	const held = new Map();
