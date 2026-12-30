@@ -539,7 +539,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		sent.writes.forEach( ( w ) => apply( out, node, refOf( node ), rec, w ) );
 		const card = ( rec.targets || [] ).find( ( t ) => '' === t.slot );
 		const frameOff = has( rec.name, 'sgsCustomCss' ) ? sentFrameCss( view, [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ card?.id ]?.styles ) ) : null;
-		frameOff && scopedCssPuts( node, { css: frameOff, index: rec.index, why: 'form sent view', label: 'Sent form: the card round the fields goes, the sent view stands alone' } ).forEach( ( { attr, value } ) => apply( out, node, refOf( node ), rec, { attr, value, merge: 'replace' } ) );
+		for ( const [ css, label ] of [ [ frameOff, 'Sent form: the card round the fields goes, the sent view stands alone' ], [ sent.css, 'Sent view: the mark is the character the draft types' ] ] ) {
+			css && scopedCssPuts( node, { css, index: rec.index, why: 'form sent view', label } ).forEach( ( { attr, value } ) => apply( out, node, refOf( node ), rec, { attr, value, merge: 'replace' } ) );
+		}
 		if ( sent.blocks ) {
 			// The blocks shown once sent replace any the form already holds.
 			node.innerBlocks = [ ...( node.innerBlocks || [] ).filter( ( k ) => 'sgs/form-sent' !== k.name ), ...sent.blocks ];

@@ -92,3 +92,12 @@ test( 'the space in the submit button row is read once the sent line stands besi
 	assert.deepEqual( writes( {} ).map( ( w ) => w.value ), [ { desktop: '14px' } ] );
 	assert.deepEqual( writes( { actionsGap: { desktop: '8px' } } ), [] );
 } );
+
+test( 'MUST FAIL: a typed mark is printed as its character at the draft\'s type; a drawn one writes no rule', () => {
+	const view = ( icon ) => ( { replaces: true, words: {}, views: { desktop: { heading: null, paragraphs: [], icon }, mobile: { heading: null, paragraphs: [], icon: icon && { ...icon, look: { ...icon.look, 'font-size': '36px' } } } } } );
+	const look = { width: 96, color: 'rgb(58, 42, 34)', 'background-color': 'rgb(249, 207, 110)', 'font-family': 'Karla', 'font-size': '44px', 'font-weight': '700' };
+	const css = sentViewWrites( { block: 'sgs/form', view: view( { n: '2', glyph: '✓', look, colour: look.color } ), tokenOf: () => null, has: () => true } ).css;
+	assert.equal( css, '& .sgs-form__sent-icon > svg { display: none; } & .sgs-form__sent-icon::before { content: "\\2713 "; line-height: 1; font-family: Karla; font-size: 44px; font-weight: 700; } @media (max-width: 767px) { & .sgs-form__sent-icon::before { font-family: Karla; font-size: 36px; font-weight: 700; } }' );
+	const drawn = sentViewWrites( { block: 'sgs/form', view: view( { n: '2', markup: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>', look, colour: look.color } ), tokenOf: () => null, has: () => true } ).css;
+	assert.equal( drawn, undefined );
+} );

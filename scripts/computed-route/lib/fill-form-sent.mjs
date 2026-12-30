@@ -22,6 +22,7 @@ import { snapFontFamily } from './normalise.mjs';
 import { normalLineBox } from './fill-normal-keywords.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
 
 const GLYPHS = JSON.parse( fs.readFileSync( new URL( '../data/picture-glyphs.json', import.meta.url ), 'utf8' ) ).glyphs;
 
@@ -573,6 +574,20 @@ function groupBlock( views, i, words, token, snapshot ) {
 	};
 }
 
+// The Custom CSS that prints a mark the draft types as that character, at the draft's type, with the icon drawing hidden. The
+// drawing stays written: it is what makes the block print the mark's box.
+export function typedMarkCss( views, glyph ) {
+	const content = [ ...glyph ].map( ( c ) => `\\${ c.codePointAt( 0 ).toString( 16 ) } ` ).join( '' );
+	const type = ( v ) => [ 'font-family', 'font-size', 'font-weight' ].flatMap( ( p ) => ( v?.icon?.look?.[ p ] ? [ `${ p }: ${ v.icon.look[ p ] };` ] : [] ) ).join( ' ' );
+	const rule = ( v, more = '' ) => `& .sgs-form__sent-icon::before { ${ more }${ type( v ) } }`;
+	const base = type( views.desktop );
+	return [
+		'& .sgs-form__sent-icon > svg { display: none; }',
+		rule( views.desktop, `content: "${ content }"; line-height: 1; ` ),
+		...[ 'tablet', 'mobile' ].filter( ( t ) => views[ t ]?.icon && type( views[ t ] ) !== base ).map( ( t ) => mediaRule( TIER_RANGES[ t ], rule( views[ t ] ) ) ),
+	].join( ' ' );
+}
+
 // The success settings of a form node from the sent view read for it: { writes, unmapped, notes, named }, with `blocks` where
 // the view holds blocks of its own. tokenOf( name ) gives
 // the token of a value the visitor gave, or null. hasBack: the form has a Previous button. has( block, attr ).
@@ -614,6 +629,7 @@ export function sentViewWrites( { block, attributes = {}, view, tokenOf, hasBack
 			} else {
 				const background = colourValue( at.icon.look[ 'background-color' ], snapshot );
 				want.push( slug ? [ 'successIcon', slug ] : [ 'successIconSvg', svg ], [ 'successIconSize', tiered( views, ( v ) => ( v.icon ? Math.round( v.icon.look.width ) : null ) ) ], [ 'successIconColour', colourValue( at.icon.colour, snapshot ) ], [ 'successIconBackground', background ] );
+				at.icon.glyph && has( block, 'sgsCustomCss' ) && ( out.css = typedMarkCss( views, at.icon.glyph ) );
 				want.push( ...frameWrites( 'successIcon', at.icon.look, snapshot ), ...iconCorners( at.icon.look ), ...( at.icon.look.turn ? [ [ 'successIconRotate', at.icon.look.turn ] ] : [] ) );
 			}
 		}
