@@ -161,8 +161,9 @@ final class Cart_Line_Replace {
 	 * matches the line), then what the old line carried. "Pick a set" choices the request does not send go back in the
 	 * submitted shape, so they are checked against the product again.
 	 *
-	 * @param array<string,mixed> $new_data Data built from the request.
-	 * @param array<string,mixed> $carried  The old line's data.
+	 * @param array<string,mixed> $new_data   Data built from the request.
+	 * @param array<string,mixed> $carried    The old line's data.
+	 * @param int                 $product_id The product, whose pick groups say which counts go back.
 	 * @return array<string,mixed>
 	 */
 	private static function with_carried( array $new_data, array $carried, int $product_id ): array {
