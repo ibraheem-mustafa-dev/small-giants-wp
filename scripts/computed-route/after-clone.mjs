@@ -157,7 +157,7 @@ export async function judge( args, log = console.log ) {
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const { index, things, ...result } = judged( args.out, entries );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
-	result.items = judgeItems( itemsFor( { root: path.resolve( HERE, '..', '..' ), client: args.client } ), { things: [ ...things.values() ], faults: result.faults, agreed: result.agreed, states, surfaces: result.surfaces } );
+	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
 	const runs = runsOf( site, { run: args.run, site: siteOf( site ), going: args.within } );
 	const health = runHealth( runs, ( key ) => readJson( path.join( site, 'qa', 'parity', 'out', key, 'report.json' ) ) );

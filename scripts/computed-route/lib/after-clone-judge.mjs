@@ -20,6 +20,19 @@ export const PROPERTIES = {
 const partName = ( cls ) => ( /__([a-z0-9-]+)/.exec( cls ?? '' )?.[ 1 ] ?? '' );
 const number = ( v ) => ( /^-?[\d.]+(px)?$/.test( String( v ).trim() ) ? parseFloat( v ) : null );
 
+// An entry about one side of a box covers a size row only while the other side is the draft's own. One about a block's picture (`content`,
+// naming no words) covers the other shape another picture has, never the same shape at another size.
+const sides = ( row ) => [ row.draft, row.clone ].map( ( v ) => ( String( v ).match( /[\d.]+/g ) ?? [] ).map( Number ) );
+const otherShape = ( row ) => {
+	const [ d, c ] = sides( row );
+	return d.length > 1 && c.length > 1 && Math.abs( ( d[ 0 ] / d[ 1 ] ) / ( c[ 0 ] / c[ 1 ] ) - 1 ) > 0.1;
+};
+function coversSize( prop, row ) {
+	const [ d, c ] = sides( row );
+	const other = /height$/.test( prop ) ? 0 : /width$/.test( prop ) ? 1 : null;
+	return null === other || d.length < 2 || c.length < 2 || Math.abs( d[ other ] - c[ other ] ) <= DRAWN_PX;
+}
+
 // The agreed difference that covers a row at a width, or null. A ruled value covers it only while the clone shows that value.
 export function agreed( entries, row, { width, state } ) {
 	const props = PROPERTIES[ row.what ] ?? [];
@@ -44,10 +57,11 @@ export function agreed( entries, row, { width, state } ) {
 		const byName = !! m?.[ 2 ] && said === m[ 2 ].toLowerCase();
 		// An entry about a thing's content covers the thing being there on one side only when it names the thing.
 		const there = 'content' === prop && !! m?.[ 2 ] && /^(missing|not in)/.test( row.what );
+		const pictured = 'content' === prop && ! m?.[ 2 ] && !! e.block && /^(picture|icon|image|mark|drawing)$/.test( row.kind ) && ( /^(drawing|picture shown)$/.test( row.what ) || ( 'size' === row.what && otherShape( row ) ) );
 		const inState = '*' === e.state || ( 'hover' === e.state ? hover : ! hover );
 		// An entry that says neither element nor name rules on a whole page, which a row of one thing is not.
 		const tied = '*' !== e.node || e.block || e.on || m?.[ 2 ];
-		if ( ! tied || ! onNode || ( ! onBlock && ! byName ) || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! there && ! props.includes( prop ) ) ) {
+		if ( ! tied || ! onNode || ( ! onBlock && ! byName ) || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! there && ! pictured && ! ( props.includes( prop ) && ( 'size' !== row.what || coversSize( prop, row ) ) ) ) ) {
 			continue;
 		}
 		const want = e.expected?.value;

@@ -1,28 +1,17 @@
 // Says, for every item of the open register and every fault of the approved cause lists that names this site, whether the clone just read
-// still shows it. An item is answered only from a thing it can be tied to: words it quotes, found on a page it names,
-// in a state that was read. Anything else is "could not be checked", with the reason. A verdict carries what it was tied by and the values.
-// A person can say once which thing an item means, in sites/<client>/build/qa/register-ties.json: { "<id>": [ { surface, what, name?, part?,
-// ref?, state? } ] } (`what`, `name` and `state` are patterns). Such an item is answered from that thing alone, on every later clone.
+// still shows it. An item is answered only through a tie: what on the page it is about, and which kinds of difference would show it still
+// stands. Ties are read from the records (after-clone-ties.mjs), or written once by a person in
+// sites/<client>/build/qa/register-ties.json: { "<id>": [ { surface, what, name?, part?, ref?, state?, list? } ] }, where `what`, `name` and
+// `state` are patterns; an item tied by hand is answered from that tie alone, on every later clone. An item with no tie is "could not be
+// checked", with what the reading says of the words it quotes, for a person to finish.
 import fs from 'node:fs';
 import path from 'node:path';
+import { foundTies, mapTies, plain } from './after-clone-ties.mjs';
 
 const readJson = ( file ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
 const fold = ( s ) => String( s ?? '' ).toLowerCase().replace( /[’‘]/g, '\'' ).replace( /\s+/g, ' ' ).trim();
-const bare = ( s ) => fold( s ).replace( /[^a-z0-9£%]+/g, ' ' ).trim();
+const bare = plain;
 
-// What an item's words say is wrong, and the kinds of row that would show it still is.
-const SAYS = [
-	[ /missing|not there|absent|lacks|no \w+ (?:is|shown)|does not (?:show|print|draw)|prints? no|shows? no|is not (?:shown|drawn)|gone\b|empty\b/, /^missing on/ ],
-	[ /the draft (?:does not|doesn't) have|not in the draft|extra|adds?\b|added|leftover|twice|repeated/, /^not in the draft/ ],
-	[ /\b(?:words?|text (?:is|says|reads)|reads?|says?|wording|label says|copy)\b/, /^(words|hinted|hint|value)/ ],
-	[ /colou?r|\b(?:red|pink|yellow|blue|green|grey|gray|gold|brown|white|black|cream|orange|purple|dark|light|pale|faint|contrast|solid)\b|rgb|#[0-9a-f]{3,6}\b|background|gradient|\bfill/, /^(colour|ground|picture|border|opacity|filter)/ ],
-	[ /\bbold|weight|\bfont|serif|typeface|italic|capital|upper ?case|letter/, /^(font|weight|size|slant|caps|spacing|width of its words)/ ],
-	[ /border|outline|\bring\b|\bline\b|divider|underlin/, /^(border|line|shadow|space|not in|missing)/ ], [ /shadow|glow|lift/, /^(shadow|moves)/ ], [ /corner|round|radius|\bpill|circle|oval|square/, /^(corners|height|width)/ ],
-	[ /\b(?:gaps?|spac\w+|margin|padding|higher|lower|closer?|apart|push\w*|touch\w*|align\w*|centred|left|right|under|above|below|beside|order|position|room)\b/, /^(space|height|width|columns|line height|lines)/ ],
-	[ /\b(?:size\w*|big\w*|small\w*|wid\w+|narrow\w*|tall\w*|short\w*|high|height|larger?|thin\w*|thick\w*|stretch\w*|squash\w*|overflow\w*|cut off|cropp\w*|\d+(?:\.\d+)?px)\b/, /^(height|width|size|lines|line height|columns|fit|space|covered)/ ],
-	[ /icon|arrow|chevron|sparkle|star|tick|photo|picture|image|logo|drawing|\bmark/, /^(drawing|picture|turn|fit|size|height|width|missing|not in)/ ], [ /column|per row|side by side|stack|wrap|in a row|rows? of/, /^(columns|lines|width|space|height)/ ],
-	[ /press|click|open|clos|drop ?down|popup|dialog|error|notice/, /^(what pressing|missing|not in)/ ], [ /cursor|pointer|mouse/, /^mouse shape/ ],
-];
 // What a still reading cannot answer, and why.
 const NOT_READ = [
 	[ /animat\w+|entrance|slides? in|fades? in|draws? itself|draws? (?:for|from)|autoplay|auto-?advance|pauses?\b|\btimed|speed|seconds?\b|marquee (?:speed|stops)|drift|pulse|smooth/, 'it is about movement over time, and every page is read at rest' ],
@@ -44,10 +33,12 @@ const quoted = ( raw ) => [ ...String( raw ).matchAll( /(?:^|[\s(,:;])['‘"“]
 
 // The register items and list faults that name this site. A site is named by the first word of its folder, or by its own map of register ids.
 // `root`: the checkout the lists are kept in, which need not be the one that ran the clone.
-export function itemsFor( { root, client } ) {
+export function itemsFor( { root, client, build = path.join( root, 'sites', client, 'build' ), surfaces = [] } ) {
 	const dir = path.join( root, '.claude' );
 	const qa = path.join( root, 'sites', client, 'build', 'qa' );
-	const mine = new Set( Object.keys( readJson( path.join( qa, 'register-map.json' ) )?.items ?? {} ) );
+	const map = readJson( path.join( qa, 'register-map.json' ) );
+	const mine = new Set( Object.keys( map?.items ?? {} ) );
+	const recorded = mapTies( { map, build } );
 	const ties = readJson( path.join( qa, 'register-ties.json' ) ) ?? {};
 	const first = client.split( '-' )[ 0 ];
 	const names = ( s ) => fold( s ).replace( /'/g, '' ).includes( first );
@@ -59,15 +50,21 @@ export function itemsFor( { root, client } ) {
 	}
 	const causes = path.join( dir, 'causes' );
 	for ( const file of fs.existsSync( causes ) ? fs.readdirSync( causes ).filter( ( f ) => f.endsWith( '.json' ) ) : [] ) {
-		for ( const f of readJson( path.join( causes, file ) ).faults ?? [] ) {
+		const record = readJson( path.join( causes, file ) );
+		const found = foundTies( { record, surfaces, names } );
+		for ( const f of record.faults ?? [] ) {
 			const said = fold( f.after?.onPage );
 			if ( ! names( `${ f.seen } ${ said } ${ JSON.stringify( f.reach ?? '' ) }` ) ) {
 				continue;
 			}
-			out.push( { id: f.id, list: file.replace( /\.json$/, '' ), raw: `${ f.seen } ${ f.measured?.draft ?? '' } ${ f.measured?.clone ?? '' }`, page: f.seen, state: '', expected: said.split( '|' ).find( names ) ?? '' } );
+			out.push( { id: f.id, list: file.replace( /\.json$/, '' ), raw: `${ f.seen } ${ f.measured?.draft ?? '' } ${ f.measured?.clone ?? '' }`, page: f.seen, state: '', expected: said.split( '|' ).find( names ) ?? '', found: found[ f.id ] ?? null } );
 		}
 	}
-	return out.map( ( i ) => ( ties[ i.id ] && ( ! ties[ i.id ][ 0 ]?.list || i.list.includes( ties[ i.id ][ 0 ].list ) ) ? { ...i, ties: ties[ i.id ] } : i ) );
+	return out.map( ( { found, ...i } ) => {
+		const hand = ties[ i.id ] && ( ! ties[ i.id ][ 0 ]?.list || i.list.includes( ties[ i.id ][ 0 ].list ) ) ? ties[ i.id ] : null;
+		const tie = hand ?? ( 'register' === i.list ? recorded[ i.id ] : found );
+		return tie?.length ? { ...i, ties: tie, loose: ! hand && 'register' !== i.list, by: hand ? 'a tie a person wrote' : 'register' === i.list ? 'the draft element its record names' : 'the rows its cause record answered' } : i;
+	} );
 }
 
 // The things that carry a phrase the item quotes, word for word: the one tie that is no guess.
@@ -86,33 +83,56 @@ function valuesOf( text ) {
 	const rest = t.replace( /rgba?\([^)]*\)|#[0-9a-f]{3,6}\b/gi, ' ' );
 	return { colours, numbers: ( rest.match( /\d+(?:\.\d+)?/g ) ?? [] ).filter( ( n ) => n.length > 1 && ! /^(375|768|1440|1920)$/.test( n ) ).map( Number ) };
 }
-const holdsValue = ( all, v ) => {
-	const own = valuesOf( v );
-	return own.colours.some( ( c ) => all.colours.includes( c ) ) || own.numbers.some( ( n ) => all.numbers.some( ( x ) => Math.abs( x - n ) <= 0.6 ) );
-};
+
+// Whether a difference still open is the one an item was reported with: the same draft value, and the clone's as far off, nearer, or neither.
+function against( was, d, c ) {
+	const num = ( v ) => valuesOf( v ).numbers.concat( ( String( v ).match( /(?<![\d.])\d(?![\d.])/g ) ?? [] ).map( Number ) );
+	const alike = ( a, b ) => ( valuesOf( a ).colours.length ? valuesOf( a ).colours.some( ( x ) => valuesOf( b ).colours.includes( x ) ) : num( a ).length ? num( a ).some( ( x ) => num( b ).some( ( y ) => Math.abs( x - y ) <= 1.01 ) ) : bare( a ) === bare( b ) );
+	const mine = was.filter( ( [ draft ] ) => alike( draft, d ) );
+	if ( ! mine.length ) {
+		return 'other';
+	}
+	const off = ( x, y ) => Math.min( ...num( x ).flatMap( ( a ) => num( y ).map( ( b ) => Math.abs( a - b ) ) ) );
+	return mine.some( ( [ draft, clone ] ) => alike( clone, c ) || off( d, c ) >= off( draft, clone ) - 1 ) ? 'same' : 'less';
+}
 
 // `things`: every pair read, { surface, name, kind, ref, block, part, seen: [ { width, state, d: facts, c: facts } ] }. `states`: surface to its read states.
 function byTie( item, { things, faults, states } ) {
 	const like = ( pattern, v ) => ! pattern || new RegExp( pattern, 'i' ).test( v ?? '' );
-	const met = ( t, p ) => t.surface === p.surface && like( t.name, p.name ) && ( ! t.part || String( p.part ).includes( t.part ) ) && ( ! t.ref || t.ref === String( p.ref ).replace( /^cr-ref-/, '' ) );
-	const base = { id: item.id, list: item.list, tiedBy: 'the tie a person wrote for it' };
+	const says = ( name, words ) => {
+		const n = bare( name );
+		return n === words || ( words.length > 14 && n.startsWith( words.slice( 0, 60 ) ) ) || ( n.length > 14 && words.startsWith( n.slice( 0, 60 ) ) );
+	};
+	const met = ( t, p ) => ( ! t.surface || ! states[ t.surface ] || p.surface === t.surface ) && like( t.name, p.name ) && ( ! t.words || says( p.name, t.words ) ) && ( ! t.part || String( p.part ).includes( t.part ) ) && ( ! t.ref || t.ref === String( p.ref ).replace( /^cr-ref-/, '' ) );
+	const base = { id: item.id, list: item.list, tiedBy: item.by };
 	const parts = item.ties.map( ( t ) => {
-		const read = ( states[ t.surface ] ?? [] ).some( ( s ) => like( t.state, s ) );
-		const open = faults.filter( ( f ) => like( t.what, f.what ) && f.places.some( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) ) );
-		return { t, read, open, seen: things.some( ( x ) => met( t, x ) ) };
+		const here = states[ t.surface ] ?? Object.values( states ).flat();
+		const read = here.some( ( s ) => like( t.state, s ) && ( ! t.words || ! /^pointing/.test( s ) || '^pointing' !== t.state || says( s.slice( 13, -1 ), t.words ) ) );
+		const kind = ( f ) => ( t.kinds ? t.kinds.includes( f.what ) : like( t.what, f.what ) );
+		const at = ( f ) => f.places.filter( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) );
+		const open = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
+		const how = open.flatMap( ( x ) => x.how );
+		return { t, read, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: things.some( ( x ) => met( t, x ) ) };
 	} );
-	const values = parts.flatMap( ( p ) => p.open ).slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
-	const wrong = parts.filter( ( p ) => p.open.length ).length;
-	if ( wrong ) {
-		return { ...base, verdict: wrong === parts.length ? 'not cured' : 'partly', values };
+	const values = [ ...new Set( parts.flatMap( ( p ) => p.open ) ) ].slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
+	const wrong = parts.filter( ( p ) => 'same' === p.how || 'less' === p.how );
+	const blind = parts.find( ( p ) => ! p.how && ( ! p.read || ! p.seen ) );
+	if ( wrong.length && item.loose ) {
+		return { ...base, verdict: 'could not be checked', why: 'things its cause record answered for still differ, which may be this fault or another: a person should look', values };
 	}
-	const blind = parts.find( ( p ) => ! p.read || ! p.seen );
-	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface }: ${ blind.read ? 'the thing it is tied to was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read` }` } : { ...base, verdict: 'cured', values: parts.map( ( p ) => `${ p.t.surface }: nothing like "${ p.t.what }" differs on "${ p.t.name ?? p.t.part ?? p.t.ref }"` ) };
+	if ( wrong.length ) {
+		return { ...base, verdict: wrong.some( ( p ) => 'less' === p.how ) || parts.some( ( p ) => ! p.how && p !== blind ) ? 'partly' : 'not cured', values };
+	}
+	if ( parts.some( ( p ) => 'other' === p.how ) ) {
+		return { ...base, verdict: 'could not be checked', why: 'the thing it names differs, but not by the values it was reported with: a person should look', values };
+	}
+	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }
+		: { ...base, verdict: 'cured', values: [ ...new Set( parts.map( ( p ) => `${ p.t.surface ?? 'every page' }: no difference in ${ p.t.what ?? p.t.kinds.join( ', ' ) } on "${ p.t.name ?? p.t.words ?? p.t.part ?? p.t.ref }"` ) ) ].slice( 0, 6 ) };
 }
 
-export function judgeItems( items, { things, faults, agreed = [], states, surfaces } ) {
+export function judgeItems( items, { things, faults, states, surfaces } ) {
 	things.forEach( ( t ) => ( t.said = bare( t.name ) ) );
-	const lost = faults.filter( ( f ) => /^(missing on|not in)/.test( f.what ) ).flatMap( ( f ) => f.places.map( ( p ) => ( { surface: p.surface, name: p.name || f.name, ref: p.ref, part: f.part, seen: [], fault: f, said: bare( p.name || f.name ) } ) ) );
+	const lost = faults.filter( ( f ) => /^(missing on|not in)/.test( f.what ) ).flatMap( ( f ) => f.places.map( ( p ) => ( { surface: p.surface, name: p.name || f.name, said: bare( p.name || f.name ) } ) ) );
 	return items.map( ( item ) => {
 		if ( item.ties ) {
 			return byTie( item, { things, faults, states } );
@@ -133,34 +153,13 @@ export function judgeItems( items, { things, faults, agreed = [], states, surfac
 		if ( ! read.length ) {
 			return cannot( `the state it describes was not reached on ${ on.join( ', ' ) }` );
 		}
-		const tie = tiedTo( item, [ ...things, ...lost ].filter( ( t ) => read.includes( t.surface ) ) );
-		if ( ! tie ) {
-			return cannot( 'it quotes no words that stand on those pages, so nothing says which element it means' );
+		const quotes = tiedTo( item, [ ...things, ...lost ].filter( ( t ) => read.includes( t.surface ) ) );
+		if ( ! quotes ) {
+			return cannot( 'nothing on record says which element it means' );
 		}
-		const kinds = SAYS.filter( ( [ re ] ) => re.test( text ) ).map( ( [ , k ] ) => k );
-		const told = valuesOf( item.raw );
-		const about = ( f ) => tie.things.some( ( t ) => t.fault === f || f.places.some( ( p ) => p.surface === t.surface && ( p.name || f.name ) === t.name ) );
-		const open = faults.filter( ( f ) => about( f ) && ( ! said || f.places.some( ( p ) => p.states.some( ( s ) => said.test( s ) ) ) ) && kinds.some( ( k ) => k.test( f.what ) ) );
-		const values = open.slice( 0, 4 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' } (${ [ ...new Set( f.places.map( ( p ) => p.width ) ) ].join( '/' ) })` );
-		const base = { id: item.id, list: item.list, tiedBy: tie.by, page: read.join( ', ' ) };
-		const gone = ( f ) => /^(missing|not in)/.test( f.what );
-		const same = open.filter( ( f ) => ( gone( f ) ? tie.things.some( ( t ) => t.fault === f ) : holdsValue( told, f.draft ) && holdsValue( told, f.clone ) ) );
-		if ( same.length ) {
-			return { ...base, verdict: 'not cured', values };
-		}
-		if ( open.some( ( f ) => ! gone( f ) && holdsValue( told, f.draft ) ) ) {
-			return { ...base, verdict: 'partly', values };
-		}
-		if ( open.length ) {
-			return cannot( 'the thing it names still differs there, but not by a value the item records: a person should look', { tiedBy: tie.by, values } );
-		}
-		// Cured only where the very value the item records for the draft was read on both sides.
-		const met = tie.things.flatMap( ( t ) => t.seen.flatMap( ( s ) => Object.keys( s.d ).filter( ( k ) => kinds.some( ( re ) => re.test( k ) ) && String( s.d[ k ] ) === String( s.c[ k ] ) && holdsValue( told, s.d[ k ] ) ).map( ( k ) => `${ t.surface } ${ s.width }: ${ k } ${ s.d[ k ] } on both` ) ) );
-		if ( met.length ) {
-			const ruled = agreed.filter( ( a ) => a.examples.some( ( e ) => tie.things.some( ( t ) => t.name && e.startsWith( t.name.slice( 0, 40 ) ) ) ) );
-			return { ...base, verdict: 'cured', values: [ ...new Set( met ) ].slice( 0, 4 ), ...( ruled.length ? { agreed: ruled.map( ( a ) => a.id ) } : {} ) };
-		}
-		return cannot( 'the thing it names does not differ, but the value the item is about was not among those read: a person should confirm', { tiedBy: tie.by } );
+		const names = new Set( quotes.things.map( ( t ) => t.name ) );
+		const open = faults.filter( ( f ) => f.places.some( ( p ) => read.includes( p.surface ) && names.has( p.name || f.name ) ) );
+		return cannot( `nothing on record says which element it means; ${ quotes.by }, which it quotes, ${ open.length ? 'still differ' : 'do not differ' } on ${ read.slice( 0, 4 ).join( ', ' ) }`, { values: open.slice( 0, 4 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) } );
 	} );
 }
 
