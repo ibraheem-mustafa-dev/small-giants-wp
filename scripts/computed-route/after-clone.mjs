@@ -22,12 +22,12 @@ import { jobsFlag, liveList, workerCeiling, workerPool } from './lib/worker-pool
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from './lib/after-clone-agreed.mjs';
-import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
+import { agreed, drifts, noteGrowth, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
-import { kindsOf, neverSeen, outOfSight, restApart, unfit, viewKey } from './lib/after-clone-fit.mjs';
-import { limitsOf, readAs, toCheck } from './lib/after-clone-reach.mjs';
+import { kindsOf, neverSeen, outOfSight, restApart, standInFonts, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { landedOn, limitsOf, readAs, showing, toCheck } from './lib/after-clone-reach.mjs';
 import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
 import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-register.mjs';
@@ -35,7 +35,10 @@ import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-regi
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
 // Which rules judged the presses: they are judged while they are read, so two runs with other rules cannot be set side by side there.
-const PRESS_RULES = crypto.createHash( 'sha1' ).update( fs.readFileSync( path.join( HERE, 'lib', 'after-clone-act.mjs' ), 'utf8' ).replace( /\r/g, '' ) ).digest( 'hex' ).slice( 0, 12 );
+const versionOf = ( ...f ) => crypto.createHash( 'sha1' ).update( fs.readFileSync( path.join( HERE, ...f ), 'utf8' ).replace( /\r/g, '' ) ).digest( 'hex' ).slice( 0, 12 );
+const PRESS_RULES = versionOf( 'lib', 'after-clone-act.mjs' );
+// Which reader read the pages: two readers see another number of things on one unchanged page.
+const READER = versionOf( '..', 'parity', 'lib', 'visitor-read.mjs' );
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 const writeJson = ( f, v ) => fs.writeFileSync( f, `${ JSON.stringify( v, null, '\t' ) }\n` );
 
@@ -151,7 +154,7 @@ export async function read( args, log = console.log ) {
 	// In one order, whichever page finished first.
 	index.sort( ( a, b ) => ( a.file < b.file ? -1 : 1 ) );
 	const seconds = Math.round( ( Date.now() - started ) / 1000 );
-	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], times } );
+	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, reader: READER, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
@@ -190,9 +193,19 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const load = ( v ) => readView( path.join( folder, 'views', `${ v.file }.json.gz` ) );
 	const elsewhere = restApart( got.index, load );
 	const starts = startsOf( got.index, load );
+	const growth = new Map();
+	const elsewhereRead = [];
+	const said = new Map();
+	const wordsIn = ( v ) => said.get( v.file ) ?? said.set( v.file, ( ( { draft, clone } ) => [ draft, clone ].map( ( s ) => new Set( s?.items ? showing( s ) : [] ) ) )( load( v ) ) ).get( v.file );
 	for ( const v of got.index ) {
+		const other = landedOn( v, got.index, wordsIn );
+		if ( other ) {
+			elsewhereRead.push( { surface: v.surface, state: v.state, width: v.width, as: other } );
+			continue;
+		}
 		const view = load( v );
-		const led = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v ) ?? ledApart( view, starts.get( startOf( v ) ) );
+		const was = sizesWas?.get( viewKey( v ) );
+		const led = unfit( view, was && { ...was, sameReader: was.reader === got.reader } ) ?? elsewhere( v ) ?? ledApart( view, starts.get( startOf( v ) ) );
 		const why = 'string' === typeof led ? led : led?.why;
 		if ( why ) {
 			unread.add( viewKey( v ) );
@@ -202,8 +215,9 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 			continue;
 		}
 		index.push( v );
+		noteGrowth( growth, v.surface, view );
 		counted ||= !! ( view.draft?.count && view.clone?.count );
-		sizes.set( viewKey( v ), kindsOf( view ) );
+		sizes.set( viewKey( v ), { ...kindsOf( view ), reader: got.reader } );
 		const f = viewFaults( view, rulesOn( v.surface ).thing );
 		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
 		outOfSight( far, v, f );
@@ -216,7 +230,6 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
 	got.missing.push( ...neverSeen( far ) );
-	const elsewhereRead = [];
 	for ( const a of got.alone ?? [] ) {
 		const as = readAs( a, index, load );
 		as ? elsewhereRead.push( { surface: a.surface, state: a.state, as } ) : got.missing.push( { surface: a.surface, state: a.state, width: a.width, why: 'the walker switches this state on in the draft only, and no press led both sides to it' } );
@@ -225,14 +238,20 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const by = got.surfaces.map( ( surface ) => ( { surface, ruling: leftOut( rulings, surface ) } ) ).filter( ( x ) => x.ruling );
 	got.missing = [ ...got.missing.filter( ( m ) => ! by.some( ( x ) => x.surface === m.surface ) ), ...by.map( ( x ) => ( { surface: x.surface, state: 'the whole page', width: null, agreed: x.ruling.id, why: `left out by a ruling: ${ x.ruling.reason }` } ) ) ];
 
-	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) );
+	const standIn = standInFonts( seen, index );
+	for ( const v of index.filter( ( x ) => standIn.has( viewKey( x ) ) ) ) {
+		unread.add( viewKey( v ) );
+		got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: 'one side was drawn in a stand-in font, because its own had not come: nearly every word has another width here, and not at the page\'s other widths' } );
+	}
+	const kept = index.filter( ( v ) => ! standIn.has( viewKey( v ) ) );
+	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen.filter( ( r ) => ! standIn.has( viewKey( r ) ) ) ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) && ! drifts( growth, r ) );
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
 		e && count( e, r );
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index: kept, sizes, things, counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.

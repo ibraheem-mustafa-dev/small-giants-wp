@@ -53,7 +53,8 @@ export function unfit( view, was = null ) {
 	if ( lost.length ) {
 		return `far less was read than last time: ${ lost.map( ( i ) => `${ now.all[ i ] } things on the ${ i ? 'clone' : 'draft' }, ${ was.all[ i ] } then` ).join( '; ' ) }`;
 	}
-	const gone = was ? Object.keys( was.draft ).filter( ( k ) => blindTo( k, now.draft[ k ] ?? 0, was.draft[ k ] ) ) : [];
+	// Another reader sees another number of boxes on the same page, so only its own earlier count can say that it has gone blind.
+	const gone = was?.sameReader ? Object.keys( was.draft ).filter( ( k ) => blindTo( k, now.draft[ k ] ?? 0, was.draft[ k ] ) ) : [];
 	return gone.length ? `less was read of the draft, which has not changed, than last time: ${ gone.map( ( k ) => `${ now.draft[ k ] ?? 0 } ${ k }, ${ was.draft[ k ] } then` ).join( '; ' ) }` : null;
 }
 
@@ -90,6 +91,20 @@ export function apart( view ) {
 	if ( null !== d.signedIn && null !== c.signedIn && d.signedIn !== c.signedIn ) {
 		return `a customer is signed in on the ${ d.signedIn ? 'draft' : 'clone' } and nobody is on the ${ d.signedIn ? 'clone' : 'draft' }`;
 	}
+	// A form that was refused beside one that was sent: what each page then shows is not the same step.
+	const refused = ( side ) => seenWords( side ).some( ( w ) => /please (choose|select|pick|enter|tick|fill)|is required\b/i.test( w.name ) );
+	const asks = ( side ) => ( side?.items ?? [] ).some( ( i ) => 'field' === i.kind && 'all' !== i.cut );
+	const held = [ view.draft, view.clone ].map( ( s ) => refused( s ) && asks( s ) );
+	if ( 'form sent' === view.state && held[ 0 ] !== held[ 1 ] ) {
+		return `the form was refused on the ${ held[ 0 ] ? 'draft' : 'clone' } and went through on the ${ held[ 0 ] ? 'clone' : 'draft' }`;
+	}
+	// A list with nothing in it beside one that counts what it holds.
+	const none = ( side ) => seenWords( side ).some( ( w ) => /^(nothing|no \w+) (saved|here|found|yet)\b|\b(is|are) empty\b/i.test( w.name ) );
+	const some1 = ( side ) => seenWords( side ).some( ( w ) => /^[1-9]\d* \p{L}+$/u.test( w.name ) );
+	const bare = [ view.draft, view.clone ].map( none );
+	if ( bare[ 0 ] !== bare[ 1 ] && some1( bare[ 0 ] ? view.clone : view.draft ) && ! some1( bare[ 0 ] ? view.draft : view.clone ) ) {
+		return `the list is empty on the ${ bare[ 0 ] ? 'draft' : 'clone' } and has something in it on the ${ bare[ 0 ] ? 'clone' : 'draft' }`;
+	}
 	const sum = ( n ) => ( n / 100 ).toFixed( 2 );
 	const both = [ 'subtotal', 'total' ].filter( ( k ) => k in d.amounts && k in c.amounts );
 	// Two customers' orders come to different sums on pages built alike: their amounts are told apart as each customer's own words.
@@ -117,6 +132,20 @@ export function restApart( index, load ) {
 	};
 	const why = new Map( index.filter( ( v ) => 'rest' === v.state && spots.has( `${ v.surface }|${ v.width }` ) ).map( ( v ) => [ `${ v.surface }|${ v.width }`, said( load( v ) ) ] ).filter( ( [ , w ] ) => w ) );
 	return ( v ) => why.get( spotOf( v ) ) ?? null;
+}
+
+// The views one side of which was drawn in a stand-in font, because its own had not come: many words that look alike have another width there, and
+// hardly any do at the page's other widths. `rows`: the rows met. A font that is wrong at every width is a difference of the site, so it stays.
+export function standInFonts( rows, index ) {
+	const wide = new Map();
+	for ( const r of rows ) {
+		'width of its words' === r.what && wide.set( viewKey( r ), ( wide.get( viewKey( r ) ) ?? 0 ) + 1 );
+	}
+	return new Set( index.filter( ( v ) => {
+		const n = wide.get( viewKey( v ) ) ?? 0;
+		const others = index.filter( ( o ) => o.surface === v.surface && 'rest' === o.state && o.width !== v.width ).map( ( o ) => wide.get( viewKey( o ) ) ?? 0 ).sort( ( a, b ) => a - b );
+		return n >= 8 && others.length > 1 && others[ Math.floor( others.length / 2 ) ] < n / 4;
+	} ).map( viewKey ) );
 }
 
 export const viewKey = ( v ) => `${ v.surface }|${ v.width }|${ v.state }`;

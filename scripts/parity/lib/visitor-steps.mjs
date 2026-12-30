@@ -47,6 +47,20 @@ export async function fillVisible( page ) {
 	} );
 }
 
+// Choices drawn as buttons are asked for by the form itself: the first of each group it complains about is picked.
+const pickAsked = ( page ) => page.evaluate( () => {
+	const asks = [ ...document.querySelectorAll( 'main *' ) ].filter( ( e ) => ! e.children.length && e.getClientRects().length && /please (choose|select|pick)|(choose|select|pick) (at least|one|an option)/i.test( e.textContent ) );
+	return asks.map( ( e ) => {
+		let x = e.parentElement;
+		while ( x && 'MAIN' !== x.tagName && ! x.querySelector( 'button,[role=radio],[role=checkbox]' ) ) {
+			x = x.parentElement;
+		}
+		const b = x && 'MAIN' !== x.tagName ? x.querySelector( 'button,[role=radio],[role=checkbox]' ) : null;
+		b?.click();
+		return !! b;
+	} ).some( Boolean );
+} );
+
 // Fills the step on show and moves to the next. False where there is no further step, or the form would not move.
 export async function nextStep( page ) {
 	if ( ! await forward( page ) ) {
@@ -60,20 +74,7 @@ export async function nextStep( page ) {
 	if ( before !== await seen( page ) ) {
 		return true;
 	}
-	// Choices drawn as buttons are asked for by the form itself: the first of each group it complains about is picked.
-	const picked = await page.evaluate( () => {
-		const asks = [ ...document.querySelectorAll( 'main *' ) ].filter( ( e ) => ! e.children.length && e.getClientRects().length && /please (choose|select|pick)|(choose|select|pick) (at least|one|an option)/i.test( e.textContent ) );
-		return asks.map( ( e ) => {
-			let x = e.parentElement;
-			while ( x && 'MAIN' !== x.tagName && ! x.querySelector( 'button,[role=radio],[role=checkbox]' ) ) {
-				x = x.parentElement;
-			}
-			const b = x && 'MAIN' !== x.tagName ? x.querySelector( 'button,[role=radio],[role=checkbox]' ) : null;
-			b?.click();
-			return !! b;
-		} ).some( Boolean );
-	} );
-	if ( ! picked ) {
+	if ( ! await pickAsked( page ) ) {
 		return false;
 	}
 	await ( await forward( page ) )?.click( { timeout: 3000 } ).catch( () => {} );
@@ -82,8 +83,8 @@ export async function nextStep( page ) {
 }
 
 // Fills the last step on show and presses its send button, for the view a sent form draws. Call only after holdPosts: the answer
-// is made here and nothing reaches a server.
-export async function sendForm( page ) {
+// is made here and nothing reaches a server. `pick`: a send refused for a choice drawn as buttons is tried once more with the first of each picked.
+export async function sendForm( page, { pick = false } = {} ) {
 	await fillVisible( page );
 	// A send is refused until the consent box is ticked and each choice group has an answer; an optional box stays as it is.
 	await page.evaluate( () => {
@@ -103,5 +104,9 @@ export async function sendForm( page ) {
 	}
 	await button.click( { timeout: 3000 } ).catch( () => {} );
 	await page.waitForTimeout( 1500 );
+	if ( pick && await button.isVisible() && await pickAsked( page ) ) {
+		await button.click( { timeout: 3000 } ).catch( () => {} );
+		await page.waitForTimeout( 1500 );
+	}
 	return true;
 }

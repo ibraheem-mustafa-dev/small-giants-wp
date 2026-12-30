@@ -84,6 +84,24 @@ const way = ( [ x, y, w, h ] ) => {
 	return [ f( x + ( grows ? w / 2 : 0 ), 'right', 'left' ), f( y + ( grows ? h / 2 : 0 ), 'down', 'up' ), f( w, 'wider by', 'narrower by' ), f( h, 'taller by', 'shorter by' ) ].filter( Boolean ).join( ', ' ) || 'stays';
 };
 
+const driftKey = ( surface, r ) => [ surface, r.block, r.part, r.kind ].join( '|' );
+// Takes note of how much each nameless thing on the clone grew while the mouse, the keyboard or the typing was elsewhere on the page.
+export function noteGrowth( seen, surface, { base, clone } ) {
+	base?.clone.items.length === clone.items.length && clone.items.forEach( ( i, k ) => {
+		const w = i.w - base.clone.items[ k ].w;
+		if ( i.id?.block && ! i.name && Math.abs( w ) > 0.05 ) {
+			const key = driftKey( surface, { block: i.id.block, part: i.id.part ?? '', kind: i.kind } );
+			const by = seen.get( key ) ?? seen.set( key, new Map() ).get( key );
+			( by.get( i.id.ref ) ?? by.set( i.id.ref, [] ).get( i.id.ref ) ).push( w );
+		}
+	} );
+}
+// A part drifts by itself where one of it on the page grew by another amount each time that one was looked at: an answer to the mouse is the same every time.
+export const drifts = ( seen, r ) => {
+	const by = 'moves when pointed at' === r.what && seen.get( driftKey( r.surface, r ) );
+	return !! by && [ ...by.values() ].some( ( w ) => Math.max( ...w ) - Math.min( ...w ) >= DRAWN_PX );
+};
+
 // What pointing at (or typing in) a thing changes on one side and not the other: its looks, and how far it or anything in it moves.
 export function actedFaults( view, leave = null ) {
 	const { draft, clone, base } = view;
@@ -103,13 +121,22 @@ export function actedFaults( view, leave = null ) {
 		};
 	};
 	const [ d, c ] = [ moves( base.draft, draft ), moves( base.clone, clone ) ];
-	const off = pairReadings( draft, clone ).pairs.map( ( p ) => [ p, d( p[ 0 ] ), c( p[ 1 ] ) ] )
+	const moved = pairReadings( draft, clone ).pairs.map( ( p ) => [ p, d( p[ 0 ] ), c( p[ 1 ] ) ] );
+	// Bringing the keyboard to a thing scrolls the page, and what comes into view then drifts in: only the thing reached answers it, and not where things apart from it went the same way.
+	const fold = ( n ) => String( n ?? '' ).toLowerCase().replace( /\s+/g, ' ' ).trim();
+	const reached = fold( view.on.name );
+	const apart = ( i ) => /^(typing|reaching)/.test( view.state ) && '' !== fold( i.name ) && ! reached.includes( fold( i.name ) ) && ! fold( i.name ).includes( reached );
+	const others = moved.filter( ( [ p, a, b ] ) => a && b && apart( p[ 0 ] ) ).map( ( [ , a, b ] ) => [ a, b ] );
+	const off = moved
 		.filter( ( [ , a, b ] ) => a && b && a.some( ( v, k ) => Math.abs( v - b[ k ] ) > DRAWN_PX ) ).sort( ( a, b ) => b[ 0 ][ 0 ].w * b[ 0 ][ 0 ].h - a[ 0 ][ 0 ].w * a[ 0 ][ 0 ].h );
 	const said = new Set();
 	for ( const [ [ i, j ], a, b ] of off ) {
 		const [ from, to ] = [ way( a ), way( b ) ];
 		// A form that is still coming in when its field is typed in moves by itself, not because of the typing.
 		if ( /^typing/.test( view.state ) && i.w * i.h > 60000 && 'box' === i.kind ) {
+			continue;
+		}
+		if ( apart( i ) || [ [ a, 0 ], [ b, 1 ] ].some( ( [ m, side ] ) => Math.hypot( m[ 0 ], m[ 1 ] ) > 1 && others.some( ( o ) => Math.hypot( o[ side ][ 0 ] - m[ 0 ], o[ side ][ 1 ] - m[ 1 ] ) < 1 ) ) ) {
 			continue;
 		}
 		if ( from === to || said.has( `${ from }|${ to }` ) || said.size > 1 ) {

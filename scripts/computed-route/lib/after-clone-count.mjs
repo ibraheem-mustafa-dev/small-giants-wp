@@ -9,7 +9,9 @@ export const countPage = () => {
 	const style = new Map();
 	const css = ( e ) => style.get( e ) ?? style.set( e, getComputedStyle( e ) ).get( e );
 	const sight = new Map( [ [ null, true ], ...( window.__visitorNot ?? [] ).filter( ( e ) => ! e.contains( root ) ).map( ( e ) => [ e, false ] ) ] );
-	const shut = ( e ) => /hidden|clip/.test( css( e ).overflow ) && ( e.clientHeight < 2 || e.clientWidth < 2 ) && 'inline' !== css( e ).display;
+	// A shape cut to a point, or from one edge to the other, leaves nothing to count.
+	const cutAway = ( shape = '' ) => /^(circle|ellipse)\(0(px|%)?[ )]|^inset\((50|100)%|^inset\(0\w* 100%|^inset\(0\w* 0\w* (0\w* )?100%/.test( shape );
+	const shut = ( e ) => cutAway( css( e ).clipPath ) || /hidden|clip/.test( css( e ).overflow ) && ( e.clientHeight < 2 || e.clientWidth < 2 ) && 'inline' !== css( e ).display;
 	// Whether nothing above it takes it out of sight: not drawn, see-through, folded shut, another part of the page, or held back from every reader.
 	const inSight = ( e ) => {
 		if ( ! sight.has( e ) ) {

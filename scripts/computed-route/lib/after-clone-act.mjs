@@ -380,7 +380,7 @@ export async function formSteps( pages ) {
 		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		out.views.push( { state: `form step ${ step }`, ...await viewsOf( pages ) } );
 	}
-	const sent = await both( ( s ) => sendForm( pages[ s ].page ).catch( () => false ) );
+	const sent = await both( ( s ) => sendForm( pages[ s ].page, { pick: true } ).catch( () => false ) );
 	if ( sent[ 0 ] && sent[ 1 ] ) {
 		await both( ( s ) => letGo( pages[ s ].page ) );
 		await both( ( s ) => steady( pages[ s ].page, 700 ) );

@@ -20,8 +20,18 @@ const KINDS = [ 'field', 'picture', 'icon', 'box', 'sliding row' ];
 const AXES = { y: [ 'y', 'h' ], x: [ 'x', 'w' ] };
 // A gradient's first stop at 0% and last at 100% are where they stand unsaid.
 const stops = ( v ) => ( v.includes( 'gradient(' ) ? v.replace( /to bottom(?=,)/g, '180deg' ).replace( /\(180deg, /g, '(' ).replace( /(gradient\((?:[^,()]+, )?(?:rgba?\([^)]*\)|#\w+|\w+)) 0%/g, '$1' ).replace( / 100%\)/g, ')' ) : v );
+// Colours are written one way, a gradient that is clear all through draws nothing, and one of a single colour is that colour.
+const inks = /rgba?\([^)]*\)|\btransparent\b/g;
+const painted = ( v ) => {
+	const one = v.replace( /color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/g, ( all, r, g, b, a ) => `${ a ? 'rgba' : 'rgb' }(${ [ r, g, b ].map( ( n ) => Math.round( n * 255 ) ).join( ', ' ) }${ a ? `, ${ a }` : '' })` );
+	return ! one.includes( 'gradient(' ) ? one : one.split( /, (?=[a-z-]*(?:gradient\(|picture))/ ).map( ( layer ) => {
+		const drawn = layer.replace( /rgba\(\d+, \d+, \d+, 0\)/g, 'transparent' );
+		const all = new Set( drawn.match( inks ) );
+		return ! /gradient\(/.test( drawn ) || 1 !== all.size ? drawn : all.has( 'transparent' ) ? '' : `all ${ [ ...all ][ 0 ] }`;
+	} ).filter( ( layer ) => layer && 'none' !== layer ).join( ', ' );
+};
 // A shadow or colour caught in the last moments of a change is the one it is changing to.
-const solid = ( v ) => ( 'string' === typeof v ? stops( v ).replace( /rgba\((\d+), (\d+), (\d+), 0?\.9[89]\d*\)/g, 'rgb($1, $2, $3)' ).replace( /-?\d+\.\d+px/g, ( n ) => ( Math.abs( parseFloat( n ) - Math.round( parseFloat( n ) ) ) < 0.15 ? `${ Math.round( parseFloat( n ) ) }px` : n ) ) : v );
+const solid = ( v ) => ( 'string' === typeof v ? painted( stops( v ) ).replace( /rgba\((\d+), (\d+), (\d+), 0?\.9[89]\d*\)/g, 'rgb($1, $2, $3)' ).replace( /-?\d+\.\d+px/g, ( n ) => ( Math.abs( parseFloat( n ) - Math.round( parseFloat( n ) ) ) < 0.15 ? `${ Math.round( parseFloat( n ) ) }px` : n ) ) : v );
 const say = ( s ) => String( s ).toLowerCase().replace( /\s+/g, ' ' ).trim();
 const round = ( v ) => ( 'number' === typeof v ? +v.toFixed( 1 ) : v );
 
@@ -90,6 +100,19 @@ const pairAlike = ( a, b ) => {
 	return { pairs: pairs.map( ( p ) => p.map( ( k ) => k.i ) ), left: left.map( ( k ) => k.i ), right: right.map( ( k ) => k.i ) };
 };
 
+// Words several things say (a button on each card) are paired in reading order. One paired far from its own place, with other words standing
+// there, was only next in the order: the words in its place are what it became.
+function unstray( { pairs, left, right } ) {
+	const times = new Map();
+	const key = ( i ) => plain( i.name );
+	[ ...pairs.map( ( p ) => p[ 0 ] ), ...left ].forEach( ( i ) => times.set( key( i ), ( times.get( key( i ) ) ?? 0 ) + 1 ) );
+	const repeated = ( p ) => times.get( key( p[ 0 ] ) ) > 1;
+	const stands = standsAt( pairs.filter( ( p ) => ! repeated( p ) ), 0 );
+	const far = ( [ d, c ] ) => Math.hypot( stands( d ).x - c.x, stands( d ).y - c.y );
+	const stray = pairs.filter( ( p ) => repeated( p ) && far( p ) > 200 && right.some( ( o ) => o.region === p[ 0 ].region && over( { ...p[ 0 ], ...stands( p[ 0 ] ) }, o, 'x' ) > PX_TOL && over( { ...p[ 0 ], ...stands( p[ 0 ] ) }, o, 'y' ) > PX_TOL ) );
+	return { pairs: pairs.filter( ( p ) => ! stray.includes( p ) ), left: [ ...left, ...stray.map( ( p ) => p[ 0 ] ) ], right: [ ...right, ...stray.map( ( p ) => p[ 1 ] ) ] };
+}
+
 // One side writes a line in pieces (a date, then what follows it) the other writes whole: the pieces are one where they look alike.
 // A mark between two pieces (a dot) is not read as words, so the pieces may stand a mark's width and its two spaces apart.
 function wholeLines( items, others ) {
@@ -100,6 +123,9 @@ function wholeLines( items, others ) {
 	const whole = others.filter( ( i ) => 'words' === i.kind && ! own.has( flat( i.name ) ) ).map( ( i ) => i.name );
 	const wanted = new Set( whole.map( flat ) );
 	const wantedBare = new Set( whole.map( bare ).filter( Boolean ) );
+	// The two sides show two orders, so an order's number in the line is any number.
+	const anyNo = ( v ) => v.replace( /\d{3,}/g, '#' );
+	const numbered = new Set( [ ...wanted ].filter( ( v ) => /\d{3}/.test( v ) ).map( anyNo ) );
 	const gone = new Map();
 	for ( const i of words ) {
 		let [ run, text ] = [ [ i ], flat( i.name ) ];
@@ -111,9 +137,11 @@ function wholeLines( items, others ) {
 			}
 			run = [ ...run, next ];
 			text += flat( next.name );
-			if ( wanted.has( text ) || ( bare( next.name ) && bare( i.name ) && wantedBare.has( bare( text ) ) ) ) {
+			if ( wanted.has( text ) || numbered.has( anyNo( text ) ) || ( bare( next.name ) && bare( i.name ) && wantedBare.has( bare( text ) ) ) ) {
 				const y = Math.min( ...run.map( ( o ) => o.y ) );
-				const line = { ...i, name: run.map( ( o ) => o.name ).join( ' ' ), y, w: next.x + next.w - i.x, h: Math.max( ...run.map( ( o ) => o.y + o.h ) ) - y };
+				// A comma that starts a piece standing against the last one belongs to its word.
+				const name = run.map( ( o, n ) => ( n ? `${ /^[,.;:!?)]/.test( o.name ) && o.x - run[ n - 1 ].x - run[ n - 1 ].w < 1 ? '' : ' ' }${ o.name }` : o.name ) ).join( '' );
+				const line = { ...i, name, y, w: next.x + next.w - i.x, h: Math.max( ...run.map( ( o ) => o.y + o.h ) ) - y };
 				run.forEach( ( o ) => gone.set( o, null ) );
 				gone.set( i, line );
 			}
@@ -219,7 +247,7 @@ export function pairReadings( draft, clone ) {
 	const out = [ ...new Set( [ ...unseenIn( draft ), ...unseenIn( clone ) ].map( ( i ) => i.name ) ), ...new Set( things.map( thingOf ) ) ];
 	const [ D, C ] = [ wholeLines( D0, C0 ), wholeLines( C0, D0 ) ];
 	const of = ( list, kind ) => list.filter( ( i ) => kind === i.kind );
-	const words = pairAlike( of( D, 'words' ), of( C, 'words' ) );
+	const words = unstray( pairAlike( of( D, 'words' ), of( C, 'words' ) ) );
 	const drift = driftOf( words.pairs );
 	// Words that say something else in the same place are one pair, whose words differ, where they are written in much the same way.
 	const said = pairPlaces( words.left, words.right, drift );
@@ -293,6 +321,19 @@ export function pairReadings( draft, clone ) {
 			pairs.push( q );
 			only.draft.splice( only.draft.indexOf( q[ 0 ] ), 1 );
 			only.clone.splice( only.clone.indexOf( q[ 1 ] ), 1 );
+		}
+	}
+	// A small sign one side draws as a picture and the other with a box's edges (a tick, a dot), in the same place, is one sign.
+	const signs = [];
+	for ( const [ from, to, turn ] of [ [ only.draft, only.clone, false ], [ only.clone, only.draft, true ] ] ) {
+		for ( const i of from.filter( ( x ) => 'icon' === x.kind && x.w < 40 && x.h < 40 ) ) {
+			const at = ( turn ? back : stands )( i );
+			const edged = to.find( ( o ) => 'box' === o.kind && ! o.name && o.w < 40 && o.h < 40 && Math.hypot( o.x + o.w / 2 - at.x - i.w / 2, o.y + o.h / 2 - at.y - i.h / 2 ) < 8 );
+			if ( edged ) {
+				signs.push( turn ? [ edged, i ] : [ i, edged ] );
+				from.splice( from.indexOf( i ), 1 );
+				to.splice( to.indexOf( edged ), 1 );
+			}
 		}
 	}
 	// A sign one side writes and the other draws, in the same place.
@@ -372,7 +413,7 @@ export function pairReadings( draft, clone ) {
 			}
 		}
 	}
-	return { pairs, marks, pieces, only, words: words.pairs.length, out, unread };
+	return { pairs, marks, signs, pieces, only, words: words.pairs.length, out, unread };
 }
 
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis.
@@ -508,6 +549,15 @@ function spaceOwner( n, k, kids, only ) {
 	}
 	return '';
 }
+// Whether a thing stands after its neighbour on one line on one side and under it on the other because a thing above both, narrower on that
+// side, sets how much room the line has: too little for the two of them.
+function wrapped( n, mates ) {
+	return [ [ 'd', 'c' ], [ 'c', 'd' ] ].some( ( [ one, two ] ) => {
+		const first = mates.find( ( m ) => m !== n && over( m[ one ], n[ one ], 'y' ) > Math.min( m[ one ].h, n[ one ].h ) / 2 && m[ one ].x + m[ one ].w <= n[ one ].x + 1 && m[ two ].y + m[ two ].h <= n[ two ].y + 1 && near( n[ two ].x, m[ two ].x, 2 ) );
+		return !! first && mates.some( ( m ) => m !== n && m !== first && near( m[ one ].x, first[ one ].x, 2 ) && near( m[ two ].x, first[ two ].x, 2 ) && m[ two ].w < m[ one ].w - TOL && n[ one ].x + n[ one ].w - first[ one ].x > m[ two ].w && n[ one ].x + n[ one ].w <= m[ one ].x + m[ one ].w + 2 );
+	} );
+}
+
 // Which of the things round a changed space it belongs to, where it is not the lower one's own: a row of small
 // marks whose place is only estimated (a slider's dots) stands in it, or the thing above keeps the space inside its own wrapper (`room`, visitor-read.mjs).
 function spaceBetween( n, pairs ) {
@@ -551,13 +601,14 @@ export function ownFaults( draft, clone, leave = null ) {
 		return gone.length ? { ...reading, items } : reading;
 	};
 	[ draft, clone ] = [ without( draft, 'draft', clone ), without( clone, 'clone', draft ) ];
-	const { pairs, marks, pieces, only, words, out, unread } = pairReadings( draft, clone );
+	const { pairs, marks, signs, pieces, only, words, out, unread } = pairReadings( draft, clone );
 	const { nodes, groups, root } = layout( pairs, { draft: [ ...only.draft, ...left.filter( ( l ) => 'draft' === l.side ).map( ( l ) => l.i ) ], clone: [ ...only.clone, ...left.filter( ( l ) => 'clone' === l.side ).map( ( l ) => l.i ) ] }, draft, clone );
 	const rows = [];
 	let knockOn = 0;
 	const add = ( [ d, c ], what, from, to, extra = {} ) => {
 		const i = c ?? d;
 		const row = { kind: ( d ?? c ).kind, region: ( d ?? c ).region, name: ( ( d ?? c ).name || nameIn( d ?? c, d ? draft : clone ) ).slice( 0, 90 ), what, draft: round( from ), clone: round( to ), at: Math.round( ( d ?? c ).y ), box: [ d, c ].map( ( z ) => z && [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( i ), ...extra };
+		row.name || ( row.near = wordsBy( d ?? c, d ? draft : clone ) );
 		rows.push( row );
 		return row;
 	};
@@ -619,6 +670,10 @@ export function ownFaults( draft, clone, leave = null ) {
 			looks.push( { pair: [ d, c ], prop: 'drawing', from: d.name || 'another drawing', to: c.name || 'another drawing', by: apart( d.ink.sig, c.ink.sig ) } );
 		}
 	}
+	for ( const [ d, c ] of signs ) {
+		const drawn = ( i ) => `${ 'icon' === i.kind ? 'an icon' : 'a box' } ${ Math.round( i.w ) } x ${ Math.round( i.h ) }`;
+		looks.push( { pair: [ d, c ], prop: 'drawing', from: drawn( d ), to: drawn( c ) } );
+	}
 	const changed = ( p, prop ) => looks.some( ( l ) => l.pair[ 0 ] === p[ 0 ] && l.prop === prop );
 	const FONT = [ 'size', 'weight', 'font', 'slant', 'caps', 'spacing', 'words' ];
 	const fontOff = ( p ) => FONT.some( ( f ) => changed( p, f ) );
@@ -651,12 +706,12 @@ export function ownFaults( draft, clone, leave = null ) {
 			const beside = twins( n, groups );
 			const stretched = beside.some( ( m ) => ( groups.get( m ) ?? [] ).some( ( k ) => ! near( k.y.grew, 0 ) ) || holdsLone( m, only ) || sized.get( m )?.y );
 			own.y = stretched ? null : inner.length && ! mid && byInside ? null : [ 'height', d.h, c.h ];
-			own.y && inner.length && ! mid && ( own.y = [ 'space below what is in it', ...below( n, inner ) ] );
+			own.y && inner.length && ! mid && ( own.y = inner.some( ( k ) => wrapped( k, inner ) ) ? null : [ 'space below what is in it', ...below( n, inner ) ] );
 			// What is in it accounts for its own growth only: more room left under all of it, in a box taller by at least as much and level with nothing beside it, is the box's own.
 			const mate = dh > 0 ? clone : draft;
 			const roomy = n.pair[ dh > 0 ? 1 : 0 ];
 			const levelled = mate.items.some( ( i ) => i !== roomy && 'words' !== i.kind && near( i.y, roomy.y, 1.5 ) && near( i.h, roomy.h, 1.5 ) && over( i, roomy, 'x' ) <= PX_TOL );
-			const foot = own.y || stretched || levelled || ! inner.length ? null : footOf( n, inner, pairs, only );
+			const foot = own.y || stretched || levelled || ! inner.length || inner.some( ( k ) => wrapped( k, inner ) ) ? null : footOf( n, inner, pairs, only );
 			foot && off( foot ) * dh > 0 && Math.abs( off( foot ) ) <= Math.abs( dh ) + TOL && ! inner.some( ( k ) => ! k.y.before && near( off( k.y.lead ), off( foot ), 1 ) ) && ( own.y = [ 'space below what is in it', ...foot ] );
 		}
 		if ( Math.abs( dw ) > TOL ) {
@@ -717,7 +772,7 @@ export function ownFaults( draft, clone, leave = null ) {
 			if ( kept( n[ k ].lead ) ) {
 				continue;
 			}
-			if ( dealt.has( n ) ) {
+			if ( dealt.has( n ) || wrapped( n, groups.get( n.in ) ?? [] ) ) {
 				knockOn++;
 				continue;
 			}
@@ -751,6 +806,11 @@ export function ownFaults( draft, clone, leave = null ) {
 			}
 			const [ d, c ] = n.pair;
 			const to = n[ k ].before;
+			// A space some hundreds of pixels long, with things in it that changed height or place themselves (a column beside it), is made of them.
+			if ( 'y' === k && Math.min( ...n.y.lead ) > 300 && nodes.some( ( m ) => m !== n && m !== to && [ 'd', 'c' ].every( ( s, i ) => m[ s ].y > n[ s ].y - n.y.lead[ i ] - 1 && m[ s ].y + m[ s ].h < n[ s ].y + 1 ) && ( sized.get( m )?.y || ( undefined !== spaces.get( m )?.y && spaces.get( m ).y * s.y > 0 ) ) ) ) {
+				knockOn++;
+				continue;
+			}
 			const owner = 'y' === k ? spaceBetween( n, pairs ) : null;
 			if ( owner ) {
 				owner.below && to === owner.node && to.pair === owner.pair && sized.get( to )?.y ? knockOn++ : add( owner.pair, owner.below ? 'space below' : 'space above', ...owner.lead, { to: d.name.slice( 0, 60 ) || d.kind } );
@@ -856,6 +916,11 @@ export function ownFaults( draft, clone, leave = null ) {
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.
+// The words that stand nearest to a thing without a name, so that a person can find it on the page.
+const wordsBy = ( i, reading ) => {
+	const far = ( o ) => Math.hypot( Math.max( o.x - i.x - i.w, i.x - o.x - o.w, 0 ), Math.max( o.y - i.y - i.h, i.y - o.y - o.h, 0 ) );
+	return reading.items.filter( ( o ) => 'words' === o.kind && o.name && o.region === i.region && 'all' !== o.cut ).reduce( ( a, o ) => ( ! a || far( o ) < far( a ) ? o : a ), null )?.name.slice( 0, 60 ) ?? '';
+};
 const nameIn = ( i, reading ) => reading.items.find( ( o ) => o !== i && o.name && holds( i, o ) )?.name ?? '';
 const holdsLone = ( n, only ) => only.draft.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.d, i ) ) || only.clone.some( ( i ) => ! i.roughly && 'all' !== i.cut && holds( n.c, i ) );
 const lone = ( d, c, only ) => only.draft.some( ( b ) => 'box' === b.kind && holds( b, d ) ) || only.clone.some( ( b ) => 'box' === b.kind && holds( b, c ) );

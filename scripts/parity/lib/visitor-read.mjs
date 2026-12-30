@@ -130,6 +130,14 @@ export function readVisitor( { full = false } = {} ) {
 		} );
 		return [ ...new Set( inks.map( ( v ) => ( /^url/.test( v ) ? 'gradient' : v ) ) ) ].sort().join( ' and ' ) || style( e ).color;
 	};
+	// Whether the shape a thing is cut to leaves nothing of it: a look that waits to open out of a point or an edge.
+	const shut = ( c ) => {
+		if ( ! full || ! c.clipPath || 'none' === c.clipPath ) {
+			return false;
+		}
+		const [ t, R = t, b = t, l = R ] = ( /^inset\(([^)]*?)( round.*)?\)$/.exec( c.clipPath )?.[ 1 ] ?? '0' ).split( ' ' ).map( ( v ) => ( v.endsWith( '%' ) ? parseFloat( v ) : 0 ) );
+		return /^(circle|ellipse)\(0(px|%)?[ )]/.test( c.clipPath ) || t + b >= 100 || l + R >= 100;
+	};
 	const hiddenBy = ( e ) => {
 		// The inside of a closed fold (a <details>) keeps its place in the page and is not drawn.
 		let boxed = e;
@@ -141,14 +149,14 @@ export function readVisitor( { full = false } = {} ) {
 		}
 		for ( let x = e; x && x !== document.documentElement; x = x.parentElement ) {
 			const c = style( x );
-			if ( 'none' === c.display || +c.opacity < 0.02 || ( c.clipPath && /inset\((50%|100%)/.test( c.clipPath ) ) ) {
+			if ( 'none' === c.display || +c.opacity < 0.02 || ( c.clipPath && /inset\((50%|100%)/.test( c.clipPath ) ) || shut( c ) ) {
 				return true;
 			}
 		}
 		return 'hidden' === style( e ).visibility;
 	};
 	const shadow = ( v ) => v.split( /,(?![^(]*\))/ ).map( ( z ) => z.trim() ).filter( ( z ) => 'none' !== z && ! /(\) |^)0px 0px 0px 0px/.test( z ) ).join( ', ' ) || 'none';
-	const over = ( e ) => [ '::after', '::before' ].map( ( z ) => style( e, z ) ).find( ( k ) => 'none' !== k.content && 'absolute' === k.position && ! clear( k.backgroundColor ) && +k.opacity > 0.02 && px( k.width ) > e.clientWidth - 4 && px( k.height ) > e.clientHeight - 4 );
+	const over = ( e ) => [ '::after', '::before' ].map( ( z ) => style( e, z ) ).find( ( k ) => 'none' !== k.content && 'absolute' === k.position && ! clear( k.backgroundColor ) && +k.opacity > 0.02 && ! shut( k ) && px( k.width ) > e.clientWidth - 4 && px( k.height ) > e.clientHeight - 4 );
 	const fill = ( e ) => {
 		const c = style( e );
 		// A layer sized to nothing (an underline waiting to grow) shows nothing.
@@ -173,7 +181,7 @@ export function readVisitor( { full = false } = {} ) {
 		const r = e.getBoundingClientRect();
 		return [ ...x.children ].filter( ( k ) => k !== e && ! k.contains( e ) && 'absolute' === style( k ).position && k.compareDocumentPosition( e ) & 4 ).reverse().find( ( k ) => {
 			const q = k.getBoundingClientRect();
-			return fill( k ).colour && +style( k ).opacity > 0.9 && q.left <= r.left + 1 && q.top <= r.top + 1 && q.right >= r.right - 1 && q.bottom >= r.bottom - 1;
+			return fill( k ).colour && +style( k ).opacity > 0.9 && ! shut( style( k ) ) && q.left <= r.left + 1 && q.top <= r.top + 1 && q.right >= r.right - 1 && q.bottom >= r.bottom - 1;
 		} );
 	};
 	const behind = ( e ) => {
@@ -348,7 +356,7 @@ export function readVisitor( { full = false } = {} ) {
 			const c = style( e, z );
 			const w = px( c.width );
 			const h = px( c.height );
-			if ( 'none' === c.content || 'none' === c.display || +c.opacity < 0.02 || 'hidden' === c.visibility || e.closest( 'svg' ) || ! ( w >= 1 && h >= 1 ) || /matrix\(0,|scale\(0/.test( c.transform ) ) {
+			if ( 'none' === c.content || 'none' === c.display || +c.opacity < 0.02 || 'hidden' === c.visibility || shut( c ) || e.closest( 'svg' ) || ! ( w >= 1 && h >= 1 ) || /matrix\(0,|scale\(0/.test( c.transform ) || ( full && /^0( |$)/.test( c.scale ) ) ) {
 				continue;
 			}
 			const image = 'none' === c.backgroundImage || /^0(px|%)?( |$)| 0(px|%)?$/.test( c.backgroundSize ) ? '' : c.backgroundImage.replace( /url\([^)]*\)/g, 'picture' );
@@ -368,6 +376,11 @@ export function readVisitor( { full = false } = {} ) {
 			items.push( { kind: image.includes( 'picture' ) ? 'picture' : 'box', name: '', region: region( e ), ...round( r ), ground: image ? 'under its picture' : clear( c.backgroundColor ) ? behind( e ) : c.backgroundColor, picture: image, border, corners: corners( c, r ), shadow: shadow( c.boxShadow ), opacity: ( +c.opacity ).toFixed( 2 ), roughly: true, ...( full ? { id: { ...named( e ), pseudo: z }, held: false } : {} ) } );
 		}
 	}
+	// A sheen drawn see-through by its layer and one drawn in see-through colours are the same to an eye.
+	items.filter( ( i ) => full && 'box' === i.kind && ! i.name && +i.opacity < 1 && 'under its picture' === i.ground && 'none' === i.shadow && '0 / 0 / 0 / 0' === i.border ).forEach( ( i ) => {
+		i.picture = i.picture.replace( /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g, ( all, r, g, b, a ) => `rgba(${ r }, ${ g }, ${ b }, ${ +( ( a ?? 1 ) * i.opacity ).toFixed( 3 ) })` );
+		i.opacity = '1.00';
+	} );
 	// Boxes laid exactly on one another (a frame, its ground and its shadow on three elements) are one box to an eye.
 	const bare = '0 / 0 / 0 / 0';
 	for ( let i = 0; i < items.length; i++ ) {

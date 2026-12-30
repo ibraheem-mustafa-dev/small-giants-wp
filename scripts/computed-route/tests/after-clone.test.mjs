@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownFaults } from '../lib/after-clone-own.mjs';
 import { changed, shares } from '../lib/after-clone-act.mjs';
-import { actedFaults, agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
+import { actedFaults, agreed, drifts, noteGrowth, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
 import { runHealth } from '../lib/after-clone-health.mjs';
@@ -19,7 +19,7 @@ import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
 import { argsOf, brokenBy, emptyMain, judged, partBy } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { LIMITS, limitsOf, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
-import { neverSeen, unfit } from '../lib/after-clone-fit.mjs';
+import { neverSeen, standInFonts, unfit } from '../lib/after-clone-fit.mjs';
 import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from '../lib/after-clone-agreed.mjs';
@@ -40,14 +40,14 @@ const write = ( file, v ) => {
 };
 
 // A folder as a reading leaves it: { views: [ [ surface, width, state, view ] ], rows, missing }.
-const folderOf = ( t, views, { rows = [], missing = [] } = {} ) => {
+const folderOf = ( t, views, { rows = [], missing = [], reader } = {} ) => {
 	const dir = temp( t );
 	fs.mkdirSync( path.join( dir, 'views' ) );
 	const index = views.map( ( [ surface, width, state, view ], i ) => {
 		saveView( path.join( dir, 'views' ), `v${ i }`, { ...view, state } );
 		return { file: `v${ i }`, surface, width, state, kind: 'rest', sign: view.sign };
 	} );
-	write( path.join( dir, 'read.json' ), { client: 'c', site: 's', when: '2026-12-30T00:00:00Z', seconds: 1, workers: 1, surfaces: [ ...new Set( views.map( ( v ) => v[ 0 ] ) ) ], index, rows, missing, times: [] } );
+	write( path.join( dir, 'read.json' ), { client: 'c', site: 's', when: '2026-12-30T00:00:00Z', seconds: 1, workers: 1, surfaces: [ ...new Set( views.map( ( v ) => v[ 0 ] ) ) ], index, rows, missing, reader, times: [] } );
 	return dir;
 };
 const emptied = ( side ) => ( { ...side, items: [] } );
@@ -675,11 +675,76 @@ const card = ( n, x, o = {} ) => ( { kind: 'box', name: `Card ${ 'abcd'[ n ] }`,
 const strip = ( x, o ) => ( { root: { x: 0, y: 0, w: 1440, h: 900 }, screen: { w: 1440, h: 900 }, height: 900, items: [ 0, 1, 2 ].map( ( n ) => card( n, x, o ) ) } );
 const point = ( to ) => ( { state: 'pointing at "Card a"', draft: strip( 0 ), clone: to, base: { draft: strip( 0 ), clone: strip( 0 ) }, on: { name: 'Card a', ref: 'row', block: 'row', part: 'row__item' } } );
 
+test( 'an item about what a press does is answered only where the control was pressed', () => {
+	const tie = [ { surface: 'shop', what: 'what pressing', name: 'total' } ];
+	assert.equal( judgeOne( tie ).verdict, 'could not be checked' );
+	assert.match( judgeOne( tie ).why, /not pressed/ );
+	assert.equal( judgeOne( tie, { states: { shop: [ 'rest', 'after pressing "Total"' ] } } ).verdict, 'cured' );
+} );
+
+test( 'a line one side writes in pieces reads as the line it draws: a comma that starts a piece belongs to the word before it', () => {
+	const v = same();
+	const line = v.clone.items.find( ( i ) => 'words' === i.kind && 'all' !== i.cut );
+	const at = v.draft.items.find( ( i ) => 'words' === i.kind && i.name === line.name );
+	line.name = 'Tinted lenses, category 3, 100% cover';
+	const rest = { ...copy( at ), name: ', 100% cover', x: at.x + at.w * 0.6, w: at.w * 0.4 };
+	Object.assign( at, { name: 'Tinted lenses, category 3', w: at.w * 0.6 } );
+	v.draft.items.splice( v.draft.items.indexOf( at ) + 1, 0, rest );
+	assert.deepEqual( ownFaults( v.draft, v.clone ).rows.filter( ( r ) => 'words' === r.what ), [] );
+	const both = ownFaults( v.draft, { ...v.clone, items: v.clone.items.map( ( i ) => ( i === line ? { ...i, colour: 'rgb(255, 0, 0)' } : i ) ) } ).rows;
+	assert.deepEqual( both.map( ( r ) => `${ r.what } ${ r.name }` ), [ 'colour Tinted lenses, category 3, 100% cover' ] );
+} );
+
+test( 'a heading that ends in another order\'s number is one line on both sides, whichever side writes it in pieces', () => {
+	const v = same();
+	const line = v.clone.items.find( ( i ) => 'words' === i.kind && 'all' !== i.cut );
+	const at = v.draft.items.find( ( i ) => 'words' === i.kind && i.name === line.name );
+	line.name = 'Order EC-2095';
+	const number = { ...copy( at ), name: 'EC-10398', x: at.x + at.w * 0.4 + 4, w: at.w * 0.6 - 4 };
+	Object.assign( at, { name: 'Order', w: at.w * 0.4 } );
+	v.draft.items.splice( v.draft.items.indexOf( at ) + 1, 0, number );
+	assert.deepEqual( ownFaults( v.draft, v.clone ).rows.map( ( r ) => `${ r.what } ${ r.name }` ), [ 'words Order EC-10398' ] );
+} );
+
+test( 'a page drawn in a stand-in font at one width is not compared there; a font that is wrong at every width is a difference', () => {
+	const widths = [ 375, 768, 1200, 1440 ];
+	const index = widths.map( ( width ) => ( { surface: 'about', state: 'rest', width } ) );
+	const words = ( width, n ) => Array.from( { length: n }, () => ( { what: 'width of its words', surface: 'about', state: 'rest', width } ) );
+	assert.deepEqual( [ ...standInFonts( [ ...words( 1200, 30 ), ...words( 1440, 1 ) ], index ) ], [ 'about|1200|rest' ] );
+	assert.equal( standInFonts( widths.flatMap( ( w ) => words( w, 30 ) ), index ).size, 0 );
+	assert.equal( standInFonts( words( 1200, 5 ), index ).size, 0 );
+} );
+
+test( 'a nameless part that grows by another amount each time it is looked at drifts by itself; one that grows the same is an answer to the mouse, whatever a larger one beside it does', () => {
+	const disc = ( w, ref = 'd1' ) => ( { items: [ { kind: 'box', name: '', w, id: { ref, block: 'disc', part: 'disc__inner' } } ] } );
+	const seen = new Map();
+	const row = ( surface ) => ( { what: 'moves when pointed at', surface, ref: 'd1', block: 'disc', part: 'disc__inner', kind: 'box' } );
+	for ( const [ surface, now ] of [ [ 'drift', 101.4 ], [ 'drift', 102.2 ], [ 'hover', 104 ], [ 'hover', 104 ], [ 'hover', 100 ] ] ) {
+		noteGrowth( seen, surface, { base: { clone: disc( 100 ) }, clone: disc( now ) } );
+	}
+	noteGrowth( seen, 'hover', { base: { clone: disc( 200, 'd2' ) }, clone: disc( 208, 'd2' ) } );
+	assert.equal( drifts( seen, row( 'drift' ) ), true );
+	assert.equal( drifts( seen, row( 'hover' ) ), false );
+	assert.equal( drifts( seen, { ...row( 'drift' ), what: 'size' } ), false );
+} );
+
 test( 'a row that steps along while one of its cards is pointed at does not say the card moves; a card that moves alone does', () => {
 	assert.deepEqual( said( actedFaults( point( strip( 34 ) ) ).rows ?? actedFaults( point( strip( 34 ) ) ) ).filter( ( r ) => /moves/.test( r ) ), [] );
 	const alone = strip( 0 );
 	alone.items[ 0 ].x = 6;
 	assert.equal( said( actedFaults( point( alone ) ).rows ?? actedFaults( point( alone ) ) ).filter( ( r ) => /moves/.test( r ) ).length, 1 );
+} );
+
+test( 'what drifts into view as the keyboard reaches another thing does not say it moves; the thing reached does', () => {
+	const alone = strip( 0 );
+	alone.items[ 0 ].x = 6;
+	const v = point( alone );
+	const moves = ( name ) => said( actedFaults( { ...v, state: `reaching "${ name }" by keyboard`, on: { ...v.on, name } } ) ).filter( ( r ) => /moves/.test( r ) ).length;
+	assert.deepEqual( [ moves( 'some other link' ), moves( alone.items[ 0 ].name ) ], [ 0, 1 ] );
+	// The other cards came in with it, by the same way: it drifted too.
+	alone.items.forEach( ( i ) => ( i.y += 20 ) );
+	alone.items[ 0 ].x = v.base.clone.items[ 0 ].x;
+	assert.equal( moves( alone.items[ 0 ].name ), 0 );
 } );
 
 test( 'which cards of a moving row are in view is not said to be missing or added; a card of a row that stands still is', () => {
@@ -848,8 +913,57 @@ test( 'a state set in the draft alone is found in the pressed view that shows it
 
 test( 'the list for a person has one row a page and reason, with every width and state', () => {
 	const list = toCheck( [ ...[ 375, 768 ].map( ( width ) => ( { surface: 'blog', state: 'rest', width, why: 'no such page' } ) ), { surface: 'blog', state: 'pressing', width: 375, why: 'no such page' }, ...LIMITS ] );
-	assert.deepEqual( list[ 0 ], { surface: 'blog', states: [ 'rest', 'pressing' ], widths: [ 375, 768 ], why: 'no such page' } );
+	assert.deepEqual( list[ 0 ], { why: 'no such page', places: [ { surface: 'blog', states: [ 'rest', 'pressing' ], widths: [ 375, 768 ] } ] } );
 	assert.equal( list.length, 1 + LIMITS.length );
+	// One kind of reason is one row, each page keeping its own particulars; a reason met once is said whole.
+	const kind = ( surface, n ) => ( { surface, state: 'rest', width: 375, why: `"Menu": the two sides show too different an amount: ${ n } on the draft` } );
+	assert.deepEqual( toCheck( [ kind( 'a', 4 ), kind( 'b', 9 ) ] ), [ { why: 'the two sides show too different an amount', places: [ [ 'a', 4 ], [ 'b', 9 ] ].map( ( [ surface, n ] ) => ( { surface, states: [ 'rest' ], widths: [ 375 ], say: kind( surface, n ).why } ) ) } ] );
+	assert.deepEqual( toCheck( [ kind( 'a', 4 ) ] ), [ { why: kind( 'a', 4 ).why, places: [ { surface: 'a', states: [ 'rest' ], widths: [ 375 ] } ] } ] );
+} );
+
+test( 'a press that leads both sides to another page read here is compared there, not twice', ( t ) => {
+	const page = ( n, o = {} ) => page1( ...Array.from( { length: 12 }, ( _, i ) => text( `${ n } line ${ i }`, 10 + ( 30 * i ), i ? '16px' : o.size ) ) );
+	const [ a, b ] = [ { draft: page( 'A' ), clone: page( 'A' ) }, { draft: page( 'B' ), clone: page( 'B', { size: '40px' } ) } ];
+	const views = [ [ 'a', 1440, 'rest', a ], [ 'b', 1440, 'rest', b ], [ 'a', 1440, 'after pressing "Read our story"', b ] ];
+	const r = judged( folderOf( t, views ), [] );
+	assert.deepEqual( r.faults.map( ( f ) => [ f.what, f.places.map( ( p ) => p.surface ) ] ), [ [ 'size', [ 'b' ] ] ] );
+	assert.deepEqual( r.readAs, [ { surface: 'a', state: 'after pressing "Read our story"', width: 1440, as: 'b|1440|rest' } ] );
+	// Where the clone lands elsewhere, the press itself is what differs.
+	assert.equal( judged( folderOf( t, [ ...views.slice( 0, 2 ), [ 'a', 1440, 'after pressing "Read our story"', { draft: b.draft, clone: a.clone } ] ] ), [] ).readAs.length, 0 );
+} );
+
+test( 'a form refused on one side and sent on the other, and a list empty on one side only, are other states, not faults', () => {
+	const fields = ( ...w ) => page1( ...Array.from( { length: 9 }, ( _, i ) => text( `Line ${ i }`, 10 + ( 30 * i ) ) ), ...w );
+	const asked = fields( { ...boxed( 'Email', 20, 400, 200, 40 ), kind: 'field' }, text( 'Please choose at least one topic', 450 ) );
+	assert.match( unfit( { state: 'form sent', draft: asked, clone: fields( text( 'Message sent', 400 ) ) } ), /refused on the draft and went through on the clone/ );
+	assert.equal( unfit( { state: 'form sent', draft: asked, clone: asked } ), null );
+	assert.match( unfit( { state: 'rest', draft: fields( text( 'Nothing saved yet', 400 ) ), clone: fields( text( '1 frame', 400 ) ) } ), /the list is empty on the draft/ );
+	assert.equal( unfit( { state: 'rest', draft: fields( text( 'Nothing saved yet', 400 ) ), clone: fields() } ), null );
+} );
+
+test( 'a button several cards say is not taken for one far away when its own place holds other words', () => {
+	const at = ( name, x, y ) => ( { ...text( name, y ), x, w: 100 } );
+	const row = ( name ) => [ 0, 400, 800 ].flatMap( ( x, i ) => [ at( `Card ${ i }`, x, 900 ), at( name, x, 940 ) ] );
+	const { pairs } = ownFaults( page1( text( 'Box of six', 10 ), text( 'In your basket', 60 ), ...row( 'Add to basket' ) ), page1( text( 'Box of six', 10 ), at( 'Add to basket', 700, 60 ), ...row( 'Pick flavours' ) ) );
+	assert.deepEqual( pairs.filter( ( [ d ] ) => 'Add to basket' === d.name ).map( ( [ , c ] ) => [ c.name, c.x ] ).sort(), [ [ 'Pick flavours', 0 ], [ 'Pick flavours', 400 ], [ 'Pick flavours', 800 ] ].sort() );
+} );
+
+test( 'words pushed under their neighbour by a narrower column above say nothing: the column does', () => {
+	const at = ( i, x, w ) => ( { ...i, x, w } );
+	const form = ( wide, under ) => page1( boxed( 'Sign in', 20, 0, 530, under ? 200 : 160 ), at( text( 'Your account', 10 ), 40, 120 ), { ...boxed( 'Email', 40, 50, wide, 50 ), kind: 'field' }, at( text( 'Send', 121 ), 40, 100 ), at( text( 'Forgotten your password?', under ? 160 : 121 ), under ? 40 : 340, 184 ) );
+	assert.deepEqual( ownFaults( form( 490, false ), form( 295, true ) ).rows.map( ( r ) => `${ r.what } ${ r.name }` ), [ 'width Email' ] );
+	assert.ok( ownFaults( form( 490, false ), form( 490, true ) ).rows.some( ( r ) => /space/.test( r.what ) ), 'with no narrower column it is its own' );
+} );
+
+test( 'a tick one side draws as a picture and the other with the edges of a box is one row', () => {
+	const tick = ( o ) => page1( text( 'Restaurant', 100 ), { ...boxed( '', 300, 103, 14, 14 ), ...o } );
+	assert.deepEqual( ownFaults( tick( { kind: 'icon' } ), tick( { x: 304, w: 5, h: 11, border: '2px solid red' } ) ).rows.map( ( r ) => [ r.what, r.draft, r.clone ] ), [ [ 'drawing', 'an icon 14 x 14', 'a box 5 x 11' ] ] );
+} );
+
+test( 'a long space down the page is not said where things in it changed height themselves', () => {
+	const tall = ( by, own ) => page1( { ...text( 'Left column', 0 ), w: 100 }, boxed( 'Card', 300, 100, 300, 200 + own, { ground: 'red' } ), { ...text( 'In the card', 120 ), x: 320 }, { ...text( 'Far below', 900 + by ), w: 100 } );
+	const spaces = ( c ) => ownFaults( tall( 0, 0 ), c ).rows.filter( ( r ) => 'Far below' === r.name && 'space above' === r.what ).length;
+	assert.deepEqual( [ spaces( tall( 20, 30 ) ), spaces( tall( 30, 0 ) ) ], [ 0, 1 ] );
 } );
 
 test( 'a thing pointed at whose surroundings held as many more before is judged; one that emptied while it was pointed at is not', () => {
@@ -887,7 +1001,10 @@ test( 'without that count, less of any kind read of the draft than last time is 
 	assert.match( limitsOf( last.counted )[ 0 ].why, /no second count/ );
 	const noIcons = blinded( side, ( i ) => 'icon' !== i.kind );
 	const was = last.sizes.get( 'basket|1440|rest' );
-	assert.match( unfit( { state: 'rest', draft: noIcons, clone: noIcons }, was ), /less was read of the draft, which has not changed, than last time: 0 icons, 4 then/ );
+	const blind = ( reader ) => judged( folderOf( t, [ [ 'basket', 1440, 'rest', { draft: noIcons, clone: noIcons } ] ], { reader } ), [], last.sizes ).notChecked.map( ( m ) => m.why );
+	assert.match( blind( undefined )[ 0 ], /less was read of the draft/ );
+	assert.deepEqual( blind( 'another reader' ), [], 'another reader sees another number of things' );
+	assert.match( unfit( { state: 'rest', draft: noIcons, clone: noIcons }, { ...was, sameReader: true } ), /less was read of the draft, which has not changed, than last time: 0 icons, 4 then/ );
 	assert.equal( unfit( { state: 'rest', draft: side, clone: noIcons }, was ), null );
 	const whole = wholePage();
 	assert.equal( limitsOf( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { draft: whole, clone: whole } ] ] ), [] ).counted ), LIMITS );
@@ -965,4 +1082,23 @@ test( 'a box taller by more than what is in it says the room under it too; one t
 	const foot = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.draft, v.clone ] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 41 ) ) ), [] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 55 ) ) ), [ [ 41, 55 ] ] );
+} );
+
+test( 'a colour, a gradient and a clear layer are compared as what they paint, however they are written', () => {
+	const box = ( o ) => page1( boxed( 'Card', 0, 0, 300, 200, o ) );
+	const said = ( d, c ) => ownFaults( box( d ), box( c ) ).rows.map( ( r ) => r.what );
+	const veil = 'rgba(20, 20, 20, 0.8)';
+	assert.deepEqual( said( { ground: veil }, { ground: 'color(srgb 0.0784314 0.0784314 0.0784314 / 0.8)' } ), [] );
+	assert.deepEqual( said( { picture: '' }, { picture: 'linear-gradient(rgba(0, 0, 0, 0), transparent)' } ), [] );
+	assert.deepEqual( said( { picture: `linear-gradient(${ veil }, ${ veil })` }, { picture: `linear-gradient(90deg, ${ veil } 0%, ${ veil } 100%)` } ), [] );
+	assert.deepEqual( said( { picture: `linear-gradient(${ veil }, ${ veil })` }, { picture: `linear-gradient(${ veil }, transparent)` } ), [ 'picture' ] );
+	assert.deepEqual( said( { ground: veil }, { ground: 'color(srgb 0.0784314 0.0784314 0.0784314 / 0.7)' } ), [ 'ground' ] );
+} );
+
+test( 'a row about a thing without a name says which words stand nearest to it', () => {
+	const at = ( w ) => page1( text( 'Vouchers', 0 ), { ...boxed( '', 0, 200, w, 100 ), kind: 'picture' }, text( 'Baby shower gift card', 320 ) );
+	const { rows } = ownFaults( at( 200 ), at( 260 ) );
+	const [ row ] = rows.filter( ( r ) => ! r.name );
+	assert.equal( row?.near, 'Baby shower gift card', JSON.stringify( rows ) );
+	assert.equal( listOf( oneEach( [ { ...row, surface: 'shop', width: 1440, state: 'rest' } ] ) )[ 0 ].near, 'Baby shower gift card' );
 } );

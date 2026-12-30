@@ -66,7 +66,7 @@ export function listOf( faults ) {
 		const view = oneView.get( g[ 0 ] );
 		const set = ( list ) => [ ...new Set( list ) ];
 		return {
-			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : first.name, kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
+			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
 			surfaces: set( places.map( ( p ) => p.surface ) ), widths: set( places.map( ( p ) => p.width ) ).sort( ( a, b ) => a - b ), state: places.some( ( p ) => p.states.includes( 'rest' ) ) ? 'rest' : places[ 0 ]?.states[ 0 ],
 			faults: all.length, things: set( all.map( ( f ) => f.name ) ).slice( 0, 6 ), values: all.map( ( f ) => ( { name: f.name, what: f.what, draft: f.draft, clone: f.clone } ) ),
 		};

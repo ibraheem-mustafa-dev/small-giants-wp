@@ -16,5 +16,11 @@
 	{"file": "../parity/lib/visitor-read.mjs", "find": "const inner = pictureIn( e );", "replace": "const inner = null;", "why": "a picture held inside an element of the page's own making is not read"},
 	{"file": "../parity/lib/visitor-read.mjs", "find": "( full && laid && 'all' === cut( e, new DOMRect( x, y, w, h ), e ) ) ||", "replace": "", "why": "a sheen parked beside its button is read as a box"},
 	{"file": "../parity/lib/visitor-read.mjs", "find": "laid ? at.x + px( c.left ) + dx :", "replace": "laid ? at.x + px( c.left ) :", "why": "a mark moved by a transform is read where it would stand without it"},
-	{"file": "lib/after-clone-act.mjs", "find": "return fields.some( writes ) ||", "replace": "return fields.length > 0 ||", "why": "a shop's filters are filled in one by one as if they were a form"}
+	{"file": "lib/after-clone-act.mjs", "find": "return fields.some( writes ) ||", "replace": "return fields.length > 0 ||", "why": "a shop's filters are filled in one by one as if they were a form"},
+	{"file": "../parity/lib/visitor-steps.mjs", "find": "if ( pick && await button.isVisible()", "replace": "if ( false && await button.isVisible()", "why": "a form that asks for a choice drawn as buttons is never sent"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "|| 'hidden' === c.visibility || shut( c ) ||", "replace": "|| 'hidden' === c.visibility ||", "why": "a layer waiting to open out of a point is read as a picture in sight"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "|| t + b >= 100 || l + R >= 100;", "replace": ";", "why": "a layer cut to nothing from one edge is read"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "i.opacity = '1.00';", "replace": "", "why": "a sheen see-through by its layer and one in see-through colours differ"},
+	{"file": "lib/after-clone-count.mjs", "find": "cutAway( css( e ).clipPath ) ||", "replace": "", "why": "a layer waiting to open is counted, so a whole reading looks short"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "|| ( full && /^0( |$)/.test( c.scale ) )", "replace": "", "why": "a mark drawn down to nothing by its scale is read as a box in sight"}
 ]

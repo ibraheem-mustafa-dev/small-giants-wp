@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { quiet, readPage, setLock, settle } from '../lib/after-clone-read.mjs';
 import { asksFor, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
+import { sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
 
 const PICTURE = `data:image/svg+xml,${ encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="red"/></svg>' ) }`;
@@ -225,5 +226,59 @@ test( 'a form is read with the mouse off it, not on the button that was pressed 
 	} finally {
 		await pages.draft.page.close();
 		await pages.clone.page.close();
+	}
+} );
+
+test( 'a form that refuses to be sent for a choice drawn as buttons is sent once the first is picked, where the caller asks', async () => {
+	const page = await browser.newPage();
+	try {
+		const sent = async ( how ) => {
+			await page.setContent( `<main><form onsubmit="return false"><fieldset><button type="button" id="t" onclick="this.dataset.on = 1">Trade</button><p id="ask"></p></fieldset><input name="who"><button onclick="t.dataset.on ? ( document.querySelector( 'main' ).textContent = 'Thank you' ) : ( ask.textContent = 'Please choose at least one topic' )">Send message</button></form></main>` );
+			await sendForm( page, how );
+			return ( await page.locator( 'main' ).textContent() ).includes( 'Thank you' );
+		};
+		assert.deepEqual( [ await sent( { pick: true } ), await sent() ], [ true, false ] );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a layer whose shape is still shut is not read, and one that has opened is', async () => {
+	const layer = ( shape ) => pictures( `<style>i{position:relative;display:block;width:200px;height:200px}i::before{content:"";position:absolute;inset:0;background:url('${ PICTURE }') center / cover;clip-path:${ shape }}</style><i></i>` );
+	for ( const shape of [ 'circle(0px at 10px 10px)', 'circle(0% at 50% 50%)', 'inset(0 100% 0 0)', 'inset(100%)' ] ) {
+		assert.deepEqual( await layer( shape ), [], shape );
+	}
+	assert.deepEqual( await layer( 'none;scale:0' ), [], 'drawn down to nothing' );
+	for ( const shape of [ 'circle(150% at 10px 10px)', 'inset(0 10% 0 0)', 'inset(0px round 8px)' ] ) {
+		assert.deepEqual( await layer( shape ), [ [ 0, 200, 200 ] ], shape );
+	}
+} );
+
+test( 'the page itself does not count a layer that is cut to nothing', async () => {
+	const page = await browser.newPage();
+	const boxes = async ( shape ) => {
+		await page.setContent( `<main style="width:900px;height:900px"><p>Words</p><div style="background:red;width:300px;height:300px;clip-path:${ shape }"></div></main>`, { waitUntil: 'load' } );
+		return ( await readPage( page ) ).count.boxes;
+	};
+	try {
+		const whole = await boxes( 'none' );
+		assert.deepEqual( [ await boxes( 'circle(0px at 0px 0px)' ), await boxes( 'inset(0 100% 0 0)' ), await boxes( 'inset(0 0 0 100%)' ), await boxes( 'circle(90% at 0px 0px)' ) ], [ whole - 1, whole - 1, whole - 1, whole ] );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a sheen made see-through by its layer and one drawn in see-through colours read the same', async () => {
+	const page = await browser.newPage();
+	const sheen = async ( ink, opacity ) => {
+		await page.setContent( `<style>b{position:relative;display:block;width:200px;height:50px;background:#123}b::before{content:"";position:absolute;inset:0;width:100px;background:linear-gradient(90deg,transparent,${ ink });opacity:${ opacity }}</style><body style="margin:0"><main><b>Buy</b></main></body>`, { waitUntil: 'load' } );
+		return ( await readPage( page ) ).items.filter( ( i ) => 'box' === i.kind && 100 === i.w ).map( ( i ) => [ i.picture, i.opacity ] );
+	};
+	try {
+		const byColour = await sheen( 'rgba(255,255,255,0.36)', 1 );
+		assert.equal( byColour.length, 1 );
+		assert.deepEqual( await sheen( '#fff', 0.36 ), byColour );
+	} finally {
+		await page.close();
 	}
 } );

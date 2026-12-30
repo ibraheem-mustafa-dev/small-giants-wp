@@ -29,6 +29,25 @@ export const LIMITS = [
 ].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
 
 const words = ( side ) => new Set( side.items.filter( ( i ) => ! i.hidden && 'all' !== i.cut ).map( ( i ) => [ i.kind, i.name.toLowerCase(), i.colour ?? '', i.ground ?? '', i.size ?? '' ].join( '|' ) ) );
+// The kind of a reason: what is left once the thing it names in front and the particulars behind are taken off.
+const kindOf = ( why ) => why.replace( /^"[^"]*"(?: \(\d+ of them\))?: /, '' ).split( /: | \(/ )[ 0 ];
+
+// The other page a press led both sides to, or null: that page is read and compared as its own, so its faults are not this page's as well.
+// `reading( view )` gives a view's words on each side.
+export function landedOn( v, index, reading ) {
+	if ( ! /^after pressing "[^"]*"$/.test( v.state ) ) {
+		return null;
+	}
+	const [ d, c ] = reading( v );
+	const at = index.find( ( o ) => {
+		if ( 'rest' !== o.state || o.surface === v.surface || o.width !== v.width ) {
+			return false;
+		}
+		const [ x, y ] = reading( o );
+		return x.size > 7 && y.size > 7 && shared( d, x ) >= 0.95 && shared( c, y ) >= 0.95;
+	} );
+	return at ? viewKey( at ) : null;
+}
 export const showing = ( reading ) => [ ...words( reading ) ];
 const shared = ( a, b ) => ( 2 * [ ...a ].filter( ( x ) => b.has( x ) ).length ) / ( a.size + b.size || 1 );
 
@@ -54,14 +73,19 @@ export function readAs( alone, index, load ) {
 export function toCheck( missing ) {
 	const out = new Map();
 	for ( const m of missing ) {
+		const kind = kindOf( m.why );
+		const row = out.get( kind ) ?? out.set( kind, { why: kind, places: new Map() } ).get( kind );
 		const k = `${ m.surface }|${ m.why }`;
-		const g = out.get( k ) ?? out.set( k, { surface: m.surface, states: [], widths: [], why: m.why } ).get( k );
+		const g = row.places.get( k ) ?? row.places.set( k, { surface: m.surface, states: [], widths: [], say: m.why } ).get( k );
 		g.states.includes( m.state ) || g.states.push( m.state );
 		for ( const w of m.widths ?? [ m.width ] ) {
 			null === ( w ?? null ) || g.widths.includes( w ) || g.widths.push( w );
 		}
 	}
-	return [ ...out.values() ].map( ( g ) => ( { ...g, widths: g.widths.sort( ( a, b ) => a - b ) } ) );
+	return [ ...out.values() ].map( ( { why, places } ) => {
+		const list = [ ...places.values() ].map( ( { say, ...g } ) => ( { ...g, widths: g.widths.sort( ( a, b ) => a - b ), ...( say === why ? {} : { say } ) } ) );
+		return { why: 1 === places.size ? list[ 0 ].say ?? why : why, places: 1 === places.size ? list.map( ( { say, ...g } ) => g ) : list };
+	} );
 }
 const UNCOUNTED = { surface: 'every page', state: 'every state', width: null, why: 'this reading carries no second count of what the page shows, so a kind of thing the reader is blind to on both sides would not be told: read the pages again' };
 // What no reading can say, with a line of its own for a folder read without the page's own count (after-clone-count.mjs).

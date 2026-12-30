@@ -151,6 +151,8 @@ function byTie( item, { things, faults, states } ) {
 	const parts = item.ties.map( ( t ) => {
 		const here = states[ t.surface ] ?? Object.values( states ).flat();
 		const read = here.some( ( s ) => like( t.state, s ) && ( ! t.words || ! /^pointing/.test( s ) || '^pointing' !== t.state || says( s.slice( 13, -1 ), t.words ) ) );
+		// What a press does is answered by a press: the control being on both pages says nothing of it.
+		const pressed = ! /^what pressing[^|]*$/.test( t.what ?? '' ) || here.some( ( s ) => [ ...s.matchAll( /after pressing "([^"]*)"/g ) ].some( ( m ) => like( t.name, m[ 1 ] ) ) );
 		const kind = ( f ) => ( t.kinds ? t.kinds.includes( f.what ) : like( t.what, f.what ) );
 		const at = ( f ) => f.places.filter( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) );
 		const judged = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length && ! /^(missing on|not in)/.test( f.what ) ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
@@ -162,11 +164,11 @@ function byTie( item, { things, faults, states } ) {
 		// Reported with a colour the draft has: what was met must have that colour in the draft, or it is another thing of the same name.
 		const reported = ( t.was ?? [] ).flatMap( ( [ d ] ) => valuesOf( d ).colours );
 		const stranger = reported.length > 0 && showing.length > 0 && ! showing.some( ( x ) => x.seen.some( ( s ) => reported.some( ( v ) => valuesOf( Object.values( s.d ).join( ' ' ) ).colours.includes( v ) ) ) );
-		return { t, read, holds, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at, gone };
+		return { t, read, pressed, holds, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at, gone };
 	} );
 	const values = [ ...new Set( parts.flatMap( ( p ) => p.open ) ) ].slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
 	const wrong = parts.filter( ( p ) => 'same' === p.how || 'less' === p.how );
-	const blind = parts.find( ( p ) => ! p.how && ( ! p.read || ! p.seen ) );
+	const blind = parts.find( ( p ) => ! p.how && ( ! p.read || ! p.seen || ! p.pressed ) );
 	if ( wrong.length && item.loose ) {
 		return { ...base, verdict: 'could not be checked', why: 'things its cause record answered for still differ, which may be this fault or another: a person should look', values };
 	}
@@ -208,7 +210,7 @@ function byTie( item, { things, faults, states } ) {
 			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way its words speak of: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
 		}
 	}
-	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }
+	return blind ? { ...base, verdict: 'could not be checked', why: `${ blind.t.surface ?? 'every page' }: ${ blind.read && blind.seen && ! blind.pressed ? 'the control it is about was seen but not pressed' : blind.read ? 'the thing it is about was not met on both sides' : `the state "${ blind.t.state ?? 'rest' }" was not read for it` }` }
 		: { ...base, verdict: 'cured', values: [ ...new Set( parts.map( ( p ) => `${ p.t.surface ?? 'every page' }: no difference in ${ p.t.what ?? p.t.kinds.join( ', ' ) } on "${ p.t.name ?? p.t.words ?? p.t.part ?? p.t.ref }"` ) ) ].slice( 0, 6 ) };
 }
 
