@@ -533,6 +533,30 @@ test( 'MUST FAIL: a hover transform the root\'s hover motion already holds for t
 	assert.equal( g.answered.length, 1 );
 } );
 
+test( 'MUST FAIL: a children-laying property refused on one copy of a repeated part is written on no copy through the class', () => {
+	const item = ( n ) => `.f__item:nth-of-type(${ n })`;
+	const made = () => {
+		const w = world();
+		w.nodes[ 0 ].targets.push( ...[ 1, 2, 3 ].map( ( n ) => ( { id: `0:${ item( n ) }`, index: 0, slot: item( n ), finder: `i${ n }` } ) ) );
+		for ( const x of W ) {
+			[ 1, 2, 3 ].forEach( ( n ) => ( w.reads.widths[ x ][ `0:${ item( n ) }` ] = { rect: { x: 0, y: n * 20, w: 300, h: 20 }, styles: { display: 1 === n ? 'block' : 'flex', 'flex-direction': 'row', 'align-items': 'center', 'justify-content': 'center' }, layoutDisplay: 1 === n ? 'block' : 'flex' } ) );
+		}
+		return w;
+	};
+	const itemPaint = perW( { display: 'flex', 'flex-direction': 'row', 'align-items': 'normal', color: 'rgb(0, 0, 0)' } );
+	const calItem = { settings: {}, elements: { ...paint, ...Object.fromEntries( [ '.f__item', item( 1 ), item( 2 ), item( 3 ) ].map( ( x ) => [ x, itemPaint ] ) ) } };
+	const rows = ( props ) => props.map( ( [ n, property, value ] ) => row( { slot: item( n ), property, value } ) );
+	const refused = made();
+	const r = run( refused, rows( [ [ 1, 'align-items', 'center' ], [ 2, 'align-items', 'center' ], [ 3, 'align-items', 'center' ] ] ), { calFor: () => calItem } );
+	assert.equal( css( refused ), undefined );
+	assert.equal( r.refused.length, 3 );
+	assert.ok( ! r.answered.some( ( a ) => /wrote it as Custom CSS/.test( a.settledDetail ) ), 'a refused row is not listed as written' );
+	// A copy refused another property keeps the rule of this one.
+	const kept = made();
+	run( kept, rows( [ [ 1, 'justify-content', 'center' ], [ 2, 'align-items', 'center' ], [ 3, 'align-items', 'center' ] ] ), { calFor: () => calItem } );
+	assert.equal( css( kept ), '& .f__item { align-items: center; }' );
+} );
+
 test( 'MUST FAIL: a row gap of nothing from a draft block is written where the block\'s part is a column that paints a gap', () => {
 	const made = ( { direction = 'column', gap = '2px', children = 2 } = {} ) => {
 		const w = world();

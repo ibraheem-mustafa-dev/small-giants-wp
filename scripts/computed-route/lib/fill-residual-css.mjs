@@ -1344,6 +1344,15 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				pinThroughSetting( { pin, rec, node, cal, prop, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
 			}
 		}
+		// A rule written on a repeated part's class paints every copy, so a property that lays out children, once refused on any copy,
+		// is written on none.
+		const copyKey = ( slot, prop, state ) => JSON.stringify( [ LOOSE( slot ), prop, state ?? null ] );
+		const refusedCopies = new Set( out.refused.filter( ( x ) => x.node === refOf( node ) && /:nth-of-type\(/.test( x.slot ) ).map( ( x ) => copyKey( x.slot, canonicalName( x.property ), x.state ) ) );
+		decls.splice( 0, decls.length, ...decls.filter( ( d ) => {
+			const held = CONTAINER.test( d.prop ) && /:nth-of-type\(/.test( d.r.target.slot ) && ! /:nth-of-type\(/.test( d.slot ) && refusedCopies.has( copyKey( d.r.target.slot, d.prop, d.state ) );
+			held && refuse( d.r, `${ d.prop } lays out children, another copy of this repeated part was refused it, and a rule on the part's class would paint that copy too` );
+			return ! held;
+		} ) );
 		// One rule per part, state and width range.
 		const groups = new Map();
 		for ( const d of decls ) {
