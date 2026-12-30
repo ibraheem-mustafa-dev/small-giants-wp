@@ -28,5 +28,11 @@
 		"find": "code.kinds[ k ] === kinds[ k ]",
 		"replace": "true",
 		"why": "a side takes readings another reading code took"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "path.join( side.dir, `REREAD.${ c }.json` )",
+		"replace": "path.join( side.dir, 'REREAD.json' )",
+		"why": "a second client's drafts are taken as read again when only the first's were"
 	}
 ]

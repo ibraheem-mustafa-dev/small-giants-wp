@@ -271,21 +271,18 @@ export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread 
 }
 
 // Each client's draft read again by the side's own intake, then each surface's inventory taken from what intake saved. Returns the surfaces that kept the frozen one.
-export async function rereadSide( { store, side, clients, log = () => {} } ) {
-	const mark = path.join( side.dir, 'REREAD.json' );
-	if ( fs.existsSync( mark ) ) {
-		return readJson( mark );
-	}
+export async function rereadSide( { store, side, clients, log = () => {}, run = runWorker } ) {
+	const mark = ( c ) => path.join( side.dir, `REREAD.${ c }.json` );
+	const left = clients.filter( ( c ) => ! fs.existsSync( mark( c ) ) );
 	const t = Date.now();
-	const runs = await Promise.all( clients.map( ( c ) => runWorker( [ 'reread', side.dir, c ], { env: sideEnv( { store, side } ), cwd: side.dir, limitMs: 60 * 60e3 } ) ) );
+	const runs = await Promise.all( left.map( ( c ) => run( [ 'reread', side.dir, c ], { env: sideEnv( { store, side } ), cwd: side.dir, limitMs: 60 * 60e3 } ) ) );
+	runs.forEach( ( r, i ) => r.code || fs.writeFileSync( mark( left[ i ] ), JSON.stringify( JSON.parse( r.out.trim().split( '\n' ).at( -1 ) ).kept ) ) );
 	const bad = runs.findIndex( ( r ) => r.code );
 	if ( bad >= 0 ) {
-		throw new Error( `intake could not read ${ clients[ bad ] } again: ${ runs[ bad ].out.trim().slice( -600 ) }` );
+		throw new Error( `intake could not read ${ left[ bad ] } again: ${ runs[ bad ].out.trim().slice( -600 ) }` );
 	}
-	const kept = runs.flatMap( ( r ) => JSON.parse( r.out.trim().split( '\n' ).at( -1 ) ).kept );
-	fs.writeFileSync( mark, JSON.stringify( kept ) );
-	log( `every draft read again by the side's own intake in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
-	return kept;
+	left.length && log( `every draft of ${ left.join( ', ' ) } read again by the side's own intake in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
+	return clients.flatMap( ( c ) => readJson( mark( c ) ) );
 }
 
 const KEEP_SIDES = 6;

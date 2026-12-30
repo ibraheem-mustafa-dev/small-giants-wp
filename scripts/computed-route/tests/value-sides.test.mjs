@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, holdSide, pruneSides, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, holdSide, pruneSides, rereadSide, ROOTS, seedReadings, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -109,4 +109,15 @@ test( 'MUST FAIL: a side takes the readings another took with the same reading c
 	assert.deepEqual( fs.readdirSync( dir( 'r2' ) ), [ 'motion-sample.k.json' ] );
 	assert.equal( seedReadings( { store, code: { reads: 'r3', kinds: { 'motion sample': 'n', 'draft read': 'd3' } }, client, surface } ), false );
 	fs.rmSync( store, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a side whose drafts of one client were read again reads the next client\'s too', async () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'value-reread-' ) );
+	const read = [];
+	const run = async ( [ , , client ] ) => ( read.push( client ), { code: 0, out: `x\n${ JSON.stringify( { kept: [ `${ client }/one` ] } ) }\n` } );
+	const go = ( clients ) => rereadSide( { store: dir, side: { dir, id: 's', db: 'x.db', code: { reads: 'r' } }, clients, run } );
+	await go( [ 'a' ] );
+	assert.deepEqual( await go( [ 'a', 'b' ] ), [ 'a/one', 'b/one' ] );
+	assert.deepEqual( read, [ 'a', 'b' ] );
+	fs.rmSync( dir, { recursive: true, force: true } );
 } );
