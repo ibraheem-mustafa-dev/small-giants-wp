@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, sitesOf, takeTurn } from '../lib/value-run.mjs';
+import { fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn } from '../lib/value-run.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -158,5 +158,32 @@ test( 'MUST FAIL: a surface whose Fill was stopped half way is Filled again by t
 	fs.rmSync( file );
 	fs.writeFileSync( `${ file }.tmp`, '{"ok":true}' );
 	assert.deepEqual( ( await go( async () => ( { code: 1, out: 'closed' } ) ) ).results.one, { 'a/home': { ok: false, error: 'closed' } } );
+	fs.rmSync( store, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a clone Filled again takes the readings its own last Fill used, never an older run\'s nor one this check took, and leaves the clone\'s own alone', async () => {
+	const { store, side, go } = smallStore( [ 'home', 'about' ] );
+	const from = path.join( store, 'clone-reads' );
+	const save = ( surface, name, at ) => ( fs.mkdirSync( path.join( from, 'a', surface ), { recursive: true } ), fs.writeFileSync( path.join( from, 'a', surface, name ), name ), fs.utimesSync( path.join( from, 'a', surface, name ), new Date( at ), new Date( at ) ) );
+	save( 'home', 'draft-read.old.json', '2026-01-02T09:00:00Z' );
+	save( 'home', 'draft-read.used.json', '2026-01-02T10:05:00Z' );
+	save( 'about', 'draft-read.old.json', '2026-01-02T09:00:00Z' );
+	const made = path.join( store, 'steady-reads', 'r', 'a', 'home' );
+	fs.mkdirSync( made, { recursive: true } );
+	fs.writeFileSync( path.join( made, 'motion-sample.mine.json' ), 'mine' );
+	const kept = keptSide( { store, side, from, runOf: () => '2026-01-02T10-00-00' } );
+	const seen = {};
+	const run = async ( [ , , , surface, out ], { env } ) => {
+		seen[ surface ] = fs.readdirSync( path.join( env.SGS_DRAFT_READS_DIR, 'a', surface ) );
+		fs.writeFileSync( path.join( env.SGS_DRAFT_READS_DIR, 'a', surface, 'new.json' ), 'x' );
+		fs.writeFileSync( `${ out }.tmp`, JSON.stringify( { ok: true, reads: 'home' === surface ? [ 'draft read: reused the read saved x' ] : [ 'draft read: read fresh (no saved read) and saved' ] } ) );
+		return { code: 0, out: '' };
+	};
+	const { results } = await go( run, { sides: [ { name: 'one', side: kept } ] } );
+	assert.deepEqual( seen, { home: [ 'draft-read.used.json' ], about: [] } );
+	assert.deepEqual( [ readAfresh( results.one[ 'a/home' ] ), readAfresh( results.one[ 'a/about' ] ) ], [ [], [ 'draft read' ] ] );
+	assert.deepEqual( fs.readdirSync( path.join( from, 'a', 'home' ) ).sort(), [ 'draft-read.old.json', 'draft-read.used.json' ] );
+	assert.equal( ( await go( run ) ).stats.filled, 2, 'a side that reads for itself never takes these results' );
+	assert.deepEqual( [ kept, side ].map( ( x ) => sideEnv( { store, side: x, env: {} } ).SGS_VALUE_SAME_READS ), [ '1', undefined ] );
 	fs.rmSync( store, { recursive: true, force: true } );
 } );

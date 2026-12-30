@@ -58,5 +58,29 @@
 		"find": "fs.rmSync( file, { force: true } );",
 		"replace": "",
 		"why": "a Fill that fails is answered by the half-done file of a stopped one"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "( it.side.seed ?? ( ( at ) =>",
+		"replace": "( ( ( at ) =>",
+		"why": "a clone Filled again reads its draft for itself, so timed motion differs by chance"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": ".mtimeMs >= since )",
+		"replace": ".mtimeMs )",
+		"why": "a reading of an older run is taken for the clone's own"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "SGS_DRAFT_READS_DIR: reads ?? ",
+		"replace": "SGS_DRAFT_READS_DIR: ",
+		"why": "a clone Filled again looks for its readings where this check keeps its own"
+	},
+	{
+		"file": "lib/value-run.mjs",
+		"find": "variant: `${ side.variant }-kept`",
+		"replace": "variant: side.variant",
+		"why": "a Fill of the clone's readings and one of this check's own are saved as the same result"
 	}
 ]

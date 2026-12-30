@@ -9,6 +9,7 @@
 //   steady-reads/<id>/ the draft readings (lib/fill-read-cache.mjs) of one version of the reading code, shared by every side that has it; a kind
 //                      of reading whose own code is the same is copied across versions (seedReadings), so a busy machine never times an entrance
 //                      twice for a change that does not touch how it is read. Each is taken with the page's dice fixed (lib/value-steady.mjs)
+//   kept-reads/<pid>/  the clone's own draft readings, copied for one --kept run and deleted when it ends (cloneReadings)
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { savedRows } from './value-agreed.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha } from './foundation-plan.mjs';
-import { mainCheckout, prefixOf } from './fill-read-cache.mjs';
+import { mainCheckout, prefixOf, sharedReadsDir } from './fill-read-cache.mjs';
 import { fillValues, tokensOf } from './fill-diff.mjs';
 import { savedCount } from './value-count.mjs';
 import { frameworkDbPath } from './framework-db.mjs';
@@ -247,6 +248,30 @@ export function seedReadings( { store, code, client, surface } ) {
 	return json( mine ).length > 0;
 }
 
+// The draft readings a clone's own last Fill of a surface used, for a Fill that must write what that one wrote: an entrance timed again, or a draft that draws
+// at random, reads differently each time. That Fill saved or touched each one after its run began (`run`, the run folder's name), so an older one is another
+// run's. Copies them under `to`, as nothing here may write where a clone reads. Returns their names.
+export function cloneReadings( { from = sharedReadsDir( REPO ), to, client, surface, run } ) {
+	const since = Date.parse( `${ String( run ).replace( /T(\d\d)-(\d\d)-(\d\d).*$/, 'T$1:$2:$3' ) }Z` );
+	const [ theirs, mine ] = [ from, to ].map( ( root ) => path.join( root, client, surface ) );
+	const used = ( fs.existsSync( theirs ) ? fs.readdirSync( theirs ) : [] ).filter( ( f ) => f.endsWith( '.json' ) && fs.statSync( path.join( theirs, f ) ).mtimeMs >= since );
+	fs.mkdirSync( mine, { recursive: true } );
+	for ( const f of used ) {
+		const { atime, mtime } = fs.statSync( path.join( theirs, f ) );
+		fs.copyFileSync( path.join( theirs, f ), path.join( mine, f ) );
+		fs.utimesSync( path.join( mine, f ), atime, mtime );
+	}
+	return used.sort();
+}
+
+// A side whose Fills use the clone's own readings and nothing else's; its results are kept apart from those of a side that read for itself. runOf: ( client, surface ) => the run folder's name.
+export function keptSide( { store, side, runOf, from, pid = process.pid } ) {
+	const root = path.join( store, 'kept-reads' );
+	const reads = path.join( root, String( pid ) );
+	( fs.existsSync( root ) ? fs.readdirSync( root ) : [] ).filter( ( p ) => ! pidAlive( Number( p ) ) ).forEach( ( p ) => fs.rmSync( path.join( root, p ), { recursive: true, force: true } ) );
+	return { ...side, variant: `${ side.variant }-kept`, reads, seed: ( { client, surface } ) => cloneReadings( { from, to: reads, client, surface, run: runOf( client, surface ) } ).length > 0 };
+}
+
 // The checks at work on a side, one file each named after its process, kept beside the side's folder.
 const holders = ( root, id ) => ( fs.existsSync( path.join( root, `${ id }.held` ) ) ? fs.readdirSync( path.join( root, `${ id }.held` ) ).filter( ( pid ) => pidAlive( Number( pid ) ) ) : [] );
 export function holdSide( store, id, pid = process.pid ) {
@@ -339,9 +364,9 @@ export function removeSide( root, id ) {
 	}
 }
 
-export const sideEnv = ( { store, side: { dir, db, code }, env = process.env } ) => {
+export const sideEnv = ( { store, side: { dir, db, code, reads }, env = process.env } ) => {
 	const modules = env.SGS_NODE_PATH || path.join( mainCheckout( REPO ), 'plugins', 'sgs-blocks', 'node_modules' );
-	const out = { ...env, SGS_NO_SITE: '1', SGS_VALUE_STEADY: '1', SGS_DRAFT_READS_DIR: path.join( store, 'steady-reads', code.reads ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
+	const out = { ...env, SGS_NO_SITE: '1', SGS_VALUE_STEADY: '1', SGS_DRAFT_READS_DIR: reads ?? path.join( store, 'steady-reads', code.reads ), ...( reads ? { SGS_VALUE_SAME_READS: '1' } : {} ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
 	delete out.SGS_LOOK_BUILD;
 	return out;
 };
@@ -399,6 +424,8 @@ export const valuesDir = ( { store, code, records, db } ) => path.join( store, '
 // for a surface Fill refuses before writing anything, or { ok: false, error }.
 // Whether a Fill's result rests on a reading of the draft that did not arrive: its fonts or its page, or a part reading Fill went on without (`unread`).
 export const missedReading = ( r ) => Boolean( r?.ok ? r.unread?.length : /did not load (in|after) /.test( r?.error ?? '' ) );
+// The kinds of draft reading a Fill took for itself, from what it said of each.
+export const readAfresh = ( r ) => ( r?.reads ?? [] ).map( ( l ) => /^(.+?): read fresh/.exec( l )?.[ 1 ] ).filter( Boolean );
 // Whether a saved result is an answer: a Fill that failed, was stopped half way or went on without a reading is run again.
 export const settled = ( r ) => Boolean( r?.ok ) && ! missedReading( r );
 
@@ -437,7 +464,7 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 	const inTurn = async ( it, go ) => {
 		const key = `${ it.client }/${ it.surface }`;
 		const first = turns.get( key );
-		const seed = () => seedReadings( { store, code: it.side.code, client: it.client, surface: it.surface } );
+		const seed = () => ( it.side.seed ?? ( ( at ) => seedReadings( { store, code: it.side.code, ...at } ) ) )( { client: it.client, surface: it.surface } );
 		if ( first ) {
 			seed() || ( await first, seed() );
 			return go();

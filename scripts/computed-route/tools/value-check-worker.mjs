@@ -114,7 +114,8 @@ async function fill() {
 		break;
 	}
 	await served.close();
-	const { run, values } = valuesOf( { out, src: path.join( dir, 'sites', client ), surface, reads: process.env.SGS_DRAFT_READS_DIR && path.join( process.env.SGS_DRAFT_READS_DIR, client, surface ), agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ), stopped } );
+	// Beside a Fill of the very same readings, a moving part's place is compared too.
+	const { run, values } = valuesOf( { out, src: path.join( dir, 'sites', client ), surface, reads: process.env.SGS_VALUE_SAME_READS ? null : process.env.SGS_DRAFT_READS_DIR && path.join( process.env.SGS_DRAFT_READS_DIR, client, surface ), agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ), stopped } );
 	problems.forEach( ( line ) => values.problems.push( [ 'propose', '', '', String( line ) ] ) );
 	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, unread: partLookRefusals( run.report.notes ), counted: savedCount( readJson( path.join( out, 'filled.tree.json' ) ) ), values } );
 }

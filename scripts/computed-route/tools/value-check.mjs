@@ -25,7 +25,7 @@ import { judge, verdictOf, touchedOf, resultOf, VERDICTS } from '../lib/value-ju
 import { agreedChanges, entriesOf } from '../lib/value-agreed.mjs';
 import { stageCode, stagesTouched, namedIn, changedRecords, registerAt, needsOf } from '../lib/value-needs.mjs';
 import { frameworkDbPath } from '../lib/framework-db.mjs';
-import { REPO, storeDir, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides, lastCounts } from '../lib/value-run.mjs';
+import { REPO, storeDir, freezeRecords, recordsOf, surfacesOf, makeSide, pruneSides, rereadSide, prepareSideLooks, fillSides, lastCounts, keptSide, readAfresh } from '../lib/value-run.mjs';
 
 const USAGE = 'usage: value-check.mjs [--before <commit>|clones] [--after <commit>] [--intent <file>,...] [--pages <file>] [--reread] [--db-after <file>] [--only <client>/<surface>,...] [--out <dir>] [--jobs N] [--fresh] [--lines N]  |  --kept [--only ...]  |  --freeze <client>:<checkout>...';
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
@@ -96,27 +96,30 @@ export const keptCode = ( surfaces ) => ( Object.values( surfaces ).length && ! 
 
 // Whether the offline Fill writes what the clone's own Fill wrote, surface by surface; the lines of every difference go to kept.txt.
 async function keptCheck( { o, repo, store, frozen, items, log } ) {
+	const kept = Object.fromEntries( Object.keys( frozen ).map( ( c ) => [ c, readJson( path.join( store, 'kept', `${ c }.json` ), {} ) ] ) );
 	const db = path.resolve( frameworkDbPath() );
-	const pairs = Object.keys( frozen ).filter( ( c ) => items[ c ].length ).map( ( client ) => ( { client, side: makeSide( { repo, store, ref: frozen[ client ].commit, db, log } ) } ) );
+	const pairs = Object.keys( frozen ).filter( ( c ) => items[ c ].length ).map( ( client ) => ( { client, side: keptSide( { store, side: makeSide( { repo, store, ref: frozen[ client ].commit, db, log } ), runOf: ( c, key ) => kept[ c ][ key ]?.run } ) } ) );
 	for ( const { client, side } of pairs ) {
 		await prepareSideLooks( { store, side, clients: [ client ], log } );
 	}
 	const { results } = await fillSides( { store, sides: pairs.map( ( { client, side } ) => ( { name: 'made', side, clients: [ client ] } ) ), items, jobs: o.jobs ?? null, fresh: o.fresh, log } );
 	const surfaces = {};
 	const none = [];
+	const afresh = [];
 	for ( const { client } of pairs ) {
-		const kept = readJson( path.join( store, 'kept', `${ client }.json` ), {} );
 		for ( const key of items[ client ] ) {
 			const made = results.made[ `${ client }/${ key }` ];
-			if ( ! kept[ key ] || ! made.values ) {
-				none.push( `${ client }/${ key } (${ kept[ key ] ? made.error ?? made.refused : 'the clone kept no Fill' })` );
+			if ( ! kept[ client ][ key ] || ! made.values ) {
+				none.push( `${ client }/${ key } (${ kept[ client ][ key ] ? made.error ?? made.refused : 'the clone kept no Fill' })` );
 				continue;
 			}
+			readAfresh( made ).length && afresh.push( `${ client }/${ key } (${ readAfresh( made ).join( ', ' ) })` );
 			const values = { ...made.values, problems: made.values.problems.filter( ( [ of ] ) => 'propose' !== of ) };
-			surfaces[ `${ client }/${ key }` ] = { ...compareFills( kept[ key ].values, values ), values: Object.keys( values.values ).length };
+			surfaces[ `${ client }/${ key }` ] = { ...compareFills( kept[ client ][ key ].values, values ), values: Object.keys( values.values ).length };
 		}
 	}
-	const text = formatResult( { surfaces, filled: Object.keys( surfaces ).length, unseen: none.length ? [ { what: none.join( ', ' ), why: 'nothing to compare' } ] : [] }, { lines: o.lines ?? 25 } );
+	pairs.forEach( ( { side } ) => fs.rmSync( side.reads, { recursive: true, force: true } ) );
+	const text = formatResult( { surfaces, filled: Object.keys( surfaces ).length, unseen: [ ...( none.length ? [ { what: none.join( ', ' ), why: 'nothing to compare' } ] : [] ), ...( afresh.length ? [ { what: afresh.join( ', ' ), why: 'the reading its clone used is gone or was taken by other code, so it was read afresh here: timed motion and what the draft draws at random can differ for that alone' } ] : [] ) ] }, { lines: o.lines ?? 25 } );
 	const file = path.join( store, 'kept', 'kept.txt' );
 	fs.writeFileSync( file, `${ Object.entries( surfaces ).flatMap( ( [ key, s ] ) => s.changes.map( ( c ) => changeLine( key, c ) ) ).join( '\n' ) }\n` );
 	const differ = Object.values( surfaces ).filter( ( s ) => s.changes.length ).length;
