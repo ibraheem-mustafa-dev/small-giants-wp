@@ -53,8 +53,15 @@ if ( ! function_exists( 'wp_get_global_settings' ) ) {
 	}
 }
 
+if ( ! function_exists( 'esc_attr' ) ) {
+	function esc_attr( $text ) {
+		return htmlspecialchars( (string) $text, ENT_QUOTES );
+	}
+}
+
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-colour-wcag.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-surface-tone.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-tokens.php';
 
 $pass = 0;
 $fail = 0;
@@ -98,15 +105,17 @@ $mp_section     = substr( $mp_section_raw, 0, (int) strrpos( $mp_section_raw, "\
  * Run the nav-drawer tone section against a fill + attributes and return the
  * resulting $sgs_nd_tone_class.
  *
- * @param string $code            The PHP text of the tone section.
- * @param string $sgs_nd_fill_css The resolved fill CSS value (as computed
- *                                 earlier in the real file — the exact input
- *                                 this section consumes).
- * @param array  $attributes      The drawer attributes (surfaceOpacity only).
+ * @param string $code          The PHP text of the tone section.
+ * @param string $drawer_bg_raw The raw drawerBg attribute value. The real file
+ *                               derives the painted value from it before this
+ *                               section, and the section consumes both.
+ * @param array  $attributes    The drawer attributes (surfaceOpacity only).
  * @return string The resulting tone class.
  */
-function run_nd_tone( string $code, string $sgs_nd_fill_css, array $attributes ): string {
-	$sgs_nd_tone_class = '';
+function run_nd_tone( string $code, string $drawer_bg_raw, array $attributes ): string {
+	$sgs_nd_tone_class     = '';
+	$drawer_bg_paint       = sgs_colour_value( $drawer_bg_raw );
+	$drawer_text_effective = '';
 	eval( $code ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI harness evaluating the extracted render.php section.
 	return $sgs_nd_tone_class;
 }
@@ -122,6 +131,7 @@ function run_nd_tone( string $code, string $sgs_nd_fill_css, array $attributes )
  */
 function run_mp_tone( string $code, string $panel_bg_raw, array $attributes ): string {
 	$sgs_mp_tone_class = '';
+	$sgs_mm_in_drawer  = false;
 	eval( $code ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI harness evaluating the extracted render.php section.
 	return $sgs_mp_tone_class;
 }

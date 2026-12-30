@@ -89,7 +89,7 @@ $check( in_array( 'transform', $lp, true ) && in_array( 'opacity', $lp, true ), 
 $fade = Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'opacity' => 0.8 ) ) ) ), '.sgs-m-test', array( 'block' => 'sgs/button', 'target' => 'root' ) );
 $fp   = $properties( $fade['css'] );
 $check( ! in_array( 'opacity', $fp, true ) && in_array( 'translate', $fp, true ), 'a hover opacity leaves opacity to the owner property and keeps translate (list: ' . implode( ', ', $fp ) . ')' );
-$check( array( 'transform', 'opacity' ) === array_map( static fn( $e ) => strtok( $e, ' ' ), Base::entries( 'sgs/button', 'root', array( 'translate' ) ) ), 'entries() drops exactly the channels it is given' );
+$check( array( 'transform', 'opacity', 'gap' ) === array_map( static fn( $e ) => strtok( $e, ' ' ), Base::entries( 'sgs/button', 'root', array( 'translate' ) ) ), 'entries() drops exactly the channels it is given' );
 
 // Every block the generator finds is covered, not only the button.
 $modal = Emitter::emit( $hover, '.sgs-m-test', array( 'block' => 'sgs/modal', 'target' => 'dialog' ) );
@@ -193,9 +193,12 @@ $menu_attrs = array( 'itemColourHover' => 'primary', 'itemPaddingShiftHover' => 
 $item_sel   = '.sgs-m-test .sgs-nav-drawer-menu__item';
 $item_ctx   = array( 'block' => 'sgs/nav-drawer-menu', 'target' => 'item', 'attributes' => $menu_attrs );
 $own        = Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'duration' => 250, 'easing' => 'linear', 'paintDuration' => 200, 'paintEasing' => 'ease' ) ) ) ), $item_sel, $item_ctx )['css'];
-$check( str_contains( $own, '.sgs-m-test.sgs-m-test.sgs-m-test .sgs-nav-drawer-menu__link{transition:' ) && str_contains( $own, 'color 200ms ease 0ms' ), 'the link takes the item part\'s paint timing' );
+$check( str_contains( $own, '.sgs-m-test.sgs-m-test.sgs-m-test .sgs-nav-drawer-menu__box{transition:border-color 200ms ease 0ms, color 200ms ease 0ms;}' ), 'the item\'s box, which the link takes its colour from, takes the item part\'s paint timing' );
 $check( str_contains( $own, '.sgs-nav-drawer-menu__link-text{transition:translate 250ms linear 0ms;}' ), 'the label takes the item part\'s movement timing' );
-$check( str_contains( $own, 'background-color var(--sgs-nav-item-motion' ), 'the link keeps its stylesheet entry for a property the instance does not paint' );
+// The box also changes at the item's speed for what the motion does not time (sgs_nav_item_speed_css), so a hover
+// opacity on the item must keep its entry when the motion rule replaces the box's transition list.
+$faded = Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'paintDuration' => 200 ) ) ) ), $item_sel, array( 'attributes' => $menu_attrs + array( 'itemOpacityHover' => 0.5 ) ) + $item_ctx )['css'];
+$check( 1 === preg_match( '/__box\{transition:[^}]*\bopacity\b/', $faded ), 'the box keeps a transition for a property the motion does not time (a hover opacity)' );
 $own_pseudo = Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'paintDuration' => 200 ) ) ) ), '.sgs-m-test .sgs-cart__panel-checkout', array( 'block' => 'sgs/cart', 'target' => 'checkout', 'attributes' => array( 'checkoutBgHover' => 'x' ) ) )['css'];
 $check( ! str_contains( $own_pseudo, '__panel-checkout .sgs-cart__panel-checkout' ), 'a part that paints itself is never written as its own descendant' );
 $check( ! str_contains( Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'scale' => 1.1 ) ) ) ), $item_sel, $item_ctx )['css'], '__link' ), 'negative control: a state that sets no timing writes nothing inside the part' );

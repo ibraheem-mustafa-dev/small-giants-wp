@@ -57,14 +57,32 @@ $ok( 1 === preg_match( '/^<div class="sgs-container__image-bg sgs-container__lot
 $ok( 1 === substr_count( $html, 'sgs-container__image-bg' ), 'only the holder carries the part class, so the motion renderer stamps the layer on it alone' );
 $ok( '<div class="sgs-container__image-bg sgs-container__lottie-bg" aria-hidden="true"></div>' === Holder::holder( '' ), 'with no image the holder is still printed, empty, so the layer has an element' );
 
-$hero_src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/hero/render.php' );
-$ok( false !== strpos( $hero_src, '<div class="sgs-hero__bg-img sgs-hero__background sgs-container__lottie-bg" aria-hidden="true">' ) && false !== strpos( $hero_src, "'no_background_holder' => true" ), 'the hero prints the holder under its own background class and turns the wrapper holder off' );
+// The shared background element is itself the holder (SGS_Background_Media): render the real blocks and read it.
+$render = static function ( string $slug, array $attrs ): string {
+	$file = tempnam( sys_get_temp_dir(), 'sgslt' );
+	file_put_contents( $file, json_encode( (object) $attrs ) );
+	$harness = dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php';
+	$out     = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug ' . escapeshellarg( $slug ) . ' --attrs-file ' . escapeshellarg( $file ) );
+	unlink( $file );
+	$decoded = json_decode( $out, true );
+	return is_array( $decoded ) && ! empty( $decoded['ok'] ) ? (string) $decoded['html'] : '';
+};
+$picture = array(
+	'backgroundSource' => array(
+		'desktop' => array( 'kind' => 'image', 'id' => 0, 'url' => 'https://example.com/bg.jpg', 'width' => 1600, 'height' => 900 ),
+	),
+);
+$holder_open = '<div class="sgs-bg-media sgs-container__lottie-bg" aria-hidden="true">';
+foreach ( array( 'sgs/container', 'sgs/hero' ) as $slug ) {
+	$with = $render( $slug, $picture + $layer( 'background', 'lottie' ) );
+	$ok( 1 === substr_count( $with, 'sgs-container__lottie-bg' ) && 1 === preg_match( '/' . preg_quote( $holder_open, '/' ) . '<picture\b[^>]*><img src="https:\/\/example\.com\/bg\.jpg"/', $with ), "$slug: one holder, the background element itself, with the image inside as poster" );
+	$without = $render( $slug, $picture );
+	$ok( false !== strpos( $without, 'sgs-bg-media' ) && false === strpos( $without, 'sgs-container__lottie-bg' ), "$slug: with no lottie layer the background is not a holder" );
+}
+$ok( false !== strpos( $render( 'sgs/container', $layer( 'background', 'lottie' ) ), $holder_open . '</div>' ), 'sgs/container: with no image the holder is still printed, empty, so the layer has an element' );
 
 $css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/fx-lottie.css' );
 $ok( 1 === preg_match( '/\.sgs-container__lottie-bg > \.sgs-container__lottie-poster \{[^}]*object-position: inherit;/', $css ), 'fx-lottie.css fills the poster and passes it the holder\'s focal point' );
-
-$wrapper = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-sgs-container-wrapper.php' );
-$ok( false !== strpos( $wrapper, 'Sgs_Motion_Background_Lottie::holder( $bg_img_html )' ) && false !== strpos( $wrapper, '$has_bg_lottie_layer ? \\SGS\\Blocks\\Motion\\Sgs_Motion_Background_Lottie::POSTER_CLASS' ), 'the container wrapper prints the holder and builds the image with the poster class when the layer is present' );
 
 echo "\n$pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

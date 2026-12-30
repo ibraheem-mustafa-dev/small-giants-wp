@@ -217,8 +217,8 @@ ok( array() === $decls_empty['normal'] && array() === $decls_empty['hover'], 'no
 // =====================================================================================
 
 $wrapper_src  = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-sgs-container-wrapper.php' );
-$start_anchor = '// HOVER-state outer shadow colour (Rule 31, 2026-08-22)';
-$end_anchor   = '// MEDIA LAYER scoped rule (Phase 1, 2026-08-08)';
+$start_anchor = '// HOVER-state outer shadow (Rule 31, 2026-08-22)';
+$end_anchor   = '// Background scoped rules: media layer';
 $start_pos    = strpos( $wrapper_src, $start_anchor );
 $end_pos      = strpos( $wrapper_src, $end_anchor );
 ok( false !== $start_pos && false !== $end_pos && $end_pos > $start_pos, 'wrapper hover-branch anchors found in the real source (extraction is sound)' );
@@ -233,6 +233,7 @@ $branch_code = substr( $branch_code, 0, $last_brace + 1 );
 function run_wrapper_branch( string $code, string $shadow, string $shadow_colour, ?string $shadow_colour_hover, array $attributes, ?string $block_name ): string {
 	$responsive_css = '';
 	$uid            = 'fixtureuid';
+	$shadow_hover   = ''; // No explicit hover SHAPE: these cases exercise the hover colour.
 	$block          = $block_name ? (object) array() : null;
 	if ( $block_name ) {
 		// A minimal object that responds `instanceof \WP_Block` is not possible without the

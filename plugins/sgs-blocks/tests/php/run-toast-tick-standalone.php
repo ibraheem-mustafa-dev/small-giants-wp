@@ -32,9 +32,11 @@ function sgs_get_lucide_icon( $name ) {
 	return '<svg data-icon="' . $name . '"></svg>';
 }
 function wp_get_global_settings( $path = array() ) {
-	return array( 'custom' ) === $path ? $GLOBALS['sgs_custom'] : array();
+	// The shared reader asks for the whole tree and indexes `custom` itself.
+	return array() === $path ? array( 'custom' => $GLOBALS['sgs_custom'] ) : array();
 }
 
+require dirname( __DIR__, 2 ) . '/includes/helpers-global-settings.php';
 require dirname( __DIR__, 2 ) . '/includes/class-sgs-toast.php';
 
 \SGS\Blocks\Sgs_Toast::request();

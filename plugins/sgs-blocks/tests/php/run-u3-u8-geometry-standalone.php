@@ -119,7 +119,7 @@ ok( false !== strpos( $render, "\$anchor_offset_raw    = \$attributes['anchorOff
 require_once $plugin . '/includes/class-sgs-breakpoints.php';
 require_once $plugin . '/includes/helpers-responsive.php';
 require_once $plugin . '/includes/helpers-shadow-layers.php';
-$edge_section = section( $render, '// ── Default edge (Bean, 2026-09-24).', '// ── Background image media layer' );
+$edge_section = section( $render, '// ── Default edge (Bean, 2026-09-24).', '// ── Background element and overlay' );
 ok( '' !== $edge_section, 'the default-edge section is found' );
 $run_edge = function ( array $attributes, string $modality ) use ( $edge_section ): string {
 	$css                    = '';
@@ -202,7 +202,7 @@ $nbm_render = (string) file_get_contents( $plugin . '/src/blocks/nav-bar-menu/re
 ok( false !== strpos( $nbm_render, "array( 'start', 'center', 'end', 'page-centred', 'full-width' ), true )" ), 'the dropdown align allow-list matches the JSON enum' );
 
 $md = (string) file_get_contents( $plugin . '/src/shared/nav-interactivity/mega-disclosure.js' );
-ok( false !== strpos( $md, "root.closest( '.sgs-site-header' ) || root.closest( '.sgs-site-header-row' )" ) && false !== strpos( $md, "'--sgs-mm-panel-top'," ), 'repositionPanel publishes the header bottom for both kinds' );
+ok( 1 === preg_match( "#root\.closest\( '\.sgs-site-header' \)\s*\|\|\s*root\.closest\( '\.sgs-site-header-row' \)#", $md ) && false !== strpos( $md, "'--sgs-mm-panel-top'," ), 'repositionPanel publishes the header bottom for both kinds' );
 ok( false !== strpos( $md, "root.style.setProperty(\r\n\t\t\t'--sgs-mm-bridge-h'," ) || false !== strpos( $md, "root.style.setProperty(\n\t\t\t'--sgs-mm-bridge-h'," ), 'the bridge height is published on the disclosure root' );
 
 ok( false !== strpos( $md, 'const pageWidth = document.documentElement.clientWidth;' ) && false === strpos( $md, 'viewportBounds( window.innerWidth )' ), 'panels centre on the visible page width, not one that includes the scrollbar (live: 7px off centre)' );

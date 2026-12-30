@@ -165,7 +165,7 @@ ok(
 	'NEGATIVE CONTROL (unchanged from input): the tablet tier, where Transparent was already off, stays off'
 );
 ok(
-	false === strpos( $fade_mixed['css'], '@media (min-width:768px) and (max-width:1023.98px)' ),
+	false === strpos( $fade_mixed['css'], '@media(min-width:768px) and (max-width:1023.98px)' ),
 	'NEGATIVE CONTROL: the tablet media block, where Transparent is off, gets no fade rule at all'
 );
 
@@ -212,9 +212,9 @@ ok( false === $off_none['explicit'], 'NEGATIVE CONTROL: nothing set leaves the s
 // Mixed tiers: the tablet tier (Transparent off) gets the explicit-only rule in
 // its own media block while desktop/mobile keep the full set, each rule inside
 // its own non-overlapping range.
-$desk_media   = '@media (min-width:' . ( SGS_Breakpoints::TABLET_MAX + 1 ) . 'px)';
-$tab_media    = '@media (min-width:' . ( SGS_Breakpoints::MOBILE_MAX + 1 ) . 'px) and (max-width:' . SGS_Breakpoints::TABLET_MAX . 'px)';
-$mob_media    = '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px)';
+$desk_media   = '@media(min-width:' . ( SGS_Breakpoints::TABLET_MAX + 1 ) . 'px)';
+$tab_media    = '@media(min-width:' . ( SGS_Breakpoints::MOBILE_MAX + 1 ) . 'px) and (max-width:' . SGS_Breakpoints::TABLET_MAX . SGS_Breakpoints::UPPER_FRACTION . 'px)';
+$mob_media    = '@media(max-width:' . SGS_Breakpoints::MOBILE_MAX . SGS_Breakpoints::UPPER_FRACTION . 'px)';
 $full_decls   = 'background:' . $surface_fb . ' !important;color:#ffffff !important;';
 $mixed_set    = sgs_header_scrolled_colour_css( $root_sel, array( 'textColourScrolled' => '#ffffff' ), $mixed_tiers );
 ok( false !== strpos( $mixed_set['css'], $desk_media . '{' . $scrolled_sel . '{' . $full_decls . '}}' ), 'mixed tiers: the Transparent-on desktop rule keeps the surface fallback, inside the desktop range' );
@@ -252,7 +252,7 @@ ok( $scrolled_sel . '{' . $full_decls . '}' === $cr26_all['css'], 'CR26: Transpa
 // CR26 (c): NEGATIVE CONTROL — the pre-fix output (desktop rule unwrapped, the
 // tablet override in a max-width block) must trip assertion (a).
 $old_output = $scrolled_sel . '{' . $full_decls . '}'
-	. '@media (max-width:' . SGS_Breakpoints::TABLET_MAX . 'px){' . $scrolled_sel . '{color:#ffffff !important;}}';
+	. '@media(max-width:' . SGS_Breakpoints::TABLET_MAX . SGS_Breakpoints::UPPER_FRACTION . 'px){' . $scrolled_sel . '{color:#ffffff !important;}}';
 ok( true === bg_applies_outside_desktop( $old_output, $scrolled_sel, $desk_media ), 'NEGATIVE CONTROL: the old unwrapped output is caught by the CR26 assertion' );
 
 echo "\n" . $pass . '/' . ( $pass + $fail ) . " passed\n";

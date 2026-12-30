@@ -69,7 +69,7 @@ ok( false !== strpos( $burger, '.u .sgs-nav-bar-menu__burger{width:30px;height:3
 $burger_default = sgs_nav_bar_menu_trigger_css( array(), '.u' );
 ok( false !== strpos( $burger_default, 'width:44px;height:44px;min-width:44px;min-height:44px;--sgs-burger-tap-min:0px;' ), 'burger: the 44px default prints its own size, so the hit area is the 44px box' );
 $burger_tier = sgs_nav_bar_menu_trigger_css( array( 'burgerWidth' => array( 'mobile' => '30px' ) ), '.u' );
-ok( false !== strpos( $burger_tier, '@media (max-width:767.98px){.u .sgs-nav-bar-menu__burger{width:30px;height:44px;min-width:30px;min-height:44px;--sgs-burger-tap-min:0px;}}' ), 'burger: a mobile-only width prints the flag with that tier\'s rule' );
+ok( false !== strpos( $burger_tier, '@media(max-width:767.98px){.u .sgs-nav-bar-menu__burger{width:30px;height:44px;min-width:30px;min-height:44px;--sgs-burger-tap-min:0px;}}' ), 'burger: a mobile-only width prints the flag with that tier\'s rule' );
 
 // Caret size: the sub-toggle hit area flag follows it.
 $caret = sgs_nav_menu_caret_css( '.u', 'sgs-nav-bar-menu', array( 'submenuCaretSize' => '12px' ) );

@@ -62,7 +62,7 @@ $scope_of = static function ( string $html ): string {
 $markups = array();
 
 // 1. The declarations come from the shipped block.json files.
-$check( array( 'invalid', 'step-changed', 'success' ) === Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/form' ), 'sgs/form declares invalid, step-changed and success: ' . json_encode( Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/form' ) ) );
+$check( array( 'invalid', 'step-changed', 'success', 'arrived' ) === Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/form' ), 'sgs/form declares invalid, step-changed, success and arrived: ' . json_encode( Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/form' ) ) );
 $check( array( 'step-changed' ) === Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/choice-flow' ), 'sgs/choice-flow declares step-changed: ' . json_encode( Sgs_Motion_Trigger_Open_State::declared_states( 'sgs/choice-flow' ) ) );
 
 // 2. A declared form state emits; an undeclared one is refused (negative control).

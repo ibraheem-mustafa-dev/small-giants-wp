@@ -52,7 +52,7 @@ $collected = static function (): string {
 $parse = static function ( string $css ): array {
 	$by_index = array();
 	$counts   = array();
-	$media    = array( 'tablet' => '1023', 'mobile' => '767' );
+	$media    = array( 'tablet' => '1023\\.98', 'mobile' => '767\\.98' );
 	foreach ( $media as $tier => $px ) {
 		$pattern = '/@media ?\(max-width:' . $px . 'px\)\{([^{}]+)\{([^{}]*)\}\}/';
 		if ( preg_match_all( $pattern, $css, $m, PREG_SET_ORDER ) ) {

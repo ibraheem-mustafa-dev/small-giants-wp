@@ -121,8 +121,12 @@ ok( false !== strpos( $css_client_blur, '--sgs-scrim-opacity:0.5' ), 'client set
 
 // ── Open selector — the MODAL form, never [open] (server always emits a literal
 // `open` attribute for the no-JS fallback, so `[open]` would match that too) ───
-ok( false !== strpos( $css_overlay_default, ':has(.sgs-ps-abcd1234:modal)' ), 'the open selector is the block uid + :modal, not [open]' );
-ok( false === strpos( $css_overlay_default, '[open]' ), 'the open selector never uses [open] — it would match the always-present no-JS-fallback attribute' );
+$open_selector = static function (): string {
+	preg_match( '/data-sgs-scrim-open="([^"]*)"/', sgs_scrim_queue()['sgs-ps-abcd1234'] ?? '', $m );
+	return $m[1] ?? '';
+};
+ok( '.sgs-ps-abcd1234:modal' === $open_selector(), 'the open selector is the block uid + :modal, not [open]' );
+ok( false === strpos( $css_overlay_default . $open_selector(), '[open]' ), 'the open selector never uses [open] — it would match the always-present no-JS-fallback attribute' );
 
 // ── Spec 32: no inline style attribute is written by the extracted section ──────
 ok( false === strpos( $section, 'style="' ), 'the scrim section writes no inline style attribute (Spec 32)' );
@@ -136,7 +140,7 @@ $bypass_selector = str_replace(
 );
 ok( $bypass_selector !== $section, 'negative control A: the open-selector text was actually mutated' );
 list( , $bypass_css ) = run_ps_scrim( $bypass_selector, true, 'full-screen-overlay', array() );
-ok( false !== strpos( $bypass_css, '[open]' ), 'negative control A: with :modal swapped for [open], the CSS DOES contain [open] (so the "never uses [open]" test above can fail)' );
+ok( false !== strpos( $open_selector(), '[open]' ), 'negative control A: with :modal swapped for [open], the selector DOES contain [open] (so the "never uses [open]" test above can fail)' );
 
 // B: the per-setting `empty()` check is dropped, so a mode default would ALWAYS
 // override a client's own value rather than yielding to it.

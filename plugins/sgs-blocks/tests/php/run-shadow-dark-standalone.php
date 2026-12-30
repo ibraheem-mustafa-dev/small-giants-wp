@@ -27,12 +27,15 @@ if ( ! function_exists( 'esc_attr' ) ) {
 $GLOBALS['sgs_test_presets'] = array();
 $GLOBALS['sgs_test_hover_map'] = array();
 if ( ! function_exists( 'wp_get_global_settings' ) ) {
-	function wp_get_global_settings( array $path ) {
-		if ( 'custom' === $path[0] && 'shadowHover' === ( $path[1] ?? null ) ) {
-			return $GLOBALS['sgs_test_hover_map'];
-		}
-		if ( 'custom' === $path[0] ) {
-			return $GLOBALS['sgs_test_site_colour'] ?? null;
+	function wp_get_global_settings( array $path = array() ) {
+		// No path: the whole tree, from which sgs_global_custom_setting() reads `custom.<key>`.
+		if ( array() === $path ) {
+			return array(
+				'custom' => array(
+					'shadowHover'  => $GLOBALS['sgs_test_hover_map'],
+					'shadowColour' => $GLOBALS['sgs_test_site_colour'] ?? null,
+				),
+			);
 		}
 		return $GLOBALS['sgs_test_presets'];
 	}

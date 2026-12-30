@@ -235,7 +235,7 @@ $content_attrs = array(
 $section_html = SGS_Container_Wrapper::render( $section_attrs, null, '<p>inner</p>', 'section' );
 
 contains( $section_html, '<style id="sgs-container-', 'section: scoped <style> tag present' );
-contains( $section_html, '<section class="sgs-container sgs-container--flex sgs-container-', 'section: exact class list (a horizontal padding replaces the has-global-padding gutter, then the layout class, then the uid)' );
+contains( $section_html, '<section class="sgs-container sgs-band-gutter sgs-container--flex sgs-container-', 'section: exact class list (a horizontal padding replaces has-global-padding and keeps the core nesting reset through sgs-band-gutter, then the layout class, then the uid)' );
 contains( $section_html, '>.sgs-container__inner{padding-top:40px;padding-right:20px;padding-bottom:40px;padding-left:20px;}', 'section: base spacing golden rule (the padding paints the content band)' );
 contains( $section_html, '{max-width:1200px;margin-inline:auto}', 'section: base outer max-width golden rule' );
 contains( $section_html, '>.sgs-container__inner{max-width:var(--wp--style--global--content-size,1200px);margin-inline:auto}', 'section: base content-band golden rule' );
@@ -251,7 +251,7 @@ $layout_html = SGS_Container_Wrapper::render( $layout_attrs, null, '<p>cols</p>'
 // 'layout' renders <section> here exactly like 'section' and 'content' do.
 contains( $layout_html, '<section class="sgs-container has-global-padding sgs-container--grid sgs-container-', 'layout: exact class list (the sgs-cols-* shorthand classes are gone; the tier counts are @media rules)' );
 not_contains( $layout_html, 'sgs-cols-', 'layout: no sgs-cols-* shorthand class' );
-contains( $layout_html, '@media (max-width:1023.98px){', 'layout: default tablet column count is a scoped @media rule' );
+contains( $layout_html, '@media(max-width:1023.98px){', 'layout: default tablet column count is a scoped @media rule' );
 contains( $layout_html, '>.sgs-container__inner{padding-top:32px;padding-bottom:32px;}', 'layout: base spacing golden rule (top+bottom only, on the content band)' );
 contains( $layout_html, '{max-width:960px;margin-inline:auto}', 'layout: base outer max-width golden rule' );
 contains( $layout_html, '>.sgs-container__inner{max-width:var(--wp--style--global--wide-size,1400px);margin-inline:auto}', 'layout: base content-band golden rule (wide token)' );
@@ -281,10 +281,16 @@ $band_attrs = array(
 );
 $band_html = SGS_Container_Wrapper::render( $band_attrs, null, '<p>x</p>', 'layout' );
 preg_match( '/sgs-container-([0-9a-f]{8})/', $band_html, $band_uid );
-$band_sel = '.sgs-container-' . ( $band_uid[1] ?? '' ) . '>.sgs-container__inner';
-contains( $band_html, $band_sel . '{max-width:1320px;padding-right:40px;padding-left:40px;}', 'band padding: the cap and the desktop padding share the band rule' );
-contains( $band_html, '@media (max-width:1023.98px){' . $band_sel . '{padding-right:32px;padding-left:32px;}', 'band padding: the tablet tier paints the band' );
-contains( $band_html, '@media (max-width:767.98px){' . $band_sel . '{padding-right:20px;padding-left:20px;}', 'band padding: the mobile tier paints the band' );
+// The band's cap and padding print under classes shared by every container with the same declarations.
+preg_match( '/<section class="[^"]*\b(sgs-band-cap-[0-9a-f]{8})\b/', $band_html, $band_cap );
+preg_match( '/<section class="[^"]*\b(sgs-band-pad-[0-9a-f]{8})\b/', $band_html, $band_pad );
+ok( isset( $band_cap[1], $band_pad[1] ), 'band padding: the container carries its shared cap and padding classes' );
+$band_cap_sel = '.' . ( $band_cap[1] ?? 'missing' ) . '>.sgs-container__inner';
+$band_sel     = '.' . ( $band_pad[1] ?? 'missing' ) . '>.sgs-container__inner';
+contains( $band_html, $band_cap_sel . '{max-width:1320px;}', 'band padding: the cap paints the band' );
+contains( $band_html, $band_sel . '{padding-right:40px;padding-left:40px;}', 'band padding: the desktop padding paints the band' );
+contains( $band_html, '@media(max-width:1023.98px){' . $band_sel . '{padding-right:32px;padding-left:32px;}', 'band padding: the tablet tier paints the band' );
+contains( $band_html, '@media(max-width:767.98px){' . $band_sel . '{padding-right:20px;padding-left:20px;}', 'band padding: the mobile tier paints the band' );
 not_contains( $band_html, '.sgs-container-' . ( $band_uid[1] ?? '' ) . '{padding', 'band padding: the outer element carries no padding' );
 not_contains( $band_html, 'has-global-padding', 'band padding: a horizontal padding replaces the gutter class' );
 
@@ -387,6 +393,10 @@ $uid_variant     = extract_uid( $render_variant );
 
 ok( '' !== $uid_variant, 'uid-variance: variant render produced a uid' );
 ok( $uid_a !== $uid_variant, 'uid-variance: changing a single attribute (gap 24px→32px) changes the uid (' . $uid_a . ' !== ' . $uid_variant . ')' );
+
+$bg_section_html = SGS_Container_Wrapper::render( $bg_attrs, null, '<p>x</p>', 'section' );
+$bg_layout_html  = SGS_Container_Wrapper::render( $bg_attrs, null, '<p>x</p>', 'layout' );
+$bg_content_html = SGS_Container_Wrapper::render( $bg_attrs, null, '<p>x</p>', 'content' );
 
 // KIND is not part of the uid basis ($attributes+anchor only), so identical
 // attrs under different KINDs share a uid even where the markup differs.

@@ -87,7 +87,7 @@ ok( array() === sgs_border_box_decls( array( 'top' => array( 'x' ) ), '' ), 'box
 // borderWidth {top,left} + borderColour, borderStyle left at its '' default.
 $src   = (string) file_get_contents( $plugin . '/src/blocks/container/render.php' );
 $start = strpos( $src, '// ── Wrapper border' );
-$end   = strpos( $src, '// ── Text align' );
+$end   = strpos( $src, '// Text alignment per breakpoint' );
 ok( false !== $start && false !== $end, 'container: border section markers found' );
 $segment = substr( $src, (int) $start, (int) $end - (int) $start );
 $run_container = static function ( array $attributes ) use ( $segment ): string {

@@ -162,7 +162,7 @@ ok(
 );
 ok(
 	$has( $view_js, 'closeOnBackdrop( event )' )
-		&& $has( $view_js, "target.closest( '.sgs-gallery__lightbox-img, .sgs-gallery__lightbox-caption, .sgs-gallery__lightbox-counter, button' )" )
+		&& 1 === preg_match( "/target\.closest\(\s*'\.sgs-gallery__lightbox-img, \.sgs-gallery__lightbox-caption, \.sgs-gallery__lightbox-counter, button'\s*\)/", $view_js )
 		&& $has( $view_js, 'dialogEl.close();' ),
 	'view.js closes only when the click missed the image, caption, counter and every button, via dialog.close()'
 );
@@ -181,8 +181,11 @@ ok(
 );
 ok( ! $has( $style_css, "max-width:  90vw;\n\tmax-height: 80vh;" ), 'NEGATIVE CONTROL shape: the old uncapped 90vw image rule is gone' );
 $mobile_block = '';
-if ( preg_match( '/@media ?\( max-width: 767.98px \) \{(.*?)\n\}/s', $style_css, $m ) ) {
-	$mobile_block = $m[1];
+preg_match_all( '/@media ?\( max-width: 767.98px \) \{(.*?)\n\}/s', $style_css, $m );
+foreach ( $m[1] as $media_body ) {
+	if ( false !== strpos( $media_body, '.sgs-gallery__lightbox' ) ) {
+		$mobile_block .= $media_body;
+	}
 }
 ok(
 	$has( $mobile_block, 'bottom:    16px;' ) && $has( $mobile_block, 'top:       auto;' ) && $has( $mobile_block, 'transform: none;' ),

@@ -75,14 +75,22 @@ ok( '' !== $old, 'the pre-change wrapper is readable for the negative controls' 
  * @return callable|null fn( array $attributes, string $sel ): string CSS.
  */
 function runner( string $src ) {
-	$has   = section( $src, '$sgs_tier_object_has_value = static function', "\n\t\t\t\t};" );
-	$centre = section( $src, "if ( '' !== \$band_obj_sel && \$sgs_tier_object_has_value( \$attributes['contentWidth'] ?? null ) ) {", '// OUTER shadow' );
+	$has = section( $src, '$sgs_tier_object_has_value = static function', "\n\t\t\t\t};" );
+	// The current wrapper builds the band's cap rules in a closure that takes the class to print
+	// them under; the pre-change wrapper has the centring block inline.
+	$closure = section( $src, '$sgs_cw_css_for = static function', "\n\t\t\t\t};" );
+	$centre  = '' !== $closure
+		? $closure . "\n\t\t\t\t};\n\$responsive_css = '' !== \$band_obj_sel ? \$sgs_cw_css_for( \$uid ) : '';"
+		: section( $src, "if ( '' !== \$band_obj_sel && \$sgs_tier_object_has_value( \$attributes['contentWidth'] ?? null ) ) {", '// OUTER shadow' );
 	if ( '' === $has || '' === $centre ) {
 		return null;
 	}
 	$code = $has . "\n\t\t\t\t};\n" . $centre;
 	return static function ( array $attributes, string $band_obj_sel ) use ( $code ): string {
-		$responsive_css = '';
+		$responsive_css    = '';
+		$uid               = ltrim( $band_obj_sel, '.' );
+		$obj_cw_props      = array();
+		$container_queries = false;
 		eval( $code );
 		return $responsive_css;
 	};
@@ -108,8 +116,8 @@ ok( $run( $capped, $sel ) === $run_old( $capped, $sel ), 'a capped width emits e
 ok( $sel . '{margin-inline:auto}' === $run( array( 'contentWidth' => array( 'desktop' => '800px' ) ), $sel ), 'a length width centres' );
 
 // 3. Mixed tiers.
-ok( '@media (max-width:' . $tab . 'px){' . $sel . '{margin-inline:auto}}' === $run( array( 'contentWidth' => array( 'desktop' => 'full', 'tablet' => '800px' ) ), $sel ), 'full at desktop, capped at tablet: centring only from tablet down' );
-ok( $sel . '{margin-inline:auto}@media (max-width:' . $mob . 'px){' . $sel . '{margin-inline:0}}' === $run( array( 'contentWidth' => array( 'desktop' => 'wide', 'mobile' => 'full' ) ), $sel ), 'capped at desktop, full at mobile: the inherited auto margin is reset at mobile' );
+ok( SGS_Breakpoints::media_width( 'max', $tab ) . '{' . $sel . '{margin-inline:auto}}' === $run( array( 'contentWidth' => array( 'desktop' => 'full', 'tablet' => '800px' ) ), $sel ), 'full at desktop, capped at tablet: centring only from tablet down' );
+ok( $sel . '{margin-inline:auto}' . SGS_Breakpoints::media_width( 'max', $mob ) . '{' . $sel . '{margin-inline:0}}' === $run( array( 'contentWidth' => array( 'desktop' => 'wide', 'mobile' => 'full' ) ), $sel ), 'capped at desktop, full at mobile: the inherited auto margin is reset at mobile' );
 ok( $sel . '{margin-inline:auto}' === $run( array( 'contentWidth' => array( 'desktop' => 'wide', 'tablet' => 'normal' ) ), $sel ), 'capped at every tier: one base rule, no repeats' );
 
 // 4. Unset stays silent.

@@ -7,8 +7,8 @@
  *
  * render.php cannot be included whole outside WordPress (it needs block context
  * and dozens of helpers), so this runner extracts the close-control section from
- * the REAL render.php (from `$sgs_nd_allowed_close_styles` to the "Spec 35 item 18"
- * comment) and evaluates that exact text against fixtures — a change to the
+ * the REAL render.php (from `$sgs_nd_allowed_close_styles` to the chrome
+ * slots' lift, less the surface-tone sections) and evaluates that exact text against fixtures — a change to the
  * shipped code is a change to what is tested, nothing here is a copy.
  *
  * Plain PHP, no PHPUnit. Exits non-zero on any failure.
@@ -61,6 +61,14 @@ if ( ! function_exists( 'sgs_nav_shared_icon_markup' ) ) {
 
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-responsive.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-nav-accessible-label.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-close-offset.php';
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $text ) {
+		return trim( strip_tags( (string) $text ) );
+	}
+}
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-inline-formats.php';
 
 $pass = 0;
 $fail = 0;
@@ -102,15 +110,23 @@ function extract_section( string $source, string $start_marker, string $end_mark
 // A change to either shipped span is a change to what is tested here.
 $render_path    = dirname( __DIR__, 2 ) . '/src/blocks/nav-drawer/render.php';
 $current_source = (string) file_get_contents( $render_path );
-$section_a      = extract_section(
+// The drawer's surface-tone and scrollbar sections sit inside span A and are not under test
+// (run-surface-private-standalone.php runs the tone), so A is taken in two pieces.
+$section_a_style = extract_section(
 	$current_source,
 	'$sgs_nd_allowed_close_styles = array(',
+	'── Surface tone'
+);
+$section_a_size  = extract_section(
+	$current_source,
+	'// ── Close-button SIZE',
 	'$classes = array('
 );
+$section_a       = '' !== $section_a_style && '' !== $section_a_size ? $section_a_style . "\n" . $section_a_size : '';
 $section_b      = extract_section(
 	$current_source,
 	'$sgs_nd_close_label = trim(',
-	'Spec 35 item 18 — the visually-hidden note'
+	'$sgs_nd_icons_html ='
 );
 ok( '' !== $section_a && '' !== $section_b, 'both close-control sections are found in the CURRENT nav-drawer/render.php' );
 if ( '' === $section_a || '' === $section_b ) {
@@ -159,8 +175,8 @@ ok(
 	'non-modal + trigger (desktop tier, no override): hide rule emitted at BASE scope'
 );
 ok(
-	false !== strpos( $nonmodal_trigger_desktop['css'], '@media (max-width:' . SGS_Breakpoints::TABLET_MAX . 'px){.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' )
-		&& false !== strpos( $nonmodal_trigger_desktop['css'], '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' ),
+	false !== strpos( $nonmodal_trigger_desktop['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::TABLET_MAX ) . '{.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' )
+		&& false !== strpos( $nonmodal_trigger_desktop['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' ),
 	'non-modal + trigger (desktop tier, no override): the cascade also hides the × at tablet AND mobile (both inherit trigger)'
 );
 
@@ -175,11 +191,11 @@ $nonmodal_trigger_mobile = run_close_section(
 	'non-modal'
 );
 ok(
-	false !== strpos( $nonmodal_trigger_mobile['css'], '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' ),
+	false !== strpos( $nonmodal_trigger_mobile['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__close{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live] .sgs-nav-drawer__chrome--close-only{display:none;}.sgs-nav-drawer-test[data-sgs-nav-opener-live]:has(> .sgs-nav-drawer__chrome--close-only){--sgs-nd-close-room:clamp(16px, 6vw, 32px);}}' ),
 	'non-modal + trigger (mobile tier only): hide rule scoped inside the MOBILE media query'
 );
 ok(
-	false === strpos( $nonmodal_trigger_mobile['css'], '@media (max-width:' . SGS_Breakpoints::TABLET_MAX . 'px){.sgs-nav-drawer-test[data-sgs-nav-opener-live]' ),
+	false === strpos( $nonmodal_trigger_mobile['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::TABLET_MAX ) . '{.sgs-nav-drawer-test[data-sgs-nav-opener-live]' ),
 	'non-modal + trigger (mobile tier only): NO hide rule inside the TABLET media query (tablet inherited separate-x from desktop)'
 );
 
@@ -210,7 +226,7 @@ $edit_js      = (string) file_get_contents( $edit_js_path );
 $show_as_start = strpos( $edit_js, "label={ __( 'Show as', 'sgs-blocks' ) }" );
 $show_as_end   = strpos( $edit_js, '</ResponsiveOverride>', $show_as_start );
 $show_as_block = substr( $edit_js, $show_as_start, $show_as_end - $show_as_start );
-preg_match_all( '/ToggleGroupControlOption value="([a-z-]+)"/', $show_as_block, $matches );
+preg_match_all( '/ToggleGroupControlOption\s+value="([a-z-]+)"/', $show_as_block, $matches );
 $edit_js_values = $matches[1] ?? array();
 sort( $edit_js_values );
 $php_values = array( 'burger-morph', 'icon-and-text', 'separate-x', 'text-swap', 'trigger' );
@@ -228,7 +244,7 @@ ok( $edit_js_values === $php_values, 'edit.js\'s closeStyle option values are ID
 $position_start = strpos( $edit_js, "label={ __( 'Position', 'sgs-blocks' ) }", $show_as_end );
 $position_end   = strpos( $edit_js, '</ResponsiveOverride>', $position_start );
 $position_block = substr( $edit_js, $position_start, $position_end - $position_start );
-preg_match_all( '/ToggleGroupControlOption value="([a-z-]+)"/', $position_block, $position_matches );
+preg_match_all( '/ToggleGroupControlOption\s+value="([a-z-]+)"/', $position_block, $position_matches );
 $edit_js_placement_values = $position_matches[1] ?? array();
 sort( $edit_js_placement_values );
 $php_placement_values = array( 'same-slot', 'top-row-end', 'top-row-start' );
@@ -253,19 +269,19 @@ $mixed = run_close_section(
 ok( false !== strpos( $mixed['close_html'], 'sgs-nav-drawer__close-variant--text-swap' ) && false !== strpos( $mixed['close_html'], 'sgs-nav-drawer__close-variant--separate-x' ), 'desktop text-swap + mobile separate-x: BOTH variant spans render' );
 ok( false !== strpos( $mixed['css'], '.sgs-nav-drawer__close-variant--text-swap{display:inline-flex' ), 'the desktop variant shows at base scope (no media query)' );
 ok(
-	false !== strpos( $mixed['css'], '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close .sgs-nav-drawer__close-variant{display:none;}.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close .sgs-nav-drawer__close-variant--separate-x{display:inline-flex' ),
+	false !== strpos( $mixed['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close .sgs-nav-drawer__close-variant{display:none;}.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close .sgs-nav-drawer__close-variant--separate-x{display:inline-flex' ),
 	'the mobile tier hides every variant then shows only separate-x'
 );
 // §4.1 — "desktop text-swap + mobile separate-x gives a mobile computed width
 // of at least 44px": the mobile-tier width override forces the icon-only
 // square back, undoing desktop's width:auto.
 ok(
-	false !== strpos( $mixed['css'], '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;}}' ),
+	false !== strpos( $mixed['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;}}' ),
 	'mobile tier (separate-x) forces width back to the 44px square — never leaks desktop\'s width:auto'
 );
 
 $same_everywhere = run_close_section( $section, array( 'closeStyle' => array( 'desktop' => 'separate-x' ) ) );
-ok( false === strpos( $same_everywhere['css'], '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width' ), 'one style everywhere: no redundant per-tier width override emitted' );
+ok( false === strpos( $same_everywhere['css'], SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.sgs-nav-drawer-test.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width' ), 'one style everywhere: no redundant per-tier width override emitted' );
 
 // ════════════════════════════════════════════════════════════════════════════
 // Accessible name — checked across all three tiers.
@@ -375,11 +391,15 @@ ok( false !== strpos( $offset_start['css'], 'order:-1' ) && false !== strpos( $o
 // §4.10 — closeRadius.
 // ════════════════════════════════════════════════════════════════════════════
 
-$radius = run_close_section( $section, array( 'closeRadius' => array( 'desktop' => '12px' ) ) );
-ok( false !== strpos( $radius['css'], 'border-radius:12px' ), 'closeRadius emits border-radius on the close selector' );
-
-$no_radius = run_close_section( $section, array() );
-ok( false === strpos( $no_radius['css'], 'border-radius' ), 'default (empty) closeRadius emits nothing — style.css\'s existing 4px keeps applying' );
+// The × box border, radius included, is painted by the chrome stylesheet, not by render.php.
+require_once __DIR__ . '/stubs/style-engine-border-radius.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-close-icon.php';
+require_once dirname( __DIR__, 2 ) . '/includes/nav-drawer-chrome-css.php';
+$chrome_css = static function ( array $attributes ): string {
+	return sgs_nav_drawer_chrome_css( $attributes, '.t.wp-block-sgs-nav-drawer', array(), false, false );
+};
+ok( 1 === preg_match( '#\.sgs-nav-drawer__close\{[^}]*border-radius:12px#', $chrome_css( array( 'closeRadius' => array( 'desktop' => '12px' ) ) ) ), 'closeRadius emits border-radius on the close selector' );
+ok( 0 === preg_match( '#\.sgs-nav-drawer__close\{[^}]*border-radius#', $chrome_css( array() ) ), 'default (empty) closeRadius emits nothing — style.css\'s existing 4px keeps applying' );
 
 // ── Spec 32: no inline style attribute is written by this section ───────────────
 ok( false === strpos( $section, 'style="' ), 'the section writes no inline style attribute (Spec 32)' );
@@ -464,8 +484,8 @@ if ( is_callable( $sgs_nd_geometry_for_anchor ) ) {
 	ok( $sgs_nd_geometry_for_anchor( 'trigger', '', 'non-modal' ) === $sgs_nd_geometry_for_anchor( 'trigger', '', 'modal' ) && false !== strpos( $sgs_nd_geometry_for_anchor( 'trigger', '', 'modal' ), 'var(--sgs-drawer-trigger-top' ), 'modality does not change the trigger panel' );
 }
 ok( false !== strpos( $current_source, '$sgs_nd_geom_desktop = $sgs_nd_geometry_for_anchor( $sgs_nd_anchor_desktop' ) && false === strpos( $current_source, "|| 'non-modal' === \$modality ) {" ), 'every drawer, non-modal included, emits its geometry unconditionally, even with no anchor attribute set (its default differs from style.css)' );
-$store_js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/shared/nav-interactivity/store.js' );
-ok( false !== strpos( $store_js, "trigger.closest( '.sgs-site-header-row' ) || trigger" ) && false !== strpos( $store_js, "'--sgs-drawer-opener-row-bottom'," ), 'store.js measures the own header row of the burger (falling back to the burger) and writes --sgs-drawer-opener-row-bottom' );
+$store_js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/shared/nav-interactivity/drawer-control.js' );
+ok( false !== strpos( $store_js, "trigger.closest( '.sgs-site-header-row' ) || trigger" ) && false !== strpos( $store_js, "'--sgs-drawer-opener-row-bottom'," ), 'drawer-control.js measures the own header row of the burger (falling back to the burger) and writes --sgs-drawer-opener-row-bottom' );
 ok( false === strpos( $drawer_css, 'sgs-nd-header-clear' ) && false === strpos( $current_source, 'sgs-nd-header-clear' ), 'the superseded header-clearance padding is gone from style.css and render.php' );
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -478,7 +498,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-shadow-layers.php';
 $edge_start   = strpos( $current_source, '// ── Default edge (Bean, 2026-09-24).' );
-$edge_end     = strpos( $current_source, '// ── Background image media layer' );
+$edge_end     = strpos( $current_source, '// ── Background element and overlay' );
 $edge_section = ( false !== $edge_start && false !== $edge_end && $edge_end > $edge_start ) ? substr( $current_source, $edge_start, $edge_end - $edge_start ) : '';
 ok( '' !== $edge_section, 'the default-edge section is found in the CURRENT render.php' );
 $run_edge     = function ( array $attributes, string $modality ) use ( $edge_section ): string {
@@ -512,7 +532,7 @@ $edge_mixed = $run_edge(
 	),
 	'modal'
 );
-ok( false !== strpos( $edge_mixed, '@media (max-width:' . SGS_Breakpoints::MOBILE_MAX . 'px){.t.wp-block-sgs-nav-drawer{box-shadow:none;border-radius:0;border:0;box-sizing:border-box;}}' ), 'mixed tiers: a modal full-screen mobile tier resets the card edge' );
+ok( false !== strpos( $edge_mixed, SGS_Breakpoints::media_width( 'max', SGS_Breakpoints::MOBILE_MAX ) . '{.t.wp-block-sgs-nav-drawer{box-shadow:none;border-radius:0;border:0;box-sizing:border-box;}}' ), 'mixed tiers: a modal full-screen mobile tier resets the card edge' );
 $radius_pos = strpos( $current_source, '$border = sgs_border_element_decls(' );
 ok( false !== $radius_pos && $edge_start < $radius_pos, 'the default edge is emitted BEFORE the operator radius rule, so an operator radius wins by source order' );
 

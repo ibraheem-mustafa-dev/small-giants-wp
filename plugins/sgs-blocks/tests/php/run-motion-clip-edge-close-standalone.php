@@ -58,7 +58,7 @@ $close_css = static function ( array $from, array $to, array $close, array $devi
 
 /** The declarations of the base rule (tier desktop) or a media tier, as prop => value. */
 $tier_decls = static function ( string $css, string $tier ): array {
-	$px = array( 'tablet' => '1023', 'mobile' => '767' );
+	$px = array( 'tablet' => '1023.98', 'mobile' => '767.98' );
 	if ( 'desktop' === $tier ) {
 		$css  = preg_replace( '/@media ?\([^)]*\)\{[^{}]*\{[^{}]*\}\}/', '', $css );
 		$body = preg_match( '/' . preg_quote( SEL, '/' ) . '\{([^{}]*)\}/', $css, $m ) ? $m[1] : '';

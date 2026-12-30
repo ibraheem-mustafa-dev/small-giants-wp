@@ -66,7 +66,7 @@ ok( 'badgeLetterSpacing' === ( $json['supports']['sgs']['elements']['badge']['at
 
 // The inspector's "Count badge text" panel offers it.
 $edit = (string) file_get_contents( $root . '/src/blocks/cart/edit.js' );
-ok( 1 === preg_match( '/prefix="badge"\s+showWeight\s+showStyle=\{ false \}\s+showLineHeight=\{ false \}\s+showLetterSpacing\s*\/>/', $edit ), 'the badge text panel shows the letter spacing control' );
+ok( 1 === preg_match( '/prefix="badge"[^\/<]*\sshowLetterSpacing\b[^\/<]*\/>/', $edit ), 'the badge text panel shows the letter spacing control' );
 
 // Printed on the badge, only when set.
 ok( false === strpos( cart_css( $root, array() ), 'letter-spacing' ), 'unset: the badge prints no letter-spacing' );

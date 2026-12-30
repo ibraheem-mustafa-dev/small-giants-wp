@@ -123,7 +123,7 @@ const GOLDEN = <<<'JSON'
 		}
 	},
 	"uniform-devices": {
-		"css": ".sgs-m-test{--sgs-me-from-s:0.9;--sgs-me-dur:400ms;--sgs-me-ease:ease-out;}@media (max-width:1023.98px){.sgs-m-test{--sgs-me-from-s:0.95;}}@media (max-width:767.98px){.sgs-m-test{--sgs-me-from-s:0.98;}}",
+		"css": ".sgs-m-test{--sgs-me-from-s:0.9;--sgs-me-dur:400ms;--sgs-me-ease:ease-out;}@media(max-width:1023.98px){.sgs-m-test{--sgs-me-from-s:0.95;}}@media(max-width:767.98px){.sgs-m-test{--sgs-me-from-s:0.98;}}",
 		"attrs": {
 			"data-sgs-me": "scroll scale"
 		}
@@ -142,7 +142,7 @@ const GOLDEN = <<<'JSON'
 		}
 	},
 	"hover": {
-		"css": ".sgs-m-test{--sgs-mh-to-s:1.05;--sgs-mh-to-ty:-4px;transition:--sgs-mh-s 200ms var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, --sgs-mh-ty 200ms var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, background-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, border-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, box-shadow var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms;}@media (max-width:767.98px){.sgs-m-test{--sgs-mh-to-s:1.02;}}",
+		"css": ".sgs-m-test{--sgs-mh-to-s:1.05;--sgs-mh-to-ty:-4px;transition:--sgs-mh-s 200ms var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, --sgs-mh-ty 200ms var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, background-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, border-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, box-shadow var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms;}@media(max-width:767.98px){.sgs-m-test{--sgs-mh-to-s:1.02;}}",
 		"attrs": {
 			"data-sgs-mh": "self",
 			"data-sgs-mh-move": "",
@@ -165,7 +165,7 @@ $check    = static function ( bool $ok, string $label ) use ( &$failures, &$chec
 
 /** The declarations of the base rule (tier desktop) or a media tier, as prop => value. */
 $tier_decls = static function ( string $css, string $tier ): array {
-	$px = array( 'tablet' => '1023', 'mobile' => '767' );
+	$px = array( 'tablet' => '1023.98', 'mobile' => '767.98' );
 	if ( 'desktop' === $tier ) {
 		$css  = preg_replace( '/@media ?\([^)]*\)\{[^{}]*\{[^{}]*\}\}/', '', $css );
 		$body = preg_match( '/' . preg_quote( SEL, '/' ) . '\{([^{}]*)\}/', $css, $m ) ? $m[1] : '';

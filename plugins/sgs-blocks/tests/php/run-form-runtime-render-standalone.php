@@ -22,6 +22,8 @@ if ( ! function_exists( "rest_url" ) ) { function rest_url( $p = "" ) { return "
 if ( ! function_exists( "wp_create_nonce" ) ) { function wp_create_nonce( $a = -1 ) { return "nonce"; } }
 '
 );
+// The harness's own kses passes everything through; the shared stubs filter by allowed tag, and load first so they win.
+file_put_contents( $stubs, 'require_once ' . var_export( __DIR__ . '/stubs/shared-wp-stubs.php', true ) . ";\n", FILE_APPEND );
 register_shutdown_function( static function () use ( $stubs ) { @unlink( $stubs ); } ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 
 /**
@@ -73,14 +75,14 @@ $on = render_block_case(
 	array(
 		'formId'                  => 'f1',
 		'savedProgress'           => true,
-		'savedProgressLabel'      => 'Saves <b>as</b> you go',
+		'savedProgressLabel'      => 'Saves <strong>as</strong> you <script>bad()</script>go',
 		'savedProgressSavedLabel' => 'Progress "kept"',
 		'savedProgressDotColour'  => '#6EC07A',
 	)
 );
 check( 'on: notice printed', false !== strpos( $on['html'], 'class="sgs-form__saved-notice"' ) );
 check( 'on: wrapper says true', false !== strpos( $on['html'], 'data-saved-progress="true"' ) );
-check( 'on: label escaped', false !== strpos( $on['html'], 'Saves &lt;b&gt;as&lt;/b&gt; you go' ) && false === strpos( $on['html'], '<b>as</b>' ) );
+check( 'on: label keeps its inline formatting and drops a script tag', false !== strpos( $on['html'], 'Saves <strong>as</strong> you ' ) && false === strpos( $on['html'], '<script>bad' ) );
 check( 'on: saved label in data attribute, escaped', false !== strpos( $on['html'], 'data-saved-label="Progress &quot;kept&quot;"' ) );
 check( 'on: dot colour is a scoped rule', 1 === preg_match( '/\.sgs-form-[0-9a-f]{8} \.sgs-form__saved-dot\{background-color:#6EC07A;\}/i', $on['css'] ) );
 check( 'on: no inline style on the notice', 1 !== preg_match( '/saved-(notice|dot|text)[^>]*style=/', $on['html'] ) );
@@ -98,12 +100,12 @@ check( 'review mounts the cards container', false !== strpos( $review['html'], '
 $custom = render_block_case(
 	'sgs/form-review',
 	array(
-		'intro'         => 'Make sure <i>everything</i> looks right.',
+		'intro'         => 'Make sure <em>everything</em> looks <script>bad()</script>right.',
 		'showEditLinks' => false,
 		'editLabel'     => 'Change',
 	)
 );
-check( 'review custom intro, escaped', false !== strpos( $custom['html'], 'Make sure &lt;i&gt;everything&lt;/i&gt; looks right.' ) );
+check( 'review custom intro keeps its inline formatting and drops a script tag', false !== strpos( $custom['html'], 'Make sure <em>everything</em> looks ' ) && false === strpos( $custom['html'], '<script>bad' ) );
 check( 'review edit off', false !== strpos( $custom['html'], 'data-show-edit="false"' ) );
 check( 'review custom edit label', false !== strpos( $custom['html'], 'data-edit-label="Change"' ) );
 

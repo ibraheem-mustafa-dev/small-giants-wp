@@ -168,8 +168,8 @@ $header = array(
 	),
 );
 $css    = sgs_header_collapse_visibility_css( '.h.sgs-site-header', $header );
-ok( false !== strpos( $css, '@media (max-width:1059.98px){.h.sgs-site-header .sgs-hide-collapsed{display:none !important;}}' ), '2a hide rule below the nested menu\'s collapse point, scoped to the header' );
-ok( false !== strpos( $css, '@media (min-width:1060px){.h.sgs-site-header .sgs-only-collapsed{display:none !important;}}' ), '2b only rule at and above it' );
+ok( false !== strpos( $css, '@media(max-width:1059.98px){.h.sgs-site-header .sgs-hide-collapsed{display:none !important;}}' ), '2a hide rule below the nested menu\'s collapse point, scoped to the header' );
+ok( false !== strpos( $css, '@media(min-width:1060px){.h.sgs-site-header .sgs-only-collapsed{display:none !important;}}' ), '2b only rule at and above it' );
 $no_burger = $header;
 $no_burger['innerBlocks'][0]['innerBlocks'][0]['innerBlocks'][0]['attrs']['showBurger'] = false;
 ok( '' === sgs_header_collapse_visibility_css( '.h', $no_burger ), '2c a menu with showBurger false writes no rules' );
@@ -192,7 +192,7 @@ ok( '' === sgs_header_pass_through_css( '.h', array() ), '3g off everywhere emit
 
 // ── 4. Surface trigger ──────────────────────────────────────────────────────
 $scss = sgs_nav_bar_menu_trigger_surface_css( array( 'triggerSurface' => array( 'desktop' => 'on', 'tablet' => 'off' ) ), '.m', 1100 );
-ok( 0 === strpos( $scss, '@media (min-width:1024px) and (max-width:1099px){' ), '4a inside the desktop tier AND below the collapse point' );
+ok( 0 === strpos( $scss, '@media (min-width:1024px) and (max-width:1099.98px){' ), '4a inside the desktop tier AND below the collapse point' );
 ok( false !== strpos( $scss, '.m .sgs-nav-bar-menu__burger::after{content:"";position:absolute;inset:0;cursor:pointer;}' ), '4b the ::after stretches' );
 ok( false !== strpos( $scss, '.sgs-site-header-row:has(.m){position:relative;}' ), '4c the row is the containing block' );
 ok( false !== strpos( $scss, '[data-sgs-fx~="magnet"]{translate:none;transform:none;will-change:auto;}' ), '4d the magnet translate leaves the button, matched as one token of the effect list' );
@@ -225,7 +225,7 @@ ok( 1 === substr_count( $printed, 'sgs-nav-bar-menu__detach"' ), '5f queued twic
 $ccss = sgs_nav_detach_chip_css( $chip_attrs, '.sgs-nav-bar-menu-abc123', 1100 );
 ok( false !== strpos( $ccss, '{display:none;position:fixed;top:calc(var(--wp-admin--admin-bar--height, 0px)' ), '5g hidden by default, fixed under the admin bar' );
 ok( false !== strpos( $ccss, '--sgs-nav-detach-size:68.6px' ) && false !== strpos( $ccss, '--sgs-nav-detach-size:30px' ) && false === strpos( $ccss, 'min-width:44px' ), '5h per-tier size: a set 30px is the chip and its tap area, no 44px floor (ruling 11)' );
-ok( false !== strpos( $ccss, '@media (min-width:1024px) and (max-width:1099px){.sgs-nav-bar-menu-abc123.sgs-nav-bar-menu__detach.is-detached{display:block;}}' ), '5i shown only at ON tiers below the collapse point' );
+ok( false !== strpos( $ccss, '@media (min-width:1024px) and (max-width:1099.98px){.sgs-nav-bar-menu-abc123.sgs-nav-bar-menu__detach.is-detached{display:block;}}' ), '5i shown only at ON tiers below the collapse point' );
 ok( '' === sgs_nav_detach_chip_css( array(), '.m', 1100 ), '5j off emits nothing' );
 ok( false !== strpos( $ccss, '.sgs-nav-bar-menu__burger{background-color:var(--wp--preset--color--surface, #FAF9F6);}' ), '5k an empty chip background paints the opaque surface token' );
 $chip_bg = sgs_nav_detach_chip_css( array_merge( $chip_attrs, array( 'triggerDetachBackground' => 'primary' ) ), '.m', 1100 );

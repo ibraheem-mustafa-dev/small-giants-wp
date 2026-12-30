@@ -32,7 +32,7 @@
         "css": ""
     },
     "map": {
-        "html": "<style></style><div class=\"sgs-business-info-wrap sgs-business-info-wrap--map sgs-biz-3c79d05b\"><div class=\"sgs-business-info sgs-business-map\"><iframe src=\"https://maps.google.com/maps?q=644%20Washwood%20Heath%20Rd%2C%20Birmingham%20B8%202HQ&z=15&hl=en&t=m&output=embed&iwloc=near\" width=\"100%\" height=\"400\" allowfullscreen=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\" title=\"Business location map\"></iframe></div></div>",
+        "html": "<style></style><div class=\"sgs-business-info-wrap sgs-business-info-wrap--map sgs-biz-3c79d05b\"><div class=\"sgs-business-info sgs-business-map\"><iframe src=\"https://maps.google.com/maps?q=644%20Washwood%20Heath%20Rd%2C%20Birmingham%20B8%202HQ&z=15&hl=en&t=m&output=embed&iwloc=near\" allowfullscreen=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\" title=\"Business location map\"></iframe></div></div>",
         "css": ""
     },
     "attribution": {

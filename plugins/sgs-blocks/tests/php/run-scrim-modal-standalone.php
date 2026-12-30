@@ -77,13 +77,16 @@ ok(
 );
 
 // ── render.php: the scrim call uses the dialog + uid + :modal selector ──────
-$expected_call = "sgs_scrim_render( \$attributes, \$uid, array( 'open' => '.' . \$uid . '.sgs-modal__dialog:modal' ) )";
-ok( $has( $render_php, $expected_call ), 'render.php calls sgs_scrim_render() with the uid-scoped :modal open selector' );
+$expected_call = "array( 'open' => '.' . \$uid . '.sgs-modal__dialog:modal' )";
+ok(
+	$has( $render_php, $expected_call ) && $has( $render_php, 'sgs_scrim_render( $attributes, $uid, $scrim_args )' ),
+	'render.php calls sgs_scrim_render() with the uid-scoped :modal open selector'
+);
 
 // Negative control: a bypass that opens on the bare uid (no ".sgs-modal__dialog"
 // compounded in) would also match a same-uid'd sibling element and must be
 // distinguishable from the real call.
-$bypass_call = str_replace( $expected_call, "sgs_scrim_render( \$attributes, \$uid, array( 'open' => '.' . \$uid . ':modal' ) )", $render_php );
+$bypass_call = str_replace( $expected_call, "array( 'open' => '.' . \$uid . ':modal' )", $render_php );
 ok( $bypass_call !== $render_php, 'negative control: the compounded-selector bypass was applied to render.php' );
 ok( ! $has( $bypass_call, $expected_call ), 'negative control: the bypassed call text no longer matches the required call' );
 

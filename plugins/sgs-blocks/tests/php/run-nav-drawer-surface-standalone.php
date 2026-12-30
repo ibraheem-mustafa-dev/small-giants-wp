@@ -56,7 +56,7 @@ function ok( bool $cond, string $label ): void {
 $render_path = dirname( __DIR__, 2 ) . '/src/blocks/nav-drawer/render.php';
 $source      = (string) file_get_contents( $render_path );
 $start       = strpos( $source, '$sgs_nd_fill_css' );
-$end         = strpos( $source, 'Background image media layer' );
+$end         = strpos( $source, 'Background element and overlay' );
 ok( false !== $start && false !== $end && $end > $start, 'the surface section is found in the real nav-drawer/render.php' );
 if ( false === $start || false === $end || $end <= $start ) {
 	echo "\n==== $pass passed, $fail failed ====\n";

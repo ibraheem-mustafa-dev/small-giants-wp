@@ -112,8 +112,9 @@ ok( '' !== $css_drawer, 'drawer mode with a visible scrimOpacity: the scrim CSS 
 
 // ── Open selector (in the returned CSS) + drawer-ref data attribute (in the
 // separately-queued scrim HTML — sgs_scrim_render() returns CSS only) ──────────
-ok( false !== strpos( $css_drawer, ':has(.sgs-cart-abcd1234.sgs-cart__panel--drawer[open])' ), 'the open selector is scoped to THIS uid + the drawer modifier + [open] (non-modal form, matching store.js resolveDrawerMode)' );
 $queued_html = sgs_scrim_queue()['sgs-cart-abcd1234'] ?? '';
+ok( false !== strpos( $queued_html, 'data-sgs-scrim-open=".sgs-cart-abcd1234.sgs-cart__panel--drawer[open]"' ), 'the open selector is scoped to THIS uid + the drawer modifier + [open] (non-modal form, matching store.js resolveDrawerMode)' );
+ok( false !== strpos( $css_drawer, '.sgs-cart-abcd1234-scrim[data-sgs-scrim-on]{opacity:1' ) && false === strpos( $css_drawer, ':has(' ), 'the open state keys on the attribute scrim-state.js sets, never a :has() on the page' );
 ok( false !== strpos( $queued_html, 'data-sgs-nav-scrim="sgs-cart-abcd1234-drawer"' ), 'the queued scrim div carries data-sgs-nav-scrim set to the SAME drawer-ref value the trigger/dialog use, so store.js resolveScrim() finds it' );
 
 // A drawer with no visible scrim tier still emits nothing (helper's own "invisible" gate).
@@ -182,12 +183,8 @@ ok( '' !== $bypass_css, 'negative control A: with the guard bypassed, flyout mod
 $panel_source     = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/helpers-cart-panel.php' );
 $fn_start         = strpos( $panel_source, 'function sgs_cart_panel_wrapper_html(' );
 ok( false !== $fn_start, 'sgs_cart_panel_wrapper_html() is found in the real helpers-cart-panel.php' );
-$fn_text          = substr( $panel_source, $fn_start );
-$bypass_uid_class = str_replace(
-	"'<dialog id=\"%1\$s\" class=\"sgs-cart__panel sgs-cart__panel--drawer%2\$s\" data-sgs-nav-drawer data-sgs-cart-panel data-sgs-cart-mode=\"drawer\" aria-labelledby=\"%3\$s-heading\">%4\$s</dialog>',",
-	"'<dialog id=\"%1\$s\" class=\"sgs-cart__panel sgs-cart__panel--drawer\" data-sgs-nav-drawer data-sgs-cart-panel data-sgs-cart-mode=\"drawer\" aria-labelledby=\"%3\$s-heading\">%4\$s</dialog>',",
-	$fn_text
-);
+$fn_text          = substr( $panel_source, $fn_start, strpos( $panel_source, "\n}", $fn_start ) + 2 - $fn_start );
+$bypass_uid_class = str_replace( 'sgs-cart__panel--drawer%2$s"', 'sgs-cart__panel--drawer"', $fn_text );
 ok( $bypass_uid_class !== $fn_text, 'negative control B: the uid-class insertion was actually mutated' );
 $bypass_uid_class = str_replace( 'function sgs_cart_panel_wrapper_html(', 'function sgs_cart_panel_wrapper_html_no_uid(', $bypass_uid_class );
 eval( $bypass_uid_class ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI harness proving the negative control.

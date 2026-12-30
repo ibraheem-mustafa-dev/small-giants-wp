@@ -8,15 +8,19 @@
  * @package SGS\Theme
  */
 
+namespace SGS\Theme {
+	/** Stand-in for the theme's own reader of `settings.custom.<key>` (functions.php). */
+	function global_custom_setting( string $key ) {
+		return 'headingSizes' === $key ? $GLOBALS['sgs_test_headings'] : null;
+	}
+}
+
 namespace {
 	define( 'ABSPATH', __DIR__ );
 	$GLOBALS['sgs_test_sizes']    = array();
 	$GLOBALS['sgs_test_headings'] = array();
 
 	function wp_get_global_settings( $path ) {
-		if ( array( 'custom' ) === $path ) {
-			return array( 'headingSizes' => $GLOBALS['sgs_test_headings'] );
-		}
 		return array( 'typography', 'fontSizes' ) === $path ? $GLOBALS['sgs_test_sizes'] : array();
 	}
 
@@ -25,7 +29,7 @@ namespace {
 
 	class SGS_Breakpoints {
 		public static function media( $range ) {
-			return 'tablet' === $range ? '@media (max-width:1023.98px)' : '@media (max-width:767.98px)';
+			return 'tablet' === $range ? '@media(max-width:1023.98px)' : '@media(max-width:767.98px)';
 		}
 	}
 
@@ -53,7 +57,7 @@ namespace {
 		'custom' => array( array( 'slug' => 'hero', 'size' => 'clamp(42px,4.4vw,72px)' ) ),
 	);
 	$css = \SGS\Theme\type_scale_ranges_css();
-	$check( 'a client range restores itself at the small tiers', false !== strpos( $css, '@media (max-width:1023.98px){:root:root{--wp--preset--font-size--hero:clamp(42px,4.4vw,72px);}}' ) );
+	$check( 'a client range restores itself at the small tiers', false !== strpos( $css, '@media(max-width:1023.98px){:root:root{--wp--preset--font-size--hero:clamp(42px,4.4vw,72px);}}' ) );
 	$check( 'a fixed size beside it is not restored', false === strpos( $css, '--wp--preset--font-size--x-large' ) );
 
 	$GLOBALS['sgs_test_sizes'] = array( 'theme' => array( array( 'slug' => 'regular', 'size' => 'clamp(1px,1vw,2px)' ) ) );
@@ -84,7 +88,7 @@ namespace {
 		'h1' => array( 'mobile' => '34px' ),
 		'h2' => array( 'tablet' => '44px', 'mobile' => '34px;}body{display:none' ),
 	);
-	$check( 'heading sizes are printed in their own tiers, unsafe values dropped', '@media (max-width:1023.98px){html h2{font-size:44px;}}@media (max-width:767.98px){html h1{font-size:34px;}}' === \SGS\Theme\type_scale_ranges_css() );
+	$check( 'heading sizes are printed in their own tiers, unsafe values dropped', '@media(max-width:1023.98px){html h2{font-size:44px;}}@media(max-width:767.98px){html h1{font-size:34px;}}' === \SGS\Theme\type_scale_ranges_css() );
 	$check( 'the editor canvas gets the same CSS', array( array( 'css' => \SGS\Theme\type_scale_ranges_css() ) ) === \SGS\Theme\type_scale_ranges_in_editor( array() )['styles'] );
 	$GLOBALS['sgs_test_headings'] = array();
 

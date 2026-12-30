@@ -95,8 +95,10 @@ eval( $stubs );
 $GLOBALS['sgs_test_rendering_panel'] = 0;
 
 $inc = dirname( __DIR__, 2 ) . '/includes/';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 require_once $inc . 'class-sgs-mega-menu-cpt.php';
 require_once $inc . 'class-sgs-nav-menu-source.php';
+require_once $inc . 'helpers-inline-formats.php';
 foreach ( array( 'helpers-css-safety.php', 'helpers-tokens.php', 'helpers-hover-state.php', 'helpers-motion-easing.php', 'helpers-responsive.php', 'helpers-mega-render.php', 'nav-menu-markup.php' ) as $f ) {
 	require_once $inc . $f;
 }
@@ -195,20 +197,20 @@ $submenu_caret = array_merge( $submenu, array( 'caret' => true ) );
 
 $GLOBALS['sgs_test_rendering_panel'] = 100;
 $bar = sgs_nav_bar_menu_render_items( array( $mega_linked ), array(), 'sgs-nav-bar-menu-u1', $submenu_caret );
-ok( false !== strpos( $bar, '<a class="sgs-nav-bar-menu__link" href="https://example.test/page-10/" data-sgs-nav-path="/page-10/" data-wp-on--keydown="actions.linkKeydown">' ), 'bar: the label is a link to the section page carrying data-sgs-nav-path and the Escape handler' );
+ok( false !== strpos( $bar, '<span class="sgs-nav-bar-menu__box sgs-focus-card"><a class="sgs-nav-bar-menu__link sgs-focus-source" href="https://example.test/page-10/" data-sgs-nav-path="/page-10/" data-wp-on--keydown="actions.linkKeydown">' ), 'bar: the label is a link to the section page carrying data-sgs-nav-path and the Escape handler' );
 ok( 1 === preg_match( '#<button type="button" class="sgs-nav-bar-menu__subtoggle sgs-nav-bar-menu__mega-trigger sgs-focus--inset" data-sgs-mega-trigger aria-expanded="false" aria-controls="sgs-nav-bar-menu-u1-mega-100"[^>]*><span class="screen-reader-text">Show submenu for About</span><span class="sgs-nav-bar-menu__caret" aria-hidden="true"><svg#', $bar ), 'bar: a separate chevron button keeps __mega-trigger, controls the panel, is named and shows its caret with submenuCaret on' );
 ok( false !== strpos( $bar, 'class="sgs-nav-bar-menu__mega sgs-nav-bar-menu__mega--split"' ), 'bar: the mega root carries the split modifier' );
 ok( 1 === substr_count( $bar, 'View all About' ), 'bar: the panel footer "View all" prints once' );
 
 $GLOBALS['sgs_test_rendering_panel'] = 100;
 $bar_off = sgs_nav_bar_menu_render_items( array( $mega_linked ), array(), 'sgs-nav-bar-menu-u1', $submenu );
-ok( false !== strpos( $bar_off, '<a class="sgs-nav-bar-menu__link sgs-nav-bar-menu__mega-trigger" href="https://example.test/page-10/" data-sgs-nav-path="/page-10/" data-sgs-mega-trigger aria-expanded="false" aria-controls="sgs-nav-bar-menu-u1-mega-100" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.linkTriggerClick" data-wp-on--focus="actions.linkTriggerFocus" data-wp-on--keydown="actions.linkTriggerKeydown"><span class="sgs-nav-bar-menu__label sgs-nav-bar-menu__magnet-target">About</span></a>' ), 'bar, caret off: the mega item is one link to the section page that is also the trigger' );
+ok( false !== strpos( $bar_off, '<a class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box sgs-nav-bar-menu__mega-trigger" href="https://example.test/page-10/" data-sgs-nav-path="/page-10/" data-sgs-mega-trigger aria-expanded="false" aria-controls="sgs-nav-bar-menu-u1-mega-100" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.linkTriggerClick" data-wp-on--focus="actions.linkTriggerFocus" data-wp-on--keydown="actions.linkTriggerKeydown"><span class="sgs-nav-bar-menu__label sgs-nav-bar-menu__magnet-target">About</span></a>' ), 'bar, caret off: the mega item is one link to the section page that is also the trigger' );
 ok( false === strpos( $bar_off, '<button' ) && false === strpos( $bar_off, '__caret' ) && false === strpos( $bar_off, 'Show submenu for' ), 'bar, caret off: no toggle button, no caret, no hidden toggle name' );
 ok( false !== strpos( $bar_off, 'class="sgs-nav-bar-menu__mega" data-wp-interactive' ) && 1 === substr_count( $bar_off, 'View all About' ), 'bar, caret off: the root has no split modifier and the panel footer prints once' );
 
 $GLOBALS['sgs_test_rendering_panel'] = 101;
 $bar_plain = sgs_nav_bar_menu_render_items( array( $mega_plain ), array(), 'sgs-nav-bar-menu-u1', $submenu );
-ok( false === strpos( $bar_plain, '<a ' ) && false !== strpos( $bar_plain, '<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__mega-trigger"' ), 'bar: with no section page the item is the button-only trigger' );
+ok( false === strpos( $bar_plain, '<a ' ) && false !== strpos( $bar_plain, '<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box sgs-nav-bar-menu__mega-trigger"' ), 'bar: with no section page the item is the button-only trigger' );
 
 $dropdown_items = array(
 		array(
@@ -228,7 +230,7 @@ $dropdown_items = array(
 		),
 	);
 $dropdown_bar = sgs_nav_bar_menu_render_items( $dropdown_items, array(), 'sgs-nav-bar-menu-u1', $submenu );
-ok( 1 === preg_match( '#<a class="sgs-nav-bar-menu__link" href="https://example.test/shop/" data-sgs-nav-path="/shop/" data-sgs-mega-trigger aria-expanded="false" aria-controls="sgs-nav-bar-menu-u1-sub-[0-9a-f]{8}" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.linkTriggerClick" data-wp-on--focus="actions.linkTriggerFocus" data-wp-on--keydown="actions.linkTriggerKeydown"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">Shop</span></a>#', $dropdown_bar ) && false === strpos( $dropdown_bar, '<button' ) && false === strpos( $dropdown_bar, '__caret' ), 'bar, caret off: a dropdown parent with a page is one link that is also the trigger, with no button or caret' );
+ok( 1 === preg_match( '#<a class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box" href="https://example.test/shop/" data-sgs-nav-path="/shop/" data-sgs-mega-trigger aria-expanded="false" aria-controls="sgs-nav-bar-menu-u1-sub-[0-9a-f]{8}" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.linkTriggerClick" data-wp-on--focus="actions.linkTriggerFocus" data-wp-on--keydown="actions.linkTriggerKeydown"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">Shop</span></a>#', $dropdown_bar ) && false === strpos( $dropdown_bar, '<button' ) && false === strpos( $dropdown_bar, '__caret' ), 'bar, caret off: a dropdown parent with a page is one link that is also the trigger, with no button or caret' );
 $dropdown_bar_on = sgs_nav_bar_menu_render_items( $dropdown_items, array(), 'sgs-nav-bar-menu-u1', $submenu_caret );
 ok( 1 === preg_match( '#data-wp-on--keydown="actions.linkKeydown">.*?</a><button type="button" class="sgs-nav-bar-menu__subtoggle sgs-focus--inset"[^>]*><span class="screen-reader-text">Show submenu for Shop</span><span class="sgs-nav-bar-menu__caret" aria-hidden="true"><svg#', $dropdown_bar_on ), 'bar, caret on: a dropdown parent with a page carries the Escape handler and its chevron shows the caret' );
 
@@ -250,7 +252,10 @@ file_put_contents(
 	. 'echo sgs_nav_bar_menu_render_items( array( ' . var_export( $mega_plain, true ) . ' ), array(), \'sgs-nav-bar-menu-u1\', ' . var_export( $submenu, true ) . " );\n}\n"
 );
 $pre = $copied ? (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) ) : '';
-ok( '' !== $pre && $pre === $bar_plain, 'bar: a mega item with no section page renders byte-identical to ' . PRE_CHANGE_SHA );
+// Since PRE_CHANGE_SHA the item gained its box class and the root warms the panel photos on focus.
+$since = array( ' sgs-nav-bar-menu__box', ' data-wp-on--focusin="actions.warmPanels"' );
+ok( false !== strpos( $bar_plain, $since[1] ), 'bar: the mega root warms its panel photos when focus enters' );
+ok( '' !== $pre && $pre === str_replace( $since, '', $bar_plain ), 'bar: a mega item with no section page renders byte-identical to ' . PRE_CHANGE_SHA . ' apart from the box class and the focus warming' );
 ok( '' !== $pre && false !== strpos( $pre, '<button' ), 'NEGATIVE CONTROL: the pre-change render ran and produced the trigger (so the identity check above can fail)' );
 $rm = static function ( string $dir ) use ( &$rm ): void {
 	foreach ( (array) glob( $dir . '/{,.}[!.]*', GLOB_BRACE ) as $path ) {
@@ -274,7 +279,7 @@ foreach ( array( 'accordion', 'drill-down' ) as $model ) {
 	$drawer = sgs_nav_drawer_menu_render_items( array( $mega_linked ), $model, 'u1', array(), '', array(), true, $options );
 	ok( $first_is( $drawer, '<li class="sgs-nav-drawer-menu__mega-body">' ), "drawer ({$model}): a mega row's section starts with the panel, no added row" );
 	ok( false === strpos( $drawer, 'subitem--viewall' ) && 1 === substr_count( $drawer, 'View all About' ) && 1 === preg_match( '#__mega-body"><div class="stub-panel">PANEL<a [^>]*href="https://example.test/page-10/">View all About</a>#', $drawer ), "drawer ({$model}): the panel's own footer \"View all\" prints once, inside the panel, to the section page" );
-	ok( false !== strpos( $drawer, '<a class="sgs-nav-drawer-menu__link" href="https://example.test/page-10/"' ), "drawer ({$model}): the parent label is a link" );
+	ok( false !== strpos( $drawer, '<a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="https://example.test/page-10/"' ), "drawer ({$model}): the parent label is a link" );
 }
 
 $fallback             = $mega_linked;
@@ -298,7 +303,7 @@ $dropdown  = array(
 	'children'   => $fallback['children'],
 );
 $drawer_dd = sgs_nav_drawer_menu_render_items( array( $dropdown ), 'accordion', 'u1', array(), '', array(), true, $options );
-ok( false === strpos( $drawer_dd, 'View all' ) && false !== strpos( $drawer_dd, '<a class="sgs-nav-drawer-menu__link" href="https://example.test/page-10/"' ), 'drawer: a dropdown parent with its own page is a split row with no View all row' );
+ok( false === strpos( $drawer_dd, 'View all' ) && false !== strpos( $drawer_dd, '<a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="https://example.test/page-10/"' ), 'drawer: a dropdown parent with its own page is a split row with no View all row' );
 
 $no_page            = $dropdown;
 $no_page['has_url'] = false;
