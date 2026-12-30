@@ -86,10 +86,6 @@
 		}
 	},
 	"emptyView": { "sgs/accordion": { "part": ".sgs-accordion__empty", "message": "filterEmptyMessage", "link": "filterEmptyLink" } },
-	"readOnly": {
-		"_comment": "Per block, the located parts that need no live home of their own: a part-look mode, a layout rule or another part's entry reads them. Every other located part of a block named here has a live selector, a setting or a block.json element selector (lib/part-live-coverage.mjs).",
-		"sgs/account": [ "accountContent", "authCellBox", "addressCardBeside", "addressCardDrawn", "addressCompanyField", "addressCountyField", "addressFirstField", "addressFormLabel", "addressFullNameField", "addressInput", "addressLine1Field", "addressLine2Field", "addressPhoneField", "addressPostcodeField", "addressTownField", "detailsConfirmLabel", "detailsCurrentLabel", "detailsDisplayName", "detailsEmail", "detailsFamily", "detailsNewLabel", "detailsOptIn", "detailsPasswordCard", "detailsPhone", "detailsPhoneLabel", "od-title", "orderAddressBox", "orderAddressTitle", "orderChatSub", "orderFeeLabel", "orderHeadRow", "orderItemsCard", "orderPageDrawn", "orderPaymentBox", "orderPaymentTitle", "orderRowDrawn", "orderStepMark", "orderSteps", "orderSubtotalRow", "ordersListGround" ]
-	},
 	"beyondSettings": {
 		"sgs/buybox": {
 			"pick-swatch": {
