@@ -136,7 +136,7 @@
     "scope": "Contact: the map",
     "node": "*",
     "block": "sgs/business-info",
-    "part": "sgs-business-map",
+    "part": "map-frame",
     "on": "sgs-business-map",
     "surfaces": [
       "contact"
