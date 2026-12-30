@@ -1016,6 +1016,8 @@ export function ownFaults( draft, clone, leave = null ) {
 			const moved = sides[ 0 ].filter( ( n, i ) => sides[ 0 ][ i - 1 ] !== sides[ 1 ][ sides[ 1 ].indexOf( n ) - 1 ] );
 			const steps = sides.map( ( l, side ) => l.slice( 1 ).map( ( n, i ) => n[ side ? 'c' : 'd' ].y - l[ i ][ side ? 'c' : 'd' ].y ).sort( ( a, b ) => a - b )[ ( l.length - 1 ) >> 1 ] );
 			near( ...steps ) && moved.forEach( ( n ) => shuffled.set( n, column ) );
+			// Where every one has another neighbour, no space of theirs can say that the list also stands looser: its usual space is said.
+			! near( ...steps ) && moved.length === column.length && add( moved[ 0 ].pair, 'space above', steps[ 0 ] - moved[ 0 ].d.h, steps[ 1 ] - moved[ 0 ].c.h );
 			// Known by its names without the count beside each: a tick box and its words are one list, and a column of counts moves with the names beside it.
 			orders.push( { pair: moved[ 0 ].pair, was, now, key: was.map( ( w ) => w.replace( /[\s\d()]+$/, '' ) ).join( '|' ), letters: was.some( ( w ) => /\p{L}/u.test( w ) ) } );
 		}

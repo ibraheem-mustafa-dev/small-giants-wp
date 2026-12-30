@@ -1314,6 +1314,9 @@ test( 'a space over 100px with a slider\'s dots in it is counted from the dots, 
 	// The draft's sliding row ends beside the dots and says nothing of what is under them; one that ends under them does.
 	const rail = ( v, foot ) => ( { ...v, items: [ ...v.items, { ...boxed( 'Rail', 20, 30, 340, foot - 30 ), moving: true } ] } );
 	assert.deepEqual( ownFaults( rail( reviews( 60 ), 110 ), rail( reviews( 84 ), 110 ) ).rows.map( ( r ) => r.what ), [ 'space below' ] );
+	assert.deepEqual( ownFaults( rail( reviews( 108 ), 110 ), rail( reviews( 132 ), 110 ) ).rows.map( ( r ) => r.what ), [ 'space below' ] );
+	const under = [ [ 60, 84 ], [ 108, 132 ] ].map( ( [ d, c ] ) => ownFaults( rail( reviews( d ), 230 ), rail( reviews( c ), 230 ) ) );
+	assert.deepEqual( under.map( ( u ) => [ u.rows.map( ( r ) => r.what ), u.far.length ] ), [ [ [ 'space below' ], 0 ], [ [], 1 ] ], 'a short space is said whatever stands in it, a long one is named' );
 	const crossed = ( y ) => page1( { ...text( 'Top', 0 ), w: 300 }, { ...text( 'Rolling', 200 ), x: 180, w: 300, moving: true }, { ...text( 'Foot', y ), w: 300 } );
 	const f = ownFaults( crossed( 400 ), crossed( 460 ) );
 	assert.deepEqual( f.rows.filter( ( r ) => 'space above' === r.what ), [] );
@@ -1390,6 +1393,14 @@ test( 'a panel that stands scrolled further on one side is no list of moved entr
 	assert.deepEqual( kinds( menu( 90 ), menu( 60, 36 ) ), [ 'space above Stores 20 > 36' ] );
 	assert.ok( kinds( menu( 0 ), menu( 0, 36 ) ).includes( 'space above Stores 20 > 36' ), 'nothing scrolled: as before' );
 	assert.ok( only( kinds( menu( 0 ), menu( -16, 20, false ) ), /space above/ ).length, 'entries that do not roll have moved' );
+	// Just over a panel's edge on one side and under it on the other, at the same height.
+	const over = ( m, name ) => ( { ...m, items: m.items.map( ( i ) => ( name === i.name ? { ...i, away: true } : i ) ) } );
+	assert.deepEqual( kinds( menu( 90 ), over( menu( 90 ), 'Sectors' ) ), [] );
+	assert.ok( only( kinds( menu( 0 ), over( menu( 0 ), 'Stores' ) ), /seen only by scrolling/ ).length, 'a panel at its top shows less of itself' );
+	// A thing with no words that rolls is sought by how the entries moved, not by the bar over it.
+	const rolling = ( i, o = {} ) => dialog( { ...i, x: 80 }, { rolls: true, ...o } );
+	const badge = ( by, ground ) => page1( dialog( { ...text( 'Our menu', 10 ), x: 80 } ), rolling( text( 'About', 20 - by ), { away: true } ), rolling( boxed( '', 80, 86 - by, 24, 24, { ground } ) ), rolling( text( 'Trade', 200 - by ) ) );
+	assert.deepEqual( only( kinds( badge( 50, 'red' ), badge( 0, 'blue' ) ), /ground|missing|not in/ ), [ 'ground  red > blue' ] );
 } );
 
 test( 'a panel one side marks as a dialog and the other writes into the page is compared with that panel, never with the goods beside it', () => {
@@ -1400,7 +1411,15 @@ test( 'a panel one side marks as a dialog and the other writes into the page is 
 	const inDialog = ( list ) => page1( ...panel( dialog, list ), ...goods );
 	assert.deepEqual( kinds( inPage(), inDialog() ), [] );
 	assert.deepEqual( kinds( inDialog(), inPage() ), [] );
+	const [ mine, theirs ] = [ page1( ...panel( ( i ) => i ) ), page1( ...panel( dialog ), { ...text( 'Gucci', 90 ), x: 700, w: 120, colour: 'black' } ) ];
+	assert.deepEqual( kinds( mine, theirs ).map( ( k ) => k.slice( 0, 22 ) ), [ 'not in the draft Gucci' ], 'the goods alone are new' );
+	assert.deepEqual( ownFaults( mine, theirs ).rows.map( ( r ) => r.box[ 1 ][ 0 ] ), [ 700 ] );
+	const field = { ...boxed( 'The brands', 20, 230, 120, 40 ), kind: 'picture' };
+	assert.deepEqual( kinds( page1( ...panel( ( i ) => i ), field ), page1( ...panel( dialog ), dialog( field ) ) ), [], 'a picture in the panel is that picture' );
 	assert.deepEqual( only( kinds( inPage( names, { colour: 'red' } ), inDialog() ), /colour/ ).length > 0, true, 'and its own differences are said' );
+	const written = inPage();
+	ownFaults( written, inDialog() );
+	assert.deepEqual( written.items.map( ( i ) => i.region ), [ ...names.map( () => 'dialog' ), ...goods.map( () => 'page' ) ], 'the whole panel is read as that part, and the goods stay the page' );
 	const { draft } = ( () => {
 		const [ d, c ] = [ inPage( [ 'Every flavour', 'Box of six', 'Gucci' ] ), inDialog( [ 'Search brands', 'Prada', 'Gucci' ] ) ];
 		ownFaults( d, c );
@@ -1437,13 +1456,14 @@ test( 'a box with no words is not named by words that only lie over it on one si
 } );
 
 test( 'a list in another order is said once, with both orders and no spaces; the same order, a short list and a looser one are not', () => {
-	const list = ( names, step = 30 ) => page1( { ...text( 'Brand', 0 ), x: 400 }, ...names.flatMap( ( w, n ) => [ { ...text( w, 60 + step * n ), w: 100 }, { ...text( `(${ w.length })`, 60 + step * n ), x: 300, w: 20 } ] ) );
+	const list = ( names, step = 30, counted = true ) => page1( { ...text( 'Brand', 0 ), x: 400 }, ...names.flatMap( ( w, n ) => [ { ...text( w, 60 + step * n ), w: 100 }, ...( counted ? [ { ...text( `(${ w.length })`, 60 + step * n ), x: 300, w: 20 } ] : [] ) ] ) );
 	const [ was, now ] = [ [ 'Ray-Ban', 'Gucci', 'Oakley', 'Prada', 'Versace' ], [ 'Gucci', 'Oakley', 'Prada', 'Ray-Ban', 'Versace' ] ];
 	assert.deepEqual( kinds( list( was ), list( now ) ), [ `the order they stand in Ray-Ban ${ was.join( ', ' ) } > ${ now.join( ', ' ) }` ] );
 	assert.deepEqual( kinds( list( was ), list( was ) ), [] );
 	assert.deepEqual( only( kinds( list( was.slice( 0, 3 ) ), list( [ 'Oakley', 'Gucci', 'Ray-Ban' ] ) ), /the order/ ), [] );
 	const loose = kinds( list( was ), list( now, 44 ) );
 	assert.ok( only( loose, /the order/ ).length && only( loose, /space above/ ).length, 'the wider steps are said too' );
+	assert.ok( only( kinds( list( was, 30, false ), list( [ ...was ].reverse(), 44, false ) ), /space above/ ).length, 'also where no two are neighbours any more' );
 } );
 
 test( 'a bracket is never read as a sign the other side draws', () => {
