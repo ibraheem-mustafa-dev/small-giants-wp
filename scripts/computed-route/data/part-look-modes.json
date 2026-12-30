@@ -1072,8 +1072,7 @@
 				{
 					"setting": "ordersRowViewLabel",
 					"from": {
-						"text": "order-view",
-						"bare": true
+						"text": "order-view"
 					},
 					"whenFound": "order-view"
 				},

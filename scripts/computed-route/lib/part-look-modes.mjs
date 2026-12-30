@@ -140,8 +140,7 @@ const amountOf = ( text ) => {
 };
 const instances = ( reads, part ) => reads[ part ]?.[ 1440 ] || WIDTHS.map( ( w ) => reads[ part ]?.[ w ] ).find( ( l ) => l?.length ) || [];
 
-// Words without the glyphs that open or close them ("View order →" is "View order"): `from.text` with `bare`, for a setting whose
-// glyph is a setting of its own.
+// Words without the glyphs that open or close them ("← All orders" is "All orders"), for matching words against the catalogue's.
 export const bareOf = ( text ) => String( text ?? '' ).replace( /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '' );
 const AMOUNT_ANY =/[£$€]\s?\d|\d\s?[£$€]/;
 // Whether a computed box-shadow is one line on one edge: inset, no blur or spread, offset on one axis only.
@@ -440,7 +439,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;
 				return tail ? String( t ).slice( 0, -tail.length ).trim() : t;
 			};
-			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.separator ? separatorOf( i.text ) : rule.from.label ? labelOf( i.text ) : i.text ) ).map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) ) ) ];
+			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.separator ? separatorOf( i.text ) : rule.from.label ? labelOf( i.text ) : i.text ) ) ) ];
 			rule.from.priceToken && ( texts = texts.map( ( t ) => t.replace( AMOUNT_IN, rule.from.priceToken ) ) );
 			let unshown = false;
 			if ( undefined !== rule.from.amount ) {

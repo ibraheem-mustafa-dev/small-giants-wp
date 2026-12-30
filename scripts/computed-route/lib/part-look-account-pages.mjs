@@ -67,9 +67,9 @@ export const literal = ( words ) => String( words ).replace( /[A-Za-z\\]/g, ( c 
 
 // `reads` are the signed-in reads, `rows` the block's database rows, `tabs` the menu tabs per width, `stringKeys` the wording keys the block
 // supports, `snapshot` the site's design tokens, `statusTable` the draft's own status table in its progress order ([ { label, colour } ],
-// lib/part-look-account-views.mjs::statusTableOf), `icons` a map of glyph to icon name, `linkOf` what a draft link's address is on the site, or null
+// lib/part-look-account-views.mjs::statusTableOf), `linkOf` what a draft link's address is on the site, or null
 // (lib/draft-link.mjs), `errors` what the account's forms say sent empty (lib/part-look-form-errors.mjs).
-export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], icons = {}, linkOf = null, errors = [] } ) {
+export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], linkOf = null, errors = [] } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	const at = ( part, w = 1440 ) => reads[ part ]?.[ w ] || [];
@@ -186,9 +186,6 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		first( 'order-summary' ) && write( 'ordersSummary', true, `the draft names what was bought in each row (${ JSON.stringify( text( first( 'order-summary' ) ) ) })` );
 		const ground = colour( first( 'ordersListGround' )?.styles?.[ 'background-color' ] );
 		ground && write( 'ordersRowBorderColour', ground, 'the draft\'s order rows are joined, parted by the ground of their list' );
-		const view = text( first( 'order-view' ) );
-		const glyph = icons[ /[^\p{L}\p{N}\s]$/u.exec( view )?.[ 0 ] ];
-		glyph && write( 'ordersRowViewIcon', glyph, `the draft's order-view ends ${ JSON.stringify( view.slice( -1 ) ) }` );
 		const totals = at( 'order-total' ).map( text ).filter( Boolean );
 		if ( totals.length && totals.every( ( t ) => ! /[.,]\d{2}\D*$/.test( t ) ) ) {
 			write( 'ordersTrimZeros', true, `the draft writes whole amounts without pence: ${ JSON.stringify( totals ) }` );

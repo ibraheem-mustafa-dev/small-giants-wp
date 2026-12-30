@@ -91,12 +91,12 @@ test( 'the menu: its width and lines where it runs down the side, its lines and 
 	assert.equal( values( run( { menuNav: el( 'Orders2' ), menuItem: [ el( 'Orders2' ), el( 'Addresses' ) ] } ) ).menuActiveIndicatorWidth, undefined, 'no current tab read, nothing said of its line' );
 } );
 
-test( 'the orders list: date format with its lead words, item counts, the arrow as an icon, joined rows and whole amounts', () => {
+test( 'the orders list: date format with its lead words, item counts, a typed arrow left in the words, joined rows and whole amounts', () => {
 	const v = values( run( { 'order-date': [ el( 'Placed Sat 5 Dec · 1 items' ), el( 'Placed Sat 7 Nov · 3 items' ) ], 'order-view': el( 'View order →' ), 'order-total': [ el( '£248' ), el( '£129' ) ] }, { icons: { '→': 'arrow-right' } } ) );
 	assert.equal( v.ordersDateFormat, '\\P\\l\\a\\c\\e\\d D j M' );
 	assert.equal( v.ordersRowItemCountMany, '· {count} items' );
 	assert.equal( v.ordersRowItemCountOne, '· {count} item' );
-	assert.equal( v.ordersRowViewIcon, 'arrow-right' );
+	assert.equal( v.ordersRowViewIcon, undefined, 'a typed arrow stays in the words' );
 	assert.equal( v.ordersTrimZeros, true );
 	assert.equal( values( run( { 'order-total': [ el( '£248' ), el( '£19.35' ) ] } ) ).ordersTrimZeros, undefined, 'an amount with pence keeps them' );
 	assert.equal( values( run( { 'order-date': [ el( '5 Dec · 1 box' ), el( '7 Nov · 3 boxes' ) ] } ) ).ordersRowItemCountOne, '· {count} box', 'the draft\'s own word for one wins' );
