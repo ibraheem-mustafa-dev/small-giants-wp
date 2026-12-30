@@ -285,3 +285,16 @@ test( 'the register map ties an item to the words of the draft element it names'
 	assert.deepEqual( [ ties[ 'X-1' ][ 0 ].words, ties[ 'X-1' ][ 0 ].was ], [ 'total', [ [ '#111', '#222' ] ] ] );
 	assert.ok( kindsOf( 'color' ).includes( 'colour' ) );
 } );
+
+test( 'a tie that names no thing, or meets several, is for a person and never says "not cured"', () => {
+	const things = [ thing(), thing( { name: 'Total today', ref: 'cr-ref-shop-5' } ), thing( { name: 'Total saved', ref: 'cr-ref-shop-6' } ) ];
+	assert.equal( judgeOne( [ { surface: 'shop', what: '^colour$' } ], { rows: [ row() ] } ).verdict, 'could not be checked' );
+	assert.equal( judgeOne( [ { ...tie, name: '^total' } ], { things, rows: things.map( ( t ) => row( { name: t.name, ref: t.ref } ) ) } ).verdict, 'could not be checked' );
+} );
+
+test( 'a box given another width says so where only what fills it changed with it', () => {
+	const { draft } = basket();
+	const item = ( o ) => ( { ...copy( draft.items.find( ( i ) => 'box' === i.kind ) ), roughly: false, moving: false, held: false, cut: '0 0 0 0', picture: '', ...o } );
+	const side = ( w ) => ( { ...draft, root: { ...draft.root, x: 0, y: 0, w: 1000, h: 600 }, items: [ item( { n: 0, name: 'Summary Checkout', x: 600, y: 0, w, h: 300 } ), item( { n: 1, name: 'Checkout', x: 620, y: 20, w: w - 40, h: 50 } ), item( { n: 2, name: 'Keep looking', x: 620, y: 90, w: w - 40, h: 50 } ) ] } );
+	assert.deepEqual( said( ownFaults( side( 360 ), side( 400 ) ).rows ), [ 'box width 360 -> 400' ] );
+} );

@@ -1,0 +1,366 @@
+{
+	"F3": [
+		{"surface": "contact", "what": "^space above", "name": "Message|Send|character", "list": "older", "was": [["20px from the box to Send"]]}
+	],
+	"F4": [
+		{"surface": "home", "what": "^(height|size)|^line height", "name": "^£", "part": "product-card__price", "list": "older", "was": [["price line 27px"]]}
+	],
+	"F5": [
+		{"surface": "home", "what": "^space (above|before)", "name": "| icon-list|step", "list": "older", "was": [["18px between the number's and the words' text boxes"]]}
+	],
+	"F12": [
+		{"surface": "home", "what": "spacing|^line height|^size", "name": "★", "list": "older"}
+	],
+	"F23": [
+		{"surface": "shop", "what": "^(width|size)", "name": "Featured|Sort", "list": "older", "was": [["152px (this site's own value)"]]}
+	],
+	"F27": [
+		{"surface": "product", "what": "^size|spacing", "name": "□", "part": "sub-label", "list": "older", "was": [["11px, no spacing"]]}
+	],
+	"F28": [
+		{"surface": "product", "what": "^space before|^space (above|before)", "name": "^(Details|Sizing|Description)$", "part": "tabs__tab", "list": "older", "was": [["2px"]]}
+	],
+	"F29": [
+		{"surface": "product", "what": "^(height|size)|^line height|^space above", "name": "Which size am I", "list": "older", "was": [["19.5px tall"]]}
+	],
+	"F30": [
+		{"surface": "home", "what": "picture shown|fills its frame|drawing", "list": "older", "was": [["78% 45%; 62% 12%"]]}
+	],
+	"F33": [
+		{"surface": "template-checkout", "what": "^space above|^line height", "name": "Create an account|Optional[.]", "list": "older", "was": [["tick row 16px under the Mobile box; row 44.8px tall (768), 65px (375)", "18px under it at every width; row 42.8px (768), 63px (375); 44.8px at 1440"]]}
+	],
+	"F34": [
+		{"surface": "contact", "what": "^line height|^(height|size)", "name": "^0\\d|@", "list": "older", "was": [["45.8px tall", "46.8px tall"]]}
+	],
+	"F35": [
+		{"surface": "product", "what": "border|ground", "name": "| gallery", "list": "older", "was": [["#E6E1DA, 1px"]]}
+	],
+	"F36": [
+		{"surface": "my-account", "what": "^line height|^space above", "name": "Forgot", "list": "older", "was": [["19px words at y685.9 (375)"]]}
+	],
+	"F37": [
+		{"surface": "shop", "what": "ground|^size|^(size|width|height)", "name": "Polarised", "part": "| Filter", "list": "older", "was": [["#C9C2B8, knob 18px", "#E6E1DA, knob 20px"]]}
+	],
+	"F39": [
+		{"surface": "product", "what": "^line height|^(height|size)", "name": "^(Pilot shape|Tinted lenses|Boxed with|Prescription lenses av)", "list": "older", "was": [["252.3 / 178 / 195.5px"]]}
+	],
+	"GA7": [
+		{"surface": "template-checkout", "what": "^(missing on|not in)|^space (above|before)", "name": "Signed in as", "part": "| signed in", "list": "older", "was": [["the sentence in #6B655E", "the sentence is there, in #5E584F"]]}
+	],
+	"GB17": [
+		{"surface": "product", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "✓|Added", "part": "| Add to bag", "list": "older", "was": [["plain tick in a 22px disc"]]}
+	],
+	"GB18": [
+		{"surface": "product", "what": "^(size|width|height)", "name": "Added to bag", "part": "| Add to bag", "list": "older", "was": [["50px tall, View bag 53.9px wide"]]}
+	],
+	"GD1": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(missing on|not in)|^space (above|before)|^height", "name": "Aviator Classic|Ray-Ban", "list": "older", "was": [["strip 100px tall at the top of the sheet", "strip shown with picture, brand, name, colour and total, 98px tall"]]}
+	],
+	"GD6": [
+		{"surface": "shop", "what": "ground|colour|border", "name": "Wayfarer", "part": "active|chip", "state": "after pressing", "list": "older", "was": [["#141414, cream words, no line, 96.4x34"]]}
+	],
+	"GD7": [
+		{"surface": "shop", "what": "^space above", "name": "Clear all|Wayfarer", "part": "active|chip", "state": "after pressing", "list": "older", "was": [["chip at y298.8 / 288.8"]]}
+	],
+	"GD8": [
+		{"surface": "modal-size-guide", "what": "^(width|size)", "name": "Size guide|How to", "list": "older", "was": [["704px wide, cross at x667"]]}
+	],
+	"GD9": [
+		{"surface": "contact", "what": "^space (above|before)", "name": "Thank|Got it|Message sent", "part": "| form sent", "list": "older", "was": [["line at x232.4 (768), row 87.8px (375)"]]}
+	],
+	"GD10": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^space before", "name": "Aviator Classic|Add prescription|Choose", "list": "older", "was": [["title starts at x66", "x64"]]}
+	],
+	"GE2": [
+		{"surface": "home", "what": "^size|lines|^(width|size)", "name": "sunglasses|designer", "list": "older", "was": [["45.1 / 51.9 / 56.3 / 72px; words 415.6 to 664.2px wide"]]}
+	],
+	"GE4": [
+		{"surface": "product", "what": "^size", "name": "Aviator Classic", "list": "older", "was": [["48px"]]}
+	],
+	"GE5": [
+		{"surface": "home", "what": "columns", "list": "older", "was": [["home 3 across, shop 3 (1024) and 2 (1180)", "home 4 across; shop 3 and 2"]]},
+		{"surface": "shop", "what": "columns", "list": "older", "was": [["home 3 across, shop 3 (1024) and 2 (1180)", "home 4 across; shop 3 and 2"]]}
+	],
+	"GE6": [
+		{"surface": "contact", "what": "^space (above|before)|^width", "name": "^(Name|Email|Phone|Mobile)", "list": "older", "was": [["three fields across, 232px each"]]}
+	],
+	"GE7": [
+		{"surface": "my-account", "what": "^(width|size)", "name": "^(Email|Password)", "list": "older", "was": [["344 / 626 / two panels of 370.5px"]]}
+	],
+	"GE8": [
+		{"surface": "product", "what": "^(width|size)", "name": "Add my prescription|Add to bag", "list": "older", "was": [["column 380px at x592"]]}
+	],
+	"GE9": [
+		{"surface": "template-checkout", "what": "space inside|^space before|^(width|size)", "name": "Your bag|Subtotal", "list": "older", "was": [["25px inside the card"]]}
+	],
+	"GF2": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "^Total$|Frame only|^Prescription$|Not sure", "list": "older", "was": [["Total and Frame only? #6B655E; note's second line #5E584F", "Total and Frame only? right; note's second line #141414 on every step"]]}
+	],
+	"GF3": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "Size M|not yet|Frame only", "list": "older", "was": [["size line and Frame only? #6B655E; not chosen yet #8B8478"]]}
+	],
+	"GF5": [
+		{"surface": "shop", "what": "^space before", "name": "|", "part": "Filter", "list": "older", "was": [["24px at the sides"]]}
+	],
+	"GF9": [
+		{"surface": "product", "what": "moves when", "name": "^(Gold|Black|Gunmetal|Silver)$", "part": "| ^pointing", "list": "older", "was": [["rises 2px", "does not rise (0px; it was 3px before)"]]}
+	],
+	"GG1": [
+		{"surface": "my-account", "what": "colour", "name": "Order placed|Delivered|Dispatched", "part": "| signed in", "list": "older", "was": [["reached steps #141414"]]}
+	],
+	"GG2": [
+		{"surface": "my-account", "what": "ground", "name": "^Delivered$", "part": "| signed in", "list": "older", "was": [["delivered #1B7F43 on #E9F4EC"]]}
+	],
+	"GG9": [
+		{"surface": "my-account", "what": "^space above", "name": "frames?$|Tap the heart", "part": "| signed in", "list": "older"}
+	],
+	"GG10": [
+		{"surface": "my-account", "what": "^(missing on|not in)", "name": "Tap the heart|Sort|Saved|Select options|Remove", "part": "| signed in", "list": "older", "was": [["shop card with heart; hint 13px #77716A; no saved date", "shop card with heart is there; hint 16px #141414; an extra line \"Saved 15 Jan\""]]}
+	],
+	"GG11": [
+		{"surface": "my-account", "what": "colour", "name": "\\d frames?$", "part": "| signed in", "list": "older", "was": [["#6B655E", "#141414"]]}
+	],
+	"GG17": [
+		{"surface": "my-account", "what": "^size", "name": "^Order", "part": "| signed in", "list": "older", "was": [["28px"]]}
+	],
+	"GB19": [
+		{"surface": "my-account", "what": "what pressing|^(missing on|not in)", "name": "Sign in|Enter|email", "part": "| after pressing", "list": "older"}
+	],
+	"HA9": [
+		{"surface": "my-account", "what": "mouse shape", "name": "Keep me signed in", "list": "older"}
+	],
+	"HA12": [
+		{"surface": "product", "what": "ground|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)", "name": "^(Gold|Black|Gunmetal|Silver)$", "list": "older", "was": [["shaded from the colour to #EFEAE2"]]}
+	],
+	"F2": [
+		{"surface": "contact", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^(Name|Your name|Email|Message|Phone|Mobile)", "list": "reclone", "was": [["message box 120px"]]}
+	],
+	"F6": [
+		{"surface": "home", "what": "fills its frame|^size", "name": "| image|photo", "list": "reclone"}
+	],
+	"F13": [
+		{"surface": "shop", "what": "colour", "name": "^16 frames", "list": "reclone", "was": [["#6B655E"]]}
+	],
+	"F16": [
+		{"surface": "product", "what": "^space (above|before)", "name": "✓", "part": "icon-list__icon", "list": "reclone", "was": [["59px and 76.5px, ticks level"]]}
+	],
+	"F17": [
+		{"surface": "template-checkout", "what": "^space above", "name": "^First name", "list": "reclone", "was": [["12px"]]}
+	],
+	"F19": [
+		{"surface": "product", "what": "^(height|size)|^(size|width|height)|colour", "name": "^(S|M|L|\\+2)$", "list": "reclone", "was": [["50px pills; 25.9 x 20.3px tag; Prescription row #6B655E", "pills and tag right; Prescription row #5E584F"]]},
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "Frame only|Not sure|^Total$", "list": "reclone", "was": [["50px pills; 25.9 x 20.3px tag; Prescription row #6B655E", "pills and tag right; Prescription row #5E584F"]]}
+	],
+	"F32": [
+		{"surface": "shop", "what": "^space (above|before)|^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "^Filter|Gender|Frame size", "part": "| Filter", "list": "reclone", "was": [["title 22px, weight 500"]]}
+	],
+	"F43": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^width", "name": "Step \\d", "part": "| after pressing", "list": "reclone", "was": [["360, 720, 1080, 1440px"]]}
+	],
+	"F44": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "lines|^width", "name": "Tell me|How|Your", "list": "reclone"}
+	],
+	"F45": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "border|^height", "name": "later|post", "part": "| after pressing", "list": "reclone"}
+	],
+	"F46": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)", "name": "photo to come|Aviator|Ray-Ban", "part": "| after pressing", "list": "reclone"}
+	],
+	"F47": [
+		{"surface": "mega-menu-brands", "what": "colour", "name": "frames?$", "list": "reclone", "was": [["#77716A"]]}
+	],
+	"F48": [
+		{"surface": "contact", "what": "colour", "name": "Address|Birmingham|Directions|B\\d+", "part": "| ^pointing", "list": "reclone", "was": [["address unchanged on hover; note's second line #5E584F", "address right; note's second line #141414"]]},
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "colour", "name": "sure|message|WhatsApp", "list": "reclone", "was": [["address unchanged on hover; note's second line #5E584F", "address right; note's second line #141414"]]}
+	],
+	"F49": [
+		{"surface": "shop", "what": "^words|^(missing on|not in)", "name": "^Show \\d+", "part": "| Filter", "list": "reclone", "was": [["16 frames in both places"]]}
+	],
+	"F50": [
+		{"surface": "product", "what": "^space (above|before)", "name": "^(Or 3 payments|£46|with|Klarna|Apple Pay)", "list": "reclone", "was": [["10px"]]}
+	],
+	"F51": [
+		{"surface": "product", "what": "^words|^(missing on|not in)", "name": "^(Sunglasses|Shop|Pilot shape)", "list": "reclone"}
+	],
+	"F52": [
+		{"surface": "shop", "what": "^(size|width|height)|^space (above|before)", "name": "^(Men|Women|Unisex|All|Polarised)", "part": "| Filter", "list": "reclone", "was": [["switch 42x24, gender buttons 42px, sides 24px, name #6F6152 on hover, Subtotal to Total 73px"]]}
+	],
+	"F53": [
+		{"surface": "template-checkout", "what": "^space above", "name": "^Sign in$|Already have", "list": "reclone", "was": [["54.7px from the tick row to the line"]]}
+	],
+	"F54": [
+		{"surface": "header", "what": "^space above", "name": "Aviator Classic", "part": "| Bag|Add to bag", "list": "reclone", "was": [["23px"]]}
+	],
+	"F55": [
+		{"surface": "my-account", "what": "^space above", "name": "^Create an? account", "list": "reclone", "was": [["y721.2"]]}
+	],
+	"F56": [
+		{"surface": "product", "what": "^line$|colour", "name": "Which size am I", "list": "reclone", "was": [["#C9C2B8"]]}
+	],
+	"F57": [
+		{"surface": "home", "what": "^line$", "name": "Read the full review", "part": "| ^pointing", "list": "reclone"}
+	],
+	"F58": [
+		{"surface": "shop", "what": "border", "name": "^(Black|Gold|Tortoise|Brown|Silver)", "part": "filter", "state": "^pointing", "list": "reclone", "was": [["30 to 33.6px, border unchanged"]]}
+	],
+	"F61": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "border", "name": "upload|photo", "part": "| after pressing", "list": "reclone", "was": [["1px dashed, same border colour"]]}
+	],
+	"F74": [
+		{"surface": "product", "what": "moves when", "name": "^(Gold|Black|Gunmetal|Silver)$", "part": "| ^pointing", "list": "reclone", "was": [["rises 2px", "does not rise"]]}
+	],
+	"F75": [
+		{"surface": "product", "what": "moves when", "name": "Add to bag as they are", "part": "| ^pointing", "list": "reclone", "was": [["2px"]]}
+	],
+	"F77": [
+		{"surface": "product", "what": "moves when", "name": "Genuine|Free UK|Adjustments", "part": "| ^pointing", "list": "reclone", "was": [["tick stays 26px"]]}
+	],
+	"F78": [
+		{"surface": "product", "what": "colour", "name": "Pilot shape|Tinted|Boxed|Prescription lenses av", "part": "| ^pointing", "list": "reclone"}
+	],
+	"EC-112": [
+		{"surface": "product", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)", "name": "Or 3 payments|£46|with|Klarna|Apple Pay|Need advice|Message me|Recommended|You save", "was": [["13px #2F5C3F; 14.5px"]]}
+	],
+	"EC-073": [
+		{"surface": "home", "what": "^(size|width|height)|^(missing on|not in)", "name": "^(Pilot|Wayfarer|Round|Cat-eye|Square|Oversized)$"}
+	],
+	"EC-089": [
+		{"surface": "shop", "what": "border|ground|^(missing on|not in)", "name": "Search|brand"}
+	],
+	"EC-107": [
+		{"surface": "shop", "what": "moves when|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "| product-card__(image|media)", "part": "^pointing", "was": [["zooms to 1.06"]]}
+	],
+	"EC-108": [
+		{"surface": "product", "what": "moves when", "name": "| gallery", "part": "^pointing", "was": [["zooms to 1.04"]]}
+	],
+	"EC-111": [
+		{"surface": "product", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|ground|^(missing on|not in)", "name": "^(Gold|Black|Gunmetal|Silver)$"}
+	],
+	"EC-114": [
+		{"surface": "product", "what": "^space above", "name": "^(Colour|Size|S|M|L|Aviator Classic)$", "was": [["29.5px", "31.5px"]]}
+	],
+	"EC-122": [
+		{"surface": "product", "what": "ground|border|colour|^(ground|border|corners|shadow|space inside|colour)", "name": "^(Description|Details|Sizing)$", "was": [["2px #141414 line under the open tab"]]}
+	],
+	"EC-125": [
+		{"surface": "product", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)", "name": "| accordion-item__(icon|chevron|toggle)", "was": [["thin plus that turns 45 degrees; words at the row's edge"]]}
+	],
+	"EC-143": [
+		{"surface": "help", "what": "^space before", "name": "[?]$", "was": [["words at x222, 70px rows, plus turns 45 degrees"]]}
+	],
+	"EC-146": [
+		{"surface": "modal-size-guide", "what": "^space (above|before)|^(missing on|not in)", "name": "^Size guide|^[×✕]"}
+	],
+	"EC-193": [
+		{"surface": "template-checkout", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)|^space (above|before)|^(ground|border|corners|shadow|space inside|colour)"}
+	],
+	"EC-202": [
+		{"surface": "template-checkout", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)|^space (above|before)", "name": "^(First name|Last name|Address|Town or city|Postcode)$"}
+	],
+	"EC-LF-03": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)|^(size|width|height)", "name": "^(Back|Not sure)|sure what to pick"}
+	],
+	"EC-LF-11": [
+		{"surface": "flow-choice-flow-add-prescription-lenses", "what": "| upload|type it in|Right eye|Left eye|SPH|photo", "name": "| after pressing", "was": [["grid of boxes; SPH, CYL, AXIS #77716A, spacing 0.92px", "grid right, no stray heading; SPH, CYL, AXIS #5E584F, spacing 1.38px"]]}
+	],
+	"EC-223": [
+		{"surface": "footer", "what": "^(missing on|not in)|^words", "name": "All brands"}
+	],
+	"ALL-001": [
+		{"surface": "footer", "what": "^(size|width|height)|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "WhatsApp", "was": [["artwork 15.9, 18.4, 15px"]]}
+	],
+	"ALL-002": [
+		{"surface": "drawer-menu", "what": "^(size|width|height)|weight|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "[×✕]|close", "was": [["12px wide, stroke about 1.85px", "size right on all four; the filter drawer's stroke about 1.5px"]]},
+		{"surface": "modal-size-guide", "what": "^(size|width|height)|weight|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "[×✕]|close", "was": [["12px wide, stroke about 1.85px", "size right on all four; the filter drawer's stroke about 1.5px"]]},
+		{"surface": "header", "what": "^(size|width|height)|weight|^(drawing|size|picture shown|fills its frame|colour|missing on|not in)", "name": "[×✕]|close", "was": [["12px wide, stroke about 1.85px", "size right on all four; the filter drawer's stroke about 1.5px"]]}
+	],
+	"EC-249": [
+		{"surface": "shop", "what": "ground", "name": "^(Men|Women|Unisex|All)$"}
+	],
+	"EC-250": [
+		{"surface": "shop", "what": "^space above|^size", "name": "^£\\d+"}
+	],
+	"EC-253": [
+		{"surface": "shop", "what": "^space before|^space (above|before)", "name": "| filter.*(chevron|arrow|icon)", "was": [["14px", "10px"]]},
+		{"surface": "shop", "what": "^space before", "name": "^\\d+$", "was": [["14px", "10px"]]}
+	],
+	"EC-254": [
+		{"surface": "contact", "what": "caps|ground", "name": "Directions"}
+	],
+	"EC-257": [
+		{"surface": "home", "what": "corners|^(size|width|height)|^(missing on|not in)", "name": "★|ago|review"}
+	],
+	"EC-260": [
+		{"surface": "product", "what": "^(missing on|not in)|^space (above|before)", "name": "^(Or 3 payments|£46|with|Klarna|Apple Pay)"}
+	],
+	"EC-261": [
+		{"surface": "product", "what": "columns|^width|^space (above|before)", "name": "^(S|M|L)$", "was": [["three 106.3px boxes on one line"]]}
+	],
+	"EC-262": [
+		{"surface": "product", "what": "^words|^(missing on|not in)", "name": "Pilot shape|Tinted"}
+	],
+	"EC-263": [
+		{"surface": "product", "what": "columns|^(missing on|not in)", "name": "|", "part": "Details", "was": [["4 columns"]]}
+	],
+	"EC-264": [
+		{"surface": "product", "what": "^(drawing|size|picture shown|fills its frame|colour|missing on|not in)|^(missing on|not in)|cut", "name": "|", "part": "Sizing"}
+	],
+	"EC-265": [
+		{"surface": "product", "what": "^space above", "name": "Aviator|photo", "part": "gallery", "was": [["starts at y214.5 (1440), 178.5 (375)", "215.5; 179.5"]]}
+	],
+	"EC-266": [
+		{"surface": "home", "what": "colour|opacity", "name": "^(Ray-Ban|Prada|Gucci|Persol|Oakley|Dolce|Michael)", "part": "| ^pointing", "was": [["the others stay #3A352F, faded to 0.75", "faded to 0.75 but #141414"]]}
+	],
+	"EC-267": [
+		{"surface": "home", "what": "^space before", "name": "Dolce|Michael Kors", "was": [["53px between names"]]}
+	],
+	"EC-269": [
+		{"surface": "template-checkout", "what": "^(missing on|not in)|^space", "name": "Mobile|Create an account|Optional"}
+	],
+	"EC-270": [
+		{"surface": "template-checkout", "what": "^space (above|before)|colour|^line$", "name": "Already have|^Sign in$"}
+	],
+	"EC-271": [
+		{"surface": "template-checkout", "what": "ground|^(size|width|height)|^(size|weight|font|slant|line height|letter spacing|caps|colour)|border", "name": "^(Post it to me|Collect in Birmingham|Free)", "was": [["two 320x80 cards, chosen one filled"]]}
+	],
+	"EC-272": [
+		{"surface": "template-checkout", "what": "ground", "name": "Post it|Collect in", "part": "| ^pointing"}
+	],
+	"EC-273": [
+		{"surface": "template-checkout", "what": "^(size|width|height)|^space (above|before)", "name": "^Your bag", "was": [["400px wide at x868, y253.8; picture clear of the heading"]]}
+	],
+	"EC-274": [
+		{"surface": "template-checkout", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)|^line$", "name": "^Edit$", "was": [["12px #6B655E, no underline, no change on hover"]]}
+	],
+	"EC-275": [
+		{"surface": "template-checkout", "what": "^words|^(missing on|not in)", "name": "Frame only"}
+	],
+	"EC-276": [
+		{"surface": "template-checkout", "what": "^(size|width|height)|^space before", "name": "^Pay now"}
+	],
+	"EC-277": [
+		{"surface": "template-checkout", "what": "^(size|weight|font|slant|line height|letter spacing|caps|colour)|^space above|^(missing on|not in)", "name": "^Secure payment", "was": [["12.5px #77716A, centred"]]}
+	],
+	"EC-278": [
+		{"surface": "template-checkout", "what": "moves when|border", "name": "Pay now", "part": "| ^pointing"}
+	],
+	"EC-283": [
+		{"surface": "footer", "what": "^space above|^line height", "name": "^(Women|Men|Sunglasses|Delivery|Help|Contact|About)", "was": [["31px apart"]]}
+	],
+	"EC-298": [
+		{"surface": "product", "what": "ground|colour|border", "name": "^(S|M|L)|□", "part": "| ^pointing"}
+	],
+	"EC-300": [
+		{"surface": "shop", "what": "moves when|colour|shadow", "name": "| product-card", "part": "^pointing", "was": [["name turns #6F6152"]]}
+	],
+	"EC-301": [
+		{"surface": "home", "what": "moves when|border", "name": "^(Pilot|Wayfarer|Round|Cat-eye|Square|Oversized)", "part": "| ^pointing", "was": [["rises 4px, border #CFC7BB"]]}
+	],
+	"EC-303": [
+		{"surface": "shop", "what": "colour", "name": "^(Featured|Gender|All|Men|Women|Size|Price)", "part": "| ^pointing", "was": [["words do not change in today's draft; dots grow 1.12"]]}
+	],
+	"ALL-003": [
+		{"surface": "home", "what": "moves when|colour", "name": "See all reviews|Write a review", "part": "| ^pointing"},
+		{"surface": "about", "what": "moves when|colour", "name": "Message me", "part": "| ^pointing"}
+	]
+}

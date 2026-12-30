@@ -1,7 +1,8 @@
 // Says, for every item of the open register and every fault of the approved cause lists that names this site, whether the clone just read
 // still shows it. An item is answered only through a tie: what on the page it is about, and which kinds of difference would show it still
 // stands. Ties are read from the records (after-clone-ties.mjs), or written once by a person in
-// sites/<client>/build/qa/register-ties.json: { "<id>": [ { surface, what, name?, part?, ref?, state?, list? } ] }, where `what`, `name` and
+// sites/<client>/build/qa/register-ties.json: { "<id>": [ { surface, what, name?, part?, ref?, state?, list?, was? } ] }, where `was` is
+// [ [ draft value, clone value when it still stood ] ] as measured, so a difference by other values is handed to a person, `what`, `name` and
 // `state` are patterns and `list` is part of the name of the list it is on (one id can stand on two); an item tied by hand is answered from that tie alone, on every later clone. An item with no tie is "could not be
 // checked", with what the reading says of the words it quotes, for a person to finish.
 import fs from 'node:fs';
@@ -88,12 +89,17 @@ function valuesOf( text ) {
 function against( was, d, c ) {
 	const num = ( v ) => valuesOf( v ).numbers.concat( ( String( v ).match( /(?<![\d.])\d(?![\d.])/g ) ?? [] ).map( Number ) );
 	const alike = ( a, b ) => ( valuesOf( a ).colours.length ? valuesOf( a ).colours.some( ( x ) => valuesOf( b ).colours.includes( x ) ) : num( a ).length ? num( a ).some( ( x ) => num( b ).some( ( y ) => Math.abs( x - y ) <= 1.01 ) ) : bare( a ) === bare( b ) );
+	const off = ( x, y ) => Math.min( ...num( x ).flatMap( ( a ) => num( y ).map( ( b ) => Math.abs( a - b ) ) ) );
+	// A distance read from another edge than the reported one is still the reported fault when it is out by the same amount.
+	const byAsMuch = ( draft, clone ) => undefined !== clone && num( draft ).length && num( clone ).length && num( d ).length && num( c ).length && Math.abs( num( draft )[ 0 ] - num( clone )[ 0 ] ) > 1 && Math.abs( ( num( d )[ 0 ] - num( c )[ 0 ] ) - ( num( draft )[ 0 ] - num( clone )[ 0 ] ) ) <= 1.1;
+	if ( was.some( ( [ draft, clone ] ) => byAsMuch( draft, clone ) ) ) {
+		return 'same';
+	}
 	const mine = was.filter( ( [ draft ] ) => alike( draft, d ) );
 	if ( ! mine.length ) {
 		return 'other';
 	}
-	const off = ( x, y ) => Math.min( ...num( x ).flatMap( ( a ) => num( y ).map( ( b ) => Math.abs( a - b ) ) ) );
-	return mine.some( ( [ draft, clone ] ) => alike( clone, c ) || off( d, c ) >= off( draft, clone ) - 1 ) ? 'same' : 'less';
+	return mine.some( ( [ , clone ] ) => undefined === clone ) || mine.some( ( [ draft, clone ] ) => alike( clone, c ) || off( d, c ) >= off( draft, clone ) - 1 ) ? 'same' : 'less';
 }
 
 // `things`: every pair read, { surface, name, kind, ref, block, part, seen: [ { width, state, d: facts, c: facts } ] }. `states`: surface to its read states.
@@ -110,7 +116,7 @@ function byTie( item, { things, faults, states } ) {
 		const read = here.some( ( s ) => like( t.state, s ) && ( ! t.words || ! /^pointing/.test( s ) || '^pointing' !== t.state || says( s.slice( 13, -1 ), t.words ) ) );
 		const kind = ( f ) => ( t.kinds ? t.kinds.includes( f.what ) : like( t.what, f.what ) );
 		const at = ( f ) => f.places.filter( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) );
-		const open = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
+		const open = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length && ! /^(missing on|not in)/.test( f.what ) ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
 		const how = open.flatMap( ( x ) => x.how );
 		return { t, read, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: things.some( ( x ) => met( t, x ) ) };
 	} );
@@ -119,6 +125,11 @@ function byTie( item, { things, faults, states } ) {
 	const blind = parts.find( ( p ) => ! p.how && ( ! p.read || ! p.seen ) );
 	if ( wrong.length && item.loose ) {
 		return { ...base, verdict: 'could not be checked', why: 'things its cause record answered for still differ, which may be this fault or another: a person should look', values };
+	}
+	// A tie that names no thing, or meets several with no value to tell them apart, says where to look and not what is wrong.
+	const vague = ( { t, open } ) => ! ( t.name || t.words || t.part || t.ref ) || ( ! t.was?.length && new Set( open.map( ( f ) => `${ f.name }|${ f.part }` ) ).size > 2 );
+	if ( wrong.length && wrong.every( vague ) ) {
+		return { ...base, verdict: 'could not be checked', why: 'things still differ in the place it is about, which may be this item or another: a person should look', values };
 	}
 	if ( wrong.length ) {
 		return { ...base, verdict: wrong.some( ( p ) => 'less' === p.how ) || parts.some( ( p ) => ! p.how && p !== blind ) ? 'partly' : 'not cured', values };
@@ -169,7 +180,7 @@ const near = ( i ) => ( { width: Math.round( i.w ), height: Math.round( i.h ), .
 export function gather( things, view, pairs ) {
 	for ( const [ d, c ] of pairs ) {
 		const name = d.name || c.name || '';
-		if ( ! name ) {
+		if ( ! name && ! c.id?.part ) {
 			continue;
 		}
 		const key = [ view.surface, d.kind, name, c.id?.ref, c.id?.part ].join( '|' );

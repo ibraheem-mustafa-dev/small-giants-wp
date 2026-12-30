@@ -527,8 +527,8 @@ export function ownFaults( draft, clone ) {
 			own.y && inner.length && ! mid && ( own.y = [ 'space below what is in it', ...below( n, inner ) ] );
 		}
 		if ( Math.abs( dw ) > TOL ) {
-			const full = filled( n, 'x' ) && ( n.in.root || Math.abs( n.in.c.w - n.in.d.w ) > TOL );
-			const hugged = inner.some( ( k ) => kept( k.x.lead ) && kept( k.x.trail ) && ! near( k.x.grew, 0 ) ) || spanned( inner );
+			const full = filled( n, 'x' ) && Math.abs( n.in.c.w - n.in.d.w ) > TOL;
+			const hugged = pushes( n, groups );
 			const ratio = 'picture' === n.kind || 'icon' === n.kind;
 			own.x = full || hugged ? null : [ 'width', d.w, c.w ];
 			// A picture or icon drawn larger in both directions is one size.
@@ -715,6 +715,16 @@ const spanned = ( inner ) => {
 const unseen = ( n ) => {
 	const raw = ( i, box ) => i.y - box.y;
 	return near( raw( n.pair[ 0 ], n.in.d ), raw( n.pair[ 1 ], n.in.c ) ) && near( n.in.d.h, n.in.c.h ) && ( ! n.y.after || near( n.y.after.d.y - n.pair[ 0 ].y, n.y.after.c.y - n.pair[ 1 ].y ) );
+};
+// What is in a box gives it its width only where something in it is wide by itself: words, or the spaces of a box one
+// row high. A box in it that merely fills it grew because it did.
+const pushes = ( n, groups, row = true ) => {
+	const inner = groups.get( n ) ?? [];
+	if ( ! ( inner.some( ( k ) => kept( k.x.lead ) && kept( k.x.trail ) && ! near( k.x.grew, 0 ) ) || spanned( inner ) ) ) {
+		return false;
+	}
+	const itself = ( k ) => ( 'box' === k.kind ? pushes( k, groups, 1 === inner.length ) : 'words' !== k.kind || ( 1 === k.d.lines && 1 === k.c.lines ) );
+	return inner.some( ( k ) => ! near( k.x.grew, 0 ) && itself( k ) ) || ( row && inner.every( ( k ) => over( k.d, inner[ 0 ].d, 'y' ) > 0.5 ) );
 };
 // A thing cut off by a different amount because it, or what cuts it, stands or measures differently: that has its own row.
 const cutElsewhere = ( n, d, c ) => ! n || ! near( d.w, c.w ) || ! near( d.h, c.h ) || ! near( d.x, c.x );
