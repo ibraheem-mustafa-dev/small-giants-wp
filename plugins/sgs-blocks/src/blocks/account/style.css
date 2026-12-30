@@ -799,8 +799,12 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 /* -- Addresses: WooCommerce floats the title and the Edit link; the card header is a row instead ----------- */
 .sgs-account .woocommerce-Address-title {
 	display: flex;
-	align-items: baseline;
 	justify-content: space-between;
+}
+
+/* WooCommerce's own address page lines the title up with its link by the letters; an address card centres its own row. */
+.sgs-account .woocommerce-Address-title:where(:not(.sgs-account__addr > *)) {
+	align-items: baseline;
 }
 
 :where(.sgs-account .woocommerce-Address-title) {
