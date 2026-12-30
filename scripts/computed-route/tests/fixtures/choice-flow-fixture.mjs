@@ -180,9 +180,11 @@ export const FLOW = [
 	E( 51, 'button', 50, { click: 'openAll', text: [ 'Alpha', 'Beta' ], rendered: R01 } ),
 ];
 export const FLOW_ROW = { slug: 'choice-flow-pick', postType: 'sgs_choice_flow', draftId: 'surfaces.json S-09' };
-// o.logic: the flow component's script, saved as its draft file with the record naming it.
+// o.logic: the flow component's script, saved as its draft file with the record naming it. o.look( inventory ): what the
+// inventory measured, changed before the run (a width a state was not read in).
 export const run = ( list, o = {} ) => {
 	const b = build( list, { ids: { 'S-09': { kind: o.kind || 'modal', name: 'Flow', root: list[ 0 ].n } }, statics: o.statics ?? SCHEMA } );
+	o.look?.( b.inventory );
 	const f = o.facts || facts();
 	if ( o.logic ) {
 		f.repo = fs.mkdtempSync( path.join( os.tmpdir(), 'choice-flow-' ) );

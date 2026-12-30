@@ -115,9 +115,19 @@ export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {}
 		const inner = [ ...s.fields.map( field ), ...( question ? [ question ] : [] ), ...( result ? [ result ] : [] ) ];
 		return read( { name: R.step, attributes: { label: s.label }, innerBlocks: inner }, at( s.wrapper ) );
 	} );
-	// The size of a drawn option picture: its drawing's width in its band's at each width, read where a question rendered.
-	const sized = model.steps.find( ( s ) => at( s.parts?.band ) && at( s.parts?.drawing ) );
-	const size = sized ? mediaSize( at( sized.parts.drawing ), at( sized.parts.band ) ) : null;
+	// The size of a drawn option picture: its drawing's width in its band's at each width. The flow holds the first drawn
+	// question's; a later question whose drawings take another share of their band holds its own.
+	const drawn = model.steps.map( ( s, i ) => ( { i, band: at( s.parts?.band ), drawing: at( s.parts?.drawing ) } ) ).filter( ( d ) => d.band && d.drawing );
+	const size = drawn.length ? mediaSize( drawn[ 0 ] ) : null;
+	size && drawn.slice( 1 ).forEach( ( d ) => {
+		const own = mediaSize( d, drawn[ 0 ].band );
+		const question = nodes[ d.i ].innerBlocks.find( ( n ) => n.name === R.question );
+		if ( ! own ) {
+			notes.push( `question ${ d.i + 1 }: its drawings are not measured at every width, so they take the flow's picture size` );
+		} else if ( ! question.attributes.optionMediaSize && Object.keys( own ).some( ( tier ) => own[ tier ] !== size[ tier ] ) ) {
+			question.attributes = { ...question.attributes, optionMediaSize: own };
+		}
+	} );
 	// The flow root's own pieces; the help toggle is the first rendered question's.
 	const help = model.steps.find( ( s ) => at( s.parts?.toggle ) )?.parts.toggle ?? null;
 	const ink = Object.fromEntries( Object.entries( R.ink ?? {} ).map( ( [ role, rule ] ) => [ role, rule.slot ] ) );
@@ -125,10 +135,24 @@ export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {}
 	return { nodes, slots, reveals, notes, ...( size ? { attributes: { optionMediaSize: size } } : {} ) };
 }
 
-// { desktop, tablet, mobile }: a drawing's width as a percentage of its band's, at each width both show; null when one is not shown.
+// { desktop, tablet, mobile }: a drawing's width as a percentage of its band's at each width; null when one has no answer.
+// The inventory may show a later question's state at some widths only. At a width it was not read in, its band is the first
+// question's (`like`) when the two are equally wide at every width both were read in, and its drawing is the width it declares
+// when it was drawn at that width wherever it was read.
 const TIERS = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
-function mediaSize( drawing, band ) {
-	const out = Object.fromEntries( Object.entries( TIERS ).map( ( [ w, tier ] ) => [ tier, band.box?.[ w ]?.w > 0 && drawing.box?.[ w ]?.w > 0 && false !== band.visible?.[ w ] ? Math.round( drawing.box[ w ].w / band.box[ w ].w * 1000 ) / 10 : null ] ) );
+const widthAt = ( e, w ) => ( false !== e.visible?.[ w ] && e.box?.[ w ]?.w > 0 ? e.box[ w ].w : null );
+function mediaSize( { drawing, band }, like = null ) {
+	const widths = Object.keys( TIERS );
+	const both = like ? widths.filter( ( w ) => widthAt( band, w ) && widthAt( like, w ) ) : [];
+	const same = both.length > 0 && both.every( ( w ) => Math.abs( widthAt( band, w ) - widthAt( like, w ) ) <= 1 );
+	const declared = Number( /^<\w+[^>]*?\swidth="([\d.]+)(?:px)?"/.exec( drawing.snippet ?? '' )?.[ 1 ] ) || null;
+	const read = widths.map( ( w ) => widthAt( drawing, w ) ).filter( Boolean );
+	const fixed = read.every( ( v ) => Math.abs( v - declared ) <= 1 ) ? declared : null;
+	const out = Object.fromEntries( widths.map( ( w ) => {
+		const room = widthAt( band, w ) ?? ( same ? widthAt( like, w ) : null );
+		const wide = widthAt( drawing, w ) ?? fixed;
+		return [ TIERS[ w ], room && wide ? Math.round( wide / room * 1000 ) / 10 : null ];
+	} ) );
 	return Object.values( out ).every( ( v ) => null !== v ) ? out : null;
 }
 

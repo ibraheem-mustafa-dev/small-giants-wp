@@ -91,7 +91,7 @@
 	},
 	{
 		"file": "lib/skeleton-choice-flow-tree.mjs",
-		"find": "Math.round( drawing.box[ w ].w / band.box[ w ].w * 1000 ) / 10",
+		"find": "Math.round( wide / room * 1000 ) / 10",
 		"replace": "100",
 		"why": "the drawing's width in its band"
 	},
@@ -124,5 +124,35 @@
 		"find": "paints.length && ( n.decided = { ...n.decided, ...Object.fromEntries( paints.map( ( k ) => [ k, n.attributes[ k ] ] ) ) } );",
 		"replace": "",
 		"why": "Fill writes the decided size"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "question.attributes = { ...question.attributes, optionMediaSize: own };",
+		"replace": "",
+		"why": "a question drawn at another share keeps its own size"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "Object.keys( own ).some( ( tier ) => own[ tier ] !== size[ tier ] )",
+		"replace": "true",
+		"why": "a question drawn at the flow's share holds no size of its own"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "( same ? widthAt( like, w ) : null )",
+		"replace": "widthAt( like, w )",
+		"why": "an unread band is the first question's only where the two are equally wide"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "widthAt( drawing, w ) ?? fixed;",
+		"replace": "widthAt( drawing, w );",
+		"why": "a fixed-size drawing is its declared width where it was not read"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "read.every( ( v ) => Math.abs( v - declared ) <= 1 ) ? declared : null",
+		"replace": "declared",
+		"why": "a drawing its page resizes has no width where it was not read"
 	}
 ]

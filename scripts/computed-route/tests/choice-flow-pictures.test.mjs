@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { E, R0, run } from './fixtures/choice-flow-fixture.mjs';
+import { E, R0, R01, run } from './fixtures/choice-flow-fixture.mjs';
 import { placePictures, swatchSvg, writePictures, pictureDir } from '../lib/choice-flow-pictures.mjs';
 
 const LOGIC = `class Component extends DCLogic {
@@ -64,6 +64,50 @@ test( 'MUST FAIL: a band each option paints is a file of that colour or gradient
 	// The size paints CSS, so it travels in the node's decided, which Fill writes (lint.mjs::lintSkeleton).
 	assert.deepEqual( decided[ 1 ].optionMediaSize, { desktop: 100, tablet: 100, mobile: 100 } );
 	assert.equal( questions[ 1 ].optionMediaSize, undefined );
+} );
+
+// A second question with its own drawings, in a state the inventory reads: `band` and `svg` are their widths, null at a width
+// the state was not read in; `declared` is the width the drawing's markup gives.
+const LATER = { component: 'Root', keys: [ 'step=1' ] };
+const second = ( { band, svg, declared = 60 } ) => {
+	const set = ( e, w ) => Object.keys( w ).forEach( ( k ) => {
+		e.box[ k ] = null === w[ k ] ? null : { ...e.box[ k ], w: w[ k ] };
+		e.visible[ k ] = null !== w[ k ];
+	} );
+	const logic = LOGIC.replace( "paint: 'linear-gradient(90deg,#f00,#00f)'", "r: 8, fill: '#eee'" ).replace( "paint: '#0af'", "r: 20, fill: '#ddd'" );
+	const list = [
+		...LIST.filter( ( x ) => x.n < 21 ),
+		E( 21, 'div', 20, { rendered: R0, reveal: LATER } ),
+		E( 22, 'h2', 21, { words: 'Which tone?', rendered: R0, reveal: LATER } ),
+		E( 23, 'sc-for', 21, { items: 2, as: 'o', binds: 'tones' } ),
+		E( 24, 'button', 23, { click: 'o.pick', rendered: R01, reveal: LATER } ),
+		E( 25, 'span', 24, { rendered: R01, reveal: LATER } ),
+		E( 27, 'svg', 25, { attrs: { width: String( declared ), height: '40', viewBox: '0 0 60 40' }, rendered: R01, reveal: LATER } ),
+		E( 28, 'circle', 27, { attrs: { cx: '20', cy: '20' }, bind: { r: 'o.r', fill: 'o.fill' } } ),
+		E( 26, 'span', 24, { text: [ 'Warm', 'Cool' ], path: 'o.title', rendered: R01, reveal: LATER } ),
+	];
+	const r = run( list, { logic, kind: 'form', look: ( inventory ) => inventory.revealed.forEach( ( e ) => {
+		25 === e.tpl && set( e, band );
+		27 === e.tpl && ( set( e, svg ), e.snippet = `<svg data-dc-tpl="27" width="${ declared }" height="40"></svg>` );
+	} ) } );
+	const flow = r.skeleton[ 0 ];
+	return { flow: flow.decided?.optionMediaSize ?? flow.attributes.optionMediaSize, second: flow.innerBlocks[ 1 ].innerBlocks[ 0 ].decided?.optionMediaSize };
+};
+const all = ( a, b, c ) => ( { 1440: a, 768: b, 375: c } );
+
+test( 'MUST FAIL: a later question whose drawings take another share of their band holds its own size; the same share holds none', () => {
+	const other = second( { band: all( 400, 200, 320 ), svg: all( 60, 60, 60 ) } );
+	assert.deepEqual( other, { flow: { desktop: 10, tablet: 20, mobile: 12.5 }, second: { desktop: 15, tablet: 30, mobile: 18.8 } } );
+	assert.equal( second( { band: all( 400, 200, 320 ), svg: all( 40, 40, 40 ), declared: 40 } ).second, undefined );
+	// Its own band is the measure, not the first question's.
+	assert.deepEqual( second( { band: all( 240, 120, 100 ), svg: all( 60, 60, 60 ) } ).second, { desktop: 25, tablet: 50, mobile: 60 } );
+} );
+
+test( 'MUST FAIL: at a width the later state was not read in, an equally wide band and a fixed-size drawing give the share; otherwise none is written', () => {
+	const phone = { band: all( null, null, 320 ), svg: all( null, null, 60 ) };
+	assert.deepEqual( second( phone ).second, { desktop: 15, tablet: 30, mobile: 18.8 } );
+	assert.equal( second( { ...phone, band: all( null, null, 300 ) } ).second, undefined, 'a band of another width says nothing about the unread widths' );
+	assert.equal( second( { ...phone, declared: 90 } ).second, undefined, 'a drawing its page resizes has no width where it was not read' );
 } );
 
 test( 'NEGATIVE: a value the code does not give, a paint that is no colour or gradient, a draft with no code: no file, and the picture is handed over', () => {
