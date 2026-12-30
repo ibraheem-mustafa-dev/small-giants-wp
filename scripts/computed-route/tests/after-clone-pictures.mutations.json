@@ -7,5 +7,14 @@
 	{"file": "lib/after-clone-read.mjs", "find": "now.count = await page.evaluate( countPage );", "replace": "", "why": "no second count is taken"},
 	{"file": "lib/after-clone-read.mjs", "find": "await frames();", "replace": "", "why": "a movement a busy machine has not started yet is read as if there were none"},
 	{"file": "lib/after-clone-read.mjs", "find": "least = 200, most = 6000", "replace": "least = 200, most = 900", "why": "a slow movement is read half way"},
-	{"file": "lib/after-clone-act.mjs", "find": "await page.mouse.move( 1, 1 );", "replace": "", "why": "a form step is read with the mouse still on the button that was pressed"}
+	{"file": "lib/after-clone-act.mjs", "find": "await page.mouse.move( 1, 1 );", "replace": "", "why": "a form step is read with the mouse still on the button that was pressed"},
+	{"file": "lib/after-clone-looks.mjs", "find": "await once( `behind ${ back }`,", "replace": "await once( back,", "why": "a picture used as an image and behind a part stops the whole page being read"},
+	{"file": "lib/after-clone-act.mjs", "find": "if ( rest && ( shut || ! await here( rest ) ) ) {", "replace": "if ( false ) {", "why": "a choice that shuts its panel ends the panel's presses"},
+	{"file": "lib/after-clone-act.mjs", "find": "if ( panel && shut[ 0 ] && shut[ 1 ] ) {", "replace": "if ( false ) {", "why": "what a choice does to the page behind its panel is never read"},
+	{"file": "lib/after-clone-act.mjs", "find": "panel && anew[ 'draft' === s ? 0 : 1 ] ?", "replace": "false ?", "why": "a panel that stands open again on a page loaded anew is called closed"},
+	{"file": "lib/after-clone-act.mjs", "find": "inside.has( keyOf( v ) ) || out.views.push(", "replace": "out.views.push(", "why": "a panel opened again is read again"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "const inner = pictureIn( e );", "replace": "const inner = null;", "why": "a picture held inside an element of the page's own making is not read"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "( full && laid && 'all' === cut( e, new DOMRect( x, y, w, h ), e ) ) ||", "replace": "", "why": "a sheen parked beside its button is read as a box"},
+	{"file": "../parity/lib/visitor-read.mjs", "find": "laid ? at.x + px( c.left ) + dx :", "replace": "laid ? at.x + px( c.left ) :", "why": "a mark moved by a transform is read where it would stand without it"},
+	{"file": "lib/after-clone-act.mjs", "find": "return fields.some( writes ) ||", "replace": "return fields.length > 0 ||", "why": "a shop's filters are filled in one by one as if they were a form"}
 ]

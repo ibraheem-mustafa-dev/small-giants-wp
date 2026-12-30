@@ -11,6 +11,7 @@
 // outermost missing part, and the space round it is not listed as well.
 import { DRAWN_PX, pairPlaces, pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
 import { apart, isMark } from './after-clone-looks.mjs';
+import { thingOf } from './after-clone-fit.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const TOL = DRAWN_PX;
@@ -186,7 +187,23 @@ function pairWhat( kind, left, right, inside, beside ) {
 	return pairs;
 }
 
-// Every pair of the two readings, what only one side draws, and the words neither a glance nor scrolling shows on one side or both (`out`).
+// A box whose only paint is one line, along its top or bottom edge or filling it (at most 4px tall), as that line; null for any other box.
+const ruled = ( i ) => {
+	if ( 'box' !== i.kind || i.picture || ( i.shadow ?? 'none' ) !== 'none' ) {
+		return null;
+	}
+	const sides = ( i.border ?? '' ).split( ' / ' );
+	const drawn = sides.filter( ( s ) => s && '0' !== s );
+	const line = /^([\d.]+) (\w+) (.+)$/.exec( drawn[ 0 ] ?? '' );
+	if ( 1 === drawn.length && line && ( '0' !== sides[ 0 ] || '0' !== sides[ 2 ] ) ) {
+		const h = +line[ 1 ];
+		return { ...i, name: '', y: '0' !== sides[ 0 ] ? i.y : i.y + i.h - h, h, ground: line[ 3 ], border: 'solid' === line[ 2 ] ? '0 / 0 / 0 / 0' : line[ 2 ], corners: '0 0 0 0' };
+	}
+	return ! drawn.length && i.h <= 4 && i.w > 20 ? i : null;
+};
+
+// Every pair of the two readings, what only one side draws, and what neither a glance nor scrolling shows on one side or both (`out`: words, and
+// the cards, pictures and icons no words out of sight say already).
 export function pairReadings( draft, clone ) {
 	const worded = ( i ) => /^(field|words)$/.test( i.kind );
 	const unseenIn = ( r ) => r.items.filter( ( i ) => worded( i ) && 'all' === i.cut && ! i.kept && i.name );
@@ -196,7 +213,10 @@ export function pairReadings( draft, clone ) {
 	const split = ( i, other ) => i.away && worded( i ) && outside[ other ].some( ( w ) => w === bare( i ) || ! bare( i ) || ( bare( i ).length > 3 && w.includes( bare( i ) ) ) || ( w.length > 3 && bare( i ).includes( w ) ) );
 	const shown = ( r, other ) => wholePrices( r.items.filter( ( i ) => ! ( worded( i ) && 'all' === i.cut ) && ! split( i, other ) ) );
 	const [ D0, C0 ] = [ shown( draft, 1 ), shown( clone, 0 ) ];
-	const out = [ ...new Set( [ ...unseenIn( draft ), ...unseenIn( clone ) ].map( ( i ) => i.name ) ) ];
+	const texts = outside.flat();
+	const unsaid = ( i ) => ! worded( i ) && ! ( bare( i ) && texts.some( ( w ) => bare( i ).includes( w ) || w.includes( bare( i ) ) ) );
+	const things = [ draft, clone ].flatMap( ( r ) => r.items.filter( ( i ) => 'all' === i.cut && ! i.kept && i.w * i.h > 0 && unsaid( i ) ) );
+	const out = [ ...new Set( [ ...unseenIn( draft ), ...unseenIn( clone ) ].map( ( i ) => i.name ) ), ...new Set( things.map( thingOf ) ) ];
 	const [ D, C ] = [ wholeLines( D0, C0 ), wholeLines( C0, D0 ) ];
 	const of = ( list, kind ) => list.filter( ( i ) => kind === i.kind );
 	const words = pairAlike( of( D, 'words' ), of( C, 'words' ) );
@@ -257,6 +277,16 @@ export function pairReadings( draft, clone ) {
 		only.draft.push( ...p.left );
 		only.clone.push( ...p.right );
 	}
+	// A line ruled as one edge of a box with no other paint, and one drawn as a thin box, are one line where they stand at the same height.
+	for ( const d of only.draft.filter( ruled ) ) {
+		const [ a, at ] = [ ruled( d ), stands( d ) ];
+		const c = only.clone.find( ( o ) => ruled( o ) && near( o.x, at.x, 2 ) && near( o.w, d.w, 2 ) && near( ruled( o ).y, a.y - d.y + at.y, 2 ) );
+		if ( c ) {
+			pairs.push( [ a, ruled( c ) ] );
+			only.draft.splice( only.draft.indexOf( d ), 1 );
+			only.clone.splice( only.clone.indexOf( c ), 1 );
+		}
+	}
 	// A picture file on one side and a drawing on the other, in the same place.
 	for ( const [ a, b ] of [ [ 'picture', 'icon' ], [ 'icon', 'picture' ] ] ) {
 		for ( const q of placed( of( only.draft, a ), of( only.clone, b ) ).pairs ) {
@@ -297,12 +327,35 @@ export function pairReadings( draft, clone ) {
 			}
 		}
 	}
+	// A row that slides is read by its scroll bar's reach. The same row on both sides is known by most of what lies along it, in view or not; one the
+	// other side slides by moving its cards (they are out of sight or past the edge there too) has no reach to read, so it is not missing.
+	const along = ( row, r ) => new Set( r.items.filter( ( i ) => 'words' === i.kind && bare( i ) && i.y >= row.y - 1 && i.y + i.h <= row.y + row.h + 1 ).map( bare ) );
+	const past = ( row, r ) => r.items.filter( ( i ) => 'words' === i.kind && bare( i ).length > 2 && i.y >= row.y - 1 && i.y + i.h <= row.y + row.h + 1 && ( i.x >= row.x + row.w || i.x + i.w <= row.x ) );
+	const rowsOf = ( list ) => list.filter( ( i ) => 'sliding row' === i.kind );
+	for ( const d of rowsOf( only.draft ) ) {
+		const c = rowsOf( only.clone ).find( ( o ) => share( [ ...along( d, draft ) ], [ ...along( o, clone ) ] ) >= 0.6 );
+		if ( c ) {
+			pairs.push( [ d, c ] );
+			only.draft.splice( only.draft.indexOf( d ), 1 );
+			only.clone.splice( only.clone.indexOf( c ), 1 );
+		}
+	}
+	for ( const [ list, mine, other, width ] of [ [ only.draft, draft, clone, clone.screen?.[ 0 ] ], [ only.clone, clone, draft, draft.screen?.[ 0 ] ] ] ) {
+		for ( const row of rowsOf( list ) ) {
+			const beyond = past( row, mine ).map( ( i ) => other.items.filter( ( o ) => 'words' === o.kind && bare( o ) === bare( i ) ) ).filter( ( same ) => same.length );
+			const unseen = beyond.filter( ( same ) => same.every( ( o ) => 'all' === o.cut || o.away || o.x + o.w <= 0 || o.x >= ( width ?? Infinity ) ) );
+			unseen.length && unseen.length >= beyond.length / 2 && list.splice( list.indexOf( row ), 1 );
+		}
+	}
 	// The same goes for a card, picture or icon a visitor scrolls to, where the other side keeps things of that kind out of sight in that part.
 	const hidden = [ clone, draft ].map( ( r ) => new Set( r.items.filter( ( i ) => 'all' === i.cut && ! i.kept ).map( ( i ) => `${ i.kind }|${ i.region }` ) ) );
 	// Which of a row's things are in view as it steps along depends on the moment, wherever the row moves on both sides or shows the same words on both.
 	const facing = [ clone, draft ].map( ( o ) => o.items );
 	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.moving && facing[ side ].some( ( o ) => o.kind === i.kind && o.region === i.region && ( o.moving || ( worded( i ) && bare( o ) === bare( i ) ) ) ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
-	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
+	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => {
+		list.splice( list.indexOf( i ), 1 );
+		unsaid( i ) && ! out.includes( thingOf( i ) ) && out.push( thingOf( i ) );
+	} ) );
 	// What the other side still held see-through when it was read (`unread`: the words of each such part) was not read there, so nothing says it is
 	// missing: neither its words nor the card, picture or icon that stands with them.
 	const unread = { draft: [], clone: [] };

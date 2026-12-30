@@ -92,12 +92,24 @@ export function newLayer( mark ) {
 	if ( most ) {
 		window.__visitorRoot = most;
 	}
-	return { found: !! most, words: most?.innerText.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ) ?? '' };
+	return { found: !! most, words: most?.innerText.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ) ?? '', head: most?.innerText.trim().split( '\n' )[ 0 ].replace( /\s+/g, ' ' ).slice( 0, 12 ) ?? '' };
 }
 const pageRoot = () => {
 	window.__visitorRoot = window.__pageRoot ?? window.__visitorRoot;
 };
 const layerGone = () => ! window.__visitorRoot?.isConnected || ! window.__visitorRoot.checkVisibility( { checkOpacity: true, checkVisibilityCSS: true } ) || window.__visitorRoot.getBoundingClientRect().right <= 4 || window.__visitorRoot.getBoundingClientRect().left >= innerWidth - 4 || window.__visitorRoot.getBoundingClientRect().top >= innerHeight - 4;
+
+// Whether a panel that opens with these words still stands on a page that was drawn anew; it is made the part that is read.
+const stillOpen = ( words ) => {
+	const text = ( e ) => e.innerText?.replace( /\s+/g, ' ' ).trim() ?? '';
+	const it = [ ...document.querySelectorAll( 'body *' ) ].filter( ( e ) => ( e.matches( 'dialog[open],[role=dialog],[popover]' ) || 'fixed' === getComputedStyle( e ).position ) && e.checkVisibility( { checkOpacity: true, checkVisibilityCSS: true } ) && text( e ).startsWith( words ) ).pop();
+	const r = it?.getBoundingClientRect();
+	if ( ! words || ! r || r.right <= 4 || r.left >= innerWidth - 4 || r.top >= innerHeight - 4 ) {
+		return false;
+	}
+	window.__visitorRoot = it;
+	return true;
+};
 
 // A filled field or a pressed button leaves the mouse where it was used: what then lies under it would be read as pointed at.
 export const letGo = async ( page, least = 200 ) => {
@@ -151,6 +163,8 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 	let now = first;
 	const done = new Set();
 	const failed = new Set();
+	// The things pressed inside each opened part so far: a press in it that shuts it, or draws the page anew, has it opened again for the rest.
+	const inside = new Map();
 	let theirs = new Set( only ? only.all.filter( ( k ) => ! only.mine.includes( k ) ) : [] );
 	const spare = ( v, why, within = '' ) => ( out.spared.get( why ) ?? out.spared.set( why, new Set() ).get( why ) ).add( `${ v.d.words || v.c.words || v.part || 'a thing with no words' }${ within }` );
 	// A button that takes the visitor on a step is another press on each step: the step is named by the largest words on show.
@@ -189,7 +203,10 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 		const closes = list.filter( ( v ) => CLOSES.test( v.d.words ) && ! forms.includes( v ) );
 		return [ ...list.filter( ( v ) => ! forms.includes( v ) && ! closes.includes( v ) ), ...( depth ? [] : forms ), ...closes ];
 	};
-	const press = async ( v, depth, trail ) => {
+	// Whether a thing met earlier still stands on both pages.
+	const here = async ( v ) => ( await both( ( s ) => pages[ s ].page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v[ 'draft' === s ? 'd' : 'c' ].id ).catch( () => false ) ) ).every( Boolean );
+	// `panel`: the opened part this thing stands in, as { words: its first line on each side (what follows may count what is chosen), page: the page before it was opened }.
+	const press = async ( v, depth, trail, panel = null ) => {
 		done.add( keyOf( v ) );
 		out.pressed++;
 		const name = v.d.words || v.c.words || v.part || 'a button with no words';
@@ -201,7 +218,7 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 		}, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		const shop = ( s ) => 'clone' === s && SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` );
 		await both( ( s ) => answered( pages[ s ].page, { quiet: shop( s ) ? 600 : 240 } ) );
-		await both( ( s ) => pages.renew( s ) );
+		const anew = await both( ( s ) => pages.renew( s ) );
 		await both( ( s ) => quiet( pages[ s ].page ) );
 		await both( ( s ) => steady( pages[ s ].page, shop( s ) ? 700 : 200 ) );
 		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
@@ -213,32 +230,51 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 		}
 		if ( ! layers[ 0 ].found ) {
 			// A press that closed the part being read leaves nothing of it to compare.
-			let shut = await both( ( s ) => pages[ s ].page.evaluate( layerGone ) );
+			let shut = await both( async ( s ) => ( panel && anew[ 'draft' === s ? 0 : 1 ] ? ! await pages[ s ].page.evaluate( stillOpen, panel.words[ 'draft' === s ? 0 : 1 ] ) : pages[ s ].page.evaluate( layerGone ) ) );
 			if ( ! depth && ( shut[ 0 ] || shut[ 1 ] ) ) {
 				await pages.reroot();
 				shut = await both( ( s ) => pages[ s ].page.evaluate( layerGone ) );
 			}
 			if ( shut[ 0 ] || shut[ 1 ] ) {
 				shut[ 0 ] !== shut[ 1 ] && out.rows.push( { ...where, what: 'what pressing it changes', draft: shut[ 0 ] ? 'closes this part' : 'this part stays open', clone: shut[ 1 ] ? 'closes this part' : 'this part stays open' } );
+				if ( panel && shut[ 0 ] && shut[ 1 ] ) {
+					// A choice that shuts its panel shows on the page behind it.
+					await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
+					await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
+					const page = await viewsOf( pages );
+					[ 'draft', 'clone' ].some( ( s ) => changed( panel.page[ s ], page[ s ] ) ) && out.views.push( { state, ...page } );
+				}
 				! depth && await again();
-				return shut[ 0 ] || shut[ 1 ];
+				return true;
 			}
 			await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		}
 		const was = now;
 		const next = await viewsOf( pages );
 		if ( layers[ 0 ].found ) {
-			out.views.push( { state, ...next } );
+			inside.has( keyOf( v ) ) || out.views.push( { state, ...next } );
 			await both( ( s ) => pages[ s ].page.evaluate( newLayer, true ) );
 			if ( ! depth ) {
+				const page = was;
 				now = next;
 				const within = await queueOf( 1 );
-				within.slice( INNER_MOST ).forEach( ( v ) => spare( v, `past the ${ INNER_MOST } things pressed inside one opened part`, ` (${ state })` ) );
-				for ( const inner of within.slice( 0, INNER_MOST ) ) {
+				const room = INNER_MOST - ( inside.get( keyOf( v ) ) ?? 0 );
+				within.slice( room ).forEach( ( v ) => spare( v, `past the ${ INNER_MOST } things pressed inside one opened part`, ` (${ state })` ) );
+				const list = within.slice( 0, room );
+				for ( const inner of list ) {
 					if ( out.pressed >= most ) {
 						break;
 					}
-					if ( await press( inner, 1, `${ state }, ` ) ) {
+					inside.set( keyOf( v ), ( inside.get( keyOf( v ) ) ?? 0 ) + 1 );
+					const shut = await press( inner, 1, `${ state }, `, { words: layers.map( ( l ) => l.head ), page } );
+					const rest = list[ list.indexOf( inner ) + 1 ];
+					if ( rest && ( shut || ! await here( rest ) ) ) {
+						done.delete( keyOf( v ) );
+						out.pressed--;
+						await again();
+						return;
+					}
+					if ( shut ) {
 						break;
 					}
 				}
@@ -304,7 +340,7 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 				break;
 			}
 			// A press that drew the page again leaves the rest of the list pointing at things that are gone.
-			if ( ! await pages.draft.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.d.id ).catch( () => false ) || ! await pages.clone.page.evaluate( ( id ) => !! window.__pressed?.[ id ]?.isConnected, v.c.id ).catch( () => false ) ) {
+			if ( ! await here( v ) ) {
 				break;
 			}
 		}
@@ -317,6 +353,14 @@ export const viewsOf = async ( pages, opt ) => {
 };
 
 // Fills a form and goes through its steps to the end, the send answered in the browser.
+// In-page: whether the page asks a visitor for something, by a field to write in or a button that goes on or sends. A shop's filters and sort order
+// hold fields too, and each one filled only loads the page anew.
+export function asksFor() {
+	const seen = ( e ) => e.checkVisibility() && e.getClientRects().length > 0;
+	const fields = [ ...document.querySelectorAll( 'main input,main textarea' ) ].filter( ( e ) => seen( e ) && ! e.closest( '[role=search]' ) );
+	const writes = ( e ) => 'TEXTAREA' === e.tagName || ( /^(text|email|tel|url|date|password)$/.test( e.type ) && ! /search|find/i.test( `${ e.name } ${ e.placeholder } ${ e.getAttribute( 'aria-label' ) ?? '' }` ) );
+	return fields.some( writes ) || [ ...document.querySelectorAll( 'main button' ) ].some( ( e ) => seen( e ) && /^\s*(continue|next|submit|send)\b/i.test( e.innerText ) );
+}
 export async function formSteps( pages ) {
 	const out = { views: [], rows: [], left: [] };
 	for ( let step = 2; step < 9; step++ ) {

@@ -12,6 +12,7 @@
 //   surfaces   the pages it holds for                               numbers  true: the two sides differ in their figures only
 //   pence      true: the two sides write one price, with and without ".00"
 //   whole      true: the whole page is left out by the ruling, so it is neither opened nor a gap (with `surfaces` only)
+//   within     { draft, live }: a part of the page left out by the ruling, as a selector on each side, so nothing in it is read or pressed (with `surfaces`)
 // `covers` and `not` are one thing or row each that the entry takes out and that it must leave: the self-test tries both.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -62,11 +63,19 @@ export function lineOf( i, items ) {
 // The ruling that leaves a whole page out of the check, or null.
 export const leftOut = ( entries, surface ) => entries.find( ( e ) => e.whole && e.surfaces && hit( e.surfaces, surface ) ) ?? null;
 
+// The parts of a page its rulings leave out, beside those the walker leaves out: { cfg, missing }, the walker configuration to read this
+// surface by and a line for each part left out.
+export function partsOut( entries, surface, cfg ) {
+	const here = entries.filter( ( e ) => e.within && hit( e.surfaces, surface ) );
+	const exclude = ( side ) => [ ...( cfg.auto?.exclude?.[ side ] ?? [] ), ...here.map( ( e ) => e.within[ side ] ) ];
+	return { cfg: here.length ? { ...cfg, auto: { ...cfg.auto, exclude: { draft: exclude( 'draft' ), live: exclude( 'live' ) } } } : cfg, missing: here.map( ( e ) => ( { surface, state: 'one part of the page', width: null, agreed: e.id, why: `left out by a ruling: ${ e.reason }` } ) ) };
+}
+
 const about = ( x ) => [ x.block, x.part, x.ref ].filter( Boolean ).join( ' ' );
 
 // { thing( item, side, items ), row( row ) }: the entry that takes it out, or null. The things of one page only (`surface`).
 export function agreedOn( entries, surface ) {
-	const here = entries.filter( ( e ) => ! e.whole && hit( e.surfaces, surface ) );
+	const here = entries.filter( ( e ) => ! e.whole && ! e.within && hit( e.surfaces, surface ) );
 	const [ sided, rows ] = [ here.filter( ( e ) => e.side ), here.filter( ( e ) => ! e.side ) ];
 	return {
 		thing: ( i, side, items = [] ) => {

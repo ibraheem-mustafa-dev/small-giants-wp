@@ -286,11 +286,14 @@ export function readVisitor( { full = false } = {} ) {
 	const PICTURE = 'img,video,iframe,canvas';
 	const DRAWN = 'svg';
 	const parts = full ? [ top, ...top.querySelectorAll( '*' ) ] : document.body.querySelectorAll( '*' );
+	// The picture an element of the draft's own making holds inside itself, where no search of the page reaches.
+	const pictureIn = ( e ) => ( full && e.shadowRoot && [ ...e.shadowRoot.querySelectorAll( 'img' ) ].find( ( i ) => i.naturalWidth && i.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) ) ) || null;
 	for ( const e of parts ) {
 		if ( ( e.closest( 'svg' ) && 'svg' !== e.tagName.toLowerCase() ) || TEXT_SKIP.test( e.tagName ) || unshown( e ) ) {
 			continue;
 		}
-		const kind = e.matches( DRAWN ) ? 'icon' : e.matches( PICTURE ) || /url\(/.test( style( e ).backgroundImage ) ? 'picture' : e.matches( FIELD ) ? 'field' : paints( e ) ? 'box' : null;
+		const inner = pictureIn( e );
+		const kind = e.matches( DRAWN ) ? 'icon' : inner || e.matches( PICTURE ) || /url\(/.test( style( e ).backgroundImage ) ? 'picture' : e.matches( FIELD ) ? 'field' : paints( e ) ? 'box' : null;
 		if ( ! kind ) {
 			continue;
 		}
@@ -331,7 +334,7 @@ export function readVisitor( { full = false } = {} ) {
 			name: ( label ? label : typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || saidIn( e ).replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
 			...( label ? { hinted: e.placeholder?.trim() ?? '' } : {} ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
-			...( 'picture' === kind ? { fit: fitOf( e, c ), at: c.objectPosition, filter: c.filter } : {} ),
+			...( inner ? { ratio: +( inner.naturalWidth / inner.naturalHeight ).toFixed( 3 ), fit: fitOf( inner, style( inner ) ), at: style( inner ).objectPosition, filter: style( inner ).filter } : 'picture' === kind ? { fit: fitOf( e, c ), at: c.objectPosition, filter: c.filter } : {} ),
 			...( 'icon' === kind ? { colour: inkColour( e ) } : {} ),
 		} );
 	}
@@ -352,9 +355,13 @@ export function readVisitor( { full = false } = {} ) {
 			const border = borders( c ).join( ' / ' );
 			const at = e.getBoundingClientRect();
 			const laid = 'absolute' === c.position && 'static' !== style( e ).position;
-			const x = laid ? at.x + px( c.left ) : 'left' === c.float || '::before' === z ? at.x + px( style( e ).paddingLeft ) : at.right - w - px( style( e ).paddingRight );
-			const y = laid ? at.y + px( c.top ) : at.y + ( at.height - h ) / 2;
-			if ( hiddenBy( e ) || ( clear( c.backgroundColor ) && ! image && '0 / 0 / 0 / 0' === border ) || ( ! image && '0 / 0 / 0 / 0' === border && c.backgroundColor === behind( e ) ) ) {
+			// A sheen or slide waits beside its element, moved there by a transform.
+			const by = full && laid ? new DOMMatrix( c.transform ) : null;
+			const [ tx, ty ] = by && 'none' !== c.translate ? c.translate.split( ' ' ).map( ( v, k ) => ( v.endsWith( '%' ) ? parseFloat( v ) * [ w, h ][ k ] / 100 : px( v ) ) ) : [];
+			const [ dx, dy ] = by ? [ by.e + ( tx ?? 0 ), by.f + ( ty ?? 0 ) ] : [ 0, 0 ];
+			const x = laid ? at.x + px( c.left ) + dx : 'left' === c.float || '::before' === z ? at.x + px( style( e ).paddingLeft ) : at.right - w - px( style( e ).paddingRight );
+			const y = laid ? at.y + px( c.top ) + dy : at.y + ( at.height - h ) / 2;
+			if ( ( full && laid && 'all' === cut( e, new DOMRect( x, y, w, h ), e ) ) || hiddenBy( e ) || ( clear( c.backgroundColor ) && ! image && '0 / 0 / 0 / 0' === border ) || ( ! image && '0 / 0 / 0 / 0' === border && c.backgroundColor === behind( e ) ) ) {
 				continue;
 			}
 			const r = { x, y, width: w, height: h };

@@ -133,6 +133,8 @@ export async function readLooks( wanted ) {
 			return;
 		}
 		const tag = e.tagName.toLowerCase();
+		// An element of the draft's own making draws the picture it holds inside itself.
+		const held = 'img' === tag ? e : [ ...e.shadowRoot?.querySelectorAll( 'img' ) ?? [] ].find( ( i ) => i.naturalWidth && i.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) );
 		if ( mark ) {
 			const c = getComputedStyle( e );
 			const size = parseFloat( c.fontSize );
@@ -154,15 +156,15 @@ export async function readLooks( wanted ) {
 			} );
 			return;
 		}
-		if ( 'img' === tag ) {
-			const src = e.currentSrc || e.src;
-			out[ n ] = e.naturalWidth ? await once( src, async () => ( { src: file( src ), sig: taken( () => pen.drawImage( e, 0, 0, side, side ) ) } ) ) : { src: file( src ), sig: '' };
-			out[ n ] = { ...out[ n ], lies: lies( e, [ e.naturalWidth, e.naturalHeight ], false ) };
+		if ( held ) {
+			const src = held.currentSrc || held.src;
+			out[ n ] = held.naturalWidth ? await once( src, async () => ( { src: file( src ), sig: taken( () => pen.drawImage( held, 0, 0, side, side ) ) } ) ) : { src: file( src ), sig: '' };
+			out[ n ] = { ...out[ n ], lies: lies( held, [ held.naturalWidth, held.naturalHeight ], false ) };
 			return;
 		}
 		const back = /url\("?([^")]+)"?\)/.exec( getComputedStyle( e ).backgroundImage )?.[ 1 ];
 		if ( back ) {
-			const { natural, ...drawn } = await once( back, async () => {
+			const { natural, ...drawn } = await once( `behind ${ back }`, async () => {
 				const img = await load( back );
 				return { src: file( back ), sig: img ? taken( () => pen.drawImage( img, 0, 0, side, side ) ) : '', natural: [ img?.naturalWidth, img?.naturalHeight ] };
 			} );

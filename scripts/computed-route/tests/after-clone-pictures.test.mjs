@@ -2,8 +2,8 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { quiet, readPage, settle } from '../lib/after-clone-read.mjs';
-import { formSteps } from '../lib/after-clone-act.mjs';
+import { quiet, readPage, setLock, settle } from '../lib/after-clone-read.mjs';
+import { asksFor, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
 import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
 
 const PICTURE = `data:image/svg+xml,${ encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="red"/></svg>' ) }`;
@@ -31,6 +31,109 @@ test( 'a picture that fills its tile, or repeats over it, is as large as the til
 	for ( const how of [ 'center / cover no-repeat', '0 0 / 50px repeat' ] ) {
 		assert.deepEqual( await pictures( `<div style="width:300px;height:300px;background:url('${ PICTURE }') ${ how }"></div>` ), [ [ 0, 300, 300 ] ], how );
 	}
+} );
+
+test( 'one picture used both as an image and behind a part is read in both places', async () => {
+	const got = await pictures( `<img src="${ PICTURE }" alt="" style="display:block;width:100px;height:50px"><div style="width:300px;height:300px;background:#fcc url('${ PICTURE }') center / 60% no-repeat"></div>` );
+	assert.deepEqual( got, [ [ 0, 100, 50 ], [ 60, 180, 90 ] ] );
+} );
+
+test( 'a picture an element of the page\'s own making holds inside itself is that element\'s picture, and one it keeps hidden is not', async () => {
+	const slot = ( shown ) => `<x-slot style="display:block;width:300px;height:200px"></x-slot><script>document.querySelector( 'x-slot' ).attachShadow( { mode: 'open' } ).innerHTML = \`<div style="position:absolute;inset:0"></div><img src="${ PICTURE }" alt="" style="display:${ shown };width:100%;height:100%;object-fit:cover">\`;</script>`;
+	assert.deepEqual( await pictures( slot( 'block' ) ), [ [ 0, 300, 200 ] ] );
+	assert.deepEqual( await pictures( slot( 'none' ) ), [] );
+} );
+
+test( 'a sheen parked beside its button is not read, and one laid over it is, where it stands', async () => {
+	const page = await browser.newPage();
+	const sheen = async ( moved ) => {
+		await page.setContent( `<style>b{position:relative;overflow:hidden;display:block;width:200px;height:50px}b::before{content:"";position:absolute;inset:0;width:100px;background:linear-gradient(red,blue);transform:translateX(${ moved })}</style><body style="margin:0"><main><b>Buy</b></main></body>`, { waitUntil: 'load' } );
+		return ( await readPage( page ) ).items.filter( ( i ) => 'box' === i.kind ).map( ( i ) => [ i.x, i.w ] );
+	};
+	try {
+		assert.deepEqual( await sheen( '-130%' ), [] );
+		assert.deepEqual( await sheen( '40px' ), [ [ 40, 100 ] ] );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a page asks a visitor for something only by a field to write in or a button that goes on or sends', async () => {
+	const page = await browser.newPage();
+	const asks = async ( html ) => {
+		await page.setContent( `<main>${ html }</main>` );
+		return page.evaluate( asksFor );
+	};
+	try {
+		assert.equal( await asks( '<label><input type="checkbox">Metal</label><select><option>Newest</option></select><input type="number"><input type="text" placeholder="Search frames">' ), false );
+		assert.equal( await asks( '<label><input type="radio">Single vision</label><button>Continue</button>' ), true );
+		assert.equal( await asks( '<input type="email">' ), true );
+	} finally {
+		await page.close();
+	}
+} );
+
+// A shop whose Filter button opens a panel of three choices. `chosen`: what a choice does to its panel: 'stays', 'shuts', or the page is loaded 'anew', with the panel open again where it is 'kept'.
+const shopWith = ( chosen ) => `<!doctype html><body style="margin:0"><main><h1>Shop</h1><button type="button" id="f">Filter</button><p id="says">All frames</p></main><script>
+	const says = ( w ) => { document.getElementById( 'says' ).textContent = 'Frames for ' + w; };
+	const asked = new URLSearchParams( location.search ).get( 'for' );
+	asked && says( asked );
+	document.getElementById( 'f' ).onclick = () => {
+		const d = document.createElement( 'div' );
+		d.setAttribute( 'role', 'dialog' );
+		d.style.cssText = 'position:fixed;top:0;right:0;width:300px;height:100vh;background:#fff';
+		d.innerHTML = '<h2>Filter by</h2><p class="n">' + ( asked ? 'Frames for ' + asked : 'All frames' ) + '</p>' + [ 'Women', 'Men', 'Metal' ].map( ( w ) => '<button type="button" style="display:block">' + w + '</button>' ).join( '' );
+		d.onclick = ( e ) => {
+			const w = 'BUTTON' === e.target.tagName && e.target.textContent;
+			w && ( { stays: () => ( d.querySelector( '.n' ).textContent = 'Frames for ' + w ), shuts: () => { d.remove(); says( w ); }, anew: () => ( location.href = '?for=' + w ), kept: () => ( location.href = '?open=1&for=' + w ) } )[ '${ chosen }' ]();
+		};
+		document.body.append( d );
+	};
+	location.search.includes( 'open=1' ) && document.getElementById( 'f' ).click();
+	document.addEventListener( 'keydown', ( e ) => 'Escape' === e.key && document.querySelector( '[role=dialog]' )?.remove() );
+</script></body>`;
+const pressed = async ( draft, clone ) => {
+	const pages = {};
+	for ( const [ s, chosen ] of [ [ 'draft', draft ], [ 'clone', clone ] ] ) {
+		pages[ s ] = { page: await browser.newPage() };
+		await pages[ s ].page.route( '**/*', ( r ) => r.fulfill( { contentType: 'text/html', body: shopWith( chosen ) } ) );
+	}
+	pages.reroot = async () => {};
+	pages.renew = async ( s ) => {
+		if ( await pages[ s ].page.evaluate( () => !! window.__readVisitor ).catch( () => false ) ) {
+			return false;
+		}
+		await pages[ s ].page.waitForLoadState( 'load' );
+		await settle( pages[ s ].page );
+		await pages[ s ].page.evaluate( newLayer, true );
+		return true;
+	};
+	const reload = () => Promise.all( [ 'draft', 'clone' ].map( async ( s ) => {
+		await setLock( pages[ s ].page, false );
+		await pages[ s ].page.goto( 'http://shop.test/' );
+		await settle( pages[ s ].page );
+	} ) );
+	try {
+		await reload();
+		const out = await pressTour( pages, { draft: await readPage( pages.draft.page ), clone: await readPage( pages.clone.page ) }, { reload } );
+		return { left: out.left, rows: out.rows.map( ( r ) => `${ r.name }: ${ r.draft } > ${ r.clone }` ), states: out.views.map( ( v ) => v.state.replace( /after pressing /g, '' ) ) };
+	} finally {
+		await pages.draft.page.close();
+		await pages.clone.page.close();
+	}
+};
+
+test( 'a choice that shuts its panel shows on the page behind it, and the panel is opened again for the rest', async () => {
+	assert.deepEqual( await pressed( 'shuts', 'shuts' ), { left: [], rows: [], states: [ '"Filter"', '"Filter", "Women"', '"Filter", "Men"', '"Filter", "Metal"' ] } );
+} );
+
+test( 'a choice that loads the clone\'s page anew and loses its panel is told, and the rest of the panel is still pressed', async () => {
+	const tell = ( w ) => `${ w }: this part stays open > closes this part`;
+	assert.deepEqual( await pressed( 'stays', 'anew' ), { left: [], rows: [ 'Women', 'Men', 'Metal' ].map( tell ), states: [ '"Filter"' ] } );
+} );
+
+test( 'a panel that stands open again on a page loaded anew counts as still open', async () => {
+	assert.deepEqual( await pressed( 'stays', 'kept' ), { left: [], rows: [], states: [ '"Filter"', '"Filter", "Women"', '"Filter", "Men"', '"Filter", "Metal"' ] } );
 } );
 
 // A page whose parts come in only while they are looked at: each stays see-through until it has been in the window for `held` ms on end.

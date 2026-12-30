@@ -70,10 +70,11 @@ export async function checkStage( { repo, client, build, stamp, base, keys, jobs
 	if ( own?.broken ) {
 		return { ok: false, detail: `the check after the clone did not work: ${ own.broken }. ${ file }` };
 	}
-	const result = 0 === r.code ? own : null;
+	// 3: it worked, and names what it could not answer for.
+	const result = [ 0, 3 ].includes( r.code ) ? own : null;
 	if ( ! result ) {
 		return { ok: false, detail: `the check after the clone wrote no result (exit ${ r.code }): ${ String( r.tail ).slice( 0, 400 ) }` };
 	}
 	const w = result.worse;
-	return { ok: true, detail: `${ result.counts.list ?? result.counts.faults } things look different (${ result.counts.faults } values), ${ result.unseen.length } computed values nothing seen explains, ${ w && ! w.unread ? `${ w.rows.length } worse or new since ${ path.basename( was ) }, ${ w.notCompared.length } not compared this time` : 'no earlier result to compare with' }, ${ result.counts.notChecked } things not checked. ${ file }` };
+	return { ok: true, detail: `${ result.partly?.length ? `PARTLY CHECKED (${ result.partly.join( '; ' ) }). ` : '' }${ result.counts.list ?? result.counts.faults } things look different (${ result.counts.faults } values), ${ result.unseen.length } computed values nothing seen explains, ${ w && ! w.unread ? `${ w.rows.length } worse or new since ${ path.basename( was ) }, ${ w.notCompared.length } not compared this time` : 'no earlier result to compare with' }, ${ result.counts.notChecked } things not checked. ${ file }` };
 }

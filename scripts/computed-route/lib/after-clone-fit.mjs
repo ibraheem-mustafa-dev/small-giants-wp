@@ -92,6 +92,10 @@ export function apart( view ) {
 	}
 	const sum = ( n ) => ( n / 100 ).toFixed( 2 );
 	const both = [ 'subtotal', 'total' ].filter( ( k ) => k in d.amounts && k in c.amounts );
+	// Two customers' orders come to different sums on pages built alike: their amounts are told apart as each customer's own words.
+	if ( /^signed in/.test( view.state ) ) {
+		return null;
+	}
 	if ( both.length ) {
 		return both.some( ( k ) => d.amounts[ k ] === c.amounts[ k ] ) ? null : `the baskets are not the same: ${ both.map( ( k ) => `${ k } ${ sum( d.amounts[ k ] ) } on the draft, ${ sum( c.amounts[ k ] ) } on the clone` ).join( '; ' ) }`;
 	}
@@ -117,19 +121,33 @@ export function restApart( index, load ) {
 
 export const viewKey = ( v ) => `${ v.surface }|${ v.width }|${ v.state }`;
 
-// The words of a page that stayed out of sight on one side or both, so they were compared in no view of it: a row only its arrows move, a
-// panel that never opened. `outOfSight` gathers them view by view; `neverSeen` says what is left, a line a page and set of widths.
+// A card, picture or icon as a person would look for it: by its words, or by its size and place where it has none.
+const KINDS = { box: 'a box', picture: 'a picture', icon: 'an icon' };
+export const thingOf = ( i ) => `${ KINDS[ i.kind ] ?? i.kind } ${ i.name ? `"${ i.name.slice( 0, 60 ) }"` : `with no words, ${ Math.round( i.w ) } x ${ Math.round( i.h ) }, in the ${ i.region }` }`;
+
+// What of a page stayed out of sight on one side or both, so it was compared in no view of it: a row only its arrows move, a
+// panel that never opened. A card, picture or icon is named where no words out of sight say it already. `outOfSight` gathers them view by view; `neverSeen` says what is left, a line a page.
 export function outOfSight( far, v, f ) {
 	const g = far.get( `${ v.surface }|${ v.width }` ) ?? far.set( `${ v.surface }|${ v.width }`, { surface: v.surface, width: v.width, out: new Set(), met: new Set() } ).get( `${ v.surface }|${ v.width }` );
 	( f.out ?? [] ).forEach( ( w ) => g.out.add( w ) );
-	( f.pairs ?? [] ).forEach( ( [ d ] ) => 'words' === d.kind && g.met.add( d.name ) );
+	( f.pairs ?? [] ).filter( ( [ d, c ] ) => 'all' !== d.cut && 'all' !== c.cut ).forEach( ( [ d, c ] ) => ( 'words' === d.kind ? g.met.add( d.name ) : [ d, c ].forEach( ( i ) => g.met.add( thingOf( i ) ) ) ) );
 }
 export function neverSeen( far ) {
-	const lines = new Map();
+	const pages = new Map();
 	for ( const g of far.values() ) {
-		const texts = [ ...g.out ].filter( ( w ) => ! g.met.has( w ) ).sort();
-		const k = `${ g.surface }|${ texts.join( '|' ) }`;
-		texts.length && ( lines.get( k ) ?? lines.set( k, { surface: g.surface, state: 'out of sight', widths: [], texts } ).get( k ) ).widths.push( g.width );
+		const p = pages.get( g.surface ) ?? pages.set( g.surface, { widths: [], things: new Map() } ).get( g.surface );
+		p.widths.push( g.width );
+		for ( const w of [ ...g.out ].filter( ( x ) => ! g.met.has( x ) ) ) {
+			// A thing with no words is one thing at every width, whatever its size there.
+			const k = w.replace( / with no words, \d+ x \d+/, '' );
+			const t = p.things.get( k ) ?? p.things.set( k, { text: w, widths: [] } ).get( k );
+			t.widths.includes( g.width ) || t.widths.push( g.width );
+		}
 	}
-	return [ ...lines.values() ].map( ( l ) => ( { ...l, why: `${ 1 === l.texts.length ? 'this stays' : 'these stay' } out of sight, in a row or panel no scrolling brings into view, so not compared: ${ l.texts.map( ( t ) => t.slice( 0, 60 ) ).join( ' / ' ) }` } ) );
+	return [ ...pages ].filter( ( [ , p ] ) => p.things.size ).map( ( [ surface, p ] ) => {
+		const things = [ ...p.things.values() ].sort( ( a, b ) => ( a.text < b.text ? -1 : 1 ) );
+		const widths = p.widths.filter( ( w ) => things.some( ( t ) => t.widths.includes( w ) ) );
+		const said = things.map( ( t ) => `${ t.text.slice( 0, 80 ) }${ t.widths.length < widths.length ? ` (at ${ t.widths.join( ', ' ) })` : '' }` );
+		return { surface, state: 'out of sight', widths, texts: things.map( ( t ) => t.text ), why: `${ 1 === things.length ? 'this stays' : 'these stay' } out of sight, in a row or panel no scrolling brings into view, so not compared: ${ said.join( ' / ' ) }` };
+	} );
 }

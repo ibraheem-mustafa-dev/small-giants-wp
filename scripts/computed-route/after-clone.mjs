@@ -10,8 +10,9 @@
 // --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
 // first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
 // a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
-// newest whole run and every run since. --rejudge judges the saved views again, without a browser. Exit 0: the check worked, whatever it
-// found. Exit 2: it could compare too little to say anything (`broken` in after-clone.json says why).
+// newest whole run and every run since. --rejudge judges the saved views again, without a browser. Exit 0: the check
+// worked and answers for the whole run, whatever it found. Exit 3: it worked, and part of the run or of the pages has no answer (`partly`: a stage
+// that crashed, was refused or never ran, a view that was not compared). Exit 2: it could compare too little to say anything (`broken`).
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -20,7 +21,7 @@ import { playwrightIndex } from '../parity/lib/playwright-path.mjs';
 import { jobsFlag, liveList, workerCeiling, workerPool } from './lib/worker-pool.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
-import { agreedOn, everywhere, leftOut, ofSite } from './lib/after-clone-agreed.mjs';
+import { agreedOn, everywhere, leftOut, ofSite, partsOut } from './lib/after-clone-agreed.mjs';
 import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
@@ -54,7 +55,8 @@ export function argsOf( argv ) {
 		} else if ( '--widths' === v ) {
 			a.widths = next().split( ',' ).map( Number );
 		} else if ( '--jobs' === v ) {
-			a.jobs = jobsFlag( next() );
+			const n = next();
+			a.jobs = 'auto' === n ? null : jobsFlag( n );
 		} else if ( '--at' === v ) {
 			const [ , key, to ] = next().match( /^([^=]+)=(.+)$/ ) ?? [];
 			a.at[ key ] = to;
@@ -102,6 +104,9 @@ export async function read( args, log = console.log ) {
 	const jobs = [];
 	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
 	for ( const s of site.surfaces.filter( ( x ) => ! leftOut( rulings, x.key ) ) ) {
+		const part = partsOut( rulings, s.key, s.cfg );
+		s.cfg = part.cfg;
+		missing.push( ...part.missing );
 		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies } );
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
@@ -150,6 +155,9 @@ export async function read( args, log = console.log ) {
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
+// Two sides that hold different amounts, or baskets, still draw what both hold.
+const STILL = /too different an amount|baskets are not the same/;
+
 // The visible faults of the views saved in a folder, by the rules as they are now: { faults, agreed, counts, index, … }. `entries` are the
 // site's agreed differences; the views each one accepted rows in are kept, so a rise can be told from a page read for the first time.
 // A view that cannot be judged (`unfit`) is listed as not checked and leaves the index, so nothing in it is a fault, cured, or read.
@@ -190,7 +198,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
 			// Too much differs to say what is missing or moved, but how a thing both sides hold looks is still said.
-			led.row && seen.push( ...[ led.row, ...viewFaults( view, rulesOn( v.surface ).thing ).rows.filter( isLook ) ].map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
+			( led.row || STILL.test( why ) ) && seen.push( ...[ ...( led.row ? [ led.row ] : [] ), ...viewFaults( view, rulesOn( v.surface ).thing ).rows.filter( isLook ) ].map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 			continue;
 		}
 		index.push( v );
@@ -216,6 +224,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	// A page a ruling leaves out is named once, with the ruling, and is no gap for anybody to work through.
 	const by = got.surfaces.map( ( surface ) => ( { surface, ruling: leftOut( rulings, surface ) } ) ).filter( ( x ) => x.ruling );
 	got.missing = [ ...got.missing.filter( ( m ) => ! by.some( ( x ) => x.surface === m.surface ) ), ...by.map( ( x ) => ( { surface: x.surface, state: 'the whole page', width: null, agreed: x.ruling.id, why: `left out by a ruling: ${ x.ruling.reason }` } ) ) ];
+
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) );
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
@@ -230,6 +239,17 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 export function brokenBy( { counts, surfaces }, index ) {
 	const none = surfaces.filter( ( s ) => ! index.some( ( v ) => v.surface === s ) );
 	return ! surfaces.length ? 'no page was found to read' : ! counts.views ? `none of the ${ counts.viewsUnread } readings of ${ surfaces.length } pages could be compared` : counts.viewsUnread > counts.views ? `only ${ counts.views } of ${ counts.views + counts.viewsUnread } readings could be compared` : none.length * 2 > surfaces.length ? `nothing could be compared on ${ none.length } of ${ surfaces.length } pages: ${ none.join( ', ' ) }` : null;
+}
+
+// What a result that worked still has no answer for, a line each: a clean exit says every stage ran and every view was compared.
+export function partBy( { stages, counts, notChecked } ) {
+	const failed = ( stages?.rows ?? [] ).filter( ( r ) => 'no such stage' !== r.kind );
+	const lost = [ ...new Set( ( notChecked ?? [] ).filter( ( m ) => /^(the reading failed|stopped part way)/.test( m.why ) ).map( ( m ) => `${ m.surface } at ${ m.width }` ) ) ];
+	return [
+		failed.length && `${ failed.length } ${ 1 === failed.length ? 'stage' : 'stages' } crashed, refused or never ran`,
+		counts.viewsUnread && `${ counts.viewsUnread } of ${ counts.views + counts.viewsUnread } views were not compared`,
+		lost.length && `the reading stopped on ${ lost.length } ${ 1 === lost.length ? 'opening' : 'openings' }: ${ lost.slice( 0, 6 ).join( ', ' ) }`,
+	].filter( Boolean );
 }
 
 // The clone of the last result beside the clone now, view by view, by the same rules that set draft beside clone (`gotWorse`).
@@ -271,12 +291,14 @@ export async function judge( args, log = console.log ) {
 	result.walk = { surfaces: Object.keys( walks ).length, rows: walk.rows, tied: walk.tied, measures: walk.measures };
 	result.unseen = walk.unseen;
 	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
+	result.partly = partBy( result );
 	for ( const [ name, folder, was ] of [ [ 'worse', args.was, last[ 0 ] ], [ 'worseThanReference', args.reference, last[ 1 ] ] ] ) {
 		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index }, cloneThen( folder, was, args.out, index, was.rules === rules ) ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
 	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
 	result.broken && log( `THE CHECK DID NOT WORK: ${ result.broken }. Nothing below says how the clone looks` );
+	! result.broken && result.partly.length && log( `PARTLY CHECKED: ${ result.partly.join( '; ' ) }. These have no answer below` );
 	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.toCheck } things for a person to check (toCheck)` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
@@ -292,5 +314,6 @@ if ( run ) {
 	const args = argsOf( process.argv.slice( 2 ) );
 	args.rejudge || await read( args );
 	// Differences on the clone never fail it; a check that did not work does.
-	process.exit( ( await judge( args ) ).broken ? 2 : 0 );
+	const { broken, partly } = await judge( args );
+	process.exit( broken ? 2 : partly.length ? 3 : 0 );
 }

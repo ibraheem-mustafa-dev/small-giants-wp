@@ -1,7 +1,7 @@
 // Reads one surface of the clone beside its draft, in every state that applies: the jobs of a surface, and what one job does. A job
 // opens the page once on each side and hands back the views it read, rows of its own, and what it could not check with the reason.
 import { openSide, readPage, rootOf, setLock, settle, signature } from './after-clone-read.mjs';
-import { focusTour, followTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled, searchNothing, signInDraft, viewsOf } from './after-clone-act.mjs';
+import { asksFor, focusTour, followTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled, searchNothing, signInDraft, viewsOf } from './after-clone-act.mjs';
 import { counted, showing } from './after-clone-reach.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
 
@@ -100,14 +100,16 @@ async function open( browser, surface, { width, state = null, fresh = false, mem
 		await settle( o.page, { scroll: ! isOverlay( cfg ) } );
 		await rootOf( o, cfg );
 	} );
-	// A press that loaded the page anew (a shop's filter): it is made ready to read again. A page still there is left as it is.
+	// A press that loaded the page anew (a shop's filter): it is made ready to read again, and this is true. A page still there is left as it is.
 	pages.renew = async ( s ) => {
 		if ( ! await pages[ s ].page.evaluate( () => !! window.__readVisitor ).catch( () => false ) ) {
 			await pages[ s ].page.waitForLoadState( 'load' );
 			await settle( pages[ s ].page, { scroll: ! isOverlay( cfg ) } );
 			await rootOf( pages[ s ], cfg );
 			await pages[ s ].page.evaluate( layersKnown, true );
+			return true;
 		}
+		return false;
 	};
 	// The part to read is found again after a page was taken elsewhere or drawn anew.
 	pages.reroot = () => both( ( s ) => rootOf( pages[ s ], cfg ) );
@@ -213,9 +215,16 @@ export async function runJob( browser, surface, job, more = null ) {
 		const form = first.draft.items.some( ( i ) => 'field' === i.kind && ! /search|quantity|qty/i.test( i.name ) ) && ! surface.shopForm;
 		if ( form ) {
 			await pages.reload();
-			const f = await formSteps( pages );
-			out.views.push( ...f.views );
-			f.left.forEach( ( w ) => miss( 'form', w ) );
+			const asks = await Promise.all( [ 'draft', 'clone' ].map( ( s ) => pages[ s ].page.evaluate( asksFor ) ) );
+			if ( asks.some( Boolean ) ) {
+				try {
+					const f = await formSteps( pages );
+					out.views.push( ...f.views );
+					f.left.forEach( ( w ) => miss( 'form', w ) );
+				} catch ( e ) {
+					miss( 'form', `stopped part way: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
+				}
+			}
 		}
 		// A part the draft shows in place where the clone has it at another address of the same page.
 		const f = await followTour( pages, { start: pages.reload, most: 5, inPlace: true } );

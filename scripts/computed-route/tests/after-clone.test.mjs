@@ -16,13 +16,13 @@ import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
 import { judgeItems, unanswered } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
-import { brokenBy, emptyMain, judged } from '../after-clone.mjs';
+import { argsOf, brokenBy, emptyMain, judged, partBy } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { LIMITS, limitsOf, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
-import { unfit } from '../lib/after-clone-fit.mjs';
+import { neverSeen, unfit } from '../lib/after-clone-fit.mjs';
 import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
-import { agreedOn, everywhere, leftOut, ofSite } from '../lib/after-clone-agreed.mjs';
+import { agreedOn, everywhere, leftOut, ofSite, partsOut } from '../lib/after-clone-agreed.mjs';
 import { isLook, ledApart, startIn } from '../lib/after-clone-scene.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -69,6 +69,11 @@ test( 'a side that holds far fewer things than the other, or than last time, is 
 	const v = basket();
 	const part = ( side ) => ( { ...side, items: side.items.slice( 0, 3 ) } );
 	assert.match( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, clone: part( v.clone ) } ] ] ), [] ).notChecked[ 0 ].why, /too different an amount/ );
+	const red = part( v.clone );
+	red.items = copy( v.draft.items.slice( 0, 3 ) );
+	const worded = red.items.find( ( i ) => 'words' === i.kind );
+	worded.colour = 'rgb(255, 0, 0)';
+	assert.deepEqual( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, clone: red } ] ] ), [] ).faults.map( ( f ) => `${ f.what } ${ f.name }` ), [ `colour ${ worded.name }` ], 'what both hold is still told apart by its look, and nothing is called missing' );
 	const both = folderOf( t, [ [ 'basket', 1440, 'rest', { ...v, draft: part( v.draft ), clone: part( v.clone ) } ] ] );
 	assert.equal( judged( both, [] ).notChecked.length, 0 );
 	const last = judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ] ] ), [] );
@@ -141,6 +146,18 @@ test( 'words no scrolling brings into view, on one side or both, are listed as l
 		assert.deepEqual( line[ 0 ].widths, [ 1440, 768 ] );
 		assert.deepEqual( line[ 0 ].texts, lastWords( v.draft.items ).map( ( i ) => i.name ).sort() );
 	}
+} );
+
+test( 'a card, picture or icon no scrolling brings into view is listed as left out, once for what its words say already', ( t ) => {
+	const v = same();
+	const at = { kind: 'picture', region: 'main', name: '', x: 10, y: 10, w: 48, h: 40, hidden: false, cut: 'all' };
+	for ( const s of [ 'draft', 'clone' ] ) {
+		const words = v[ s ].items.find( ( i ) => 'words' === i.kind && 'all' !== i.cut );
+		v[ s ].items.push( { ...copy( words ), name: 'Free delivery', cut: 'all' }, { ...at }, { ...at, kind: 'box', name: 'Free delivery', w: 300 }, { ...at, kind: 'icon', name: 'Basket' } );
+	}
+	const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ] ] ), [] );
+	assert.deepEqual( r.faults, [] );
+	assert.deepEqual( r.notChecked.find( ( n ) => 'out of sight' === n.state )?.texts, [ 'Free delivery', 'a picture with no words, 48 x 40, in the main', 'an icon "Basket"' ] );
 } );
 
 test( 'NEGATIVE CONTROL: words kept for a screen reader alone are neither compared nor listed as left out', ( t ) => {
@@ -403,6 +420,37 @@ test( 'the stage fails when it writes no result of its own, and passes with diff
 	assert.equal( ( await checkStage( { ...args, run: async () => ( await wrote(), { code: 1, tail: 'boom' } ) } ) ).ok, false );
 } );
 
+test( 'a check that leaves a stage, a view or a page without an answer says so, and is not a clean pass', async ( t ) => {
+	const whole = { stages: { rows: [ { stage: 'x', kind: 'no such stage' } ] }, counts: { views: 9, viewsUnread: 0 }, notChecked: [ { surface: 'blog', width: null, why: 'left out by a ruling: x' } ] };
+	assert.deepEqual( partBy( whole ), [] );
+	assert.match( partBy( { ...whole, stages: { rows: [ { stage: 'walk', kind: 'crashed' } ] } } )[ 0 ], /^1 stage crashed/ );
+	assert.match( partBy( { ...whole, counts: { views: 9, viewsUnread: 2 } } )[ 0 ], /^2 of 11 views/ );
+	assert.match( partBy( { ...whole, notChecked: [ { surface: 'home', width: 1440, why: 'stopped part way: x' } ] } )[ 0 ], /1 opening: home at 1440/ );
+	const args = { repo: 'r', client: 'c', build: temp( t ), stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
+	const r = await checkStage( { ...args, run: async ( cmd, argv ) => ( write( path.join( argv[ argv.indexOf( '--out' ) + 1 ], 'after-clone.json' ), { partly: [ '1 stage crashed' ], counts: { faults: 7, notChecked: 2 }, unseen: [], worse: null } ), { code: 3, tail: '' } ) } );
+	assert.equal( r.ok, true );
+	assert.match( r.detail, /^PARTLY CHECKED \(1 stage crashed\)\. 7 things/ );
+} );
+
+test( 'the number of pages at once is a whole number, or left to the machine', () => {
+	const jobs = ( n ) => argsOf( [ 'c', '--out', 'o', '--jobs', n ] ).jobs;
+	assert.equal( jobs( '4' ), 4 );
+	assert.equal( jobs( 'auto' ), null );
+	assert.throws( () => jobs( 'many' ) );
+} );
+
+test( 'two customers\' orders of other sums are still one page to compare; two guests\' baskets are not', () => {
+	const v = same();
+	const total = ( side, sum ) => {
+		const w = side.items.find( ( i ) => 'words' === i.kind && 'all' !== i.cut );
+		side.items.push( { ...copy( w ), name: 'Total', x: 100, y: 5000, w: 40, h: 20 }, { ...copy( w ), name: sum, x: 300, y: 5000, w: 60, h: 20 } );
+	};
+	total( v.draft, '£19.35' );
+	total( v.clone, '£9.50' );
+	assert.match( unfit( { ...v, state: 'rest' } ), /the baskets are not the same: total 19.35/ );
+	assert.equal( unfit( { ...v, state: 'signed in, after pressing "View order"' } ), null );
+} );
+
 test( 'the check run by a site run signs a customer in, and keeps nothing of the sign-in', async ( t ) => {
 	const args = { repo: 'r', client: 'c', build: temp( t ), stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
 	const said = 'wordpress_logged_in_ab12\tcustomer%7C1%7Cx';
@@ -474,6 +522,12 @@ test( 'NEGATIVE CONTROL: a thing that still measures differently, was met only i
 	assert.equal( judgeOne( [ on ], { states, things: [ box( grey, grey, [ 'rest' ] ) ] } ).verdict, 'could not be checked' );
 	assert.equal( judgeOne( [ { ...on, was: [ [ 'rgb(9, 9, 9)', 'rgb(5, 5, 5)' ] ] } ], { states, things: [ box( grey, grey ) ] } ).verdict, 'cured' );
 	assert.match( judgeOne( [ { ...on, was: [ [ 'rgb(7, 7, 7)', 'rgb(5, 5, 5)' ] ] } ], { states, things: [ box( grey, grey ) ] } ).why, /another thing/ );
+} );
+
+test( 'an item reported well out is cured when under a pixel of it is left, partly when more is, not cured when all of it is', () => {
+	const space = ( draft, clone ) => judgeOne( [ { ...tie, what: '^space above', was: [ [ '14', '0' ] ] } ], { raw: 'no space above the total', rows: [ row( { what: 'space above', draft, clone } ) ] } ).verdict;
+	assert.deepEqual( [ space( 14, 13.2 ), space( 14, 9 ), space( 14, 0 ) ], [ 'cured', 'partly', 'not cured' ] );
+	assert.equal( judgeOne( [ { ...tie, what: '^space above', was: [ [ '14', '13' ] ] } ], { rows: [ row( { what: 'space above', draft: 14, clone: 13.2 } ) ] } ).verdict, 'not cured', 'a pixel is all it was reported with' );
 } );
 
 test( 'an item whose own words speak of a state is not cured by the thing met at rest', () => {
@@ -639,6 +693,39 @@ test( 'which cards of a moving row are in view is not said to be missing or adde
 
 const SITES = path.join( HERE, '..', '..', '..', 'sites' );
 const lists = [ [ 'every site', everywhere() ], ...fs.readdirSync( SITES ).map( ( s ) => [ s, ofSite( path.join( SITES, s, 'build' ) ) ] ).filter( ( [ , l ] ) => l.length ) ];
+// Reviews in a row: `reach`: the row has a scroll bar's reach to read; `cut`: how the cards past the edge are held.
+const slid = ( reach, cut, w = 1400 ) => ( { root: { x: 0, y: 0, w, h: 600 }, screen: [ w, 900, 0 ], height: 600, sideways: 0, items: [
+	{ ...text( 'What people say', 20, '40px' ), lead: 20, lines: 1 },
+	...[ 'Quick and kind', 'Lovely glasses', 'Would go again', 'Helped my mother', 'Best in town' ].map( ( name, i ) => {
+		const wraps = 'wraps' === cut && i > 2;
+		return { ...text( name, wraps ? 320 : 140 ), x: 40 + ( wraps ? i - 3 : i ) * 460, lead: 20, lines: 1, ...( i > 2 && ! wraps ? cut : {} ) };
+	} ),
+	...( reach ? [ { kind: 'sliding row', name: 'Quick and kind Lovely glasses', region: 'page', x: 20, y: 100, w: 1360, h: 180, run: 2300, id: {} } ] : [] ),
+] } );
+test( 'a row the clone slides by moving its cards is not a missing row, and one that wraps instead is', () => {
+	const missing = ( clone, draft = slid( true, { away: true } ) ) => ownFaults( draft, clone ).rows.filter( ( r ) => 'sliding row' === r.kind ).map( ( r ) => r.what );
+	assert.deepEqual( missing( slid( false, { cut: 'all' } ) ), [] );
+	assert.deepEqual( missing( slid( false, 'wraps' ) ), [ 'missing on the clone' ] );
+	assert.deepEqual( missing( slid( true, { away: true } ), slid( false, { cut: 'all' } ) ), [] );
+} );
+test( 'the same row at another height of the page is one row, and a row of its own height says so', () => {
+	const low = slid( true, { away: true } );
+	low.items = low.items.map( ( i, n ) => ( n ? { ...i, y: i.y + 500, ...( 'sliding row' === i.kind ? { x: 500, w: 600, h: 420 } : {} ) } : i ) );
+	const rows = ownFaults( slid( true, { away: true } ), low ).rows.filter( ( r ) => 'sliding row' === r.kind ).map( ( r ) => r.what );
+	assert.ok( rows.length && ! rows.some( ( w ) => /missing|not in the draft/.test( w ) ), rows.join() );
+} );
+
+test( 'a line ruled as a box\'s edge and one drawn as a thin box are one line, compared as a line', () => {
+	const page = ( ...items ) => ( { root: { x: 0, y: 0, w: 375, h: 600 }, screen: [ 375, 900, 0 ], height: 600, sideways: 0, items: [ { ...text( 'Order by phone', 140 ), lead: 20, lines: 1 }, ...items.map( ( i ) => ( { kind: 'box', region: 'page', x: 20, w: 335, cut: '0 0 0 0', id: {}, picture: '', shadow: 'none', corners: '0 0 0 0', opacity: '1.00', ...i } ) ) ] } );
+	const edge = page( { name: 'Order by phone', y: 120, h: 51, ground: 'rgb(255, 255, 255)', border: '1 solid rgb(10, 126, 168) / 0 / 0 / 0' } );
+	const thin = ( ground, y = 120, h = 1 ) => page( { name: '', y, h, ground, border: '0 / 0 / 0 / 0' } );
+	const said = ( c ) => ownFaults( edge, c ).rows.filter( ( r ) => 'box' === r.kind ).map( ( r ) => r.what );
+	assert.deepEqual( said( thin( 'rgb(10, 126, 168)' ) ), [] );
+	assert.deepEqual( said( thin( 'rgb(200, 0, 0)' ) ), [ 'ground' ] );
+	assert.deepEqual( said( thin( 'rgb(10, 126, 168)', 120, 3 ) ), [ 'height' ] );
+	assert.ok( said( thin( 'rgb(10, 126, 168)', 300 ) ).includes( 'missing on the clone' ), 'a line somewhere else is another line' );
+} );
+
 const pageFor = ( e ) => [ 'home', 'header', 'template-cart', 'template-checkout', 'shop', 'product' ].find( ( s ) => ! e.surfaces || new RegExp( e.surfaces, 'iu' ).test( s ) );
 const answers = ( e, x ) => {
 	const on = agreedOn( [ e ], pageFor( e ) );
@@ -646,7 +733,7 @@ const answers = ( e, x ) => {
 	return !! ( e.side ? on.thing( i, 'either' === e.side ? 'draft' : e.side, [ i ] ) : on.row( { ref: '', block: '', part: '', draft: '', clone: '', ...x } ) );
 };
 for ( const [ whose, entries ] of lists ) {
-	for ( const e of entries.filter( ( x ) => ! x.whole ) ) {
+	for ( const e of entries.filter( ( x ) => ! x.whole && ! x.within ) ) {
 		test( `agreed on ${ whose }: ${ e.id } takes out what it covers and nothing like it`, () => {
 			assert.ok( e.reason && e.covers?.length && e.not?.length, 'a reason, and an example each way' );
 			assert.ok( e.name || e.on || e.line, 'tied to a thing' );
@@ -804,6 +891,26 @@ test( 'without that count, less of any kind read of the draft than last time is 
 	assert.equal( unfit( { state: 'rest', draft: side, clone: noIcons }, was ), null );
 	const whole = wholePage();
 	assert.equal( limitsOf( judged( folderOf( t, [ [ 'basket', 1440, 'rest', { draft: whole, clone: whole } ] ] ), [] ).counted ), LIMITS );
+} );
+
+test( 'a part a ruling leaves out is left out of the reading on both sides, on its own page, and named', () => {
+	const e = { id: 'maker', reason: 'set aside', surfaces: '^home$', within: { draft: '#maker', live: '.ref-9' } };
+	const cfg = { states: [], auto: { root: { draft: 'main' }, exclude: { live: [ '.bar' ] } } };
+	const r = partsOut( [ e ], 'home', cfg );
+	assert.deepEqual( r.cfg, { states: [], auto: { root: { draft: 'main' }, exclude: { draft: [ '#maker' ], live: [ '.bar', '.ref-9' ] } } } );
+	assert.deepEqual( r.missing.map( ( m ) => [ m.surface, m.agreed ] ), [ [ 'home', 'maker' ] ] );
+	assert.deepEqual( cfg.auto.exclude, { live: [ '.bar' ] } );
+	assert.deepEqual( partsOut( [ e ], 'basket', cfg ), { cfg, missing: [] } );
+	assert.equal( leftOut( [ e ], 'home' ), null );
+} );
+
+test( 'what stays out of sight is one line a page: a nameless thing of another size at each width is one thing, and a thing at some widths says which', () => {
+	const g = ( width, ...out ) => ( { surface: 'home', width, out: new Set( out ), met: new Set() } );
+	const at = ( w ) => `a picture with no words, ${ w } x 40, in the main`;
+	const r = neverSeen( new Map( [ [ 1, g( 375, at( 48 ), 'Free delivery' ) ], [ 2, g( 1440, at( 90 ) ) ] ] ) );
+	assert.equal( r.length, 1 );
+	assert.deepEqual( r[ 0 ].texts, [ 'Free delivery', at( 48 ) ] );
+	assert.match( r[ 0 ].why, /Free delivery \(at 375\) \/ a picture with no words, 48 x 40, in the main$/ );
 } );
 
 test( 'a page a ruling leaves out is named once with the ruling, gives no fault and is no gap; another page is untouched', ( t ) => {

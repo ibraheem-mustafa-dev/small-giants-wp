@@ -85,7 +85,8 @@ function valuesOf( text ) {
 	return { colours, numbers: ( rest.match( /\d+(?:\.\d+)?/g ) ?? [] ).filter( ( n ) => n.length > 1 && ! /^(375|768|1440|1920)$/.test( n ) ).map( Number ) };
 }
 
-// Whether a difference still open is the one an item was reported with: the same draft value, and the clone's as far off, nearer, or neither.
+// Whether a difference still open is the one an item was reported with: the same draft value, and the clone's as far off ('same'), nearer
+// ('less'), within a pixel of the draft where it was well out ('gone': what is left has its own row in the list), or neither ('other').
 function against( was, d, c ) {
 	const num = ( v ) => valuesOf( v ).numbers.concat( ( String( v ).match( /(?<![\d.])\d(?![\d.])/g ) ?? [] ).map( Number ) );
 	const alike = ( a, b ) => ( valuesOf( a ).colours.length ? valuesOf( a ).colours.some( ( x ) => valuesOf( b ).colours.includes( x ) ) : num( a ).length ? num( a ).some( ( x ) => num( b ).some( ( y ) => Math.abs( x - y ) <= 1.01 ) ) : bare( a ) === bare( b ) );
@@ -98,6 +99,9 @@ function against( was, d, c ) {
 	const mine = was.filter( ( [ draft ] ) => alike( draft, d ) );
 	if ( ! mine.length ) {
 		return 'other';
+	}
+	if ( off( d, c ) <= 1 && mine.every( ( [ draft, clone ] ) => undefined !== clone && off( draft, clone ) >= 4 ) ) {
+		return 'gone';
 	}
 	return mine.some( ( [ , clone ] ) => undefined === clone ) || mine.some( ( [ draft, clone ] ) => alike( clone, c ) || off( d, c ) >= off( draft, clone ) - 1 ) ? 'same' : 'less';
 }
@@ -149,14 +153,16 @@ function byTie( item, { things, faults, states } ) {
 		const read = here.some( ( s ) => like( t.state, s ) && ( ! t.words || ! /^pointing/.test( s ) || '^pointing' !== t.state || says( s.slice( 13, -1 ), t.words ) ) );
 		const kind = ( f ) => ( t.kinds ? t.kinds.includes( f.what ) : like( t.what, f.what ) );
 		const at = ( f ) => f.places.filter( ( p ) => met( t, { part: f.part, ...p, name: p.name || f.name } ) && ( ! t.state || p.states.some( ( s ) => like( t.state, s ) ) ) );
-		const open = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length && ! /^(missing on|not in)/.test( f.what ) ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
+		const judged = faults.filter( kind ).map( ( f ) => ( { f, how: at( f ).map( ( p ) => ( t.was?.length && ! /^(missing on|not in)/.test( f.what ) ? against( t.was, p.draft, p.clone ) : 'same' ) ) } ) ).filter( ( x ) => x.how.length );
+		const gone = judged.filter( ( x ) => x.how.every( ( h ) => 'gone' === h ) ).map( ( x ) => x.f );
+		const open = judged.filter( ( x ) => ! gone.includes( x.f ) );
 		const how = open.flatMap( ( x ) => x.how );
 		const holds = things.filter( ( x ) => met( t, x ) && ( ! t.state || [ ...( x.states ?? [] ) ].some( ( s ) => like( t.state, s ) ) ) );
 		const showing = holds.filter( ( x ) => shows( x.kind, t ) );
 		// Reported with a colour the draft has: what was met must have that colour in the draft, or it is another thing of the same name.
 		const reported = ( t.was ?? [] ).flatMap( ( [ d ] ) => valuesOf( d ).colours );
 		const stranger = reported.length > 0 && showing.length > 0 && ! showing.some( ( x ) => x.seen.some( ( s ) => reported.some( ( v ) => valuesOf( Object.values( s.d ).join( ' ' ) ).colours.includes( v ) ) ) );
-		return { t, read, holds, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at };
+		return { t, read, holds, open: open.map( ( x ) => x.f ), how: how.includes( 'same' ) ? 'same' : how.includes( 'less' ) ? 'less' : how.length ? 'other' : null, seen: holds.length > 0, exact: showing.length > 0, stranger, at, gone };
 	} );
 	const values = [ ...new Set( parts.flatMap( ( p ) => p.open ) ) ].slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` );
 	const wrong = parts.filter( ( p ) => 'same' === p.how || 'less' === p.how );
@@ -197,7 +203,7 @@ function byTie( item, { things, faults, states } ) {
 			return { ...base, verdict: 'could not be checked', why: 'no fault of that kind is listed on the thing, but it does not measure the same: a person should look', values: off.slice( 0, 6 ) };
 		}
 		const spoken = spokenOf( item.raw );
-		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => spoken.some( ( re ) => re.test( f.what ) ) && p.at( f ).length ) ) ) ];
+		const still = [ ...new Set( parts.flatMap( ( p ) => faults.filter( ( f ) => spoken.some( ( re ) => re.test( f.what ) ) && ! p.gone.includes( f ) && p.at( f ).length ) ) ) ];
 		if ( still.length ) {
 			return { ...base, verdict: 'could not be checked', why: 'what it was tied to is gone, but the same thing still differs in another way its words speak of: a person should look', values: still.slice( 0, 6 ).map( ( f ) => `${ f.what } of "${ f.name.slice( 0, 30 ) }": draft ${ f.draft || 'none' }, clone ${ f.clone || 'none' }` ) };
 		}
