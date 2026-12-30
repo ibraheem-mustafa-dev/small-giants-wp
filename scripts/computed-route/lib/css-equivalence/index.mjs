@@ -13,7 +13,7 @@ import { canonicalName, shorthandsOf, longhandsOf, initialOf } from '../css-fami
 import { calSameBox } from '../fill-same-box.mjs';
 import { equivalentRows } from '../db.mjs';
 import { sameCanonical, canonical } from './values.mjs';
-import { inertVerdict } from './inert.mjs';
+import { inertVerdict, zeroGapOnClone } from './inert.mjs';
 import { paintAt, measuredHomes, discoveredWrite, zeroHome, WIDTHS } from './effect.mjs';
 
 export { timingHome, TIMING_LONGHANDS } from './effect.mjs';
@@ -94,7 +94,9 @@ export function consult( input, ctx ) {
 
 	// 3 inert.
 	const inert = inertVerdict( { prop: canon, perWidth, own: siblings, parent, paint: measured, state } );
-	if ( inert.inert ) {
+	// The clone's part paints a gap the draft's box has none of: that 0 is a value to write (lib/css-equivalence/inert.mjs::zeroGapOnClone).
+	const closesGap = () => widths.every( ( w ) => zeroGapOnClone( { prop: canon, value: perWidth[ w ], children: input.layoutChildren?.[ w ], cal, slot, width: Number( w ) } ) );
+	if ( inert.inert && ! ( widths.length && closesGap() ) ) {
 		return { verdict: 'held', reason: 'inert', layer: 3, detail: inert.detail, layers: [ ...layers, `3 inert: ${ inert.detail }` ] };
 	}
 	layers.push( `3 inert: no (${ inert.detail })` );

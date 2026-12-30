@@ -536,7 +536,7 @@ const clampOk = ( cal, writes ) => writes.length > 0 && writes.every( ( w ) => a
 // at the five fluid widths, or null), state (a setting state, block_attributes.css_state; null for the resting look),
 // declared ({ width: value }: the code's value where it agrees with the draft value, written in its place, FR-48-36),
 // contextAt ( width => { parentDisplay }: the element's parent's display, where the caller reads it; the element's own
-// position and direction come from `siblings`), drawnAt ( ( slot, prop, width ) => the draft's value of prop on the
+// position and direction come from `siblings`), layoutChildren ({ width: the draft box's in-flow children }), drawnAt ( ( slot, prop, width ) => the draft's value of prop on the
 // node's element at that calibrated slot, undefined where the draft has none: a per-device mode is checked against the
 // node's other elements, lib/resolve.mjs::resolveDiscovered) }.
 // Returns { status: 'equal' | 'written' | 'gap', slot, writes?, included?, how?: 'tiers' | 'single' | 'clamp', fluid?, gap?, detail?,
@@ -678,7 +678,7 @@ function resolveOne( ctx ) {
 		const call = ( perWidth ) => {
 			sink.length = 0;
 			const declaredForm = declared ? Object.fromEntries( Object.keys( perWidth ).filter( ( w ) => undefined !== declared[ w ] ).map( ( w ) => [ w, declared[ w ] ] ) ) : undefined;
-			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( look ? { look } : {} ), ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( placed( slot, perWidth ) ? { placed: placed( slot, perWidth ) } : {} ), ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ), ...( declaredTiers ? { declaredTiers } : {} ), ...( ctx.natural ? { natural: true } : {} ), ...( ctx.stated ? { stated: ctx.stated } : {} ) }, { db, snapshot, calibration, log: sink } );
+			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( look ? { look } : {} ), ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( placed( slot, perWidth ) ? { placed: placed( slot, perWidth ) } : {} ), ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ), ...( declaredTiers ? { declaredTiers } : {} ), ...( ctx.natural ? { natural: true } : {} ), ...( ctx.stated ? { stated: ctx.stated } : {} ), ...( ctx.layoutChildren ? { layoutChildren: ctx.layoutChildren } : {} ) }, { db, snapshot, calibration, log: sink } );
 		};
 		let r = call( included );
 		const split = 'no-setting' === r.gap ? byMode( { calibration, included, draft, call, sink, log, slot } ) : null;

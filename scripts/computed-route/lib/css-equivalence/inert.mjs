@@ -8,6 +8,7 @@
 // "Applies to" line (@webref/css) where that line lists only container kinds: CSS Box Alignment 3 applies
 // justify-content and place-content to grid and block containers too, which mdn-data lists as flex only. A property
 // mdn-data does not gate (an inherited text-align paints through a flex container's items) stays applying everywhere.
+import { cloneGapPaint, defaultPaint } from '../fill-prop.mjs';
 import { createRequire } from 'module';
 import { canonicalName, initialOf, isInherited, longhandsOf } from '../css-families.mjs';
 import { sameCanonical } from './values.mjs';
@@ -109,6 +110,18 @@ export function appliesIn( prop, c ) {
 // draft properties) and its parent's (`parent`: { width: { prop: value } }, or null when the caller has none).
 export function contextAt( own, parent, w ) {
 	return { display: own?.display?.[ w ], position: own?.position?.[ w ], columnCount: own?.[ 'column-count' ]?.[ w ], columnWidth: own?.[ 'column-width' ]?.[ w ], parentDisplay: parent?.[ w ]?.display };
+}
+
+// A gap of nothing the draft's box cannot paint (a plain block) is still a value where the clone's part paints a gap of its own
+// (a flex column or grid, read from the part's display, direction and default) and the draft box holds two or more children.
+export function zeroGapOnClone( { prop, value, children, cal, slot, width } ) {
+	if ( ! /^(row-|column-)?gap$/.test( prop ) || 0 !== parseFloat( value ) || ! ( Number( children ) >= 2 ) || ! slot ) {
+		return false;
+	}
+	const part = { elements: cal?.elements };
+	const read = ( p ) => String( defaultPaint( part, slot, width, p ) ?? '' ).trim();
+	const column = /flex$/.test( read( 'display' ) ) && /^column/.test( read( 'flex-direction' ) ) && 'column-gap' !== prop;
+	return ( column || /grid$/.test( read( 'display' ) ) ) && null !== cloneGapPaint( part, slot, width, prop );
 }
 
 // The verdict for one draft row. input: { prop, perWidth, own, parent, paint ({ width: the block's default paint, read

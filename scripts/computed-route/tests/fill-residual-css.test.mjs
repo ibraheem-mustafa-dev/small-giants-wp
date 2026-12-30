@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { residualCssWrites, wrapperMarginSlot, classifyRow, isUnsetValue, tokenised, zeroShadow, PAGE_CAP_BYTES } from '../lib/fill-residual-css.mjs';
 import { resolve } from '../lib/resolve.mjs';
+import { defaultPaint, resolveProperty } from '../lib/fill-prop.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
@@ -530,6 +531,30 @@ test( 'MUST FAIL: a hover transform the root\'s hover motion already holds for t
 	const g = run( given, rows(), { writes: [ { node: rows()[ 0 ].node, block: rows()[ 0 ].block, slot: '', attr: 'sgsMotion', holdsMove } ] } );
 	assert.equal( css( given ), undefined );
 	assert.equal( g.answered.length, 1 );
+} );
+
+test( 'MUST FAIL: a row gap of nothing from a draft block is written where the block\'s part is a column that paints a gap', () => {
+	const made = ( { direction = 'column', gap = '2px', children = 2 } = {} ) => {
+		const w = world();
+		for ( const x of W ) {
+			Object.assign( w.reads.widths[ x ][ '0:.f__input' ], { styles: { display: 'block', 'row-gap': '0px' }, layoutDisplay: 'block', layoutChildren: children } );
+		}
+		const calGap = { settings: {}, elements: { ...paint, '.f__input': perW( { display: 'flex', 'flex-direction': direction, 'row-gap': gap } ) } };
+		run( w, [ row( { property: 'row-gap', value: '0px' } ) ], { calFor: () => calGap } );
+		return css( w );
+	};
+	assert.equal( made(), '& .f__input { row-gap: 0px; }' );
+	assert.equal( made( { direction: 'row' } ), undefined );
+	assert.equal( made( { gap: '0px' } ), undefined );
+	assert.equal( made( { children: 1 } ), undefined );
+} );
+
+test( 'MUST FAIL: the property route hands the draft box\'s children to the gap rule, so a 0 the clone\'s column would paint over is not held as inert', () => {
+	const widths = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, v ] ) );
+	const cal = { settings: {}, elements: { '.x__meta': perW( { display: 'flex', 'flex-direction': 'column', 'row-gap': '2px' } ) } };
+	const made = ( children ) => resolveProperty( { node: { attributes: {} }, block: 'sgs/testimonial', prop: 'row-gap', draft: widths( '0px' ), baseline: ( slot, w ) => defaultPaint( cal, slot, w, 'row-gap' ), slots: [ '.x__meta' ], calibration: cal, db: openDb(), snapshot: { palette: [], spacing: [], fontSizes: [] }, log: [], siblings: { display: widths( 'block' ), position: widths( 'static' ), 'column-count': widths( 'auto' ), 'column-width': widths( 'auto' ) }, layoutChildren: widths( children ) } );
+	assert.doesNotMatch( JSON.stringify( made( 2 ) ), /held:inert/ );
+	assert.match( JSON.stringify( made( 1 ) ), /held:inert/ );
 } );
 
 test( 'MUST FAIL: a draft textarea drawn inline-block saves that display on the textarea; a block one, and any other element, keep the refusal', () => {

@@ -31,6 +31,7 @@
 // font size or spacing preset of the same px).
 import { presetSizeAt } from './fill-token-ref.mjs';
 import { moveHolder } from './hover-move-owner.mjs';
+import { zeroGapOnClone } from './css-equivalence/inert.mjs';
 import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
@@ -1233,7 +1234,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 					const at = reads.widths?.[ w ]?.[ target.id ] || {};
 					const draft = { ...( at.styles || {} ), ...( at.layoutDisplay ? { display: at.layoutDisplay } : {} ) };
 					const keys = [ 'display', ...( /flex/.test( draft.display ?? '' ) && 'flex-direction' !== prop ? [ 'flex-direction' ] : [] ) ];
-					const off = keys.filter( ( k ) => undefined === draft[ k ] || innerDisplay( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== innerDisplay( draft[ k ] ) );
+					// A row gap of nothing from a draft block onto the block's column closes the column's own gap.
+					const closes = 'row-gap' === prop && 'block' === draft.display && zeroGapOnClone( { prop, value: all[ w ], children: at.layoutChildren, cal, slot: target.slot, width: w } );
+					const off = closes ? [] : keys.filter( ( k ) => undefined === draft[ k ] || innerDisplay( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== innerDisplay( draft[ k ] ) );
 					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
 				} ).filter( Boolean );
 				if ( differs.length ) {
