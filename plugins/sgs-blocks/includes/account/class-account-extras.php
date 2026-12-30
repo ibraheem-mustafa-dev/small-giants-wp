@@ -114,7 +114,7 @@ final class Account_Extras {
 		return $user && '' !== trim( (string) $user->first_name ) && '' !== trim( (string) $user->last_name ) && '' !== trim( (string) $user->user_email );
 	}
 
-	/** Close the buffer and add the count span after the Orders, Saved items and (when on) Addresses labels and the tick after Account details (WooCommerce escapes menu labels, so the markup is added to the finished markup). */
+	/** Close the buffer and add the count span after the Orders, Saved items and (when on) Addresses labels and the tick after Account details (WooCommerce escapes menu labels, so the markup is added to the finished markup). The tick is the typed character, so it takes the badge's own type as the counts do. */
 	public static function end_menu_buffer(): void {
 		$level                   = self::$menu_buffer_level;
 		self::$menu_buffer_level = null;
@@ -145,7 +145,7 @@ final class Account_Extras {
 		}
 		if ( ! empty( $active['menuAccountTick'] ) && self::account_details_complete( $user ) ) {
 			$label = trim( (string) ( $active['menuAccountTickLabel'] ?? '' ) );
-			$tick  = '<span class="sgs-account__menu-count sgs-account__menu-tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"></path></svg><span class="screen-reader-text">' . esc_html( '' !== $label ? $label : __( 'Details complete', 'sgs-blocks' ) ) . '</span></span>';
+			$tick  = '<span class="sgs-account__menu-count sgs-account__menu-tick"><span aria-hidden="true">&#10003;</span><span class="screen-reader-text">' . esc_html( '' !== $label ? $label : __( 'Details complete', 'sgs-blocks' ) ) . '</span></span>';
 			$html  = (string) preg_replace_callback(
 				'#(<li[^>]*woocommerce-MyAccount-navigation-link--edit-account[^>]*>\s*<a\b[^>]*>)(.*?)(</a>)#s',
 				static fn( array $m ): string => $m[1] . $m[2] . $tick . $m[3],
@@ -153,7 +153,7 @@ final class Account_Extras {
 				1
 			);
 		}
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's own escaped navigation markup plus integers and a fixed tick with an escaped label.
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's own escaped navigation markup plus integers and a fixed tick character with an escaped label.
 	}
 
 	/**

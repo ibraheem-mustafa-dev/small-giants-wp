@@ -385,7 +385,8 @@ ok( EX::account_details_complete( 3 ), '13 account_details_complete: names and e
 $out = $run( array( 'menuAddressesCount' => true ) );
 ok( str_contains( $out, '>Addresses<span class="sgs-account__menu-count">1</span></a>' ) && ! str_contains( $out, 'menu-tick' ), '13 addresses count: a count after Addresses only' );
 $out = $run( array( 'menuAccountTick' => true, 'menuAccountTickLabel' => 'Done <b>' ) );
-ok( str_contains( $out, 'sgs-account__menu-tick' ) && str_contains( $out, 'Done &lt;b&gt;' ) && str_contains( $out, 'aria-hidden="true"' ) && ! str_contains( $out, '>Addresses<span' ), '13 tick: after Account details, decorative svg plus escaped screen-reader text' );
+ok( str_contains( $out, 'sgs-account__menu-tick' ) && str_contains( $out, 'Done &lt;b&gt;' ) && str_contains( $out, 'aria-hidden="true"' ) && ! str_contains( $out, '>Addresses<span' ), '13 tick: after Account details, decorative mark plus escaped screen-reader text' );
+ok( str_contains( $out, '<span aria-hidden="true">&#10003;</span>' ) && ! str_contains( $out, '<svg' ), '13 tick: the mark is the typed tick character, not a drawn icon' );
 $GLOBALS['sgs_user'][3]->last_name = '';
 ok( ! str_contains( $run( array( 'menuAccountTick' => true ) ), 'menu-tick' ), '13 tick: not shown while the details are incomplete' );
 $GLOBALS['meta'][3] = array();
