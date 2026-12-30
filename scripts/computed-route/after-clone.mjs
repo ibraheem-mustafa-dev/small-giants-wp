@@ -17,10 +17,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { playwrightIndex } from '../parity/lib/playwright-path.mjs';
-import { jobsFlag, workerCeiling, workerPool } from './lib/worker-pool.mjs';
+import { jobsFlag, liveList, workerCeiling, workerPool } from './lib/worker-pool.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
-import { agreedOn, everywhere, ofSite } from './lib/after-clone-agreed.mjs';
+import { agreedOn, everywhere, leftOut, ofSite } from './lib/after-clone-agreed.mjs';
 import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
@@ -72,8 +72,11 @@ export function argsOf( argv ) {
 	return a;
 }
 
-// A cookie file holds one `NAME<TAB>value` line per cookie; its contents are never printed.
-const cookiesOf = ( file, origin ) => fs.readFileSync( file, 'utf8' ).split( /\r?\n/ ).filter( Boolean ).map( ( l ) => l.split( '\t' ) ).filter( ( l ) => 2 === l.length ).map( ( [ name, value ] ) => ( { name, value, url: origin } ) );
+// A cookie file holds one `NAME<TAB>value` line per cookie, and may hold `order<TAB><address>`, the thank-you page of that customer's own order;
+// its contents are never printed.
+export const emptyMain = ( html ) => ! ( /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec( html.replace( /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, '' ) )?.[ 1 ] ?? '' ).replace( /<[^>]+>/g, '' ).trim();
+const linesOf = ( file ) => fs.readFileSync( file, 'utf8' ).split( /\r?\n/ ).filter( Boolean ).map( ( l ) => l.split( '\t' ) ).filter( ( l ) => 2 === l.length );
+const cookiesOf = ( file, origin ) => linesOf( file ).filter( ( [ name ] ) => 'order' !== name ).map( ( [ name, value ] ) => ( { name, value, url: origin } ) );
 
 export async function read( args, log = console.log ) {
 	const started = Date.now();
@@ -87,10 +90,18 @@ export async function read( args, log = console.log ) {
 	for ( const s of site.surfaces.filter( ( x ) => args.at[ x.key ] ) ) {
 		Object.assign( s, { liveUrl: new URL( args.at[ s.key ], site.home ).href, always: cookies } );
 	}
+	// A copy that does not hold the order the walker recorded draws an empty thank-you page: the signed-in customer's own order is read there.
+	const order = args.signedIn && linesOf( args.signedIn ).find( ( [ name ] ) => 'order' === name )?.[ 1 ];
+	for ( const s of order ? site.surfaces.filter( ( x ) => ! args.at[ x.key ] && /\/order-received\//.test( x.liveUrl ) ) : [] ) {
+		if ( emptyMain( await fetch( s.liveUrl ).then( ( r ) => r.text(), () => '' ) ) ) {
+			Object.assign( s, { liveUrl: new URL( order, site.home ).href, always: cookies } );
+		}
+	}
 	const own = ownWidths( readJson( path.join( args.repo, 'sites', args.client, 'build', 'intake', 'intake.json' ) ) );
 	const missing = [ ...site.missing ];
 	const jobs = [];
-	for ( const s of site.surfaces ) {
+	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
+	for ( const s of site.surfaces.filter( ( x ) => ! leftOut( rulings, x.key ) ) ) {
 		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies } );
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
@@ -109,10 +120,14 @@ export async function read( args, log = console.log ) {
 	const browserFor = async ( n ) => ( browsers[ Math.floor( n / 4 ) ] ??= chromium.launch() );
 	let turn = 0;
 	log( `${ site.surfaces.length } surfaces, ${ jobs.length } openings, widths ${ [ ...args.widths, ...own ].sort( ( a, b ) => a - b ).join( ', ' ) }, up to ${ workerCeiling() } at once` );
-	await workerPool( jobs, async ( job ) => {
+	// A page with many buttons asks for further openings of itself while it is read.
+	const queue = liveList();
+	let open = 0;
+	const add = ( list ) => list.forEach( ( j ) => ( open++, queue.push( j ) ) );
+	const readJob = async ( job ) => {
 		const at = Date.now();
 		const s = site.surfaces.find( ( x ) => x.key === job.key );
-		const got = await runJob( await browserFor( turn++ % Math.max( 4, workerCeiling() ) ), s, job );
+		const got = await runJob( await browserFor( turn++ % Math.max( 4, workerCeiling() ) ), s, job, add );
 		got.views.forEach( ( v, i ) => {
 			const file = `${ job.key }.${ job.width }.${ job.kind }${ job.part ?? '' }${ job.state ? `-${ job.state.replace( /[^\w-]+/g, '-' ) }` : '' }.${ i }`;
 			saveView( views, file, v );
@@ -122,11 +137,16 @@ export async function read( args, log = console.log ) {
 		missing.push( ...got.missing );
 		alone.push( ...got.alone );
 		times.push( { surface: job.key, kind: job.kind, width: job.width, state: job.state, seconds: Math.round( ( Date.now() - at ) / 100 ) / 10, views: got.views.length, pressed: got.pressed } );
-	}, { jobs: args.jobs, failed: ( job, e ) => missing.push( { surface: job.key, state: job.state ?? job.kind, width: job.width, why: `the reading failed: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` } ), grew: ( n ) => ( most = Math.max( most, n ) ) } );
+	};
+	add( jobs );
+	jobs.length || queue.close();
+	await workerPool( queue, ( job ) => readJob( job ).finally( () => --open || queue.close() ), { jobs: args.jobs, failed: ( job, e ) => missing.push( { surface: job.key, state: job.state ?? job.kind, width: job.width, why: `the reading failed: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` } ), grew: ( n ) => ( most = Math.max( most, n ) ) } );
 	await Promise.all( browsers.map( async ( b ) => ( await b )?.close() ) );
 	await site.close();
+	// In one order, whichever page finished first.
+	index.sort( ( a, b ) => ( a.file < b.file ? -1 : 1 ) );
 	const seconds = Math.round( ( Date.now() - started ) / 1000 );
-	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, alone, missing, times } );
+	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
@@ -186,7 +206,10 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 		const as = readAs( a, index, load );
 		as ? elsewhereRead.push( { surface: a.surface, state: a.state, as } ) : got.missing.push( { surface: a.surface, state: a.state, width: a.width, why: 'the walker switches this state on in the draft only, and no press led both sides to it' } );
 	}
-	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ];
+	// A page a ruling leaves out is named once, with the ruling, and is no gap for anybody to work through.
+	const by = got.surfaces.map( ( surface ) => ( { surface, ruling: leftOut( rulings, surface ) } ) ).filter( ( x ) => x.ruling );
+	got.missing = [ ...got.missing.filter( ( m ) => ! by.some( ( x ) => x.surface === m.surface ) ), ...by.map( ( x ) => ( { surface: x.surface, state: 'the whole page', width: null, agreed: x.ruling.id, why: `left out by a ruling: ${ x.ruling.reason }` } ) ) ];
+	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ].filter( ( r ) => ! by.some( ( x ) => x.surface === r.surface ) );
 	const open = all.filter( ( r ) => {
 		const e = agreed( entries.filter( ( x ) => ! x.surfaces || x.surfaces.includes( r.surface ) ), r, r ) ?? rulesOn( r.surface ).row( r );
 		e && count( e, r );
@@ -228,9 +251,9 @@ export async function judge( args, log = console.log ) {
 	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
-	result.toCheck = toCheck( [ ...result.notChecked, ...LIMITS ] );
+	result.toCheck = toCheck( [ ...result.notChecked.filter( ( m ) => ! m.agreed ), ...LIMITS ] );
 	result.counts.toCheck = result.toCheck.length;
-	result.broken = brokenBy( result, index );
+	result.broken = brokenBy( { ...result, surfaces: result.surfaces.filter( ( s ) => ! leftOut( rulings, s ) ) }, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).

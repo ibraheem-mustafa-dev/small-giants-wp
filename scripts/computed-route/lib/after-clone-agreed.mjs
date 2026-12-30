@@ -11,6 +11,7 @@
 //   what       the kind of difference (rows only)                   kind     words, box, field, picture, icon, control …
 //   surfaces   the pages it holds for                               numbers  true: the two sides differ in their figures only
 //   pence      true: the two sides write one price, with and without ".00"
+//   whole      true: the whole page is left out by the ruling, so it is neither opened nor a gap (with `surfaces` only)
 // `covers` and `not` are one thing or row each that the entry takes out and that it must leave: the self-test tries both.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -58,11 +59,14 @@ export function lineOf( i, items ) {
 	return level.slice( from, to + 1 ).map( ( o ) => o.name ).join( ' ' );
 }
 
+// The ruling that leaves a whole page out of the check, or null.
+export const leftOut = ( entries, surface ) => entries.find( ( e ) => e.whole && e.surfaces && hit( e.surfaces, surface ) ) ?? null;
+
 const about = ( x ) => [ x.block, x.part, x.ref ].filter( Boolean ).join( ' ' );
 
 // { thing( item, side, items ), row( row ) }: the entry that takes it out, or null. The things of one page only (`surface`).
 export function agreedOn( entries, surface ) {
-	const here = entries.filter( ( e ) => hit( e.surfaces, surface ) );
+	const here = entries.filter( ( e ) => ! e.whole && hit( e.surfaces, surface ) );
 	const [ sided, rows ] = [ here.filter( ( e ) => e.side ), here.filter( ( e ) => ! e.side ) ];
 	return {
 		thing: ( i, side, items = [] ) => {

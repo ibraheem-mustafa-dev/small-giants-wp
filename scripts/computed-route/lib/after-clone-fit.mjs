@@ -107,5 +107,5 @@ export function neverSeen( far ) {
 		const k = `${ g.surface }|${ texts.join( '|' ) }`;
 		texts.length && ( lines.get( k ) ?? lines.set( k, { surface: g.surface, state: 'out of sight', widths: [], texts } ).get( k ) ).widths.push( g.width );
 	}
-	return [ ...lines.values() ].map( ( l ) => ( { ...l, why: `${ l.texts.length } texts stay out of sight at ${ l.widths.join( ', ' ) }px, in a row or panel no scrolling brings into view, so they were not compared` } ) );
+	return [ ...lines.values() ].map( ( l ) => ( { ...l, why: `${ 1 === l.texts.length ? 'this stays' : 'these stay' } out of sight, in a row or panel no scrolling brings into view, so not compared: ${ l.texts.map( ( t ) => t.slice( 0, 60 ) ).join( ' / ' ) }` } ) );
 }

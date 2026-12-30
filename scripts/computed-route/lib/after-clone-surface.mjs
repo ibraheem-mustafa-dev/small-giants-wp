@@ -122,7 +122,7 @@ async function refusal( pages ) {
 		: draft.missing.length || clone.missing.length ? `fonts did not load: ${ [ ...draft.missing, ...clone.missing ].join( ', ' ) }` : clone.busy || draft.busy ? 'a part of the page was still loading after 15 seconds' : '';
 }
 
-export async function runJob( browser, surface, job ) {
+export async function runJob( browser, surface, job, more = null ) {
 	const { key, kind, width } = job;
 	const out = { views: [], rows: [], missing: [], alone: [] };
 	const miss = ( state, why ) => out.missing.push( { surface: key, state, width, why } );
@@ -193,16 +193,19 @@ export async function runJob( browser, surface, job ) {
 			}
 			return out;
 		}
-		if ( draft.height > 1300 || 'header' === draft.items[ 0 ]?.region ) {
+		if ( ! job.only && ( draft.height > 1300 || 'header' === draft.items[ 0 ]?.region ) ) {
 			const v = await scrolled( pages, 700 );
 			out.views.push( { state: 'scrolled down', held: true, ...v } );
 		}
-		const p = await pressTour( pages, first, { reload: pages.reload } );
+		const p = await pressTour( pages, first, { reload: pages.reload, only: job.only, share: job.only || ! more ? null : ( lists ) => more( lists.map( ( only, i ) => ( { ...job, part: i + 1, only } ) ) ) } );
 		out.views.push( ...p.views );
 		out.rows.push( ...p.rows );
 		out.pressed = p.pressed;
 		p.left.length && miss( 'pressing', `not pressed: ${ counted( p.left ) }` );
 		p.spared.forEach( ( names, why ) => miss( 'pressing', `not pressed, as ${ why }: ${ counted( [ ...names ] ) }` ) );
+		if ( job.only ) {
+			return out;
+		}
 		if ( first.draft.items.some( ( i ) => 'field' === i.kind ) && ! surface.shopForm ) {
 			await pages.reload();
 			out.views.push( ...await searchNothing( pages, await viewsOf( pages ) ) );

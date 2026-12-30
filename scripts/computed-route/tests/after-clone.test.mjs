@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownFaults } from '../lib/after-clone-own.mjs';
-import { changed } from '../lib/after-clone-act.mjs';
+import { changed, shares } from '../lib/after-clone-act.mjs';
 import { actedFaults, agreed, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
@@ -16,13 +16,13 @@ import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
 import { judgeItems } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
-import { brokenBy, judged } from '../after-clone.mjs';
+import { brokenBy, emptyMain, judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { LIMITS, counted, readAs, showing, toCheck, whyNotPressed } from '../lib/after-clone-reach.mjs';
 import { unfit } from '../lib/after-clone-fit.mjs';
 import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
-import { agreedOn, everywhere, ofSite } from '../lib/after-clone-agreed.mjs';
+import { agreedOn, everywhere, leftOut, ofSite } from '../lib/after-clone-agreed.mjs';
 import { ledApart, startIn } from '../lib/after-clone-scene.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -408,6 +408,8 @@ test( 'the check run by a site run signs a customer in, and keeps nothing of the
 	};
 	await checkStage( { ...args, run, runPhp: () => `a notice\n${ said }` } );
 	assert.equal( held, `${ said }\n` );
+	await checkStage( { ...args, run, runPhp: () => `${ said }\norder\t/thanks/12/?key=k` } );
+	assert.equal( held, `${ said }\norder\t/thanks/12/?key=k\n`, 'the address of the customer\'s own order goes with it' );
 	assert.equal( fs.existsSync( given ), false );
 	for ( const runPhp of [ null, () => '', () => 'PHP Fatal error', () => {
 		throw new Error( 'no shell' );
@@ -610,7 +612,7 @@ const answers = ( e, x ) => {
 	return !! ( e.side ? on.thing( i, 'either' === e.side ? 'draft' : e.side, [ i ] ) : on.row( { ref: '', block: '', part: '', draft: '', clone: '', ...x } ) );
 };
 for ( const [ whose, entries ] of lists ) {
-	for ( const e of entries ) {
+	for ( const e of entries.filter( ( x ) => ! x.whole ) ) {
 		test( `agreed on ${ whose }: ${ e.id } takes out what it covers and nothing like it`, () => {
 			assert.ok( e.reason && e.covers?.length && e.not?.length, 'a reason, and an example each way' );
 			assert.ok( e.name || e.on || e.line, 'tied to a thing' );
@@ -734,4 +736,33 @@ test( 'a thing pointed at whose surroundings held as many more before is judged;
 	const v = { state: 'pointing at "Email"', draft: of( 4 ), clone: of( 25 ), base: { draft: of( 4 ), clone: of( 25 ) } };
 	assert.equal( unfit( v ), null );
 	assert.match( unfit( { ...v, base: { draft: of( 25 ), clone: of( 25 ) } } ), /too different an amount/ );
+} );
+
+test( 'a page a ruling leaves out is named once with the ruling, gives no fault and is no gap; another page is untouched', ( t ) => {
+	const ruling = { id: 'diary', reason: 'the diary is not part of a run', whole: true, surfaces: '^diary' };
+	assert.equal( leftOut( [ ruling ], 'diary-post' ), ruling );
+	assert.equal( leftOut( [ ruling, { id: 'x', name: 'y' } ], 'basket' ), null );
+	const bad = page1( text( 'Baked today', 100, { size: '20px' } ) );
+	const v = { draft: page1( text( 'Baked today', 100 ) ), clone: bad };
+	const missing = [ { surface: 'diary', state: 'pressing', width: 375, why: 'no such page' }, { surface: 'basket', state: 'pressing', width: 375, why: 'no button' } ];
+	const r = judged( folderOf( t, [ [ 'diary', 1440, 'rest', v ], [ 'basket', 1440, 'rest', v ] ], { missing } ), [], null, [ ruling ] );
+	assert.deepEqual( [ ...new Set( r.faults.map( ( f ) => f.surface ) ) ], [ 'basket' ] );
+	assert.deepEqual( r.notChecked.map( ( m ) => [ m.surface, m.agreed ?? null ] ), [ [ 'basket', null ], [ 'diary', 'diary' ] ] );
+} );
+
+test( 'a thank-you page for an order this copy does not hold is told by its empty body', () => {
+	assert.equal( emptyMain( '<style>/* <main> is a part */</style><main id="a"><style>.a{}</style><div> </div></main><footer>Shop</footer>' ), true );
+	assert.equal( emptyMain( '<main id="a"><h1>Thank you</h1></main>' ), false );
+} );
+
+test( 'a page with many controls is split between openings that together press each of them once, what sends or closes last', () => {
+	const keys = Array.from( { length: 20 }, ( _, i ) => `Colour ${ i }` );
+	const lists = shares( [ ...keys, 'Colour 3', 'Send', 'Close' ] );
+	assert.ok( lists.length > 1 );
+	assert.deepEqual( lists.flat(), [ ...keys, 'Send', 'Close' ] );
+	assert.deepEqual( lists.at( -1 ).slice( -2 ), [ 'Send', 'Close' ] );
+	assert.equal( shares( keys.slice( 0, 5 ) ).length, 1 );
+	assert.deepEqual( shares( [] ), [] );
+	const many = Array.from( { length: 90 }, ( _, i ) => `Card ${ i }` );
+	assert.deepEqual( shares( many ).flat(), many, 'those past the most pressed on a page stay with an opening that says so' );
 } );

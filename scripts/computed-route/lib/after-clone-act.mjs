@@ -9,6 +9,8 @@ import { whyNotPressed } from './after-clone-reach.mjs';
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
 const PRESS_MOST = 36;
+// The controls one opening of a page presses: a page with more is opened again for each further run of them, side by side.
+const PRESS_SHARE = 9;
 const INNER_MOST = 8;
 // What closes a part is pressed after everything else in it.
 const CLOSES = /^(close|[×✕✖x])(\s|$)|(\s|^)close(\s|$)|^dismiss/i;
@@ -137,12 +139,24 @@ export function changed( was, now ) {
 }
 
 // Presses what can be pressed in place, one thing after another without going back, and reads both sides after each press.
-export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST } ) {
+// The controls of a page split between openings of it: this opening's own, and a list for each other. What a press sends or closes stays last.
+export function shares( keys, { each = PRESS_SHARE, most = PRESS_MOST } = {} ) {
+	const [ all, out ] = [ [ ...new Set( keys ) ], [] ];
+	const n = Math.ceil( Math.min( all.length, most ) / each );
+	for ( let i = 0; i < n; i++ ) {
+		out.push( all.slice( i * each, i === n - 1 ? all.length : ( i + 1 ) * each ) );
+	}
+	return out;
+}
+
+// `share( lists )`: told once of the controls other openings of the page are to press (`shares`). `only`: this opening is such a one, { mine, all }.
+export async function pressTour( pages, first, { reload, never = NEVER, most = PRESS_MOST, share = null, only = null } ) {
 	// `spared`: what is never pressed, by reason, each named once.
 	const out = { views: [], rows: [], pressed: 0, left: [], spared: new Map() };
 	let now = first;
 	const done = new Set();
 	const failed = new Set();
+	let theirs = new Set( only ? only.all.filter( ( k ) => ! only.mine.includes( k ) ) : [] );
 	const spare = ( v, why, within = '' ) => ( out.spared.get( why ) ?? out.spared.set( why, new Set() ).get( why ) ).add( `${ v.d.words || v.c.words || v.part || 'a thing with no words' }${ within }` );
 	// A button that takes the visitor on a step is another press on each step: the step is named by the largest words on show.
 	const stepNow = () => now.draft.items.filter( ( i ) => 'words' === i.kind ).reduce( ( m, i ) => ( parseFloat( i.size ) > parseFloat( m?.size ?? 0 ) ? i : m ), null )?.name ?? '';
@@ -265,6 +279,12 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			await again();
 			queue = await queueOf( 0 );
 		}
+		if ( ! round && share ) {
+			const lists = shares( queue.map( keyOf ), { most } );
+			theirs = new Set( lists.slice( 1 ).flat() );
+			lists.length > 1 && share( lists.slice( 1 ).map( ( mine ) => ( { mine, all: lists.flat() } ) ) );
+		}
+		queue = queue.filter( ( v ) => ! theirs.has( keyOf( v ) ) );
 		if ( out.pressed >= most ) {
 			out.left.push( ...queue.map( ( v ) => v.d.words ) );
 		}
@@ -325,6 +345,8 @@ export async function formSteps( pages ) {
 	if ( sent[ 0 ] && sent[ 1 ] ) {
 		await both( ( s ) => quiet( pages[ s ].page ) );
 		await both( ( s ) => steady( pages[ s ].page, 700 ) );
+		// A page may answer with another part in the form's place.
+		await pages.reroot();
 		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		out.views.push( { state: 'form sent', ...await viewsOf( pages ) } );
 	} else if ( sent[ 0 ] !== sent[ 1 ] ) {

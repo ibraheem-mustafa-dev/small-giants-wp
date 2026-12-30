@@ -22,7 +22,8 @@ export function lastResult( root, { before, keys, site = null } ) {
 }
 
 // A sign-in for a customer of the site the run built, the newest one with an order: "<cookie name>\t<value>", or nothing where the site has no
-// customer. The session ends by itself within hours, and a person who can edit the site is never signed in.
+// customer. The session ends by itself within hours, and a person who can edit the site is never signed in. A second line gives the thank-you
+// page of that customer's newest order: "order\t<address>", for a copy that does not hold the order the walker recorded.
 const SIGN_IN = `
 $ids = array_filter( get_users( array( 'role' => 'customer', 'fields' => 'ID', 'orderby' => 'ID', 'order' => 'DESC', 'number' => 200 ) ), fn( $id ) => ! user_can( $id, 'edit_posts' ) );
 $with = function_exists( 'wc_get_orders' ) ? array_filter( $ids, fn( $id ) => wc_get_orders( array( 'customer_id' => $id, 'limit' => 1, 'return' => 'ids' ) ) ) : array();
@@ -30,17 +31,23 @@ $id = (int) ( reset( $with ) ?: reset( $ids ) );
 if ( $id ) {
 	$ends = time() + 6 * HOUR_IN_SECONDS;
 	echo LOGGED_IN_COOKIE . "\\t" . wp_generate_auth_cookie( $id, $ends, 'logged_in', WP_Session_Tokens::get_instance( $id )->create( $ends ) );
+	foreach ( function_exists( 'wc_get_orders' ) ? wc_get_orders( array( 'customer_id' => $id, 'type' => 'shop_order', 'limit' => 1 ) ) : array() as $order ) {
+		$at = wp_parse_url( $order->get_checkout_order_received_url() );
+		echo "\\norder\\t" . $at['path'] . '?' . ( $at['query'] ?? '' );
+	}
 }`;
 
 // The sign-in written to a file only for the time the check runs. `runPhp` null: the check opens another address than the site this run can sign in to.
 export function signInFile( file, runPhp ) {
 	try {
-		const said = String( runPhp?.( SIGN_IN ) ?? '' ).trim().split( /\r?\n/ ).at( -1 );
-		if ( ! /^wordpress_logged_in_\w+\t\S+$/.test( said ) ) {
+		const lines = String( runPhp?.( SIGN_IN ) ?? '' ).split( /\r?\n/ ).map( ( l ) => l.trim() );
+		const said = lines.find( ( l ) => /^wordpress_logged_in_\w+\t\S+$/.test( l ) );
+		if ( ! said ) {
 			return null;
 		}
+		const order = lines.find( ( l ) => /^order\t\/\S+$/.test( l ) );
 		fs.mkdirSync( path.dirname( file ), { recursive: true } );
-		fs.writeFileSync( file, `${ said }\n` );
+		fs.writeFileSync( file, `${ [ said, order ].filter( Boolean ).join( '\n' ) }\n` );
 		return file;
 	} catch ( e ) {
 		return null;
