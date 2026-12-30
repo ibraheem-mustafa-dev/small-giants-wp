@@ -97,6 +97,24 @@ test( 'MUST FAIL: a snap the ledger already holds, followed by another snap, wri
 	assert.deepEqual( r.ledger.map( ( e ) => e.snap.draft ), [ 1056 ] );
 } );
 
+// A grid container: three across from 1024 to 1279, four at the desktop read.
+const columns = ( n ) => `repeat(${ n }, minmax(0px, 1fr))`;
+const runGrid = ( attributes ) => {
+	const flat = [ { name: 'sgs/container', ref: 'n0', attributes } ];
+	const nodes = [ { index: 0, name: 'sgs/container', children: [], targets: [ { id: '0:', slot: '' } ] } ];
+	const px = ( n ) => Array( n ).fill( `${ 1200 / n }px` ).join( ' ' );
+	const series = sweep( ( w ) => ( w < 1024 ? undefined : ( w < 1280 ? px( 3 ) : px( 4 ) ) ) );
+	const reads = { sweep: { '0:': { 'grid-template-columns': series } }, widths: { 375: { '0:': { missing: true } }, 768: { '0:': { missing: true } }, 1440: { '0:': { styles: { 'grid-template-columns': px( 4 ) }, rect: { w: 1, h: 1 } } } } };
+	stepRungWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, writes: [ { node: 'n0', slot: '', prop: 'grid-template-columns', attr: 'gridTemplateColumns', after: { desktop: columns( 4 ) }, how: 'tiers' } ], scope: 'home', entries: [], date: '2026-10-23' } );
+	return flat[ 0 ].attributes.sgsCustomCss;
+};
+
+test( 'MUST FAIL: a step on the grid of a container that draws a content band is written to the band, else to the root', () => {
+	assert.match( runGrid( { layout: 'grid' } ), /\{ & > \.sgs-container__inner \{ grid-template-columns: / );
+	assert.match( runGrid( { layout: 'grid', contentWidth: { desktop: '' } } ), /\{ & \{ grid-template-columns: / );
+} );
+
+
 test( 'MUST FAIL: a width at which the draft does not show the element gives the step reader no value', () => {
 	// A link hidden below 1160 reads a padding of 0 there; shown, it holds what the desktop read holds, so nothing steps.
 	const padding = sweep( ( w ) => ( w < 1160 ? '0px' : '8px' ) );

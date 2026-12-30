@@ -19,8 +19,23 @@ import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackRanges } from './fill-auto-tracks.mjs';
 import { declaredTracks, statedTrackList, tierValueAt, tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
+import { blockSchema } from './resolve.mjs';
 import { isAbsent } from './fill-read-alternates.mjs';
 import { PRESENT } from './fill-read.mjs';
+
+// The layout properties a block built on the shared container wrapper paints on its content band, not its root, when it draws one.
+const BAND_PROPS = /^(?:grid-template-(?:columns|rows)|(?:row-|column-)?gap|flex-(?:direction|wrap)|justify-(?:content|items)|align-(?:items|content))$/;
+const BAND_SLOT = '> .sgs-container__inner';
+
+// Where this block instance paints a root layout property: its content band when it lays its items out (`layout`) and holds a
+// content width (its own or the block's default), else the root.
+function paintSlot( name, attributes, slot, prop ) {
+	const schema = blockSchema( name );
+	const held = ( key ) => attributes?.[ key ] ?? schema?.[ key ]?.default;
+	const width = held( 'contentWidth' );
+	const banded = !! schema?.contentWidth && [ 'grid', 'flex', 'stack' ].includes( held( 'layout' ) ) && !! ( width && 'object' === typeof width ? width.desktop : width );
+	return '' === slot && banded && BAND_PROPS.test( prop ) ? BAND_SLOT : slot;
+}
 
 // A property's sweep with no value at the widths the draft does not show the element: what a hidden element reads (a gap of 0 below
 // the width that shows a link) is no step of the design, and the show/hide rule alone speaks for those widths.
@@ -198,8 +213,9 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, held = new 
 		const stretches = ( auto && auto.every( ( a ) => SAFE_VALUE.test( a.list ) ) ? auto.map( ( a ) => ( { range: a.range, value: a.list, auto: true } ) ) : stepped ).flatMap( ( s ) => cutStretch( s, devices.get( `${ g.node }|${ g.slot }|${ g.prop }` ) ) ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
 			.map( ( s ) => ( { ...s, snaps: s.auto ? [ null, null ] : tracks ? trackSnaps( s, sampled, tierValue ) : s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
-		// The rule goes where the property paints (a menu item's box, not its link), so items measured through different wrappers are one set.
-		const slot = ruleSlot( g.slot, g.prop );
+		// The rule goes where the property paints (a menu item's box, not its link; a laid-out container's content band, not its
+		// root), so items measured through different wrappers are one set.
+		const slot = ruleSlot( paintSlot( hit.rec.name, flat[ hit.rec.index ]?.attributes, g.slot, g.prop ), g.prop );
 		const key = `${ g.node }|${ siblingSlot( slot ) }|${ g.prop }`;
 		sets.set( key, [ ...( sets.get( key ) || [] ), { g: { ...g, slot }, hit, stretches } ] );
 	}
