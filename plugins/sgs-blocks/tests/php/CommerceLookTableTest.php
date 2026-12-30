@@ -131,6 +131,21 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertStringContainsString( '.sgs-x .sgs-checkout-signed-in', $css, 'one slot, one look: signed out and signed in' );
 	}
 
+	public function test_a_lifted_title_leaves_the_signed_in_line_where_it_is(): void {
+		$css    = $this->css(
+			array(
+				'sgsStepHeadingContainerMargin' => array( 'desktop' => array( 'top' => '-22px' ) ),
+				'sgsLoginPromptColour'          => 'text-muted-shade',
+			)
+		);
+		$layout = '{display:inline;float:none;margin:0;max-width:none;}';
+		$this->assertStringContainsString( $layout, $css, 'the sign-in words take their own row' );
+		preg_match( '/([^{}]*)' . preg_quote( $layout, '/' ) . '/', $css, $rule );
+		$this->assertStringContainsString( '.sgs-checkout-login-link', $rule[1] );
+		$this->assertStringNotContainsString( '.sgs-checkout-signed-in', $rule[1], 'the layout is for the sign-in words only' );
+		$this->assertMatchesRegularExpression( '/\.sgs-x \.sgs-checkout-signed-in[^{}]*\{[^{}]*color:/', $css, 'the colour still reaches the signed-in line' );
+	}
+
 	public function test_a_column_on_the_block_root_prints_on_the_scope(): void {
 		$css = $this->css( array( 'sgsCheckoutRootPadding' => array( 'desktop' => array( 'top' => '0px' ) ) ) );
 		$this->assertStringContainsString( '.sgs-x{padding-top:0px;}', $css );

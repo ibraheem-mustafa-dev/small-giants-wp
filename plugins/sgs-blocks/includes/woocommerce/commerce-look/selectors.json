@@ -2088,6 +2088,15 @@
 				"action": "optional"
 			}
 		},
+		"login_prompt_words": {
+			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-prefix,.sgs-checkout-login-line,.sgs-checkout-login-link",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; guest; any width (the sign-in words and link, which take their own row under a lifted step title; the signed-in line is not among them)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"login_line": {
 			"checkout": ".sgs-checkout-login-line",
 			"root_repeat": 2,

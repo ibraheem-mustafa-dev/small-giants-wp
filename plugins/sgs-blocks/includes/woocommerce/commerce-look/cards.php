@@ -432,7 +432,7 @@ function sgs_commerce_look_login_lifted( array $attrs ): bool {
  */
 function sgs_commerce_look_lifted_login_css( array $attrs, string $block, string $root ): string {
 	$margin = is_array( $attrs['sgsStepHeadingContainerMargin'] ?? null ) ? $attrs['sgsStepHeadingContainerMargin'] : array();
-	$prompt = sgs_commerce_look_selector( 'login_prompt', $block, $root . $root );
+	$prompt = sgs_commerce_look_selector( 'login_prompt_words', $block, $root . $root );
 	$title  = sgs_commerce_look_selector( 'contact_step_title', $block, $root );
 	$words  = sgs_commerce_look_selector( 'contact_step_words', $block, $root );
 	$step   = sgs_commerce_look_selector( 'contact_step_box', $block, $root . $root );
