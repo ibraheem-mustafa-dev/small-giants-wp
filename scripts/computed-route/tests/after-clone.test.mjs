@@ -864,6 +864,8 @@ test( 'the space over a line is said by the slider dots that stand in it, when i
 	const at = ( y, words ) => page1( text( 'What they say', 10 ), ...dots( y, { roughly: true } ), text( 'ask away', words ) );
 	const r = ownFaults( at( 70, 142 ), at( 70, 166 ) ).rows;
 	assert.deepEqual( r.map( ( v ) => [ v.what, v.part, v.draft, v.clone ] ), [ [ 'space below', 'slider__dot', 60, 84 ] ] );
+	const short = ownFaults( at( 50, 82 ), at( 50, 96 ) ).rows;
+	assert.deepEqual( short.map( ( v ) => [ v.what, v.part, v.draft, v.clone ] ), [ [ 'space below', 'slider__dot', 20, 34 ] ], 'a whole space under 100px too' );
 	const lone = ( y, words ) => page1( text( 'What they say', 10 ), dots( y, { roughly: true } )[ 0 ], text( 'ask away', words ) );
 	assert.deepEqual( ownFaults( lone( 70, 142 ), lone( 70, 166 ) ).rows.map( ( v ) => v.what ), [ 'space above' ], 'one mark is no row of dots' );
 } );
