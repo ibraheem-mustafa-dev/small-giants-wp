@@ -62,8 +62,9 @@ export function driftAt( pairs ) {
 	};
 }
 
-// Pairs drawn things of one kind by where they stand once the drift is taken out: the most overlap, then the nearest.
-export function pairPlaces( a, b, drift ) {
+// Pairs drawn things of one kind by where they stand once the drift is taken out: the most overlap, then the nearest. `more` adds to the
+// score of two that could be one, for what else the caller knows of them.
+export function pairPlaces( a, b, drift, more = null ) {
 	const scored = [];
 	a.forEach( ( d, i ) => {
 		const y = d.y + drift( d );
@@ -75,7 +76,7 @@ export function pairPlaces( a, b, drift ) {
 			const near = Math.hypot( d.x + d.w / 2 - c.x - c.w / 2, y + d.h / 2 - c.y - c.h / 2 );
 			const alike = Math.min( d.w, c.w ) / Math.max( d.w, c.w ) * Math.min( d.h, c.h ) / Math.max( d.h, c.h );
 			if ( score > 0.3 || ( near < 24 && alike > 0.4 ) ) {
-				scored.push( [ score + ( same( d.name ) === same( c.name ) ? 0.2 : 0 ) - near / 1e4, i, j ] );
+				scored.push( [ score + ( same( d.name ) === same( c.name ) ? 0.2 : 0 ) + ( more?.( d, c ) ?? 0 ) - near / 1e4, i, j ] );
 			}
 		} );
 	} );
