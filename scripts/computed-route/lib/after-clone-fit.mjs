@@ -31,3 +31,20 @@ export function unfit( view, was = null ) {
 }
 
 export const viewKey = ( v ) => `${ v.surface }|${ v.width }|${ v.state }`;
+
+// The words of a page that stayed out of sight on one side or both, so they were compared in no view of it: a row only its arrows move, a
+// panel that never opened. `outOfSight` gathers them view by view; `neverSeen` says what is left, a line a page and set of widths.
+export function outOfSight( far, v, f ) {
+	const g = far.get( `${ v.surface }|${ v.width }` ) ?? far.set( `${ v.surface }|${ v.width }`, { surface: v.surface, width: v.width, out: new Set(), met: new Set() } ).get( `${ v.surface }|${ v.width }` );
+	( f.out ?? [] ).forEach( ( w ) => g.out.add( w ) );
+	( f.pairs ?? [] ).forEach( ( [ d ] ) => 'words' === d.kind && g.met.add( d.name ) );
+}
+export function neverSeen( far ) {
+	const lines = new Map();
+	for ( const g of far.values() ) {
+		const texts = [ ...g.out ].filter( ( w ) => ! g.met.has( w ) ).sort();
+		const k = `${ g.surface }|${ texts.join( '|' ) }`;
+		texts.length && ( lines.get( k ) ?? lines.set( k, { surface: g.surface, state: 'out of sight', widths: [], texts } ).get( k ) ).widths.push( g.width );
+	}
+	return [ ...lines.values() ].map( ( l ) => ( { ...l, why: `${ l.texts.length } texts stay out of sight at ${ l.widths.join( ', ' ) }px, in a row or panel no scrolling brings into view, so they were not compared` } ) );
+}

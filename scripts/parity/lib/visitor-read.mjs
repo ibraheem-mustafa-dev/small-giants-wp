@@ -168,6 +168,32 @@ export function readVisitor( { full = false } = {} ) {
 		const f = fill( e );
 		return { ground: f.image ? 'under its picture' : behind( e ), picture: f.image, border: borders( c ).join( ' / ' ), corners: corners( c, r ), shadow: shadow( c.boxShadow ) };
 	};
+	// Whether a visitor can bring a box that is wholly out of sight into it by scrolling the panels and rows it lies in: 'away' when so,
+	// 'point' when it is kept for a screen reader in a clipped point, 'all' when nothing but the page's own script would show it.
+	const reached = ( e, r, from ) => {
+		let [ l, t, R, b ] = [ r.left, r.top, r.right, r.bottom ];
+		for ( let x = 'fixed' === style( e ).position ? null : from; x && x !== document.body; x = 'fixed' === style( x ).position ? null : x.parentElement ) {
+			const c = style( x );
+			const q = x.getBoundingClientRect();
+			// One axis of the box once this parent is scrolled to it, or cut by it where it does not scroll.
+			const along = ( from0, to, start, end, overflow, at, run, room ) => {
+				if ( 'visible' === overflow ) {
+					return [ from0, to ];
+				}
+				const place = from0 - start + at;
+				if ( /auto|scroll/.test( overflow ) && run > room + 2 && place > -1 && place + to - from0 < run + 2 && ( from0 < start || to > end ) ) {
+					return [ start, Math.min( end, start + to - from0 ) ];
+				}
+				return [ Math.max( from0, start ), Math.min( to, end ) ];
+			};
+			if ( ( q.width < 3 && 'visible' !== c.overflowX ) || ( q.height < 3 && 'visible' !== c.overflowY ) ) {
+				return 'point';
+			}
+			[ l, R ] = along( l, R, q.left, q.right, c.overflowX, x.scrollLeft, x.scrollWidth, x.clientWidth );
+			[ t, b ] = along( t, b, q.top, q.bottom, c.overflowY, x.scrollTop, x.scrollHeight, x.clientHeight );
+		}
+		return Math.min( R, document.documentElement.clientWidth ) - Math.max( l, 0 ) < 1.5 || b - t < 1.5 ? 'all' : 'away';
+	};
 	// The part of a box left after every clipping parent and the window's own sides, as the amount lost on each side.
 	const cut = ( e, r, from = e.parentElement ) => {
 		let l = r.left, t = r.top, R = r.right, b = r.bottom;
@@ -189,7 +215,7 @@ export function readVisitor( { full = false } = {} ) {
 		R = Math.min( R, document.documentElement.clientWidth );
 		// Words kept for a screen reader lie in a clipped point one pixel wide.
 		const least = full ? 1.5 : 1;
-		return R - l < least || b - t < least ? 'all' : [ l - r.left, t - r.top, r.right - R, r.bottom - b ].map( ( v ) => +Math.max( 0, v ).toFixed( 1 ) ).join( ' ' );
+		return R - l < least || b - t < least ? ( full ? reached( e, r, from ) : 'all' ) : [ l - r.left, t - r.top, r.right - R, r.bottom - b ].map( ( v ) => +Math.max( 0, v ).toFixed( 1 ) ).join( ' ' );
 	};
 	const region = ( e ) => ( e.closest( 'header' ) && ! e.closest( 'main' ) ? 'header' : e.closest( 'footer' ) && ! e.closest( 'main' ) ? 'footer' : e.closest( 'dialog,[role=dialog]' ) ? 'dialog' : 'page' );
 	const round = ( r ) => ( { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height } );
@@ -329,6 +355,11 @@ export function readVisitor( { full = false } = {} ) {
 	rows.forEach( ( e ) => items.push( { kind: 'sliding row', name: e.textContent.replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), region: region( e ), ...round( e.getBoundingClientRect() ), run: +e.scrollWidth.toFixed( 0 ), ...more( e, e.getBoundingClientRect() ) } ) );
 	if ( full ) {
 		window.__visitorSeen = seen;
+		// A thing in reach by scrolling is read as shown where the panel lays it out: what is drawn over that spot now is not over it.
+		items.forEach( ( i ) => {
+			'away' === i.cut && Object.assign( i, { cut: '0 0 0 0', away: true, hidden: false } );
+			'point' === i.cut && Object.assign( i, { cut: 'all', kept: true } );
+		} );
 	}
 	// The part's own ground, edge and shadow: its own, or those of what covers the whole of it.
 	const ownLook = () => {

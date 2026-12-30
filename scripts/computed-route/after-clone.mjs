@@ -21,7 +21,7 @@ import { agreed, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
-import { sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
+import { neverSeen, outOfSight, sizesOf, unfit, viewKey } from './lib/after-clone-fit.mjs';
 import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -126,6 +126,7 @@ export function judged( folder, entries, sizesWas = null ) {
 	const sizes = new Map();
 	const unread = new Set();
 	const seen = [];
+	const far = new Map();
 	let knockOn = 0;
 	const things = new Map();
 	for ( const v of got.index ) {
@@ -139,11 +140,13 @@ export function judged( folder, entries, sizesWas = null ) {
 		index.push( v );
 		sizes.set( viewKey( v ), sizesOf( view ) );
 		const f = viewFaults( view );
+		outOfSight( far, v, f );
 		knockOn += f.knockOn;
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
 		seen.push( ...f.rows.map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 	}
+	got.missing.push( ...neverSeen( far ) );
 	const all = [ ...got.rows.filter( ( r ) => ! unread.has( viewKey( r ) ) ).map( ( r ) => ( { ...r, rest: false } ) ), ...seen ];
 	const used = new Map();
 	const open = all.filter( ( r ) => {

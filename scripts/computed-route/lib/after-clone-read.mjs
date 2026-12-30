@@ -168,9 +168,32 @@ const pointers = () => {
 	} );
 };
 
+// In-page: every panel and row that scrolls on its own is run to its end and back once, so what loads or fades in on the way is drawn.
+const runPanels = async () => {
+	const top = window.__visitorRoot?.isConnected ? window.__visitorRoot : document.body;
+	const done = ( window.__visitorRun ??= new WeakSet() );
+	const scrolls = ( e ) => {
+		const c = getComputedStyle( e );
+		return ( /auto|scroll/.test( c.overflowY ) && e.scrollHeight > e.clientHeight + 2 ) || ( /auto|scroll/.test( c.overflowX ) && e.scrollWidth > e.clientWidth + 2 );
+	};
+	const panels = [ top, ...top.querySelectorAll( '*' ) ].filter( ( e ) => e !== document.body && ! done.has( e ) && e.checkVisibility() && scrolls( e ) );
+	await Promise.all( panels.map( async ( e ) => {
+		done.add( e );
+		const [ left, up ] = [ e.scrollLeft, e.scrollTop ];
+		const steps = Math.min( 12, Math.ceil( Math.max( e.scrollHeight / Math.max( 1, e.clientHeight ), e.scrollWidth / Math.max( 1, e.clientWidth ) ) ) );
+		for ( let i = 1; i <= steps; i++ ) {
+			e.scrollTo( { left: ( e.scrollWidth - e.clientWidth ) * i / steps, top: ( e.scrollHeight - e.clientHeight ) * i / steps, behavior: 'instant' } );
+			await new Promise( ( r ) => setTimeout( r, 50 ) );
+		}
+		e.scrollTo( { left, top: up, behavior: 'instant' } );
+	} ) );
+	return panels.length;
+};
+
 const PLACES = [ 'x', 'y', 'w', 'h' ];
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.
 export async function readPage( page, { looks = true, quick = false } = {} ) {
+	await page.evaluate( runPanels );
 	let was = await page.evaluate( readVisitor, { full: true } );
 	let now = was;
 	for ( let i = 0; i < 9; i++ ) {

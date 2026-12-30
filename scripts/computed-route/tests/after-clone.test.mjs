@@ -82,6 +82,37 @@ test( 'NEGATIVE CONTROL: a view missing one thing is judged, and the thing is sa
 
 // --- the own-value rule
 
+// --- what stands out of sight in a scrolling panel or sliding row
+
+const lastWords = ( all ) => all.filter( ( i ) => 'words' === i.kind ).slice( -3 );
+const beyond = ( view, side, more ) => ( { ...view, [ side ]: { ...view[ side ], items: view[ side ].items.map( ( i, n, all ) => ( lastWords( all ).includes( i ) ? { ...i, hidden: false, cut: '0 0 0 0', away: true, ...more } : i ) ) } } );
+const same = () => { const v = basket(); return { ...v, clone: copy( v.draft ) }; };
+
+test( 'a thing a visitor reaches by scrolling its panel is compared like any other', () => {
+	const v = beyond( beyond( same(), 'draft' ), 'clone' );
+	assert.deepEqual( ownFaults( v.draft, v.clone ).rows, [] );
+	const words = v.clone.items.filter( ( i ) => i.away && 'words' === i.kind );
+	assert.ok( words.length );
+	words[ 0 ].colour = 'rgb(255, 0, 0)';
+	assert.deepEqual( ownFaults( v.draft, v.clone ).rows.map( ( r ) => r.what ), [ 'colour' ] );
+} );
+
+test( 'words no scrolling brings into view, on one side or both, are listed as left out and never as missing', ( t ) => {
+	for ( const v of [ beyond( beyond( same(), 'draft' ), 'clone', { away: undefined, cut: 'all' } ), beyond( beyond( same(), 'draft', { away: undefined, cut: 'all' } ), 'clone', { away: undefined, cut: 'all' } ) ] ) {
+		const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ], [ 'basket', 768, 'rest', v ] ] ), [] );
+		assert.deepEqual( r.faults.map( ( f ) => `${ f.what } ${ f.name }` ), [] );
+		const line = r.notChecked.filter( ( n ) => 'out of sight' === n.state );
+		assert.equal( line.length, 1 );
+		assert.deepEqual( line[ 0 ].widths, [ 1440, 768 ] );
+		assert.deepEqual( line[ 0 ].texts, lastWords( v.draft.items ).map( ( i ) => i.name ).sort() );
+	}
+} );
+
+test( 'NEGATIVE CONTROL: words kept for a screen reader alone are neither compared nor listed as left out', ( t ) => {
+	const v = beyond( beyond( same(), 'draft', { away: undefined, kept: true, cut: 'all' } ), 'clone', { away: undefined, kept: true, cut: 'all' } );
+	assert.deepEqual( judged( folderOf( t, [ [ 'basket', 1440, 'rest', v ] ] ), [] ).notChecked, [] );
+} );
+
 test( 'a picture drawn too large is one row; the words, buttons and card it pushes are none', () => {
 	const f = viewFaults( basket() );
 	assert.deepEqual( said( f.rows ), [ 'box space before 15.6 -> 17', 'picture size 140 x 133 -> 1108 x 1055' ] );

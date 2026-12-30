@@ -177,10 +177,17 @@ function pairWhat( kind, left, right, inside, beside ) {
 	return pairs;
 }
 
-// Every pair of the two readings, and what only one side draws.
+// Every pair of the two readings, what only one side draws, and the words neither a glance nor scrolling shows on one side or both (`out`).
 export function pairReadings( draft, clone ) {
-	const shown = ( r ) => wholePrices( r.items.filter( ( i ) => ! ( /^(field|words)$/.test( i.kind ) && 'all' === i.cut ) ) );
-	const [ D0, C0 ] = [ shown( draft ), shown( clone ) ];
+	const worded = ( i ) => /^(field|words)$/.test( i.kind );
+	const unseenIn = ( r ) => r.items.filter( ( i ) => worded( i ) && 'all' === i.cut && ! i.kept && i.name );
+	const bare = ( i ) => say( i.name ).replace( /[^\p{L}\p{N}\p{Sc}]/gu, '' );
+	const outside = [ draft, clone ].map( ( r ) => unseenIn( r ).map( bare ).filter( Boolean ) );
+	// Words a visitor scrolls to on one side and only the page's own script brings into view on the other cannot be compared here.
+	const split = ( i, other ) => i.away && worded( i ) && outside[ other ].some( ( w ) => w === bare( i ) || ! bare( i ) || ( bare( i ).length > 3 && w.includes( bare( i ) ) ) || ( w.length > 3 && bare( i ).includes( w ) ) );
+	const shown = ( r, other ) => wholePrices( r.items.filter( ( i ) => ! ( worded( i ) && 'all' === i.cut ) && ! split( i, other ) ) );
+	const [ D0, C0 ] = [ shown( draft, 1 ), shown( clone, 0 ) ];
+	const out = [ ...new Set( [ ...unseenIn( draft ), ...unseenIn( clone ) ].map( ( i ) => i.name ) ) ];
 	const [ D, C ] = [ wholeLines( D0, C0 ), wholeLines( C0, D0 ) ];
 	const of = ( list, kind ) => list.filter( ( i ) => kind === i.kind );
 	const words = pairWords( of( D, 'words' ), of( C, 'words' ) );
@@ -281,7 +288,10 @@ export function pairReadings( draft, clone ) {
 			}
 		}
 	}
-	return { pairs, marks, pieces, only, words: words.pairs.length };
+	// The same goes for a card, picture or icon a visitor scrolls to, where the other side keeps things of that kind out of sight in that part.
+	const hidden = [ clone, draft ].map( ( r ) => new Set( r.items.filter( ( i ) => 'all' === i.cut && ! i.kept ).map( ( i ) => `${ i.kind }|${ i.region }` ) ) );
+	[ only.draft, only.clone ].forEach( ( list, side ) => list.filter( ( i ) => i.away && ! worded( i ) && hidden[ side ].has( `${ i.kind }|${ i.region }` ) ).forEach( ( i ) => list.splice( list.indexOf( i ), 1 ) ) );
+	return { pairs, marks, pieces, only, words: words.pairs.length, out };
 }
 
 // The layout of the paired things: each with its box, and what stands before and after it in that box on each axis.
@@ -419,12 +429,12 @@ function spaceOwner( n, k, kids, only ) {
 const evidence = ( i ) => ( { ref: i.id?.ref ?? '', block: i.id?.block ?? '', part: `${ i.id?.part ?? '' }${ i.id?.pseudo ?? '' }` } );
 
 // The looks compared between two paired things, and where a looks row says the same as another already listed.
-const PLACE = new Set( [ 'kind', 'name', 'region', 'x', 'y', 'w', 'h', 'inX', 'inY', 'around', 'roughly', 'moving', 'n', 'id', 'above', 'held', 'lead', 'lines', 'sig', 'src', 'hidden', 'run', 'at', 'ratio', 'ink', 'turn' ] );
+const PLACE = new Set( [ 'kind', 'name', 'region', 'x', 'y', 'w', 'h', 'inX', 'inY', 'around', 'roughly', 'moving', 'n', 'id', 'above', 'held', 'lead', 'lines', 'sig', 'src', 'hidden', 'run', 'at', 'ratio', 'ink', 'turn', 'away', 'kept' ] );
 
 // Every fault of one page in one state: { rows, words, knockOn }. A row is { kind, region, name, what, draft, clone, at, ref, block, part, why? };
 // `knockOn` counts the changed spaces and sizes something else accounts for.
 export function ownFaults( draft, clone ) {
-	const { pairs, marks, pieces, only, words } = pairReadings( draft, clone );
+	const { pairs, marks, pieces, only, words, out } = pairReadings( draft, clone );
 	const { nodes, groups, root } = layout( pairs, only, draft, clone );
 	const rows = [];
 	let knockOn = 0;
@@ -696,7 +706,7 @@ export function ownFaults( draft, clone ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs };
+	return { rows, words, knockOn, pairs, out };
 }
 
 // The words, picture or icon a nameless box is known by: the first named thing in it.
