@@ -4,7 +4,9 @@
 // every block with a link underline setting hold it as `linkUnderline: sweep` (includes/helpers-link-underline.php::
 // sgs_link_underline_css). The plain underline (`always`, `hover`) is read from text-decoration-line and the keyword underline
 // of a wrapper from `textDecoration`; those go through the resolver's enum readings (lib/resolve-enum.mjs); a block whose draft underlines its links and not itself takes
-// `linkUnderline: always` here (linkLineResult).
+// `linkUnderline: always` here (linkLineResult). A link the theme underlines where it stands, and the draft never does, takes
+// `linkUnderline: none` (linkPlainResult).
+import fs from 'node:fs';
 import { LOOSE } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { enumValues } from './resolve-enum.mjs';
@@ -106,4 +108,67 @@ export function linkLineResult( { db, cal, block, slot, snaps } ) {
 	const widths = Object.keys( snaps ).map( Number ).filter( ( w ) => READ_WIDTHS.includes( w ) );
 	const setting = '' === slot && widths.length && widths.every( ( w ) => snaps[ w ].linksDecoration ) ? linkLineSetting( { db, cal, block } ) : null;
 	return setting ? { status: 'written', writes: [ { attr: setting.attr, value: 'always', merge: 'replace' } ], included: Object.fromEntries( widths.map( ( w ) => [ w, 'always' ] ) ), how: 'link-underline', slot: setting.slot } : null;
+}
+
+// The theme's own underlines for the links of a page region (theme/sgs-theme/assets/css/core-blocks.css: `footer p a:focus-visible`):
+// [ { region, holder } ], the region's tag and the tag or class (`.wp-block-list`) that holds the link there. `css`: the stylesheet.
+export function themeLinkLines( css ) {
+	const rules = [ ...css.replace( /\/\*[\s\S]*?\*\//g, '' ).matchAll( /([^{}]+)\{([^{}]*)\}/g ) ].filter( ( [ , , body ] ) => /text-decoration(?:-line)?\s*:[^;]*underline/.test( body ) );
+	const found = rules.flatMap( ( [ , selectors ] ) => selectors.split( ',' ) ).map( ( s ) => /(?:^|\s)([a-z]+)\s+(\.?[\w-]+)\s+a:(?:hover|focus-visible)$/.exec( s.trim() ) ).filter( Boolean );
+	return found.map( ( [ , region, holder ] ) => ( { region, holder } ) ).filter( ( l, i, all ) => i === all.findIndex( ( o ) => o.region === l.region && o.holder === l.holder ) );
+}
+let themeLines = null;
+const linesOfTheme = () => ( themeLines ??= themeLinkLines( fs.readFileSync( new URL( '../../../theme/sgs-theme/assets/css/core-blocks.css', import.meta.url ), 'utf8' ) ) );
+
+// The page regions a node stands in: the tag each block around it prints (`tagName`, or the region a site shell block is named
+// for, `sgs/site-footer`). nodes: the skeleton's records ({ parent }); flat: the tree's nodes by the same index.
+const regionsOf = ( { rec, nodes, flat } ) => {
+	const out = new Set();
+	for ( let i = rec.parent; null !== i && undefined !== i; i = nodes[ i ].parent ) {
+		out.add( String( flat[ i ]?.attributes?.tagName || /^sgs\/site-([a-z]+)$/.exec( nodes[ i ].name )?.[ 1 ] || '' ).toLowerCase() );
+	}
+	return out;
+};
+
+// Whether the block prints a link inside `holder` (a tag, or a class with its dot), read from the elements the site look drew. own:
+// count a link with a class of the block's own alone (`sgs-…__link`), so not a link in the look's sample words.
+const printsLinkIn = ( cal, holder, own ) => {
+	const tagOf = ( path ) => String( Object.values( cal.elements?.[ path ] || {} ).find( ( v ) => v?._tag )?._tag ?? '' ).toLowerCase();
+	const holds = ( path ) => ( '.' === holder[ 0 ] ? ( cal.pathClasses?.[ path ] || [] ).includes( holder.slice( 1 ) ) : holder === tagOf( path ) );
+	return Object.keys( cal.elements || {} ).filter( ( path ) => 'a' === tagOf( path ) && ( ! own || ( cal.pathClasses?.[ path ] || [] ).some( ( c ) => c.includes( '__' ) ) ) ).some( ( path ) => {
+		const steps = path.split( ' > ' );
+		return [ '', ...steps.slice( 0, -1 ).map( ( _, i ) => steps.slice( 0, i + 1 ).join( ' > ' ) ) ].some( holds );
+	} );
+};
+
+// The nearest block around a node whose draft element is a link, as { snaps (per width), looks }, or null.
+const linkAround = ( { rec, nodes, reads } ) => {
+	for ( let i = rec.parent; null !== i && undefined !== i; i = nodes[ i ].parent ) {
+		const id = ( nodes[ i ].targets || [] ).find( ( t ) => '' === ( t.slot ?? '' ) )?.id;
+		const snaps = Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, reads.widths?.[ w ]?.[ id ] ] ).filter( ( [ , s ] ) => s?.href ) );
+		if ( Object.keys( snaps ).length ) {
+			return { snaps, looks: stateDrafts( reads, id ) };
+		}
+	}
+	return null;
+};
+
+// The resolver-shaped result for a block read at a link the draft never underlines, at rest or in any state, standing where the
+// theme underlines links on hover and keyboard focus, or null: `linkUnderline: none` where the block holds one. The draft's link is
+// the block's own element, or a box around it whose words the block prints as a link of its own (a phone line in a card that is
+// the call link); neither draws a line. The site look draws a block outside every page region, so it never shows the theme's line.
+// A setting the node already holds is left alone.
+export function linkPlainResult( { db, cal, rec, slot, snaps, looks, nodes, flat, reads = {}, attributes = {} } ) {
+	const widths = Object.keys( snaps ).map( Number ).filter( ( w ) => READ_WIDTHS.includes( w ) );
+	const own = widths.some( ( w ) => snaps[ w ].href );
+	const around = '' === slot && ! own ? linkAround( { rec, nodes, reads } ) : null;
+	const unlined = ( s ) => 'none' === s?.styles?.[ 'text-decoration-line' ] && ! s.linksDecoration;
+	const plain = '' === slot && widths.length && widths.every( ( w ) => unlined( snaps[ w ] ) && ( own ? snaps[ w ].href : unlined( around?.snaps[ w ] ) ) );
+	const drawn = () => [ { snaps, looks }, ...( around ? [ around ] : [] ) ].some( ( link ) => sweepLook( link.snaps, link.looks ) || [ ...link.looks.values() ].some( ( l ) => /^text-decoration(-line)?$/.test( l.prop ) && Object.values( l.perWidth ).some( ( v ) => /underline/.test( v ) ) ) );
+	const setting = plain && ! drawn() ? linkLineSetting( { db, cal, block: rec.name } ) : null;
+	if ( ! setting || ! [ undefined, null, '' ].includes( attributes[ setting.attr ] ) ) {
+		return null;
+	}
+	const regions = regionsOf( { rec, nodes, flat } );
+	return linesOfTheme().some( ( l ) => regions.has( l.region ) && printsLinkIn( cal, l.holder, !! around ) ) ? { status: 'written', writes: [ { attr: setting.attr, value: 'none', merge: 'replace' } ], included: Object.fromEntries( widths.map( ( w ) => [ w, 'none' ] ) ), how: 'link-underline', slot: setting.slot } : null;
 }

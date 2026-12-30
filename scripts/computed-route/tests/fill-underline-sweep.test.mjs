@@ -3,8 +3,9 @@
 // here (lib/fill-underline-sweep.mjs): a link with no line of its own whose gradient or ::before/::after line grows on hover.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
-import { linkHoverResult, sweepAt, sweepLook, sweepResult, sweepSetting, sizeZero, scaleX } from '../lib/fill-underline-sweep.mjs';
+import { linkHoverResult, linkPlainResult, themeLinkLines, sweepAt, sweepLook, sweepResult, sweepSetting, sizeZero, scaleX } from '../lib/fill-underline-sweep.mjs';
 import { TIE_PROPS } from '../lib/fill-read.mjs';
 
 const db = openDb();
@@ -84,4 +85,66 @@ test( 'NEGATIVE CONTROL: a box that is no link, a link already underlined, a par
 	assert.equal( ask( { slot: '.part' } ), null );
 	assert.equal( ask( { cal: { settings: {} } } ), null );
 	assert.equal( ask( { attributes: { linkUnderline: 'always' } } ), null );
+} );
+
+// A link in a page region the theme underlines on hover and keyboard focus. The site look draws the block outside every region.
+const at = ( tag ) => ( { 1440: { _tag: tag } } );
+const INFO = '.sgs-business-info';
+const plainCal = { settings: linkCal.settings, pathClasses: { [ INFO ]: [ 'sgs-business-info' ] }, elements: { '': at( 'div' ), [ INFO ]: at( 'p' ), [ `${ INFO } > .sgs-business-info__link` ]: at( 'a' ) } };
+const standing = ( ...outer ) => {
+	const flat = [ ...outer, { name: 'sgs/business-info', attributes: {} } ];
+	const nodes = flat.map( ( n, i ) => ( { name: n.name, index: i, parent: i ? i - 1 : null } ) );
+	return { flat, nodes, rec: nodes.at( -1 ) };
+};
+const FOOTER = standing( { name: 'sgs/site-footer' }, { name: 'sgs/container', attributes: {} } );
+const every3 = ( v ) => ( { 375: v, 768: v, 1440: v } );
+const snapsWith = ( styles ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { href: 'tel:1', styles, pseudo: {} } ] ) );
+const plain = ( over = {} ) => linkPlainResult( { db, cal: plainCal, slot: '', snaps: linkSnaps( 'tel:1' ), looks: new Map(), ...FOOTER, ...over } );
+
+test( 'the theme underlines the links of footer paragraphs and lists, read from its stylesheet', () => {
+	const lines = themeLinkLines( fs.readFileSync( new URL( '../../../theme/sgs-theme/assets/css/core-blocks.css', import.meta.url ), 'utf8' ) );
+	assert.deepEqual( lines.map( ( l ) => `${ l.region } ${ l.holder }` ), [ 'footer p', 'footer li', 'footer .wp-block-paragraph', 'footer .wp-block-list' ] );
+	assert.deepEqual( themeLinkLines( 'footer p a { color: inherit; } footer p a:hover { color: red; } /* nav p a:hover { text-decoration: underline; } */' ), [], 'no line drawn' );
+} );
+
+test( 'MUST FAIL: a footer link the draft never underlines takes the link underline setting as none', () => {
+	assert.deepEqual( plain().writes, [ { attr: 'linkUnderline', value: 'none', merge: 'replace' } ] );
+	assert.ok( plain( standing( { name: 'sgs/container', attributes: { tagName: 'footer' } } ) ), 'a container printed as the footer' );
+	assert.ok( plain( { looks: hoverLooks( 'color', every3( 'rgb(1, 2, 3)' ) ) } ), 'a hover that only recolours draws no line' );
+} );
+
+// The draft's link is a box of the footer and the block inside it holds plain words, which the block prints as a link of its own.
+const inCard = ( { href = 'tel:1', line = 'none', looks = [], cal = {} } = {} ) => {
+	const place = standing( { name: 'sgs/site-footer' }, { name: 'sgs/container', attributes: {} } );
+	place.nodes[ 1 ].targets = [ { id: 'card', slot: '' } ];
+	const cardSnap = { href, styles: { 'text-decoration-line': line }, pseudo: {} };
+	const reads = { widths: every3( { card: cardSnap } ), states: every3( { looks: { card: looks } } ) };
+	return plain( { ...place, reads, snaps: linkSnaps( null ), cal: { ...plainCal, pathClasses: { ...plainCal.pathClasses, [ `${ INFO } > .sgs-business-info__link` ]: [ 'sgs-business-info__link' ] }, ...cal } } );
+};
+
+test( 'MUST FAIL: words in a footer card that is itself the link, which the block prints as its own link, take none too', () => {
+	assert.deepEqual( inCard()?.writes, [ { attr: 'linkUnderline', value: 'none', merge: 'replace' } ] );
+} );
+
+test( 'NEGATIVE CONTROL: words in a footer card take nothing where the card is no link, draws a line, or the block prints no link of its own', () => {
+	assert.equal( inCard( { href: null } ), null, 'no link' );
+	assert.equal( inCard( { line: 'underline' } ), null, 'underlined at rest' );
+	for ( const state of [ 'hover', 'focus-visible' ] ) {
+		assert.equal( inCard( { looks: [ { states: [ state ], declared: { 'text-decoration-line': 'underline' }, rendered: { 'text-decoration-line': 'underline' } } ] } ), null, state );
+	}
+	assert.equal( inCard( { cal: { pathClasses: {} } } ), null, 'a link in the sample words of the look' );
+} );
+
+test( 'NEGATIVE CONTROL: no line is taken off outside the footer, where the draft draws one, where the setting is held or where the theme rule does not reach the link', () => {
+	assert.equal( plain( standing( { name: 'sgs/container', attributes: {} } ) ), null, 'in the page' );
+	assert.equal( plain( standing( { name: 'sgs/site-header' } ) ), null, 'in the header' );
+	for ( const state of [ 'hover', 'focus', 'focus-visible' ] ) {
+		assert.equal( plain( { looks: new Map( [ [ state, { state, prop: 'text-decoration-line', pseudo: '', perWidth: hoverLine } ] ] ) } ), null, state );
+	}
+	assert.equal( plain( { snaps: linkSnaps( 'tel:1', 'underline' ) } ), null, 'underlined at rest' );
+	assert.equal( plain( { snaps: linkSnaps( null ) } ), null, 'no link' );
+	assert.equal( plain( { snaps: snapsWith( rest ), looks: hoverLooks( 'background-size', grown ) } ), null, 'a sweep' );
+	assert.equal( plain( { attributes: { linkUnderline: 'always' } } ), null, 'held' );
+	assert.equal( plain( { cal: { ...plainCal, elements: { ...plainCal.elements, [ INFO ]: at( 'address' ) } } } ), null, 'a link in no paragraph or list' );
+	assert.equal( plain( { cal: { ...plainCal, settings: {} } } ), null, 'no setting' );
 } );

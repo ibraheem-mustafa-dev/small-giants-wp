@@ -63,7 +63,7 @@ import { calSameBox } from './fill-same-box.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
 import { focusInside, focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
-import { linkHoverResult, sweepResult } from './fill-underline-sweep.mjs';
+import { linkHoverResult, linkPlainResult, sweepResult } from './fill-underline-sweep.mjs';
 import { ownerOf } from './fill-resolve-element.mjs';
 import { lineDetailAtRest, lineOf, restLineOf, lineConflict, LINE_DETAILS, LINE_STATE_ORDER } from './fill-state-line-detail.mjs';
 
@@ -811,6 +811,12 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				} else if ( 'gap' === res.status ) {
 					out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( perWidth ), reason: scriptGapReason( script, state, `${ asHover ? 'tried as the hover setting: ' : '' }${ res.detail ? `${ res.gap }: ${ res.detail }` : res.gap }` ) } );
 				}
+			}
+			// A link the theme underlines on hover and keyboard focus where the block stands, and the draft never does.
+			const unlined = hidden ? null : linkPlainResult( { db, cal, rec, slot: target.slot, snaps, looks: drafts, nodes, flat, reads, attributes: node.attributes } );
+			for ( const w of unlined?.writes ?? [] ) {
+				const { before, after } = setAttr( node, w );
+				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: unlined.slot, prop: 'text-decoration-line', state: null, attr: w.attr, before, after, widths: Object.keys( unlined.included ).map( Number ), how: unlined.how } );
 			}
 			if ( ! hidden ) {
 				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open } );

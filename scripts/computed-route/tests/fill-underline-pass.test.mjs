@@ -173,3 +173,25 @@ test( 'MUST FAIL WITHOUT THE KEPT-WRITE RULE: a sweep whose write the owner chec
 	const held = statePass( 'none', 'none', { declared: { 'background-size': '100% 2px' }, restStyles: SWEEP_REST, attributes: { linkUnderline: 'sweep' } } );
 	assert.ok( held.ledger.some( ( l ) => /^held-by-setting/.test( l.reason ) ), 'NEGATIVE CONTROL: where the node holds the sweep the hover look is held' );
 } );
+
+const INFO = '.sgs-business-info';
+const at = ( _tag ) => ( { 1440: { _tag } } );
+const INFO_CAL = { settings: { linkUnderline: { slot: `${ INFO } > .sgs-business-info__link`, slots: [ `${ INFO } > .sgs-business-info__link` ], reaches: [], property: 'text-decoration-line', state: null, forms: [], effects: [] } }, pathClasses: {}, elements: { '': at( 'div' ), [ INFO ]: at( 'p' ), [ `${ INFO } > .sgs-business-info__link` ]: at( 'a' ) } };
+const infoPass = ( outer, declared = { color: 'rgb(1, 2, 3)' } ) => {
+	const link = { name: 'sgs/business-info', attributes: { className: 'cr-ref-x-1' }, innerBlocks: [] };
+	const tree = [ { name: outer, attributes: { className: 'cr-ref-x-0' }, innerBlocks: [ link ] } ];
+	const nodes = [ { index: 0, name: outer, parent: null, targets: [], children: [ 1 ] }, { index: 1, name: link.name, parent: 0, targets: [ { id: 't1', slot: '' } ], children: [] } ];
+	const reads = { widths: every( { t1: snap( { 'text-decoration-line': 'none', color: 'rgb(0, 0, 0)' } ) } ), states: every( { looks: { t1: hoverLook( declared ) } } ) };
+	return { attrs: link.attributes, out: fillStates( { tree, nodes, reads, calFor: () => INFO_CAL, db, snapshot } ) };
+};
+
+test( 'MUST FAIL: a contact link in the site footer, never underlined by the draft, is saved linkUnderline "none" and asks nothing else', () => {
+	const { attrs, out } = infoPass( 'sgs/site-footer' );
+	assert.equal( attrs.linkUnderline, 'none' );
+	assert.deepEqual( out.writes.filter( ( w ) => 'linkUnderline' === w.attr ).map( ( w ) => [ w.node, w.after, w.state ] ), [ [ 'cr-ref-x-1', 'none', null ] ] );
+} );
+
+test( 'NEGATIVE CONTROL: the same link in the page, or underlined by the draft on hover, is not', () => {
+	assert.equal( infoPass( 'sgs/container' ).attrs.linkUnderline, undefined );
+	assert.notEqual( infoPass( 'sgs/site-footer', { 'text-decoration-line': 'underline' } ).attrs.linkUnderline, 'none' );
+} );
