@@ -16,6 +16,8 @@
  *   ring                 the ring layer is aria-hidden, a 180px circle, scales 0 to 1 on hover, and follows the pointer
  *                        with a 0.4s lag (a jump of the pointer moves the ring through intermediate positions and it
  *                        arrives in 250 to 520ms). Control: a series that jumps in one frame fails the lag judge.
+ *   ring-rests-on-circle (offline only) before any pointer move the ring and the circle share one centre: the card's middle, or its
+ *                        stored rest point, under an entrance's 0.96 scale and again after a resize. Control: the two cards rest apart.
  *   reveal-exit-glides   the pointer leaves the card: the `::before` clip circle centre, sampled every frame for 600ms, passes
  *                        through at least four intermediate positions with no single-frame jump over 70% of the travel
  *                        (the position transition keeps running while the radius shrinks). UNANSWERED when the card stores
@@ -172,11 +174,14 @@ const HARNESS = `<!doctype html><html><head><meta charset="utf-8"><title>cursor 
 <style>
 body { margin: 0; padding: 120px 160px; font: 16px sans-serif; }
 .card { position: relative; width: 420px; height: 240px; margin: 0 0 80px; background: #ddd; }
-.m511-reveal, .m511-plain { --sgs-cursor-field-image: ${ IMAGE }; --sgs-ring-size: ${ RING_SIZE }px; }
+.m511-rest, .m511-rest-point { transform: scale(0.96); }
+.m511-reveal, .m511-plain, .m511-rest, .m511-rest-point { --sgs-cursor-field-image: ${ IMAGE }; --sgs-ring-size: ${ RING_SIZE }px; }
 </style></head><body>
 <div class="card m511-reveal" data-sgs-fx="cursor-field ripple" data-sgs-mc="::before ::after injected" data-sgs-cursor-field="image-reveal">
 <span class="sgs-motion-layer" data-sgs-layer="cursor-field-ring" aria-hidden="true"></span><p>Ingredient card</p></div>
 <div class="card m511-plain" data-sgs-fx="cursor-field" data-sgs-mc="::before" data-sgs-cursor-field="image-reveal"><p>Cursor field only</p></div>
+<div class="card m511-rest" data-sgs-fx="cursor-field" data-sgs-mc="::before injected" data-sgs-cursor-field="image-reveal"><span class="sgs-motion-layer" data-sgs-layer="cursor-field-ring" aria-hidden="true"></span></div>
+<div class="card m511-rest-point" data-sgs-fx="cursor-field" data-sgs-mc="::before injected" data-sgs-cursor-field="image-reveal" data-sgs-fx-cursor-field-rest-x="20" data-sgs-fx-cursor-field-rest-y="90"><span class="sgs-motion-layer" data-sgs-layer="cursor-field-ring" aria-hidden="true"></span></div>
 <script type="module" src="/src/shared/effects/fx-cursor-field.js"></script>
 <script type="module" src="/src/shared/effects/fx-ripple.js"></script>
 </body></html>`;
@@ -283,6 +288,32 @@ async function hoverAt( page, sel, [ fx, fy ], ring = true, ms = 1100 ) {
 }
 
 // ---- The checks ---------------------------------------------------------------------------------------------------
+
+/** Where the ring and the circle of the two resting cards stand before any pointer move, and after a resize. Runs first. */
+async function ringRest( page, rep ) {
+	const read = async ( sel ) => {
+		const [ row ] = await page.evaluate( sampleSeries, { sel, ms: 0, ring: true } );
+		return { circle: parseCircle( row.clip ), ring: { x: row.x, y: row.y } };
+	};
+	const sels = [ '.m511-rest', '.m511-rest-point' ];
+	const saved = await page.evaluate( ( s ) => {
+		const r = document.querySelector( s ).getBoundingClientRect();
+		return { x: innerWidth * 0.2 - ( r.left + r.width / 2 ) + 210, y: innerHeight * 0.9 - ( r.top + r.height / 2 ) + 120 };
+	}, sels[ 1 ] );
+	const rows = [ await read( sels[ 0 ] ), await read( sels[ 1 ] ) ];
+	await page.addStyleTag( { content: '.m511-rest { width: 300px; }' } );
+	await page.waitForTimeout( 900 );
+	rows.push( await read( sels[ 0 ] ) );
+	const near = ( a, b ) => !! a && Math.abs( a.x - b.x ) <= 1 && Math.abs( a.y - b.y ) <= 1;
+	const expected = [ { x: 210, y: 120 }, saved, { x: 150, y: 120 } ];
+	rep.check( 'ring-rests-on-circle', {
+		selector: sels.join( ', ' ), property: 'circle centre and ring centre before any pointer move: no stored point, a stored point, no stored point after a resize',
+		measured: rows, expected, pass: rows.every( ( r, i ) => near( r.circle, expected[ i ] ) && near( r.ring, expected[ i ] ) ),
+	} );
+	rep.control( 'ring-rests-on-circle', {
+		selector: sels[ 1 ], property: 'the stored-point card judged against the middle', measured: rows[ 1 ], expected: 'the judge rejects it', red: ! near( rows[ 1 ].circle, expected[ 0 ] ) && ! near( rows[ 1 ].ring, expected[ 0 ] ),
+	} );
+}
 
 async function radiusAndWash( page, rep, control ) {
 	const out = [];
@@ -568,6 +599,7 @@ export async function main( argv ) {
 				} else if ( ! ( await page.evaluate( () => matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) ) ) {
 					rep.check( 'reveal-radius', { pass: null, why: 'this browser reports a coarse pointer, so the field is gated off' } );
 				} else {
+					if ( local ) await ringRest( page, rep );
 					await radiusAndWash( page, rep, false );
 					await revealPicture( page, rep );
 					await ringChecks( page, rep );

@@ -348,6 +348,46 @@ export function initCursorField( el, opts = {} ) {
 	const varX = elementSpace ? VAR_ELEMENT_X : VAR_X;
 	const varY = elementSpace ? VAR_ELEMENT_Y : VAR_Y;
 
+	const restX = readRest( el, REST_X_ATTR );
+	const restY = readRest( el, REST_Y_ATTR );
+
+	/**
+	 * The resting point in viewport pixels: a stored rest point is in vw / vh;
+	 * absent, the field rests at the emitter's centre.
+	 *
+	 * @param {DOMRect} rect The emitter's box.
+	 * @return {number[]} x and y.
+	 */
+	const restPoint = ( rect ) => [
+		null === restX
+			? rect.left + rect.width / 2
+			: ( window.innerWidth * restX ) / 100,
+		null === restY
+			? rect.top + rect.height / 2
+			: ( window.innerHeight * restY ) / 100,
+	];
+
+	/**
+	 * Write the resting point in the element's own box, for masked types and
+	 * the ring. It is measured from the box's centre, which a scale leaves in
+	 * place, and the layout size, which a scale does not change, so an entrance
+	 * still under way does not move it.
+	 */
+	const restLocal = () => {
+		const rect = el.getBoundingClientRect();
+		const [ x, y ] = restPoint( rect );
+		const localX =
+			x -
+			( rect.left + rect.width / 2 ) +
+			( el.offsetWidth || rect.width ) / 2;
+		const localY =
+			y -
+			( rect.top + rect.height / 2 ) +
+			( el.offsetHeight || rect.height ) / 2;
+		el.style.setProperty( VAR_LOCAL_X, `${ Math.round( localX ) }px` );
+		el.style.setProperty( VAR_LOCAL_Y, `${ Math.round( localY ) }px` );
+	};
+
 	/**
 	 * Return the field to its resting position. In element space that is the
 	 * published static centre; in viewport space it is the centre of the
@@ -355,8 +395,6 @@ export function initCursorField( el, opts = {} ) {
 	 * an arbitrary screen corner.
 	 */
 	const rest = () => {
-		const restX = readRest( el, REST_X_ATTR );
-		const restY = readRest( el, REST_Y_ATTR );
 		if ( elementSpace ) {
 			el.style.setProperty(
 				varX,
@@ -368,28 +406,10 @@ export function initCursorField( el, opts = {} ) {
 			);
 			return;
 		}
-		const rect = el.getBoundingClientRect();
-		// A stored rest point is in vw / vh; absent, the field rests at the emitter's centre.
-		const x =
-			null === restX
-				? rect.left + rect.width / 2
-				: ( window.innerWidth * restX ) / 100;
-		const y =
-			null === restY
-				? rect.top + rect.height / 2
-				: ( window.innerHeight * restY ) / 100;
+		const [ x, y ] = restPoint( el.getBoundingClientRect() );
 		el.style.setProperty( varX, `${ Math.round( x ) }px` );
 		el.style.setProperty( varY, `${ Math.round( y ) }px` );
-		// The same resting point expressed in the element's own box, for
-		// masked types. Same rect, no extra measurement.
-		el.style.setProperty(
-			VAR_LOCAL_X,
-			`${ Math.round( x - rect.left ) }px`
-		);
-		el.style.setProperty(
-			VAR_LOCAL_Y,
-			`${ Math.round( y - rect.top ) }px`
-		);
+		restLocal();
 	};
 
 	/**
@@ -431,6 +451,25 @@ export function initCursorField( el, opts = {} ) {
 		setVisible( false );
 	}
 
+	// Until the pointer arrives, a resize writes the element-relative resting
+	// point again. Only that pair: the viewport pair paints participants, which
+	// show at rest and would move. Under reduced motion the field is static.
+	let restObserver = null;
+	const stopResting = () => {
+		if ( restObserver ) {
+			restObserver.disconnect();
+			restObserver = null;
+		}
+	};
+	if (
+		! elementSpace &&
+		! prefersReducedMotion() &&
+		'function' === typeof window.ResizeObserver
+	) {
+		restObserver = new window.ResizeObserver( restLocal );
+		restObserver.observe( el );
+	}
+
 	const participants =
 		elementSpace || revealMode ? [] : markParticipants( el );
 
@@ -469,6 +508,7 @@ export function initCursorField( el, opts = {} ) {
 
 	if ( prefersReducedMotion() || ! supportsFinePointer() ) {
 		return () => {
+			stopResting();
 			teardownReveal();
 			unmark();
 		};
@@ -618,6 +658,7 @@ export function initCursorField( el, opts = {} ) {
 		if ( isTouchInput() ) {
 			return;
 		}
+		stopResting();
 		handleMove( event.clientX, event.clientY );
 	};
 
@@ -631,6 +672,7 @@ export function initCursorField( el, opts = {} ) {
 		if ( isTouchInput() ) {
 			return;
 		}
+		stopResting();
 		// Seed the lerp at the entry point, or a non-zero drag weight would
 		// ease the pool in from wherever it was left, across the whole section.
 		currentX = event.clientX;
@@ -666,6 +708,7 @@ export function initCursorField( el, opts = {} ) {
 	el.addEventListener( 'mouseleave', onLeave );
 
 	return () => {
+		stopResting();
 		handleMove.cancel();
 		stopTrail();
 		el.removeEventListener( 'mousemove', onMove );

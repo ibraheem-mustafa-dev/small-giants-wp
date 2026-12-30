@@ -534,7 +534,7 @@
  * root's own `transition` list (which the renderer owns). The renderer's uid rule (`.sgs-cf-*[data-sgs-cursor-field]::before`)
  * carries the stored values and out-ranks the defaults below: radius 0 to 90px over 0.4s, wash 0.5 at the top to 0.3 at the bottom.
  * The optional ring is the renderer's injected `span.sgs-motion-layer[data-sgs-layer="cursor-field-ring"]`
- * (aria-hidden), moved by `src/shared/effects/cursor-field-ring.js` through `--sgs-ring-x` and `--sgs-ring-y`.
+ * (aria-hidden), standing on the circle until `src/shared/effects/cursor-field-ring.js` moves it through `--sgs-ring-x` and `--sgs-ring-y`.
  * ========================================================================== */
 
 [data-sgs-cursor-field="image-reveal"] {
@@ -600,7 +600,7 @@
 
 /* The revealed circle follows the pointer with the ring's own lag, and circle and ring move with the easing they grow with, so the
  * ring and the image inside the circle stay together. Without a ring there is no lag value, so the circle centres on the pointer exactly.
- * cursor-field-ring.js sets `data-sgs-ring-live` once both stand at the element's middle, so that start itself is not eased. */
+ * cursor-field-ring.js sets `data-sgs-ring-live` once both stand at the resting point, so that start itself is not eased. */
 [data-sgs-cursor-field="image-reveal"][data-sgs-ring-live]::before {
 	transition:
 		--sgs-cursor-field-radius var(--sgs-cursor-field-radius-duration, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1)),
@@ -608,8 +608,11 @@
 		--sgs-reveal-y var(--sgs-cursor-field-ring-lag, 0ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1));
 }
 
-/* The ring: its position and scale are registered properties (motion.css) set on the layer, where the lag is a transition. */
+/* The ring: its position and scale are registered properties (motion.css) set on the layer, where the lag is a transition.
+ * Until the pointer moves, the position is the circle's own resting point, which `cursor-field.js` writes on the emitter. */
 .sgs-motion-layer[data-sgs-layer="cursor-field-ring"] {
+	--sgs-ring-x: var(--sgs-cursor-local-x);
+	--sgs-ring-y: var(--sgs-cursor-local-y);
 	--sgs-ring-s: 0;
 	transition: --sgs-ring-s var(--sgs-cursor-field-ring-lag, 400ms) var(--sgs-cursor-field-radius-easing, cubic-bezier(0.16, 0.84, 0.32, 1));
 }

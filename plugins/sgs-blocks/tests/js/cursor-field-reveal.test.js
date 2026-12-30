@@ -3,7 +3,7 @@
  *
  * The module boots on import, so each case mounts its DOM and then loads `fx-cursor-field.js` in isolation. The painted
  * radius, wash and ring are CSS; the live probe (scripts/motion-qa/probe-cursor-field.mjs --local) measures them in real
- * engines. This file proves what the scripts write: pixel positions on the ring layer, the start at the middle, the last position kept on leave, no opacity toggling
+ * engines. This file proves what the scripts write: pixel positions on the ring layer, the resting point, the last position kept on leave, no opacity toggling
  * and no participants in reveal mode, and silence under reduced motion.
  */
 import { readFileSync } from 'fs';
@@ -40,8 +40,8 @@ function installMatchMedia() {
 const BOX = { left: 0, top: 0, width: 400, height: 200, right: 400, bottom: 200 };
 const RING = '<span class="sgs-motion-layer" data-sgs-layer="cursor-field-ring" aria-hidden="true"></span>';
 
-function mount( type = 'image-reveal', box = BOX, ring = RING ) {
-	document.body.innerHTML = `<div id="t" data-sgs-fx="cursor-field" data-sgs-cursor-field="${ type }"><p>Body</p>${ ring }</div>`;
+function mount( type = 'image-reveal', box = BOX, ring = RING, attrs = '' ) {
+	document.body.innerHTML = `<div id="t" ${ attrs } data-sgs-fx="cursor-field" data-sgs-cursor-field="${ type }"><p>Body</p>${ ring }</div>`;
 	const el = document.getElementById( 't' );
 	el.getBoundingClientRect = () => box;
 	Object.defineProperty( el, 'offsetWidth', { value: 400, configurable: true } );
@@ -49,6 +49,13 @@ function mount( type = 'image-reveal', box = BOX, ring = RING ) {
 	jest.isolateModules( () => require( '../../src/shared/effects/fx-cursor-field.js' ) );
 	return { el, layer: el.querySelector( '.sgs-motion-layer' ) };
 }
+
+// The box an entrance's 0.96 scale draws while the layout size stays 400 by 200.
+const SCALED = { left: 8, top: 4, width: 384, height: 192, right: 392, bottom: 196 };
+const REST = 'data-sgs-fx-cursor-field-rest-x="25" data-sgs-fx-cursor-field-rest-y="10"';
+// SCALED is centred on 200, 100, the middle of a layout box that starts at 0, 0.
+const restLocal = () => [ `${ Math.round( window.innerWidth * 0.25 ) }px`, `${ Math.round( window.innerHeight * 0.1 ) }px` ];
+const local = ( el ) => [ 'x', 'y' ].map( ( axis ) => el.style.getPropertyValue( `--sgs-cursor-local-${ axis }` ) );
 
 function pointer( el, type, x, y ) {
 	const event = new MouseEvent( type, { clientX: x, clientY: y, bubbles: true } );
@@ -79,16 +86,34 @@ describe( 'cursor-field ring writer', () => {
 		} );
 	} );
 
-	it( 'starts ring and circle at the middle of the layout size, then eases every move, the first included', () => {
-		const { el, layer } = mount( 'image-reveal', { left: 8, top: 4, width: 384, height: 192, right: 392, bottom: 196 } );
-		expect( layer.style.getPropertyValue( '--sgs-ring-x' ) ).toBe( '200.0px' );
-		expect( layer.style.getPropertyValue( '--sgs-ring-y' ) ).toBe( '100.0px' );
-		expect( el.style.getPropertyValue( '--sgs-cursor-local-x' ) ).toBe( '200.0px' );
-		expect( el.style.getPropertyValue( '--sgs-cursor-local-y' ) ).toBe( '100.0px' );
+	it( 'rests at the middle of the layout size under an entrance scale, then eases every move, the first included', () => {
+		const { el, layer } = mount( 'image-reveal', SCALED );
+		expect( local( el ) ).toEqual( [ '200px', '100px' ] );
+		expect( layer.getAttribute( 'style' ) ).toBeNull();
 		expect( layer.hasAttribute( LIVE ) ).toBe( false );
 		flush();
 		expect( layer.hasAttribute( LIVE ) ).toBe( true );
 		expect( el.hasAttribute( LIVE ) ).toBe( true );
+	} );
+
+	it( 'keeps a stored rest point with a ring, measured in the layout box under an entrance scale', () => {
+		const { el, layer } = mount( 'image-reveal', SCALED, RING, REST );
+		expect( local( el ) ).toEqual( restLocal() );
+		expect( layer.getAttribute( 'style' ) ).toBeNull();
+		flush();
+		expect( local( el ) ).toEqual( restLocal() );
+	} );
+
+	it( 'a field with no ring rests at the same points', () => {
+		expect( local( mount( 'spotlight-mask', SCALED, '' ).el ) ).toEqual( [ '200px', '100px' ] );
+		expect( local( mount( 'spotlight-mask', SCALED, '', REST ).el ) ).toEqual( restLocal() );
+	} );
+
+	it( 'the stylesheet stands the ring on the circle until the pointer moves', () => {
+		const css = readFileSync( join( __dirname, '../../assets/css/fx-cursor-field.css' ), 'utf8' );
+		const [ , rule ] = /^\.sgs-motion-layer\[data-sgs-layer="cursor-field-ring"\] \{([^}]*)\}/m.exec( css );
+		expect( rule ).toContain( '--sgs-ring-x: var(--sgs-cursor-local-x);' );
+		expect( rule ).toContain( '--sgs-ring-y: var(--sgs-cursor-local-y);' );
 	} );
 
 	it( 'on leave keeps ring and circle at the last position, still eased, so the next entry slides on from there', () => {
@@ -119,7 +144,7 @@ describe( 'cursor-field ring writer', () => {
 		expect( el.style.getPropertyValue( '--sgs-cursor-field-opacity' ) ).toBe( '0' );
 	} );
 
-	it( 'a resize before the first move writes the middle again, one after it does not', () => {
+	it( 'a resize before the first move writes the resting point again, one after it does not', () => {
 		let report;
 		window.ResizeObserver = class {
 			constructor( fn ) {
@@ -130,16 +155,17 @@ describe( 'cursor-field ring writer', () => {
 				report = () => {};
 			}
 		};
-		const { el, layer } = mount();
+		const { el } = mount();
+		const viewport = el.style.getPropertyValue( '--sgs-cursor-x' );
 		delete window.ResizeObserver;
 		Object.defineProperty( el, 'offsetWidth', { value: 300 } );
 		report();
-		expect( layer.style.getPropertyValue( '--sgs-ring-x' ) ).toBe( '150.0px' );
-		pointer( el, 'pointermove', 40, 50 );
+		expect( local( el ) ).toEqual( [ '150px', '100px' ] );
+		expect( el.style.getPropertyValue( '--sgs-cursor-x' ) ).toBe( viewport );
+		pointer( el, 'mousemove', 40, 50 );
 		flush();
-		const moved = layer.style.getPropertyValue( '--sgs-ring-x' );
 		report();
-		expect( layer.style.getPropertyValue( '--sgs-ring-x' ) ).toBe( moved );
+		expect( local( el ) ).toEqual( [ '40px', '50px' ] );
 	} );
 
 	it( 'ring and circle move with the easing they grow with, over the ring lag', () => {
