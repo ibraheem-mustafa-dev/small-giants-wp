@@ -22,12 +22,14 @@ const read = ( f ) => JSON.parse( fs.readFileSync( path.join( FIX, f ), 'utf8' )
 const db = openDb();
 const nodes = ( list ) => list.flatMap( ( n ) => [ n, ...nodes( n.innerBlocks || [] ) ] );
 
-function propose() {
+function propose( edit ) {
 	const log = console.log;
 	console.log = () => {};
 	try {
 		const facts = loadFacts( { db, client: 'mamas-munches-redesign', repo: REPO } );
-		return proposeSkeleton( { inventory: read( 'mamas-help.inventory.json' ), facts, surface: 'help', surfaceKind: 'page', surfaceName: 'Help', db, factRecord: read( 'mamas-help.record.json' ), motion: new Set(), openers: {}, rootComponent: 'Help' } );
+		const inventory = read( 'mamas-help.inventory.json' );
+		edit?.( inventory );
+		return proposeSkeleton( { inventory, facts, surface: 'help', surfaceKind: 'page', surfaceName: 'Help', db, factRecord: read( 'mamas-help.record.json' ), motion: new Set(), openers: {}, rootComponent: 'Help' } );
 	} finally {
 		console.log = log;
 	}
@@ -159,7 +161,26 @@ test( 'MUST FAIL: the real help page: its search box, its chips and its count ar
 	assert.equal( acc.draftPieceParts[ 'accordion-filter-row' ].length, 7, 'the row and its six chips' );
 	assert.deepEqual( r.problems.filter( ( p ) => /Help\/(13|14|18|19|21|24)#/.test( p ) ), [], 'the filter\'s elements count as read' );
 } );
+test( 'MUST FAIL: the search icon takes the size and inset at which the library glyph\'s ink matches the draft\'s own drawing', () => {
+	const acc = nodes( propose().skeleton ).find( ( n ) => 'sgs/accordion' === n.name );
+	// The draft: a 20px drawing 20px in, its ink 16 of 24 units from unit 4. The library's search glyph: 18 of 24 units from unit 3.
+	// A setting that paints travels in the node's decided values, which Fill writes.
+	assert.equal( acc.decided?.filterSearchIconSize, '17.8px' );
+	assert.equal( acc.decided?.filterSearchIconOffset, '21.1px' );
+} );
 
+test( 'control: a drawing whose ink already matches the block\'s own search icon writes no size and no inset', () => {
+	const drawnAsTheBlockDoes = ( { elements } ) => {
+		const mark = elements.find( ( e ) => 'svg' === e.tag && 'Root/15#0' === e.key );
+		const field = elements.find( ( e ) => 'Root/18#0' === e.key );
+		mark.snippet = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>';
+		Object.entries( mark.box ).forEach( ( [ w, box ] ) => ( box.x = field.box[ w ].x + 16 ) );
+	};
+	const acc = nodes( propose( drawnAsTheBlockDoes ).skeleton ).find( ( n ) => 'sgs/accordion' === n.name );
+	assert.equal( acc.attributes.filterSearchIcon, 'search' );
+	assert.equal( acc.decided?.filterSearchIconSize, undefined );
+	assert.equal( acc.decided?.filterSearchIconOffset, undefined );
+} );
 test( 'R077 control: a first chip beside chips that are not the items\' categories is no All chip, so no filterAllLabel', () => {
 	const odd = N( 'section', {}, [ N( 'div', {}, [ N( 'button', { loop: { list: 'cats', as: 'c', copies: 3 }, click: 'c.pick', attrs: { 'aria-pressed': '{{ c.on }}' }, words: ( i ) => [ 'Everything', 'Orders', 'Bogus' ][ i ], text: 'c.label' } ) ] ), accordion() ] );
 	const acc = accOf( runWidgets( odd, LOGIC() ) );

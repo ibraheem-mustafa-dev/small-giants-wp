@@ -41,7 +41,8 @@ import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
 import { hoursLayoutOf, hoursLineLayout, hoursSplitLine } from './skeleton-hours-layout.mjs';
 import { mapBar } from './skeleton-map-bar.mjs';
-import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
+import { keptSvg, lucideNearest, statedSvgSize, svgInkExtent } from './fill-icon.mjs';
+import { lucideSvg } from './close-glyph.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
 import { behindContent, contentAnchor, flowTop } from './skeleton-hero-background.mjs';
@@ -1868,6 +1869,24 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// Whether the draft shows an answer the moment it opens: every panel is mounted by its condition (which is how a unit was found)
 	// and none carries an animation or a scroll reveal of its own. The block slides a panel open unless told to take 1ms.
 	const appearsAtOnce = ( md ) => md.units.every( ( u ) => u.panels.every( ( t ) => ! ( t.style?.static || [] ).some( ( [ p ] ) => /^animation/.test( p ) ) && undefined === t.attrs?.[ 'data-reveal' ] ) );
+	// The filter's search icon beside the draft's own drawing: the size at which the library glyph's ink is as wide as the drawing's, and
+	// the inset from the field's start at which it starts where the drawing's does, both line thickness aside (a draft states its stroke
+	// in ways the ink reader does not resolve). A value within half a px of the block's own default look is not written.
+	const searchIconFit = ( search ) => {
+		const D = R.accordion.filter?.searchIconDefault;
+		const mark = D && search?.icon ? m.byKey[ fieldIconOf( search.icon )?.mark ] : null;
+		const library = mark ? lucideSvg( search.slug ) : null;
+		const at = library ? [ 1440, 768, 375 ].find( ( w ) => mark.box?.[ w ]?.w > 0 && search.search.box?.[ w ]?.w > 0 ) : null;
+		const [ drawn, glyph ] = at ? [ mark.snippet, library ].map( ( svg ) => svgInkExtent( String( svg ).replace( 'sc-camel-view-box=', 'viewBox=' ).replace( /\sstroke(?:-width)?="[^"]*"/g, '' ) ) ) : [];
+		if ( ! drawn || ! glyph ) {
+			return {};
+		}
+		const px = mark.box[ at ].w / drawn.box[ 2 ];
+		const size = ( drawn.w * px * glyph.box[ 2 ] ) / glyph.w;
+		const offset = mark.box[ at ].x - search.search.box[ at ].x + ( drawn.x - drawn.box[ 0 ] ) * px - ( ( glyph.x - glyph.box[ 0 ] ) * size ) / glyph.box[ 2 ];
+		const length = ( v, own ) => ( v > 0 && Math.abs( v - own ) >= 0.5 ? `${ Math.round( v * 10 ) / 10 }px` : '' );
+		return { searchIconSize: length( size, D.size ), searchIconOffset: length( offset, D.offset ) };
+	};
 	// An accordion's own settings: several open at once for a keyed map of open items, the one item open at rest, the items'
 	// category lines printed with no filter when a unit's control shows a category, an answer that appears at once, and the
 	// toggle icon its units draw.
@@ -1886,6 +1905,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			...unless( 'searchPlaceholder', String( ( field && view.attr( field, 'placeholder' ) ) ?? '' ).trim() ),
 			...unless( 'searchLabel', String( ( field && view.attr( field, 'aria-label' ) ) ?? '' ).trim() ),
 			...unless( 'searchIcon', filtered.search?.slug ),
+			...Object.assign( {}, ...Object.entries( searchIconFit( filtered.search ) ).map( ( [ key, value ] ) => unless( key, value ) ) ),
 			...unless( 'countTemplate', filtered.count ? m.words( filtered.count ).trim().replace( new RegExp( `\\b${ md.units.length }\\b` ), '{count}' ) : '' ),
 		} : {};
 		const filter = filtered ? { [ F.enabled ]: true, [ F.search ]: !! filtered.search, ...( filtered.chips.length || ! F.chips ? {} : { [ F.chips ]: false } ), ...words, ...( all && all !== dflt && ! cats.has( all ) && filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) ) ? { [ F.allLabel ]: all } : {} ) } : {};

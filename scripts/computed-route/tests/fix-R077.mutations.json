@@ -100,5 +100,23 @@
 		"find": "run.filterParts && Object.assign( node, { draftFilter: run.filterParts, draftPieceParts: run.filterReads } );",
 		"replace": "",
 		"why": "an accordion with no host element of its own names them too"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...Object.assign( {}, ...Object.entries( searchIconFit( filtered.search ) ).map( ( [ key, value ] ) => unless( key, value ) ) ),",
+		"replace": "",
+		"why": "the search icon is sized and placed by its ink"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": ".replace( /\\sstroke(?:-width)?=\"[^\"]*\"/g, '' )",
+		"replace": "",
+		"why": "both marks are measured line thickness aside"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "v > 0 && Math.abs( v - own ) >= 0.5 ?",
+		"replace": "v > 0 ?",
+		"why": "a value the block already draws is not written"
 	}
 ]
