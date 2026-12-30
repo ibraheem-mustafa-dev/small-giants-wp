@@ -3,7 +3,7 @@
 // A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
 import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
-import { answered, readPage, setLock } from './after-clone-read.mjs';
+import { answered, markMoving, readPage, setLock } from './after-clone-read.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
@@ -38,9 +38,14 @@ function pressables( ns ) {
 		const r = found.getBoundingClientRect();
 		const c = getComputedStyle( found );
 		const field = found.matches( 'select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])' );
+		// A card with a link laid over it is that link: pressing the card itself goes nowhere.
+		const over = found.matches( 'a,button,input,select,textarea' ) ? null : [ ...found.querySelectorAll( 'a[href]' ) ].find( ( a ) => {
+			const [ q, z ] = [ a.getBoundingClientRect(), parseFloat( getComputedStyle( a, '::after' ).width ) * parseFloat( getComputedStyle( a, '::after' ).height ) ];
+			return Math.max( q.width * q.height, 'absolute' === getComputedStyle( a, '::after' ).position ? z || 0 : 0 ) > 0.8 * r.width * r.height;
+		} );
 		out[ n ] = {
 			id, href: href ? found.href : '', look: [ c.backgroundColor, c.color, c.borderTopColor, c.borderTopWidth, c.borderRadius, c.fontSize ].join( ' ' ), words: ( found.innerText || found.getAttribute( 'aria-label' ) || found.value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ), field, type: found.type ?? '',
-			leaves: 'A' === found.tagName && !! href && ! href.startsWith( '#' ) && ! /^javascript:/i.test( href ), off: !! found.disabled || 'true' === found.getAttribute( 'aria-disabled' ),
+			leaves: ( !! over && ! /^(#|javascript:)/i.test( over.getAttribute( 'href' ) ) ) || 'A' === found.tagName && !! href && ! href.startsWith( '#' ) && ! /^javascript:/i.test( href ), off: !! found.disabled || 'true' === found.getAttribute( 'aria-disabled' ),
 			tag: found.tagName, cls: [ ...found.classList ].filter( ( k ) => ! /^cr-ref|^wp-(elements|container)|\d{3,}/.test( k ) ).join( '.' ), form: !! found.closest( 'form' ), w: Math.round( r.width ), h: Math.round( r.height ),
 		};
 	}
@@ -100,6 +105,20 @@ const quiet = async ( page, least = 200, most = 1800 ) => {
 		}
 	}, most );
 };
+// Waits until the part reads the same for `same` ms: its words, how solid each thing is and which are switched off. What only moves is not waited for.
+const steady = ( page, same = 260, most = 5000 ) => page.evaluate( async ( { same, most } ) => {
+	const print = () => {
+		const top = window.__visitorRoot ?? document.body;
+		return [ top.innerText, ...[ ...top.querySelectorAll( '*' ) ].map( ( e ) => `${ getComputedStyle( e ).opacity }${ e.disabled ? 'x' : '' }${ e.getAttribute( 'aria-busy' ) ?? '' }` ) ].join( '|' );
+	};
+	const till = performance.now() + most;
+	let [ was, since ] = [ print(), performance.now() ];
+	while ( performance.now() < till && performance.now() - since < same ) {
+		await new Promise( ( r ) => setTimeout( r, 90 ) );
+		const now = print();
+		[ was, since ] = [ now, now === was ? since : performance.now() ];
+	}
+}, { same, most } ).catch( () => {} );
 const shapeOf = ( i ) => JSON.stringify( [ i.kind, i.name, i.ground, i.colour, i.border, i.picture, i.value, i.weight, i.opacity, i.cut === 'all' ] );
 const still = ( i ) => ! i.moving && ! i.roughly;
 // What a press changed, in words: '' when nothing did.
@@ -151,9 +170,11 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			e?.scrollIntoView( { block: 'nearest', behavior: 'instant' } );
 			e?.click();
 		}, v[ 'draft' === s ? 'd' : 'c' ].id ) );
-		await both( ( s ) => answered( pages[ s ].page, { quiet: 'clone' === s && SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` ) ? 600 : 240 } ) );
+		const shop = ( s ) => 'clone' === s && SHOP.test( `${ name } ${ v.block } ${ v.c.cls }` );
+		await both( ( s ) => answered( pages[ s ].page, { quiet: shop( s ) ? 600 : 240 } ) );
 		await both( ( s ) => pages.renew( s ) );
 		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => steady( pages[ s ].page, shop( s ) ? 700 : 200 ) );
 		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
 		const where = { kind: 'control', region: 'page', name, ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', at: Math.round( v.y ), state };
 		if ( layers[ 0 ].found !== layers[ 1 ].found ) {
@@ -162,6 +183,17 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 			return;
 		}
 		if ( ! layers[ 0 ].found ) {
+			// A press that closed the part being read leaves nothing of it to compare.
+			let shut = await both( ( s ) => pages[ s ].page.evaluate( layerGone ) );
+			if ( ! depth && ( shut[ 0 ] || shut[ 1 ] ) ) {
+				await pages.reroot();
+				shut = await both( ( s ) => pages[ s ].page.evaluate( layerGone ) );
+			}
+			if ( shut[ 0 ] || shut[ 1 ] ) {
+				shut[ 0 ] !== shut[ 1 ] && out.rows.push( { ...where, what: 'what pressing it changes', draft: shut[ 0 ] ? 'closes this part' : 'this part stays open', clone: shut[ 1 ] ? 'closes this part' : 'this part stays open' } );
+				! depth && await again();
+				return shut[ 0 ] || shut[ 1 ];
+			}
 			await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		}
 		const was = now;
@@ -175,7 +207,9 @@ export async function pressTour( pages, first, { reload, never = NEVER, most = P
 					if ( out.pressed >= most ) {
 						break;
 					}
-					await press( inner, 1, `${ state }, ` );
+					if ( await press( inner, 1, `${ state }, ` ) ) {
+						break;
+					}
 				}
 			}
 			await both( ( s ) => pages[ s ].page.keyboard.press( 'Escape' ) );
@@ -255,6 +289,7 @@ export async function formSteps( pages ) {
 	const sent = await both( ( s ) => sendForm( pages[ s ].page ).catch( () => false ) );
 	if ( sent[ 0 ] && sent[ 1 ] ) {
 		await both( ( s ) => quiet( pages[ s ].page ) );
+		await both( ( s ) => steady( pages[ s ].page, 700 ) );
 		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		out.views.push( { state: 'form sent', ...await viewsOf( pages ) } );
 	} else if ( sent[ 0 ] !== sent[ 1 ] ) {
@@ -284,8 +319,24 @@ function zoneOf( id ) {
 	return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 
+// In-page: a point inside the open part with no control under it.
+function restingPlace() {
+	const top = window.__pageRoot ?? window.__visitorRoot ?? document.body;
+	const r = top.getBoundingClientRect();
+	for ( let y = Math.max( 0, r.top ) + 4; y < Math.min( innerHeight, r.bottom ); y += 9 ) {
+		for ( let x = Math.max( 0, r.left ) + 4; x < Math.min( innerWidth, r.right ); x += 23 ) {
+			const e = document.elementFromPoint( x, y );
+			if ( e && top.contains( e ) && 'pointer' !== getComputedStyle( e ).cursor && ! e.closest( 'a,button,input,label,select' ) ) {
+				return [ x, y ];
+			}
+		}
+	}
+	return [ Math.max( 0, r.left ) + 2, Math.max( 0, r.top ) + 2 ];
+}
+
 // Points at each paired thing in turn. A card, button or link met many times over is pointed at once: `keyOf` says when two are the same.
-export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 } = {} ) {
+// `overlay`: the part is a menu or panel that shuts when the mouse leaves it, so the mouse rests in it, off every control.
+export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1, overlay = false } = {} ) {
 	const out = { views: [], left: [], pointed: 0 };
 	const seen = new Set();
 	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => {
@@ -299,8 +350,9 @@ export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 
 		if ( ! at[ 0 ] || ! at[ 1 ] ) {
 			continue;
 		}
-		const read = ( s ) => pages[ s ].page.evaluate( window_read );
-		await both( ( s ) => pages[ s ].page.mouse.move( 1, 1 ) );
+		const read = ( s ) => spot( pages[ s ].page );
+		const off = overlay ? await both( ( s ) => pages[ s ].page.evaluate( restingPlace ) ) : [ [ 1, 1 ], [ 1, 1 ] ];
+		await both( ( s ) => pages[ s ].page.mouse.move( ...off[ 'draft' === s ? 0 : 1 ] ) );
 		await both( ( s ) => quiet( pages[ s ].page, 40, 900 ) );
 		const base = await both( read );
 		await both( ( s ) => pages[ s ].page.mouse.move( at[ 'draft' === s ? 0 : 1 ].x, at[ 'draft' === s ? 0 : 1 ].y ) );
@@ -312,14 +364,25 @@ export async function hoverTour( pages, first, { most = 70, part = 0, parts = 1 
 	await both( ( s ) => pages[ s ].page.evaluate( pageRoot ) );
 	return out;
 }
-const window_read = () => window.__readVisitor( { full: true } );
+// The neighbourhood of one thing, read at once.
+const spot = async ( page ) => markMoving( page, await page.evaluate( () => window.__readVisitor( { full: true } ) ) );
 
-// In-page: the ring drawn round what the keyboard has reached, on the thing itself or on what it sits in.
+// In-page: gives the keyboard to a thing, or to the link that makes a card one thing to press.
+function reach( id ) {
+	const e = window.__pressed[ id ];
+	const takes = 'a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])';
+	( e.matches( takes ) ? e : e.querySelector( takes ) ?? e.closest( takes ) ?? e ).focus( { preventScroll: true } );
+}
+// In-page: the ring drawn round what the keyboard has reached, on the thing itself, on what is laid over it, or on what it sits in.
 function ringOf( id ) {
-	for ( let e = window.__pressed[ id ], i = 0; e && i < 4; e = e.parentElement, i++ ) {
-		const c = getComputedStyle( e );
-		if ( 'none' !== c.outlineStyle && parseFloat( c.outlineWidth ) > 0 && ! /, 0\)$|^transparent$/.test( c.outlineColor ) ) {
-			return 'auto' === c.outlineStyle ? 'the browser\'s own' : `${ c.outlineWidth } ${ c.outlineStyle } ${ c.outlineColor }, ${ c.outlineOffset } out`;
+	const top = window.__pressed[ id ];
+	const from = top.contains( document.activeElement ) ? document.activeElement : top;
+	for ( let e = from, past = 0; e && past < 4; e = e.parentElement ) {
+		past += e === top || past ? 1 : 0;
+		for ( const c of [ null, '::after', '::before' ].map( ( p ) => getComputedStyle( e, p ) ) ) {
+			if ( 'none' !== c.outlineStyle && parseFloat( c.outlineWidth ) > 0 && ! /, 0\)$|^transparent$/.test( c.outlineColor ) ) {
+				return 'auto' === c.outlineStyle ? 'the browser\'s own' : `${ c.outlineWidth } ${ c.outlineStyle } ${ c.outlineColor }, ${ c.outlineOffset } out`;
+			}
 		}
 	}
 	return 'none';
@@ -338,10 +401,10 @@ export async function focusTour( pages, { most = 24 } = {} ) {
 		if ( ! at[ 0 ] || ! at[ 1 ] ) {
 			continue;
 		}
-		const base = await both( ( s ) => pages[ s ].page.evaluate( window_read ) );
-		await both( ( s ) => pages[ s ].page.evaluate( ( id ) => window.__pressed[ id ].focus( { preventScroll: true } ), v[ 'draft' === s ? 'd' : 'c' ].id ) );
+		const base = await both( ( s ) => spot( pages[ s ].page ) );
+		await both( ( s ) => pages[ s ].page.evaluate( reach, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		await both( ( s ) => quiet( pages[ s ].page, 60, 800 ) );
-		const on = await both( ( s ) => pages[ s ].page.evaluate( window_read ) );
+		const on = await both( ( s ) => spot( pages[ s ].page ) );
 		const ring = await both( ( s ) => pages[ s ].page.evaluate( ringOf, v[ 'draft' === s ? 'd' : 'c' ].id ) );
 		out.views.push( { state: v.d.field ? 'typing in the field' : `reaching "${ v.d.words || v.part || v.d.tag.toLowerCase() }" by keyboard`, draft: on[ 0 ], clone: on[ 1 ], base: { draft: base[ 0 ], clone: base[ 1 ] }, on: { ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', name: v.d.words, ring } } );
 	}

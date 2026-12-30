@@ -164,7 +164,7 @@ export async function runJob( browser, surface, job ) {
 			return out;
 		}
 		if ( 'point' === kind ) {
-			const h = await hoverTour( pages, first, job );
+			const h = await hoverTour( pages, first, { ...job, overlay: isOverlay( surface.cfg ) } );
 			out.views.push( ...h.views );
 			0 === job.part && h.left.length && miss( 'pointing', `past the most things pointed at on one page: ${ h.left.slice( 0, 12 ).join( '; ' ) }` );
 			if ( 0 === job.part ) {

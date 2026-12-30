@@ -190,6 +190,20 @@ const runPanels = async () => {
 	return panels.length;
 };
 
+// In-page: a thing once seen moving by itself (a row that steps along, then rests) counts as moving in every later reading of the page, with all
+// that stands in it. `ns`: the item numbers seen moving just now. Gives the numbers of all of them.
+export const movers = ( ns ) => {
+	const known = ( window.__movers ||= new WeakSet() );
+	ns.forEach( ( n ) => window.__visitorSeen[ n ] && known.add( window.__visitorSeen[ n ] ) );
+	const moves = ( e ) => !! e && ( known.has( e ) || moves( e.parentElement ) );
+	return window.__visitorSeen.flatMap( ( e, n ) => ( moves( e ) ? [ n ] : [] ) );
+};
+export const markMoving = async ( page, view ) => {
+	const all = new Set( await page.evaluate( movers, view.items.filter( ( i ) => i.moving && undefined !== i.n ).map( ( i ) => i.n ) ) );
+	view.items.forEach( ( i ) => all.has( i.n ) && ( i.moving = true ) );
+	return view;
+};
+
 const PLACES = [ 'x', 'y', 'w', 'h' ];
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.
 export async function readPage( page, { looks = true, quick = false } = {} ) {
@@ -209,6 +223,7 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 		was = now;
 		now.moving = moving.length;
 	}
+	await markMoving( page, now );
 	const not = new Set( await page.evaluate( outside ) );
 	now.items = now.items.filter( ( i ) => ! not.has( i.n ) );
 	const shapes = await page.evaluate( pointers );
