@@ -213,6 +213,8 @@ async function run( o ) {
 	const { needs, stages, idle } = needsOf( { changed, touched, records, settled: { pages: answer, reread: o.reread, database: Boolean( o[ 'db-after' ] ) }, ...ids, surfaces: touchedOf( judged.surfaces ).map( ( x ) => `${ x.client }/${ x.surface }` ) } );
 	const left = clients.flatMap( ( c ) => surfaces[ c ].keys.filter( ( k ) => ! items[ c ].includes( k ) ).map( ( k ) => `${ c }/${ k }` ) );
 	left.length && needs.push( { kind: 'records', what: 'the surfaces --only leaves out', files: left, check: 'this check again without --only' } );
+	const apart = same ? [] : befores.filter( ( b ) => b.code.reads !== after.code.reads );
+	apart.length && unseen.push( { what: 'whether a motion timing changed by the change or by the moment it was read', why: `the change alters the code that reads a draft, so each side took its own readings, and a busy machine plays an entrance late. To tell, empty ${ path.join( store, 'steady-reads', after.code.reads ) } and run the surface again with --only and --fresh` } );
 	reread.length && needs.push( { kind: 'reread', what: 'surfaces whose draft reading could not be taken again, so both sides used the frozen one', files: [ ...new Set( reread.map( ( k ) => k.key ) ) ], check: 'read them by a run of site-run.mjs on a copy site' } );
 	idle.length && unseen.push( { what: `changed file(s) in which no stage runs anything that changed: ${ idle.join( ', ' ) }`, why: 'only comments, spacing or a declaration nothing calls changed, or no stage reaches the file by import or by name' } );
 	const unread = clients.flatMap( ( c ) => surfaces[ c ].unread );
