@@ -29,8 +29,10 @@ const valueOf = ( item, prop ) => {
 	return ( 'normal' === v && 'letter-spacing' === prop ) || ( 'auto' === v && 'min-height' === prop ) ? '0px' : v;
 };
 const numbers = ( v ) => String( v ).match( /-?\d+(\.\d+)?/g )?.map( Number ) ?? [];
+// A shadow whose lengths are all zero paints nothing, as `none` does.
+const drawnShadow = ( v ) => String( v ).split( /,(?![^(]*\))/ ).some( ( s ) => numbers( s.replace( /[a-z]+\([^)]*\)|#[0-9a-f]+/gi, '' ) ).some( Boolean ) );
 const apart = ( prop, d, c ) => {
-	if ( reads( prop, d, c ) ) {
+	if ( reads( prop, d, c ) || ( 'box-shadow' === prop && ! drawnShadow( d ) && ! drawnShadow( c ) ) ) {
 		return 0;
 	}
 	const [ p, q ] = [ numbers( d ), numbers( c ) ];
@@ -69,7 +71,7 @@ const otherCount = ( d, c ) => /^\d{1,3}$/.test( c.raw ) && Math.max( parseFloat
 
 // The sizes of the clone's parts no rule may change, by place in the reading: a picture the draft draws no partner of (its photo is
 // the box's own background), and every part of a bar slid out of the window.
-export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ? [ [ i, [ c.w, c.h ] ] ] : [] ) ) );
+export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( ! c.restless && ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ) ? [ [ i, [ c.w, c.h ] ] ] : [] ) ) );
 export const keptStill = ( was = {}, now = {} ) => Object.entries( was ).every( ( [ i, size ] ) => now[ i ] && size.every( ( n, k ) => Math.abs( n - now[ i ][ k ] ) <= 0.75 ) );
 
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
@@ -86,7 +88,7 @@ export function lookDiffs( from, to ) {
 	const off = {};
 	const fix = [];
 	const odd = [];
-	for ( const [ d, c ] of pairs ) {
+	for ( const [ d, c ] of pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ) ) {
 		off[ `${ c.i }:w` ] = Math.abs( d.w - c.w );
 		off[ `${ c.i }:h` ] = Math.abs( d.h - c.h );
 		// Another block's part, or one showing a price or a date, takes no rule of its own, and no rule may move its look away either.
@@ -100,7 +102,7 @@ export function lookDiffs( from, to ) {
 			const id = `${ c.i }:${ prop }`;
 			const ink = inkFix( c, prop, want, has );
 			off[ id ] = unseen( prop, d, c ) || ink?.same ? 0 : apart( prop, want, has );
-			off[ id ] && ! watched && fix.push( { id, item: c, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
+			off[ id ] && ! watched && fix.push( { id, item: c, on: { d: [ d.i ], c: [ c.i ] }, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
 		}
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
@@ -134,9 +136,9 @@ export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) 
 			if ( ! now.fix.some( ( f ) => f.id === fix.id ) || tries <= 0 ) {
 				continue;
 			}
-			const { sel, variant, state, part } = drawnBy( fix );
+			const { sel, variant, state, part, chain } = drawnBy( fix );
 			for ( const selector of state ? [ state + sel ] : [ ...new Set( [ sel, variant + sel ] ) ] ) {
-				const rule = { key, selector, prop: fix.prop, value: fix.value, part };
+				const rule = { key, selector, prop: fix.prop, value: fix.value, part, chain };
 				if ( rules.some( ( r ) => r.key === key && r.selector === selector && r.prop === fix.prop ) || ruled( rule ) ) {
 					continue;
 				}
@@ -145,7 +147,7 @@ export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) 
 				const after = lookDiffs( draft, next );
 				if ( looksBetter( now, after, fix ) ) {
 					rules.push( rule );
-					kept.push( { ...rule, said: fix.item.name, from: fix.from } );
+					kept.push( { ...rule, said: fix.item.name, from: fix.from, id: fix.id, on: fix.on } );
 					[ now, read, changed ] = [ after, next, true ];
 					break;
 				}

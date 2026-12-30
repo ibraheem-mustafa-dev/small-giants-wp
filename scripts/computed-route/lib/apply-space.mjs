@@ -1,9 +1,11 @@
 // The step for space inside a block. It runs after every other write, so it measures the page as those left it: draft and clone
 // parts that stand in the same order are measured pair by pair inside each paired block, a difference over DRAWN_PX is closed on
 // the element that holds the space (a setting that paints it, else the block's Custom CSS, never !important), each try is measured
-// again in the tab and dropped if it did not move the space towards the draft or moved anything else away from it. The same pass
+// again in the tab and dropped if it did not move the space towards the draft or moved anything else away from it. Once every view is read,
+// all kept rules are judged together in every view (apply-space-close.mjs) before anything is written. The same pass
 // closes each paired part's look first (apply-looks.mjs), in the same views and by the same rules.
 import fs from 'node:fs';
+import path from 'node:path';
 import { asDrawn, withDrawings } from './apply-ink.mjs';
 import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
@@ -14,7 +16,8 @@ import { holdPosts, nextStep, sendForm } from '../../parity/lib/visitor-steps.mj
 import { openDraft, openLive } from './pairs-page.mjs';
 import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
-import { ledgerMatch } from './apply-ledger.mjs';
+import { ledgerMatch, ledgerNow } from './apply-ledger.mjs';
+import { keepTogether, leftOutIn, leftOutOf, rulesNamed } from './apply-space-close.mjs';
 import { placeBack } from './apply-hold.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { siteCeiling, workerPool } from './worker-pool.mjs';
@@ -47,7 +50,23 @@ export const selectorKit = ( root ) => {
 		// A message line that speaks when something happens (a form's error line) is on the page all the time and empty at rest: its look and
 		// space are the words', so its rule leaves the empty line as the block draws it.
 		const speaks = e.matches( '[aria-live], [role="alert"], [role="status"]' ) && e.textContent.trim() ? ':not(:empty)' : '';
-		return ( /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ? `.${ name }` : `${ within() } .${ name }`.trim() ) + speaks;
+		return ( /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ? ownKind( e, name ) : `${ within() } .${ name }`.trim() ) + speaks;
+	};
+	// A class the block also puts on other kinds of part is narrowed to this part's own kind: its variant class, then its tag.
+	const ownKind = ( e, name ) => {
+		const others = [ ...root.querySelectorAll( `.${ name }` ) ].filter( ( x ) => x !== e );
+		const mod = own( e ).find( ( n ) => n.startsWith( `${ name }--` ) );
+		const narrow = mod && others.some( ( x ) => ! x.classList.contains( mod ) );
+		const left = narrow ? others.filter( ( x ) => x.classList.contains( mod ) ) : others;
+		return `${ left.some( ( x ) => x.localName !== e.localName ) ? e.localName : '' }.${ name }${ narrow ? `.${ mod }` : '' }`;
+	};
+	// The framework classes of an element, then of each element holding it: how a ruling names the part and the block that draws it.
+	const chain = ( e ) => {
+		const steps = [];
+		for ( let x = e; x && x !== document.body; x = x.parentElement ) {
+			steps.push( [ ...x.classList ].filter( ( n ) => /^(sgs-|wp-block-)/.test( n ) && ! n.includes( '--' ) ) );
+		}
+		return steps;
 	};
 	const variant = ( e ) => {
 		for ( let x = e; x && x !== root; x = x.parentElement ) {
@@ -58,7 +77,7 @@ export const selectorKit = ( root ) => {
 		}
 		return '';
 	};
-	return { pick, selector, variant };
+	return { pick, selector, variant, chain };
 };
 
 // In the page. The drawn parts of each root in document order: words (as line boxes, so element type does not matter), fields,
@@ -100,6 +119,8 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 	window.__space = window.__space ?? {};
 	const out = {};
 	let foreign = new Set();
+	const MOVES = /^(transform|translate|rotate|scale|top|left|right|bottom|inset.*|offset.*|margin.*|padding.*|width|height|opacity)$/i;
+	const endless = document.getAnimations().filter( ( a ) => 'running' === a.playState && Infinity === a.effect?.getTiming().iterations && a.effect.target ).map( ( a ) => ( { target: a.effect.target, layer: a.effect.pseudoElement, moves: a.effect.getKeyframes().some( ( k ) => Object.keys( k ).some( ( p ) => MOVES.test( p ) ) ) } ) );
 	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
 	const within = ( e, set ) => {
 		for ( let x = e; x; x = x.parentElement ) {
@@ -143,6 +164,14 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		const els = [];
 		// eslint-disable-next-line no-new-func
 		const kit = new Function( `return ${ kitSrc }` )()( root );
+		// A part moved by an animation that never ends, or one that says how something stands now (a count, a saved note): what a reading
+		// catches is that moment's, not the part's. The empty view's own words are what the view is opened for.
+		const restless = ( e, pseudo ) => {
+			if ( e.closest( '[role="status"]' ) && ! ( as && e.closest( as ) ) ) {
+				return true;
+			}
+			return endless.some( ( { target, layer, moves } ) => ( layer ? target === e && layer === pseudo : target === e || ( moves && root.contains( target ) && target.contains( e ) ) ) );
+		};
 		const clear = ( colour ) => /^rgba\(.*, 0\)$|^transparent$/.test( colour );
 		const edged = ( c ) => [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( s ) => px( c[ `border${ s }Width` ] ) > 0 && 'none' !== c[ `border${ s }Style` ] );
 		// The ground a block draws on a layer of its own over the whole part (a button's fill), as that layer's pseudo element.
@@ -215,7 +244,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
 			// A box is named by its first letters without the spaces: those between its parts are the markup's, not the visitor's.
-			items.push( { kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, tag: e.tagName.toLowerCase(),
+			items.push( { kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
 				...drawing,
@@ -299,7 +328,7 @@ const beside = ( a, b ) => {
 export function spaceDiffs( from, to ) {
 	const [ draft, clone ] = asDrawn( from, to ).map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
-	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
+	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ).sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
 	const top = [ { ...draft.root, i: -1 }, { ...clone.root, i: -1 } ];
 	const paired = [ new Set( pairs.map( ( p ) => p[ 0 ].i ) ), new Set( pairs.map( ( p ) => p[ 1 ].i ) ) ];
 	const alone = [ draft.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 0 ].has( it.i ) ), clone.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 1 ].has( it.i ) ) ];
@@ -362,6 +391,9 @@ export function better( was, now, id ) {
 	return ! movedOff( was.place?.[ id ], now.place?.[ id ] ) && undefined !== now.off[ id ] && keptStill( was.still, now.still ) && now.off[ id ] <= was.off[ id ] - PX_TOL && Object.keys( was.off ).every( ( k ) => ( was.art?.has( k ) && ! was.art.has( id ) ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + DRAWN_PX );
 }
 
+// How far all the spaces and sizes `was` holds are from the draft together in `now`, each counted to MOST at most.
+const together = ( was, now ) => Object.keys( was.off ).reduce( ( sum, k ) => sum + Math.min( MOST, now.off[ k ] ?? MOST ), 0 );
+
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
 // facing sides, a doubled line, the parent's gap, then a margin on either neighbour.
 export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => {
@@ -375,7 +407,7 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 	while ( lca !== root && ( ! lca.contains( B.e ) || ( 'gap' === mode && ( lca === A.e || lca === B.e ) ) ) ) {
 		lca = lca.parentElement;
 	}
-	const chain = ( from ) => {
+	const upTo = ( from ) => {
 		const list = [];
 		for ( let x = from; x && x !== lca && lca.contains( x ); x = x.parentElement ) {
 			list.push( x );
@@ -383,7 +415,7 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 		return list;
 	};
 	// eslint-disable-next-line no-new-func
-	const { pick, selector, variant } = new Function( `return ${ kitSrc }` )()( root );
+	const { pick, selector, variant, chain } = new Function( `return ${ kitSrc }` )()( root );
 	const out = [];
 	const push = ( e, prop, value, pseudo = '' ) => {
 		if ( ! Number.isFinite( value ) || ( /padding|gap|border/.test( prop ) && value < 0 ) ) {
@@ -392,14 +424,14 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 		const sel = selector( e ) + pseudo;
 		const v = Math.round( value * 2 ) / 2;
 		const part = e === root ? 'root' : pick( e ) ?? '';
-		out.push( { selector: sel, prop, value: v, part } );
-		variant( e ) && out.push( { selector: variant( e ) + sel, prop, value: v, part } );
+		out.push( { selector: sel, prop, value: v, part, chain: chain( e ) } );
+		variant( e ) && out.push( { selector: variant( e ) + sel, prop, value: v, part, chain: chain( e ) } );
 	};
 	const margin = ( e, side, pseudo = '' ) => px( getComputedStyle( e, pseudo || null ).getPropertyValue( `margin-${ side }` ) );
 	const pad = ( e, side ) => px( getComputedStyle( e ).getPropertyValue( `padding-${ side }` ) );
 	const line = ( e, side ) => px( getComputedStyle( e ).getPropertyValue( `border-${ side }-width` ) );
-	const down = chain( B.e );
-	const up = A.e === lca ? [] : chain( A.e );
+	const down = upTo( B.e );
+	const up = A.e === lca ? [] : upTo( A.e );
 	if ( 'inset' === mode ) {
 		for ( const e of down ) {
 			margin( e, 'top' ) && push( e, 'margin-top', margin( e, 'top' ) + delta );
@@ -456,17 +488,23 @@ export const injectInPage = ( { rules } ) => {
 // Closes the looks and spaces of one view (a page at one width in one state). `rules` holds what earlier views kept and is
 // appended to; `measure` only reads how far the page is from the draft. `atRest` (the draft's reading at rest, per root) is given
 // for the view a search with nothing to show draws; `words` then holds the settings its words go to.
-export async function closeSpaces( { draft, live, roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false } ) {
+// `measured` is every block measured on the page, those `roots` leaves out included, so that no block takes over another's parts.
+export async function closeSpaces( { draft, live, roots, measured = roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false } ) {
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
 	const read = async ( page, arg ) => withDrawings( page, await page.evaluate( spaceRead, arg ) );
-	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
+	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
+	// A page's blocks are marked by its first reading, and a rule acts on a marked block alone: a new page is read once before it counts.
+	rules.length && ! await live.evaluate( () => !! window.__space ) && await live.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	const lives = await readLive( roots );
-	const drafts = await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: roots.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
+	const drafts = await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
+	const drawn = ( read ) => read.items.some( ( i ) => ! i.top && ! i.parked );
+	const empty = roots.filter( ( r ) => drafts[ r.key ] && lives[ r.key ] && drawn( drafts[ r.key ] ) !== drawn( lives[ r.key ] ) ).map( ( r ) => ( { key: r.key, side: drawn( drafts[ r.key ] ) ? 'clone' : 'draft' } ) );
+	measure || empty.forEach( ( e ) => log( `${ e.key }: nothing of it is drawn in the ${ e.side }, so it is not compared` ) );
 	for ( const root of roots ) {
 		const d = drafts[ root.key ];
 		if ( ! d || ! lives[ root.key ] ) {
@@ -486,7 +524,7 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, links, r
 				return ( await readLive( [ root ] ) )[ root.key ];
 			};
 			const looks = await closeLooks( { key: root.key, draft: d, live: lives[ root.key ], rules, attempt, ruled: ( rule ) => ruled( root, rule ) } );
-			kept.push( ...looks.kept );
+			kept.push( ...looks.kept.map( ( { said, from, id, on, ...rule } ) => ( { rule, said, from, id, on } ) ) );
 			lives[ root.key ] = looks.read;
 			looks.stays.forEach( ( f ) => log( `${ root.key }: ${ f.item.name } ${ f.prop } stays ${ f.from }, the draft has ${ f.value }` ) );
 			looks.alone.forEach( ( name ) => log( `${ root.key }: no partner in the draft for ${ name }` ) );
@@ -503,12 +541,22 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, links, r
 			let best = null;
 			for ( const c of candidates ) {
 				const rule = { ...c, key: root.key };
-				if ( rules.some( ( r ) => r.key === rule.key && r.selector === rule.selector && r.prop === rule.prop ) || ruled( root, rule ) ) {
+				const same = rules.find( ( r ) => r.key === rule.key && r.selector === rule.selector && r.prop === rule.prop );
+				// A rule an earlier view kept stays as that view needs it.
+				if ( ( same && ! kept.some( ( k ) => k.rule === same ) ) || ruled( root, rule ) ) {
 					continue;
 				}
-				await live.evaluate( injectInPage, { rules: [ ...rules, rule ] } );
+				await live.evaluate( injectInPage, { rules: [ ...rules.filter( ( r ) => r !== same ), rule ] } );
 				const read = ( await readLive( [ root ] ) )[ root.key ];
 				const after = spaceDiffs( d, read );
+				// One rule serves every copy of a part: its value changes where that brings all copies nearer together.
+				if ( same ) {
+					if ( after.off[ space.id ] <= DRAWN_PX && keptStill( now.still, after.still ) && together( now, after ) < together( now, now ) - DRAWN_PX ) {
+						best = { rule, read, after, same };
+						break;
+					}
+					continue;
+				}
 				if ( better( now, after, space.id ) && ( ! best || after.off[ space.id ] < best.after.off[ space.id ] ) ) {
 					best = { rule, read, after };
 					if ( after.off[ space.id ] <= DRAWN_PX ) {
@@ -517,8 +565,12 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, links, r
 				}
 			}
 			if ( best ) {
+				if ( best.same ) {
+					rules.splice( rules.indexOf( best.same ), 1 );
+					kept.splice( kept.findIndex( ( k ) => k.rule === best.same ), 1 );
+				}
 				rules.push( best.rule );
-				kept.push( { ...best.rule, said: space.said, from: space.delta } );
+				kept.push( { rule: best.rule, said: space.said, from: space.delta, id: space.id, on: { d: ( space.id.match( /\d+/g ) ?? [] ).map( Number ), c: [ space.a, space.b ].filter( ( n ) => n >= 0 ) } } );
 				now = best.after;
 				lives[ root.key ] = best.read;
 			}
@@ -531,12 +583,12 @@ export async function closeSpaces( { draft, live, roots, rules, atRest, links, r
 		}
 	}
 	const off = Object.fromEntries( roots.filter( ( r ) => drafts[ r.key ] && lives[ r.key ] ).map( ( r ) => [ r.key, { ...spaceDiffs( drafts[ r.key ], lives[ r.key ] ).off, ...( r.borrowed ? {} : lookDiffs( drafts[ r.key ], lives[ r.key ] ).off ) } ] ) );
-	return { kept, off, words, drafts };
+	return { kept: kept.map( ( { rule, ...how } ) => ( { ...rule, ...how } ) ), off, words, drafts, empty };
 }
 
 // The views of one surface at one width: at rest, each further step of a one-step-at-a-time form, the form's error and sent states,
 // and a search with nothing to show.
-async function eachView( { browser, surface, width, forms, searched, visit } ) {
+export async function eachView( { browser, surface, width, forms, searched, visit } ) {
 	// A page that needs a basket (a checkout) is primed in the live tab before it loads.
 	const primed = () => {
 		const tabs = preparedBrowser( browser, { side: 'live' } );
@@ -602,41 +654,60 @@ async function eachView( { browser, surface, width, forms, searched, visit } ) {
 export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.ref && ( t.key ?? t.ref ) === t.ref && ! t.slot && ! t.part && ! t.reveal && t.tpl && saved[ t.ref ] )
 	.map( ( t ) => ( { key: t.ref, block: saved[ t.ref ].block, draft: { tpl: t.tpl }, live: t.live ?? `.${ t.ref }`, empty: EMPTY_VIEWS[ saved[ t.ref ].block ] } ) );
 
-// Measures a surface at one width, on its own rules alone, and keeps the rules that closed a look or a space:
-// { rules: [ { key, selector, prop, value, width } ], off, words: { key: [ { attr, value } ] }, said: [ log lines ] }.
-export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false } ) {
+// Whether an agreed difference covers a rule: asked for the block and for every block the part stands in, the innermost first.
+const ruledBy = ( ledger, surface, root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }`, chain: rule.chain } );
+
+// Measures a surface at one width, on its own rules alone, and keeps the rules that closed a look or a space and still do with all
+// of them on the page: { rules: [ { key, selector, prop, value, width, view } ], off, words: { key: [ { attr, value } ] }, said: [ log lines ],
+// empty: [ { key, side } ] }. `leftOut` names the surface's parts the clone leaves out (apply-space-close.mjs::leftOutIn).
+export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false, leftOut = [], views = eachView } ) {
 	const roots = rootsOf( surface, saved );
 	const forms = roots.filter( ( r ) => 'sgs/form' === r.block );
-	const ruled = ( root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }` } );
-	const rules = [];
+	const ruled = ( root, rule ) => ruledBy( ledger, surface, root, rule );
+	let rules = [];
+	const empty = new Map();
+	let out = null;
+	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( pages ) => {
+		out ??= await leftOutOf( pages.draft, { parts: leftOut, roots } );
+		await visit( pages );
+	} } );
 	const off = {};
 	const words = {};
 	const said = [];
 	let atRest;
-	await eachView( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( { draft, live, view } ) => {
-		const found = await closeSpaces( { draft, live, roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+	const mine = () => roots.filter( ( r ) => ! out.has( r.key ) );
+	await open( async ( { draft, live, view } ) => {
+		const found = await closeSpaces( { draft, live, roots: mine(), measured: roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
 		'rest' === view && ( atRest = found.drafts );
+		'rest' === view && found.empty.forEach( ( e ) => empty.set( e.key, e ) );
 		Object.assign( words, found.words );
 		Object.entries( found.off ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) );
 		for ( const r of found.kept ) {
-			rules.some( ( x ) => x.key === r.key && x.selector === r.selector && x.prop === r.prop ) || rules.push( { ...r, width } );
+			rules.some( ( x ) => x.key === r.key && x.selector === r.selector && x.prop === r.prop ) || rules.push( { ...r, width, view } );
 		}
-	} } );
-	return { rules, off, words, said };
+	} );
+	out.size && said.push( `${ surface.name } ${ width }: ${ [ ...out ].join( ', ' ) } left out, the clone does not build it` );
+	if ( rules.length && ! measure ) {
+		const read = async ( pages, list ) => ( await closeSpaces( { ...pages, roots: mine(), measured: roots, rules: list, measure: true } ) ).off;
+		const together = await keepTogether( { views: open, rules, read, most: MOST, log: ( view, l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+		rules = together.rules;
+		Object.entries( together.off ).forEach( ( [ view, of ] ) => Object.entries( of ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) ) );
+	}
+	return { rules, off, words, said, empty: [ ...empty.values() ] };
 }
 
 // Measures `surfaces` at every width, side by side as far as the machine has room (a hosted site is opened by few at a time), in one browser:
 // { surface: { rules, off, words } }. Each width reads and closes on its own; what they found is joined in the order of `widths`, and that order
 // decides the order of the rules a block is given and which width's words stand. A width that could not be measured stops the step.
 // `one` is for tests.
-export async function measureSurfaces( { surfaces, blocks, launch, site, widths = WIDTHS, log = () => {}, one = measureWidth, ...how } ) {
+export async function measureSurfaces( { surfaces, blocks, launch, site, widths = WIDTHS, log = () => {}, one = measureWidth, build = null, ...how } ) {
 	const read = new Map();
 	const stopped = new Map();
 	const tasks = surfaces.flatMap( ( surface ) => widths.map( ( width ) => ( { surface, width } ) ) );
 	const browser = await launch();
 	try {
 		await workerPool( tasks, async ( task ) => {
-			read.set( task, await one( { browser, ...task, saved: blocks[ task.surface.postId ]?.blocks ?? {}, ...how } ) );
+			read.set( task, await one( { browser, ...task, saved: blocks[ task.surface.postId ]?.blocks ?? {}, leftOut: build ? leftOutIn( build, task.surface.name ) : [], ...how } ) );
 		}, { ceiling: siteCeiling( site ), failed: ( task, e ) => stopped.set( task, e ) } );
 	} finally {
 		await browser.close();
@@ -648,7 +719,7 @@ export async function measureSurfaces( { surfaces, blocks, launch, site, widths 
 	}
 	return Object.fromEntries( surfaces.map( ( surface ) => {
 		const of = tasks.filter( ( task ) => task.surface === surface ).map( ( task ) => read.get( task ) );
-		return [ surface.name, { rules: of.flatMap( ( w ) => w.rules ), off: Object.assign( {}, ...of.map( ( w ) => w.off ) ), words: Object.assign( {}, ...of.map( ( w ) => w.words ) ) } ];
+		return [ surface.name, { rules: of.flatMap( ( w ) => w.rules ), off: Object.assign( {}, ...of.map( ( w ) => w.off ) ), words: Object.assign( {}, ...of.map( ( w ) => w.words ) ), empty: of.flatMap( ( w, i ) => ( w.empty ?? [] ).map( ( e ) => ( { ...e, width: widths[ i ] } ) ) ) } ];
 	} ) );
 }
 
@@ -715,9 +786,28 @@ export function spaceOps( { surface, rules, words = {}, saved, db, widths = WIDT
 export function judgeSpaces( ops, before, after ) {
 	return ops.map( ( op ) => {
 		const views = Object.keys( before ).filter( ( k ) => k.startsWith( `${ op.ref } ` ) );
-		const results = views.flatMap( ( view ) => Object.entries( before[ view ] ).filter( ( [ id, was ] ) => ! ( ( after[ view ]?.[ id ] ?? Infinity ) <= was + DRAWN_PX ) ).map( ( [ id, was ] ) => ( { width: view.split( ' ' )[ 1 ], prop: id, got: after[ view ]?.[ id ] ?? null, want: was, ok: false } ) ) );
+		const results = views.flatMap( ( view ) => Object.entries( before[ view ] ).filter( ( [ id, was ] ) => ! ( ( after[ view ]?.[ id ] ?? Infinity ) <= was + DRAWN_PX ) ).map( ( [ id, was ] ) => ( { width: view.split( ' ' )[ 1 ], view: view.split( ' ' ).slice( 2 ).join( ' ' ), prop: id, got: after[ view ]?.[ id ] ?? null, want: was, ok: false } ) ) );
 		return { op, results, ok: ! results.length };
 	} );
+}
+
+// The verdict on one block's write, rule by rule. A failed reading takes back the rules it names (apply-space-close.mjs::rulesNamed) and
+// the block keeps the rest, as the op `rebuild( rules )` gives; one that names no rule takes nothing back.
+export function judgeRules( { op, before, after, rules, rebuild, log = () => {} } ) {
+	const [ judged ] = judgeSpaces( [ op ], before, after );
+	if ( judged.ok ) {
+		return judged;
+	}
+	const mine = rules.filter( ( r ) => r.key === op.ref );
+	const named = rulesNamed( mine, judged.results );
+	const loose = judged.results.filter( ( r ) => ! rulesNamed( mine, [ r ] ).length );
+	loose.length && log( `${ op.surface }: ${ op.ref } reads ${ loose.length } measures further from the draft than when tried, and no rule holds them: ${ loose.slice( 0, 3 ).map( ( r ) => `${ r.width } ${ r.view } ${ r.prop }` ).join( ', ' ) }` );
+	if ( ! named.length ) {
+		return { ...judged, ok: true };
+	}
+	log( `${ op.surface }: ${ op.ref } takes back ${ named.map( ( r ) => `${ ruleText( r ) } at ${ r.width }` ).join( ', ' ) }` );
+	const rewrite = rebuild( mine.filter( ( r ) => ! named.includes( r ) ) );
+	return rewrite ? { ...judged, ok: true, rewrite } : judged;
 }
 
 // The whole step for a run's surfaces, after every other write: measure, write, measure the written page and take back what did
@@ -725,12 +815,17 @@ export function judgeSpaces( ops, before, after ) {
 // the measuring that checks it take a place of their own. `save` is the applier's own writing half ({ writeAndCheck, patchesFor, patch, keyOf });
 // `undone` names the writes an earlier run took back (no-effect.json); `giveBack` is for tests. Resolves the run's rows.
 export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, write, site, outDir, stamp, save, undone = {}, log = console.log, giveBack = placeBack } ) {
-	const measure = ( list, how ) => measureSurfaces( { surfaces: list, blocks, launch, site, ledger, links, log, ...how } );
+	// The run's folder is `<build>/qa/apply`. The agreed differences are read at the moment they are asked for: an earlier step may have added one.
+	const measure = ( list, how ) => measureSurfaces( { surfaces: list, blocks, launch, site, ledger: ledgerNow( ledger ), links, log, build: outDir ? path.join( outDir, '..', '..' ) : null, ...how } );
 	write && await giveBack();
 	const found = await measure( surfaces, {} );
-	const planned = surfaces.flatMap( ( s ) => spaceOps( { surface: s, rules: found[ s.name ].rules, words: found[ s.name ].words, saved: blocks[ s.postId ]?.blocks ?? {}, db } ) );
+	const savedOn = ( s ) => blocks[ s.postId ]?.blocks ?? {};
+	ledgerNow( ledger );
+	surfaces.forEach( ( s ) => ( found[ s.name ].rules = found[ s.name ].rules.filter( ( r ) => ! ruledBy( ledger, s, { key: r.key, block: savedOn( s )[ r.key ]?.block }, r ) ) ) );
+	const planned = surfaces.flatMap( ( s ) => spaceOps( { surface: s, rules: found[ s.name ].rules, words: found[ s.name ].words, saved: savedOn( s ), db } ) );
+	const empty = surfaces.flatMap( ( s ) => ( found[ s.name ].empty ?? [] ).map( ( e ) => ( { surface: s.name, family: 'space', ref: e.key, prop: 'space and looks inside the block', status: 'unpaired', why: `at ${ e.width } nothing of it is drawn in the ${ e.side }, so it is not compared` } ) ) );
 	const back = ( o ) => Object.hasOwn( undone, save.keyOf( o ) );
-	const rows = planned.map( ( o ) => ( { surface: o.surface, family: o.family, ref: o.ref, prop: o.prop, status: back( o ) ? 'no-effect' : 'written', why: back( o ) ? `rolled back by an earlier run: ${ o.why }` : o.why } ) );
+	const rows = planned.map( ( o ) => ( { surface: o.surface, family: o.family, ref: o.ref, prop: o.prop, status: back( o ) ? 'no-effect' : 'written', why: back( o ) ? `rolled back by an earlier run: ${ o.why }` : o.why } ) ).concat( empty );
 	const ops = planned.filter( ( o ) => ! back( o ) );
 	ops.forEach( ( o ) => log( `${ o.surface }: space ${ o.ref } ${ o.why }` ) );
 	if ( ! ops.length ) {
@@ -746,8 +841,15 @@ export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, 
 		site, label: `apply-space-${ touched.map( ( s ) => s.name ).join( ',' ) }`, outDir, stamp, ops, patches, blocks, patch: save.patch, keyOf: save.keyOf,
 		// The written page holds the rules itself, so nothing is injected: the measure reads it as a visitor gets it.
 		reread: () => measure( touched, { measure: true } ),
-		judge: ( list, reads ) => list.flatMap( ( op ) => judgeSpaces( [ op ], found[ op.surface ].off, reads[ op.surface ].off ) ),
+		judge: ( list, reads ) => list.map( ( op ) => {
+			const s = surfaces.find( ( x ) => x.name === op.surface );
+			const { rules, off, words } = found[ op.surface ];
+			return judgeRules( { op, before: off, after: reads[ op.surface ].off, rules, log, rebuild: ( left ) => spaceOps( { surface: s, rules: left, words: words[ op.ref ] ? { [ op.ref ]: words[ op.ref ] } : {}, saved: savedOn( s ), db } )[ 0 ] } );
+		} ),
 	} );
+	for ( const { op, rewrite } of judged.filter( ( j ) => j.rewrite ) ) {
+		rows.filter( ( r ) => r.ref === op.ref && r.surface === op.surface && 'written' === r.status ).forEach( ( r ) => ( r.why = rewrite.why ) );
+	}
 	for ( const { op } of judged.filter( ( j ) => ! j.ok ) ) {
 		rows.filter( ( r ) => r.ref === op.ref && r.surface === op.surface ).forEach( ( r ) => ( r.status = 'no-effect' ) );
 		log( `${ op.surface }: space ${ op.ref } did not land, taken back` );
