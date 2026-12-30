@@ -23,8 +23,8 @@
 //     carrying an amount the pay-later message (`sgs/pay-later-message`); a loop line whose first text line is set in capitals
 //     above the name shows the brand (`sgsItemShowBrand`);
 //   - the bar a phone folds the summary behind (a button drawn at 375 and not at 1440, holding words and then an amount):
-//     its words are `summaryShowLabel`, and the other half of the script's choice naming them `summaryHideLabel`; the
-//     delivery method's name is lib/site-build-checkout-fold.mjs's;
+//     its words are `summaryShowLabel`, and the other half of the script's choice naming them `summaryHideLabel`; the rows its
+//     opened panel leaves out, and the delivery method's name, are lib/site-build-checkout-fold.mjs's;
 //   - the contact step's tick box label is `createAccountLabel` and turns on WooCommerce's account creation at checkout, the
 //     line under it `createAccountNote`, its
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
@@ -61,7 +61,7 @@ import { labelOf } from './part-look-modes.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
 import { loadSnapshot } from './normalise.mjs';
 import { blockRows } from './db.mjs';
-import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
+import { draftLinksFor, elementHandler, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, removeBlock, wrapBlocks } from './checkout-content-markup.mjs';
 import { summaryRead, summarySets } from './site-build-checkout-fold.mjs';
 
@@ -200,9 +200,9 @@ function templateElements( source ) {
 	go( parseTemplate( source ) );
 	return out;
 }
-const ownText = ( t ) => ( t.children || [] ).filter( ( c ) => ! c.tag ).map( ( c ) => c.text ).join( ' ' );
-const elementKids = ( t ) => ( t.children || [] ).filter( ( c ) => c.tag );
-function* templateBelow( t ) {
+export const ownText = ( t ) => ( t.children || [] ).filter( ( c ) => ! c.tag ).map( ( c ) => c.text ).join( ' ' );
+export const elementKids = ( t ) => ( t.children || [] ).filter( ( c ) => c.tag );
+export function* templateBelow( t ) {
 	for ( const c of elementKids( t ) ) {
 		yield c;
 		yield* templateBelow( c );
@@ -490,7 +490,8 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const open = otherHalf( logicOf( source || '' ), strings.summaryShowLabel );
 		open && ( strings.summaryHideLabel = open );
 	}
-	const summaryRows = summaryRead( { summary, rendered } );
+	const summaryRows = summaryRead( { summary, rendered, tpl, bar: bar ? { onClick: elementHandler( el( bar ) ), tablet: shownAt( el( bar ), '768' ) } : null } );
+	gaps.push( ...summaryRows.gaps );
 	const divider = all.find( ( n ) => rank.get( n ) < rank.get( steps[ 0 ] ) && hasWords( n ) && n.children.length >= 2 && n.children.every( ( c ) => ! rendered( c ) && ! c.children.length ) );
 	divider && ( strings.expressDivider = words( divider ) );
 	let signup = false;

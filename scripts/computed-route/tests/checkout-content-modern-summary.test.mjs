@@ -49,7 +49,7 @@ test( 'the order inside the summary is the default\'s: cart items, coupon form, 
 
 test( 'the saved markup is the markup WooCommerce writes: the totals block carries its own wrapper and the page parses back to the same tree', () => {
 	const { content } = run( 'mamas-munches-redesign' );
-	assert.match( content, /<!-- wp:woocommerce\/checkout-order-summary-totals-block -->\s*<div class="wp-block-woocommerce-checkout-order-summary-totals-block">/ );
+	assert.match( content, /<!-- wp:woocommerce\/checkout-order-summary-totals-block(?: \{[^\n]*?\})? -->\s*<div class="wp-block-woocommerce-checkout-order-summary-totals-block">/ );
 	assert.match( content, /<\/div>\s*<!-- \/wp:woocommerce\/checkout-order-summary-totals-block -->/ );
 	assert.equal( serializeContent( parseContent( content ) ), content, 'a byte-exact round trip' );
 	assert.deepEqual( treeOf( serializeContent( parseContent( content ) ) ), treeOf( content ) );

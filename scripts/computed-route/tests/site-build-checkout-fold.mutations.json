@@ -1,8 +1,38 @@
 [
 	{
 		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "drawn( 'discount' ) || hide( COUPON, 'discount box' );",
+		"replace": "",
+		"why": "the discount box is never hidden"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "if ( ! drawn( 'subtotal' ) && ! drawn( 'delivery' ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a totals row the opened panel draws is hidden with the rest"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "drawn( 'total' ) || rows.push(",
+		"replace": "rows.push(",
+		"why": "a total the opened panel draws is hidden"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "at: bar.tablet ? 'tablet' : 'mobile'",
+		"replace": "at: 'mobile'",
+		"why": "a summary folded on a tablet too is hidden on phones only"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
 		"find": "worded.every( ( n ) => price( n ) || n === worded[ 0 ] )",
 		"replace": "true",
 		"why": "a delivery line naming its method loses the name"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "return at && 'sc-if' === next?.tag &&",
+		"replace": "return at && next &&",
+		"why": "any part after the bar is taken for the opened panel"
 	}
 ]
