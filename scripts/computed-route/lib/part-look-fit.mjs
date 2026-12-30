@@ -1,5 +1,6 @@
 // What a part's look is measured against before it is written: the draft box that holds the part, and the live element a setting's rule reaches.
 // Pure: a surface's located parts ({ part: { width: [ { key, tag, styles } ] } }) and database rows in.
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { WIDTHS } from './fill-regap.mjs';
 
 const CONTROLS = new Set( [ 'a', 'button', 'input', 'select', 'textarea' ] );
@@ -32,4 +33,50 @@ export function ruleMeets( { block, selector, recorded } ) {
 		return 'own';
 	}
 	return its.every( ( c ) => mine.includes( c ) ) ? 'over' : null;
+}
+
+// The copies of a control the draft states a height for (`height` or `min-height` in px, its padding equal above and below) with the
+// vertical padding that makes the block's own line box that tall: half of the height less the line box and the borders. The line box is
+// the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
+// A control already padded that tall, one that is not a button or link, or one that holds one piece of content above another
+// (`content:stacked`, lib/fill-part-look-page.mjs: more than one line) is as read. `inside( copy, width )` is the line of taller words the control holds (tallerInside).
+//
+// With `stretched` (a locator's `stretchPadded`), a button that states no height and is drawn taller than its own line, padding and
+// borders was stretched by its row: a button keeps its own line height and centres its content, so half the spare height goes above it
+// (to the whole px) and the rest below (down to the half px: a font's own line is usually a little taller than 1.2).
+export function heightPadded( instances, lineHeight = null, stretched = false, inside = () => 0 ) {
+	const padded = ( w ) => ( i ) => {
+		const s = i.styles || {};
+		const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => /^([\d.]+)px$/.exec( String( s[ p ] ?? '' ).trim() )?.[ 1 ] ).find( Boolean );
+		const font = parseFloat( s[ 'font-size' ] );
+		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
+		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
+		const space = Math.floor( ( Number( stated ) - Math.max( line, inside( i, w ) ) - border ) / 2 );
+		const own = parseFloat( s[ 'line-height' ] ) || font * 1.2;
+		if ( stretched && ! stated && 'button' === i.tag && own && 'true' !== s[ 'content:stacked' ] ) {
+			const [ above, below ] = [ parseFloat( s[ 'padding-top' ] ) || 0, parseFloat( s[ 'padding-bottom' ] ) || 0 ];
+			const spare = ( parseFloat( s.height ) || 0 ) - own - border - above - below;
+			if ( spare >= PX_TOL ) {
+				const top = Math.round( above + spare / 2 );
+				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.floor( ( above + below + spare - top ) * 2 ) / 2 }px` } };
+			}
+		}
+		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || 'true' === s[ 'content:stacked' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
+			return i;
+		}
+		return { ...i, styles: { ...s, 'padding-top': `${ space }px`, 'padding-bottom': `${ space }px` } };
+	};
+	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( padded( w ) ) ] ) );
+}
+
+// `( instance, width )`: the px line of the tallest words a located part draws inside a control, or 0 where none is taller than the control's own
+// words. The line is the font size times the site's body line height (`lineHeight`), as the live block's own words are drawn. `held`: the control's
+// minimum height is written, which keeps its height whatever it holds, so the line is Infinity and no padding is worked out from the height.
+export function tallerInside( { reads, lineHeight, held } ) {
+	const line = ( s ) => ( lineHeight && parseFloat( s?.[ 'font-size' ] ) ? parseFloat( s[ 'font-size' ] ) * lineHeight : parseFloat( s?.[ 'line-height' ] ) || 0 );
+	return ( own, w ) => {
+		const inside = own.key ? Object.values( reads ).flatMap( ( byWidth ) => byWidth?.[ w ] || [] ).filter( ( i ) => String( i.key ?? '' ).startsWith( `${ own.key }>` ) ) : [];
+		const tallest = Math.max( 0, ...inside.map( ( i ) => line( i.styles ) ) );
+		return tallest - line( own.styles ) < 1 ? 0 : held ? Infinity : tallest;
+	};
 }

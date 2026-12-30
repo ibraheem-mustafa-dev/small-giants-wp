@@ -114,7 +114,7 @@
 		"why": "a stated height is not padding"
 	},
 	{
-		"file": "lib/fill-part-look.mjs",
+		"file": "lib/part-look-fit.mjs",
 		"find": "! [ 'button', 'a' ].includes( i.tag ) || ",
 		"replace": "",
 		"why": "any box is padded to its height"
@@ -168,7 +168,7 @@
 		"why": "a second spelling reads the part without its flags"
 	},
 	{
-		"file": "lib/fill-part-look.mjs",
+		"file": "lib/part-look-fit.mjs",
 		"find": "|| 'true' === s[ 'content:stacked' ] ||",
 		"replace": "||",
 		"why": "a two-line card's height is turned into one line's padding"

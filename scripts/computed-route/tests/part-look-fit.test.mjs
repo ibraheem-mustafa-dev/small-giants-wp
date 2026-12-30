@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { partCssWrites } from '../lib/fill-part-css.mjs';
 import { ruleMeets } from '../lib/part-look-fit.mjs';
-import { WIDTHS, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
+import { WIDTHS, buildLook, cssLooksOf, noSettingFor } from '../lib/fill-part-look.mjs';
 
 const at = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
 const ROUND = { color: 'rgb(20, 20, 20)', 'font-size': '16px', 'line-height': '24px', 'font-family': 'Outfit', 'font-weight': '400', 'letter-spacing': 'normal', 'text-transform': 'none', 'font-style': 'normal', cursor: 'auto' };
@@ -51,4 +51,17 @@ test( 'a setting holds a part\'s look only where its recorded rule names the ele
 	assert.equal( write( looks( bar ), { settings: kept( '.sgs-shop__bar' ) } ), '', 'a rule for this very place holds it' );
 	assert.equal( ruleMeets( { block: 'sgs/shop', selector: bar, recorded: MAIN[ 4 ] } ), 'over' );
 	assert.equal( ruleMeets( { block: 'sgs/shop', selector: bar, recorded: undefined } ), 'own' );
+} );
+
+const row = ( attr, property, part, extra = {} ) => ( { attr_name: attr, attr_type: 'object', css_property: property, css_element: part, css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null, ...extra } );
+const build = ( rows, reads, extra = {} ) => buildLook( { block: 'sgs/shop', rows, names: [ ...rows.map( ( r ) => r.attr_name ), ...( extra.units || [] ) ], locators: { anchors: {}, parts: Object.fromEntries( Object.keys( reads ).map( ( p ) => [ p, { from: 'page', match: {} } ] ) ) }, reads, ...extra } );
+const valueOf = ( out, attr ) => out.writes.find( ( w ) => w.attr === attr )?.value;
+
+test( 'a height is no padding on a control that holds a taller line than its own words and whose minimum height is written', () => {
+	const BAR = { 'font-size': '16px', 'line-height': '24px', height: '60px', 'decl:height': '60px', 'padding-top': '0px', 'padding-bottom': '0px', 'padding-left': '18px', 'padding-right': '18px' };
+	const reads = ( price ) => ( { bar: copy( 'p>0', BAR, 'button' ), price: copy( 'p>0>1', { 'font-size': price }, 'span' ) } );
+	const top = ( price, live ) => valueOf( build( [ row( 'barPadding', 'padding', 'bar' ) ], reads( price ), { bodyLineHeight: 1.5, liveSelectors: live } ), 'barPadding' ).desktop.top;
+	assert.equal( parseFloat( top( '20px', { bar: '.sgs-shop__bar' } ) || 0 ), 0, 'its minimum height keeps it as tall' );
+	assert.equal( top( '20px', {} ), '15px', 'half of 60 less the price\'s 30px line' );
+	assert.equal( top( '14px', { bar: '.sgs-shop__bar' } ), '18px', 'its own words are its tallest line' );
 } );

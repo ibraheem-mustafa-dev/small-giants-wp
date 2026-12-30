@@ -17,7 +17,8 @@
 //     written all the same.
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
-import { apartFromHolder } from './part-holder.mjs'; import { ownPointer } from './part-look-fit.mjs';
+import { apartFromHolder } from './part-holder.mjs';
+import { heightPadded, ownPointer, tallerInside } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
@@ -27,6 +28,7 @@ import { DEFAULT_PROPS } from '../../parity/lib/collect.mjs';
 import { RAW_PROPS, composite, rawPrimitive, resolveRow, shadowColourAttr } from './part-look-resolve.mjs';
 
 export { findPartsInPage } from './fill-part-look-page.mjs';
+export { heightPadded };
 
 export const WIDTHS = [ 1440, 768, 375 ];
 export const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
@@ -179,40 +181,6 @@ export function spacedBelow( instances, unheld ) {
 		return { ...i, styles: { ...i.styles, 'margin-bottom': `${ round( parseFloat( i.styles[ 'margin-bottom' ] ) + extra ) }px` } };
 	};
 	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( spaced ) ] ) );
-}
-
-// The copies of a control the draft states a height for (`height` or `min-height` in px, its padding equal above and below) with the
-// vertical padding that makes the block's own line box that tall: half of the height less the line box and the borders. The line box is
-// the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
-// A control already padded that tall, one that is not a button or link, or one that holds one piece of content above another
-// (`content:stacked`, lib/fill-part-look-page.mjs: more than one line) is as read.
-//
-// With `stretched` (a locator's `stretchPadded`), a button that states no height and is drawn taller than its own line, padding and
-// borders was stretched by its row: a button keeps its own line height and centres its content, so half the spare height goes above it
-// (to the whole px) and the rest below (down to the half px: a font's own line is usually a little taller than 1.2).
-export function heightPadded( instances, lineHeight = null, stretched = false ) {
-	const padded = ( i ) => {
-		const s = i.styles || {};
-		const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => /^([\d.]+)px$/.exec( String( s[ p ] ?? '' ).trim() )?.[ 1 ] ).find( Boolean );
-		const font = parseFloat( s[ 'font-size' ] );
-		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
-		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
-		const space = Math.floor( ( Number( stated ) - line - border ) / 2 );
-		const own = parseFloat( s[ 'line-height' ] ) || font * 1.2;
-		if ( stretched && ! stated && 'button' === i.tag && own && 'true' !== s[ 'content:stacked' ] ) {
-			const [ above, below ] = [ parseFloat( s[ 'padding-top' ] ) || 0, parseFloat( s[ 'padding-bottom' ] ) || 0 ];
-			const spare = ( parseFloat( s.height ) || 0 ) - own - border - above - below;
-			if ( spare >= PX_TOL ) {
-				const top = Math.round( above + spare / 2 );
-				return { ...i, styles: { ...s, 'padding-top': `${ top }px`, 'padding-bottom': `${ Math.floor( ( above + below + spare - top ) * 2 ) / 2 }px` } };
-			}
-		}
-		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || 'true' === s[ 'content:stacked' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
-			return i;
-		}
-		return { ...i, styles: { ...s, 'padding-top': `${ space }px`, 'padding-bottom': `${ space }px` } };
-	};
-	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( padded ) ] ) );
 }
 
 // A part whose locator marks its padding as drawn (`paddingDrawn`: the block pads it more than a browser pads a button, so
@@ -1033,7 +1001,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		};
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		const padded = ( r ) => ( loc.paddingDrawn ? drawnPadding( heightless ? heightPadded( readFrom( r ), bodyLineHeight ) : readFrom( r ) ) : heightPadded( instances, bodyLineHeight, loc.stretchPadded ) );
+		const taller = tallerInside( { reads, lineHeight: bodyLineHeight, held: !! liveSelectors?.[ part ] && !! controlHeight( instances ) } );
+		const padded = ( r ) => ( loc.paddingDrawn ? drawnPadding( heightless ? heightPadded( readFrom( r ), bodyLineHeight, false, taller ) : readFrom( r ) ) : heightPadded( instances, bodyLineHeight, loc.stretchPadded, taller ) );
 		for ( let [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, 'padding' === r.css_property && ( loc.paddingDrawn || heightless ) ? padded( r ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			if ( loc.noneWhenFolded && /^(margin|padding)/.test( stored.css_property ?? '' ) && ! stored.css_state ) {
 				inst = emptiedWhereFolded( inst, loc.noneWhenFolded, reads );
