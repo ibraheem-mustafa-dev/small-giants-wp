@@ -170,8 +170,21 @@
 	{"file": "lib/after-clone-register.mjs", "find": "! shown.has( `${ u.surface }|${ u.width }` ) ||", "replace": "", "why": "a thing that stands at one width only in an opening counts as answered there"},
 	{"file": "lib/after-clone-register.mjs", "find": "|| u.rows.some( ( r ) => asks( t, r.what ) && met( t, r ) ) );", "replace": ");", "why": "a difference seen in a view that was not compared is no ground against a cure"},
 	{"file": "lib/after-clone-register.mjs", "find": "\t\treturn there && (", "replace": "\t\treturn (", "why": "a view the thing does not stand in keeps it from being cured"},
-	{"file": "lib/after-clone-register.mjs", "find": "return !! t.state || RESTING.test( u.state );", "replace": "return false;", "why": "a page whose reading failed is no ground against a cure"},
 	{"file": "lib/after-clone-site.mjs", "find": "shops.some( ( [ k ] ) => only.includes( k ) )", "replace": "true", "why": "a run asked for the header alone does not say the filled basket was left shut"},
 	{"file": "lib/after-clone-site.mjs", "find": "|| own ||", "replace": "||", "why": "a draft whose basket is a page of its own is said to have a panel"},
-	{"file": "lib/after-clone-site.mjs", "find": "const missing = bagLeftShut( list, only );", "replace": "const missing = [];", "why": "the panel left shut never reaches the list of things to check by hand"}
+	{"file": "lib/after-clone-site.mjs", "find": "const missing = bagLeftShut( list, only );", "replace": "const missing = [];", "why": "the panel left shut never reaches the list of things to check by hand"},
+	{"file": "lib/after-clone-act.mjs", "find": "new Set( [ was, now ].flatMap(", "replace": "new Set( [ was ].flatMap(", "why": "a badge that stood still at the first reading and sways at the second counts as something the press did"},
+	{"file": "lib/after-clone-reach.mjs", "find": "export const notCompared = ( m ) => !! m.width && ! BESIDE.test( m.why );", "replace": "export const notCompared = ( m ) => !! m.width && /^(the reading failed|stopped part way)/.test( m.why );", "why": "a page still loading, or one that did not open, is no ground against a cure"},
+	{"file": "lib/after-clone-reach.mjs", "find": "!! m.width && ! BESIDE.test( m.why )", "replace": "!! m.width", "why": "a link that was not pressed counts as a view that was not compared"},
+	{"file": "lib/after-clone-register.mjs", "find": "|| ( ! u.holds && !! OPENS[ u.state.split( ',' )[ 0 ] ]?.test( t.state ) )", "replace": "", "why": "an opening that gave nothing at all is no ground against the views it would have held"},
+	{"file": "lib/after-clone-register.mjs", "find": "! u.holds || u.holds.some(", "replace": "!! u.holds && u.holds.some(", "why": "a view in which nothing was read is no ground against a cure"},
+	{"file": "lib/after-clone-own.mjs", "find": "side.length > 1 ? groups.get( n )", "replace": "side.length > 2 ? groups.get( n )", "why": "two cards side by side are never checked for standing level"},
+	{"file": "lib/after-clone-own.mjs", "find": "( two ? side : [ n ] ).forEach(", "replace": "( [ n ] ).forEach(", "why": "a pair that is not level is said twice"},
+	{"file": "lib/after-clone-own.mjs", "find": "/^(height|size)/.test( r.what ) ) || all.some( accounted ) ||", "replace": "/^(height|size)/.test( r.what ) ) || all.some( ( m ) => accounted( m ) || holdsLone( m, only ) ) ||", "why": "anything one side alone draws in a box hides the change of its height"},
+	{"file": "lib/after-clone-own.mjs", "find": "had < Math.min( above, below ) ? above + below - had : Math.min( above, below )", "replace": "above + below", "why": "a small thing in a large space answers for the whole growth of the space"},
+	{"file": "lib/after-clone-own.mjs", "find": "holds( k[ s ], i ) || over( k[ s ], i, 'y' ) > Math.min( k[ s ].h, i.h ) / 2 )", "replace": "holds( k[ s ], i ) )", "why": "a thing beside what both sides draw answers for the height of the box"},
+	{"file": "lib/after-clone-own.mjs", "find": "const [ paintD, paintC ] = partOf( draft, clone ) || partOf( clone, draft ) ? [] :", "replace": "const [ paintD, paintC ] =", "why": "a part read alone is given the ground of the other side's whole page"},
+	{"file": "lib/after-clone-own.mjs", "find": "other.root.h > 2 * one.root.h &&", "replace": "", "why": "a part read by itself on both sides never says its ground differs"},
+	{"file": "lib/after-clone-judge.mjs", "find": "if ( splitRuled( [ row ], [ e ] ).agreed.length ) {", "replace": "if ( true ) {", "why": "an entry about the colour of words agrees every difference"},
+	{"file": "lib/after-clone-judge.mjs", "find": "if ( e.textColour ) {", "replace": "if ( false ) {", "why": "a colour of words the register rules is listed as a difference"}
 ]

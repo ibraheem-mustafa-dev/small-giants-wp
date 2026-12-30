@@ -425,7 +425,7 @@ test( 'a check that leaves a stage, a view or a page without an answer says so, 
 	assert.deepEqual( partBy( whole ), [] );
 	assert.match( partBy( { ...whole, stages: { rows: [ { stage: 'walk', kind: 'crashed' } ] } } )[ 0 ], /^1 stage crashed/ );
 	assert.match( partBy( { ...whole, counts: { views: 9, viewsUnread: 2 } } )[ 0 ], /^2 of 11 views/ );
-	assert.match( partBy( { ...whole, notChecked: [ { surface: 'home', width: 1440, why: 'stopped part way: x' } ] } )[ 0 ], /1 opening: home at 1440/ );
+	assert.match( partBy( { ...whole, notCompared: [ { surface: 'home', width: 1440, opening: true, why: 'fonts did not load: x' } ] } )[ 0 ], /1 opening: home at 1440/ );
 	const args = { repo: 'r', client: 'c', build: temp( t ), stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
 	const r = await checkStage( { ...args, run: async ( cmd, argv ) => ( write( path.join( argv[ argv.indexOf( '--out' ) + 1 ], 'after-clone.json' ), { partly: [ '1 stage crashed' ], counts: { faults: 7, notChecked: 2 }, unseen: [], worse: null } ), { code: 3, tail: '' } ) } );
 	assert.equal( r.ok, true );
@@ -504,22 +504,37 @@ const tie = { surface: 'shop', name: '^total$', what: '^colour$' };
 
 test( 'an item is not called cured while a view it was recorded in was not read or not compared, and the view is named', () => {
 	const total = { name: 'Total', id: {} };
-	const lost = ( state, width, { items = [ total ], rows = [] } = {} ) => leftOpen( { surface: 'shop', state, width }, 'too much differs', { draft: { items }, clone: { items: [] } }, rows );
+	const lost = ( state, width, { items = [ total ] } = {} ) => leftOpen( { surface: 'shop', state, width }, 'too much differs', { draft: { items }, clone: { items: [ { name: 'Menu', id: {} } ] } } );
+	const nothing = ( state, surface = 'shop' ) => leftOpen( { surface, state, width: 375 }, 'a part of the page was still loading after 15 seconds' );
 	const met = ( ...at ) => [ { ...thing(), at: new Set( at ) } ];
 	const judged = ( blank, { things = met( 'rest|1440', 'rest|375' ), t = tie } = {} ) => judgeOne( [ t ], { things, blank: [ blank ], states: { shop: [ 'rest', 'after pressing "Show"' ] } } );
 	const folded = judged( lost( 'after pressing "Show"', 375 ), { things: met( 'rest|1440' ) } );
 	assert.equal( folded.verdict, 'could not be checked', 'at 375 it stands only in what that press opens' );
 	assert.match( folded.why, /shop at 375, after pressing "Show" \(too much differs\)/ );
-	assert.equal( judged( lost( 'after pressing "Show"', 375 ) ).verdict, 'cured', 'at rest at 375 it was compared' );
-	assert.equal( judged( lost( 'after pressing "Show"', 375, { rows: [ { name: 'Total', what: 'colour' } ] } ) ).verdict, 'could not be checked', 'it differs there' );
+	assert.equal( judged( lost( 'after pressing "Show"', 375 ) ).verdict, 'could not be checked', 'compared at rest at 375, but it stands in this view too and nobody looked at it there' );
 	assert.equal( judged( lost( 'after pressing "Show"', 375, { items: [ { name: 'Basket', id: {} } ] } ), { things: met( 'rest|1440' ) } ).verdict, 'cured', 'it does not stand there' );
 	assert.equal( judged( lost( 'rest', 768 ) ).verdict, 'could not be checked' );
 	assert.equal( judged( leftOpen( { surface: 'shop', state: 'rest', width: 768 }, 'the reading failed' ) ).verdict, 'could not be checked', 'nothing says what stood there' );
-	assert.equal( judged( leftOpen( { surface: 'home', state: 'rest', width: 768 }, 'the reading failed' ) ).verdict, 'cured', 'another page' );
+	assert.equal( judged( nothing( 'rest', 'home' ) ).verdict, 'cured', 'another page' );
+	for ( const state of [ 'after pressing "Show"', 'pressing', 'pointing', 'by keyboard', 'form' ] ) {
+		assert.equal( judged( nothing( state ) ).verdict, 'could not be checked', `its tie names no state, and nothing was read in: ${ state }` );
+	}
 	const pressing = { ...tie, state: 'after pressing' };
 	const opened = [ { ...thing( { states: [ 'after pressing "Show"' ] } ), at: new Set( [ 'after pressing "Show"|1440' ] ), states: new Set( [ 'after pressing "Show"' ] ) } ];
 	assert.equal( judged( lost( 'rest', 375 ), { things: opened, t: pressing } ).verdict, 'cured', 'it was not recorded at rest' );
 	assert.equal( judged( lost( 'after pressing "Show"', 375 ), { things: opened, t: pressing } ).verdict, 'could not be checked' );
+	assert.equal( judged( nothing( 'pressing' ), { things: opened, t: pressing } ).verdict, 'could not be checked', 'the whole opening its view belongs to gave nothing' );
+	assert.equal( judged( nothing( 'pointing' ), { things: opened, t: pressing } ).verdict, 'cured', 'an opening that never shows its state' );
+} );
+
+test( 'every view that gave nothing to compare is on the one list, whatever reason the reader gave, and what was only left undone in a view is not', ( t ) => {
+	const whys = [ 'a part of the page was still loading after 15 seconds', 'the page did not open: Timeout', 'fonts did not load: Inter', 'the draft did not open in this state: x', 'the reading failed: x', 'stopped part way: x', 'a reason nobody has thought of yet' ];
+	const beside = [ 'not pressed: Save', 'not pressed, as it would order: Pay', 'not opened: menu', 'past the most things pointed at on one page: x' ];
+	const missing = [ ...whys, ...beside ].map( ( w, i ) => ( { surface: 'basket', state: 'rest', width: 300 + i, why: w } ) );
+	const r = judged( folderOf( t, [ [ 'basket', 1440, 'rest', basket() ] ], { missing } ), [] );
+	assert.deepEqual( r.notCompared.map( ( m ) => m.why ), whys );
+	assert.equal( r.counts.viewsUnread, whys.length );
+	assert.match( partBy( { stages: { rows: [] }, ...r } ).join(), /^7 of 8 views were not compared/ );
 } );
 
 test( 'a tied item is cured when its thing was met with no open row, not cured while its difference stands, and cannot be checked while another row on that thing is open', () => {
@@ -913,6 +928,16 @@ test( 'a press after which things are gone says how many differ', () => {
 	assert.doesNotMatch( String( v ), /\(0 things/ );
 } );
 
+test( 'a thing that moves by itself in one of the two readings is no answer to a press; what changed beside it is', () => {
+	const strip = ( more ) => ( { ...text( 'Fresh when you order', 60 ), id: { block: 'strip', part: 'label' }, ...more } );
+	const rest = page1( text( 'Opening times', 10 ), strip( {} ) );
+	const drifts = page1( text( 'Opening times', 10 ), strip( { x: -200, moving: true } ) );
+	assert.equal( changed( rest, drifts ), '' );
+	assert.equal( changed( drifts, rest ), '' );
+	assert.match( changed( rest, page1( text( 'Opening times', 10 ), text( 'Closed today', 40 ), strip( { x: -200, moving: true } ) ) ), /1 things look different, first: words "Closed today"/ );
+	assert.match( changed( rest, page1( text( 'Opening times', 10 ), strip( { x: -200 } ) ) ), /1 things/, 'one that was moved by the press and rests is' );
+} );
+
 // --- what was not read
 
 test( 'everything left unpressed is named, each once with its count, however many there are', () => {
@@ -1212,6 +1237,43 @@ test( 'a pressable thing that paints nothing says another height and width of it
 	assert.deepEqual( kinds( step( 44 ), step( 44.5 ) ), [] );
 } );
 
+test( 'a colour of words the register says is not copied is listed as agreed where the clone shows the one it names, and nowhere else', () => {
+	const e = [ { id: 'B-13', node: '*', state: '*', property: 'text-colour', expected: { rule: 'bean-choice' }, textColour: { notCopied: [ '#6B655E', '#77716A' ], written: '#141414' }, reason: 'awful to read' } ];
+	const v = ( o ) => agreed( e, { kind: 'words', name: 'Free delivery', what: 'colour', draft: 'rgb(107, 101, 94)', clone: 'rgb(20, 20, 20)', ref: '', block: '', part: '', ...o }, { width: 375, state: 'after pressing "Menu"' } );
+	assert.deepEqual( v( {} ), { id: 'B-13', reason: 'awful to read' } );
+	assert.equal( v( { kind: 'field', what: 'hint', draft: 'rgb(119, 113, 106) 1', clone: 'rgb(20, 20, 20) 1' } )?.id, 'B-13' );
+	for ( const o of [ { clone: 'rgb(60, 60, 60)' }, { draft: 'rgb(180, 180, 180)' }, { kind: 'icon' }, { kind: 'box', what: 'ground' }, { what: 'weight' } ] ) {
+		assert.equal( v( o ), null, JSON.stringify( o ) );
+	}
+} );
+
+test( 'a box of another height is left out only where what is listed in it accounts for all of it, by its measured size', () => {
+	const cardOf = ( h, ...more ) => page1( text( 'Choose', 0 ), boxed( 'Polarised', 0, 100, 400, h, { ground: 'white' } ), at( text( 'Cuts glare', 120 ), 20, 200 ), ...more );
+	const small = ( h ) => at( { ...text( 'Popular', 150 ), h }, 20, 80 );
+	const heights = ( d, c ) => only( kinds( d, c ), /^height/ );
+	assert.deepEqual( heights( cardOf( 200 ), cardOf( 240, small( 15 ) ) ), [ 'height Polarised 200 > 240' ], 'the 15px word one side alone has does not make 40' );
+	assert.deepEqual( heights( cardOf( 60 ), cardOf( 85, small( 25 ) ) ), [], 'a word of 25px does' );
+	const beside = ( h ) => at( { ...text( 'Popular', 120 ), h }, 300, 80 );
+	assert.equal( only( kinds( cardOf( 60 ), cardOf( 85, beside( 20 ) ) ), /^(height Polarised 60 > 85|space below what is in it Polarised)/ ).length, 1, 'a thing beside what both sides draw takes up no height' );
+} );
+
+test( 'two things side by side are checked for standing level, and the pair is said once', () => {
+	const pair = ( rev, ...ys ) => page1( ...ys.flatMap( ( y, n ) => [ boxed( `Card ${ n }`, 220 * n, 100, 200, 300, { ground: 'red' } ), at( text( `Name ${ n }`, 120 ), 20 + 220 * n, 100 ), at( text( `£4${ n }`, y ), 20 + 220 * n, 40 ), ...( rev ? [ at( text( '6 reviews', 150 ), 40 + 220 * n, 80 ) ] : [] ) ] ) );
+	const said = ( d, c ) => only( kinds( d, c, none( { side: 'draft', name: 'reviews$' } ) ), /level/ );
+	assert.deepEqual( said( pair( true, 200, 200 ), pair( false, 170, 190 ) ), [ 'level with the others in its row £40 0 > -20' ] );
+	assert.deepEqual( said( pair( true, 200, 200 ), pair( false, 170, 170 ) ), [] );
+	assert.deepEqual( said( pair( true, 200, 220 ), pair( false, 170, 190 ) ), [] );
+} );
+
+test( 'a part read as its whole page on one side and by itself on the other is not given the page\'s ground', () => {
+	const part = ( root, look ) => ( { ...page1( boxed( '', 0, 0, 1440, 300, { ground: 'navy' } ), text( 'Contact us', 40 ) ), root: { ...root, look } } );
+	const alone = part( { x: 0, y: 0, w: 1440, h: 300 }, { ground: 'navy' } );
+	const whole = ( y, h ) => part( { x: 0, y, w: 1440, h }, { ground: 'white' } );
+	const said = ( d ) => only( kinds( d, alone ), /the whole of this part/ );
+	assert.deepEqual( said( whole( 0, 5000 ) ), [] );
+	assert.equal( said( whole( 0, 300 ) ).length, 1, 'both by themselves' );
+} );
+
 test( 'a box of another height with nothing in it that says why says it itself; not where what it grew by lies under a band both sides show', () => {
 	const bar = ( y, h, ...more ) => page1( boxed( 'Bar', 0, y, 1400, h, { ground: 'red' } ), at( text( 'Shop', 64 ), 490, 39 ), ...more );
 	assert.deepEqual( kinds( bar( 32, 85 ), bar( 0, 117 ) ), [ 'height Bar 85 > 117' ] );
@@ -1286,7 +1348,7 @@ test( 'a view that was taken and is no longer there is named: by its index entry
 	assert.deepEqual( absentViews( got ), [] );
 	assert.deepEqual( absentViews( got, ( x ) => 'b' !== x.state ).map( ( x ) => x.state ), [ 'b' ] );
 	assert.deepEqual( absentViews( { ...got, index: [ v( 'a' ) ] } ), [ { surface: 'shop', state: 'b', width: 1440 } ] );
-	assert.deepEqual( absentViews( { ...got, openings: [ ...got.openings, { surface: 'cart', kind: 'rest', width: 375 } ] } ), [ { surface: 'cart', state: 'rest', width: 375, whole: true } ] );
+	assert.deepEqual( absentViews( { ...got, openings: [ ...got.openings, { surface: 'cart', kind: 'rest', width: 375 } ] } ), [ { surface: 'cart', state: 'rest', kind: 'rest', width: 375, whole: true } ] );
 	assert.equal( absentViews( { ...got, index: [ v( 'a' ) ], times: [ { surface: 'shop', kind: 'press', width: 1440, views: 2 } ] } ).length, 1, 'a reading that kept only a count' );
 	const listed = { ...got, surfaces: [ 'shop', 'cart', 'blog' ] };
 	assert.deepEqual( absentViews( listed, undefined, ( x ) => 'blog' !== x ), [ { surface: 'cart', state: 'the whole page', width: null, unopened: true } ], 'a page of the list nothing opened; one a ruling leaves out is no gap' );
@@ -1301,7 +1363,7 @@ test( 'the result hands a person what it could not say itself, each kind with it
 	assert.doesNotMatch( say, /F2|solve/ );
 	assert.deepEqual( leftBy( {} ), [] );
 	const standing = LIMITS.map( ( l ) => l.why ).join( ' ' );
-	for ( const re of [ /less than 0.75px/, /two filters at once/, /reduced motion, dark mode, print/, /Chromium only/ ] ) {
+	for ( const re of [ /less than 0.75px/, /two filters at once/, /draws something between two things/, /see-through|lets it through/, /a label that is not drawn/, /reduced motion, dark mode, print/, /Chromium only/ ] ) {
 		assert.match( standing, re );
 	}
 } );

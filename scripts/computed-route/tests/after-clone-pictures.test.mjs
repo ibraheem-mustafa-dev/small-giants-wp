@@ -29,6 +29,12 @@ test( 'a picture laid at a share of its tile is as large as it is drawn, however
 	assert.deepEqual( held, behind );
 } );
 
+test( 'a picture whose own size a browser rounded down to whole pixels still fills its element, and one a good deal flatter does not', async () => {
+	const drawn = ( h ) => pictures( `<div style="width:300px;height:300px;background:#fcc;display:grid;place-items:center"><img src="data:image/svg+xml,${ encodeURIComponent( `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="${ h }"/>` ) }" alt="" style="width:110px;height:32px;object-fit:contain"></div>` );
+	assert.equal( ( await drawn( 31 ) )[ 0 ][ 2 ], 32 );
+	assert.equal( ( await drawn( 28 ) )[ 0 ][ 2 ], 28 );
+} );
+
 test( 'a picture that fills its tile, or repeats over it, is as large as the tile', async () => {
 	for ( const how of [ 'center / cover no-repeat', '0 0 / 50px repeat' ] ) {
 		assert.deepEqual( await pictures( `<div style="width:300px;height:300px;background:url('${ PICTURE }') ${ how }"></div>` ), [ [ 0, 300, 300 ] ], how );
@@ -177,6 +183,22 @@ test( 'every stop on the way down is drawn before the next, however long a drawn
 	}
 } );
 
+test( 'a picture fetched only once it is near is there before the page is read, however slowly it comes', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.route( 'http://slow.test/**', async ( route ) => {
+			await new Promise( ( r ) => setTimeout( r, route.request().url().endsWith( '.png' ) ? 2500 : 0 ) );
+			await route.fulfill( route.request().url().endsWith( '.png' ) ? { contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60"/>' }
+				: { contentType: 'text/html', body: '<body style="margin:0"><main><p>Careers</p><div style="height:6000px"></div><img loading="lazy" alt="" src="/tray.png" style="display:block"><p id="under">Gift cards</p><div style="height:900px"></div></main></body>' } );
+		} );
+		await page.goto( 'http://slow.test/' );
+		await settle( page );
+		assert.equal( await page.evaluate( () => document.querySelector( 'img' ).getBoundingClientRect().height ), 60 );
+	} finally {
+		await page.close();
+	}
+} );
+
 test( 'the page is counted a second time, kind by kind, leaving out what no visitor sees, and the reading agrees with it', async () => {
 	const page = await browser.newPage();
 	try {
@@ -209,8 +231,8 @@ test( 'a movement is let run to its end, however late a busy machine starts it',
 	}
 } );
 
-test( 'a menu that opens to the keyboard is read once it has finished coming in, however long that takes', async () => {
-	const menu = '<body style="margin:0"><style>nav{padding:20px}div{position:absolute;top:60px;width:200px;height:80px;background:rgb(255,255,255);border:1px solid;opacity:0;visibility:hidden;transition:opacity 1.6s linear}nav:focus-within div{opacity:1;visibility:visible}</style><main><h1>Our shop</h1><nav><a href="#a">Shop all</a><div><p>New in</p></div></nav></main></body>';
+for ( const [ how, script ] of [ [ 'by the page\'s look', '' ], [ 'by a script, a little later', '<script>addEventListener("focusin",()=>setTimeout(()=>{const d=document.querySelector("div");d.hidden=false;d.animate([{opacity:0},{opacity:1}],200)},170))</script>' ] ] ) test( `a menu that opens to the keyboard is read once it has finished coming in, however long that takes: ${ how }`, async () => {
+	const menu = script ? `<body style="margin:0"><style>nav{padding:20px}div{position:absolute;top:60px;width:200px;height:80px;background:rgb(255,255,255);border:1px solid}</style><main><h1>Our shop</h1><nav><a href="#a">Shop all</a><div hidden><p>New in</p></div></nav></main>${ script }</body>` : '<body style="margin:0"><style>nav{padding:20px}div{position:absolute;top:60px;width:200px;height:80px;background:rgb(255,255,255);border:1px solid;opacity:0;visibility:hidden;transition:opacity 1.6s linear}nav:focus-within div{opacity:1;visibility:visible}</style><main><h1>Our shop</h1><nav><a href="#a">Shop all</a><div><p>New in</p></div></nav></main></body>';
 	const pages = { draft: { page: await browser.newPage() }, clone: { page: await browser.newPage() } };
 	const open = async ( s ) => {
 		await pages[ s ].page.setContent( menu, { waitUntil: 'load' } );
