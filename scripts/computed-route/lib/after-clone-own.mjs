@@ -440,10 +440,14 @@ export function ownFaults( draft, clone ) {
 	const looks = [];
 	// A picture whose box has its own shape is drawn whole whichever way it is told to fit.
 	const whole = ( i ) => i.ratio && Math.abs( i.w / i.h / i.ratio - 1 ) < 0.02;
+	// A picture laid behind an element and one placed in it look the same: what is behind the first cannot be read, and a picture that is not there has its own row.
+	const behindPicture = ( prop, d, c ) => ( 'ground' === prop && [ d.ground, c.ground ].includes( 'under its picture' ) ) || ( 'picture' === prop && [ d.picture, c.picture ].includes( '' ) && [ d.picture, c.picture ].some( ( v ) => /^picture/.test( v ) ) );
+	// A disc looks the same however it is turned; what is on it is compared by itself.
+	const disc = ( i ) => 'box' === i.kind && ! i.picture && near( i.w, i.h, 1 ) && String( i.corners ).split( ' ' ).every( ( v ) => +v >= i.w / 2 - 1 ) && 1 === new Set( String( i.border ).split( ' / ' ) ).size;
 	for ( const [ d, c ] of pairs ) {
 		for ( const prop of new Set( [ ...Object.keys( d ), ...Object.keys( c ) ] ) ) {
 			const loose = d.roughly || c.roughly || d.moving || c.moving;
-			if ( PLACE.has( prop ) || undefined === d[ prop ] || undefined === c[ prop ] || ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) ) {
+			if ( PLACE.has( prop ) || undefined === d[ prop ] || undefined === c[ prop ] || ( 'hint' === prop && ( ! d.hint || ! c.hint ) ) || ( 'fit' === prop && whole( d ) && whole( c ) ) || behindPicture( prop, d, c ) || ( loose && /^(cut|corners|shadow|opacity)$/.test( prop ) ) || reads( prop, d[ prop ], c[ prop ] ) || solid( d[ prop ] ) === solid( c[ prop ] ) ) {
 				continue;
 			}
 			looks.push( { pair: [ d, c ], prop, from: d[ prop ] ?? '', to: c[ prop ] ?? '' } );
@@ -451,7 +455,7 @@ export function ownFaults( draft, clone ) {
 		if ( d.sig && c.sig && 'unread' !== d.sig && 'unread' !== c.sig && apart( d.sig, c.sig ) >= ( 'icon' === d.kind ? 0.09 : 0.07 ) ) {
 			looks.push( { pair: [ d, c ], prop: 'icon' === d.kind ? 'drawing' : 'picture shown', from: d.src || 'another drawing', to: c.src || 'another drawing', by: apart( d.sig, c.sig ) } );
 		}
-		if ( /^(box|picture)$/.test( d.kind ) && ! d.moving && ! c.moving && undefined !== d.turn && undefined !== c.turn && Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) > 0.5 ) {
+		if ( /^(box|picture)$/.test( d.kind ) && ! ( disc( d ) && disc( c ) ) && ! d.moving && ! c.moving && undefined !== d.turn && undefined !== c.turn && Math.min( Math.abs( d.turn - c.turn ), 360 - Math.abs( d.turn - c.turn ) ) > 0.5 ) {
 			looks.push( { pair: [ d, c ], prop: 'turn', from: `${ d.turn } degrees`, to: `${ c.turn } degrees` } );
 		}
 		if ( 'words' === d.kind && say( d.name ) !== say( c.name ) ) {
@@ -459,7 +463,8 @@ export function ownFaults( draft, clone ) {
 		}
 		// Hidden under something held to the window (a bar, a panel): what lies under it is only where the page stands. A bar one side draws has its own row.
 		const under = [ [ d, draft, only.draft ], [ c, clone, only.clone ] ].some( ( [ i, r, list ] ) => i.hidden && ! i.held && ( list.some( ( o ) => o.held && 'box' === o.kind ) || r.items.some( ( o ) => o.held && 'box' === o.kind && 'all' !== o.cut && over( o, i, 'x' ) > 0.5 && over( o, i, 'y' ) > 0.5 ) ) );
-		if ( !! d.hidden !== !! c.hidden && ! under ) {
+		// Only where it stands in one place on both sides: elsewhere the other place is what differs.
+		if ( !! d.hidden !== !! c.hidden && ! under && near( d.x, c.x, 3 ) && near( d.y, c.y, 3 ) ) {
 			looks.push( { pair: [ d, c ], prop: 'covered by something else', from: !! d.hidden, to: !! c.hidden } );
 		}
 	}
@@ -573,6 +578,11 @@ export function ownFaults( draft, clone ) {
 				knockOn++;
 				continue;
 			}
+			// It stands where the draft has it on the part: the box round it starts elsewhere, and says so itself.
+			if ( ! n.in.root && ! n[ k ].before && near( n.d[ k ] - root.d[ k ], n.c[ k ] - root.c[ k ], TOL ) ) {
+				knockOn++;
+				continue;
+			}
 			const why = spaceOwner( n, k, groups, only );
 			// Words set in the middle or to the end of the room they have move when they are another width; what is in the middle of a box that is another height does too.
 			const middle = near( off( n[ k ].lead ), off( n[ k ].trail ), 1 ) || near( n.d[ k ] + n.d[ AXES[ k ][ 1 ] ] / 2 - n.in.d[ k ] - n.in.d[ AXES[ k ][ 1 ] ] / 2, n.c[ k ] + n.c[ AXES[ k ][ 1 ] ] / 2 - n.in.c[ k ] - n.in.c[ AXES[ k ][ 1 ] ] / 2, 1 );
@@ -660,7 +670,9 @@ export function ownFaults( draft, clone ) {
 			const parts = list.filter( ( i ) => run.some( ( t ) => t === i || holds( t, i ) ) );
 			const text = [ ...new Set( parts.filter( ( i ) => 'words' === i.kind ).map( ( i ) => i.name ) ) ].join( ' / ' ).slice( 0, 200 );
 			const drawn = `${ head.kind } ${ Math.round( head.w ) } x ${ Math.round( head.h ) }${ text ? `: ${ text }` : head.name ? `: ${ head.name }` : '' }${ parts.length > 1 ? ` (${ parts.length } things)` : '' }`;
-			add( 'draft' === side ? [ head, null ] : [ null, head ], 'draft' === side ? 'missing on the clone' : 'not in the draft', 'draft' === side ? drawn : '', 'draft' === side ? '' : drawn );
+			// What the clone has of it names the block a missing thing belongs to.
+			const inside = 'draft' === side ? pairs.find( ( [ i, c ] ) => c.id?.block && holds( head, i ) )?.[ 1 ] : null;
+			add( 'draft' === side ? [ head, null ] : [ null, head ], 'draft' === side ? 'missing on the clone' : 'not in the draft', 'draft' === side ? drawn : '', 'draft' === side ? '' : drawn, inside ? evidence( inside ) : {} );
 			run = [];
 		};
 		inReading.forEach( ( [ i, alone ] ) => ( alone ? ( run.length && ( i.y - ( run.at( -1 ).y + run.at( -1 ).h ) > 40 ) && out(), run.push( i ) ) : out() ) );
@@ -668,6 +680,13 @@ export function ownFaults( draft, clone ) {
 	}
 	if ( Math.abs( draft.sideways - clone.sideways ) > TOL ) {
 		rows.push( { kind: 'page', region: 'page', name: 'the page', what: 'scrolls sideways', draft: draft.sideways, clone: clone.sideways, at: 0, ref: '', block: '', part: '' } );
+	}
+	// The part's own ground and, where each side has a ground of its own (a panel), its edge, corners and shadow.
+	const [ paintD, paintC ] = [ draft.root.look, clone.root.look ];
+	for ( const prop of paintD && paintC ? [ 'ground', 'border', 'corners', 'shadow' ] : [] ) {
+		if ( undefined !== paintD[ prop ] && undefined !== paintC[ prop ] && ! reads( prop, paintD[ prop ], paintC[ prop ] ) && solid( paintD[ prop ] ) !== solid( paintC[ prop ] ) ) {
+			rows.push( { kind: 'box', region: 'page', name: 'the whole of this part', what: prop, draft: paintD[ prop ], clone: paintC[ prop ], at: Math.round( draft.root.y ), box: [ draft.root, clone.root ].map( ( z ) => [ z.x, z.y, z.w, z.h ].map( Math.round ) ), ...evidence( { id: paintC.id } ) } );
+		}
 	}
 	// The page's own foot: the space under the last thing, where nothing above accounts for the height.
 	const kids = groups.get( root ) ?? [];

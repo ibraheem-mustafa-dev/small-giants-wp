@@ -326,10 +326,10 @@ function ringOf( id ) {
 }
 
 // Goes with the keyboard to one field, button and link of each kind.
-export async function focusTour( pages, first, { most = 24 } = {} ) {
+export async function focusTour( pages, { most = 24 } = {} ) {
 	const out = { views: [], left: [] };
 	const seen = new Set();
-	const list = ( await controlsOf( pages, first ) ).filter( ( v ) => v.d.field === v.c.field && ! v.d.off && ! v.c.off && ! seen.has( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) && seen.add( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) ).sort( ( a, b ) => b.d.field - a.d.field );
+	const list = ( await controlsOf( pages, await viewsOf( pages ) ) ).filter( ( v ) => v.d.field === v.c.field && ! v.d.off && ! v.c.off && ! seen.has( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) && seen.add( `${ v.d.tag }${ v.block }${ v.c.part }${ v.c.cls }` ) ).sort( ( a, b ) => b.d.field - a.d.field );
 	// A page that has seen the keyboard used shows its rings.
 	await both( ( s ) => pages[ s ].page.keyboard.press( 'Tab' ) );
 	list.slice( most ).forEach( ( v ) => out.left.push( v.d.words ) );
@@ -414,15 +414,20 @@ export async function followTour( pages, { start, trail = '', most = 10, never =
 	const seen = new Set();
 	const under = ( v ) => {
 		const [ to, now ] = [ v.c.href, pages.clone.page.url() ].map( ( u ) => ( URL.canParse( u ) ? new URL( u ) : null ) );
-		const place = to && now && to.origin === now.origin && ! to.hash && to.pathname.startsWith( pages.under ) && ! /log-?out|add-to-cart|remove_item|_wpnonce/i.test( to.href ) && ! never.test( v.d.words ) && ! never.test( v.c.words );
+		const place = to && now && to.origin === now.origin && ! to.hash && ( to.pathname.startsWith( pages.under ) || ( ! inPlace && ! v.d.leaves ) ) && ! /log-?out|add-to-cart|remove_item|_wpnonce/i.test( to.href ) && ! never.test( v.d.words ) && ! never.test( v.c.words );
 		const other = place && ( to.pathname !== now.pathname || ( ! v.d.leaves && to.search !== now.search ) );
 		return other && ! ( inPlace && ( v.d.leaves || '/' === pages.under ) ) ? `${ to.pathname }${ to.pathname === now.pathname ? to.search : '' }`.replace( /\d+/g, '#' ) : '';
 	};
 	const linked = async ( views ) => ( await controlsOf( pages, views ) ).map( ( v ) => ( { ...v, path: under( v ) } ) ).filter( ( v ) => v.path && ! seen.has( v.path ) );
 	const follow = async ( v, state ) => {
 		seen.add( v.path );
+		const was = pages.draft.page.url().split( /[?#]/ )[ 0 ];
 		await both( ( s ) => ( 'draft' === s ? pages.draft.page.evaluate( ( id ) => window.__pressed[ id ].click(), v.d.id ) : pages.clone.h.goto( v.c.href ) ) );
 		await pages.draft.page.waitForTimeout( 300 );
+		if ( pages.draft.page.url().split( /[?#]/ )[ 0 ] !== was ) {
+			// The draft went to another page too: that page is read as a surface of its own.
+			return null;
+		}
 		await atRest( pages );
 		await pages.reroot();
 		const views = await viewsOf( pages );
@@ -444,7 +449,7 @@ export async function followTour( pages, { start, trail = '', most = 10, never =
 			}
 			const state = `${ trail }after pressing "${ v.d.words }"`;
 			const views = await follow( v, state );
-			const inner = ( await linked( views ) ).find( ( x ) => ! names.includes( x.path ) );
+			const inner = views && ( await linked( views ) ).find( ( x ) => ! names.includes( x.path ) );
 			inner && await follow( inner, `${ state }, after pressing "${ inner.d.words }"` );
 		} catch ( e ) {
 			out.left.push( `${ path }: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 120 ) }` );

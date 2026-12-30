@@ -146,10 +146,27 @@ export async function settle( page, { scroll = true } = {} ) {
 }
 
 // In-page: the shape the mouse takes over each thing read.
-const pointers = () => window.__visitorSeen.map( ( e ) => {
-	const c = getComputedStyle( e ).cursor;
-	return /^(auto|default|text|initial)$/.test( c ) ? 'plain' : c;
-} );
+const pointers = () => {
+	const shape = ( e ) => {
+		const c = getComputedStyle( e ).cursor;
+		return /^(auto|default|text|initial)$/.test( c ) ? 'plain' : c;
+	};
+	// A link laid over the whole of the card it is in gives its own shape to everything in the card.
+	const sheets = [ ...document.querySelectorAll( 'a[href]' ) ].flatMap( ( a ) => {
+		const covers = ( c ) => 'absolute' === c.position && [ c.top, c.left, c.right, c.bottom ].every( ( v ) => 0 === parseFloat( v ) );
+		const whole = covers( getComputedStyle( a ) );
+		const z = whole || [ '::after', '::before' ].map( ( k ) => getComputedStyle( a, k ) ).some( ( c ) => 'none' !== c.content && covers( c ) );
+		let card = whole ? a.parentElement : z ? a : null;
+		while ( card && 'static' === getComputedStyle( card ).position ) {
+			card = card.parentElement;
+		}
+		return card && card !== a ? [ [ card, shape( a ) ] ] : [];
+	} );
+	return window.__visitorSeen.map( ( e ) => {
+		const own = shape( e );
+		return 'plain' === own ? sheets.find( ( [ card ] ) => card.contains( e ) )?.[ 1 ] ?? own : own;
+	} );
+};
 
 const PLACES = [ 'x', 'y', 'w', 'h' ];
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.

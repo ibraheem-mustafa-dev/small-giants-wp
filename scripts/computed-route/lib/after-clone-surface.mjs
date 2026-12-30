@@ -167,7 +167,7 @@ export async function runJob( browser, surface, job ) {
 			out.views.push( ...h.views );
 			0 === job.part && h.left.length && miss( 'pointing', `past the most things pointed at on one page: ${ h.left.slice( 0, 12 ).join( '; ' ) }` );
 			if ( 0 === job.part ) {
-				const f = await focusTour( pages, first );
+				const f = await focusTour( pages );
 				out.views.push( ...f.views );
 			}
 			return out;

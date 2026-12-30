@@ -49,8 +49,8 @@ export function agreed( entries, row, { width, state } ) {
 			continue;
 		}
 		const cls = e.block && blockClass( e.block );
-		const onNode = '*' === e.node || e.node === row.ref || ( String( e.node ).includes( '/' ) && blockClass( e.node ) === row.block );
-		const onBlock = ! e.block || ( ( cls === row.block || String( row.part ).startsWith( `${ cls }__` ) ) && partCovers( e.part, part ) ) || ( e.on && String( row.part ).includes( e.on ) );
+		const onNode = '*' === e.node || e.node === row.ref || ( String( e.node ).includes( '/' ) && ( blockClass( e.node ) === row.block || ( e.part && String( row.part ).startsWith( `${ blockClass( e.node ) }__` ) && ( partCovers( e.part, part ) || ( 'flex-wrap' === prop && part === e.part.replace( /s$/, '' ) ) ) ) ) );
+		const onBlock = ! e.block || ( ( cls === row.block || String( row.part ).startsWith( `${ cls }__` ) ) && partCovers( e.part, part ) ) || ( e.on && ( e.on === row.block || String( row.part ).includes( e.on ) ) );
 		const onPath = undefined === e.path || ( '' === e.path ? ! part : !! row.part && e.path.includes( row.part ) );
 		const said = String( row.name ).toLowerCase();
 		const named = ! m?.[ 2 ] || m[ 2 ].toLowerCase().split( /\s+/ ).every( ( w ) => said.includes( w ) );
@@ -58,10 +58,12 @@ export function agreed( entries, row, { width, state } ) {
 		// An entry about a thing's content covers the thing being there on one side only when it names the thing.
 		const there = 'content' === prop && !! m?.[ 2 ] && /^(missing|not in)/.test( row.what );
 		const pictured = 'content' === prop && ! m?.[ 2 ] && !! e.block && /^(picture|icon|image|mark|drawing)$/.test( row.kind ) && ( /^(drawing|picture shown)$/.test( row.what ) || ( 'size' === row.what && otherShape( row ) ) );
+		// A row that wraps where the draft slides: the sliding row is gone, and what was off its edge stands a line lower or is seen at all.
+		const wraps = 'flex-wrap' === prop && ( 'sliding row' === row.kind || 'not in the draft' === row.what || 'cut' === row.what || ( /^space (above|before)$/.test( row.what ) && Math.abs( row.clone - row.draft ) > 20 ) );
 		const inState = '*' === e.state || ( 'hover' === e.state ? hover : ! hover );
 		// An entry that says neither element nor name rules on a whole page, which a row of one thing is not.
 		const tied = '*' !== e.node || e.block || e.on || m?.[ 2 ];
-		if ( ! tied || ! onNode || ( ! onBlock && ! byName ) || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! there && ! pictured && ! ( props.includes( prop ) && ( 'size' !== row.what || coversSize( prop, row ) ) ) ) ) {
+		if ( ! tied || ! onNode || ( ! onBlock && ! byName ) || ! onPath || ! named || ! inState || ( e.widths && ! e.widths.includes( width ) ) || ( '*' !== prop && ! there && ! pictured && ! wraps && ! ( props.includes( prop ) && ( 'size' !== row.what || coversSize( prop, row ) ) ) ) ) {
 			continue;
 		}
 		const want = e.expected?.value;

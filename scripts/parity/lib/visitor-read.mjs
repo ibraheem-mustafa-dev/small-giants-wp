@@ -65,6 +65,8 @@ export function readVisitor( { full = false } = {} ) {
 		}
 		return ( Math.round( sum ) % 360 + 360 ) % 360;
 	};
+	// How a picture fills its room: a picture laid behind an element says it by the size given to it.
+	const fitOf = ( e, c ) => ( ! full || /^(IMG|VIDEO)$/.test( e.tagName ) ? c.objectFit : /cover|contain/.exec( c.backgroundSize )?.[ 0 ] );
 	// The box of a thing before its own turn: a square stood on its corner measures 1.4 times itself.
 	const placed = ( e, r ) => {
 		if ( ! full || ! ( turned( e, false ) % 90 ) ) {
@@ -91,7 +93,7 @@ export function readVisitor( { full = false } = {} ) {
 			}
 			line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 1.2 * parseFloat( getComputedStyle( e ).fontSize ) );
 		}
-		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) ) ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
+		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) && ! /url\(/.test( getComputedStyle( e ).backgroundImage ) ) ), ...( words ? { lead: +line.toFixed( 2 ) } : {} ) };
 	};
 	const TEXT_SKIP = /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE|TITLE)$/;
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );
@@ -250,9 +252,9 @@ export function readVisitor( { full = false } = {} ) {
 		const c = style( e );
 		// A frame on the picture itself and a frame on a box around it are the same frame: the picture is what lies inside it.
 		if ( 'picture' === kind && ( borders( c ).some( ( b ) => '0' !== b ) || 'none' !== shadow( c.boxShadow ) ) ) {
-			items.push( { kind: 'box', name: '', region: region( e ), ...round( r ), cut: cut( e, r ), ...look( e, r ), picture: '', opacity: ( +c.opacity ).toFixed( 2 ), ...more( e, r ) } );
+			items.push( { kind: 'box', name: '', region: region( e ), ...round( r ), cut: cut( e, r ), ...look( e, r ), picture: '', opacity: ( +c.opacity ).toFixed( 2 ), ...more( e, r ), ...( full ? { turn: turned( e, false ) } : {} ) } );
 			const [ t, R, b, l ] = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( s ) => px( c[ `border${ s }Width` ] ) );
-			items.push( { kind, name: e.getAttribute( 'alt' ) ?? '', region: region( e ), x: r.x + scrollX + l, y: r.y + scrollY + t, w: r.width - l - R, h: r.height - t - b, fit: c.objectFit, at: c.objectPosition, filter: c.filter, ...more( e, r ) } );
+			items.push( { kind, name: e.getAttribute( 'alt' ) ?? '', region: region( e ), x: r.x + scrollX + l, y: r.y + scrollY + t, w: r.width - l - R, h: r.height - t - b, fit: fitOf( e, c ), at: c.objectPosition, filter: c.filter, ...more( e, r ) } );
 			continue;
 		}
 		// A field with no box of its own shows only what is typed in it: to an eye that is a word.
@@ -280,7 +282,7 @@ export function readVisitor( { full = false } = {} ) {
 			name: ( label ? label : typed ? e.placeholder || e.getAttribute( 'aria-label' ) || e.name || e.type : e.getAttribute( 'alt' ) || e.textContent.replace( /\s+/g, ' ' ).trim() ).slice( 0, 60 ),
 			...( label ? { hinted: e.placeholder?.trim() ?? '' } : {} ),
 			...( typed ? { size: c.fontSize, weight: c.fontWeight, colour: c.color, pads: [ c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft ].map( ( v ) => +px( v ).toFixed( 1 ) ).join( ' ' ), hint: hint ? `${ hint.color } ${ hint.opacity }` : '', value: 'SELECT' === e.tagName ? e.selectedOptions[ 0 ]?.textContent.trim() ?? '' : '' } : {} ),
-			...( 'picture' === kind ? { fit: c.objectFit, at: c.objectPosition, filter: c.filter } : {} ),
+			...( 'picture' === kind ? { fit: fitOf( e, c ), at: c.objectPosition, filter: c.filter } : {} ),
 			...( 'icon' === kind ? { colour: inkColour( e ) } : {} ),
 		} );
 	}
@@ -328,6 +330,18 @@ export function readVisitor( { full = false } = {} ) {
 	if ( full ) {
 		window.__visitorSeen = seen;
 	}
-	const whole = full ? { root: round( top.getBoundingClientRect() ), screen: [ innerWidth, innerHeight, Math.round( scrollY ) ] } : {};
+	// The part's own ground, edge and shadow: its own, or those of what covers the whole of it.
+	const ownLook = () => {
+		const r = top.getBoundingClientRect();
+		let e = top;
+		while ( e && ! fill( e ).colour && ! fill( e ).image ) {
+			e = [ ...e.children ].find( ( k ) => {
+				const q = k.getBoundingClientRect();
+				return Math.abs( q.width - r.width ) < 3 && Math.abs( q.height - r.height ) < 3;
+			} );
+		}
+		return e ? { id: named( e ), ...look( e, r ) } : { id: named( top ), ground: behind( top ) };
+	};
+	const whole = full ? { root: { ...round( top.getBoundingClientRect() ), look: ownLook() }, screen: [ innerWidth, innerHeight, Math.round( scrollY ) ] } : {};
 	return { ...whole, items, height: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
