@@ -324,3 +324,12 @@ test( 'MUST FAIL: a button drawn taller than its line with no stated height take
 	assert.deepEqual( padding( copy( 'a' ), true ), [ '0px', '1px' ] );
 	assert.deepEqual( padding( copy( 'button', { height: '18px' } ), true ), [ '0px', '1px' ] );
 } );
+
+test( 'MUST FAIL: a column the draft states as a share of its row is that share on a setting that holds a typed length, per device too, and px on a slider', () => {
+	const share = 'calc((100% - 40px) * 0.4255)';
+	const reads = { ...GRID_READS(), sidebar: keyed( 'body:0>main:0>aside:1', at( { ...SIDE, 1440: { ...SIDE[ 1440 ], 'track:share': share } } ) ) };
+	const of = ( over ) => writeOf( run( [ row( 'sgsSidebarWidth', 'width', 'sidebar', over ) ], reads, { liveSelectors: LIVE } ), 'sgsSidebarWidth' ).value;
+	assert.deepEqual( of( { attr_type: 'object', tier_shape: 'tier_object' } ), { desktop: share } );
+	assert.deepEqual( of( { attr_type: 'object', tier_shape: 'tier_object', inspector_control_type: 'RangeControl' } ), { desktop: 477 } );
+	assert.deepEqual( writeOf( run( columnRows, GRID_READS(), { liveSelectors: LIVE } ), 'sgsSidebarWidth' ).value, { desktop: '477px' }, 'a fixed column stays its px' );
+} );

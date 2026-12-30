@@ -381,9 +381,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {
 					return '100%';
 				}
-				// A column the draft states as a share of its row is written as that share where the setting holds a typed length;
+				// A column the draft states as a share of its row is written as that share where the setting holds a typed length, one per device included;
 				// a number or slider setting holds the px read.
-				if ( stated.share && 'string' === row.attr_type && ! SLIDERS.has( row.inspector_control_type ) ) {
+				if ( stated.share && ( 'string' === row.attr_type || 'tier_object' === row.tier_shape ) && ! SLIDERS.has( row.inspector_control_type ) ) {
 					return stated.share;
 				}
 				if ( ! PX.test( stated.text ) ) {
