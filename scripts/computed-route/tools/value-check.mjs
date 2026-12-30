@@ -141,13 +141,15 @@ async function run( o ) {
 	let filling = '';
 	let results = { before: {}, after: {} };
 	const unseen = [];
+	const lookless = new Set();
 	const reread = [];
 	if ( ! same ) {
 		for ( const side of new Set( [ ...befores, after ] ) ) {
 			o.reread && reread.push( ...await rereadSide( { store, side, clients, log } ) );
 			const missed = await prepareSideLooks( { store, side, clients, log } );
-			missed.length && unseen.push( { what: `the default look of ${ missed.join( ', ' ) }`, why: 'none could be built, so a value that rests on it is not told apart from a default' } );
+			missed.forEach( ( m ) => lookless.add( m ) );
 		}
+		lookless.size && unseen.push( { what: `the default look of ${ [ ...lookless ].join( ', ' ) }`, why: 'none could be built, so a value that rests on it is not told apart from a default' } );
 		const load = await machineLoad();
 		const t1 = Date.now();
 		const sides = befores.map( ( side ) => ( { name: 'before', side, clients: pairs.filter( ( p ) => p.before === side ).map( ( p ) => p.client ) } ) );

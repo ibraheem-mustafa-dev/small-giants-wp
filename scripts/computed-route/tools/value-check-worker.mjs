@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fillValues, plantedFault, tokensOf } from '../lib/fill-diff.mjs';
-import { importFrom } from '../lib/value-run.mjs';
+import { importFrom, routeOf } from '../lib/value-run.mjs';
+import { steadyRoute } from '../lib/value-steady.mjs';
 
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
 const [ mode, dir, client, surface, outFile ] = process.argv.slice( 2 );
@@ -26,7 +27,8 @@ async function reread() {
 	const { savedInventoryOf } = await importFrom( dir, 'lib/skeleton-saved-inventory.mjs' );
 	const replay = path.join( build, 'intake', 'replay' );
 	const record = ! fs.existsSync( replay ) || ! fs.readdirSync( replay ).length;
-	const r = spawnSync( process.execPath, [ path.join( dir, 'scripts', 'computed-route', 'intake.mjs' ), client, '--repo', dir, ...( record ? [ '--record' ] : [] ) ], { stdio: [ 'ignore', 'inherit', 'inherit' ], env: process.env } );
+	const steady = `import { steadyRoute } from ${ JSON.stringify( new URL( '../lib/value-steady.mjs', import.meta.url ).href ) }; steadyRoute( ${ JSON.stringify( routeOf( dir ) ) } );`;
+	const r = spawnSync( process.execPath, [ '--import', `data:text/javascript,${ encodeURIComponent( steady ) }`, path.join( dir, 'scripts', 'computed-route', 'intake.mjs' ), client, '--repo', dir, ...( record ? [ '--record' ] : [] ) ], { stdio: [ 'ignore', 'inherit', 'inherit' ], env: process.env } );
 	if ( r.status ) {
 		throw new Error( `intake of ${ client } ended with ${ r.status }` );
 	}
@@ -61,6 +63,7 @@ async function propose( allowed ) {
 }
 
 async function fill() {
+	process.env.SGS_VALUE_STEADY && steadyRoute( routeOf( dir ) );
 	const [ { fillSurface }, { surfaceReach }, { serveDraft, assertDraftPage } ] = await Promise.all( [ importFrom( dir, 'fill.mjs' ), importFrom( dir, 'site-run.mjs' ), importFrom( dir, 'lib/draft.mjs' ) ] );
 	const entry = readJson( path.join( build, 'surfaces.json' ) )[ surface ];
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );

@@ -5,7 +5,8 @@
 //   records/<client>/  the clone records and draft every side reads (freezeRecords)
 //   rows/<client>.json  every difference the clone's own last comparison saved (lib/value-agreed.mjs judges them again)
 //   sides/<id>/        one version of the code with the records laid under sites/, named by the hash of its files
-//   reads/             the draft readings (lib/fill-read-cache.mjs), shared by every side: a reading taken by other reading code is never reused
+//   steady-reads/      the draft readings (lib/fill-read-cache.mjs), shared by every side: a reading taken by other reading code is never reused,
+//                      and each is taken with the page's dice fixed (lib/value-steady.mjs)
 //   values/<key>/      what Fill wrote per surface, keyed by the code Fill can run, the records and the framework database
 import fs from 'node:fs';
 import os from 'node:os';
@@ -187,7 +188,7 @@ export function pruneSides( store, inUse, keep = KEEP_SIDES ) {
 
 export const sideEnv = ( { store, dir, db = frameworkDb(), env = process.env } ) => {
 	const modules = env.SGS_NODE_PATH || path.join( mainCheckout( REPO ), 'plugins', 'sgs-blocks', 'node_modules' );
-	const out = { ...env, SGS_NO_SITE: '1', SGS_DRAFT_READS_DIR: path.join( store, 'reads' ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
+	const out = { ...env, SGS_NO_SITE: '1', SGS_VALUE_STEADY: '1', SGS_DRAFT_READS_DIR: path.join( store, 'steady-reads' ), SGS_FRAMEWORK_DB: db, SGS_NODE_PATH: modules, NODE_PATH: modules, PYTHONIOENCODING: 'utf-8', SGS_VALUE_SIDE: dir };
 	delete out.SGS_LOOK_BUILD;
 	return out;
 };
@@ -305,4 +306,5 @@ export async function fillSides( { store, sides, items, jobs = null, fresh = fal
 	return { results: out, stats };
 }
 
-export const importFrom = ( dir, file ) => import( pathToFileURL( path.join( dir, ROUTE_IN, file ) ).href );
+export const routeOf = ( dir ) => path.join( dir, ROUTE_IN );
+export const importFrom = ( dir, file ) => import( pathToFileURL( path.join( routeOf( dir ), file ) ).href );
