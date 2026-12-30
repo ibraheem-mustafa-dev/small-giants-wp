@@ -585,7 +585,7 @@ export async function fillSurface( o ) {
 		const ticks = buyboxTickWrites( { nodes, flat, refOf, facts, idxFor, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), rootComponent: intakeParts.rootComponent } );
 		result.writes.push( ...ticks.writes );
 		result.notes.push( ...ticks.notes );
-		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, sentViews: formSent.views, snapshot, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
+		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, sentViews: formSent.views, snapshot, rawSnapshot, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
 		result.unmapped.push( ...formSent.notes.map( ( reason ) => ( { node: '', block: 'sgs/form', property: 'sent view', value: '', slot: '', reason } ) ) );
 		result.writes.push( ...forms.writes );
 		result.unmapped.push( ...forms.unmapped );
