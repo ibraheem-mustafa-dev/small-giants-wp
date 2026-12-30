@@ -1053,22 +1053,22 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ".sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-brighten .sgs-choice-flow__summary-image",
+   "selector": ".sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-brighten .sgs-choice-flow__summary-image",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ".sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-deepen .sgs-choice-flow__summary-image",
+   "selector": ".sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-deepen .sgs-choice-flow__summary-image",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ".sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-dim .sgs-choice-flow__summary-image",
+   "selector": ".sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-dim .sgs-choice-flow__summary-image",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ".sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-media.is-effect-soften .sgs-choice-flow__summary-image",
+   "selector": ".sgs-choice-flow--layout-showcase :is(.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media).is-effect-soften .sgs-choice-flow__summary-image",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1315,6 +1315,11 @@
    "file": "plugins/sgs-blocks/src/blocks/form/saved-progress/style.css",
    "selector": ".sgs-form-review__edit:hover",
    "reason": "the review card Edit button's hover fill: fixed surface tint, no setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form__progress-step:disabled",
+   "reason": "a step marker later than the current step takes the plain cursor as fixed behaviour; view.js disables it, not a look setting"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/form/style.css",
@@ -2910,6 +2915,11 @@
    "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
    "selector": "body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "body.sgs-shop-filters-plain dialog.sgs-shop-filters:modal .sgs-shop-filters__sheet-footer",
+   "reason": "the plain drawer's footer spans the sheet; layout of an open drawer, no setting"
   },
   {
    "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
