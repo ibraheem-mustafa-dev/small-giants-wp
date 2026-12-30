@@ -82,7 +82,7 @@ test( 'MUST FAIL: the command exits 1 on an open leftover and 0 on a run with no
 	assert.equal( check( { unmapped: [] } ).status, 0 );
 } );
 
-test( 'MUST FAIL: a site run records a failed `complete` stage while a Fill leaves something over, and a clean one when it does not', async () => {
+test( 'MUST FAIL: a site run records what a Fill leaves over as a count on a `complete` stage that did its work, and none when nothing is left', async () => {
 	const { completeStage } = await import( '../site-run.mjs' );
 	const stage = async ( report ) => {
 		const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'left-' ) );
@@ -92,10 +92,10 @@ test( 'MUST FAIL: a site run records a failed `complete` stage while a Fill leav
 		return { dir, notes };
 	};
 	const open = await stage( { unmapped: [ row( 'something open' ) ] } );
-	assert.deepEqual( open.notes.map( ( n ) => [ n[ 0 ], n[ 1 ], n[ 2 ] ] ), [ [ 'k', 'complete', false ] ] );
+	assert.deepEqual( open.notes.map( ( n ) => [ n[ 0 ], n[ 1 ], n[ 2 ], n.at( -1 ).left ] ), [ [ 'k', 'complete', true, 1 ] ] );
 	assert.match( open.notes[ 0 ][ 4 ], /1 leftover\(s\).*sgs\/x box color/ );
 	assert.equal( JSON.parse( fs.readFileSync( path.join( open.dir, 'leftovers.json' ), 'utf8' ) ).length, 1 );
-	assert.equal( ( await stage( { unmapped: [] } ) ).notes[ 0 ][ 2 ], true );
+	assert.equal( ( await stage( { unmapped: [] } ) ).notes[ 0 ].at( -1 ).left, 0 );
 	assert.deepEqual( ( await stage( null ) ).notes, [] );
 } );
 

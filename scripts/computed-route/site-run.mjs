@@ -100,7 +100,7 @@ import { savedInventoryOf, servedInventoryOf } from './lib/skeleton-saved-invent
 import { staleSavedInventories, staleSavedReason, rereadStale } from './lib/saved-inventory-reread.mjs';
 import { openRunSession, readEnv } from './lib/wp-run-session.mjs';
 import { isContentOnlySurface, isUnwalkedWooPage, wooContentRole } from './lib/site-build-plan.mjs';
-import { walkChecked } from './lib/site-check-openers.mjs';
+import { completenessOf, freshWalk, leftOver } from './lib/run-result.mjs';
 import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run-opener-row.mjs';
@@ -395,16 +395,17 @@ export function gateChainArgs( { surface, gateDir, client, site, built } ) {
 // `startedAt` (`started`, a clock reading), `waitedSeconds` the part of it spent queuing for the run's lock or a build's turn (`waited`, ms); a stage that failed carries its class (`failureClass`:
 // the error's own, else classed from the message, lib/failure-class.mjs); a stage that did not run is { ok: true, skipped: <reason>, seconds: 0 }
 // (it did not fail, and it did not run). A stage that has nothing to do by design (`na`: a shell copy has no draft surface of its own to
-// apply, WooCommerce keeps its own page's content) also carries `notApplicable: true`, which --strict does not count as a gap.
-export function stageRecord( { ok, ms = 0, detail = null, skipped = null, na = false, failureClass: own = null, started = null, waited = 0 } ) {
+// apply, WooCommerce keeps its own page's content) also carries `notApplicable: true`, which --strict does not count as a gap. `left`: how many
+// findings a stage that did its work counted beside the result (lib/run-result.mjs::leftOver); it never fails the run.
+export function stageRecord( { ok, ms = 0, detail = null, skipped = null, na = false, failureClass: own = null, started = null, waited = 0, left = null } ) {
 	return skipped
 		? { ok: true, skipped, seconds: 0, ...( na ? { notApplicable: true } : {} ), ...( detail ? { detail } : {} ) }
-		: { ok, ...( null === started ? {} : { startedAt: new Date( started ).toISOString() } ), seconds: Math.round( ms / 1000 ), ...( null === started ? {} : { waitedSeconds: Math.round( waited / 1000 ) } ), ...( detail ? { detail } : {} ), ...( ok ? {} : { failureClass: failureClass( detail, own ) } ) };
+		: { ok, ...( null === started ? {} : { startedAt: new Date( started ).toISOString() } ), seconds: Math.round( ms / 1000 ), ...( null === started ? {} : { waitedSeconds: Math.round( waited / 1000 ) } ), ...( detail ? { detail } : {} ), ...( null === left ? {} : { left } ), ...( ok ? {} : { failureClass: failureClass( detail, own ) } ) };
 }
 
-// The printed line of a stage: `ok`, `FAIL` or `skip`, the surface, the stage, its seconds and its detail or skip reason.
+// The printed line of a stage: `ok`, `FAIL`, `skip` or `left` (it did its work and counted something left over), the surface, the stage, its seconds and its detail or skip reason.
 export function stageLine( key, stage, record ) {
-	const label = record.skipped ? 'skip' : record.ok ? 'ok  ' : 'FAIL';
+	const label = record.skipped ? 'skip' : ! record.ok ? 'FAIL' : record.left ? 'left' : 'ok  ';
 	const why = record.skipped ?? record.detail;
 	return `${ label } ${ key } ${ stage } ${ record.seconds }s${ why ? ` - ${ why }` : '' }`;
 }
@@ -441,13 +442,14 @@ export async function completeStage( { key, out, states, note, url = null, tree 
 			fs.writeFileSync( path.join( out, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
 			fs.writeFileSync( path.join( out, UNHELD_FILE ), JSON.stringify( unheldLooks( open ), null, 1 ) );
 		}
-		open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from, open.length ? leftoverDetail( open ) : 'nothing left over' );
+		// What is left over is a finding about the clone, counted beside the run's result; a check that throws did not do its work and fails it.
+		open && note( key, COMPLETE_STAGE, true, Date.now() - from, open.length ? leftoverDetail( open ) : 'nothing left over', null, false, null, { left: open.length } );
 	} catch ( e ) {
 		note( key, COMPLETE_STAGE, false, Date.now() - from, String( e.message || e ).slice( 0, 600 ) );
 	}
 }
 
-// The completeness check of every surface a run filled, after its last stage: a run that built its pages reads them, the surfaces side by
+// The completeness check of every surface in `runs` (lib/run-result.mjs::completenessOf), after the run's last stage: a run that reached the built pages (`built`) reads them, the surfaces side by
 // side on the reader's own page pool.
 export async function completeRuns( { runs, built, note, open = builtReader, stage = completeStage } ) {
 	let reader = null;
@@ -649,9 +651,9 @@ async function siteRun( argv, openRecord ) {
 	const marks = stageMarks( build, site );
 	const save = () => fs.writeFileSync( path.join( dir, 'status.json' ), `${ JSON.stringify( status, null, 2 ) }\n` );
 	// `skipped`: why the stage did not run (it is recorded ok, with the reason, and printed `skip`); `na`: it has nothing to do by design.
-	// `timing`: when the stage started and how long it queued ({ started, waited }); without it the stage ended now and queued for nothing.
-	const note = ( key, stage, ok, ms, detail, skipped = null, na = false, failureClass = null, { started = Date.now() - ms, waited = 0 } = {} ) => {
-		const record = stageRecord( { ok, ms, detail, skipped, na, failureClass, started, waited } );
+	// `timing`: when the stage started, how long it queued and what it counted as left over ({ started, waited, left }); without it the stage ended now and queued for nothing.
+	const note = ( key, stage, ok, ms, detail, skipped = null, na = false, failureClass = null, { started = Date.now() - ms, waited = 0, left = null } = {} ) => {
+		const record = stageRecord( { ok, ms, detail, skipped, na, failureClass, started, waited, left } );
 		( status[ key ] ||= {} )[ stage ] = record;
 		// A stage that failed, or was held, stays marked until it ends well (lib/stage-mark.mjs).
 		( ! skipped || na ) && marks.end( key, stage, ok, detail );
@@ -705,6 +707,8 @@ async function siteRun( argv, openRecord ) {
 
 	const stepper = surfaceStepper( { stages, note, start: marks.start } );
 	const filledRuns = [];
+	// Every page the run went on with after its Fill step, with its newest Fill, filled in this run or not: the completeness check's list.
+	const reachedPages = [];
 	// The Fill folder of every surface this run may write the site from: its site-wide files are applied after the builds (settingsStage).
 	const siteRuns = new Map();
 	const execFor = ( key ) => async ( stage, cmd, args, env, onChild ) => {
@@ -856,7 +860,8 @@ async function siteRun( argv, openRecord ) {
 			return void note( key, 'build', false, 0, `held, so nothing was built or applied: ${ partial }` );
 		}
 		siteRuns.set( key, out );
-		// FR-48-122: what Fill left over fails the run, named; the surface's later stages still run.
+		// FR-48-122: what the page's newest Fill left over is counted beside the run's result.
+		reachedPages.push( { key, out, states: entry.states, url: liveUrl } );
 		if ( stages.includes( 'fill' ) ) {
 			filledRuns.push( { key, out, states: entry.states, url: liveUrl } );
 		}
@@ -1104,14 +1109,12 @@ async function siteRun( argv, openRecord ) {
 			return note( key, 'walk', true, 0, null, none, true );
 		}
 		const parity = path.join( build, 'qa', 'parity' );
-		// A walk whose live element is absent fails instead of passing (lib/site-check-openers.mjs::walkAbsent).
-		await step( 'walk', async () => walkChecked( path.join( parity, 'out', key, 'report.json' ), await exec( 'walk', 'node', walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), { SGS_DRAFT_URL: await liveDraftUrl( entry, ctx.walkUrl ), SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ).catch( ( e ) => {
-			// The walker exits 1 for open differences; the report is what counts.
-			if ( fs.existsSync( path.join( parity, 'out', key, 'report.json' ) ) ) {
-				return `report written (${ String( e.message ).slice( 0, 200 ) })`;
-			}
-			throw e;
-		} ) ) );
+		// The page's earlier report goes before the walk starts, so only this walk's own report is read; a walk whose live element is absent fails
+		// (lib/run-result.mjs::freshWalk, lib/site-check-openers.mjs::walkAbsent).
+		await step( 'walk', async () => freshWalk( {
+			reportFile: path.join( parity, 'out', key, 'report.json' ),
+			walk: async () => exec( 'walk', 'node', walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), { SGS_DRAFT_URL: await liveDraftUrl( entry, ctx.walkUrl ), SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ),
+		} ) );
 	}
 
 	// The apply stage of one surface: apply.mjs --surfaces <key> --write, on the surface's post or, for a template copy that builds its own
@@ -1422,7 +1425,8 @@ async function siteRun( argv, openRecord ) {
 		await proposer.close();
 	}
 	const builtFrom = ( key ) => ( builtTrees.has( key ) ? path.join( REPO, builtTrees.get( key ) ) : null );
-	await completeRuns( { runs: filledRuns.map( ( r ) => ( { ...r, tree: builtFrom( r.key ) } ) ), built: stages.includes( 'build' ) || stages.includes( 'apply' ), note } );
+	const complete = completenessOf( { stages, pages: reachedPages } );
+	await completeRuns( { runs: complete.runs.map( ( r ) => ( { ...r, tree: builtFrom( r.key ) } ) ), built: complete.built, note } );
 	// What a person decides on after the run (never a failure): the layout no setting holds, and the controls drawn under 44px.
 	const gapsLine = layoutGapsLine( filledRuns );
 	gapsLine && console.log( gapsLine );
@@ -1459,6 +1463,8 @@ async function siteRun( argv, openRecord ) {
 	// --strict: a stage that did not run counts as a failure of the run, and the run lists each one.
 	strict && problems.skipped.forEach( ( l ) => console.log( `strict: not run: ${ l }` ) );
 	problems.failed.forEach( ( l ) => console.log( `failed: ${ l }` ) );
+	const left = leftOver( status );
+	left.pages && console.log( `left over, not a failure: ${ left.total } on ${ left.pages } page(s), listed in status.json as "left"` );
 	const classes = Object.entries( failureCounts( status ) );
 	classes.length && console.log( `failure classes: ${ classes.map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }` );
 	return runExit( status, { strict } );

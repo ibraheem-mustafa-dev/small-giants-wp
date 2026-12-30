@@ -127,7 +127,7 @@ test( 'MUST FAIL: a walk whose every run was refused measured nothing and fails;
 	assert.equal( walkUnmeasured( { runs: [ { state: 'open', width: 375, untriggered: { draft: 'x', live: 'x' }, pairs: { '(state)': { diffs: [ { key: 'nothing-to-trigger' } ] } } } ] } ), null );
 } );
 
-test( 'MUST FAIL: the walk step fails on an absent live element and passes its answer on otherwise, and site-run uses it', () => {
+test( 'MUST FAIL: the walk step fails on an absent live element and passes its answer on otherwise, and site-run uses it through freshWalk', () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'walk-' ) );
 	const file = path.join( dir, 'report.json' );
 	fs.writeFileSync( file, JSON.stringify( { runs: [ run( { 'gen-x-0': { draft: shown, live: { missing: true } } } ) ] } ) );
@@ -138,7 +138,7 @@ test( 'MUST FAIL: the walk step fails on an absent live element and passes its a
 	fs.writeFileSync( file, JSON.stringify( { runs: [ run( { 'gen-x-0': { draft: shown, live: shown } } ), { state: 'auto-scrolled', width: 768, refused: { draft: null, live: 'not at rest after a fresh load: scroll: 0,4 at rest, 0,0 now' }, pairs: { '(state)': { diffs: [] } } } ] } ) );
 	assert.equal( walkChecked( file, 'report written' ), 'report written; 1 state run not measured, left as open rows: auto-scrolled @ 768 (live not at rest after a fresh load: scroll: 0,4 at rest, 0,0 now)' );
 	const siteRun = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
-	assert.ok( siteRun.includes( "await step( 'walk', async () => walkChecked( path.join( parity, 'out', key, 'report.json' ), await exec( 'walk'," ) );
+	assert.ok( siteRun.includes( "await step( 'walk', async () => freshWalk( {" ) );
 	const siteCheck = fs.readFileSync( path.join( HERE, '..', 'site-check.mjs' ), 'utf8' );
 	assert.ok( siteCheck.includes( 'for ( const r of missingModalRows( rows, loaded.flatMap( ( x ) => x.parts.modals ) ) ) {' ) );
 	assert.ok( siteCheck.includes( 'loaded.filter( ( x ) => x.openers ).forEach( ( x ) => items.push( ...deadOpeners( rows, { key: x.key, url: x.finalUrl, ...x.openers } ) ) );' ) );

@@ -116,5 +116,5 @@ test( 'MUST FAIL: site-run.mjs records its run, and its builds hand the lock the
 	assert.match( source, /openRecord\( \{ dir, client, site, jobs, stages, widths, surfaces: keys\.length, commit: commitOf\( REPO \), versions: versions\.record \} \);/ );
 	assert.ok( source.includes( "step( 'build', ( waits ) => exclusive( () => " ) );
 	assert.equal( source.match( /\n\t\t\} \), waits \) \)/g ).length, 1 );
-	assert.match( source, /stageRecord\( \{ ok, ms, detail, skipped, na, failureClass, started, waited \} \)/ );
+	assert.match( source, /stageRecord\( \{ ok, ms, detail, skipped, na, failureClass, started, waited, left \} \)/ );
 } );
