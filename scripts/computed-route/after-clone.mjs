@@ -11,6 +11,7 @@
 // first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
 // a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
 // newest whole run and every run since. --rejudge judges the saved views again, without a browser.
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -27,6 +28,8 @@ import { gather, itemsFor, judgeItems } from './lib/after-clone-register.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
+// Which rules judged the presses: they are judged while they are read, so two runs with other rules cannot be set side by side there.
+const PRESS_RULES = crypto.createHash( 'sha1' ).update( fs.readFileSync( path.join( HERE, 'lib', 'after-clone-act.mjs' ), 'utf8' ).replace( /\r/g, '' ) ).digest( 'hex' ).slice( 0, 12 );
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 const writeJson = ( f, v ) => fs.writeFileSync( f, `${ JSON.stringify( v, null, '\t' ) }\n` );
 
@@ -116,7 +119,7 @@ export async function read( args, log = console.log ) {
 	await Promise.all( browsers.map( async ( b ) => ( await b )?.close() ) );
 	await site.close();
 	const seconds = Math.round( ( Date.now() - started ) / 1000 );
-	writeJson( path.join( args.out, 'read.json' ), { client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, missing, times } );
+	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), index, rows, missing, times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
@@ -172,7 +175,20 @@ export function judged( folder, entries, sizesWas = null ) {
 		return ! e;
 	} );
 	const faults = oneEach( open );
-	return { client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
+}
+
+// The clone of the last result beside the clone now, view by view, by the same rules that set draft beside clone (`gotWorse`).
+function cloneThen( folder, was, out, index, sameRules ) {
+	const files = ( list ) => new Map( list.map( ( v ) => [ viewKey( v ), v.file ] ) );
+	const [ a, b ] = [ files( was.index ), files( index ) ];
+	const open = ( dir, file ) => readView( path.join( dir, 'views', `${ file }.json.gz` ) );
+	const changesIn = ( k ) => {
+		const [ then, now ] = [ open( folder, a.get( k ) ), open( out, b.get( k ) ) ];
+		const beside = ( x, y ) => ( { ...y, draft: x.clone, clone: y.clone } );
+		return ! then.base === ! now.base ? viewFaults( { ...beside( then, now ), ...( now.base ? { base: beside( then.base, now.base ) } : {} ) } ).rows : null;
+	};
+	return { changesIn, sameRules };
 }
 
 // The site the newest run of the client wrote to.
@@ -184,7 +200,7 @@ export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries ) : null ) );
-	const { index, things, sizes, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ) );
+	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ) );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
@@ -196,7 +212,7 @@ export async function judge( args, log = console.log ) {
 	result.unseen = walk.unseen;
 	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
 	for ( const [ name, folder, was ] of [ [ 'worse', args.was, last[ 0 ] ], [ 'worseThanReference', args.reference, last[ 1 ] ] ] ) {
-		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index } ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
+		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index }, cloneThen( folder, was, args.out, index, was.rules === rules ) ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
 	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
@@ -205,7 +221,7 @@ export async function judge( args, log = console.log ) {
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
 	for ( const [ said, w ] of [ [ 'the last clone', result.worse ], [ 'the fixed reference', result.worseThanReference ] ] ) {
-		w && log( w.unread ? `against ${ said }: not compared, ${ w.unread }` : `against ${ said } (${ w.against.from }): ${ w.rows.length } new, worse or wrong in another way, ${ w.readingsCured } readings cured, ${ w.notCompared.length } not compared this time, ${ w.otherState.length } read in another state` );
+		w && log( w.unread ? `against ${ said }: not compared, ${ w.unread }` : `against ${ said } (${ w.against.from }): ${ w.rows.length } new, worse or wrong in another way, ${ w.readingsCured } readings cured, ${ w.notTheSite.length } changed only in how they were read, ${ w.notCompared.length } not compared this time, ${ w.otherState.length } read in another state` );
 	}
 	return result;
 }

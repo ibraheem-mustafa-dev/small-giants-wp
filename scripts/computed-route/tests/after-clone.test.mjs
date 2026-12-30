@@ -311,6 +311,18 @@ test( 'an agreed difference that covers more than last time is said; one on a pa
 const ok = ( o ) => ( { ok: true, startedAt: '2026-01-02T10:00:00Z', ...o } );
 const runOf = ( status, stages = [ 'fill', 'build', 'apply', 'walk' ] ) => [ { stamp: 's', run: { stages, surfaces: Object.keys( status ), endedAt: 'x' }, status } ];
 
+test( 'a fault that appears while the clone draws the same is a changed reading, not a changed site; a clone that changed is still said', () => {
+	const at = { surface: 'p', width: 1440, state: 'rest', kind: 'words', region: 'page', ref: '', block: '', part: '', at: 300 };
+	const result = ( rows ) => ( { surfaces: [ 'p' ], index: [ { surface: 'p', width: 1440, state: 'rest', kind: 'rest' } ], notChecked: [], agreed: [], faults: oneEach( rows.map( ( r ) => ( { ...at, ...r } ) ) ) } );
+	const [ was, now ] = [ result( [ { name: 'Old', what: 'colour', draft: 'red', clone: 'blue' } ] ), result( [ { name: 'Buy', what: 'height', draft: '20', clone: '24' } ] ) ];
+	const run = ( changes ) => gotWorse( was, now, { changesIn: () => changes } );
+	assert.deepEqual( [ run( [] ).rows.length, run( [] ).notTheSite.length, run( [] ).readingsCured ], [ 0, 1, 0 ] );
+	const moved = run( [ { ...at, name: 'Buy', what: 'height', draft: '20', clone: '24' }, { ...at, name: 'Old', what: 'colour', draft: 'blue', clone: 'red' } ] );
+	assert.deepEqual( [ moved.rows.length, moved.notTheSite.length, moved.readingsCured ], [ 1, 0, 1 ] );
+	const pressed = [ result( [] ), result( [ { name: 'Menu', what: 'what pressing it opens', draft: 'opens a', clone: 'opens nothing' } ] ) ];
+	assert.deepEqual( [ true, false ].map( ( sameRules ) => gotWorse( ...pressed, { changesIn: () => [], sameRules } ).rows.length ), [ 1, 0 ] );
+} );
+
 test( 'a stage that crashed, was refused or never ran is a row of its own, and names which', () => {
 	const h = runHealth( runOf( { shop: { fill: ok(), build: ok(), apply: { ok: false, detail: 'refused: the page is not at rest' } }, cart: { fill: { ok: false, detail: 'TypeError: x is undefined' } } } ), () => null );
 	const kinds = ( surface ) => h.rows.filter( ( r ) => r.surface === surface ).map( ( r ) => `${ r.stage }: ${ r.kind }` );

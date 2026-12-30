@@ -98,23 +98,44 @@ function notCompared( was, now ) {
 	return [ ...groups.values() ].map( ( g ) => ( { surface: g.surface, width: g.width, states: g.whole ? [ 'every state' ] : g.states, why: why( g ) } ) );
 }
 
+// Whether the clone itself changed at a fault: one of `changes` (the faults of the clone last time beside the clone now, in one view) is about
+// the same thing and the same kind of value. Without one, the page is as it was and only how it is read, or what the draft showed, changed.
+const LAYOUT = /^(space |height$|width$|size$|columns$|lines|moves when)/;
+const kindOf = ( what ) => ( LAYOUT.test( what ) ? 'layout' : LIST.test( what ) || 'words' === what ? 'list' : what );
+export function cloneChanged( changes, fault ) {
+	return changes.some( ( c ) => ( kindOf( c.what ) === kindOf( fault.what ) || LIST.test( c.what ) ) && ( ( fault.name && c.name === fault.name ) || ( c.kind === fault.kind && Math.abs( c.at - fault.at ) < 60 ) ) );
+}
+// What a press led to is judged while it is read, so it can be judged again only by reading again.
+const PRESSED = /^what pressing it /;
+
 // `was` and `now`: results of after-clone.mjs::judged ({ faults, index, surfaces, notChecked, agreed }). Returns
 // { rows: [ { …fault, change: 'new' | 'worse' | 'other', was } ], cured, notCompared, otherState, firstTime, agreedRise, against }.
-export function gotWorse( was, now ) {
+// `changesIn( key )`: the faults of the clone last time beside the clone now in one view, or null where they cannot be read; `sameRules`: whether
+// both runs were read by the same press rules. What changed with the clone unchanged goes in `notTheSite`, not in `rows`.
+export function gotWorse( was, now, { changesIn = () => null, sameRules = true } = {} ) {
 	const signs = new Map( was.index.map( ( v ) => [ keyOf( v ), v.sign ] ) );
 	const shared = new Set( now.index.map( keyOf ).filter( ( k ) => signs.has( k ) ) );
 	const other = now.index.filter( ( v ) => shared.has( keyOf( v ) ) ).map( ( v ) => ( { surface: v.surface, width: v.width, state: v.state, why: otherState( signs.get( keyOf( v ) ), v.sign ) } ) ).filter( ( v ) => v.why );
 	const unlike = new Set( other.map( keyOf ) );
 	const [ a, b ] = [ byView( atoms( was.faults ) ), byView( atoms( now.faults ) ) ];
 	const changed = [];
+	const unmoved = [];
 	let cured = 0;
 	for ( const k of shared ) {
 		const { found, gone } = matched( a.get( k ) ?? [], b.get( k ) ?? [] );
-		cured += gone.length;
+		let changes;
+		const site = ( f ) => {
+			if ( PRESSED.test( f.what ) ) {
+				return sameRules;
+			}
+			changes = undefined === changes ? changesIn( k ) : changes;
+			return null === changes || cloneChanged( changes, f );
+		};
+		cured += gone.filter( site ).length;
 		for ( const n of b.get( k ) ?? [] ) {
 			const w = found.get( n );
 			const change = w ? worsened( w, n ) : 'new';
-			change && changed.push( { ...n, change, was: w ? `${ w.draft } -> ${ w.clone }` : null, unlike: unlike.has( k ) } );
+			change && ( site( n ) ? changed : unmoved ).push( { ...n, change, was: w ? `${ w.draft } -> ${ w.clone }` : null, unlike: unlike.has( k ) } );
 		}
 	}
 	const rows = [];
@@ -127,5 +148,5 @@ export function gotWorse( was, now ) {
 	const counted = ( list ) => new Map( ( list ?? [] ).map( ( e ) => [ e.id, Object.entries( e.views ?? {} ).filter( ( [ k ] ) => shared.has( k ) ).reduce( ( t, [ , n ] ) => t + n, 0 ) ] ) );
 	const before = counted( was.agreed );
 	const agreedRise = [ ...counted( now.agreed ) ].filter( ( [ id, n ] ) => n > ( before.get( id ) ?? 0 ) ).map( ( [ id, n ] ) => ( { id, was: before.get( id ) ?? 0, now: n, pages: now.agreed.find( ( e ) => e.id === id ).pages, examples: now.agreed.find( ( e ) => e.id === id ).examples } ) );
-	return { against: { when: was.when, site: was.site, from: was.from }, viewsCompared: shared.size, rows, readingsCured: cured, notCompared: notCompared( was, now ), otherState: other, firstTime: now.index.length - shared.size, agreedRise };
+	return { against: { when: was.when, site: was.site, from: was.from }, viewsCompared: shared.size, rows, notTheSite: oneEach( unmoved ).map( ( { unlike: _u, ...r } ) => r ), readingsCured: cured, notCompared: notCompared( was, now ), otherState: other, firstTime: now.index.length - shared.size, agreedRise };
 }
