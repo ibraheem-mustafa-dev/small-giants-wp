@@ -1,4 +1,4 @@
 [
-	{ "id": "reviews-section", "reason": "the product's reviews show only once it has reviews (Spec 48 FR-48-137)", "side": "draft", "on": "sgs-product-reviews",
+	{ "id": "reviews-section", "reason": "the product's reviews are drawn only once it has some", "unchecked": true, "side": "draft", "on": "sgs-product-reviews",
 		"covers": [ { "kind": "words", "name": "Based on", "id": { "block": "sgs-product-reviews" } } ], "not": [ { "kind": "words", "name": "Details", "id": { "block": "sgs-product-main" } } ] }
 ]

@@ -260,6 +260,9 @@ export const comeIn = async ( go ) => {
 };
 
 const PLACES = [ 'x', 'y', 'w', 'h' ];
+// A thing on its way in or over to another look has not reached its end: its words, colours and see-through are watched with its place.
+const LOOKS = [ 'name', 'opacity', 'colour', 'ground', 'border', 'shadow' ];
+export const changing = ( now, was ) => PLACES.some( ( p ) => Math.abs( now[ p ] - was[ p ] ) > 0.2 ) || LOOKS.some( ( p ) => now[ p ] !== was[ p ] );
 // Reads until two readings agree; what still moves after that is marked, and its place takes no part.
 export async function readPage( page, { looks = true, quick = false } = {} ) {
 	await page.evaluate( runPanels );
@@ -270,7 +273,7 @@ export async function readPage( page, { looks = true, quick = false } = {} ) {
 		await page.waitForTimeout( quick ? 120 : 250 );
 		now = await page.evaluate( readVisitor, { full: true } );
 		const level = was.items.length === now.items.length;
-		const moving = level ? now.items.filter( ( n, k ) => PLACES.some( ( p ) => Math.abs( n[ p ] - was.items[ k ][ p ] ) > 0.2 ) ) : now.items;
+		const moving = level ? now.items.filter( ( n, k ) => changing( n, was.items[ k ] ) ) : now.items;
 		if ( level && ( ! moving.length || i >= 5 ) ) {
 			moving.forEach( ( n ) => ( n.moving = true ) );
 			now.moving = moving.length;

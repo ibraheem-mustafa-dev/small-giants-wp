@@ -104,8 +104,12 @@ export function readVisitor( { full = false } = {} ) {
 			return {};
 		}
 		let held = false;
-		for ( let x = e; x && x !== top; x = x.parentElement ) {
-			held = held || 'fixed' === getComputedStyle( x ).position;
+		// In a panel or row that scrolls, how much of a thing shows says only how far the panel is scrolled and how tall what stands over it is.
+		let rolls = false;
+		for ( let x = e; x && x !== document.body && ! held; x = x.parentElement ) {
+			const c = getComputedStyle( x );
+			held = x !== top && 'fixed' === c.position;
+			rolls = rolls || ( x !== e && ( ( /auto|scroll/.test( c.overflowY ) && x.scrollHeight > x.clientHeight + 2 ) || ( /auto|scroll/.test( c.overflowX ) && x.scrollWidth > x.clientWidth + 2 ) ) );
 		}
 		let line = 0;
 		if ( words ) {
@@ -116,7 +120,10 @@ export function readVisitor( { full = false } = {} ) {
 			}
 			line = Math.max( line, parseFloat( getComputedStyle( x ).lineHeight ) || 1.2 * parseFloat( getComputedStyle( e ).fontSize ) );
 		}
-		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) && ! /url\(/.test( getComputedStyle( e ).backgroundImage ) ) ), ...( words ? { lead: +line.toFixed( 2 ), room: roomOf( e, r ) } : {} ) };
+		// What is pressed there, where no ground or line of its own shows its size: a visitor still meets it by pointing, and it sets the row's height.
+		const press = words && e.closest( 'a[href],button,[role=button],[role=tab],label,summary' );
+		const bare = press && top.contains( press ) && 'inline' !== getComputedStyle( press ).display && ! paints( press ) ? press.getBoundingClientRect() : null;
+		return { n: seen.push( e ) - 1, id: named( e ), above: above( e ), held, ...( rolls ? { rolls } : {} ), hidden: covered( e, r ), ...( e.naturalWidth ? { ratio: +( e.naturalWidth / e.naturalHeight ).toFixed( 3 ) } : {} ), turn: turned( e, ! ( e.offsetWidth && ! words && ! /^(IMG|VIDEO)$/.test( e.tagName ) && ! /url\(/.test( getComputedStyle( e ).backgroundImage ) ) ), ...( words ? { lead: +line.toFixed( 2 ), room: roomOf( e, r ) } : {} ), ...( bare ? { press: [ bare.x + scrollX, bare.y + scrollY, bare.width, bare.height ].map( ( v ) => +v.toFixed( 1 ) ) } : {} ) };
 	};
 	const TEXT_SKIP = /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE|TITLE)$/;
 	const style = ( e, pseudo ) => getComputedStyle( e, pseudo );

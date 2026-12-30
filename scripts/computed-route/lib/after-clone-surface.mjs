@@ -181,7 +181,7 @@ export async function runJob( browser, surface, job, more = null ) {
 			const f = await followTour( pages, { start, trail: member ? 'signed in, ' : '', point: 1440 === width ? 8 : 0 } );
 			out.views.push( ...f.views );
 			f.left.length && miss( member ? 'signed in' : 'parts of the page', `not opened: ${ f.left.join( '; ' ) }` );
-			member && miss( 'signed in: pressing', 'the pages of a signed-in customer are read as they open and, at 1440px, pointed at; nothing on them is pressed, which would change the customer' );
+			member && miss( 'signed in: pressing', 'on the pages of a signed-in customer only the menu and the links that open its own parts (orders, addresses, a list, one order) are pressed; every other button there would change the customer and is not' );
 			return out;
 		}
 		if ( 'point' === kind ) {

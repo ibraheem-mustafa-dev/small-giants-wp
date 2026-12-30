@@ -24,6 +24,9 @@ export const LIMITS = [
 	{ state: 'pointing', why: 'pointing at things is read at 1440px only: phones and tablets have no mouse, so a look on hover that is wrong at a narrower window is not seen' },
 	{ state: 'by keyboard', why: 'the ring round what the keyboard reaches is read at 1440px only, on one thing of each kind' },
 	{ state: 'opened lists', why: 'the list a drop-down field opens, a date picker and the browser\'s own error bubbles are drawn by the browser and cannot be read' },
+	{ state: 'small differences', why: 'a place, space or size that differs by less than 0.75px is not listed: no eye sees it, and a browser rounds that much by itself' },
+	{ state: 'two choices together', why: 'each control is pressed by itself, on the page as it opens: two filters at once, or a search and a filter that leave nothing to show, are not read' },
+	{ state: 'other settings of the device', why: 'reduced motion, dark mode, print, a phone on its side and other window heights are not read' },
 	{ state: 'other browsers', why: 'the pages are read in Chromium only, not in Safari or Firefox' },
 	{ state: 'movement', why: 'a movement is read by where it ends: its speed and its path are not compared' },
 ].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
@@ -69,6 +72,34 @@ export function readAs( alone, index, load ) {
 	return best ? viewKey( best.v ) : null;
 }
 
+// The views the reading was asked for and does not hold: an opening that gave none and says no reason, a view an opening read that the index does
+// not name, and a view the index names that is not on the disk (`there`: whether its file is). `got`: read.json.
+export function absentViews( got, there = () => true ) {
+	const nameOf = ( o ) => o.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', member: 'signed in', parts: 'parts of the page' }[ o.kind ] ?? o.kind;
+	const keyOf = ( o ) => [ o.surface, o.kind, o.width ].join( '|' );
+	const out = ( got.index ?? [] ).filter( ( v ) => ! there( v ) ).map( ( v ) => ( { surface: v.surface, state: v.state, width: v.width } ) );
+	const took = new Map();
+	( got.times ?? [] ).forEach( ( t ) => ( took.get( keyOf( t ) ) ?? took.set( keyOf( t ), [] ).get( keyOf( t ) ) ).push( t ) );
+	const same = ( a, b ) => keyOf( a ) === keyOf( b ) && ( a.state ?? '' ) === ( b.state ?? '' ) && ( a.part ?? 0 ) === ( b.part ?? 0 );
+	( got.openings ?? [] ).filter( ( o ) => ! ( took.get( keyOf( o ) ) ?? [] ).some( ( t ) => same( t, o ) ) ).forEach( ( o ) => out.push( { surface: o.surface, state: nameOf( o ), width: o.width, whole: true } ) );
+	const held = new Map();
+	( got.index ?? [] ).forEach( ( v ) => ( held.get( keyOf( v ) ) ?? held.set( keyOf( v ), [] ).get( keyOf( v ) ) ).push( v.state ) );
+	for ( const [ key, all ] of took ) {
+		const left = [ ...held.get( key ) ?? [] ];
+		const asked = all.flatMap( ( t ) => t.read ?? Array( t.views ?? 0 ).fill( null ) );
+		const gone = asked.filter( ( s ) => null !== s ).filter( ( s ) => {
+			const i = left.indexOf( s );
+			i < 0 || left.splice( i, 1 );
+			return i < 0;
+		} );
+		// A reading that kept only how many views an opening gave says how many are gone, not which.
+		const unnamed = Math.max( 0, asked.filter( ( s ) => null === s ).length - left.length );
+		const [ surface, kind, width ] = key.split( '|' );
+		out.push( ...[ ...gone, ...Array.from( { length: unnamed }, ( _, i ) => `${ nameOf( { kind } ) }, view ${ i + 1 } of ${ unnamed } gone` ) ].map( ( state ) => ( { surface, state, width: Number( width ) } ) ) );
+	}
+	return out;
+}
+
 // The list for a person to work through: one row a page and reason, with every state and width it covers.
 export function toCheck( missing ) {
 	const out = new Map();
@@ -90,3 +121,13 @@ export function toCheck( missing ) {
 const UNCOUNTED = { surface: 'every page', state: 'every state', width: null, why: 'this reading carries no second count of what the page shows, so a kind of thing the reader is blind to on both sides would not be told: read the pages again' };
 // What no reading can say, with a line of its own for a folder read without the page's own count (after-clone-count.mjs).
 export const limitsOf = ( counted ) => ( counted ? LIMITS : [ UNCOUNTED, ...LIMITS ] );
+const many = ( n, one, more = `${ one }s` ) => `${ n } ${ 1 === n ? one : more }`;
+// What the result itself leaves to a person, folded with the rest: the pages whose basket is filled anew at each opening, the register's items
+// with no answer, the stages that crashed or never ran, what each agreed ruling took out, and the values that differ where nothing is seen to.
+export const leftBy = ( { baskets = [], items = [], stages = null, agreed = [], unseen = [] } ) => [
+	...baskets.map( ( surface ) => ( { surface, state: 'the filled basket', width: null, why: 'the basket is filled anew each time a page is opened, so what it holds, and its order number, can differ from one opening and one run to the next' } ) ),
+	...items.filter( ( i ) => 'could not be checked' === i.verdict ).map( ( i ) => ( { surface: [ i.surfaces ?? i.surface ?? 'every page' ].flat().join( ', ' ) || 'every page', state: i.id, width: null, why: `an item of the registers that could not be checked: ${ i.why ?? i.note ?? '' }` } ) ),
+	...( stages?.rows ?? [] ).filter( ( r ) => 'no such stage' !== r.kind ).map( ( r ) => ( { surface: r.surface, state: r.stage, width: null, why: `a stage of the run that crashed, refused or never ran: ${ r.kind }${ r.why ? `, ${ r.why }` : '' }` } ) ),
+	...agreed.map( ( a ) => ( { surface: 'every page', state: a.id, width: null, why: `taken out as agreed, so nobody looked at it: ${ a.reason }: ${ many( a.rows, 'reading' ) } on ${ many( Object.keys( a.pages ).length, 'page' ) }` } ) ),
+	...( unseen.length ? [ { surface: 'every page', state: 'values nobody sees', width: null, why: `${ many( unseen.length, 'computed value' ) } differ where nothing was seen to, ${ unseen.filter( ( u ) => 'dropped' === u.change ).length } of them dropped (the result's own list, unseen): each is a value of the draft's no rule explains` } ] : [] ),
+];

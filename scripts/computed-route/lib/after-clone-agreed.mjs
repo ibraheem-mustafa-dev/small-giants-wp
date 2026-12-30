@@ -8,7 +8,9 @@
 //   name       the thing's words                                    on       its block, part and element ("block part ref"), as a pattern
 //   line       all the words on its line, read across               notOn    as `on`, and must not match
 //   apart      true: there is nothing for it on the other side at all, so it is taken out, with everything in it, before the two sides are paired
-//   what       the kind of difference (rows only)                   kind     words, box, field, picture, icon, control …
+//   what       the kind of difference (rows only)                   now      what the clone has (rows only), as a pattern
+//   unchecked  true: no ruling but a gap: the clone holds nothing to draw it with yet, so it is left out of the list and handed to a person
+//   kind     words, box, field, picture, icon, control …
 //   surfaces   the pages it holds for                               numbers  true: the two sides differ in their figures only
 //   pence      true: the two sides write one price, with and without ".00"
 //   whole      true: the whole page is left out by the ruling, so it is neither opened nor a gap (with `surfaces` only)
@@ -36,7 +38,7 @@ const hit = ( pattern, text ) => ! pattern || new RegExp( pattern, 'iu' ).test( 
 const figures = ( v ) => String( v ).replace( /\d[\d,]*(\.\d+)?/g, '#' );
 const whole = ( v ) => String( v ).replace( /\.00\b/g, '' );
 const holds = ( e, { surface, kind, name, on, line, what, draft, clone } ) =>
-	hit( e.surfaces, surface ) && hit( e.kind, kind ) && hit( e.name, name ) && hit( e.on, on ) && ! ( e.notOn && hit( e.notOn, on ) ) && hit( e.line, line ) && hit( e.what, what )
+	hit( e.surfaces, surface ) && hit( e.kind, kind ) && hit( e.name, name ) && hit( e.on, on ) && ! ( e.notOn && hit( e.notOn, on ) ) && hit( e.line, line ) && hit( e.what, what ) && hit( e.now, clone )
 	&& ( ! e.numbers || ( figures( draft ) === figures( clone ) && /\d/.test( draft ) ) )
 	&& ( ! e.pence || ( String( draft ) !== String( clone ) && whole( draft ) === whole( clone ) ) );
 
