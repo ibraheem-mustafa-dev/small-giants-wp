@@ -23,7 +23,7 @@ const SCHEMA = [
 const FACTS = { logic: { statics: { Apply: { entries: [ { name: 'schema', source: 'getter', kind: 'array', length: 3, value: SCHEMA } ] } } }, elements: {} };
 const SOURCE = 'class C { get schema() { const v = this.state.v; const ltd = v.structure === \'LLP\'; return [ { fields: [ { name: \'companyNo\', show: ltd } ] } ]; } }';
 const node = ( name, attributes, ref ) => ( { name, attributes, innerBlocks: [], ref } );
-const run = ( flat, reads = { widths: { 1440: {} } } ) => formWrites( { nodes: flat.map( ( n, i ) => ( { index: i, name: n.name, targets: n.target ? [ { id: n.target, slot: '' } ] : [] } ) ), flat, refOf: ( n ) => n.ref, reads, facts: FACTS, db, sources: { Apply: SOURCE }, component: 'Apply' } );
+const run = ( flat, reads = { widths: { 1440: {} } } ) => formWrites( { rawSnapshot: null, nodes: flat.map( ( n, i ) => ( { index: i, name: n.name, targets: n.target ? [ { id: n.target, slot: '' } ] : [] } ) ), flat, refOf: ( n ) => n.ref, reads, facts: FACTS, db, sources: { Apply: SOURCE }, component: 'Apply' } );
 const written = ( out, ref ) => Object.fromEntries( out.writes.filter( ( w ) => w.node === ref ).map( ( w ) => [ w.attr, w.after ] ) );
 
 test( 'MUST FAIL: a field node built from the schema gets the schema field\'s settings by its fieldName', () => {

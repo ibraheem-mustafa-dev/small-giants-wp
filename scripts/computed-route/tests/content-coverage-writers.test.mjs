@@ -58,7 +58,7 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	// The review step's card, its heading and the draft's word for an unanswered question, as the step reader keeps them on the form.
 	Object.assign( nodes[ 0 ], { parts: { review: { 1440: { card: { box: {}, text: {} }, heading: { words: 'Check and submit', box: {}, text: {} } } } }, unanswered: 'Not given' } );
 	nodes[ 2 ].parent = 0;
-	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags, db, component: 'Apply', idxFor: () => null } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags, db, component: 'Apply', idxFor: () => null } );
 	const written = new Set( out.writes.map( ( w ) => `${ w.block }.${ w.attr }` ) );
 	// The sent view's settings (lib/fill-form-sent.mjs): a form with no steps whose draft shows a view in the form's place, once
 	// with a Lucide icon and once with an icon of its own.
@@ -67,14 +67,14 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	for ( const markup of [ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h7v9H3z"/></svg>' ] ) {
 		const read = { heading: part( '1', 'Sent' ), paragraphs: [ part( '2', 'Thank you.' ) ], reset: part( '3', 'Send another' ), icon: { markup, colour: look.color, look }, panel: { look } };
 		const view = { replaces: true, views: { desktop: read }, words: {}, hovers: { 3: 'color: #000000' } };
-		const sent = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, view ] ] ) } );
+		const sent = formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, view ] ] ) } );
 		sent.writes.forEach( ( w ) => written.add( `${ w.block }.${ w.attr }` ) );
 	}
 	// A view whose icon sits in a square box.
 	const square = { ...look, ...Object.fromEntries( [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => [ `border-${ c }-radius`, '6px' ] ) ) };
 	// A view that hides what sat beside the form, and a kept form whose message shares its button's line.
 	for ( const view of [ { replaces: true, hidesBeside: true, views: { desktop: { heading: part( '1', 'Sent' ), paragraphs: [] } } }, { replaces: true, views: { desktop: { heading: part( '1', 'Sent' ), paragraphs: [], icon: { markup: lucideMarkup( 'check' ), colour: look.color, look: square } } } }, { replaces: false, views: { desktop: { paragraphs: [ part( '2', 'Thank you.' ) ], beside: true } } } ] ) {
-		const sent = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, { words: {}, hovers: {}, ...view } ] ] ) } );
+		const sent = formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'sent' } ], refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: { elements: {} }, db, component: 'Apply', idxFor: () => null, sentViews: new Map( [ [ 0, { words: {}, hovers: {}, ...view } ] ] ) } );
 		sent.writes.forEach( ( w ) => written.add( `${ w.block }.${ w.attr }` ) );
 	}
 	// The form's button words come from the draft's Next and Back buttons (lib/fill-form-buttons.mjs::stepButtonLabels).

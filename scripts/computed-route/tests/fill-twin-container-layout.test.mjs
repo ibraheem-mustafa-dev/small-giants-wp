@@ -111,7 +111,7 @@ function ladderOf( values, { series = sweep } = {} ) {
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 700, h: 300 }, layoutDisplay: 'grid', styles: { display: 'grid', 'grid-template-columns': values[ w ] } } } ] ) );
 	const reads = { widths, sweep: { '0:': { 'grid-template-columns': series } } };
 	const row = { node: 'n0', block: 'sgs/timeline', slot: '', property: 'grid-template-columns', value: JSON.stringify( values ), reason: 'no-setting: no grid-template-columns setting on the root paints "" (candidates: entryWidth)' };
-	const out = widthLadderWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-12', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
+	const out = widthLadderWrites( { earlier: [], nodes, flat, refOf: ( n ) => n.ref, reads, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-12', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
 	return { out, css: String( flat[ 0 ].attributes.sgsCustomCss ?? '' ) };
 };
 
@@ -144,6 +144,6 @@ test( 'control: another property keeps its own values through the ladder (a padd
 	const nodes = [ { index: 0, name: 'sgs/timeline', parent: null, node: flat[ 0 ], children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' } ] } ];
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 700, h: 300 }, layoutDisplay: 'flex', styles: { display: 'flex' } } } ] ) );
 	const row = { node: 'n0', block: 'sgs/timeline', slot: '', property: 'justify-content', value: '{"375":"center","768":"center","1440":"flex-end"}', reason: 'no-setting: no justify-content setting on the root paints ""' };
-	widthLadderWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths, sweep: {} }, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-12', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
+	widthLadderWrites( { earlier: [], nodes, flat, refOf: ( n ) => n.ref, reads: { widths, sweep: {} }, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-12', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
 	assert.match( String( flat[ 0 ].attributes.sgsCustomCss ?? '' ), /justify-content: center/ );
 } );

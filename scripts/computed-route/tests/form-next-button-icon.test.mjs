@@ -25,7 +25,7 @@ const snap = ( svg ) => ( { svg: { markup: svg }, stroke: { width: 2, viewBox: [
 const run = ( chrome, reads ) => {
 	const form = { name: 'sgs/form', attributes: {}, innerBlocks: [], draftChrome: chrome };
 	const targets = Object.entries( chrome ).filter( ( [ k ] ) => /Slot$/.test( k ) ).map( ( [ k, slot ] ) => ( { id: `${ k }#1`, slot, finder: { tpl: 'E/1#0' } } ) );
-	formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets } ], flat: [ form ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fakeDb, component: null } );
+	formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets } ], flat: [ form ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fakeDb, component: null } );
 	return form.attributes;
 };
 
@@ -63,7 +63,7 @@ const fileDb = { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form-field-fi
 const fileRun = ( reads ) => {
 	const node = { name: 'sgs/form-field-file', attributes: {}, innerBlocks: [] };
 	const targets = [ { id: '0:', slot: '' }, { id: '0:input', slot: '.sgs-form-field__file-zone > input:nth-of-type(2)' } ];
-	formWrites( { nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fileDb, component: null } );
+	formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fileDb, component: null } );
 	return node.attributes;
 };
 
@@ -84,7 +84,7 @@ const groupRun = ( inputs ) => {
 	const node = { name: 'sgs/form-field-radio', attributes: {}, innerBlocks: [] };
 	const targets = [ { id: '0:', slot: '' }, ...inputs.map( ( _, i ) => ( { id: `0:${ i }`, slot: `.sgs-form-field__group > label:nth-of-type(${ i + 1 }) > input` } ) ) ];
 	const widths = { '0:': { styles: {} }, ...Object.fromEntries( inputs.map( ( form, i ) => [ `0:${ i }`, { form } ] ) ) };
-	formWrites( { nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: widths } }, facts: {}, db: groupDb, component: null } );
+	formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: widths } }, facts: {}, db: groupDb, component: null } );
 	return node.attributes;
 };
 

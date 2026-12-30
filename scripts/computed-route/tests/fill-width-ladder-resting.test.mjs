@@ -37,7 +37,7 @@ const resolver = ( { block, prop, draft } ) => {
 };
 const paint = ( value ) => ( { elements: { '': Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'background-image': value } ] ) ) }, settings: {} } );
 const row = ( o = {} ) => ( { node: 'n0', block: 'sgs/layer', slot: '', property: 'background-image', value: JSON.stringify( { 375: A, 768: B, 1440: B } ), code: ONE_VALUE_EVERY_WIDTH, reason: 'shape: one value for every width', ...o } );
-const run = ( w, rows, cal, r = resolver ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: rows, calFor: () => cal, scope: 'page', resolver: r, date: '2026-11-19' } );
+const run = ( w, rows, cal, r = resolver ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: rows, calFor: () => cal, scope: 'page', resolver: r, date: '2026-11-19' } );
 const attrs = ( w ) => w.flat[ 0 ].attributes;
 
 test( 'MUST FAIL: a block with no ground by default holds the widest width\'s gradient in its setting, and the @media rule covers 375 only', () => {

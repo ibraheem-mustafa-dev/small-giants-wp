@@ -80,7 +80,7 @@ function world( { slot = target.slot } = {} ) {
 }
 const resolver = () => ( { status: 'gap', gap: 'shape', code: ONE_VALUE_EVERY_WIDTH, detail: 'padding holds one value for every width' } );
 const row = ( slot = target.slot ) => ( { node: 'n0', block: 'sgs/ticker', slot, property: 'padding-right', value: '{"375":"20px","768":"0px","1440":"0px"}', code: ONE_VALUE_EVERY_WIDTH, reason: 'shape: padding holds one value for every width' } );
-const ladder = ( w, o = {} ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( o.slot ) ], calFor: () => CAL, scope: 'header', resolver, date: '2026-11-21', facts: facts(), rootComponent: 'Page', ...o } );
+const ladder = ( w, o = {} ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( o.slot ) ], calFor: () => CAL, scope: 'header', resolver, date: '2026-11-21', facts: facts(), rootComponent: 'Page', ...o } );
 const css = ( w ) => w.flat[ 0 ].attributes.sgsCustomCss;
 
 test( 'MUST FAIL: the width ladder writes a loop part\'s phone padding on every copy\'s class, not on the first copy', () => {

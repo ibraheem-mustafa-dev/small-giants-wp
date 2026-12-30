@@ -51,7 +51,7 @@ function pass( { inForm } ) {
 	const nodes = [ { index: 0, name: wrap.name, parent: null, targets: [] }, field( area.name, 1, 0 ) ];
 	const form = { tag: 'textarea', type: 'textarea', id: null, name: null, required: false, labelLook: at( 15, '700', 'rgb(58, 42, 34)' ) };
 	const reads = { widths: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { t1: { form } } ] ) ) };
-	const out = formWrites( { nodes, flat: [ wrap, area ], refOf: ( n ) => ( n === area ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat: [ wrap, area ], refOf: ( n ) => ( n === area ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
 	return ( block ) => Object.fromEntries( out.writes.filter( ( w ) => w.block === block && /^(label|legend)(Colour|Font)/.test( w.attr ) ).map( ( w ) => [ w.attr, w.after ] ) );
 }
 
@@ -99,7 +99,7 @@ function unrendered( labelInside ) {
 	const root = { slot: '', id: 't1', lookOnly: true, finder: { tpl: 'R/0#0' } };
 	const nodes = [ { index: 0, name: wrap.name, parent: null, targets: [], node: wrap }, { index: 1, name: count.name, parent: 0, targets: [ root ], node: { ...count, draftUnrendered: { tpl: 'R/1', like: 'R/0#0' } } } ];
 	const reads = { widths: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { t1: { form: { tag: 'input', type: 'text', labelInside } } } ] ) ) };
-	const out = formWrites( { nodes, flat: [ wrap, count ], refOf: ( n ) => ( n === count ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat: [ wrap, count ], refOf: ( n ) => ( n === count ? 'field' : 'wrap' ), reads, facts: {}, db: seededDb() } );
 	return Object.fromEntries( out.writes.filter( ( w ) => /^floatingLabel/.test( w.attr ) ).map( ( w ) => [ w.attr, w.after ] ) );
 }
 

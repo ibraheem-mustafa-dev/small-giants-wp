@@ -37,7 +37,7 @@ function world( block ) {
 // Calibration: every candidate paints the element, whose default left is 0px at every width.
 const calOf = ( attrs ) => ( { settings: Object.fromEntries( attrs.map( ( a ) => [ a, { slot: '' } ] ) ), elements: { '': Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { left: '0px' } ] ) ) } } );
 const row = ( block ) => ( { node: 'n0', block, slot: '', property: 'left', value: '{"375":"2%","768":"2%","1440":"2%"}', reason: 'shape: 2% cannot be held' } );
-const run = ( w, block, attrs ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( block ) ], calFor: () => calOf( attrs ), scope: 'home', resolver, date: '2026-11-20' } );
+const run = ( w, block, attrs ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( block ) ], calFor: () => calOf( attrs ), scope: 'home', resolver, date: '2026-11-20' } );
 
 test( 'MUST FAIL: a percentage offset the resolver refuses goes to the element\'s own edge setting, never the part\'s centre setting listed first', () => {
 	const w = world( 'sgs/layer' );

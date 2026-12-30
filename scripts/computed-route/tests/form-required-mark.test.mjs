@@ -62,14 +62,14 @@ function indus( mark = () => null ) {
 	const tree = read( 'indus', 'form-enquiry.skeleton.json' );
 	const controls = Object.fromEntries( Object.entries( INDUS_IDS ).map( ( [ tpl, [ tag, type, id ] ], i ) => [ tpl, { tag, type, id, name: null, required: false, ...( undefined === mark( i ) ? {} : { mark: mark( i ) } ) } ] ) );
 	const folder = formDraftFolder( { draftDir: path.join( FIX, 'indus' ), repo: 'unused', client: 'unused' } );
-	return formWrites( { ...fillInputs( tree, controls ), facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
+	return formWrites( { rawSnapshot: null, ...fillInputs( tree, controls ), facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
 }
 const MAMAS_IDS = { 'Root/53#0': [ 'input', null ], 'Root/55#0': [ 'input', 'email' ], 'Root/66#0': [ 'textarea', null ] };
 function mamas( mark = null ) {
 	const facts = read( 'mamas', 'facts.json' );
 	const tree = read( 'mamas', 'form-send.skeleton.json' );
 	const controls = Object.fromEntries( Object.entries( MAMAS_IDS ).map( ( [ tpl, [ tag, type ] ] ) => [ tpl, { tag, type, id: null, name: null, required: true, mark } ] ) );
-	return formWrites( { ...fillInputs( tree, controls ), facts, db, component: 'Contact', folder: path.join( FIX, 'mamas' ) } );
+	return formWrites( { rawSnapshot: null, ...fillInputs( tree, controls ), facts, db, component: 'Contact', folder: path.join( FIX, 'mamas' ) } );
 }
 
 test( 'Indus enquiry: the draft shows no star on its required fields, so the form hides the block\'s star', () => {
@@ -117,7 +117,7 @@ test( 'a form with no required field, or an unjudged control, is never given req
 test( 'Eye Care\'s contact form: placeholder fields, none required, are left alone', () => {
 	const tree = [ { name: 'sgs/form', draftRef: { tpl: 'Root/1#0' }, attributes: {}, innerBlocks: [ 'Root/2#0', 'Root/3#0', 'Root/4#0' ].map( ( tpl, i ) => ( { name: [ 'sgs/form-field-text', 'sgs/form-field-email', 'sgs/form-field-textarea' ][ i ], draftRef: { tpl }, attributes: {} } ) ) } ];
 	const controls = { 'Root/2#0': { tag: 'input', type: 'text', required: false, mark: null }, 'Root/3#0': { tag: 'input', type: 'email', required: false, mark: null }, 'Root/4#0': { tag: 'textarea', required: false, mark: null } };
-	const out = formWrites( { ...fillInputs( tree, controls ), facts: null, db } );
+	const out = formWrites( { rawSnapshot: null, ...fillInputs( tree, controls ), facts: null, db } );
 	assert.deepEqual( hiddenOf( out ), [] );
 } );
 
@@ -232,7 +232,7 @@ const star = ( gap, size = 16 ) => ( { tag: 'input', mark: 'element', markGap: g
 function withGaps( gaps, tail = {} ) {
 	const tree = [ { name: 'sgs/form', draftRef: { tpl: 'Root/1#0' }, attributes: {}, innerBlocks: gaps.map( ( g, i ) => ( { name: 'sgs/form-field-text', draftRef: { tpl: `Root/${ i + 2 }#0` }, attributes: { required: true } } ) ) } ];
 	const controls = Object.fromEntries( gaps.map( ( g, i ) => [ `Root/${ i + 2 }#0`, { ...g, type: 'text', required: true } ] ) );
-	return formWrites( { ...fillInputs( tree, controls ), facts: null, db, ...tail } );
+	return formWrites( { rawSnapshot: null, ...fillInputs( tree, controls ), facts: null, db, ...tail } );
 }
 const gapOf = ( out ) => writesOf( out ).filter( ( w ) => 'requiredMarkGap' === w[ 1 ] );
 

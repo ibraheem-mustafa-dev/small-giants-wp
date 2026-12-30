@@ -208,7 +208,7 @@ test( 'MUST FAIL: the form pass writes the settings from the node\'s draftChrome
 	const dbf = { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form' === block && held.has( attr ) ? { default_value: JSON.stringify( DEFS[ attr ] ) } : undefined ) } ) };
 	const run = ( chrome ) => {
 		const form = { name: 'sgs/form', attributes: {}, innerBlocks: [], ...( chrome ? { draftChrome: chrome } : {} ) };
-		const out = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ form ], refOf: () => 'form', reads: { widths: { 1440: {} } }, facts: RECORD(), db: dbf, component: null } );
+		const out = formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ form ], refOf: () => 'form', reads: { widths: { 1440: {} } }, facts: RECORD(), db: dbf, component: null } );
 		return { form, out };
 	};
 	const { form, out } = run( { count: 'Page 1 of 3', saved: 'Autosaved', note: 'Takes 5 minutes' } );

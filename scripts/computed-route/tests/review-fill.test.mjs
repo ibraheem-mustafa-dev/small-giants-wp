@@ -29,7 +29,7 @@ const blocks = ( ...slugs ) => slugs.map( ( slug ) => ( { slug, title: slug, cat
 
 test( 'MUST FAIL: the form read-back is run on every field block\'s writes and its problems reach the report; a placeholder from the schema field is the draft\'s', () => {
 	const db = openDb( fixtureDb( { blocks: blocks( 'sgs/form-field-text' ), block_attributes: [ attr( 'sgs/form-field-text', 'placeholder', 'string', { default_value: '""' } ) ] } ) );
-	const input = ( readback ) => formWrites( {
+	const input = ( readback ) => formWrites( { rawSnapshot: null,
 		nodes: [ { index: 0, name: 'sgs/form-field-text', targets: [ { id: '0:', slot: '' } ] } ], flat: [ { name: 'sgs/form-field-text', attributes: {}, ref: 'r0' } ], refOf: ( n ) => n.ref,
 		reads: { widths: { 1440: { '0:': { form: { tag: 'input', type: 'text', placeholder: 'Your name' } } } } }, facts: null, db, ...( readback ? { readback } : {} ),
 	} );

@@ -102,6 +102,6 @@ test( 'MUST FAIL: a hover look a later pass writes on a card is asked the same w
 	const nodes = [ { index: 0, name: 'sgs/container', targets: [ { id: 't0', slot: '' } ], children: [ 1 ] }, { index: 1, name: 'sgs/button', targets: [ { id: 't1', slot: '' } ], children: [] } ];
 	const reads = { states: perWidth( { looks: { t0: [ look( [ 'hover' ], { 'box-shadow': shadow } ) ] } } ), widths: perWidth( { t0: box, t1: link() } ) };
 	const writes = [ { node: 'cr-ref-x-0', slot: '', state: 'hover', prop: 'box-shadow', attr: 'shadowHover', how: 'width-ladder', after: shadow } ];
-	const r = lateFocusRests( { writes, nodes, flat, refOf: ( n ) => n.attributes.className, reads, snapOf: ( t ) => reads.widths[ 1440 ][ t.id ], db } );
+	const r = lateFocusRests( { calFor: null, writes, nodes, flat, refOf: ( n ) => n.attributes.className, reads, snapOf: ( t ) => reads.widths[ 1440 ][ t.id ], db } );
 	assert.deepEqual( r.writes.map( ( w ) => [ w.node, w.attr, w.after ] ), [ [ 'cr-ref-x-0', 'sgsFocusRests', true ] ] );
 } );

@@ -45,7 +45,7 @@ function run( { facts, tree, component, folder, rows = FORM_ROWS } ) {
 	const nodes = flat.map( ( n, index ) => ( { index, name: n.name, targets: n.draftRef ? [ { slot: '', id: `t${ index }`, finder: { tpl: n.draftRef.tpl } } ] : [] } ) );
 	const reads = { widths: { 1440: Object.fromEntries( flat.map( ( n, i ) => [ `t${ i }`, { form: null } ] ) ) } };
 	const db = openDb();
-	const out = formWrites( { nodes, flat, refOf: ( n ) => `n${ flat.indexOf( n ) }`, reads, facts, db: withRows( db, rows ), component, folder } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat, refOf: ( n ) => `n${ flat.indexOf( n ) }`, reads, facts, db: withRows( db, rows ), component, folder } );
 	db.close();
 	return out;
 }

@@ -12,6 +12,7 @@ import { attrRow } from './db.mjs';
 import { setAttr } from './tree.mjs';
 import { takesRing } from './fill-state-tokens.mjs';
 import { stateDrafts } from './fill-state-reach.mjs';
+import { needsArgument } from './needs-argument.mjs';
 
 export const FOCUS_RESTS = 'sgsFocusRests';
 
@@ -88,7 +89,7 @@ export function settleFocusRests( { rows, painted, db } ) {
 // paints :hover alone), on a target found by the row's slot, which takes the ring or holds something that takes focus (focusInside)
 // and has no draft focus look of that property.
 // Returns { writes, unmapped } as settleFocusRests does.
-export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, settled = [], painted = new Map(), db, calFor = null } ) {
+export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, settled = [], painted = new Map(), db, calFor = needsArgument( 'lateFocusRests', 'calFor' ) } ) {
 	const done = new Set( settled );
 	const rows = [];
 	for ( const w of writes ) {

@@ -295,10 +295,10 @@ test( 'MUST FAIL: a select whose name a form opener sets carries valueFromParam;
 	const reads = { widths: { 1440: { '0:': sel( 'role' ), '1:': sel( 'size' ) } } };
 	const facts = { elements: {}, sources: d.record.sources };
 	const written = ( out, ref ) => Object.fromEntries( out.writes.filter( ( w ) => w.node === ref ).map( ( w ) => [ w.attr, w.after ] ) );
-	const out = formWrites( { nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts, db, folder: d.folder, component: 'Site' } );
+	const out = formWrites( { rawSnapshot: null, nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts, db, folder: d.folder, component: 'Site' } );
 	assert.equal( written( out, 'role' ).valueFromParam, 'role' );
 	assert.equal( written( out, 'size' ).valueFromParam, undefined );
-	const bare = formWrites( { nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts, db, component: 'Site' } );
+	const bare = formWrites( { rawSnapshot: null, nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts, db, component: 'Site' } );
 	assert.equal( written( bare, 'role' ).valueFromParam, undefined, 'no draft folder to read the opener from' );
 } );
 
@@ -310,7 +310,7 @@ test( 'MUST FAIL: a form in another component of the draft takes no valueFromPar
 	const flat = [ { name: 'sgs/form-field-select', attributes: { label: 'Role' }, innerBlocks: [], ref: 'role' } ];
 	const nodesList = [ { index: 0, name: flat[ 0 ].name, targets: [ { id: '0:', slot: '', finder: { tpl: 'Root/30#0' } } ] } ];
 	const reads = { widths: { 1440: { '0:': { form: { tag: 'select', name: 'role', options: [ { value: '', label: 'Choose' }, { value: 'a', label: 'A' } ] } } } } };
-	const run = ( component ) => formWrites( { nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts: { elements: {}, sources }, db, folder: d.folder, component } );
+	const run = ( component ) => formWrites( { rawSnapshot: null, nodes: nodesList, flat, refOf: ( n ) => n.ref, reads, facts: { elements: {}, sources }, db, folder: d.folder, component } );
 	const param = ( out ) => out.writes.find( ( w ) => 'role' === w.node && 'valueFromParam' === w.attr )?.after;
 	assert.equal( param( run( 'Apply' ) ), undefined, 'the Apply form is not on the page whose opener sets role' );
 	assert.equal( param( run( 'Site' ) ), 'role', 'negative control: the form on the page of the opener takes it' );
@@ -327,7 +327,7 @@ test( 'MUST FAIL: through Fill\'s own arguments (the served page\'s component), 
 		const flat = [ { name: 'sgs/form-field-select', attributes: { label: 'Role' }, innerBlocks: [], ref: 'role' } ];
 		const nodesList = [ { index: 0, name: flat[ 0 ].name, targets: [ { id: '0:', slot: '', finder: { tpl } } ] } ];
 		// fill.mjs passes `component: intakeParts.rootComponent`, the served page's component (here Site), never the form's.
-		const out = formWrites( { nodes: nodesList, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { '0:': sel } } }, facts: { elements: {}, sources }, db, folder: d.folder, component: 'Site' } );
+		const out = formWrites( { rawSnapshot: null, nodes: nodesList, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { '0:': sel } } }, facts: { elements: {}, sources }, db, folder: d.folder, component: 'Site' } );
 		return out.writes.find( ( w ) => 'role' === w.node && 'valueFromParam' === w.attr )?.after;
 	};
 	assert.equal( run( 'Root>Apply@466#0/30#0' ), undefined, 'the imported Apply form is not where the page\'s opener scrolls' );
@@ -345,7 +345,7 @@ test( 'MUST FAIL: a field built from the schema for a step the page never render
 	const run = ( tpl ) => {
 		const flat = [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'form' }, { name: 'sgs/form-field-select', attributes: { label: 'Role', fieldName: 'role' }, innerBlocks: [], ref: 'role' } ];
 		const nodesList = [ { index: 0, name: 'sgs/form', parent: null, targets: [ { id: '0:', slot: '', finder: { tpl } } ] }, { index: 1, name: 'sgs/form-field-select', parent: 0, targets: [] } ];
-		const out = formWrites( { nodes: nodesList, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts, db, folder: d.folder, component: 'Site' } );
+		const out = formWrites( { rawSnapshot: null, nodes: nodesList, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts, db, folder: d.folder, component: 'Site' } );
 		return out.writes.find( ( w ) => 'role' === w.node && 'valueFromParam' === w.attr )?.after;
 	};
 	assert.equal( run( 'Root>Apply@466#0/6#0' ), undefined, 'the built role field of the imported Apply form is not where the page\'s opener scrolls' );

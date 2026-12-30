@@ -43,7 +43,7 @@ test( 'MUST FAIL: the form takes the words its draft shows once sent as its succ
 	const facts = read( 'mamas', 'facts.json' );
 	const tree = read( 'mamas', 'form-send.skeleton.json' );
 	const db = openDb();
-	const out = formWrites( { ...fillInputs( tree ), facts, db, component: 'Contact', folder: path.join( FIX, 'mamas' ) } );
+	const out = formWrites( { rawSnapshot: null, ...fillInputs( tree ), facts, db, component: 'Contact', folder: path.join( FIX, 'mamas' ) } );
 	db.close();
 	assert.deepEqual( writesOf( out ).filter( ( w ) => 'successMessage' === w[ 1 ] ), [ [ 'sgs/form', 'successMessage', SENT ] ] );
 	assert.equal( tree[ 0 ].attributes.successMessage, SENT, 'written onto the form node' );
@@ -77,7 +77,7 @@ test( 'MUST FAIL: the draft\'s plain words are written as HTML, so a "<", ">" or
 test( 'negative control: a form with no folder, no submit handler, or a handler that shows no state writes no message', () => {
 	const facts = read( 'mamas', 'facts.json' );
 	const db = openDb();
-	assert.deepEqual( writesOf( formWrites( { ...fillInputs( read( 'mamas', 'form-send.skeleton.json' ) ), facts, db, component: 'Contact' } ) ).filter( ( w ) => 'successMessage' === w[ 1 ] ), [], 'no draft folder' );
+	assert.deepEqual( writesOf( formWrites( { rawSnapshot: null, ...fillInputs( read( 'mamas', 'form-send.skeleton.json' ) ), facts, db, component: 'Contact' } ) ).filter( ( w ) => 'successMessage' === w[ 1 ] ), [], 'no draft folder' );
 	db.close();
 	const noSubmit = JSON.parse( JSON.stringify( facts ) );
 	delete noSubmit.elements[ 'Contact/44' ].template.attrs.onSubmit;
@@ -100,11 +100,11 @@ test( 'MUST FAIL: Indus\'s enquiry fields carry the copy the draft refuses them 
 	const controls = Object.fromEntries( Object.entries( ids ).map( ( [ tpl, [ tag, type, id ] ] ) => [ tpl, { tag, type, id, name: null, required: false } ] ) );
 	const db = openDb();
 	// Before: the sources read from the --draft-dir option, which site-run never passes.
-	const lost = formWrites( { ...fillInputs( JSON.parse( JSON.stringify( tree ) ), controls ), facts, db, component: 'EnquiryForm', sources: formSources( undefined, facts, 'EnquiryForm' ) } );
+	const lost = formWrites( { rawSnapshot: null, ...fillInputs( JSON.parse( JSON.stringify( tree ) ), controls ), facts, db, component: 'EnquiryForm', sources: formSources( undefined, facts, 'EnquiryForm' ) } );
 	assert.deepEqual( writesOf( lost ).filter( ( w ) => /^(msgRequired|required)$/.test( w[ 1 ] ) ), [], 'the copy is lost when the sources are read from no folder' );
 	// After: the folder the draft's logic is read from.
 	const folder = formDraftFolder( { draftDir: path.join( FIX, 'indus' ), repo: 'unused', client: 'unused' } );
-	const out = formWrites( { ...fillInputs( tree, controls ), facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
+	const out = formWrites( { rawSnapshot: null, ...fillInputs( tree, controls ), facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
 	db.close();
 	assert.deepEqual( writesOf( out ).filter( ( w ) => /^(msgRequired|required)$/.test( w[ 1 ] ) ), [
 		[ 'sgs/form-field-text', 'msgRequired', 'Please enter your name' ],

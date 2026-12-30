@@ -39,6 +39,7 @@ import { copyClassSlot, paintsPart } from './fill-loop-copy.mjs';
 import { tracksSetting } from './normalise.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
 import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
+import { needsArgument } from './needs-argument.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
 // tier-shaped setting's object shape cannot take ("shape: row cannot be held" on a per-device setting), and a property no
@@ -272,8 +273,8 @@ export function restingHeld( { widths, prop, state, base, hasSetting, raw = null
 	return paints.every( ( b ) => undefined !== b && sameCanonical( prop, b, initial ) ) && ( null === raw || ! sameCanonical( prop, raw, initial ) );
 }
 
-// earlier: the writes of Fill's steps before this one, so a value the row's own element was given there is known as its own.
-export function widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), facts = null, rootComponent = null, earlier = [], resolver } ) {
+// earlier: the writes of Fill's steps before this one, so a value the row's own element was given there is known as its own ([] where there are none).
+export function widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), facts = null, rootComponent = null, earlier = needsArgument( 'widthLadderWrites', 'earlier' ), resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [] };
 	const ctx = { reads, db, calFor, snapshot };
 	for ( const row of perNode( unmapped ) ) {

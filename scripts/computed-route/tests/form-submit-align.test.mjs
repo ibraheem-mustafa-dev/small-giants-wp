@@ -80,7 +80,7 @@ function skeletonFor( box, { inRow = false } = {} ) {
 test( 'MUST FAIL: the skeleton keeps the place of a direct-child submit button at the form, and Fill writes submitAlign center on the form', () => {
 	const f = skeletonFor( boxes( 141 + 215.5, 200 ) );
 	assert.deepEqual( f.draftChrome.submitPlace, { 375: 'centre', 768: 'centre', 1440: 'centre' } );
-	const out = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ f ], refOf: () => 'n', reads: { widths: {} }, facts: {}, db, component: null } );
+	const out = formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ f ], refOf: () => 'n', reads: { widths: {} }, facts: {}, db, component: null } );
 	assert.equal( f.attributes.submitAlign, 'center' );
 	assert.deepEqual( out.unmapped, [] );
 } );
@@ -89,7 +89,7 @@ test( 'NEGATIVE: a button in an actions row records no place (the row\'s own pla
 	assert.equal( skeletonFor( boxes( 141 + 215.5, 200 ), { inRow: true } ).draftChrome.submitPlace, undefined );
 	const f = skeletonFor( boxes( 141 + 431, 200 ) );
 	assert.equal( f.draftChrome.submitPlace[ 1440 ], 'right' );
-	formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ f ], refOf: () => 'n', reads: { widths: {} }, facts: {}, db, component: null } );
+	formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ f ], refOf: () => 'n', reads: { widths: {} }, facts: {}, db, component: null } );
 	assert.equal( f.attributes.submitAlign, undefined );
 } );
 

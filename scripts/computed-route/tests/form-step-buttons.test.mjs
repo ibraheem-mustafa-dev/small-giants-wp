@@ -107,7 +107,7 @@ const SCHEMA = [ { label: 'One', fields: [ { name: 'a', label: 'A' } ] }, { labe
 const FILL_FACTS = { ...facts( NEXT, BACK ), logic: { statics: { Apply: { entries: [ { name: 'schema', kind: 'array', value: SCHEMA } ] } } } };
 const DEFAULTS = { nextLabel: 'Next', prevLabel: 'Previous', submitLabel: 'Submit' };
 const dbWith = ( held ) => ( { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form' === block && held.includes( attr ) ? { default_value: JSON.stringify( DEFAULTS[ attr ] ) } : undefined ) } ) } );
-const fill = ( form, db, vals = "nextLabel: isReview ? 'Submit application' : 'Continue'" ) => formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ form ], refOf: () => 'form', reads: { widths: { 1440: {} } }, facts: FILL_FACTS, db, component: null, idxFor: ( c ) => ( 'Apply' === c ? logic( vals ) : null ), buttonRules: RULES } );
+const fill = ( form, db, vals = "nextLabel: isReview ? 'Submit application' : 'Continue'" ) => formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [] } ], flat: [ form ], refOf: () => 'form', reads: { widths: { 1440: {} } }, facts: FILL_FACTS, db, component: null, idxFor: ( c ) => ( 'Apply' === c ? logic( vals ) : null ), buttonRules: RULES } );
 const stepped = ( attributes = {} ) => ( { name: 'sgs/form', attributes, innerBlocks: [ { name: 'sgs/form-step', attributes: {}, innerBlocks: [] }, { name: 'sgs/form-review', attributes: {}, innerBlocks: [] } ] } );
 
 test( 'MUST FAIL: Fill writes the draft\'s button words on a multi-step form', () => {

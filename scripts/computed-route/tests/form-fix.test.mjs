@@ -44,7 +44,7 @@ const FACTS = { logic: { statics: { Trade: entry( [ 'Business', 'Contact' ] ), C
 const FLAGS = [ { kind: 'prototype-only', draftId: 'Trade.dc.html:js:1:1', text: 'localStorage.setItem(KEY, v)', why: 'browser storage write' } ];
 
 const rec = ( index, name ) => ( { index, name, targets: [ { id: `${ index }:`, slot: '' } ] } );
-const run = ( { flat, component, nodes } ) => formWrites( { nodes: nodes || flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags: FLAGS, db, component } );
+const run = ( { flat, component, nodes } ) => formWrites( { rawSnapshot: null, nodes: nodes || flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags: FLAGS, db, component } );
 const form = ( attributes = {}, innerBlocks = [] ) => ( { name: 'sgs/form', attributes, innerBlocks, ref: 'form' } );
 
 test( 'MUST FAIL: a form surface is given its own component\'s schema, not the first schema in the record', () => {
@@ -78,7 +78,7 @@ test( 'MUST FAIL: through Fill\'s own arguments, a form imported from its own dr
 		nodes: [ { index: at, name: 'sgs/form', parent: null, targets: [ { id: `${ at }:`, slot: '', finder: { tpl } } ] }, { index: at + 1, name: 'sgs/form-step', parent: at, targets: [] }, { index: at + 2, name: 'sgs/form-field-text', parent: at + 1, targets: [] }, { index: at + 3, name: 'sgs/form-field-text', parent: at + 1, targets: [] } ],
 	} );
 	// fill.mjs passes `component: intakeParts.rootComponent`, the served page's component (Site), and the draft folder; no sources.
-	const fill = ( { flat, nodes } ) => formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts, flags: FLAGS, db, component: 'Site', folder: dir } ).writes.map( ( w ) => [ w.node, w.attr, w.after ] );
+	const fill = ( { flat, nodes } ) => formWrites( { rawSnapshot: null, nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts, flags: FLAGS, db, component: 'Site', folder: dir } ).writes.map( ( w ) => [ w.node, w.attr, w.after ] );
 	assert.deepEqual( fill( one( 'Root>Trade@466#0/6#0' ) ), [ [ 'form', 'savedProgress', true ], [ 's', 'label', 'Business' ], [ 'f', 'conditionalField', 'businessfield' ], [ 'f', 'conditionalOperator', 'equals' ], [ 'f', 'conditionalValue', 'ltd' ] ], 'the imported Trade form: Trade\'s schema and its script\'s condition' );
 	assert.deepEqual( fill( one( 'Root/6#0' ) ), [], 'negative control: the page\'s inline form takes the page\'s schema, which it has none of' );
 	// Two forms of different components on one page each take their own schema and count their own steps.
@@ -95,7 +95,7 @@ test( 'MUST FAIL: through Fill\'s own arguments, a form imported from its own dr
 test( 'MUST FAIL: Fill writes nothing on a linked sgs/form embed, nor on a block inside one', () => {
 	const field = { name: 'sgs/form-field-text', attributes: {}, innerBlocks: [], ref: 'f' };
 	const flat = [ form( { formIsLinked: true, formId: 'enquiry' }, [ field ] ), field ];
-	const out = formWrites( { nodes: flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { '1:': { form: { tag: 'input', type: 'text', placeholder: 'Your name' } } } } }, facts: FACTS, flags: FLAGS, db, component: 'Trade' } );
+	const out = formWrites( { rawSnapshot: null, nodes: flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { '1:': { form: { tag: 'input', type: 'text', placeholder: 'Your name' } } } } }, facts: FACTS, flags: FLAGS, db, component: 'Trade' } );
 	assert.deepEqual( out.writes, [] );
 	assert.deepEqual( out.unmapped, [] );
 	assert.equal( run( { flat: [ form( { formIsLinked: false } ) ], component: 'Trade' } ).writes.length, 1, 'an unlinked form is written as before' );
@@ -106,7 +106,7 @@ test( 'MUST FAIL: a read on a block inside a linked sgs/form embed ends as one s
 	const quiet = { name: 'sgs/form-field-text', attributes: {}, innerBlocks: [], ref: 'q' };
 	const flat = [ form( { formIsLinked: true, formId: 'enquiry' }, [ field, quiet ] ), field, quiet ];
 	const reads = { widths: { 375: { '1:': { form: { tag: 'input', type: 'text' } } }, 1440: { '1:': { form: { tag: 'input', type: 'text' } }, '2:': { missing: true } } } };
-	const out = formWrites( { nodes: flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads, facts: FACTS, flags: FLAGS, db, component: 'Trade' } );
+	const out = formWrites( { rawSnapshot: null, nodes: flat.map( ( n, i ) => rec( i, n.name ) ), flat, refOf: ( n ) => n.ref, reads, facts: FACTS, flags: FLAGS, db, component: 'Trade' } );
 	assert.equal( out.settled.length, 1, 'one row, for the node the draft read; a node that read missing has none' );
 	const [ row ] = out.settled;
 	assert.deepEqual( [ row.node, row.block, row.property, row.value, row.reason, row.widths ], [ 'f', 'sgs/form-field-text', '(linked form)', 'enquiry', 'row-held', [ 375, 1440 ] ] );

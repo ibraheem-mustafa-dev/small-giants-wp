@@ -36,7 +36,7 @@ function run( styles, { band = {}, gutter = null } = {} ) {
 	const cal = calOf( band );
 	const reads = { widths: Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': { styles: { ...PAINT, ...at( w ) }, layoutDisplay: 'grid', layoutChildren: 3, pseudo: {}, rect: { x: 0, y: 0, w: 200, h: 20 }, inFlow: true, words: '', href: null } } ] ) ), declared: Object.fromEntries( THREE.map( ( w ) => [ w, { '0:': { ...at( w ) } } ] ) ), sweep: {}, sweepWidths: [], origin: 'http://127.0.0.1:1' };
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: { settings: { custom: gutter ? { gutter } : {} } }, calFor: () => cal, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
-	const ladder = widthLadderWrites( { nodes, flat: tree, refOf, reads, db, unmapped: out.unmapped, calFor: () => cal, scope: 'fx' } );
+	const ladder = widthLadderWrites( { earlier: [], nodes, flat: tree, refOf, reads, db, unmapped: out.unmapped, calFor: () => cal, scope: 'fx' } );
 	return { attrs: tree[ 0 ].attributes, unread: out.unread.flatMap( ( u ) => u.settings ), left: ladder.unmapped.map( ( u ) => u.property ), css: tree[ 0 ].attributes.sgsCustomCss };
 }
 

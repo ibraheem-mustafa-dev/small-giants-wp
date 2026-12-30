@@ -32,7 +32,7 @@ const asked = ( slot ) => {
 		return { status: 'gap', gap: 'shape', detail: 'not held' };
 	};
 	const value = JSON.stringify( { 375: 'space-between', 768: 'space-between', 1440: 'space-between' } );
-	widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ { node: 'n0', block: 'sgs/panel', slot, property: 'justify-content', value, reason: 'shape: space-between cannot be held' } ], calFor: () => cal, scope: 'home', resolver, date: '2026-12-25' } );
+	widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ { node: 'n0', block: 'sgs/panel', slot, property: 'justify-content', value, reason: 'shape: space-between cannot be held' } ], calFor: () => cal, scope: 'home', resolver, date: '2026-12-25' } );
 	return drafts;
 };
 

@@ -34,7 +34,7 @@ const resolver = ( { draft, prop } ) => {
 	const member = /(width|style|color)$/.exec( prop )[ 1 ].replace( 'color', 'colour' );
 	return { status: 'written', writes: [ { attr: 'ruleBorder', value: Object.fromEntries( Object.entries( draft ).map( ( [ w, v ] ) => [ TIER[ w ], { [ member ]: v } ] ) ), merge: 'deep' } ], included: Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, true ] ) ) };
 };
-const run = ( w ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row ], calFor: () => cal, scope: 'drawer', resolver, date: '2026-12-18' } );
+const run = ( w ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row ], calFor: () => cal, scope: 'drawer', resolver, date: '2026-12-18' } );
 
 test( 'MUST FAIL: a per-device border style is one member of each device\'s border object, never the bare keyword per device', () => {
 	const w = world();
@@ -56,7 +56,7 @@ test( 'MUST FAIL: the style member merges with a width member already written, n
 test( 'a resolver that cannot place the member writes nothing bare into the object', () => {
 	const w = world();
 	const refuse = () => ( { status: 'gap', gap: 'shape', detail: 'none cannot be held' } );
-	widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row ], calFor: () => cal, scope: 'drawer', resolver: refuse, date: '2026-12-18' } );
+	widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row ], calFor: () => cal, scope: 'drawer', resolver: refuse, date: '2026-12-18' } );
 	assert.equal( w.flat[ 0 ].attributes.ruleBorder, undefined );
 } );
 

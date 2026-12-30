@@ -59,7 +59,7 @@ const build = ( structureName ) => {
 const READS = { widths: { 1440: { '3:': { form: { tag: 'select', id: 'ta-structure', options: STRUCTURES.map( ( o ) => ( { value: o, label: o } ) ) } } } } };
 const run = ( source = SOURCE, structureName ) => {
 	const { flat, nodes } = build( structureName );
-	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: READS, facts: FACTS, db, sources: { Apply: source }, component: 'Apply' } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat, refOf: ( n ) => n.ref, reads: READS, facts: FACTS, db, sources: { Apply: source }, component: 'Apply' } );
 	return { out, flat, at: ( ref ) => flat.find( ( n ) => n.ref === ref ).attributes };
 };
 

@@ -22,7 +22,7 @@ function ladder( { declared = AUTO, flow = {}, read = tracks } = {} ) {
 	const widths = Object.fromEntries( W.map( ( w ) => [ w, { [ id ]: { rect: { x: 0, y: 0, w: 700, h: 300 }, layoutDisplay: 'grid', styles: { display: 'grid', 'grid-template-columns': values[ w ] } } } ] ) );
 	const row = { node: 'n0', block: 'sgs/timeline', slot: '', property: 'grid-template-columns', value: JSON.stringify( values ), reason: 'no-setting: no grid-template-columns setting on the root paints ""' };
 	const reads = { widths, declared: Object.fromEntries( W.map( ( w ) => [ w, { [ id ]: { 'grid-template-columns': 'function' === typeof declared ? declared( w ) : declared, ...flow } } ] ) ), sweep: { [ id ]: { 'grid-template-columns': sweep } } };
-	const out = widthLadderWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-21', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
+	const out = widthLadderWrites( { earlier: [], nodes, flat, refOf: ( n ) => n.ref, reads, db, unmapped: [ row ], calFor: () => null, scope: 'home', date: '2026-12-21', resolver: () => ( { status: 'gap', gap: 'no-setting', detail: '' } ) } );
 	return { out, css: String( flat[ 0 ].attributes.sgsCustomCss ?? '' ), note: String( flat[ 0 ].attributes.sgsCustomCssNote ?? '' ) };
 }
 

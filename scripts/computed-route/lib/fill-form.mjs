@@ -41,6 +41,7 @@ import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 import { isFormFieldBlock } from './db.mjs';
+import { needsArgument } from './needs-argument.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-role:checkbox',
@@ -319,7 +320,7 @@ export function draftComponentOf( target, facts, fallback = null ) {
 // idxFor( component ): the parsed logic of a draft component (lib/fill-list-content.mjs::logicReader); buttonRules: rules.formSteps.
 // Returns { writes, unmapped, notes, settled }: `settled` is one row (reason `row-held`) for each node on or inside a linked
 // reference block that the draft read, naming the linked form that holds its settings, so no read there ends silent.
-export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null, rawSnapshot = null } ) {
+export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, sources = null, readback = formReadback, component = null, refs = detectReferences(), idxFor = () => null, buttonRules = null, folder = null, sentViews = null, snapshot = null, rawSnapshot = needsArgument( 'formWrites', 'rawSnapshot' ) } ) {
 	const has = ( block, attr ) => !! attrDef( db, block, attr );
 	const out = { writes: [], unmapped: [], notes: [], settled: [], starts: new Map() };
 	// The nodes of every linked reference block and the blocks inside it, each with the form its reference names.

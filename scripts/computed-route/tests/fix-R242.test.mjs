@@ -222,7 +222,7 @@ test( 'MUST FAIL: the form pass writes the Submit words and icon on the form, an
 	const form = { name: 'sgs/form', attributes: {}, innerBlocks: [], draftChrome: { submit: 'Send message', submitSlot: 'S', sending: 'Sending…' } };
 	const button = { name: 'sgs/button', attributes: { label: 'Go' }, innerBlocks: [] };
 	const reads = { widths: { 1440: { 's#1': snapOf( LUCIDE, { size: 18, width: 2 } ), 'b#1': { form: { tag: 'button', type: 'submit' } } } } };
-	const out = formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: 's#1', slot: 'S', finder: { tpl: 'E/42#0' } } ] }, { index: 1, name: 'sgs/button', targets: [ { id: 'b#1', slot: '', finder: { tpl: 'E/43#0' } } ] } ], flat: [ form, button ], refOf: () => 'n', reads, facts: {}, db: dbf( Object.keys( DEFS ) ), component: null } );
+	const out = formWrites( { rawSnapshot: null, nodes: [ { index: 0, name: 'sgs/form', targets: [ { id: 's#1', slot: 'S', finder: { tpl: 'E/42#0' } } ] }, { index: 1, name: 'sgs/button', targets: [ { id: 'b#1', slot: '', finder: { tpl: 'E/43#0' } } ] } ], flat: [ form, button ], refOf: () => 'n', reads, facts: {}, db: dbf( Object.keys( DEFS ) ), component: null } );
 	assert.deepEqual( { l: form.attributes.submitLabel, s: form.attributes.sendingLabel, i: form.attributes.navIcon, w: form.attributes.navIconStrokeWidth }, { l: 'Send message', s: 'Sending…', i: 'arrow-right', w: undefined } );
 	assert.equal( button.attributes.isSubmit, undefined, 'a button block never gets isSubmit from the cloner' );
 	assert.deepEqual( out.unmapped, [] );

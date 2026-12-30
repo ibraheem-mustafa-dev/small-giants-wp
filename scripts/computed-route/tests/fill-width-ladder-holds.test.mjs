@@ -30,7 +30,7 @@ function world( prop, value ) {
 // The block paints both settings on its root, which rests unturned at 0px.
 const cal = { settings: { turn: { slot: '' }, edgeLeft: { slot: '' } }, elements: { '': Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { transform: 'none', left: '0px' } ] ) ) } };
 const row = ( prop, value ) => ( { node: 'n0', block: 'sgs/layer', slot: '', property: prop, value: JSON.stringify( { 375: value, 768: value, 1440: value } ), reason: `shape: ${ value } cannot be held` } );
-const run = ( w, r ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ r ], calFor: () => cal, scope: 'home', resolver, date: '2026-11-23' } );
+const run = ( w, r ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ r ], calFor: () => cal, scope: 'home', resolver, date: '2026-11-23' } );
 
 test( 'MUST FAIL: a turned layer\'s matrix is never written into a degrees setting; the row is left for the rotation pass', () => {
 	const w = world( 'transform', MATRIX );

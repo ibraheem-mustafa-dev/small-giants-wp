@@ -125,7 +125,7 @@ const run = ( over = {} ) => {
 	walk( t, ( n, i ) => {
 		f[ i ] = n;
 	} );
-	const out = formWrites( { nodes, flat: f, refOf, reads, facts: FACTS, flags: FLAGS, db, sources: formSources( served.dir, FACTS ), ...over } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat: f, refOf, reads, facts: FACTS, flags: FLAGS, db, sources: formSources( served.dir, FACTS ), ...over } );
 	return { out, attrs: ( block, nth = 0 ) => f.filter( ( n ) => n.name === block )[ nth ].attributes || {} };
 };
 

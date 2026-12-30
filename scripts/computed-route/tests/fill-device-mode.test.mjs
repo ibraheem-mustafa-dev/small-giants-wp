@@ -205,7 +205,7 @@ const ladderRun = ( node ) => {
 	const rec = { index: 0, name: BLOCK, parent: null, children: [], node: flat[ 0 ], targets: [ { id: '0:', index: 0, slot: '', finder: 'r' }, { id: '0:t', index: 0, slot: T, finder: 't' } ] };
 	const widths = Object.fromEntries( W.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 60, h: 40 }, layoutDisplay: 'flex', styles: {} }, '0:t': { rect: { x: 0, y: 0, w: 44, h: 44 }, layoutDisplay: 'flex', styles: { 'border-top-style': 'solid' } } } ] ) );
 	const row = { node: 'n0', block: BLOCK, slot: T, property: 'border-top-style', value: 'solid', state: null, reason: `no-setting: no border-top-style setting on ${ BLOCK } paints "${ T }" (candidates: pillBorderStyle)` };
-	const r = widthLadderWrites( { nodes: [ rec ], flat, refOf: ( n ) => n.ref, reads: { widths }, db, unmapped: [ row ], calFor: nodeCal( flat ), snapshot: null, scope: 'header' } );
+	const r = widthLadderWrites( { earlier: [], nodes: [ rec ], flat, refOf: ( n ) => n.ref, reads: { widths }, db, unmapped: [ row ], calFor: nodeCal( flat ), snapshot: null, scope: 'header' } );
 	return { r, node: flat[ 0 ] };
 };
 

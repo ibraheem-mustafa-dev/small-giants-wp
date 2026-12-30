@@ -24,7 +24,7 @@ const world = ( position, offsets ) => {
 };
 const cal = { settings: { pinEdge: { slot: '' } }, elements: { '': Object.fromEntries( W.map( ( w ) => [ w, { position: 'static' } ] ) ) } };
 const row = ( position ) => ( { node: 'n0', block: 'sgs/pinner', slot: '', property: 'position', value: JSON.stringify( position ), reason: 'shape: sticky cannot be held' } );
-const run = ( w, position ) => widthLadderWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( position ) ], calFor: () => cal, scope: 'shop', resolver, date: '2026-11-22' } );
+const run = ( w, position ) => widthLadderWrites( { earlier: [], nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( position ) ], calFor: () => cal, scope: 'shop', resolver, date: '2026-11-22' } );
 
 test( 'MUST FAIL: a sticky element is written the edge its offset names at each width, never the keyword', () => {
 	const position = { 375: 'static', 768: 'sticky', 1440: 'sticky' };

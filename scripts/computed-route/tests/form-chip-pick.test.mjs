@@ -52,7 +52,7 @@ test( 'MUST FAIL: the chips field is written several-choice, required and with t
 	const reads = { widths: { 1440: Object.fromEntries( flat.map( ( n, i ) => [ `t${ i }`, { form: controls[ n.draftRef?.tpl ] || null } ] ) ) } };
 	const db = openDb();
 	const folder = path.join( FIX, 'indus' );
-	const out = formWrites( { nodes, flat, refOf: ( n ) => `n${ flat.indexOf( n ) }`, reads, facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
+	const out = formWrites( { rawSnapshot: null, nodes, flat, refOf: ( n ) => `n${ flat.indexOf( n ) }`, reads, facts, db, component: 'EnquiryForm', sources: formSources( folder, facts, 'EnquiryForm' ), folder } );
 	db.close();
 	const tiles = Object.fromEntries( out.writes.filter( ( w ) => 'sgs/form-field-tiles' === w.block ).map( ( w ) => [ w.attr, w.after ] ) );
 	assert.equal( tiles.multiSelect, true );
