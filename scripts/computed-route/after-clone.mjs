@@ -10,7 +10,8 @@
 // --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
 // first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
 // a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
-// newest whole run and every run since. --rejudge judges the saved views again, without a browser.
+// newest whole run and every run since. --rejudge judges the saved views again, without a browser. Exit 0: the check worked, whatever it
+// found. Exit 2: it could compare too little to say anything (`broken` in after-clone.json says why).
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -187,6 +188,12 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, index, sizes, things, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: index.length, viewsUnread: unread.size }, faults, agreed: [ ...used.values() ].sort( ( a, b ) => b.rows - a.rows ), notChecked: got.missing };
 }
 
+// Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
+export function brokenBy( { counts, surfaces }, index ) {
+	const none = surfaces.filter( ( s ) => ! index.some( ( v ) => v.surface === s ) );
+	return ! surfaces.length ? 'no page was found to read' : ! counts.views ? `none of the ${ counts.viewsUnread } readings of ${ surfaces.length } pages could be compared` : counts.viewsUnread > counts.views ? `only ${ counts.views } of ${ counts.views + counts.viewsUnread } readings could be compared` : none.length * 2 > surfaces.length ? `nothing could be compared on ${ none.length } of ${ surfaces.length } pages: ${ none.join( ', ' ) }` : null;
+}
+
 // The clone of the last result beside the clone now, view by view, by the same rules that set draft beside clone (`gotWorse`).
 function cloneThen( folder, was, out, index, sameRules ) {
 	const files = ( list ) => new Map( list.map( ( v ) => [ viewKey( v ), v.file ] ) );
@@ -213,6 +220,7 @@ export async function judge( args, log = console.log ) {
 	const { index, things, sizes, rules, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );
 	result.list = listOf( result.faults );
 	result.counts.list = result.list.length;
+	result.broken = brokenBy( result, index );
 	const states = Object.fromEntries( result.surfaces.map( ( s ) => [ s, index.filter( ( v ) => v.surface === s ).map( ( v ) => v.state ) ] ) );
 	result.items = judgeItems( itemsFor( { root: REPO, client: args.client, build: site, surfaces: result.surfaces } ), { things: [ ...things.values() ], faults: result.faults, states, surfaces: result.surfaces } );
 	// The run's own records: which stages it finished, and the walk reports those runs wrote (an older report answers for nothing).
@@ -228,6 +236,7 @@ export async function judge( args, log = console.log ) {
 	}
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
+	result.broken && log( `THE CHECK DID NOT WORK: ${ result.broken }. Nothing below says how the clone looks` );
 	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.notChecked } things not checked` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
@@ -242,6 +251,6 @@ const run = process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLTo
 if ( run ) {
 	const args = argsOf( process.argv.slice( 2 ) );
 	args.rejudge || await read( args );
-	await judge( args );
-	process.exit( 0 );
+	// Differences on the clone never fail it; a check that did not work does.
+	process.exit( ( await judge( args ) ).broken ? 2 : 0 );
 }

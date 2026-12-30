@@ -24,5 +24,9 @@
 	{"file": "lib/after-clone-agreed.mjs", "find": "&& ! ( e.notOn && hit( e.notOn, on ) )", "replace": "", "why": "an entry reaches the parts it says it must not"},
 	{"file": "lib/after-clone-agreed.mjs", "find": "String( draft ) !== String( clone ) && whole( draft ) === whole( clone )", "replace": "true", "why": "any two prices are let off as one price"},
 	{"file": "lib/after-clone-health.mjs", "find": "! Number.isFinite( from ) || ! Number.isFinite( when )", "replace": "false", "why": "a walk report whose date nothing proves is taken for this run's own"},
-	{"file": "lib/after-clone-health.mjs", "find": "! report.runs?.length", "replace": "false", "why": "a walk report with no readings in it passes"}
+	{"file": "lib/after-clone-health.mjs", "find": "! report.runs?.length", "replace": "false", "why": "a walk report with no readings in it passes"},
+	{"file": "lib/after-clone-stage.mjs", "find": "signedIn ? [ '--signed-in', signedIn ] : []", "replace": "false ? [ '--signed-in', signedIn ] : []", "why": "the pages of a signed-in customer are left out of a site run without a word"},
+	{"file": "lib/after-clone-stage.mjs", "find": "signedIn && fs.rmSync(", "replace": "false && fs.rmSync(", "why": "the sign-in is left on disk"},
+	{"file": "after-clone.mjs", "find": "! counts.views ?", "replace": "false ?", "why": "a check that read nothing says it worked"},
+	{"file": "lib/after-clone-stage.mjs", "find": "own?.broken", "replace": "false", "why": "the stage does not say why the check did not work"}
 ]

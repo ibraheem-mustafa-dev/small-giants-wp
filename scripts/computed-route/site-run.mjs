@@ -1471,7 +1471,7 @@ async function siteRun( argv, openRecord ) {
 	}
 	if ( stages.includes( CHECK ) ) {
 		const t = Date.now();
-		const c = await checkStage( { repo: REPO, client, build, stamp: path.basename( dir ), base, keys, jobs: asked, run, logFile: path.join( dir, `${ CHECK }.log` ) } );
+		const c = await checkStage( { repo: REPO, client, build, stamp: path.basename( dir ), base, keys, jobs: asked, run, logFile: path.join( dir, `${ CHECK }.log` ), runPhp: liveOverride ? null : wpEvalRunner( target, site, REPO ) } );
 		note( 'run', CHECK, c.ok, Date.now() - t, c.detail );
 	}
 	// Last, on the finished local copy: whether it works (lib/site-run-site-check.mjs).

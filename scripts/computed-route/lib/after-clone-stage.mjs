@@ -21,17 +21,49 @@ export function lastResult( root, { before, keys, site = null } ) {
 	return ( all.find( ( r ) => keys.every( ( k ) => r.read.surfaces.includes( k ) ) ) ?? all[ 0 ] )?.dir ?? null;
 }
 
+// A sign-in for a customer of the site the run built, the newest one with an order: "<cookie name>\t<value>", or nothing where the site has no
+// customer. The session ends by itself within hours, and a person who can edit the site is never signed in.
+const SIGN_IN = `
+$ids = array_filter( get_users( array( 'role' => 'customer', 'fields' => 'ID', 'orderby' => 'ID', 'order' => 'DESC', 'number' => 200 ) ), fn( $id ) => ! user_can( $id, 'edit_posts' ) );
+$with = function_exists( 'wc_get_orders' ) ? array_filter( $ids, fn( $id ) => wc_get_orders( array( 'customer_id' => $id, 'limit' => 1, 'return' => 'ids' ) ) ) : array();
+$id = (int) ( reset( $with ) ?: reset( $ids ) );
+if ( $id ) {
+	$ends = time() + 6 * HOUR_IN_SECONDS;
+	echo LOGGED_IN_COOKIE . "\\t" . wp_generate_auth_cookie( $id, $ends, 'logged_in', WP_Session_Tokens::get_instance( $id )->create( $ends ) );
+}`;
+
+// The sign-in written to a file only for the time the check runs. `runPhp` null: the check opens another address than the site this run can sign in to.
+export function signInFile( file, runPhp ) {
+	try {
+		const said = String( runPhp?.( SIGN_IN ) ?? '' ).trim().split( /\r?\n/ ).at( -1 );
+		if ( ! /^wordpress_logged_in_\w+\t\S+$/.test( said ) ) {
+			return null;
+		}
+		fs.mkdirSync( path.dirname( file ), { recursive: true } );
+		fs.writeFileSync( file, `${ said }\n` );
+		return file;
+	} catch ( e ) {
+		return null;
+	}
+}
+
 // Runs the check for one run; { ok, detail }. `run( command, args, { logFile } )` resolves { code, tail }. The result counts only when this
 // call wrote it. A result kept in `after-clone/reference` is compared with as well.
-export async function checkStage( { repo, client, build, stamp, base, keys, jobs = null, run, logFile } ) {
+export async function checkStage( { repo, client, build, stamp, base, keys, jobs = null, run, logFile, runPhp = null } ) {
 	const root = path.join( build, 'qa', 'after-clone' );
 	const out = path.join( root, stamp );
 	const was = lastResult( root, { before: stamp, keys, site: base } );
 	const fixed = path.join( root, 'reference' );
 	const since = Date.now();
-	const r = await run( 'node', [ 'scripts/computed-route/after-clone.mjs', client, '--repo', repo, '--out', out, '--open', base, '--surfaces', keys.join( ',' ), '--run', stamp, '--within', ...( was ? [ '--was', was ] : [] ), ...( fs.existsSync( path.join( fixed, 'read.json' ) ) ? [ '--reference', fixed ] : [] ), ...( jobs ? [ '--jobs', String( jobs ) ] : [] ) ], { logFile } );
+	const signedIn = signInFile( path.join( out, 'signed-in.txt' ), runPhp );
+	const r = await run( 'node', [ 'scripts/computed-route/after-clone.mjs', client, '--repo', repo, '--out', out, '--open', base, '--surfaces', keys.join( ',' ), '--run', stamp, '--within', ...( was ? [ '--was', was ] : [] ), ...( fs.existsSync( path.join( fixed, 'read.json' ) ) ? [ '--reference', fixed ] : [] ), ...( signedIn ? [ '--signed-in', signedIn ] : [] ), ...( jobs ? [ '--jobs', String( jobs ) ] : [] ) ], { logFile } );
+	signedIn && fs.rmSync( signedIn, { force: true } );
 	const file = path.join( out, 'after-clone.json' );
-	const result = 0 === r.code && ownReport( file, since ) ? readJson( file ) : null;
+	const own = ownReport( file, since ) ? readJson( file ) : null;
+	if ( own?.broken ) {
+		return { ok: false, detail: `the check after the clone did not work: ${ own.broken }. ${ file }` };
+	}
+	const result = 0 === r.code ? own : null;
 	if ( ! result ) {
 		return { ok: false, detail: `the check after the clone wrote no result (exit ${ r.code }): ${ String( r.tail ).slice( 0, 400 ) }` };
 	}

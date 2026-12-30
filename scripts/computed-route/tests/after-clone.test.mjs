@@ -16,7 +16,7 @@ import { runHealth } from '../lib/after-clone-health.mjs';
 import { checkStage, lastResult, ownReport } from '../lib/after-clone-stage.mjs';
 import { judgeItems } from '../lib/after-clone-register.mjs';
 import { kindsOf, mapTies } from '../lib/after-clone-ties.mjs';
-import { judged } from '../after-clone.mjs';
+import { brokenBy, judged } from '../after-clone.mjs';
 import { readView, saveView } from '../lib/after-clone-site.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
 import { agreedOn, everywhere, ofSite } from '../lib/after-clone-agreed.mjs';
@@ -392,6 +392,39 @@ test( 'the stage fails when it writes no result of its own, and passes with diff
 	assert.equal( r.ok, true );
 	assert.match( r.detail, /^7 things look different/ );
 	assert.equal( ( await checkStage( { ...args, run: async () => ( await wrote(), { code: 1, tail: 'boom' } ) } ) ).ok, false );
+} );
+
+test( 'the check run by a site run signs a customer in, and keeps nothing of the sign-in', async ( t ) => {
+	const args = { repo: 'r', client: 'c', build: temp( t ), stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
+	const said = 'wordpress_logged_in_ab12\tcustomer%7C1%7Cx';
+	let [ given, held ] = [ null, null ];
+	const run = async ( cmd, argv ) => {
+		given = argv.includes( '--signed-in' ) ? argv[ argv.indexOf( '--signed-in' ) + 1 ] : null;
+		held = given && fs.readFileSync( given, 'utf8' );
+		return { code: 0, tail: '' };
+	};
+	await checkStage( { ...args, run, runPhp: () => `a notice\n${ said }` } );
+	assert.equal( held, `${ said }\n` );
+	assert.equal( fs.existsSync( given ), false );
+	for ( const runPhp of [ null, () => '', () => 'PHP Fatal error', () => {
+		throw new Error( 'no shell' );
+	} ] ) {
+		await checkStage( { ...args, run, runPhp } );
+		assert.equal( given, null );
+	}
+} );
+
+test( 'a check that could compare too little says it did not work, whatever it found; one with differences worked', async ( t ) => {
+	const counts = ( views, viewsUnread ) => ( { counts: { views, viewsUnread, faults: 900 }, surfaces: [ 'shop', 'cart', 'home' ] } );
+	const on = ( ...keys ) => keys.map( ( surface ) => ( { surface } ) );
+	assert.equal( brokenBy( counts( 90, 10 ), on( 'shop', 'cart' ) ), null );
+	assert.match( brokenBy( counts( 0, 100 ), [] ), /none of the 100 readings/ );
+	assert.match( brokenBy( counts( 40, 60 ), on( 'shop', 'cart' ) ), /only 40 of 100/ );
+	assert.match( brokenBy( counts( 90, 10 ), on( 'shop' ) ), /on 2 of 3 pages: cart, home/ );
+	assert.match( brokenBy( { ...counts( 0, 0 ), surfaces: [] }, [] ), /no page was found/ );
+	const args = { repo: 'r', client: 'c', build: temp( t ), stamp: '2026-01-05T00', base: 'http://a:1', keys: [ 'shop' ], logFile: 'x' };
+	const r = await checkStage( { ...args, run: async ( cmd, argv ) => ( write( path.join( argv[ argv.indexOf( '--out' ) + 1 ], 'after-clone.json' ), { broken: 'none of the 9 readings' } ), { code: 2, tail: '' } ) } );
+	assert.deepEqual( [ r.ok, /did not work: none of the 9/.test( r.detail ) ], [ false, true ] );
 } );
 
 // --- the register's items
