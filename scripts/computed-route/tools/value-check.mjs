@@ -127,7 +127,7 @@ async function run( o ) {
 	const pairs = clients.map( ( client ) => ( { client, before: sideAt( cumulative ? frozen[ client ].commit : refBefore, db ) } ) );
 	const after = makeSide( { repo, store, ref: o.after ?? null, db: dbAfter, reread: o.reread, log } );
 	const befores = [ ...new Set( pairs.map( ( p ) => p.before ) ) ];
-	pruneSides( store, [ ...befores.map( ( b ) => b.id ), after.id ] );
+	pruneSides( store );
 	const surfaces = Object.fromEntries( clients.map( ( c ) => [ c, surfacesOf( store, c ) ] ) );
 	const only = o.only?.split( ',' );
 	const items = Object.fromEntries( clients.map( ( c ) => [ c, surfaces[ c ].keys.filter( ( k ) => ! only || only.includes( `${ c }/${ k }` ) || only.includes( `${ c }/*` ) ) ] ) );

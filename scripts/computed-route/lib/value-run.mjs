@@ -127,6 +127,37 @@ export function fillCode( { files, route } ) {
 	return { hash: sha( JSON.stringify( [ code.hash, data ] ) ).slice( 0, 16 ), modules: Object.keys( code.modules ) };
 }
 
+const alive = ( pid ) => {
+	try {
+		return process.kill( pid, 0 );
+	} catch ( e ) {
+		return 'EPERM' === e.code;
+	}
+};
+// The checks at work on a side, one file each named after its process, kept beside the side's folder.
+const holders = ( root, id ) => ( fs.existsSync( path.join( root, `${ id }.held` ) ) ? fs.readdirSync( path.join( root, `${ id }.held` ) ).filter( ( pid ) => alive( Number( pid ) ) ) : [] );
+export function holdSide( store, id, pid = process.pid ) {
+	const dir = path.join( store, 'sides', `${ id }.held` );
+	fs.mkdirSync( dir, { recursive: true } );
+	fs.writeFileSync( path.join( dir, String( pid ) ), '' );
+}
+
+// One check at a time lays a side out; another that needs it waits. Returns the release.
+export function takeTurn( file ) {
+	for ( ;; ) {
+		try {
+			fs.writeFileSync( file, String( process.pid ), { flag: 'wx' } );
+			return () => fs.rmSync( file, { force: true } );
+		} catch ( e ) {
+			if ( ! [ 'EEXIST', 'EPERM', 'EBUSY' ].includes( e.code ) ) {
+				throw e;
+			}
+		}
+		const by = fs.existsSync( file ) ? fs.readFileSync( file, 'utf8' ) : '';
+		by && ! alive( Number( by ) ) ? fs.rmSync( file, { force: true } ) : Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 500 );
+	}
+}
+
 // A side's folder, made once: the code files, node_modules, and the records under sites/. Returns { dir, id, code, files, sha, overlay, db, variant }.
 // db: the framework database its Fill reads. reread: its own intake reads each draft again in place of the frozen readings (a folder of its own).
 export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread = false, log = () => {} } ) {
@@ -135,6 +166,8 @@ export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread 
 	const id = sha( JSON.stringify( [ Object.entries( files ).sort(), Object.entries( records ).map( ( [ c, r ] ) => [ c, r.hash ] ), ...( reread ? [ 'reread', fileSha( db ) ] : [] ) ] ) ).slice( 0, 16 );
 	const dir = path.join( store, 'sides', id );
 	const done = path.join( dir, 'SIDE.json' );
+	holdSide( store, id );
+	const release = takeTurn( path.join( store, 'sides', `${ id }.turn` ) );
 	if ( ! fs.existsSync( done ) ) {
 		const t = Date.now();
 		fs.rmSync( dir, { recursive: true, force: true } );
@@ -157,6 +190,7 @@ export function makeSide( { repo = REPO, store, ref, db = frameworkDb(), reread 
 		log( `laid out ${ ref ?? 'the working folder' } (${ at.slice( 0, 9 ) }${ overlay.length ? ` and ${ overlay.length } changed file(s)` : '' }) in ${ Math.round( ( Date.now() - t ) / 1000 ) }s` );
 	}
 	fs.utimesSync( done, new Date(), new Date() );
+	release();
 	return { dir, id, files, sha: at, overlay, db, reread, variant: reread ? `-reread-${ id }` : '', code: fillCode( { files, route: path.join( dir, ROUTE_IN ) } ) };
 }
 
@@ -179,11 +213,23 @@ export async function rereadSide( { store, side, clients, log = () => {} } ) {
 }
 
 const KEEP_SIDES = 6;
-// Removes the sides used longest ago, never one of `inUse`.
-export function pruneSides( store, inUse, keep = KEEP_SIDES ) {
+// Removes the sides used longest ago, never one that a check still at work holds. A folder something has open is left for a later run:
+// it is renamed first, so it goes whole or not at all.
+export function pruneSides( store, keep = KEEP_SIDES ) {
 	const root = path.join( store, 'sides' );
 	const old = fs.readdirSync( root ).filter( ( d ) => fs.existsSync( path.join( root, d, 'SIDE.json' ) ) ).map( ( d ) => [ d, fs.statSync( path.join( root, d, 'SIDE.json' ) ).mtimeMs ] ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).slice( keep );
-	old.filter( ( [ d ] ) => ! inUse.includes( d ) ).forEach( ( [ d ] ) => fs.rmSync( path.join( root, d ), { recursive: true, force: true } ) );
+	for ( const [ d ] of old.filter( ( [ id ] ) => ! holders( root, id ).length ) ) {
+		const going = path.join( root, `${ d }.going` );
+		try {
+			fs.renameSync( path.join( root, d ), going );
+			fs.rmSync( going, { recursive: true, force: true } );
+			fs.rmSync( path.join( root, `${ d }.held` ), { recursive: true, force: true } );
+		} catch ( e ) {
+			if ( ! [ 'EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY' ].includes( e.code ) ) {
+				throw e;
+			}
+		}
+	}
 }
 
 export const sideEnv = ( { store, dir, db = frameworkDb(), env = process.env } ) => {
@@ -217,7 +263,7 @@ export async function prepareSideLooks( { store, side, clients, log = () => {} }
 	const t = Date.now();
 	const looks = ( dir ) => path.join( dir, ROUTE_IN, 'site-look' );
 	const root = path.join( store, 'sides' );
-	const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.readdirSync( d ).some( ( f ) => /^LOOKS/.test( f ) ) ).sort( ( a, b ) => fs.statSync( path.join( b, 'SIDE.json' ) ).mtimeMs - fs.statSync( path.join( a, 'SIDE.json' ) ).mtimeMs ).filter( ( d ) => d !== side.dir );
+	const others = fs.readdirSync( root ).map( ( d ) => path.join( root, d ) ).filter( ( d ) => fs.existsSync( path.join( d, 'SIDE.json' ) ) && fs.readdirSync( d ).some( ( f ) => /^LOOKS/.test( f ) ) ).sort( ( a, b ) => fs.statSync( path.join( b, 'SIDE.json' ) ).mtimeMs - fs.statSync( path.join( a, 'SIDE.json' ) ).mtimeMs ).filter( ( d ) => d !== side.dir );
 	const seed = others[ 0 ] ? looks( others[ 0 ] ) : [ REPO, mainCheckout( REPO ) ].map( looks ).find( ( d ) => fs.existsSync( d ) );
 	seed && fs.cpSync( seed, looks( side.dir ), { recursive: true } );
 	const results = await Promise.all( clients.map( ( c ) => runWorker( [ 'looks', side.dir, c ], { env: sideEnv( { store, dir: side.dir, db: side.db } ), cwd: side.dir } ) ) );
