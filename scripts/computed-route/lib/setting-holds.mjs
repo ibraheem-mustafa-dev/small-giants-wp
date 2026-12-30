@@ -3,6 +3,7 @@
 // on a part its fixture did not draw) read with the node's saved value at each width the declaration is for. A setting holding
 // another value does not count, so the draft's value is still written; nor does a placement measured under a modifier class.
 import { parseColour, snapColour, toHex } from './normalise.mjs';
+import { RATIO_TOL } from './css-equivalence/tolerance.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 
 const TIER_OF = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ], 1440: [ 'desktop' ] };
@@ -42,7 +43,7 @@ export function lineWordShows( { saved, unit, css, normal } ) {
 		return null;
 	}
 	const ratio = ( v ) => ( 'normal' === v ? normal ?? NaN : scalar( v ) ? Number( v ) : NaN );
-	return mine === css || Math.abs( ratio( mine ) - ratio( css ) ) < 0.005;
+	return mine === css || Math.abs( ratio( mine ) - ratio( css ) ) < RATIO_TOL;
 }
 
 // Whether a saved value says what the CSS value says: a palette or spacing token by its name or its value, a colour in any

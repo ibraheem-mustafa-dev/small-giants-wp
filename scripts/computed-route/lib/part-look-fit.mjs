@@ -113,7 +113,7 @@ export function writeTwins( { build, rows, shared } ) {
 			return ! w.companionOf && ! w.defaultNotRead && sameReading( w.draft, s.draft ) && w.part !== s.part && shared( s.part ).shares.includes( w.part ) && of && ! of.css_state && of.css_property === row.css_property && of.attr_type === row.attr_type && of.tier_shape === row.tier_shape;
 		} );
 		if ( twin ) {
-			build.writes.push( { ...twin, attr } );
+			build.writes.push( { ...twin, attr, part: s.part } );
 			build.settings[ attr ] = { status: 'written', reason: null, part: s.part, code: 'twin' };
 		}
 	}

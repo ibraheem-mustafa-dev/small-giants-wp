@@ -84,6 +84,7 @@ test( 'a setting whose element shows the draft by default follows the measured s
 	assert.ok( valueOf( out, 'titleMargin' ) );
 	assert.deepEqual( valueOf( out, 'wordsMargin' ), valueOf( out, 'titleMargin' ) );
 	assert.equal( out.settings.wordsMargin.code, 'twin' );
+	assert.equal( out.writes.find( ( w ) => 'wordsMargin' === w.attr ).part, 'words', 'the write names the part it is for, not the one it was read on' );
 	const words = ( more ) => at( [ { ...title[ 1440 ][ 0 ], named: 'words', ...more } ] );
 	assert.equal( valueOf( both( words( { key: 'p>1' } ) ), 'wordsMargin' ), undefined, 'another draft element keeps the block\'s own' );
 	assert.equal( valueOf( both( words( { named: 'title', styles: { ...edges, 'space:held': 'true' } } ) ), 'wordsMargin' ), undefined, 'a part that reads another value of the element keeps its own' );

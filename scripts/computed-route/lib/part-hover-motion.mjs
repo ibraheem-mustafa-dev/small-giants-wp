@@ -261,7 +261,9 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 				// A document the schema refuses is no hover: its rows stay for the CSS writer.
 				if ( out.writes.length > before ) {
 					// What a part holds of the root's draft element, so no later rule repeats it (lib/hover-move-owner.mjs::moveHolder).
-					holder && ( out.writes.at( -1 ).holdsMove = { element: own, part: holder, drafts: rowsOf( holder ).flatMap( ( r ) => Object.values( r.draft ?? {} ) ) } );
+					if ( holder ) {
+						out.writes.at( -1 ).holdsMove = { element: own, part: holder, drafts: rowsOf( holder ).flatMap( ( r ) => Object.values( r.draft ?? {} ) ) };
+					}
 					mine.forEach( ( rows, target ) => {
 						rows.forEach( ( r ) => out.taken.add( r ) );
 						taken.set( target, rows );

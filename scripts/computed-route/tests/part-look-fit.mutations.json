@@ -82,5 +82,11 @@
 		"find": "{ normal: Number( instances[ 1440 ]?.[ 0 ]?.styles?.[ 'normal:ratio' ] ) || null }",
 		"replace": "{}",
 		"why": "a look does not carry what the word measures"
+	},
+	{
+		"file": "lib/part-look-fit.mjs",
+		"find": "{ ...twin, attr, part: s.part }",
+		"replace": "{ ...twin, attr }",
+		"why": "a twin's write is recorded under the part it was read on"
 	}
 ]

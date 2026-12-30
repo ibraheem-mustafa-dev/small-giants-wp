@@ -21,6 +21,8 @@ export const BOX_TOL = PX_TOL;
 export const PCT_TOL = 0.5;
 export const SCALE_TOL = 0.011;
 export const ROTATE_TOL = 1;
+// The tolerance for two line heights held as a ratio of the font size: half of the second decimal a ratio is written to.
+export const RATIO_TOL = 0.005;
 // A value that equals another at this precision is the same value: a computed length is read at 1/64px, so two reads of
 // one stated length never differ by more than this.
 export const READ_EPSILON = 0.001;
