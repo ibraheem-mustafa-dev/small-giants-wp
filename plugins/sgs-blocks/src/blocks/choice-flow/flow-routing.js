@@ -103,9 +103,10 @@ function stepIndexAfter( steps, nextStepId, currentIndex ) {
 /**
  * 'pick' advanceMode — whether picking this option should move on at once:
  * only when it leads to another question step. An option that ends the flow
- * (the terminal sentinel, "add to bag now", the last question's fall-through
- * to a result) or that opens its next step inline stays on the step, where
- * Continue commits it.
+ * (the terminal sentinel, the last question's fall-through to a result) or
+ * that opens its next step inline stays on the step, where Continue commits
+ * it. An "add to bag now" option routes nowhere: its pick adds the product
+ * (`flow-options.js::addsAtOnce`).
  *
  * @param {HTMLElement} flowRoot     Flow wrapper element.
  * @param {HTMLElement} buttonEl     The picked option.

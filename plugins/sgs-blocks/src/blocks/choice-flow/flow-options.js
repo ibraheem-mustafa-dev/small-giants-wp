@@ -40,6 +40,8 @@ import {
 	routesToQuestionStep,
 } from './flow-routing.js';
 import { QUESTION_SELECTOR } from './flow-constants.js';
+import { addFrameToBag } from './add-to-bag.js';
+import { closeEnclosingModal } from './flow-modal.js';
 import {
 	isMultiQuestion,
 	questionLimits,
@@ -69,6 +71,38 @@ function selectOption( buttonEl ) {
 		el.classList.toggle( SELECTED_CLASS, isThis );
 		el.setAttribute( 'aria-pressed', isThis ? 'true' : 'false' );
 	} );
+}
+
+/**
+ * 'pick' advanceMode: whether picking this option adds the product at once. It
+ * does for an "add to bag now" option (no extras) in a flow that can add to the
+ * bag; without an add-to-bag ending there is nothing to add with, and the
+ * option waits for Continue.
+ *
+ * @param {HTMLElement} flowRoot Flow wrapper element.
+ * @param {HTMLElement} buttonEl The picked option.
+ * @return {boolean} True when the pick adds the product.
+ */
+function addsAtOnce( flowRoot, buttonEl ) {
+	return (
+		'pick' === advanceModeOf( flowRoot ) &&
+		buttonEl.hasAttribute( 'data-add-to-bag-now' ) &&
+		!! flowRoot.querySelector( '[data-action="add-to-bag"][data-endpoint]' )
+	);
+}
+
+/**
+ * Add the product with no extras and close the pop-up the flow sits in, by the
+ * calls the skip link makes (`flow-skip.js::handleSkipClick`). A failed add
+ * shows its error and leaves the option picked, so Continue still works.
+ *
+ * @param {HTMLElement} flowRoot Flow wrapper element.
+ * @param {HTMLElement} buttonEl The picked option.
+ */
+async function addAndClose( flowRoot, buttonEl ) {
+	if ( await addFrameToBag( buttonEl ) ) {
+		closeEnclosingModal( flowRoot );
+	}
 }
 
 /**
@@ -127,6 +161,11 @@ export function handleOptionClick( buttonEl ) {
 	hideContinueHint( flowRoot );
 	// A plain answer's stage line follows the pick (priced answers refresh as they record).
 	refreshPricePanel( flowRoot );
+
+	if ( addsAtOnce( flowRoot, buttonEl ) ) {
+		addAndClose( flowRoot, buttonEl );
+		return;
+	}
 	openInlineStep( flowRoot, currentStepEl );
 
 	// 'pick' advanceMode: a click (which Enter and Space also deliver on a

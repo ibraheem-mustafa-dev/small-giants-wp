@@ -1,0 +1,125 @@
+/**
+ * sgs/choice-flow, one-press mode (Spec 43, choice-flow/flow-options.js): picking an option marked to add the product with
+ * no extras adds it and closes the pop-up, by the skip link's calls. Continue and tap modes keep their own routes.
+ */
+
+'use strict';
+
+jest.mock( '../../src/blocks/choice-flow/add-to-bag.js', () => ( {
+	addFrameToBag: jest.fn(),
+} ) );
+jest.mock( '../../src/blocks/choice-flow/flow-modal.js', () => ( {
+	closeEnclosingModal: jest.fn(),
+} ) );
+jest.mock( '../../src/blocks/choice-flow/flow-routing.js', () => ( {
+	...jest.requireActual( '../../src/blocks/choice-flow/flow-routing.js' ),
+	recordOptionAnswer: jest.fn(),
+	commitStepRouting: jest.fn(),
+} ) );
+jest.mock( '../../src/blocks/choice-flow/pricing.js', () => ( {
+	refreshPricePanel: jest.fn(),
+	recordAddonAnswer: jest.fn(),
+	resetAddonAnswers: jest.fn(),
+} ) );
+jest.mock( '../../src/blocks/choice-flow/variation.js', () => ( {
+	handleProductOptionClick: jest.fn(),
+	clearVariationChoicesAfter: jest.fn(),
+} ) );
+
+const {
+	addFrameToBag,
+} = require( '../../src/blocks/choice-flow/add-to-bag.js' );
+const {
+	closeEnclosingModal,
+} = require( '../../src/blocks/choice-flow/flow-modal.js' );
+const {
+	commitStepRouting,
+	recordOptionAnswer,
+} = require( '../../src/blocks/choice-flow/flow-routing.js' );
+const {
+	handleOptionClick,
+} = require( '../../src/blocks/choice-flow/flow-options.js' );
+
+const SELECTED = 'sgs-choice-flow-question__option-button--selected';
+
+/**
+ * A two-question flow with an ending.
+ *
+ * @param {string} mode   The flow's advance mode.
+ * @param {string} action The ending's own action.
+ * @return {{bare: HTMLElement, lens: HTMLElement}} The "no extras" option and an ordinary one.
+ */
+function flow( mode, action = 'add-to-bag' ) {
+	const option = ( id, more = '' ) =>
+		`<button id="${ id }" class="sgs-choice-flow-question__option-button" data-next-step-id="" ${ more }></button>`;
+	const question = ( options ) =>
+		`<div class="sgs-form-step"><div class="sgs-choice-flow-question"><div class="sgs-choice-flow-question__options">${ options }</div></div></div>`;
+	document.body.innerHTML = `<dialog class="sgs-modal__dialog"><div data-wp-interactive="sgs/choice-flow" data-advance-mode="${ mode }">
+		${ question( option( 'lens' ) + option( 'bare', 'data-add-to-bag-now="1"' ) ) }
+		${ question( option( 'next' ) ) }
+		<div class="sgs-form-step" hidden><div class="sgs-choice-flow-result" data-action="${ action }" data-endpoint="/add"></div></div>
+	</div></dialog>`;
+	return {
+		bare: document.getElementById( 'bare' ),
+		lens: document.getElementById( 'lens' ),
+	};
+}
+
+const settle = () => new Promise( ( done ) => setTimeout( done, 0 ) );
+
+describe( 'an option that adds the product with no extras', () => {
+	beforeEach( () => jest.clearAllMocks() );
+
+	it( 'adds it and closes the pop-up on one press in the one-press mode', async () => {
+		addFrameToBag.mockResolvedValue( true );
+		const { bare } = flow( 'pick' );
+		handleOptionClick( bare );
+		await settle();
+		expect( addFrameToBag ).toHaveBeenCalledWith( bare );
+		expect( closeEnclosingModal ).toHaveBeenCalledTimes( 1 );
+		expect( commitStepRouting ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves the pop-up open with the option picked when the add fails', async () => {
+		addFrameToBag.mockResolvedValue( false );
+		const { bare } = flow( 'pick' );
+		handleOptionClick( bare );
+		await settle();
+		expect( closeEnclosingModal ).not.toHaveBeenCalled();
+		expect( bare.classList.contains( SELECTED ) ).toBe( true );
+		expect( recordOptionAnswer ).toHaveBeenCalled();
+	} );
+
+	it( 'waits for Continue in the mode that has it', async () => {
+		const { bare } = flow( 'continue' );
+		handleOptionClick( bare );
+		await settle();
+		expect( addFrameToBag ).not.toHaveBeenCalled();
+		expect( commitStepRouting ).not.toHaveBeenCalled();
+		expect( bare.classList.contains( SELECTED ) ).toBe( true );
+	} );
+
+	it( 'goes to its ending in the tap mode', async () => {
+		const { bare } = flow( 'tap' );
+		handleOptionClick( bare );
+		await settle();
+		expect( addFrameToBag ).not.toHaveBeenCalled();
+		expect( commitStepRouting ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'waits where the flow has no add-to-bag ending', async () => {
+		const { bare } = flow( 'pick', 'recommend' );
+		handleOptionClick( bare );
+		await settle();
+		expect( addFrameToBag ).not.toHaveBeenCalled();
+		expect( bare.classList.contains( SELECTED ) ).toBe( true );
+	} );
+
+	it( 'is the only one that adds: an ordinary option goes to the next question', async () => {
+		const { lens } = flow( 'pick' );
+		handleOptionClick( lens );
+		await settle();
+		expect( addFrameToBag ).not.toHaveBeenCalled();
+		expect( commitStepRouting ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
