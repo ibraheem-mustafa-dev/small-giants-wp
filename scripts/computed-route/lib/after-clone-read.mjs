@@ -233,10 +233,18 @@ export const comeIn = async ( go ) => {
 		return all.filter( ( e ) => ! all.some( ( o ) => o !== e && o.contains( e ) ) && e.getBoundingClientRect().height > 2 );
 	};
 	const [ x, y ] = [ scrollX, scrollY ];
+	// Going to a card turns the row it stands in, too: every row and panel on the way is put back where it was.
+	const turned = new Map();
+	const round = ( e ) => {
+		for ( let r = e.parentElement; r && r !== document.documentElement && r !== document.body; r = r.parentElement ) {
+			( r.scrollWidth > r.clientWidth + 2 || r.scrollHeight > r.clientHeight + 2 ) && ! turned.has( r ) && turned.set( r, [ r.scrollLeft, r.scrollTop ] );
+		}
+	};
 	const drawn = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), new Promise( ( r ) => setTimeout( r, 1000 ) ) ] );
 	const till = performance.now() + 8000;
 	let came = false;
 	for ( let left = go ? faint() : []; ( left = left.filter( ( e ) => ! been.has( e ) && thin( e ) ) ).length && performance.now() < till; ) {
+		round( left[ 0 ] );
 		left[ 0 ].scrollIntoView( { block: 'center', inline: 'nearest', behavior: 'instant' } );
 		const here = left.filter( ( e, i ) => {
 			const r = e.getBoundingClientRect();
@@ -248,7 +256,9 @@ export const comeIn = async ( go ) => {
 		}
 		came ||= ! here.every( thin );
 	}
-	if ( scrollX !== x || scrollY !== y ) {
+	const back = [ ...turned ].filter( ( [ r, [ l, t ] ] ) => r.scrollLeft !== l || r.scrollTop !== t );
+	back.forEach( ( [ r, [ l, t ] ] ) => r.scrollTo( { left: l, top: t, behavior: 'instant' } ) );
+	if ( back.length || scrollX !== x || scrollY !== y ) {
 		window.scrollTo( { left: x, top: y, behavior: 'instant' } );
 		await drawn();
 	}
@@ -267,6 +277,8 @@ export const changing = ( now, was ) => PLACES.some( ( p ) => Math.abs( now[ p ]
 export async function readPage( page, { looks = true, quick = false } = {} ) {
 	await page.evaluate( runPanels );
 	await page.evaluate( comeIn, ! quick );
+	// What moves without end can start after the page has settled (once it is scrolled to, or after a press): it is held at its start again.
+	await page.evaluate( holdEndlessAnimations );
 	let was = await page.evaluate( readVisitor, { full: true } );
 	let now = was;
 	for ( let i = 0; i < 9; i++ ) {

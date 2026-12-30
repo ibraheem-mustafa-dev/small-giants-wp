@@ -28,7 +28,7 @@ export const LIMITS = [
 	{ state: 'two choices together', why: 'each control is pressed by itself, on the page as it opens: two filters at once, or a search and a filter that leave nothing to show, are not read' },
 	{ state: 'other settings of the device', why: 'reduced motion, dark mode, print, a phone on its side and other window heights are not read' },
 	{ state: 'other browsers', why: 'the pages are read in Chromium only, not in Safari or Firefox' },
-	{ state: 'movement', why: 'a movement is read by where it ends: its speed and its path are not compared' },
+	{ state: 'movement', why: 'a movement is read by where it ends: its speed, its path, and whether what moves without end (a row that rolls by, a mark that swells and shrinks) does so on both sides, are not compared' },
 ].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
 
 const words = ( side ) => new Set( side.items.filter( ( i ) => ! i.hidden && 'all' !== i.cut ).map( ( i ) => [ i.kind, i.name.toLowerCase(), i.colour ?? '', i.ground ?? '', i.size ?? '' ].join( '|' ) ) );
