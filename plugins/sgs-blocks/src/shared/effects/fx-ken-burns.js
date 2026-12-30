@@ -46,6 +46,7 @@ import {
 	positive,
 	readChannel,
 	readLift,
+	readTurn,
 	transformFrame,
 } from './loop-transform';
 
@@ -128,7 +129,8 @@ function easing( el, fallback ) {
  *                  (`period`, `phase`, `easing`, `direction`) that `animateLoop` reads, `channel` (`transform`, or
  *                  `property` when the element holds the transform channel), `base` (an authored transform the frames
  *                  are written in front of), `held` (the zoom the stylesheet holds at
- *                  rest, the computed `--sgs-kb-s`) and `lift` (the element's whole computed `scale`).
+ *                  rest, the computed `--sgs-kb-s`), `lift` (the element's own resting scale) and `turn` (its own resting
+ *                  turn, in degrees).
  */
 export function readKenBurns( el ) {
 	const once = el.getAttribute( PREFIX + 'mode' ) === 'zoom-out-once';
@@ -158,6 +160,7 @@ export function readKenBurns( el ) {
 		...readChannel( el ),
 		held: positive( custom( el, '--sgs-kb-s' ), 1 ),
 		lift: readLift( el ),
+		turn: readTurn( el ),
 	};
 }
 
@@ -174,15 +177,22 @@ export function readKenBurns( el ) {
  */
 export function kenBurnsKeyframes( values ) {
 	if ( values.channel !== 'property' ) {
-		const { held, lift, base } = values;
+		const { held, lift, turn, base } = values;
 		return [
-			transformFrame( { scale: values.zoomStart, held, lift, base } ),
+			transformFrame( {
+				scale: values.zoomStart,
+				held,
+				lift,
+				turn,
+				base,
+			} ),
 			transformFrame( {
 				scale: values.zoomEnd,
 				x: `${ values.panX }px`,
 				y: `${ values.panY }px`,
 				held,
 				lift,
+				turn,
 				base,
 			} ),
 		];

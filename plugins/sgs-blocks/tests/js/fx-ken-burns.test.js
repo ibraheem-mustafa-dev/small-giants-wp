@@ -312,6 +312,18 @@ describe( 'loop', () => {
 		] );
 	} );
 
+	test( 'an element turned at rest is zoomed level, inside its turn undone', () => {
+		style = { transform: 'none', scale: 'none', rotate: '-7deg' };
+		const { el } = mount( { attrs: `${ ATTR }pan="none"` } );
+		boot();
+		const frames = el.animate.mock.calls[ 0 ][ 0 ].map( ( f ) => f.transform );
+		frames.forEach( ( frame ) => {
+			expect( frame ).toMatch(
+				/^rotate\(7deg\) translate\(.*\) rotate\(-7deg\) scale\(/
+			);
+		} );
+	} );
+
 	test( 'an element holding the transform channel keeps the registered-property run, so its transform survives', () => {
 		style.transform = 'matrix(1, 0, 0, 1, 0, 0)';
 		const { el } = mount( {
