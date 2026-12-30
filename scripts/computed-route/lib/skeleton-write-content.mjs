@@ -526,6 +526,27 @@ export function makeContent( ctx ) {
 		e.attrs?.target && attrExists( block, 'linkTarget' ) && ( a.linkTarget = e.attrs.target );
 	}
 
+	// Whether the draft's link round a logo goes to the home page: false where no link or control holds the logo, or the one that
+	// does goes elsewhere; null where its destination is not known (`#` with nowhere to go, a route no page-map row holds), which
+	// leaves the block's own default. A box with a click handler that moves no page (a layer that closes on a click) is no link.
+	function linkedHome( e ) {
+		for ( const x of [ e, ...ancestorsOf( e ) ] ) {
+			const control = 'a' === x.tag || 'button' === x.tag;
+			if ( ! control && ! handlerOf( ownHandler( x ) ) ) {
+				continue;
+			}
+			const r = siteLink?.( x.attrs?.href || '', x );
+			if ( ! control && ( ! r || ( 'none' === r.kind && ! r.navigates ) ) ) {
+				continue;
+			}
+			if ( ! r || 'none' === r.kind || 'unresolved' === r.kind ) {
+				return null;
+			}
+			return [ 'address', 'site' ].includes( r.kind ) && /^\/(?:[?#]|$)/.test( r.value );
+		}
+		return false;
+	}
+
 	// The words of the label beside a figure (a stat's number over its label): the next or the previous element under the same
 	// parent, a leaf with words that a client decision removed. Its words are carried into the block's label setting and its row is
 	// recorded as absorbed into the block (lib/skeleton-write-record.mjs::record), so the removal drops no words. null when none.
@@ -600,6 +621,7 @@ export function makeContent( ctx ) {
 		}
 		if ( facts.logoBlocks.includes( block ) ) {
 			handover.push( LOGO_HANDOVER );
+			false === linkedHome( e ) && attrExists( block, 'linkToHome' ) && ( a.linkToHome = false );
 			return { a, handover };
 		}
 		const { text: textAttr, link: linkAttr, number: numberAttr, label: labelAttr } = skeletonSettings( facts, block );
@@ -690,6 +712,11 @@ export function makeContent( ctx ) {
 	// draws) and a menu block's `ref` (the menu site-build made for this surface). { attrs, said: { attr: where from } }.
 	function carriedAttrs( block, e, top = null ) {
 		const out = { attrs: {}, said: {}, missing: [] };
+		// The drawer's own top-row logo (the picture of the top row the drawer block draws) is a link home unless told otherwise.
+		if ( e === m.root && attrExists( block, 'chromeLogoLink' ) ) {
+			const logo = m.blockKids( e ).flatMap( ( k ) => ctx.cls.classify( k, block ).parts ?? [] ).find( ( p ) => p.picture );
+			logo && false === linkedHome( m.byKey[ logo.picture ] ) && ( out.attrs.chromeLogoLink = false );
+		}
 		if ( ! carried ) {
 			return out;
 		}

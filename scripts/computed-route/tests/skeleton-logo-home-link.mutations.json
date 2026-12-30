@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "false === linkedHome( e ) && attrExists( block, 'linkToHome' ) && ( a.linkToHome = false );",
+		"replace": "",
+		"why": "a logo block is left linked whatever the draft draws"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "logo && false === linkedHome( m.byKey[ logo.picture ] ) && ( out.attrs.chromeLogoLink = false );",
+		"replace": "",
+		"why": "the drawer's own logo is left linked"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "&& /^\\/(?:[?#]|$)/.test( r.value );",
+		"replace": ";",
+		"why": "a link to any page counts as home"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "if ( ! r || 'none' === r.kind || 'unresolved' === r.kind ) {\n\t\t\t\treturn null;",
+		"replace": "if ( ! r || 'none' === r.kind || 'unresolved' === r.kind ) {\n\t\t\t\treturn false;",
+		"why": "a link with no known destination unlinks the logo"
+	}
+]
