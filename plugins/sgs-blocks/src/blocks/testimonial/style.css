@@ -74,18 +74,19 @@
  * (--wp--preset--color--heading, named first here, is not a palette slug, so
  * this always fell through to the same text token.) */
 
-/* ===== Review card: name and date on one line ===== */
-.sgs-testimonial__footer--review {
+/* ===== Footer / attribution: the row, before its forms so each form can change it ===== */
+.sgs-testimonial__footer {
 	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20, 0.75rem);
 	flex-wrap: wrap;
-	gap: 0.4em;
-	padding-top: var(--wp--preset--spacing--20, 0.75rem);
 }
 
-/* Two classes, so the baseline alignment outweighs the general footer rule below: a one-line name stays level with a
-   date that takes two lines. */
-.sgs-testimonial__footer.sgs-testimonial__footer--review {
+/* ===== Review card: name and date on one line =====
+   A one-line name stays level with a date that takes two lines. */
+.sgs-testimonial__footer--review {
 	align-items: baseline;
+	padding-top: var(--wp--preset--spacing--20, 0.75rem);
 }
 
 /* A card with a gap set: its parts' own margins give way to the gap, a card outside the grid layouts is a column,
@@ -101,14 +102,6 @@
 
 .sgs-testimonial.sgs-testimonial--gapped > .sgs-testimonial__footer--review {
 	margin-top: auto;
-}
-
-/* ===== Footer / attribution ===== */
-.sgs-testimonial__footer {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--20, 0.75rem);
-	flex-wrap: wrap;
 }
 
 .sgs-testimonial__meta {
