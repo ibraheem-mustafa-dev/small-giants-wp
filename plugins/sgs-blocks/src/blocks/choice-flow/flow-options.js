@@ -92,6 +92,29 @@ function addsAtOnce( flowRoot, buttonEl ) {
 }
 
 /**
+ * An option that has been added to the bag is no longer the pending pick: it is
+ * unmarked, its answer leaves the stage and Continue goes back to waiting, so
+ * the next press (on the page, or in the pop-up opened again) does not carry the
+ * same option on to a second add. A shopper who has moved to another step while
+ * the add ran keeps that step as it is.
+ *
+ * @param {HTMLElement} flowRoot  Flow wrapper element.
+ * @param {HTMLElement} buttonEl  The added option.
+ * @param {HTMLElement} stepEl    The option's step.
+ * @param {number}      stepIndex The option's step index.
+ */
+function releaseAddedPick( flowRoot, buttonEl, stepEl, stepIndex ) {
+	buttonEl.classList.remove( SELECTED_CLASS );
+	buttonEl.setAttribute( 'aria-pressed', 'false' );
+	if ( stepEl.hidden ) {
+		return;
+	}
+	forgetAnswersFrom( flowRoot, stepIndex );
+	updateContinueState( flowRoot, stepEl );
+	refreshPricePanel( flowRoot );
+}
+
+/**
  * Handle a click on a choice-flow-question option button.
  *
  * @param {HTMLElement} buttonEl The clicked `.sgs-choice-flow-question__option-button`.
@@ -149,7 +172,16 @@ export function handleOptionClick( buttonEl ) {
 	refreshPricePanel( flowRoot );
 
 	if ( addsAtOnce( flowRoot, buttonEl ) ) {
-		addFrameAndClose( flowRoot, buttonEl );
+		addFrameAndClose( flowRoot, buttonEl ).then( ( added ) => {
+			if ( added ) {
+				releaseAddedPick(
+					flowRoot,
+					buttonEl,
+					currentStepEl,
+					currentIndex
+				);
+			}
+		} );
 		return;
 	}
 	openInlineStep( flowRoot, currentStepEl );

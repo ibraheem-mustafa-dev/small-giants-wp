@@ -47,11 +47,14 @@ export function updateSkipVisibility( flowRoot, targetIndex ) {
  *
  * @param {HTMLElement} flowRoot Flow wrapper element.
  * @param {HTMLElement} buttonEl The pressed control.
+ * @return {Promise<boolean>} True when the product was added.
  */
 export async function addFrameAndClose( flowRoot, buttonEl ) {
-	if ( await addFrameToBag( buttonEl ) ) {
+	const added = await addFrameToBag( buttonEl );
+	if ( added ) {
 		closeEnclosingModal( flowRoot );
 	}
+	return added;
 }
 
 /**

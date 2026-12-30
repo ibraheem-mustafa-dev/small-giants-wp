@@ -40,6 +40,7 @@ const {
 } = require( '../../src/blocks/choice-flow/flow-routing.js' );
 const {
 	handleOptionClick,
+	handleContinueClick,
 } = require( '../../src/blocks/choice-flow/flow-options.js' );
 
 const SELECTED = 'sgs-choice-flow-question__option-button--selected';
@@ -67,6 +68,16 @@ function flow( mode, action = 'add-to-bag' ) {
 	};
 }
 
+/** The footer's Continue button, added to the flow the test built. */
+function continueButton() {
+	const button = document.createElement( 'button' );
+	button.className = 'sgs-choice-flow__continue';
+	document
+		.querySelector( '[data-wp-interactive="sgs/choice-flow"]' )
+		.appendChild( button );
+	return button;
+}
+
 const settle = () => new Promise( ( done ) => setTimeout( done, 0 ) );
 
 describe( 'an option that adds the product with no extras', () => {
@@ -82,6 +93,36 @@ describe( 'an option that adds the product with no extras', () => {
 		expect( commitStepRouting ).not.toHaveBeenCalled();
 	} );
 
+	it( 'no longer holds the added option as the pending pick', async () => {
+		addFrameToBag.mockResolvedValue( true );
+		const { bare } = flow( 'pick' );
+		const next = continueButton();
+		handleOptionClick( bare );
+		await settle();
+		expect( bare.classList.contains( SELECTED ) ).toBe( false );
+		expect( bare.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+		expect( next.hidden ).toBe( true );
+		expect( next.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		handleContinueClick( next );
+		expect( commitStepRouting ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves a step the shopper has moved on to as it is', async () => {
+		let finish;
+		addFrameToBag.mockReturnValue(
+			new Promise( ( done ) => ( finish = done ) )
+		);
+		const { bare } = flow( 'pick' );
+		const next = continueButton();
+		handleOptionClick( bare );
+		bare.closest( '.sgs-form-step' ).hidden = true;
+		next.hidden = false;
+		finish( true );
+		await settle();
+		expect( bare.classList.contains( SELECTED ) ).toBe( false );
+		expect( next.hidden ).toBe( false );
+	} );
+
 	it( 'leaves the pop-up open with the option picked when the add fails', async () => {
 		addFrameToBag.mockResolvedValue( false );
 		const { bare } = flow( 'pick' );
@@ -89,6 +130,7 @@ describe( 'an option that adds the product with no extras', () => {
 		await settle();
 		expect( closeEnclosingModal ).not.toHaveBeenCalled();
 		expect( bare.classList.contains( SELECTED ) ).toBe( true );
+		expect( bare.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
 		expect( recordOptionAnswer ).toHaveBeenCalled();
 	} );
 
