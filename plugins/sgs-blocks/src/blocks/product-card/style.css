@@ -1355,6 +1355,14 @@
 }
 
 /*
+ * A card that draws no action button has nothing for the pin above to hold, so its price row takes the spare height and
+ * sits at the card foot, the notes under it following it down.
+ */
+.product-card:not(:has(.sgs-button, .sgs-product-card__cta-row)) :is(.price-row, .sgs-product-card__price-row) {
+	margin-top: auto;
+}
+
+/*
  * F10: 3-line description clamp — GRID ONLY (CSS line-clamp, no new attr).
  * Covers both description variants (bound .product-desc, typed built-in
  * .sgs-product-card__description). Standalone cards keep full descriptions.

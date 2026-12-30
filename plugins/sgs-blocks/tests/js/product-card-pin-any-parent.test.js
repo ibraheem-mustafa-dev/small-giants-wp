@@ -18,7 +18,8 @@ function declared( el ) {
 	const re = /([^{}]+)\{([^{}]*)\}/g;
 	let m;
 	while ( ( m = re.exec( CSS ) ) !== null ) {
-		const hit = m[ 1 ].split( ',' ).map( ( s ) => s.trim() ).some( ( s ) => {
+		// Split on the list's own commas only, not those inside :not() / :has() / :is().
+		const hit = m[ 1 ].split( /,(?![^()]*(?:\([^()]*\))?[^()]*\))/ ).map( ( s ) => s.trim() ).some( ( s ) => {
 			try {
 				return el.matches( s );
 			} catch ( e ) {
