@@ -368,7 +368,7 @@ export async function fillSurface( o ) {
 		if ( astray.length ) {
 			throw new Error( `agreed differences that match nothing:\n- ${ astray.join( '\n- ' ) }` );
 		}
-		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries() } );
+		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries(), calFor } );
 		divergenceLedger.add( inlineLines.ledger );
 		inlineLines.lines.forEach( ( line ) => log( `inline line: ${ line }` ) );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.

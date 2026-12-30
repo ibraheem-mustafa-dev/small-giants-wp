@@ -14,6 +14,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { paintsNoBox } from './fill-cross-start.mjs';
 import { nextId } from './ledger.mjs';
 import { defaultPaint } from './fill-prop.mjs';
+import { needsArgument } from './needs-argument.mjs';
 
 const px = ( v ) => parseFloat( v ) || 0;
 const WALKED = { 1440: [ 1440, 1920 ] };
@@ -21,7 +22,7 @@ const WALKED = { 1440: [ 1440, 1920 ] };
 // Whether a read is an inline piece that can be read as its line.
 export const standsAsLine = ( snap ) => !! snap?.lineBox && paintsNoBox( snap.styles ) && 0 === px( snap.styles[ 'padding-top' ] ) && 0 === px( snap.styles[ 'padding-bottom' ] );
 
-export function foldInlineLine( { reads, nodes, flat, refOf, calFor = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+export function foldInlineLine( { reads, nodes, flat, refOf, calFor = needsArgument( 'foldInlineLine', 'calFor' ), scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { lines: [], ledger: [] };
 	const rootOf = ( rec ) => rec?.targets.find( ( t ) => '' === ( t.slot ?? '' ) && ! t.state );
 	const drawnAs = ( rec, w ) => ( rec && calFor ? defaultPaint( calFor( rec.name, rec ), '', w, 'display' ) : undefined );

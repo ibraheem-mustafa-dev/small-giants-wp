@@ -54,7 +54,7 @@ before( async () => {
 	served = await serveDraft( dir );
 	reads = await readDraft( { url: served.url, nodes, headless: true, sweep: false } );
 	before1440 = JSON.parse( JSON.stringify( reads.widths[ 1440 ] ) );
-	folded = foldInlineLine( { reads, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', date: '2000-01-01' } );
+	folded = foldInlineLine( { reads, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', calFor: null, date: '2000-01-01' } );
 } );
 after( () => served?.close() );
 
@@ -116,7 +116,7 @@ test( 'negative control: a piece sharing its line, painting a box, laid out as a
 test( 'the values that differ from the draft\'s own element are named in the divergence ledger once', () => {
 	assert.ok( folded.ledger.some( ( e ) => '.eyebrow' === e.node && 'line-height' === e.property && at( 'eyebrow' ).styles[ 'line-height' ] === e.expected.value && e.widths.includes( 1920 ) ) );
 	assert.equal( folded.ledger.filter( ( e ) => '.shared' === e.node ).length, 0 );
-	const again = foldInlineLine( { reads, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', entries: folded.ledger } );
+	const again = foldInlineLine( { reads, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', entries: folded.ledger, calFor: null } );
 	assert.equal( again.ledger.length, 0 );
 } );
 
