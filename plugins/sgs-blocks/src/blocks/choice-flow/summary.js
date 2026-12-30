@@ -23,9 +23,11 @@ const IMAGE_SELECTOR = '.sgs-choice-flow__summary-image';
 const PRODUCT_SELECTOR = '.sgs-choice-flow__summary-product';
 const META_SELECTOR = '.sgs-choice-flow__summary-meta';
 const LINES_SELECTOR = '.sgs-choice-flow__summary-lines';
-/** Every summary picture: the stage photo and the narrow row's thumbnail each have their own wrapper class. */
-const MEDIA_SELECTOR =
-	'.sgs-choice-flow__summary-media, .sgs-choice-flow__summary-summary-media';
+/** The summary pictures a photo treatment reaches: the stage photo, and in the showcase layout the narrow row's thumbnail too. */
+const STAGE_MEDIA_SELECTOR = '.sgs-choice-flow__summary-media';
+const SHOWCASE_MEDIA_SELECTOR = `${ STAGE_MEDIA_SELECTOR }, .sgs-choice-flow__summary-summary-media`;
+/** The layout whose narrow row draws a treatment (`style.css`). */
+const SHOWCASE_SELECTOR = '.sgs-choice-flow--layout-showcase';
 const TOTAL_VALUE_SELECTOR =
 	'.sgs-choice-flow__summary-total-value, .sgs-choice-flow__summary-summary-total-value';
 const EFFECTS = [ 'dim', 'deepen', 'soften', 'brighten' ];
@@ -186,7 +188,10 @@ function buildLine( label, value, muted, rich = false, pending = false ) {
  * @param {string}      effectLabel The chosen option's label.
  */
 function updateEffect( panelEl, effect, effectLabel ) {
-	panelEl.querySelectorAll( MEDIA_SELECTOR ).forEach( ( mediaEl ) => {
+	const selector = panelEl.closest( SHOWCASE_SELECTOR )
+		? SHOWCASE_MEDIA_SELECTOR
+		: STAGE_MEDIA_SELECTOR;
+	panelEl.querySelectorAll( selector ).forEach( ( mediaEl ) => {
 		EFFECTS.forEach( ( name ) =>
 			mediaEl.classList.toggle( `is-effect-${ name }`, name === effect )
 		);
