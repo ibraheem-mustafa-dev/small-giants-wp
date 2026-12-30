@@ -1,7 +1,7 @@
 // The shop filter drawer's close icon line (`sgsShopCloseIconStrokeWidth`, in the units of the live glyph's 24-unit viewBox) is written from
 // a draft that draws the close as an svg: the draft's stroke scaled by 24 over its own viewBox, so the live glyph, drawn at the draft
-// glyph's size (`sgsShopCloseIconSize`), paints the same width on screen. A draft that draws the cross as text (Eye Care's 28px x) has
-// no line to read, so no stroke is written. The planted rows have the shape the framework database holds for these settings (no
+// glyph's size (`sgsShopCloseIconSize`), paints the same width on screen. A draft that types the cross as text (Eye Care's 28px x) has its
+// ink and line measured, and size and line are fitted together, the line in the same 24-unit box (lib/fill-part-look.mjs::typedCross). The planted rows have the shape the framework database holds for these settings (no
 // inspector_control_type: the seeder reads only sgs/* edit.js), so the bare number is keyed on the property and the string type. Eye Care's filter drawer opens only through its client entry in
 // sites/eye-care-ward-end/build/part-look.json (`shop-filter`), which sets the draft's own `filtersOpen` state.
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ const find = async ( html ) => {
 	return r[ PART ] || [];
 };
 const row = ( attr, property, type = 'string' ) => ( { attr_name: attr, attr_type: type, css_property: property, css_element: PART, css_state: null, css_tier: null, is_responsive: 'object' === type ? 1 : 0, tier_shape: 'object' === type ? 'tier_object' : null, enum_values: null, default_value: null, inspector_control_type: null } );
-const build = ( found ) => buildLook( { block: BLOCK, rows: [ row( 'sgsShopCloseIconStrokeWidth', 'stroke-width' ) ], names: [ 'sgsShopCloseIconStrokeWidth' ], locators: { anchors: G.anchors, parts: { [ PART ]: G.parts[ PART ] } }, reads: { [ PART ]: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found ] ) ) }, snapshot: { palette: [], spacing: [], fontSizes: [] } } );
+const build = ( found, rows = [ row( 'sgsShopCloseIconStrokeWidth', 'stroke-width' ) ] ) => buildLook( { block: BLOCK, rows, names: rows.map( ( r ) => r.attr_name ), locators: { anchors: G.anchors, parts: { [ PART ]: G.parts[ PART ] } }, reads: { [ PART ]: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found ] ) ) }, snapshot: { palette: [], spacing: [], fontSizes: [] } } );
 
 test( 'MUST FAIL: a close drawn as a 1.8-unit line on a 16-unit viewBox is read as 2.7 units of the live 24-unit viewBox and written', async () => {
 	const found = await find( dialog( svgClose() ) );
@@ -58,11 +58,24 @@ test( 'control: a line drawn on the live 24-unit viewBox itself keeps its width,
 	assert.equal( ( await find( dialog( svgClose( { size: 12, box: 16, width: 1.5, extra: 'vector-effect="non-scaling-stroke"' } ) ) ) )[ 0 ].styles[ 'glyph:stroke' ], '3', '1.5px on a 12px glyph is 3 of 24 units' );
 } );
 
-test( 'control: Eye Care\'s text cross has no line to read, so no stroke is written', async () => {
+test( 'MUST FAIL: a typed cross\'s measured line is written in the live glyph\'s 24-unit box, and draws the measured px at the written size', async () => {
 	const found = await find( dialog( textClose ) );
 	assert.equal( found.length, 1 );
-	assert.equal( found[ 0 ].styles[ 'glyph:stroke' ], '' );
-	assert.deepEqual( build( found ).writes, [] );
+	const styles = found[ 0 ].styles;
+	assert.deepEqual( [ styles[ 'glyph:stroke' ], styles[ 'glyph:cross' ], styles[ 'glyph:grid' ] ], [ '', 'x', '24' ] );
+	const line = Number( styles[ 'glyph:line' ] );
+	assert.ok( line > 0, 'the typed glyph\'s line is measured' );
+	const got = Object.fromEntries( build( found, [ row( 'sgsShopCloseIconSize', 'height,width', 'object' ), row( 'sgsShopCloseIconStrokeWidth', 'stroke-width' ) ] ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.match( got.sgsShopCloseIconStrokeWidth, /^[\d.]+$/, 'a plain number of the glyph\'s own units' );
+	const size = parseFloat( got.sgsShopCloseIconSize.desktop );
+	assert.ok( Math.abs( Number( got.sgsShopCloseIconStrokeWidth ) * size / 24 - line ) < 0.02, `${ got.sgsShopCloseIconStrokeWidth } of 24 units at ${ size }px against ${ line }px` );
+	assert.ok( Math.abs( 12 * size / 24 + line - Number( styles[ 'glyph:w' ] ) ) < 0.3, 'the ink is the typed cross\'s' );
+} );
+
+test( 'control: a drawn cross carries no typed line, so its own stroke is still the one written', async () => {
+	const [ drawn ] = await find( dialog( svgClose() ) );
+	assert.equal( drawn.styles[ 'glyph:line' ], '' );
+	assert.equal( drawn.styles[ 'glyph:stroke' ], '2.7' );
 } );
 
 test( 'control: a filled svg close has no line either', async () => {
@@ -82,7 +95,7 @@ test( 'Eye Care\'s part-look entry for the filter drawer goes to the shop and se
 
 // The filter drawer's close glyph is the theme's cross (theme/sgs-theme/inc/shop-filters-first-paint.php: two lines from 6 to 18 on a 24-unit
 // box, stroke 2), so the ink it fills is (12 + 2) / 24 of its box, the same share as the nav drawer's close.
-test( 'the close part\'s ink share is the theme cross\'s ink over its box, and Eye Care\'s measured text cross (ink 11.8125px) is written as a 20.25px icon', () => {
+test( 'the close part\'s ink share is the theme cross\'s ink over its box, and a text cross whose line could not be measured is sized by that share (ink 11.8125px: a 20.25px icon)', () => {
 	const theme = fs.readFileSync( new URL( '../../../theme/sgs-theme/inc/shop-filters-first-paint.php', import.meta.url ), 'utf8' );
 	const [ x1, x2 ] = [ ...theme.match( /sgs-shop-filters__close[^;]*?shop_filters_icon\( '<line x1="(\d+)" y1="\d+" x2="(\d+)"/ ).slice( 1 ).map( Number ) ];
 	const share = ( Math.abs( x1 - x2 ) + 2 ) / 24;

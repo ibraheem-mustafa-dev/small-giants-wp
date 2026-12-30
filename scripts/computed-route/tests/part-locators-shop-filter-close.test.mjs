@@ -80,3 +80,12 @@ test( 'control: a page with a basket drawer and menu but no filter panel finds n
 	const found = await find( `<!doctype html><body style="margin:0"><header><a href="#">Home</a><button aria-label="Close menu" style="font-size:28px">×</button></header><main>Shop</main>${ BAG }</body>` );
 	assert.deepEqual( found, [] );
 } );
+
+test( 'MUST FAIL: the typed X is measured as a cross, so its stroke follows the draft\'s line, while a drawn X keeps its own stroke', async () => {
+	const [ typed ] = await find( eyeCare() );
+	assert.equal( typed.styles[ 'glyph:cross' ], 'x' );
+	assert.ok( Number( typed.styles[ 'glyph:line' ] ) > 0, 'the typed glyph\'s line is measured' );
+	const [ drawn ] = await find( SVG_DIALOG );
+	assert.equal( drawn.styles[ 'glyph:line' ], '' );
+	assert.equal( drawn.styles[ 'glyph:stroke' ], '1.5' );
+} );

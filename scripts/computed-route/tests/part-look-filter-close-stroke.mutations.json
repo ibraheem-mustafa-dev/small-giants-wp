@@ -39,6 +39,18 @@
 		"file": "data/part-locators.json",
 		"find": "\"glyphInk\": 0.583333,",
 		"replace": "\"glyphInk\": 0.5,",
-		"why": "the close cross's ink share is taken as half its box, so Eye Care's text cross is written 23.625px, not 20.25px"
+		"why": "the close cross's ink share is taken as half its box, so a text cross with no measured line is written 23.625px, not 20.25px"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "line: s( 'glyph:grid' ) ? fit.stroke : pxText( line )",
+		"replace": "line: pxText( line )",
+		"why": "a typed cross's line is written in screen px where the setting is in the glyph's own units"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"glyphInk\": 0.583333,\n\t\t\t\t\t\"glyphCross\": \"x\",",
+		"replace": "\"glyphInk\": 0.583333,",
+		"why": "the filter close names no cross, so a typed cross's line is never measured"
 	}
 ]

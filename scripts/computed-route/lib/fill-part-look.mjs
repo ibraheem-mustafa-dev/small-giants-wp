@@ -142,14 +142,15 @@ const SIDE_COLOUR = /^border-(top|right|bottom|left)-color$/;
 const SIDE_COLOURS = SIDES.map( ( d ) => `border-${ d }-color` );
 
 // The size and line thickness at which the live Lucide cross draws the ink of the cross the draft types (a part whose locator names it,
-// `glyphCross`): { size, line } in px (lib/apply-chrome-closeicon.mjs::crossFit), or null where the part names none or the read carries no
-// ink width or line thickness. s: a reader of the instance's styles.
+// `glyphCross`): { size, line } (lib/close-glyph.mjs::crossFit), the size in px and the line as the part's setting holds it: a plain number of
+// the live glyph's own viewBox units where the locator names that box (`glyphStroke`), rendered px otherwise. null where the part names no
+// cross or the read carries no ink width or line thickness. s: a reader of the instance's styles.
 function typedCross( s ) {
 	const name = s( 'glyph:cross' );
 	const ink = Number( s( 'glyph:w' ) );
 	const line = Number( s( 'glyph:line' ) );
 	const fit = name && ink > 0 && line > 0 ? crossFit( { svg: lucideSvg( name ), ink, line } ) : null;
-	return fit ? { size: fit.size, line: round( line ) } : null;
+	return fit ? { size: fit.size, line: s( 'glyph:grid' ) ? fit.stroke : pxText( line ) } : null;
 }
 
 // A locator that stands for another part (`sameAs`: a second spelling of one element, which the database's typography and colour rows
@@ -322,10 +323,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				return drawn ? width : keep && ! /underline/.test( `${ s( 'text-decoration-line' ) } ${ s( 'text-decoration' ) }` ) ? 0 : null;
 			}
 			// A typed cross where the live block draws a Lucide cross (glyphCross): the size and line thickness that draw the same ink, as the
-			// nav drawer's close is fitted (typedCross). The thickness is in rendered px.
+			// nav drawer's close is fitted (typedCross).
 			const cross = typedCross( s );
 			if ( cross && [ 'width', 'height', 'stroke-width' ].includes( property ) ) {
-				return 'stroke-width' === property ? `${ cross.line }px` : cross.size;
+				return 'stroke-width' === property ? cross.line : cross.size;
 			}
 			// A glyph the draft draws as text where the live block draws a drawing (glyphInk): the live glyph's size is the one whose ink fills
 			// the draft glyph's ink box (the box of the text itself, not the button around it).

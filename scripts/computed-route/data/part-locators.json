@@ -7277,6 +7277,7 @@
 				},
 				"filter-close": {
 					"glyphInk": 0.583333,
+					"glyphCross": "x",
 					"glyphStroke": 24,
 					"any": [
 						{

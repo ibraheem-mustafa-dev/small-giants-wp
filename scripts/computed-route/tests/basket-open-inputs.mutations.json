@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "return 'stroke-width' === property ? `${ cross.line }px` : cross.size;",
+		"find": "return 'stroke-width' === property ? cross.line : cross.size;",
 		"replace": "return 'stroke-width' === property ? null : cross.size;",
 		"why": "the typed cross's line is not written"
 	},
@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"glyphCross\": \"x\"",
-		"replace": "\"glyphCross\": \"\"",
+		"find": "\"glyphInk\": 0.5833,\n\t\t\t\t\t\"glyphCross\": \"x\"",
+		"replace": "\"glyphInk\": 0.5833,\n\t\t\t\t\t\"glyphCross\": \"\"",
 		"why": "the cart close names no cross"
 	},
 	{
