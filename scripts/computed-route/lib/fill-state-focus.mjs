@@ -83,11 +83,12 @@ export function settleFocusRests( { rows, painted, db } ) {
 // on the write) settle their focus the same way, so a hover look the state pass raised as a gap and a later pass wrote still keeps the
 // resting look on keyboard focus. writes: the late passes' writes; nodes, flat, refOf: the skeleton nodes and the tree they sit in;
 // reads: the draft read; snapOf( target ): the target's resting snapshot (lib/fill-state.mjs::targetSnap); settled: the refs the state pass
-// already settled; painted: its Map ref → [prop] of focus looks painted as hover; db. A write of a setting only (a scoped @media rule
+// already settled; painted: its Map ref → [prop] of focus looks painted as hover; db; calFor( block name ): the block's
+// calibration record, null where none was read. A write of a setting only (a scoped @media rule
 // paints :hover alone), on a target found by the row's slot, which takes the ring or holds something that takes focus (focusInside)
 // and has no draft focus look of that property.
 // Returns { writes, unmapped } as settleFocusRests does.
-export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, settled = [], painted = new Map(), db } ) {
+export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, settled = [], painted = new Map(), db, calFor = null } ) {
 	const done = new Set( settled );
 	const rows = [];
 	for ( const w of writes ) {
@@ -101,7 +102,7 @@ export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, set
 		}
 		const drafts = stateDrafts( reads, target.id );
 		const prop = w.prop;
-		const reason = focusSharesHover( { drafts, pseudo: '', prop, snap: snapOf( target ), attrs: [ w.attr ], inside: focusInside( { db, rec, target, nodes, snapOf, attrs: [ w.attr ] } ) } );
+		const reason = focusSharesHover( { drafts, pseudo: '', prop, snap: snapOf( target ), attrs: [ w.attr ], inside: focusInside( { db, rec, target, nodes, snapOf, attrs: [ w.attr ], cal: calFor?.( rec.name ) ?? null } ) } );
 		reason && rows.push( { node: flat[ rec.index ], ref: w.node, rec, row: { node: w.node, block: rec.name, slot: target.slot, property: prop, state: 'focus', value: JSON.stringify( drafts.get( `hover||${ prop }` )?.perWidth ?? w.after ), reason } } );
 	}
 	return settleFocusRests( { rows, painted, db } );

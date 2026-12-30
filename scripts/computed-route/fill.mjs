@@ -529,7 +529,7 @@ export async function fillSurface( o ) {
 		result.writes.push( ...bleeds.writes );
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
 		// A hover look these passes wrote keeps the resting look on keyboard focus where the draft does (lib/fill-state-focus.mjs::lateFocusRests).
-		const lateFocus = lateFocusRests( { writes: [ ...holds.writes, ...ladder.writes, ...dims.writes, ...partMargins.writes ], nodes, flat, refOf, reads, snapOf: ( t ) => targetSnap( reads, t ), settled: states.focusSettled, painted: states.focusPainted, db } );
+		const lateFocus = lateFocusRests( { writes: [ ...holds.writes, ...ladder.writes, ...dims.writes, ...partMargins.writes ], nodes, flat, refOf, reads, snapOf: ( t ) => targetSnap( reads, t ), settled: states.focusSettled, painted: states.focusPainted, db, calFor } );
 		result.writes.push( ...lateFocus.writes );
 		result.unmapped = [ ...partMargins.unmapped, ...lateFocus.unmapped ];
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes, ...bands.notes, ...between.notes, ...bleeds.notes );
