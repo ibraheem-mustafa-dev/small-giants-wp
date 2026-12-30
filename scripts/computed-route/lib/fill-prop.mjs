@@ -300,7 +300,7 @@ export function cloneGapPaint( cal, slot, width, prop ) {
 			continue;
 		}
 		const column = /^column/.test( String( defaultPaint( cal, at, width, 'flex-direction' ) ?? 'row' ) );
-		const axis = axes.find( ( x ) => parseFloat( defaultPaint( cal, at, width, x ) ) > 0 && ( grid || ( column ? 'row-gap' : 'column-gap' ) === x || /^wrap/.test( String( defaultPaint( cal, at, width, 'flex-wrap' ) ?? 'nowrap' ) ) ) );
+		const axis = axes.find( ( x ) => parseFloat( defaultPaint( cal, at, width, x ) ) > 0 && ( grid || ( column ? 'row-gap' : 'column-gap' ) === x || /wrap/.test( String( defaultPaint( cal, at, width, 'flex-wrap' ) ?? 'nowrap' ) ) ) );
 		if ( axis ) {
 			return defaultPaint( cal, at, width, axis );
 		}
