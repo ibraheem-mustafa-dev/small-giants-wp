@@ -128,5 +128,6 @@
 	{"file": "after-clone.mjs", "find": "files.map( ( f ) => version( ...f ) ).join()", "replace": "version( ...files[ 0 ] )", "why": "a changed reader file keeps the old stamp"},
 	{"file": "after-clone.mjs", "find": "[ ...used.values() ].filter( ( u ) => u.unchecked );", "replace": "[];", "why": "what the clone holds nothing to draw with is handed to nobody"},
 	{"file": "after-clone.mjs", "find": "[ ...used.values() ].filter( ( u ) => ! u.unchecked )", "replace": "[ ...used.values() ]", "why": "what nobody ruled on is counted as agreed"},
-	{"file": "lib/after-clone-register.mjs", "find": "&& p.at( f ).length ) ) ) ];", "replace": "&& false ) ) ) ];", "why": "an item is called cured while its thing has another open row"}
+	{"file": "lib/after-clone-register.mjs", "find": "&& p.at( f ).length ) ) ) ];", "replace": "&& false ) ) ) ];", "why": "an item is called cured while its thing has another open row"},
+	{"file": "lib/after-clone-list.mjs", "find": "p.name && p.name !== f.name", "replace": "false", "why": "a thing folded into another's row is named nowhere"}
 ]

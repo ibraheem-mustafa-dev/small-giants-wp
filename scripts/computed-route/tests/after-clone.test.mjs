@@ -647,6 +647,15 @@ test( 'every value of one thing that differs is one row of the list, and says ea
 	assert.deepEqual( list[ 0 ].values.map( ( v ) => v.what ), [ 'text size', 'weight' ] );
 } );
 
+test( 'a thing folded into the row of another, as the same change of the same part, is named there with its own values', () => {
+	const at = ( name, ref, width, draft, clone ) => ( { kind: 'words', region: 'page', surface: 'home', state: 'rest', width, name, ref, block: 'sgs-label', part: '', what: 'space above', draft, clone, at: 0 } );
+	const [ row, ...more ] = listOf( oneEach( [ at( 'Our story', 'a', 375, 88.3, 87.3 ), at( 'First steps', 'b', 375, 88.3, 87.3 ), at( 'First steps', 'b', 1440, 108.3, 107.3 ) ] ) );
+	assert.equal( more.length, 0 );
+	assert.deepEqual( row.things, [ 'Our story', 'First steps' ] );
+	assert.deepEqual( row.values[ 0 ].also, [ { name: 'First steps', draft: 88.3, clone: 87.3 }, { name: 'First steps', draft: 108.3, clone: 107.3 } ] );
+	assert.equal( 'also' in listOf( [ fault() ] )[ 0 ].values[ 0 ], false );
+} );
+
 test( 'words that went with the box they stand in are said by the box', () => {
 	const list = listOf( [ named( 'Try our gift box Send one today', undefined, { kind: 'box' } ), named( 'Send one today' ), named( 'Try our gift box' ) ] );
 	assert.equal( list.length, 1 );

@@ -44,6 +44,9 @@ function onlyState( f ) {
 	return 1 === all.size && /after pressing/.test( one ) ? one : null;
 }
 
+// The other things one fault stands for (the same change on the same part of a block), each with its own values: a thing that is folded in is still named.
+const others = ( f ) => [ ...new Map( f.places.filter( ( p ) => p.name && p.name !== f.name ).map( ( p ) => [ `${ p.name }|${ p.draft }|${ p.clone }`, { name: p.name, draft: p.draft, clone: p.clone } ] ) ).values() ];
+
 export function listOf( faults ) {
 	const key = faults.map( keyOf );
 	// Words that went, or came, with the box they stand in are said by the smallest such box.
@@ -77,7 +80,7 @@ export function listOf( faults ) {
 		return {
 			name: view ? view.split( '|' ).slice( 1 ).join( '|' ) : all.every( ( f ) => f.group ) ? `the choices under "${ first.group }"` : all.length > 1 && all.every( ( f ) => SHOWN === f.what ) ? `what ${ all.length } presses show, each with its own values` : first.name, ...( view || first.name ? {} : { near: first.near ?? '' } ), kind: view ? 'view' : first.kind, region: first.region, block: first.block, part: first.part, ref: first.ref, rest: all.some( ( f ) => f.rest ),
 			surfaces: set( places.map( ( p ) => p.surface ) ), widths: set( places.map( ( p ) => p.width ) ).sort( ( a, b ) => a - b ), state: places.some( ( p ) => p.states.includes( 'rest' ) ) ? 'rest' : places[ 0 ]?.states[ 0 ],
-			faults: all.length, things: set( all.map( ( f ) => f.name ) ).slice( 0, 6 ), values: all.map( ( f ) => ( { name: f.name, what: f.what, draft: f.draft, clone: f.clone } ) ),
+			faults: all.length, things: set( all.flatMap( ( f ) => [ f.name, ...others( f ).map( ( o ) => o.name ) ] ) ), values: all.map( ( f ) => ( { name: f.name, what: f.what, draft: f.draft, clone: f.clone, ...( others( f ).length ? { also: others( f ) } : {} ) } ) ),
 		};
 	} ).sort( ( a, b ) => b.rest - a.rest || b.surfaces.length - a.surfaces.length || b.widths.length - a.widths.length );
 }
