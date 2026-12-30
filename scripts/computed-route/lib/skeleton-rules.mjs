@@ -1884,7 +1884,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const px = mark.box[ at ].w / drawn.box[ 2 ];
 		const size = ( drawn.w * px * glyph.box[ 2 ] ) / glyph.w;
 		const offset = mark.box[ at ].x - search.search.box[ at ].x + ( drawn.x - drawn.box[ 0 ] ) * px - ( ( glyph.x - glyph.box[ 0 ] ) * size ) / glyph.box[ 2 ];
-		const length = ( v, own ) => ( v > 0 && Math.abs( v - own ) >= 0.5 ? `${ Math.round( v * 10 ) / 10 }px` : '' );
+		const length = ( v, own ) => ( v > 0 && Math.abs( v - own ) >= PX_TOL ? `${ Math.round( v * 10 ) / 10 }px` : '' );
 		return { searchIconSize: length( size, D.size ), searchIconOffset: length( offset, D.offset ) };
 	};
 	// An accordion's own settings: several open at once for a keyed map of open items, the one item open at rest, the items'

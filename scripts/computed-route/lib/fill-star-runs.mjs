@@ -8,6 +8,7 @@
 import { templateKey } from './fact-key.mjs';
 import { setAttr } from './tree.mjs';
 import { scopedCssPuts, mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const RUN = /^[\u2605\u2606]{3,}$/;
 const RATING_SLOT = /^\.sgs-[\w-]+__(rating|stars)$/;
@@ -50,7 +51,7 @@ const SIZES = [ [ 'starSize', true ], [ 'aggregateStarSize', false ], [ 'ratingS
 const lineOfRun = ( inventory, e, width, size ) => {
 	const height = parseFloat( e.resolved?.[ width ]?.height );
 	const box = e.box?.[ width ];
-	if ( ! ( height > size + 0.5 ) ) {
+	if ( ! ( height > size + PX_TOL ) ) {
 		return null;
 	}
 	const middle = box?.y + box?.h / 2;
