@@ -165,7 +165,7 @@ function sectionRole( st, block ) {
 const insideNoPad = ( st, rec ) => {
 	for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {
 		const tag = String( st.flat[ i ].attributes?.tagName ?? '' );
-		if ( /^(header|footer)$/.test( tag ) || ( banded( st, st.nodes[ i ].name ) && 'main' !== tag ) ) {
+		if ( /^(header|footer)$/.test( tag ) || ( banded( st.db, st.nodes[ i ].name ) && 'main' !== tag ) ) {
 			return true;
 		}
 	}
