@@ -1408,6 +1408,7 @@
 			"recordKind": "accordion",
 			"openBox": { "block": "sgs/container", "attributes": { "tagName": "div", "layout": "stack" } },
 			"settings": { "several": "allowMultiple", "openAtRest": "defaultOpen", "itemOpen": "isOpen", "title": "title", "category": "category", "categoryShown": "showCategoryEyebrow", "categoryAlways": "categoryEyebrowAlways", "panelAtOnce": "panelDuration" },
+			"childPanel": { "padding": "contentPadding", "none": { "desktop": { "top": "0px", "right": "0px", "bottom": "0px", "left": "0px" }, "tablet": { "top": "0px", "right": "0px", "bottom": "0px", "left": "0px" }, "mobile": { "top": "0px", "right": "0px", "bottom": "0px", "left": "0px" } }, "reason": "a panel built as one box reading the draft's panel element has no second wrapper in the draft, so the block adds no padding of its own round it" },
 			"toggle": {
 				"settings": { "open": "openIcon", "close": "closeIcon" },
 				"turns": [ { "icon": "plus", "by": [ 45, 135, 225, 315 ], "is": "x" }, { "icon": "plus", "by": [ 90, 180, 270 ], "is": "plus" }, { "icon": "x", "by": [ 45, 135, 225, 315 ], "is": "plus" }, { "icon": "minus", "by": [ 180 ], "is": "minus" }, { "icon": "minus", "by": [ 90, 270 ], "is": "plus" }, { "icon": "chevron-down", "by": [ 180 ], "is": "chevron-up" }, { "icon": "chevron-up", "by": [ 180 ], "is": "chevron-down" }, { "icon": "chevron-right", "by": [ 90 ], "is": "chevron-down" }, { "icon": "chevron-right", "by": [ 270 ], "is": "chevron-up" } ],

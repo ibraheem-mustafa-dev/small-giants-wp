@@ -458,6 +458,11 @@ export function makeUnits( ctx ) {
 		// The draft elements the accordion's own filter draws, for the surface that reads their look (lib/fill-part-look-modes.mjs).
 		run.filterParts && Object.assign( node, { draftFilter: run.filterParts, draftPieceParts: run.filterReads } );
 		node.innerBlocks = els.flatMap( ( k ) => [].concat( w.buildNode( k, D.block ) || [] ) );
+		// An answer built as one box that reads the draft's panel element is that panel. The draft draws no second wrapper round
+		// it, so the accordion's own answer padding is zero at every width.
+		const panels = new Set( run.units.units.flatMap( ( u ) => u.rendered.map( ( x ) => JSON.stringify( finder( x ) ) ) ) );
+		const isPanelBox = ( item ) => 1 === item.innerBlocks?.length && R.accordion.openBox.block === item.innerBlocks[ 0 ].name && panels.has( JSON.stringify( item.innerBlocks[ 0 ].draftRef ) );
+		D.childPanel && node.innerBlocks.length && node.innerBlocks.every( isPanelBox ) && facts.attr?.( D.block, D.childPanel.padding ) && ( node.attributes = { ...node.attributes, [ D.childPanel.padding ]: D.childPanel.none } );
 		const row = ctx.rowOf[ els[ 0 ].key ];
 		const where = boxed ? `read at their parent ${ md.parent.key }, the box they sit in` : `their parent ${ md.parent.key } paints or pads itself, so it keeps its own look and the accordion reads its items' parts alone`;
 		if ( row ) {

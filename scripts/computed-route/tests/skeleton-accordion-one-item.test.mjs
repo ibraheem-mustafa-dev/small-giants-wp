@@ -53,3 +53,12 @@ test( 'MUST FAIL: the fold reads its own header and the words of its closed butt
 	assert.notEqual( accordion.draftSlots[ '.c:nth-of-type(1) > .h > .t' ].tpl, accordion.draftSlots[ '.c:nth-of-type(2) > .h' ].tpl, 'the title is the words\' own element' );
 	assert.equal( accordion.draftSlotStates, undefined, 'a closed title says nothing of the open one' );
 } );
+
+test( 'MUST FAIL: an answer built as one box reading the panel element has no answer padding of the accordion\'s own at any width', () => {
+	const [ accordion ] = named( run( page(), LOGIC ), 'sgs/accordion' );
+	const [ box ] = accordion.innerBlocks[ 0 ].innerBlocks;
+	assert.equal( box.name, 'sgs/container', 'the panel is a child box' );
+	const set = accordion.attributes.contentPadding ?? accordion.decided?.contentPadding;
+	const zero = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
+	assert.deepEqual( set, { desktop: zero, tablet: zero, mobile: zero } );
+} );

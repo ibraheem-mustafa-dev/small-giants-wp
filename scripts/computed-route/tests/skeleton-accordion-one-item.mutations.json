@@ -10,5 +10,11 @@
 		"find": "'current' === which && from === unit.current && cfg.currentState",
 		"replace": "'current' === which && cfg.currentState",
 		"why": "a closed title's look is taken for the open one's"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "node.innerBlocks.every( isPanelBox )",
+		"replace": "false",
+		"why": "the accordion keeps its default answer padding round a panel box"
 	}
 ]
