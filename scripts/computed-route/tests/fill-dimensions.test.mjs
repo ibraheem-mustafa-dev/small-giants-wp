@@ -1,5 +1,5 @@
 // The size family against a block's built-in size (lib/fill-dimensions.mjs, Spec 48 FR-48-8): a floor above the draft, a
-// ceiling below it, a declared height with content that fits or does not, per-tier sizes, `auto`, and the 24px target size
+// ceiling below it, a declared height with content that fits or does not, per-tier sizes, `auto`, and a control's small size kept
 // of an interactive element. The generic resolver is stood in for by a fixture that records what it is asked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -122,21 +122,13 @@ test( 'MUST FAIL WITHOUT AUTO: height auto and width auto check the block\'s min
 	assert.deepEqual( r.unmapped, [] );
 } );
 
-test( 'MUST FAIL WITHOUT THE TOUCH-TARGET GUARD: an interactive element under 24px is written as 24px with a touch-target ledger entry; a non-interactive one is matched exactly', () => {
-	const w = world( { own: { 375: 20, 768: 20, 1440: 20 } } );
-	const r = run( w, [ rowOf( { property: 'min-height', value: 'auto' } ) ] );
-	assert.deepEqual( attrs( w ).minHeight, { desktop: '24px' } );
-	assert.equal( r.ledger.length, 1 );
-	assert.equal( r.ledger[ 0 ].expected.rule, 'touch-target' );
-	assert.deepEqual( r.ledger[ 0 ].widths, [ 375, 768, 1440 ] );
-	assert.equal( validate( r.ledger ), true );
-	assert.match( r.notes[ 0 ], /raised to 24px \(touch target\)/ );
-	const plain = world( { own: { 375: 20, 768: 20, 1440: 20 }, tag: 'div' } );
-	const r2 = run( plain, [ rowOf( { property: 'min-height', value: 'auto' } ) ] );
-	assert.deepEqual( attrs( plain ).minHeight, { desktop: '20px' } );
-	assert.deepEqual( r2.ledger, [] );
-	const exactly = world( { own: { 375: 24, 768: 24, 1440: 24 } } );
-	assert.deepEqual( run( exactly, [ rowOf( { property: 'min-height', value: 'auto' } ) ] ).ledger, [], '24px itself is not raised' );
+test( 'MUST FAIL: an interactive element under 24px is written at the size the draft draws, with no ledger entry, as any other element is', () => {
+	for ( const tag of [ undefined, 'div' ] ) {
+		const w = world( { own: { 375: 20, 768: 20, 1440: 20 }, ...( tag ? { tag } : {} ) } );
+		const r = run( w, [ rowOf( { property: 'min-height', value: 'auto' } ) ] );
+		assert.deepEqual( attrs( w ).minHeight, { desktop: '20px' } );
+		assert.deepEqual( r.ledger, [] );
+	}
 } );
 
 test( 'a block with no setting for the minimum keeps the row and names the missing framework setting', () => {

@@ -146,6 +146,11 @@ test( 'MUST FAIL WITHOUT THE REVIEW READS: answers under their questions, the ca
 	assert.equal( review.editButtonFontFamily, undefined, 'the page\'s own font needs no setting' );
 } );
 
+test( 'MUST FAIL: an Edit button the draft draws 18px high is written 18px high', async () => {
+	const [ form ] = await run( STACKED( page( { upload: ZONE } ) ).replace( 'height:37px', 'height:18px;box-sizing:border-box;padding:0' ) );
+	assert.deepEqual( writesOf( 'sgs/form-review', form.parts ).editButtonMinHeight, { desktop: '18px' } );
+} );
+
 test( 'MUST PASS: answers beside their questions and a button of 44px or more keep the block\'s own layout and height', async () => {
 	const [ form ] = await run( page( { upload: ZONE } ).replace( '<body>', '<body><style>[data-dc-tpl="65"]{height:48px}</style>' ) );
 	const review = writesOf( 'sgs/form-review', form.parts );

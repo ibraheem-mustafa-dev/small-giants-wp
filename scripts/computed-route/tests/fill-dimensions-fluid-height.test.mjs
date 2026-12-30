@@ -131,12 +131,11 @@ test( 'NEGATIVE CONTROL: a setting that stores a number of px, or a unit beside 
 	assert.match( r2.unmapped[ 0 ].reason, /stores a number or a unit beside it/ );
 } );
 
-test( 'NEGATIVE CONTROL: an interactive element whose expression is under the touch target is not raised to 24px behind the expression\'s back', () => {
+test( 'MUST FAIL: an interactive element whose expression draws it under 24px holds the expression', () => {
 	const tiny = { 375: 'min(2vh, 20px)', 768: 'min(2vh, 20px)', 1440: 'min(2vh, 20px)' };
 	const w = world( { declared: tiny, rendered: { 375: 16.24, 768: 18, 1440: 18 }, tag: 'a', kid: 10 } );
-	const r = run( w, rowsFor( tiny ) );
-	assert.equal( undefined, attrs( w ).minHeight );
-	assert.match( r.unmapped[ 0 ].reason, /touch-target floor/ );
+	run( w, rowsFor( tiny ) );
+	assert.deepEqual( attrs( w ).minHeight, { desktop: 'min(2vh, 20px)' } );
 } );
 
 test( 'NEGATIVE CONTROL: content taller than the expression keeps the minimum from growing the box the draft overflows', () => {

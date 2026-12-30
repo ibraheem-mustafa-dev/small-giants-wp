@@ -9,7 +9,6 @@ import { replaceFile, withFileLock } from './file-lock.mjs';
 
 // Rule names an entry may use instead of a value, each with its meaning. An unknown rule name fails the run.
 export const RULES = {
-	'touch-target': 'An interactive element is never written below the 24px target size (WCAG 2.2 AA 2.5.8): a smaller draft size is written as 24px (house rule).',
 	'bean-choice': 'Bean chose a value other than the draft\'s; the reason names the decision and date.',
 	'real-data': 'Live shows real data (counts, prices, stock) where the draft shows placeholder data.',
 	'not-painted': 'The property differs with no visible effect; the reason says why nothing paints.',
@@ -56,11 +55,13 @@ export function validate( entries ) {
 	return true;
 }
 
+// An entry Fill wrote under a rule RULES does not hold decides nothing and is left out: Fill works its own entries out again on every
+// run. A person's entry naming such a rule fails the run (`validate`).
 export function load( file ) {
 	if ( ! fs.existsSync( file ) ) {
 		return [];
 	}
-	const entries = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+	const entries = JSON.parse( fs.readFileSync( file, 'utf8' ) ).filter( ( e ) => 'fill' !== e.by || ! e.expected?.rule || RULES[ e.expected.rule ] );
 	validate( entries );
 	return entries;
 }
@@ -232,9 +233,9 @@ export function judgeIndependent( entries, diff, { state } ) {
 const said = ( { scope, node, state, property, expected, reason, path: at, pseudo, widths } ) => JSON.stringify( [ scope, node, state, property, expected?.rule, expected?.value, reason, at ?? null, pseudo ?? null, widths ?? null ] );
 export const sameEntry = ( a, b ) => said( a ) === said( b );
 
-// Whether Fill wrote an entry itself (`by: 'fill'`; an entry saved without the mark names the FR or the target-size rule Fill writes under).
+// Whether Fill wrote an entry itself (`by: 'fill'`; an entry saved without the mark names the FR Fill writes under).
 // A person's entry names the person or the decision instead.
-export const fillWrote = ( e ) => 'fill' === e.by || /^\S+ (?:FR-48-\d+|Bean ruling \(24px target size\))$/.test( e.decided ?? '' );
+export const fillWrote = ( e ) => 'fill' === e.by || /^\S+ FR-48-\d+$/.test( e.decided ?? '' );
 
 // Whether two value entries decide the same fact: one property of one element, state and layer of one surface.
 const sameFact = ( a, b ) => [ 'scope', 'node', 'path', 'state', 'pseudo', 'property' ].every( ( k ) => ( a[ k ] ?? null ) === ( b[ k ] ?? null ) );

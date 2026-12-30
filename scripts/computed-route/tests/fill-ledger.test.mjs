@@ -34,9 +34,19 @@ test( 'MUST FAIL: an entry this run does not reach is dropped, and one whose val
 	assert.equal( new Set( ids( load( file ) ) ).size, 1 );
 } );
 
-test( 'MUST FAIL: a target size Fill raised is worked out again too, and an entry Fill marks as its own needs no known date line', () => {
-	const file = fileWith( [ entry( 'D-1', { decided: '2026-12-01 Bean ruling (24px target size)', expected: { rule: 'touch-target' } } ), entry( 'D-2', { decided: '2026-12-01 other', by: 'fill', node: 'n2' } ) ] );
-	assert.deepEqual( fillLedger( file, 'help' ).entries(), [] );
+test( 'MUST FAIL: an entry Fill marks as its own is worked out again and needs no known date line', () => {
+	assert.deepEqual( fillLedger( fileWith( [ entry( 'D-2', { decided: '2026-12-01 other', by: 'fill', node: 'n2' } ) ] ), 'help' ).entries(), [] );
+} );
+
+test( 'MUST FAIL: an entry Fill wrote under a rule the ledger does not hold is left out on reading; a person\'s entry under one fails the run', () => {
+	const raised = { decided: '2026-12-01 Bean', expected: { rule: 'touch-target' } };
+	const onDisk = ( entries ) => {
+		const file = fileWith( [] );
+		fs.writeFileSync( file, JSON.stringify( entries ) );
+		return file;
+	};
+	assert.deepEqual( ids( load( onDisk( [ entry( 'D-1' ), entry( 'D-2', { ...raised, by: 'fill' } ) ] ) ) ), [ 'D-1' ] );
+	assert.throws( () => load( onDisk( [ entry( 'D-2', raised ) ] ) ), /unknown rule "touch-target"/ );
 } );
 
 test( 'MUST FAIL: entries that differ only in value, widths, path or state are all kept', () => {

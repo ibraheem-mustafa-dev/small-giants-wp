@@ -109,7 +109,7 @@ test( 'MUST FAIL TO PASS: an entry citing an item the register does not hold, or
 test( 'positive control: known ids pass, and a house-rule entry needs none', () => {
 	const ids = registerIds( REGISTER );
 	assert.deepEqual( lintLedger( [ lentry( { register: [ '104', 'S1' ] } ), lentry( { id: 'D-3', register: [ '132', '141' ] } ) ], ids ), [] );
-	assert.deepEqual( lintLedger( [ lentry( { register: undefined, expected: { rule: 'touch-target' } } ) ], ids ), [] );
+	assert.deepEqual( lintLedger( [ lentry( { register: undefined, expected: { rule: 'accessibility' } } ) ], ids ), [] );
 } );
 
 test( 'MUST FAIL TO SKIP: a ledger with entries and no register to check against fails; an empty one passes', () => {

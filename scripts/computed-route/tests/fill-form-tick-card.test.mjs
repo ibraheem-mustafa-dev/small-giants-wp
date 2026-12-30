@@ -51,8 +51,8 @@ test( 'a boxed row writes the card look, one tier where the widths agree', () =>
 	assert.deepEqual( value.rowPadding, { desktop: { top: '16px', right: '18px', bottom: '16px', left: '18px' } } );
 	assert.deepEqual( value.rowBorderRadius, { desktop: { topLeft: '16px', topRight: '16px', bottomRight: '16px', bottomLeft: '16px' } } );
 	assert.equal( value.rowBorderStyle, undefined );
-	assert.deepEqual( [ value.rowGap, value.boxSize, value.boxRadius ], [ '14px', '24px', '7px' ] );
-	assert.equal( out.notes.length, 1, 'the box under 24px is raised and said' );
+	assert.deepEqual( [ value.rowGap, value.boxSize, value.boxRadius ], [ '14px', '20px', '7px' ] );
+	assert.deepEqual( out.notes, [] );
 } );
 
 const ROWS_PAGE = `<!doctype html><style>label{border:1px solid rgb(220,227,233);background:rgb(247,249,250)}label:has(input:checked){border-color:rgb(10,126,168);background:rgb(230,242,246)}</style>

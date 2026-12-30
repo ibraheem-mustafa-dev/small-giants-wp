@@ -221,14 +221,12 @@ test( 'MUST FAIL: a Submit button standing in its form gives its top margin to t
 	assert.deepEqual( rowed.attributes, {}, 'NEGATIVE: a button in a row of its own keeps its margin and the row its padding' );
 } );
 
-test( 'MUST FAIL: the consent row takes the draft row\'s smallest drawn height, never under the touch floor', () => {
+test( 'MUST FAIL: the consent row takes the draft row\'s smallest drawn height, a small one too', () => {
 	const node = { draftRef: { tpl: 'label' }, draftSlots: { '.sgs-form-field__consent > input': { tpl: 'box' } } };
 	const at = ( h ) => ( { '1:': { layoutRect: { h } } } );
 	const run = ( widths, n = node ) => consentRowWrites( { block: 'sgs/form-field-consent', node: n, target: { id: '1:' }, reads: { widths }, has: () => true } );
 	assert.deepEqual( run( { 1440: at( 30 ), 375: at( 42 ) } ).writes, [ { attr: 'optionRowMinHeight', value: '30px', merge: 'replace' } ] );
-	const small = run( { 1440: at( 21 ), 375: at( 42 ) } );
-	assert.equal( small.writes[ 0 ].value, '24px' );
-	assert.match( small.notes[ 0 ], /raised to 24px \(touch target\)/ );
+	assert.equal( run( { 1440: at( 21 ), 375: at( 42 ) } ).writes[ 0 ].value, '21px' );
 	assert.deepEqual( run( { 1440: at( 18 ) }, { ...node, draftRef: { tpl: 'box' } } ).writes, [], 'NEGATIVE: a box with no row round it says nothing' );
 } );
 

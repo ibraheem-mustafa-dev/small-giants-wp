@@ -26,8 +26,8 @@
 //      element inlining its SVG) read at the block's root counts as the image, and the ceiling goes to the block's one
 //      calibrated inner image when the root has none. A fluid declared size (clamp(), min(), calc()) is the image's rendered
 //      size at that width, so the ceiling is written per device; a not-plain exact size row reaches this rule alone.
-//   3. An interactive element's written height or width is never below 24px (WCAG 2.2 AA target size, 2.5.8): a smaller draft
-//      value is written as 24px with a `touch-target` divergence-ledger entry.
+//   3. A size is written as the draft draws it, a control's small one too: the run lists the controls under 44px
+//      (lib/small-targets.mjs, FR-48-136), and no stage raises one.
 //   4. A flex item the draft keeps from shrinking (flex-shrink 0, or a nowrap item its content holds at its width: lib/fill-read.mjs::
 //      flexItemsInPage reads it as 0) is held by the block's fixed child sizing (fixedSizing); one it keeps from
 //      growing where the parent block grows every child is held at its content size (lib/fill-parent-item.mjs::itemGrowth); one it
@@ -35,7 +35,7 @@
 // Every size is formatted and checked by the generic resolver (lib/fill-prop.mjs::resolveProperty), so a value is written
 // as the setting's own shape. A row naming several nodes (`nodes`) is judged and written on each. Returns { writes, unmapped
 // (the rows left), answered (lib/fill-regap.mjs::answer: each row written or settled, with the read widths it answers),
-// notes, ledger }.
+// notes, ledger (always empty) }.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BLOCKS_DIR, defaultPaint, LOOSE } from './resolve.mjs';
@@ -48,7 +48,6 @@ import { inlineBox, declaredInlineBox, INLINE_LEVEL } from './fill-inline-box.mj
 import { footPins } from './fill-foot-pin.mjs';
 import { isLengthExpression, safeLengthExpression, evaluateLength, viewportAt } from './length-expression.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
-import { nextId } from './ledger.mjs';
 import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
 import { pinnedPanel } from './fill-drawer-geometry.mjs';
 import { isAbsent } from './fill-read-alternates.mjs';
@@ -62,11 +61,9 @@ export const SIZE_FAMILY = {
 };
 export const physical = ( prop ) => LOGICAL[ prop ] ?? prop;
 export const sizeOf = ( prop ) => SIZE_FAMILY[ physical( prop ) ] ?? null;
-export const MIN_TARGET = 24;
 // The properties that size a box besides its content: any of them declared at a width keeps the block's minimum width there.
 const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];
 const NO_SIZE = new Set( [ 'auto', 'none', 'normal', '0', '0px', 'initial', 'unset', 'revert' ] );
-const INTERACTIVE_TAGS = new Set( [ 'a', 'button', 'input', 'select', 'textarea', 'summary' ] );
 const REPLACED_TAGS = new Set( [ 'img', 'picture', 'video', 'canvas' ] );
 
 // The block's one inner image element (calibrated default paint `_tag` img), or null when it has none or several.
@@ -167,12 +164,7 @@ export function contentExtent( { nodes, reads }, rec, target, axis, w ) {
 	return edge - ( 'h' === axis ? own.y : own.x ) + tail;
 }
 
-const interactive = ( reads, target, w ) => {
-	const r = reads.widths?.[ w ]?.[ target.id ];
-	return !! r && ( INTERACTIVE_TAGS.has( r.tag ) || !! r.href || 'button' === r.styles?.role );
-};
-
-export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), resolver } ) {
+export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [] };
 	const ctx = { reads, db, calFor, snapshot };
 	// The boxes lib/fill-centred-line.mjs judged, one answer per box for all of its rows.
@@ -222,7 +214,7 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			const size = sizeOf( row.property ?? '' );
 			const gapRow = ONLY_GAPS.test( row.reason ?? '' ) || ( 'exact' === size?.kind && /^not-plain\b/.test( row.reason ?? '' ) );
 			const hit = size && gapRow && ! row.state ? rowTarget( { nodes, flat, refOf }, row ) : null;
-			result = hit ? handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, resolver } ) : null;
+			result = hit ? handle( { row, size, hit, nodes, flat, ctx, out, resolver } ) : null;
 		}
 		result ??= line;
 		if ( null === result ) {
@@ -359,7 +351,7 @@ function holdExpressions( res, expr, widths, current ) {
 
 // Returns { answered: the read widths the row is settled at }, { raise: reason } (the row stays with a reason), or null
 // (not this pass's row).
-function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, resolver } ) {
+function handle( { row, size, hit, nodes, flat, ctx, out, resolver } ) {
 	const { rec, target } = hit;
 	const { reads } = ctx;
 	const node = flat[ rec.index ];
@@ -379,20 +371,11 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 	// root's setting, with the root's padding and border added; the draft's one element is both in the live DOM.
 	const home = '' !== slot && ! noSizeAll() ? innerToRoot( { rec, target, axis: size.axis, reads, cal, widths } ) : null;
 	const ask = ( p, draft ) => reresolve( { rec, node, target: home?.root ?? target, slot: home ? '' : slot, prop: p, draft, ctx, resolver } );
-	const touched = [];
-	// 3: an interactive element's size is never below the target size.
-	const guard = ( px, w, p ) => {
-		if ( px < MIN_TARGET && interactive( reads, target, w ) ) {
-			touched.push( { w, from: px, prop: p } );
-			return MIN_TARGET;
-		}
-		return px;
-	};
 	// check( res ): a reason the result must not be written, or null.
 	// here: ask on the element read itself (a setting calibrated on it), never on the root it may be the content box of.
 	// at: the slot asked when `here` (the element's own slot by default).
 	const settle = ( p, perWidth, why, check = null, here = false, at = slot, expr = null ) => {
-		const draft = Object.fromEntries( widths.map( ( w ) => [ w, `${ guard( Math.round( ( perWidth[ w ] + ( here ? 0 : home?.extra[ w ] ?? 0 ) ) * 100 ) / 100, w, p ) }px` ] ) );
+		const draft = Object.fromEntries( widths.map( ( w ) => [ w, `${ Math.round( ( perWidth[ w ] + ( here ? 0 : home?.extra[ w ] ?? 0 ) ) * 100 ) / 100 }px` ] ) );
 		let res = here ? reresolve( { rec, node, target, slot: at, prop: p, draft, ctx, resolver } ) : ask( p, draft );
 		if ( 'written' !== res.status && 'equal' !== res.status ) {
 			return { raise: `the block has no setting that holds ${ p } ${ Object.values( draft ).join( ' / ' ) } (${ res.gap ?? 'gap' }: ${ res.detail ?? '' }); a framework setting is needed` };
@@ -401,8 +384,8 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 		if ( refused ) {
 			return { raise: refused };
 		}
-		// A draft expression is held as the expression; a size raised to the touch target is no longer the expression's value.
-		const held = 'written' === res.status && expr ? ( touched.length || ( home && ! here ) ? { raise: `the ${ touched.length ? 'touch-target floor' : 'root\'s own padding and border' } changes the size the draft's ${ Object.values( expr ).join( ' / ' ) } states; not written` } : holdExpressions( res, expr, widths, node.attributes ) ) : null;
+		// A draft expression is held as the expression; a size with the root's own padding added is no longer the expression's value.
+		const held = 'written' === res.status && expr ? ( home && ! here ? { raise: `the root's own padding and border changes the size the draft's ${ Object.values( expr ).join( ' / ' ) } states; not written` } : holdExpressions( res, expr, widths, node.attributes ) ) : null;
 		if ( held?.raise ) {
 			return { raise: held.raise };
 		}
@@ -413,14 +396,8 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 		if ( p !== prop ) {
 			out.writes.slice( out.writes.length - wrote ).forEach( ( w ) => ( w.standIn = prop ) );
 		}
-		touched.length && ledger( p );
-		out.notes.push( `${ row.node } ${ rec.name }${ slot ? ` (${ slot })` : '' } ${ p }: ${ why }${ touched.length ? `; ${ touched.map( ( t ) => `${ t.from }px at ${ t.w } raised to ${ MIN_TARGET }px (touch target)` ).join( ', ' ) }` : '' }` );
+		out.notes.push( `${ row.node } ${ rec.name }${ slot ? ` (${ slot })` : '' } ${ p }: ${ why }` );
 		return { answered: widths };
-	};
-	const ledger = ( p ) => {
-		const e = { id: nextId( [ ...entries, ...out.ledger ] ), scope, node: row.node, state: '*', property: p, widths: touched.map( ( t ) => t.w ), expected: { rule: 'touch-target' },
-			reason: `the draft's ${ p } is ${ touched.map( ( t ) => `${ t.from }px at ${ t.w }` ).join( ', ' ) }; an interactive element is never written below the ${ MIN_TARGET }px target size (WCAG 2.2 AA 2.5.8)`, decided: `${ date } Bean ruling (24px target size)` };
-		! out.ledger.some( ( x ) => x.node === e.node && x.property === e.property && x.reason === e.reason ) && out.ledger.push( e );
 	};
 	// 1: a floor or ceiling the draft does not declare but the block paints.
 	const against = ( kind, p ) => {

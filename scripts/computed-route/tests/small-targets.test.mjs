@@ -44,3 +44,15 @@ test( 'the same control at two sizes is two rows, smallest first', () => {
 	const row = ( tapW ) => ( { part: 'p', name: 'n', w: tapW, h: 40, tapW, tapH: 40 } );
 	assert.deepEqual( groupTargets( [ { page: 'a', width: 1440, rows: [ row( 38 ) ] }, { page: 'a', width: 375, rows: [ row( 30 ), row( 38 ) ] } ] ).map( ( r ) => [ r.tapW, r.widths ] ), [ [ 30, [ 375 ] ], [ 38, [ 1440, 375 ] ] ] );
 } );
+
+// A size with a constant under it (`Math.max( 24, drawn )`, `Math.max( drawn, MIN )`) written in px: the route raising a control. 0 is no minimum size.
+const RAISED = /Math\.max\(\s*(?:(?:[1-9]\d*|[A-Z][A-Z\d_]+)\s*,[^\n]*|[^\n]*,\s*(?:[1-9]\d*|[A-Z][A-Z\d_]+)\s*)\)\s*\}px/;
+const raisedIn = ( src ) => src.split( '\n' ).filter( ( l ) => ! /^\s*(?:\/\/|\*)/.test( l ) && RAISED.test( l ) );
+
+test( 'MUST FAIL: no Fill module writes a size raised to a constant minimum', () => {
+	const planted = [ 'x( `${ Math.max( MIN_TARGET, drawn ) }px` );', 'y( `${ Math.max( Math.round( h ), 24 ) }px` );', 'z( `${ Math.max( 0, gap ) }px` );', 'q( `${ Math.max( a, b ) }px` );' ];
+	assert.deepEqual( raisedIn( planted.join( '\n' ) ), planted.slice( 0, 2 ), 'control: the scan sees a minimum, and not a gap held at 0' );
+	const lib = new URL( '../lib/', import.meta.url );
+	const found = fs.readdirSync( lib ).filter( ( f ) => /^fill-.*\.mjs$/.test( f ) ).flatMap( ( f ) => raisedIn( fs.readFileSync( new URL( f, lib ), 'utf8' ) ).map( ( l ) => `${ f }: ${ l.trim() }` ) );
+	assert.deepEqual( found, [] );
+} );

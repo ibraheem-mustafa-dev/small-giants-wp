@@ -3,7 +3,6 @@
 // innermost element holding them, the box and its spacing at the outermost element holding only that part. A part found
 // without a draft element stops Fill. The looks are read at three widths and saved to the settings that paint them.
 import { colourValue } from './apply-probe-items.mjs';
-import { MIN_TARGET } from './fill-dimensions.mjs';
 import { firstFamily } from './fill-confirm.mjs';
 import { snapFontFamily } from './normalise.mjs';
 
@@ -271,8 +270,8 @@ export function formPartWrites( { block, parts, snapshot = null, has } ) {
 			inked( 'editButtonColour', 'review', 'edit' );
 			tiered( 'editButtonPadding', 'review', 'edit', padding );
 			type( 'editButton', 'review', 'edit' );
-			// The block gives its button the 44px tap floor; a draft that draws it lower is followed down to the 24px minimum.
-			edit.height < 44 && tiered( 'editButtonMinHeight', 'review', 'edit', ( p ) => `${ Math.max( MIN_TARGET, Math.round( p.height ) ) }px` );
+			// The block gives its button the 44px tap floor; a draft that draws it lower is followed.
+			edit.height < 44 && tiered( 'editButtonMinHeight', 'review', 'edit', ( p ) => `${ Math.round( p.height ) }px` );
 		}
 	}
 	// A field's own drop area (`parts.edge`, read with its control, lib/fill-read-collect.mjs): its border colour where the

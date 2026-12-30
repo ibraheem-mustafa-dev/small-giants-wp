@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { validate, match, stale, migrateAccepts, entryFromRow, RULES } from '../lib/ledger.mjs';
 import { judgeDivergence } from '../../parity/lib/divergences.mjs';
 
-const entry = ( over = {} ) => ( { id: 'D-1', scope: 'footer', node: 'cr-ref-footer-3', state: '*', property: 'min-height', widths: [ 1440 ], expected: { rule: 'touch-target' }, reason: 'Phone link keeps the 44px tap target', decided: '2026-10-03 Bean', ...over } );
+const entry = ( over = {} ) => ( { id: 'D-1', scope: 'footer', node: 'cr-ref-footer-3', state: '*', property: 'min-height', widths: [ 1440 ], expected: { rule: 'accessibility' }, reason: 'Phone link keeps the 44px tap target', decided: '2026-10-03 Bean', ...over } );
 const row = { ref: 'cr-ref-footer-3', block: 'sgs-business-info', property: 'min-height', state: 'opening', width: 1440, draft: '21px', live: '44px' };
 
 test( 'a valid entry passes and matches its row, by ref or by block slug', () => {
@@ -12,7 +12,7 @@ test( 'a valid entry passes and matches its row, by ref or by block slug', () =>
 	assert.equal( match( [ entry() ], row ).id, 'D-1' );
 	assert.equal( match( [ entry( { node: 'sgs/business-info' } ) ], row ).id, 'D-1' );
 	assert.equal( match( [ entry() ], { ...row, width: 375 } ), null );
-	assert.ok( RULES[ 'touch-target' ] );
+	assert.ok( RULES.accessibility );
 } );
 
 test( 'an unknown rule or a missing date fails validation', () => {
@@ -56,8 +56,8 @@ test( 'MUST FAIL: an every-property entry covers every property of its node at e
 
 test( 'a rule accept for every width keeps its property', () => {
 	const report = { runs: [ { state: 'opening', width: 375, pairs: { phone: { diffs: [ { id: 'cd34ef56', kind: 'style', key: 'padding-top', draft: '0px', live: '7.5px', ref: 'cr-ref-contact-9' } ] } } } ] };
-	const e = entryFromRow( report, 'cd34ef56', { reason: 'the 44px touch target pads the phone link', scope: 'contact', entries: [], rule: 'touch-target', everyWidth: true } );
-	assert.deepEqual( [ e.property, e.widths, e.expected ], [ 'padding-top', undefined, { rule: 'touch-target' } ] );
+	const e = entryFromRow( report, 'cd34ef56', { reason: 'the 44px touch target pads the phone link', scope: 'contact', entries: [], rule: 'accessibility', everyWidth: true } );
+	assert.deepEqual( [ e.property, e.widths, e.expected ], [ 'padding-top', undefined, { rule: 'accessibility' } ] );
 	assert.equal( match( [ e ], { ...row, ref: 'cr-ref-contact-9', property: 'padding-top', width: 1440 } ).id, 'D-1' );
 	assert.equal( match( [ e ], { ...row, ref: 'cr-ref-contact-9', property: 'padding-left', width: 1440 } ), null );
 } );
@@ -65,11 +65,11 @@ test( 'a rule accept for every width keeps its property', () => {
 // A5: the independent check matched entries on e.ref, which no entry
 // carries (entries store node), so it accepted nothing. It now matches through judgeIndependent.
 import { judgeIndependent, holdsValue } from '../lib/ledger.mjs';
-const ientry = ( over ) => ( { id: 'D-9', scope: 'a', node: 'cr-ref-a-2', state: 'opening', property: 'padding-top', expected: { rule: 'touch-target' }, reason: 'tap area', decided: '2026-10-04 Bean', ...over } );
+const ientry = ( over ) => ( { id: 'D-9', scope: 'a', node: 'cr-ref-a-2', state: 'opening', property: 'padding-top', expected: { rule: 'accessibility' }, reason: 'tap area', decided: '2026-10-04 Bean', ...over } );
 const idiff = ( over ) => ( { ref: 'cr-ref-a-2', width: 375, prop: 'padding.top', draft: 4, live: 12, ...over } );
 
 test( 'MUST FAIL TO ACCEPT NOTHING: a ledgered row (an entry naming its node, no ref) is accepted by the independent check', () => {
-	assert.match( judgeIndependent( [ ientry() ], idiff(), { state: 'opening' } ).accepted, /^D-9 \(touch-target\)/ );
+	assert.match( judgeIndependent( [ ientry() ], idiff(), { state: 'opening' } ).accepted, /^D-9 \(accessibility\)/ );
 	assert.match( judgeIndependent( [ ientry( { node: 'sgs/text', property: 'font-weight' } ) ], idiff( { ref: 'sgs/text', prop: 'weight' } ), { state: 'opening' } ).accepted, /^D-9/ );
 } );
 

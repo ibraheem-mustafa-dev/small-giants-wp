@@ -16,7 +16,6 @@
 import { standIn } from './fill-gap-margin.mjs';
 import { setAttr } from './tree.mjs';
 import { FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT } from './fill-skeleton.mjs';
-import { MIN_TARGET } from './fill-dimensions.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
@@ -374,8 +373,8 @@ export function submitSpaceWrites( { nodes, flat, refOf, has } ) {
 	return out;
 }
 
-// The consent row's minimum height, from the row the draft draws (a label round its tick box): its smallest drawn height, never
-// under the touch floor, in place of the stylesheet's 44px.
+// The consent row's minimum height, from the row the draft draws (a label round its tick box): its smallest drawn height, in
+// place of the stylesheet's 44px.
 export function consentRowWrites( { block, node, target, reads, has } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const box = node.draftSlots?.[ CONSENT_INPUT_SLOT ]?.tpl;
@@ -390,8 +389,7 @@ export function consentRowWrites( { block, node, target, reads, has } ) {
 		return out;
 	}
 	const drawn = Math.round( Math.min( ...heights ) );
-	drawn < MIN_TARGET && out.notes.push( `the draft's ${ drawn }px consent row is raised to ${ MIN_TARGET }px (touch target)` );
-	out.writes.push( { attr: 'optionRowMinHeight', value: `${ Math.max( MIN_TARGET, drawn ) }px`, merge: 'replace' } );
+	out.writes.push( { attr: 'optionRowMinHeight', value: `${ drawn }px`, merge: 'replace' } );
 	return out;
 }
 
@@ -447,8 +445,7 @@ export function optionCardWrites( { block, rec, reads, snapshot = null, has } ) 
 	const box = Object.values( at( OPTION_BOX_SLOT ) )[ 0 ]?.styles;
 	const size = parseFloat( box?.width ) || 0;
 	if ( size ) {
-		size < MIN_TARGET && out.notes.push( `the draft's ${ size }px tick box is raised to ${ MIN_TARGET }px (touch target)` );
-		put( 'boxSize', `${ Math.max( MIN_TARGET, size ) }px` );
+		put( 'boxSize', `${ size }px` );
 		put( 'boxRadius', length( box[ 'border-top-left-radius' ] ) );
 	}
 	return out;

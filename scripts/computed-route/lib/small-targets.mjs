@@ -1,5 +1,5 @@
 // The controls a finished clone draws with a tap area under 44px (Spec 48 FR-48-136). A draft's size overrules the 44px house target
-// (Spec 48 FR-48-8, rule 3 of lib/fill-dimensions.mjs, which only raises a size under 24px), so nothing here changes a page: the run
+// (Spec 48 FR-48-8, rule 3 of lib/fill-dimensions.mjs) and no stage raises it, so nothing here changes a page: the run
 // ends by listing each control, its size and the pages it stands on, for a person to decide on.
 // Read on the built pages, at rest: a control inside a closed menu, drawer or pop-up is not drawn and is not listed.
 import fs from 'node:fs';
