@@ -509,7 +509,7 @@ export async function fillSurface( o ) {
 		result.settled.push( ...passSettled( result.unmapped, holds.unmapped, 'host-holds', holds.answered ) );
 		result.unmapped = holds.unmapped;
 		result.notes.push( ...holds.notes );
-		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent } );
+		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, earlier: result.writes } );
 		divergenceLedger.add( ladder.ledger );
 		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( dims.ledger );
