@@ -64,7 +64,7 @@ const foundOf = ( elements, run = [ 'Root/2#0' ] ) => {
 	const index = inventoryIndex( { elements } );
 	return { index, run, inRun: ( k ) => run.some( ( r ) => index.within( k, r ) ) };
 };
-const pick = ( elements, over = {} ) => pickModeAttrs( { ctx: ctxOf( elements, over.catalogue ), found: foundOf( elements, over.run ), attrExists: over.attrExists || ( () => true ), declares: over.declares, rules: over.rules || RULES } );
+const pick = ( elements, over = {} ) => pickModeAttrs( { ctx: { ...ctxOf( elements, over.catalogue ), draftSource: over.source }, found: foundOf( elements, over.run ), attrExists: over.attrExists || ( () => true ), declares: over.declares, rules: over.rules || RULES } );
 
 test( 'MUST FAIL: a product page drawing every group of a product with a pick group beside the add control sets Pick a set mode with the draft\'s headings', () => {
 	const got = pick( builder() );
@@ -77,15 +77,20 @@ test( 'MUST FAIL: a product page drawing every group of a product with a pick gr
 const UNDO = { words: '\\bundo\\b', css: '& .sgs-buybox-pick__undo-row{display:none}', note: 'no undo' };
 const withUndo = { ...RULES, pickBuilder: { ...RULES.pickBuilder, undo: UNDO } };
 
-test( 'MUST FAIL: a draft with no undo of its own has the picker\'s Undo row hidden; one that draws an undo keeps it', () => {
-	const got = pick( builder(), { rules: withUndo } );
+test( 'MUST FAIL: a draft whose file says no undo has the picker\'s Undo row hidden; one that draws it in a state the page does not open in keeps it', () => {
+	const source = '<div><button onClick="{{ add }}">Add to basket</button></div>';
+	const got = pick( builder(), { rules: withUndo, source } );
 	assert.equal( got.attrs.sgsCustomCss, UNDO.css );
 	assert.equal( got.attrs.sgsCustomCssNote, UNDO.note );
-	const drawn = [ ...builder(), el( 'Root/30#0', 'Root/2#0', 'button', 'Undo', { depth: 2, box: place( 0, 600, 80, 30 ) } ) ];
-	assert.equal( pick( drawn, { rules: withUndo } ).attrs.sgsCustomCss, undefined );
-	assert.equal( pick( builder(), { rules: withUndo, declares: () => false } ).attrs.sgsCustomCss, undefined );
+	// The draft offers Undo only once a pick is replaced: no element of the page at rest holds the word.
+	const later = `${ source }<sc-if value="{{ replaced }}"><button onClick="{{ back }}">Undo</button></sc-if>`;
+	assert.equal( pick( builder(), { rules: withUndo, source: later } ).attrs.sgsCustomCss, undefined );
+	// No file read: the block keeps its default.
+	assert.equal( pick( builder(), { rules: withUndo } ).attrs.sgsCustomCss, undefined );
 	// Custom CSS is in no block.json, so the caller's own attribute test refuses it: the database is what holds it.
-	assert.equal( pick( builder(), { rules: withUndo, attrExists: ( a ) => 'sgsCustomCss' !== a } ).attrs.sgsCustomCss, UNDO.css );
+	const asked = { rules: withUndo, source, attrExists: ( a ) => 'sgsCustomCss' !== a };
+	assert.equal( pick( builder(), { ...asked, declares: () => true } ).attrs.sgsCustomCss, UNDO.css );
+	assert.equal( pick( builder(), { ...asked, declares: () => false } ).attrs.sgsCustomCss, undefined );
 } );
 
 // The builder with the pack tiles moved to the front (the box's own order: the product's attributes, then its pick groups).

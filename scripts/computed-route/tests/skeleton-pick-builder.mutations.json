@@ -48,5 +48,7 @@
 		"find": "! /[\\p{L}\\p{N}]/u.test( d.words ?? '' )",
 		"replace": "! norm( d.words )",
 		"why": "a dot holding a tick is taken for words"
-	}
+	},
+	{"file": "lib/skeleton-rules.mjs", "find": "source: surface.draftSource } )", "replace": "source: null } )", "why": "a page's builder is judged from the surface's draft file"},
+	{"file": "lib/skeleton-propose.mjs", "find": "splitMenuOf( draftLinks?.menuItems ), draftSource }", "replace": "splitMenuOf( draftLinks?.menuItems ) }", "why": "the draft file reaches the rules"}
 ]

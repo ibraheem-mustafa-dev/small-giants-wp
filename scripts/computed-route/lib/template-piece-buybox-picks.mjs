@@ -36,7 +36,7 @@ export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf(), decl
 	if ( ! products?.length ) {
 		return none;
 	}
-	const { anchors, notes } = pickBuilders( { m: inventoryModel( ctx.inventory ), products, rule, add: rules.choiceFlow?.addToBag } );
+	const { anchors, notes } = pickBuilders( { m: inventoryModel( ctx.inventory ), products, rule, add: rules.choiceFlow?.addToBag, source: ctx.draftSource } );
 	const { index, run, inRun } = found;
 	const here = [ ...anchors ].filter( ( [ key ] ) => inRun( key ) || run.some( ( r ) => index.within( r, key ) ) );
 	if ( ! here.length ) {
@@ -45,18 +45,12 @@ export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf(), decl
 	const [ key, verdict ] = here[ 0 ];
 	// The verdict's values that are the template buy box's own parts, read by Fill.
 	const parts = [ ...Object.keys( rule.noPicture || {} ), rule.label, rule.showPrice, ...Object.keys( rule.noPriceRow || {} ), ...Object.keys( rule.noLadder || {} ) ];
-	const attrs = Object.fromEntries( Object.entries( verdict.attributes ).filter( ( [ a ] ) => ! parts.includes( a ) && attrExists( a ) ) );
-	// The picker offers Undo once a new pick replaces an older one. A draft that shows no way to undo one (no element of the buy box's
-	// run or the builder's region says so) shows none, so the block's Custom CSS hides the whole row (rule.undo).
-	const undo = rule.undo;
-	const offered = undo && ctx.inventory.elements.some( ( e ) => ( inRun( e.key ) || index.within( e.key, key ) ) && new RegExp( undo.words, 'i' ).test( String( e.words ?? '' ) ) );
-	const hidden = undo && ! offered && declares( rule.block, 'sgsCustomCss' );
-	hidden && Object.assign( attrs, { sgsCustomCss: undo.css, sgsCustomCssNote: undo.note } );
+	const attrs = Object.fromEntries( Object.entries( verdict.attributes ).filter( ( [ a ] ) => ! parts.includes( a ) && ( attrExists( a ) || ( /^sgsCustomCss/.test( a ) && declares( rule.block, a ) ) ) ) );
 	return {
 		attrs,
 		notes: [
 			`${ ctx.key }: the draft's buy box shows every choice of the catalogue product ${ verdict.draftId } "${ verdict.name }" in loops beside the control that adds to the basket (${ key }), so sgs/buybox is set to ${ Object.entries( attrs ).filter( ( [ a ] ) => ! /^sgsCustomCss/.test( a ) ).map( ( [ a, v ] ) => ( 'object' === typeof v ? a : `${ a }=${ v }` ) ).join( ', ' ) }`,
-			...( hidden ? [ `${ ctx.key }: ${ undo.note }` ] : [] ),
+			...( attrs.sgsCustomCss ? [ `${ ctx.key }: ${ rule.undo.note }` ] : [] ),
 			...( here.length > 1 ? [ `${ ctx.key }: the buy box's run holds ${ here.length } pick builders (${ here.map( ( [ k ] ) => k ).join( ', ' ) }); the first sets the template's mode` ] : [] ),
 		],
 	};

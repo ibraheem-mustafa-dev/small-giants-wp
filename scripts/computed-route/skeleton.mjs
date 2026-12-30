@@ -189,20 +189,21 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	const products = tileProducts( { catalogue, template, commerce } );
 	// The catalogue products with a pick group a page's inline pick builder becomes the buy box of (lib/skeleton-pick-builder.mjs).
 	const builders = builderProducts( { catalogue, template, commerce } );
-	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, singlePost: 'single' === template, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, builders, facets: commerce ? null : catalogue?.facets ?? null, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null, liveMenus: liveMenusOf( { repo, site } ) } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, animations: ctx.animations, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
+	const draftFile = p.draftDir && p.draftIndex ? path.join( p.draftDir, p.draftIndex ) : null;
+	const draftSource = draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null;
+	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, singlePost: 'single' === template, surfaceKind: ctx.kind, surfaceName: ctx.name, draftSource, commerce, products, builders, facets: commerce ? null : catalogue?.facets ?? null, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null, liveMenus: liveMenusOf( { repo, site } ) } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, animations: ctx.animations, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
 	// A template's working pieces (the buy box, the bound title, the shop's sorting) replace the draft's imitation of them (data/template-pieces.json).
 	// Paint conservation is then checked again on the tree with the pieces in it, its lines replacing the proposal's; the paint
 	// inside a piece's replaced draft elements that no located part reads is the piece's missing features (lib/template-pieces-context.mjs::piecesPaint).
 	// The shop's filter rail, placed by the rules, is a replaced run too, and the draft's own filter button leaves the tree for the theme's
 	// trigger (lib/skeleton-filter-rail.mjs::railPass); so is the commerce region the rules' WooCommerce block stands for whole
 	// (lib/skeleton-commerce-region.mjs::regionRun: the shop's product collection, its cards and their state copies).
-	const draftFile = p.draftDir && p.draftIndex ? path.join( p.draftDir, p.draftIndex ) : null;
 	// A page's own filtered product list goes inside one filterable product collection (lib/skeleton-filter-rail.mjs::listPass).
-	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [] } );
+	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftSource, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [] } );
 	r.skeleton = listed.skeleton;
 	// The settings the list's own message states are the skeleton's, as every other node's are, so they travel in `decided`.
 	decidePaintingSettings( r.skeleton, db );
-	const railed = railPass( { inventory, proposal: r.proposal, skeleton: r.skeleton, source: draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null } );
+	const railed = railPass( { inventory, proposal: r.proposal, skeleton: r.skeleton, source: draftSource } );
 	Object.assign( r.proposal, railed.proposal );
 	r.skeleton = railed.skeleton;
 	const pieces = piecesPass( { repo, client, entry: readSurface( repo, client, surface ), tree: r.skeleton, inventory, site, paint: { runs: [ listed.run, railed.run, regionRun( { proposal: r.proposal, skeleton: r.skeleton, inventory } ) ].filter( Boolean ), problems: r.problems, rows: r.proposal.rows, facts, rootComponent: served ? ctx.rootComponent : null, calibration: calSettingsFor( client, cache ) } } );

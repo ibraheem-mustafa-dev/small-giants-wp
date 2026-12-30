@@ -65,7 +65,7 @@ const builder = ( x = {} ) => {
 		...( null === x.add ? [] : [ el( 'Root/23#0', 'Root/17#0', 'button', x.addWords ?? 'Add to basket', { depth: 3, click: x.add ?? 'add', box: place( 0, 520, 300, 64 ) } ) ] ).map( ( e ) => ( x.cut ? { ...e, snippet: e.snippet.slice( 0, e.snippet.indexOf( '>' ) ) } : e ) ),
 	];
 };
-const run = ( elements, { builders = PRODUCTS } = {} ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', builders, carried: CARRIED, db } );
+const run = ( elements, { builders = PRODUCTS, source = null } = {} ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', builders, carried: CARRIED, db, draftSource: source } );
 const all = ( tree, name, out = [] ) => {
 	for ( const n of tree ) {
 		n.name === name && out.push( n );
@@ -194,4 +194,12 @@ test( 'MUST FAIL: where one group ticks its dots, a group of dots with no tick i
 	assert.deepEqual( boxOf( builder( { dots: true, baseDots: true } ) ).pickNoTickGroups, [ 'pa_base' ] );
 	assert.equal( boxOf( builder( { dots: true } ) ).pickNoTickGroups, undefined, 'a group of words draws no dot to tick' );
 	assert.equal( boxOf( builder( { baseDots: true } ) ).pickNoTickGroups, undefined, 'no group draws a tick, so the box\'s own tick setting stands' );
+} );
+
+test( 'MUST FAIL: a page\'s builder has the Undo row hidden when the draft file says no undo, and keeps it when one state draws one', () => {
+	const css = ( source ) => all( run( builder(), { source } ).skeleton, 'sgs/buybox' )[ 0 ].attributes.sgsCustomCss;
+	const source = '<div><button onClick="{{ add }}">Add to basket</button></div>';
+	assert.match( css( source ), /undo-row\{display:none\}/ );
+	assert.equal( css( `${ source }<sc-if value="{{ replaced }}"><button>Undo</button></sc-if>` ), undefined );
+	assert.equal( css( null ), undefined );
 } );

@@ -1736,7 +1736,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const reviews = R.reviewPlatform ? reviewPlatformRegions( { m, rule: R.reviewPlatform } ) : { regions: new Map(), notes: [] };
 	const tiles = R.productTile ? productTiles( { m, products: surface.products, money: R.commerceRegion?.money } ) : { tiles: new Map(), listings: new Set(), notes: [] };
 	// The inline pick builders of a page that is not the shop (lib/skeleton-pick-builder.mjs), each its product's buy box.
-	const builders = R.pickBuilder ? pickBuilders( { m, products: surface.builders, rule: R.pickBuilder, add: R.choiceFlow?.addToBag } ) : { anchors: new Map(), absorbed: new Map(), notes: [] };
+	const builders = R.pickBuilder ? pickBuilders( { m, products: surface.builders, rule: R.pickBuilder, add: R.choiceFlow?.addToBag, source: surface.draftSource } ) : { anchors: new Map(), absorbed: new Map(), notes: [] };
 	// The grids of titled picture tiles, each one link or control (lib/skeleton-picture-tiles.mjs), each a card grid.
 	// The parents whose children are numbered steps (rules.numberedSteps, lib/skeleton-numbered-steps.mjs).
 	const stepRuns = R.numberedSteps ? numberedSteps( { m, rule: R.numberedSteps, headingLevels: facts.enumOf?.( R.numberedSteps.block, R.numberedSteps.settings.level ) || [] } ) : new Map();

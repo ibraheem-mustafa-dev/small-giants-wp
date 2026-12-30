@@ -118,5 +118,7 @@ test( 'MUST FAIL: on Eye Care\'s saved shop inventory the draft\'s filter button
 	assert.equal( out.proposal.counts.removed, 1 );
 	assert.deepEqual( out.run.run, [ railKey, 'Root/254#0' ] );
 	// skeleton.mjs hands the pass the surface's own draft file.
-	assert.match( fs.readFileSync( path.join( here, '..', 'skeleton.mjs' ), 'utf8' ), /railPass\( \{ inventory, proposal: r\.proposal, skeleton: r\.skeleton, source: draftFile && fs\.existsSync\( draftFile \) \? fs\.readFileSync\( draftFile, 'utf8' \) : null \} \)/ );
+	const run = fs.readFileSync( path.join( here, '..', 'skeleton.mjs' ), 'utf8' );
+	assert.match( run, /const draftSource = draftFile && fs\.existsSync\( draftFile \) \? fs\.readFileSync\( draftFile, 'utf8' \) : null;/ );
+	assert.match( run, /railPass\( \{ inventory, proposal: r\.proposal, skeleton: r\.skeleton, source: draftSource \} \)/ );
 } );

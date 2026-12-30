@@ -61,8 +61,9 @@ export function builderProducts( { catalogue, template = null, commerce = null }
 }
 
 // { anchors: Map( key -> { draftId, name, attributes, reason } ), absorbed: Map( key -> anchor key ), notes: [ text ] } for one
-// surface. `products` is builderProducts's list (null: none), `rule` rules.pickBuilder, `add` rules.choiceFlow.addToBag.
-export function pickBuilders( { m, products, rule, add } ) {
+// surface. `products` is builderProducts's list (null: none), `rule` rules.pickBuilder, `add` rules.choiceFlow.addToBag, `source`
+// the text of the surface's draft file (null: not read).
+export function pickBuilders( { m, products, rule, add, source = null } ) {
 	const anchors = new Map();
 	const absorbed = new Map();
 	const notes = [];
@@ -83,6 +84,10 @@ export function pickBuilders( { m, products, rule, add } ) {
 	};
 	const within = ( e, a ) => chain( e ).includes( a );
 	const common = ( list ) => list.map( chain ).reduce( ( acc, c ) => acc.filter( ( x ) => c.includes( x ) ) )[ 0 ] ?? null;
+	// The picker offers Undo once a new pick replaces an older one, so the page at rest never shows it: the draft's own file, which
+	// holds the words of every state, is asked (rule.undo). One that says it nowhere draws no way to undo a pick, and the block's
+	// Custom CSS hides the row. With no file to read, the block keeps its default.
+	const noUndo = !! rule.undo && !! source && ! new RegExp( rule.undo.words, 'i' ).test( source );
 
 	// The loops: each loop's items, the elements of the loop whose parent is not of it.
 	const loops = new Map();
@@ -146,6 +151,7 @@ export function pickBuilders( { m, products, rule, add } ) {
 		const anchor = still.length ? ordered[ 0 ] : region;
 		const inside = [ ...boxes ].flatMap( ( b ) => [ b, ...below( b ) ] );
 		const attributes = { ...( rule.attributes || {} ) };
+		noUndo && Object.assign( attributes, { sgsCustomCss: rule.undo.css, sgsCustomCssNote: rule.undo.note } );
 		inside.some( ( x ) => MEDIA_SELF_TAGS.has( x.tag ) ) || Object.assign( attributes, rule.noPicture || {} );
 		const label = literal( adder ) || below( adder ).map( literal ).filter( Boolean ).join( ' ' );
 		label && rule.label && ( attributes[ rule.label ] = label );
