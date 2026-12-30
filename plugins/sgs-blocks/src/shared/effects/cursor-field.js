@@ -79,6 +79,7 @@ import {
 	isTouchInput,
 } from './motion-utils';
 import { initRevealOpen } from './cursor-field-reveal';
+import { ringLayerOf } from './cursor-field-ring';
 
 /** Viewport-space custom properties, inherited by every participant. */
 const VAR_X = '--sgs-cursor-x';
@@ -642,6 +643,11 @@ export function initCursorField( el, opts = {} ) {
 	// the pointer genuinely leaves the emitter.
 	const onLeave = ( event ) => {
 		handleMove.cancel();
+		// A field with a ring stays at its last position and shrinks there with the ring, and the next entry slides
+		// both on from it (`cursor-field-ring.js`). A trail still under way finishes at that same position.
+		if ( null !== ringLayerOf( el ) ) {
+			return;
+		}
 		stopTrail();
 		currentX = null;
 		currentY = null;
