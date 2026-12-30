@@ -1327,7 +1327,7 @@
 					"sameAs": "primary-button"
 				},
 				"actions": {
-					"_comment": "The row that holds the Pay button. A draft that stands the button straight in the form or in its last step has no such row, so the button itself gives the space round it.",
+					"_comment": "The row that holds the Pay button. A draft that stands the button straight in the form or in its last step has no such row, so the button stands in for it and gives only the space round it: the margins and the gap above, never its own colours, type or box.",
 					"any": [
 						{
 							"from": "page",
@@ -1343,7 +1343,14 @@
 							}
 						},
 						{
-							"sameAs": "placeOrder"
+							"sameAs": "placeOrder",
+							"only": [
+								"margin-top",
+								"margin-right",
+								"margin-bottom",
+								"margin-left",
+								"stack:gap-before"
+							]
 						}
 					],
 					"stackGapBefore": true
