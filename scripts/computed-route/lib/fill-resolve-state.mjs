@@ -12,7 +12,8 @@ import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { contentPartHomes, filledPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
-import { spacingOwnership } from './fill-spacing.mjs';
+import { spacingOwnership, declaredGap } from './fill-spacing.mjs';
+import { noGapSetting } from './fill-gap-margin.mjs';
 import { carriedSpaces, drawnReach, gapItems, innerGap } from './fill-gap-items.mjs';
 import { RUN_END_SLOT } from './fill-skeleton.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
@@ -619,6 +620,8 @@ export function planSpacing( st, rec ) {
 	const measured = kids.filter( ( c ) => st.nodes[ c ].targets.some( ( t ) => '' === t.slot ) );
 	const unmeasured = kids.length - measured.length;
 	const holder = gapTarget( st, rec );
+	// A parent block with no gap setting owns only a gap the draft declares: a rendered one stays the children's own margins.
+	const noGap = !! st.db && noGapSetting( st.db, rec.name );
 	// A child whose own draft element is not drawn at a width but which holds blocks drawn there (a block the skeleton placed
 	// into a wrapper from another branch of the draft: the menu at the compact bar's burger) stands at that width as the box
 	// around its drawn descendants; a child with nothing drawn stays out, as one the width gate hides.
@@ -647,10 +650,12 @@ export function planSpacing( st, rec ) {
 			rects[ i ] && s && ! s.missing && ( rects[ i ].margin = { ...ownMargin( s.styles ), ...Object.fromEntries( Object.entries( after ).filter( ( [ k ] ) => 'right' === k || 'bottom' === k ) ) } );
 		} );
 		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
-		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );
+		const declared = ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null;
+		const unheld = ( prop ) => ( noGap && null === declaredGap( declared, prop ) ? `${ rec.name } has no gap setting and the draft declares no gap` : null );
+		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null ) ?? unheld( prop );
 		const items = gapItems( measured, rects, held );
 		const { shared, boxes } = items;
-		const ownership = spacingOwnership( boxes, { unmeasured, gapPaints, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
+		const ownership = spacingOwnership( boxes, { unmeasured, gapPaints, declared } );
 		// Spaces inside one item are the children's own; the holder keeps the gap the draft states on it (lib/fill-gap-items.mjs).
 		if ( shared ) {
 			ownership.owner = 'none' === ownership.owner ? 'none' : 'children';

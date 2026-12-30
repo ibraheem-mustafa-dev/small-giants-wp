@@ -4,6 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spacingOwnership, EQUAL_PX, decisionFor, declaredGap } from '../lib/fill-spacing.mjs';
+import { planSpacing } from '../lib/fill-resolve-state.mjs';
+import { READ_WIDTHS } from '../lib/fill-read.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const box = ( x, y, w, h, extra = {} ) => ( { x, y, w, h, ...extra } );
 // Three stacked boxes with the given vertical gaps (a vertical main axis).
@@ -161,4 +164,30 @@ test( 'MUST FAIL: no declared layout, a normal gap or a non-length gap leaves th
 	const d = decisionFor( spacingOwnership( row( 30, 30 ), { declared: { display: 'block', 'column-gap': '20px' } } ), 'column-gap' );
 	assert.equal( d.source, 'rendered' );
 	assert.equal( d.value, '30px' );
+} );
+
+// Two lines stacked 2px apart inside `block` (lib/fill-resolve-state.mjs::planSpacing), with the real framework database.
+const db = openDb();
+function lines( block, declared = {} ) {
+	const at = { '0:': { rect: box( 0, 0, 100, 34 ) }, '1:': { rect: box( 0, 0, 100, 16 ), inFlow: true }, '2:': { rect: box( 0, 18, 100, 16 ), inFlow: true } };
+	const nodes = [ 0, 1, 2 ].map( ( i ) => ( { index: i, name: i ? 'sgs/text' : block, targets: [ { id: `${ i }:`, slot: '' } ], children: i ? [] : [ 1, 2 ] } ) );
+	const st = {
+		db,
+		nodes,
+		flat: nodes.map( ( n ) => ( { name: n.name, attributes: { className: `n${ n.index }` } } ) ),
+		calFor: () => null,
+		reads: { widths: Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, at ] ) ), declared: Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, { '0:': declared } ] ) ) },
+		out: { spacing: [] }, gapSet: new Map(), margins: new Map(),
+	};
+	planSpacing( st, nodes[ 0 ] );
+	return { owner: st.out.spacing.find( ( s ) => 1440 === s.width ).decisions.find( ( d ) => 'row-gap' === d.prop ).owner, moved: st.margins.size };
+}
+
+test( 'MUST FAIL: a parent with no gap setting takes no rendered gap, so each child keeps its own margin', () => {
+	assert.deepEqual( lines( 'sgs/decorative-image' ), { owner: 'children', moved: 0 } );
+} );
+
+test( 'NEGATIVE CONTROL: a parent with a gap setting owns the rendered gap, and so does a declared gap on a parent without one', () => {
+	assert.deepEqual( lines( 'sgs/container' ), { owner: 'parent', moved: 2 } );
+	assert.equal( lines( 'sgs/decorative-image', { display: 'flex', 'flex-direction': 'column', 'row-gap': '2px' } ).owner, 'parent' );
 } );

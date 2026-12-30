@@ -66,6 +66,10 @@ function gridAbove( st, rec ) {
 	return false;
 }
 
+// Whether an SGS block has no setting that paints a gap: a gap handed to it would be written nowhere. Only an SGS block is asked,
+// the database records no core block's own gap support.
+export const noGapSetting = ( db, block ) => String( block ).startsWith( 'sgs/' ) && ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_property IN ( 'gap', 'row-gap', 'column-gap' )" ).get( block );
+
 // Whether the block's parent in the tree is paired with no draft element and has no gap setting of its own (a placed block inside
 // another plugin's wrapper, such as a shop template's): nothing writes that parent's gap. A form's step is spaced by its form, which
 // takes the gap of the draft's field grid (lib/fill-form-inset.mjs::formGridWrites).
