@@ -35,8 +35,6 @@
 		"leadWithoutAddons": "Frame only",
 		"labelSeparator": " ",
 		"answerSeparator": ": ",
-		"nameAttribute": "pa_colour",
-		"nameFormat": "{name}",
 		"orderEndingWithAddons": ", with prescription lenses",
 		"attributeLabels": {
 			"pa_frame-size": "Size"

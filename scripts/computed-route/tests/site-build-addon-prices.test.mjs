@@ -136,10 +136,8 @@ test( 'NEGATIVE: words a person wrote are left and noted; a dry run writes nothi
 	assert.equal( clientWords( { repo, client: 'c' } ).shorts.size, 0 );
 } );
 
-test( 'MUST FAIL: the frame shop\'s words file takes the colour out of the bag line, as its draft\'s line does', () => {
+test( 'MUST FAIL: the frame shop\'s words file sets the order summary\'s ending for items with add-ons', () => {
 	const file = JSON.parse( fs.readFileSync( path.join( HERE, '..', '..', '..', 'sites', 'eye-care-ward-end', 'woo-seed', 'addon-prices.json' ), 'utf8' ) );
 	const { set } = planWords( file.summary, {}, DEFAULTS );
-	assert.equal( set.nameAttribute, 'pa_colour' );
-	assert.equal( set.nameFormat, '{name}' );
 	assert.equal( set.orderEndingWithAddons, ', with prescription lenses' );
 } );
