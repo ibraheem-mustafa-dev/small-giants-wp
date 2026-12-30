@@ -5,10 +5,13 @@ import { restoreOf } from './apply-ops.mjs';
 import { withBuildTurn } from './build-turn.mjs';
 import { closePending, openPending, pendingProblem, recordChecks } from './apply-run-files.mjs';
 import { heldForWrite } from './apply-hold.mjs';
+import { nameDifferences } from './apply-ledger.mjs';
+import path from 'node:path';
 
 // Writes `ops` and resolves their verdicts (`judge( ops, reads )`: [ { op, results, ok, unchecked } ]). `patches`: [ postId, operations ] pairs;
 // `patch( postId, operations, dry )` applies them to the site; `reread()` resolves the live reads `judge` takes; `keyOf( op )` is the op's key
-// in no-effect.json; `blocks` the saved blocks from before the write, which a restore goes back to. `hold` and `turn` (options of
+// in no-effect.json. A judged op with `rewrite` (the op holding what is left of it once the rules a reading named are out) is written again
+// as that op. A kept op with `names` holds a value other than the draft's on purpose, which joins the client's agreed differences. `blocks` the saved blocks from before the write, which a restore goes back to. `hold` and `turn` (options of
 // withBuildTurn) are for tests.
 export async function writeAndCheck( { site, label, outDir, stamp, ops, patches, blocks, patch, reread, judge, keyOf, hold = heldForWrite, turn = {} } ) {
 	await hold();
@@ -38,7 +41,7 @@ export async function writeAndCheck( { site, label, outDir, stamp, ops, patches,
 		const judged = judge( ops, reads );
 		// A kept op with `drop` (apply.mjs::judge: the attributes of parts the page did not show) keeps its other writes only.
 		const writesOf = ( j, drop ) => ( j.op.writes ?? [] ).filter( ( w ) => drop === j.drop.includes( w.attr ) );
-		const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => ( j.drop?.length ? { ...j.op, writes: writesOf( j, false ) } : j.op ) );
+		const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => ( j.rewrite ? j.rewrite : j.drop?.length ? { ...j.op, writes: writesOf( j, false ) } : j.op ) );
 		const failed = judged.filter( ( j ) => ! j.ok ).map( ( j ) => j.op );
 		for ( const op of failed ) {
 			patch( op.postId, [ restoreOf( op, blocks, kept ) ], false );
@@ -46,6 +49,10 @@ export async function writeAndCheck( { site, label, outDir, stamp, ops, patches,
 		for ( const j of judged.filter( ( x ) => x.ok && x.drop?.length ) ) {
 			patch( j.op.postId, [ restoreOf( { ...j.op, writes: writesOf( j, true ) }, blocks, kept ) ], false );
 		}
+		for ( const j of judged.filter( ( x ) => x.ok && x.rewrite ) ) {
+			patch( j.op.postId, [ restoreOf( j.op, blocks, kept ) ], false );
+		}
+		nameDifferences( path.join( outDir, '..', 'divergences.json' ), kept.map( ( op ) => op.names ).filter( Boolean ) );
 		const fresh = judged.flatMap( ( { op, results } ) => results.map( ( r ) => ( { surface: op.surface, record: op.record ?? null, target: op.ref, state: op.state ?? 'rest', ok: r.ok, measured: r.got ?? null, want: r.want } ) ) ).filter( ( r ) => r.record );
 		recordChecks( { outDir, stamp, fresh, undone: failed.map( keyOf ) } );
 		closePending( outDir );

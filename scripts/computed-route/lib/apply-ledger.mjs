@@ -7,7 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writableProps } from './apply-writable.mjs';
-import { partCovers } from './ledger.mjs';
+import { addEntries, load, nextId, OWN_BOX, partCovers } from './ledger.mjs';
+import { blockClass } from '../../parity/lib/divergences.mjs';
 
 const words = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9*-]+/ ).filter( Boolean );
 const BLOCK_SLUG = /^sgs\/[\w-]+$/;
@@ -24,6 +25,7 @@ export function ledgerIndex( rows = [], { surfaces = null, writable = null } = {
 		props: words( r.property ),
 		block: blockOf( r ),
 		part: r.part ? String( r.part ).toLowerCase() : null,
+		on: r.on ?? null,
 		surfaces: r.surfaces ?? null,
 		apply: r.apply ?? null,
 	} ) );
@@ -34,7 +36,8 @@ export function ledgerIndex( rows = [], { surfaces = null, writable = null } = {
 	return index;
 }
 
-const propHit = ( row, prop ) => row.props.includes( '*' ) || row.props.includes( prop ) || row.props.some( ( p ) => prop.startsWith( `${ p }-` ) );
+// A property covers its longhands; `gap` is the shorthand of `row-gap` and `column-gap`.
+const propHit = ( row, prop ) => row.props.includes( '*' ) || row.props.includes( prop ) || row.props.some( ( p ) => prop.startsWith( `${ p }-` ) ) || ( row.props.includes( 'gap' ) && /^(row|column)-gap$/.test( prop ) );
 
 // [ { id, why } ] for every ruling of the index that is too wide to keep. `surfaces` (names of the client's surfaces; null skips the check)
 // and `writable` (the properties a family can write) come from the caller.
@@ -63,8 +66,35 @@ export function refusals( index, { surfaces = null, writable = [] } ) {
 // A client's accepted differences, indexed from its build folder; a ruling the applier refuses throws. A clone's run asks this before
 // its first stage, so a wrong page name stops it there and not at Apply.
 export function clientLedger( build ) {
+	const index = readLedger( build );
+	HELD.set( index, build );
+	return index;
+}
+
+function readLedger( build ) {
 	const file = path.join( build, 'qa', 'divergences.json' );
 	return ledgerIndex( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [], { surfaces: surfaceNames( build ) } );
+}
+
+// The indexes this process holds, each with the build folder it was read from.
+const HELD = new Map();
+
+// The list as the file states it now, put into the index the run holds, so every step holding it asks the same list. An index made
+// by hand (a test's) is returned as it is.
+export function ledgerNow( index ) {
+	if ( HELD.has( index ) ) {
+		index.splice( 0, index.length, ...readLedger( HELD.get( index ) ) );
+	}
+	return index;
+}
+
+// Names values a step saved on purpose other than the draft's: `entries` (ledger entries without their number) go into `file` and
+// into every index this process holds of it. An entry dated with the requirement it follows is worked out again by the next Fill
+// (lib/ledger.mjs::fillLedger), as Fill's own are. Returns the entries added.
+export function nameDifferences( file, entries ) {
+	const added = entries.flatMap( ( e ) => addEntries( file, [ { id: nextId( load( file ) ), ...e } ] ) );
+	added.length && [ ...HELD ].filter( ( [ , build ] ) => path.resolve( build, 'qa', 'divergences.json' ) === path.resolve( file ) ).forEach( ( [ index ] ) => ledgerNow( index ) );
+	return added;
 }
 
 // The surface names of a client's build folder: its surfaces.json keys and its page map's slugs.
@@ -75,19 +105,39 @@ export function surfaceNames( build ) {
 	return [ ...new Set( [ ...Object.keys( surfaces ?? {} ), ...( Array.isArray( pageMap ) ? pageMap : [] ).map( ( p ) => p.slug ).filter( Boolean ) ] ) ];
 }
 
-// Whether a ruling covers a place: a named cr-ref, or its surface (scope or `surfaces`), block and part (lib/ledger.mjs::partCovers).
+const onSurface = ( row, surface ) => ( row.surfaces ? row.surfaces.includes( surface ) : row.scope.includes( surface ) || row.scope.includes( '*' ) || row.scope.includes( 'every' ) );
+
+// How far out from a part the block a ruling names stands, -1 where it covers none: `chain` is the classes of the part's element, then of each
+// element holding it. A ruling that names the part's own class (`on`) stands on the part.
+const heldBy = ( row, chain, part ) => {
+	if ( row.on && chain.some( ( names ) => names.includes( row.on ) ) ) {
+		return 0;
+	}
+	const depth = row.block ? chain.findIndex( ( names ) => names.includes( blockClass( row.block ) ) ) : -1;
+	return 0 === depth || ( depth > 0 && row.part ) ? ( partCovers( row.part, depth ? part : 'root' ) ? depth : -1 ) : -1;
+};
+
+// Whether a ruling covers a place: a named cr-ref (and its part, where it names one), or its surface (scope or `surfaces`), block and
+// part (lib/ledger.mjs::partCovers).
 export function placeHit( row, { ref, surface, block = null, part = null } ) {
-	const named = row.surfaces ? row.surfaces.includes( surface ) : row.scope.includes( surface ) || row.scope.includes( '*' ) || row.scope.includes( 'every' );
+	const named = onSurface( row, surface );
 	const here = partCovers( row.part, part );
-	return row.refs.length ? row.refs.includes( ref ) : named && ( ! row.block || row.block === block ) && here;
+	return row.refs.length ? row.refs.includes( ref ) && ( ! row.part || here || ( OWN_BOX.includes( row.part ) && OWN_BOX.includes( part ?? '' ) ) ) : named && ( ! row.block || row.block === block ) && here;
 }
 
-export function ledgerMatch( index, { ref, surface, block = null, state = '*', prop, part = null } ) {
+// The number of the ruling that covers a write, or null. `chain` (the classes of the part's element, then of each element holding it) asks
+// for every block the part stands in, the innermost first; without it the one `block` is asked for.
+export function ledgerMatch( index, { ref, surface, block = null, state = '*', prop, part = null, chain = [] } ) {
+	let best = null;
 	for ( const row of index ) {
 		const when = '*' === row.state || '*' === state || row.state === state;
-		if ( placeHit( row, { ref, surface, block, part } ) && when && propHit( row, prop ) ) {
-			return row.id;
+		if ( ! when || ! propHit( row, prop ) ) {
+			continue;
+		}
+		const depth = placeHit( row, { ref, surface, block, part } ) ? 0 : row.refs.length || ! onSurface( row, surface ) ? -1 : heldBy( row, chain, part );
+		if ( depth >= 0 && ( ! best || depth < best.depth ) ) {
+			best = { id: row.id, depth };
 		}
 	}
-	return null;
+	return best?.id ?? null;
 }

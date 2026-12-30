@@ -171,7 +171,7 @@ const sameColour = ( a, b ) => !! a && !! b && [ 'r', 'g', 'b' ].every( ( k ) =>
 // A footer band the draft fills with a see-through colour has nothing behind it there; pinned in the clone, the list scrolls behind
 // it. Every saved fill of the block that is that see-through colour (resting, or a hover held at it) takes the solid colour the
 // draft shows.
-export function pinnedGroundItem( { target, draft, saved, block, db } ) {
+export function pinnedGroundItem( { target, draft, saved, block, db, surface } ) {
 	const widths = drawnAt( draft ).filter( ( w ) => isFooterBand( draft[ w ] ) );
 	const widest = [ ...widths ].sort( ( a, b ) => b - a )[ 0 ];
 	const band = widest ? parseColour( draft[ widest ].styles?.[ 'background-color' ] ?? '' ) : null;
@@ -193,5 +193,8 @@ export function pinnedGroundItem( { target, draft, saved, block, db } ) {
 		why: `${ target.tpl } is a see-through band (${ draft[ widest ].styles[ 'background-color' ] }) that content scrolls behind once pinned, so it takes the solid colour the draft shows there, ${ rgbText( solid ) }`,
 		writes: attrs.map( ( attr ) => ( { attr, value: toHex( solid ) } ) ),
 		checks: holding( '' ).length ? widths.map( ( w ) => ( { width: Number( w ), prop: 'background-color', want: rgbText( solid ) } ) ) : [],
+		// A value other than the draft's, saved on purpose: once it has landed it is named among the client's agreed differences
+		// (lib/apply-write.mjs), so no later step puts the draft's see-through colour back.
+		...( target.ref && holding( '' ).length ? { names: { scope: surface?.name ?? surface ?? '*', node: target.ref, state: '*', property: 'background-color', part: 'root', expected: { value: rgbText( solid ) }, reason: `The draft's band is see-through (${ draft[ widest ].styles[ 'background-color' ] }); pinned, the list scrolls behind it, so it holds the solid colour the draft shows there.`, decided: `${ new Date().toISOString().slice( 0, 10 ) } FR-48-94`, by: 'drawerpin' } } : {} ),
 	} ];
 }
