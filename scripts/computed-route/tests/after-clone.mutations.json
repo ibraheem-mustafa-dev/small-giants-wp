@@ -8,7 +8,7 @@
 	{"file": "lib/after-clone-worse.mjs", "find": "return things( now[ side ] ) > things( was[ side ] ) ? 'worse' : null;", "replace": "return null;", "why": "more things missing than last time is not said"},
 	{"file": "lib/after-clone-worse.mjs", "find": "const lost = was.index.filter( ( v ) => ! have.has( keyOf( v ) ) );", "replace": "const lost = [];", "why": "a page or state read last time and not this time is silently left out"},
 	{"file": "lib/after-clone-worse.mjs", "find": "near && found.set( n, near ) && left.delete( near );", "replace": "near && found.set( n, near );", "why": "one thing's old fault answers for another thing's new one"},
-	{"file": "after-clone.mjs", "find": "?? ledApart( view, starts.get( startOf( v ) ) )?.why", "replace": "", "why": "two different pages are compared thing by thing after a press"},
+	{"file": "after-clone.mjs", "find": "const why = 'string' === typeof led ? led : led?.why;", "replace": "const why = 'string' === typeof led ? led : null;", "why": "two different pages are compared thing by thing after a press"},
 	{"file": "lib/after-clone-scene.mjs", "find": "now >= was * 0.88", "replace": "true", "why": "a press that leaves other things on show is compared thing by thing"},
 	{"file": "lib/after-clone-list.mjs", "find": "const inBox = gone.map(", "replace": "const inBox = [].map(", "why": "every line of a missing box is a row of its own"},
 	{"file": "lib/after-clone-list.mjs", "find": "list.length >= ONE_VIEW &&", "replace": "false &&", "why": "one changed view fills the list"},
@@ -43,5 +43,8 @@
 	{"file": "lib/after-clone-fit.mjs", "find": "return gone.length ?", "replace": "return false ?", "why": "less read of a draft that has not changed is not told"},
 	{"file": "lib/after-clone-reach.mjs", "find": "( counted ? LIMITS :", "replace": "( true ? LIMITS :", "why": "a reading held against no second count does not say so"},
 	{"file": "lib/after-clone-register.mjs", "find": "if ( spokenIn && !", "replace": "if ( false && !", "why": "an item about a hovered look is cured by the thing at rest"},
-	{"file": "lib/after-clone-register.mjs", "find": "( broken ? items.map(", "replace": "( false ? items.map(", "why": "a check that read almost nothing still calls items cured"}
+	{"file": "lib/after-clone-register.mjs", "find": "( broken ? items.map(", "replace": "( false ? items.map(", "why": "a check that read almost nothing still calls items cured"},
+	{"file": "after-clone.mjs", "find": "led.row && seen.push(", "replace": "false && seen.push(", "why": "a switch of another colour is hidden by a view too different to pair"},
+	{"file": "after-clone.mjs", "find": ".rows.filter( isLook )", "replace": ".rows", "why": "everything pushed or replaced in a view too different to pair is listed as a fault"},
+	{"file": "lib/after-clone-scene.mjs", "find": "return { why: `NOT COMPARED:", "replace": "return { y: `NOT COMPARED:", "why": "a view too different to pair counts as compared"}
 ]

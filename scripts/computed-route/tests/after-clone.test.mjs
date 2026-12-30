@@ -23,7 +23,7 @@ import { unfit } from '../lib/after-clone-fit.mjs';
 import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { listOf } from '../lib/after-clone-list.mjs';
 import { agreedOn, everywhere, leftOut, ofSite } from '../lib/after-clone-agreed.mjs';
-import { ledApart, startIn } from '../lib/after-clone-scene.mjs';
+import { isLook, ledApart, startIn } from '../lib/after-clone-scene.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const basket = () => readView( path.join( HERE, 'fixtures', 'after-clone', 'empty-basket.1440.json.gz' ) );
@@ -544,6 +544,20 @@ test( 'a press that leaves other things on show on the same page is one row', ()
 	assert.equal( said.row.name, 'More' );
 	assert.match( said.row.draft, /Opening times/ );
 	assert.match( said.row.clone, /Every flavour/ );
+} );
+
+test( 'a pressed view whose sides show other things counts as not compared: it answers no item and gives no "missing", but a switch of another colour in it is still told', ( t ) => {
+	const button = ( ground ) => ( { ...boxed( 'Polarised', 0, 400, 200, 40 ), ground } );
+	const rest = pageOf( 'Shop', ...LEFT );
+	const after = ( list, ground ) => ( { ...pageOf( 'Shop', ...list ), items: [ ...pageOf( 'Shop', ...list ).items, text( 'Polarised', 410 ), button( ground ) ] } );
+	const side = ( s ) => ( { ...page1( ...s.items ) } );
+	const state = 'after pressing "Filter"';
+	const r = judged( folderOf( t, [ [ 'shop', 375, 'rest', { draft: side( rest ), clone: side( rest ) } ], [ 'shop', 375, state, { draft: side( after( LEFT, 'rgb(9, 9, 9)' ) ), clone: side( after( RIGHT, 'rgb(90, 90, 90)' ) ) } ] ] ), [] );
+	assert.deepEqual( [ r.index.map( ( v ) => v.state ), r.counts.views, r.counts.viewsUnread ], [ [ 'rest' ], 1, 1 ] );
+	assert.match( r.notChecked.find( ( m ) => state === m.state ).why, /^NOT COMPARED: .*Opening times.* on the draft; .*Every flavour/ );
+	assert.deepEqual( r.faults.map( ( f ) => f.what ).sort(), [ 'ground', 'what is shown after it' ] );
+	assert.equal( [ ...r.things.values() ].some( ( x ) => 'Polarised' === x.name ), false );
+	assert.equal( isLook( { what: 'ground', name: '', part: '' } ), false );
 } );
 
 test( 'NEGATIVE CONTROL: a press that changes a few words, a page at rest, or two sides that already differed as much, are compared as usual', () => {

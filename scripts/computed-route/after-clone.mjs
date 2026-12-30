@@ -27,7 +27,7 @@ import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
 import { kindsOf, neverSeen, outOfSight, restApart, unfit, viewKey } from './lib/after-clone-fit.mjs';
 import { limitsOf, readAs, toCheck } from './lib/after-clone-reach.mjs';
-import { ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
+import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
 import { listOf } from './lib/after-clone-list.mjs';
 import { gather, itemsFor, judgeItems, unanswered } from './lib/after-clone-register.mjs';
 
@@ -184,17 +184,19 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const starts = startsOf( got.index, load );
 	for ( const v of got.index ) {
 		const view = load( v );
-		const why = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v ) ?? ledApart( view, starts.get( startOf( v ) ) )?.why;
+		const led = unfit( view, sizesWas?.get( viewKey( v ) ) ) ?? elsewhere( v ) ?? ledApart( view, starts.get( startOf( v ) ) );
+		const why = 'string' === typeof led ? led : led?.why;
 		if ( why ) {
 			unread.add( viewKey( v ) );
 			got.missing.push( { surface: v.surface, state: v.state, width: v.width, why } );
+			// Too much differs to say what is missing or moved, but how a thing both sides hold looks is still said.
+			led.row && seen.push( ...[ led.row, ...viewFaults( view, rulesOn( v.surface ).thing ).rows.filter( isLook ) ].map( ( { box, ...r } ) => ( { ...r, surface: v.surface, width: v.width, state: v.state } ) ) );
 			continue;
 		}
 		index.push( v );
 		counted ||= !! ( view.draft?.count && view.clone?.count );
 		sizes.set( viewKey( v ), kindsOf( view ) );
-		const led = ledApart( view, starts.get( startOf( v ) ) )?.row;
-		const f = led ? { rows: [ led ], knockOn: 0, pairs: [], out: [] } : viewFaults( view, rulesOn( v.surface ).thing );
+		const f = viewFaults( view, rulesOn( v.surface ).thing );
 		( f.left ?? [] ).forEach( ( { e, ...l } ) => count( e, { ...l, surface: v.surface, width: v.width, state: v.state } ) );
 		outOfSight( far, v, f );
 		for ( const [ side, texts ] of Object.entries( f.unread ?? {} ) ) {
