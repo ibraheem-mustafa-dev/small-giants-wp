@@ -35,17 +35,18 @@ function restore() {
 }
 process.on( 'exit', restore );
 
-// { tests, fail } from one TAP run of the test file; null when the run did not finish.
+// { tests, fail } from one TAP run of the test file, a test stopped by its own time limit counted as failed; null when the run did not finish.
 function runTests( name = '' ) {
 	const only = name ? [ `--test-name-pattern=${ name.replace( /[.*+?^${}()|[\]\\/]/g, '\\$&' ) }` ] : [];
 	const r = spawnSync( process.execPath, [ '--test', ...only, '--import', TEMP_CLEANUP, '--test-reporter=tap', testFile ], { cwd: dir, maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, SGS_NO_SITE: '1' } } );
 	const out = Buffer.from( r.stdout || '' ).toString( 'utf8' ) + Buffer.from( r.stderr || '' ).toString( 'utf8' );
 	const tests = out.match( /^# tests (\d+)$/m );
 	const fail = out.match( /^# fail (\d+)$/m );
+	const stopped = out.match( /^# cancelled (\d+)$/m );
 	if ( r.error || null === r.status || ! tests || ! fail ) {
 		return null;
 	}
-	return { tests: Number( tests[ 1 ] ), fail: Number( fail[ 1 ] ) };
+	return { tests: Number( tests[ 1 ] ), fail: Number( fail[ 1 ] ) + Number( stopped?.[ 1 ] ?? 0 ) };
 }
 
 const bases = new Map();

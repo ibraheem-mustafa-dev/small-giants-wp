@@ -284,10 +284,10 @@ test( 'a sheen made see-through by its layer and one drawn in see-through colour
 	}
 } );
 
-test( 'a row that rolls sideways is read where it stood, though a card far along it had to be looked at first', async () => {
+test( 'a row that arrows roll sideways is read where it stood, though a card far along it had to be looked at first', async () => {
 	const page = await browser.newPage();
 	try {
-		await page.setContent( `<body style="margin:0"><main><h1>Boxes</h1><div class="r" style="display:flex;overflow-x:auto;width:600px">${ [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `<p class="in" style="flex:0 0 400px;opacity:0">Card ${ n }</p>` ).join( '' ) }</div></main><script>
+		await page.setContent( `<body style="margin:0"><main><h1>Boxes</h1><div class="r" style="display:flex;overflow-x:hidden;width:600px">${ [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `<p class="in" style="flex:0 0 400px;opacity:0">Card ${ n }</p>` ).join( '' ) }</div></main><script>
 			new IntersectionObserver( ( all ) => all.forEach( ( { target: e, isIntersecting: on } ) => { if ( on ) { setTimeout( () => ( e.style.opacity = 1 ), 100 ); } } ) ).observe( document.querySelectorAll( '.in' )[ 4 ] );
 			document.querySelectorAll( '.in' ).forEach( ( e, n ) => 4 === n || ( e.style.opacity = 1 ) );
 		</script></body>`, { waitUntil: 'load' } );
@@ -331,14 +331,14 @@ test( 'a page that stops answering loses its browser, and its work is done again
 	assert.deepEqual( used.map( set.gone ), [ true, false ] );
 } );
 
-test( 'work that fails in a browser that still answers is not done again', async () => {
+test( 'work that fails in a browser that still answers is not done again', async ( t ) => {
 	const { chromium } = await loadChromium();
 	const set = browserSet( () => chromium.launch() );
+	t.after( () => set.close() );
 	let times = 0;
 	await assert.rejects( againIfLost( set, () => 0, async () => {
 		times++;
 		throw new Error( 'the page is wrong' );
 	} ), /the page is wrong/ );
 	assert.equal( times, 1 );
-	await set.close();
 } );
