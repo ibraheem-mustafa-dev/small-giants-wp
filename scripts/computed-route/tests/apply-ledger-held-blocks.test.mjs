@@ -33,6 +33,14 @@ test( 'MUST FAIL: a ruling on a block standing inside the paired one covers its 
 	assert.equal( ask( index, { ...dot, prop: 'color' } ), null );
 } );
 
+test( 'MUST FAIL: a ruling on a part with no class of its own, found by the class around it, never covers the parts named beside it', () => {
+	const index = ledgerIndex( [ row( { id: 'D-1', block: 'sgs/place', property: 'padding-top', part: 'frame', on: 'sgs-place-map' } ) ] );
+	const map = [ 'sgs-place', 'sgs-place-map' ];
+	assert.equal( ask( index, { prop: 'padding-top', part: ' ', chain: [ [], map, [ 'wp-block-sgs-place' ] ] } ), 'D-1' );
+	assert.equal( ask( index, { prop: 'padding-top', part: 'sgs-place-map__bar bar', chain: [ [ 'sgs-place-map__bar' ], map, [ 'wp-block-sgs-place' ] ] } ), null );
+	assert.equal( ask( index, { prop: 'padding-top', part: ' ', chain: [ [], [ 'sgs-place-map__bar' ], map ] } ), null );
+} );
+
 test( 'the innermost block with a ruling is the one named, and a ruling with no part covers its own block alone', () => {
 	const rows = [ row( { id: 'D-1', block: 'sgs/card', property: 'color', part: 'title' } ), row( { id: 'D-2', block: 'sgs/list', property: 'color', part: 'title' } ) ];
 	const title = { prop: 'color', part: 'sgs-list__title title', chain: [ [ 'sgs-list__title' ], [ 'sgs-list' ], [ 'sgs-card' ] ] };

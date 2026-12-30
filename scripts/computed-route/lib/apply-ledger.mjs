@@ -108,9 +108,11 @@ export function surfaceNames( build ) {
 const onSurface = ( row, surface ) => ( row.surfaces ? row.surfaces.includes( surface ) : row.scope.includes( surface ) || row.scope.includes( '*' ) || row.scope.includes( 'every' ) );
 
 // How far out from a part the block a ruling names stands, -1 where it covers none: `chain` is the classes of the part's element, then of each
-// element holding it. A ruling that names the part's own class (`on`) stands on the part.
+// element holding it. A ruling that names a class (`on`) stands on the element of that class and on what it holds that has no framework class
+// of its own (the frame inside a map); anything named inside it is another part, covered by its own name only.
 const heldBy = ( row, chain, part ) => {
-	if ( row.on && chain.some( ( names ) => names.includes( row.on ) ) ) {
+	const at = row.on ? chain.findIndex( ( names ) => names.includes( row.on ) ) : -1;
+	if ( at >= 0 && chain.slice( 0, at ).every( ( names ) => ! names.length ) ) {
 		return 0;
 	}
 	const depth = row.block ? chain.findIndex( ( names ) => names.includes( blockClass( row.block ) ) ) : -1;

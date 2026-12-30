@@ -142,7 +142,43 @@
       "contact"
     ],
     "state": "*",
-    "property": "margin-top, padding-top, padding-bottom",
+    "property": "margin-top",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "Maps are the Google Map embed from the site's saved business address, not the draft's drawing.",
+    "decided": "2026-12-13 Bean's ruling (\"Clones for maps are supposed to just use the Google Map embed\")"
+  },
+  {
+    "id": "B-11",
+    "scope": "Contact: the map",
+    "node": "*",
+    "block": "sgs/business-info",
+    "part": "map-frame",
+    "on": "sgs-business-map",
+    "surfaces": [
+      "contact"
+    ],
+    "state": "*",
+    "property": "padding-top",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "Maps are the Google Map embed from the site's saved business address, not the draft's drawing.",
+    "decided": "2026-12-13 Bean's ruling (\"Clones for maps are supposed to just use the Google Map embed\")"
+  },
+  {
+    "id": "B-12",
+    "scope": "Contact: the map",
+    "node": "*",
+    "block": "sgs/business-info",
+    "part": "map-frame",
+    "on": "sgs-business-map",
+    "surfaces": [
+      "contact"
+    ],
+    "state": "*",
+    "property": "padding-bottom",
     "expected": {
       "rule": "bean-choice"
     },
@@ -159,11 +195,11 @@
       "checkout"
     ],
     "state": "*",
-    "property": "content \"frame only · colour gold · size m\"",
+    "property": "content \"frame only · colour and size: the frame's own\"",
     "expected": {
       "rule": "bean-choice"
     },
-    "reason": "The draft's line reads \"Frame only · Size M\"; the clone's reads \"Frame only · Colour Gold · Size M\", with the frame's own colour and size. Taking the colour out of the line also takes it out of customer emails, the shop's new-order email and PayPal's line, and the settings cannot hide it in the bag alone.",
+    "reason": "The draft's line reads \"Frame only · Size M\"; the clone's reads \"Frame only · Colour Gold · Size M\", with the frame's own colour and size. Taking the colour out of the line also takes it out of the customer's order pages and emails, the shop's new-order email and PayPal's line, and the settings cannot hide it in the bag alone.",
     "decided": "2026-12-30 Bean's ruling (keep the colour in the bag)"
   }
 ]

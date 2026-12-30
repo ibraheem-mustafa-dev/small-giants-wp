@@ -46,3 +46,9 @@ test( 'negative control: an entry naming an unknown rule is refused', () => {
 	assert.throws( () => validate( [ entry ] ), /unknown rule "bean-ruling"/ );
 	assert.doesNotThrow( () => validate( [ { ...entry, expected: { rule: 'bean-choice' } } ] ) );
 } );
+
+test( 'MUST FAIL: an entry naming several properties in one string is refused; a comma inside quoted words is not', () => {
+	const entry = { id: 'D-1', scope: 'home', node: '*', state: '*', property: 'margin-top, padding-top', expected: { rule: 'bean-choice' }, reason: 'x', decided: '2026-11-19 test' };
+	assert.throws( () => validate( [ entry ] ), /D-1 names several properties/ );
+	assert.doesNotThrow( () => validate( [ { ...entry, property: 'content "Gold, M"' }, { ...entry, id: 'D-2', property: 'margin-top' } ] ) );
+} );

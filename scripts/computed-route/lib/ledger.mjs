@@ -31,6 +31,10 @@ export function validate( entries ) {
 		if ( undefined !== e.path && 'string' !== typeof e.path ) {
 			problems.push( `entry ${ e.id } path must be a selector path string ("" is the node's own element)` );
 		}
+		// Every reader compares one property with a row's; words in quotes (`content "a, b"`) may hold a comma.
+		if ( String( e.property ?? '' ).replace( /"[^"]*"/g, '' ).includes( ',' ) ) {
+			problems.push( `entry ${ e.id } names several properties ("${ e.property }"), which match no row: write one entry for each` );
+		}
 		if ( ids.has( e.id ) ) {
 			problems.push( `entry ${ e.id } is listed twice` );
 		}
