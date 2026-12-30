@@ -22,3 +22,21 @@ test( 'negative control: a part in a box that holds the same parts on both sides
 	const box = ( y ) => read( it( 'words', 'Title', 0, 20, 20 ), it( 'box', 'Forme', 40, 100 ), it( 'words', 'For me', y, 20, 20 ) );
 	assert.deepEqual( listed( box( 60 ), box( 52 ) ), [ [ 'inset', 8 ] ] );
 } );
+
+// A label over a field: the label's line height, the space, the field's height.
+const field = ( space, height, line = 20 ) => read( it( 'words', 'Your name', 0, line, line ), it( 'field', 'Your name', line + space, height ) );
+const icon = ( top, height ) => read( it( 'field', 'Search', 0, 58 ), it( 'picture', '', top, height ) );
+
+test( 'MUST FAIL: a space over a box drawn taller than the draft is compared', () => {
+	assert.deepEqual( listed( field( 10, 49 ), field( 8, 50.5 ) ), [ [ 'gap', 2 ] ] );
+} );
+
+test( 'MUST FAIL: an icon drawn at another size is compared by its middle', () => {
+	assert.deepEqual( listed( icon( 20.5, 15 ), icon( 21.5, 17 ) ), [ [ 'inset', -2 ] ] );
+	assert.deepEqual( listed( icon( 20.5, 15 ), icon( 18.5, 19 ) ), [] );
+} );
+
+test( 'negative control: an equal space over a taller box, and a label with a taller line, are no space to close', () => {
+	assert.deepEqual( listed( field( 10, 49 ), field( 10, 56 ) ), [] );
+	assert.deepEqual( listed( field( 10, 49, 20 ), field( 6, 49, 24 ) ), [] );
+} );

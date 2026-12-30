@@ -339,7 +339,8 @@ const beside = ( a, b ) => {
 };
 
 // Every space inside one root that both sides draw, and every paired part's size, as { id: how far the clone is from the draft }.
-// `fix` names the spaces worth closing: over DRAWN_PX, between parts of one size and line height (a taller line is not a space).
+// `fix` names the spaces worth closing: over DRAWN_PX, between parts of one line height (a taller line is not a space); a space from the top
+// of a box, and one between two parts side by side, also between parts of one size.
 export function spaceDiffs( from, to ) {
 	const [ draft, clone ] = asDrawn( from, to ).map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
@@ -350,6 +351,10 @@ export function spaceDiffs( from, to ) {
 	// A part one side draws alone inside a space makes it no space to compare.
 	const clear = ( from, to ) => [ 0, 1 ].every( ( side ) => ! alone[ side ].some( ( it ) => it.y >= from[ side ] - 1 && it.y + it.h <= to[ side ] + 1 ) );
 	const sized = ( [ d, c ], axis ) => d.i < 0 || ( Math.abs( d.h - c.h ) <= DRAWN_PX && Math.abs( d.lh - c.lh ) <= DRAWN_PX && ( 'y' === axis || Math.abs( d.w - c.w ) <= 3 ) );
+	// Two parts one above the other: the space runs between their facing edges, so their own heights say nothing about it.
+	const lined = ( [ d, c ] ) => Math.abs( d.lh - c.lh ) <= DRAWN_PX;
+	// An icon stands by its middle, whatever size each side draws it.
+	const middle = ( c, i ) => ( 'picture' === c.kind ? i.h / 2 : 0 );
 	// The smallest block both sides draw round this one; with none, the page.
 	const around = draft.bare && clone.bare ? Object.keys( draft.inside ?? {} ).filter( ( k ) => clone.inside?.[ k ] ).sort( ( p, q ) => draft.inside[ p ].h - draft.inside[ q ].h )[ 0 ] : undefined;
 	const place = ( d, c ) => ( ! draft.bare || ! clone.bare ? undefined : { held: !! around, off: Math.abs( d.y - ( draft.inside?.[ around ]?.y ?? 0 ) - c.y + ( clone.inside?.[ around ]?.y ?? 0 ) ) } );
@@ -375,7 +380,7 @@ export function spaceDiffs( from, to ) {
 		// With no neighbour above it in its box, the space over a part is that box's own inside space.
 		// A part beside another in the block's own box is placed by that neighbour: its own distance from the top adds up every space above it.
 		if ( ( ! near || 'y' !== beside( near[ 0 ], d ) ) && ! ( outer === top && ( draft.wide || ( near && 'x' === beside( near[ 0 ], d ) ) ) ) ) {
-			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', place: outer === top ? place( d, c ) : undefined, draft: d.y - outer[ 0 ].y, clone: c.y - outer[ 1 ].y, guard: sized( B, 'y' ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
+			spaces.push( { a: outer, b: B, axis: 'y', mode: 'inset', place: outer === top ? place( d, c ) : undefined, draft: d.y + middle( c, d ) - outer[ 0 ].y, clone: c.y + middle( c, c ) - outer[ 1 ].y, guard: ( 'picture' === c.kind || sized( B, 'y' ) ) && clear( [ outer[ 0 ].y, outer[ 1 ].y ], [ d.y, c.y ] ) } );
 		}
 		const axis = near ? beside( near[ 0 ], d ) : null;
 		// Two parts side by side stay as level with each other as the draft has them.
@@ -384,7 +389,7 @@ export function spaceDiffs( from, to ) {
 		}
 		if ( axis && beside( near[ 1 ], c ) === axis ) {
 			const gap = ( a, b ) => ( 'y' === axis ? b.y - a.y - a.h : b.x - a.x - a.w );
-			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: sized( near, axis ) && sized( B, axis ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
+			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: ( 'y' === axis ? lined( near ) && lined( B ) : sized( near, axis ) && sized( B, axis ) ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
 		}
 	} );
 	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, place: s.place, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
