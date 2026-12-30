@@ -398,18 +398,22 @@
 					],
 					"attrMap": {
 						"css:border-color": "stageNoteBorderColour",
+						"css:background-color": "stageNoteColour",
+						"css:background-image": "stageNoteColourGradient",
 						"css:color": "summaryNoteColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "stageNoteBorderColourHover",
-								"css:color": "summaryNoteColourHover"
+								"css:color": "summaryNoteColourHover",
+								"css:background-color": "stageNoteHoverColour",
+								"css:background-image": "stageNoteHoverColourGradient"
 							}
 						}
 					},
 					"motion": false,
-					"_note": "The border of the help note box (includes/choice-flow-colour.php prints it through sgs_border_element_decls, at rest and on hover or focus within). The note icon disc inside it is the note-icon element."
+					"_note": "The border of the help note box (includes/choice-flow-colour.php prints it through sgs_border_element_decls, at rest and on hover or focus within), and its ground (stageNoteColour, and stageNoteHoverColour under the pointer while the note is a link, each with its gradient; printed as custom properties by includes/choice-flow-showcase.php and painted by style.css). The note icon disc inside it is the note-icon element."
 				},
 				"note-sub": {
 					"absentIn": [
@@ -908,10 +912,20 @@
 			],
 			"default": ""
 		},
+		"stageNoteColour": {
+			"type": "string",
+			"default": "",
+			"description": "The help note's background. Empty uses the site's alternate surface colour."
+		},
+		"stageNoteColourGradient": {
+			"type": "string",
+			"default": "",
+			"description": "The help note's gradient background. Wins over stageNoteColour when set. Empty = the flat colour."
+		},
 		"stageNoteHoverColour": {
 			"type": "string",
 			"default": "",
-			"description": "The help note's background on hover. Empty keeps the background unchanged."
+			"description": "The help note's background on hover, while the note is a link. Empty keeps the resting background."
 		},
 		"stageNoteHoverColourGradient": {
 			"type": "string",

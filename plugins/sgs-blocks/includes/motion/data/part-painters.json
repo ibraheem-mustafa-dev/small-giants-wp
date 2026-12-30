@@ -1365,6 +1365,12 @@
 						],
 						"always": false
 					},
+					"stageNoteHoverColour": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
 					"summaryNoteColourHover": {
 						"properties": [
 							"color"

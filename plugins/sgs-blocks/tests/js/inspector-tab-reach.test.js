@@ -178,7 +178,7 @@ const CASES = [
 			'Stage and chosen card',
 			'Help note icon',
 			'Help note border',
-			'Help note on hover',
+			'Help note background',
 			'Header step name',
 			'Option ’?’ toggle',
 			'Option ’?’ toggle border',

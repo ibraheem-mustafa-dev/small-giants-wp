@@ -4620,6 +4620,8 @@
     "sgs/choice-flow::stageNote": "text-content",
     "sgs/choice-flow::stageNoteBorderColour": "color",
     "sgs/choice-flow::stageNoteBorderColourHover": "color",
+    "sgs/choice-flow::stageNoteColour": "color",
+    "sgs/choice-flow::stageNoteColourGradient": "colour-gradient",
     "sgs/choice-flow::stageNoteHoverColour": "color",
     "sgs/choice-flow::stageNoteHoverColourGradient": "colour-gradient",
     "sgs/choice-flow::stageNoteIcon": "enum-class-probe",

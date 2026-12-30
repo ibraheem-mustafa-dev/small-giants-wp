@@ -67,13 +67,22 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 		attributes.stageNoteBorderColour,
 		borderColour
 	);
+	setColour( '--sgs-choice-flow-note', attributes.stageNoteColour );
+	setGradient(
+		'--sgs-choice-flow-note-gradient',
+		attributes.stageNoteColourGradient
+	);
 	setColour(
 		'--sgs-choice-flow-note-hover',
 		attributes.stageNoteHoverColour
 	);
 	setGradient(
 		'--sgs-choice-flow-note-hover-gradient',
-		attributes.stageNoteHoverColourGradient
+		attributes.stageNoteHoverColourGradient ||
+			// A flat hover colour covers a resting gradient.
+			( attributes.stageNoteColourGradient &&
+				attributes.stageNoteHoverColour &&
+				'none' )
 	);
 	setColour( '--sgs-choice-flow-eyebrow', attributes.headerEyebrowColour );
 	setColour( '--sgs-choice-flow-toggle', attributes.infoToggleColour );

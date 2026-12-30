@@ -865,6 +865,10 @@
 				"summaryNoteColourHover": {
 					"property": "color",
 					"always": false
+				},
+				"stageNoteHoverColour": {
+					"property": "background-color",
+					"always": false
 				}
 			},
 			"entries": []

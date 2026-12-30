@@ -174,7 +174,7 @@ if ( ! function_exists( 'sgs_choice_flow_showcase_css' ) ) {
 	/**
 	 * The flow's scoped fill values and logo size, consumed by style.css: the
 	 * stage and chosen card's `--sgs-choice-flow-stage`, the help note's
-	 * `--sgs-choice-flow-note-icon` and `-note-hover`, and
+	 * `--sgs-choice-flow-note`, `-note-hover` and `-note-icon`, and
 	 * `--sgs-choice-flow-logo-height`. Each fill is a custom property plus a
 	 * `-gradient` sibling (`sgs_custom_property_gradient_decls()`), read by the
 	 * stylesheet's `background-color` and `background-image:var(...,none)` pair.
@@ -198,11 +198,17 @@ if ( ! function_exists( 'sgs_choice_flow_showcase_css' ) ) {
 				(string) ( $attributes['stageNoteIconColourGradient'] ?? '' )
 			),
 			sgs_custom_property_gradient_decls(
-				'sgs-choice-flow-note-hover',
+				'sgs-choice-flow-note',
+				(string) ( $attributes['stageNoteColour'] ?? '' ),
+				(string) ( $attributes['stageNoteColourGradient'] ?? '' ),
 				(string) ( $attributes['stageNoteHoverColour'] ?? '' ),
 				(string) ( $attributes['stageNoteHoverColourGradient'] ?? '' )
 			)
 		);
+		// A flat hover colour covers a resting gradient, which the stylesheet's hover rule keeps otherwise.
+		if ( ! empty( $attributes['stageNoteColourGradient'] ) && ! empty( $attributes['stageNoteHoverColour'] ) && empty( $attributes['stageNoteHoverColourGradient'] ) ) {
+			$decls[] = '--sgs-choice-flow-note-hover-gradient:none';
+		}
 		$logo_height = isset( $attributes['headerLogoHeight'] ) ? (int) $attributes['headerLogoHeight'] : 32;
 		if ( 32 !== $logo_height && $logo_height >= 12 && $logo_height <= 80 ) {
 			$decls[] = "--sgs-choice-flow-logo-height:{$logo_height}px";

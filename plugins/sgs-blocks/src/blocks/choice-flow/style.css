@@ -1446,7 +1446,8 @@
 	border: 1px solid;
 	border-color: var(--sgs-choice-flow-note-border, var(--wp--preset--color--border, #D4DBE5));
 	border-radius: 0;
-	background-color: var(--wp--preset--color--surface-alt, #fff);
+	background-color: var(--sgs-choice-flow-note, var(--wp--preset--color--surface-alt, #fff));
+	background-image: var(--sgs-choice-flow-note-gradient, none);
 	color: var(--sgs-choice-flow-note-colour, var(--wp--preset--color--text, #1A202C));
 	font-size: 14px;
 	font-weight: 400;
@@ -1455,8 +1456,8 @@
 }
 
 .sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-note--link:hover {
-	background-color: var(--sgs-choice-flow-note-hover, var(--wp--preset--color--surface-alt, #fff));
-	background-image: var(--sgs-choice-flow-note-hover-gradient, none);
+	background-color: var(--sgs-choice-flow-note-hover, var(--sgs-choice-flow-note, var(--wp--preset--color--surface-alt, #fff)));
+	background-image: var(--sgs-choice-flow-note-hover-gradient, var(--sgs-choice-flow-note-gradient, none));
 }
 
 .sgs-choice-flow--layout-showcase .sgs-choice-flow__summary-note-icon {

@@ -136,11 +136,13 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 			setAttributes,
 		} ),
 		fillRow( {
-			key: 'note-hover',
-			label: __( 'Help note on hover', 'sgs-blocks' ),
+			key: 'note-ground',
+			label: __( 'Help note background', 'sgs-blocks' ),
 			attrs: {
-				base: 'stageNoteHoverColour',
-				gradient: 'stageNoteHoverColourGradient',
+				base: 'stageNoteColour',
+				gradient: 'stageNoteColourGradient',
+				hover: 'stageNoteHoverColour',
+				hoverGradient: 'stageNoteHoverColourGradient',
 			},
 			attributes,
 			setAttributes,
