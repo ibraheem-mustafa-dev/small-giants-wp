@@ -98,11 +98,12 @@ const resting = ( { row = SNAP, cardX = -0.199, grid = false } = {} ) => {
 		out: { writes: [], unmapped: [] },
 	};
 	const written = carouselTrack( st, { index: 0, name: BLOCK, targets: [ { slot: '', id: 't' } ], children: [ 1 ] }, 'n' );
-	return { written, node };
+	return { written, node, writes: st.out.writes };
 };
 
 test( 'MUST FAIL: a snapping row that rests off its padding moves the side padding by the resting offset and widens the room', () => {
-	const { written, node } = resting( { grid: true } );
+	const { written, node, writes } = resting( { grid: true } );
+	assert.deepEqual( writes.filter( ( w ) => ! w.standIn ).map( ( w ) => w.attr ), [], 'worked out, not copied: Solve leaves all three (lib/solve-loop-body.mjs::decidedByRef)' );
 	assert.deepEqual( written, [ 'padding', 'slideGap', 'slideBleed' ] );
 	assert.deepEqual( node.attributes.padding, { mobile: { top: '6px', right: '37px', bottom: '14px', left: '3px' } } );
 	assert.deepEqual( node.attributes.slideBleed, { mobile: '37px' } );

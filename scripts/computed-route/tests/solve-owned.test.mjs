@@ -75,3 +75,24 @@ test( 'MUST FAIL: a stand-in Fill saved for another property of the draft is not
 	assert.deepEqual( held[ 0 ].attributes.maxWidth, { desktop: '140px', mobile: '120px' } );
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
+
+test( 'MUST FAIL: a padding Fill worked out is not written back to the draft\'s; a plain copied padding stays Solve\'s to correct', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'solve-owned-' ) );
+	const dir = path.join( repo, 'sites', 'c', 'build', 'qa', 'fill', 'home', '2026-12-01T00-00-00' );
+	fs.mkdirSync( dir, { recursive: true } );
+	const saved = { mobile: { top: '6px', right: '37px', bottom: '14px', left: '3px' } };
+	const record = ( node, extra = {} ) => ( { node, attr: 'padding', prop: 'padding-left', after: saved, ...extra } );
+	fs.writeFileSync( path.join( dir, 'fill-report.json' ), JSON.stringify( { writes: [ record( 'cr-ref-c-7', { standIn: 'padding-left' } ), record( 'cr-ref-c-8' ) ] } ) );
+	const owned = decidedByRef( { repo, client: 'c', surface: 'home' } );
+	assert.deepEqual( owned, { 'cr-ref-c-7': { padding: saved } } );
+	const padRows = ( ref ) => [ { kind: 'style', key: 'padding-left', draft: '20px', live: '3px', ref, path: '' } ];
+	const padAt = ( ref ) => ( width ) => ( { state: 'opening', width, pairs: { row: { draft: { styles: { 'padding-left': '20px' } }, diffs: padRows( ref ) } } } );
+	const padCal = () => ( { elements: { '': {} }, settings: { padding: { slot: '', property: 'padding', sides: [ 'flat', 'device' ] } } } );
+	const go = ( ref ) => {
+		const picture = [ { name: 'sgs/container', attributes: { className: ref, padding: structuredClone( saved ) } } ];
+		return writeRound( { runs: [ 375, 768, 1440 ].map( padAt( ref ) ) }, picture, { ...opts, calFor: padCal, owned } ).writes.map( ( w ) => w.attr );
+	};
+	assert.deepEqual( go( 'cr-ref-c-7' ), [], 'worked out: held' );
+	assert.deepEqual( [ ...new Set( go( 'cr-ref-c-8' ) ) ], [ 'padding' ], 'copied: Solve still corrects it' );
+	fs.rmSync( repo, { recursive: true, force: true } );
+} );

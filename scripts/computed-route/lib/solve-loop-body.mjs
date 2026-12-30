@@ -21,7 +21,8 @@ export function rootComponentOf( intake, draftIndex = null ) {
 // The settings Fill decided for each cr-ref ({ ref: { setting: value } }), which a styling answer never writes over
 // (lib/resolve.mjs::resolve `owned`): those the skeleton decided, from the surface's origin map (`decided`,
 // lib/fill-skeleton.mjs::originMap), and those the surface's newest Fill saved as a stand-in for another property of the draft
-// (`standIn` in its write record, lib/fill-dimensions.mjs). {} with neither.
+// (`standIn` in a write record: a value Fill worked out, not copied, so the setting's own property never reads as the draft's;
+// lib/fill-dimensions.mjs, lib/fill-carousel-track.mjs, lib/fill-slider-arrow-row.mjs). {} with neither.
 export function decidedByRef( { repo, client, surface } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const origin = readJson( path.join( build, `${ surface }.origin.json` ) ) || {};

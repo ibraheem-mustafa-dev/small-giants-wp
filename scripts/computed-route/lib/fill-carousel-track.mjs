@@ -97,7 +97,7 @@ function moveSidePadding( st, rec, ref, node, sides ) {
 		value[ tier ] = { ...value[ tier ], left, right };
 	}
 	const { before, after } = setAttr( node, { attr: 'padding', value, merge: 'replace' } );
-	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-left', attr: 'padding', before, after, widths: tiers.map( ( [ , s ] ) => s.w ).sort( ( a, b ) => a - b ), how: 'carousel-track', note: `side padding moved by where the draft's row rests: ${ tiers.map( ( [ , s ] ) => `${ s.w } ${ s.by }px` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-left', attr: 'padding', before, after, widths: tiers.map( ( [ , s ] ) => s.w ).sort( ( a, b ) => a - b ), how: 'carousel-track', standIn: 'padding-left', note: `side padding moved by where the draft's row rests: ${ tiers.map( ( [ , s ] ) => `${ s.w } ${ s.by }px` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
 	return true;
 }
 
@@ -128,7 +128,7 @@ export function carouselTrack( st, rec, ref ) {
 			continue;
 		}
 		const { before, after } = setAttr( node, { attr, value: cascade( values, undefined ), merge: 'replace' } );
-		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'carousel-track', note: `${ note }: ${ tiers.map( ( [ tier, w ] ) => `${ w } ${ values[ tier ] }` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before, after, widths, how: 'carousel-track', standIn: prop, note: `${ note }: ${ tiers.map( ( [ tier, w ] ) => `${ w } ${ values[ tier ] }` ).join( ', ' ) } (lib/fill-carousel-track.mjs)` } );
 		written.push( attr );
 	}
 	if ( written.includes( attrs.gap ) ) {

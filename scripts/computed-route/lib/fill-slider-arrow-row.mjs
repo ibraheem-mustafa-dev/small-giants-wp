@@ -285,7 +285,7 @@ function takeHeldPadding( { out, node, rec, ref, held, widths } ) {
 		return;
 	}
 	const set = setAttr( node, { attr: 'padding', value: next, merge: 'replace' } );
-	out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-bottom', attr: 'padding', before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: 'the cards row\'s bottom padding, now inside the dots gap' } );
+	out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'padding-bottom', attr: 'padding', before: set.before, after: set.after, widths, how: 'slider-arrow-row', standIn: 'padding-bottom', note: 'the cards row\'s bottom padding, now inside the dots gap' } );
 }
 
 // The space between the cards and the dots under them, on a block whose dots declaration names the setting that holds it. The
@@ -318,7 +318,7 @@ function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, d
 			continue;
 		}
 		const set = setAttr( node, { attr: row.gapAttr, value, merge: 'replace' } );
-		out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'margin-top', attr: row.gapAttr, before: set.before, after: set.after, widths, how: 'slider-arrow-row', note: 'the space between the cards and the dots row under them' } );
+		out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'margin-top', attr: row.gapAttr, before: set.before, after: set.after, widths, how: 'slider-arrow-row', standIn: 'margin-top', note: 'the space between the cards and the dots row under them' } );
 		declares( rec.name, 'padding' ) && takeHeldPadding( { out, node, rec, ref: refOf( node ), held, widths } );
 	}
 }

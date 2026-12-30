@@ -327,7 +327,8 @@ test( 'MUST FAIL: the dots gap is measured from the cards\' laid-out foot, and t
 		const flat = [ { ref: 's', attributes: { dotButtonSize: { desktop: '12px' }, padding: structuredClone( padding ) } }, { ref: 'c', attributes: {} } ];
 		const read = ( y, pad ) => ( { row: { ...R( 80, 280, 440, 344 ), styles: { 'padding-bottom': `${ pad }px` } }, d: R( 500, y, 12, 12 ), card: { rect: { x: 98, y: 296, w: 404, h: 308 }, layoutRect: { x: 100, y: 300, w: 400, h: 300 } } } );
 		const reads = { widths: { 1440: read( dotY, rowBottom ), ...( narrow ? { 375: read( narrow.dotY, narrow.rowBottom ) } : {} ) } };
-		sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: () => true, defaultOf: () => undefined, arrowRowOf: () => null } );
+		const { writes } = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: () => true, defaultOf: () => undefined, arrowRowOf: () => null } );
+		assert.deepEqual( writes.filter( ( w ) => ! w.standIn ).map( ( w ) => w.attr ), [], 'worked out, not copied: Solve leaves both' );
 		return [ flat[ 0 ].attributes.gap, flat[ 0 ].attributes.padding ];
 	};
 	assert.deepEqual( at(), [ { desktop: '24px' }, { desktop: { top: '14px', bottom: '0px' } } ] );
