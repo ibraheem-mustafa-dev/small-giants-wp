@@ -5,11 +5,11 @@
 //
 // The finder is the one the inline pick builder of a page that is not a WooCommerce page uses (lib/skeleton-pick-builder.mjs::
 // pickBuilders, rules.pickBuilder of data/skeleton-decisions.json): the loops are found by structure and by the catalogue's
-// terms, never by a draft's words. Only what the template's own buy box needs is taken from its verdict: the layout value
-// (`rule.attributes`), the group headings (`rule.headings`), the groups' draft order (`rule.order`), the groups drawn as tiles
-// (`rule.styles`) and the groups that draw no colour dot (`rule.noSwatch`). What a builder placed
-// loose on a page also decides (a hidden gallery, the button's label and price, a hidden price row or ladder) is the template
-// buy box's own parts, read from the shop parts record by Fill, so it is not written here.
+// terms, never by a draft's words. Every value of its verdict is written (the layout, the group headings and draft order, the
+// groups drawn as tiles, the groups that draw no colour dot or no tick), except what a builder placed loose on a page also
+// decides and the template buy box's own parts hold: a hidden gallery (`rule.noPicture`), the button's label and price
+// (`rule.label`, `rule.showPrice`) and a hidden price row or ladder (`rule.noPriceRow`, `rule.noLadder`). Those are read from
+// the shop parts record by Fill.
 //
 // A product template serves every product, so the mode is written only where the verdict's region lies in the buy box's own
 // run (or holds it) and only when the block holds the setting (`attrExists`). A verdict whose notes say a builder shows part of
@@ -38,8 +38,9 @@ export function pickModeAttrs( { ctx, found, attrExists, rules = rulesOf() } ) {
 		return { attrs: {}, notes: notes.map( ( n ) => `${ ctx.key }: ${ n }` ) };
 	}
 	const [ key, verdict ] = here[ 0 ];
-	const keep = [ ...Object.keys( rule.attributes || {} ), rule.headings, rule.order, rule.styles, rule.noSwatch ].filter( Boolean );
-	const attrs = Object.fromEntries( Object.entries( verdict.attributes ).filter( ( [ a ] ) => keep.includes( a ) && attrExists( a ) ) );
+	// The verdict's values that are the template buy box's own parts, read by Fill.
+	const parts = [ ...Object.keys( rule.noPicture || {} ), rule.label, rule.showPrice, ...Object.keys( rule.noPriceRow || {} ), ...Object.keys( rule.noLadder || {} ) ];
+	const attrs = Object.fromEntries( Object.entries( verdict.attributes ).filter( ( [ a ] ) => ! parts.includes( a ) && attrExists( a ) ) );
 	return {
 		attrs,
 		notes: [

@@ -1,7 +1,7 @@
 // The buy box's Pick a set mode on the product template (lib/template-piece-buybox-picks.mjs::pickModeAttrs, called by
 // lib/template-piece-buybox.mjs::place): where the draft's product page draws a loop for every group of a catalogue product
 // with a pick group beside the add-to-basket control, the placed sgs/buybox is set to `buyboxLayout` `configurator` with the
-// draft's group headings and order, and nothing a loose builder also decides (hidden gallery, price row, ladder, label).
+// draft's group headings, order and group looks, and nothing a loose builder also decides (hidden gallery, price row, ladder, label).
 // Synthetic inventories in the reader's shape (lib/skeleton-inventory.mjs). Tests marked MUST FAIL fail without the code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,11 +37,14 @@ const builder = ( x = {} ) => {
 		el( 'Root/8#0', 'Root/6#0', 'div', '', { depth: 3 } ),
 		...( x.picture ? [ el( 'Root/25#0', 'Root/6#0', 'img', '', { depth: 3 } ) ] : [] ),
 		...[ 'Oat', 'Spelt' ].map( ( w, i ) => el( `Root/10#${ i }`, 'Root/8#0', 'button', w, { depth: 4, loop: 9, click: 'o.pick', box: place( i * 120, 200, 110, 48 ) } ) ),
+		// `x.dots`: every base and flavour option draws a dot; the flavours' dots hold a tick.
+		...( x.dots ? [ 'Oat', 'Spelt' ].map( ( w, i ) => el( `Root/26#${ i }`, `Root/10#${ i }`, 'span', '', { depth: 5, loop: 9 } ) ) : [] ),
 		el( 'Root/11#0', 'Root/2#0', 'div', '', { depth: 2 } ),
 		el( 'Root/12#0', 'Root/11#0', 'span', '2 · Flavours', { depth: 3 } ),
 		el( 'Root/13#0', 'Root/11#0', 'span', 'Pick up to 2', { depth: 3 } ),
 		el( 'Root/14#0', 'Root/11#0', 'div', '', { depth: 3 } ),
 		...flavours.map( ( w, i ) => el( `Root/16#${ i }`, 'Root/14#0', 'button', w, { depth: 4, loop: 15, click: 'o.pick', bound: true, box: place( i * 120, 300, 110, 48 ) } ) ),
+		...( x.dots ? flavours.map( ( w, i ) => el( `Root/27#${ i }`, `Root/16#${ i }`, 'span', '\u2713', { depth: 5, loop: 15 } ) ) : [] ),
 		el( 'Root/17#0', 'Root/2#0', 'div', '', { depth: 2 } ),
 		el( 'Root/18#0', 'Root/17#0', 'div', '', { depth: 3 } ),
 		...[ [ '6', '£5.00' ], [ '12', '£9.00' ] ].flatMap( ( [ n, price ], i ) => [
@@ -77,13 +80,20 @@ const packFirst = () => {
 	return [ ...els.filter( ( e ) => /^Root\/[1-5]#/.test( e.key ) ), ...pack, ...els.filter( ( e ) => ! pack.includes( e ) && ! /^Root\/[1-5]#/.test( e.key ) ) ];
 };
 
-test( 'MUST FAIL: only the layout, the headings and the groups\' order are taken: no hidden gallery, label, price row or ladder', () => {
+test( 'MUST FAIL: every value of the verdict is taken but the template\'s own parts: no hidden gallery, label, price row or ladder', () => {
 	assert.deepEqual( Object.keys( pick( builder() ).attrs ).sort(), [ 'buyboxLayout', 'pickGroupHeadings', 'pickGroupOrder', 'pickNoSwatchGroups' ] );
 	assert.deepEqual( pick( builder() ).attrs.pickGroupOrder, [ 'pa_base', 'pa_flavour', 'pa_pack-size' ] );
 } );
 
 test( 'MUST FAIL: the groups drawn as words only are taken, so the template\'s buy box draws no colour dot on them', () => {
 	assert.ok( pick( builder() ).attrs.pickNoSwatchGroups.includes( 'pa_flavour' ) );
+} );
+
+test( 'MUST FAIL: a group whose dots hold no tick, where another group\'s dots hold one, is taken, so the template\'s buy box draws no tick on it', () => {
+	const rules = { ...RULES, pickBuilder: { ...RULES.pickBuilder, noTick: 'pickNoTickGroups' } };
+	assert.deepEqual( pick( builder( { dots: true } ), { rules } ).attrs.pickNoTickGroups, [ 'pa_base' ] );
+	// The button's label, the hidden price row and ladder and the hidden gallery stay the template buy box's own parts.
+	assert.deepEqual( Object.keys( pick( builder( { dots: true } ), { rules } ).attrs ).filter( ( a ) => /gallery|addToCart|showPriceRow|showLadder/i.test( a ) ), [] );
 } );
 
 test( 'negative: groups drawn in the product\'s own order write no group order', () => {
