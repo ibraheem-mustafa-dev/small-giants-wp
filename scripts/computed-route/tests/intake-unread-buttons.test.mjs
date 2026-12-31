@@ -40,3 +40,8 @@ test( 'MUST FAIL: a button read at any width, or inside an import, is not named'
 test( 'MUST FAIL: a button no width shows has no reading', () => {
 	assert.ok( unread( [ { template: 'Root', tpl: '1', key: 'Root/1#0', visible: HIDDEN } ] ).includes( 'Home:1 Shop now' ) );
 } );
+
+test( 'MUST FAIL: a button read only in a state a click reaches is read', () => {
+	const read = new Set( readKeys( { elements: [], revealed: [ { template: 'Root', tpl: '1', key: 'Root/1#0', visible: SHOWN } ] }, 'Home' ) );
+	assert.ok( ! unreadButtons( { sources, read } ).some( ( b ) => 'Shop now' === b.name ) );
+} );

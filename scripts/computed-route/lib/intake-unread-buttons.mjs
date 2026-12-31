@@ -36,13 +36,14 @@ function isButtonComponent( elements ) {
 	return tops.some( isButton ) && tops.every( ( e ) => isButton( e ) || 'a' === e.tag );
 }
 
-// The `component:tpl` of every element an inventory holds as visible at some width. `served` is the component of the
+// The `component:tpl` of every element an inventory holds as visible at some width, at the opening state (`elements`) or in
+// a state a click reaches (`revealed`). `served` is the component of the
 // file the page was served from, which the inventory calls `Root`. A key's `Component@tpl` step is the import that drew
 // the elements below it, so that import is read too.
 export function readKeys( inventory, served ) {
 	const named = ( c ) => ( 'Root' === c ? served : c );
 	const keys = [];
-	for ( const e of inventory.elements ) {
+	for ( const e of [ ...inventory.elements, ...( inventory.revealed || [] ) ] ) {
 		if ( e.visible && ! Object.values( e.visible ).some( Boolean ) ) {
 			continue;
 		}

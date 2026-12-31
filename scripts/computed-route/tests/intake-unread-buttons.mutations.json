@@ -1,4 +1,5 @@
 [
+	{ "file": "lib/intake-unread-buttons.mjs", "find": "...( inventory.revealed || [] )", "replace": "", "why": "a button read only after a click is named as never read" },
 	{ "file": "lib/intake-unread-buttons.mjs", "find": "if ( e.visible && ! Object.values( e.visible ).some( Boolean ) ) {", "replace": "if ( false ) {", "why": "a button hidden at every width counts as read, so its token's look goes unsaid" },
 	{ "file": "lib/intake-unread-buttons.mjs", "find": "at && keys.push(", "replace": "false && keys.push(", "why": "the import that drew a read button is named as never read" },
 	{ "file": "lib/intake-unread-buttons.mjs", "find": "return tops.some( isButton ) && tops.every(", "replace": "return elements.some( isButton ) || tops.every(", "why": "every import of a header or card that holds a button is named as an unread button" }
