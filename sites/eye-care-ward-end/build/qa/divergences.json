@@ -1,89 +1,93 @@
 [
- {
-  "id": "B-1", "part": "intro",
-  "scope": "Lens chooser: each step's intro line",
-  "node": "sgs/choice-flow-question",
-  "block": "sgs/choice-flow-question",
-  "surfaces": [
-   "flow-choice-flow-add-prescription-lenses"
-  ],
-  "state": "*",
-  "property": "max-width",
-  "expected": {
-   "rule": "bean-choice"
+  {
+    "id": "B-1",
+    "part": "intro",
+    "scope": "Lens chooser: each step's intro line",
+    "node": "sgs/choice-flow-question",
+    "block": "sgs/choice-flow-question",
+    "surfaces": [
+      "flow-choice-flow-add-prescription-lenses"
+    ],
+    "state": "*",
+    "property": "max-width",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The draft stops the intro at 56 characters; Bean chose the full width, which reads better and leaves the pictures more room.",
+    "decided": "2026-12-27 Bean's ruling",
+    "apply": {
+      "set": {
+        "introWidth": "none"
+      }
+    }
   },
-  "reason": "The draft stops the intro at 56 characters; Bean chose the full width, which reads better and leaves the pictures more room.",
-  "decided": "2026-12-27 Bean's ruling",
-  "apply": {
-   "set": {
-    "introWidth": "none"
-   }
-  }
- },
- {
-  "id": "B-2", "part": "*",
-  "scope": "Shop: the brand list in the filters",
-  "node": "*",
-  "block": "sgs/filter-search",
-  "surfaces": [
-   "shop"
-  ],
-  "state": "*",
-  "property": "style:font-weight \"ray-ban\"",
-  "expected": {
-   "rule": "bean-choice"
+  {
+    "id": "B-2",
+    "part": "*",
+    "scope": "Shop: the brand list in the filters",
+    "node": "*",
+    "block": "sgs/filter-search",
+    "surfaces": [
+      "shop"
+    ],
+    "state": "*",
+    "property": "style:font-weight \"ray-ban\"",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The draft draws its top brands heavier; Bean dropped that, so every brand keeps one weight.",
+    "decided": "2026-12-27 Bean's ruling"
   },
-  "reason": "The draft draws its top brands heavier; Bean dropped that, so every brand keeps one weight.",
-  "decided": "2026-12-27 Bean's ruling"
- },
- {
-  "id": "B-3", "part": "*",
-  "scope": "Home: the Google mark in the review heading",
-  "node": "*",
-  "block": "sgs/google-reviews",
-  "surfaces": [
-   "home"
-  ],
-  "state": "*",
-  "property": "content",
-  "expected": {
-   "rule": "bean-choice"
+  {
+    "id": "B-3",
+    "part": "*",
+    "scope": "Home: the Google mark in the review heading",
+    "node": "*",
+    "block": "sgs/google-reviews",
+    "surfaces": [
+      "home"
+    ],
+    "state": "*",
+    "property": "content",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The draft draws the round G; Bean ruled the full Google wordmark is required there and correct.",
+    "decided": "2026-12-15 Bean's ruling"
   },
-  "reason": "The draft draws the round G; Bean ruled the full Google wordmark is required there and correct.",
-  "decided": "2026-12-15 Bean's ruling"
- },
- {
-  "id": "B-4",
-  "scope": "Shop: the price slider in the filters",
-  "node": "*",
-  "block": "woocommerce/product-filter-price-slider",
-  "surfaces": [
-   "shop"
-  ],
-  "state": "*",
-  "property": "*",
-  "expected": {
-   "rule": "bean-choice"
+  {
+    "id": "B-4",
+    "scope": "Shop: the price slider in the filters",
+    "node": "*",
+    "block": "woocommerce/product-filter-price-slider",
+    "surfaces": [
+      "shop"
+    ],
+    "state": "*",
+    "property": "*",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The draft drags a maximum price only; Bean prefers the shop's own slider, which has a minimum and a maximum handle, and accepts that it looks different.",
+    "decided": "2026-12-27 Bean's ruling"
   },
-  "reason": "The draft drags a maximum price only; Bean prefers the shop's own slider, which has a minimum and a maximum handle, and accepts that it looks different.",
-  "decided": "2026-12-27 Bean's ruling"
- },
- {
-  "id": "B-5", "part": "*",
-  "scope": "Home: the Google review card",
-  "node": "*",
-  "block": "sgs/google-reviews",
-  "surfaces": [
-   "home"
-  ],
-  "state": "*",
-  "property": "height",
-  "expected": {
-   "rule": "bean-choice"
+  {
+    "id": "B-5",
+    "part": "*",
+    "scope": "Home: the Google review card",
+    "node": "*",
+    "block": "sgs/google-reviews",
+    "surfaces": [
+      "home"
+    ],
+    "state": "*",
+    "property": "height",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The card is 2px shorter than the draft's, because its name, details, logo and star line sit 2 to 4px differently.",
+    "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
   },
-  "reason": "The card is 2px shorter than the draft's, because its name, details, logo and star line sit 2 to 4px differently.",
-  "decided": "2026-12-27 Bean's ruling (\"leave those three as agreed\")"
- },
   {
     "id": "B-6",
     "scope": "Lens chooser: the picture strip for a frame with no photo",
@@ -237,5 +241,27 @@
     },
     "reason": "The draft writes the brand name where a product has no photo; the bag and checkout keep the stand-in picture until real photos replace it.",
     "decided": "2026-12-30 Bean's ruling (EC-BUY-21)"
+  },
+  {
+    "id": "B-15",
+    "part": "quantity",
+    "scope": "Product page: the plus and minus quantity control",
+    "node": "sgs/buybox",
+    "block": "sgs/buybox",
+    "surfaces": [
+      "product"
+    ],
+    "state": "*",
+    "property": "display",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "One pair per person, with lenses made to one prescription, and the draft draws no quantity anywhere: the control is off here. It is on for every other shop unless its register says so.",
+    "decided": "2026-12-31 the agent's call under Bean's ruling that it is on unless the product is obviously a single item",
+    "apply": {
+      "set": {
+        "showQuantity": false
+      }
+    }
   }
 ]
