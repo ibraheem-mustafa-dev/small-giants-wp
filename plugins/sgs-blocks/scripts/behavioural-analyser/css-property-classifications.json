@@ -51017,6 +51017,46 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "stageNoteColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_layer": "CONTENT",
+        "css_element": "note"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteHoverColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteHoverColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_layer": "CONTENT",
+        "css_element": "note",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "stageNoteIconColour",
       "fields": {
         "css_property": "background-color",

@@ -9,7 +9,7 @@ Three rules, all read from the DB:
   state     the proved placements are all in a state (hover, checked, open ...) and `css_state` is NULL.
   chosen    the name says Selected, Chosen or Checked, `css_property` is set and `css_state` is NULL.
 
-A value setting is one that is not boolean and whose role is not behaviour, content or identifier.
+A value setting is one that is not boolean and whose role is not behaviour, content, text-content or identifier.
 
 `data/placed-setting-css-baseline.json` lists the cases that existed when the gate was added. A case not on the list
 fails. A listed case that is no longer a gap fails too, until `--shrink` removes it: the list only gets shorter. A new
@@ -41,7 +41,7 @@ BASELINE = SCRIPTS / "data" / "placed-setting-css-baseline.json"
 sys.path.insert(0, str(SCRIPTS / "lib"))
 from framework_db import framework_db_path  # noqa: E402
 
-NOT_VALUE_ROLES = ("behaviour", "content", "identifier")
+NOT_VALUE_ROLES = ("behaviour", "content", "text-content", "identifier")
 CHOSEN_NAME = re.compile(r"(Selected|Chosen|Checked)(?![a-z])")
 
 
@@ -112,6 +112,7 @@ def self_test() -> int:
         ("x/a", "speed"): (None, None, "string", "behaviour"),
         ("x/a", "pair"): (None, None, "string", "layout"),
         ("x/a", "fine"): ("color", "hover", "string", "color"),
+        ("x/a", "separator"): (None, None, "string", "text-content"),
     }
     placements = {
         ("x/a", "boxMargin"): [(["margin"], None)],
@@ -120,6 +121,7 @@ def self_test() -> int:
         ("x/a", "speed"): [(["transition"], None)],
         ("x/a", "pair"): [(["width", "height"], None)],
         ("x/a", "fine"): [(["color"], "hover")],
+        ("x/a", "separator"): [(["gap"], None)],
     }
     want = {("property", "x/a", "boxMargin"), ("state", "x/a", "hoverShadow"), ("chosen", "x/a", "tileSelectedText")}
     got = find_gaps(attrs, placements)
