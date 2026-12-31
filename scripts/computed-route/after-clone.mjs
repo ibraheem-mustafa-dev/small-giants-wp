@@ -189,6 +189,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const seen = [];
 	const far = new Map();
 	const gone = gaps();
+	const stretched = new Map();
 	let knockOn = 0;
 	let counted = false;
 	const things = new Map();
@@ -252,6 +253,10 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 			texts.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `not read on the ${ side }: still see-through after it was scrolled to and waited for, so neither compared nor called missing: ${ [ ...new Set( texts ) ].join( '; ' ) }` } );
 		}
 		knockOn += f.knockOn;
+		for ( const s of f.stretched ?? [] ) {
+			const k = JSON.stringify( [ v.surface, v.width, s ] );
+			stretched.set( k, { surface: v.surface, width: v.width, ...s, states: [ ...( stretched.get( k )?.states ?? [] ), v.state ] } );
+		}
 		/^rest$|^form|^signed in|after pressing|searching/.test( v.state ) && gather( things, v, f.pairs, f.spaced );
 		f.unsure?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `something agreed to be left out stood there, so a person says how the rest should stand: ${ [ ...new Set( f.unsure ) ].join( '; ' ) }` } );
 		f.words?.length && got.missing.push( { surface: v.surface, state: v.state, width: v.width, why: `the customer signed in is not the same person on each side, so these words are for a person to read (draft -> clone): ${ f.words.join( '; ' ) }` } );
@@ -286,7 +291,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const byPage = ( u ) => [ ...u.taken ].map( ( [ surface, page ] ) => ( { surface, ...placesOf( page ) } ) );
 	const waiting = [ ...used.values() ].filter( ( u ) => u.unchecked );
 	waiting.forEach( ( u ) => byPage( u ).forEach( ( { surface, widths, text } ) => got.missing.push( { surface, state: u.id, width: null, widths, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }: ${ text }` } ) ) );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, blank: lostViews, notCompared: lostViews.map( ( { holds, ...u } ) => u ), counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: lostViews.length }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, stretched: [ ...stretched.values() ], blank: lostViews, notCompared: lostViews.map( ( { holds, ...u } ) => u ), counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: lostViews.length }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.

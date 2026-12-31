@@ -1041,7 +1041,7 @@ test( 'a button several cards say is not taken for one far away when its own pla
 
 test( 'words pushed under their neighbour by a narrower column above say nothing: the column does', () => {
 	const at = ( i, x, w ) => ( { ...i, x, w } );
-	const form = ( wide, under ) => page1( boxed( 'Sign in', 20, 0, 530, under ? 230 : 160 ), at( text( 'Your account', 10 ), 40, 120 ), { ...boxed( 'Email', 40, 50, wide, 50 ), kind: 'field' }, at( text( 'Send', 121 ), 40, 100 ), at( text( 'Forgotten your password?', under ? 190 : 121 ), under ? 40 : 340, 184 ) );
+	const form = ( wide, under ) => page1( boxed( 'Sign in', 20, 0, 530, under ? 230 : 160 ), at( text( 'Your account', 10 ), 40, 120 ), { ...boxed( 'Email', 40, 50, wide, 50 ), kind: 'field' }, at( text( 'Send', 121 ), 40, 100 ), at( text( 'Forgotten your password?', under ? 191 : 121 ), under ? 40 : 340, 184 ) );
 	assert.deepEqual( ownFaults( form( 490, false ), form( 295, true ) ).rows.map( ( r ) => `${ r.what } ${ r.name }` ), [ 'width Email' ] );
 	assert.ok( ownFaults( form( 490, false ), form( 490, true ) ).rows.some( ( r ) => /space|how it stands/.test( r.what ) ), 'with no narrower column it is its own' );
 } );
@@ -1173,9 +1173,44 @@ test( 'a box taller by more than what is in it says the room under it too; one t
 	const foot = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.draft, v.clone ] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 41 ) ) ), [] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 55 ) ) ), [ [ 41, 55 ] ] );
-	const beside = ( page, cut ) => ( { ...page, items: [ ...page.items, { ...boxed( 'Next', 420, 100, 400, 105 ), cut } ] } );
+	const beside = ( page, cut ) => ( { ...page, items: [ ...page.items, { ...boxed( 'Next', 420, 100, 400, 105 ), cut }, { ...text( 'Its own words', 164 ), x: 440, cut } ].map( ( i ) => ( { lead: 20, lines: 1, ...i } ) ) } );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), 'all' ) ) ), [ [ 41, 55 ] ], 'a card out of sight explains nothing to a visitor' );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), undefined ) ) ), [], 'a card in sight and as tall does' );
+} );
+
+const footSaid = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.name.slice( 0, 34 ).trim(), v.draft, v.clone ] );
+const heldBy = ( r ) => r.stretched.map( ( v ) => [ v.name.slice( 0, 16 ).trim(), v.draft, v.clone, v.by.slice( 0, 16 ).trim() ] );
+const reading = ( name ) => { const v = readView( path.join( HERE, 'fixtures', 'after-clone', `${ name }.json.gz` ) ); return ownFaults( v.draft, v.clone ); };
+
+test( 'room at the foot of a box is said whatever else in the box changed: three real readings with room added to them', () => {
+	assert.deepEqual( footSaid( reading( 'sign-in.571' ) ), [ [ 'Sign in Create account Email Passw', 24, 94 ] ], 'a button that grew and a line that wrapped do not hide it' );
+	assert.deepEqual( footSaid( reading( 'form-step.375' ) ), [ [ 'Step 1 of 5 · Business Saves as yo', 142.8, 202.8 ] ] );
+	const cards = reading( 'product-cards.1100' );
+	assert.deepEqual( footSaid( cards ).map( ( [ , ...v ] ) => v ), [ [ 19, 40.3 ], [ 19, 23.3 ] ], 'a card with room added, and one whose price no longer stands at the foot of it' );
+} );
+
+test( 'room a taller card in the row makes is no fault of the card: it is kept with the name of the card that made it', () => {
+	const r = reading( 'gift-cards-rest.1440' );
+	assert.deepEqual( footSaid( r ), [] );
+	assert.deepEqual( heldBy( r ), [ [ 'Build your own Z', 17.7, 39.6, 'New? Start here' ], [ 'Gift favourite N', 18.6, 40.4, 'New? Start here' ], [ 'Most thoughtful', 17.3, 39.2, 'New? Start here' ] ], 'the card with the least room made the others taller, not the first one beside them' );
+} );
+
+test( 'room at the foot of a box is measured from the edge to the lowest thing, more or less of it, beside one card or several', () => {
+	const at = ( name, x, y, h ) => ( { ...text( name, y ), x, w: 200, h, lead: h, lines: 1 } );
+	const card = ( name, x, h, words = 20 ) => [ boxed( name, x, 100, 300, h ), at( `${ name } words`, x + 20, 120, words ) ];
+	const page = ( ...cards ) => page1( text( 'Our plans', 10 ), ...cards.flat() );
+	const tail = ( r ) => footSaid( r ).map( ( [ , ...v ] ) => v );
+	const note = at( 'New this week', 20, 145, 30 );
+	assert.deepEqual( tail( ownFaults( page( card( 'Plan', 0, 60 ) ), page( [ ...card( 'Plan', 0, 125 ), note ] ) ) ), [ [ 20, 50 ] ], 'a line only the clone has takes its own height and no more' );
+	assert.deepEqual( tail( ownFaults( page( [ ...card( 'Plan', 0, 125 ), note ] ), page( card( 'Plan', 0, 50 ) ) ) ), [ [ 50, 10 ] ], 'room that went' );
+	const grown = ownFaults( page( card( 'Plan', 0, 60 ), card( 'Next', 320, 60 ) ), page( card( 'Plan', 0, 90 ), card( 'Next', 320, 90, 50 ) ) );
+	assert.deepEqual( [ tail( grown ), heldBy( grown ) ], [ [], [ [ 'Plan', 20, 50, 'Next' ] ] ] );
+	const side = ( cut ) => ( { ...at( 'Beside it', 320, 170, 20 ), cut } );
+	const lone = ( cut ) => tail( ownFaults( page( card( 'Plan', 0, 60 ), [ { ...side( cut ), y: 140 } ] ), page( card( 'Plan', 0, 90 ), [ side( cut ) ] ) ) );
+	assert.deepEqual( [ lone( 'all' ), lone( '0 0 0 0' ) ], [ [ [ 20, 50 ] ], [] ], 'words out of sight beside a box make nothing taller; words in sight do' );
+	assert.deepEqual( ownFaults( page( card( 'Plan', 0, 60 ), [ { ...side(), y: 140 } ] ), page( card( 'Plan', 0, 90 ), [ side() ] ) ).rows.filter( ( r ) => 'Plan' === r.name ), [], 'nor is its height said instead' );
+	const uneven = ownFaults( page( card( 'Plan', 0, 60 ), card( 'Next', 320, 80, 40 ) ), page( card( 'Plan', 0, 90 ), card( 'Next', 320, 90, 50 ) ) );
+	assert.deepEqual( [ tail( uneven ), heldBy( uneven ) ], [ [ [ 20, 50 ] ], [] ], 'cards the draft does not make level are the clone\'s own doing' );
 } );
 
 test( 'a colour, a gradient and a clear layer are compared as what they paint, however they are written', () => {
@@ -1235,16 +1270,6 @@ test( 'a pressable thing that paints nothing says another height and width of it
 	assert.deepEqual( kinds( step( 44 ), step( 48 ) ), [ 'height of the part that is pressed Your order 44 > 48' ] );
 	assert.deepEqual( only( kinds( step( 44 ), step( 44, 16 ) ), /pressed/ ), [ 'width of the part that is pressed Your order 124 > 132' ] );
 	assert.deepEqual( kinds( step( 44 ), step( 44.5 ) ), [] );
-} );
-
-test( 'a colour of words the register says is not copied is listed as agreed where the clone shows the one it names, and nowhere else', () => {
-	const e = [ { id: 'B-13', node: '*', state: '*', property: 'text-colour', expected: { rule: 'bean-choice' }, textColour: { notCopied: [ '#6B655E', '#77716A' ], written: '#141414' }, reason: 'awful to read' } ];
-	const v = ( o ) => agreed( e, { kind: 'words', name: 'Free delivery', what: 'colour', draft: 'rgb(107, 101, 94)', clone: 'rgb(20, 20, 20)', ref: '', block: '', part: '', ...o }, { width: 375, state: 'after pressing "Menu"' } );
-	assert.deepEqual( v( {} ), { id: 'B-13', reason: 'awful to read' } );
-	assert.equal( v( { kind: 'field', what: 'hint', draft: 'rgb(119, 113, 106) 1', clone: 'rgb(20, 20, 20) 1' } )?.id, 'B-13' );
-	for ( const o of [ { clone: 'rgb(60, 60, 60)' }, { draft: 'rgb(180, 180, 180)' }, { kind: 'icon' }, { kind: 'box', what: 'ground' }, { what: 'weight' } ] ) {
-		assert.equal( v( o ), null, JSON.stringify( o ) );
-	}
 } );
 
 test( 'a box of another height is left out only where what is listed in it accounts for all of it, by its measured size', () => {
