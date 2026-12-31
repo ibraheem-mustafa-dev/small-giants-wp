@@ -10,9 +10,20 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2026-12-31, 20:45):** Bean has not agreed the changed fixes; nothing held is joined, no clone started. Record `.claude/causes/2026-12-31-foundations.json` (12 faults) is verified but NOT proposed: the last faults being tried (listed under "Last trials") join it first, then a verifier, then ONE list to Bean. The candidate is `A:/sgs-tmp/b30/found/cand` (tip `5b04ffaa4`, not pushed), so that the yes leads straight to push and clone. No clone before the "Radeon 7900 XTX local AI" session answers a message. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2026-12-31, 23:20):** FIRST: Mama's product pages (Bean, 23:00: "miles better before … I need you to fix it now"), see "Product pages" below. Then one list to Bean from `.claude/causes/2026-12-31-foundations.json` (18 faults, six being corrected, NOT proposed). Candidate `A:/sgs-tmp/b30/found/cand` (tip `324dc5ef1`, not pushed). Nothing held is joined and no clone starts before Bean's yes and an answer from the "Radeon 7900 XTX local AI" session. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
+
+## Product pages (31 December, 23:20; Bean's first priority)
+
+The Zookies page matches the draft. Taster Trio, New Baby Gift Box, 40-Day Care Bundle and the gift card do not, because the tool read and compared one product only. Being cured, each on a private copy:
+
+- Line above the title, photo tag and "What's inside" per product (`found/words`; `galleryTagSource` and `galleryStickerSource` accept "product"). The working flavour picker stays, as on the finished site.
+- Steps read "2 · Base, 3 · Chips, 4 · Flavours": Fill typed the cookie page's numbers into `pickGroupHeadings`; the buy box's own `pickGroupNumbers` switch is what the finished site uses (`found/words`). The hint "Up to 3" may be untrue on Taster Trio: to be measured.
+- Gift card: layout, amounts and fields done; the phone add-to-basket bar and the heading's word are being added (`found/unrb`). The £10 minimum is right (Bean).
+- No faults: the two grey bars under Add to basket (Apple Pay and Google Pay loading, gone in seconds, on the finished site too); Eye Care's product page (colour tiles without photos are the agreed B-7).
+
+The all-pages check now opens menus, drawers and pop-ups when it reads drafts again (`fe2bd9a5d`); before that it skipped 41 areas. Run it again on the final tip, with `check.py --changed --restamp` once and a full build.
 
 ## The foundations (31 December, 18:00)
 
