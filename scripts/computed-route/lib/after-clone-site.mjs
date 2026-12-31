@@ -12,7 +12,7 @@ import { holdSends, openSide } from './after-clone-read.mjs';
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 export const saveView = ( dir, name, view ) => {
 	fs.mkdirSync( dir, { recursive: true } );
-	fs.writeFileSync( path.join( dir, `${ name }.json.gz` ), zlib.gzipSync( JSON.stringify( view ), { level: 1 } ) );
+	fs.writeFileSync( path.join( dir, `${ name }.json.gz` ), zlib.gzipSync( JSON.stringify( view ), { level: zlib.constants.Z_BEST_SPEED } ) );
 };
 export const readView = ( file ) => JSON.parse( zlib.gunzipSync( fs.readFileSync( file ) ) );
 
