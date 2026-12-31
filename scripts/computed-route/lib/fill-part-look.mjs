@@ -17,6 +17,7 @@
 //     written all the same.
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
+import { judgedCopies } from './per-width.mjs';
 import { apartFromHolder } from './part-holder.mjs';
 import { heightPadded, initialApart, lineWord, ownPointer, tallerInside, writeTwins } from './part-look-fit.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
@@ -1089,7 +1090,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				continue;
 			}
 			// A typed cross's size and line are a conversion of the glyph's ink, which no measured paint predicts: written as converted.
-			const converted = [ 'width', 'height', 'stroke-width' ].includes( row.css_property ) && ( inst[ 1440 ] || [] ).some( ( i ) => typedCross( ( p ) => String( i.styles?.[ p ] ?? '' ) ) );
+			const converted = [ 'width', 'height', 'stroke-width' ].includes( row.css_property ) && judgedCopies( inst ).some( ( i ) => typedCross( ( p ) => String( i.styles?.[ p ] ?? '' ) ) );
 			// A state's scale is a plain percentage and `translate-y` names one axis of `translate`: neither is a CSS declaration the
 			// resolver can be asked about, so both are written as read.
 			const plainNumber = isScale( row ) || 'translate-y' === row.css_property;
@@ -1290,10 +1291,10 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {}, 
 // The look name of a drawing a draft element carries beside its words that the live block draws no mark for (data/part-locators.json `iconMark`).
 export const ICON_MARK = '(icon-mark)';
 
-// The drawing every instance of a part carries at 1440 ({ side, w, h, svg }, lib/fill-part-look-page.mjs `icon:mark`), or null where the instances
+// The drawing every instance of a part carries at the widest width it is shown ({ side, w, h, svg }, lib/fill-part-look-page.mjs `icon:mark`), or null where the instances
 // draw none or differ.
 export function iconMarkOf( byWidth ) {
-	const marks = ( byWidth?.[ 1440 ] || [] ).map( ( i ) => clean( i.styles?.[ 'icon:mark' ] ) );
+	const marks = judgedCopies( byWidth ).map( ( i ) => clean( i.styles?.[ 'icon:mark' ] ) );
 	if ( ! marks.length || ! marks[ 0 ] || marks.some( ( m ) => m !== marks[ 0 ] ) ) {
 		return null;
 	}
@@ -1332,7 +1333,7 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 		if ( ! own && 'border-radius' === property && shown.every( ( w ) => Object.values( perWidth[ w ] ).every( isZero ) ) && ! conflicts.length ) {
 			continue;
 		}
-		if ( 'border-width' === property && ( instances[ 1440 ] || [] ).every( ( i ) => /^(none|hidden)$/.test( clean( i.styles[ 'border-top-style' ] ) ) ) ) {
+		if ( 'border-width' === property && judgedCopies( instances ).every( ( i ) => /^(none|hidden)$/.test( clean( i.styles[ 'border-top-style' ] ) ) ) ) {
 			continue;
 		}
 		const unlike = conflicts.length ? conflicts : WIDTHS.filter( ( w ) => ( instances[ w ] || [] ).some( ( i ) => copiesDiffer( i, property ) ) ).map( ( width ) => ( { width, copies: true } ) );

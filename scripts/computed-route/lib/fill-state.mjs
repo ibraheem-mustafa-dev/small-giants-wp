@@ -200,7 +200,10 @@ export function defaultStateLook( cal, state, rest = {}, ctxAt = () => ( {} ) ) 
 			if ( known.size && ! known.has( path ) ) {
 				continue;
 			}
-			for ( const [ prop, values ] of Object.entries( props ) ) {
+			// A value the same reading lists as changed by its marker (a text gradient turning the letters transparent) is that
+			// setting's side effect, not the block's look: a change the block makes by itself is judged across every reading above.
+			const marked = new Set( ( x.effects || [] ).filter( ( e ) => LOOSE( pathOf( e ) ) === path ).flatMap( ( e ) => longhands( propOf( e ) ) ) );
+			for ( const [ prop, values ] of Object.entries( props ).filter( ( [ p ] ) => ! marked.has( p ) ) ) {
 				const differs = Object.entries( values ).some( ( [ w, v ] ) => undefined !== rest[ prop ]?.[ w ] && ! sameValue( prop, canon( prop, v, ctxAt( w ) ), canon( prop, rest[ prop ][ w ], ctxAt( w ) ), PX_TOL ) );
 				differs && governs( path, prop ) && ( out[ path ] ??= new Set() ).add( prop );
 			}
@@ -436,7 +439,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		const boxed = ( mine ) => boxRecolours( { targets: rec.targets || [], target, state, mine, cal, taken, stateOf: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth } );
 		const answers = ( attr ) => answersAbove( db, rec.name, attr, state );
 		// Words a block round this one recolours in the state take no colour hold here (lib/fill-state-reach.mjs::recolouredRound).
-		const outer = round( state, Boolean( look[ LOOSE( target.slot ) ]?.has( 'color' ) ) );
+		const outer = round( state );
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
 			const prop = 'background-color' === changed ? ground : changed;
@@ -449,7 +452,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			// A link or button inside an element that is neither, drawn in another resting value, holds its own: the wrapper's value never
 			// reaches that control's hover setting.
 			const controls = new Set( isControl( target ) ? [] : ( rec.targets || [] ).filter( ( t ) => t !== target && isControl( t ) && ( ( theirs ) => READ_WIDTHS.some( ( w ) => undefined !== theirs?.[ w ] && undefined !== rest[ prop ]?.[ w ] && theirs[ w ] !== rest[ prop ][ w ] ) )( restingOf( reads, t.id )[ prop ] ) ).map( ( t ) => LOOSE( t.slot ) ) );
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db } ) );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db, cal } ) );
 			if ( declared( state, prop ) || ( composed && longhands( prop ).some( ( p ) => declared( state, p ) ) ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
@@ -498,10 +501,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				}
 				// The effect lands on the element or on a part of it the same box (a bordered root whose border the icon's shape paints).
 				const at = pathOf( effect );
-				if ( ! calSameBox( cal, target.slot, at ) ) {
+				if ( ! calSameBox( cal, target.slot, at ) || ! partPresent( { path: at, block: rec.name, node, db, cal } ) ) {
 					continue;
 				}
-				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
+				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db, cal } ) ), at ] ) ];
 				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
 		}
@@ -845,7 +848,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: unlined.slot, prop: 'text-decoration-line', state: null, attr: w.attr, before, after, widths: Object.keys( unlined.included ).map( Number ), how: unlined.how } );
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open, round: ( state, byItself ) => recolouredRound( { reads, nodes, writes: out.writes, rec, target, state, byItself } ) } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open, round: ( state ) => recolouredRound( { reads, nodes, writes: out.writes, rec, target, state } ) } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );

@@ -6,7 +6,7 @@
 	{ "file": "lib/skeleton-rules.mjs", "find": "facts.attr?.( block, 'mapAddressBar' ) ? mapBar(", "replace": "true ? mapBar(", "why": "the bar is written for a block that does not declare it" },
 	{ "file": "lib/skeleton-rules.mjs", "find": "{ mapAddressBar: true, ", "replace": "{ ", "why": "the bar's setting is not written" },
 	{ "file": "lib/skeleton-rules.mjs", "find": "bar.label && facts.attr?.( block, 'mapDirectionsLabel' )", "replace": "false", "why": "the link words are not written" },
-	{ "file": "lib/skeleton-map-bar.mjs", "find": "x.box[ 1440 ].y + x.box[ 1440 ].h > top + rule.edgeTolerance", "replace": "true", "why": "a bar under the picture is laid over it" },
+	{ "file": "lib/skeleton-map-bar.mjs", "find": "x.box[ w ].y + x.box[ w ].h > top + rule.edgeTolerance", "replace": "true", "why": "a bar under the picture is laid over it" },
 	{ "file": "lib/skeleton-rules.mjs", "find": "[ paths.address, bar.address ], ", "replace": "", "why": "the address is not read at its part" },
 	{ "file": "lib/skeleton-propose.mjs", "find": "( r.partEls || [] ).forEach(", "replace": "[].forEach(", "why": "no part is read at its slot" }
 ]

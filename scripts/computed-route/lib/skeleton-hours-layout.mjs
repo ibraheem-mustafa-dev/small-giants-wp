@@ -8,6 +8,7 @@
 // rows: [ { day: the day cell's words, time: the rest of the row's words } ] in draft order. Returns the block's attributes.
 // A draft that prints the whole week as one line of text ("Mon–Sat 9.30–17.30", no day cell) is the condensed layout on one line
 // (`hoursCondensedInline`), read by hoursLineLayout from the line's own words.
+import { judgedWidth } from './per-width.mjs';
 import { DAYS } from './intake-siteinfo-shape.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 
@@ -69,7 +70,7 @@ export function hoursRowSeparator( rows = [] ) {
 // today's value differs from the usual row's (a colour with no alpha, a weight the block's setting offers, a background that paints).
 const TODAY_WEIGHTS = [ '300', '400', '500', '600', '700', '800', '900' ];
 const inlineValue = ( e, prop ) => String( e?.attrs?.style ?? '' ).split( ';' ).map( ( d ) => d.split( ':' ) ).filter( ( [ k ] ) => k?.trim().toLowerCase() === prop ).map( ( [ , ...v ] ) => v.join( ':' ).trim() ).pop();
-const rowValue = ( e, prop ) => e?.resolved?.[ 1440 ]?.[ prop ] ?? inlineValue( e, prop );
+const rowValue = ( e, prop ) => e?.resolved?.[ judgedWidth( e ) ]?.[ prop ] ?? inlineValue( e, prop );
 export function hoursTodayLook( { today, usual } = {} ) {
 	if ( ! today || ! usual ) {
 		return {};

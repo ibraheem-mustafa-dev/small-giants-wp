@@ -51,7 +51,7 @@ const empty = ( v ) => null === v || undefined === v || '' === v || ( 'object' =
 // Why this instance prints nothing a rule for `slot` could match, or null: an id inside an SVG the block renames, or the
 // background media box of an instance that holds no background media.
 export function partNotPrinted( { block, attributes = {}, slot, db = null } ) {
-	if ( /^#/.test( slot ?? '' ) && scopesSvgIds( block, db ) ) {
+	if ( /^(#|\[id=)/.test( slot ?? '' ) && scopesSvgIds( block, db ) ) {
 		return 'the part is an element of the block\'s inlined SVG, whose ids are renamed for each instance on render, so no rule can name it';
 	}
 	if ( /(^| )\.sgs-bg-media(?![\w-])/.test( slot ?? '' ) && empty( attributes.backgroundSource ) && declaredAttr( block, 'backgroundSource', db ) ) {

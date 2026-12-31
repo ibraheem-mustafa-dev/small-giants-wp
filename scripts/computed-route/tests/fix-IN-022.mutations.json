@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/skeleton-hours-layout.mjs",
-		"find": "e?.resolved?.[ 1440 ]?.[ prop ] ?? inlineValue( e, prop )",
-		"replace": "e?.resolved?.[ 1440 ]?.[ prop ]",
+		"find": "e?.resolved?.[ judgedWidth( e ) ]?.[ prop ] ?? inlineValue( e, prop )",
+		"replace": "e?.resolved?.[ judgedWidth( e ) ]?.[ prop ]",
 		"why": "the draft's inline colour is not read"
 	},
 	{

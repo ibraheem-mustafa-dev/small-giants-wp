@@ -346,9 +346,22 @@ function itemHost( db, block ) {
 }
 
 // Validates one node's document and writes it, or reports it refused with each error and each refusal's text
-// (a refusal is { id, text, layers }, lib/motion-refusals.mjs::elementRefusals).
-export function writeNode( n, doc, pending, { flat, ref, schema, out, reads } ) {
-	const verdict = validateMotionWrite( doc, schema );
+// (a refusal is { id, text, layers }, lib/motion-refusals.mjs::elementRefusals). A part with an error of its own is left
+// out and reported by itself, and the block's other parts are written.
+export function writeNode( n, whole, pending, { flat, ref, schema, out, reads } ) {
+	let doc = whole;
+	let verdict = validateMotionWrite( doc, schema );
+	const parts = Object.keys( doc.elements );
+	const inPart = ( e, part ) => new RegExp( `^/?elements/${ part.replace( /[^\w:-]/g, '\\$&' ) }(?=[/:\\s]|$)` ).test( String( e ) );
+	const bad = parts.filter( ( part ) => verdict.errors.some( ( e ) => inPart( e, part ) ) );
+	if ( bad.length && bad.length < parts.length && verdict.errors.every( ( e ) => bad.some( ( part ) => inPart( e, part ) ) ) ) {
+		const rest = { ...doc, elements: Object.fromEntries( Object.entries( doc.elements ).filter( ( [ part ] ) => ! bad.includes( part ) ) ) };
+		const left = validateMotionWrite( rest, schema );
+		if ( left.valid ) {
+			out.unmapped.push( ...bad.map( ( part ) => ( { node: ref, block: n.name, slot: '', property: 'motion', value: part, reason: `sgsMotion refused for this part alone: ${ verdict.errors.filter( ( e ) => inPart( e, part ) ).join( '; ' ) }` } ) ) );
+			[ doc, verdict, pending ] = [ rest, left, pending.filter( ( part ) => ! bad.includes( part ) ) ];
+		}
+	}
 	if ( ! verdict.valid ) {
 		out.unmapped.push( { node: ref, block: n.name, slot: '', property: 'motion', value: pending.join( ', ' ), reason: `sgsMotion refused: ${ verdictProblems( verdict ).join( '; ' ) }` } );
 		return;
@@ -479,7 +492,9 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 	// One classification context everywhere: an empty CSS list is no CSS given (a draft served from a URL), not CSS with no consumer.
 	const cls = { css: draftCss, template };
 	const unplaced = ( records || [] ).filter( ( r ) => null === ( r.element?.template_tpl_id ?? null ) );
-	const runtime = unplaced.filter( ( r ) => 'entrance' === classify( r, cls ).kind );
+	// An element Claude Design's inventory named (lib/intake-inventory-diff.mjs::nameFromHandoff) is added to the record,
+	// never its whole list: the render may still find the record on an element that list leaves out.
+	const runtime = ( records || [] ).filter( ( r ) => ( unplaced.includes( r ) || r.element?.named_by ) && 'entrance' === classify( r, cls ).kind );
 	const runtimeLoops = unplaced.filter( ( r ) => 'effect' === classify( r, cls ).kind );
 	const used = [];
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };

@@ -10,14 +10,17 @@
 // (siteInfoPatterns.address). Returns { bar, label, address, link, over }, or null when the link holds no bar: the bar element;
 // the link's words or null; the element holding the address and the link's element (null when the bar's own text holds one); and
 // whether the bar lies over the drawn picture.
+import { judgedWidth } from './per-width.mjs';
+
 export function mapBar( a, { m, rule, isAddress } ) {
-	const box = a.box?.[ 1440 ];
+	const w = judgedWidth( a );
+	const box = a.box?.[ w ];
 	if ( ! rule || ! box ) {
 		return null;
 	}
 	const inside = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...inside( k ) ] );
 	const atFoot = ( e ) => {
-		const b = e.box?.[ 1440 ];
+		const b = e.box?.[ w ];
 		return !! b && Math.abs( b.y + b.h - ( box.y + box.h ) ) <= rule.edgeTolerance && b.w >= box.w * rule.minWidthShare;
 	};
 	const holdsAddress = ( e ) => [ e, ...inside( e ) ].some( ( x ) => isAddress( m.words( x ) ) );
@@ -31,7 +34,7 @@ export function mapBar( a, { m, rule, isAddress } ) {
 		return w && ! isAddress( w ) && w.split( /\s+/ ).length <= rule.maxLabelWords;
 	} );
 	const address = within.find( ( x ) => isAddress( m.words( x ) ) );
-	const top = bar.box[ 1440 ].y;
-	const over = inside( a ).some( ( x ) => [ 'svg', 'img' ].includes( x.tag ) && x !== bar && ! within.includes( x ) && x.box?.[ 1440 ] && x.box[ 1440 ].y + x.box[ 1440 ].h > top + rule.edgeTolerance );
+	const top = bar.box[ w ].y;
+	const over = inside( a ).some( ( x ) => [ 'svg', 'img' ].includes( x.tag ) && x !== bar && ! within.includes( x ) && x.box?.[ w ] && x.box[ w ].y + x.box[ w ].h > top + rule.edgeTolerance );
 	return { bar, label: link ? m.words( link ) : null, address: address || null, link: link || null, over };
 }

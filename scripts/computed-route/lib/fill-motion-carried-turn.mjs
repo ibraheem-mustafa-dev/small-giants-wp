@@ -21,6 +21,7 @@
 //     the item's own click control.
 // Returns { target, record, note } or { refused } (a reason), or null when the record is no turn at all.
 
+import { readWidth } from './per-width.mjs';
 import { staticStyle } from './motion-behaviour-settings.mjs';
 import { draftLogicOf } from './skeleton-narrowing.mjs';
 import { logicReadings } from './skeleton-widgets.mjs';
@@ -182,7 +183,8 @@ export function carriedTurn( record, { key, slot, targets, cal, template, reads,
 		return null;
 	}
 	const element = template?.elements?.[ key ];
-	const rest = reads?.declared?.[ WIDEST ]?.[ targetId ]?.transform ?? reads?.widths?.[ WIDEST ]?.[ targetId ]?.styles?.transform ?? null;
+	const shown = readWidth( reads, targetId );
+	const rest = reads?.declared?.[ shown ]?.[ targetId ]?.transform ?? reads?.widths?.[ shown ]?.[ targetId ]?.styles?.transform ?? null;
 	const poses = turnPoses( props[ 0 ], { element, holeValues: template?.holeValues?.[ key ], rest, code: ( path ) => codeAnswers( draft, element, path ) } );
 	if ( poses.refused ) {
 		return poses;

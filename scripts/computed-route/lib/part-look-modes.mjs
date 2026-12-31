@@ -121,6 +121,7 @@
 //                           (a clone never offers a feature its shop lacks)
 // A rule whose setting the framework database does not hold for the block, whose instances disagree, or whose evidence is missing
 // is a gap row with the draft's evidence, never a guess. Pure: reads and database rows in, writes and gaps out.
+import { copiesWidth } from './per-width.mjs';
 import { placeKindOf, placeRead } from './part-look-place-reads.mjs';
 import { WIDTHS, primitive } from './fill-part-look.mjs';
 import { slugify } from './catalogue-read.mjs';
@@ -567,7 +568,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				const v = ( reads[ part ]?.[ w ] || [] ).find( drawn )?.styles?.[ `decl:${ property }` ] ?? '';
 				return /^[\d.]+px$/.test( String( v ).trim() ) ? String( v ).trim() : null;
 			};
-			if ( null === stated( 1440 ) ) {
+			if ( null === stated( copiesWidth( reads[ part ] ) ) ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
 				continue;
 			}

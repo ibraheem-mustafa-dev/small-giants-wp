@@ -24,6 +24,7 @@
 // The preset names and what each resolves to are the wrapper's contract (Spec 02,
 // plugins/sgs-blocks/includes/class-sgs-container-wrapper.php::render): `full` is no cap, `normal` the theme content size,
 // `wide` the theme wide size, any other value a CSS length.
+import { judgedWidth } from './per-width.mjs';
 import { resolve, blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { BAND_WRAPPER_SLOT } from './fill-skeleton.mjs';
@@ -220,8 +221,8 @@ export function widestBox( inventory, root, width ) {
 	const byKey = new Map( ( inventory?.elements || [] ).map( ( e ) => [ e.key, e ] ) );
 	let e = byKey.get( root?.finder?.tpl );
 	for ( let guard = 0; e && guard < 100; guard++ ) {
-		const limit = px( e.resolved?.[ '1440' ]?.[ 'max-width' ] );
-		const box = e.box?.[ '1440' ]?.w;
+		const limit = px( e.resolved?.[ judgedWidth( e ) ]?.[ 'max-width' ] );
+		const box = e.box?.[ judgedWidth( e ) ]?.w;
 		if ( null !== limit && box > 0 ) {
 			return round( width + Math.max( 0, limit - box ) );
 		}

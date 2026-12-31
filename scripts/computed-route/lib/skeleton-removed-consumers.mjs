@@ -18,6 +18,7 @@
 //                                and `hold` ({ hover setting: css property }) take the value the chips' own hover states for
 //                                that property; `hold` names the hovers the block draws by itself, saved at the resting
 //                                value where the chips state none
+import { judgedWidth } from './per-width.mjs';
 import { glyphy } from './skeleton-part-pairing.mjs';
 import { hoverDeclarations } from './apply-hover-span.mjs';
 
@@ -38,8 +39,8 @@ function absorb( { e, rowOf, kids, into, why } ) {
 	return done;
 }
 
-// An element's resting value of a css property at 1440: the computed value the inventory recorded, else its inline style's.
-export const resting = ( e, property ) => e.resolved?.[ '1440' ]?.[ property ] ?? new RegExp( `(?:^|;)\\s*${ property }\\s*:\\s*([^;]+)`, 'i' ).exec( e.attrs?.style ?? '' )?.[ 1 ]?.trim() ?? null;
+// An element's resting value of a css property at the widest width it is shown: the computed value the inventory recorded, else its inline style's.
+export const resting = ( e, property ) => e.resolved?.[ judgedWidth( e ) ]?.[ property ] ?? new RegExp( `(?:^|;)\\s*${ property }\\s*:\\s*([^;]+)`, 'i' ).exec( e.attrs?.style ?? '' )?.[ 1 ]?.trim() ?? null;
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 
 // The value a hover declaration gives a computed property, through the shorthand that sets it: '' where it states one

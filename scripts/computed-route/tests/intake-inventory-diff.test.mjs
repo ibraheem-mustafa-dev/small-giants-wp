@@ -4,7 +4,7 @@
 // none. No browser: the inventories are written here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diffInventory, diffAnimations, diffSurfaces, pairKey, norm, routeKey, scIfKey } from '../lib/intake-inventory-diff.mjs';
+import { diffInventory, diffAnimations, diffSurfaces, pairKey, norm, routeKey, scIfKey, nameFromHandoff } from '../lib/intake-inventory-diff.mjs';
 
 const record = ( id, over = {} ) => ( {
 	id, name: `record ${ id }`, mechanism: 'css-transition',
@@ -113,4 +113,16 @@ test( 'MUST FAIL: whitespace between two numbers or words is kept, so 1 0px is n
 	assert.notEqual( norm( '1 0px' ), norm( '10px' ) );
 	assert.equal( norm( 'rgba(0, 0, 0, .5)' ), norm( 'rgba(0,0,0,0.5)' ) );
 	assert.equal( norm( 'ease  in' ), 'ease in' );
+} );
+
+test( 'a record with no element takes the handoff record element for the same line, only when the candidates agree', () => {
+	const rec = ( id, tpl, extra = {} ) => ( { id, mechanism: 'waapi', source: { file: 'a.html', line: 7, function: 'animate' }, element: { dc: 'A', template_tpl_id: tpl }, properties: [ { property: 'opacity' } ], ...extra } );
+	const one = nameFromHandoff( [ rec( 'O-1', null ) ], [ rec( 'T-1', '5' ) ] )[ 0 ].element;
+	assert.deepEqual( [ one.template_tpl_id, one.named_by ], [ '5', 'T-1' ] );
+	// Two records on one line naming different elements: left as it is. One already named: untouched.
+	assert.equal( nameFromHandoff( [ rec( 'O-1', null ) ], [ rec( 'T-1', '5' ), rec( 'T-2', '9' ) ] )[ 0 ].element.template_tpl_id, null );
+	assert.equal( nameFromHandoff( [ rec( 'O-1', '3' ) ], [ rec( 'T-1', '5' ) ] )[ 0 ].element.template_tpl_id, '3' );
+	// The duration picks between them.
+	const timed = nameFromHandoff( [ rec( 'O-1', null, { duration_ms: 600 } ) ], [ rec( 'T-1', '5', { duration_ms: 600 } ), rec( 'T-2', '9', { duration_ms: 90 } ) ] )[ 0 ];
+	assert.equal( timed.element.template_tpl_id, '5' );
 } );

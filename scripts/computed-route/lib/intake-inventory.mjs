@@ -15,7 +15,7 @@ import { resolveBound } from './intake-inventory-bound.mjs';
 import { surfaceRecords } from './intake-inventory-surfaces.mjs';
 import { propVariants } from './intake-props.mjs';
 import { sampleTargets, sampleWriters } from './intake-inventory-sample.mjs';
-import { diffInventory } from './intake-inventory-diff.mjs';
+import { diffInventory, nameFromHandoff } from './intake-inventory-diff.mjs';
 
 export const EFFECT_KINDS = [ 'waapi', 'transition', 'keyframes', 'style-hover' ];
 export const TRIGGER_KINDS = [ 'timer', 'observer', 'handler', 'ref', 'data-hook' ];
@@ -223,7 +223,10 @@ export async function inventoryStage( job, ctx ) {
 	gaps.push( ...sampled.gaps );
 	const inv = withSamples( base, sampled.samples );
 	gaps.push( ...inv.gaps, ...inv.problems.map( ( p ) => ( { construct: 'inventory', draftId: job.entry, error: p } ) ) );
-	const diff = diffInventory( inv, readTheirs( job.folder ) );
+	const theirs = readTheirs( job.folder );
+	const diff = diffInventory( inv, theirs );
+	// The diff reads our own records; Fill reads them with the elements Claude Design names for the calls ours cannot.
+	inv.animations.records = nameFromHandoff( inv.animations.records, theirs.animations?.records || [] );
 	const kinds = {};
 	inv.animations.records.forEach( ( r ) => ( kinds[ r.id.split( '-' )[ 0 ] ] = ( kinds[ r.id.split( '-' )[ 0 ] ] || 0 ) + 1 ) );
 	return {

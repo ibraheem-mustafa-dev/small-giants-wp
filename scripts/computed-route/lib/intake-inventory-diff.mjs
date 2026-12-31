@@ -96,6 +96,29 @@ const differing = ( o, t ) => {
 	return [ ...new Set( [ ...Object.keys( a ), ...Object.keys( b ) ] ) ].filter( ( f ) => ! same( a[ f ], b[ f ] ) ).map( ( f ) => [ f, a[ f ], b[ f ] ] );
 };
 
+// Our records whose element the draft's own code picks (no template_tpl_id), given the element Claude Design's inventory
+// names for the same call: the same file, line and mechanism family, in the same component, moving every property ours
+// moves. Where several of theirs qualify, the ones with ours' duration and delay; where those still name different
+// elements, none. A named record carries `element.named_by` and is read as any other record that names its element.
+export function nameFromHandoff( ours = [], theirs = [] ) {
+	const names = ( r ) => [ r.element?.template_tpl_id ?? [] ].flat().map( String );
+	const props = ( r ) => ( r.properties || [] ).map( ( p ) => p.property );
+	const named = theirs.filter( ( t ) => names( t ).length && null != t.source?.line && 'template' !== t.source.function );
+	return ours.map( ( o ) => {
+		if ( names( o ).length || null == o.source?.line || 'template' === o.source.function ) {
+			return o;
+		}
+		let found = named.filter( ( t ) => pairKey( t ) === pairKey( o ) && t.element.dc === o.element?.dc && props( o ).every( ( p ) => props( t ).includes( p ) ) );
+		const timed = found.filter( ( t ) => same( t.duration_ms, o.duration_ms ) && same( t.delay_ms, o.delay_ms ) );
+		found = timed.length ? timed : found;
+		if ( ! found.length || 1 !== new Set( found.map( ( t ) => tplList( names( t ) ) ) ).size ) {
+			return o;
+		}
+		const ids = names( found[ 0 ] );
+		return { ...o, element: { ...o.element, template_tpl_id: 1 === ids.length ? ids[ 0 ] : ids, named_by: found[ 0 ].id } };
+	} );
+}
+
 // Diff rows for the animations inventories. A record of Claude Design's that names several template elements (one
 // call site animating each) covers every re-derived record at its key whose element it names, so none of them is
 // "only ours"; a difference already listed for a key, with the same two values, is listed once.

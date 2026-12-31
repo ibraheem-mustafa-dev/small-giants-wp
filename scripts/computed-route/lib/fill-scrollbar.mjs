@@ -10,6 +10,7 @@
 // A bar the draft styles through the `::-webkit-scrollbar` parts alone belongs to the one box instead: on a block with a
 // scrollbar setting the thumb is saved there, the track, corners and pointed-at thumb in that box's Custom CSS, and the one
 // thickness the draft states is the site's `thinWidth`.
+import { readWidth } from './per-width.mjs';
 import { parseColour, deltaE, slugColourOf, snapColour, toHex, COLOUR_DE } from './normalise.mjs';
 import { createPatch, conflictRow } from './fill-state-tokens.mjs';
 import { scopedCssPuts } from './fill-width-gate.mjs';
@@ -118,7 +119,7 @@ function partBars( { nodes, flat, refOf, reads, snapshot, site, sink, db } ) {
 		const settings = barSettingsOf( db, rec.name );
 		let written = false;
 		for ( const t of rec.targets ) {
-			const parts = reads.widths?.[ 1440 ]?.[ t.id ]?.scrollbarParts;
+			const parts = reads.widths?.[ readWidth( reads, t.id ) ]?.[ t.id ]?.scrollbarParts;
 			if ( ! parts ) {
 				continue;
 			}

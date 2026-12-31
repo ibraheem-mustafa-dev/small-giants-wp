@@ -24,7 +24,8 @@ SUFFIX = ".dc.html"
 # The words a probe mounts with: two words, so the reading is of a labelled button and never of an icon-only one.
 PROBE_LABEL = "Sample button"
 
-_PROPS_RE = re.compile(r"<script\b[^>]*\bdata-props=\"([^\"]*)\"", re.I)
+# The component's declared props, written in either quote (JSON in single quotes is how most drafts write it).
+_PROPS_RE = re.compile(r"""<script\b[^>]*\bdata-props=(?:"([^"]*)"|'([^']*)')""", re.I)
 _MOUNT_RE = re.compile(r"<dc-import\b([^>]*)>", re.I)
 _ATTR_RE = re.compile(r"([:\w-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 _HELMET_RE = re.compile(r"<helmet>(.*?)</helmet>", re.I | re.S)
@@ -67,7 +68,7 @@ def find_components(draft_dir) -> dict:
         if not m:
             continue
         try:
-            props = json.loads(html_mod.unescape(m.group(1)))
+            props = json.loads(html_mod.unescape(m.group(1) if m.group(1) is not None else m.group(2)))
         except ValueError:
             continue
         versions, version_default = _enum(props if isinstance(props, dict) else {}, "version")

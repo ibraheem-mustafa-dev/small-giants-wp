@@ -15,6 +15,7 @@
 //   - a hover movement is not one the block's own root motion already holds for this element (`movedByRoot`).
 // `beyondSettings` in data/part-live-selectors.json names a part whose look has a second live home no setting reaches (the order page's
 // status badge, which the badge settings do not paint) or whose element has no setting at all; part-look.mjs reads every look of those.
+import { widestRead } from './per-width.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -605,7 +606,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				const names = holders( db, block, look.beyond || look.like ? [] : onClass( { ...place, meets: [ 'own' ] } ), look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
 				const saved = names.split( ', ' ).filter( ( n ) => holdsValue( n ) );
-				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? [ painted[ 'font-size' ] ].find( ( v ) => /px$/.test( v ?? '' ) ) ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
+				const fontPx = parseFloat( widestRead( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft ) ?? [ painted[ 'font-size' ] ].find( ( v ) => /px$/.test( v ?? '' ) ) ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
 				const shown = saved.some( ( n ) => shows( n, fontPx ) );
 				// Left empty, the setting shows the draft where the shop read found its own element drawing the block's default (`atDefault`), or
 				// where the look is no more than what the block already paints.

@@ -37,6 +37,7 @@ import { WIDTHS, rowTarget, rowValues, perNode, regroup, answer } from './fill-r
 import { restPoseGives } from './fill-motion-settle.mjs';
 import { setAttr } from './tree.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
+import { shownWidth } from './per-width.mjs';
 
 // The most angles a restRotate list holds: the motion schema's angleList maxItems, else 12.
 export const MAX_ANGLES = 12;
@@ -83,12 +84,12 @@ export function ownCopies( elements, ref ) {
 
 // The resting turns of the shown copies in a loop card's own list, in document order: { angles } or { why }.
 export function copyTurns( inventory, ref ) {
-	const list = ownCopies( inventory?.elements || [], ref ).filter( ( e ) => false !== e.visible?.[ 1440 ] );
+	const list = ownCopies( inventory?.elements || [], ref ).filter( ( e ) => ! e.visible || null !== shownWidth( e ) );
 	if ( ! list.some( ( e ) => e.transform ) ) {
 		return { why: 'the skeleton inventory holds no resting transform of its copies (read it again: lib/skeleton-inventory.mjs records each turn)' };
 	}
 	const at = ( e, w ) => turnOf( e.transform?.[ w ] ?? 'none' );
-	const angles = list.map( ( e ) => at( e, 1440 ) );
+	const angles = list.map( ( e ) => at( e, shownWidth( e ) ?? 1440 ) );
 	if ( angles.some( ( a ) => null === a ) ) {
 		return { why: `a copy of it is drawn with more than a turn at rest (${ list[ angles.indexOf( null ) ].key }), which no rest angle holds` };
 	}

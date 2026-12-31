@@ -12,6 +12,7 @@
 // Rows with no padding of their own, rows that differ, or fewer than two rows write nothing. Pure: reads in, { writes, gaps, settings }
 // out, in lib/part-look-modes.mjs::evaluateModes' shape, and `used`: the row's sides these settings took, which no later writer states
 // again (`unusedLooks`).
+import { judgedCopies } from './per-width.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
@@ -120,8 +121,8 @@ const nothingLeft = ( draft ) => Object.values( draft ).every( ( v ) => ! v || S
 // `taken` ([ { part, property: 'padding-bottom' } ]) lists the sides a box mode wrote into a setting of its own (lib/part-look-modes.mjs
 // `from.sides`): each is zero in that box look of the part, and of any part read from the same draft elements (`reads`).
 export function unusedLooks( looks, used, taken = [], reads = {} ) {
-	const elements = ( part ) => json( ( reads[ part ]?.[ 1440 ] ?? [] ).map( ( i ) => i.key ) );
-	const sameElement = ( a, b ) => a === b || ( !! reads[ a ]?.[ 1440 ]?.length && elements( a ) === elements( b ) );
+	const elements = ( part ) => json( judgedCopies( reads[ part ] ).map( ( i ) => i.key ) );
+	const sameElement = ( a, b ) => a === b || ( !! judgedCopies( reads[ a ] ).length && elements( a ) === elements( b ) );
 	looks = taken.length ? looks.map( ( l ) => {
 		const sides = 'rest' === ( l.state ?? 'rest' ) ? taken.filter( ( t ) => t.property.startsWith( `${ l.property }-` ) && sameElement( l.part, t.part ) ).map( ( t ) => t.property.slice( l.property.length + 1 ) ).filter( ( n ) => SIDES.includes( n ) ) : [];
 		if ( ! sides.length ) {

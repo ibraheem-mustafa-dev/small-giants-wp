@@ -39,6 +39,7 @@
 // when exactly one part fits; two draft elements in one item claiming the same part are both left unpaired. A loop's other
 // items are read at the element in the same place only when it is the same sort of element (words, glyph, control, picture or
 // blank). Nothing here names a block, a part or a class.
+import { judgedWidth } from './per-width.mjs';
 import { copylessKey } from './fact-key.mjs';
 import { looksOfEntry, styleOf } from './skeleton-paint-conservation.mjs';
 import { paintedProps } from './css-families.mjs';
@@ -143,7 +144,7 @@ export function partModel( elements = {}, textPaths = [], recorded = {} ) {
 		parts.set( t, {
 			template: t, tag: String( v._tag ?? '' ).toLowerCase(), pseudo, oof, level: levelOf( path ), parent: '' === t ? null : parentOf( t ), width,
 			hidden: oof && null !== width && width <= 1.5, none: neverShown( byWidth ), prose: proseLink( String( v._tag ?? '' ).toLowerCase(), byWidth ),
-			words: seen.get( t )?.words ?? null, box: seen.get( t )?.box?.[ WIDTH ] ?? null,
+			words: seen.get( t )?.words ?? null, box: seen.get( t )?.box?.[ judgedWidth( seen.get( t ) ) ] ?? null,
 			painted: ! NO_PAINT.test( String( v[ 'background-color' ] ?? '' ).trim() ) || ( px( v[ 'border-top-width' ] ) ?? 0 ) > 0,
 		} );
 	}
@@ -266,7 +267,7 @@ export function byPlace( cands, e, host, rootBox ) {
 }
 
 const visible = ( e ) => ! e.visible || Object.values( e.visible ).some( Boolean );
-const boxOf = ( e ) => e.box?.[ WIDTH ] ?? Object.values( e.box || {} )[ 0 ] ?? {};
+const boxOf = ( e ) => e.box?.[ judgedWidth( e ) ] ?? Object.values( e.box || {} )[ 0 ] ?? {};
 // Whether a draft element is out of flow at each width it is drawn at: [ true ], [ false ] or both (a count badge the draft
 // pins to its button's corner only on the phone).
 const OUT_OF_FLOW = [ 'absolute', 'fixed' ];

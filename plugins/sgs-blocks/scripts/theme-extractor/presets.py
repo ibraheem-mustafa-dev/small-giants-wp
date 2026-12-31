@@ -596,6 +596,201 @@ def _secondary_for(primary: dict, rest_opaque: list) -> dict | None:
     return others[0]
 
 
+_GEOMETRY = ("padding", "font-size", "font-weight", "letter-spacing", "text-transform", "border-radius",
+             "border-width", "min-height")
+_INITIAL = {"letter-spacing": ("normal", "0px"), "text-transform": ("none",), "min-height": ("auto", "0px")}
+
+
+def _written_geometry(b: dict) -> dict:
+    """The preset geometry one button reading states; a property it leaves unwritten is left out."""
+    rest = b.get("rest", {}) or {}
+    entry = _rest_entry(dict(rest, letterSpacing="", textTransform=""), {})
+    out = {k: str(entry[k]) for k in _GEOMETRY if k != "padding" and entry.get(k)}
+    if b.get("padding"):
+        out["padding"] = " ".join(str(rest.get(f"padding{s}")) for s in ("Top", "Right", "Bottom", "Left"))
+    if rest.get("letterSpacing"):
+        out["letter-spacing"] = "0px" if rest["letterSpacing"] == "normal" else rest["letterSpacing"]
+    if rest.get("textTransform"):
+        out["text-transform"] = rest["textTransform"]
+    return out
+
+
+_TOKEN_PROPS = {"padding": "padding", "h": "min-height", "height": "min-height", "radius": "border-radius",
+                "font-size": "font-size", "weight": "font-weight", "font-weight": "font-weight",
+                "track": "letter-spacing", "tracking": "letter-spacing", "letter-spacing": "letter-spacing",
+                "border-width": "border-width", "text-transform": "text-transform"}
+_PROP_WORDS = "|".join(_TOKEN_PROPS)
+# `--button-h`, `--x-btn-primary-radius` and `--track-button` name a button's value; a further word
+# (`--button-h-compact`) names one size of several, which states nothing about the preset.
+_BUTTON_TOKEN_RES = (
+    re.compile(rf"^(?:[a-z]{{1,4}}-)?(?:button|btn)-(?:(?P<slot>primary|secondary|outline)-)?(?P<prop>{_PROP_WORDS})$"),
+    re.compile(rf"^(?:[a-z]{{1,4}}-)?(?P<prop>{_PROP_WORDS})-(?:button|btn)(?:-(?P<slot>primary|secondary|outline))?$"))
+
+
+def button_token_values(tokens: dict | None) -> dict:
+    """``{slot or "": {preset property: value}}`` the token files state for buttons by name."""
+    out: dict = {}
+    for name, value in (tokens or {}).items():
+        for pattern in _BUTTON_TOKEN_RES:
+            m = pattern.match(str(name).lstrip("-"))
+            if m and str(value).strip() and "var(" not in str(value):
+                out.setdefault(m.group("slot") or "", {})[_TOKEN_PROPS[m.group("prop")]] = str(value).strip()
+                break
+    return out
+
+
+def _main_size(buttons: list, stated_height: str = ""):
+    """A test for "drawn at the site's main button size": not shorter than nine tenths of the height a token
+    states for buttons, else most
+    buttons are written at, nor set more than 1px under the type size most buttons write. A button that
+    writes neither passes."""
+    def common(values):
+        return max(set(values), key=lambda v: (values.count(v), v)) if values else 0
+
+    height = _num(stated_height) or common([_num(b["h"]) for b in buttons if str(b.get("h") or "").endswith("px")])
+    size = common([_num((b.get("rest") or {}).get("fontSize")) for b in buttons if (b.get("rest") or {}).get("fontSize")])
+
+    def passes(b: dict) -> bool:
+        h = str(b.get("h") or "")
+        own = _num((b.get("rest") or {}).get("fontSize"))
+        return not (h.endswith("px") and _num(h) < 0.9 * height) and not (own and own < size - 1)
+    return passes
+
+
+MIN_VOTES = 3
+
+
+def presets_over_surfaces(presets: dict, readings: list, trace: list, component: bool = False,
+                          resolve=_HEXME, tokens: dict | None = None) -> dict:
+    """Each preset's geometry, in order of truth.
+
+    1. A button component's presets (``component``) are declared, so they are returned untouched.
+    2. A value the token files state for buttons by name (``button_token_values``).
+    3. The value written by most of ITS main-size buttons in the draft's markup, needing ``MIN_VOTES`` of them
+       and more than half of those that state the property; otherwise the preset's value stays.
+
+    ``readings`` holds one dict per drawn button instance (``identity``, ``width``, ``rest``, ``padding``: the
+    authored padding or None, ``h``). A button counts once however many surfaces draw it, at the widest width it
+    was read at. Its ground picks its preset (outline: transparent with a visible border). Colours and states are
+    untouched."""
+    if component:
+        return presets
+    buttons: dict = {}
+    for b in readings:
+        if not _not_a_candidate(b):
+            buttons.setdefault(b.get("identity"), []).append(b)
+    # One reading a button: the look most of its readings have at the widest width it was read at.
+    for ident, group in buttons.items():
+        widest = max(int(b.get("width", 0)) for b in group)
+        at = [b for b in group if int(b.get("width", 0)) == widest]
+        looks = [repr((_HEXME((b.get("rest", {}) or {}).get("backgroundColor", "")), _written_geometry(b))) for b in at]
+        buttons[ident] = at[looks.index(max(looks, key=looks.count))]
+    stated = button_token_values(tokens)
+    main = _main_size(list(buttons.values()), stated.get("", {}).get("min-height", ""))
+    out = {}
+    for slot, entry in presets.items():
+        out[slot] = dict(entry)
+        if slot not in FRAMEWORK_SLOTS:
+            continue
+        declared = dict(stated.get("", {}), **stated.get(slot, {}))
+        for prop, value in declared.items():
+            size = _num(out[slot].get("font-size"))
+            if value.endswith("em") and not value.endswith("rem") and size and prop == "letter-spacing":
+                value = f"{round(float(value[:-2]) * size, 3):g}px"
+            if out[slot].get(prop) != value:
+                out[slot][prop] = value
+                trace.append({"kind": "preset", "slot": f"buttonPresets.{slot}", "_source": "declared", "keys": prop,
+                              "reason": f"a token file states the buttons' {prop} as {value}"})
+        ground = resolve(entry.get("background", "transparent"))
+        mine = [_written_geometry(b) for b in buttons.values()
+                if main(b) and _HEXME((b.get("rest", {}) or {}).get("backgroundColor", "")) == ground
+                and (slot != "outline" or _is_visible_border(b.get("rest", {}) or {}))]
+        for prop in _GEOMETRY:
+            votes: dict = {}
+            for written in mine:
+                if prop in written:
+                    votes[written[prop]] = votes.get(written[prop], 0) + 1
+            if prop in declared or not votes:
+                continue
+            now = str(entry.get(prop, ""))
+            best = max(votes, key=votes.get)
+            if (best == now or votes[best] < MIN_VOTES or 2 * votes[best] <= sum(votes.values())
+                    or (prop not in entry and best in _INITIAL.get(prop, ()))):
+                continue
+            out[slot][prop] = best
+            trace.append({"kind": "preset", "slot": f"buttonPresets.{slot}", "_source": "derived", "keys": prop,
+                          "reason": f"{votes[best]} of the {sum(votes.values())} main-size buttons that write "
+                                    f"{prop} write {best}; {votes.get(now, 0)} write {now or 'nothing'}"})
+    return out
+
+
+def component_as_drawn(facts: dict, readings: list, trace: list) -> dict:
+    """The facts with the button component left out where the draft draws most of its main buttons by hand.
+
+    A component states the site's buttons only when the site uses it: its mounts are counted against the main-size
+    buttons on an opaque ground that the markup writes itself (``draft_button_readings``)."""
+    comps = facts.get("componentButtons")
+    if not comps:
+        return facts
+    own = [b for b in readings if not _not_a_candidate(b)
+           and _HEXME((b.get("rest", {}) or {}).get("backgroundColor", "")) not in ("", "transparent")]
+    main = _main_size(own)
+    drawn = sum(1 for b in own if main(b))
+    mounts = sum(int(c.get("mounts") or 0) for c in comps)
+    if mounts >= drawn:
+        return facts
+    trace.append({"kind": "gap", "what": "buttonComponent",
+                  "reason": f"the button component is mounted {mounts} time(s) while {drawn} main buttons are drawn by "
+                            "hand, so it does not state the site's buttons"})
+    return {k: v for k, v in facts.items() if k != "componentButtons"}
+
+
+_PAGE_CHROME = ("header", "footer", "nav")
+
+
+def draft_button_readings(facts: dict) -> list:
+    """One reading per button the draft's markup writes (intake facts.json), whatever state shows it.
+
+    Every ``a`` and ``button`` template element counts once, ``sc-if`` branches included, so a button only a
+    later step or another account mode draws is counted too. An unwritten border or radius is none, which is what the button
+    draws; any other unwritten property casts no vote. A control written shorter than the 44px touch target is a
+    chip or an inline control, not a button."""
+    elements = facts.get("elements", {})
+    out = []
+    for key, el in elements.items():
+        t = el.get("template", {})
+        if t.get("tag") not in ("a", "button"):
+            continue
+        st = dict(t.get("style", {}).get("static", []))
+        tall = st.get("height") or st.get("min-height") or ""
+        if tall.endswith("px") and _num(tall) < 44:
+            continue
+        size = _num(st.get("font-size"))
+        spacing = str(st.get("letter-spacing", ""))
+        if spacing.endswith("em") and size:
+            spacing = f"{round(float(spacing[:-2]) * size, 3):g}px"
+        ground = st.get("background-color", "")
+        rest = {"backgroundColor": "transparent" if ground == "initial" else ground,
+                "color": st.get("color", ""), "borderTopColor": st.get("border-top-color", ""),
+                "borderTopWidth": st.get("border-top-width", "0px"),
+                "borderTopLeftRadius": st.get("border-top-left-radius", "0px"),
+                "fontSize": st.get("font-size", ""), "fontWeight": st.get("font-weight", ""),
+                "letterSpacing": spacing, "textTransform": st.get("text-transform", ""),
+                "minHeight": st.get("min-height", "")}
+        sides = [st.get(f"padding-{s}") for s in ("top", "right", "bottom", "left")]
+        rest.update(zip(("paddingTop", "paddingRight", "paddingBottom", "paddingLeft"), sides))
+        attrs = t.get("attrs", {})
+        chain = [elements.get(p, {}).get("template", {}).get("tag") for p in t.get("parentChain", [])]
+        out.append({"identity": key, "width": 1440, "rest": rest,
+                    "padding": " ".join(sides) if all(sides) else None,
+                    "textLen": len(str(el.get("words") or t.get("words") or "")),
+                    "h": tall,
+                    "external": str(attrs.get("href", "")).startswith("http"),
+                    "inChrome": any(tag in _PAGE_CHROME for tag in chain),
+                    "stateControl": any(a in attrs for a in ("aria-pressed", "aria-checked", "aria-selected", "aria-expanded"))})
+    return out
+
+
 def content_size(base_rules: list, trace: list) -> str | None:
     """``.container``/``.section`` max-width or a ``--content-width`` token (scan beyond :root)."""
     best = None

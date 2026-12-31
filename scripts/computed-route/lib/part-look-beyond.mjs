@@ -25,6 +25,7 @@
 //   itemColour { selector, variable }: the copies' paint differs only by each copy's own colour, which the live copy carries in `variable`:
 //              one paint is written there with the variable in that place (itemPaint). The part's other looks are left to its settings
 // Pure: the located instances in, rows in lib/fill-part-look.mjs::cssLooksOf's shape out (`direct`: written whatever the block's stylesheet states).
+import { judgedCopies } from './per-width.mjs';
 import { WIDTHS } from './fill-regap.mjs';
 
 const TOL = 2;
@@ -64,7 +65,7 @@ export function itemPaint( paints, variable ) {
 // The stated sizes of a part per width, as CSS text. A width the draft states as a minimum is written as one, so the part still grows with its words.
 // A part of a stated width and height that holds words keeps them where the draft's layout centres them.
 function sizesOf( { sized, instances } ) {
-	const first = ( instances[ WIDEST ] || [] )[ 0 ];
+	const first = judgedCopies( instances )[ 0 ];
 	const floor = first && ! clean( first.styles?.[ 'decl:width' ] ) && clean( first.styles?.[ 'decl:min-width' ] );
 	const centred = first?.text && [ 'width', 'height' ].every( ( p ) => sized.includes( p ) ) && /flex|grid/.test( clean( first.styles?.display ) ) && 'center' === clean( first.styles?.[ 'align-items' ] ) && 'center' === clean( first.styles?.[ 'justify-content' ] );
 	const layout = centred ? [ [ 'display', 'flex' ], [ 'align-items', 'center' ], [ 'justify-content', 'center' ] ].map( ( [ property, value ] ) => ( { property, draft: { [ WIDEST ]: value } } ) ) : [];
@@ -106,7 +107,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	const out = [];
 	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), ...( look.normal ? { normal: look.normal } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
 	if ( glyphs ) {
-		( reads[ glyphs.of ]?.[ WIDEST ] || [] ).forEach( ( i, n ) => {
+		judgedCopies( reads[ glyphs.of ] ).forEach( ( i, n ) => {
 			const sign = clean( i.text );
 			[ ...sign ].length && [ ...sign ].length <= 2 && ! /[\p{L}\p{N}]/u.test( sign ) && out.push( { part, property: GLYPH, draft: { [ WIDEST ]: sign }, state: 'rest', selector: glyphs.selector.replace( '{n}', String( n + 1 ) ), beyond: true, direct: true } );
 		} );
@@ -114,7 +115,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	if ( ! Object.values( instances ).some( ( l ) => l.length ) ) {
 		return out;
 	}
-	const copies = instances[ WIDEST ] || [];
+	const copies = judgedCopies( instances );
 	if ( itemColour ) {
 		const paints = WIDTHS.map( ( w ) => [ w, itemPaint( ( instances[ w ] || [] ).map( ( i ) => i.styles?.[ 'background-image' ] ), itemColour.variable ) ] );
 		const differs = paints.filter( ( [ , p ] ) => p?.differs ).map( ( [ width ] ) => ( { width, copies: true } ) );
@@ -154,7 +155,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	const states = reached ? reads[ reached.of ] || {} : {};
 	const shownBy = ( property, l ) => read( part, l ).find( ( x ) => property === x.property );
 	const valueOf = ( property, copy ) => shownBy( property, { [ WIDEST ]: [ copy ] } )?.draft?.[ WIDEST ] ?? null;
-	const apart = ( property ) => ( states[ WIDEST ] || [] ).flatMap( ( c, n, all ) => ( same( valueOf( property, c ), valueOf( property, all[ 0 ] ) ) ? [] : [ n ] ) );
+	const apart = ( property ) => judgedCopies( states ).flatMap( ( c, n, all ) => ( same( valueOf( property, c ), valueOf( property, all[ 0 ] ) ) ? [] : [ n ] ) );
 	const asLike = ( look ) => same( look.draft, base.find( ( b ) => b.property === look.property )?.draft );
 	// A line on other sides than the `like` part's has the same style and colour by name, and none of its own on the sides that part leaves bare.
 	const ownLine = !! like && looks.some( ( l ) => 'border-width' === l.property && ! asLike( l ) );

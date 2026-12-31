@@ -7,6 +7,7 @@
 //   block            the element becomes that block; `absorb` true when the block draws the element's children itself.
 // Precedence (lib/skeleton-classify.mjs::makeClassifier): a client decision, then these rules, then a finaliser pick or a
 // standing element decision, then the database scoring.
+import { READ_WIDTHS, judgedWidth } from './per-width.mjs';
 import path from 'path';
 import { countsList, narrowedLists, narrowsRenderedList, choiceKeyOfList } from './skeleton-narrowing.mjs';
 import { specHit } from './skeleton-facts.mjs';
@@ -247,10 +248,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// Whether a picture (an svg, a part of its parent, or an image) inside a link covers at least rules.mapPicture.minCover of
 	// the link's box at 1440.
 	const fillsLink = ( a ) => {
-		const box = a.box?.[ 1440 ];
+		const w = judgedWidth( a );
+		const box = a.box?.[ w ];
 		const area = ( b ) => ( b ? b.w * b.h : 0 );
 		const inside = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...inside( k ) ] );
-		return area( box ) > 0 && inside( a ).some( ( k ) => [ 'svg', 'img' ].includes( k.tag ) && area( k.box?.[ 1440 ] ) >= area( box ) * R.mapPicture.minCover );
+		return area( box ) > 0 && inside( a ).some( ( k ) => [ 'svg', 'img' ].includes( k.tag ) && area( k.box?.[ w ] ) >= area( box ) * R.mapPicture.minCover );
 	};
 	const paintsPicture = ( k ) => [ 'img', 'image-slot' ].includes( k.tag ) || /background(?:-image)?\s*:[^;]*url\(/i.test( String( k.attrs?.style ?? '' ) );
 	// A mount's host (the element the runtime stamps for a `dc-import`) or a mounted component's root (the host's child)
@@ -1543,7 +1545,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// Whether two of the children each hold words, stand in the flow and are drawn beside one another where the parent is read
 	// (a child not drawn there, such as a hidden back button, counts for nothing).
 	const wordedSideBySide = ( kids ) => {
-		const cols = kids.filter( ( k ) => all( k ) && k.box?.[ 1440 ] && ! [ 'absolute', 'fixed' ].includes( k.position?.[ 1440 ] ) ).map( ( k ) => k.box[ 1440 ] );
+		// The widest width at which two of them are drawn.
+		const w = READ_WIDTHS.find( ( x ) => kids.filter( ( k ) => k.visible ? k.visible[ x ] : 1440 === x ).length > 1 ) ?? 1440;
+		const cols = kids.filter( ( k ) => all( k ) && k.box?.[ w ] && ! [ 'absolute', 'fixed' ].includes( k.position?.[ w ] ) ).map( ( k ) => k.box[ w ] );
 		return cols.some( ( a, i ) => cols.slice( i + 1 ).some( ( b ) => Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1 && Math.min( a.y + a.h, b.y + b.h ) - Math.max( a.y, b.y ) > 1 ) );
 	};
 	// Whether the section's content below its h1 is a column set: one of the children after the h1's own child holds two or more

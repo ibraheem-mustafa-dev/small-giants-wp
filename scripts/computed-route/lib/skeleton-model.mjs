@@ -1,6 +1,7 @@
 // The skeleton writer's reading of an inventory (lib/skeleton-inventory.mjs): the element tree, which elements are parts of
 // another (a glyph and everything in it, an element never shown), the words and links an element carries, whether a run of
 // siblings is stacked. Pure functions over the inventory JSON, so they run offline.
+import { judgedWidth } from './per-width.mjs';
 import fs from 'node:fs';
 import { parseTplKey } from './fill-skeleton.mjs';
 import { fingerprintOf } from './identity.mjs';
@@ -63,7 +64,7 @@ export function inventoryModel( inventory ) {
 		const own = ( e.snippet || '' ).slice( first.length ).replace( /<[^>]*data-dc-tpl[^>]*>[\s\S]*$/, '' );
 		return [ ...( first + own ).matchAll( /\{\{\s*[^}]+?\s*\}\}/g ) ].map( ( m ) => m[ 0 ].replace( /\s+/g, ' ' ) );
 	};
-	const box = ( e ) => e.box?.[ 1440 ] || e.box?.[ 375 ] || null;
+	const box = ( e ) => e.box?.[ judgedWidth( e ) ] || null;
 	// Whether the elements sit one above the next (each starts at or below the previous one's bottom edge).
 	const stacked = ( list ) => list.every( ( e, i ) => {
 		const a = i ? box( list[ i - 1 ] ) : null;

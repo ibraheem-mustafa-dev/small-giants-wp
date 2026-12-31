@@ -4,6 +4,7 @@
 // form's labels and password group. Each part is found by structure (data/part-locators.json `accountIn`); this module only reads the
 // located parts' words, boxes and styles. A value the draft states and the block holds no setting for is a gap row, never a guess.
 // Pure: reads in, { writes, gaps, settings } out, in lib/part-look-modes.mjs::evaluateModes' shape.
+import { judgedCopies } from './per-width.mjs';
 import fs from 'node:fs';
 import { partLayouts } from './fill-part-layout.mjs';
 import { isLine, placeOf } from './part-look-modes.mjs';
@@ -164,7 +165,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		const end = last ? said.lastIndexOf( last ) : -1;
 		const out = end >= 0 ? said.slice( end + last.length ).trim() : '';
 		/^\p{L}[\p{L} ]{2,24}$/u.test( out ) && write( 'strings.signOut', out, `the draft's menu ends ${ JSON.stringify( out ) }` );
-		( tabs[ 1440 ] || [] ).some( ( t ) => t.texts?.heading ) && write( 'tabHeadings', true, 'the draft heads each account view' );
+		judgedCopies( tabs ).some( ( t ) => t.texts?.heading ) && write( 'tabHeadings', true, 'the draft heads each account view' );
 	}
 
 	function ordersList() {
@@ -230,7 +231,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	// What the orders tab and the saved list say while they are empty (the tab's `empty` words: heading, line, button). One look covers both
 	// cards, and the block draws it only with its orders card on.
 	function emptyLists() {
-		const wide = tabs[ 1440 ] || [];
+		const wide = judgedCopies( tabs );
 		const orders = wide.find( ( t ) => t.empty && ( t.parts || [] ).includes( 'ordersRows' ) );
 		const saved = wide.find( ( t ) => t.empty && t.list );
 		for ( const [ tab, prefix ] of [ [ orders, 'ordersEmpty' ], [ saved, 'wishlistEmpty' ] ] ) {

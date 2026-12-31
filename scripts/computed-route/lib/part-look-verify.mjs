@@ -5,6 +5,7 @@
 //   - a property that already matches is dropped from "no setting";
 //   - the rest is the "still differs" table: part, property, draft, live, why.
 // The pure parts (selectors, comparison, planning) take their reads as arguments; `readLiveSurface` is the browser effect.
+import { judgedCopies } from './per-width.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadChromium } from './fill-read.mjs';
@@ -156,7 +157,7 @@ export async function verifySurface( { buildInputs, built, readLive, selectorsNo
 	const first = await readLive();
 	const cmp1 = compareParts( { draftReads: buildInputs.reads, liveReads: first.reads, policy: buildInputs.policy } );
 	// Switches: a part the draft does not draw must not show on the page.
-	const showing = ( w ) => ( 'display' === w.property ? ( first.shown[ w.part ] || 0 ) > 0 : ( first.reads[ w.part ]?.[ 1440 ] || [] ).some( ( i ) => parseFloat( i.styles[ w.property ] ) > 0 ) );
+	const showing = ( w ) => ( 'display' === w.property ? ( first.shown[ w.part ] || 0 ) > 0 : judgedCopies( first.reads[ w.part ] ).some( ( i ) => parseFloat( i.styles[ w.property ] ) > 0 ) );
 	const stillShown = built.writes.filter( ( w ) => w.visibility && showing( w ) ).map( ( w ) => ( { part: w.part, property: w.property, draft: { 1440: 'not drawn' }, live: { 1440: 'display' === w.property ? `${ first.shown[ w.part ] } element(s) shown` : 'drawn' }, why: `the switch ${ w.attr } is written and the part still shows` } ) );
 	// The table of what still differs, with the reason.
 	const rowsFor = ( part, property ) => rowsHolding( rows, part, property );

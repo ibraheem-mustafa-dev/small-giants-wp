@@ -558,7 +558,29 @@ def build_snapshot(client: str, css: str, facts: dict, html: str, baseline: dict
     # A derived key always WINS over the baseline key (it is the measured client value, the FR-33-1
     # iron law). This is ordinary theme.json layering (baseline → client override), and it is the
     # same destructive-replace class as the palette lesson + the elements.heading fix above.
+    markup = repo / "sites" / client / "build" / "intake" / "facts.json"
+    readings = presets_mod.draft_button_readings(json.loads(markup.read_text(encoding="utf-8"))) \
+        if markup.is_file() else []
+    if not markup.is_file():
+        trace.append({"kind": "gap", "what": "buttonMarkup",
+                      "reason": f"{markup.name} is missing (run the intake first), so the draft's buttons were not counted"})
+    facts = presets_mod.component_as_drawn(facts, readings, trace)
     bp = presets_mod.build_button_presets(facts, trace, settings.get("color", {}).get("palette"))
+    if not facts.get("componentButtons"):
+        trace.append({"kind": "gap", "what": "buttonComponent",
+                      "reason": "no button component draws this draft's buttons, so the button presets come from its token files "
+                                "and a count of the draft's own buttons; check them against the draft"})
+    if bp:
+        # A button component, else a token file's value, else what most of the draft's main buttons write.
+        slugs = {e["slug"]: e["color"] for e in settings.get("color", {}).get("palette", [])}
+        roles = settings.get("custom", {}).get("colourRoles", {})
+
+        def ground(v):
+            slug = str(v).removeprefix("var(--wp--preset--color--").rstrip(")")
+            return presets_mod._HEXME(slugs.get(roles.get(slug, slug), v))
+        bp = presets_mod.presets_over_surfaces(
+            bp, readings, trace, component=bool(facts.get("componentButtons")), resolve=ground,
+            tokens=(tokens or {}).get("tokens"))
     if bp:
         presets = settings.setdefault("custom", {}).setdefault("buttonPresets", {})
         for slot, derived in bp.items():

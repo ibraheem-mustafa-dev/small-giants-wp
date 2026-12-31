@@ -42,7 +42,15 @@ export function partners( draft, clone, blocks ) {
 	const here = alike( worded, ( p ) => p.name );
 	const said = pairWords( ...unpaired( worded, here ) );
 	const wordless = [ draft, clone ].map( ( list ) => list.filter( mute ) );
-	const shown = alike( wordless, ( p ) => p.kind );
+	// A part that carries a name (a swatch's colour) is its namesake's partner, however far the row it sits in has moved.
+	// As many of one name on each side are paired in page order (every card's Black); an uneven count is left to place.
+	const namesake = ( p ) => `${ p.kind }|${ p.label.toLowerCase() }`;
+	const [ d, c ] = wordless.map( ( list ) => list.filter( ( p ) => p.label ) );
+	const named = [ ...new Set( d.map( namesake ) ) ].flatMap( ( key ) => {
+		const [ x, y ] = [ d, c ].map( ( list ) => list.filter( ( p ) => key === namesake( p ) ) );
+		return x.length === y.length ? x.map( ( p, i ) => [ p, y[ i ] ] ) : placed( x, y );
+	} );
+	const shown = [ ...named, ...alike( unpaired( wordless, named ), ( p ) => p.kind ) ];
 	const rest = unpaired( wordless, shown );
 	// Boxes first, so that a box placed here is the block of what stands in it.
 	const known = [ ...here, ...said.pairs, ...shown ];

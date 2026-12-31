@@ -20,6 +20,7 @@
 // Only shown elements count, so a closed panel (the header's basket drawer) never holds evidence; two candidates for one
 // role leave the surface as it is, with a note naming them. Pure: the inventory model in, the region out.
 
+import { judgedWidth } from './per-width.mjs';
 import { templateKey } from './fact-key.mjs';
 import { isAccountRow } from './site-build-map.mjs';
 import { isMountedCard } from './template-piece-draft.mjs';
@@ -220,10 +221,11 @@ export function commerceRegion( { m, commerce, rule } ) {
 	const { region, evidence, item, card } = regions[ 0 ];
 	const spec = rule.roles[ commerce.role ];
 	const attributes = JSON.parse( JSON.stringify( spec.attributes || {} ) );
-	// The shop's columns: the cards that share the first card's top edge at 1440.
+	// The shop's columns: the cards that share the first card's top edge, at the widest width the card is shown.
 	if ( item && attributes.displayLayout ) {
-		const top = item.box?.[ 1440 ]?.y;
-		const row = m.blockKids( region ).filter( ( k ) => null != top && k.box?.[ 1440 ]?.y === top ).length;
+		const w = judgedWidth( item );
+		const top = item.box?.[ w ]?.y;
+		const row = m.blockKids( region ).filter( ( k ) => null != top && k.box?.[ w ]?.y === top ).length;
 		row > 0 && ( attributes.displayLayout.columns = row );
 	}
 	return { key: region.key, role: commerce.role, block: spec.block, attributes, inner: spec.inner || null, item: item || null, card: card || null, reason: `${ spec.reason } (${ evidence.join( '; ' ) })` };

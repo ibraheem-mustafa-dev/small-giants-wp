@@ -14,6 +14,7 @@
 // The ratio holds a share of the grid and no floor: where the draft states a column list with one (`minmax(380px,.85fr)`), the
 // list itself is written as the block's Custom CSS for the widths where the columns sit side by side, and no ratio beside it
 // (flooredList).
+import { judgedWidth } from './per-width.mjs';
 import { columnLayout } from './template-piece-buybox.mjs';
 import { inventoryIndex, refKey } from './template-piece-draft.mjs';
 import { answer } from './fill-regap.mjs';
@@ -46,7 +47,7 @@ function flooredList( reads, id, layout ) {
 	return { list, from: 768 === start && stated( 768 ) !== list ? 1024 : start };
 }
 
-const px = ( e, prop ) => parseFloat( e?.resolved?.[ 1440 ]?.[ prop ] ) || 0;
+const px = ( e, prop ) => parseFloat( e?.resolved?.[ judgedWidth( e ) ]?.[ prop ] ) || 0;
 
 // { tablet: ratio } where the columns sit side by side at 768 and the desktop ratio draws that gallery off the draft's, else null.
 function tabletRatio( index, layout ) {
@@ -61,11 +62,11 @@ function tabletRatio( index, layout ) {
 
 // The one space the draft leaves between stacked siblings at 1440, their own margins taken out; null where they are not stacked
 // or no one space fits them all within a pixel.
-function stackGap( index, keys ) {
+function stackGap( index, keys, w = judgedWidth( index.byKey.get( keys[ 0 ] ) ) ) {
 	const gaps = [];
 	for ( let i = 1; i < keys.length; i++ ) {
 		const [ prev, next ] = [ index.byKey.get( keys[ i - 1 ] ), index.byKey.get( keys[ i ] ) ];
-		const [ A, B ] = [ prev?.box?.[ 1440 ], next?.box?.[ 1440 ] ];
+		const [ A, B ] = [ prev?.box?.[ w ], next?.box?.[ w ] ];
 		if ( ! A || ! B || B.y < A.y + A.h - 1 ) {
 			return null;
 		}
@@ -84,7 +85,7 @@ function beforeGap( index, node, column, keyOf ) {
 		return null;
 	}
 	const gap = stackGap( index, keys );
-	const shown = index.children( column ).filter( ( k ) => index.byKey.get( k )?.visible?.[ 1440 ] );
+	const shown = index.children( column ).filter( ( k ) => index.byKey.get( k )?.visible?.[ judgedWidth( index.byKey.get( column ) ?? index.byKey.get( keys[ 0 ] ) ) ] );
 	const own = stackGap( index, shown );
 	return null === gap || ( null !== own && Math.abs( own - gap ) <= 1 ) ? null : `${ gap }px`;
 }

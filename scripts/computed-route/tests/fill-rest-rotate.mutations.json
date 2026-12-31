@@ -22,7 +22,7 @@
 	{"file": "lib/fill-motion-settle.mjs", "find": "const deg = Number( [ values.restRotate ?? 0 ].flat()[ 0 ] ?? 0 );", "replace": "const deg = Number( values.restRotate ?? 0 );", "why": "a rest angle list never settles the row read at the first copy"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "for ( let at = mine.length - 1; at >= 0; at-- ) {", "replace": "for ( let at = 0; at < mine.length; at++ ) {", "why": "an outer copy's cards join the card's own list"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "copiesOf( x.p ).every( ( c, i ) => i === at || c === mine[ i ] )", "replace": "true", "why": "every copy of the template element is one list, whatever list it is in"},
-	{"file": "lib/fill-rest-rotate.mjs", "find": ".filter( ( e ) => false !== e.visible?.[ 1440 ] );", "replace": ";", "why": "a hidden copy is a place in the cycle"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": ".filter( ( e ) => ! e.visible || null !== shownWidth( e ) );", "replace": ";", "why": "a hidden copy is a place in the cycle"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "return m ? rotationOf( `matrix(", "replace": "return false ? rotationOf( `matrix(", "why": "a copy caught mid-entrance (a translate) blocks the list"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "return odd ? {", "replace": "return false ? {", "why": "a copy turned differently on phones takes the desktop list"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tconst list = copies.angles ? repeatingList( copies.angles, max ) : null;\n\t\tif ( ! list ) {\n\t\t\thold( row, `${ said }; ", "replace": "\t\tconst list = copies.angles ? repeatingList( copies.angles ) : null;\n\t\tif ( ! list ) {\n\t\t\thold( row, `${ said }; ", "why": "the cap is not the schema's"},

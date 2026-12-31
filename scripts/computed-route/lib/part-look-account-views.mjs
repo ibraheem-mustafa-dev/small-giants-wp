@@ -15,6 +15,7 @@
 // later tab is not told; the other endpoints stay in the menu with their gap row.
 // With the dashboard hidden, its quick cards and latest order are switched off too. Pure: tab records in, writes and gaps out.
 
+import { judgedCopies } from './per-width.mjs';
 import { accountPageModes } from './part-look-account-pages.mjs';
 
 const WIDTH_TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
@@ -35,7 +36,7 @@ export function accountMenuModes( { block = 'sgs/account', tabs = {}, menu = {},
 		out.writes.push( { attr: setting, value, part: null, property: '(content)', mode: true, evidence, draft: { 1440: value } } );
 		out.settings[ setting ] = { code: 'written' };
 	};
-	const wide = tabs[ 1440 ] || [];
+	const wide = judgedCopies( tabs );
 	if ( ! wide.length ) {
 		return out;
 	}

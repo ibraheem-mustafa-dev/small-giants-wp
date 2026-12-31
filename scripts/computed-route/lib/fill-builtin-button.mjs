@@ -31,6 +31,7 @@ export { transformShape };
 import { PRESET_KEYS, matchPreset, presetChoices, presetMisses } from './fill-preset.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { WIDTHS, liftRowsOf, primitive, toSetting } from './fill-part-look.mjs';
+import { copiesWidth, judgedCopies, widestRead } from './per-width.mjs';
 
 // The computed properties read from the hovered element: every one a preset's hover keys read (hover-background, hover-text,
 // hover-border, hover-transform) and what `primitive` needs to name a border colour. Hovering waits for the element's transition.
@@ -74,8 +75,9 @@ export function contentAlignWrite( { attr, part, instances, explicit = false, ow
 		}
 		draft[ width ] = seen[ 0 ];
 	}
-	if ( undefined === draft[ 1440 ] ) {
-		return { skip: `the draft's justify-content was not read at 1440` };
+	// A button drawn only on a narrower device is written for that device: the desktop tier inherits the block's own.
+	if ( undefined === widestRead( draft ) ) {
+		return { skip: `the draft's justify-content was not read at any width` };
 	}
 	const effective = ( v ) => ALIGN_VALUES[ v ] ?? ( ALIGN_OWN.includes( v ) ? 'center' : null );
 	const tiers = {};
@@ -92,7 +94,7 @@ export function contentAlignWrite( { attr, part, instances, explicit = false, ow
 	if ( ! Object.keys( tiers ).length && explicit ) {
 		tiers.desktop = own;
 	}
-	const asText = [ 'normal', '' ].includes( draft[ 1440 ] );
+	const asText = [ 'normal', '' ].includes( widestRead( draft ) );
 	return Object.keys( tiers ).length ? { write: { attr, value: tiers, part, property: 'justify-content', draft, defaultNotRead: true, ...( asText ? { asText } : {} ) } } : { skip: `the draft aligns the button's content as the block does of its own (${ own })` };
 }
 
@@ -280,9 +282,9 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 		}
 		// The hovered colours and shadow go to the part's hover rows (the rest of the resting look is part-look's own write). A matched preset
 		// gives the colours; the shadow is no part of the match, so the button holds its own, hovered as at rest.
-		const first = ( instances[ 1440 ] || [] )[ 0 ];
+		const first = judgedCopies( instances )[ 0 ];
 		if ( ! first?.hover ) {
-			out.notes.push( `${ label }: the draft's hovered look was not read at 1440, so no hover colour is written` );
+			out.notes.push( `${ label }: the draft's hovered look was not read at ${ copiesWidth( instances ) }, so no hover colour is written` );
 			continue;
 		}
 		const log = [];
@@ -323,7 +325,7 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 	// A lift setting outside the declared buttons is written from the draft's own hovered look, 0px when the button stays still.
 	for ( const row of liftRowsOf( rows, buttons ) ) {
 		const part = row.css_element;
-		const made = hoverLiftWrite( { attr: row.attr_name, part, instance: ( reads[ part ]?.[ 1440 ] || [] )[ 0 ] } );
+		const made = hoverLiftWrite( { attr: row.attr_name, part, instance: judgedCopies( reads[ part ] )[ 0 ] } );
 		if ( made.write ) {
 			build.writes = [ ...build.writes.filter( ( w ) => w.attr !== row.attr_name ), made.write ];
 			build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'hoverLift' };

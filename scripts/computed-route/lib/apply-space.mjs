@@ -305,7 +305,9 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
 			// A box is named by its first letters without the spaces: those between its parts are the markup's, not the visitor's.
 			const tidy = ( v ) => String( v ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 );
-			items.push( { no: 4 * order.get( e ) + ( slot[ extra.pseudo ] ?? ( 'words' === kind ? 1 : 0 ) ), kind, name: tidy( name ), ...( 'field' === kind ? { cue: tidy( extra.cue ) } : {} ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
+			// The accessible name a part with no words carries (a swatch's colour), which tells it from its neighbours.
+			const label = extra.pseudo ? '' : ( e.getAttribute( 'aria-label' ) || e.getAttribute( 'title' ) || '' ).trim();
+			items.push( { ...( label ? { label } : {} ), no: 4 * order.get( e ) + ( slot[ extra.pseudo ] ?? ( 'words' === kind ? 1 : 0 ) ), kind, name: tidy( name ), ...( 'field' === kind ? { cue: tidy( extra.cue ) } : {} ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
 				...drawing,

@@ -4,6 +4,7 @@
 // found by the field it prints, never by its shape or position: the loop's first copy's element that prints a field of the
 // item (lib/fill-list-items.mjs::loopFieldElements), the draft field taking the block's item key of that role the way the list
 // pass does (lib/fill-list-content.mjs::matchFields).
+import { judgedWidth } from './per-width.mjs';
 import { attrsFor } from './db.mjs';
 import { navIconOf, lucideNearest } from './fill-icon.mjs';
 import { matchFields } from './fill-list-content.mjs';
@@ -167,7 +168,7 @@ function statedSettings( { entry, db, block, inventory, factRecord, rootKey, roo
 		set( entry.border.setting, entry.border.value );
 		setLabelLook( entry.label, elementOf( entry.label?.part ), has, set );
 		const [ a, b ] = ( entry.row?.parts || [] ).map( elementOf );
-		const boxes = [ a, b ].map( ( e ) => e?.box?.[ '1440' ] );
+		const boxes = [ a, b ].map( ( e ) => e?.box?.[ judgedWidth( a ) ] );
 		a && b && a.parentKey === b.parentKey && boxes.every( Boolean ) && boxes[ 0 ].y < boxes[ 1 ].y + boxes[ 1 ].h && boxes[ 1 ].y < boxes[ 0 ].y + boxes[ 0 ].h && set( entry.row.setting, entry.row.value );
 	}
 	singlePost && entry.count && set( entry.count.setting, loop.copies.length );

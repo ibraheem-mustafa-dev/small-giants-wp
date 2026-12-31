@@ -34,3 +34,15 @@ test( 'negative control: a block that accepts itself as a child still has its ow
 	assert.equal( partPresent( { path: '.sgs-list__row', block: 'sgs/list', node: node(), db: own } ), true );
 	assert.equal( partPresent( { path: '.sgs-list__row > .sgs-item', block: 'sgs/list', node: node(), db: own } ), false );
 } );
+
+test( 'a link part is in words only where those words hold a link', () => {
+	const cal = { text: { text: { path: '' } } };
+	const ask = ( text, path = 'a' ) => partPresent( { path, block: 'sgs/text', node: { name: 'sgs/text', attributes: { text } }, db: openDb(), cal } );
+	// A price with no link, and words that carry one.
+	assert.equal( ask( 'from 59' ), false );
+	assert.equal( ask( 'See <a href="/a">our range</a>' ), true );
+	// The opposite: the words' own element is always there; an invented list-item link follows the same rule.
+	assert.equal( ask( 'from 59', '' ), true );
+	assert.equal( ask( '<li>one</li>', 'ul > li > a' ), false );
+	assert.equal( ask( '<li><a href="/b">one</a></li>', 'ul > li > a' ), true );
+} );

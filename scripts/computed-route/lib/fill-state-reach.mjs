@@ -96,12 +96,7 @@ export function withNestedLooks( reads, rec, target, drafts ) {
 // element's resting one, and this element states no colour of its own. A hover hold on the element's own setting would keep its words still under the pointer while the
 // draft's change with the box. writes: the pass's state writes so far (parents come before what they hold). Returns the
 // write or null.
-//
-// With no such write the box can still take its colour from the theme (a card that is a link). Where the block changes no colour
-// on the element itself (byItself false: a change it records on a part is no change of these words), the draft alone decides:
-// the nearest box round it that declares a colour, at rest or in the state, changes it, and the element rests in that box's
-// colour, so with no hold the words inherit what the box does. That case returns { block }, the box's.
-export function recolouredRound( { reads, nodes, writes, rec, target, state, byItself = true } ) {
+export function recolouredRound( { reads, nodes, writes, rec, target, state } ) {
 	const stated = ( v ) => undefined !== v && ! /^(inherit|currentcolor|unset)$/i.test( String( v ).trim() );
 	if ( READ_WIDTHS.some( ( w ) => stated( reads.declared?.[ w ]?.[ target.id ]?.color ) ) ) {
 		return null;
@@ -110,16 +105,7 @@ export function recolouredRound( { reads, nodes, writes, rec, target, state, byI
 	const round = ( a ) => READ_WIDTHS.some( ( w ) => at( target, w )?.startsWith( `${ at( a, w ) }.` ) );
 	const changes = ( a ) => ( ( look ) => !! look && READ_WIDTHS.some( ( w ) => ( ( rest, v ) => undefined !== rest && undefined !== v && rest !== v )( reads.widths?.[ w ]?.[ a.id ]?.styles?.color, look[ w ] ) ) )( stateDrafts( reads, a.id ).get( `${ state }||color` )?.perWidth );
 	const painted = ( x ) => ( nodes.find( ( r ) => r.index === x.index )?.targets || [] ).some( ( a ) => a.slot === x.slot && round( a ) && changes( a ) );
-	const written = writes.find( ( x ) => 'fill-state' === x.how && x.state === state && 'color' === x.prop && x.index !== rec.index && painted( x ) );
-	if ( written || byItself ) {
-		return written || null;
-	}
-	const inked = ( a ) => READ_WIDTHS.some( ( w ) => undefined !== reads.declared?.[ w ]?.[ a.id ]?.color ) || stateDrafts( reads, a.id ).has( `${ state }||color` );
-	const depth = ( a ) => Math.max( ...READ_WIDTHS.map( ( w ) => at( a, w )?.length ?? 0 ) );
-	const boxes = nodes.filter( ( r ) => r.index !== rec.index ).flatMap( ( r ) => ( r.targets || [] ).filter( ( a ) => round( a ) && inked( a ) ).map( ( a ) => ( { a, block: r.name } ) ) );
-	const nearest = Math.max( ...boxes.map( ( x ) => depth( x.a ) ) );
-	const rests = ( a ) => READ_WIDTHS.every( ( w ) => ( ( mine, theirs ) => undefined === mine || undefined === theirs || mine === theirs )( reads.widths?.[ w ]?.[ target.id ]?.styles?.color, reads.widths?.[ w ]?.[ a.id ]?.styles?.color ) );
-	return boxes.find( ( x ) => depth( x.a ) === nearest && changes( x.a ) && rests( x.a ) ) || null;
+	return writes.find( ( x ) => 'fill-state' === x.how && x.state === state && 'color' === x.prop && x.index !== rec.index && painted( x ) ) || null;
 }
 
 // The ancestor target whose `state` look the element's inherited `prop` follows: a pointer state (hover, active) holds on

@@ -36,6 +36,7 @@
 // so that paint is the filter's missing features and not a paint conservation problem.
 // Pure: the inventory model, the commerce region and the catalogue's filter data in, the rail out.
 
+import { judgedWidth } from './per-width.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
@@ -323,8 +324,9 @@ export function listPass( { skeleton, inventory, source = null, rule, facets = [
 	const paths = pathTo( tree, ( n ) => n.narrowsListing || n === listing );
 	const elements = inventory?.elements || [];
 	const items = elements.filter( ( e ) => e.parentKey === key );
-	const top = items[ 0 ]?.box?.[ 1440 ]?.y;
-	const row = items.filter( ( e ) => null != top && e.box?.[ 1440 ]?.y === top ).length;
+	const w = judgedWidth( items[ 0 ] );
+	const top = items[ 0 ]?.box?.[ w ]?.y;
+	const row = items.filter( ( e ) => null != top && e.box?.[ w ]?.y === top ).length;
 	const list = items[ 0 ]?.membership?.find( ( x ) => 'sc-for' === x.kind )?.list ?? null;
 	const state = emptyStateOf( { source, list: list?.replace( /[{}\s]/g, '' ) } );
 	const centre = { desktop: 'center' };

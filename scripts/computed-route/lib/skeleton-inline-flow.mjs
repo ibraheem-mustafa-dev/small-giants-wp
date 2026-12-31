@@ -12,6 +12,7 @@
 //   trailsInOwnType( e )  it stands on a line of its own at the end of its parent's words (a line break before it) and declares a font size, weight or colour of its own (a delivery price's smaller note);
 //   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is a piece only when it is a mark (it leaves the line and paints a box or holds an svg), under the default `apart` test;
 // }
+import { judgedWidth } from './per-width.mjs';
 import { handlerOf, ownHandler } from './draft-link.mjs';
 import { countRowDecided, pieceMargins } from './template-piece-woo-layout.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
@@ -97,7 +98,7 @@ function flowingRowCss( e, align, joined ) {
 		return size ? [ `font-size: ${ size }px;`, line ? `line-height: ${ Math.round( ( line / size ) * 1000 ) / 1000 };` : null ].filter( Boolean ).join( ' ' ) : '';
 	};
 	const [ tabletFrom, desktopFrom ] = SGS_TIERS;
-	const base = typeAt( 1440 );
+	const base = typeAt( judgedWidth( e ) );
 	// A heading whose size was not read cannot give it to its pieces, so its row keeps its own.
 	const tight = joined && !! base;
 	const tablet = typeAt( 768 );

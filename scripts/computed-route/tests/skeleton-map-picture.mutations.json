@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "&& area( k.box?.[ 1440 ] ) >= area( box ) * R.mapPicture.minCover );",
+		"find": "&& area( k.box?.[ w ] ) >= area( box ) * R.mapPicture.minCover );",
 		"replace": ");",
 		"why": "a pin icon in a maps link makes it a map"
 	}
