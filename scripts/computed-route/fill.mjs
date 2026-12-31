@@ -25,7 +25,7 @@ import { readTree, addRefs, refOf, walk } from './lib/tree.mjs';
 import { endRoomWrites } from './lib/fill-item-lines.mjs';
 import { lintSkeleton } from './lint.mjs';
 import { fillLedger } from './lib/ledger.mjs';
-import { heldWrites, unmatchedRulings, unruledLooks, unruledRows } from './lib/fill-rulings.mjs';
+import { heldWrites, ruledSettings, unmatchedRulings, unruledLooks, unruledRows } from './lib/fill-rulings.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap, unreachedReveals } from './lib/fill-skeleton.mjs';
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
@@ -973,13 +973,15 @@ export async function fillSurface( o ) {
 		const lost = [ ...partModes.lost, ...unansweredByFill( { kept: partModes.kept, writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ), ...states.ledger, ...states.held ], calOf: calFor } ) ];
 		result.partLook = { kept: partModes.kept, lost };
 		result.layoutGaps = partModes.layoutGaps;
-		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint, derivedRecords: derivedBlocks( treeBlocks( skeleton ), calFor ) } );
 		const divergences = fs.existsSync( ledgerFile ) ? path.relative( outDir, ledgerFile ).split( path.sep ).join( '/' ) : null;
 		const cfg = walkerConfigs( { surface: o.surface, nodes, tree, inventory, draftUrl: readUrl, liveUrl: o.liveUrl, open: o.open || null, opener: walkOpener, notApplicable: notOffered, divergences, state: Object.keys( entry.states || {} )[ 0 ] || 'opening', walk, prime: o.livePrime || null, writes: result.writes, settled: result.settled || [], calFor: nodeCal, linePitches: result.linePitches } );
 		const put = ( name, text ) => fs.writeFileSync( path.join( outDir, name ), text );
 		writeOrigin( result.writes, result.echoes );
 		// A list host's new children join the tree last: every pass above reads the tree by its skeleton's node indices.
 		applyChildren( flat, listed.children );
+		// What the client has ruled a setting to be (lib/fill-rulings.mjs), on the finished tree; the report is written after it.
+		result.held.push( ...ruledSettings( { tree, surface: o.surface, entries: divergenceLedger.entries() } ) );
+		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint, derivedRecords: derivedBlocks( treeBlocks( skeleton ), calFor ) } );
 		put( 'filled.tree.json', `${ JSON.stringify( tree, null, 2 ) }\n` );
 		put( HOST_FILE, `${ JSON.stringify( { menus: result.hostPaint || [] }, null, 2 ) }\n` );
 		siteOptions && put( 'site-options.json', `${ JSON.stringify( siteOptions, null, 2 ) }\n` );

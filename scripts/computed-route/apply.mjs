@@ -197,6 +197,8 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 	ledgerNow( ledger );
 	const rows = [];
 	const ops = [];
+	// A ruled value holds at every part of its block, so several pairs of one block ask for the same write: it is planned once.
+	const ruledOnce = new Set();
 	const widths = Object.keys( drafts );
 	const headers = Object.fromEntries( widths.map( ( w ) => [ w, drafts[ w ].headerHeight ] ) );
 	const animate = Object.fromEntries( widths.map( ( w ) => [ w, drafts[ w ].animate ] ) );
@@ -215,8 +217,10 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 		}
 		// A ruling with an `apply` field (lib/apply-rulings.mjs) takes its removals first, and the families see the block as ruled.
 		const rule = rulingFor( ledger, { ref: target.ref, surface: surface.name, block: block?.block ?? null, attrs: block?.attrs ?? {}, part: target.slot ?? null } );
-		if ( rule.writes.length ) {
-			ops.push( { surface: surface.name, postId: surface.postId, ref: target.ref, key, block: block.block, family: 'ruling', status: 'op', prop: 'ruling', why: `${ rule.rows.map( ( r ) => r.id ).join( ', ' ) }: ${ rule.writes.map( ( w ) => ( w.unset ? `remove ${ w.attr }` : `set ${ w.attr }` ) ).join( ', ' ) }`, writes: rule.writes, checks: [] } );
+		const ruledNow = rule.writes.filter( ( w ) => ! ruledOnce.has( `${ target.ref } ${ JSON.stringify( w ) }` ) );
+		ruledNow.forEach( ( w ) => ruledOnce.add( `${ target.ref } ${ JSON.stringify( w ) }` ) );
+		if ( ruledNow.length ) {
+			ops.push( { surface: surface.name, postId: surface.postId, ref: target.ref, key, block: block.block, family: 'ruling', status: 'op', prop: 'ruling', why: `${ rule.rows.map( ( r ) => r.id ).join( ', ' ) }: ${ ruledNow.map( ( w ) => ( w.unset ? `remove ${ w.attr }` : `set ${ w.attr }` ) ).join( ', ' ) }`, writes: ruledNow, checks: [] } );
 			row( { family: 'ruling', status: 'written', prop: 'ruling', why: `${ rule.rows.map( ( r ) => r.id ).join( ', ' ) } applied` } );
 		}
 		// A skeleton slot is a part of its owner, read for the families that ask for slots; no other family writes from it.

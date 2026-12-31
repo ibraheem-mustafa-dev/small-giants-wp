@@ -11,6 +11,8 @@
 //   }
 // `rulingFor` reads what a ruling asks of one block's saved attributes (the removals as writes, the attributes the families then see);
 // `finish` takes the same ruling out of a family's writes, so a draft value is never written back over it.
+// A `set` value is a setting of the block, so it holds at every part of it, whatever part the entry's comparison rows name; Fill writes
+// it on the tree it finishes (lib/fill-rulings.mjs::ruledSettings), the applier on a surface Fill builds no tree for.
 import { placeHit } from './apply-ledger.mjs';
 
 const POSE = /^(?:scale|translate[XYZ]?|rotate[XYZ]?|skew[XY]?)$/;
@@ -46,7 +48,16 @@ function ruleDocument( doc, remove ) {
 // { rows, attrs, writes } for one block: `rows` the rulings that cover it (index rows with `apply`), `attrs` its saved attributes with the
 // rulings applied (what the families should see), `writes` the changes that take the saved attributes there.
 export function rulingFor( index, { ref, surface, block, attrs = {}, part = null } ) {
-	const rows = ( Array.isArray( index ) ? index : [] ).filter( ( r ) => r.apply && placeHit( r, { ref, surface, block, part } ) && Object.entries( r.apply.when?.attrs ?? {} ).every( ( [ k, v ] ) => same( attrs[ k ], v ) ) );
+	const rows = ( Array.isArray( index ) ? index : [] ).flatMap( ( r ) => {
+		if ( ! r.apply || ! Object.entries( r.apply.when?.attrs ?? {} ).every( ( [ k, v ] ) => same( attrs[ k ], v ) ) ) {
+			return [];
+		}
+		if ( placeHit( r, { ref, surface, block, part } ) ) {
+			return [ r ];
+		}
+		// `set` names a setting of the block, so it holds at every part of it; `remove` stays with the part the ruling names.
+		return r.apply.set && placeHit( { ...r, part: '*' }, { ref, surface, block, part } ) ? [ { ...r, apply: { when: r.apply.when, set: r.apply.set } } ] : [];
+	} );
 	const next = structuredClone( attrs );
 	const writes = [];
 	for ( const { apply } of rows ) {
@@ -75,7 +86,7 @@ export function rulingFor( index, { ref, surface, block, attrs = {}, part = null
 // The ledger reason for a write that changes nothing: it names the rulings only when one of them governs a written setting (a
 // ruling sets or removes it, or the write carries motion the ruling strips); otherwise the stored value already matches.
 export function noopWhy( writes, rule ) {
-	const governed = writes.some( ( w ) => rule.rows.some( ( r ) => w.attr in ( r.apply.set ?? {} ) || ( r.apply.remove?.attrs ?? [] ).includes( w.attr ) || 'sgsMotion' === w.attr ) );
+	const governed = writes.some( ( w ) => rule.rows.some( ( r ) => w.attr in ( r.apply.set ?? {} ) || ( r.apply.remove?.attrs ?? [] ).includes( w.attr ) || ( 'sgsMotion' === w.attr && r.apply.remove ) ) );
 	return governed ? `${ rule.rows.map( ( r ) => r.id ).join( ', ' ) } overrules the draft value` : 'already the stored value';
 }
 

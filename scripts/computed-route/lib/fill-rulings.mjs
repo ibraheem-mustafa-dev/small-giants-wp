@@ -1,7 +1,10 @@
 // The agreed differences (qa/divergences.json) over every look a Fill run writes, asked with the block, the part and the property
 // through lib/ledger.mjs::match. A rule ruling leaves the look unwritten; a value ruling lets a write stand only while it holds the
 // ruled value. Entries Fill wrote itself (breakpoint snaps) record what Fill did and rule nothing here.
+import { ledgerIndex } from './apply-ledger.mjs';
+import { rulingFor } from './apply-rulings.mjs';
 import { fillWrote, holdsValue, match } from './ledger.mjs';
+import { refOf as treeRef, walk } from './tree.mjs';
 import { partSelector } from './fill-part-css.mjs';
 import { blockClass as classOf } from '../../parity/lib/divergences.mjs';
 
@@ -60,6 +63,27 @@ export function heldWrites( { writes, flat, refOf, db, entries } ) {
 		}
 	}
 	return { writes: writes.filter( ( w ) => ! taken.has( w ) ), held };
+}
+
+// A ruled value (`apply.set`, lib/apply-rulings.mjs) is a setting of a block: it is set on every block of the finished tree the ruling
+// names, never as one of the run's writes, which the same ruling takes back. Returns a `held` row of the report per setting changed.
+export function ruledSettings( { tree, surface, entries } ) {
+	const index = ledgerIndex( ruledOnly( entries ).filter( ( e ) => e.apply?.set ) );
+	const held = [];
+	index.length && walk( tree, ( node ) => {
+		const ref = treeRef( node );
+		const rule = rulingFor( index, { ref, surface, block: node.name, attrs: node.attributes ?? {} } );
+		for ( const { attr, value, unset } of rule.writes ) {
+			const ids = rule.rows.filter( ( r ) => attr in r.apply.set ).map( ( r ) => r.id );
+			if ( ! ids.length ) {
+				continue;
+			}
+			node.attributes ??= {};
+			unset ? delete node.attributes[ attr ] : ( node.attributes[ attr ] = value );
+			held.push( { id: ids.join( ', ' ), node: ref ?? node.name, prop: attr, attr, applied: true } );
+		}
+	} );
+	return held;
 }
 
 // The part looks and part layouts (lib/fill-part-look-modes.mjs `cssLooks`, `layouts`) no ruling covers, before they become
