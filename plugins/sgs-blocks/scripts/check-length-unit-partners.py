@@ -204,6 +204,13 @@ ALLOW_RUNTIME = {
     'plugins/sgs-blocks/scripts/setting-record/instances.py':
         ("the setting check's test-value generator pairs `<attr>Unit` with a value only when the block's own schema declares it",
          ("unit = f'{attr}Unit' if f'{attr}Unit' in schema else None", "unit = f'{name}Unit' if f'{name}Unit' in schema else None")),
+    'scripts/computed-route/lib/fill-part-css.mjs':
+        ("the route reads what a saved node holds: `<setting>Unit` is there only where the block declares it (a typography unit), "
+         "and a node without one compares its value as written",
+         ('saves[ `${ n }Unit` ]',)),
+    'scripts/computed-route/lib/part-look-fit.mjs':
+        ("the line-height word is written on `<attr>Unit` only when the block's own attribute names (`names`) carry it (a typography unit)",
+         ('const unit = `${ row.attr_name }Unit`;',)),
 }
 
 

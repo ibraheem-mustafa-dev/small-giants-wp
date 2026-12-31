@@ -345,6 +345,7 @@
     "wc_get_product_category_list",
     "wc_get_product_id_by_sku",
     "wc_get_product_object",
+    "wc_get_product_stock_status_options",
     "wc_get_product_terms",
     "wc_get_product_types",
     "wc_get_product_visibility_term_ids",
