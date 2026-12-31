@@ -8,7 +8,7 @@ import { unlessHidden, cssValue, iconRule, lineDrawn, needed, partCssWrites, par
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf, sharedParts } from '../lib/fill-part-look.mjs';
-import { settingShows } from '../lib/fill-part-css.mjs';
+import { placedOn, settingShows } from '../lib/fill-part-css.mjs';
 import { swatchChipsOf } from '../lib/site-build-shop-options.mjs';
 
 const W = [ 1440, 768, 375 ];
@@ -82,6 +82,7 @@ test( 'MUST FAIL: the box of an element two parts are read from is written on th
 test( 'a look a placed setting paints is left to the setting; a hover setting holds nothing at rest', () => {
 	assert.equal( run( [ look( 'box', 'padding', { top: 5, right: 5, bottom: 5, left: 5 } ) ] ).writes.length, 0 );
 	assert.notEqual( run( [ look( 'box', 'color', '#ff0000' ) ] ).writes.length, 0 );
+	assert.deepEqual( [ ...placedOn( dbOf(), 'sgs/account', 'sgs-account__box' ) ], [ 'padding' ], 'only a resting setting paints at rest' );
 } );
 
 test( 'a setting of another part read from the same draft element holds the look; a part beyond every setting is written', () => {
@@ -486,6 +487,9 @@ test( 'a shadow another part of the element saved with its colour beside it is n
 	assert.equal( write( { cardShadow: '8px 8px 0 0', cardShadowColour: 'ink' } ), 0, 'the card holds it' );
 	assert.equal( write( { cardShadow: '4px 4px 0 0', cardShadowColour: 'ink' } ), 0, 'one box, one owner: a second shadow is not drawn over it' );
 	assert.notEqual( write( {} ), 0, 'an empty setting holds nothing' );
+	const shows = ( colour ) => settingShows( { property: 'box-shadow', saved: '8px 8px 0 0', colour, css: '8px 8px 0px 0px #3A2A22', snapshot } );
+	assert.equal( shows( 'ink' ), true, 'a setting and the colour beside it show the draft\'s shadow' );
+	assert.equal( shows( '#ff0000' ), false, 'another colour is another shadow' );
 } );
 
 // One draft box has one owner: a part read from a box another part or block draws gets none of that box.
