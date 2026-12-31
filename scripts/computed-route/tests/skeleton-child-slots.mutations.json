@@ -2,8 +2,11 @@
 	{"file":"lib/skeleton-child-slots.mjs", "find":"[ 1440, 768, 375 ].find( ( w ) => false !== x.visible?.[ w ] && x.box?.[ w ]?.w > 0 )", "replace":"[ 1440 ].find( ( w ) => false !== x.visible?.[ w ] && x.box?.[ w ]?.w > 0 )", "why":"a ring or glyph drawn only on narrow screens is read"},
 	{"file":"lib/skeleton-child-slots.mjs", "find":"return [ 1440, 768, 375 ].some( ( w ) => false !== x.visible?.[ w ] ) && (", "replace":"return false !== x.visible?.[ 1440 ] && (", "why":"a drawn mark shown only on narrow screens is read"},
 	{"file":"lib/skeleton-child-slots.mjs", "find":"const shownBox = ( x ) => x.box?.[ [ 1440, 768, 375 ]", "replace":"const shownBox = ( x ) => x.box?.[ [ 375, 768, 1440 ]", "why":"the widest shown width wins"},
-	{"file":"lib/skeleton-child-slots.mjs", "find":"?? kids.find( ( x ) => isGlyph( x ) && isFilled( x ) ) ?? null", "replace":"?? null", "why":"a drawing held in a template hole is the glyph where no mark element is"},
+	{"file":"lib/skeleton-child-slots.mjs", "find":"return 1 === drawn.length ? drawn[ 0 ] : null;", "replace":"return null;", "why":"a drawing held in a template hole is the glyph where no mark element is"},
 	{"file":"lib/skeleton-child-slots.mjs", "find":"isGlyph( x ) && isFilled( x )", "replace":"isGlyph( x )", "why":"a square that drew nothing is not the glyph"},
 	{"file":"lib/skeleton-child-slots.mjs", "find":"! String( x.words ?? '' ).trim() && ", "replace":"", "why":"a number or initials a hole printed are words, not an icon"},
-	{"file":"lib/skeleton-child-slots.mjs", "find":"drawn >= shownBox( x )?.w - 1", "replace":"drawn > 0", "why":"a tap box round a smaller drawing is not the icon"}
+	{"file":"lib/skeleton-child-slots.mjs", "find":"drawn >= shownBox( x )?.w - 1", "replace":"drawn > 0", "why":"a tap box round a smaller drawing is not the icon"},
+	{"file":"lib/skeleton-child-slots.mjs", "find":"isFilled( x ) && afterWords( x, i )", "replace":"isFilled( x )", "why":"an icon ahead of the title is not the toggle"},
+	{"file":"lib/skeleton-child-slots.mjs", "find":"1 === drawn.length ? drawn[ 0 ] : null", "replace":"drawn[ 0 ] ?? null", "why":"two drawings after the title cannot be told apart"},
+	{"file":"lib/skeleton-child-slots.mjs", "find":" && ! withinTree( m, k ).includes( x )", "replace":"", "why":"the words of a wrapper holding the icon are not ahead of it"}
 ]

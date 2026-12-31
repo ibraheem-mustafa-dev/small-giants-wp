@@ -77,9 +77,11 @@ test( 'MUST FAIL: a unit\'s drawn mark shown only on narrow screens is its glyph
 	assert.deepEqual( r.slots[ '.item > .ico' ], { tpl: 'mark' } );
 } );
 
+const title = () => el( 'title', { words: 'Delivery' } );
+
 test( 'MUST FAIL: a control with no mark element draws its glyph from a template hole in a small square', () => {
 	const control = el( 'control', { tag: 'button' } );
-	const held = { control: [ narrow( 'chevron', 18, 18, { srcOwnText: '{{ chev }}', words: '', drawnLead: drawing( 18 ) } ) ] };
+	const held = { control: [ title(), narrow( 'chevron', 18, 18, { srcOwnText: '{{ chev }}', words: '', drawnLead: drawing( 18 ) } ) ] };
 	const r = unitSlots( {
 		cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
 		units: [ { el: el( 'row' ), control, rendered: [] } ],
@@ -103,14 +105,16 @@ test( 'a bordered square from a template hole is a ring, not the glyph', () => {
 	assert.equal( r.slots[ '.item > .ico' ], undefined );
 } );
 
-// The glyph slot a unit control holding the one element `child` gets.
-const glyphOf = ( child ) => unitSlots( {
+// The glyph slot a unit control holding the elements `children` gets.
+const glyphIn = ( ...children ) => unitSlots( {
 	cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
 	units: [ { el: el( 'row' ), control: el( 'control', { tag: 'button' } ), rendered: [] } ],
-	m: { kids: ( e ) => ( 'control' === e.key ? [ child ] : [] ) },
+	m: { kids: ( e ) => ( 'control' === e.key ? children : e.held ?? [] ) },
 	finder,
 	settings: { itemColour: { slot: '.item' }, openIcon: { slot: '.item > .ico' } },
 } ).slots[ '.item > .ico' ];
+// The same, for a control holding its title and then `child`.
+const glyphOf = ( child ) => glyphIn( title(), child );
 const square = ( side, extra ) => el( 'chevron', { box: box( side, side ), srcOwnText: '{{ x }}', words: '', ...extra } );
 
 test( 'MUST FAIL: a number or initials a template hole printed in a small square are not a glyph', () => {
@@ -123,4 +127,17 @@ test( 'MUST FAIL: a tap box round a smaller drawing, and a square that drew noth
 	assert.equal( glyphOf( square( 44, { drawnLead: drawing( 18 ) } ) ), undefined );
 	assert.equal( glyphOf( square( 18, {} ) ), undefined );
 	assert.deepEqual( glyphOf( square( 18, { drawnLead: drawing( 18 ) } ) ), { tpl: 'chevron' } );
+} );
+
+const drawnIcon = ( key ) => el( key, { box: box( 18, 18 ), srcOwnText: '{{ x }}', words: '', drawnLead: drawing( 18 ) } );
+
+test( 'MUST FAIL: an icon drawn ahead of the title is not the toggle, with a chevron after the title or with none', () => {
+	assert.deepEqual( glyphIn( drawnIcon( 'lead' ), title(), drawnIcon( 'chevron' ) ), { tpl: 'chevron' } );
+	assert.equal( glyphIn( drawnIcon( 'lead' ), title() ), undefined );
+	// The words of a wrapper that holds the icon are not words ahead of it.
+	assert.equal( glyphIn( el( 'wrap', { words: 'Delivery', held: [ drawnIcon( 'lead' ), title() ] } ) ), undefined );
+} );
+
+test( 'MUST FAIL: two drawings after the title cannot be told apart, so neither is the toggle', () => {
+	assert.equal( glyphIn( title(), drawnIcon( 'info' ), drawnIcon( 'chevron' ) ), undefined );
 } );

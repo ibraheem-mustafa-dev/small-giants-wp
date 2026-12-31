@@ -163,8 +163,16 @@ const PARTS = {
 	glyph: ( u, m ) => {
 		const kids = withinTree( m, u.control ).slice( 1 );
 		const marks = kids.filter( isGlyphMark );
-		// A control with no mark element of its own draws its icon from a template hole in a small square: the drawing is that square's only when it fills it.
-		return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? kids.find( ( x ) => isGlyph( x ) && isFilled( x ) ) ?? null;
+		const mark = marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) );
+		if ( mark ) {
+			return mark;
+		}
+		// A control with no mark element of its own draws its icon from a template hole in a small square: the drawing is that
+		// square's only when it fills it, and the square is the toggle only when it is the one such drawing after the control's words.
+		// An icon ahead of the words leads the title, and two after them cannot be told apart.
+		const afterWords = ( x, i ) => kids.slice( 0, i ).some( ( k ) => String( k.words ?? '' ).trim() && ! withinTree( m, k ).includes( x ) );
+		const drawn = kids.filter( ( x, i ) => isGlyph( x ) && isFilled( x ) && afterWords( x, i ) );
+		return 1 === drawn.length ? drawn[ 0 ] : null;
 	},
 	answer: ( u ) => ( 1 === ( u.rendered || [] ).length ? u.rendered[ 0 ] : null ),
 	title: ( u ) => u.title ?? null,
