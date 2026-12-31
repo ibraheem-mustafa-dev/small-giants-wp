@@ -101,3 +101,15 @@ test( 'drawnKeys reads the instance keys of the inventory as template keys, and 
 test( 'MUST FAIL: fill.mjs hands the skeleton inventory of the surface to the motion pass', () => {
 	assert.match( fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' ), /motionWrites\( \{[^\n]*\binventory \} \);/ );
 } );
+
+// A page that only refers to a form (sgs/form with formIsLinked) has no target inside it: the form is built on its own surface.
+test( 'MUST FAIL: the movement of a form\'s button is never put on the section around a form built on another surface', () => {
+	const formed = { elements: { 'Page/12': { tag: 'button', parent: 'Page/11' }, 'Page/11': { tag: 'form', parent: 'Page/10' }, 'Page/10': { tag: 'section', parent: null } } };
+	const adopt = ( targets ) => {
+		const by = new Map( [ [ 'Page/12', [ LABEL_MAGNET ] ] ] );
+		adoptDrawnBehaviours( by, { targetKeys: new Set( targets ), template: formed, isBehaviour: () => true, drawn: new Set( [ 'Page/12' ] ) } );
+		return by;
+	};
+	assert.equal( adopt( [ 'Page/10' ] ).has( 'Page/10' ), false, 'the section stays still' );
+	assert.deepEqual( adopt( [ 'Page/10', 'Page/11' ] ).get( 'Page/11' ), [ LABEL_MAGNET ], 'a form built here takes its own button\'s movement' );
+} );

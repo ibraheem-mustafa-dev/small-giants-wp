@@ -253,11 +253,21 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 					return { f, pose: strip( poseOf( s.el ) ) };
 				} ) : [];
 			};
-			// What the draft's code gave the element's one-shot animations, read from the Animation objects (a transition is the element's
-			// own state change, not an entrance): `playDelay`, null when it ran none or ran several with different delays, and
-			// `playDuration`, how long they run for, null as well when they do not all start and end together.
+			// The browser's own statement of the element's one-shot animations, read from their Animation objects: `playDelay`, null when
+			// it ran none or ran several with different delays, and `playDuration`, how long they run for, null as well when they do
+			// not all start and end together. An element that ran none and moved by CSS transitions begun together (a script set its
+			// style or class) states their first delay and the time from there to their last end; a transition beside an animation
+			// is the element's own state change.
+			const MOVES = /^(?:opacity|transform|translate|scale|rotate|filter|clip-path)$/;
 			const playOf = ( s ) => {
-				const timings = [ ...s.anims ].filter( ( a ) => undefined === a.transitionProperty && a.effect.getComputedTiming().duration > 0 ).map( ( a ) => a.effect.getComputedTiming() );
+				const played = [ ...s.anims ].filter( ( a ) => a.effect.getComputedTiming().duration > 0 );
+				const timings = played.filter( ( a ) => undefined === a.transitionProperty ).map( ( a ) => a.effect.getComputedTiming() );
+				const moves = played.filter( ( a ) => MOVES.test( a.transitionProperty ?? '' ) );
+				if ( ! timings.length && moves.length && 1 === new Set( moves.map( ( a ) => a.startTime ) ).size ) {
+					const runs = moves.map( ( a ) => a.effect.getComputedTiming() );
+					const playDelay = Math.min( ...runs.map( ( t ) => t.delay ) );
+					return { playDelay, playDuration: Math.max( ...runs.map( ( t ) => t.delay + t.activeDuration ) ) - playDelay };
+				}
 				const only = ( list ) => ( 1 === new Set( list ).size ? list[ 0 ] : null );
 				const playDelay = only( timings.map( ( t ) => t.delay ) );
 				return { playDelay, playDuration: null === playDelay ? null : only( timings.map( ( t ) => t.activeDuration ) ) };

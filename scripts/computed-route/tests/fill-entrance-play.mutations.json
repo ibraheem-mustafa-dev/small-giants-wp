@@ -1,9 +1,10 @@
 [
-	{"file": "../parity/lib/entrances.mjs", "find": "undefined === a.transitionProperty && a.effect", "replace": "a.effect", "why": "a transition's delay would count as an entrance's"},
+	{"file": "../parity/lib/entrances.mjs", "find": "played.filter( ( a ) => undefined === a.transitionProperty ).map(", "replace": "played.map(", "why": "a transition beside an animation would count as the entrance's own"},
 	{"file": "../parity/lib/entrances.mjs", "find": "( 1 === new Set( list ).size ? list[ 0 ] : null )", "replace": "( list[ 0 ] ?? null )", "why": "two animations that start apart would give one of their delays"},
 	{"file": "../parity/lib/entrances.mjs", "find": "playDuration: null === playDelay ? null : only(", "replace": "playDuration: only(", "why": "two animations of one length that start apart would be timed as if they played together"},
 	{"file": "lib/fill-entrance.mjs", "find": "playDelay: raw.playDelay ?? null,", "replace": "playDelay: null,", "why": "the delay read from the animation would be lost"},
-	{"file": "lib/fill-entrance.mjs", "find": "const again = jobs.filter( ( j ) => offItsCode( entrances[ j.id ][ width ] ).length );", "replace": "const again = [];", "why": "a time read off a stalled page would be written"},
-	{"file": "lib/fill-entrance.mjs", "find": "return { entrance: { ...e, ...own }, said:", "replace": "return { entrance: e, said:", "why": "a time that disagrees on both readings would be written"},
+	{"file": "lib/fill-entrance.mjs", "find": "const duration = raw.playDuration ?? ", "replace": "const duration = ", "why": "a time read off a stalled page would be written"},
+	{"file": "lib/fill-entrance.mjs", "find": "( held || 'load' === trigger ? raw.playDelay : null ) ?? ", "replace": "", "why": "a delay read off a stalled page would be written"},
+	{"file": "../parity/lib/entrances.mjs", "find": "if ( ! timings.length && moves.length && ", "replace": "if ( false && ", "why": "an entrance played by a transition would be timed from frames"},
 	{"file": "../parity/lib/entrances.mjs", "find": "let t0 = Infinity;\n\tlet lastScroll = Infinity;", "replace": "let t0 = performance.now();\n\tlet lastScroll = t0;", "why": "the window runs out while a slow page is still opening its surface"}
 ]

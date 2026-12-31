@@ -151,7 +151,8 @@ export function drawnKeys( inventory, rootComponent = null ) {
 // that container. `targetKeys`: the element keys of every target; `template`: lib/fill-behaviour.mjs::templateOf;
 // `isBehaviour( r )`; `drawn`: the template keys of the elements the surface's skeleton inventory holds. With no inventory
 // (`drawn` null) nothing is adopted: each behaviour that would have been is returned in `refused` ({ key, at, records }), for
-// the caller to raise as a row.
+// the caller to raise as a row. An element of a form that is no target here belongs to that form's own surface, which writes
+// it or raises it there: the section around the form never takes a movement of the form's button.
 export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour, drawn, refused = [], backgroundOf = new Map() } ) {
 	const parentOf = ( key ) => template?.elements?.[ key ]?.parent ?? null;
 	for ( const [ key, list ] of [ ...byElement ] ) {
@@ -160,8 +161,9 @@ export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehav
 		}
 		// A wrapper of the block's own background media (the block draws the draft's image as its background) is that background's.
 		let up = backgroundOf.get( key ) ?? parentOf( key );
+		const inForm = ( k ) => 'form' === template?.elements?.[ k ]?.tag;
 		while ( up && ! targetKeys.has( up ) ) {
-			up = parentOf( up );
+			up = inForm( up ) ? null : parentOf( up );
 		}
 		const moved = up ? list.filter( isBehaviour ) : [];
 		if ( moved.length && ! drawn ) {
