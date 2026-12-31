@@ -159,7 +159,10 @@ export function needed( { property, values, own, roots, apart = false } ) {
 		return false;
 	}
 	if ( INHERITED.has( property ) ) {
-		return said.length > 0 || apart || ! all.every( ( [ w, v ] ) => sameText( rootText( roots?.[ w ], property ), v ) );
+		// The box's own text answers for what the part inherits, except a `normal` line height: the live page gives text the theme's line
+		// height unless a rule on the element, or a setting that reaches it, says `normal`, and the box's text in the draft is neither.
+		const inherits = ( [ w, v ] ) => ! ( 'line-height' === property && 'normal' === v ) && sameText( rootText( roots?.[ w ], property ), v );
+		return said.length > 0 || apart || ! all.every( inherits );
 	}
 	// A clear ground is read only where the live block paints one (lib/part-own-paint.mjs, or the locator's keepInitial).
 	if ( 'background-color' === property && all.some( ( [ , v ] ) => 'transparent' === v ) ) {

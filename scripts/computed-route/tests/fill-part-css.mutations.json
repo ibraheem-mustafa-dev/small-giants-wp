@@ -361,5 +361,11 @@
 		"find": "if ( 'box-shadow' === property && colour ) {",
 		"replace": "if ( false ) {",
 		"why": "a shadow saved with its colour beside it is not seen, so it is written a second time"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "! ( 'line-height' === property && 'normal' === v ) && ",
+		"replace": "",
+		"why": "a normal line height is left to the theme because the draft box draws the word too"
 	}
 ]

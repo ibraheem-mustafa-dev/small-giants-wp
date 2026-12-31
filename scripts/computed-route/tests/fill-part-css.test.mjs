@@ -169,6 +169,14 @@ test( 'typed values as CSS text, what a stylesheet states on a class, and the tw
 	assert.equal( lineDrawn( { property: 'border-style', looks: [], part: 'a', widthHeld: false, own: { 'border-radius': '4px' } } ), false );
 } );
 
+test( 'MUST FAIL: a `normal` line height is written although the draft box round the part draws `normal` too: the live page inherits the theme\'s own', () => {
+	const roots = { 1440: { 'line-height': 'normal', 'font-weight': '400' } };
+	assert.equal( needed( { property: 'line-height', values: { 1440: 'normal' }, own: {}, roots } ), true );
+	// A rule of the block's own stylesheet that says `normal` on the element holds it, and another inherited look matching the box stays inherited.
+	assert.equal( needed( { property: 'line-height', values: { 1440: 'normal' }, own: { 'line-height': 'normal' }, roots } ), false );
+	assert.equal( needed( { property: 'font-weight', values: { 1440: '400' }, own: {}, roots } ), false );
+} );
+
 test( 'a look names the draft elements it was read from and the parts that share one', () => {
 	const i = ( named ) => ( { named, styles: {} } );
 	const [ l, ...more ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [ { part: 'form', property: 'padding', draft: at( null ) }, { part: 'form', property: 'color', state: 'hover' } ] }, live: { form: '.f' }, reads: { form: { 1440: [ i( 'E1' ) ] }, cell: { 375: [ i( 'E1' ), i( 'E2' ) ] }, far: { 1440: [ i( 'E3' ) ] } } } );
