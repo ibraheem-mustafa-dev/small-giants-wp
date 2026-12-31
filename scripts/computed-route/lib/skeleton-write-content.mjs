@@ -12,6 +12,7 @@ import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
 import { absorbedInto } from './skeleton-write-record.mjs';
 import { templateOf, templateOfRecord } from './motion-behaviour-settings.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
+import { weighedParts, weightSettings } from './skeleton-inline-weight.mjs';
 import { alignOwnWords } from './skeleton-text-anchors.mjs';
 import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
 import { REPO } from './skeleton-facts.mjs';
@@ -281,9 +282,10 @@ export function makeContent( ctx ) {
 		}
 		return false;
 	};
+	// `weighed`: the children whose own weight the block holds (weightsOf), so their weight is no loss.
 	// `inRow`: the words are a control's one line (a label, a list link), where an item of its flex row is on no line of its own.
 	const rowItem = ( k ) => /^(?:inline-)?(?:flex|grid)$/.test( m.byKey[ k.parentKey ]?.display ?? '' );
-	const pieceRows = ( e, IH, words, kids = m.kids( e ), inRow = false ) => {
+	const pieceRows = ( e, IH, words, kids = m.kids( e ), inRow = false, weighed = new Set() ) => {
 		const out = [];
 		const whole = wholeOf( e );
 		const visit = ( list ) => list.forEach( ( k ) => {
@@ -292,7 +294,7 @@ export function makeContent( ctx ) {
 				visit( m.kids( k ) );
 				return;
 			}
-			const bold = formatsOf( k ).includes( 'core/bold' );
+			const bold = weighed.has( k.key ) || formatsOf( k ).includes( 'core/bold' );
 			const own = ( IH.ownTypeProps || [] ).filter( ( p ) => ownValue( declared( k )[ p ] ) && declared( k )[ p ] !== declared( e )[ p ] && ! ( bold && 'font-weight' === p ) ).map( ( p ) => `${ p } ${ declared( k )[ p ] }` );
 			const lost = [ ...( ( IH.boxDisplays || [] ).includes( k.display ) && ! ( inRow && rowItem( k ) ) ? [ `its own ${ k.display } line` ] : [] ), ...( ctx.cls?.pill?.( k ) ? [ 'its own painted box' ] : [] ), ...own ];
 			if ( text && lost.length ) {
@@ -310,10 +312,11 @@ export function makeContent( ctx ) {
 	// be read in order); `handover` is what it could not write, `filled` the words the draft's code fills and `formats` the
 	// formats it wrote from a style. `to` ({ block, attr }) is the setting the words go to: a format it does not hold
 	// (lib/inline-text.mjs) and a tag whose look no format draws keep their words and are named by `lostRow`.
-	function inlineWriter( e, words, to ) {
+	function inlineWriter( e, words, to, run = m.kids( e ) ) {
 		const IH = facts.decisions.structural?.inlineHeading || {};
 		const allowed = settingFormats( REPO, to.block, to.attr );
 		const whole = wholeOf( e );
+		const weights = to.weighs && allowed.includes( 'core/bold' ) ? weighedParts( m, run, { keepsBold: ( k ) => formatsOf( k ).includes( 'core/bold' ), skip: ( k ) => whole.has( k ) || wordless( k ) } ) : { keys: new Set(), css: '' };
 		const lost = [];
 		const handover = [];
 		const filled = [];
@@ -390,7 +393,8 @@ export function makeContent( ctx ) {
 			}
 			const said = plain( inner );
 			( IH.lookTags || [] ).includes( kid.tag ) && lost.push( `the <${ kid.tag }> "${ said }"` );
-			const wants = formatsOf( kid );
+			const drawn = formatsOf( kid );
+			const wants = weights.keys.has( kid.key ) && ! drawn.includes( 'core/bold' ) ? [ ...drawn, 'core/bold' ] : drawn;
 			wants.filter( ( f ) => ! allowed.includes( f ) ).forEach( ( f ) => lost.push( `the ${ f.replace( 'core/', '' ) } "${ said }"` ) );
 			const kept = wants.filter( ( f ) => allowed.includes( f ) );
 			kept.includes( 'core/strikethrough' ) && ! formatOfTag( kid.tag ) && formats.push( { key: kid.key, format: FORMAT_TAG[ 'core/strikethrough' ] } );
@@ -409,15 +413,19 @@ export function makeContent( ctx ) {
 			return null === out.value ? inner : `<a href="${ esc( out.value ) }">${ inner }</a>`;
 		}
 		const lostRow = () => ( lost.length ? [ { owner: 'content-page', kind: 'text', detail: `${ to.block } ${ to.attr } holds ${ allowed.length ? `only ${ allowed.map( ( f ) => f.replace( /^\w+\//, '' ) ).join( ', ' ) }` : 'plain words only' }, so ${ lost.join( ', ' ) } in "${ words }" keep${ 1 === lost.length ? 's' : '' } only the words` } ] : [] );
-		return { render, renderAll, handover, filled, formats, lostRow, ownText };
+		return { render, renderAll, handover, filled, formats, lostRow, ownText, weights };
 	}
 	// The row of a text holding words the draft's code fills.
 	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
+	// Whether a block can say what its bold words weigh (its Custom CSS), and the settings that say it on the block of `key`.
+	// `held`: the settings the block already has (lib/skeleton-inline-weight.mjs::weightSettings).
+	const weighs = ( block ) => !! block && attrExists( block, 'sgsCustomCss' );
+	const weightAttrs = ( css, key, held ) => weightSettings( css, `${ surfaceId ?? '' } ${ key }`, held );
 	// An element's own words as runs in document order, between the children that are blocks of their own (`boundary( kid )`):
 	// [ { html, kids, handover, formats } | { key } ], or null when the draft's source cannot be read in order or does not say the
 	// element's words. A run takes the inline children among its words; a glyph or a child never shown sits in neither.
 	// `to`: the setting the runs go to (the text block's own, rules.wrappedWords).
-	const bodyText = () => ( ( block ) => ( { block, attr: block ? skeletonSettings( facts, block ).text : null } ) )( facts.decisions.rules?.wrappedWords?.block );
+	const bodyText = () => ( ( block ) => ( { block, attr: block ? skeletonSettings( facts, block ).text : null, weighs: weighs( block ) } ) )( facts.decisions.rules?.wrappedWords?.block );
 	function wordRuns( e, boundary, to = bodyText() ) {
 		const outer = sourceOf( e );
 		const parts = outer ? topLevel( outer ) : [];
@@ -447,14 +455,14 @@ export function makeContent( ctx ) {
 		}
 		let own = '';
 		for ( const r of out.filter( ( x ) => x.parts ) ) {
-			const made = inlineWriter( e, m.words( e ), to );
+			const made = inlineWriter( e, m.words( e ), to, r.kids );
 			const html = made.render( e, r.parts, r.kids, parts );
 			if ( null === html ) {
 				return null;
 			}
 			own += made.filled.length && ! made.ownText.size ? m.words( e ) : r.parts.map( ( q ) => made.ownText.get( q ) ?? decodeEntities( q.text ?? '' ) ).join( ' ' );
 			const text = html.replace( /\s+/g, ' ' ).replace( /^(?:\s|<br>)+|(?:\s|<br>)+$/g, '' );
-			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), filled: made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [], handover: [ ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids, !! to.inRow ), ...made.handover, ...made.lostRow() ], formats: made.formats } );
+			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), filled: made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [], handover: [ ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids, !! to.inRow, made.weights.keys ), ...made.handover, ...made.lostRow() ], formats: made.formats, weightCss: made.weights.css } );
 		}
 		return bare( own ) === bare( m.words( e ) ) ? out.filter( ( x ) => x.key || x.html ).map( ( { parts: _, ...x } ) => x ) : null;
 	}
@@ -479,7 +487,7 @@ export function makeContent( ctx ) {
 	function inlineContent( e, to ) {
 		const IH = facts.decisions.structural?.inlineHeading || {};
 		const words = String( e.allText ?? m.words( e ) ).replace( /\s+/g, ' ' ).trim();
-		const { renderAll, handover, filled, formats, lostRow } = inlineWriter( e, words, to );
+		const { renderAll, handover, filled, formats, lostRow, weights } = inlineWriter( e, words, to );
 		const outer = sourceOf( e );
 		const html = outer ? renderAll( e, outer ) : null;
 		// The rendered text is kept to ALL_TEXT_CAP characters: a longer element's source matches it as far as it goes. The cut is read from
@@ -487,7 +495,7 @@ export function makeContent( ctx ) {
 		const capped = String( e.allText ?? words ).length >= ALL_TEXT_CAP;
 		if ( null !== html && ( capped ? bare( plain( html ) ).startsWith( bare( words ) ) : bare( plain( html ) ) === bare( words ) ) ) {
 			filled.length && handover.unshift( filledRow( e, words, filled ) );
-			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ) ), ...handover, ...lostRow() ], formats };
+			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ), undefined, false, weights.keys ), ...handover, ...lostRow() ], formats, weightCss: weights.css };
 		}
 		const imgs = [];
 		const walk = ( x ) => m.kids( x ).forEach( ( k ) => ( 'img' === k.tag ? imgs.push( k ) : walk( k ) ) );
@@ -588,10 +596,11 @@ export function makeContent( ctx ) {
 		const t = m.words( e );
 		if ( top.inline && m.kids( e ).length ) {
 			const { text: textAttr } = skeletonSettings( facts, block );
-			const r = inlineContent( e, { block, attr: textAttr } );
+			const r = inlineContent( e, { block, attr: textAttr, weighs: weighs( block ) } );
 			textAttr && ( a[ textAttr ] = r.html );
 			textAttr && Object.assign( a, timeTextAttrs( block, e, r.html ) );
-			return { a: { ...a, ...( top.attributes || {} ) }, handover: r.handover, formats: r.formats ?? [] };
+			const set = { ...a, ...( top.attributes || {} ) };
+			return { a: { ...set, ...weightAttrs( r.weightCss, e.key, set ) }, handover: r.handover, formats: r.formats ?? [] };
 		}
 		if ( facts.wrapperShells.includes( block ) ) {
 			a.tagName = ( enumOf( block, 'tagName' ) || [] ).includes( e.tag ) ? e.tag : 'div';
@@ -787,5 +796,5 @@ export function makeContent( ctx ) {
 		}
 		return out;
 	}
-	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, wordRuns, settingText, oneLook };
+	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, wordRuns, weightAttrs, settingText, oneLook };
 }

@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-inline-weight.mjs",
+		"find": "around < 350 ? 400 : around < 550 ? 700 : Math.max( around, 900 )",
+		"replace": "700",
+		"why": "a bold tag is taken to draw 700 whatever stands round it"
+	},
+	{
+		"file": "lib/skeleton-inline-weight.mjs",
+		"find": "heavier && own !== bolder( around ) ? own : null",
+		"replace": "heavier ? own : null",
+		"why": "a rule is written where the tag already draws the weight"
+	},
+	{
+		"file": "lib/skeleton-inline-weight.mjs",
+		"find": "'a' === k.tag ? null : drawnWeight( k )",
+		"replace": "drawnWeight( k )",
+		"why": "a link is weighed"
+	},
+	{
+		"file": "lib/skeleton-inline-weight.mjs",
+		"find": "new Set( read ).size === 1",
+		"replace": "new Set( read ).size > 0",
+		"why": "a weight that changes with the width is written as one"
+	},
+	{
+		"file": "lib/skeleton-inline-weight.mjs",
+		"find": "! one && ! parts.every( ( p ) => p.direct )",
+		"replace": "false",
+		"why": "a nested part is counted by a place it does not hold"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const bold = weighed.has( k.key ) || formatsOf",
+		"replace": "const bold = formatsOf",
+		"why": "a weight the block holds is still reported lost"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "to.weighs && allowed.includes( 'core/bold' )",
+		"replace": "allowed.includes( 'core/bold' )",
+		"why": "a control's label takes a tag whose weight nothing states"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "...weightAttrs( r.weightCss, e.key, set )",
+		"replace": "",
+		"why": "the tag is written and its weight is not"
+	}
+]

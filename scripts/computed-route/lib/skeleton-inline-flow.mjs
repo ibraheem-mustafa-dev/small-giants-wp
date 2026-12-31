@@ -175,7 +175,7 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 			continue;
 		}
 		flush();
-		const attributes = { [ text ]: run.html, ...w.timeTextAttrs( held, e, run.html ) };
+		const attributes = { [ text ]: run.html, ...w.timeTextAttrs( held, e, run.html ), ...w.weightAttrs( run.weightCss, `${ e.key } ${ out.length }` ) };
 		out.push( { ...( heading || cite ? base( e, held, attributes ) : { name: held, attributes, innerBlocks: [] } ), ...( run.filled.length + run.handover.length ? { handover: [ ...run.filled, ...run.handover ] } : {} ) } );
 		run.kids.filter( ( k ) => ! m.isPart( k ) ).forEach( ( k ) => {
 			ctx.w.record( k, { action: 'absorbed', reason: `drawn by ${ held }: ${ why }`, confidence: 1, candidates: [], rule: 'drawsChildren', into: e.key } );
