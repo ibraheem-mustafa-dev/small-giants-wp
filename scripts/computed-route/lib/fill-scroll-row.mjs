@@ -15,6 +15,7 @@
 //   the rows the two settings paint (grid-auto-flow, grid-auto-columns, overflow-x, and the `x mandatory` snap) are settled,
 //   each at a tier where the draft is not a row only when its value is the block's default paint there (the snap type also when the box does not scroll there). Returns the settings written.
 import { defaultPaint } from './fill-prop.mjs';
+import { rowControls } from './fill-row-controls.mjs';
 import { blockSchema } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
@@ -109,7 +110,7 @@ function rowDrag( st, rec, ref ) {
 export function scrollRow( st, rec, ref, cal ) {
 	const dragged = rowDrag( st, rec, ref );
 	// The bar's rule comes last: it is read against the row switch the settings pass saved.
-	return [ ...dragged, ...rowSettings( st, rec, ref, cal ), ...hiddenBar( st, rec, ref ) ];
+	return [ ...dragged, ...rowSettings( st, rec, ref, cal ), ...hiddenBar( st, rec, ref ), ...rowControls( st, rec, ref ) ];
 }
 
 // A box of items in one line that slides sideways: it scrolls on x, and snaps along x, is a flex row that does not wrap, or

@@ -5747,6 +5747,262 @@
    "accepted": "proved on sgs/testimonial-slider"
   },
   {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "height"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "min-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
+   "setting": "dotSize",
+   "part": "sgs-container__dot::before",
+   "props": [
+    "width"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-container.sgs-container .sgs-container__dot::before",
+   "kind": "value",
+   "unproved": "script-built-part",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "13px"
+    }
+   ],
+   "accepted": "proved on sgs/testimonial-slider"
+  },
+  {
    "setting": "flexDirection",
    "part": "sgs-container__inner",
    "props": [
@@ -14623,6 +14879,130 @@
    []
   ],
   [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "height"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "height"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "height"
+   ],
+   null,
+   []
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-height"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-height"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-height"
+   ],
+   null,
+   []
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-width"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-width"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "min-width"
+   ],
+   null,
+   []
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "width"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "width"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotSize",
+   "sgs-container__dot::before",
+   [
+    "width"
+   ],
+   null,
+   []
+  ],
+  [
    "flexDirection",
    "sgs-container__inner",
    [
@@ -19246,6 +19626,78 @@
    "cause": "script-built-part"
   },
   {
+   "fp": "69181d34cb876ac0",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "d1238f535ea91b6e",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "b0b1fc756a0cb21b",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "477bf5a1b594210b",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "760e471458b5a93d",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "0bca2bfeebf94827",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "df7509b7e0f74947",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "56b2ad9ee8ea6962",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "a743f00121bd2eb1",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "62ffeab407b95271",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "e03365d8c2bcb0df",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
+   "fp": "a5222e8dc0ecf458",
+   "v": "blind",
+   "kind": "value",
+   "cause": "script-built-part"
+  },
+  {
    "fp": "8f9d99cb8b0f43bf",
    "v": "proved",
    "kind": "value"
@@ -21006,6 +21458,7 @@
    "backgroundSvgTextShadow",
    "backgroundTileSize",
    "bgSvgContent",
+   "dotButtonSize",
    "hoverAsCard",
    "pinBelowHeader",
    "pinGap",
@@ -21072,14 +21525,6 @@
    },
    {
     "setting": "arrowPosition",
-    "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
-   },
-   {
-    "setting": "dotSize",
-    "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
-   },
-   {
-    "setting": "dotButtonSize",
     "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
    }
   ],
@@ -22187,10 +22632,10 @@
    "reach:assets/css/wc-classic-kept.css": "60c44c96a2bb9aeb",
    "reach:src/shared/carousel/arrows-row.css": "70bfee5f42a32a14",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
-   "fixture-entry": "03c61404a0b8d6c9",
+   "fixture-entry": "eb7e896a7c3f3381",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "474a4c7e10b55c62",
+  "outputs": "88351ec1edb1a61a",
   "theme": "0f682abab21d0106",
   "classes": [
    "has-global-padding",
@@ -22502,6 +22947,7 @@
    "sgs-container-22b8c780",
    "sgs-container-22b97dc6",
    "sgs-container-22e80a30",
+   "sgs-container-22e83e46",
    "sgs-container-232db365",
    "sgs-container-2331c69d",
    "sgs-container-234b5396",
@@ -22560,6 +23006,7 @@
    "sgs-container-2c4c3865",
    "sgs-container-2cbf83ad",
    "sgs-container-2ccc02cc",
+   "sgs-container-2cf067e3",
    "sgs-container-2cf82d09",
    "sgs-container-2d2a5429",
    "sgs-container-2d3c8ff2",
@@ -22828,6 +23275,7 @@
    "sgs-container-54f08623",
    "sgs-container-5546a599",
    "sgs-container-558ca366",
+   "sgs-container-559449fd",
    "sgs-container-55b0d771",
    "sgs-container-55d26589",
    "sgs-container-55e19c1f",
@@ -23106,6 +23554,7 @@
    "sgs-container-8264b9a9",
    "sgs-container-830c365a",
    "sgs-container-832c779c",
+   "sgs-container-834256ee",
    "sgs-container-835a1ba4",
    "sgs-container-83c9d134",
    "sgs-container-83da0159",
@@ -23383,6 +23832,7 @@
    "sgs-container-ae4a4dee",
    "sgs-container-ae532136",
    "sgs-container-ae571689",
+   "sgs-container-ae58dd5e",
    "sgs-container-ae77ef6f",
    "sgs-container-ae915a74",
    "sgs-container-aeebcf67",
@@ -23563,6 +24013,7 @@
    "sgs-container-cb5f1dd7",
    "sgs-container-cb6ce40b",
    "sgs-container-cbaa9387",
+   "sgs-container-cc0eccf3",
    "sgs-container-cc67e05c",
    "sgs-container-cc922a6b",
    "sgs-container-cccef377",
@@ -23644,6 +24095,7 @@
    "sgs-container-d804bd93",
    "sgs-container-d822b151",
    "sgs-container-d8322b90",
+   "sgs-container-d8327608",
    "sgs-container-d8361cfc",
    "sgs-container-d84fed1b",
    "sgs-container-d851db81",
@@ -23830,6 +24282,7 @@
    "sgs-container-f1bddc30",
    "sgs-container-f1e3041b",
    "sgs-container-f1eb19a3",
+   "sgs-container-f1fed999",
    "sgs-container-f232c850",
    "sgs-container-f25484bd",
    "sgs-container-f2b78f51",
@@ -24183,6 +24636,7 @@
    "sgs-cst-22b8c780",
    "sgs-cst-22b97dc6",
    "sgs-cst-22e80a30",
+   "sgs-cst-22e83e46",
    "sgs-cst-232db365",
    "sgs-cst-2331c69d",
    "sgs-cst-234b5396",
@@ -24241,6 +24695,7 @@
    "sgs-cst-2c4c3865",
    "sgs-cst-2cbf83ad",
    "sgs-cst-2ccc02cc",
+   "sgs-cst-2cf067e3",
    "sgs-cst-2cf82d09",
    "sgs-cst-2d2a5429",
    "sgs-cst-2d3c8ff2",
@@ -24509,6 +24964,7 @@
    "sgs-cst-54f08623",
    "sgs-cst-5546a599",
    "sgs-cst-558ca366",
+   "sgs-cst-559449fd",
    "sgs-cst-55b0d771",
    "sgs-cst-55d26589",
    "sgs-cst-55e19c1f",
@@ -24787,6 +25243,7 @@
    "sgs-cst-8264b9a9",
    "sgs-cst-830c365a",
    "sgs-cst-832c779c",
+   "sgs-cst-834256ee",
    "sgs-cst-835a1ba4",
    "sgs-cst-83c9d134",
    "sgs-cst-83da0159",
@@ -25064,6 +25521,7 @@
    "sgs-cst-ae4a4dee",
    "sgs-cst-ae532136",
    "sgs-cst-ae571689",
+   "sgs-cst-ae58dd5e",
    "sgs-cst-ae77ef6f",
    "sgs-cst-ae915a74",
    "sgs-cst-aeebcf67",
@@ -25244,6 +25702,7 @@
    "sgs-cst-cb5f1dd7",
    "sgs-cst-cb6ce40b",
    "sgs-cst-cbaa9387",
+   "sgs-cst-cc0eccf3",
    "sgs-cst-cc67e05c",
    "sgs-cst-cc922a6b",
    "sgs-cst-cccef377",
@@ -25325,6 +25784,7 @@
    "sgs-cst-d804bd93",
    "sgs-cst-d822b151",
    "sgs-cst-d8322b90",
+   "sgs-cst-d8327608",
    "sgs-cst-d8361cfc",
    "sgs-cst-d84fed1b",
    "sgs-cst-d851db81",
@@ -25511,6 +25971,7 @@
    "sgs-cst-f1bddc30",
    "sgs-cst-f1e3041b",
    "sgs-cst-f1eb19a3",
+   "sgs-cst-f1fed999",
    "sgs-cst-f232c850",
    "sgs-cst-f25484bd",
    "sgs-cst-f2b78f51",

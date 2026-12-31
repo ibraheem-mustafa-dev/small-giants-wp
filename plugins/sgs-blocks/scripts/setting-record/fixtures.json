@@ -1797,6 +1797,22 @@
 				}
 			}
 		},
+		"values": {
+			"dotSize": [
+				{
+					"desktop": "37px",
+					"tablet": "23px",
+					"mobile": "13px"
+				}
+			],
+			"dotButtonSize": [
+				{
+					"desktop": "37px",
+					"tablet": "23px",
+					"mobile": "13px"
+				}
+			]
+		},
 		"familyPreconditions": {
 			"arrow": {
 				"scrollArrows": true,

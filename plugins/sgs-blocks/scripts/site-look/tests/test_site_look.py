@@ -251,6 +251,13 @@ def test_container_is_a_nested_section(tmp_path):
     assert '' in look['elements'] and not any(p.startswith('.sgs-container__inner > .sgs-container') for p in look['elements'])
 
 
+def test_a_scrolling_rows_dots_are_in_the_look(tmp_path):
+    """MUST FAIL with SITE_LOOK_MUTATE=scroll-row-dots: the front-end script builds a sideways row's dot buttons, so the
+    server's print holds an empty group and a draft's dots would have no element to be read against."""
+    look = build(tmp_path, 'container')
+    assert '.sgs-container__scroll-nav > .sgs-container__dots > .sgs-container__dot:nth-of-type(2)' in look['conditionalParts']
+
+
 def test_open_item_carries_its_attribute(tmp_path):
     # SITE_LOOK_MUTATE=path-attrs must fail: the accordion fixture saves its first item open, and a rule of the site's CSS
     # tests [open], so the look records it on that item only (the route's unit pairing reads which child is open from it).

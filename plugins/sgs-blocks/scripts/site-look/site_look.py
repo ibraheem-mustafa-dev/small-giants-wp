@@ -524,6 +524,8 @@ def settle(page, res: dict) -> None:
         page.cascade = C.Cascade(page.soup, page.rules, page.held)
         page.memo, page.raw_memo = {}, {}
     overlay_scroll(page)
+    if 'scroll-row-dots' not in MUTATE:
+        scroll_row_dots(page)
 
 
 def overlay_scroll(page) -> None:
@@ -543,6 +545,30 @@ def overlay_scroll(page) -> None:
     for el, static in zip(hits, statics):
         el.append(page.soup.new_tag('div', attrs={'class': 'sgs-overlay-scroll__thumb', 'aria-hidden': 'true', 'hidden': ''}))
         el['class'] = list(el.get('class', [])) + ['sgs-overlay-scroll'] + (['sgs-overlay-scroll--relative'] if static else [])
+    page.cascade = C.Cascade(page.soup, page.rules, page.held)
+    page.memo, page.raw_memo = {}, {}
+
+
+def scroll_row_dots(page) -> None:
+    """What src/shared/scroll-row-controls/index.js builds once a sideways row scrolls: the server prints the dot group
+    empty and the script adds one button per resting position, the first marked current. Two are added (the current one
+    and a resting one), so the look has an element for each dot look a draft row is read against."""
+    import cascade as C
+    groups = [g for g in page.soup.select('.sgs-container__scroll-nav .sgs-container__dots') if not g.find(True)]
+    if not groups:
+        return
+    js = RN.read_same(PLUGIN / 'src' / 'shared' / 'scroll-row-controls' / 'index.js').decode('utf-8')
+    built = re.search(r"dot\.className = '([^']+)'", js)
+    current = re.findall(r"classList\.toggle\(\s*'([^']+)',\s*i === active", js)
+    if not built or not current:
+        raise RuntimeError('scroll-row-controls/index.js no longer builds its dots as the look reads them')
+    for group in groups:
+        for i in range(2):
+            attrs = {'type': 'button', 'class': built.group(1).split() + (current if i == 0 else []),
+                     'aria-label': group.get('data-sgs-dot-label', 'Go to position %d').replace('%d', str(i + 1))}
+            if i == 0:
+                attrs['aria-current'] = 'true'
+            group.append(page.soup.new_tag('button', attrs=attrs))
     page.cascade = C.Cascade(page.soup, page.rules, page.held)
     page.memo, page.raw_memo = {}, {}
 

@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-scroll-row.mjs",
+		"find": "...rowControls( st, rec, ref )",
+		"replace": "...[]",
+		"why": "the row's controls get nothing beyond the look settings"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "px( above + ROW_CLEARANCE )",
+		"replace": "px( above )",
+		"why": "the bar sits under the row's own negative margin"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "space >= 1 && decls.push",
+		"replace": "false && decls.push",
+		"why": "a full-bleed row's bar runs to the screen edges"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "dotsEnd <= prev.x",
+		"replace": "true",
+		"why": "dots move before the arrows whatever the draft's order"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "undefined !== l.declared?.[ property ]",
+		"replace": "false",
+		"why": "a hover shadow the draft declares is replaced by the resting one"
+	}
+]
