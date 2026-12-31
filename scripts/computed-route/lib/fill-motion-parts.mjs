@@ -90,17 +90,14 @@ export function writePartMotion( { n, list, doc, pending, out, where, holder, md
 		const gap = ( r, what ) => out.unmapped.push( { ...where, property: 'motion', value: r.id, reason: `framework gap: ${ what } on the part ${ selector } of the content the draft's code puts into this element` } );
 		const loops = group.filter( ( r ) => 'effect' === classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } ).kind );
 		const unprinted = partNotPrinted( { block: n.name, slot: selector } );
-		// A hero's and a logo's SVG parts are animated by their own setting, loops and entrances alike, which the apply stage
-		// writes from the same records; the motion document never holds them too.
-		if ( unprinted && ( 'sgs/hero' === n.name || LOGO_INLINE[ n.name ] ) ) {
-			for ( const r of group ) {
-				used.push( r.id );
-				out.notes.push( { ...where, text: `${ r.id }: ${ unprinted }; the block's SVG part setting animates it (apply stage)` } );
-			}
-			left.push( ...loops );
-			continue;
-		}
 		for ( const r of loops ) {
+			// A hero's and a logo's SVG parts are animated by their own setting, which the apply stage writes from the same records.
+			if ( unprinted && ( 'sgs/hero' === n.name || LOGO_INLINE[ n.name ] ) ) {
+				used.push( r.id );
+				left.push( r );
+				out.notes.push( { ...where, text: `${ r.id }: ${ unprinted }; the block's SVG part setting animates it (apply stage)` } );
+				continue;
+			}
 			if ( unprinted ) {
 				gap( r, `an endless animation no Custom CSS rule can hold (${ unprinted })` );
 				continue;

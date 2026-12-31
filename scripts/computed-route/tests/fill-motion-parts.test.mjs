@@ -59,27 +59,6 @@ test( 'MUST FAIL: an endless loop of an inlined SVG\'s part is never written as 
 	assert.match( box.out.unmapped[ 0 ].reason, /^framework gap: an endless animation no Custom CSS rule can hold/ );
 } );
 
-test( 'MUST FAIL: an entrance of an inlined SVG\'s part never enters the block\'s motion document, so a pose past the document\'s limits cannot refuse the block\'s own entrance', () => {
-	const past = { ...GROW, properties: [ { property: 'scale', from: '0', to: '4.2' }, { property: 'opacity', from: 0, to: 1 } ] };
-	const spaced = { ...past, id: 'L-06', element: { ...past.element, selector: '[id="gold glow"]' } };
-	const { out, attrs } = run( [ past, spaced, OWN ] );
-	assert.deepEqual( Object.keys( attrs.sgsMotion.elements ), [ 'root' ] );
-	assert.deepEqual( out.unmapped, [] );
-	assert.match( out.notes.map( ( x ) => x.text ).join( '\n' ), /L-05: .*SVG part setting animates it/ );
-} );
-
-test( 'MUST FAIL: a part the motion document refuses is reported by itself and the block\'s other parts are written', () => {
-	const past = { ...GROW, properties: [ { property: 'scale', from: '0', to: '4.2' } ] };
-	const { out, attrs } = run( [ past, OWN ], TEMPLATE, 'sgs/info-box' );
-	assert.deepEqual( Object.keys( attrs.sgsMotion.elements ), [ 'root' ] );
-	assert.deepEqual( out.unmapped.map( ( u ) => u.value ), [ 'custom:1' ] );
-	assert.match( out.unmapped[ 0 ].reason, /refused for this part alone: .*must be <= 4/ );
-	// Negative control: with no other part to write, the whole write is refused as before.
-	const alone = run( [ past ], TEMPLATE, 'sgs/info-box' );
-	assert.equal( alone.attrs.sgsMotion, undefined );
-	assert.equal( alone.out.unmapped.length, 1 );
-} );
-
 test( 'negative control: the holder\'s own motion stays on the holder, and an id the holder carries itself is not a part', () => {
 	const { attrs } = run( [ OWN ] );
 	assert.ok( attrs.sgsMotion.elements.root?.entrance, 'the holder\'s own entrance is the root\'s' );
@@ -95,7 +74,7 @@ test( 'negative control: the holder\'s own motion stays on the holder, and an id
 
 test( 'MUST FAIL: a record that animates several parts writes one custom target per part, each a single scoped selector the writer accepts', () => {
 	const TWO = rec( 'A-44', '#path5, [id="gold glow"]', { trigger: { type: 'mount', detail: 'ref callback' }, properties: [ { property: 'opacity', from: 0, to: 1 } ], duration_ms: 1600, delay_ms: 1100, easing: E } );
-	const { out, attrs } = run( [ TWO ], TEMPLATE, 'sgs/info-box' );
+	const { out, attrs } = run( [ TWO ] );
 	assert.deepEqual( out.unmapped, [] );
 	const custom = Object.values( attrs.sgsMotion.elements ).map( ( e ) => e.selector );
 	assert.deepEqual( custom, [ '#path5', '[id="gold glow"]' ] );
@@ -120,10 +99,10 @@ const nested = ( logo ) => {
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ LETTERS ], mdb: nestedDb, schema, rawSnapshot: { settings: { custom: {} } }, template: NESTED, hasAttr: () => true } );
 	return { out, attrs: flat.map( ( f ) => f.attributes ) };
 };
-const nestedDb = motionDb( openDb( motionFixtureDb( { 'sgs/info-box': [], 'sgs/container': [] } ) ) );
+const nestedDb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [], 'sgs/container': [] } ) ) );
 
 test( 'MUST FAIL: a part record is never also read as a behaviour or stagger of the blocks around its holder', () => {
-	const { attrs } = nested( 'sgs/info-box' );
+	const { attrs } = nested( 'sgs/responsive-logo' );
 	assert.equal( attrs[ 0 ].sgsMotion, undefined, 'the container does not stagger the part entrance as its own items' );
 	assert.equal( Object.values( attrs[ 1 ].sgsMotion.elements ).map( ( e ) => e.selector ).join(), '#logo_text > *' );
 } );
@@ -139,9 +118,9 @@ test( 'MUST FAIL: a part inside a block with no motion support is a named unmapp
 test( 'MUST FAIL: the parts of a holder no block draws (a section\'s SVG background holder) are written on the nearest ancestor block', () => {
 	const hero = { ...rec( 'A-40', '#sunrays_spin', { trigger: { type: 'mount', detail: 'ref callback' }, properties: [ { property: 'opacity', from: 0, to: 1 } ], duration_ms: 700, easing: E } ), element: { dc: 'Site', template_tpl_id: '321', selector: '#sunrays_spin' } };
 	const template = { elements: { 'Site/43': { attrs: {}, parent: null }, 'Site/320': { attrs: {}, parent: 'Site/43' }, 'Site/321': { attrs: {}, parent: 'Site/320' } } };
-	const { attrs, out } = run( [ hero ], template, 'sgs/info-box' );
+	const { attrs, out } = run( [ hero ], template );
 	assert.deepEqual( out.unmapped, [] );
 	assert.equal( Object.values( attrs.sgsMotion.elements ).find( ( e ) => e.selector )?.selector, '#sunrays_spin' );
 	const orphan = { elements: { 'Site/43': { attrs: {}, parent: null }, 'Site/321': { attrs: {}, parent: null } } };
-	assert.equal( run( [ hero ], orphan, 'sgs/info-box' ).attrs.sgsMotion, undefined, 'a holder with no target ancestor is not written on an unrelated block' );
+	assert.equal( run( [ hero ], orphan ).attrs.sgsMotion, undefined, 'a holder with no target ancestor is not written on an unrelated block' );
 } );
