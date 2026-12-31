@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { validate } from '../lib/ledger.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { hashTree } from '../../parity/lib/draft-cache.mjs';
+import { loadClientData } from '../lib/apply-chrome-data.mjs';
 import { draftRuling, readDraftText, ruleDraftText, splitRuled } from '../../parity/lib/text-colour-ruling.mjs';
 
 const SCRIPTS = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
@@ -133,4 +134,18 @@ test( 'a compared row of words is agreed only where the page shows the colour th
 	const row = ( kind, what, clone ) => ( { kind, what, draft: 'rgb(107, 101, 94)', clone } );
 	const rows = [ row( 'words', 'colour', 'rgb(20, 20, 20)' ), row( 'words', 'colour', 'rgb(0, 0, 0)' ), row( 'box', 'border', 'rgb(20, 20, 20)' ) ];
 	assert.deepStrictEqual( splitRuled( rows, entries ).agreed, [ rows[ 0 ] ] );
+} );
+
+test( 'a record saved under build/ before the ruling is ruled as it is read, token names included', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'ruled-record-' ) );
+	const site = path.join( repo, 'sites', 'a-client' );
+	for ( const dir of [ 'handoff/tokens', 'build/qa', 'build/skeleton' ] ) {
+		fs.mkdirSync( path.join( site, dir ), { recursive: true } );
+	}
+	fs.writeFileSync( path.join( site, 'handoff', 'tokens', 'colours.css' ), ':root{--text-3:#77716A}' );
+	fs.writeFileSync( path.join( site, 'build', 'qa', 'divergences.json' ), JSON.stringify( [ { id: 'B-1', property: 'text-colour', node: '*', textColour: { notCopied: [ '#77716A' ], written: '#141414' } } ] ) );
+	fs.writeFileSync( path.join( site, 'build', 'skeleton', 'home.inventory.json' ), JSON.stringify( { elements: [ { attrs: { style: 'color:var(--text-3);border-color:var(--text-3)' }, resolved: { 1440: { color: 'rgb(119, 113, 106)' } } } ] } ) );
+	const [ element ] = loadClientData( repo, 'a-client' ).inventory;
+	assert.equal( element.attrs.style, 'color:#141414;border-color:var(--text-3)' );
+	assert.equal( element.resolved[ 1440 ].color, '#141414' );
 } );

@@ -160,17 +160,20 @@ export function ruleDraftText( text, file, rule ) {
 	return ruleRecords( data, rule ) ? JSON.stringify( data, null, 2 ) : declared;
 }
 
-// The draft folder a file stands in: the nearest one above it with a site register beside it.
+// The draft folder that rules a file: the nearest folder above it with a site register beside it, or that folder's `handoff`
+// sibling (a record saved under `build/` from the draft holds the draft's own colours and token names).
 const folderOf = ( file, deep = 3 ) => {
 	for ( let dir = path.dirname( path.resolve( file ) ); deep--; dir = path.dirname( dir ) ) {
 		if ( fs.existsSync( registerOf( dir ) ) ) {
-			return dir;
+			const handoff = path.join( dir, '..', 'handoff' );
+			return fs.existsSync( handoff ) ? handoff : dir;
 		}
 	}
 	return null;
 };
 
-// A draft source file's text as every reader takes it. Use it for any draft file read off disk (never fs.readFileSync).
+// A draft source file's text as every reader takes it. Use it for any draft file read off disk (never fs.readFileSync), and for
+// a saved record of the draft whose colours a writer takes, so a record saved before a ruling is ruled as it is read.
 export function readDraftText( file ) {
 	const folder = folderOf( file );
 	const text = fs.readFileSync( file, 'utf8' );

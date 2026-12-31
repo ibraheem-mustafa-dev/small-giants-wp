@@ -208,7 +208,7 @@ export function loadFacts( client, { repo = REPO, folder = path.join( repo, 'sit
 	}
 	let record;
 	try {
-		record = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+		record = JSON.parse( readDraftText( file ) );
 	} catch ( e ) {
 		throw new InvalidRecordError( `${ path.relative( repo, file ) } does not parse (${ e.message }); run intake again` );
 	}

@@ -341,7 +341,7 @@ export async function fillSurface( o ) {
 		// The skeleton inventory beside the skeleton: the draft rendered on this surface (the list pass reads a loop's copies
 		// from it) and the place of each slot's draft element (a part drawn outside its block's).
 		const invFile = o.skeleton.replace( /\.skeleton\.json$/, '.inventory.json' );
-		const inventory = invFile !== o.skeleton && fs.existsSync( invFile ) ? JSON.parse( fs.readFileSync( invFile, 'utf8' ) ) : null;
+		const inventory = invFile !== o.skeleton && fs.existsSync( invFile ) ? JSON.parse( readDraftText( invFile ) ) : null;
 		// The parts no draftSlots finder names, from the one deriver (lib/part-derive.mjs::deriveTargets): the shop parts' located elements,
 		// then what the block's own markup places inside the node's draft element (a drawing, the content band, the element its children
 		// render in).
