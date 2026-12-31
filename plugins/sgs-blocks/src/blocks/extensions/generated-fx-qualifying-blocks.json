@@ -242,6 +242,27 @@
 		"surface-treatment",
 		"wave-gradient"
 	],
+	"sgs/form": [
+		"ambient-float",
+		"cursor-field",
+		"curtain",
+		"follow-pointer",
+		"generative-background",
+		"glare",
+		"grid-dots",
+		"ken-burns",
+		"lottie",
+		"magnet",
+		"morph",
+		"motion-path",
+		"parallax",
+		"particles",
+		"ripple",
+		"scroll-progress",
+		"scrub",
+		"sheen",
+		"wave-gradient"
+	],
 	"sgs/form-field-consent": [
 		"ambient-float",
 		"curtain",

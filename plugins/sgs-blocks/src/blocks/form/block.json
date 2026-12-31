@@ -74,6 +74,10 @@
 				}
 			},
 			"motionItems": "formField",
+			"fx": {
+				"motionSurface": true,
+					"_comment_motionSurface": "The form draws its own buttons, each a motion target, so the Effects panel offers their effects as it does for sgs/button."
+			},
 			"motion": {
 				"states": [
 					"invalid",
