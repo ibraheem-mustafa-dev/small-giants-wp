@@ -10,11 +10,11 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2026-12-31, 18:15):** Bean has not agreed the changed fixes; nothing held is joined, no clone started. Record `.claude/causes/2026-12-31-foundations.json` was given to Bean; their answer changed numbers 2 (send button) and 3 (button tokens), so both are rewritten, verified and proposed again. Everything, final round included, is being made ready in `A:/sgs-tmp/b30/found/cand` (not pushed) so that the yes leads straight to push and clone. No clone before the "Radeon 7900 XTX local AI" session answers a message. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2026-12-31, 18:00):** Bean has not agreed the changed fixes; nothing held is joined, no clone started. Record `.claude/causes/2026-12-31-foundations.json` was given to Bean; their answer changed numbers 2 (send button) and 3 (button tokens), so both are rewritten, verified and proposed again. Everything, final round included, is being made ready in `A:/sgs-tmp/b30/found/cand` (not pushed) so that the yes leads straight to push and clone. No clone before the "Radeon 7900 XTX local AI" session answers a message. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
-## The foundations (31 December, 18:15)
+## The foundations (31 December, 18:00)
 
 Bean's rulings: no decision about a part may be made at desktop width only (settings are responsive, and where one is not, the draft's value is the same at that width anyway); animation numbers come from the handoff, and where it has a blind spot from the browser's own animation CSS for that instance, never from timing; a button's look comes from the button tokens; Continue stays on the list; the reading must be as deep for icons, typed symbols, pictures and form boxes as for words. After the clone: save, push, stop helpers, message the "Radeon 7900 XTX local AI" session and wait for it.
 

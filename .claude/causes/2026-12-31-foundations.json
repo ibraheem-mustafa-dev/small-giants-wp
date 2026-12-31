@@ -1,6 +1,7 @@
 {
  "title": "The foundations behind the changed fixes: what the cloning tool reads and what it assumed (31 December)",
  "bean": [
+  "The points regarding the form 'block' are concerning because it is a cpt as well as a block so the form block is made out of many other blocks which may either have their settings live in the form block or in themselves. You mentioned the send button has switched to the form block but im pretty sure its switched to the form submit block (or a name that's similar), same thing with line height, should it be set in the form block or in the relevant child block?\nFor button tokens im not too sure here, firstly I'm wondering if there's a good reason for the primary preset to have those 2 width padding settings for different pages/contexts, is that normal and does it seem intentional or does it seem like a mistake?\nAlso, why is there this list of blocks/parts that can have these effects which isn't in sync with the actual blocks? If it exists it should be generated/updated dynamically like how we reseed the tables and recalibrate after updating blocks.\nAnd, if it makes more sense for there to only be 1 width wouldn't the first issue be with the token file not being explicit and then the 2nd thing is that, it does actually make sense why the homepage would dictate it because that's the first page that's designed so if there's a mistake it'd have to be with the others that come after. \nAlso, is there any preference between the 2 widths? And, lastly if we can have a range of widths for one preset then why can't we just measure them normally like any other block and then change the values for the specific settings that have any differences compared to its preset",
   "Not a huge fan of your solutions still\n4- check if the handoff schema covers everything it needs to or if we do still need a per instance check on any blindspots- if so, then you can make sure it reads the animation css rather than timing it.\n5. I wasn't asking about any of this measurement stuff you're going on about. The handoff files in the website folders should have a token file with button presets, the primary button should have its own preset visual settings already laid out in that file or does it not explicitly mention a specific side padding?\n2. This desktop only mechanism should never be the case because our settings are mostly responsive and even in the odd case that they're not it won't change anything since the draft value won't be different at that width either, right?\n1. I feel like this might also be missing the mark and might be even deeper than just text, doesn't this shallow reading affect other types of blocks too, like maybe images, icons etc or other types of content. Like how I've seen the issues with the arrows and accordion symbols in mamas struggle to get cloned accurately because for some reason because it wasn't an icon in the draft and was technically text it just ignored all of the css and stuff even though it was there and the settings were there.\nAlso, why is it still taking so long? Are you testing it so that the fixes are guaranteed to  work on the clone and that they don't cause regression?",
   "Just looking at your response to my points - You shouldn't have dropped point 5 is the difference exists especially since the look should really all be set via our button tokens so its important that we figure out the reason that its not matching and also some of these root causes are bizarre and very concerning- My main issue is that why are we skipping per width checks on stuff here when it is supposed to be a universal mechanism that we check for any per width rules and make sure that they're applied either through per device settings, per device visibility settings, a setting that can set a breakpoint at a custom width or custom CSS? why are we timing stuff instead of just reading the css and our animation schema files from the handoff files? Why are we not taking line height or for that matter any css variable from a 'box'? When our text blocks have box properties and our container blocks allow for setting text styles also like line height so the match should have been made either way, i don't understand why we just drop it. What setting is missing from the issue in point 6's images in the clone which caused the odd size in the clone when it didn't exist in the draft? Point 7 is an awesome solution that i love but we need to make sure that it's 100% accurate everywhere this gets applied rather than just here because this definitely has potential to cause issues everywhere else. Point 9's root cause and fix are totally undetermined still. Some of these issues are literally caused by issues that are foundational to the cloning pipeline.\n/sgs-wp-engine /brainstorming",
   "Wth, this is absolutely awful. This has turned into a never ending staircase, how incompetent!!!\nI don't believe that it should be like this, fixing the same issues in different places over and over again but it takes so much damn time and tokens. I've already used up a quarter of my weekly limit in one night and not all of that was you but a huge amount was for sure.\nWasn't \nAlso, wasn't point 3 already the case? You brought it up because it was different to the draft and I said to leave it like that because it looked better in our cloned version than the draft version. When was point 5 ever an issue, I've never noticed that, also how many of those are actual real issues or are they guesses and you're supposed to present the root cause and universal solutions to me"
@@ -17,7 +18,11 @@
   "P9": "What setting is missing in point 6's images, which caused the odd size when it did not exist in the draft?",
   "P10": "Point 7 needs to be 100% accurate everywhere it is applied",
   "P11": "Point 9's root cause and fix are totally undetermined still",
-  "P12": "Present the root causes and universal solutions; some are foundational to the cloning pipeline"
+  "P12": "Present the root causes and universal solutions; some are foundational to the cloning pipeline",
+  "P13": "The send button: did it move to the form block or to a form submit block; should its settings, and the line height, live in the form or in the child block?",
+  "P14": "Why is the list of blocks that can have these effects not in sync with the blocks? It should be generated dynamically",
+  "P15": "Button widths: is having two intentional or a mistake, which is preferred, and should the homepage dictate the preset?",
+  "P16": "Why not measure every button like any other block and change only the settings that differ from its preset?"
  },
  "found": [
   {
@@ -48,10 +53,10 @@
   {
    "what": "Continue 128.88px wide for 124.88px",
    "where": "Eye Care lens flow, 1440, at rest",
-   "to": "FOUND-TOKENS"
+   "to": "EC-BUY-4"
   },
   {
-   "what": "Main button token 15px words for 16px",
+   "what": "Main button token 12px by 18px padding and 15px words, for 15px by 26px and 16px on the homepage",
    "where": "Indus, every page, every width, at rest",
    "to": "FOUND-TOKENS"
   },
@@ -332,7 +337,9 @@
    "points": [
     "P1",
     "P2",
-    "P12"
+    "P12",
+    "P13",
+    "P14"
    ],
    "seen": "Indus careers and catalogue forms: the Send button has no shine on hover, does not lean towards the cursor and has no ripple when pressed. The draft and every other Indus button have all three.",
    "measured": {
@@ -361,41 +368,41 @@
    "lastFix": "none: it was on no list. Fill named the refusal in its own report (\"sgs/form does not offer magnet\"), and nobody read it",
    "layer": "block",
    "faultPoint": "build/qa/fill/form-careers and form-catalogue, fill-report.json unmapped rows J-50, A-30 and A-31: \"sgs/form does not offer magnet, ripple, sheen\", written by lib/motion-effects.mjs::placeEffect",
-   "cause": "The list of blocks that may take an effect is worked out from what a block is as a whole (a section, words, a picture), and a form is none of these, so the form was never on it. Until 13 December that did no harm, because a cloned form's Send button was a button block, which is on the list. That change moved the button into the form, whose button slot already draws all three effects, but did not put the form on the list.",
+   "cause": "A block may take an effect only when it is on a list generated from the blocks' own files, and the generator puts a block there for what the whole block is: words, a picture, a section, a slider. Shine, pull and ripple need nothing of a block, so they were offered to whatever was already listed for another reason. The button block is on it because its words are typed; a form is not, although it has printed its own Send button since before the generator was written (30 July). Nobody asked whether a block prints a button, because every button that carried an effect then was a button block. That did no harm for cloned forms while their Send button was a button block set to submit. On 13 December the button moved into the form block's own Submit part, which already draws all three effects, and the list did not follow. Nobody saw it because the refusal was written only in each page's own report.",
    "twin": {
     "where": "every other Indus button, and the same two buttons on 1 December",
     "difference": "they are button blocks (sgs/button), which the list names; the form block is not in it"
    },
    "reach": {
-    "how": "every \"does not offer\" refusal in 75 filled surfaces, and every effect on 70 pages of the three sites compared with the 1 December clones (A:/sgs-tmp/b30/found/fx-sweep.py)",
+    "how": "every \"does not offer\" refusal in 75 filled surfaces, and every effect on 70 pages of the three sites compared with the 1 December clones (A:/sgs-tmp/b30/found/fx-sweep.py); and every block's printed buttons, by scripts/lib/drawn_buttons.py: 15 blocks print a button on a part the motion panel can open, 10 of them were not offered button effects",
     "places": 6,
     "right": 0,
     "wrong": 6,
     "rollback": "the two buttons lose the three effects again; no other site has a form button with an effect"
    },
    "fix": {
-    "rule": "A form is offered, for its own buttons, the effects a button block is offered, through the switch blocks already use to say so (supports.sgs.fx.motionSurface), so the editor's Effects panel lists them and the clone saves them. The other blocks that draw a button of their own (basket, store picker, menu drawer, theme switch, choice steps) stay as they are: no draft puts such an effect there, and a refusal is named in the run's report if one ever does.",
-    "reuses": "supports.sgs.fx.motionSurface (the media and decorative image blocks use it), generate-fx-qualifying-blocks.py, the form's submit-button motion target",
+    "rule": "The generator asks one more question of every block: does its own code print a button, on a part the motion panel can open? If so the block is offered what a button block is offered, except the two effects made for written words. A button on a part the panel cannot open (lens Continue, Add to bag, gallery arrows) is offered nothing, as before. No block is named and no flag is set by hand, so a new or changed block is right at the next build, which already refuses an out of date list. An effect the cloning tool cannot place is named in the run's summary, not only in the page's report. The ripple paints in a layer of its own, because a close cross or menu button uses its spare layers for its tap area. There is no form submit block and never was one. The Send button's settings stay in the form: a form has one Submit part, which already holds its words, its sending state and its look; a button block set to submit still works where someone places one.",
+    "reuses": "generate-fx-qualifying-blocks.py and its stale-list gate, identity_sources.py (reads what a block prints), the parts blocks already declare, the form's submit-button motion target",
     "home": {
      "kind": "motion",
-     "name": "sgs/form, submit-button target, hover and press effects",
-     "tried": "the motion panel's own target already exists and draws all three; only the offer list left the form out",
+     "name": "the motion panel of every block that draws its own button",
+     "tried": "the motion panel's own targets already exist and draw the effects; only the generated offer list left these blocks out. A hand-set flag on the form alone was tried first and dropped: it leaves the same gap for the next block",
      "whyNew": ""
     }
    },
    "tried": {
-    "reported": "both forms filled again with the switch on: shine, pull and ripple saved on the Send button with the draft's numbers",
-    "second": "the careers form drawn in memory by the real block code on the local clone, nothing saved: the button carries the shine and pull markup the finished site's has",
-    "opposite": "an effect made for written words (scramble) is still refused on that button (tests/motion-effects-form-button.test.mjs)",
-    "invented": "not tried: the panel in the editor was not opened, because the trial is not on any site"
+    "reported": "both forms' six refusals replayed with the new list: shine, pull and ripple are placed on the Send button with the draft's numbers",
+    "second": "shine, pull and ripple drawn by the real block code and acting in a browser on the basket, lens steps, menu button, menu drawer, notice arrows, store picker, tabs, review slider and theme switch",
+    "opposite": "an effect made for written words is still refused on them, and blocks that print only plain links are not offered any; the button block with a ripple is unchanged to the pixel",
+    "invented": "ten made-up blocks (a button in a helper, a link drawn as a button, a button with no part, one a script builds) are each judged rightly (drawn_buttons.py --self-test)"
    },
    "check": {
-    "run": "in scripts/computed-route: node --test tests/motion-effects-form-button.test.mjs",
-    "today": "fails on the code before the trial: the form does not offer the three"
+    "run": "python plugins/sgs-blocks/scripts/lib/drawn_buttons.py --self-test; in scripts/computed-route: node --test tests/motion-effects-form-button.test.mjs tests/motion-effects-not-offered.test.mjs",
+    "today": "fails on the code before the trial: the form and nine other blocks are not offered the three"
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "6 refusals recounted, the commit and all three effects on 8083 and 8132 and none on 8179 seen; the rule narrowed to the form"
+    "said": "Confirmed the move on 13 December, the finished site's way and the loss on the clone. Corrected the cause (the effects were offered only to blocks listed for another reason), the count's wording and the exception for word effects. Asked for the ripple to be seen on the form's own Send button."
    },
    "after": {
     "onPage": "",
@@ -556,49 +563,51 @@
    "id": "FOUND-TOKENS",
    "points": [
     "P2",
-    "P12"
+    "P12",
+    "P15",
+    "P16"
    ],
-   "seen": "The clone's button tokens do not state what the drafts' main buttons state: Eye Care's main button is 2px too wide on each side (Continue in the lens flow 128.88px for 124.88px) and Indus's main button token says 15px words where the draft's say 16px.",
+   "seen": "The clone's button tokens do not say what the homepage's main button says: Indus's main button token states 15px words and 12px by 18px padding where the homepage's button has 16px words and 15px by 26px. Eye Care's states 28px sides, which is right for its homepage.",
    "measured": {
-    "draft": "Eye Care side padding 26px (9 of the 12 main buttons that write one), Continue 124.88x52px; Indus words 16px (7 of 8)",
-    "clone": "Eye Care 28px, Continue 128.88x52px; Indus 15px",
-    "finished": "none: the token is compared with the draft"
+    "draft": "Indus homepage button: 15px 26px, 16px words, 2px border. Eye Care: 28px on the homepage, frame page and contact, 26px on lenses, account, order done and the lens flow, all 52px or 50px high",
+    "clone": "Indus token 12px 18px, 15px words, no border; Eye Care token 28px",
+    "finished": "Eye Care's finished homepage and contact buttons are 28px; Indus's homepage buttons 26px sides and 16px words"
    },
    "since": {
     "who": "mine",
-    "commit": "1171872c2",
-    "how": "The preset took the first button met for each slot, and the component reader matched data-props only in double quotes; both date from this commit. The wrong value was there in every extraction since.",
+    "commit": "3c9a2b886",
+    "how": "The preset has taken the look with the most copies since 20 September. Indus's token already read 12px 18px and 15px words on 10 October (2928db492). The quote reader that misses Mama's component came later, in 1171872c2.",
     "verdict": "none: no divergences or reviewed item on the token values was found",
     "kept": [
      {
-      "on": "2026-11-19",
-      "value": "not measured: the extraction of that date was not re-run",
-      "right": null
+      "on": "2026-10-10",
+      "value": "Indus token 12px 18px, 15px words (2928db492)",
+      "right": false
      },
      {
       "on": "2026-12-31",
-      "value": "the first button met decides; a single-quoted component is not seen",
+      "value": "the look with the most copies decides; a single-quoted component is not seen",
       "right": false
      }
     ]
    },
    "lastFix": "none: no earlier fix aimed at the token value; per-button settings and Custom CSS were written over it",
    "layer": "reading",
-   "faultPoint": "theme-snapshot settings.custom.buttonPresets and trace.json, written by presets.py::build_button_presets (\"a further look named primary; the first one met is the preset\"); button_components.py::_PROPS_RE finds no component in a single-quoted handoff",
-   "cause": "No token file in the two handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the first button met of each kind, on the assumption that every main button is drawn the same. The drafts draw a few differently, and the first one met happened to be one of those. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's handoff uses single quotes, so its component was never seen and nothing said so. The reason no button settings were there to read: both drafts were exported (11 and 28 October) before 19 November, when our instructions to Claude Design began asking for one button component with its presets written out (3aed77f89). Drafts made since carry it.",
+   "faultPoint": "theme-snapshot settings.custom.buttonPresets and trace.json, written by presets.py::_add_classless_presets, which ranks looks by how many copies they have; button_components.py::_PROPS_RE finds no component in a single-quoted handoff",
+   "cause": "No token file in the Eye Care and Indus handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the look with the most copies, on the assumption that the most repeated button is the main one. On Indus that is a small button repeated on four audience cards, not the homepage's main button. The two Eye Care widths have no stated reason: same height, same words size, 28px on the homepage, frame page and contact, 26px on the others, so they read as drift. The preset takes the homepage's 28px, and each 26px button keeps its own width. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's uses single quotes, so its component was never seen and nothing said so. The reason no button settings were there to read: both drafts were exported (11 and 28 October) before 19 November, when our instructions to Claude Design began asking for one button component with its presets written out (3aed77f89).",
    "twin": {
-    "where": "Mama's main button (30px sides, the commonest, 8 of 17) and Eye Care's button heights",
-    "difference": "the first button met there states the commonest value, so the token is right; for Eye Care's sides (9 of 12 write 26px) and Indus's words (7 of 8 write 16px) the first one met was one of the few that differ"
+    "where": "Mama's main button and Eye Care's",
+    "difference": "on Mama's the look with the most copies is the homepage's own main button; on Eye Care each look counted once, and the tie fell on the homepage's 28px; on Indus four audience cards repeat a smaller button and outnumber the homepage's two"
    },
    "reach": {
-    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size. Two values rest on the first button met because the draft's buttons do not agree (Indus's sides, written by 1 of 8; Eye Care's outline sides, 1 of 9): kept as they are; the run does not name them today, and each button that differs keeps its own setting",
-    "places": 237,
-    "right": 235,
-    "wrong": 2,
-    "rollback": "the two values go back to the first button met"
+    "how": "the token values of the three sites, 145 before and 160 after; wrong = Indus's main button padding, words size and border width. The 2px white border of Indus's homepage button now belongs to the preset: none of the eight Indus buttons no reading covers is a main button, so no drawn button gains it; a main button the draft does not draw (one a block adds) matches the homepage's",
+    "places": 145,
+    "right": 142,
+    "wrong": 3,
+    "rollback": "the three values go back to the audience cards' button"
    },
    "fix": {
-    "rule": "A button token takes the first of these that states it: the draft's button component, where it draws at least as many main buttons as are drawn by hand; a value the handoff's token files state; the value most of the main-size buttons write in the draft (at least three, and more than half of those that write one); otherwise the first button met, as now. A component is found whichever quotes it uses, and a site where none of these exists is named in the run's report.",
+    "rule": "A button token takes the first of these that states it: the draft's button component, where it draws at least as many main buttons as are drawn by hand; a value the handoff's token files state; the first main button of that kind on the homepage, then on the next pages in the draft's order; otherwise the value read today. Header, footer and menu buttons and small chips never decide. Every button is still measured, and one that differs from its token keeps its measured value. A component is found whichever quotes it uses.",
     "reuses": "presets.py::_component_presets and _write_preset, button_components.py::_PROPS_RE, the trace gap list",
     "home": {
      "kind": "step",
@@ -608,18 +617,93 @@
     }
    },
    "tried": {
-    "reported": "Eye Care's token becomes 26px; Continue is then 124.88x52px as in the draft and Add to bag 184.02x52px, with no setting of its own",
-    "second": "Indus: words 16px, from 7 of 8 buttons",
-    "opposite": "Mama's: its component draws 5 blog buttons against 100 drawn by hand, so it does not decide, and no Mama's value changes; where no value has a majority the token stays as it was",
-    "invented": "two buttons that agree, or no majority, keep the old value; a component in either kind of quotes is found (tests)"
+    "reported": "Indus: the token becomes 15px 26px, 16px words, 2px border, from the homepage's button",
+    "second": "Eye Care: 28px, from the homepage; the most common value (26px) was tried and dropped on Bean's word",
+    "opposite": "Mama's: no value changes; its component draws 5 blog buttons against 100 drawn by hand, so it does not decide",
+    "invented": "a homepage without that kind takes the next page's; a button padded unevenly for its icon sets no padding (tests)"
    },
    "check": {
-    "run": "pytest plugins/sgs-blocks/scripts/theme-extractor/tests/test_button_presets_over_surfaces.py",
-    "today": "fails without the change (function and single-quote match absent); passes with 1-button-tokens.patch"
+    "run": "python -m pytest plugins/sgs-blocks/scripts/theme-extractor/tests/test_button_presets_over_surfaces.py",
+    "today": "fails without the change: Indus reads 12px 18px and 15px words"
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "9 of 12 and 7 of 8 recounted and no token file states a side padding; the working twin replaced, and the 19 November instruction added as the reason"
+    "said": "Confirmed that four cards explain the old Indus value, the homepage's values and that Mama's does not change. Corrected the date, Eye Care's reason and the count. Found that the preset's 2px white border, right on the homepage's photo, would also reach any Indus button nothing measures."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-BUY-4",
+   "points": [
+    "P2",
+    "P16"
+   ],
+   "seen": "Eye Care lens steps: the Continue button is 4px too wide. It takes the site's standard button look, 28px each side, where the draft writes 26px on this button.",
+   "measured": {
+    "draft": "Continue 124.88x52px, padding 0 26px",
+    "clone": "128.88x52px, padding 0 28px, at 1440 and 375 (the lens steps' own code in a test tab)",
+    "finished": "not measured on this button; the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e0c20524e",
+    "how": "Every kept Fill run of the flow (18, 22, 24 to 29 December) lists the button's settings as unread.",
+    "verdict": "none: git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json and sites/eye-care-ward-end/build/qa/divergences.json has EC-LF-17 (which buttons the step shows), nothing on its width",
+    "kept": [
+     {
+      "on": "2026-12-18",
+      "value": "addToBasket settings unread",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "Continue settings unread",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "22182656f named the add and Continue settings in the flow's slot map and returned both buttons. Add is written; Continue was not, because the reading that feeds Fill held no state with the Continue button.",
+   "layer": "reading",
+   "faultPoint": "inventory `revealed`: no state holds Eye Care Birmingham/1442 (Continue); lib/skeleton-reveal.mjs::probeToggles wrote the states",
+   "cause": "Two things, both in the draft reading. First, the reader pressed the pop-up's Close button before anything else and went on clicking in the detached copy of the pop-up, so no later press changed anything. Second, it had no state for a button that is shown only once a choice is made, where making the choice moves the flow on: that button is met again only by stepping back, and no pass kept that.",
+   "twin": {
+    "where": "The Add to bag button of the same flow",
+    "difference": "Add is on screen on a step the reading reaches by choosing; Continue is only seen again after Back, a click made after Close."
+   },
+   "reach": {
+    "how": "All surfaces of the three sites counted from surfaces.json: Eye Care 29, Indus 47, Mama's 38. The change acts only on a pop-up or drawer (a root holding no <main>) that the reading has to open. 28 surfaces are opened that way or drawn as pop-ups; 25 of them open and were read old against new and compared by script; 3 (Eye Care filter drawer, addresses, account details) do not open in either reading. Pages keep their previous reading. Only the lens finder and the account page have recorded states, so only they are clicked through; the account page is a page and reads as before, and the other pop-ups cannot change.",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Continue is not read again and keeps the preset look; controls after a Close are not clicked."
+   },
+   "fix": {
+    "rule": "On a pop-up or drawer (not a page), the reading finds it again after a click that closed it, so the later controls are clicked, and keeps a state where stepping back brings up a button no state has read. A control it cannot meet again (a pop-up reopened at its first step) is named in the reading's problems; a page redrawn by a click is walked no further, as before, and its unread controls are now named there. While controls are clicked, a navigation and any request that sends something to another host are aborted. Then the approved rule (every control the skeleton finds is a piece the flow reads) has a reading of Continue to work from. A run that reads every page also names each draft button no reading covers, so none takes the token without the report saying so.",
+    "reuses": "lib/skeleton-reveal.mjs::discoverNested, probeToggles and overPage; the existing continue* settings and the flow slot map from 22182656f. A second re-find stands beside discoverReveals' `ready`, which cannot run inside the click loop.",
+    "home": {
+     "kind": "step",
+     "name": "draft reading (lib/skeleton-reveal.mjs)",
+     "tried": "The settings and slot map already exist; only the reading lacked the button.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the draft read again: Continue is read at 0 26px, 124.9x52px, at 1440 and 375; with that padding set, the lens steps' own code draws it 124.88x52px while the token stays 28px",
+    "second": "not tried: no other choice flow in scope has a Continue button (Mama's Build your Zookie is left out by ruling)",
+    "opposite": "tests/skeleton-reveal-control.test.mjs: a click that only hides content keeps no state",
+    "invented": "tests/skeleton-reveal-control.test.mjs, made-up pages: a dialog whose first control removes the root (later controls are clicked); a dialog drawn again at step 1 when reopened (the later control is named as not reached); a button that posts to another host (the request is aborted, pictures still load); a page redrawn by a click (walked no further, its other controls named together); a page's button met only by stepping back (no state kept). 8 of 8 mutations killed."
+   },
+   "check": {
+    "run": "node scripts/computed-route/tools/value-check.mjs --before 293cd9528 --after 96d49153f --only eye-care-ward-end/flow-choice-flow-add-prescription-lenses --reread --intent A:/sgs-tmp/b30/fixplan/intents/EC-BUY-4.json",
+    "today": "no continue* look setting written on the lens finder"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed that Continue was never read before and is read now at 0 26px. Corrected one kept value, which belonged to Add to bag, and named where the 128.88px was measured."
    },
    "after": {
     "onPage": "",
@@ -821,7 +905,7 @@
     "rollback": "Indus careers and catalogue text boxes return to 51px and the file box to 53px on the next clone. Finished sites are not touched."
    },
    "fix": {
-    "rule": "Read: a one-line form control that draws words (a drop-down, or an input that is not a tick box, radio, slider, colour, image or hidden input) is its own text carrier; a message box keeps its earlier read. Resolve: on a form field block, a normal line refused because the only setting belongs to another part goes to the host pass as a row with no setting does. Climb: the word normal is written once on the host's part-wide setting (<setting>Unit 'normal') when every instance's draft line is normal at every width it was read, or the instance holds a line height of its own on that part; an instance whose line was not read and that holds none (a message box stating no line) stops the write. The word is compared as a word, never against the default paint. A field outside any host keeps the measured length in its Custom CSS.",
+    "rule": "Read: a one-line form control that draws words (a drop-down, or an input that is not a tick box, radio, slider, colour, image or hidden input) is its own text carrier; a message box keeps its earlier read. Resolve: on a form field block, a normal line refused because the only setting belongs to another part goes to the host pass as a row with no setting does. Climb: the word normal is written once on the host's part-wide setting (<setting>Unit 'normal') when every instance's draft line is normal at every width it was read, or the instance holds a line height of its own on that part; an instance whose line was not read and that holds none (a message box stating no line) stops the write. The word is compared as a word, never against the default paint. A field outside any host keeps the measured length in its Custom CSS. It lives on the form because the form holds the look all its fields share; if one field's line differs from the others, the form's setting is not written; of the field blocks, only the message box can already hold the line height of typed words itself.",
     "reuses": "lib/fill-read-collect.mjs::collectMany's own-text block; lib/fill-resolve-element.mjs's host rows; lib/fill-ancestor.mjs::partWideWrites; lib/resolve.mjs input.natural, which writes the Unit setting; lib/db.mjs::isFormFieldBlock. No second writer for normal.",
     "home": {
      "kind": "existing",
@@ -844,7 +928,8 @@
     "said": "The form stylesheet's line height of 1.5 seen and tests pass; the boxes were not measured again"
    },
    "points": [
-    "P8"
+    "P8",
+    "P13"
    ],
    "after": {
     "onPage": "",
@@ -1005,6 +1090,5 @@
     "newlyLost": ""
    }
   }
- ],
- "proposed": "2026-12-31T15:59:07.000Z"
+ ]
 }
