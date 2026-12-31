@@ -655,7 +655,9 @@
    is its 16:9 shape, so cards never grow past it. Shrinking is flex-shrink and
    `minmax( 0, auto )` tracks, which do nothing without a definite height, so
    an inline flow keeps 16:9 cards. When even the floors do not fit, the pane
-   scrolls. A text-only step is untouched. The fit applies while the flow's Fit to screen setting is on (class
+   scrolls. `fit-guard.js` caps a step's pictures at the shortest of them,
+   so a card with more text than its neighbours is the taller card, not the
+   one with the shorter picture. A text-only step is untouched. The fit applies while the flow's Fit to screen setting is on (class
    `sgs-choice-flow--fit-screen`); off, cards keep their 16:9 pictures. Once `fit-guard.js` finds a card's padding or gaps being eaten it adds `sgs-choice-flow--fit-guarded`, which
    switches every rule below off and lets the step scroll. */
 @container sgs-choice-flow-showcase ( min-width: 768px ) {
@@ -692,5 +694,6 @@
 	.sgs-choice-flow--layout-showcase.sgs-choice-flow--fit-screen:not(.sgs-choice-flow--fit-guarded) .sgs-choice-flow-question__option-media {
 		align-self: stretch;
 		min-height: 0;
+		max-height: var(--sgs-choice-flow-fit-picture, none);
 	}
 }

@@ -3,7 +3,14 @@
  * row gap eaten) switches the fit off and the step scrolls; the fit returns only when the window is taller than the
  * height it switched at. A stacked flow and a flow without Fit to screen are never guarded.
  */
-import { initFitGuard, isOptionSqueezed, FIT_CLASS, GUARD_CLASS } from '../../src/blocks/choice-flow/fit-guard';
+import {
+	initFitGuard,
+	isOptionSqueezed,
+	levelPictures,
+	FIT_CLASS,
+	GUARD_CLASS,
+	PICTURE_PROPERTY,
+} from '../../src/blocks/choice-flow/fit-guard';
 
 const rect = ( top, bottom ) => ( { top, bottom, width: 100, height: bottom - top } );
 
@@ -125,5 +132,31 @@ describe( 'initFitGuard', () => {
 		initFitGuard( flow );
 		flush();
 		expect( flow.classList.contains( GUARD_CLASS ) ).toBe( false );
+	} );
+} );
+
+/** A flow whose visible step holds one pictured option per height given. */
+function pictured( ...heights ) {
+	const flow = document.createElement( 'div' );
+	flow.innerHTML = '<div class="sgs-form-step"></div>';
+	heights.forEach( ( height ) => {
+		const media = document.createElement( 'span' );
+		media.className = 'sgs-choice-flow-question__option-media';
+		media.getBoundingClientRect = () => rect( 0, height );
+		flow.firstChild.appendChild( media );
+	} );
+	return flow;
+}
+
+test( 'unequal pictures on a step are capped at the shortest', () => {
+	const flow = pictured( 118.7, 149.7, 149.7 );
+	levelPictures( flow );
+	expect( flow.style.getPropertyValue( PICTURE_PROPERTY ) ).toBe( '118.7px' );
+} );
+
+test( 'equal pictures, and a step without pictures, are left uncapped', () => {
+	[ pictured( 161.3, 161.3 ), pictured() ].forEach( ( flow ) => {
+		levelPictures( flow );
+		expect( flow.style.getPropertyValue( PICTURE_PROPERTY ) ).toBe( '' );
 	} );
 } );

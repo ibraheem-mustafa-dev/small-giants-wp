@@ -10,11 +10,15 @@
  * switched at and lets the fit back in only when the window is taller than that or another step becomes visible. The two-column layout is the only
  * one that fits, so a stacked flow (narrower than the showcase container breakpoint) is never guarded.
  *
+ * While the fit holds, it also keeps the visible step's option pictures one height (`levelPictures`).
+ *
  * @package
  */
 
 export const FIT_CLASS = 'sgs-choice-flow--fit-screen';
 export const GUARD_CLASS = 'sgs-choice-flow--fit-guarded';
+/** Custom property capping every option picture of the visible step at one height. */
+export const PICTURE_PROPERTY = '--sgs-choice-flow-fit-picture';
 
 const OPTION_BUTTON = '.sgs-choice-flow-question__option-button';
 const OPTION_MEDIA = '.sgs-choice-flow-question__option-media';
@@ -94,6 +98,30 @@ export function isStepSqueezed( flowRoot ) {
 }
 
 /**
+ * Cap the visible step's option pictures at the shortest of them. Shrinking takes its height from each card's
+ * picture, so a card with more text would otherwise show a shorter picture than its neighbours and put its title
+ * higher. Call it on the uncapped layout; equal pictures are left uncapped.
+ *
+ * @param {Element} flowRoot The flow root.
+ */
+export function levelPictures( flowRoot ) {
+	const step = flowRoot.querySelector( STEP );
+	if ( ! step ) {
+		return;
+	}
+	const heights = Array.from( step.querySelectorAll( OPTION_MEDIA ) )
+		.map( ( media ) => media.getBoundingClientRect().height )
+		.filter( ( height ) => height > 0 );
+	if ( ! heights.length ) {
+		return;
+	}
+	const shortest = Math.min( ...heights );
+	if ( Math.max( ...heights ) - shortest > TOLERANCE ) {
+		flowRoot.style.setProperty( PICTURE_PROPERTY, `${ shortest }px` );
+	}
+}
+
+/**
  * Start the guard on one flow. A flow without Fit to screen is left alone.
  *
  * @param {Element} flowRoot The flow root.
@@ -109,6 +137,8 @@ export function initFitGuard( flowRoot ) {
 
 	const evaluate = () => {
 		frame = 0;
+		// Squeezing and picture heights are both read on the uncapped layout.
+		flowRoot.style.removeProperty( PICTURE_PROPERTY );
 		const step = flowRoot.querySelector( STEP );
 		if ( step !== measuredStep ) {
 			// A different step is measured afresh: its content, not the last step's, decides.
@@ -130,7 +160,9 @@ export function initFitGuard( flowRoot ) {
 		if ( isStepSqueezed( flowRoot ) ) {
 			flowRoot.classList.add( GUARD_CLASS );
 			switchedAt = window.innerHeight;
+			return;
 		}
+		levelPictures( flowRoot );
 	};
 
 	const schedule = () => {
@@ -160,5 +192,6 @@ export function initFitGuard( flowRoot ) {
 			window.cancelAnimationFrame( frame );
 		}
 		flowRoot.classList.remove( GUARD_CLASS );
+		flowRoot.style.removeProperty( PICTURE_PROPERTY );
 	};
 }
