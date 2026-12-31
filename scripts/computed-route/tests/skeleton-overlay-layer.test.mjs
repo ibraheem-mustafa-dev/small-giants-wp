@@ -9,8 +9,11 @@
 // Mutation list: tests/skeleton-overlay-layer.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { baseSetting, drawsPicture, layerRefusal, maxAlpha, overlayOf, overlaySetting, paintAt } from '../lib/skeleton-overlay-layer.mjs';
-import { calSettingsFor } from '../lib/skeleton-context.mjs';
+import { loadRecord, withEveryPart } from '../lib/setting-record.mjs';
 import { stackOverlayLayers, stackOf } from '../lib/fill-overlay-stack.mjs';
 import { skeletonNodes, skeletonProblems, OVERLAY_LAYER_SLOT } from '../lib/fill-skeleton.mjs';
 import { checkRecords, RECORD_KINDS } from '../lib/skeleton-paint-conservation.mjs';
@@ -276,8 +279,16 @@ test( 'MUST FAIL: a host that draws a picture never takes its layers into its ow
 	assert.equal( drawsPicture( model( { H: [ el( 'P', 'div', { resolved: { 1440: { 'background-image': 'url("a.jpg")' } } } ) ] } ), host ), true );
 } );
 
-test( 'MUST FAIL: a block lists its overlay settings although the default look prints no overlay element', { skip: ! calSettingsFor( 'eye-care-ward-end' )( 'sgs/hero' ).backgroundColourGradient && 'no site look for sgs/hero' }, () => {
-	const s = calSettingsFor( 'eye-care-ward-end' )( 'sgs/hero' );
+test( 'MUST FAIL: a block lists its overlay settings although the default look prints no overlay element', () => {
+	// The hero's record rows with a look that draws the block's own box and no overlay, so no site look is needed.
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'cr-overlay-look-' ) );
+	fs.mkdirSync( path.join( dir, 'demo-client' ) );
+	fs.writeFileSync( path.join( dir, 'demo-client', 'hero.json' ), JSON.stringify( { elements: { '': { 1440: { _tag: 'section', display: 'block' } } } } ) );
+	const record = loadRecord( 'sgs/hero', 'demo-client', { dir, build: false } );
+	fs.rmSync( dir, { recursive: true, force: true } );
+	assert.equal( record.paintMissing, undefined, 'the fixture look was read' );
+	assert.equal( record.elements[ SLOT ], undefined, 'the look itself draws no overlay element' );
+	const s = withEveryPart( record ).settings;
 	assert.equal( s.backgroundOverlayGradient?.slot, SLOT );
 	assert.equal( s.backgroundOverlayOpacity?.slot, SLOT );
 } );
